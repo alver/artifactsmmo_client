@@ -38,7 +38,7 @@ function worldOf(o: { bank?: Record<string, number>; patch?: Record<string, Part
   return {
     ...fx, current: o.current ?? {}, blocked: o.blocked ?? {}, costs: {}, bags: undefined,
     bank: [...fx.bank.filter((b) => o.live || (!FOOD.has(b.code) && !RAW.has(b.code))), ...Object.entries(o.bank ?? {}).map(([code, quantity]) => ({ code, quantity }))],
-    characters: fx.characters.map((c) => ({ ...c, ...o.patch?.[c.name] }) as Character),
+    characters: fx.characters.map((c) => ({ ...c, bag_slot: "satchel", ...o.patch?.[c.name] }) as Character), // task 044: a bag each (the bag need is check-wears')
     config: { ...DEFAULTS, ...fx.config, on: Object.fromEntries(ALL.map((n) => [n, !o.off?.includes(n)])), roles: ROLES_038 } as World["config"],
   };
 }

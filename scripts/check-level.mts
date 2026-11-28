@@ -42,7 +42,7 @@ function worldOf(achievements: AccountAchievement[], patch: Patch = {}, bank?: R
   return {
     ...fixture, achievements, current: {}, blocked: {}, bags: {}, bankSlots: undefined, nextExpansion: undefined, favors: undefined,
     bank: bank ? Object.entries(bank).map(([code, quantity]) => ({ code, quantity })) : fixture.bank,
-    characters: fixture.characters.map((c) => ({ ...c, ...AT_TARGET[c.name], ...patch[c.name] }) as Character),
+    characters: fixture.characters.map((c) => ({ ...c, bag_slot: "satchel", ...AT_TARGET[c.name], ...patch[c.name] }) as Character), // task 044: a bag each (the bag need is check-wears')
     config: { ...fixture.config, roles: ROLES, on: Object.fromEntries(ALL.map((n) => [n, true])), potions: true, kitchen: false, ...config } as unknown as World["config"], // task 031: 030's potions and tiers
   };
 }

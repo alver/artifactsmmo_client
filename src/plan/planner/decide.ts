@@ -60,6 +60,7 @@ import { feedable, inStep, mayCraft, objectiveParents, recipeDemand, supplyNeeds
 import { sourceFor, targetsOf } from "./targets";
 import { WORKER_CRAFT, craftTarget, trainLanes, trainParents, trainPick, trainPlan } from "./train";
 import { stageCraft, stageOf } from "./stage";
+import { BACKPACK, PEARL, kitOf, lacking } from "./wears";
 import { marketOffers } from "./market";
 import type { MarketNeed, Offer } from "./market";
 import { GEAR_SLOTS, slotCode } from "../../types/api";
@@ -251,9 +252,13 @@ export const WEAR_SLOTS: GearSlot[] = GEAR_SLOTS.filter((g) => !g.startsWith("ar
  *  fighters' picks first: solved on their own pools, with the bonus of the kill objectives' monsters and the held task.
  *  shortcut: a road need's kill monster (rule 4's bonus, by the deciding character's leaves) is not in that bonus — it moves
  *  the pick only within 25%; upgrade if a fighter's pick and this one part. */
+/** Task 044 (A.3, B.2): and a banked pearl is the fighters' first (out of a worker's pool while a fighter lacks one), a banked
+ *  backpack the workers' (out of a fighter's while a worker that is on wears none) — wears.ts lacking. */
 const pickHold = new WeakMap<World, Map<string, number> | null>();
 setPoolOut((world, name) => {
-  if (roleOf(name, world) !== "worker") return undefined;
+  const role = roleOf(name, world);
+  if (role === "fighter") { const n = lacking(world, BACKPACK, "worker"); return n ? new Map([[BACKPACK, n]]) : undefined; }
+  if (role !== "worker") return undefined;
   if (pickHold.has(world)) return pickHold.get(world);
   pickHold.set(world, null); // a pool asked while the sets are solved is the pool without them, and is not kept
   const out = new Map<string, number>();
@@ -269,6 +274,8 @@ setPoolOut((world, name) => {
     for (const g of WEAR_SLOTS) if (set[g]) want.set(set[g]!, (want.get(set[g]!) ?? 0) + 1);
     for (const [c, n] of want) if (n > (has.get(c) ?? 0)) out.set(c, (out.get(c) ?? 0) + n - (has.get(c) ?? 0));
   }
+  const pearls = lacking(world, PEARL, "fighter");
+  if (pearls) out.set(PEARL, (out.get(PEARL) ?? 0) + pearls);
   pickHold.set(world, out);
   return out;
 });
@@ -290,7 +297,8 @@ function wearOf(w: Work, ch: Character, world: World): Record<string, string> | 
 /** Task 030: `gear` — a need of weapons and armour (a worker's tier (1a), GEAR_FIRST): a piece of gear work (a), a craft's training. */
 /** Task 038: `fed` — a leaf of the kitchen's ask for the fighters' food (consumables.ts fedParents); `staged` — a piece on the
  *  stage's list, or a leaf of one (a worker's tier with the food). */
-export interface Candidate { target: Target; step: Step; fit: number; any: number; need?: boolean; out?: boolean; road?: boolean; train?: boolean; covered?: boolean; gear?: boolean; fed?: boolean; staged?: boolean }
+/** Task 044: `bag` — a bag's piece, or a leaf of one (gear.ts work (e)): no points behind it, a worker's beside the food. */
+export interface Candidate { target: Target; step: Step; fit: number; any: number; need?: boolean; out?: boolean; road?: boolean; train?: boolean; covered?: boolean; gear?: boolean; fed?: boolean; staged?: boolean; bag?: boolean }
 /** Task 032: `market` — every need with a sell order and the market's verdict (market.ts), with a market only. */
 export interface Ranking { step: Step; objectives: Candidate[]; levels: Candidate[]; supply: Candidate[]; fillers: Candidate[]; lanes: Lane[]; market?: Offer[] }
 
@@ -472,7 +480,8 @@ export function rank(name: string, world: World, free = false): Ranking {
   const fedKeys = new Set<string>(); // task 038 (A.2): the kitchen's ask for the fighters' food — a worker's tier before the craft's
   const listed = new Set(stageOf(world)?.pieces ?? []); // task 038 (A.2): a piece of the fighters' stage set stands beside it
   const staged = (keys: string[]): boolean => keys.some((k) => k.startsWith("gear:") && listed.has(k.slice(5)));
-  const flags = (via: string[]): Partial<Candidate> => ({ ...(via.some((k) => needs.has(k)) ? { need: true } : {}), ...(via.some((k) => road.has(k) && !k.startsWith("train:")) ? { road: true } : {}), ...(via.some((k) => gearSide.has(k)) ? { gear: true } : {}), ...(via.some((k) => fedKeys.has(k)) ? { fed: true } : {}), ...(staged(via) ? { staged: true } : {}) });
+  const bagged = (keys: string[]): boolean => keys.some((k) => k.startsWith("gear:") && item(k.slice(5))?.type === "bag"); // task 044 (A.2)
+  const flags = (via: string[]): Partial<Candidate> => ({ ...(via.some((k) => needs.has(k)) ? { need: true } : {}), ...(via.some((k) => road.has(k) && !k.startsWith("train:")) ? { road: true } : {}), ...(via.some((k) => gearSide.has(k)) ? { gear: true } : {}), ...(via.some((k) => fedKeys.has(k)) ? { fed: true } : {}), ...(staged(via) ? { staged: true } : {}), ...(bagged(via) ? { bag: true } : {}) });
   const roadPieces = new Set(gearNeeds(world, name).needs.filter((n) => n.offered && n.key.startsWith("lvl:combat:")).flatMap((n) => [...n.pieces.keys()])); // gear.ts (a)
   // Task 029 (A.1): a gear craft's next level under the target is a parent of supply, a need of the fighters' road (train.ts);
   // a worker's own craft in training has one train step (below): a piece's or a chain's level of it up to the target is that one
@@ -508,7 +517,7 @@ export function rank(name: string, world: World, free = false): Ranking {
     const t: Target = { key, points: 0, work: { kind: "craft", code }, left: qty, gates: [], filler: false };
     const p: Plan = { work: t.work, units: runs, hours: (runs * CRAFT_SEC + stepSec(spot.place, placeOf(ch))) / 3600, place: spot.place, withdraw: Object.fromEntries(recipeDemand(code, runs)) };
     const pt = parts(`${itemName(code)} ×${qty}`, [...works.keys()].join(", "), [`the best: ${n.for}, ${n.work}: H0 ${fmt(n.H0)} h, with it ${fmt(n.H1)} h + ${fmt(n.G)} h to make`, `+${n.points} pts behind it`, `${runs} now`]);
-    supply.push({ target: t, step: stepOf(t, p, "supply", n.fit * boost(key), `gear: ${why}; ${runs} now`, { parent: n.key, for: n.for }, pt), fit: n.fit * boost(key), any: n.any * boost(key), ...(needs.has(par.key) ? { need: true } : {}), ...(gearSide.has(par.key) ? { gear: true } : {}), ...(staged([key]) ? { staged: true } : {}) });
+    supply.push({ target: t, step: stepOf(t, p, "supply", n.fit * boost(key), `gear: ${why}; ${runs} now`, { parent: n.key, for: n.for }, pt), fit: n.fit * boost(key), any: n.any * boost(key), ...(needs.has(par.key) ? { need: true } : {}), ...(gearSide.has(par.key) ? { gear: true } : {}), ...(staged([key]) ? { staged: true } : {}), ...(bagged([key]) ? { bag: true } : {}) });
   }
   // task 014, settled point 3: potions and food by need, parents of supply with the score of the work they are for
   for (const p of consParents(world, name)) {
@@ -759,9 +768,12 @@ export function rank(name: string, world: World, free = false): Ranking {
     // task 038 (A.2): the fighters' food first — the stock's cook step (task 031, B.3), then the kitchen's ask for raw with a
     // piece of the fighters' stage set beside it (today's scoring; a food leaf with no score is taken by its key)
     const cook = !kitchen ? undefined : cookStep();
-    const fedC = all.filter((c) => c.fed || c.staged);
-    const fc = cook ? undefined : top(fedC, "fit") ?? top(fedC, "any") ?? fedC.filter((c) => c.fed).sort((a, b) => (a.target.key < b.target.key ? -1 : 1))[0];
-    const feed = fc && { ...fc.step, why: `worker, the fighters' food: ${fc.step.as}: ${fc.step.why}` };
+    // task 044 (A.2): a bag beside them (Alex, 11-28: a satchel for all) — no points behind it: after the scored ones, by its key
+    // (a bag's leaf another parent scores stays in that parent's tier)
+    const bagOnly = (c: Candidate): boolean => !!c.bag && !(c.any > 0);
+    const fedC = all.filter((c) => c.fed || c.staged || bagOnly(c));
+    const fc = cook ? undefined : top(fedC, "fit") ?? top(fedC, "any") ?? fedC.filter((c) => c.fed || bagOnly(c)).sort((a, b) => (a.target.key < b.target.key ? -1 : 1))[0];
+    const feed = fc && { ...fc.step, why: `worker, ${bagOnly(fc) && !fc.fed ? "a bag" : "the fighters' food"}: ${fc.step.as}: ${fc.step.why}` };
     const batch = cook || feed ? undefined : tier(trainC.filter((c) => c.covered), "a batch from the bank");
     // task 030 (A): GEAR_FIRST on — (1a) weapons and armour, its own train step last; (1b) the rest only when (1a) has none
     const needC = all.filter((c) => c.need), off = gearFirst === "off";
@@ -853,7 +865,7 @@ export function rank(name: string, world: World, free = false): Ranking {
     }
   }
   // task 027e (C.2): a candidate dropped for its score (0 or NaN: no tier takes it) is said — in the why, so in the journal
-  const dropped = [...objectives, ...levels, ...supply, ...fillers].filter((c) => !(c.any > 0));
+  const dropped = [...objectives, ...levels, ...supply, ...fillers].filter((c) => !(c.any > 0) && !c.bag); // task 044: a bag's is taken by its key
   if (dropped.length) step = { ...step, why: `${step.why}; dropped for its score: ${dropped.slice(0, 3).map((c) => `${c.target.key} (${c.any})`).join(", ")}${dropped.length > 3 ? ` and ${dropped.length - 3} more` : ""}` };
   const wear = step.wear ?? wearOf(step.work, ch, world); // task 014: a kill whose potions could not be stocked wears the set without them
   // task 025, settled point 2: the verdict on the very set the step wears (its wear and its take's potions) — the why states
@@ -876,7 +888,11 @@ export function rank(name: string, world: World, free = false): Ranking {
     .sort((a, b) => Number(b.fit > 0) - Number(a.fit > 0) || (b.fit > 0 ? b.fit - a.fit : b.any - a.any) || (a.target.key < b.target.key ? -1 : 1))
     .slice(0, 3).map((c) => ({ text: `${c.step.as}: ${c.step.reason?.goal ?? c.target.key}`, score: c.fit > 0 ? c.fit : c.any, fits: c.fit > 0 }));
   const reason: Reason = { ...base, ...(realRole ? { role: realRole } : {}), rule, because: [...base.because, ...because], limits: [...base.limits, ...limits], ...(next.length ? { next } : {}) };
-  return { step: { ...step, why, ...(wear ? { wear } : {}), ...(fight ? { fight } : {}), reason }, objectives, levels, supply, fillers, lanes, ...(offers.length ? { market: offers } : {}) };
+  // task 044 (A.1, B.2): a kill step wears the largest bag of its pool and the artifacts by the fight (the pinned ones, then the
+  // pearl before the doll) — after its verdict: neither moves a fight. The party's other members keep their artifacts and bag
+  // (planner.ts joinParty: shortcut, upgrade if a party fights often)
+  const worn = wear && step.work.kind === "kill" ? { ...wear, ...kitOf(ch, world) } : wear;
+  return { step: { ...step, why, ...(worn ? { wear: worn } : {}), ...(fight ? { fight } : {}), reason }, objectives, levels, supply, fillers, lanes, ...(offers.length ? { market: offers } : {}) };
 }
 
 /** C.4: a gather chunk on the best node of the character's highest gathering skill — always possible. Task 009:

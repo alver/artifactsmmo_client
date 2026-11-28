@@ -204,11 +204,14 @@ const offPlan = new Set<string>(); // the items whose planned set could not be w
  * A piece nowhere to be had (worn, in the bag or in the bank) falls back to the executor's own solve, with one raw line.
  */
 function plannedSet(name: string, ch: Character, it: QueueItem & { wear?: Record<string, string> }, take: Record<string, number> | undefined): Partial<Record<GearSlot, string>> | undefined {
-  const wear = it.wear;
-  if (!wear || !Object.keys(wear).length) return undefined;
-  const want = new Map<string, number>();
-  for (const c of Object.values(wear)) want.set(c, (want.get(c) ?? 0) + 1);
+  if (!it.wear || !Object.keys(it.wear).length) return undefined;
   const have = (c: string): number => invQty(ch, c) + bankQty(c) + GEAR_SLOTS.filter((g) => slotCode(ch, g) === c).length;
+  // task 044 (A.1, B.2): the step's bag and artifacts are worn where they are to be had — another took the bank's copy: the slot
+  // is left as it is, never the set given up (they do not move the fight)
+  const kit = (g: string): boolean => g === "bag" || g.startsWith("artifact");
+  const wear = Object.fromEntries(Object.entries(it.wear).filter(([g, c]) => !kit(g) || have(c) > 0));
+  const want = new Map<string, number>();
+  for (const [g, c] of Object.entries(wear)) if (!kit(g)) want.set(c, (want.get(c) ?? 0) + 1);
   const missing = [...want].filter(([c, n]) => have(c) < n).map(([c]) => c);
   if (missing.length) {
     const stepOf = it.id.slice(0, it.id.lastIndexOf(":")); // one line a step (its reset and its fight item)

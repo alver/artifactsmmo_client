@@ -22,6 +22,9 @@ import { interrupt, planner, worldOf } from "./planner";
 import { sellNow } from "./stage";
 import { soldKept } from "../plan/planner/bank";
 import { reserved } from "../plan/planner/stock";
+import { pearlKept } from "../plan/planner/wears";
+import { isOn } from "../plan/planner/gates";
+import { roleOf } from "../plan/planner/roles";
 import { eventKey, liveEvents } from "./events";
 import { merchantOrder, type EventOrder } from "../plan/events";
 import { itemsOf } from "../plan/planner/compile";
@@ -29,7 +32,6 @@ import { eventDemandOpen, eventPlans as planEvents, tripOf } from "../plan/plann
 import type { Trips } from "../plan/planner/events";
 import type { QueueItemInput } from "../plan/queue";
 import type { ActiveEvent, Character } from "../types/api";
-import type { World } from "../plan/planner/types";
 
 // Task 023, settled point 2: an owned character's own fight solves and its offerings leave what the planner's running steps
 // reserved in the bank (exec.ts freeQty) — the hook is set here, the runtime module that reads the planner's World already
@@ -76,9 +78,11 @@ function orderFor(e: ActiveEvent, all: Character[]): EventOrder | "none" | undef
     const near = [...all].sort((a, b) => dist(a) - dist(b))[0];
     // task 041: stage.json's sell list, a gear code kept while a running step or a solve of today wants it, one bagful of the
     // character sent (nobody free: no bag, only whether there is something to do)
-    let w: World | undefined;
-    const keep = (code: string): boolean => !!soldKept((w ??= worldOf(Date.now())), code);
-    const o = merchantOrder(c.code, bankItems.value, bankDetails.value?.gold ?? 0, Object.values(characters.value), sellNow(), keep, near?.inventory_max_items);
+    // task 044: small pearls kept while a perfect pearl is wanted (B.3); a backpack wished for each worker that is on (A.3)
+    const w = worldOf(Date.now());
+    const keep = (code: string): boolean => !!soldKept(w, code) || pearlKept(w, code);
+    const workers = w.characters.filter((ch) => isOn(ch.name, w) && roleOf(ch.name, w) === "worker");
+    const o = merchantOrder(c.code, bankItems.value, bankDetails.value?.gold ?? 0, Object.values(characters.value), sellNow(), keep, near?.inventory_max_items, workers);
     if (!o) return "none";
     return near ? { ...o, character: near.name } : undefined;
   }

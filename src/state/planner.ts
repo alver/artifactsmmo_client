@@ -28,6 +28,7 @@ import { DEFAULTS } from "../plan/planner/config";
 import { EXPAND_BELOW, TIDY_BELOW, expansionOk, freeSlots, tidyLeft, tidyVerdicts, usedSlots } from "../plan/planner/bank";
 import { bankSec, minWinOf, placeOf, staticTiles } from "../plan/planner/reach";
 import { RUNE, runeOffer, runePays, runesHeld } from "../plan/planner/consumables";
+import { PEARL, pearlBuy } from "../plan/planner/wears";
 import { item as itemOf, itemName } from "../catalog";
 import { costKey, levelHoursEstimate, levelOf, perOf, sample, unitSec } from "../plan/planner/cost";
 import { rank } from "../plan/planner/decide";
@@ -662,6 +663,7 @@ function heartbeat(): void {
   catchUpOfferings();
   bankCheck();
   runeCheck();
+  pearlCheck();
   tick();
 }
 
@@ -689,6 +691,26 @@ function runeCheck(): void {
     ], `rune${runesHeld(world)}`);
     return;
   }
+}
+
+/** Task 044 (B.1): a perfect pearl bought as a trade for an item is (a step's `mat:` trade: the tasks trader's crystals) — the
+ *  currency withdrawn, the pearl bought at the archaeologist, banked — while the bank holds its 20 small pearls and a pearl is
+ *  wanted for a character that is on (wears.ts pearlBuy): the merchant interrupt of the first it is wanted for, a fighter first,
+ *  one at a time. Its next kill step's reset wears it in the doll's place (wears.ts kitOf). */
+function pearlCheck(): void {
+  const names = owned().filter((n) => !inParty(n));
+  if (!names.length || !bankDetails.value) return;
+  if (names.some((n) => queues.value[n]?.items.some((it) => it.id.startsWith("pl:int:merchant:pearl")))) return;
+  const world = worldOf(Date.now());
+  const b = pearlBuy(world);
+  if (!b || !names.includes(b.who)) return;
+  const tile = staticTiles("npc", b.npc)[0];
+  plog(b.who, `buys a perfect pearl for ${b.price} ${itemName(b.currency)} — ${b.why}`);
+  interrupt(b.who, "merchant", [
+    { kind: "withdraw", code: b.currency, quantity: b.price },
+    { kind: "buy", code: PEARL, quantity: 1, npc: b.npc, ...(tile ? { x: tile.x, y: tile.y, layer: tile.layer } : {}) },
+    { kind: "deposit-all" },
+  ], `pearl${world.bank.reduce((t, x) => t + (x.code === b.currency ? x.quantity : 0), 0)}`);
 }
 
 // ── the bank (task 015) ──────────────────────────────────────────────────────

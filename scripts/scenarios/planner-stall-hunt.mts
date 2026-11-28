@@ -8,7 +8,7 @@ import { planner } from "../../src/state/planner";
 await scenario(
   {
     planner: { on: { Pia: true }, roles: { Pia: { role: "worker", craft: ["gearcrafting"] } } }, // its lane: a gearcrafting level
-    characters: [{ name: "Pia", level: 28, x: 4, y: 1, gearcrafting_level: 30 }],
+    characters: [{ name: "Pia", level: 28, x: 4, y: 1, gearcrafting_level: 30, bag_slot: "satchel" }], // task 044: a bag (the bag need is check-wears')
     bank: {
       skull_staff: 1, slime_shield: 1, piggy_helmet: 1, piggy_armor: 1, piggy_pants: 1, steel_boots: 1, skull_ring: 1, steel_ring: 1, ruby_amulet: 1,
       skull_wand: 1, snakeskin_armor: 1, lizard_skin_legs_armor: 1, ring_of_chance: 2, emerald_amulet: 1,

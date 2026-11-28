@@ -50,7 +50,7 @@ function worldOf(o: { stages?: Stage[]; market?: World["market"]; current?: Worl
   return {
     ...lx, current: o.current ?? {}, ...(o.market ? { market: o.market } : {}), ...(o.stages ? { stages: o.stages } : {}),
     blocked: { ...lx.blocked, ...Object.fromEntries(["First", "Fifth"].map((n) => [`src:cyclops_eye@${n}`, { until: lx.now + 864e5, why: "check" }])), ...o.blocked },
-    characters: lx.characters.map((c) => ({ ...c, ...o.patch?.[c.name] }) as Character),
+    characters: lx.characters.map((c) => ({ ...c, bag_slot: "satchel", ...o.patch?.[c.name] }) as Character), // task 044: a bag each (the bag need is check-wears')
     config: { ...DEFAULTS, ...lx.config, on: { ...DEFAULTS.on, ...lx.config.on }, roles: ROLES_038 } as World["config"],
   };
 }

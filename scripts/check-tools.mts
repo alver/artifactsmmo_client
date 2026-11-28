@@ -41,7 +41,7 @@ function worldOf(achievements: AccountAchievement[], bank: Record<string, number
   return {
     ...fixture, achievements, current: {}, blocked: {}, bags: {}, bankSlots: undefined, nextExpansion: undefined, favors: undefined,
     bank: Object.entries(bank).map(([code, quantity]) => ({ code, quantity })),
-    characters: fixture.characters.map((c) => ({ ...c, ...patch[c.name] }) as Character),
+    characters: fixture.characters.map((c) => ({ ...c, bag_slot: "satchel", ...patch[c.name] }) as Character), // task 044: a bag each (the bag need is check-wears')
     config: { ...fixture.config, roles, on: Object.fromEntries(ALL.map((n) => [n, true])) } as unknown as World["config"],
   };
 }
@@ -134,7 +134,7 @@ const MATS = { steel_bar: 7, pig_skin: 3, spider_leg: 3, astralyte_crystal: 2 };
   bank.set("ogre_skin", 2).set("astralyte_crystal", 2);
   const w: World = {
     ...live, bank: [...bank].map(([code, quantity]) => ({ code, quantity })), bags: {}, current: {}, blocked: {}, favors: undefined, bankSlots: undefined, nextExpansion: undefined,
-    characters: live.characters.map((c) => ({ ...c, ...({ Third: { fishing_level: 20 }, Fourth: { weapon_slot: "steel_pickaxe" }, Second: { weapon_slot: "steel_axe" } } as Record<string, object>)[c.name] }) as Character),
+    characters: live.characters.map((c) => ({ ...c, bag_slot: "satchel", ...({ Third: { fishing_level: 20 }, Fourth: { weapon_slot: "steel_pickaxe" }, Second: { weapon_slot: "steel_axe" } } as Record<string, object>)[c.name] }) as Character),
     // task 030: the payback ranks a tool inside one tier — GEAR_FIRST off (on, a tool's leaf is tier (1b): check-gear-first)
     config: { ...live.config, roles: ROLES, on: Object.fromEntries(ALL.map((n) => [n, true])), gearFirst: "off" } as unknown as World["config"],
   };

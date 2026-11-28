@@ -47,7 +47,7 @@ function worldOf(achievements: AccountAchievement[], bank: Record<string, number
   return {
     ...fixture, achievements, current: {}, blocked: {}, bags: {}, bankSlots: undefined, nextExpansion: undefined, favors: undefined,
     bank: Object.entries({ ...Object.fromEntries(fixture.bank.map((b) => [b.code, b.quantity])), ...bank }).filter(([, q]) => q > 0).map(([code, quantity]) => ({ code, quantity })),
-    characters: fixture.characters.map((c) => ({ ...c, ...patch[c.name] }) as Character),
+    characters: fixture.characters.map((c) => ({ ...c, bag_slot: "satchel", ...patch[c.name] }) as Character), // task 044: a bag each (the bag need is check-wears')
     config: { ...fixture.config, roles: ROLES, on: Object.fromEntries(ALL.map((n) => [n, !off.includes(n)])) } as unknown as World["config"],
   };
 }

@@ -17,7 +17,7 @@
 // Pure module: catalog lookups only — no signals, no API.
 
 import { item, tileAt } from "../catalog";
-import { MIN_WIN, bestInSlot, canEquip, killSeconds, lossSeconds, winSeconds } from "./bis";
+import { MIN_WIN, bestInSlot, canEquip, fightSig, killSeconds, lossSeconds, winSeconds } from "./bis";
 import { brewablePotions } from "./consumables";
 import { potionPriceOf } from "./xp";
 import { GEAR_SLOTS, SLOTS_FOR_TYPE, slotCode, slotQuantity } from "../types/api";
@@ -78,8 +78,9 @@ export function ownedQtyOf(ch: Character, bank: BankItem[]): Map<string, number>
   return q;
 }
 
-/** Best owned bag by inventory_space; ties keep the worn one. Never "" while a bag is worn. */
-function bestBag(ch: Character, qty: Map<string, number>): string {
+/** Best owned bag by inventory_space; ties keep the worn one. Never "" while a bag is worn. Task 044 (A.1): every set's bag —
+ *  the planner's kill step's too (planner/wears.ts kitOf, on its pool). */
+export function bestBag(ch: Character, qty: Map<string, number>): string {
   const worn = slotCode(ch, "bag");
   const wornIt = worn ? item(worn) : undefined;
   let best = worn;
@@ -98,35 +99,41 @@ function bestBag(ch: Character, qty: Map<string, number>): string {
 }
 
 /**
- * Overlay the pinned artifacts onto a job set: each owned pinned code gets an
- * artifact slot — the one already wearing it wins, then an empty slot, then
- * the last non-pinned slot (evicting that plan pick). Mutates `desired`.
+ * Task 044 (B.2): the artifact slots chosen by the job, all three named ("" strips). The pinned ones first (owned, wearable),
+ * then `first` (a fight set's combat artifacts), then by the job: a fight — wisdom, then prospecting (the pearl before the doll,
+ * which does nothing there); a gather — drops, a cooldown cut as 100 PP a 10% (task 2026-11: the doll), the cut first on a tie;
+ * a craft — wisdom and the cut. An artifact worth nothing to the job stays only where it is worn (no swap for nothing). Distinct
+ * (the game's 485); a chosen code worn keeps its slot, the others fill the rest in order — so a worn pinned one is never
+ * displaced (nextGearAction drops a slot whose pinned artifact a set would replace). It replaces the pin overlay, which wrote a
+ * worn pinned code over the job's pick in its slot (a second copy: novice_guide twice in the executor's fight sets).
  */
-function pinArtifacts(ch: Character, qty: Map<string, number>, desired: Partial<Record<GearSlot, string>>): void {
-  for (const code of PINNED_ARTIFACTS) {
-    if ((qty.get(code) ?? 0) <= 0) continue; // not owned yet
-    const it = item(code);
-    if (!it || !canEquip(ch, it)) continue; // e.g. novice_guide needs level ≥ 10 (496 otherwise)
-    const wornSlot = ARTIFACT_GROUP.find((g) => slotCode(ch, g) === code);
-    if (wornSlot) {
-      desired[wornSlot] = code;
-      continue;
-    }
-    if (ARTIFACT_GROUP.some((g) => desired[g] === code)) continue; // the plan already picked it
-    const slot =
-      ARTIFACT_GROUP.find((g) => !desired[g]) ??
-      [...ARTIFACT_GROUP].reverse().find((g) => !PINNED_ARTIFACTS.has(desired[g] ?? "")) ??
-      ARTIFACT_GROUP[ARTIFACT_GROUP.length - 1];
-    desired[slot] = code;
-  }
+export function artifactsFor(ch: Character, qty: Map<string, number>, kind: "fight" | "gather" | "craft", toolEffect = "", first: string[] = []): Partial<Record<GearSlot, string>> {
+  const worn = new Set(ARTIFACT_GROUP.map((g) => slotCode(ch, g)).filter(Boolean));
+  const score = (it: Item): number => {
+    const w = effectValue(it, "wisdom"), p = effectValue(it, "prospecting"), fast = toolEffect ? -effectValue(it, toolEffect) : 0;
+    return kind === "fight" ? w * 1e3 + p : kind === "gather" ? (p + 10 * fast) * 1e6 + w : w + fast;
+  };
+  const cands = [...qty.keys()].filter((c) => (qty.get(c) ?? 0) > 0).map((c) => item(c)).filter((it): it is Item => !!it && it.type === "artifact" && canEquip(ch, it));
+  const rank = (it: Item): number => (PINNED_ARTIFACTS.has(it.code) ? 0 : first.includes(it.code) ? 1 : score(it) > 0 ? 2 : worn.has(it.code) ? 3 : 4);
+  const fast = (it: Item): number => (toolEffect ? -effectValue(it, toolEffect) : 0);
+  const chosen = cands.filter((it) => rank(it) < 4)
+    .sort((a, b) => rank(a) - rank(b) || score(b) - score(a) || fast(b) - fast(a) || b.level - a.level || Number(worn.has(b.code)) - Number(worn.has(a.code)) || a.code.localeCompare(b.code))
+    .slice(0, ARTIFACT_GROUP.length).map((it) => it.code);
+  const out: Partial<Record<GearSlot, string>> = {};
+  for (const g of ARTIFACT_GROUP) if (chosen.includes(slotCode(ch, g))) out[g] = slotCode(ch, g);
+  const rest = chosen.filter((c) => !Object.values(out).includes(c));
+  for (const g of ARTIFACT_GROUP) if (out[g] === undefined) out[g] = rest.shift() ?? "";
+  return out;
 }
 
-/** A BIS recommendation as a full desired slot map: utilities included ("" strips), pins + bag rule applied. */
+/** A BIS recommendation as a full desired slot map: utilities included ("" strips), the artifacts by the fight (task 044) +
+ *  the bag rule applied. */
 export function jobSetFromRecommendation(ch: Character, bank: BankItem[], rec: GearRecommendation): Partial<Record<GearSlot, string>> {
   const out: Partial<Record<GearSlot, string>> = {};
   const qty = ownedQtyOf(ch, bank);
   for (const g of GEAR_SLOTS) out[g] = rec.slots[g] ?? "";
-  pinArtifacts(ch, qty, out);
+  // the solve's combat artifacts stay first (its verdict counts them); its others are the fight's order's to choose
+  Object.assign(out, artifactsFor(ch, qty, "fight", "", ARTIFACT_GROUP.map((g) => rec.slots[g] ?? "").filter((c) => c && fightSig([c]))));
   out.bag = bestBag(ch, qty);
   return out;
 }
@@ -266,28 +273,22 @@ export function jobGear(ch: Character, bank: BankItem[], job: GearJob, planned?:
   const take = (code: string): void => {
     remaining.set(code, (remaining.get(code) ?? 0) - 1);
   };
-  // The game refuses a second copy of the SAME artifact (485 "This item is
-  // already equipped") — rings may pair up, artifacts must stay distinct even
-  // when several copies are owned (the fight solver's chooseGroup already
-  // enforces this; the argmax here must too).
-  const usedArtifacts = new Set<string>();
+  // The artifacts (distinct: the game's 485) are artifactsFor's, below.
   const pick = (g: GearSlot): string => {
     const worn = slotCode(ch, g);
-    const artifact = g.startsWith("artifact");
     // Score, then best-in-class (item level), then worn, then code — same tie
     // order as the fight evaluator.
     const top = (bySlot.get(g) ?? [])
-      .filter((c) => (remaining.get(c.code) ?? 0) > 0 && !(artifact && usedArtifacts.has(c.code)))
+      .filter((c) => (remaining.get(c.code) ?? 0) > 0)
       .sort((a, b) => b.s - a.s || (item(b.code)?.level ?? 0) - (item(a.code)?.level ?? 0) || (b.code === worn ? 1 : 0) - (a.code === worn ? 1 : 0) || a.code.localeCompare(b.code))[0];
     if (!top) return "";
     take(top.code);
-    if (artifact) usedArtifacts.add(top.code);
     return top.code;
   };
 
   const desired: Partial<Record<GearSlot, string>> = {};
   for (const g of MANAGED_SLOTS) {
-    if (g === "bag") continue;
+    if (g === "bag" || ARTIFACT_GROUP.includes(g)) continue;
     if (g === "weapon" && tool) {
       desired.weapon = tool;
       take(tool);
@@ -295,7 +296,7 @@ export function jobGear(ch: Character, bank: BankItem[], job: GearJob, planned?:
     }
     desired[g] = pick(g);
   }
-  pinArtifacts(ch, qty, desired);
+  Object.assign(desired, artifactsFor(ch, qty, job.kind === "gather" ? "gather" : "craft", toolEffect)); // task 044 (B.2): the doll
   desired.bag = bestBag(ch, qty);
   return desired;
 }

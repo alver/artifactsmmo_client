@@ -41,7 +41,8 @@ await loadAtlas();
 type W = Record<string, any>;
 const worldOf = async (file: string): Promise<W> => {
   const fx = JSON.parse(await readFile(file, "utf8"));
-  return { ...fx.world, config: { ...DEFAULTS, ...fx.world.config, on: { ...DEFAULTS.on, ...fx.world.config.on }, roles: ROLES_038, market: DEFAULTS.market } };
+  // task 044: a bag each — the bag need (check-wears) is not what this check tests
+  return { ...fx.world, characters: fx.world.characters.map((c: W) => ({ ...c, bag_slot: "satchel" })), config: { ...DEFAULTS, ...fx.world.config, on: { ...DEFAULTS.on, ...fx.world.config.on }, roles: ROLES_038, market: DEFAULTS.market } };
 };
 const W26 = await worldOf("scripts/fixtures/world-2026-11-26.json"), W27 = await worldOf("scripts/fixtures/world-2026-11-27.json");
 const NAMES: string[] = W26.characters.map((c: { name: string }) => c.name);

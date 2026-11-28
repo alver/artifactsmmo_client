@@ -15,6 +15,8 @@
 //       is (a)'s and (b)'s: from iron to steel H1 is 0.875 × H0, so G + H1 ≤ 0.85 × H0 could never hold). One need a lane.
 //       Task 027d (Alex): it ranks by its payback — the bundle's points × the share of the lane's hours it saves ÷ the hours
 //       to make it, `points × (H0 − H1) ÷ H0 ÷ G`, fit when G fits the calendar.
+//   (e) task 044 (Alex, 11-28: a satchel for all): a bag for each character that is on and has none, beyond the bank's bags —
+//       the cheapest chain to a bag it may wear, no work and no points (decide.ts takes it beside the fighters' food, by its key).
 // Task 027: (a) and (b) are the fighters' (roles.ts fights: a character with no role too) — a worker has no combat road
 // and takes no kill objective. The same in consumables.ts consumableNeeds.
 // Candidates: pieces with a recipe the character can equip now (a piece its pool already holds is simply not new),
@@ -43,7 +45,7 @@
 
 import { catalog, item, itemName, monster as monsterOf } from "../../catalog";
 import { canEquip } from "../bis";
-import { ownedQtyOf } from "../jobgear";
+import { jobGear, ownedQtyOf } from "../jobgear";
 import { CRAFT_SEC, fightSec, fightXp } from "../xp";
 import { atlas } from "../../catalog/atlas";
 import { GATHER_LANES, NEED_RATIO } from "./config";
@@ -316,8 +318,11 @@ export function gearNeeds(world: World, name = ""): { needs: Need[]; rejected: R
     for (const lane of holders[ch.name] ?? []) {
       if (!GATHER_LANES.includes(lane) || !c.tools.length) continue;
       const cut0 = gatherCut(ch, world, lane);
+      // task 044: the set's cut is the held tool's and the rest's (the altar doll's, since artifactsFor keeps it) — a tool is judged
+      // against the tool it replaces
+      const held = toolCut(jobGear(ch, poolBank(world, ch.name), { kind: "gather", skill: lane })?.weapon, lane), rest = cut0 - held;
       // Alex (027c): the lowest-level tool that improves on the one held and pays; the next tier is judged once that one is held
-      const tools = c.tools.map((code) => ({ code, cut: toolCut(code, lane) })).filter((x) => x.cut > cut0).sort((a, b) => item(a.code)!.level - item(b.code)!.level || b.cut - a.cut || (a.code < b.code ? -1 : 1));
+      const tools = c.tools.map((code) => ({ code, cut: toolCut(code, lane) })).filter((x) => x.cut > held).sort((a, b) => item(a.code)!.level - item(b.code)!.level || b.cut - a.cut || (a.code < b.code ? -1 : 1));
       if (!tools.length) continue;
       const L = levelOf(ch, lane);
       const objs = targetsOf(world).filter((t) => t.work.kind === "gather" && t.achievement && !t.filler && catalog().resources.get(t.work.resource)?.skill === lane && t.gates.every((g) => (g.kind === "level" && g.lane === lane) || met(g, ch, world)));
@@ -327,7 +332,7 @@ export function gearNeeds(world: World, name = ""): { needs: Need[]; rejected: R
       if (!(H0 > 0)) continue;
       let pick: { tool: (typeof tools)[number]; H1: number; mk: ReturnType<typeof makeHours> } | undefined;
       for (const tool of tools) {
-        const H1 = H0 * ((1 - tool.cut) / (1 - cut0)); // shortcut: the whole work's hours scale with the gather cooldown
+        const H1 = H0 * ((1 - Math.min(0.9, rest + tool.cut)) / (1 - cut0)); // shortcut: the whole work's hours scale with the gather cooldown
         const mk = makeHours(new Map([[tool.code, 1]]), ch, world);
         if (mk.G <= H0 - H1) { pick = { tool, H1, mk }; break; }
       }
@@ -403,6 +408,17 @@ export function gearNeeds(world: World, name = ""): { needs: Need[]; rejected: R
         }
       }
     }
+  }
+  // (e) task 044 (A.2; Alex, 11-28: a satchel for all): a bag for each character that is on and wears or carries none, beyond
+  // the bags the bank holds (the first by name take those) — the bag with the cheapest chain it may wear (a recipe and a crafter:
+  // the satchel), one copy. No work behind it and no points: decide.ts takes it with the fighters' food after the scored ones.
+  const bags = [...catalog().items.values()].filter((it) => it.type === "bag" && it.craft && crafterOf(it.craft.skill, world));
+  let spare = world.bank.reduce((t, b) => t + (item(b.code)?.type === "bag" ? Math.floor(b.quantity + 1e-9) : 0), 0);
+  for (const ch of world.characters) {
+    if (!isOn(ch.name, world) || slotCode(ch, "bag") || (ch.inventory ?? []).some((s) => s.quantity > 0 && item(s.code)?.type === "bag") || spare-- > 0) continue;
+    const best = bags.filter((it) => canEquip(ch, it)).map((it) => ({ code: it.code, mk: makeHours(new Map([[it.code, 1]]), ch, world) }))
+      .filter((x) => Number.isFinite(x.mk.G)).sort((a, b) => a.mk.G - b.mk.G || (a.code < b.code ? -1 : 1))[0];
+    if (best) needs.push({ for: ch.name, work: "a bag", key: `bag:${ch.name}`, pieces: new Map([[best.code, 1]]), H0: 0, H1: 0, G: best.mk.G, parts: best.mk.parts, points: 0, fit: 0, any: 0, hours: best.mk.G, offered: best.mk.offered });
   }
   const out = { needs, rejected };
   byName.set(name, out);

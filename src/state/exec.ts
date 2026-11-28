@@ -314,7 +314,7 @@ export function fightSetFor(name: string, ch: Character, monster: string, take?:
   let desired: FightSet["desired"];
   if (own) {
     const rec = ownedFightRec(ch, bank, monster, minWin);
-    desired = rec && jobSetFromRecommendation(ch, bankItems.value, rec);
+    desired = rec && jobSetFromRecommendation(ch, bank, rec); // task 044: its bag and pearl from what the bank may give it too
   } else desired = jobGear(ch, bankItems.value, { kind: "fight", monster }, take);
   const mon = monsterOf(monster);
   const fighter = desired && mon ? fighterForGear(ch, Object.values(desired).filter((c): c is string => !!c)) : undefined;

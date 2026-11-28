@@ -55,7 +55,8 @@ export async function whysOf(tree: string, hours: number, onStep?: (w: string, s
   for (const c of w21.characters) see("11-21 unarmed", decide(c.name, w21));
   // task 029: the fixture of 11-21 with no open achievement — no road, no training a need: the fighters' XP pick, a worker's
   // craft ahead
-  const w0 = { ...w21, bank: f21.bank, achievements: [], characters: f21.characters };
+  // task 044: a bag each — this World shows the craft ahead, not the bag need (check-wears); the trees before 044 read no bag here
+  const w0 = { ...w21, bank: f21.bank, achievements: [], characters: f21.characters.map((c: any) => ({ ...c, bag_slot: "satchel" })) };
   for (const c of w0.characters) see("11-21 no achievement", decide(c.name, w0));
   return out;
 }

@@ -30,7 +30,7 @@ await loadAtlas();
 
 const fx = JSON.parse(await readFile("scripts/fixtures/world-2026-11-26.json", "utf8")) as { world: World };
 const config = { ...DEFAULTS, ...fx.world.config, on: { ...DEFAULTS.on, ...fx.world.config.on }, roles: ROLES_038, market: DEFAULTS.market } as World["config"];
-const w0: World = { ...fx.world, config };
+const w0: World = { ...fx.world, config, characters: fx.world.characters.map((c) => ({ ...c, bag_slot: "satchel" })) }; // task 044: a bag each (the bag need is check-wears')
 const NAMES = w0.characters.map((c) => c.name);
 const WORKERS = ["Second", "Third", "Fourth"], FIGHTERS = ["First", "Fifth"];
 const trades = (price: number, n = 11): MarketRef => ({ price, n, from: "trades" });

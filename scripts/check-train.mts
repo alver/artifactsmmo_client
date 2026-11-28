@@ -38,7 +38,7 @@ function worldOf(patch: Patch = {}, bank?: Record<string, number>, config: Parti
   return {
     ...w25, current: {}, blocked: {}, bags: {}, bankSlots: undefined, nextExpansion: undefined, favors: undefined,
     bank: bank ? Object.entries(bank).map(([code, quantity]) => ({ code, quantity })) : w25.bank,
-    characters: w25.characters.map((c) => ({ ...c, ...patch[c.name] }) as Character),
+    characters: w25.characters.map((c) => ({ ...c, bag_slot: "satchel", ...patch[c.name] }) as Character), // task 044: a bag each (the bag need is check-wears')
     config: { ...w25.config, roles: ROLES_038, on: { First: true, Second: true, Third: true, Fourth: true, Fifth: true }, ...config } as World["config"],
   };
 }

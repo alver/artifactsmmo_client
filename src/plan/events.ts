@@ -27,11 +27,13 @@ const canWear = (ch: Character, code: string): boolean => {
   return !!it && canEquip(ch, it);
 };
 
-/** Event-merchant buys in priority order, as copies the fleet should own. Backpacks are no longer
- *  bought (report 005, decision 2): the gold is kept for boat and forest fares. */
-const WISHLIST: { code: string; want: (fleet: Character[]) => number }[] = [
+/** Event-merchant buys in priority order, as copies the fleet should own (`workers`: the planner's workers that are on). */
+const WISHLIST: { code: string; want: (fleet: Character[], workers: Character[]) => number }[] = [
   // Artifacts are distinct per wearer: one each, kept worn by PINNED_ARTIFACTS.
   { code: "lost_world_map", want: (f) => f.filter((c) => canWear(c, "lost_world_map")).length },
+  // Task 044 (A.3; Alex, 11-28: the backpacks for the crafters first, the fighters do without for now): one a worker, none for
+  // a fighter (report 005's "no backpacks" ends here); a fighter's pool leaves a banked one to the workers (planner/wears.ts)
+  { code: "backpack", want: (_, w) => w.filter((c) => canWear(c, "backpack")).length },
 ];
 
 /** Copies of `code` the account owns: bank + every bag + every worn slot. */
@@ -57,9 +59,10 @@ export interface EventOrder {
  * the gold waits for that one. undefined = nothing to trade.
  * Task 041 (A): `sell` — stage.json's list (a code → the count the bank keeps) replaces SELL_FLOORS and "no recipe uses
  * it"; without one, today's rule. `keep` — a gear code a running step wears or a solve of today picks (bank.ts soldKept).
- * One bagful (`bag`) a visit, the most gold first; under MIN_SALE of sales and no purchase, no order.
+ * One bagful (`bag`) a visit, the most gold first; under MIN_SALE of sales and no purchase, no order. Task 044: `workers` — the
+ * planner's workers that are on, a backpack wished for each.
  */
-export function merchantOrder(npc: string, bank: BankItem[], bankGold: number, fleet: Character[], sell?: Record<string, number>, keep: (code: string) => boolean = () => false, bag = Infinity): Omit<EventOrder, "character"> | undefined {
+export function merchantOrder(npc: string, bank: BankItem[], bankGold: number, fleet: Character[], sell?: Record<string, number>, keep: (code: string) => boolean = () => false, bag = Infinity, workers: Character[] = []): Omit<EventOrder, "character"> | undefined {
   const shop = npcOf(npc)?.items ?? [];
   const items: QueueItemInput[] = [];
   const text: string[] = [];
@@ -83,7 +86,7 @@ export function merchantOrder(npc: string, bank: BankItem[], bankGold: number, f
   for (const w of WISHLIST) {
     const price = shop.find((o) => o.code === w.code && o.currency === "gold")?.buy_price;
     if (!price) continue;
-    const missing = w.want(fleet) - owned(w.code, bank, fleet);
+    const missing = w.want(fleet, workers) - owned(w.code, bank, fleet);
     if (missing <= 0) continue;
     const n = Math.min(missing, Math.floor(Math.max(0, budget) / price));
     if (n > 0) {

@@ -53,7 +53,7 @@ function worldOf(o: { bank?: Record<string, number>; config?: Partial<World["con
   return {
     ...fx, current: o.current ?? {}, blocked: o.blocked ?? {},
     bank: [...fx.bank, ...Object.entries(o.bank ?? {}).map(([code, quantity]) => ({ code, quantity }))],
-    characters: fx.characters.map((c) => ({ ...c, ...o.patch?.[c.name] }) as Character),
+    characters: fx.characters.map((c) => ({ ...c, bag_slot: "satchel", ...o.patch?.[c.name] }) as Character), // task 044: a bag each (the bag need is check-wears')
     config: { ...DEFAULTS, ...fx.config, on: { ...DEFAULTS.on, ...fx.config.on }, roles: ROLES_038, ...o.config } as World["config"],
   };
 }
