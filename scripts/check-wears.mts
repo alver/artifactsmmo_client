@@ -27,6 +27,7 @@ import { jobGear, jobSetFromRecommendation, ownedFightRec } from "../src/plan/jo
 import { merchantOrder } from "../src/plan/events";
 import type { Character } from "../src/types/api";
 import type { Step, World } from "../src/plan/planner/types";
+import { toolsMade } from "./tools-made.mts"; // task 046: the open tools made — what this check tests is not the tool rule
 setDataReader(async (name) => JSON.parse(await readFile(`public/data/${name}.json`, "utf8")));
 await loadCatalog();
 await loadAtlas();
@@ -35,7 +36,7 @@ const wears: Record<string, any> = await import("../src/plan/planner/wears").cat
 
 const fx = (JSON.parse(await readFile("scripts/fixtures/world-2026-11-28-1404.json", "utf8")) as { world: World }).world;
 const ALL = ["First", "Second", "Third", "Fourth", "Fifth"];
-const worldOf = (o: { bank?: Record<string, number>; patch?: Record<string, Partial<Character>>; blocked?: World["blocked"] } = {}): World => ({
+const worldOf = (o: { bank?: Record<string, number>; patch?: Record<string, Partial<Character>>; blocked?: World["blocked"] } = {}): World => toolsMade({
   ...fx, current: {}, costs: {}, bags: undefined, market: undefined, blocked: o.blocked ?? {},
   bank: [...fx.bank.filter((b) => !(o.bank && b.code in o.bank)), ...Object.entries(o.bank ?? {}).filter(([, q]) => q > 0).map(([code, quantity]) => ({ code, quantity }))],
   characters: fx.characters.map((c) => ({ ...c, ...o.patch?.[c.name] }) as Character),

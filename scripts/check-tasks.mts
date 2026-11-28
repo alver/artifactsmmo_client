@@ -16,6 +16,7 @@ import { setDataReader } from "../src/catalog/load";
 import { catalog, monster } from "../src/catalog";
 import { loadCatalog } from "../src/catalog";
 import { rank } from "../src/plan/planner/decide";
+import { COIN_FLOOR } from "../src/plan/planner/config";
 import { itemsOf } from "../src/plan/planner/compile";
 import { advance, forward } from "../src/plan/planner/forward";
 import { gearNeeds } from "../src/plan/planner/gear";
@@ -99,9 +100,9 @@ const cases: [string, boolean, string][] = [];
 
 // ── coins ────────────────────────────────────────────────────────────────────
 // Fourth's Steel Pickaxe (mining 29, a mining road to 40 and its objectives open) lacks one of its 2 Astralyte Crystals, 12
-// coins at the Tasks Trader; the bank's coins stand at the floor (50)
+// coins at the Tasks Trader; the bank's coins stand at the floor (COIN_FLOOR: 5 since task 046, 50 before)
 const ROAD = [FARMER, made("made_up_gold", 5, "gathering", "gold_ore", 100), made("made_up_iron", 5, "gathering", "iron_ore", 300), made("made_up_mithril", 5, "gathering", "mithril_ore", 200)];
-const MATS = { steel_bar: 7, pig_skin: 3, spider_leg: 3, astralyte_crystal: 1, tasks_coin: 50 };
+const MATS = { steel_bar: 7, pig_skin: 3, spider_leg: 3, astralyte_crystal: 1, tasks_coin: COIN_FLOOR };
 {
   const w = worldOf(ROAD, MATS, { First: task("chicken", 10, 50), Fifth: task("chicken", 10, 50) });
   const s = coinStep(w, "First");
@@ -111,7 +112,7 @@ const MATS = { steel_bar: 7, pig_skin: 3, spider_leg: 3, astralyte_crystal: 1, t
 {
   const w = worldOf(ROAD, MATS, { First: task("chicken", 45, 50), Fifth: task("chicken", 45, 50) });
   const s = coinStep(w, "First"), a = s && advance(w, s);
-  cases.push(["…the step that finishes the task turns it in: its coins in the bank", !!a && s!.visit?.at === "end" && coins(a) === 50 + coinsOf("chicken"), `First: ${s ? said(s) : "none"}; coins after ${a ? coins(a) : "—"}`]);
+  cases.push(["…the step that finishes the task turns it in: its coins in the bank", !!a && s!.visit?.at === "end" && coins(a) === COIN_FLOOR + coinsOf("chicken"), `First: ${s ? said(s) : "none"}; coins after ${a ? coins(a) : "—"}`]);
   // the road on: the coins come in (the floor and the crystal's 12), the crystal is bought, the pickaxe is made — task 027e: a
   // tool's coins are a fighter's fifth tier (after its XP pick), so the fighters play it at the level cap
   const order: string[] = [];
@@ -119,7 +120,7 @@ const MATS = { steel_bar: 7, pig_skin: 3, spider_leg: 3, astralyte_crystal: 1, t
   let atBuy = -1;
   forward(cap, cap.now + 36 * 3.6e6, (x, st) => { order.push(st.target); if (st.target === "mat:astralyte_crystal" && atBuy < 0) atBuy = coins(x); });
   const firstCoin = order.indexOf("src:tasks_coin"), buy = order.indexOf("mat:astralyte_crystal"), make = order.indexOf("gear:steel_pickaxe");
-  cases.push(["…the piece bought and made after the coins", firstCoin >= 0 && buy > firstCoin && atBuy >= 62 && make > buy, `steps: src:tasks_coin ×${order.filter((k) => k === "src:tasks_coin").length} (first #${firstCoin}), mat:astralyte_crystal #${buy} with ${atBuy} coins in the bank, gear:steel_pickaxe #${make}`]);
+  cases.push(["…the piece bought and made after the coins", firstCoin >= 0 && buy > firstCoin && atBuy >= COIN_FLOOR + 12 && make > buy, `steps: src:tasks_coin ×${order.filter((k) => k === "src:tasks_coin").length} (first #${firstCoin}), mat:astralyte_crystal #${buy} with ${atBuy} coins in the bank, gear:steel_pickaxe #${make}`]);
 }
 {
   const w = worldOf(ROAD, MATS, {}, ["First", "Fifth"]);
@@ -135,7 +136,7 @@ const MATS = { steel_bar: 7, pig_skin: 3, spider_leg: 3, astralyte_crystal: 1, t
   const bad = [...catalog().tasks.values()].filter((t) => t.type === "monsters" && !!monster(t.code) && !admitted(ch, w0, t.code)).sort((a, b) => a.level - b.level)[0];
   const w = worldOf(ROAD, MATS, { First: task(bad?.code ?? "chicken", 0, 100) });
   const s = coinStep(w, "First"), a = s && advance(w, s), f = a && chOf(a, "First");
-  cases.push(["not admitted → cancelled, the fee from the bank", !!bad && s?.visit?.cancel === bad.code && !!a && coins(a) === 49 && f!.task !== bad.code, `First holds ${bad?.code ?? "nothing it is not admitted to"}: ${s ? said(s) : "none"}; coins after ${a ? coins(a) : "—"}, holds ${f ? taskText(f) : "—"}`]);
+  cases.push(["not admitted → cancelled, the fee from the bank", !!bad && s?.visit?.cancel === bad.code && !!a && coins(a) === COIN_FLOOR - 1 && f!.task !== bad.code, `First holds ${bad?.code ?? "nothing it is not admitted to"}: ${s ? said(s) : "none"}; coins after ${a ? coins(a) : "—"}, holds ${f ? taskText(f) : "—"}`]);
 }
 {
   const long = worldOf(ROAD, MATS, { First: task("chicken", 0, 20000) });

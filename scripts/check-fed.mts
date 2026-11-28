@@ -23,6 +23,7 @@ import { roleOf } from "../src/plan/planner/roles";
 import * as C from "../src/plan/planner/consumables";
 import type { Character } from "../src/types/api";
 import type { Step, World } from "../src/plan/planner/types";
+import { toolsMade } from "./tools-made.mts"; // task 046: the open tools made — what this check tests is not the tool rule
 // 038's roles (Second a worker): what this check tests is not Second's role (task 039b made it a fighter)
 const ROLES_038 = { ...DEFAULTS.roles, Second: { role: "worker", craft: ["weaponcrafting"], gather: ["woodcutting"] } } as World["config"]["roles"];
 setDataReader(async (name) => JSON.parse(await readFile(`public/data/${name}.json`, "utf8")));
@@ -35,12 +36,12 @@ const FOODS = [...catalog().items.values()].filter((i) => i.type === "consumable
 const RAW = new Set(FOODS.flatMap((i) => (i.craft?.items ?? []).map((g) => g.code)));
 const FOOD = new Set(FOODS.map((i) => i.code));
 function worldOf(o: { bank?: Record<string, number>; patch?: Record<string, Partial<Character>>; blocked?: World["blocked"]; current?: World["current"]; live?: boolean; off?: string[] } = {}): World {
-  return {
+  return toolsMade({
     ...fx, current: o.current ?? {}, blocked: o.blocked ?? {}, costs: {}, bags: undefined,
     bank: [...fx.bank.filter((b) => o.live || (!FOOD.has(b.code) && !RAW.has(b.code))), ...Object.entries(o.bank ?? {}).map(([code, quantity]) => ({ code, quantity }))],
     characters: fx.characters.map((c) => ({ ...c, bag_slot: "satchel", ...o.patch?.[c.name] }) as Character), // task 044: a bag each (the bag need is check-wears')
     config: { ...DEFAULTS, ...fx.config, on: Object.fromEntries(ALL.map((n) => [n, !o.off?.includes(n)])), roles: ROLES_038 } as World["config"],
-  };
+  });
 }
 const ch = (w: World, n: string): Character => w.characters.find((c) => c.name === n)!;
 const mon = (s: Step | undefined): string | undefined => (s?.work.kind === "kill" ? s.work.monster : undefined);

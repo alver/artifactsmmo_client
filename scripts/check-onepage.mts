@@ -1,6 +1,6 @@
 // Task 028 (D.1): the data of the one page.
-//   A.1 the reason in parts — every step's why on the fixture Worlds is 045's to the letter (scripts/whys.mts against
-//       scripts/fixtures/whys-045.json — task 045: a craft's walks once a bagful, the party's potions out of a fight alone; 044 held whys-044.json — a satchel for each character with no bag, the altar doll's gather cut counted
+//   A.1 the reason in parts — every step's why on the fixture Worlds is 046's to the letter (scripts/whys.mts against
+//       scripts/fixtures/whys-046.json — task 046: a lane holder's tool first (rule `tool`), COIN_FLOOR 5; 045 held whys-045.json — a craft's walks once a bagful, the party's potions out of a fight alone; 044 held whys-044.json — a satchel for each character with no bag, the altar doll's gather cut counted
 //       (the pin overlay had dropped it); 038 held whys-038.json — a fighter's kill priced with the food it is sent with, the fighters' food
 //       split by their burns, the kitchen's ask; 036 held whys-036.json, a training's kill at a worker's seconds (five chains'
 //       hours; its stage code reads no stage on these Worlds: the whys of cc1a3a9 with B's train.ts and market.ts alone are
@@ -58,11 +58,11 @@ const runs = Promise.all([cold(), cold()]);
 // ── A.1 ──
 const steps: { w: string; step: any }[] = [];
 const whys = await whysOf(".", 12, (w, step) => steps.push({ w, step }));
-const gold = JSON.parse(await readFile("scripts/fixtures/whys-045.json", "utf8")) as typeof whys;
+const gold = JSON.parse(await readFile("scripts/fixtures/whys-046.json", "utf8")) as typeof whys;
 const differ = whys.map((x, i) => (JSON.stringify(x) === JSON.stringify(gold[i]) ? -1 : i)).filter((i) => i >= 0);
-ok("A.1 every why is 045's to the letter", whys.length === gold.length && !differ.length, `${whys.length} whys, ${gold.length} recorded; differ: ${differ.slice(0, 3).map((i) => `${whys[i]?.key}: ${whys[i]?.why.slice(0, 80)}`).join(" | ")}`);
+ok("A.1 every why is 046's to the letter", whys.length === gold.length && !differ.length, `${whys.length} whys, ${gold.length} recorded; differ: ${differ.slice(0, 3).map((i) => `${whys[i]?.key}: ${whys[i]?.why.slice(0, 80)}`).join(" | ")}`);
 const HEAD: [RegExp, string][] = [[/^fighter: the XP pick/, "xp-pick"], [/^fighter, first/, "first"], [/^fighter, forging/, "forging"], [/^fighter, a need's kill/, "need-kill"], [/^fighter, a training's kill/, "train-kill"], [/^fighter, (no fight admitted|at the level cap)/, "free"],
-  [/^worker, a batch from the bank/, "train"], [/^worker, the stock first/, "cook"], [/^worker, the fighters' food/, "fed"], [/^worker, a bag/, "fed"], [/^worker, the day's offerings/, "fed"], [/^worker, the kitchen to/, "craft-ahead"], [/^worker, a need \(consumables or a tool\)/, "need-cons"], [/^worker, a need/, "need"], [/^worker, done within/, "short"], [/^worker, craft to/, "craft-ahead"], [/^worker: fallback/, "fallback"], [/^worker: /, "today"], [/^tidy:/, "tidy"], [/^fallback/, "fallback"]];
+  [/^worker, a batch from the bank/, "train"], [/^worker, the stock first/, "cook"], [/^worker, the fighters' food/, "fed"], [/^worker, a bag/, "fed"], [/^worker, the day's offerings/, "fed"], [/^worker, the kitchen to/, "craft-ahead"], [/^worker, a tool/, "tool"], [/^worker, a need \(consumables\)/, "need-cons"], [/^worker, a need/, "need"], [/^worker, done within/, "short"], [/^worker, craft to/, "craft-ahead"], [/^worker: fallback/, "fallback"], [/^worker: /, "today"], [/^tidy:/, "tidy"], [/^fallback/, "fallback"]];
 const wrong = steps.filter(({ step }) => {
   const want = HEAD.find(([re]) => re.test(step.why))?.[1];
   return !step.reason || (want ? step.reason.rule !== want : !["today", "first"].includes(step.reason.rule));
@@ -98,13 +98,14 @@ ok("A.2 two cold runs give the same lines", r1 === r2 && lines.length > 3, `${li
   setDataReader(async (name) => JSON.parse(await readFile(`public/data/${name}.json`, "utf8")));
   await loadCatalog();
   const live = JSON.parse(await readFile("scripts/fixtures/world-2026-11-25.json", "utf8")).world;
-  // the World of 11-25 with Second's weaponcrafting 15: the tools ask 20, the Steel Axe's Ogre Eyes are short (task 032b: none in
+  // the World of 11-25 with Second's weaponcrafting 15: the tools ask 20 (task 046: the gold ones, which save the most there, 30),
+  // the Steel Axe's Ogre Eyes are short (task 032b: none in
   // the bank — with a boss a source of its drops the fighters' sets moved, and the bank's eyes reached the axe)
   const w = { ...live, bank: live.bank.filter((b: { code: string }) => b.code !== "ogre_eye"), characters: live.characters.map((c: any) => (c.name === "Second" ? { ...c, weaponcrafting_level: 15 } : c)) };
   const rows = needsOf(w);
   const lv = rows.find((r) => r.craft && r.craft.level < r.craft.asked);
   const mat = rows.find((r) => r.short.some((x) => x.source === "kill" && x.who.length > 0 && x.qty > 0));
-  ok("A.3 a need that waits for a craft level: the skill, the crafter, its level against the one asked", !!lv && lv.craft!.crafter === "Second" && lv.craft!.level === 15 && lv.craft!.asked === 20, JSON.stringify(rows.map((r) => [r.key, r.craft])));
+  ok("A.3 a need that waits for a craft level: the skill, the crafter, its level against the one asked", !!lv && lv.craft!.crafter === "Second" && lv.craft!.level === 15 && lv.craft!.asked >= 20, JSON.stringify(rows.map((r) => [r.key, r.craft])));
   ok("A.3 a need that waits for a material: its source and who may do it", !!mat && /^gear:/.test(mat.key), JSON.stringify(rows.map((r) => [r.key, r.short])));
   ok("A.3 each row says what, for whom, what it gives; the ones nobody works on first", rows.length > 0 && rows.every((r) => r.code && r.for.length && /H0 .* h, with it .* to make/.test(r.gives))
     && rows.every((r, i) => !i || !rows[i - 1].workers.length || r.workers.length > 0), JSON.stringify(rows.map((r) => [r.key, r.workers])));

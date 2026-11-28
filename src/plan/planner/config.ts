@@ -103,8 +103,9 @@ export const DEFAULTS: PlannerConfig = {
   market: { day: MARKET_DAY_GOLD, piece: MARKET_PIECE_GOLD },
 };
 
-/** Task 017, settled point 11: the tasks coins the bank keeps (a task's cancel fee needs one; a guess). */
-export const COIN_FLOOR = 50;
+/** Task 017, settled point 11: the tasks coins the bank keeps (a task's cancel fee needs one). Task 046 (C): 5 — a cancel a
+ *  character (50 was a guess, and kept the steel tools waiting for coins since 11-25). */
+export const COIN_FLOOR = 5;
 /** Task 017: the tasks coins a task pays — the mean of public/data/tasks.json's 85 tasks (2 to 5 each). */
 export const COINS_PER_TASK = 3.69;
 

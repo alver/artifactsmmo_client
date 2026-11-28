@@ -14,7 +14,8 @@
 //       objectives — a tool for its one holder, needed when it pays for itself over that work: G ≤ H0 − H1 (NEED_RATIO
 //       is (a)'s and (b)'s: from iron to steel H1 is 0.875 × H0, so G + H1 ≤ 0.85 × H0 could never hold). One need a lane.
 //       Task 027d (Alex): it ranks by its payback — the bundle's points × the share of the lane's hours it saves ÷ the hours
-//       to make it, `points × (H0 − H1) ÷ H0 ÷ G`, fit when G fits the calendar.
+//       to make it, `points × (H0 − H1) ÷ H0 ÷ G`, fit when G fits the calendar. Task 046 (A.1): of the tools that pay, the
+//       one that saves the most after its cost, the largest (H0 − H1) − G (027c's "the lowest level first" ended).
 //   (e) task 044 (Alex, 11-28: a satchel for all): a bag for each character that is on and has none, beyond the bank's bags —
 //       the cheapest chain to a bag it may wear, no work and no points (decide.ts takes it beside the fighters' food, by its key).
 // Task 027: (a) and (b) are the fighters' (roles.ts fights: a character with no role too) — a worker has no combat road
@@ -321,8 +322,10 @@ export function gearNeeds(world: World, name = ""): { needs: Need[]; rejected: R
       // task 044: the set's cut is the held tool's and the rest's (the altar doll's, since artifactsFor keeps it) — a tool is judged
       // against the tool it replaces
       const held = toolCut(jobGear(ch, poolBank(world, ch.name), { kind: "gather", skill: lane })?.weapon, lane), rest = cut0 - held;
-      // Alex (027c): the lowest-level tool that improves on the one held and pays; the next tier is judged once that one is held
-      const tools = c.tools.map((code) => ({ code, cut: toolCut(code, lane) })).filter((x) => x.cut > held).sort((a, b) => item(a.code)!.level - item(b.code)!.level || b.cut - a.cut || (a.code < b.code ? -1 : 1));
+      // task 046 (A.1; Alex: the tool that saves most, made first): of the tools that improve on the one held and pay, the one
+      // that saves the most hours after its own cost, (H0 − H1) − G; ties to the larger cut, then the code (027c's "the lowest
+      // level first" ends: a crafter's level road is in G)
+      const tools = c.tools.map((code) => ({ code, cut: toolCut(code, lane) })).filter((x) => x.cut > held).sort((a, b) => b.cut - a.cut || (a.code < b.code ? -1 : 1));
       if (!tools.length) continue;
       const L = levelOf(ch, lane);
       const objs = targetsOf(world).filter((t) => t.work.kind === "gather" && t.achievement && !t.filler && catalog().resources.get(t.work.resource)?.skill === lane && t.gates.every((g) => (g.kind === "level" && g.lane === lane) || met(g, ch, world)));
@@ -334,7 +337,7 @@ export function gearNeeds(world: World, name = ""): { needs: Need[]; rejected: R
       for (const tool of tools) {
         const H1 = H0 * ((1 - Math.min(0.9, rest + tool.cut)) / (1 - cut0)); // shortcut: the whole work's hours scale with the gather cooldown
         const mk = makeHours(new Map([[tool.code, 1]]), ch, world);
-        if (mk.G <= H0 - H1) { pick = { tool, H1, mk }; break; }
+        if (mk.G <= H0 - H1 && (!pick || H0 - H1 - mk.G > H0 - pick.H1 - pick.mk.G)) pick = { tool, H1, mk }; // strict: a tie keeps the larger cut
       }
       if (!pick) continue;
       const { tool, H1, mk } = pick, pieces = new Map([[tool.code, 1]]);

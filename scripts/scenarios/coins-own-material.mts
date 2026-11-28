@@ -1,8 +1,8 @@
 // Task 017, settled points 11 and 12: tasks coins are spent on an objective's own material. Cat (the gearcrafter) has an
 // open objective, one satchel (cowhide 5, feather 2, a jasper crystal); the bank holds the leather and the feathers but no
-// crystal, which only the Tasks Trader sells (8 tasks coins; its tile is open: tasks_farmer is done), and 58 coins — 8 above
-// the floor of 50. The supply step withdraws the 8 coins, buys the crystal at (5, 11), banks it, the craft follows; the
-// purchase is a `spend` record. Then a second satchel is asked for: 50 coins left, none above the floor — no purchase, and
+// crystal, which only the Tasks Trader sells (8 tasks coins; its tile is open: tasks_farmer is done), and 13 coins — 8 above
+// the floor of 5 (task 046; 58 above 50 before). The supply step withdraws the 8 coins, buys the crystal at (5, 11), banks it, the craft follows; the
+// purchase is a `spend` record. Then a second satchel is asked for: 5 coins left, none above the floor — no purchase, and
 // the objective waits with the honest reason (waitingOf: "tasks coins: 0 of 8").
 import { achievement, scenario } from "../harness/index.mts";
 import { worldOf } from "../../src/state/planner";
@@ -15,7 +15,7 @@ await scenario(
   {
     planner: { on: { Cat: true }, roles: { Cat: { craft: ["gearcrafting"] } } },
     characters: [{ name: "Cat", level: 10, gearcrafting_level: 5, x: 4, y: 1 }], // on the bank
-    bank: { cowhide: 10, feather: 4, tasks_coin: 58 },
+    bank: { cowhide: 10, feather: 4, tasks_coin: 13 },
     achievements: [farmer, achievement("made_up_satchel", 5, ["crafting", "satchel", 1])],
     limits: { actions: 300, minutes: 60 },
   },
@@ -27,7 +27,7 @@ await scenario(
     const buys = t.calls("npc/buy", "Cat");
     t.eq(buys.map((c) => c.body), [{ code: "jasper_crystal", quantity: 1 }], "one crystal bought at the Tasks Trader");
     t.ok(t.calls("crafting", "Cat").length === 1, "the satchel was crafted with it");
-    t.eq(t.bank("tasks_coin"), 50, "the bank keeps the floor");
+    t.eq(t.bank("tasks_coin"), 5, "the bank keeps the floor");
     const spent = t.journal("spend");
     t.eq(spent.map((r) => [r.who, r.what, r.code, r.q, r.item]), [["Cat", "coins", "tasks_coin", 8, "jasper_crystal"]], "the purchase is a spend record");
     t.ok(String(spent[0]?.for).startsWith("pl:mat:jasper_crystal@Cat#"), `for the supply step: ${spent[0]?.for}`);

@@ -2,7 +2,7 @@
 // 11-21 — its five characters at their levels, the roles table of 027:
 //   1. a holder with an iron tool, the steel one craftable and its materials banked → the need holds and the crafter makes it
 //      (Second, a worker at weaponcrafting 20: its first tier, before its craft to 30); 1b. iron held, steel and gold both
-//      craftable → the steel one (Alex: the lowest-level tool that improves and pays);
+//      craftable → task 046 (A.1): the gold one, which saves the most after its cost (027c's "the lowest level" ended);
 //   2. the tool dearer than what it saves → no need;
 //   3. a fighter (no lane) → no tool;
 //   4. two workers pinned to one lane → one copy (and with no pins, an event lane's extra gatherers ask for none);
@@ -10,14 +10,25 @@
 //   1c. a worker hunts its own lane's tool's materials in a fight it is admitted to, not in one it is not (Alex);
 //   6. task 027d (Alex): a tool ranks by its payback — on the World of 11-24 (scripts/fixtures/world-2026-11-24.json) at
 //      fishing 20 with one Ogre Skin short, the skin's hunt is Third's first-tier pick over a fighter's need.
+//   Task 046 (Alex: the tool that saves most, made first; coins off the floor):
+//   7. weaponcrafting 30, the bank holding a Gold Pickaxe's bill, the steel one short of coins → the need is the gold one, for
+//      Fourth at combat 27 and mining 37 (no character-level gate), the weaponcrafter's next step crafts it (rule `tool`), and
+//      the holder's next mining step wears it; 8. the same at weaponcrafting 25 → the steel one (the gold one's G holds the
+//      level road); 9. on the live World of 21:07 UTC on 11-28 (scripts/fixtures/world-2026-11-28-2107.json): Second crafts
+//      the Gold Pickaxe, Third buys the Steel Fishing Rod's crystals before the fighters' food (rule `tool` before `fed`), and
+//      with a fighter's step resting on raw rat meat Third cooks first (`cook`); 10. 80 coins, 2 Astralyte Crystals asked → the
+//      purchase is planned and no src:tasks_coin step (at 29 too: COIN_FLOOR 5); at 5 coins none is spent.
 //   node --import tsx scripts/check-tools.mts
 // On 00151c3 (G + H1 ≤ 0.85 × H0 over the lane's next gate, the highest cut, a fighter forging a fighter's piece only) cases
 // 1, 1b, 1c and 4 fail (8 of 11; from iron to steel the ratio is 0.875), 2, 3 and 5 hold. On 9375a24 (027c: the bundle over
-// G + H1) case 6 fails.
+// G + H1) case 6 fails. On 4c9f3b6 (045) 8 of 22 fail: 1b's first, 1c (its
+// rule's label), 7's need and craft, 9's three (the cook case: no tool candidate there) and 10's 29 coins.
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
-import { loadCatalog } from "../src/catalog";
-import { rank } from "../src/plan/planner/decide";
+import { item, loadCatalog } from "../src/catalog";
+import { rank, WEAR_SLOTS } from "../src/plan/planner/decide";
+import { fightRec } from "../src/plan/planner/reach";
+import type { BankItem } from "../src/types/api";
 import { gearNeeds, gearPieces } from "../src/plan/planner/gear";
 import { admitted } from "../src/plan/planner/reach";
 import type { AccountAchievement, Character } from "../src/types/api";
@@ -71,8 +82,8 @@ const MATS = { steel_bar: 7, pig_skin: 3, spider_leg: 3, astralyte_crystal: 2 };
   const wcNeed = (held: string) => gearNeeds(worldOf(wood, { ...mats, [held]: 1 }, { Second: { woodcutting_level: 34, weaponcrafting_level: 30, weapon_slot: "" } }, roles)).needs.filter((x) => x.work.startsWith("woodcutting"));
   const say = (n: ReturnType<typeof wcNeed>) => n.map((x) => `${x.for}: ${[...x.pieces.keys()]}: ${x.work}: G ${x.G.toFixed(2)} h`).join("; ") || "no woodcutting tool need";
   const n = wcNeed("iron_axe"), g = wcNeed("steel_axe");
-  cases.push(["iron held, steel and gold both craftable (and paying) → the steel one", n.length === 1 && n[0].pieces.has("steel_axe"), say(n)]);
-  cases.push(["…and with the steel one held, the gold one", g.length === 1 && g[0].pieces.has("gold_axe"), say(g)]);
+  cases.push(["iron held, steel and gold both craftable (and paying) → the gold one (046, A.1: it saves the most after its cost)", n.length === 1 && n[0].pieces.has("gold_axe"), say(n)]);
+  cases.push(["…and with the steel one held, the gold one (046, A.2: replaced by the same rule)", g.length === 1 && g[0].pieces.has("gold_axe"), say(g)]);
 }
 
 // ── 1c. Alex: a worker hunts its own lane's tool's materials, in a fight it is admitted to ──────────────────────
@@ -83,7 +94,7 @@ const MATS = { steel_bar: 7, pig_skin: 3, spider_leg: 3, astralyte_crystal: 2 };
   const bank = { ...Object.fromEntries(fixture.bank.filter((b) => b.code !== "ogre_skin").map((b) => [b.code, b.quantity])), steel_bar: 7, green_cloth: 3, astralyte_crystal: 2 };
   const third = { fishing_level: 20, gearcrafting_level: 30 };
   const s = rank("Third", worldOf(fish, bank, { Third: third })).step;
-  cases.push(["a worker hunts the materials of its own lane's tool when it is admitted (a fighter is admitted too)", s.target === "src:ogre_skin" && s.work.kind === "kill" && s.why.startsWith("worker, a need"), `Third: ${said(s)}`]);
+  cases.push(["a worker hunts the materials of its own lane's tool when it is admitted (a fighter is admitted too)", s.target === "src:ogre_skin" && s.work.kind === "kill" && s.why.startsWith("worker, a tool"), `Third: ${said(s)}`]);
   const strip = Object.fromEntries(["weapon", "shield", "helmet", "body_armor", "leg_armor", "boots", "ring1", "ring2", "amulet", "rune"].map((g) => [`${g}_slot`, ""]));
   const w0 = worldOf(fish, { steel_bar: 7, green_cloth: 3, astralyte_crystal: 2 }, { Third: { ...third, ...strip } });
   const s0 = rank("Third", w0).step, rod = toolNeeds(w0, "steel_fishing_rod").some((x) => x.for === "Third"), adm = admitted(w0.characters.find((c) => c.name === "Third")!, w0, "ogre");
@@ -143,6 +154,54 @@ const MATS = { steel_bar: 7, pig_skin: 3, spider_leg: 3, astralyte_crystal: 2 };
   const other = all.filter((c) => c.need && c !== skin && c.step.parent !== skin?.step.parent).sort((a, b) => b.fit - a.fit || b.any - a.any)[0];
   const sc = (c: typeof skin) => (c ? `${c.target.key} fit ${c.fit.toExponential(2)} any ${c.any.toExponential(2)} (${c.step.why.slice(0, 110)})` : "none");
   cases.push(["fishing 20, an iron rod, one Ogre Skin short → the skin's hunt is the worker's first-tier pick (the rod ranked by its payback)", r.step.target === "src:ogre_skin", `Third: ${said(r.step)}; the skin: ${sc(skin)}; the best other need: ${sc(other)}`]);
+}
+
+// ── 7–10. task 046: the tool that saves most, tools first, coins off the floor ──────────────────────────────────
+{
+  const FARMER = fixture.achievements.find((a) => a.code === "tasks_farmer")!; // the Tasks Trader's gate: its crystals for coins
+  const ORE = [FARMER, made("made_up_gold", 5, "gathering", "gold_ore", 3000), made("made_up_iron", 5, "gathering", "iron_ore", 9000)];
+  const GOLD = { gold_bar: 7, dead_wood_plank: 2, magical_cure: 2, topaz: 1, demon_horn: 2 }; // one Gold Pickaxe
+  const STEEL = { steel_bar: 7, pig_skin: 3, spider_leg: 3 }; // one Steel Pickaxe but its 2 Astralyte Crystals (24 coins)
+  const roles = { ...ROLES, Second: { role: "worker", craft: ["weaponcrafting"], gather: ["woodcutting"] } }; // a worker at weaponcrafting 30 (task 043)
+  const at = (wc: number, bank: Record<string, number>) => worldOf(ORE, bank, { Second: { weaponcrafting_level: wc }, Fourth: { level: 27, mining_level: 37, jewelrycrafting_level: 30 } }, roles);
+  const mine = (w: World) => gearNeeds(w).needs.filter((x) => x.work.startsWith("mining"));
+  const say = (n: ReturnType<typeof mine>) => n.map((x) => `${x.for}: ${[...x.pieces.keys()]}: G ${x.G.toFixed(2)} h, H0 − H1 ${(x.H0 - x.H1).toFixed(1)} h`).join("; ") || "no mining tool need";
+  const w30 = at(30, { ...GOLD, ...STEEL }), n30 = mine(w30), s30 = rank("Second", w30).step;
+  cases.push(["7. weaponcrafting 30, a Gold Pickaxe's bill banked, the steel one short of coins → the gold one, for Fourth at combat 27 and mining 37", n30.length === 1 && n30[0].pieces.has("gold_pickaxe") && n30[0].for === "Fourth" && w30.characters.find((c) => c.name === "Fourth")!.level === 27, say(n30)]);
+  cases.push(["…the weaponcrafter's next step crafts it (rule tool)", s30.target === "gear:gold_pickaxe" && s30.reason?.rule === "tool", `Second: ${said(s30)}`]);
+  const f = rank("Fourth", at(30, { gold_pickaxe: 1, iron_pickaxe: 1 })).step;
+  cases.push(["…and the holder's next mining step wears it", f.work.kind === "gather" && f.wear?.weapon === "gold_pickaxe", `Fourth: ${said(f)}; wears ${f.wear?.weapon ?? "nothing"}`]);
+  const n25 = mine(at(25, { ...GOLD, ...STEEL }));
+  cases.push(["8. the same at weaponcrafting 25 → the steel one (the gold one's G holds the level road)", n25.length === 1 && n25[0].pieces.has("steel_pickaxe"), say(n25)]);
+
+  // 9. the live World of 21:07 UTC on 11-28: tools first, after the cook step
+  const live = (JSON.parse(await readFile("scripts/fixtures/world-2026-11-28-2107.json", "utf8")) as { world: World }).world;
+  const lw: World = { ...live, current: {} };
+  const sec = rank("Second", lw).step, thr = rank("Third", lw), fedC = [...thr.objectives, ...thr.levels, ...thr.supply].filter((c) => c.fed || c.staged);
+  cases.push(["9. the live World: Second's next step crafts the Gold Pickaxe the bank covers (rule tool)", sec.target === "gear:gold_pickaxe" && sec.reason?.rule === "tool", `Second: ${said(sec)}`]);
+  cases.push(["…Third takes the Steel Fishing Rod's crystals before the fighters' food (rule tool before fed)", thr.step.target === "mat:astralyte_crystal" && thr.step.reason?.rule === "tool" && fedC.length > 0, `Third: ${said(thr.step)}; ${fedC.length} fed candidates (${fedC.slice(0, 2).map((c) => c.target.key).join(", ")})`]);
+  // a fighter's step at the Owlbear that rests, the bank's cooked food gone and raw rat meat in it (the trout is a fishing
+  // objective's own material: never cooked) → the cook step first (check-kitchen's 3b)
+  const FOOD = (code: string): boolean => item(code)?.type === "consumable" && (item(code)?.effects ?? []).some((e) => e.code === "heal");
+  const bank: BankItem[] = [...live.bank.filter((b) => !FOOD(b.code) && !/^(trout|raw_|shrimp|gudgeon|bass|salmon|milk_bucket|egg|apple|mushroom)/.test(b.code)), { code: "raw_rat_meat", quantity: 151 }];
+  const cw0: World = { ...lw, bank };
+  const fifth = cw0.characters.find((c) => c.name === "Fifth")!, r = fightRec(fifth, cw0, "owlbear")!;
+  const wear = Object.fromEntries(WEAR_SLOTS.filter((g) => r.slots[g]).map((g) => [g, r.slots[g]!]));
+  const cw: World = { ...cw0, current: { Fifth: { key: "lvl:combat:36@Fifth#1", target: "lvl:combat:36", character: "Fifth", as: "level", work: { kind: "kill", monster: "owlbear" }, units: 70, hours: 1.5, score: 0, why: "rests", wear, fight: { p: 1, sec: 77 } } } };
+  const cs = rank("Third", cw), tl = [...cs.objectives, ...cs.levels, ...cs.supply].filter((c) => c.tool);
+  cases.push(["…and with a fighter's step resting on the bank's raw rat meat, the cook step first (rule cook)", cs.step.reason?.rule === "cook" && tl.length > 0, `Third: ${said(cs.step)}; ${tl.length} tool candidates (${tl.slice(0, 2).map((c) => c.target.key).join(", ")})`]);
+
+  // 10. coins off the floor: the Steel Pickaxe's 2 crystals asked
+  const coins = (q: number) => {
+    const w = at(30, { ...STEEL, tasks_coin: q });
+    const all = ALL.filter((x) => (roles as Record<string, { role?: string }>)[x]?.role === "worker").flatMap((x) => { const r = rank(x, w); return [r.step, ...[...r.objectives, ...r.levels, ...r.supply].map((c) => c.step)].map((st) => ({ x, st })); });
+    const buy = all.find(({ st }) => st.target === "mat:astralyte_crystal" && st.withdraw?.tasks_coin === 24), earn = all.find(({ st }) => st.target === "src:tasks_coin"), spent = all.filter(({ st }) => (st.withdraw?.tasks_coin ?? 0) > 0);
+    return { buy, earn, spent, say: `${q} coins: ${buy ? `${buy.x} buys (${said(buy.st)})` : "no purchase"}; ${earn ? `${earn.x}: ${said(earn.st)}` : "no src:tasks_coin step"}; ${spent.length} steps spend coins` };
+  };
+  const c80 = coins(80), c29 = coins(29), c5 = coins(5);
+  cases.push(["10. 80 coins, 2 Astralyte Crystals asked → the purchase is planned and no src:tasks_coin step", !!c80.buy && !c80.earn, c80.say]);
+  cases.push(["…at 29 coins too (COIN_FLOOR 5)", !!c29.buy && !c29.earn, c29.say]);
+  cases.push(["…and at 5 coins none is spent", !c5.spent.length, c5.say]);
 }
 
 let bad = 0;

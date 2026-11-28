@@ -1,0 +1,637 @@
+[
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#1",
+  "why": "fighter: the XP pick: combat 25 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 264 h to the gate at the pace before it); Spider at 1.21 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); task: cancels 222 of 386 gudgeon (items) for a coin, then takes a monsters task at the master first; wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:astralyte_crystal@Second#1",
+  "why": "worker, a tool: supply: Astralyte Crystal: 2.0 short for Steel Fishing Rod for Third (fishing 20 → 50 and 3 gathering objectives (tool: 99.8 h saved)) (+1 pts, chain ~653 h); 2 made now (0.0 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:red_cloth@Third#1",
+  "why": "worker, a tool: supply: Red Cloth: 8.0 actions short for Gold Axe for Second (woodcutting 35 → 50 and 3 gathering objectives (tool: 167.5 h saved)) (+1 pts, chain ~537 h); Death Knight: 68 combat XP a kill, 5% of the lane's best; 1 kills now (0.4 h) with 10 Minor Health Potion and 3 Cooked Trout from the bank; wins 100% of fights, 1596 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:topaz@Fourth#1",
+  "why": "worker, a tool: supply: Topaz: 1.0 short for Gold Pickaxe for Fourth (mining 35 → 50 and 2 gathering objectives (tool: 168.0 h saved)) (+1 pts, chain ~564 h); 1 made now (0.0 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@Fifth#1",
+  "why": "fighter: the XP pick: combat 25 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 244 h to the gate at the pace before it); Spider at 1.37 XP/s, 30 now (0.3 h) with 72 Cooked Trout from the bank; the bag caps it at 30 kills (2 Cooked Trout a kill, 74 is half of 148); task: cancels 0 of 120 spruce_wood (items) for a coin, then takes a monsters task at the master first; wins 100% of fights, 34 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "gear:steel_fishing_rod@Second#1",
+  "why": "worker, a tool: supply: gear: Steel Fishing Rod ×1 for Third (fishing 20 → 50 and 3 gathering objectives (tool: 99.8 h saved)) — the best: Third, fishing 20 → 50 and 3 gathering objectives (tool: 99.8 h saved): H0 699 h, with it 599 h + 0.0 h to make; +1 pts behind it; 1 now"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:jasper_crystal@Fourth#1",
+  "why": "worker, a bag: supply: Jasper Crystal: 5.0 short for Satchel for First (a bag) (+0 pts, chain ~0.0 h); 3 made now (0.0 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:dead_wood_plank@Second#1",
+  "why": "worker, a tool: supply: Dead Wood Plank: 14 short for Lizard Skin Armor for First (closing_the_gate (demon)) (+4 pts, chain ~581 h); 14 made now (0.1 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:tasks_coin@Fourth#1",
+  "why": "worker, a bag: supply: coins: 13 short for Satchel for First (a bag) (+0 pts, chain ~0.0 h); cancels task 0 of 131 cooked_shrimp (items) for a coin (a fighter's items task), takes a monsters task at the master (0.0 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:tasks_coin@Fourth#2",
+  "why": "worker, a bag: supply: coins: 14 short for Satchel for First (a bag) (+0 pts, chain ~0.0 h); task: 0 of 225 Chicken, 225 kills now, turned in at the master (0.3 h); wins 100% of fights, 5 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:dead_wood_plank@Second#2",
+  "why": "worker, a tool: supply: Dead Wood Plank: 5.0 short for Lizard Skin Armor for Fifth (closing_the_gate (demon)) (+4 pts, chain ~607 h); 5 made now (0.1 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:iron_ore@Second#1",
+  "why": "worker, a tool: supply: Iron Ore: 546 actions short for jewelrycrafting 23 → 24 (Steel Ring ×12) (+3 pts, chain ~6.7 h); Iron Rocks: 0 mining XP a gather; 176 gathers now (1.5 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@Fifth#2",
+  "why": "fighter: the XP pick: combat 25 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 244 h to the gate at the pace before it); Spider at 1.37 XP/s, 30 now (0.3 h) with 72 Cooked Trout from the bank; the bag caps it at 30 kills (2 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 34 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#2",
+  "why": "fighter: the XP pick: combat 25 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 264 h to the gate at the pace before it); Spider at 1.21 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:iron_ore@Fourth#1",
+  "why": "worker, a tool: supply: Iron Ore: 370 actions short for jewelrycrafting 23 → 24 (Steel Ring ×12) (+3 pts, chain ~6.7 h); Iron Rocks: 0 mining XP a gather; 176 gathers now (1.5 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:tasks_coin@Third#1",
+  "why": "worker, a tool: supply: coins: 37 short for Steel Pickaxe for Fourth (mining 35 → 50 and 2 gathering objectives (tool: 84.0 h saved)) (+1 pts, chain ~577 h); cancels task 125 of 374 shrimp (items) for a coin (a fighter's items task), takes a monsters task at the master (0.0 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:tasks_coin@Third#2",
+  "why": "worker, a tool: supply: coins: 22 short for Steel Pickaxe for Fourth (mining 35 → 50 and 2 gathering objectives (tool: 84.0 h saved)) (+1 pts, chain ~577 h); task: 0 of 225 Flying Snake, 115 kills now (1.5 h); rests (the bank's food heals more than a fight loses); wins 100% of fights, 28 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#1",
+  "why": "fighter: the XP pick: combat 26 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 387 h to the gate at the pace before it); Vampire at 1.32 XP/s, 30 now (0.3 h) with 72 Cooked Trout from the bank; the bag caps it at 30 kills (2 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 42 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#3",
+  "why": "fighter: the XP pick: combat 25 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 314 h to the gate at the pace before it); Spider at 1.21 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#2",
+  "why": "fighter: the XP pick: combat 26 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 387 h to the gate at the pace before it); Vampire at 1.32 XP/s, 30 now (0.3 h) with 72 Cooked Trout from the bank; the bag caps it at 30 kills (2 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 42 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#4",
+  "why": "fighter: the XP pick: combat 25 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 314 h to the gate at the pace before it); Spider at 1.21 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#5",
+  "why": "fighter: the XP pick: combat 25 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 314 h to the gate at the pace before it); Spider at 1.21 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#3",
+  "why": "fighter: the XP pick: combat 26 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 387 h to the gate at the pace before it); Vampire at 1.32 XP/s, 30 now (0.3 h) with 72 Cooked Trout from the bank; the bag caps it at 30 kills (2 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 42 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#6",
+  "why": "fighter: the XP pick: combat 26 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 310 h to the gate at the pace before it); Rat at 0.97 XP/s, 30 now (0.5 h) with 72 Cooked Trout from the bank; the bag caps it at 30 kills (2 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 63 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#4",
+  "why": "fighter: the XP pick: combat 26 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 388 h to the gate at the pace before it); Vampire at 1.29 XP/s, 30 now (0.4 h) with 72 Cooked Trout from the bank; the bag caps it at 30 kills (2 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 42 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:tasks_coin@Second#1",
+  "why": "worker, a tool: supply: coins: 22 short for Steel Pickaxe for Fourth (mining 35 → 50 and 2 gathering objectives (tool: 84.0 h saved)) (+1 pts, chain ~577 h); task: 80 of 276 Yellow Slime, 196 kills now, turned in at the master (0.5 h); rests (the bank's food heals more than a fight loses); wins 100% of fights, 9 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:tasks_coin@Fourth#1",
+  "why": "worker, a tool: supply: coins: 19 short for Steel Pickaxe for Fourth (mining 35 → 50 and 2 gathering objectives (tool: 84.0 h saved)) (+1 pts, chain ~577 h); task: 0 of 225 Ogre, 30 kills now (0.9 h) with 72 Cooked Trout from the bank; the bag caps it at 30 kills (2 Cooked Trout a kill, 73 is half of 146); wins 100% of fights, 52 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:tasks_coin@Third#3",
+  "why": "worker, a tool: supply: coins: 19 short for Steel Pickaxe for Fourth (mining 35 → 50 and 2 gathering objectives (tool: 84.0 h saved)) (+1 pts, chain ~577 h); task: 115 of 225 Flying Snake, 110 kills now, turned in at the master (1.4 h); rests (the bank's food heals more than a fight loses); wins 100% of fights, 28 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#5",
+  "why": "fighter: the XP pick: combat 26 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 408 h to the gate at the pace before it); Vampire at 1.02 XP/s, 30 now (0.4 h) with 72 Cooked Trout from the bank; the bag caps it at 30 kills (2 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 42 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#7",
+  "why": "fighter: the XP pick: combat 26 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 364 h to the gate at the pace before it); Rat at 0.76 XP/s, 30 now (0.7 h) with 72 Cooked Trout from the bank; the bag caps it at 30 kills (2 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 63 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:tasks_coin@Second#2",
+  "why": "worker, a tool: supply: coins: 16 short for Steel Pickaxe for Fourth (mining 35 → 50 and 2 gathering objectives (tool: 84.0 h saved)) (+1 pts, chain ~576 h); task: 0 of 225 Yellow Slime, 225 kills now, turned in at the master (0.6 h); rests (the bank's food heals more than a fight loses); wins 100% of fights, 9 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#6",
+  "why": "fighter: the XP pick: combat 26 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 448 h to the gate at the pace before it); Vampire at 0.91 XP/s, 30 now (0.5 h) with 72 Cooked Trout from the bank; the bag caps it at 30 kills (2 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 42 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:tasks_coin@Second#3",
+  "why": "worker, a tool: supply: coins: 13 short for Steel Pickaxe for Fourth (mining 35 → 50 and 2 gathering objectives (tool: 84.0 h saved)) (+1 pts, chain ~574 h); task: 0 of 225 Pig, 75 kills now (1.5 h); rests (the bank's food heals more than a fight loses); wins 100% of fights, 51 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:tasks_coin@Fourth#2",
+  "why": "worker, a tool: supply: coins: 13 short for Steel Pickaxe for Fourth (mining 35 → 50 and 2 gathering objectives (tool: 84.0 h saved)) (+1 pts, chain ~574 h); task: 30 of 225 Ogre, 50 kills now (1.5 h) with 70 Cooked Trout from the bank; wins 98% of fights, 74 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#8",
+  "why": "fighter: the XP pick: combat 26 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 436 h to the gate at the pace before it); Pig at 0.66 XP/s, 127 now (1.5 h); rests (the bank's food heals more than a fight loses); wins 100% of fights, 42 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#7",
+  "why": "fighter: the XP pick: combat 26 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 478 h to the gate at the pace before it); Skeleton at 0.65 XP/s, 125 now (1.5 h); rests (the bank's food heals more than a fight loses); task: 0 of 225 Skeleton; wins 100% of fights, 43 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:cooked_chicken@Third#1",
+  "why": "worker, the stock first: supply: Cooked Chicken ×1080 from the bank's raw for First, Fifth: their fight steps rest or take too little food; 1080 made now (1.7 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:cowhide@Second#1",
+  "why": "worker, a bag: supply: Cowhide: 128 actions short for Satchel for First (a bag) (+0 pts, chain ~0.0 h); Cow: 0 combat XP a kill; 128 kills now (1.0 h); rests (the bank's food heals more than a fight loses); wins 100% of fights, 17 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#9",
+  "why": "fighter: the XP pick: combat 26 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 453 h to the gate at the pace before it); Pig at 0.66 XP/s, 127 now (1.5 h); rests (the bank's food heals more than a fight loses); wins 100% of fights, 42 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:iron_bar@Fourth#1",
+  "why": "worker, a need: supply: Iron Bar: 72 short for jewelrycrafting 23 → 24 (Fire Ring ×19) (+4 pts, chain ~3.5 h); 35 made now (0.2 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:jewelrycrafting:30@Fourth#1",
+  "why": "worker, a batch from the bank: level: jewelrycrafting 23 → 30 for the fighters' next tier (+4 pts behind it): Fire Ring ×7 (363 XP a run), a batch from the bank, 7 now (0.1 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:iron_ore@Fourth#1",
+  "why": "worker, a need: supply: Iron Ore: 368 actions short for jewelrycrafting 23 → 24 (Earth Ring ×12) (+4 pts, chain ~3.3 h); Iron Rocks: 0 mining XP a gather; 176 gathers now (1.5 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#8",
+  "why": "fighter: the XP pick: combat 26 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 457 h to the gate at the pace before it); Skeleton at 0.65 XP/s, 125 now (1.5 h); rests (the bank's food heals more than a fight loses); task: 125 of 225 Skeleton; wins 100% of fights, 43 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:tasks_coin@Third#1",
+  "why": "worker, a tool: supply: coins: 13 short for Steel Pickaxe for Fourth (mining 35 → 50 and 2 gathering objectives (tool: 84.0 h saved)) (+1 pts, chain ~573 h); task: 0 of 225 Red Slime, 225 kills now, turned in at the master (0.6 h); wins 100% of fights, 10 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:tasks_coin@Second#1",
+  "why": "worker, a tool: supply: coins: 10 short for Steel Pickaxe for Fourth (mining 35 → 50 and 2 gathering objectives (tool: 84.0 h saved)) (+1 pts, chain ~573 h); task: 75 of 225 Pig, 62 kills now (1.2 h) with 75 Cooked Chicken from the bank; the bag caps it at 62 kills (1 Cooked Chicken a kill, 75 is half of 150); wins 100% of fights, 43 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:tasks_coin@Third#2",
+  "why": "worker, a tool: supply: coins: 10 short for Steel Pickaxe for Fourth (mining 35 → 50 and 2 gathering objectives (tool: 84.0 h saved)) (+1 pts, chain ~571 h); cancels task 0 of 225 Cyclops for a coin (not admitted to Cyclops), takes a monsters task at the master (0.0 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:tasks_coin@Third#3",
+  "why": "worker, a tool: supply: coins: 11 short for Steel Pickaxe for Fourth (mining 35 → 50 and 2 gathering objectives (tool: 84.0 h saved)) (+1 pts, chain ~571 h); task: 0 of 225 Wolf, 172 kills now (1.5 h); rests (the bank's food heals more than a fight loses); wins 100% of fights, 31 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#10",
+  "why": "fighter: the XP pick: combat 26 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 317 h to the gate at the pace before it); Rat at 0.90 XP/s, 8 now (0.2 h) with 69 Cooked Chicken from the bank; the bag caps it at 8 kills (7.1 Cooked Chicken a kill, 74 is half of 148); wins 99% of fights, 57 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#11",
+  "why": "fighter: the XP pick: combat 26 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 325 h to the gate at the pace before it); Rat at 0.88 XP/s, 8 now (0.2 h) with 69 Cooked Chicken from the bank; the bag caps it at 8 kills (7.1 Cooked Chicken a kill, 74 is half of 148); wins 99% of fights, 57 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:astralyte_crystal@Fourth#1",
+  "why": "worker, a tool: supply: Astralyte Crystal: 2.0 short for Steel Pickaxe for Fourth (mining 35 → 50 and 2 gathering objectives (tool: 84.0 h saved)) (+1 pts, chain ~571 h); 1 made now (0.0 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:tasks_coin@Fourth#1",
+  "why": "worker, a tool: supply: coins: 11 short for Steel Pickaxe for Fourth (mining 35 → 50 and 2 gathering objectives (tool: 84.0 h saved)) (+1 pts, chain ~571 h); task: 80 of 225 Ogre, 9 kills now (0.3 h) with 67 Cooked Chicken from the bank; the bag caps it at 9 kills (6.14 Cooked Chicken a kill, 73 is half of 146); wins 98% of fights, 48 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#9",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 399 h to the gate at the pace before it); Vampire at 0.91 XP/s, 12 now (0.2 h) with 72 Cooked Chicken from the bank; the bag caps it at 12 kills (5 Cooked Chicken a kill, 74 is half of 148); task: turns in 225 of 225 Skeleton, then takes a monsters task at the master first; wins 100% of fights, 46 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#12",
+  "why": "fighter: the XP pick: combat 26 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 386 h to the gate at the pace before it); Skeleton at 0.63 XP/s, 30 now (0.4 h) with 72 Cooked Chicken from the bank; the bag caps it at 30 kills (2 Cooked Chicken a kill, 74 is half of 148); wins 100% of fights, 40 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@Fifth#1",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 298 h to the gate at the pace before it); Skeleton at 0.73 XP/s, 61 now (0.7 h) with 74 Cooked Chicken from the bank; the bag caps it at 61 kills (1 Cooked Chicken a kill, 74 is half of 148); wins 100% of fights, 40 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:tasks_coin@Fourth#2",
+  "why": "worker, a tool: supply: coins: 79 short for Steel Pickaxe for Fourth (mining 35 → 50 and 2 gathering objectives (tool: 84.0 h saved)) (+1 pts, chain ~569 h); task: 89 of 225 Ogre, 9 kills now (0.3 h) with 67 Cooked Chicken from the bank; the bag caps it at 9 kills (6.14 Cooked Chicken a kill, 73 is half of 146); wins 98% of fights, 48 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:tasks_coin@Second#2",
+  "why": "worker, a tool: supply: coins: 79 short for Steel Pickaxe for Fourth (mining 35 → 50 and 2 gathering objectives (tool: 84.0 h saved)) (+1 pts, chain ~569 h); task: 137 of 225 Pig, 62 kills now (1.2 h) with 75 Cooked Chicken from the bank; the bag caps it at 62 kills (1 Cooked Chicken a kill, 75 is half of 150); wins 100% of fights, 40 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#13",
+  "why": "fighter: the XP pick: combat 26 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 402 h to the gate at the pace before it); Skeleton at 0.60 XP/s, 30 now (0.4 h) with 72 Cooked Chicken from the bank; the bag caps it at 30 kills (2 Cooked Chicken a kill, 74 is half of 148); wins 100% of fights, 40 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:tasks_coin@Fourth#3",
+  "why": "worker, a tool: supply: coins: 79 short for Steel Pickaxe for Fourth (mining 35 → 50 and 2 gathering objectives (tool: 84.0 h saved)) (+1 pts, chain ~569 h); task: 98 of 225 Ogre, 9 kills now (0.3 h) with 67 Cooked Chicken from the bank; the bag caps it at 9 kills (6.14 Cooked Chicken a kill, 73 is half of 146); wins 98% of fights, 48 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#14",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 389 h to the gate at the pace before it); Pig at 0.73 XP/s, 61 now (0.7 h) with 74 Cooked Chicken from the bank; the bag caps it at 61 kills (1 Cooked Chicken a kill, 74 is half of 148); wins 100% of fights, 36 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:tasks_coin@Fourth#4",
+  "why": "worker, a tool: supply: coins: 23 short for Steel Pickaxe for Fourth (mining 35 → 50 and 2 gathering objectives (tool: 84.0 h saved)) (+1 pts, chain ~569 h); task: 107 of 225 Ogre, 12 kills now (0.4 h) with 72 Cooked Chicken from the bank; the bag caps it at 12 kills (5 Cooked Chicken a kill, 73 is half of 146); wins 100% of fights, 51 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#1",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 458 h to the gate at the pace before it); Skeleton at 0.71 XP/s, 61 now (0.7 h) with 74 Cooked Chicken from the bank; the bag caps it at 61 kills (1 Cooked Chicken a kill, 74 is half of 148); wins 100% of fights, 40 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:tasks_coin@Third#4",
+  "why": "worker, a tool: supply: coins: 55 short for Steel Pickaxe for Fourth (mining 35 → 50 and 2 gathering objectives (tool: 84.0 h saved)) (+1 pts, chain ~569 h); task: 172 of 225 Wolf, 53 kills now, turned in at the master (0.5 h); rests (the bank's food heals more than a fight loses); wins 100% of fights, 30 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:tasks_coin@Fourth#5",
+  "why": "worker, a tool: supply: coins: 51 short for Steel Pickaxe for Fourth (mining 35 → 50 and 2 gathering objectives (tool: 84.0 h saved)) (+1 pts, chain ~569 h); task: 119 of 225 Ogre, 12 kills now (0.4 h) with 72 Cooked Chicken from the bank; the bag caps it at 12 kills (5 Cooked Chicken a kill, 73 is half of 146); wins 100% of fights, 51 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#15",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 427 h to the gate at the pace before it); Pig at 0.70 XP/s, 135 now (1.5 h) with 52 Cooked Chicken from the bank; wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:cooked_chicken@Third#1",
+  "why": "worker, the stock first: supply: Cooked Chicken ×131 from the bank's raw for First: their fight steps rest or take too little food; 131 made now (0.2 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:tasks_coin@Fourth#6",
+  "why": "worker, a tool: supply: coins: 51 short for Steel Pickaxe for Fourth (mining 35 → 50 and 2 gathering objectives (tool: 84.0 h saved)) (+1 pts, chain ~567 h); task: 131 of 225 Ogre, 12 kills now (0.4 h) with 72 Cooked Chicken from the bank; the bag caps it at 12 kills (5 Cooked Chicken a kill, 73 is half of 146); wins 100% of fights, 51 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#2",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 502 h to the gate at the pace before it); Skeleton at 0.67 XP/s, 125 now (1.5 h) with 45 Cooked Chicken from the bank; wins 100% of fights, 43 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:tasks_coin@Second#3",
+  "why": "worker, a tool: supply: coins: 51 short for Steel Pickaxe for Fourth (mining 35 → 50 and 2 gathering objectives (tool: 84.0 h saved)) (+1 pts, chain ~567 h); task: 199 of 225 Pig, 26 kills now, turned in at the master (0.5 h) with 12 Cooked Chicken from the bank; wins 100% of fights, 46 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:cheese@Third#1",
+  "why": "worker, the stock first: supply: Cheese ×602 from the bank's raw for Fifth: their fight steps rest or take too little food; 602 made now (0.5 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:tasks_coin@Fourth#7",
+  "why": "worker, a tool: supply: coins: 47 short for Steel Pickaxe for Fourth (mining 35 → 50 and 2 gathering objectives (tool: 84.0 h saved)) (+1 pts, chain ~567 h); task: 143 of 225 Ogre, 12 kills now (0.4 h) with 72 Cooked Chicken from the bank; the bag caps it at 12 kills (5 Cooked Chicken a kill, 73 is half of 146); wins 100% of fights, 51 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:astralyte_crystal@Second#1",
+  "why": "worker, a tool: supply: Astralyte Crystal: 1.0 short for Steel Pickaxe for Fourth (mining 35 → 50 and 2 gathering objectives (tool: 84.0 h saved)) (+1 pts, chain ~566 h); 1 made now (0.0 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:cooked_gudgeon@Third#1",
+  "why": "worker, the stock first: supply: Cooked Gudgeon ×1080 from the bank's raw for First: their fight steps rest or take too little food; 1080 made now (1.7 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "gear:steel_pickaxe@Second#1",
+  "why": "worker, a tool: supply: gear: Steel Pickaxe ×1 for Fourth (mining 35 → 50 and 2 gathering objectives (tool: 84.0 h saved)) — the best: Fourth, mining 35 → 50 and 2 gathering objectives (tool: 84.0 h saved): H0 588 h, with it 504 h + 0.0 h to make; +1 pts behind it; 1 now"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:tasks_coin@Second#1",
+  "why": "worker, a bag: supply: coins: 31 short for Satchel for First (a bag) (+0 pts, chain ~0.0 h); task: 0 of 225 Mushmush, 164 kills now (1.5 h); rests (the bank's food heals more than a fight loses); wins 100% of fights, 33 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:tasks_coin@Fourth#8",
+  "why": "worker, a bag: supply: coins: 31 short for Satchel for First (a bag) (+0 pts, chain ~0.0 h); task: 155 of 225 Ogre, 20 kills now (0.6 h) with 72 Cheese from the bank; the bag caps it at 20 kills (3 Cheese a kill, 73 is half of 146); wins 100% of fights, 43 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:tasks_coin@Fourth#9",
+  "why": "worker, a bag: supply: coins: 31 short for Satchel for First (a bag) (+0 pts, chain ~0.0 h); task: 175 of 225 Ogre, 20 kills now (0.6 h) with 72 Cheese from the bank; the bag caps it at 20 kills (3 Cheese a kill, 73 is half of 146); wins 100% of fights, 43 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#16",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 319 h to the gate at the pace before it); Skeleton at 0.65 XP/s, 61 now (0.8 h) with 2 Minor Health Potion and 74 Cheese from the bank; the bag caps it at 61 kills (1 Cheese a kill, 74 is half of 148); wins 100% of fights, 45 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#3",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 381 h to the gate at the pace before it); Skeleton at 0.82 XP/s, 61 now (0.6 h) with 74 Cheese from the bank; the bag caps it at 61 kills (1 Cheese a kill, 74 is half of 148); wins 100% of fights, 34 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:tasks_coin@Fourth#10",
+  "why": "worker, a bag: supply: coins: 31 short for Satchel for First (a bag) (+0 pts, chain ~0.0 h); task: 195 of 225 Ogre, 20 kills now (0.6 h) with 72 Cheese from the bank; the bag caps it at 20 kills (3 Cheese a kill, 73 is half of 146); wins 100% of fights, 43 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#17",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 348 h to the gate at the pace before it); Skeleton at 0.65 XP/s, 61 now (0.8 h) with 2 Minor Health Potion and 74 Cheese from the bank; the bag caps it at 61 kills (1 Cheese a kill, 74 is half of 148); wins 100% of fights, 45 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#4",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 426 h to the gate at the pace before it); Skeleton at 0.76 XP/s, 61 now (0.6 h) with 74 Cheese from the bank; the bag caps it at 61 kills (1 Cheese a kill, 74 is half of 148); wins 100% of fights, 34 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:tasks_coin@Second#2",
+  "why": "worker, a bag: supply: coins: 23 short for Satchel for First (a bag) (+0 pts, chain ~0.0 h); task: 164 of 225 Mushmush, 61 kills now, turned in at the master (0.6 h); rests (the bank's food heals more than a fight loses); wins 100% of fights, 33 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "gear:satchel@Third#1",
+  "why": "worker, a bag: supply: gear: Satchel ×5 for First (a bag), Second (a bag), Third (a bag), Fourth (a bag), Fifth (a bag) — the best: First, a bag: H0 0.0 h, with it 0.0 h + 0.0 h to make; +0 pts behind it; 5 now"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:gearcrafting:30@Third#1",
+  "why": "worker, a batch from the bank: level: gearcrafting 25 → 30 for the fighters' next tier (+3 pts behind it): Skeleton Armor ×6 (546 XP a run), a batch from the bank, 6 now (0.0 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:hard_leather@Third#1",
+  "why": "worker, a need: supply: Hard Leather: 15 short for Snakeskin Legs Armor for First (closing_the_gate (imp)) (+4 pts, chain ~220 h); 2 made now (0.0 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:snakeskin@Third#1",
+  "why": "worker, a need: supply: Snakeskin: 23 short for Steel Boots for First (closing_the_gate (imp)) (+4 pts, chain ~219 h); 18 made now (0.0 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:iron_bar@Third#1",
+  "why": "worker, a need: supply: Iron Bar: 37 short for jewelrycrafting 23 → 24 (Earth Ring ×12) (+4 pts, chain ~1.8 h); 17 made now (0.1 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:steel_bar@Third#1",
+  "why": "worker, a need: supply: Steel Bar: 125 short for Ring of Chance for First (closing_the_gate (imp)) (+4 pts, chain ~220 h); 2 made now (0.0 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:iron_ore@Fourth#1",
+  "why": "worker, a need: supply: Iron Ore: 573 actions short for Ring of Chance for First (closing_the_gate (imp)) (+4 pts, chain ~220 h); Iron Rocks: 0 mining XP a gather; 176 gathers now (1.5 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:iron_ore@Third#1",
+  "why": "worker, a need: supply: Iron Ore: 316 actions short for gearcrafting 25 → 26 (Steel Boots ×13) (+3 pts, chain ~1.4 h); Iron Rocks: 0 mining XP a gather; 176 gathers now (1.5 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:iron_ore@Second#1",
+  "why": "worker, a need: supply: Iron Ore: 140 actions short for gearcrafting 25 → 26 (Steel Boots ×13) (+3 pts, chain ~1.4 h); Iron Rocks: 0 mining XP a gather; 140 gathers now (1.2 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#5",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 332 h to the gate at the pace before it); Vampire at 1.17 XP/s, 10 now (0.1 h) with 72 Cooked Gudgeon from the bank; the bag caps it at 10 kills (6 Cooked Gudgeon a kill, 74 is half of 148); wins 100% of fights, 42 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#18",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 277 h to the gate at the pace before it); Rat at 0.91 XP/s, 10 now (0.2 h) with 72 Cooked Gudgeon from the bank; the bag caps it at 10 kills (6 Cooked Gudgeon a kill, 74 is half of 148); wins 100% of fights, 63 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@Fifth#1",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 238 h to the gate at the pace before it); Vampire at 1.12 XP/s, 10 now (0.1 h) with 72 Cooked Gudgeon from the bank; the bag caps it at 10 kills (6 Cooked Gudgeon a kill, 74 is half of 148); wins 100% of fights, 42 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#19",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 292 h to the gate at the pace before it); Rat at 0.86 XP/s, 10 now (0.2 h) with 72 Cooked Gudgeon from the bank; the bag caps it at 10 kills (6 Cooked Gudgeon a kill, 74 is half of 148); wins 100% of fights, 63 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@Fifth#2",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 250 h to the gate at the pace before it); Vampire at 1.06 XP/s, 10 now (0.1 h) with 72 Cooked Gudgeon from the bank; the bag caps it at 10 kills (6 Cooked Gudgeon a kill, 74 is half of 148); wins 100% of fights, 42 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@Fifth#3",
+  "why": "fighter: the XP pick: combat 28 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 253 h to the gate at the pace before it); Vampire at 1.03 XP/s, 10 now (0.1 h) with 72 Cooked Gudgeon from the bank; the bag caps it at 10 kills (6 Cooked Gudgeon a kill, 74 is half of 148); wins 100% of fights, 42 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#20",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 317 h to the gate at the pace before it); Rat at 0.79 XP/s, 10 now (0.2 h) with 72 Cooked Gudgeon from the bank; the bag caps it at 10 kills (6 Cooked Gudgeon a kill, 74 is half of 148); wins 100% of fights, 63 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@Fifth#4",
+  "why": "fighter: the XP pick: combat 28 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 268 h to the gate at the pace before it); Vampire at 0.97 XP/s, 10 now (0.2 h) with 72 Cooked Gudgeon from the bank; the bag caps it at 10 kills (6 Cooked Gudgeon a kill, 74 is half of 148); wins 100% of fights, 42 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#21",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 337 h to the gate at the pace before it); Pig at 0.78 XP/s, 61 now (0.6 h) with 74 Cooked Gudgeon from the bank; the bag caps it at 61 kills (1 Cooked Gudgeon a kill, 74 is half of 148); wins 100% of fights, 36 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#1",
+  "why": "fighter: the XP pick: combat 28 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 348 h to the gate at the pace before it); Vampire at 1.00 XP/s, 10 now (0.2 h) with 72 Cooked Gudgeon from the bank; the bag caps it at 10 kills (6 Cooked Gudgeon a kill, 74 is half of 148); wins 100% of fights, 42 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#2",
+  "why": "fighter: the XP pick: combat 28 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 361 h to the gate at the pace before it); Vampire at 0.96 XP/s, 10 now (0.2 h) with 72 Cooked Gudgeon from the bank; the bag caps it at 10 kills (6 Cooked Gudgeon a kill, 74 is half of 148); wins 100% of fights, 42 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#3",
+  "why": "fighter: the XP pick: combat 28 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 376 h to the gate at the pace before it); Vampire at 0.92 XP/s, 10 now (0.2 h) with 72 Cooked Gudgeon from the bank; the bag caps it at 10 kills (6 Cooked Gudgeon a kill, 74 is half of 148); wins 100% of fights, 42 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:ruby@Second#1",
+  "why": "worker, a tool: supply: Ruby: 2.0 short for Ruby Amulet for Fifth (the_reaper (death_knight)) (+3 pts, chain ~84 h); 2 made now (0.0 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:iron_bar@Second#1",
+  "why": "worker, a need: supply: Iron Bar: 20 short for jewelrycrafting 23 → 24 (Earth Ring ×12) (+3 pts, chain ~0.6 h); 14 made now (0.1 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:iron_ore@Fourth#2",
+  "why": "worker, a need: supply: Iron Ore: 230 actions short for jewelrycrafting 23 → 24 (Earth Ring ×12) (+3 pts, chain ~0.3 h); Iron Rocks: 0 mining XP a gather; 176 gathers now (1.5 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#4",
+  "why": "fighter: the XP pick: combat 28 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 392 h to the gate at the pace before it); Vampire at 0.88 XP/s, 10 now (0.2 h) with 72 Cooked Gudgeon from the bank; the bag caps it at 10 kills (6 Cooked Gudgeon a kill, 74 is half of 148); wins 100% of fights, 42 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:iron_ore@Third#2",
+  "why": "worker, a need: supply: Iron Ore: 54 actions short for weaponcrafting 21 → 22 (Skull Staff ×17) (+3 pts, chain ~0.3 h); Iron Rocks: 0 mining XP a gather; 54 gathers now (0.5 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:iron_bar@Second#2",
+  "why": "worker, a need: supply: Iron Bar: 82 short for jewelrycrafting 23 → 24 (Earth Ring ×12) (+3 pts, chain ~0.1 h); 35 made now (0.2 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#22",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 397 h to the gate at the pace before it); Pig at 0.73 XP/s, 61 now (0.6 h) with 74 Cooked Gudgeon from the bank; the bag caps it at 61 kills (1 Cooked Gudgeon a kill, 74 is half of 148); wins 100% of fights, 36 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#5",
+  "why": "fighter: the XP pick: combat 28 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 409 h to the gate at the pace before it); Skeleton at 0.70 XP/s, 61 now (0.7 h) with 74 Cooked Gudgeon from the bank; the bag caps it at 61 kills (1 Cooked Gudgeon a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:steel_bar@Second#1",
+  "why": "worker, a need: supply: Steel Bar: 61 short for Piggy Helmet for Fifth (the_reaper (death_knight)) (+3 pts, chain ~84 h); 1 made now (0.0 h)"
+ },
+ {
+  "w": "11-24",
+  "key": "mat:astralyte_crystal@First#1",
+  "why": "supply: Astralyte Crystal: 12 short for Steel Pickaxe for First (mining 33 → 50 and 2 gathering objectives (tool: 86.7 h saved)) (+5 pts, chain ~1068 h); 11 made now (0.0 h)"
+ },
+ {
+  "w": "11-24",
+  "key": "mat:astralyte_crystal@Second#1",
+  "why": "supply: Astralyte Crystal: 12 short for Steel Pickaxe for First (mining 33 → 50 and 2 gathering objectives (tool: 86.7 h saved)) (+5 pts, chain ~1068 h); 11 made now (0.0 h)"
+ },
+ {
+  "w": "11-24",
+  "key": "mat:astralyte_crystal@Third#1",
+  "why": "supply: Astralyte Crystal: 12 short for Steel Pickaxe for First (mining 33 → 50 and 2 gathering objectives (tool: 86.7 h saved)) (+5 pts, chain ~1068 h); 11 made now (0.0 h)"
+ },
+ {
+  "w": "11-24",
+  "key": "mat:astralyte_crystal@Fourth#1",
+  "why": "supply: Astralyte Crystal: 12 short for Steel Pickaxe for First (mining 33 → 50 and 2 gathering objectives (tool: 86.7 h saved)) (+5 pts, chain ~1068 h); 11 made now (0.0 h)"
+ },
+ {
+  "w": "11-24",
+  "key": "mat:astralyte_crystal@Fifth#1",
+  "why": "supply: Astralyte Crystal: 12 short for Steel Pickaxe for First (mining 33 → 50 and 2 gathering objectives (tool: 86.7 h saved)) (+5 pts, chain ~1068 h); 11 made now (0.0 h)"
+ },
+ {
+  "w": "11-21 unarmed",
+  "key": "src:golden_egg@First#1",
+  "why": "fighter, no fight admitted: supply: Golden Egg: 2000 actions short for turning_treasures_to_gold (+2 pts, chain ~5.1 h); Chicken: 0 combat XP a kill; 119 kills now (1.5 h); rests (no food heals so little); wins 100% of fights, 45 s a win"
+ },
+ {
+  "w": "11-21 unarmed",
+  "key": "src:pig_skin@Second#1",
+  "why": "fighter, a need's kill: supply: Pig Skin: 152 actions short for Steel Gloves for Third (alchemy 34 → 50 and 3 gathering objectives (tool: 212.9 h saved)) (+1 pts, chain ~518 h); Pig: 26 combat XP a kill, 97% of the lane's best; 82 kills now (1.5 h); rests (no food in the bank, nor raw food to cook); wins 100% of fights, 65 s a win"
+ },
+ {
+  "w": "11-21 unarmed",
+  "key": "src:coal@Third#1",
+  "why": "worker, a tool: supply: Coal: 714 actions short for Steel Gloves for Third (alchemy 34 → 50 and 3 gathering objectives (tool: 212.9 h saved)) (+1 pts, chain ~518 h); Coal Rocks: 20 mining XP a gather; 178 gathers now (1.5 h)"
+ },
+ {
+  "w": "11-21 unarmed",
+  "key": "src:coal@Fourth#1",
+  "why": "worker, a tool: supply: Coal: 714 actions short for Steel Gloves for Third (alchemy 34 → 50 and 3 gathering objectives (tool: 212.9 h saved)) (+1 pts, chain ~518 h); Coal Rocks: 19 mining XP a gather, the lane's best; 178 gathers now (1.5 h)"
+ },
+ {
+  "w": "11-21 unarmed",
+  "key": "src:trout@Fifth#1",
+  "why": "fighter, no fight admitted: supply: Trout: 299 actions short for Cooked Trout ×299 more for the fighters (Second 67k HP over 3 h, the bank 0k; Cooked Trout 5.9 HP a worker-second) (+3 pts, chain ~3.2 h); Trout Spot: 21 fishing XP a gather; 167 gathers now (1.5 h)"
+ },
+ {
+  "w": "11-21 no achievement",
+  "key": "lvl:combat:24@First#1",
+  "why": "fighter: the XP pick: combat 23: Pig at 0.58 XP/s, 80 now (1.5 h) with 2 Minor Health Potion from the bank; rests (no food in the bank; raw for Cooked Beef waits for the cook); task: cancels 222 of 386 gudgeon (items) for a coin, then takes a monsters task at the master first; wins 100% of fights, 67 s a win"
+ },
+ {
+  "w": "11-21 no achievement",
+  "key": "lvl:weaponcrafting:30@Second#1",
+  "why": "worker, craft to 30: weaponcrafting 20 → 30: Battlestaff ×3 (596 XP a run), a batch from the bank, 3 now (0.0 h)"
+ },
+ {
+  "w": "11-21 no achievement",
+  "key": "lvl:gearcrafting:30@Third#1",
+  "why": "worker, craft to 30: gearcrafting 22 → 30: Skeleton Helmet ×8 (523 XP a run), a batch from the bank, 8 now (0.1 h)"
+ },
+ {
+  "w": "11-21 no achievement",
+  "key": "lvl:jewelrycrafting:30@Fourth#1",
+  "why": "worker, craft to 30: jewelrycrafting 20 → 30: Air & Water Amulet ×10 (195 XP a run), a batch from the bank, 10 now (0.1 h)"
+ },
+ {
+  "w": "11-21 no achievement",
+  "key": "lvl:combat:24@Fifth#1",
+  "why": "fighter: the XP pick: combat 23: Pig at 0.58 XP/s, 80 now (1.5 h) with 2 Minor Health Potion from the bank; rests (no food in the bank; raw for Cooked Beef waits for the cook); task: cancels 0 of 120 spruce_wood (items) for a coin, then takes a monsters task at the master first; wins 100% of fights, 67 s a win"
+ }
+]

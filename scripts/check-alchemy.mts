@@ -13,7 +13,9 @@
 //   5. no stages, and the fixture's stages (no alchemy): the five decisions are 09d425d's to the letter
 //      (scripts/fixtures/alchemy-none-042.json, recorded there with 038's roles); task 044: the record of 044's tree, everyone with
 //      a bag (scripts/fixtures/alchemy-none-044.json — 042's but for the steel rod's hours saved, the altar doll's cut counted);
-//      task 045: alchemy-none-045.json — 044's but for a craft's walks once a bagful (the trout's 1080 cooked in 1.7 h, not 1.5)
+//      task 045: alchemy-none-045.json — 044's but for a craft's walks once a bagful (the trout's 1080 cooked in 1.7 h, not 1.5);
+//      task 046: alchemy-none-046.json — Second and Third take a tool first (the Gold Axe, the Gold Pickaxe's topaz), and with
+//      no stages First and Fifth the Obsidian Helmet's obsidian (COIN_FLOOR 5 alone moves them: its coins are in the bank)
 //      and the obsidian chain's hours;
 //   6. A: Second is a worker (weaponcrafting and woodcutting; Fourth mining only); under the stage's weaponcrafting (31) with a
 //      batch in the bank its step is the worker's batch — rule `train`, no `bank` flag (it may source), as before 039b.
@@ -69,7 +71,7 @@ const said = (ss: Step[]): string => ss.map((s) => `${s.reason?.rule} ${s.target
 
 // ── 2. B.2–B.4: a batch from the bank's plants, else the gathering for it; after the fighters' food, before fishing ──
 {
-  const before = (s: Step): boolean => ["market", "cook", "fed"].includes(s.reason?.rule ?? "");
+  const before = (s: Step): boolean => ["market", "cook", "tool", "fed"].includes(s.reason?.rule ?? ""); // task 046: a tool before the food
   const a = walk("Third", {}, (s) => !before(s));
   const w = a.step.work as { lane?: string; code?: string; runs?: number };
   const p = trainPick("alchemy", ch(worldOf(), "Third"), worldOf());
@@ -109,7 +111,7 @@ const said = (ss: Step[]): string => ss.map((s) => `${s.reason?.rule} ${s.target
 
 // ── 5. a World with no stage, or a stage that names no alchemy: 09d425d's decisions ──
 {
-  const rec = JSON.parse(await readFile("scripts/fixtures/alchemy-none-045.json", "utf8")) as { w: string; name: string; key: string; rule?: string; why: string }[];
+  const rec = JSON.parse(await readFile("scripts/fixtures/alchemy-none-046.json", "utf8")) as { w: string; name: string; key: string; rule?: string; why: string }[];
   const diff = rec.filter((x) => {
     const s = decide(x.name, worldOf({ stages: x.w === "no stages" ? null : fx.stages }));
     return s.key !== x.key || s.why !== x.why || s.reason?.rule !== x.rule;
@@ -125,7 +127,7 @@ const said = (ss: Step[]): string => ss.map((s) => `${s.reason?.rule} ${s.target
   const sec = ch(worldOf({ stages }), "Second"), p = trainPick("weaponcrafting", sec, worldOf({ stages }));
   const r = p ? item(p.code)!.craft! : undefined;
   const batch = r ? Object.fromEntries(r.items.map((g) => [g.code, g.quantity * p!.batch * 2])) : {};
-  const a = walk("Second", { stages, bank: batch }, (s) => s.work.kind === "train" || !["market", "cook", "fed"].includes(s.reason?.rule ?? ""));
+  const a = walk("Second", { stages, bank: batch }, (s) => s.work.kind === "train" || !["market", "cook", "tool", "fed"].includes(s.reason?.rule ?? ""));
   const it = itemsOf(a.step, sec).find((x) => x.kind === "train") as { bank?: boolean } | undefined;
   cases.push(["6. Second a worker: weaponcrafting and woodcutting (Fourth mining); a batch in the bank → the worker's batch, no `bank` flag",
     roleOf("Second", w) === "worker" && l.Second.includes("weaponcrafting") && l.Second.includes("woodcutting") && !l.Fourth.includes("woodcutting")

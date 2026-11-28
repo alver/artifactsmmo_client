@@ -15,11 +15,12 @@ import { loadCatalog } from "../src/catalog";
 import { rank } from "../src/plan/planner/decide";
 import type { Candidate } from "../src/plan/planner/decide";
 import type { Step, World } from "../src/plan/planner/types";
+import { toolsMade } from "./tools-made.mts"; // task 046: the open tools made — what this check tests is not the tool rule
 setDataReader(async (name) => JSON.parse(await readFile(`public/data/${name}.json`, "utf8")));
 await loadCatalog();
 
 const fx = JSON.parse(await readFile("scripts/fixtures/world-gear-first.json", "utf8")) as { world: World };
-const of = (gearFirst: string, blocks: string[] = []): World => ({
+const of = (gearFirst: string, blocks: string[] = []): World => toolsMade({
   ...fx.world, potions: [], /* task 045 (D): 030's boosts are solo needs here — a stage list that keeps none (044's solo pools) */ characters: fx.world.characters.map((c) => ({ ...c, bag_slot: "satchel" })), // task 044: a bag each (the bag need is check-wears')
   config: { ...fx.world.config, gearFirst, potions: true, kitchen: false } as World["config"], // task 031: 030's potions and roles
   blocked: { ...fx.world.blocked, ...Object.fromEntries(blocks.map((k) => [k, { until: fx.world.now + 3.6e6, why: "check" }])) },
@@ -41,7 +42,7 @@ const cases: [string, boolean, string][] = [];
   cases.push(["2. its own craft under the target, the bank short of a batch, (1a)'s leaves blocked → all: the train step", gear.length > 0 && s2.key.startsWith(own) && s2.work.kind === "train" && s2.reason?.rule === "need" && o2.target === "src:algae",
     `blocked ${gear.join(", ") || "none"} | all ${said(s2)} | off ${said(o2)}`]);
   const s3 = rank("Second", of("all", [...gear, own])).step;
-  cases.push(["3. (1a) empty → all: the consumables need (rule need-cons)", s3.target === "src:algae" && s3.reason?.rule === "need-cons" && s3.why.startsWith("worker, a need (consumables or a tool)"), `all ${said(s3)}`]);
+  cases.push(["3. (1a) empty → all: the consumables need (rule need-cons)", s3.target === "src:algae" && s3.reason?.rule === "need-cons" && s3.why.startsWith("worker, a need (consumables)"), `all ${said(s3)}`]);
 }
 
 // ── 4: Fourth ──

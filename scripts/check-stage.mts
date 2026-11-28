@@ -38,6 +38,7 @@ import { setStageText, stageFile, stagesNow } from "../src/state/stage";
 import { item } from "../src/catalog";
 import type { Character } from "../src/types/api";
 import type { Lane, Stage, Step, World } from "../src/plan/planner/types";
+import { toolsMade } from "./tools-made.mts"; // task 046: the open tools made — what this check tests is not the tool rule
 // 038's roles (Second a worker): what this check tests is not Second's role (task 039b made it a fighter)
 const ROLES_038 = { ...DEFAULTS.roles, Second: { role: "worker", craft: ["weaponcrafting"], gather: ["woodcutting"] } } as World["config"]["roles"];
 setDataReader(async (name) => JSON.parse(await readFile(`public/data/${name}.json`, "utf8")));
@@ -47,12 +48,12 @@ await loadAtlas();
 const lx = (JSON.parse(await readFile("scripts/fixtures/world-2026-11-27-1635.json", "utf8")) as { world: World }).world;
 const ALL = ["First", "Fifth", "Second", "Third", "Fourth"];
 function worldOf(o: { stages?: Stage[]; market?: World["market"]; current?: World["current"]; patch?: Record<string, Partial<Character>>; blocked?: World["blocked"] } = {}): World {
-  return {
+  return toolsMade({
     ...lx, current: o.current ?? {}, ...(o.market ? { market: o.market } : {}), ...(o.stages ? { stages: o.stages } : {}),
     blocked: { ...lx.blocked, ...Object.fromEntries(["First", "Fifth"].map((n) => [`src:cyclops_eye@${n}`, { until: lx.now + 864e5, why: "check" }])), ...o.blocked },
     characters: lx.characters.map((c) => ({ ...c, bag_slot: "satchel", ...o.patch?.[c.name] }) as Character), // task 044: a bag each (the bag need is check-wears')
     config: { ...DEFAULTS, ...lx.config, on: { ...DEFAULTS.on, ...lx.config.on }, roles: ROLES_038 } as World["config"],
-  };
+  });
 }
 const stage = (s: Partial<Stage>): Stage[] => [{ name: "check", fighters: 35, ...s }];
 const keys = (w: World): string[] => trainParents(w, "Second", Infinity).map((p) => p.key).sort();

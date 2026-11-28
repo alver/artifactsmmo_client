@@ -24,6 +24,7 @@ import { parseStages } from "../src/plan/planner/stage";
 import { CRAFT_SEC } from "../src/plan/xp";
 import type { Character } from "../src/types/api";
 import type { World } from "../src/plan/planner/types";
+import { toolsMade } from "./tools-made.mts"; // task 046: the open tools made — what this check tests is not the tool rule
 setDataReader(async (name) => JSON.parse(await readFile(`public/data/${name}.json`, "utf8")));
 await loadCatalog();
 await loadAtlas();
@@ -33,12 +34,12 @@ const ALL = ["First", "Second", "Third", "Fourth", "Fifth"];
 const NAMED: World["stages"] = fx.stages!.map((s, i) => ({ ...s, gathering: { ...s.gathering, alchemy: [40, 40, 45][i] ?? 50 } })); // stage.json's: alchemy named (check-alchemy)
 const worldOf = (o: Partial<World> & { patch?: Record<string, Partial<Character>>; drop?: string[]; add?: Record<string, number> } = {}): World => {
   const { patch, drop, add, ...rest } = o;
-  return {
+  return toolsMade({
     ...fx, current: {}, costs: {}, market: undefined, blocked: {}, stages: NAMED, ...rest,
     bank: [...fx.bank.filter((b) => !drop?.includes(b.code) && !(add && b.code in add)), ...Object.entries(add ?? {}).map(([code, quantity]) => ({ code, quantity }))],
     characters: fx.characters.map((c) => ({ ...c, ...patch?.[c.name] }) as Character),
     config: { ...DEFAULTS, ...fx.config, on: Object.fromEntries(ALL.map((n) => [n, true])), roles: DEFAULTS.roles } as World["config"],
-  };
+  });
 };
 const cases: [string, boolean, string][] = [];
 const h = (x: number): string => `${(x * 3600).toFixed(0)} s`;

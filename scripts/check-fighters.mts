@@ -41,6 +41,7 @@ import { trainParents } from "../src/plan/planner/train";
 import { fightXp } from "../src/plan/xp";
 import type { Character } from "../src/types/api";
 import type { Step, World } from "../src/plan/planner/types";
+import { toolsMade } from "./tools-made.mts"; // task 046: the open tools made — what this check tests is not the tool rule
 // 038's roles (Second a worker): what this check tests is not Second's role (task 039b made it a fighter)
 const ROLES_038 = { ...DEFAULTS.roles, Second: { role: "worker", craft: ["weaponcrafting"], gather: ["woodcutting"] } } as World["config"]["roles"];
 setDataReader(async (name) => JSON.parse(await readFile(`public/data/${name}.json`, "utf8")));
@@ -49,13 +50,13 @@ await loadAtlas();
 
 const fx = (JSON.parse(await readFile("scripts/fixtures/world-2026-11-27.json", "utf8")) as { world: World }).world;
 const WORKERS = ["Second", "Third", "Fourth"];
-function worldOf(o: { bank?: Record<string, number>; config?: Partial<World["config"]>; patch?: Record<string, Partial<Character>>; blocked?: World["blocked"]; current?: World["current"] } = {}): World {
-  return {
+function worldOf(o: { bank?: Record<string, number>; config?: Partial<World["config"]>; patch?: Record<string, Partial<Character>>; blocked?: World["blocked"]; current?: World["current"]; tools?: boolean } = {}): World {
+  return (o.tools ? (w: World) => w : toolsMade)({
     ...fx, current: o.current ?? {}, blocked: o.blocked ?? {}, potions: [], // task 045 (D): what this check tests is not the party's potions — a stage list that keeps none (044's solo pools)
     bank: [...fx.bank, ...Object.entries(o.bank ?? {}).map(([code, quantity]) => ({ code, quantity }))],
     characters: fx.characters.map((c) => ({ ...c, bag_slot: "satchel", ...o.patch?.[c.name] }) as Character), // task 044: a bag each (the bag need is check-wears')
     config: { ...DEFAULTS, ...fx.config, on: { ...DEFAULTS.on, ...fx.config.on }, roles: ROLES_038, ...o.config } as World["config"],
-  };
+  });
 }
 const ch = (w: World, n: string): Character => w.characters.find((c) => c.name === n)!;
 const mon = (s: Step | undefined): string | undefined => (s?.work.kind === "kill" ? s.work.monster : undefined);
@@ -84,7 +85,7 @@ const cases: [string, boolean, string][] = [];
 
 // ── 3 ──
 {
-  const w = worldOf();
+  const w = worldOf({ tools: true }); // task 046: the tools not made — the Steel Fishing Rod's crystals are the coins need
   const r = rank("First", w);
   const coin = r.supply.find((c) => c.target.key === "src:tasks_coin");
   const task = ch(w, "First").task;
