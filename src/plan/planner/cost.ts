@@ -16,7 +16,7 @@ import { atlasKillSec, perUnit, sourceFor } from "./targets";
 import { available } from "./stock";
 import { coinsOn, tradeOf } from "./supply";
 import type { Character } from "../../types/api";
-import type { Costs, Lane, Place, Target, Work, World } from "./types";
+import type { Costs, Lane, Place, Step, Target, Work, World } from "./types";
 
 export const levelOf = (ch: Character, lane: Lane): number =>
   lane === "combat" ? ch.level : ((ch as unknown as Record<string, number>)[`${lane}_level`] ?? 0);
@@ -95,6 +95,18 @@ export function craftTrips(code: string, runs: number, world: World, ch?: Charac
   const bag = (ch ?? world.characters.find((c) => c.name === crafterOf(r?.skill ?? "", world)))?.inventory_max_items ?? Infinity;
   const mats = Math.max(1, (r?.items ?? []).reduce((s, g) => s + g.quantity, 0));
   return Math.max(1, Math.ceil(runs / Math.max(1, Math.floor(bag / mats)) - 1e-9));
+}
+/** Task 047 (A.2): a step's longest call with its trip, as the planner prices it — one craft of a bagful (a cook, a cut, a
+ *  piece: queue.ts "craft"), one recycle of a bagful (a tidy), a training's batch of half a bag (queue.ts batchRuns), at
+ *  CRAFT_SEC a run, and the round trip bank ↔ workshop of 045's B (stepSec); 0 for a step of no such call. */
+export function callSec(step: Step, ch: Character): number {
+  const w = step.work, bag = ch.inventory_max_items;
+  const perBag = (code: string, room: number): number => Math.max(1, Math.floor(room / Math.max(1, (item(code)?.craft?.items ?? []).reduce((s, g) => s + g.quantity, 0))));
+  const n = w.kind === "craft" ? Math.max(0, ...Object.entries(w.codes ?? { [w.code]: step.units }).map(([c, u]) => Math.min(Math.ceil(u / Math.max(1, item(c)?.craft?.quantity ?? 1)), perBag(c, bag))))
+    : w.kind === "recycle" ? Math.min(bag, Math.max(0, ...Object.values(w.codes ?? {})))
+    : w.kind === "train" && w.code ? Math.min(w.runs ?? Infinity, perBag(w.code, bag / 2))
+    : 0;
+  return n ? n * CRAFT_SEC + stepSec(step.place) : 0;
 }
 /** The tile a craft or a trade is done on, as a bill prices it (from the city). */
 export const makePlace = (w: Work, world: World): Place | undefined =>

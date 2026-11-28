@@ -30,8 +30,8 @@ import { EXPAND_BELOW, TIDY_BELOW, expansionOk, freeSlots, tidyLeft, tidyVerdict
 import { bankSec, minWinOf, placeOf, staticTiles } from "../plan/planner/reach";
 import { RUNE, runeOffer, runePays, runesHeld } from "../plan/planner/consumables";
 import { PEARL, pearlBuy } from "../plan/planner/wears";
-import { item as itemOf, itemName } from "../catalog";
-import { costKey, levelHoursEstimate, levelOf, perOf, sample, unitSec } from "../plan/planner/cost";
+import { achievement as achievementOf, item as itemOf, itemName } from "../catalog";
+import { callSec, costKey, levelHoursEstimate, levelOf, perOf, sample, unitSec } from "../plan/planner/cost";
 import { rank } from "../plan/planner/decide";
 import { itemsOf } from "../plan/planner/compile";
 import { stepText } from "../plan/planner/road";
@@ -593,7 +593,12 @@ async function next(name: string, block?: string): Promise<void> {
   }
 }
 
-const stallBound = (r: Running): number => (r.step.as === "level" ? LEVEL_STALL_SEC : Math.max(STALL_SEC, (5 * r.step.hours * 3600) / Math.max(1, r.step.units)));
+// task 047 (A.2): and no shorter than two of the step's longest calls with their trip — a bagful's craft moves the counter once
+const stallBound = (r: Running): number => {
+  if (r.step.as === "level") return LEVEL_STALL_SEC;
+  const ch = characters.value[r.step.character];
+  return Math.max(STALL_SEC, (5 * r.step.hours * 3600) / Math.max(1, r.step.units), ch ? 2 * callSec(r.step, ch) : 0);
+};
 const stalled = (r: Running): boolean => r.run - r.movedAt > stallBound(r);
 /** Task 027f, B.3: what stood still, and for how long (the block's why: its journal line and its dev-log line). */
 const stallWhy = (r: Running): string =>
@@ -1027,6 +1032,24 @@ async function bootRead(first: boolean): Promise<void> {
   scheduleTick();
 }
 
+/** Task 047 (B): a craft's block that stands at boot as "stalled: its counter still" was a bagful's cooldown across a restart, not
+ *  a stall — dropped, with its target's strikes (a third ends the craft for the fleet until midnight). Every other block stays. */
+function dropCraftStalls(now: number): void {
+  const st = planner.value, blocked = { ...st.blocked }, strikes = { ...st.strikes };
+  const crafts = (target: string): boolean => {
+    const [kind, code, i] = target.split(":");
+    return kind === "gear" || kind === "cut" || (kind === "mat" && !!itemOf(code)?.craft) || (kind === "ach" && achievementOf(code)?.objectives[Number(i)]?.type === "crafting");
+  };
+  for (const [k, b] of Object.entries(st.blocked)) {
+    const target = k.slice(0, k.lastIndexOf("@"));
+    if (b.until <= now || !b.why.startsWith("stalled: its counter still") || !crafts(target)) continue;
+    delete blocked[k];
+    strikes[target] = 0;
+    devlog(`plan: block of ${k} dropped at boot, its strikes 0 — a bagful's cooldown across a restart, not a stall (${b.why})`);
+  }
+  if (Object.keys(blocked).length !== Object.keys(st.blocked).length) put({ blocked, strikes });
+}
+
 /**
  * Called from boot()/login() after resumeQueue(). Per owned character: anything queued that
  * is not the planner's → taken over; the step's items still queued → re-attached (nothing written, the queue
@@ -1040,6 +1063,7 @@ export function resumePlanner(r: Reads): void {
   const chars: Record<string, Record<string, unknown>> = {};
   const after: (() => void)[] = [];
   if (names.length) activate();
+  dropCraftStalls(Date.now());
   for (const name of names) {
     const q = queues.value[name];
     const r = planner.value.current[name];
@@ -1056,6 +1080,9 @@ export function resumePlanner(r: Reads): void {
     }
     if (r && !r.over && stepItems(name, r.step.key).length) {
       plog(name, `re-attached ${r.step.key}`);
+      // task 047 (A.1): a restart is not standing still — an item's `done` lands after its call's cooldown, so the call in flight
+      // is lost to the counter: its cooldown waited out and its work banked from the bag move nothing. The stall clock starts here.
+      if (r.step.as !== "level") setRunning(name, { ...r, movedAt: r.run });
       c.step = r.step.key;
       reattached.add(`pl:${r.step.key}`);
       if (!queues.value[name]?.running) runQueue(name);
