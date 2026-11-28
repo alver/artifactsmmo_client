@@ -51,7 +51,7 @@ const fx = (JSON.parse(await readFile("scripts/fixtures/world-2026-11-27.json", 
 const WORKERS = ["Second", "Third", "Fourth"];
 function worldOf(o: { bank?: Record<string, number>; config?: Partial<World["config"]>; patch?: Record<string, Partial<Character>>; blocked?: World["blocked"]; current?: World["current"] } = {}): World {
   return {
-    ...fx, current: o.current ?? {}, blocked: o.blocked ?? {},
+    ...fx, current: o.current ?? {}, blocked: o.blocked ?? {}, potions: [], // task 045 (D): what this check tests is not the party's potions — a stage list that keeps none (044's solo pools)
     bank: [...fx.bank, ...Object.entries(o.bank ?? {}).map(([code, quantity]) => ({ code, quantity }))],
     characters: fx.characters.map((c) => ({ ...c, bag_slot: "satchel", ...o.patch?.[c.name] }) as Character), // task 044: a bag each (the bag need is check-wears')
     config: { ...DEFAULTS, ...fx.config, on: { ...DEFAULTS.on, ...fx.config.on }, roles: ROLES_038, ...o.config } as World["config"],

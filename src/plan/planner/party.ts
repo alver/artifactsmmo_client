@@ -34,8 +34,9 @@ import { monstersTask } from "./tasks";
 import { STACK, poolFood } from "./consumables";
 import { available } from "./stock";
 import { WEAR_SLOTS } from "./decide";
-import { stageOf } from "./stage";
+import { partyPotions, stageOf } from "./stage";
 import { poolBank } from "./stock";
+import type { BisOptions } from "../bis";
 import type { Character, GearSlot } from "../../types/api";
 import type { Monster } from "../../types/catalog";
 import type { Place, Target, Toll, World } from "./types";
@@ -79,6 +80,13 @@ export const brews = (world: World, code: string): boolean =>
 /** Task 042: what a potion costs a party — its chain from the field (xp.ts potionSec), whoever brews it: alchemy is nobody's
  *  lane (task 031), so the planner's price (consPrice) is ∞ for every potion. One nobody brews is counted apart (Kitted.dear). */
 
+/** Task 045 (D): a member's pool — fightOptions' (a fight alone's) with the party's potions the stock holds back in. */
+function partyQty(ch: Character, world: World, o: BisOptions, stock: Map<string, number>): Map<string, number> {
+  const qty = new Map(o.ownedQty);
+  for (const c of partyPotions(world)) { const it = item(c); if (it && (stock.get(c) ?? 0) > 0 && canEquip(ch, it)) qty.set(c, 1); }
+  return qty;
+}
+
 const memo = new WeakMap<World, Map<string, string[]>>();
 const slotMemo = new WeakMap<World, Map<string, Partial<Record<GearSlot, string>>>>();
 /** One member's set: the solver on its pool less what the members before it took (`taken`); its slots kept beside (slotsOf). */
@@ -90,7 +98,7 @@ function setOf(ch: Character, world: World, base: World, m: Monster, taken: Map<
   if (hit) return hit;
   const o = fightOptions(ch, world, m.code.split("/")[0]);
   // the pool caps a code at the copies one fighter wears; what the members before it took counts against the stock
-  const qty = new Map(o.ownedQty), stock = ownedQtyOf(ch, poolBank(world, ch.name));
+  const stock = ownedQtyOf(ch, poolBank(world, ch.name)), qty = partyQty(ch, world, o, stock);
   for (const [c, q] of taken) { if (!qty.has(c)) continue; const left = (stock.get(c) ?? 0) - q; if (left > 0) qty.set(c, Math.min(qty.get(c)!, left)); else qty.delete(c); }
   const r = bestInSlot(ch, m, { ...o, owned: new Set(qty.keys()), ownedQty: qty, extraCandidates: [...(o.extraCandidates ?? []), ...extra], wayBack: 0 })[0];
   const codes = r?.codes ?? [];
@@ -198,7 +206,7 @@ export function partyPlan(world: World, names: string[], boss: Monster | string,
   // World every decision, solves a party again only when one of them moves
   const key = `${m.code}:${m.hp}#` + chars.map((c, i) => {
     const o = fightOptions(c, at, m.code), stock = ownedQtyOf(c, poolBank(at, c.name));
-    return [c.name, c.level, Object.values(baseStats(c)).join(","), [...o.ownedQty!.keys()].sort().map((k) => `${k}:${stock.get(k)}`).join(","), (o.extraCandidates ?? []).join(","), potionPrice(at, c.name).key, (o.fixed ?? []).join(","), o.minWin, extras[i].join(",")].join("|");
+    return [c.name, c.level, Object.values(baseStats(c)).join(","), [...partyQty(c, at, o, stock).keys()].sort().map((k) => `${k}:${stock.get(k)}`).join(","), (o.extraCandidates ?? []).join(","), potionPrice(at, c.name).key, (o.fixed ?? []).join(","), o.minWin, extras[i].join(",")].join("|");
   }).join("&") + (kit ? "#kit" : "");
   if (plans.has(key)) return plans.get(key);
   if (plans.size >= MEMO_CAP) plans.clear();

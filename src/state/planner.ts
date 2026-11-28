@@ -18,10 +18,11 @@ import { IS_SERVER, expose, rpc } from "../lib/remote";
 import { RUN, devlog } from "../lib/devlog";
 import { journal, lastRecords, meterCut, meterWork, runInfo, setMeterKey, writeStatus, writeWorld } from "../lib/journal";
 import { achievements, achievementsError, bankDetails, bankItems, characterList, characters, isOwned, log as activity, offerings, pendingRewards, plannerOn, pushLog } from "./store";
-import { OUTAGE_NOTE, dropItem, haltQueue, insertItem, offeringSkips, queues, resetQueue, runQueue } from "./queue";
+import { OUTAGE_NOTE, dropItem, haltQueue, insertItem, offeringSkips, offeringsBanked, queues, resetQueue, runQueue } from "./queue";
+import { categoryLevel, offeringSlots, todayOfferings } from "./offerings";
 import { liveEvents } from "./events";
 import { marketOf, marketState, noteOffers } from "./market";
-import { cutNow, stageTick, stagesNow } from "./stage";
+import { cutNow, potionsNow, stageTick, stagesNow } from "./stage";
 import { invCount, setFightBlocks, setMinWin } from "./exec";
 import { noSlotFor, setNoSlotHook } from "./loopkit";
 import { DEFAULTS } from "../plan/planner/config";
@@ -130,7 +131,25 @@ export function worldOf(now: number): World {
     ...((m) => (m ? { market: m } : {}))(marketOf(now)), // task 032: the last read's sell orders and the references
     ...((s) => (s ? { stages: s } : {}))(stagesNow()), // task 036: the plan's stages (stage.json, state/stage.ts)
     ...((c) => (c ? { cut: c } : {}))(cutNow()), // task 041: what the bank's stones are cut into (bank.ts cutStep)
+    ...((p) => (p ? { potions: p } : {}))(potionsNow()), // task 045 (D): the potions the fleet will use (stage.ts usedPotions)
+    ...((o) => (o.length ? { offerings: o } : {}))(offeringAsks(config)), // task 045 (C.2): the alchemy offerings' potions
   };
+}
+
+/** Task 045 (C.2): today's alchemy offerings an owned character cannot brew itself (its alchemy under the recipe's level): the
+ *  accepted one's potion, else the lowest bracket's at its level (any bracket pays the same share of its level, runOffering
+ *  falls back to it) — a need of the alchemy holder (train.ts offeringParents). From the day's cache: no read. */
+function offeringAsks(config: PlannerConfig): NonNullable<World["offerings"]> {
+  const out: NonNullable<World["offerings"]> = [];
+  for (const [name, on] of Object.entries(config.on)) {
+    const ch = characters.value[name], st = on ? todayOfferings(name) : undefined;
+    const s = ch && st ? offeringSlots(ch, st).find((x) => x.category === "alchemy") : undefined;
+    if (!ch || !st || !s) continue;
+    const lv = categoryLevel(ch, "alchemy");
+    const r = s.status === "accepted" ? s.requirement : s.status === "open" ? st.offerings.filter((o) => o.category === "alchemy" && o.level_min <= lv).sort((a, b) => a.level_min - b.level_min)[0]?.requirement : undefined;
+    if (r && (itemOf(r.code)?.craft?.level ?? 0) > lv) out.push({ name, code: r.code, quantity: r.quantity });
+  }
+  return out;
 }
 
 /** Task 014, settled point 9: what lies in the owned characters' bags beyond their own running steps' inputs (a step's
@@ -877,7 +896,7 @@ export function interrupt(name: string, cls: InterruptClass, items: QueueItemInp
 const AGAIN_MS = 3_600_000;
 const AGAIN_MAX = 3;
 const offerDay = (now: number): string => new Date(now - 5 * 60_000).toISOString().slice(0, 10);
-const putOffered = (name: string, o: { day: string; n: number; again?: number }): void => put({ offered: { ...planner.value.offered, [name]: o } });
+const putOffered = (name: string, o: { day: string; n: number; again?: number; retry?: number }): void => put({ offered: { ...planner.value.offered, [name]: o } });
 
 /** One offering interrupt for this character and today's offerings day, recorded: the catch-up (task 028: the panel's
  *  buttons are gone). False when one is already queued or the character is not owned. */
@@ -899,8 +918,22 @@ function catchUpOfferings(): void {
       putOffered(name, { day, n: o.n });
       plog(name, `offering interrupt issued again (${o.n} of ${AGAIN_MAX} today)`);
       interrupt(name, "offering", [{ kind: "offering" }], day);
-    }
+    } else if (!o.again && (o.retry ?? 0) + AGAIN_MS <= now) retryOffering(name, day, o, now);
   }
+}
+
+/** Task 045 (C.1): an offering left open at the day's round is tried again that day once its item is in the bank (a brew of
+ *  the alchemy holder, a drop the fighters bring: queue.ts offeringsBanked) — at most once an hour; the categories still out
+ *  of reach stay skipped (the item's `skip`). */
+function retryOffering(name: string, day: string, o: { day: string; n: number; retry?: number }, now: number): void {
+  const ch = characters.value[name], st = todayOfferings(name);
+  if (!ch || !st || queues.value[name]?.items.some((it) => it.kind === "offering")) return;
+  const cats = offeringsBanked(ch, st);
+  if (!cats.length) return;
+  const skip = offeringSlots(ch, st).filter((s) => s.status !== "done" && !cats.includes(s.category)).map((s) => s.category);
+  putOffered(name, { ...o, retry: now });
+  plog(name, `offering tried again: ${cats.join(", ")} — its item is in the bank`);
+  interrupt(name, "offering", [{ kind: "offering", day: st.date, ...(skip.length ? { skip } : {}) }], day);
 }
 
 /** A paused offering interrupt was removed (a 598 at the altar): it comes back in an hour, three times a day at most. */

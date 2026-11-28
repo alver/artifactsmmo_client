@@ -11,7 +11,7 @@ import { COINS_PER_TASK, GATHER_LANES, GATHER_LOG, GEAR_CRAFT, STEP_BANK_SEC, TA
 import { craftXpOf } from "./xp";
 import { CITY, bankSec, chAt, fightRec, fightSecOf, firstWin, gatherCut, nearestSpot, openOf, placeOf, planRec, setWisdom } from "./reach";
 import { hasNode, pickMonster, pickRecipe } from "./pick";
-import { roleOf, rolesFor } from "./roles";
+import { crafterOf, roleOf, rolesFor } from "./roles";
 import { atlasKillSec, perUnit, sourceFor } from "./targets";
 import { available } from "./stock";
 import { coinsOn, tradeOf } from "./supply";
@@ -81,11 +81,20 @@ export function bagActions(ch: Character, w: Work): number {
  * Task 012, settled point 4: the fixed seconds of a craft, trade or gear step, once a step, before any run — its bank
  * reset (the walk from `from` to the nearest bank), the walk to the workshop or the trader at `place` and back for the
  * deposit (2 × bankSec), and the bank actions of the reset, the withdrawal and the deposit (STEP_BANK_SEC, measured).
+ * Task 045 (B): the workshop's round trip and its bank actions `trips` times (craftTrips: once a bagful).
  * `from` undefined: a bill's price, where nobody stands anywhere yet — the walk to the reset is left out.
  */
-export function stepSec(place: Place | undefined, from?: Place): number {
+export function stepSec(place: Place | undefined, from?: Place, trips = 1): number {
   const fin = (s: number): number => (Number.isFinite(s) ? s : 0);
-  return (from ? fin(bankSec(from)) : 0) + (place ? 2 * fin(bankSec(place)) : 0) + STEP_BANK_SEC;
+  return (from ? fin(bankSec(from)) : 0) + trips * ((place ? 2 * fin(bankSec(place)) : 0) + STEP_BANK_SEC);
+}
+/** Task 045 (B): the round trips bank ↔ workshop a craft of `runs` walks — the craft item withdraws a bagful of materials at
+ *  a time (queue.ts "craft": ⌊bag ÷ a run's materials⌋ runs a bagful). The bag is `ch`'s, else the recipe's crafter's. */
+export function craftTrips(code: string, runs: number, world: World, ch?: Character): number {
+  const r = item(code)?.craft;
+  const bag = (ch ?? world.characters.find((c) => c.name === crafterOf(r?.skill ?? "", world)))?.inventory_max_items ?? Infinity;
+  const mats = Math.max(1, (r?.items ?? []).reduce((s, g) => s + g.quantity, 0));
+  return Math.max(1, Math.ceil(runs / Math.max(1, Math.floor(bag / mats)) - 1e-9));
 }
 /** The tile a craft or a trade is done on, as a bill prices it (from the city). */
 export const makePlace = (w: Work, world: World): Place | undefined =>

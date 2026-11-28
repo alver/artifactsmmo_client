@@ -18,7 +18,7 @@
 // Task 043 (B; Alex, 11-28: alchemy to 40): with the stage naming alchemy (stage.ts alchemyStaged) it is trained as a gear
 // craft is, to the stage's number — brewed in bulk from the bank, the board's way: the recipe whose whole chain (its plants
 // gathered by the holder, a drop by a worker's kill, else bought: supplierSec, billOf) gives the most XP an hour; among those
-// within a tenth of it, one whose potion the fleet will use (USED). Its products are banked, never recycled (a party's
+// within a tenth of it, one whose potion the fleet will use (stage.ts usedPotions: stage.json's `potions`, task 045). Its products are banked, never recycled (a party's
 // potions); its parent is the holder's alone (its plants are the holder's to gather). decide.ts planLevel gathers instead only
 // where a node beats the brewing.
 
@@ -27,7 +27,7 @@ import { atlas } from "../../catalog/atlas";
 import { CRAFT_SEC, autoRecyclable, recycleReturn } from "../xp";
 import { CHUNK_SEC, GEAR_CRAFT, TRAIN_HUNT } from "./config";
 import { bossWorld } from "./consumables";
-import { alchemyStaged, stageCraft } from "./stage";
+import { alchemyStaged, stageCraft, usedPotions } from "./stage";
 import { actionSec, levelOf, stepSec } from "./cost";
 import { bundleOf, bundleScore } from "./bundle";
 import { gearPieces } from "./gear";
@@ -45,9 +45,6 @@ import type { Gate, Lane, Place, Work, World } from "./types";
 export const WORKER_CRAFT = 30;
 /** One run of a training: the craft and the recycle (one action each, the log's ~5 s); a banked product (a potion) the craft. */
 const runSec = (code: string): number => (autoRecyclable(code) ? 2 : 1) * CRAFT_SEC;
-/** Task 043 (B.3): the potions the fleet will use, as the task names them — a party's kit (042: the splash potion, the element
- *  boosts), the greater health and health boost potions (from 40), the teleport potions (task 045). */
-const USED = new Set(["health_splash_potion", "air_boost_potion", "earth_boost_potion", "fire_boost_potion", "water_boost_potion", "greater_health_potion", "health_boost_potion", "forest_bank_potion", "recall_potion"]);
 /** Task 043 (B.1): the lanes trained to a number — the gear crafts, and alchemy where the stage names it. */
 export const trainLanes = (world: World): Lane[] => (alchemyStaged(world) ? [...GEAR_CRAFT, "alchemy"] : GEAR_CRAFT);
 
@@ -144,11 +141,24 @@ export function trainPick(lane: Lane, ch: Character, world: World, fixed?: strin
     : c.rate > b.rate || (c.rate === b.rate && (c.n < b.n || (c.n === b.n && c.code < b.code)));
   let best = cands.reduce<C | undefined>((b, c) => (better(c, b) ? c : b), undefined);
   // task 043 (B.3): among the recipes within a tenth of the best (as the bank covers them), one whose potion the fleet will use
+  const USED = new Set(usedPotions(world)); // task 045 (D): stage.json's `potions`
   const used = best && !USED.has(best.code) ? cands.filter((c) => USED.has(c.code) && cov(c) === cov(best!) && c.rate >= 0.9 * best!.rate).reduce<C | undefined>((b, c) => (better(c, b) ? c : b), undefined) : undefined;
   best = used ?? best;
   const out = best ? (({ n, rate, ...p }) => p)(best) : undefined;
   memo.set(key, out ?? null);
   return out;
+}
+
+/** Task 045 (C.2): the day's alchemy offerings the others cannot brew themselves (World.offerings) — a need of the alchemy
+ *  holder for the day's round: their potions, the bank's first (billOf), brewed by it into the bank, where the offering takes
+ *  them (state/queue.ts offeringBank). No points: a worker's rule `fed` takes it by its key (decide.ts). */
+export function offeringParents(world: World, name: string): Parent[] {
+  const h = world.characters.find((c) => c.name === name);
+  if (!h || !world.offerings?.length || crafterOf("alchemy", world) !== name) return [];
+  const asks = world.offerings.filter((o) => (item(o.code)?.craft?.level ?? Infinity) <= levelOf(h, "alchemy"));
+  const demand = new Map<string, number>();
+  for (const o of asks) demand.set(o.code, (demand.get(o.code) ?? 0) + o.quantity);
+  return demand.size ? [{ key: "offer:alchemy", label: `the day's alchemy offerings (${asks.map((o) => `${o.quantity} ${itemName(o.code)} for ${o.name}`).join(", ")})`, points: 0, fit: 0, any: 0, hours: 0, demand: [...demand] }] : [];
 }
 
 /** A.1: the training parents — a gear craft's next level where its holder (a worker that is on; task 039b, A.2: or a fighter,
@@ -218,7 +228,7 @@ export function trainPlan(lane: Lane, ch: Character, world: World): TrainPlan | 
     own = ((runs - free) * per) / 3600;
   }
   const trips = Math.ceil(runs / p.batch);
-  const hours = own + (runs * runSec(p.code) + stepSec(spot.place, here) + (trips - 1) * stepSec(spot.place)) / 3600;
+  const hours = own + (runs * runSec(p.code) + stepSec(spot.place, here, trips)) / 3600;
   const withdraw = Object.fromEntries(r.items.map((g): [string, number] => [g.code, Math.min(Math.floor(available(g.code, world, ch.name) + 1e-9), g.quantity * runs)]).filter(([, q]) => q > 0));
   return {
     work: { kind: "train", lane, code: p.code, runs }, units: runs, hours, place: spot.place, withdraw, covered,

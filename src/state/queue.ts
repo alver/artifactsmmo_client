@@ -1418,7 +1418,23 @@ export function offeringPick(ch: Character, st: CharacterOfferings, category: st
   return st.offerings
     .filter((o) => o.category === category && o.level_min <= lv)
     .sort((a, b) => b.level_min - a.level_min)
-    .find((o) => canObtainOffering(ch, o.requirement.code, o.requirement.quantity - invQty(ch, o.requirement.code), o.favor, 2, o.favor?.target_type !== "craft"));
+    .find((o) => canObtainOffering(ch, o.requirement.code, o.requirement.quantity - invQty(ch, o.requirement.code), o.favor, 2, offeringBank(o.requirement.code, o.favor)));
+}
+
+/** Whether an offering may take its item from the bank: a craft offering never takes its product (banked gear is the fleet's)
+ *  — task 045 (C.2): but a potion, which the alchemy holder brews for the day's round (plan/planner/train.ts offeringParents). */
+export const offeringBank = (code: string, favor: OfferingFavor | undefined): boolean => favor?.target_type !== "craft" || itemOf(code)?.subtype === "potion";
+
+/** Task 045 (C.1): today's categories not done whose item — the character's bracket or a lower one — the bank holds for it
+ *  (freeQty, offeringMayTake, offeringBank): the day's round is tried again for them (state/planner.ts catchUpOfferings). */
+export function offeringsBanked(ch: Character, st: CharacterOfferings): string[] {
+  const banked = (code: string, quantity: number, favor: OfferingFavor | undefined): boolean => {
+    const need = quantity - invQty(ch, code);
+    return need <= 0 || (offeringBank(code, favor) && offeringMayTake(code) && freeQty(ch.name, code) >= need);
+  };
+  return offeringSlots(ch, st).filter((s) => s.status === "accepted" ? banked(s.requirement!.code, s.requirement!.quantity, s.favor)
+    : s.status === "open" && st.offerings.some((o) => o.category === s.category && o.level_min <= categoryLevel(ch, s.category) && banked(o.requirement.code, o.requirement.quantity, o.favor)))
+    .map((s) => s.category);
 }
 
 /**
@@ -1487,7 +1503,7 @@ async function runOffering(name: string, ch: Character, it: OfferingItem, ctx: S
   const s = work[0];
   const req = s.requirement!;
   const need = req.quantity - invQty(ch, req.code);
-  const r = await obtainOffering(name, ch, req.code, need, ctx, s.favor, 2, s.favor?.target_type !== "craft");
+  const r = await obtainOffering(name, ch, req.code, need, ctx, s.favor, 2, offeringBank(req.code, s.favor));
   return r === "dead" ? skipCategory(s.category, `no way to get ${need}× ${itemName(req.code)}`) : false;
 }
 

@@ -19,6 +19,7 @@ import { PINNED_ARTIFACTS, jobGear, ownedQtyOf } from "../jobgear";
 import { consPrice, fedPlan, potionCands, sentSec } from "./consumables";
 import { available, poolBank } from "./stock";
 import { roleOfCh } from "./roles";
+import { partyPotions } from "./stage";
 import { GEAR_SLOTS, SLOTS_FOR_TYPE, slotCode } from "../../types/api";
 import type { BankItem, Character, GearSlot } from "../../types/api";
 import type { GameMap, Transition } from "../../types/catalog";
@@ -300,6 +301,12 @@ function poolOf(ch: Character, world: World): Pool {
   return p;
 }
 
+/** Task 045 (D): a fight alone's pool — the party's potions left out (stage.ts partyPotions; party.ts puts them back). */
+const soloQty = (q: Map<string, number>, world: World): Map<string, number> => {
+  const kept = partyPotions(world);
+  return [...q.keys()].some((c) => kept.has(c)) ? new Map([...q].filter(([c]) => !kept.has(c))) : q;
+};
+
 const bareMemo = new WeakMap<Map<string, number>, Map<string, number>>();
 /** A pool without its utility potions (planRec at a level above the character's own, task 014). */
 const bareOf = (q: Map<string, number>): Map<string, number> => {
@@ -513,7 +520,7 @@ export function fightRec(ch: Character, world: World, monster: string): GearReco
 /** fightRec's options (task 021: scripts/check-solve.mts solves with them at the three caps). Task 021, settled point 5:
  *  the planner's solves do not read what is worn (bis.ts `worn`), so a solve serves every worn set. */
 export function fightOptions(ch: Character, world: World, monster?: string): BisOptions {
-  const qty = poolOf(ch, world).qty;
+  const qty = soloQty(poolOf(ch, world).qty, world);
   return { owned: new Set(qty.keys()), ownedQty: qty, includeCraftable: false, extraCandidates: freeExtra(ch, world, []), perSlotCap: 6, weaponCap: 6, potionPrice: potionPrice(world, ch.name).price, worn: false, fixed: wornPinned(ch), ...riskOf(ch, world, monster) };
 }
 /** Task 027g (C): the pinned artifacts the character wears — play never takes one off, so the step's set is solved with them. */
@@ -582,7 +589,7 @@ export function planRec(ch: Character, world: World, monster: string, extra: str
     // level only: with every potion a candidate above it the row ran an hour)
     const bare = !!(world.config.consumables ?? 1) && ch.level !== world.characters.find((c) => c.name === ch.name)?.level;
     const w = bare ? openOf(world) : world;
-    const qty = bare ? bareOf(poolOf(ch, w).qty) : poolOf(ch, w).qty;
+    const qty = bare ? bareOf(poolOf(ch, w).qty) : soloQty(poolOf(ch, w).qty, world);
     return solve(ch, monster, { owned: new Set(qty.keys()), ownedQty: qty, includeCraftable: false, extraCandidates: bare ? extra : freeExtra(ch, world, extra), perSlotCap: 3, weaponCap: 3, potionPrice: potionPrice(world, ch.name).price, noUtilities: bare, worn: false, ...riskOf(ch, world, monster) });
   });
 }

@@ -20,7 +20,7 @@ await loadCatalog();
 
 const fx = JSON.parse(await readFile("scripts/fixtures/world-gear-first.json", "utf8")) as { world: World };
 const of = (gearFirst: string, blocks: string[] = []): World => ({
-  ...fx.world, characters: fx.world.characters.map((c) => ({ ...c, bag_slot: "satchel" })), // task 044: a bag each (the bag need is check-wears')
+  ...fx.world, potions: [], /* task 045 (D): 030's boosts are solo needs here — a stage list that keeps none (044's solo pools) */ characters: fx.world.characters.map((c) => ({ ...c, bag_slot: "satchel" })), // task 044: a bag each (the bag need is check-wears')
   config: { ...fx.world.config, gearFirst, potions: true, kitchen: false } as World["config"], // task 031: 030's potions and roles
   blocked: { ...fx.world.blocked, ...Object.fromEntries(blocks.map((k) => [k, { until: fx.world.now + 3.6e6, why: "check" }])) },
 });

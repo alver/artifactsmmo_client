@@ -13,6 +13,8 @@
 //   5. no stages, and the fixture's stages (no alchemy): the five decisions are 09d425d's to the letter
 //      (scripts/fixtures/alchemy-none-042.json, recorded there with 038's roles); task 044: the record of 044's tree, everyone with
 //      a bag (scripts/fixtures/alchemy-none-044.json — 042's but for the steel rod's hours saved, the altar doll's cut counted);
+//      task 045: alchemy-none-045.json — 044's but for a craft's walks once a bagful (the trout's 1080 cooked in 1.7 h, not 1.5)
+//      and the obsidian chain's hours;
 //   6. A: Second is a worker (weaponcrafting and woodcutting; Fourth mining only); under the stage's weaponcrafting (31) with a
 //      batch in the bank its step is the worker's batch — rule `train`, no `bank` flag (it may source), as before 039b.
 // On 09d425d cases 1, 2, 3, 5 (its Second a fighter) and 6 fail. npm run check -- check-alchemy
@@ -107,7 +109,7 @@ const said = (ss: Step[]): string => ss.map((s) => `${s.reason?.rule} ${s.target
 
 // ── 5. a World with no stage, or a stage that names no alchemy: 09d425d's decisions ──
 {
-  const rec = JSON.parse(await readFile("scripts/fixtures/alchemy-none-044.json", "utf8")) as { w: string; name: string; key: string; rule?: string; why: string }[];
+  const rec = JSON.parse(await readFile("scripts/fixtures/alchemy-none-045.json", "utf8")) as { w: string; name: string; key: string; rule?: string; why: string }[];
   const diff = rec.filter((x) => {
     const s = decide(x.name, worldOf({ stages: x.w === "no stages" ? null : fx.stages }));
     return s.key !== x.key || s.why !== x.why || s.reason?.rule !== x.rule;

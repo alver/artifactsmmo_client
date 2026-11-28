@@ -26,6 +26,7 @@
 // by the highest-level character that wins it with a potion; (d) the possible members at their level now.
 
 import { catalog, item, itemName, monster as monsterOf } from "../../catalog";
+import { partyPotions } from "./stage";
 import { atlas } from "../../catalog/atlas";
 import { canEquip, healSeconds } from "../bis";
 import { applyGear, baseStats } from "../../sim/stats";
@@ -247,7 +248,8 @@ export function potionSet(ch: Character, world: World, monster: string, fleet = 
   if ((monsterOf(monster)?.level ?? Infinity) > ch.level + POTION_REACH) return undefined;
   const bare = emptyOf(world);
   const price = (c: string): number => chainSec(bare, ch.name, c);
-  const r = potionRec(ch, world, monster, potionCands(ch).filter((c) => Number.isFinite(price(c))), price, fleet);
+  const kept = partyPotions(world); // task 045 (D): a party's potion is no need of a fight alone, whatever POTIONS says
+  const r = potionRec(ch, world, monster, potionCands(ch).filter((c) => Number.isFinite(price(c)) && !kept.has(c)), price, fleet);
   return r && admits(r, world) ? r : undefined;
 }
 /** The making hours of `qty` units (G): the bill, its level roads in it; undefined when it cannot be made. */

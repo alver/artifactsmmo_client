@@ -49,7 +49,7 @@ import { jobGear, ownedQtyOf } from "../jobgear";
 import { CRAFT_SEC, fightSec, fightXp } from "../xp";
 import { atlas } from "../../catalog/atlas";
 import { GATHER_LANES, NEED_RATIO } from "./config";
-import { actionSec, hoursOf, hoursToLevel, killWalk, levelHoursEstimate, levelOf, makePlace, perOf, stepSec } from "./cost";
+import { actionSec, craftTrips, hoursOf, hoursToLevel, killWalk, levelHoursEstimate, levelOf, makePlace, perOf, stepSec } from "./cost";
 import { achHours, bundleOf, bundleScore } from "./bundle";
 import { isOn, met } from "./gates";
 import { pickMonster } from "./pick";
@@ -176,7 +176,7 @@ export function makeHours(pieces: Map<string, number>, ch: Character, world: Wor
     if (bought.has(code)) { gold += marketQuote(world, ch.name, code, n)?.hours ?? Infinity; continue; }
     const r = item(code)!.craft!;
     demand.push(...recipeDemand(code, n));
-    crafts += (n * CRAFT_SEC + stepSec(makePlace({ kind: "craft", code }, world))) / 3600; // task 012: once per piece code
+    crafts += (n * CRAFT_SEC + stepSec(makePlace({ kind: "craft", code }, world), undefined, craftTrips(code, n, world))) / 3600; // task 012: once per piece code (045: a round trip a bagful)
     const who = crafterOf(r.skill, world)!;
     if (!isOn(who, world)) offered = false;
     const k = `${who}|${r.skill}`;

@@ -19,6 +19,8 @@ import { journal } from "../lib/journal";
 import { fightWinSeconds, jobGear, jobSetFromRecommendation, nextGearAction, ownedFightRec } from "../plan/jobgear";
 import { carriedFood, foodPlan, foodQuantity, gatherSourceFor } from "../plan/consumables";
 import { bankDetails, bankItems, characters, isOwned } from "./store";
+import { potionsNow } from "./stage";
+import { partyPotions } from "../plan/planner/stage";
 import { BankFullError, NoRouteError, bankQty, deposit, depositAll, isAt, moveTo, nearest, nearestBank, noSlotFor, reportNoSlot, step } from "./loopkit";
 import { slotCode, slotQuantity } from "../types/api";
 import type { AcquisitionStep, FoodSpec, GearJob } from "../plan/types";
@@ -313,7 +315,9 @@ export function fightSetFor(name: string, ch: Character, monster: string, take?:
   if (m && m.bank === bankItems.value && m.sig === sig && m.level === ch.level && !gone(m.desired)) return m;
   let desired: FightSet["desired"];
   if (own) {
-    const rec = ownedFightRec(ch, bank, monster, minWin);
+    // task 045 (D): the party's potions stay in the bank — no fight alone takes them (plan/planner/stage.ts partyPotions)
+    const kept = partyPotions({ potions: potionsNow() });
+    const rec = ownedFightRec(ch, bank.filter((b) => !kept.has(b.code)), monster, minWin);
     desired = rec && jobSetFromRecommendation(ch, bank, rec); // task 044: its bag and pearl from what the bank may give it too
   } else desired = jobGear(ch, bankItems.value, { kind: "fight", monster }, take);
   const mon = monsterOf(monster);

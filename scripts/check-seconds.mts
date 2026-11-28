@@ -146,7 +146,8 @@ const workerAdmitted = (w: World, m: string): boolean => WORKERS.some((n) => adm
 
 // ── C. invariant 3 ───────────────────────────────────────────────────────────
 for (const [file, label] of [["scripts/fixtures/inv3-orc.json", "the orc: the take carries every potion its set names"], ["scripts/fixtures/inv3-sandwarden.json", "the Sandwarden: the set is solved with the worn Novice Guide"]] as const) {
-  const { world, step } = (await read(file)) as { world: World; step: Step };
+  const { world: w0, step } = (await read(file)) as { world: World; step: Step };
+  const world: World = { ...w0, potions: [] }; // task 045 (D): these sets win on the greater health potions and boosts — a list that keeps none (044's pools)
   const who = ch(world, step.character), m = monsterOf(step)!;
   const r = fightRec(who, world, m);
   const tk = fightTake(world, who, m, 1, 1, 1);

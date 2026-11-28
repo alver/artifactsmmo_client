@@ -20,7 +20,7 @@
 // give actions, `use` of anything but food,
 // group fights. Achievements are what the scenario wrote (`world.achievements`;
 // it moves progress by hand — nothing the fake does counts toward them).
-// The altar knows only what the scenario's `offerings` list holds: no favor
+// The altar knows only what the scenario's `offerings` list holds (task 045: the day's skills its categories other than combat): no favor
 // effects, no XP reward, no daily rotation.
 
 import { readFileSync } from "node:fs";
@@ -785,7 +785,8 @@ function read(url: URL): unknown {
     const mine = world.altar.get(off[1]) ?? [];
     return {
       data: {
-        date: new Date().toISOString().slice(0, 10), expires_at: new Date(midnight).toISOString(), skills: [], xp_reward_percent: 0, offerings: world.offerings,
+        // task 045: the day's skills are the categories of the scenario's list other than combat
+        date: new Date().toISOString().slice(0, 10), expires_at: new Date(midnight).toISOString(), skills: [...new Set(world.offerings.map((o) => o.category).filter((c) => c !== "combat"))], xp_reward_percent: 0, offerings: world.offerings,
         selected_offerings: mine, completed_categories: mine.filter((s) => s.status === "completed").map((s) => s.category), active_favors: mine.map((s) => s.favor),
       },
     };

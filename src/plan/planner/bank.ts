@@ -266,7 +266,7 @@ export function cutStep(world: World, name: string): Step | undefined {
   return {
     key: `${target}@${name}#${k}`, target, character: name, as: "cut",
     work: { kind: "craft", code: mine[0].code, codes: Object.fromEntries(mine.map((x) => [x.code, x.n])) },
-    units: gems, hours: (stepSec(spot.place, placeOf(who)) + (trips - 1) * stepSec(spot.place) + gems * CRAFT_SEC) / 3600, score: 0,
+    units: gems, hours: (stepSec(spot.place, placeOf(who), trips) + gems * CRAFT_SEC) / 3600, score: 0,
     why: `cut: ${mine.map((x) => `${x.n} ${itemName(x.code)} of ${x.n * x.stone.quantity} ${itemName(x.stone.code)}`).join(", ")} — ${trips} trip${trips === 1 ? "" : "s"} bank ↔ workshop; the remainder stays (${left.join(", ")})`,
     place: spot.place, withdraw: Object.fromEntries(mine.map((x) => [x.stone.code, x.n * x.stone.quantity])),
   };

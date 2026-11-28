@@ -20,7 +20,7 @@
 import { catalog, item, itemName } from "../../catalog";
 import { CRAFT_SEC } from "../xp";
 import { CHUNK_SEC, CRAFT_LANES, GATHER_LANES, GEAR_CRAFT } from "./config";
-import { actionSec, codeSec, hoursToLevel, killWalk, levelOf, makePlace, perOf, stepSec } from "./cost";
+import { actionSec, codeSec, craftTrips, hoursToLevel, killWalk, levelOf, makePlace, perOf, stepSec } from "./cost";
 import { isOn, met, outOfReach } from "./gates";
 import { cachesOn, fightSecOf, planRec, admits } from "./reach";
 import { crafterOf, roleOf } from "./roles";
@@ -201,7 +201,9 @@ export function billOf(world: World, name: string, demand: [string, number][], v
     if (r && depth < 6) {
       const runs = Math.ceil(q / Math.max(1, r.quantity) - 1e-9);
       const w: Work = { kind: "craft", code };
-      const s = (runs * CRAFT_SEC) / 3600 + (leaf(`mat:${code}`, code, "mat", w, [{ kind: "level", lane: r.skill as Lane, level: r.level }], runs * Math.max(1, r.quantity)) ? fixed(w) : 0);
+      // task 045 (B): its fixed seconds a round trip a bagful, priced once the leaf's whole quantity is known (below)
+      leaf(`mat:${code}`, code, "mat", w, [{ kind: "level", lane: r.skill as Lane, level: r.level }], runs * Math.max(1, r.quantity));
+      const s = (runs * CRAFT_SEC) / 3600;
       bill.hours += s;
       bill.crafts += s;
       const lane = r.skill as Lane;
@@ -232,6 +234,12 @@ export function billOf(world: World, name: string, demand: [string, number][], v
     bill.out.push(priceOf(code, q));
   };
   for (const [code, q] of demand) need(code, q, 0);
+  for (const l of bill.leaves.values()) {
+    if (l.kind !== "mat" || l.work.kind !== "craft") continue;
+    const s = stepSec(makePlace(l.work, world), undefined, craftTrips(l.code, Math.ceil(l.qty / Math.max(1, item(l.code)?.craft?.quantity ?? 1) - 1e-9), world)) / 3600;
+    bill.hours += s;
+    bill.crafts += s;
+  }
   if (!price) return bill; // only the leaves wanted (bundle.ts unmetOf): no roads, no calendars
   for (const [code, q] of evQty) {
     const c = materialCal(code, q, world);
@@ -306,7 +314,7 @@ export function objectiveParents(world: World, name: string, calH: number): Pare
     }
     const road = gated.reduce((s, g) => s + g.hours, 0);
     if (!Number.isFinite(road) || !Number.isFinite(bill.hours)) continue;
-    const own = (t.left * (t.work.kind === "craft" ? CRAFT_SEC / Math.max(1, r?.quantity ?? 1) : 5) + stepSec(makePlace(t.work, world))) / 3600;
+    const own = (t.left * (t.work.kind === "craft" ? CRAFT_SEC / Math.max(1, r?.quantity ?? 1) : 5) + stepSec(makePlace(t.work, world), undefined, t.work.kind === "craft" ? craftTrips(t.work.code, Math.ceil(t.left / Math.max(1, r?.quantity ?? 1)), world) : 1)) / 3600;
     const hours = Math.max(0.01, bill.hours - bill.gated.reduce((s, g) => s + g.hours, 0) + road + own);
     const points = t.points * (world.config.weight[t.achievement] ?? 1);
     // task 027: a sale waits for its merchant's next spawn after the hunt — in the fit, not the price (nobody works it)

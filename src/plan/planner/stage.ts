@@ -23,9 +23,10 @@ import type { Lane, Stage, World } from "./types";
 
 /** The stages of a file's text, the codes the catalog does not know (or that cannot be what their field asks) left out and
  *  named. Throws where the text is no stage list (the caller keeps the last good one). Task 041: and the top-level `sell`
- *  (a code → the count the bank keeps; one no merchant buys for gold is left out) and `cut` (products of one material). */
-export function parseStages(text: string): { stages: Stage[]; unknown: string[]; sell?: Record<string, number>; cut?: string[] } {
-  const raw = JSON.parse(text) as { stages?: unknown; sell?: Record<string, unknown>; cut?: unknown };
+ *  (a code → the count the bank keeps; one no merchant buys for gold is left out) and `cut` (products of one material).
+ *  Task 045 (D): and `potions` (the potions the fleet will use, usedPotions; one that is no potion left out). */
+export function parseStages(text: string): { stages: Stage[]; unknown: string[]; sell?: Record<string, number>; cut?: string[]; potions?: string[] } {
+  const raw = JSON.parse(text) as { stages?: unknown; sell?: Record<string, unknown>; cut?: unknown; potions?: unknown };
   if (!Array.isArray(raw?.stages) || !raw.stages.length) throw new Error("no `stages` list");
   const unknown: string[] = [];
   const stages = raw.stages.map((s: Record<string, unknown>, i: number): Stage => {
@@ -69,8 +70,23 @@ export function parseStages(text: string): { stages: Stage[]; unknown: string[];
     if (why) unknown.push(`cut ${String(c)} (${why})`);
     return !why;
   });
-  return { stages, unknown, ...(sell ? { sell } : {}), ...(cut ? { cut } : {}) };
+  const potions = raw.potions == null ? undefined : (Array.isArray(raw.potions) ? raw.potions : []).filter((c): c is string => {
+    const why = typeof c !== "string" ? "not a code" : !item(c) ? "unknown" : item(c)!.subtype !== "potion" ? "not a potion" : undefined;
+    if (why) unknown.push(`potions ${String(c)} (${why})`);
+    return !why;
+  });
+  return { stages, unknown, ...(sell ? { sell } : {}), ...(cut ? { cut } : {}), ...(potions ? { potions } : {}) };
 }
+
+/** Task 043 (B.3)'s nine, as task 043 named them — a party's kit (042: the splash potion, the element boosts), the greater health
+ *  and health boost potions (from 40), the teleport potions: the list of a stage file with no `potions` (task 045, D). */
+const USED = ["health_splash_potion", "air_boost_potion", "earth_boost_potion", "fire_boost_potion", "water_boost_potion", "greater_health_potion", "health_boost_potion", "forest_bank_potion", "recall_potion"];
+/** Task 045 (D): the potions the fleet will use (stage.json `potions`, World.potions) — the alchemy lane's preference (train.ts). */
+export const usedPotions = (world: Pick<World, "potions">): string[] => world.potions ?? USED;
+/** Task 045 (D): the party's potions — the fight potions of that list (a utility slot's: the restore potions and the boosts).
+ *  No fight alone takes one, whatever POTIONS says (reach.ts poolOf, consumables.ts potionSet, exec.ts fightSetFor); a party's
+ *  solve does (party.ts setOf). The small ones (minor and plain health potions) are not on it: 031's rule. */
+export const partyPotions = (world: Pick<World, "potions">): Set<string> => new Set(usedPotions(world).filter((c) => item(c)?.type === "utility"));
 
 const memo = new WeakMap<World, Stage | null>();
 /** The current stage: the first whose `fighters` level some fighter has not reached, else the last; none without stages. */

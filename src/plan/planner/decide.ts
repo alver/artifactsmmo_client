@@ -42,7 +42,7 @@ import { achievement as achievementOf, item, itemName, monster as monsterOf, res
 import { CRAFT_SEC, fightXp } from "../xp";
 import { PINNED_ARTIFACTS, jobGear, ownedQtyOf } from "../jobgear";
 import { CHUNK_SEC, GATHER_LANES, GEAR_CRAFT, GEAR_FIRST, KITCHEN, TRAIN_HUNT, TRAIN_LANES } from "./config";
-import { actionSec, bagActions, craftsPerLevel, fareShare, hoursToLevel, levelOf, perOf, recycleLane, stepSec, unitSec } from "./cost";
+import { actionSec, bagActions, craftTrips, craftsPerLevel, fareShare, hoursToLevel, levelOf, perOf, recycleLane, stepSec, unitSec } from "./cost";
 import { achHours, bundleOf, bundleScore } from "./bundle";
 import { bankStuck, cutStep, newCodes, tidyStep } from "./bank";
 import { isOn, met } from "./gates";
@@ -58,7 +58,7 @@ import { cancelOf, coinsInFlight, monstersTask, startVisit, taskText, visitSec }
 import { available, poolBank, setPoolOut } from "./stock";
 import { feedable, inStep, mayCraft, objectiveParents, recipeDemand, supplyNeeds } from "./supply";
 import { sourceFor, targetsOf } from "./targets";
-import { WORKER_CRAFT, craftTarget, trainLanes, trainParents, trainPick, trainPlan } from "./train";
+import { WORKER_CRAFT, craftTarget, offeringParents, trainLanes, trainParents, trainPick, trainPlan } from "./train";
 import { stageCraft, stageOf } from "./stage";
 import { BACKPACK, PEARL, kitOf, lacking } from "./wears";
 import { marketOffers } from "./market";
@@ -163,8 +163,9 @@ function planMake(w: Work & { kind: "craft" | "buy" }, inputs: Input[], ch: Char
   // shortcut: a drop or a rare gather is sourced at 1.5 × its expected actions, so a step rarely comes up short
   // task 014, settled point 9: what lies in a bag is not gathered a second time (the step's reset banks it first)
   const times = (x: (typeof ins)[number], n: number): number => Math.ceil(Math.max(0, need(x.i.per, n) - x.avail - (world.bags?.[x.i.code] ?? 0)) * x.per * x.margin - 1e-9);
-  const fixed = stepSec(spot.place, here); // task 012: the reset, the walks and the deposit, once a step
-  const sec = (n: number): number => ins.reduce((s, x) => s + (times(x, n) ? times(x, n) * x.act : 0), 0) + n * own + fixed;
+  // task 012: the reset, the walks and the deposit; task 045 (B): the workshop's round trip once a bagful
+  const fixed = (n: number): number => stepSec(spot.place, here, w.kind === "craft" ? craftTrips(w.code, Math.ceil(n / q - 1e-9), world, ch) : 1);
+  const sec = (n: number): number => ins.reduce((s, x) => s + (times(x, n) ? times(x, n) * x.act : 0), 0) + n * own + fixed(n);
   if (!(sec(1) <= 2 * CHUNK_SEC)) return undefined; // one unit longer than two chunks: supply targets carry it
   let lo = 1, hi = sec(1) > CHUNK_SEC ? 1 : max;
   while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); if (sec(mid) <= CHUNK_SEC) lo = mid; else hi = mid - 1; }
@@ -298,7 +299,8 @@ function wearOf(w: Work, ch: Character, world: World): Record<string, string> | 
 /** Task 038: `fed` — a leaf of the kitchen's ask for the fighters' food (consumables.ts fedParents); `staged` — a piece on the
  *  stage's list, or a leaf of one (a worker's tier with the food). */
 /** Task 044: `bag` — a bag's piece, or a leaf of one (gear.ts work (e)): no points behind it, a worker's beside the food. */
-export interface Candidate { target: Target; step: Step; fit: number; any: number; need?: boolean; out?: boolean; road?: boolean; train?: boolean; covered?: boolean; gear?: boolean; fed?: boolean; staged?: boolean; bag?: boolean }
+/** Task 045 (C.2): `offer` — a leaf of the day's alchemy offerings (train.ts offeringParents): no points, the holder's beside the food. */
+export interface Candidate { target: Target; step: Step; fit: number; any: number; need?: boolean; out?: boolean; road?: boolean; train?: boolean; covered?: boolean; gear?: boolean; fed?: boolean; staged?: boolean; bag?: boolean; offer?: boolean }
 /** Task 032: `market` — every need with a sell order and the market's verdict (market.ts), with a market only. */
 export interface Ranking { step: Step; objectives: Candidate[]; levels: Candidate[]; supply: Candidate[]; fillers: Candidate[]; lanes: Lane[]; market?: Offer[] }
 
@@ -481,7 +483,7 @@ export function rank(name: string, world: World, free = false): Ranking {
   const listed = new Set(stageOf(world)?.pieces ?? []); // task 038 (A.2): a piece of the fighters' stage set stands beside it
   const staged = (keys: string[]): boolean => keys.some((k) => k.startsWith("gear:") && listed.has(k.slice(5)));
   const bagged = (keys: string[]): boolean => keys.some((k) => k.startsWith("gear:") && item(k.slice(5))?.type === "bag"); // task 044 (A.2)
-  const flags = (via: string[]): Partial<Candidate> => ({ ...(via.some((k) => needs.has(k)) ? { need: true } : {}), ...(via.some((k) => road.has(k) && !k.startsWith("train:")) ? { road: true } : {}), ...(via.some((k) => gearSide.has(k)) ? { gear: true } : {}), ...(via.some((k) => fedKeys.has(k)) ? { fed: true } : {}), ...(staged(via) ? { staged: true } : {}), ...(bagged(via) ? { bag: true } : {}) });
+  const flags = (via: string[]): Partial<Candidate> => ({ ...(via.some((k) => needs.has(k)) ? { need: true } : {}), ...(via.some((k) => road.has(k) && !k.startsWith("train:")) ? { road: true } : {}), ...(via.some((k) => gearSide.has(k)) ? { gear: true } : {}), ...(via.some((k) => fedKeys.has(k)) ? { fed: true } : {}), ...(staged(via) ? { staged: true } : {}), ...(bagged(via) ? { bag: true } : {}), ...(via.some((k) => k.startsWith("offer:")) ? { offer: true } : {}) });
   const roadPieces = new Set(gearNeeds(world, name).needs.filter((n) => n.offered && n.key.startsWith("lvl:combat:")).flatMap((n) => [...n.pieces.keys()])); // gear.ts (a)
   // Task 029 (A.1): a gear craft's next level under the target is a parent of supply, a need of the fighters' road (train.ts);
   // a worker's own craft in training has one train step (below): a piece's or a chain's level of it up to the target is that one
@@ -515,7 +517,7 @@ export function rank(name: string, world: World, free = false): Ranking {
     const runs = Math.min(qty, feedable(code, world, name));
     if (blocked(key) || !spot || runs < 1) continue;
     const t: Target = { key, points: 0, work: { kind: "craft", code }, left: qty, gates: [], filler: false };
-    const p: Plan = { work: t.work, units: runs, hours: (runs * CRAFT_SEC + stepSec(spot.place, placeOf(ch))) / 3600, place: spot.place, withdraw: Object.fromEntries(recipeDemand(code, runs)) };
+    const p: Plan = { work: t.work, units: runs, hours: (runs * CRAFT_SEC + stepSec(spot.place, placeOf(ch), craftTrips(code, runs, world, ch))) / 3600, place: spot.place, withdraw: Object.fromEntries(recipeDemand(code, runs)) };
     const pt = parts(`${itemName(code)} ×${qty}`, [...works.keys()].join(", "), [`the best: ${n.for}, ${n.work}: H0 ${fmt(n.H0)} h, with it ${fmt(n.H1)} h + ${fmt(n.G)} h to make`, `+${n.points} pts behind it`, `${runs} now`]);
     supply.push({ target: t, step: stepOf(t, p, "supply", n.fit * boost(key), `gear: ${why}; ${runs} now`, { parent: n.key, for: n.for }, pt), fit: n.fit * boost(key), any: n.any * boost(key), ...(needs.has(par.key) ? { need: true } : {}), ...(gearSide.has(par.key) ? { gear: true } : {}), ...(staged([key]) ? { staged: true } : {}), ...(bagged([key]) ? { bag: true } : {}) });
   }
@@ -531,6 +533,7 @@ export function rank(name: string, world: World, free = false): Ranking {
   // task 038 (A.1): short of what the fighters' picks burn over the kitchen's horizon, the raw of the food with the most healing
   // a worker-second — a worker's (a fighter fights for XP or its stage set: no fighter's step)
   if (!fighter) for (const p of fedParents(world)) { parents.push(p); fedKeys.add(p.key); }
+  if (worker) parents.push(...offeringParents(world, name)); // task 045 (C.2): the day's alchemy offerings, the holder's
   const leaves = supplyNeeds(world, name, parents, srcInFlight);
   // task 032: a leaf's shortfall in items (a src: leaf's is actions); the leaf of a consumables parent or of an objective that
   // makes a potion or a food is their ingredient (rule 1)
@@ -598,7 +601,7 @@ export function rank(name: string, world: World, free = false): Ranking {
       if (!r || !spot || !mayCraft(r.skill as Lane, r.level, name, world)) continue;
       const q = Math.max(1, r.quantity);
       const runs = Math.min(Math.ceil(s.short / q - 1e-9), feedable(s.code, world, name), Math.floor(CHUNK_SEC / CRAFT_SEC));
-      if (runs >= 1) p = { work: s.work, units: runs * q, hours: (runs * CRAFT_SEC + stepSec(spot.place, placeOf(ch))) / 3600, place: spot.place, withdraw: Object.fromEntries(recipeDemand(s.code, runs)) };
+      if (runs >= 1) p = { work: s.work, units: runs * q, hours: (runs * CRAFT_SEC + stepSec(spot.place, placeOf(ch), craftTrips(s.code, runs, world, ch))) / 3600, place: spot.place, withdraw: Object.fromEntries(recipeDemand(s.code, runs)) };
     }
     if (!p) continue;
     const unit = s.kind === "src" ? (p.work.kind === "kill" ? "kills" : "gathers") : "made";
@@ -708,7 +711,7 @@ export function rank(name: string, world: World, free = false): Ranking {
     if (!c || !r || !spot || !key || blocked(key)) return undefined;
     const n = c.runs * Math.max(1, r.quantity);
     const t: Target = { key, points: 0, work: { kind: "craft", code: c.code }, left: n, gates: [], filler: false };
-    const p: Plan = { work: t.work, units: n, hours: (c.runs * CRAFT_SEC + stepSec(spot.place, placeOf(ch))) / 3600, place: spot.place, withdraw: Object.fromEntries(recipeDemand(c.code, c.runs)) };
+    const p: Plan = { work: t.work, units: n, hours: (c.runs * CRAFT_SEC + stepSec(spot.place, placeOf(ch), craftTrips(c.code, c.runs, world, ch))) / 3600, place: spot.place, withdraw: Object.fromEntries(recipeDemand(c.code, c.runs)) };
     // no parent: it serves the fighters' running steps, not a need's demand (a chunk, whatever the horizon)
     const s = stepOf(t, p, "supply", 0, `${itemName(c.code)} ×${n} from the bank's raw for ${c.for.join(", ")}: their fight steps rest or take too little food; ${n} made now (${fmt(p.hours)} h)`, {},
       parts(`${itemName(c.code)} ×${n}`, c.for.join(", "), ["the bank's raw food first: their fight steps rest or take too little food", `${n} made now (${fmt(p.hours)} h)`]));
@@ -771,9 +774,12 @@ export function rank(name: string, world: World, free = false): Ranking {
     // task 044 (A.2): a bag beside them (Alex, 11-28: a satchel for all) — no points behind it: after the scored ones, by its key
     // (a bag's leaf another parent scores stays in that parent's tier)
     const bagOnly = (c: Candidate): boolean => !!c.bag && !(c.any > 0);
+    // task 045 (C.2): the day's alchemy offerings (the alchemy holder's) first of them — no score, by its key: the round is today's
+    const offerOnly = (c: Candidate): boolean => !!c.offer && !(c.any > 0);
+    const byKey = (a: Candidate, b: Candidate): number => (a.target.key < b.target.key ? -1 : 1);
     const fedC = all.filter((c) => c.fed || c.staged || bagOnly(c));
-    const fc = cook ? undefined : top(fedC, "fit") ?? top(fedC, "any") ?? fedC.filter((c) => c.fed || bagOnly(c)).sort((a, b) => (a.target.key < b.target.key ? -1 : 1))[0];
-    const feed = fc && { ...fc.step, why: `worker, ${bagOnly(fc) && !fc.fed ? "a bag" : "the fighters' food"}: ${fc.step.as}: ${fc.step.why}` };
+    const fc = cook ? undefined : all.filter(offerOnly).sort(byKey)[0] ?? top(fedC, "fit") ?? top(fedC, "any") ?? fedC.filter((c) => c.fed || bagOnly(c)).sort(byKey)[0];
+    const feed = fc && { ...fc.step, why: `worker, ${bagOnly(fc) && !fc.fed ? "a bag" : offerOnly(fc) && !fc.fed ? "the day's offerings" : "the fighters' food"}: ${fc.step.as}: ${fc.step.why}` };
     const batch = cook || feed ? undefined : tier(trainC.filter((c) => c.covered), "a batch from the bank");
     // task 030 (A): GEAR_FIRST on — (1a) weapons and armour, its own train step last; (1b) the rest only when (1a) has none
     const needC = all.filter((c) => c.need), off = gearFirst === "off";
@@ -865,7 +871,7 @@ export function rank(name: string, world: World, free = false): Ranking {
     }
   }
   // task 027e (C.2): a candidate dropped for its score (0 or NaN: no tier takes it) is said — in the why, so in the journal
-  const dropped = [...objectives, ...levels, ...supply, ...fillers].filter((c) => !(c.any > 0) && !c.bag); // task 044: a bag's is taken by its key
+  const dropped = [...objectives, ...levels, ...supply, ...fillers].filter((c) => !(c.any > 0) && !c.bag && !c.offer); // task 044: a bag's is taken by its key (045: an offering's)
   if (dropped.length) step = { ...step, why: `${step.why}; dropped for its score: ${dropped.slice(0, 3).map((c) => `${c.target.key} (${c.any})`).join(", ")}${dropped.length > 3 ? ` and ${dropped.length - 3} more` : ""}` };
   const wear = step.wear ?? wearOf(step.work, ch, world); // task 014: a kill whose potions could not be stocked wears the set without them
   // task 025, settled point 2: the verdict on the very set the step wears (its wear and its take's potions) — the why states

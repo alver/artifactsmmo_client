@@ -190,6 +190,11 @@ export interface World {  // everything decide() reads — a snapshot, so it run
   /** Task 041 (B): the products of one material cut from the bank's stock (stage.json `cut`) — the runtime's World only; the
    *  forward model has none (road.ts), so it does not cut. */
   cut?: string[];
+  /** Task 045 (C.2): today's alchemy offerings an owned character cannot brew itself (state/planner.ts offeringAsks) — a need
+   *  of the alchemy holder (train.ts offeringParents). The runtime's World only: the forward model has none (road.ts). */
+  offerings?: { name: string; code: string; quantity: number }[];
+  /** Task 045 (D): stage.json's `potions` — the potions the fleet will use (stage.ts usedPotions; none: 043's nine). */
+  potions?: string[];
 }
 
 /** Task 036: a stage of the season plan (stage.json): it is current until every fighter has reached `fighters`. A field left
@@ -242,7 +247,7 @@ export interface PlannerState {  // the synced, persisted signal of task 008 —
   achievementsAt: number;       // the last successful achievements read
   /** Task 010: per owned character, the offerings day (the date of the most recent 00:05 UTC) whose offering interrupt
    *  was issued; `n` re-issues that day after a removed one (at most 3), the next one due at `again` (ms). */
-  offered?: Record<string, { day: string; n: number; again?: number }>;
+  offered?: Record<string, { day: string; n: number; again?: number; retry?: number }>; // task 045: `retry`, the last retry (C.1)
   /** Task 027: the kills done for a sale's item, by code (World.hunted). */
   hunted?: Record<string, number>;
 }
