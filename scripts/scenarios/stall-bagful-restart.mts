@@ -1,8 +1,9 @@
-// Task 047 (A.1, A.2): Third's mat:cooked_trout of 11-28 — a craft step of several bagfuls whose call cools down 693 s (154
-// trout a call, 5 s a unit less the altar doll's 10%). The service restarts in the middle of the second call's cooldown: an
-// item's `done` lands after its call's cooldown, so that call is lost to the counter; after the boot the runner waits the
-// cooldown out (a 499), banks the bagful it finds and makes the third call — two cycles without a move, more than 20 minutes
-// of running. The step runs to its end with no block (on 4fa5579 it was ended "stalled: its counter still").
+// Task 047 (A.1, A.2), task 047b (A.1): Third's mat:cooked_trout of 11-28 — a craft step of three bagfuls whose call cools down
+// 693 s (154 trout a call, 5 s a unit less the altar doll's 10%), the bank holding exactly the step's 462 trout. The service
+// restarts in the middle of the second call's cooldown, just after the 5-minute tick counted it. 047b: the call is counted at
+// its echo, so after the boot the runner waits the cooldown out (a 499), banks the bagful it finds and makes the third and last
+// call: done at 462 of 462 with 462 trout used, no block. On 4fa5579 the step was ended "stalled: its counter still"; on
+// ca18220 (047: the call counted after its cooldown, lost at the restart) it ended "no Trout (need 1) … in bag + bank" at 308.
 import { achievement, scenario } from "../harness/index.mts";
 import { T0 } from "../harness/clock.mts";
 import { planner } from "../../src/state/planner";
@@ -13,7 +14,7 @@ await scenario(
   {
     planner: { on: { Cook: true } },
     characters: [{ name: "Cook", level: 28, x: 4, y: 1, cooking_level: 30, artifact1_slot: "altar_doll" }], // a bag of 154
-    bank: { trout: 616 }, // three bagfuls for the step and the one the lost call leaves uncounted
+    bank: { trout: 462 }, // exactly the step's units
     achievements: [achievement("made_up_trout", 5, ["crafting", "cooked_trout", 462])],
     limits: { actions: 400, minutes: 180 },
   },
@@ -36,11 +37,9 @@ await scenario(
     const c = t.carried as Carry;
     t.eq(planner.value.current.Cook?.step.key, c.key, "the step re-attached");
     await t.run({ until: () => t.journal("end").length > 0 });
-    const calls = t.calls("crafting", "Cook");
-    const gap = (calls[2].t - calls[0].t) / 60_000; // the counter moved at the end of the first call's cooldown, next at the third's
-    t.ok(gap > 20, `two cycles without a move across the restart: ${gap.toFixed(1)} min`);
     const end = t.journal("end")[0];
-    t.eq([end.key, end.how, end.units], [c.key, "done", 462], "the step ran to its end, done");
+    t.eq([end.key, end.how, end.units], [c.key, "done", 462], "the step ran to its end, done at 462 of 462");
+    t.eq([t.calls("crafting", "Cook").length, t.bank("trout"), t.bank("cooked_trout") + t.inv("Cook", "cooked_trout")], [3, 0, 462], "three calls, the 462 trout used, 462 cooked (bank and bag)");
     t.eq(t.journal("block"), [], "no block");
     t.ok(!planner.value.blocked[`${c.target}@Cook`] && !planner.value.strikes[c.target], "the target is not blocked and has no strike");
   },

@@ -901,7 +901,8 @@ export function interrupt(name: string, cls: InterruptClass, items: QueueItemInp
 const AGAIN_MS = 3_600_000;
 const AGAIN_MAX = 3;
 const offerDay = (now: number): string => new Date(now - 5 * 60_000).toISOString().slice(0, 10);
-const putOffered = (name: string, o: { day: string; n: number; again?: number; retry?: number }): void => put({ offered: { ...planner.value.offered, [name]: o } });
+type Offered = NonNullable<PlannerState["offered"]>[string];
+const putOffered = (name: string, o: Offered): void => put({ offered: { ...planner.value.offered, [name]: o } });
 
 /** One offering interrupt for this character and today's offerings day, recorded: the catch-up (task 028: the panel's
  *  buttons are gone). False when one is already queued or the character is not owned. */
@@ -923,20 +924,21 @@ function catchUpOfferings(): void {
       putOffered(name, { day, n: o.n });
       plog(name, `offering interrupt issued again (${o.n} of ${AGAIN_MAX} today)`);
       interrupt(name, "offering", [{ kind: "offering" }], day);
-    } else if (!o.again && (o.retry ?? 0) + AGAIN_MS <= now) retryOffering(name, day, o, now);
+    } else if (!o.again) retryOffering(name, day, o, now);
   }
 }
 
 /** Task 045 (C.1): an offering left open at the day's round is tried again that day once its item is in the bank (a brew of
  *  the alchemy holder, a drop the fighters bring: queue.ts offeringsBanked) — at most once an hour; the categories still out
- *  of reach stay skipped (the item's `skip`). */
-function retryOffering(name: string, day: string, o: { day: string; n: number; retry?: number }, now: number): void {
+ *  of reach stay skipped (the item's `skip`). Task 047b (B): the hour is a category's — every banked category not tried in
+ *  the last hour goes in one interrupt, whatever else was tried (045's one `retry` counts for every category). */
+function retryOffering(name: string, day: string, o: Offered, now: number): void {
   const ch = characters.value[name], st = todayOfferings(name);
   if (!ch || !st || queues.value[name]?.items.some((it) => it.kind === "offering")) return;
-  const cats = offeringsBanked(ch, st);
+  const cats = offeringsBanked(ch, st).filter((c) => (o.retried?.[c] ?? o.retry ?? 0) + AGAIN_MS <= now);
   if (!cats.length) return;
   const skip = offeringSlots(ch, st).filter((s) => s.status !== "done" && !cats.includes(s.category)).map((s) => s.category);
-  putOffered(name, { ...o, retry: now });
+  putOffered(name, { ...o, retried: { ...o.retried, ...Object.fromEntries(cats.map((c) => [c, now])) } });
   plog(name, `offering tried again: ${cats.join(", ")} — its item is in the bank`);
   interrupt(name, "offering", [{ kind: "offering", day: st.date, ...(skip.length ? { skip } : {}) }], day);
 }

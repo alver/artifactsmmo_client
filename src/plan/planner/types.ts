@@ -247,7 +247,7 @@ export interface PlannerState {  // the synced, persisted signal of task 008 —
   achievementsAt: number;       // the last successful achievements read
   /** Task 010: per owned character, the offerings day (the date of the most recent 00:05 UTC) whose offering interrupt
    *  was issued; `n` re-issues that day after a removed one (at most 3), the next one due at `again` (ms). */
-  offered?: Record<string, { day: string; n: number; again?: number; retry?: number }>; // task 045: `retry`, the last retry (C.1)
+  offered?: Record<string, { day: string; n: number; again?: number; retry?: number; retried?: Record<string, number> }>; // task 045: `retry`, the last retry (C.1); task 047b: `retried`, the last retry a category (read before `retry`)
   /** Task 027: the kills done for a sale's item, by code (World.hunted). */
   hunted?: Record<string, number>;
 }

@@ -381,8 +381,8 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
           const r = await actions.npcSell(name, it.code, qty);
           // task 041 (A.5): a sale is a `sale` record, as a purchase is a `spend` one
           journal("sale", { who: name, npc: seller, code: it.code, q: qty, gold: (r as { transaction?: { total_price?: number } }).transaction?.total_price, for: it.id.slice(0, it.id.lastIndexOf(":")) });
+          patchItem(name, it.id, { done: it.done + qty }); // task 047b: at the echo — lost, the bank's kept units would be sold too
         });
-        patchItem(name, it.id, { done: it.done + qty });
         return false;
       }
       // Hand empty — pull more stock from the bank, one bag-sized piece at a time.
@@ -408,8 +408,8 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
         if (!isAt(ch, tile)) { ctx.note("→ workshop"); await moveTo(name, tile); return false; }
         const qty = Math.min(held, left);
         ctx.note(`recycle ${itemName(it.code)}`);
-        await step(name, () => actions.recycle(name, it.code, qty));
-        patchItem(name, it.id, { done: it.done + qty });
+        // task 047b: counted at the echo — a restart inside the cooldown would recycle the step's copies again, or end it short
+        await step(name, async () => { await actions.recycle(name, it.code, qty); patchItem(name, it.id, { done: it.done + qty }); });
         return false;
       }
       // Hand empty — pull more stock from the bank, one bag-sized piece at a time.
@@ -501,8 +501,7 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
       const tile = pinnedAt(it) ?? (skill ? nearest("workshop", skill, ch) : undefined);
       if (!tile) return skipItem(name, it, `no workshop for ${itemName(it.code)}`);
       const s: AcquisitionStep = { kind: "craft", code: it.code, quantity: left, skill: skill ?? "", level: 0, at: tile };
-      const r = await runStep(name, ch, s, ctx);
-      if (r.did === "crafted") patchItem(name, it.id, { done: it.done + r.produced });
+      await runStep(name, ch, s, { ...ctx, crafted: (n) => patchItem(name, it.id, { done: it.done + n }) }); // task 047b: at the echo
       return false;
     }
     case "train": {
@@ -985,8 +984,8 @@ async function runTrainCraft(name: string, ch: Character, it: Extract<QueueItem,
     if (!t) throw new Error(`no ${recipe.skill} workshop on the map`);
     if (await craftGear(name, ch, it, recipe.skill, ctx)) return false;
     ctx.note(`train ${titleCase(it.skill)}: craft ${itemName(code)} ×${can} (+${xp} xp each)`);
-    const r = await runStep(name, ch, { kind: "craft", code, quantity: can * per, skill: recipe.skill, level: 0, at: t }, ctx);
-    if (it.runs && r.did === "crafted") patchItem(name, it.id, { done: (it.done ?? 0) + Math.round(r.produced / per) });
+    // task 047b: the runs at the echo — lost, a batch from the bank could come up short at the step's end
+    await runStep(name, ch, { kind: "craft", code, quantity: can * per, skill: recipe.skill, level: 0, at: t }, { ...ctx, crafted: (n) => it.runs && patchItem(name, it.id, { done: (it.done ?? 0) + Math.round(n / per) }) });
     return false;
   }
   // 3. Source a short ingredient — one this character can get itself first (a

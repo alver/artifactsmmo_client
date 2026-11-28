@@ -52,6 +52,7 @@ export interface StepCtx {
   room?: number; // task 029 (B.1): a train loop's hunt — the most of each potion stack and of the food it may bag beside its batch
   gold?: number; // task 017: a trip's fares — pocket gold no bank-off sweeps
   bought?: () => void; // called the moment an npc/buy succeeds, before its cooldown is waited out
+  crafted?: (produced: number) => void; // task 047b: likewise a craft's units, so a restart inside its cooldown loses none
   note: (text: string) => void; // short human status shown on the card
 }
 
@@ -421,10 +422,11 @@ export async function runStep(name: string, ch: Character, s: AcquisitionStep, c
         // the caller sources the remainder.
         const times = craftableTimes(characters.value[name] ?? ch, s.code, s.quantity);
         if (times <= 0) throw new Error(`missing materials to craft ${itemName(s.code)}`);
-        await step(name, () => actions.craft(name, s.code, times));
-        return { did: "crafted", produced: times * Math.max(1, recipe.quantity) };
+        const produced = times * Math.max(1, recipe.quantity);
+        await step(name, async () => { await actions.craft(name, s.code, times); ctx.crafted?.(produced); });
+        return { did: "crafted", produced };
       }
-      await step(name, () => actions.craft(name, s.code, s.quantity));
+      await step(name, async () => { await actions.craft(name, s.code, s.quantity); ctx.crafted?.(s.quantity); });
       return { did: "crafted", produced: s.quantity };
     }
   }
