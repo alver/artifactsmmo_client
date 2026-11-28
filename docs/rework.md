@@ -51,6 +51,40 @@ wisdom on the XP pick). Then 045 (teleport potions, the offerings' misses, a cra
 batches for stage 3; 042's B and C wait with the party.** A second planning chat keeps gold and the bank (040, 041)
 and the top-level `sell` / `cut` of `stage.json`; this chat edits only `stages` there.
 
+**Later on 11-28: 043 and 044 are done and read** (043: Second a worker again, alchemy a lane held by Third — its
+road has alchemy 40 on 11-29 06:00 UTC for one hour of Third's own work, First 40 on 11-29 and 42 on 11-30, Fifth
+38 and 40; 044: a satchel for each of the five, the perfect pearl bought by Fifth and worn in a fight in the doll's
+place, two backpacks for workers at the merchant's next visit; **its C, wisdom on the XP pick, is left as a task of
+its own**). **A restart is due**: at 19:46 UTC the service still ran 039c's `8953554` (up since 16:53), Second still
+fighting. The chat's answers to the reports' decisions: a bag ranks beside the food; the first pearl to Fifth; the
+potions a party runs on are to be kept from fights alone (043's decision 1 — in 045). **Seen in play on 039c's
+code, for the list**: with the level-30 pieces listed in stage 1, the fighters take a need's kill at the Imp for
+obsidian at 42–72% of their best XP (Conjurer Skirt and Obsidian Helmet, 610–680 kills short each, chains of 209–218
+h); by 19:18 UTC First had made 92k XP that day, Fifth 48k ("with 11 Apple Pie", 107 s a win). **Written: 045**
+(`tasks/045-carries.md`: teleport potions, a craft step's walks, the offerings' misses, the party's potions kept).
+After it: wisdom on the XP pick; the crafts in batches for stage 3; obsidian bought instead of farmed at half XP
+(the gemstone merchant sells it at 350 — with the gold chat).
+
+**Handed over on 11-28, 20:15 UTC: Alex takes 045 into a new chat.** The service runs `23a495e` (044's code, with
+042 and 043 in it) since **20:09:31 UTC on 11-28, run `f9ro`**, 46 points. **For the new chat's first look, in the
+journal of run `f9ro`**: Second's steps are a worker's again (woodcutting, weaponcrafting); Third holds alchemy and
+it reaches 40 (043's road: about 06:00 UTC on 11-29); "worker, a bag" steps and a satchel worn by each of the
+five; `plan Fifth: buys a perfect pearl` and the pearl in a fight's `wear` in the doll's place; no fighter's step
+at 0 XP; each fighter's combat XP of the day against the plan's 30–60k (11-28 by 19:18 UTC: First 92k, Fifth 48k);
+how many hours the fighters give to a need's kill at the Imp for obsidian and at what share of their best XP; the
+nomadic merchant's next visit and the two backpacks for workers. The daily log is in `docs/season-plan.md`.
+
+**From a side chat on 11-28, about 21:00 UTC (Alex: why is there still no gold pickaxe?) — written: 046**
+(`tasks/046-tools-first.md`, to run on 045's commit; a restart after it). What the chat found in the journal of
+11-28 and the code: Second holds weaponcrafting 30 since 02:56 and the bank covers a gold pickaxe and a gold axe
+with no coin, but work (c) asks for the lowest tier first (027c's rule), so Fourth's need is the Steel Pickaxe; the
+steel tools wait for coins while `COIN_FLOOR` keeps 50 of the bank's 85; the three workers gave 19.7 hours to
+coin tasks that day; a tool is a worker's last rule (`need-cons`). **Alex: the simple tools that speed gathering are
+made first.** 046: the lane's need is the tool with the largest `(H0 − H1) − G`; a worker's rule `tool` after `cook`
+and before `fed`; `COIN_FLOOR` 5. **Corrected in `docs/season-plan.md`**: a tool asks its skill's level only, not
+the character's (`items.json`; the board has gold pickaxes at combat 1 to 29) — a worker's combat is not worth 30
+or 40 for the tools. Seen on the way: 045's report has `GATE_LINE` where the gate's line should be.
+
 Before that, the same afternoon: **Report 032c read and accepted (decision 88): `05e15c4` on
 `origin/rework`; Alex restarted on it before the chat asked — run `wi4r`, boot 14:40:44 UTC on 11-27, 42 points. The
 market's first hour on `122a769`: four purchases, 2,730 gold, each at or under its reference. Found in the journal:
