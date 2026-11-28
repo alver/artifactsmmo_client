@@ -58,7 +58,7 @@ import { billOf, fleetSec, recipeDemand } from "./supply";
 import type { Parent } from "./supply";
 import { perUnit, targetsOf } from "./targets";
 import { smallestParty } from "./party";
-import { stageOf } from "./stage";
+import { alchemyStaged, stageOf } from "./stage";
 import { bestOrder, marketQuote } from "./market";
 import { GEAR_SLOTS, SLOTS_FOR_TYPE, slotCode } from "../../types/api";
 import type { Character } from "../../types/api";
@@ -254,7 +254,7 @@ export function gearNeeds(world: World, name = ""): { needs: Need[]; rejected: R
     if (g == null) gMins.set(ch.name, (g = Math.min(...fight.map((code) => makeHours(new Map([[code, 1]]), ch, world).G))));
     return g;
   };
-  const holders = rolesOf(world.characters, world.config, []); // no targets: no event lane's second and third gatherer
+  const holders = rolesOf(world.characters, world.config, [], alchemyStaged(world)); // no targets: no event lane's second and third gatherer
   for (const ch of world.characters) {
     if (!isOn(ch.name, world)) continue;
     const c = candidatesOf(ch, world);

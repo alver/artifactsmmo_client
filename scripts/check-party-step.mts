@@ -1,5 +1,6 @@
 // Task 039c: the party's step in the core, on the zero-call service's World of 14:04 UTC on 11-28
-// (scripts/fixtures/world-2026-11-28-1404.json), every character on, nothing running, DEFAULTS' roles, Second at combat 30, stage 1
+// (scripts/fixtures/world-2026-11-28-1404.json), every character on, nothing running, 039b's roles (ROLES_039B: Second a
+// fighter — task 043 made it a worker again; the party's code stays), Second at combat 30, stage 1
 // listing the lich trio's pieces (the chat's stage.json of 11-28) and the pieces the party lacks in the bank:
 //   1. A.1, B.1: lich_please open → First's step the party's first kill (rule `party`): the lich, one kill, First, Second and
 //      Fifth, each member's share with its set and one lich tomb key; its items the reset, the party's fight item, the deposit;
@@ -26,6 +27,7 @@ await loadAtlas();
 
 const fx = (JSON.parse(await readFile("scripts/fixtures/world-2026-11-28-1404.json", "utf8")) as { world: World }).world;
 const ALL = ["First", "Second", "Third", "Fourth", "Fifth"];
+const ROLES_039B = { ...DEFAULTS.roles, Second: { role: "fighter", craft: ["weaponcrafting"] } } as World["config"]["roles"];
 const FOUR = ["conjurer_skirt", "gold_shield", "gold_helm", "greater_dreadful_amulet"];
 const stages = fx.stages!.map((s, i) => (i === 0 ? { ...s, pieces: [...s.pieces!, ...FOUR] } : s));
 const at = (c: Character, level: number): Character => ({ ...c, level, max_hp: c.max_hp + 5 * (level - c.level) });
@@ -35,7 +37,7 @@ const worldOf = (o: O = {}): World => ({
   bank: [...fx.bank.map((b) => ({ ...b, quantity: b.quantity + (o.bank?.[b.code] ?? 0) })), ...Object.entries(o.bank ?? {}).filter(([c]) => !fx.bank.some((b) => b.code === c)).map(([code, quantity]) => ({ code, quantity }))],
   characters: fx.characters.map((c) => (o.levels?.[c.name] != null ? at(c, o.levels[c.name]) : c)),
   achievements: fx.achievements.map((a) => (o.done?.includes(a.code) ? { ...a, completed_at: "2026-11-28T13:00:00Z", objectives: a.objectives.map((x) => ({ ...x, progress: x.total })) } : a)),
-  config: { ...DEFAULTS, ...fx.config, on: Object.fromEntries(ALL.map((n) => [n, true])), roles: DEFAULTS.roles } as World["config"],
+  config: { ...DEFAULTS, ...fx.config, on: Object.fromEntries(ALL.map((n) => [n, true])), roles: ROLES_039B } as World["config"],
 });
 const cases: [string, boolean, string][] = [];
 // the party's pieces the members lack (gear work (d)) into the bank — "the pieces in the bank"

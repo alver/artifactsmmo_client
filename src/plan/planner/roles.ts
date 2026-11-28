@@ -12,10 +12,12 @@
 //   - Task 027: a fighter holds no gathering lane, and a gathering lane pinned to several workers is the first one's (one
 //     owner a gathering skill) — so Second's woodcutting is Fourth's from the moment Second is a fighter. A craft stays
 //     where it is pinned (no craft changes hands): Second keeps weaponcrafting as a fighter, and takes no craft step.
-//   - Task 031 (B.1, KITCHEN): alchemy that nobody pins is nobody's lane.
+//   - Task 031 (B.1, KITCHEN): alchemy that nobody pins is nobody's lane. Task 043 (B.1): unless the stage names it
+//     (`gathering.alchemy`) — then it goes, as any unpinned gathering lane, to the highest alchemy of the workers: Third.
 
 import { CRAFT_LANES, GATHER_LANES, KITCHEN } from "./config";
 import { levelOf } from "./cost";
+import { alchemyStaged } from "./stage";
 import { targetsOf } from "./targets";
 import type { Character } from "../../types/api";
 import type { Lane, PlannerConfig, Target, World } from "./types";
@@ -38,7 +40,7 @@ const memo = new WeakMap<World, Record<string, Lane[]>>();
 /** rolesOf for a world, once per world. */
 export function rolesFor(world: World): Record<string, Lane[]> {
   let r = memo.get(world);
-  if (!r) memo.set(world, (r = rolesOf(world.characters, world.config, targetsOf(world))));
+  if (!r) memo.set(world, (r = rolesOf(world.characters, world.config, targetsOf(world), alchemyStaged(world))));
   return r;
 }
 
@@ -46,7 +48,8 @@ export function rolesFor(world: World): Record<string, Lane[]> {
 export const crafterOf = (lane: string, world: World): string | undefined =>
   world.characters.find((c) => rolesFor(world)[c.name]?.includes(lane as Lane))?.name;
 
-export function rolesOf(characters: Character[], config: PlannerConfig, targets: Target[]): Record<string, Lane[]> {
+/** `alchemy` (task 043): the stage names alchemy — the lane has a holder even with the kitchen. */
+export function rolesOf(characters: Character[], config: PlannerConfig, targets: Target[], alchemy = false): Record<string, Lane[]> {
   const out: Record<string, Lane[]> = Object.fromEntries(characters.map((c) => [c.name, ["combat"] as Lane[]]));
   const order = new Map(characters.map((c, i) => [c.name, i]));
   const add = (name: string, lane: Lane): void => { if (!out[name].includes(lane)) out[name].push(lane); };
@@ -70,7 +73,7 @@ export function rolesOf(characters: Character[], config: PlannerConfig, targets:
     else if (pool.length) add(rank(lane, pool)[0].name, lane);
   }
   // task 031 (B.1): with the kitchen, alchemy nobody pins is nobody's lane (no potion is made)
-  const none = (lane: Lane): boolean => lane === "alchemy" && (config.kitchen ?? KITCHEN) && !pinned(lane).length;
+  const none = (lane: Lane): boolean => lane === "alchemy" && !alchemy && (config.kitchen ?? KITCHEN) && !pinned(lane).length;
   for (const lane of GATHER_LANES) {
     const pins = pinned(lane);
     if (pins.length) { pins.forEach((n) => add(n, lane)); continue; }

@@ -257,21 +257,25 @@ Design: `docs/design/planner.md`. **Core** `src/plan/planner/` (pure): `decide(n
 
 ## The roles (task 027)
 
-**Three fighters, two workers since task 039b** (Alex, 11-23 and 11-28: the third fighter is for the group fights): Second `role:
-"fighter"` with `craft: ["weaponcrafting"]` — woodcutting is Fourth's (`rolesOf`); its weaponcrafting is trained only in whole
-batches from the bank: `train.ts trainParents` takes a fighter holder (its materials stay the workers' needs; a fighter's road
-kill in (3) still leaves a training's leaf out), and the fighter's order gets rule `train`, "a batch from the bank", after forging
-and a need's kill and before the XP pick — `trainPlan`'s step only when `covered`, its work `bank: true`, compiled to a `train`
-item with `bank`, whose loop (`queue.ts runTrainCraft`) withdraws from the bank and never gathers or hunts: short, the item ends
-(scenario `train-bank-only`); the stage's number bounds it as a worker's. With Second a fighter, the stage advances only when it
-too reaches the stage's `fighters` (`stageOf` reads every fighter). The mechanism checks whose fixtures assumed Second a worker
-pin 038's roles (`ROLES_038`: `check-boss`, `-bought`, `-fed`, `-fighters`, `-market`, `-stage`, `-train`). Before 039b:
+**Two fighters, three workers again since task 043** (Alex, 11-28 evening: the party waits; Second goes back to the workers; the
+bosses' achievements are taken later, without XP): Second `"worker"` with its lanes of before 039b (weaponcrafting; woodcutting —
+Fourth holds mining only); `check-alchemy` case 6. **Task 039b's rule for a fighter that holds a craft stays in the code, unused**
+(`check-third` pins 039b's roles, `ROLES_039B`): Second was a fighter with `craft: ["weaponcrafting"]` — woodcutting Fourth's
+(`rolesOf`); its weaponcrafting trained only in whole batches from the bank: `train.ts trainParents` takes a fighter holder (its
+materials stay the workers' needs; a fighter's road kill in (3) still leaves a training's leaf out), and the fighter's order gets
+rule `train`, "a batch from the bank", after forging and a need's kill and before the XP pick — `trainPlan`'s step only when
+`covered`, its work `bank: true`, compiled to a `train` item with `bank`, whose loop (`queue.ts runTrainCraft`) withdraws from the
+bank and never gathers or hunts: short, the item ends (scenario `train-bank-only`); the stage's number bounds it as a worker's; a
+third fighter holds the stage until it too reaches the stage's `fighters` (`stageOf` reads every fighter). The mechanism checks
+whose fixtures assumed Second a worker pin 038's roles (`ROLES_038`: `check-boss`, `-bought`, `-fed`, `-fighters`, `-market`,
+`-stage`, `-train` — DEFAULTS' again). Before 039b, and from 043:
 **Two fighters, three workers** (Alex, decisions 63, 64): `DEFAULTS.roles` — First and Fifth `role: "fighter"` with no lane; Second
 `"worker"` (woodcutting, weaponcrafting; task 029, B.4: its `fighterFrom` went — it stays a worker, two fighters until the planning
 chat says otherwise); Third `"worker"` (alchemy, fishing, gearcrafting); Fourth `"worker"` (mining, jewelrycrafting, cooking — task
 029, B.2: 027g's Third cooked 328 h while the fighters waited for its potions; woodcutting is pinned too) — `KITCHEN` off (task 031's
 value); on (B.1, committed by task 031b): Third `"worker"` (gearcrafting, cooking; fishing) — the kitchen; Fourth (jewelrycrafting;
-mining, woodcutting); **alchemy is nobody's lane** (`rolesOf`: with the kitchen, alchemy nobody pins goes to nobody). `fighterFrom` stays a
+mining, woodcutting); **alchemy is nobody's lane** (`rolesOf`: with the kitchen, alchemy nobody pins goes to nobody) — task 043:
+unless the stage names it (`gathering.alchemy`; "The stage"): then it is the highest alchemy's of the workers, Third's. `fighterFrom` stays a
 mechanism of `RoleConfig` (`check-roles` case 5). The role is read in one place,
 `roles.ts roleOfCh` (a fighter: `role`, or a worker past its `fighterFrom`); a character with no `role` is neither (the rule before
 027 — the made-up worlds). `rolesOf`: a fighter holds no gathering lane, and a gathering lane pinned to several workers is the first
@@ -366,6 +370,21 @@ one's (one owner a gathering skill) — so Fourth holds woodcutting from the mom
   the bank — the share recycling does not return — and gives its runs' XP, crafts and recycles; the far road (`hoursToLevel` beyond
   the next level, the gated roads of the bills) stays the atlas's × `craftK`. `scripts/check-train.mts`; scenarios `train-from-bank`,
   `train-hunt-eats`, `train-bag-room`.
+- **Alchemy, a lane (task 043; Alex, 11-28: bring alchemy to 40 — potions are what a party runs on)**: where the stage's
+  `gathering` names `alchemy` (`stage.ts alchemyStaged`, `stageCraft` gives its number) it has a holder (the highest alchemy of
+  the workers, Third: `rolesOf`) and is trained as a gear craft is, to the number and not past it (`train.ts trainLanes`;
+  `levelCand` refuses a level above it; the fallback never gathers it) — **brewed in bulk from the bank**, the board's way: the
+  picker takes the recipe whose whole chain gives the most XP an hour (its plants at the holder's gathers, a drop at a worker's
+  kill, else the market's quote — `supplierSec`, `billOf`), a product it banks (never recycled: `runSec` is the craft alone, no
+  return), and among recipes within a tenth of the best (same cover) one on `USED` — the potions the fleet will use: the splash
+  potion and the element boosts (a party's kit), the greater health and health boost potions, forest_bank and recall (task 045).
+  Its training parent is the holder's alone (its plants are the holder's to gather; a kill drop too — a shortcut). In Third's order:
+  a covered batch is rule `train` right after the fighters' food (`fed`), the gathering for it (the parent's leaves) in (1a), its
+  train step that sources itself last in (1a), and tier (3) (`ahead`) as a backstop — all before fishing for its own level.
+  `planLevel` gathers instead only where a node's XP an hour beats the brewing chain's (no node gives XP at 37–39). The runtime's
+  `train` item levels alchemy (`queue.ts isCraftSkill`); the forward model banks a product it does not recycle. A World with no
+  stage, or a stage that names no alchemy, decides as before (`check-alchemy` case 5, `scripts/fixtures/alchemy-none-042.json`).
+  `POTIONS` stays off: the potions stay in the bank for a party.
 - **UI**: each hero card shows the role under its name and, in Why, the role's order with the rule that took the step (task 028; task 029 added `train-kill` and `train` to `decide.ts ORDER`; task 030 `need-cons`: with `GEAR_FIRST` on, the worker's tier (1) is two rules; task 031 `cook`: with `KITCHEN` on, the stock's cook step before (1a)).
 - **The road (task 027b)**: from `logs/world/2026-11-24.json` to the deadline the roles give **93** (43 / 46 / 56 on days 7, 14, 28; the fighters at combat 34 / 37 / 43–45 / 46–50), the same tree with the roles off **93** (47 / 55 / 66), `a394ae1` 96 (45 / 53 / 63); 027 without the forging gave 84 (report 027: the fighters walled at 39–41 with level-20 weapons). The roles-off road spends 3,052 hours in the gather fallback against `a394ae1`'s 229 — not looked into (report 027b).
 - **Checks**: task 038: `check-fed` (the kitchen's ask, the split, the pick that sees the food); `check-seconds`, `check-train`,
@@ -405,7 +424,8 @@ keeps deciding how; the stage narrows what is asked:
 - **gathering** (A.4): nothing is built — a worker's free hours already go to its own lane's best node (each holds one gathering
   lane; the fallback's `pickNode`, and a listed gathering objective is that node: `check-stage` case 6); a 3-day road from the
   live state of 11-27 18:55 with a `stage` rule for it reached fishing 27, mining 37, woodcutting 37, without it 29, 38, 38 at the
-  same points (report 036). The levels are on the card only.
+  same points (report 036). The levels are on the card only. **But alchemy (task 043)**: named, it is a lane with a holder,
+  brewed in bulk to its number and not past it ("Alchemy, a lane" under "The roles").
 - **Where it is read**: `server/main.ts` reads the file once the catalog is loaded and again on every change (`watchFile`, 2 s), no
   restart; `state/stage.ts setStageText` parses it — a file that does not parse keeps the last good one, an unknown code (or one
   that cannot be what its field asks) is left out, both named — and `planner.ts worldOf` puts `stages` into the World, so the next

@@ -58,9 +58,11 @@ export const DEFAULTS: PlannerConfig = {
   // woodcutting; alchemy is nobody's lane (roles.ts rolesOf). Without the kitchen, 030's.
   // Task 039b (A.1; Alex, 11-23 and 11-28: the third fighter is for the group fights): Second is a fighter — woodcutting is
   // Fourth's (rolesOf), weaponcrafting stays its pin and is trained in whole batches from the bank (train.ts, decide.ts).
+  // Task 043 (A; Alex, 11-28 evening: the party waits, Second goes back to the workers): Second is a worker again with its lanes
+  // of before 039b; 039b's rule for a fighter that holds a craft stays in the code, unused.
   roles: {
     First: { role: "fighter" },
-    Second: { role: "fighter", craft: ["weaponcrafting"] },
+    Second: { role: "worker", craft: ["weaponcrafting"], gather: ["woodcutting"] },
     Third: KITCHEN ? { role: "worker", craft: ["gearcrafting", "cooking"], gather: ["fishing"] } : { role: "worker", craft: ["gearcrafting"], gather: ["alchemy", "fishing"] },
     Fourth: KITCHEN ? { role: "worker", craft: ["jewelrycrafting"], gather: ["mining", "woodcutting"] } : { role: "worker", craft: ["jewelrycrafting", "cooking"], gather: ["mining", "woodcutting"] },
     Fifth: { role: "fighter" },

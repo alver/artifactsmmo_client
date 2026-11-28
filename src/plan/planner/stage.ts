@@ -9,7 +9,9 @@
 //   achievements only a listed achievement is an objective (targets.ts) — so only a listed kill's monster joins the pick's
 //                bonus; the others still complete and are claimed;
 //   gathering    nothing (A.4: a worker's free hours already go to its lane's best node — decide.ts fallback, pick.ts
-//                pickNode — so nothing is built); the Stage card shows each lane against its number.
+//                pickNode — so nothing is built); the Stage card shows each lane against its number. Task 043 (B): but
+//                alchemy — named, it has a holder (roles.ts rolesOf: the highest alchemy) and is trained to its number and not
+//                past it, brewed in bulk from the bank as a gear craft is trained (train.ts; stageCraft below).
 // Pure.
 
 import { achievement, item } from "../../catalog";
@@ -83,8 +85,12 @@ export function stageOf(world: World): Stage | undefined {
   return s ?? undefined;
 }
 
-/** A.1: the level a gear craft is trained to — the stage's number, 0 for one it does not name; undefined: no stage crafts. */
+/** A.1: the level a gear craft is trained to — the stage's number, 0 for one it does not name; undefined: no stage crafts.
+ *  Task 043 (B.1): alchemy's is the stage's `gathering` number; undefined where the stage names none (nobody's lane then). */
 export function stageCraft(world: World, lane: Lane): number | undefined {
+  if (lane === "alchemy") return stageOf(world)?.gathering?.alchemy;
   const c = stageOf(world)?.crafts;
   return c && GEAR_CRAFT.includes(lane) ? (c[lane] ?? 0) : undefined;
 }
+/** Task 043 (B.1): the stage names alchemy — a lane with a holder, trained to the stage's number. */
+export const alchemyStaged = (world: World): boolean => stageCraft(world, "alchemy") != null;

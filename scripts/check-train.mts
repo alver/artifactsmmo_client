@@ -125,8 +125,8 @@ function levelOf2(w: World, n: string): number { return (w.characters.find((c) =
   const roles = { ...w25.config, roles: DEFAULTS.roles } as World["config"];
   cases.push([`B.2 cooking is ${KITCHEN ? "the kitchen's, Third's (task 031)" : "Fourth's"}`, crafterOf("cooking", { ...worldOf(), config: roles }) === (KITCHEN ? "Third" : "Fourth"), `the cook: ${crafterOf("cooking", { ...worldOf(), config: roles })}`]);
   const sec = { ...ch(w25, "Second"), weaponcrafting_level: 30 } as Character;
-  // task 039b (A.1): Second is a fighter, and weaponcrafting stays its pin
-  cases.push(["B.4 Second is a fighter (task 039b), weaponcrafting its pin", roleOfCh(sec, roles) === "fighter" && crafterOf("weaponcrafting", { ...worldOf(), config: roles }) === "Second", `Second at 30: ${roleOfCh(sec, roles)}, the weaponcrafter ${crafterOf("weaponcrafting", { ...worldOf(), config: roles })}`]);
+  // task 043 (A): Second is a worker again (039b made it a fighter), and weaponcrafting stays its pin
+  cases.push(["B.4 Second at weaponcrafting 30 is a worker (task 043), weaponcrafting its pin", roleOfCh(sec, roles) === "worker" && crafterOf("weaponcrafting", { ...worldOf(), config: roles }) === "Second", `Second at 30: ${roleOfCh(sec, roles)}, the weaponcrafter ${crafterOf("weaponcrafting", { ...worldOf(), config: roles })}`]);
   // no craft in training (each at its target, Second off): First's pick at the rat eats two trout a kill — the bag caps it
   const w = worldOf(AT_TARGET, undefined, { on: { First: true, Third: true, Fourth: true, Fifth: true } });
   const s = rank("First", w).step, max = ch(w, "First").inventory_max_items, half = Math.floor(max / 2), q = s.withdraw?.cooked_trout ?? 0;

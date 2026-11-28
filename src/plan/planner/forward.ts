@@ -211,6 +211,7 @@ export function advance(world: World, step: Step): World {
       for (const g of r.items) put(g.code, -Math.min(g.quantity * w.runs * (1 - back), available(g.code, world, ch.name)));
       add(`crafting:${w.code}`, w.runs);
       if (back) add("recycling:", w.runs);
+      else put(w.code, w.runs * Math.max(1, r.quantity)); // task 043: a product not recycled (alchemy's potions) is banked, as in play
       gain(w.lane, w.runs * craftXpOf(w.code, levelOf(ch, w.lane)));
     }
   }

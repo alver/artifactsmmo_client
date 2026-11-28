@@ -55,7 +55,9 @@ const STORE_KEY = "ammo:v1:queue";
 // Task 018, settled point 9: what only the deleted writers wrote — these kinds, a `train` of combat or a gathering skill
 // or with `for`, the 🔁 flag — is dropped at load; sync.ts boot() writes one raw line for each (the log has no sink yet).
 const GONE_KINDS = ["move", "rest", "accept-task", "work-task", "deliver", "turn-in", "prepare"]; // task 028: prepare
-const goneTrain = (it: QueueItem): boolean => it.kind === "train" && (!!it.for || !CRAFT_TRAIN_SKILLS.some(([k]) => k === it.skill));
+// task 043 (B): the planner's train item levels alchemy too (brewed in bulk to the stage's number) — a workshop skill here
+const isCraftSkill = (skill: string): boolean => skill === "alchemy" || CRAFT_TRAIN_SKILLS.some(([k]) => k === skill);
+const goneTrain = (it: QueueItem): boolean => it.kind === "train" && (!!it.for || !isCraftSkill(it.skill));
 export const droppedAtLoad: string[] = [];
 function loadStored(): Record<string, QueueState> {
   try {
@@ -743,7 +745,6 @@ function fieldSource(ch: Character, code: string): FieldSource | undefined {
 
 // ── Skill training (the `train` item) ────────────────────────────────────────
 
-const isCraftSkill = (skill: string): boolean => CRAFT_TRAIN_SKILLS.some(([k]) => k === skill);
 
 /** Per-round gather-set self-heal for a `gear` train item (as the gather item does). True ⇒ tick spent. */
 async function gatherGear(name: string, ch: Character, it: Extract<QueueItem, { kind: "train" }>, skill: string, ctx: StepCtx): Promise<boolean> {

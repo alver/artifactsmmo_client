@@ -1,0 +1,72 @@
+[
+ {
+  "w": "no stages",
+  "name": "First",
+  "key": "lvl:combat:41@First#1",
+  "rule": "xp-pick",
+  "why": "fighter: the XP pick: combat 36 → 50: +3 pts behind it (grand_master), its road ends at 41 (no XP source there; 150 h to the gate at the pace before it); Owlbear at 1.01 XP/s, 35 now (0.6 h) with 84 Cooked Trout from the bank; the bag caps it at 35 kills (2 Cooked Trout a kill, 85 is half of 170); wins 100% of fights, 59 s a win"
+ },
+ {
+  "w": "no stages",
+  "name": "Second",
+  "key": "lvl:weaponcrafting:40@Second#1",
+  "rule": "train",
+  "why": "worker, a batch from the bank: level: weaponcrafting 30 → 40 for the fighters' next tier (+3 pts behind it): Hunting Bow ×5 (540 XP a run), a batch from the bank, 5 now (0.0 h)"
+ },
+ {
+  "w": "no stages",
+  "name": "Third",
+  "key": "lvl:gearcrafting:40@Third#1",
+  "rule": "train",
+  "why": "worker, a batch from the bank: level: gearcrafting 30 → 40 for the fighters' next tier (+3 pts behind it): Snakeskin Boots ×9 (482 XP a run), a batch from the bank, 9 now (0.1 h)"
+ },
+ {
+  "w": "no stages",
+  "name": "Fourth",
+  "key": "tidy:water_ring@Fourth#1",
+  "rule": "tidy",
+  "why": "tidy: Water Ring ×5 recycled: frees 1 bank slot (20 → 21 free of 150), 6 Iron Bar, 5 Blue Slimeball, 4 Flying Wing back"
+ },
+ {
+  "w": "no stages",
+  "name": "Fifth",
+  "key": "lvl:combat:41@Fifth#1",
+  "rule": "xp-pick",
+  "why": "fighter: the XP pick: combat 34 → 50: +3 pts behind it (grand_master), its road ends at 41 (no XP source there; 143 h to the gate at the pace before it); Owlbear at 1.53 XP/s, 23 now (0.4 h) with 83 Cooked Trout from the bank; the bag caps it at 23 kills (3 Cooked Trout a kill, 83 is half of 166); wins 100% of fights, 56 s a win"
+ },
+ {
+  "w": "the fixture's stages",
+  "name": "First",
+  "key": "src:piece_of_obsidian@First#1",
+  "rule": "need-kill",
+  "why": "fighter, a need's kill: supply: Piece of Obsidian: 1067 actions short for Obsidian Helmet for Fifth (combat 34 → 44 (of 50)) (+3 pts, chain ~148 h); Imp: 69 combat XP a kill, 78% of the lane's best; 62 kills now (1.5 h) with 75 Cooked Trout from the bank; wins 100% of fights, 88 s a win"
+ },
+ {
+  "w": "the fixture's stages",
+  "name": "Second",
+  "key": "gear:steel_fishing_rod@Second#1",
+  "rule": "need-cons",
+  "why": "worker, a need (consumables or a tool): supply: gear: Steel Fishing Rod ×1 for Third (fishing 23 → 50 and 3 gathering objectives (tool: 88.0 h saved)) — the best: Third, fishing 23 → 50 and 3 gathering objectives (tool: 88.0 h saved): H0 704 h, with it 616 h + 0.0 h to make; +1 pts behind it; 1 now"
+ },
+ {
+  "w": "the fixture's stages",
+  "name": "Third",
+  "key": "mat:cooked_trout@Third#1",
+  "rule": "need",
+  "why": "worker, a need: supply: Cooked Trout: 1557 short for Cooked Trout ×2467 for First's road to combat 50 (Owlbear, the raw in the bank) (+3 pts, chain ~146 h); 1080 made now (1.5 h)"
+ },
+ {
+  "w": "the fixture's stages",
+  "name": "Fourth",
+  "key": "tidy:water_ring@Fourth#1",
+  "rule": "tidy",
+  "why": "tidy: Water Ring ×5 recycled: frees 1 bank slot (20 → 21 free of 150), 6 Iron Bar, 5 Blue Slimeball, 4 Flying Wing back"
+ },
+ {
+  "w": "the fixture's stages",
+  "name": "Fifth",
+  "key": "src:piece_of_obsidian@Fifth#1",
+  "rule": "need-kill",
+  "why": "fighter, a need's kill: supply: Piece of Obsidian: 1067 actions short for Obsidian Helmet for Fifth (combat 34 → 44 (of 50)) (+3 pts, chain ~148 h); Imp: 68 combat XP a kill, 51% of the lane's best; 62 kills now (1.5 h) with 75 Cooked Trout from the bank; wins 100% of fights, 88 s a win"
+ }
+]

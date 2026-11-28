@@ -1,6 +1,7 @@
 // Task 039b: Second the third fighter (A) and the party's needs (B), on the zero-call service's World of 14:04 UTC on 11-28
 // (scripts/fixtures/world-2026-11-28-1404.json: First 36, Fifth 34, Second 29 at weaponcrafting 30, stage.json of 039 in it),
-// every character on, nothing running, DEFAULTS' roles:
+// every character on, nothing running, 039b's roles (ROLES_039B: Second a fighter — task 043 made it a worker again; 039b's rule for a
+// fighter that holds a craft stays in the code, unused, and is what this check holds):
 //   1. A.1: Second is a fighter; weaponcrafting stays its pin, woodcutting is Fourth's;
 //   2. A.2: with its craft under the stage's number (weaponcrafting 31) and the bank holding a batch of the picked recipe, Second's
 //      step — after forging and a need's kill (each blocked in turn) — is that batch, from the bank only (`bank` on the step and its
@@ -29,11 +30,12 @@ await loadAtlas();
 
 const fx = (JSON.parse(await readFile("scripts/fixtures/world-2026-11-28-1404.json", "utf8")) as { world: World }).world;
 const ALL = ["First", "Second", "Third", "Fourth", "Fifth"];
+const ROLES_039B = { ...DEFAULTS.roles, Second: { role: "fighter", craft: ["weaponcrafting"] } } as World["config"]["roles"];
 const worldOf = (o: { bank?: Record<string, number>; stages?: World["stages"]; second?: Partial<Character>; blocked?: World["blocked"] } = {}): World => ({
   ...fx, current: {}, costs: {}, bags: undefined, market: undefined, blocked: o.blocked ?? {}, stages: o.stages ?? fx.stages,
   bank: [...fx.bank.filter((b) => !(o.bank && b.code in o.bank)), ...Object.entries(o.bank ?? {}).filter(([, q]) => q > 0).map(([code, quantity]) => ({ code, quantity }))],
   characters: fx.characters.map((c) => (c.name === "Second" ? ({ ...c, ...o.second } as Character) : c)),
-  config: { ...DEFAULTS, ...fx.config, on: Object.fromEntries(ALL.map((n) => [n, true])), roles: DEFAULTS.roles } as World["config"],
+  config: { ...DEFAULTS, ...fx.config, on: Object.fromEntries(ALL.map((n) => [n, true])), roles: ROLES_039B } as World["config"],
 });
 const cases: [string, boolean, string][] = [];
 const ch = (w: World, n: string): Character => w.characters.find((c) => c.name === n)!;

@@ -58,7 +58,7 @@ import { cancelOf, coinsInFlight, monstersTask, startVisit, taskText, visitSec }
 import { available, poolBank, setPoolOut } from "./stock";
 import { feedable, inStep, mayCraft, objectiveParents, recipeDemand, supplyNeeds } from "./supply";
 import { sourceFor, targetsOf } from "./targets";
-import { WORKER_CRAFT, craftTarget, trainParents, trainPlan } from "./train";
+import { WORKER_CRAFT, craftTarget, trainLanes, trainParents, trainPick, trainPlan } from "./train";
 import { stageCraft, stageOf } from "./stage";
 import { marketOffers } from "./market";
 import type { MarketNeed, Offer } from "./market";
@@ -98,7 +98,7 @@ export const ORDER: Record<"fighter" | "worker" | "none", [Rule, string][]> = {
   // task 031 (KITCHEN): the stock's cook step before the rest of (1a); the road's food in (1a); the kitchen's levels in (3)
   // task 038 (docs/season-plan.md 5: the workers are for the fighters' food first): the stock's cook step and the fighters' food
   // (a stage piece beside it) before the craft's batch
-  worker: [["market", "a need bought on the Grand Exchange"], ...(KITCHEN ? [["cook", "the bank's raw food, while a fighter rests"]] as [Rule, string][] : []), ["fed", "the fighters' food, a piece of their stage set beside it"], ["train", "its gear craft: a batch from the bank"], ...(GEAR_FIRST === "off" ? [["need", "a need of the fighters' road, or a tool"]] as [Rule, string][]
+  worker: [["market", "a need bought on the Grand Exchange"], ...(KITCHEN ? [["cook", "the bank's raw food, while a fighter rests"]] as [Rule, string][] : []), ["fed", "the fighters' food, a piece of their stage set beside it"], ["train", "its gear craft or the stage's alchemy: a batch from the bank"], ...(GEAR_FIRST === "off" ? [["need", "a need of the fighters' road, or a tool"]] as [Rule, string][]
     : [["need", `weapons and armour for the fighters' road${KITCHEN ? ", its food" : ""}${GEAR_FIRST === "pick" ? ", the XP pick's consumables" : ""}`], ["need-cons", `the road's ${GEAR_FIRST === "pick" || KITCHEN ? "other " : ""}consumables, or a tool`]] as [Rule, string][]), ["short", `an objective done within ${WORKER_SHORT_H} h`], ["craft-ahead", KITCHEN ? "its gear craft ahead of the fighters, the kitchen's next food tier" : "its gear craft ahead of the fighters"], ["today", "today's rule in its lanes"], ["fallback", "the fallback: gather in its lanes"]],
   none: [["first", "an achievement on ⭐ first"], ["today", "today's rule"], ["fallback", "the fallback: gather"]],
 };
@@ -211,6 +211,12 @@ function planLevel(lane: Lane, ch: Character, world: World, bonus: Set<string>):
     const p = pickMonster(ch, world, bonus);
     const c = p && chunk({ kind: "kill", monster: p.monster }, p.sec, Infinity, world, p, ch);
     return c && { ...c, what: `${monsterName(p.monster)} at ${(p.xp / p.sec).toFixed(2)} XP/s` };
+  }
+  // task 043 (B.2): alchemy the stage names is brewed in bulk, as a gear craft is trained (train.ts) — gathering alone only
+  // where a node's XP an hour beats the brewing chain's
+  if (lane === "alchemy" && trainLanes(world).includes(lane)) {
+    const t = trainPlan(lane, ch, world), tp = trainPick(lane, ch, world), node = pickNode(lane, L, ch, world);
+    if (t && tp && !(node && node.xph > (tp.runs * tp.xp) / Math.max(tp.hours, 1e-9))) return { work: t.work, units: t.units, hours: t.hours, place: t.place, withdraw: t.withdraw, what: t.what, covered: t.covered };
   }
   if (GATHER_LANES.includes(lane)) {
     const p = pickNode(lane, L, ch, world);
@@ -649,7 +655,7 @@ export function rank(name: string, world: World, free = false): Ranking {
   // down to a multiple of 5 (the gear's tiers), at least WORKER_CRAFT (task 029: train.ts craftTarget)
   const fighterTop = Math.max(0, ...world.characters.filter((c) => isOn(c.name, world) && roleOf(c.name, world) === "fighter").map((c) => c.level));
   const stage = stageOf(world);
-  const ahead = (): Lane | undefined => lanes.find((l) => GEAR_CRAFT.includes(l) && levelOf(ch, l) < target(l));
+  const ahead = (): Lane | undefined => lanes.find((l) => trainLanes(world).includes(l) && levelOf(ch, l) < target(l)); // task 043: alchemy the stage names too
   const craftTo = (): Step | undefined => {
     const lane = ahead(), craftLevel = lane ? target(lane) : 0;
     const key = `lvl:${lane}:${craftLevel}`;
@@ -735,10 +741,11 @@ export function rank(name: string, world: World, free = false): Ranking {
       const p = lanes.includes(lane) && !blocked(key) ? planLevel(lane, ch, world, bonus) : undefined;
       if (!p) continue;
       const t: Target = targets.find((x) => x.key === key) ?? { key, points: 0, work: { kind: "level", lane, to: target(lane) }, left: 1, gates: [], filler: false };
+      const what = lane === "alchemy" ? "the stage's alchemy, brewed in bulk" : "the fighters' next tier"; // task 043 (B)
       const c: Candidate = {
         target: t, fit: par.fit, any: par.any, need: true, ...(p.covered ? { covered: true } : {}),
-        step: stepOf(t, p, "level", par.fit, `${lane} ${levelOf(ch, lane)} → ${target(lane)} for the fighters' next tier (+${par.points} pts behind it): ${p.what}, ${p.units} now (${fmt(p.hours)} h)`, {},
-          parts(`${lane} ${levelOf(ch, lane)} → ${target(lane)}`, "the fighters' next tier", [`+${par.points} pts behind it`, p.what, `${p.units} now (${fmt(p.hours)} h)`])),
+        step: stepOf(t, p, "level", par.fit, `${lane} ${levelOf(ch, lane)} → ${target(lane)} for ${what} (+${par.points} pts behind it): ${p.what}, ${p.units} now (${fmt(p.hours)} h)`, {},
+          parts(`${lane} ${levelOf(ch, lane)} → ${target(lane)}`, what, [`+${par.points} pts behind it`, p.what, `${p.units} now (${fmt(p.hours)} h)`])),
       };
       if (fresh(c)) trainC.push(c);
     }
@@ -876,7 +883,8 @@ export function rank(name: string, world: World, free = false): Ranking {
  *  a blocked `fallback:<skill>` is passed over for the next skill; all blocked: the one whose block ends first. Task 027:
  *  a worker's in its own gathering lanes (`lanes`), when it holds one. */
 function fallback(ch: Character, world: World, last: Step | undefined, lanes?: Lane[]): Step {
-  const own = GATHER_LANES.filter((l) => lanes?.includes(l));
+  // task 043 (B.1): alchemy the stage names is brewed to its number, not gathered as a fallback (nor past the number)
+  const own = GATHER_LANES.filter((l) => lanes?.includes(l) && !(l === "alchemy" && trainLanes(world).includes(l)));
   const skills = [...(own.length ? own : GATHER_LANES)].sort((a, b) => levelOf(ch, b) - levelOf(ch, a));
   const opts: { skill: Lane; until: number; c: Plan; p: NonNullable<ReturnType<typeof pickNode>> }[] = [];
   for (const skill of skills) {
