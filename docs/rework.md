@@ -121,6 +121,35 @@ runs to its end before a new rule is seen**: Second's birch step (1.5 h, an iron
 axe until about 23:05. The queue after 047 is as it was: wisdom on the XP pick (044's C), the crafts in batches for
 stage 3, obsidian bought instead of farmed.
 
+**Report 047 read and accepted, 11-28 about 22:35 UTC.** `ca18220` on `origin/rework`; 145/145 (314 s); four new
+scenarios, three red on `4fa5579`. A step that re-attaches at a boot starts its stall clock again (level steps
+apart); the bound is max(20 min, 5 × a unit, 2 × the step's longest call with its trip) — 28 min for the cook, 27–31
+for a tidy, 20 for the rest; a standing "stalled: its counter still" block on a craft's target is dropped at boot
+with its strikes. **Alex restarted at 22:33:09 UTC, run `rqdc`**; the raw log's line: "block of
+mat:cooked_trout@Third dropped at boot, its strikes 0". **The food is not back yet**: Third re-attached a step taken
+at 22:22 while the cook was blocked — 58 Imp kills for obsidian (a Conjurer Skirt for First, "chain ~250 h"), priced
+1.5 h, running at about two minutes a kill with 5 apple pies, so it ends about 00:30 UTC and the first bagful of
+trout is banked about 00:45. **Left open by 047 (its decision 1)**: a call lost at a restart is still not in `done`,
+so the step makes a bagful more, and where the bank holds just the step's units it ends in "no Trout" — a block and
+a strike again. **Written, waiting for Alex's word: 047b** (`tasks/047b-echo-count.md`: a craft's and a recycle's
+units counted at the call's echo; the offering retry's hour a category's, not the character's). **045's C in play,
+the rest**: Third bought the two Astralyte Crystals at 22:16 ("worker, a tool"), brewed the 40 Minor Health Potions
+at 22:20 ("worker, the day's offerings"), First and Second did the alchemy offering at 22:24–22:25 (13 of 15);
+Fourth and Fifth, retried at 21:52 for combat, are not retried before 22:52 — the chat's "five minutes" for 045's
+race 2b was wrong, the gap is up to an hour. **To look at next: a worker at combat 28 hunting the Imp for obsidian
+at two minutes a kill** — "obsidian bought instead of farmed" moves to the front of the queue.
+
+**Night of 11-28/29 (Alex, about 22:45 UTC): the day is closed, the fleet runs the night; 047b was running in
+Claude Code and a restart follows it. For the morning, Alex's ask: the roadmap in plain words — what is in it, what
+we do next and why (his example: why obsidian is needed at all).** For that talk, from `items.json`: 4 pieces of
+obsidian make a bar (mining 30), and the bar is the base of the level-30 tier beside the gold bar — 6 bars in a
+Conjurer Skirt, a Conjurer Cloak, an Obsidian Helmet, armor and legs, 7 in an Obsidian Battleaxe, 4 in each gem ring
+(the Emerald Ring) and the Lost Amulet, 2 in the Golden Gloves; then 4–8 in the level-35 pieces (Dreadful Shield and
+Armor, Ancient Jean, Diamond Amulet) and 5 in two level-45 weapons. The piece drops from the Imp and the demon
+event; a skirt's 24 pieces stood at 367 kills short. The morning's check first: the journal of the night (each
+fighter's XP against 30–60k, the cook's steps and blocks, the gold pickaxe and axe made and worn, 15 of 15
+offerings on 11-29, 047b's report and its restart).
+
 Before that, the same afternoon: **Report 032c read and accepted (decision 88): `05e15c4` on
 `origin/rework`; Alex restarted on it before the chat asked — run `wi4r`, boot 14:40:44 UTC on 11-27, 42 points. The
 market's first hour on `122a769`: four purchases, 2,730 gold, each at or under its reference. Found in the journal:
