@@ -85,6 +85,42 @@ and before `fed`; `COIN_FLOOR` 5. **Corrected in `docs/season-plan.md`**: a tool
 the character's (`items.json`; the board has gold pickaxes at combat 1 to 29) — a worker's combat is not worth 30
 or 40 for the tools. Seen on the way: 045's report has `GATE_LINE` where the gate's line should be.
 
+**045's chat, 11-28 about 22:00 UTC — report 045 read and accepted in part.** `4c9f3b6` (21:00 UTC) on
+`origin/rework`, 046's `4fa5579` on top of it; 141/141 (the gate's line is in the report now). **Built: B** (a craft
+step's walks once a bagful: 78 planks 532 → 1,242 s against 1,022 measured, 42 steel bars 322 → 546 s), **C** (an
+offering left open is tried again that day once its item is banked, at most once an hour a character; the alchemy
+offerings' 40 Minor Health Potions are the alchemy holder's need, rule `fed`, "worker, the day's offerings"), **D**
+(the party's fight potions are not taken by a fight alone; `potions` in `stage.json`). **Left: A, the teleport
+potions** (only read: recall_potion to the spawn, forest_bank_potion to (7, 13), both brewed 2 a run; A.4 not
+measured). **Alex restarted at 21:52:30 UTC, run `tckd`, on `4fa5579`: 045 and 046 went live together.** Seen in
+play: at the boot Third, Fourth and Fifth were given "offering tried again: combat — its item is in the bank" and
+all three combat offerings were done by 21:54:08 (11 of the day's 15); the four alchemy ones wait for Third's brew
+(Third was still on a re-attached coin task at 22:04; Fourth's and Fifth's next retry not before 22:52). B and D
+not seen in play yet. **The chat added `potions` (the nine) and `aboutPotions` to `stage.json`** — the same nine the
+engine used without the field. **The chat's proposals, waiting for Alex's word:** A is postponed (art_of_teleportation
+asks 100 uses each of four potions — recall, forest bank, enchanted, sandwhisper — so its 2 points are far, and the
+seconds saved were never measured); no reserve of the Minor Health Potions between the brew and the retry (a miss
+costs a six-minute brew an hour later).
+
+**Found on the way, the same evening: the kitchen is blocked by restarts.** Third's `mat:cooked_trout` was ended as
+"stalled: its counter still for 20 min of running" at 13:31 and at 20:24 UTC, each time minutes after a boot: one
+craft call makes a bagful of 154 trout with a cooldown of 693 s, the bagful in flight at a restart does not move
+the counter, and two cycles pass the 20 minutes whenever the restart falls. Blocked 13:31–19:31 and 20:24–02:24
+(11-29); the cooked trout ran out at about 21:36 and Fifth's fights went from one every 50 s to one every 90–120 s.
+The block lives in the service's storage and is not lifted by hand. **Written: 047 — Alex, 22:08 UTC: yes, this
+is critical; to run now** (`tasks/047-no-stall.md`: a restart is not standing still, the bound knows the step's longest call, a standing
+"stalled:" block on a craft step is dropped at boot with its strikes — `mat:cooked_trout` stands at two, a third
+would end the cooking for the whole fleet until the UTC midnight; a restart after it). Until it is in: no restart
+while Third's step is "Craft … Cooked Trout". **The day by the journal's finished steps (a floor: a step cut by one
+of the day's six restarts counts only its last run):** First 34 → 37 (levels at 02:07, 06:42, 10:33, 19:00), Fifth
+33 → 35 (04:43, 12:40, 20:11); stage 2 since 20:11:32; no fighter's kill step at 0 XP; at the Imp for obsidian
+14:28–18:53 First made 0.96 XP a second and Fifth 0.81 against 1.7 and 2.3 at the Owlbear fed; Second a worker
+again from 21:34 (its re-attached fight step ran out first); five satchels made at 21:35 (worn: not checked);
+the perfect pearl bought at 20:16 and worn by First, not Fifth; 46 points. **After a restart a re-attached step
+runs to its end before a new rule is seen**: Second's birch step (1.5 h, an iron axe) holds 046's gold pickaxe and
+axe until about 23:05. The queue after 047 is as it was: wisdom on the XP pick (044's C), the crafts in batches for
+stage 3, obsidian bought instead of farmed.
+
 Before that, the same afternoon: **Report 032c read and accepted (decision 88): `05e15c4` on
 `origin/rework`; Alex restarted on it before the chat asked — run `wi4r`, boot 14:40:44 UTC on 11-27, 42 points. The
 market's first hour on `122a769`: four purchases, 2,730 gold, each at or under its reference. Found in the journal:
