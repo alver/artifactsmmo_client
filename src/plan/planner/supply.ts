@@ -16,10 +16,17 @@
 // priced by its calendar (events.ts materialCal: the spawns needed × the mean time between spawns, everybody that can
 // ever be a member) — ∞ when nobody can, and the parent waits; with config.events 0 it is out of reach (a wall), as before.
 // It is never a step of its own: the event interrupt does that work (decide.ts).
+// Task 049 (Alex, 11-29: a material that is hard to get and can be bought is bought, when its gold is earned in the same time or
+// faster than the material would be got): a kill's drop or an event's material an event's merchant sells for gold (the Gemstone
+// Merchant's obsidian) is bought when its hours to buy — the gold the bank does not hold at the fleet's measured income, plus the
+// mean gap of the merchant's visits while it is not up — are no more than its hours to hunt (048's hunter) or its event's
+// calendar, within the market's budgets (the day's, a purchase's). Opt-in (`buys`): a piece and an objective (the parent then
+// waits for the merchant, as a piece waits for an event's drop), the page's needs and the merchant's order (npcBuys). The leaf
+// stays: an event that drops it (the demon's hour) still counts it first. With no World.merchants (the forward model), none.
 
-import { catalog, item, itemName } from "../../catalog";
+import { catalog, item, itemName, npc as npcOf } from "../../catalog";
 import { CRAFT_SEC } from "../xp";
-import { CHUNK_SEC, CRAFT_LANES, GATHER_LANES, GEAR_CRAFT } from "./config";
+import { CHUNK_SEC, CRAFT_LANES, GATHER_LANES, GEAR_CRAFT, MARKET_DAY_GOLD, MARKET_PIECE_GOLD } from "./config";
 import { actionSec, codeSec, craftTrips, hoursToLevel, killWalk, levelOf, makePlace, perOf, stepSec } from "./cost";
 import { isOn, met, outOfReach } from "./gates";
 import { cachesOn, fightSecOf, planRec, admits } from "./reach";
@@ -28,6 +35,7 @@ import { available } from "./stock";
 import { eventOf, gapSec, materialCal } from "./events";
 import { marketQuote } from "./market";
 import { bossWorld } from "./consumables";
+import { hunterSec } from "./pick";
 import { placeGates, sourceFor, targetsOf } from "./targets";
 import type { Gate, Lane, Target, Work, World } from "./types";
 
@@ -44,6 +52,31 @@ export interface Bill {
   /** Task 013, settled point 7: an event-only material's calendar (events.ts materialCal: the spawns needed × the mean
    *  time between spawns, everybody that can ever be a member) — in `hours`; ∞ = nobody can ever be one. */
   events: { code: string; event: string; qty: number; hours: number }[];
+  /** Task 049: the materials bought from an event's merchant (`buys` asked) — in `hours` at their hours to buy. */
+  buys: Buy[];
+}
+/** Task 049: a material bought from an event's merchant — `qty` items at `price`; its hours to buy (the gold the bank does not
+ *  hold at the fleet's income, the mean gap of the merchant's visits while it is not up) against its hours to hunt (048's
+ *  hunter, else the bill's price) or its event's calendar. */
+export interface Buy { code: string; qty: number; npc: string; name: string; event: string; up: boolean; price: number; buyH: number; huntH: number }
+
+const sellerMemo = new Map<string, { npc: string; name: string; event: string; price: number } | null>();
+/** Task 049: the event's merchant that sells a code for gold (static per catalog).
+ *  shortcut: no NPC that stands sells a material that is hard to get (the standing ones trade runes for gold and items for
+ *  items), so only an event's merchant is a seller — its purchase rides the merchants' interrupt; a standing seller would need a
+ *  trigger of its own, as the rune's (planner.ts runeCheck) */
+export function sellerOf(code: string): { npc: string; name: string; event: string; price: number } | undefined {
+  let s = sellerMemo.get(code);
+  if (s === undefined) {
+    s = null;
+    for (const ev of catalog().events.values()) {
+      const n = ev.content.type === "npc" ? npcOf(ev.content.code) : undefined;
+      const o = n?.items?.find((x) => x.code === code && x.currency === "gold" && x.buy_price != null);
+      if (n && o) { s = { npc: n.code, name: n.name, event: ev.code, price: o.buy_price! }; break; }
+    }
+    sellerMemo.set(code, s);
+  }
+  return s ?? undefined;
 }
 
 /** Who may craft a recipe of `lane` once the level is there (mayCraft without the level): anyone for a gathering
@@ -150,8 +183,8 @@ export function priceOf(code: string, qty: number): string {
  * sources it; not an event's) is priced by the market (market.ts marketQuote) — else it is out with the market's answer;
  * false: the own chain alone (market.ts ownHours).
  */
-export function billOf(world: World, name: string, demand: [string, number][], vb = new Map<string, number>(), price = true, sec0: (w: Work, gates: Gate[], world: World) => number = fleetSec, market = true): Bill {
-  const bill: Bill = { leaves: new Map(), out: [], hours: 0, crafts: 0, gated: [], events: [] };
+export function billOf(world: World, name: string, demand: [string, number][], vb = new Map<string, number>(), price = true, sec0: (w: Work, gates: Gate[], world: World) => number = fleetSec, market = true, buys = false): Bill {
+  const bill: Bill = { leaves: new Map(), out: [], hours: 0, crafts: 0, gated: [], events: [], buys: [] };
   const laneTop = new Map<Lane, { code: string; level: number }>(); // settled point 8: per lane the highest craft level of the chain
   const evQty = new Map<string, number>(); // task 013: an event-only material's quantity, priced by its calendar at the end
   const evOn = !!(world.config.events ?? 1);
@@ -163,6 +196,24 @@ export function billOf(world: World, name: string, demand: [string, number][], v
     return !l;
   };
   const fixed = (w: Work): number => stepSec(makePlace(w, world)) / 3600;
+  /** Task 049: `q` items of a kill's drop or an event's material from its event's merchant — when buying is as fast or faster and
+   *  the purse holds it (a purchase at most the piece's budget, the day's left counted over this bill's vb: "$gold", "$spent"). */
+  const buyOf = (code: string, q: number, ev: boolean, s: { work: Work; gates: Gate[] }): Buy | undefined => {
+    const m = world.merchants, sel = buys && m ? sellerOf(code) : undefined;
+    if (!m || !sel) return undefined;
+    const n = Math.ceil(q - 1e-9), gold = n * sel.price;
+    const day = (world.config.market?.day ?? MARKET_DAY_GOLD) - m.spent - (vb.get("$spent") ?? 0);
+    if (gold > Math.min(world.config.market?.piece ?? MARKET_PIECE_GOLD, day)) return undefined; // the purse: hunted as today
+    const have = vb.get("$gold") ?? available("gold", world, name), short = Math.max(0, gold - have);
+    const up = world.events.some((e) => e.code === sel.event);
+    const buyH = (short > 0 ? short / m.income : 0) + (up ? 0 : (m.gaps[sel.event] ?? Infinity) / 3600);
+    const h = hunterSec(code, world);
+    const huntH = ev ? materialCal(code, q, world).hours : (q * (Number.isFinite(h) ? h : perOf(s.work) * sec0(s.work, s.gates, world))) / 3600;
+    if (!Number.isFinite(buyH) || buyH > huntH) return undefined;
+    vb.set("$gold", have - Math.min(have, gold));
+    vb.set("$spent", (vb.get("$spent") ?? 0) + gold);
+    return { code, qty: n, npc: sel.npc, name: sel.name, event: sel.event, up, price: sel.price, buyH, huntH };
+  };
   const need = (code: string, q: number, depth: number): void => {
     if (q <= 1e-9) return;
     // task 014, settled point 9: what lies in a bag is stock on its way (World.bags; feedable and a withdrawal stay the bank's)
@@ -177,7 +228,9 @@ export function billOf(world: World, name: string, demand: [string, number][], v
       const ev = evOn && s.gates.some((g) => g.kind === "event");
       const why = outOfReach(ev ? s.gates.filter((g) => g.kind !== "event") : s.gates, world);
       if (why) return void bill.out.push(`${itemName(code)}: ${why}`);
+      const b = ev || s.work.kind === "kill" ? buyOf(code, q, ev, s) : undefined; // task 049: before the leaf's own price
       leaf(`src:${code}`, code, "src", s.work, s.gates, q);
+      if (b) return void ((bill.hours += b.buyH), bill.buys.push(b));
       if (ev) evQty.set(code, (evQty.get(code) ?? 0) + q);
       else if (price) {
         let sec = sec0(s.work, s.gates, world);
@@ -272,6 +325,7 @@ export interface Parent {
   reserve?: boolean;      // task 014, settled point 7: an event's consumables — served before every other parent
   noField?: boolean;      // task 027g (B.4): a food need with FOOD_FISHING off — its bill opens no src: leaf (no gather or kill for food alone)
   waits?: string[];       // task 048 (A.4): a piece whose bill is short of an event's drop — the events it waits for (its other leaves wait too)
+  buys?: boolean;         // task 049: a piece or an objective — its materials may be bought from an event's merchant (supplyNeeds)
 }
 
 /** One unit of an objective, with nothing in the bank, is all field work the fleet can do, at most three sources,
@@ -320,7 +374,7 @@ export function objectiveParents(world: World, name: string, calH: number): Pare
     const points = t.points * (world.config.weight[t.achievement] ?? 1);
     // task 027: a sale waits for its merchant's next spawn after the hunt — in the fit, not the price (nobody works it)
     const wait = sale ? saleWait(t) : 0;
-    out.push({ key: t.key, label: t.achievement, points, fit: hours + wait <= calH ? points / hours : 0, any: points / hours, hours, demand, gated });
+    out.push({ key: t.key, label: t.achievement, points, fit: hours + wait <= calH ? points / hours : 0, any: points / hours, hours, demand, gated, buys: true });
   }
   byName.set(k, out);
   return [...out];
@@ -343,12 +397,16 @@ export function saleWait(t: Target): number {
 export interface SupplyNeed { key: string; kind: "src" | "mat"; code: string; short: number; work: Work; gates: Gate[]; parent: Parent; via: string[] }
 
 /** The short codes of every parent, the bank shared in turn from the best-scoring parent down; `inFlight` = what
- *  the others' current steps of the same key are making (actions for src, products for mat). */
-export function supplyNeeds(world: World, name: string, parents: Parent[], inFlight: (key: string) => number): SupplyNeed[] {
+ *  the others' current steps of the same key are making (actions for src, products for mat). Task 049: `buys` (a decision's) —
+ *  a parent that buys a material from an event's merchant (billOf's `buys`, a piece or an objective) waits for it: none of its
+ *  leaves; the event's demand (events.ts) opens them all, so the demon's hour still counts its obsidian first. */
+export function supplyNeeds(world: World, name: string, parents: Parent[], inFlight: (key: string) => number, buys = false): SupplyNeed[] {
   const vb = new Map<string, number>();
   const out = new Map<string, SupplyNeed>();
   for (const p of [...parents].sort((a, b) => Number(!!b.reserve) - Number(!!a.reserve) || b.fit - a.fit || b.any - a.any || (a.key < b.key ? -1 : 1))) {
-    for (const l of billOf(world, name, p.demand, vb, false).leaves.values()) {
+    const bill = billOf(world, name, p.demand, vb, false, fleetSec, true, buys && !!p.buys);
+    if (bill.buys.length) continue; // task 049 (`buys`: a decision's): it waits for the merchant — none of its leaves is opened
+    for (const l of bill.leaves.values()) {
       if (p.noField && l.kind === "src") continue;
       const qty = l.kind === "src" ? l.qty * perOf(l.work) : l.qty;
       const s = out.get(l.key);
@@ -357,6 +415,21 @@ export function supplyNeeds(world: World, name: string, parents: Parent[], inFli
     }
   }
   return [...out.values()].map((s) => ({ ...s, short: s.short - inFlight(s.key) })).filter((s) => s.short > 1e-6);
+}
+
+/** Task 049 (A.2): what an event's merchant sells us when it comes — the materials every parent buys from it (billOf's `buys`),
+ *  the bank and the gold shared from the best-scoring parent down (supplyNeeds' order), each code's units summed: each a
+ *  purchase within the piece's budget, together within the day's; the merchant's order cuts them to the bank's gold. */
+export function npcBuys(world: World, parents: Parent[], npc: string): { code: string; qty: number; price: number }[] {
+  const vb = new Map<string, number>(), out = new Map<string, { code: string; qty: number; price: number }>();
+  for (const p of [...parents].sort((a, b) => Number(!!b.reserve) - Number(!!a.reserve) || b.fit - a.fit || b.any - a.any || (a.key < b.key ? -1 : 1))) {
+    for (const b of billOf(world, "", p.demand, vb, false, fleetSec, true, !!p.buys).buys) {
+      if (b.npc !== npc) continue;
+      const x = out.get(b.code) ?? out.set(b.code, { code: b.code, qty: 0, price: b.price }).get(b.code)!;
+      x.qty += b.qty;
+    }
+  }
+  return [...out.values()];
 }
 
 /** Who may craft a recipe of `lane`: anyone with the level for a gathering skill's recipe (bars, planks, potions);

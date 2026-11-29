@@ -28,6 +28,7 @@ interface Sinks {
   leaders?: (rel: string, data: string | Uint8Array) => void;
   leadersDir?: () => string[];
   day?: (day: string) => string | undefined;
+  days?: () => string[];
   marketDay?: (day: string) => string | undefined;
 }
 let sinks: Sinks = {};
@@ -36,6 +37,8 @@ const listeners: ((rec: Rec) => void)[] = [];
 export const onRecord = (fn: (rec: Rec) => void): void => void listeners.push(fn);
 /** Task 028: a day's journal file, its records (none without a disk that reads, or no file). */
 export const journalDay = (day: string): Rec[] => linesOf(sinks.day, day);
+/** Task 049: the days the journal holds a file of, oldest first (none without a disk that lists). */
+export const journalDays = (): string[] => (sinks.days?.() ?? []).filter((f) => /^\d{4}-\d\d-\d\d\.jsonl$/.test(f)).map((f) => f.slice(0, 10)).sort();
 /** Task 032: a day's market read lines (market/<day>.jsonl), none without a disk that reads or a file. */
 export const marketDay = (day: string): Rec[] => linesOf(sinks.marketDay, day);
 function linesOf(read: ((day: string) => string | undefined) | undefined, day: string): Rec[] {
@@ -168,6 +171,7 @@ export function fileSinks(disk: Disk, root: string): (lines: string) => void {
     leaders: (rel, data) => (typeof data === "string" ? disk.append(`${root}/leaders/${rel}`, data) : disk.replace(`${root}/leaders/${rel}`, data)),
     leadersDir: disk.list && (() => disk.list!(`${root}/leaders`)),
     day: disk.read && ((day) => disk.read!(`${root}/journal/${day}.jsonl`)),
+    days: disk.list && (() => disk.list!(`${root}/journal`)),
     marketDay: disk.read && ((day) => disk.read!(`${root}/market/${day}.jsonl`)),
   };
   return (lines) => {

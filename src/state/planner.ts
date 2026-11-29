@@ -21,8 +21,9 @@ import { achievements, achievementsError, bankDetails, bankItems, characterList,
 import { OUTAGE_NOTE, dropItem, haltQueue, insertItem, offeringSkips, offeringsBanked, queues, resetQueue, runQueue } from "./queue";
 import { categoryLevel, offeringSlots, todayOfferings } from "./offerings";
 import { liveEvents } from "./events";
-import { marketOf, marketState, noteOffers } from "./market";
-import { cutNow, potionsNow, stageTick, stagesNow } from "./stage";
+import { marketOf, marketState, noteOffers, spentToday } from "./market";
+import { incomeOf } from "./income";
+import { cutNow, noCookAheadNow, potionsNow, stageTick, stagesNow } from "./stage";
 import { invCount, setFightBlocks, setMinWin } from "./exec";
 import { noSlotFor, setNoSlotHook } from "./loopkit";
 import { DEFAULTS } from "../plan/planner/config";
@@ -133,6 +134,8 @@ export function worldOf(now: number): World {
     ...((c) => (c ? { cut: c } : {}))(cutNow()), // task 041: what the bank's stones are cut into (bank.ts cutStep)
     ...((p) => (p ? { potions: p } : {}))(potionsNow()), // task 045 (D): the potions the fleet will use (stage.ts usedPotions)
     ...((o) => (o.length ? { offerings: o } : {}))(offeringAsks(config)), // task 045 (C.2): the alchemy offerings' potions
+    merchants: { ...incomeOf(now), spent: spentToday(now) }, // task 049: the fleet's income, the merchants' visits, the day's purchases
+    ...((n) => (n ? { noCookAhead: n } : {}))(noCookAheadNow()), // task 049 (B.2): what the cook ahead does not make
   };
 }
 

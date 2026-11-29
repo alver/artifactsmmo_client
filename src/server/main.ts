@@ -27,6 +27,7 @@ import { queues } from "../state/queue";
 import { setOutlookRunner } from "../state/outlook";
 import { startLeaders } from "../state/leaders";
 import { hydrateLast24 } from "../state/last24";
+import { hydrateIncome } from "../state/income";
 import { catalogReady, service } from "../state/store";
 import { setStageText } from "../state/stage";
 
@@ -98,6 +99,7 @@ function commitOf(): { commit?: string; branch?: string } {
 }
 setRunInfo({ dev: DEV, ...commitOf() });
 hydrateLast24(); // task 028: the 24 hours a hero, from the journal files (before any record of this run)
+hydrateIncome(); // task 049: the fleet's gold an hour and the merchants' visits, from every journal day
 { const i = runInfo(); service.value = { run: RUN, commit: i.commit, branch: i.branch, up: i.up, dev: !!i.dev }; }
 setDataReader(async (name) => JSON.parse(await readFile(path.join(ROOT, "public/data", `${name}.json`), "utf8")));
 try {

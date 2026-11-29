@@ -7,13 +7,14 @@
 import { catalog, monster as monsterOf } from "../../catalog";
 import { CRAFT_SEC, fightXp } from "../xp";
 import { actionSec, levelOf, perOf } from "./cost";
-import { rolesFor } from "./roles";
+import { roleOf, rolesFor } from "./roles";
+import { stageOf } from "./stage";
 import { CHUNK_SEC } from "./config";
 import { fightRec, nearestSpot, placeOf, admitted, setWisdom } from "./reach";
 import { available } from "./stock";
 import { inputsOf, placeGates } from "./targets";
 import { bossWorld } from "./consumables";
-import { met } from "./gates";
+import { isOn, met } from "./gates";
 import { craftXpOf, gatherXp } from "./xp";
 import type { Character } from "../../types/api";
 import type { Input, Lane, Place, Toll, Work, World } from "./types";
@@ -170,6 +171,18 @@ export function pickSource(code: string, ch: Character, world: World): SourcePic
   const b = best as SourcePick | undefined, c = cheap as { gross: number; name: string } | undefined;
   return b && c && c.gross < b.sec * b.per - 1e-9 ? { ...b, over: c.name } : b;
 }
+
+/** Task 048 (B.3): the cooking holder hunts nothing while the stage's fishing level is not reached. */
+export function noHunt(c: Character, world: World): boolean {
+  const f = stageOf(world)?.gathering?.fishing;
+  return roleOf(c.name, world) === "worker" && !!rolesFor(world)[c.name]?.includes("cooking") && f != null && levelOf(c, "fishing") < f;
+}
+/** Task 048 (B.2): the seconds an item of a drop takes `c` (pickSource's, a kill only). */
+export const dropSec = (code: string, c: Character, world: World): number => { const s = pickSource(code, c, world); return s?.work.kind === "kill" ? s.sec * s.per : Infinity; };
+/** Task 049: the seconds an item of a drop takes its hunter by 048's rule (B.2) — the worker that is on and makes it in the
+ *  fewest seconds, the cooking holder under the stage's fishing aside; Infinity: no worker hunts it. */
+export const hunterSec = (code: string, world: World): number =>
+  Math.min(Infinity, ...world.characters.filter((c) => isOn(c.name, world) && roleOf(c.name, world) === "worker" && !noHunt(c, world)).map((c) => dropSec(code, c, world)));
 
 /** A monster's display name (why lines). */
 export const monsterName = (code: string): string => monsterOf(code)?.name ?? code;

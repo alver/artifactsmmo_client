@@ -719,7 +719,8 @@ export function stockCook(world: World, name: string): { code: string; runs: num
   // horizon (fedNeed), the bank's raw of every food a fight of theirs eats, the most healing first (C.3), a chunk at a time
   const fed = fedNeed(world);
   const ahead = fed && fed.cooked < fed.total ? `the bank's cooked food ${Math.round(fed.cooked / 1000)}k HP is under the fighters' burn of ${HORIZON * CHUNK_SEC / 3600} h (${Math.round(fed.total / 1000)}k)` : undefined;
-  const list = [...hungry(world).map((f) => ({ ...f, ahead: undefined as string | undefined })), ...(ahead ? fed!.eat.map((f) => ({ ...f, for: Object.keys(fed!.burn), ahead })) : [])];
+  // task 049 (B.2): but not a food stage.json's noCookAhead names (chicken, gudgeon) — its raw stays in the bank
+  const list = [...hungry(world).map((f) => ({ ...f, ahead: undefined as string | undefined })), ...(ahead ? fed!.eat.filter((f) => !world.noCookAhead?.includes(f.code)).map((f) => ({ ...f, for: Object.keys(fed!.burn), ahead })) : [])];
   for (const f of list) {
     const r = item(f.code)?.craft;
     if (!r || !mayCraft(r.skill as Lane, r.level, name, world) || r.items.some((g) => mats.has(g.code))) continue;

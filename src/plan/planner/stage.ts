@@ -25,8 +25,8 @@ import type { Lane, Stage, World } from "./types";
  *  named. Throws where the text is no stage list (the caller keeps the last good one). Task 041: and the top-level `sell`
  *  (a code → the count the bank keeps; one no merchant buys for gold is left out) and `cut` (products of one material).
  *  Task 045 (D): and `potions` (the potions the fleet will use, usedPotions; one that is no potion left out). */
-export function parseStages(text: string): { stages: Stage[]; unknown: string[]; sell?: Record<string, number>; cut?: string[]; potions?: string[] } {
-  const raw = JSON.parse(text) as { stages?: unknown; sell?: Record<string, unknown>; cut?: unknown; potions?: unknown };
+export function parseStages(text: string): { stages: Stage[]; unknown: string[]; sell?: Record<string, number>; cut?: string[]; potions?: string[]; noCookAhead?: string[] } {
+  const raw = JSON.parse(text) as { stages?: unknown; sell?: Record<string, unknown>; cut?: unknown; potions?: unknown; noCookAhead?: unknown };
   if (!Array.isArray(raw?.stages) || !raw.stages.length) throw new Error("no `stages` list");
   const unknown: string[] = [];
   const stages = raw.stages.map((s: Record<string, unknown>, i: number): Stage => {
@@ -75,7 +75,13 @@ export function parseStages(text: string): { stages: Stage[]; unknown: string[];
     if (why) unknown.push(`potions ${String(c)} (${why})`);
     return !why;
   });
-  return { stages, unknown, ...(sell ? { sell } : {}), ...(cut ? { cut } : {}), ...(potions ? { potions } : {}) };
+  // task 049 (B.2): cooked foods the cook ahead does not make (one that is no cooked food left out)
+  const noCookAhead = raw.noCookAhead == null ? undefined : (Array.isArray(raw.noCookAhead) ? raw.noCookAhead : []).filter((c): c is string => {
+    const why = typeof c !== "string" ? "not a code" : !item(c) ? "unknown" : item(c)!.craft?.skill !== "cooking" ? "not a cooked food" : undefined;
+    if (why) unknown.push(`noCookAhead ${String(c)} (${why})`);
+    return !why;
+  });
+  return { stages, unknown, ...(sell ? { sell } : {}), ...(cut ? { cut } : {}), ...(potions ? { potions } : {}), ...(noCookAhead ? { noCookAhead } : {}) };
 }
 
 /** Task 043 (B.3)'s nine, as task 043 named them — a party's kit (042: the splash potion, the element boosts), the greater health

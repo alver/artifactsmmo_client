@@ -28,6 +28,8 @@ import { roleOf } from "../plan/planner/roles";
 import { eventKey, liveEvents } from "./events";
 import { merchantOrder, type EventOrder } from "../plan/events";
 import { itemsOf } from "../plan/planner/compile";
+import { npcBuys } from "../plan/planner/supply";
+import { baseParents } from "../plan/planner/consumables";
 import { eventDemandOpen, eventPlans as planEvents, tripOf } from "../plan/planner/events";
 import type { Trips } from "../plan/planner/events";
 import type { QueueItemInput } from "../plan/queue";
@@ -82,7 +84,8 @@ function orderFor(e: ActiveEvent, all: Character[]): EventOrder | "none" | undef
     const w = worldOf(Date.now());
     const keep = (code: string): boolean => !!soldKept(w, code) || pearlKept(w, code);
     const workers = w.characters.filter((ch) => isOn(ch.name, w) && roleOf(ch.name, w) === "worker");
-    const o = merchantOrder(c.code, bankItems.value, bankDetails.value?.gold ?? 0, Object.values(characters.value), sellNow(), keep, near?.inventory_max_items, workers);
+    // task 049 (A.2): and what the planner buys from it rather than hunts (supply.ts npcBuys, every parent of baseParents)
+    const o = merchantOrder(c.code, bankItems.value, bankDetails.value?.gold ?? 0, Object.values(characters.value), sellNow(), keep, near?.inventory_max_items, workers, npcBuys(w, baseParents(w, ""), c.code));
     if (!o) return "none";
     return near ? { ...o, character: near.name } : undefined;
   }

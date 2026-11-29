@@ -471,9 +471,9 @@ export function gearPieces(world: World, name = ""): Map<string, Piece> {
 export function pieceParent(code: string, p: Piece, qty: number, world: World, name: string): Parent {
   const demand = p.bought ? [] : recipeDemand(code, qty);
   const b = billOf(world, name, demand);
-  // task 048 (A.4): the events whose drop the bill is short of — the piece waits for them
+  // task 048 (A.4): the events whose drop the bill is short of — the piece waits for them; task 049: its materials may be bought
   const waits = [...new Set(b.events.map((e) => e.event))];
-  return { key: `gear:${code}`, label: `${itemName(code)} for ${p.best.for} (${p.best.work})`, points: p.best.points, fit: p.best.fit, any: p.best.any, hours: p.best.hours, demand, gated: b.gated, ...(waits.length ? { waits } : {}) };
+  return { key: `gear:${code}`, label: `${itemName(code)} for ${p.best.for} (${p.best.work})`, points: p.best.points, fit: p.best.fit, any: p.best.any, hours: p.best.hours, demand, gated: b.gated, ...(waits.length ? { waits } : {}), buys: true };
 }
 
 const evDropMemo = new Map<string, boolean>();

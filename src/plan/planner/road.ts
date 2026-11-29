@@ -74,14 +74,15 @@ export function road(live: World, running: Record<string, Running | undefined>, 
   const t0 = performance.now();
   // The forward model's World (types.ts): no bank slots — no tidy step, no expansion (check-planner's invariant 21; advance
   // applies no recycle, so a tidy step would come back forever) — and no bags: it banks at a step's end.
-  // task 032: and no market — the forward model buys nothing; task 041: and no cut; task 045: and no offerings (not played)
-  const world: World = { ...live, bank: bankPlus(live.bank, new Map(Object.entries(live.bags ?? {}))), bags: undefined, bankSlots: undefined, nextExpansion: undefined, market: undefined, cut: undefined, offerings: undefined };
+  // task 032: and no market — the forward model buys nothing; task 041: and no cut; task 045: and no offerings (not played);
+  // task 049: and no merchants' purchases (no merchant comes in it: it hunts as before) — the page's needs keep them
+  const world: World = { ...live, bank: bankPlus(live.bank, new Map(Object.entries(live.bags ?? {}))), bags: undefined, bankSlots: undefined, nextExpansion: undefined, market: undefined, cut: undefined, offerings: undefined, merchants: undefined };
   const names = world.characters.map((c) => c.name);
   const on = names.filter((name) => isOn(name, world)); // task 020: a character that is off is not played (forward), so it gets no next step
   emit({ k: "waiting", from: world.now, waiting: waitingOf(world) });
   // task 028 (A.3): a need the page cannot read is no reason to lose the road
   try {
-    emit({ k: "needs", from: world.now, needs: needsOf(world) });
+    emit({ k: "needs", from: world.now, needs: needsOf(live.merchants ? { ...world, merchants: live.merchants } : world) });
   } catch (e) {
     emit({ k: "needs", from: world.now, needs: [], error: (e as Error).message });
   }

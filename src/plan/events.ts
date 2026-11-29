@@ -60,9 +60,11 @@ export interface EventOrder {
  * Task 041 (A): `sell` — stage.json's list (a code → the count the bank keeps) replaces SELL_FLOORS and "no recipe uses
  * it"; without one, today's rule. `keep` — a gear code a running step wears or a solve of today picks (bank.ts soldKept).
  * One bagful (`bag`) a visit, the most gold first; under MIN_SALE of sales and no purchase, no order. Task 044: `workers` — the
- * planner's workers that are on, a backpack wished for each.
+ * planner's workers that are on, a backpack wished for each. Task 049 (A.2): `buys` — the planner's purchases from this merchant
+ * (supply.ts npcBuys: the materials it buys rather than hunts, within the market's budgets), after the sales and before the
+ * wishlist, each cut to the gold left.
  */
-export function merchantOrder(npc: string, bank: BankItem[], bankGold: number, fleet: Character[], sell?: Record<string, number>, keep: (code: string) => boolean = () => false, bag = Infinity, workers: Character[] = []): Omit<EventOrder, "character"> | undefined {
+export function merchantOrder(npc: string, bank: BankItem[], bankGold: number, fleet: Character[], sell?: Record<string, number>, keep: (code: string) => boolean = () => false, bag = Infinity, workers: Character[] = [], buys: { code: string; qty: number; price: number }[] = []): Omit<EventOrder, "character"> | undefined {
   const shop = npcOf(npc)?.items ?? [];
   const items: QueueItemInput[] = [];
   const text: string[] = [];
@@ -83,6 +85,13 @@ export function merchantOrder(npc: string, bank: BankItem[], bankGold: number, f
     text.push(`sell ${qty} ${itemName(l.code)}`);
   }
   budget += sales;
+  for (const b of buys) {
+    const n = Math.min(b.qty, Math.floor(Math.max(0, budget) / b.price));
+    if (n < 1) continue;
+    items.push({ kind: "buy", code: b.code, quantity: n, npc });
+    text.push(`buy ${n} ${itemName(b.code)}`);
+    budget -= n * b.price;
+  }
   for (const w of WISHLIST) {
     const price = shop.find((o) => o.code === w.code && o.currency === "gold")?.buy_price;
     if (!price) continue;

@@ -13,11 +13,12 @@ import { admitted } from "./reach";
 import { crafterOf, roleOf } from "./roles";
 import { eventOf, wouldGo } from "./events";
 import { billOf, mayCraft } from "./supply";
-import type { Leaf } from "./supply";
+import type { Buy, Leaf } from "./supply";
 import type { Lane, World } from "./types";
 
-/** Task 048 (A.4): `event` — a drop only an event's monster gives: the event, whether it is up and who would go (events.ts wouldGo). */
-export interface NeedShort { code: string; qty: number; source: "kill" | "gather" | "craft" | "buy" | "task"; who: string[]; event?: { name: string; up: boolean; who: string[] } }
+/** Task 048 (A.4): `event` — a drop only an event's monster gives: the event, whether it is up and who would go (events.ts wouldGo).
+ *  Task 049: `buy` — bought from an event's merchant (supply.ts Buy): who goes when it comes (the nearest that is on). */
+export interface NeedShort { code: string; qty: number; source: "kill" | "gather" | "craft" | "buy" | "task"; who: string[]; event?: { name: string; up: boolean; who: string[] }; buy?: Buy & { who?: string } }
 export interface NeedRow {
   key: string;                 // the parent's key: gear:<code> or cons:<code>:<work>
   kind: "gear" | "tool" | "potion" | "food";
@@ -40,13 +41,19 @@ const fmt = (h: number): string => (!Number.isFinite(h) ? "∞" : h < 10 ? h.toF
 export function needsOf(world: World): NeedRow[] {
   const on = world.characters.filter((c) => isOn(c.name, world));
   const vb = new Map<string, number>();
-  const bills = new Map<string, { leaves: Leaf[]; out: string[] }>();
+  const bills = new Map<string, { leaves: Leaf[]; out: string[]; buys: Buy[] }>();
   const parents = [...baseParents(world, ""), ...consParents(world, "")];
   for (const p of parents.sort((a, b) => Number(!!b.reserve) - Number(!!a.reserve) || b.fit - a.fit || b.any - a.any || (a.key < b.key ? -1 : 1))) {
-    const b = billOf(world, "", p.demand, vb, false);
-    bills.set(p.key, { leaves: [...b.leaves.values()].filter((l) => !(p.noField && l.kind === "src")), out: b.out });
+    const b = billOf(world, "", p.demand, vb, false, undefined, true, !!p.buys);
+    bills.set(p.key, { leaves: [...b.leaves.values()].filter((l) => !(p.noField && l.kind === "src")), out: b.out, buys: b.buys });
   }
   const rows = new Map<string, NeedRow>();
+  /** Task 049: who goes to a merchant when it comes — the nearest that is on to its tile (eventorders.ts sends the nearest free). */
+  const buyer = (event: string): { who?: string } => {
+    const t = eventOf(event)?.maps[0];
+    const near = t && [...on].sort((a, b) => Math.abs(a.x - t.x) + Math.abs(a.y - t.y) - (Math.abs(b.x - t.x) + Math.abs(b.y - t.y)) || (a.name < b.name ? -1 : 1))[0];
+    return near ? { who: near.name } : {};
+  };
   const goes = new Map<string, { up: boolean; who: string[] }>(); // task 048 (A.4): per event
   const row = (key: string, code: string, kind: NeedRow["kind"], qty: number, forWho: string[], work: string, gives: string): void => {
     const had = rows.get(key);
@@ -59,7 +66,7 @@ export function needsOf(world: World): NeedRow[] {
     const r = item(code)?.craft;
     const crafter = r && (crafterOf(r.skill, world) ?? on.slice().sort((a, b) => levelOf(b, r.skill as Lane) - levelOf(a, r.skill as Lane))[0]?.name);
     const cc = crafter ? world.characters.find((c) => c.name === crafter) : undefined;
-    const bill = bills.get(key) ?? { leaves: [], out: [] }; // none: every copy is in a running step
+    const bill = bills.get(key) ?? { leaves: [], out: [], buys: [] }; // none: every copy is in a running step
     const short: NeedShort[] = bill.leaves.map((l) => {
       const source: NeedShort["source"] = l.work.kind === "kill" || l.work.kind === "gather" || l.work.kind === "buy" || l.work.kind === "craft" ? l.work.kind : "task";
       const may = on.filter((c) =>
@@ -69,7 +76,8 @@ export function needsOf(world: World): NeedRow[] {
         : l.gates.every((g) => met(g, c, world)));
       const eg = l.gates.find((g) => g.kind === "event"), ev = eg?.kind === "event" ? eventOf(eg.code) : undefined;
       const go = ev && (goes.get(ev.code) ?? goes.set(ev.code, wouldGo(ev, world)).get(ev.code)!);
-      return { code: l.code, qty: Math.ceil(l.qty - 1e-9), source, who: may.map((c) => c.name), ...(ev && go ? { event: { name: ev.name, ...go } } : {}) };
+      const buy = bill.buys.find((b) => b.code === l.code);
+      return { code: l.code, qty: Math.ceil(l.qty - 1e-9), source, who: may.map((c) => c.name), ...(ev && go ? { event: { name: ev.name, ...go } } : {}), ...(buy ? { buy: { ...buy, ...buyer(buy.event) } } : {}) };
     });
     const leafKeys = new Set(bill.leaves.map((l) => l.key));
     const lvl = r && `lvl:${r.skill}:${r.level}`;

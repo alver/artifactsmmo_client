@@ -18,7 +18,7 @@ import type { NeedRow } from "../plan/planner/needs";
 import type { Lane, Stage, World } from "../plan/planner/types";
 
 /** Task 041: `sell` and `cut`, the file's top level (task 045: and `potions`, World.potions) — the merchants' sell list (eventorders.ts) and the cut (planner.ts worldOf). */
-export interface StageFile { stages?: Stage[]; sell?: Record<string, number>; cut?: string[]; potions?: string[]; at?: number; error?: string; unknown: string[] }
+export interface StageFile { stages?: Stage[]; sell?: Record<string, number>; cut?: string[]; potions?: string[]; noCookAhead?: string[]; at?: number; error?: string; unknown: string[] }
 /** The file as last read (server-only; not synced: the card carries what the page needs). */
 export const stageFile = signal<StageFile>({ unknown: [] });
 
@@ -30,9 +30,9 @@ export function setStageText(text: string | null, at = Date.now()): void {
     return;
   }
   try {
-    const { stages, unknown, sell, cut, potions } = parseStages(text);
-    stageFile.value = { stages, unknown, at, ...(sell ? { sell } : {}), ...(cut ? { cut } : {}), ...(potions ? { potions } : {}) };
-    devlog(`stage: stage.json read — ${stages.length} stages${sell ? `, sell ${Object.keys(sell).length} codes` : ""}${cut ? `, cut ${cut.length}` : ""}${potions ? `, potions ${potions.length}` : ""}${unknown.length ? `; left out: ${unknown.join(", ")}` : ""}`);
+    const { stages, unknown, sell, cut, potions, noCookAhead } = parseStages(text);
+    stageFile.value = { stages, unknown, at, ...(sell ? { sell } : {}), ...(cut ? { cut } : {}), ...(potions ? { potions } : {}), ...(noCookAhead ? { noCookAhead } : {}) };
+    devlog(`stage: stage.json read — ${stages.length} stages${sell ? `, sell ${Object.keys(sell).length} codes` : ""}${cut ? `, cut ${cut.length}` : ""}${potions ? `, potions ${potions.length}` : ""}${noCookAhead ? `, noCookAhead ${noCookAhead.length}` : ""}${unknown.length ? `; left out: ${unknown.join(", ")}` : ""}`);
   } catch (e) {
     const prev = stageFile.peek();
     stageFile.value = { ...prev, at, error: (e as Error).message };
@@ -44,6 +44,8 @@ export const sellNow = (): Record<string, number> | undefined => stageFile.peek(
 export const cutNow = (): string[] | undefined => stageFile.peek().cut;
 /** Task 045 (D): the potions the fleet will use (plan/planner/stage.ts usedPotions; undefined: 043's nine). */
 export const potionsNow = (): string[] | undefined => stageFile.peek().potions;
+/** Task 049 (B.2): cooked foods the cook ahead does not make (World.noCookAhead; undefined: everything is cooked). */
+export const noCookAheadNow = (): string[] | undefined => stageFile.peek().noCookAhead;
 
 let needs: { rows: NeedRow[]; from?: number } = { rows: [] };
 /** The outlook's needs of its newest run (state/outlook.ts): what a piece is asked for and waits for. */
@@ -67,8 +69,9 @@ const iso = (t?: number): string | undefined => (t ? new Date(t).toISOString() :
 const q = (n: number): string => String(Math.round(n * 10) / 10);
 const waitsOf = (n: NeedRow): string => [
   n.craft && n.craft.level < n.craft.asked ? `${n.craft.skill} ${n.craft.asked} (${n.craft.crafter ?? "nobody"} at ${n.craft.level})` : "",
-  // task 048 (A.4): an event's drop says the event and who would go, not "kill: nobody"
-  ...n.short.map((s) => `${q(s.qty)} ${itemName(s.code)} (${s.event ? `event: ${s.event.name}, ${s.event.up ? "up" : "not up"}; would go: ${s.event.who.join(", ") || "nobody"}` : `${s.source}: ${s.who.join(", ") || "nobody"}`})`),
+  // task 048 (A.4): an event's drop says the event and who would go, not "kill: nobody"; task 049: a purchase says the seller,
+  // whether it is up, who goes when it comes and the two times
+  ...n.short.map((s) => `${q(s.qty)} ${itemName(s.code)} (${s.buy ? `buy: ${s.buy.name} (event), ${s.buy.up ? "up" : "not up"} — ${s.buy.qty} at ${s.buy.price}; would go: ${s.buy.who ?? "nobody"}; ${q(s.buy.buyH)} h to buy against ${q(s.buy.huntH)} h to hunt` : s.event ? `event: ${s.event.name}, ${s.event.up ? "up" : "not up"}; would go: ${s.event.who.join(", ") || "nobody"}` : `${s.source}: ${s.who.join(", ") || "nobody"}`})`),
   ...n.out,
 ].filter(Boolean).join("; ") || "nothing: it can be made now";
 

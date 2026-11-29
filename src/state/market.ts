@@ -23,6 +23,7 @@ import { RUN, devlog } from "../lib/devlog";
 import { journal, journalDay, marketDay, onRecord, writeMarket } from "../lib/journal";
 import type { Rec } from "../lib/journal";
 import { MARKET_WINDOWS } from "../plan/planner/config";
+import { item } from "../catalog";
 import { refText } from "../plan/planner/market";
 import type { Offer } from "../plan/planner/market";
 import type { Market, MarketOrder, MarketRef } from "../plan/planner/types";
@@ -98,8 +99,10 @@ export function marketOf(now: number): Market | undefined {
   if (!sells) return undefined;
   const r: Record<string, MarketRef | null> = {};
   for (const [code, x] of refs) if (x.ref !== undefined) r[code] = x.ref;
-  return { orders: sells, refs: r, spent: today(now).reduce((s, b) => s + (Number(b.q) || 0), 0), account: account.value?.username ?? Object.values(characters.value)[0]?.account };
+  return { orders: sells, refs: r, spent: spentToday(now), account: account.value?.username ?? Object.values(characters.value)[0]?.account };
 }
+/** The gold the day's purchases took (the market's and, task 049, a merchant's materials): the day's budget's use. */
+export const spentToday = (now: number): number => today(now).reduce((s, b) => s + (Number(b.q) || 0), 0);
 /** An order the counter found gone or at another price: no decision takes it again before the next read. */
 export const dropOrder = (id: string): void => void (sells = sells?.filter((o) => o.id !== id));
 /** Task 032c: an order bought from holds what the counter read less what was bought — the next decision does not take the
@@ -167,10 +170,12 @@ async function readRefs(): Promise<void> {
   }
 }
 
-// the day's purchases: today's `spend` records of the market (read from the day's journal once, then as they are written)
+// the day's purchases: today's `spend` records of the market (read from the day's journal once, then as they are written) —
+// task 049: and a material bought from a merchant for gold (a resource: the wishlist's maps and backpacks, the runes are none),
+// so the day's budget holds both
 let spentDay = "";
 const buys: Rec[] = [];
-const isBuy = (r: Rec): boolean => r.k === "spend" && r.what === "market";
+const isBuy = (r: Rec): boolean => r.k === "spend" && (r.what === "market" || (r.what === "gold" && item(String(r.item))?.type === "resource"));
 function today(now: number): Rec[] {
   const day = dayOf(now);
   if (spentDay !== day) {
@@ -218,7 +223,7 @@ function publish(): void {
   }
   marketState.value = {
     day: spentDay, spent: b.reduce((s, x) => s + (Number(x.q) || 0), 0),
-    buys: b.map((x) => ({ t: String(x.t), who: String(x.who), code: String(x.item), units: Number(x.units), price: Number(x.price), ...(x.ref != null ? { ref: Number(x.ref) } : {}), order: String(x.order) })),
+    buys: b.filter((x) => x.what === "market").map((x) => ({ t: String(x.t), who: String(x.who), code: String(x.item), units: Number(x.units), price: Number(x.price), ...(x.ref != null ? { ref: Number(x.ref) } : {}), order: String(x.order) })),
     wanted: [...wanted.values()],
   };
 }

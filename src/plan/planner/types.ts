@@ -195,6 +195,13 @@ export interface World {  // everything decide() reads — a snapshot, so it run
   offerings?: { name: string; code: string; quantity: number }[];
   /** Task 045 (D): stage.json's `potions` — the potions the fleet will use (stage.ts usedPotions; none: 043's nine). */
   potions?: string[];
+  /** Task 049: what a purchase from an event's merchant is judged on (supply.ts billOf) — the fleet's gold an hour as the meter
+   *  reads it (state/income.ts), each event's mean gap between visits in the journal (seconds; two visits at least) and the
+   *  gold the market and these purchases took today. The runtime's World only: the forward model has none (road.ts), so it
+   *  buys nothing and hunts as before. */
+  merchants?: { income: number; gaps: Record<string, number>; spent: number };
+  /** Task 049 (B.2): stage.json's `noCookAhead` — cooked foods the cook ahead does not make (consumables.ts stockCook). */
+  noCookAhead?: string[];
 }
 
 /** Task 036: a stage of the season plan (stage.json): it is current until every fighter has reached `fighters`. A field left
