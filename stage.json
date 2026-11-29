@@ -13,6 +13,8 @@
     "health_splash_potion", "air_boost_potion", "earth_boost_potion", "fire_boost_potion", "water_boost_potion",
     "greater_health_potion", "health_boost_potion", "forest_bank_potion", "recall_potion"
   ],
+  "aboutKitchen": "Task 049 (Alex, 11-29, on 048's report). noCookAhead: cooked foods the kitchen's cook ahead does not make; their raw stays in the bank. Chicken (80 HP) and gudgeon (75) heal less a cook-second than the fighters burn, and the cook's hours are needed for pieces; beef, shrimp, cheese, wolf meat and trout are cooked. With the field left out everything is cooked. Until task 049 is in, the service ignores it.",
+  "noCookAhead": ["cooked_chicken", "cooked_gudgeon"],
   "stages": [
     {
       "name": "1: fighters to 35",

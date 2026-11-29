@@ -190,6 +190,14 @@ ends, from what the leaders have done by then — nobody has walked it yet.
   (Alex, 11-29): key resources — a fighter's fight brings XP or a listed piece's drop.** Task 048 builds it for an
   event's hour (the demon); a monster that is always there stays the workers' to hunt.
 - In stages 1–2 a fighter fights for XP or for a piece of a fighter's stage set, nothing else.
+- **No hunt for what gold buys sooner (Alex, 11-29): a material that is hard to get and can be bought is bought, when
+  its gold is earned in the same time or faster than the material would be got.** The Gemstone Merchant (an event)
+  sells a piece of obsidian for 350 gold: 12 minutes of the fleet's income (37–45k a day, the fighters' kill gold)
+  against about 0.8 h of Second at the Imp. It came twice on 11-28 and the verdict was "nothing to do". Task 049
+  builds the rule for the NPCs' prices, at the fleet's measured income and within the market's budgets; the exchange's
+  rule stays (to weigh with package 3: gold bars at 14 gold).
+- The kitchen cooks ahead beef, shrimp, cheese, wolf meat and trout, not chicken or gudgeon (`noCookAhead` in
+  `stage.json`, Alex 11-29), and a piece whose materials are banked is made before the cook (task 049).
 
 ## 7. How we check, once a day
 Four numbers against the table in section 2: each fighter's combat XP of the day (floor 30k, target 60k), the
