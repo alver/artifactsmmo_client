@@ -150,6 +150,18 @@ event; a skirt's 24 pieces stood at 367 kills short. The morning's check first: 
 fighter's XP against 30–60k, the cook's steps and blocks, the gold pickaxe and axe made and worn, 15 of 15
 offerings on 11-29, 047b's report and its restart).
 
+**Report 047b read and accepted the same night (about 22:53 UTC).** `69df3d4` on `origin/rework`; 148/148 (320 s);
+four scenarios, all red on `ca18220`. A craft's units are counted at the call's echo (`ctx.crafted`), a recycle's
+inside its step; fixed the same way: a training's batch runs and a sale's count (kept: the sale would have sold the
+bank's kept units); left: a fight's win, a gather, a turn-in, a claim. The offering retry's hour is a category's
+(`offered[name].retried`), the stored `retry` still counting for all. **Alex restarted at 22:51:53 UTC, run
+`stj7`**; the five re-attached, no error. **For the morning**: Fourth's and Fifth's alchemy offering was due at the
+first tick after 22:52:31 (the stored retry of 21:52:31; the 20 potions were not withdrawn by 22:52) — not seen yet.
+**Third's Imp step is slower than the chat said**: 10 kills by 22:50, the last ones 3.1–3.2 min apart with the
+apple pies gone, 48 left — it ends about 01:25 UTC, so the cook returns little before the old block's 02:24. The
+step is priced "58 kills now (1.5 h)" beside "197 s a win": 58 × 197 s is 3.2 h — the units of a worker's kill
+step do not use the verdict's seconds a win; to look at with the obsidian task.
+
 Before that, the same afternoon: **Report 032c read and accepted (decision 88): `05e15c4` on
 `origin/rework`; Alex restarted on it before the chat asked — run `wi4r`, boot 14:40:44 UTC on 11-27, 42 points. The
 market's first hour on `122a769`: four purchases, 2,730 gold, each at or under its reference. Found in the journal:

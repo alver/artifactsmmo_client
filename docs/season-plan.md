@@ -113,8 +113,10 @@ The stage lines below name the monsters fought alone; **the party (tasks 039–0
   38, best 6,834–8,108; owlbear ×83 of 291 at 39 (first), best 8,425; cultist acolyte at 39–40 best 4,934–6,112.
   Look at: Eloimaya/Eloimaya, _zero_/Bodger, Myoto/Silas, sqidking/Goten.
 - **The demon event (30)** is the second or third most attended fight at 34–40 (×20 of 131, ×18 of 138, ×38 of 291,
-  ×35 of 260). Its demon horns make the gold set and the gold sword, its obsidian the obsidian set. Our planner says
-  nobody of ours is admitted to it: to be checked when the engine is opened.
+  ×35 of 260). Its demon horns make the gold set and the gold sword, its obsidian the obsidian set. **Checked
+  11-29:** ours are admitted (First won 99% there at 34 on 11-28), but the event's verdict does not see the listed
+  pieces: the portal opened twice on 11-28 and both times "nobody needs it". The demon drops obsidian 1 in 12 (the
+  imp 1 in 50) and horns 1 in 10 — task 048 sends everyone admitted for its hour.
 - **Weapon**: still level 30 — at 38–42 (256 intervals) death_knight_sword ×39 (the death knight's drop),
   perfect_bow ×35, gold_sword ×26, greater_dreadful_staff ×23; obsidian_battleaxe ×16 of 155 at 33–37.
 - **The set** at 38–42: royal_skeleton_ring (272 of 512 ring slots) · conjurer_skirt 30 ×108 · gold_shield 30 ×102
@@ -184,7 +186,9 @@ ends, from what the leaders have done by then — nobody has walked it yet.
 ## 6. What we stop doing
 - No achievement is chased ahead of its stage.
 - No craft is trained past what the stage asks.
-- **A fighter never takes a fight that gives it no XP**, whoever asks for the drop (task 035).
+- **A fighter never takes a fight that gives it no XP**, whoever asks for the drop (task 035). **The exception
+  (Alex, 11-29): key resources — a fighter's fight brings XP or a listed piece's drop.** Task 048 builds it for an
+  event's hour (the demon); a monster that is always there stays the workers' to hunt.
 - In stages 1–2 a fighter fights for XP or for a piece of a fighter's stage set, nothing else.
 
 ## 7. How we check, once a day
@@ -216,9 +220,10 @@ the clean-up of the rules the stage has made idle.
 | 11-27 20:40 UTC (stage 1 goes live, run `qk2r`) | 31, 31 | — | 29 / 30 / 26 | 22, 37, 35 | 42 | — |
 | 11-28 08:20 UTC (11.7 h) | **35**, 33 | First 77.8k (159k a day), Fifth 40.5k (83k a day) | 30 / 30 / 29 | 23, 37, 35 | 46 | the_reaper and ecologist done; both slime shields worn; no fight at 0 XP; First 0.7 h at the demon event; **Fifth rests 50–65% of its fight time, First 30–36%: food** (task 038); 28 losses of Fifth at the Owlbear; fishing got 1.4 h, jewelrycrafting's materials about 20 h |
 | 11-28 21:52 UTC (run `tckd`: 045 and 046 live) | 37, **35** | by the journal's finished steps since 08:20, a floor (six restarts that day, a cut step counts only its last run): First 47.0k, Fifth 25.4k; levels First 35 → 37, Fifth 33 → 35 | 30 / 30 / 30 | 23, 37, 35 | 46 | **stage 2 since 20:11**; no fight at 0 XP; 14:28–18:53 both fighters at the Imp for obsidian at 0.8–1.0 XP a second against 1.7–2.3 at the Owlbear fed; **the kitchen blocked 12 of the 24 hours** — the trout cook ended as "stalled" after the restarts of 13:22 and 20:09 (a bagful's craft cools down 693 s), cooked trout out at about 21:36, Fifth's fights from one every 50 s to one every 90–120 s (task 047 written); Second a worker again from 21:34; five satchels made; the pearl on First; the gold pickaxe and axe wait for Second's re-attached step |
+| 11-29 08:39 UTC (run `stj7`, up 9.8 h since 22:52: 047 and 047b live) | **39**, 37 | by the journal's finished steps since 22:52: First 53.5k (131k a day), Fifth 55.7k (136k a day) | 30 / 30 / 30 | 23, 37, 36 | **50** | **the first night with no restart, block or stall**; cultist_purifier done (+4), the 50-point bag claimed; the gold pickaxe, the gold axe, the steel fishing rod and the greater dreadful staff made; an emerald ring made for Fifth is worn by First (two now), Fifth got First's royal skeleton ring and still asks for an emerald one; three backpacks bought (150,000; the bank's gold 160k → 35k); **the fighters rest 54% and 45% of their time** — a fed step is 45–53 s a win, an unfed one 85–109 s; the kitchen cooked 1,095 trout and 1,080 wolf meat (3.2 h of Third), the fleet ate 1,891 (the workers 543 of them) and from about 06:20 no fight step got a full load, with about 8,700 raw pieces of beef, shrimp, chicken, gudgeon and wolf meat uncooked in the bank (the midnight snapshot less the night's cooking); **all three workers stood at the imp for obsidian**: 559 kills in 17.5 hero-hours for 24 pieces (1 in 23) — Second at 75–95 s a win, Fourth 165–190 s, Third 130–225 s, Third's and Fourth's 1.5-h steps running 2–3 h — and fishing, mining and woodcutting got no hours; 17 losses (16 Fifth at the cultist acolyte, 8 of them in one step at an 80% forecast) |
 
 ## Open
-1. The demon event: First is admitted with the gold sword (0.7 h there on the night of 11-27); how much of it to take is open.
+1. The demon event: taken for its whole hour by everyone admitted while a listed piece is short of horns or obsidian (task 048, 11-29). emerald_ring is off the stage's pieces since 11-29: none of the board's 260 characters wears it.
 2. The lich needs a group and a key (ten lich tomb keys came with The Reaper); pair or trio is package 1's table.
 3. Whether a fighter's XP pick should wear the wisdom pieces the fleet owns (the solver's count, the engine's task).
 4. Stage 5.

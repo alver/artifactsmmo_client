@@ -1,5 +1,5 @@
 {
-  "about": "The season plan's stages as data (docs/season-plan.md). Edited by the planning chat; the service reads it at boot and whenever it changes (task 036). A stage is current until every fighter has reached `fighters`; the last stage stays. A field left out of a stage narrows nothing. crafts / gathering: the level a skill is trained to in this stage, not past it. pieces: the only wearables the fighters' gear work may ask for (made or bought). achievements: the only achievements chased as objectives; any other still completes when it happens. The professional_ and master_ gathering achievements are listed in every stage on purpose: they are the far gates of the workers' lanes, so a lane's tool (steel axe, steel pickaxe, steel fishing rod) still pays over its road (036's report, D.4). grand_master (combat 50) is listed in every stage for the same reason: it is the fighters' far gate, without it a fighter has no road for a listed piece to pay over and a training has no points (037's report, decision 1). The lich's pieces (greater_dreadful_staff, conjurer_cloak, flying_boots, emerald_ring, obsidian_helmet) and lich_please / life_lover are listed in stages 1 and 2 since 039's table: only a trio takes the lich, in these level-30 pieces, from Second at combat 30; the party's step and its needs come with 039b.",
+  "about": "The season plan's stages as data (docs/season-plan.md). Edited by the planning chat; the service reads it at boot and whenever it changes (task 036). A stage is current until every fighter has reached `fighters`; the last stage stays. A field left out of a stage narrows nothing. crafts / gathering: the level a skill is trained to in this stage, not past it. pieces: the only wearables the fighters' gear work may ask for (made or bought). achievements: the only achievements chased as objectives; any other still completes when it happens. The professional_ and master_ gathering achievements are listed in every stage on purpose: they are the far gates of the workers' lanes, so a lane's tool (steel axe, steel pickaxe, steel fishing rod) still pays over its road (036's report, D.4). grand_master (combat 50) is listed in every stage for the same reason: it is the fighters' far gate, without it a fighter has no road for a listed piece to pay over and a training has no points (037's report, decision 1). The lich's pieces (greater_dreadful_staff, conjurer_cloak, flying_boots, obsidian_helmet) and lich_please / life_lover are listed in stages 1 and 2 since 039's table: only a trio takes the lich, in these level-30 pieces, from Second at combat 30; the party's step and its needs come with 039b. emerald_ring stood on that list until 11-29 and is taken off (Alex): of the board's 260 characters none wears it and one account did over the week, while a ring takes 4 obsidian bars; the two rings First already wears stay worn.",
   "aboutGold": "Task 041 (report 040, Alex 11-28). sell: a code the merchants' standing order sells down to the count kept in the bank, to the merchant that buys it; nothing off this list is sold. Sap is not on it on purpose (Alex: little to earn, it stays). Diamonds, small pearls (the perfect pearl), strange ore and wolf ears are kept. The 8 gems of a kind cover the stage's pieces (5 emeralds, 2 sapphires) and the gold tools. cut: products of one material the mining holder makes from the bank's stock (24 stones a gem). Until task 041 is in, the service ignores both.",
   "sell": {
     "ruby": 8, "sapphire": 8, "emerald": 8, "topaz": 8,
@@ -8,6 +8,11 @@
     "highwayman_dagger": 0, "forest_staff": 0, "forest_ring": 0, "wooden_club": 0
   },
   "cut": ["ruby", "sapphire", "emerald", "topaz"],
+  "aboutPotions": "Task 045 (D), written by the planning chat on 11-28. potions: the potions the fleet will use — the alchemy lane's preference when it brews for its level, and, for the fight potions on the list (the restore potions and the boosts), the party's stock: no fight alone takes one. The minor and plain health potions are left off on purpose: a fight alone may drink them (031's rule) and the daily alchemy offerings take the minor ones. The two teleport potions are listed for the lane only; the runner does not use them yet (045's A, not built). With the field left out the engine uses these same nine.",
+  "potions": [
+    "health_splash_potion", "air_boost_potion", "earth_boost_potion", "fire_boost_potion", "water_boost_potion",
+    "greater_health_potion", "health_boost_potion", "forest_bank_potion", "recall_potion"
+  ],
   "stages": [
     {
       "name": "1: fighters to 35",
@@ -16,7 +21,7 @@
       "gathering": { "fishing": 30, "mining": 38, "woodcutting": 37, "alchemy": 40 },
       "pieces": [
         "slime_shield",
-        "greater_dreadful_staff", "conjurer_cloak", "flying_boots", "emerald_ring", "obsidian_helmet",
+        "greater_dreadful_staff", "conjurer_cloak", "flying_boots", "obsidian_helmet",
         "conjurer_skirt", "gold_shield", "gold_helm", "greater_dreadful_amulet"
       ],
       "achievements": [
@@ -33,7 +38,7 @@
       "pieces": [
         "slime_shield", "death_knight_sword", "royal_skeleton_pants", "gold_platelegs", "royal_skeleton_armor",
         "gold_helm", "gold_shield", "conjurer_skirt", "greater_dreadful_amulet",
-        "greater_dreadful_staff", "conjurer_cloak", "flying_boots", "emerald_ring", "obsidian_helmet"
+        "greater_dreadful_staff", "conjurer_cloak", "flying_boots", "obsidian_helmet"
       ],
       "achievements": [
         "ecologist", "the_reaper", "expert_lumberjack", "cabinet_maker", "expert_fisherman",
