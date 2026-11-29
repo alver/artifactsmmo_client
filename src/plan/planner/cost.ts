@@ -38,9 +38,10 @@ const measured = (costs: Costs, key: string | undefined): number | undefined => 
 };
 /** Task 038 (B): a fighter's kill is priced by the model with the food it is sent with (reach.ts fightSecOf), not by the
  *  measured mean — one mean a monster mixes the fighters' fed and unfed steps (11-28: kill:owlbear 81 s of First's 63–69 s
- *  fed and Fifth's 110–162 s resting). Consumables 0 or free, or anyone else: the measured mean, as before. */
+ *  fed and Fifth's 110–162 s resting). Consumables 0 or free, or anyone else: the measured mean, as before. Task 048 (B.1): a
+ *  worker's kill too — the Imp's mean of 11-29 was Second's 74–96 s, so Third's "51 kills (1.5 h)" at 222 s a win ran 3.1 h. */
 const measuredFor = (world: World, ch: Character, w: Work): number | undefined =>
-  w.kind === "kill" && (world.config.consumables ?? 1) && (world.config.potionK ?? 1) !== 0 && roleOf(ch.name, world) === "fighter" ? undefined : measured(world.costs, costKey(w));
+  w.kind === "kill" && (world.config.consumables ?? 1) && (world.config.potionK ?? 1) !== 0 && roleOf(ch.name, world) ? undefined : measured(world.costs, costKey(w));
 
 /** One sample into the table: an exponential mean (weight 0.3), only from a step of at least 5 units. */
 export function sample(costs: Costs, key: string, sec: number, n: number, at = 0): Costs {

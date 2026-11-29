@@ -1,0 +1,72 @@
+[
+ {
+  "w": "no stages",
+  "name": "First",
+  "key": "src:piece_of_obsidian@First#1",
+  "rule": "need-kill",
+  "why": "fighter, a need's kill: supply: Piece of Obsidian: 1067 actions short for Obsidian Helmet for Fifth (cultist_purifier (cultist_acolyte)) (+4 pts, chain ~15 h); Imp: 69 combat XP a kill, 78% of the lane's best; 62 kills now (1.5 h) with 75 Cooked Trout from the bank; wins 100% of fights, 88 s a win"
+ },
+ {
+  "w": "no stages",
+  "name": "Second",
+  "key": "gear:gold_axe@Second#1",
+  "rule": "tool",
+  "why": "worker, a tool: supply: gear: Gold Axe ×1 for Second (woodcutting 35 → 50 and 3 gathering objectives (tool: 164.2 h saved)) — the best: Second, woodcutting 35 → 50 and 3 gathering objectives (tool: 164.2 h saved): H0 575 h, with it 410 h + 0.0 h to make; +1 pts behind it; 1 now"
+ },
+ {
+  "w": "no stages",
+  "name": "Third",
+  "key": "mat:topaz@Third#1",
+  "rule": "tool",
+  "why": "worker, a tool: supply: Topaz: 1.0 short for Gold Pickaxe for Fourth (mining 37 → 50 and 2 gathering objectives (tool: 158.8 h saved)) (+1 pts, chain ~459 h); 1 made now (0.0 h)"
+ },
+ {
+  "w": "no stages",
+  "name": "Fourth",
+  "key": "tidy:water_ring@Fourth#1",
+  "rule": "tidy",
+  "why": "tidy: Water Ring ×5 recycled: frees 1 bank slot (20 → 21 free of 150), 6 Iron Bar, 5 Blue Slimeball, 4 Flying Wing back"
+ },
+ {
+  "w": "no stages",
+  "name": "Fifth",
+  "key": "src:piece_of_obsidian@Fifth#1",
+  "rule": "need-kill",
+  "why": "fighter, a need's kill: supply: Piece of Obsidian: 1067 actions short for Obsidian Helmet for Fifth (cultist_purifier (cultist_acolyte)) (+4 pts, chain ~15 h); Imp: 68 combat XP a kill, 51% of the lane's best; 62 kills now (1.5 h) with 75 Cooked Trout from the bank; wins 100% of fights, 88 s a win"
+ },
+ {
+  "w": "the fixture's stages",
+  "name": "First",
+  "key": "src:piece_of_obsidian@First#1",
+  "rule": "need-kill",
+  "why": "fighter, a need's kill: supply: Piece of Obsidian: 1867 actions short for Obsidian Helmet for Fifth (combat 34 → 44 (of 50)) (+3 pts, chain ~149 h); Imp: 69 combat XP a kill, 78% of the lane's best; 62 kills now (1.5 h) with 75 Cooked Trout from the bank; wins 100% of fights, 88 s a win"
+ },
+ {
+  "w": "the fixture's stages",
+  "name": "Second",
+  "key": "gear:gold_axe@Second#1",
+  "rule": "tool",
+  "why": "worker, a tool: supply: gear: Gold Axe ×1 for Second (woodcutting 35 → 50 and 3 gathering objectives (tool: 164.2 h saved)) — the best: Second, woodcutting 35 → 50 and 3 gathering objectives (tool: 164.2 h saved): H0 575 h, with it 410 h + 0.0 h to make; +1 pts behind it; 1 now"
+ },
+ {
+  "w": "the fixture's stages",
+  "name": "Third",
+  "key": "mat:topaz@Third#1",
+  "rule": "tool",
+  "why": "worker, a tool: supply: Topaz: 1.0 short for Gold Pickaxe for Fourth (mining 37 → 50 and 2 gathering objectives (tool: 158.8 h saved)) (+1 pts, chain ~459 h); 1 made now (0.0 h)"
+ },
+ {
+  "w": "the fixture's stages",
+  "name": "Fourth",
+  "key": "tidy:water_ring@Fourth#1",
+  "rule": "tidy",
+  "why": "tidy: Water Ring ×5 recycled: frees 1 bank slot (20 → 21 free of 150), 6 Iron Bar, 5 Blue Slimeball, 4 Flying Wing back"
+ },
+ {
+  "w": "the fixture's stages",
+  "name": "Fifth",
+  "key": "src:piece_of_obsidian@Fifth#1",
+  "rule": "need-kill",
+  "why": "fighter, a need's kill: supply: Piece of Obsidian: 1867 actions short for Obsidian Helmet for Fifth (combat 34 → 44 (of 50)) (+3 pts, chain ~149 h); Imp: 68 combat XP a kill, 51% of the lane's best; 62 kills now (1.5 h) with 75 Cooked Trout from the bank; wins 100% of fights, 88 s a win"
+ }
+]

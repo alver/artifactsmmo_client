@@ -326,6 +326,18 @@ export function rank(name: string, world: World, free = false): Ranking {
   const trainHunt = cfg.trainHunt ?? TRAIN_HUNT;
   const kitchen = kitchenOn(world); // task 031, B
   const fighterHunts = (monster: string): boolean => world.characters.some((c) => isOn(c.name, world) && roleOf(c.name, world) === "fighter" && admitted(c, world, monster) && !!nearestSpot(placeOf(c), "monster", monster, world, c.name));
+  // Task 048 (B.3): the cooking holder hunts nothing while the stage's fishing level is not reached (its kills are no candidates)
+  const stageFish = stageOf(world)?.gathering?.fishing;
+  const noHunt = (c: Character): boolean => roleOf(c.name, world) === "worker" && !!rolesFor(world)[c.name]?.includes("cooking") && stageFish != null && levelOf(c, "fishing") < stageFish;
+  const cookHold = noHunt(ch);
+  // Task 048 (B.2): one hunter a drop — among the workers a listed piece's drop is the kill of the one that makes it in the fewest
+  // seconds (its own: pickSource's seconds an item); a slower one takes it only when its own lanes stand at the stage's levels
+  const atStage = (): boolean => (lanes as string[]).every((l) => { const n = stageOf(world)?.crafts?.[l] ?? stageOf(world)?.gathering?.[l]; return n == null || levelOf(ch, l as Lane) >= n; });
+  const itemSec = (code: string, c: Character): number => { const s = pickSource(code, c, world); return s?.work.kind === "kill" ? s.sec * s.per : Infinity; };
+  const outrun = (code: string): string | undefined => {
+    const mine = itemSec(code, ch);
+    return world.characters.find((c) => c.name !== name && isOn(c.name, world) && roleOf(c.name, world) === "worker" && !noHunt(c) && (itemSec(code, c) < mine - 1e-9 || (Math.abs(itemSec(code, c) - mine) <= 1e-9 && c.name < name)))?.name;
+  };
   // Task 015, settled point 4: while fewer than TIDY_BELOW bank slots are free, a tidy step goes before any other (task
   // 027: not a fighter's — bank.ts tidyStep)
   const tidy = tidyStep(world, name);
@@ -537,7 +549,9 @@ export function rank(name: string, world: World, free = false): Ranking {
   // a worker-second — a worker's (a fighter fights for XP or its stage set: no fighter's step)
   if (!fighter) for (const p of fedParents(world)) { parents.push(p); fedKeys.add(p.key); }
   if (worker) parents.push(...offeringParents(world, name)); // task 045 (C.2): the day's alchemy offerings, the holder's
-  const leaves = supplyNeeds(world, name, parents, srcInFlight);
+  // task 048 (A.4): a piece that waits for an event's drop (pieceParent's `waits`) opens no leaf — its other materials are not
+  // hunted, gathered or bought ahead of the drop (the drop is the event's work: events.ts counts the piece)
+  const leaves = supplyNeeds(world, name, parents.filter((p) => !p.waits?.length), srcInFlight);
   // task 032: a leaf's shortfall in items (a src: leaf's is actions); the leaf of a consumables parent or of an objective that
   // makes a potion or a food is their ingredient (rule 1)
   const consumable = (code: string): boolean => ["utility", "consumable"].includes(item(code)?.type ?? "");
@@ -567,7 +581,7 @@ export function rank(name: string, world: World, free = false): Ranking {
     if (s.code === "tasks_coin") { // task 027d: coins are a fighter's work — its held task's kills
       // task 033 (A.2): a worker's where no fighter's held task is its XP pick (the fighter's own filter: its branch, below)
       const rides = (): boolean => [...picksNow()].some(([f, m]) => monstersTask(world.characters.find((c) => c.name === f)!) === m);
-      const c = holder || (worker && !rides()) ? coinCand(s.short, par, t, s.via) : undefined;
+      const c = holder || (worker && !rides() && !cookHold) ? coinCand(s.short, par, t, s.via) : undefined; // task 048 (B.3): a task's kills are a hunt
       if (c) supply.push(c);
       continue;
     }
@@ -583,6 +597,8 @@ export function rank(name: string, world: World, free = false): Ranking {
       // along with a fighter's pick
       // task 029 (A.3): a training's kill is the fighters' while one is admitted (TRAIN_HUNT) — the workers are the crafters
       if (fighter ? src.work.kind !== "kill" : worker && src.work.kind === "kill" && (along(src.work.monster) || (trainHunt && tr && fighterHunts(src.work.monster)))) continue;
+      // task 048 (B.3): the cooking holder hunts nothing; (B.2): a listed piece's drop is the fastest worker's kill
+      if (worker && src.work.kind === "kill" && (cookHold || (staged(s.via) && !atStage() && outrun(s.code)))) continue;
       const items = s.short / perOf(s.work); // short is in actions of the static source (supplyNeeds)
       const acts = Math.ceil(items * src.per - 1e-9);
       const c = chunk(src.work, src.sec, acts, world, src, ch, 1);
@@ -716,9 +732,26 @@ export function rank(name: string, world: World, free = false): Ranking {
     const t: Target = { key, points: 0, work: { kind: "craft", code: c.code }, left: n, gates: [], filler: false };
     const p: Plan = { work: t.work, units: n, hours: (c.runs * CRAFT_SEC + stepSec(spot.place, placeOf(ch), craftTrips(c.code, c.runs, world, ch))) / 3600, place: spot.place, withdraw: Object.fromEntries(recipeDemand(c.code, c.runs)) };
     // no parent: it serves the fighters' running steps, not a need's demand (a chunk, whatever the horizon)
-    const s = stepOf(t, p, "supply", 0, `${itemName(c.code)} ×${n} from the bank's raw for ${c.for.join(", ")}: their fight steps rest or take too little food; ${n} made now (${fmt(p.hours)} h)`, {},
-      parts(`${itemName(c.code)} ×${n}`, c.for.join(", "), ["the bank's raw food first: their fight steps rest or take too little food", `${n} made now (${fmt(p.hours)} h)`]));
+    // task 048 (C.2): ahead — the bank's cooked food under the fighters' burn — or behind, a fight step sent short
+    const why = c.ahead ?? "their fight steps rest or take too little food";
+    const s = stepOf(t, p, "supply", 0, `${itemName(c.code)} ×${n} from the bank's raw for ${c.for.join(", ")}: ${why}; ${n} made now (${fmt(p.hours)} h)`, {},
+      parts(`${itemName(c.code)} ×${n}`, c.for.join(", "), [`the bank's raw food first: ${why}`, `${n} made now (${fmt(p.hours)} h)`]));
     return !stuck || !newCodes(s, world).length ? { ...s, why: `worker, the stock first: supply: ${s.why}` } : undefined;
+  };
+  // task 048 (B.3): the cooking holder's share of the fighters' raw — a fed leaf it fishes or cooks (today's scoring), else its
+  // fishing to the stage's level on the best node (pickNode: its level and the food in one)
+  const fishStep = (fedC: Candidate[]): Step | undefined => {
+    const own = fedC.filter((c) => c.fed && (c.step.work.kind === "craft" || (c.step.work.kind === "gather" && resourceOf(c.step.work.resource)?.skill === "fishing")));
+    const c = top(own, "fit") ?? top(own, "any");
+    if (c) return { ...c.step, why: `worker, the fighters' raw: ${c.step.as}: ${c.step.why}` };
+    const to = stageFish!, key = `lvl:fishing:${to}`;
+    const p = blocked(key) ? undefined : planLevel("fishing", ch, world, bonus);
+    if (!p) return undefined;
+    const L = levelOf(ch, "fishing");
+    const t: Target = targets.find((x) => x.key === key) ?? { key, points: 0, work: { kind: "level", lane: "fishing", to }, left: 1, gates: [], filler: false };
+    const s = stepOf(t, p, "level", 0, `worker, the fighters' raw: fishing ${L} → ${to} (the stage's), its level and the food in one: ${p.what}, ${p.units} now (${fmt(p.hours)} h)`, {},
+      parts(`fishing ${L} → ${to}`, "the fighters' raw", [`the stage's fishing ${to}: its level and the food in one`, p.what, `${p.units} now (${fmt(p.hours)} h)`]));
+    return !stuck || !newCodes(s, world).length ? s : undefined;
   };
   // task 032: the market's best purchase (its parent's score) — [deposit-all, the purchase at the exchange, deposit-all]
   const buyStep = (): Step | undefined => {
@@ -777,6 +810,7 @@ export function rank(name: string, world: World, free = false): Ranking {
     // task 044 (A.2): a bag beside them (Alex, 11-28: a satchel for all) — no points behind it: after the scored ones, by its key
     // (a bag's leaf another parent scores stays in that parent's tier)
     const bagOnly = (c: Candidate): boolean => !!c.bag && !(c.any > 0);
+    const stagedOnly = (c: Candidate): boolean => !!c.staged && !(c.any > 0);
     // task 045 (C.2): the day's alchemy offerings (the alchemy holder's) first of them — no score, by its key: the round is today's
     const offerOnly = (c: Candidate): boolean => !!c.offer && !(c.any > 0);
     const byKey = (a: Candidate, b: Candidate): number => (a.target.key < b.target.key ? -1 : 1);
@@ -784,9 +818,15 @@ export function rank(name: string, world: World, free = false): Ranking {
     // fighters' food; a tool whose bill the bank covers is crafted first (the weaponcrafter's next step), today's scoring else
     const toolC = all.filter((c) => c.tool), made = toolC.filter((c) => c.target.key.startsWith("gear:"));
     const tool = cook ? undefined : tier(made, "a tool") ?? tier(toolC, "a tool");
-    const fedC = all.filter((c) => c.fed || c.staged || bagOnly(c));
-    const fc = cook || tool ? undefined : all.filter(offerOnly).sort(byKey)[0] ?? top(fedC, "fit") ?? top(fedC, "any") ?? fedC.filter((c) => c.fed || bagOnly(c)).sort(byKey)[0];
-    const feed = fc && { ...fc.step, why: `worker, ${bagOnly(fc) && !fc.fed ? "a bag" : offerOnly(fc) && !fc.fed ? "the day's offerings" : "the fighters' food"}: ${fc.step.as}: ${fc.step.why}` };
+    // task 048 (B.3): the cooking holder's pieces are its craft's from banked materials (a craft step: the bank feeds it), and
+    // the fighters' raw is its fishing lane — a fed leaf it fishes or cooks, else its fishing to the stage's level (its level and
+    // the food in one)
+    const fedC = all.filter((c) => c.fed || (c.staged && (!cookHold || c.step.work.kind === "craft")) || bagOnly(c));
+    const offerC = all.filter(offerOnly).sort(byKey)[0];
+    const fish = cook || tool || offerC || !cookHold || !fedC.some((c) => c.fed) ? undefined : fishStep(fedC);
+    // task 048 (A.4): a listed piece no work asks (gear.ts (f): no points) after the scored ones, by its key, as a bag's
+    const fc = cook || tool || fish ? undefined : offerC ?? top(fedC, "fit") ?? top(fedC, "any") ?? fedC.filter((c) => c.fed || bagOnly(c) || stagedOnly(c)).sort(byKey)[0];
+    const feed = fish ?? (fc && { ...fc.step, why: `worker, ${bagOnly(fc) && !fc.fed ? "a bag" : offerOnly(fc) && !fc.fed ? "the day's offerings" : "the fighters' food"}: ${fc.step.as}: ${fc.step.why}` });
     const batch = cook || tool || feed ? undefined : tier(trainC.filter((c) => c.covered), "a batch from the bank");
     // task 030 (A): GEAR_FIRST on — (1a) weapons and armour, its own train step last; (1b) the rest only when (1a) has none
     const needC = all.filter((c) => c.need), off = gearFirst === "off";
@@ -878,7 +918,7 @@ export function rank(name: string, world: World, free = false): Ranking {
     }
   }
   // task 027e (C.2): a candidate dropped for its score (0 or NaN: no tier takes it) is said — in the why, so in the journal
-  const dropped = [...objectives, ...levels, ...supply, ...fillers].filter((c) => !(c.any > 0) && !c.bag && !c.offer); // task 044: a bag's is taken by its key (045: an offering's)
+  const dropped = [...objectives, ...levels, ...supply, ...fillers].filter((c) => !(c.any > 0) && !c.bag && !c.offer && !c.staged); // task 044: a bag's is taken by its key (045: an offering's; 048: a listed piece no work asks)
   if (dropped.length) step = { ...step, why: `${step.why}; dropped for its score: ${dropped.slice(0, 3).map((c) => `${c.target.key} (${c.any})`).join(", ")}${dropped.length > 3 ? ` and ${dropped.length - 3} more` : ""}` };
   const wear = step.wear ?? wearOf(step.work, ch, world); // task 014: a kill whose potions could not be stocked wears the set without them
   // task 025, settled point 2: the verdict on the very set the step wears (its wear and its take's potions) — the why states

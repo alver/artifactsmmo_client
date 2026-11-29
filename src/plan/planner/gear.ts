@@ -59,7 +59,7 @@ import { crafterOf, fights, rolesOf } from "./roles";
 import { poolBank } from "./stock";
 import { billOf, fleetSec, recipeDemand } from "./supply";
 import type { Parent } from "./supply";
-import { perUnit, targetsOf } from "./targets";
+import { perUnit, sourceFor, targetsOf } from "./targets";
 import { smallestParty } from "./party";
 import { alchemyStaged, stageOf } from "./stage";
 import { bestOrder, marketQuote } from "./market";
@@ -412,6 +412,26 @@ export function gearNeeds(world: World, name = ""): { needs: Need[]; rejected: R
       }
     }
   }
+  // (f) task 048 (A.4): a listed piece whose chain needs an event's drop (the demon's horns: the conjurer cloak) is asked for,
+  // one copy, while no other work asks it, no character that is on wears or carries one and the bank holds none — for the
+  // first fighter by name it is a candidate of. No work behind it and no points, as a bag (e): a worker makes it after the
+  // scored pieces (decide.ts, by its key), no fighter hunts for it; it waits for the event (its other materials wait for the
+  // drop: decide.ts), and the event's demand counts it (events.ts).
+  // shortcut: one copy for the fleet; upgrade when a party asks one a member
+  const listedF = stageOf(world)?.pieces;
+  if (listedF) {
+    const asked = new Set(needs.flatMap((n) => [...n.pieces.keys()]));
+    const holds = (code: string): boolean => world.bank.some((b) => b.code === code && b.quantity >= 1) || (world.bags?.[code] ?? 0) >= 1
+      || world.characters.some((c) => isOn(c.name, world) && (GEAR_SLOTS.some((g) => slotCode(c, g) === code) || (c.inventory ?? []).some((s) => s.code === code && s.quantity > 0)));
+    for (const code of listedF) {
+      if (asked.has(code) || !eventDrop(code) || holds(code)) continue;
+      const ch = world.characters.find((c) => isOn(c.name, world) && fights(c.name, world) && candidatesOf(c, world).fight.includes(code));
+      const b = ch && bundleOf("combat", ch.name, world);
+      if (!ch || !b) continue;
+      const pieces = new Map([[code, 1]]), mk = makeHours(pieces, ch, world);
+      if (Number.isFinite(mk.G)) needs.push({ for: ch.name, work: `the stage's ${itemName(code)}: an event's drop`, key: `lvl:combat:${b.next}`, pieces, H0: Infinity, H1: 0, G: mk.G, parts: mk.parts, points: 0, fit: 0, any: 0, hours: mk.G, offered: mk.offered });
+    }
+  }
   // (e) task 044 (A.2; Alex, 11-28: a satchel for all): a bag for each character that is on and wears or carries none, beyond
   // the bags the bank holds (the first by name take those) — the bag with the cheapest chain it may wear (a recipe and a crafter:
   // the satchel), one copy. No work behind it and no points: decide.ts takes it with the fighters' food after the scored ones.
@@ -450,5 +470,20 @@ export function gearPieces(world: World, name = ""): Map<string, Piece> {
  *  none for a piece bought on the market). */
 export function pieceParent(code: string, p: Piece, qty: number, world: World, name: string): Parent {
   const demand = p.bought ? [] : recipeDemand(code, qty);
-  return { key: `gear:${code}`, label: `${itemName(code)} for ${p.best.for} (${p.best.work})`, points: p.best.points, fit: p.best.fit, any: p.best.any, hours: p.best.hours, demand, gated: billOf(world, name, demand).gated };
+  const b = billOf(world, name, demand);
+  // task 048 (A.4): the events whose drop the bill is short of — the piece waits for them
+  const waits = [...new Set(b.events.map((e) => e.event))];
+  return { key: `gear:${code}`, label: `${itemName(code)} for ${p.best.for} (${p.best.work})`, points: p.best.points, fit: p.best.fit, any: p.best.any, hours: p.best.hours, demand, gated: b.gated, ...(waits.length ? { waits } : {}) };
+}
+
+const evDropMemo = new Map<string, boolean>();
+/** Task 048 (A.4): whether a recipe's chain needs an event-only material (its field source carries an event gate: the demon's
+ *  horn). Static: the catalog's recipes and sources. */
+export function eventDrop(code: string, depth = 0): boolean {
+  let hit = evDropMemo.get(code);
+  if (hit != null) return hit;
+  const r = item(code)?.craft;
+  hit = !!r && depth <= 4 && r.items.some((g) => { const s = sourceFor(g.code); return (typeof s !== "string" && s.gates.some((x) => x.kind === "event")) || eventDrop(g.code, depth + 1); });
+  evDropMemo.set(code, hit);
+  return hit;
 }

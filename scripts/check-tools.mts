@@ -58,6 +58,10 @@ function worldOf(achievements: AccountAchievement[], bank: Record<string, number
 }
 const said = (s: Step): string => `${s.target} (${s.work.kind}) — ${s.why.slice(0, 220)}`;
 const toolNeeds = (w: World, code: string) => gearNeeds(w).needs.filter((n) => n.pieces.has(code));
+// task 048 (C.2): the cook runs ahead while the cooked food is under the fighters' burn — the tool cases bank no raw food (what
+// they test is not the cook)
+const RAW_FOOD = /^(trout|raw_|shrimp|gudgeon|bass|salmon|milk_bucket|egg|apple)/;
+const noRaw = <T extends { code: string }>(b: T[]): T[] => b.filter((x) => !RAW_FOOD.test(x.code));
 const cases: [string, boolean, string][] = [];
 
 // Fourth (mining 29, the lane's holder) wears an iron pickaxe; a mining road to 35 and an iron objective are open
@@ -93,7 +97,8 @@ const MATS = { steel_bar: 7, pig_skin: 3, spider_leg: 3, astralyte_crystal: 2 };
   const fish = [made("made_up_trout", 5, "gathering", "trout", 300), made("made_up_bass", 5, "gathering", "bass", 300)];
   const bank = { ...Object.fromEntries(fixture.bank.filter((b) => b.code !== "ogre_skin").map((b) => [b.code, b.quantity])), steel_bar: 7, green_cloth: 3, astralyte_crystal: 2 };
   const third = { fishing_level: 20, gearcrafting_level: 30 };
-  const s = rank("Third", worldOf(fish, bank, { Third: third })).step;
+  const w1c = worldOf(fish, bank, { Third: third });
+  const s = rank("Third", { ...w1c, bank: noRaw(w1c.bank) }).step;
   cases.push(["a worker hunts the materials of its own lane's tool when it is admitted (a fighter is admitted too)", s.target === "src:ogre_skin" && s.work.kind === "kill" && s.why.startsWith("worker, a tool"), `Third: ${said(s)}`]);
   const strip = Object.fromEntries(["weapon", "shield", "helmet", "body_armor", "leg_armor", "boots", "ring1", "ring2", "amulet", "rune"].map((g) => [`${g}_slot`, ""]));
   const w0 = worldOf(fish, { steel_bar: 7, green_cloth: 3, astralyte_crystal: 2 }, { Third: { ...third, ...strip } });
@@ -144,7 +149,7 @@ const MATS = { steel_bar: 7, pig_skin: 3, spider_leg: 3, astralyte_crystal: 2 };
   for (const [c, q] of Object.entries(live.bags ?? {})) bank.set(c, (bank.get(c) ?? 0) + q);
   bank.set("ogre_skin", 2).set("astralyte_crystal", 2);
   const w: World = {
-    ...live, bank: [...bank].map(([code, quantity]) => ({ code, quantity })), bags: {}, current: {}, blocked: {}, favors: undefined, bankSlots: undefined, nextExpansion: undefined,
+    ...live, bank: noRaw([...bank].map(([code, quantity]) => ({ code, quantity }))), bags: {}, current: {}, blocked: {}, favors: undefined, bankSlots: undefined, nextExpansion: undefined,
     characters: live.characters.map((c) => ({ ...c, bag_slot: "satchel", ...({ Third: { fishing_level: 20 }, Fourth: { weapon_slot: "steel_pickaxe" }, Second: { weapon_slot: "steel_axe" } } as Record<string, object>)[c.name] }) as Character),
     // task 030: the payback ranks a tool inside one tier — GEAR_FIRST off (on, a tool's leaf is tier (1b): check-gear-first)
     config: { ...live.config, roles: ROLES, on: Object.fromEntries(ALL.map((n) => [n, true])), gearFirst: "off" } as unknown as World["config"],
@@ -177,7 +182,7 @@ const MATS = { steel_bar: 7, pig_skin: 3, spider_leg: 3, astralyte_crystal: 2 };
   // 9. the live World of 21:07 UTC on 11-28: tools first, after the cook step
   const live = (JSON.parse(await readFile("scripts/fixtures/world-2026-11-28-2107.json", "utf8")) as { world: World }).world;
   const lw: World = { ...live, current: {} };
-  const sec = rank("Second", lw).step, thr = rank("Third", lw), fedC = [...thr.objectives, ...thr.levels, ...thr.supply].filter((c) => c.fed || c.staged);
+  const sec = rank("Second", lw).step, thr = rank("Third", { ...lw, bank: noRaw(lw.bank) }), fedC = [...thr.objectives, ...thr.levels, ...thr.supply].filter((c) => c.fed || c.staged);
   cases.push(["9. the live World: Second's next step crafts the Gold Pickaxe the bank covers (rule tool)", sec.target === "gear:gold_pickaxe" && sec.reason?.rule === "tool", `Second: ${said(sec)}`]);
   cases.push(["…Third takes the Steel Fishing Rod's crystals before the fighters' food (rule tool before fed)", thr.step.target === "mat:astralyte_crystal" && thr.step.reason?.rule === "tool" && fedC.length > 0, `Third: ${said(thr.step)}; ${fedC.length} fed candidates (${fedC.slice(0, 2).map((c) => c.target.key).join(", ")})`]);
   // a fighter's step at the Owlbear that rests, the bank's cooked food gone and raw rat meat in it (the trout is a fishing

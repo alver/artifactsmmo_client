@@ -14,7 +14,7 @@
 //      (scripts/fixtures/alchemy-none-042.json, recorded there with 038's roles); task 044: the record of 044's tree, everyone with
 //      a bag (scripts/fixtures/alchemy-none-044.json — 042's but for the steel rod's hours saved, the altar doll's cut counted);
 //      task 045: alchemy-none-045.json — 044's but for a craft's walks once a bagful (the trout's 1080 cooked in 1.7 h, not 1.5);
-//      task 046: alchemy-none-046.json — Second and Third take a tool first (the Gold Axe, the Gold Pickaxe's topaz), and with
+//      task 048: alchemy-none-048.json — 046's but for the fighters' obsidian hunt's why, which names the Conjurer Cloak (gear.ts (f), its horns in that bank) beside the helmet; task 046: alchemy-none-046.json — Second and Third take a tool first (the Gold Axe, the Gold Pickaxe's topaz), and with
 //      no stages First and Fifth the Obsidian Helmet's obsidian (COIN_FLOOR 5 alone moves them: its coins are in the bank)
 //      and the obsidian chain's hours;
 //   6. A: Second is a worker (weaponcrafting and woodcutting; Fourth mining only); under the stage's weaponcrafting (31) with a
@@ -111,7 +111,7 @@ const said = (ss: Step[]): string => ss.map((s) => `${s.reason?.rule} ${s.target
 
 // ── 5. a World with no stage, or a stage that names no alchemy: 09d425d's decisions ──
 {
-  const rec = JSON.parse(await readFile("scripts/fixtures/alchemy-none-046.json", "utf8")) as { w: string; name: string; key: string; rule?: string; why: string }[];
+  const rec = JSON.parse(await readFile("scripts/fixtures/alchemy-none-048.json", "utf8")) as { w: string; name: string; key: string; rule?: string; why: string }[];
   const diff = rec.filter((x) => {
     const s = decide(x.name, worldOf({ stages: x.w === "no stages" ? null : fx.stages }));
     return s.key !== x.key || s.why !== x.why || s.reason?.rule !== x.rule;

@@ -25,6 +25,7 @@ import { isOn } from "./gates";
 import { gearPieces, pieceParent } from "./gear";
 import { CITY, bankSec, chAt, fightRec, openOf, placeOf, planRec, admitted, travel, winLevel, admits, winSecOf } from "./reach";
 import { rolesFor } from "./roles";
+import { stageOf } from "./stage";
 import { available, poolBank, reserved } from "./stock";
 import { STACK, potionSet, takeOf, useOf, useOfSet } from "./consumables";
 
@@ -192,7 +193,9 @@ function materialNeeds(world: World, name: string): ReturnType<typeof supplyNeed
       const qty = [...p.copies.values()].reduce((s, x) => s + x, 0) - others.reduce((t, s) => t + (s.target === `gear:${code}` ? s.units : 0), 0);
       if (qty > 0) parents.push(pieceParent(code, p, qty, world, name));
     }
-    out = supplyNeeds(world, name, parents, () => 0).filter((s) => s.kind === "src" && s.gates.some((g) => g.kind === "event"));
+    // task 048 (A.1): and every material a listed piece is short of — an event's content may drop it too (the demon's obsidian)
+    const listed = new Set(stageOf(world)?.pieces ?? []);
+    out = supplyNeeds(world, name, parents, () => 0).filter((s) => s.kind === "src" && (s.gates.some((g) => g.kind === "event") || s.via.some((k) => k.startsWith("gear:") && listed.has(k.slice(5)))));
     byName.set(name, out);
   }
   return out;
@@ -249,11 +252,18 @@ function demandOf(ev: GameEvent, world: World, name: string): Demand {
     const pts = t.points * (world.config.weight[t.achievement] ?? 1);
     out.items.push({ what: `${t.left} ${unitOf(c, w)}`, for: t.achievement, key: t.key, actions, points: pts, hours: cal.hours, fits, spawns: cal.spawns });
   }
+  const listed = new Set(stageOf(world)?.pieces ?? []); // task 048 (A.1)
   for (const s of materialNeeds(world, name)) {
     const sw = s.work;
-    if (!((sw.kind === "kill" && sw.monster === c.code) || (sw.kind === "gather" && sw.resource === c.code))) continue;
-    const cal = calendar(ev, s.short, members());
-    out.items.push({ what: `${Math.ceil(s.short / perOf(sw) - 1e-9)} ${itemName(s.code)}`, for: s.parent.label, key: s.parent.key, actions: s.short, points: s.parent.points, hours: s.parent.hours, fits: s.parent.fit > 0, spawns: cal.spawns });
+    // an event-only material at its own content; task 048 (A.1): a listed piece's material this content drops too, its
+    // short (in actions of its static source) turned into actions here
+    const own = (sw.kind === "kill" && sw.monster === c.code) || (sw.kind === "gather" && sw.resource === c.code);
+    const per = own ? perOf(sw) : drops.some((x) => x.code === s.code) ? perUnit(drops, s.code) : 0;
+    if (!per || !Number.isFinite(per)) continue;
+    const items = s.short / perOf(sw), actions = items * per;
+    const cal = calendar(ev, actions, members());
+    const more = s.via.filter((k) => k !== s.parent.key && k.startsWith("gear:")).map((k) => itemName(k.slice(5))); // task 048: every piece it is for
+    out.items.push({ what: `${Math.ceil(items - 1e-9)} ${itemName(s.code)}`, for: `${s.parent.label}${more.length ? ` and ${more.join(", ")}` : ""}`, key: s.parent.key, actions, points: s.parent.points, hours: s.parent.hours, fits: s.parent.fit > 0 || listed.has(s.parent.key.slice(5)), spawns: cal.spawns }); // task 048: a listed piece is the stage's call
   }
   for (const i of out.items) if (i.fits) {
     out.actions = Math.max(out.actions, i.actions);
@@ -362,8 +372,10 @@ function stockWorld(w: World, ch: Character, own?: Record<string, number>): Worl
 }
 /** Task 023, settled point 2 (c): the kills a member's consumables pay for at its forecast's use a kill (useOf), MARGIN kept —
  *  as consumables.ts fightTake caps a fight step's. ∞: it uses none. */
+/** Task 048 (A.2): its potions only — short of food a member rests, it still goes (11-29: First's take emptied the trout and
+ *  Fifth, admitted at the demon, was "its stacks buy 0 kills"). */
 const paidKills = (perKill: Record<string, number> | undefined, stock: (c: string) => number): number =>
-  Object.entries(perKill ?? {}).reduce((k, [c, u]) => Math.min(k, Math.floor(stock(c) / (u * MARGIN) + 1e-9)), Infinity);
+  Object.entries(perKill ?? {}).filter(([c]) => item(c)?.type === "utility").reduce((k, [c, u]) => Math.min(k, Math.floor(stock(c) / (u * MARGIN) + 1e-9)), Infinity);
 /** A member whose stacks pay for fewer kills is none (decide.ts SLIVER: a kill step's sliver, the same 5). */
 const SLIVER = 5;
 
@@ -495,6 +507,15 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
   for (const x of rest) others.push({ name: x.ch.name, member: false, why: gate.get(x.ch.name) ?? "not needed: the members bring the demand" });
   const line = `${head} — demand: ${fit.map(what).join("; ")}${late.length ? `; ${late.join("; ")}` : ""} → ${f0(d.actions)} ${unit}; members: ${members.map((m) => `${m.name} (${m.why})`).join(", ") || "none"}${others.length ? `; not: ${others.map((o) => `${o.name} — ${o.why}`).join(", ")}` : ""}`;
   return { plan: { key, code: e.code, content, at, until, demand: d, members, others, line }, world: w };
+}
+
+/** Task 048 (A.4): who would go to the event's spawn — its live spawn, else one assumed live now (sharesOf's) — by the rule of
+ *  settled point 3, and whether it is up (the Stage card's "event: Portal (Demon), not up; would go: …"). */
+export function wouldGo(ev: GameEvent, world: World): { up: boolean; who: string[] } {
+  const live = world.events.find((e) => e.code === ev.code);
+  const e = live ?? spawnOf(ev, world.now);
+  if (!e) return { up: false, who: [] };
+  return { up: !!live, who: eventMembers(e, live ? world : { ...world, events: [...world.events, e] }).members.map((m) => m.name) };
 }
 
 /** Settled point 3, two spawns at once: the demand with the better score takes its members first. */

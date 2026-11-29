@@ -67,7 +67,8 @@ const iso = (t?: number): string | undefined => (t ? new Date(t).toISOString() :
 const q = (n: number): string => String(Math.round(n * 10) / 10);
 const waitsOf = (n: NeedRow): string => [
   n.craft && n.craft.level < n.craft.asked ? `${n.craft.skill} ${n.craft.asked} (${n.craft.crafter ?? "nobody"} at ${n.craft.level})` : "",
-  ...n.short.map((s) => `${q(s.qty)} ${itemName(s.code)} (${s.source}: ${s.who.join(", ") || "nobody"})`),
+  // task 048 (A.4): an event's drop says the event and who would go, not "kill: nobody"
+  ...n.short.map((s) => `${q(s.qty)} ${itemName(s.code)} (${s.event ? `event: ${s.event.name}, ${s.event.up ? "up" : "not up"}; would go: ${s.event.who.join(", ") || "nobody"}` : `${s.source}: ${s.who.join(", ") || "nobody"}`})`),
   ...n.out,
 ].filter(Boolean).join("; ") || "nothing: it can be made now";
 

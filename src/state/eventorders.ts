@@ -16,7 +16,7 @@ import { IS_SERVER } from "../lib/remote";
 import { devlog } from "../lib/devlog";
 import { journal } from "../lib/journal";
 import { achievements, bankDetails, bankItems, characters, isOwned, pushLog } from "./store";
-import { queues } from "./queue";
+import { dropItem, queues } from "./queue";
 import { setReservedOf } from "./exec";
 import { interrupt, planner, worldOf } from "./planner";
 import { sellNow } from "./stage";
@@ -140,6 +140,11 @@ function ownedEvents(live: ActiveEvent[], plans: Record<string, string>, seen: M
   const open = field.filter((e) => !/^nothing to do — (nobody needs it|does not fit)/.test(plans[eventKey(e)] ?? ""));
   if (!open.length) return;
   for (const p of planEvents(open, worldOf(Date.now()), busy, tripsOf(names))) {
+    // task 048 (A.2): a member stays until the event ends or its demand is covered — covered (nobody needs it any more), its
+    // trip's reset and fight go and the step underneath's own reset follows
+    const ended = p.members.length ? [] : names.filter((n) => busy[n] === p.key && /^(nobody needs it|does not fit)/.test(p.line.slice(p.line.indexOf(" — ") + 3)));
+    for (const n of ended) for (const it of (queues.value[n]?.items ?? []).filter((x) => x.id.startsWith(`${EVENT_PREFIX}${p.key}:`)).slice(0, -1)) dropItem(n, it.id); // the last: tripOf's `back`
+    if (ended.length) devlog(`plan: event ${p.code} — its demand is covered, the trips end: ${ended.join(", ")}`);
     const joined: string[] = [];
     for (const m of p.members) {
       if (busy[m.name] === p.key) continue; // on the trip already

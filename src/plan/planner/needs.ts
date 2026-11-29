@@ -11,11 +11,13 @@ import { baseParents, consParents, consumableNeeds } from "./consumables";
 import { gearNeeds } from "./gear";
 import { admitted } from "./reach";
 import { crafterOf, roleOf } from "./roles";
+import { eventOf, wouldGo } from "./events";
 import { billOf, mayCraft } from "./supply";
 import type { Leaf } from "./supply";
 import type { Lane, World } from "./types";
 
-export interface NeedShort { code: string; qty: number; source: "kill" | "gather" | "craft" | "buy" | "task"; who: string[] }
+/** Task 048 (A.4): `event` — a drop only an event's monster gives: the event, whether it is up and who would go (events.ts wouldGo). */
+export interface NeedShort { code: string; qty: number; source: "kill" | "gather" | "craft" | "buy" | "task"; who: string[]; event?: { name: string; up: boolean; who: string[] } }
 export interface NeedRow {
   key: string;                 // the parent's key: gear:<code> or cons:<code>:<work>
   kind: "gear" | "tool" | "potion" | "food";
@@ -45,6 +47,7 @@ export function needsOf(world: World): NeedRow[] {
     bills.set(p.key, { leaves: [...b.leaves.values()].filter((l) => !(p.noField && l.kind === "src")), out: b.out });
   }
   const rows = new Map<string, NeedRow>();
+  const goes = new Map<string, { up: boolean; who: string[] }>(); // task 048 (A.4): per event
   const row = (key: string, code: string, kind: NeedRow["kind"], qty: number, forWho: string[], work: string, gives: string): void => {
     const had = rows.get(key);
     if (had) {
@@ -64,7 +67,9 @@ export function needsOf(world: World): NeedRow[] {
         : source === "craft" ? mayCraft((item(l.code)?.craft?.skill ?? "") as Lane, item(l.code)?.craft?.level ?? 0, c.name, world)
         : source === "task" ? roleOf(c.name, world) === "fighter"
         : l.gates.every((g) => met(g, c, world)));
-      return { code: l.code, qty: Math.ceil(l.qty - 1e-9), source, who: may.map((c) => c.name) };
+      const eg = l.gates.find((g) => g.kind === "event"), ev = eg?.kind === "event" ? eventOf(eg.code) : undefined;
+      const go = ev && (goes.get(ev.code) ?? goes.set(ev.code, wouldGo(ev, world)).get(ev.code)!);
+      return { code: l.code, qty: Math.ceil(l.qty - 1e-9), source, who: may.map((c) => c.name), ...(ev && go ? { event: { name: ev.name, ...go } } : {}) };
     });
     const leafKeys = new Set(bill.leaves.map((l) => l.key));
     const lvl = r && `lvl:${r.skill}:${r.level}`;

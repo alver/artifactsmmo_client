@@ -28,7 +28,7 @@ import { trainParents } from "../src/plan/planner/train";
 import { CHUNK_SEC, DEFAULTS, GATHER_LANES, GEAR_CRAFT, KILL_LOG, KILL_LOG_013, KITCHEN, POTIONS, SPAWN_LOG, STEP_BANK_SEC, TRAIN_LANES } from "../src/plan/planner/config";
 import { actionSec, bagActions, fareSec, killWalk, levelHoursEstimate, levelOf, makePlace, perOf, stepSec, unitSec } from "../src/plan/planner/cost";
 import { bundleOf, bundleScore } from "../src/plan/planner/bundle";
-import { chainSec, consFree, consParents, consumableNeeds, fedParents, fightTake, gearWorld, hungry, poolFood, poolFoods, reservable } from "../src/plan/planner/consumables";
+import { chainSec, consFree, consParents, consumableNeeds, fedNeed, fedParents, fightTake, gearWorld, hungry, poolFood, poolFoods, reservable } from "../src/plan/planner/consumables";
 import { EXPAND_BELOW, TIDY_BELOW, backText, bankStuck, expansionOk, freeSlots, isGear, newCodes, tidyLeft, tidyStep, tidyVerdicts, usedSlots } from "../src/plan/planner/bank";
 import { SELL_FLOORS, merchantOrder } from "../src/plan/events";
 import { calendar, contentOf, eventDemand, eventMembers, eventOf, eventPlans, gapSec, possibleMembers, spawnOf, usableSec } from "../src/plan/planner/events";
@@ -127,7 +127,7 @@ const INV = [
   "11 the roles are the same as at the start (task 027: until a character's role changes — Second at weaponcrafting 30)",
   "12 no piece in two sets, no stock another reserved",
   "13 no step over 2 chunks but a train level, a task, one item of a drop or one kill",
-  "14 a supply step has an open parent, its crafter on (task 031: the stock's cook step, a fighter that still rests; task 038: the kitchen's ask; task 044: a bag)",
+  "14 a supply step has an open parent, its crafter on (task 031: the stock's cook step, a fighter that still rests — task 048: or the cooked food under the fighters' burn; task 038: the kitchen's ask; task 044: a bag)",
   "15 bank stock never below zero or a floor",
   "16 a piece made is worn by its fighter within a day",
   "17 a craft, trade or gear step costs its fixed seconds",
@@ -304,7 +304,7 @@ function verify(w: World, step: Step, run: Run): void {
     const par = step.parent ?? "";
     const forCh = w.characters.find((c) => c.name === (step.for ?? step.character))!;
     const open =
-      step.reason?.rule === "cook" ? hungry(w).some((f) => f.code === step.target.slice(4)) // task 031 (B.3): the stock first — a fighter still rests
+      step.reason?.rule === "cook" ? hungry(w).some((f) => f.code === step.target.slice(4)) || (fedNeed(w)?.cooked ?? Infinity) < (fedNeed(w)?.total ?? 0) // task 031 (B.3): the stock first — a fighter still rests; task 048 (C.2): or the cooked food is under the fighters' burn
       : par.startsWith("lvl:") ? levelOf(forCh, par.split(":")[1] as Lane) < Number(par.split(":")[2])
       : par.startsWith("gear:") ? gearNeeds(w, ch.name).needs.some((n) => n.offered && n.pieces.has(par.slice(5)))
       : par.startsWith("bag:") ? gearNeeds(w, ch.name).needs.some((n) => n.offered && n.key === par) // task 044 (A.2): a bag for its character

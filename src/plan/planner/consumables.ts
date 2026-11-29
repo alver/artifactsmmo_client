@@ -642,6 +642,9 @@ function foodPerWin(r: GearRecommendation, food: Food): number {
  *  resting; none in the bank, and whether raw food waits for the cook. */
 function restWhy(world: World, ch: Character, lost: number, maxHp: number): string {
   const held = poolFoods(world, ch.name).find((f) => f.hp <= lost);
+  // task 048 (C.1): a worker is sent with none while the bank's cooked food is under the fighters' burn
+  const fed = held && roleOf(ch.name, world) === "worker" ? fedNeed(world) : undefined;
+  if (fed && fed.cooked - fed.total < held!.hp) return `the bank's cooked food is the fighters': ${Math.round(fed.cooked / 1000)}k HP against their ${Math.round(fed.total / 1000)}k over ${HORIZON * CHUNK_SEC / 3600} h`;
   if (held) return `eating is not faster: ${itemName(held.code)} ${Math.round(healSeconds(lost, maxHp, () => 0, held))} s against ${restSeconds(lost, maxHp)} s of rest`;
   if (poolFoods(world, ch.name).length) return "the bank's food heals more than a fight loses";
   const cands = foodCands(ch).filter((f) => f.hp <= lost);
@@ -710,13 +713,18 @@ export function hungry(world: World): { code: string; hp: number; for: string[] 
 }
 /** B.3: the stock first — the food a hungry fighter would eat that the bank's raw feeds and this worker may cook, the most
  *  healing first, a chunk of runs (CHUNK_SEC of crafts) at a time; never of an open parent's own material (foodFor's rule). */
-export function stockCook(world: World, name: string): { code: string; runs: number; for: string[] } | undefined {
+export function stockCook(world: World, name: string): { code: string; runs: number; for: string[]; ahead?: string } | undefined {
   const mats = parentMats(world, name);
-  for (const f of hungry(world)) {
+  // task 048 (C.2): the cook runs ahead — due while the bank's cooked food, in HP, is under the fighters' burn of the kitchen's
+  // horizon (fedNeed), the bank's raw of every food a fight of theirs eats, the most healing first (C.3), a chunk at a time
+  const fed = fedNeed(world);
+  const ahead = fed && fed.cooked < fed.total ? `the bank's cooked food ${Math.round(fed.cooked / 1000)}k HP is under the fighters' burn of ${HORIZON * CHUNK_SEC / 3600} h (${Math.round(fed.total / 1000)}k)` : undefined;
+  const list = [...hungry(world).map((f) => ({ ...f, ahead: undefined as string | undefined })), ...(ahead ? fed!.eat.map((f) => ({ ...f, for: Object.keys(fed!.burn), ahead })) : [])];
+  for (const f of list) {
     const r = item(f.code)?.craft;
     if (!r || !mayCraft(r.skill as Lane, r.level, name, world) || r.items.some((g) => mats.has(g.code))) continue;
     const runs = Math.min(feedable(f.code, world, name), Math.floor(CHUNK_SEC / CRAFT_SEC));
-    if (runs >= 1) return { code: f.code, runs, for: f.for };
+    if (runs >= 1) return { code: f.code, runs, for: f.for, ...(f.ahead ? { ahead: f.ahead } : {}) };
   }
   return undefined;
 }
@@ -771,8 +779,14 @@ export function foodShare(world: World, name: string, code: string, rate: number
   if (free < 1 || judging) return free;
   let held = 0, others = 0;
   for (const [n, b] of burns(world)) if (n !== name) { held += world.current[n]?.withdraw?.[code] ?? 0; others += b.rate; }
-  return others > 0 && rate > 0 ? Math.min(free, ((free + held) * rate) / (rate + others)) : free;
+  const share = others > 0 && rate > 0 ? Math.min(free, ((free + held) * rate) / (rate + others)) : free;
+  // task 048 (C.1): a worker takes cooked food only from what the bank holds over the fighters' burn of the kitchen's horizon
+  const over = roleOf(name, world) === "worker" ? fedOver(world) : undefined;
+  const hp = over != null ? foodHp(code) : 0;
+  return hp > 0 ? Math.max(0, Math.min(share, Math.floor(over! / hp + 1e-9))) : share;
 }
+/** A food's heal (its `heal` effect), 0 for none. */
+const foodHp = (code: string): number => item(code)?.effects?.find((e) => e.code === "heal")?.value ?? 0;
 /** The expected seconds a win of `kills` kills of which `fedKills` are fed (`secF`) and the rest rest (`secR`). */
 const mix = (secF: number, secR: number, fedKills: number, kills: number): number =>
   kills > 0 && fedKills < kills ? (Math.max(0, fedKills) * secF + (kills - Math.max(0, fedKills)) * secR) / kills : secF;
@@ -810,15 +824,27 @@ export function sentSec(world: World, ch: Character, monster: string, r: GearRec
 /** A.1: what the kitchen knows — per fighter its burn at its pick over the kitchen's horizon (HORIZON chunks, the demand a
  *  consumables need takes), the food the bank holds for them in HP (cooked, and the raw the kitchen cooks now), and short of
  *  it the food with the most healing a worker-second that the fighters eat and a worker gets now, and how many. */
-export interface Fed { burn: Record<string, number>; stock: number; code?: string; hp?: number; units: number; demand: number; secUnit?: number; hours: number; why: string }
+/** Task 048 (C): `total` — the burn summed; `cooked` — the HP the bank holds cooked of the foods the fighters eat (`eat`: every
+ *  fighter may eat it and a fight of theirs loses that much, the most healing first). */
+export interface Fed { burn: Record<string, number>; total: number; stock: number; cooked: number; eat: Food[]; code?: string; hp?: number; units: number; demand: number; secUnit?: number; hours: number; why: string }
 const fedMemo = new WeakMap<World, Fed | null>();
+let fedding = 0; // task 048: a fedNeed inside another's (a worker's kill priced on a bank without food) is none
 export function fedNeed(world: World): Fed | undefined {
   const hit = fedMemo.get(world);
   if (hit !== undefined) return hit ?? undefined;
+  if (fedding) return undefined;
   fedMemo.set(world, null); // re-entered (a kill priced inside it): none for that turn
-  const out = judgeFed(world);
+  fedding++;
+  let out: Fed | undefined;
+  try { out = judgeFed(world); } finally { fedding--; }
   fedMemo.set(world, out ?? null);
   return out;
+}
+/** Task 048 (C.1, C.2): the HP the bank holds cooked over the fighters' burn of the kitchen's horizon (negative: under it);
+ *  undefined with no kitchen's ask to read (fedNeed). */
+export function fedOver(world: World): number | undefined {
+  const n = fedNeed(world);
+  return n && n.cooked - n.total;
 }
 function judgeFed(world: World): Fed | undefined {
   if (!cons(world) || consFree(world) || !kitchenOn(world)) return undefined;
@@ -830,7 +856,7 @@ function judgeFed(world: World): Fed | undefined {
   const eat = foodCands(fighters[0]).filter((x) => fighters.every((c) => foodCands(c).some((y) => y.code === x.code)));
   const fedW: World = { ...world, bank: [...world.bank, ...eat.map((x) => ({ code: x.code, quantity: 1e6 }))] };
   const burn: Record<string, number> = {};
-  let total = 0, minLost = Infinity;
+  let total = 0, minLost = Infinity, maxLost = 0;
   for (const f of fighters) {
     const p = pickMonster(f, fedW, new Set()), r = p && fightRec(f, fedW, p.monster);
     if (!p || !r || !admits(r, fedW)) continue;
@@ -839,14 +865,19 @@ function judgeFed(world: World): Fed | undefined {
     burn[f.name] = (b.lost * HORIZON * CHUNK_SEC) / b.sec;
     total += burn[f.name];
     minLost = Math.min(minLost, lostOf(r.forecast));
+    maxLost = Math.max(maxLost, lostOf(r.forecast));
   }
   if (!(total > 0)) return undefined;
   // the HP the bank holds of the foods every fighter eats — the raw counted where the kitchen cooks it now
   const q = (code: string): number => Math.max(1, item(code)?.craft?.quantity ?? 1);
   const held = (code: string): number => available(code, world, "") + (cookable(world, code) ? feedable(code, world, "") * q(code) : 0);
   const stock = eat.reduce((t, x) => t + held(x.code) * x.hp, 0);
+  // task 048 (C.2): the cooked part, of the foods a fight of theirs eats (one loses that much), the most healing first
+  const eaten = eat.filter((x) => x.hp <= maxLost).sort((a, b) => b.hp - a.hp || (a.code < b.code ? -1 : 1));
+  const cooked = eaten.reduce((t, x) => t + Math.max(0, available(x.code, world, "")) * x.hp, 0);
   const said = `${Object.entries(burn).map(([n, h]) => `${n} ${Math.round(h / 1000)}k`).join(", ")} HP over ${HORIZON * CHUNK_SEC / 3600} h, the bank ${Math.round(stock / 1000)}k`;
-  if (stock >= total) return { burn, stock, units: 0, demand: 0, hours: 0, why: said };
+  const base = { burn, total, stock, cooked, eat: eaten };
+  if (stock >= total) return { ...base, units: 0, demand: 0, hours: 0, why: said };
   // the food with the most healing a worker-second: its chain from the field at a worker's seconds (a kill a worker is
   // admitted to, a gather a worker has the level for), its cook at the level now; each eaten once a win at least
   const codes = [...new Set(eat.flatMap((x) => [x.code, ...(item(x.code)?.craft?.items ?? []).map((g) => g.code)]))];
@@ -869,9 +900,9 @@ function judgeFed(world: World): Fed | undefined {
     const s = (b.hours * 3600) / UNITS;
     if (!best || x.hp / s > best.hp / best.s) best = { code: x.code, hp: x.hp, s };
   }
-  if (!best) return { burn, stock, units: 0, demand: 0, hours: 0, why: `${said}: no food a worker gets now` };
+  if (!best) return { ...base, units: 0, demand: 0, hours: 0, why: `${said}: no food a worker gets now` };
   const units = Math.ceil((total - stock) / best.hp - 1e-9);
-  return { burn, stock, code: best.code, hp: best.hp, units, demand: held(best.code) + units, secUnit: best.s, hours: (units * best.s) / 3600, why: `${said}; ${itemName(best.code)} ${Math.round((10 * best.hp) / best.s) / 10} HP a worker-second` };
+  return { ...base, code: best.code, hp: best.hp, units, demand: held(best.code) + units, secUnit: best.s, hours: (units * best.s) / 3600, why: `${said}; ${itemName(best.code)} ${Math.round((10 * best.hp) / best.s) / 10} HP a worker-second` };
 }
 /** A.1, A.2: the kitchen's ask as a parent of supply (`cons:<code>:fed`, never bought: market.ts rule 1) — its leaves open the
  *  field (a worker's gather or kill for the raw) and the cook's craft as the raw comes; scored by the fighters' road (the

@@ -110,7 +110,7 @@ const cases: [string, boolean, string][] = [];
     for (let i = 0; i < 4; i++) {
       const r = rank("Third", wx);
       if (r.step.reason?.rule === "craft-ahead") return r.step;
-      wx = block(cands(r).map((c) => c.target.key).filter((k) => !/^lvl:(fishing|cooking):/.test(k)));
+      wx = block([...cands(r).map((c) => c.target.key), r.step.target].filter((k) => !/^lvl:(fishing|cooking):/.test(k))); // task 048: and the step taken (the cook ahead is no candidate)
     }
     return rank("Third", wx).step;
   };
