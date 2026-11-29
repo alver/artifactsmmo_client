@@ -5,11 +5,11 @@
 //      budgets, nobody hunts the Imp; the purchase banked, the bars and the piece follow (no candidate waits for it);
 //   2. the merchant not up and buying faster (a 5 h gap against ~20 h at the Imp) → nobody hunts, the page's needs say
 //      "buy: Gemstone Merchant, not up"; the demon's hour still counts its obsidian;
-//   3. buying slower (a small income with the bank's gold at its floor; a 30 h wait) → hunted as today; the day's budget
-//      spent → no buy, hunted;
+//   3. buying slower (a small income with the bank's gold at its floor) → hunted as today; the day's budget spent → no buy,
+//      hunted; task 050 (C.1): a 30 h wait with the gold banked → nobody hunts (the wait is not counted: bought at the next visit);
 //   4. the cooking holder with the cook ahead due and a piece's materials banked → the piece, then the cook;
 //   5. noCookAhead names chicken and gudgeon → not cooked, beef and shrimp are; the field left out → chicken is cooked.
-// On da45f10 cases 1, 2, 4 and 5 fail; 3 holds on both (today's verdict). node --import tsx scripts/check-merchant.mts
+// On da45f10 cases 1, 2, 4 and 5 fail; 3 held on both (049's verdict; task 050 turned its 30 h wait into a purchase). node --import tsx scripts/check-merchant.mts
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
 import { loadCatalog } from "../src/catalog";
@@ -83,8 +83,8 @@ const cases: [string, boolean, string][] = [];
 {
   const poor = worldOf({ up: true, gold: 20_000, merchants: { income: 100 } }), slow = worldOf(), spent = worldOf({ up: true, merchants: { spent: 25_000 } });
   const [a, b, c] = [hunts(poor), hunts(slow), hunts(spent)];
-  cases.push(["3. buying slower (a small income, the gold at its floor; a 30 h wait) → hunted; the day's budget spent → no buy, hunted",
-    a.length > 0 && b.length > 0 && c.length > 0 && !buysOf(poor).length && !buysOf(spent).length,
+  cases.push(["3. buying slower (a small income, the gold at its floor) → hunted; a 30 h wait, the gold banked → nobody hunts (task 050); the day's budget spent → no buy, hunted",
+    a.length > 0 && !b.length && c.length > 0 && !buysOf(poor).length && !buysOf(spent).length,
     `poor: ${a[0] ?? "nobody"}; a 30 h wait: ${b[0] ?? "nobody"}; spent: ${c[0] ?? "nobody"}, buys ${JSON.stringify(buysOf(spent))}`]);
 }
 

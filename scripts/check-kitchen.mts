@@ -107,7 +107,7 @@ const cases: [string, boolean, string][] = [];
     let wx: World = { ...of(NEW, { characters: fx.world.characters.map((c) => (c.name === "Third" ? { ...c, fishing_level: fishing, cooking_level: 32 } : c)) }), current: {} };
     const block = (keys: string[]): World => ({ ...wx, blocked: { ...wx.blocked, ...Object.fromEntries(keys.map((k) => [`${k}@Third`, { until: wx.now + 3.6e6, why: "check" }])) } });
     wx = block([`lvl:gearcrafting:${craftTarget(wx)}`, ...extra]);
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 12; i++) { // task 050: a blocked food's cook passes to the next food, one round each
       const r = rank("Third", wx);
       if (r.step.reason?.rule === "craft-ahead") return r.step;
       wx = block([...cands(r).map((c) => c.target.key), r.step.target].filter((k) => !/^lvl:(fishing|cooking):/.test(k))); // task 048: and the step taken (the cook ahead is no candidate)

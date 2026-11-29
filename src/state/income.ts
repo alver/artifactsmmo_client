@@ -30,14 +30,15 @@ export function hydrateIncome(): void {
   for (const d of journalDays()) for (const r of journalDay(d)) take(r);
 }
 
-/** The fleet's gold an hour over the 24 h before `now`, and each event's mean gap between visits (seconds). */
-export function incomeOf(now: number): { income: number; gaps: Record<string, number> } {
+/** The fleet's gold an hour over the 24 h before `now`, each event's mean gap between visits (seconds) and its last visit (ms). */
+export function incomeOf(now: number): { income: number; gaps: Record<string, number>; last: Record<string, number> } {
   while (gin.length && gin[0].t <= now - DAY) gin.shift(); // records arrive in time order; the hydrated days are oldest first
   const income = gin.reduce((s, x) => s + (x.t <= now ? x.g : 0), 0) / 24;
-  const gaps: Record<string, number> = {};
+  const gaps: Record<string, number> = {}, last: Record<string, number> = {};
   for (const [code, set] of visits) {
     const ts = [...set].sort((a, b) => a - b);
+    last[code] = ts[ts.length - 1];
     if (ts.length >= 2) gaps[code] = (ts[ts.length - 1] - ts[0]) / (ts.length - 1) / 1000;
   }
-  return { income, gaps };
+  return { income, gaps, last };
 }

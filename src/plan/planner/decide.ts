@@ -724,7 +724,7 @@ export function rank(name: string, world: World, free = false): Ranking {
   // healing first, a chunk at a time (consumables.ts stockCook)
   let cookAhead = false; // task 049 (B.1): the cook step below runs ahead of the fighters' burn, not behind a fight step
   const cookStep = (): Step | undefined => {
-    const c = stockCook(world, name);
+    const c = stockCook(world, name, blocked);
     cookAhead = !!c?.ahead;
     const r = c && item(c.code)?.craft;
     const spot = r && nearestSpot(placeOf(ch), "workshop", r.skill, world);

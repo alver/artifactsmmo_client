@@ -501,7 +501,7 @@ async function produceOnce(
   const keep = [...new Set([...(ctx.keep ?? []), code, ...recipe.items.map((g) => g.code)])];
   const kctx: StepCtx = { ...ctx, keep };
   const per = Math.max(1, recipe.quantity);
-  const matsPerRun = Math.max(1, recipe.items.reduce((s, g) => s + g.quantity, 0));
+  const matsPerRun = Math.max(per, recipe.items.reduce((s, g) => s + g.quantity, 0)); // task 050: and its products fit
   const matsHeld = recipe.items.reduce((s, g) => s + invQty(ch, g.code), 0);
   // Gatherable ingredients can always be topped up in the field; the others
   // cap the batch at what hand + bank actually supply (≥1 by plan feasibility).

@@ -90,11 +90,11 @@ export function stepSec(place: Place | undefined, from?: Place, trips = 1): numb
   return (from ? fin(bankSec(from)) : 0) + trips * ((place ? 2 * fin(bankSec(place)) : 0) + STEP_BANK_SEC);
 }
 /** Task 045 (B): the round trips bank ↔ workshop a craft of `runs` walks — the craft item withdraws a bagful of materials at
- *  a time (queue.ts "craft": ⌊bag ÷ a run's materials⌋ runs a bagful). The bag is `ch`'s, else the recipe's crafter's. */
+ *  a time (queue.ts "craft": ⌊bag ÷ a run's materials or products, the more⌋ runs a bagful). The bag is `ch`'s, else the recipe's crafter's. */
 export function craftTrips(code: string, runs: number, world: World, ch?: Character): number {
   const r = item(code)?.craft;
   const bag = (ch ?? world.characters.find((c) => c.name === crafterOf(r?.skill ?? "", world)))?.inventory_max_items ?? Infinity;
-  const mats = Math.max(1, (r?.items ?? []).reduce((s, g) => s + g.quantity, 0));
+  const mats = Math.max(1, r?.quantity ?? 1, (r?.items ?? []).reduce((s, g) => s + g.quantity, 0)); // task 050: or its products, the more
   return Math.max(1, Math.ceil(runs / Math.max(1, Math.floor(bag / mats)) - 1e-9));
 }
 /** Task 047 (A.2): a step's longest call with its trip, as the planner prices it — one craft of a bagful (a cook, a cut, a
@@ -102,7 +102,7 @@ export function craftTrips(code: string, runs: number, world: World, ch?: Charac
  *  CRAFT_SEC a run, and the round trip bank ↔ workshop of 045's B (stepSec); 0 for a step of no such call. */
 export function callSec(step: Step, ch: Character): number {
   const w = step.work, bag = ch.inventory_max_items;
-  const perBag = (code: string, room: number): number => Math.max(1, Math.floor(room / Math.max(1, (item(code)?.craft?.items ?? []).reduce((s, g) => s + g.quantity, 0))));
+  const perBag = (code: string, room: number): number => Math.max(1, Math.floor(room / Math.max(1, item(code)?.craft?.quantity ?? 1, (item(code)?.craft?.items ?? []).reduce((s, g) => s + g.quantity, 0))));
   const n = w.kind === "craft" ? Math.max(0, ...Object.entries(w.codes ?? { [w.code]: step.units }).map(([c, u]) => Math.min(Math.ceil(u / Math.max(1, item(c)?.craft?.quantity ?? 1)), perBag(c, bag))))
     : w.kind === "recycle" ? Math.min(bag, Math.max(0, ...Object.values(w.codes ?? {})))
     : w.kind === "train" && w.code ? Math.min(w.runs ?? Infinity, perBag(w.code, bag / 2))

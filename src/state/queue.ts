@@ -449,7 +449,11 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
       // The working batch, in recipe runs: finite = whatever is left; ∞ = a
       // bagful of materials (the withdraw → craft → deposit cycle per bagful).
       const matsPerRun = Math.max(1, (recipe?.items ?? []).reduce((sum, g) => sum + g.quantity, 0));
-      const bagTimes = Math.max(1, Math.floor(ch.inventory_max_items / matsPerRun));
+      // task 050 (A.1): the bag holds what the run makes — the game checks it after the craft (a full bag of trout cooks, 191
+      // milk → 382 cheese is a 497), so a run takes the room of its materials or its products, the more; after a 497 with only
+      // its materials in the bag (`full`), of both (A.2)
+      const room = it.full ? matsPerRun + per : Math.max(matsPerRun, per);
+      const bagTimes = Math.max(1, Math.floor(ch.inventory_max_items / room));
       const wantTimes = infinite ? bagTimes : Math.ceil((it.quantity - it.done) / per);
       const left = wantTimes * per;
       // Materials ran out mid-chain: pull the next batch from the bank, clamped
@@ -501,7 +505,17 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
       const tile = pinnedAt(it) ?? (skill ? nearest("workshop", skill, ch) : undefined);
       if (!tile) return skipItem(name, it, `no workshop for ${itemName(it.code)}`);
       const s: AcquisitionStep = { kind: "craft", code: it.code, quantity: left, skill: skill ?? "", level: 0, at: tile };
-      await runStep(name, ch, s, { ...ctx, crafted: (n) => patchItem(name, it.id, { done: it.done + n }) }); // task 047b: at the echo
+      try {
+        await runStep(name, ch, s, { ...ctx, crafted: (n) => patchItem(name, it.id, { done: it.done + n }) }); // task 047b: at the echo
+      } catch (e) {
+        // task 050 (A.2): a 497 with only its materials in the bag is never repeated as it was — runLoop banks the bag and the
+        // batch is re-sized (`full`); a second ends the item paused, so the planner blocks the step at once
+        const cur = characters.value[name] ?? ch;
+        if (!isInventoryFull(e) || !recipe || !cur.inventory.every((x) => !x.code || recipe.items.some((g) => g.code === x.code))) throw e;
+        if (it.full) throw new Error(`${itemName(it.code)}: the inventory is full again with only its materials in the bag (497)`);
+        patchItem(name, it.id, { full: true });
+        throw e;
+      }
       return false;
     }
     case "train": {

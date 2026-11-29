@@ -713,7 +713,7 @@ export function hungry(world: World): { code: string; hp: number; for: string[] 
 }
 /** B.3: the stock first — the food a hungry fighter would eat that the bank's raw feeds and this worker may cook, the most
  *  healing first, a chunk of runs (CHUNK_SEC of crafts) at a time; never of an open parent's own material (foodFor's rule). */
-export function stockCook(world: World, name: string): { code: string; runs: number; for: string[]; ahead?: string } | undefined {
+export function stockCook(world: World, name: string, blocked: (key: string) => boolean = () => false): { code: string; runs: number; for: string[]; ahead?: string } | undefined {
   const mats = parentMats(world, name);
   // task 048 (C.2): the cook runs ahead — due while the bank's cooked food, in HP, is under the fighters' burn of the kitchen's
   // horizon (fedNeed), the bank's raw of every food a fight of theirs eats, the most healing first (C.3), a chunk at a time
@@ -723,7 +723,8 @@ export function stockCook(world: World, name: string): { code: string; runs: num
   const list = [...hungry(world).map((f) => ({ ...f, ahead: undefined as string | undefined })), ...(ahead ? fed!.eat.filter((f) => !world.noCookAhead?.includes(f.code)).map((f) => ({ ...f, for: Object.keys(fed!.burn), ahead })) : [])];
   for (const f of list) {
     const r = item(f.code)?.craft;
-    if (!r || !mayCraft(r.skill as Lane, r.level, name, world) || r.items.some((g) => mats.has(g.code))) continue;
+    // task 050 (B): a food whose cook is blocked (cheese of 11-29) is passed over — the next of the list is cooked
+    if (!r || blocked(`mat:${f.code}`) || !mayCraft(r.skill as Lane, r.level, name, world) || r.items.some((g) => mats.has(g.code))) continue;
     const runs = Math.min(feedable(f.code, world, name), Math.floor(CHUNK_SEC / CRAFT_SEC));
     if (runs >= 1) return { code: f.code, runs, for: f.for, ...(f.ahead ? { ahead: f.ahead } : {}) };
   }
@@ -869,9 +870,10 @@ function judgeFed(world: World): Fed | undefined {
     maxLost = Math.max(maxLost, lostOf(r.forecast));
   }
   if (!(total > 0)) return undefined;
-  // the HP the bank holds of the foods every fighter eats — the raw counted where the kitchen cooks it now
+  // the HP the bank holds of the foods every fighter eats — the raw counted where the kitchen cooks it now; task 050 (D): not the
+  // raw of a food noCookAhead names (chicken, gudgeon): it is not food to wait for, so the fighters' raw is asked for beside it
   const q = (code: string): number => Math.max(1, item(code)?.craft?.quantity ?? 1);
-  const held = (code: string): number => available(code, world, "") + (cookable(world, code) ? feedable(code, world, "") * q(code) : 0);
+  const held = (code: string): number => available(code, world, "") + (cookable(world, code) && !world.noCookAhead?.includes(code) ? feedable(code, world, "") * q(code) : 0);
   const stock = eat.reduce((t, x) => t + held(x.code) * x.hp, 0);
   // task 048 (C.2): the cooked part, of the foods a fight of theirs eats (one loses that much), the most healing first
   const eaten = eat.filter((x) => x.hp <= maxLost).sort((a, b) => b.hp - a.hp || (a.code < b.code ? -1 : 1));

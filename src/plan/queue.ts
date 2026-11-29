@@ -37,7 +37,7 @@ export type QueueItem = { id: string; error?: string } & (
   // `wait` (the hive's pipelining; the hive was deleted in task 018 and nothing
   // writes it now): when bag + bank can't feed one run, hold and look again
   // instead of pausing — producers are still depositing.
-  | { kind: "craft"; code: string; quantity: number; done: number; skill?: string; x?: number; y?: number; layer?: string; wait?: boolean }
+  | { kind: "craft"; code: string; quantity: number; done: number; skill?: string; x?: number; y?: number; layer?: string; wait?: boolean; full?: boolean }
   | { kind: "withdraw"; code: string; quantity: number; x?: number; y?: number; layer?: string }
   | { kind: "deposit-all" }
   // `bought` is set the moment npc/buy succeeds and checked first on every

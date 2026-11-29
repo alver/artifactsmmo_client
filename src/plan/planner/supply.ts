@@ -18,10 +18,10 @@
 // It is never a step of its own: the event interrupt does that work (decide.ts).
 // Task 049 (Alex, 11-29: a material that is hard to get and can be bought is bought, when its gold is earned in the same time or
 // faster than the material would be got): a kill's drop or an event's material an event's merchant sells for gold (the Gemstone
-// Merchant's obsidian) is bought when its hours to buy — the gold the bank does not hold at the fleet's measured income, plus the
-// mean gap of the merchant's visits while it is not up — are no more than its hours to hunt (048's hunter) or its event's
-// calendar, within the market's budgets (the day's, a purchase's). Opt-in (`buys`): a piece and an objective (the parent then
-// waits for the merchant, as a piece waits for an event's drop), the page's needs and the merchant's order (npcBuys). The leaf
+// Merchant's obsidian) is bought when its hours to buy — the gold the bank does not hold at the fleet's measured income (task 050,
+// C.1: the wait for the merchant is not counted: the need waits for its next visit, nobody hunts) — are no more than its hours
+// to hunt (048's hunter) or its event's calendar, within the market's budgets (the day's, a purchase's). Opt-in (`buys`): a
+// piece and an objective (the parent then waits for the merchant, as a piece waits for an event's drop), the page's needs and the merchant's order (npcBuys). The leaf
 // stays: an event that drops it (the demon's hour) still counts it first. With no World.merchants (the forward model), none.
 
 import { catalog, item, itemName, npc as npcOf } from "../../catalog";
@@ -56,9 +56,9 @@ export interface Bill {
   buys: Buy[];
 }
 /** Task 049: a material bought from an event's merchant — `qty` items at `price`; its hours to buy (the gold the bank does not
- *  hold at the fleet's income, the mean gap of the merchant's visits while it is not up) against its hours to hunt (048's
- *  hunter, else the bill's price) or its event's calendar. */
-export interface Buy { code: string; qty: number; npc: string; name: string; event: string; up: boolean; price: number; buyH: number; huntH: number }
+ *  hold at the fleet's income; task 050: not the wait for the merchant) against its hours to hunt (048's hunter, else the bill's
+ *  price) or its event's calendar. Task 050 (C.2): the merchant's last visit (ms) and its mean gap (s), where the journal has them. */
+export interface Buy { code: string; qty: number; npc: string; name: string; event: string; up: boolean; price: number; buyH: number; huntH: number; last?: number; gap?: number }
 
 const sellerMemo = new Map<string, { npc: string; name: string; event: string; price: number } | null>();
 /** Task 049: the event's merchant that sells a code for gold (static per catalog).
@@ -206,13 +206,15 @@ export function billOf(world: World, name: string, demand: [string, number][], v
     if (gold > Math.min(world.config.market?.piece ?? MARKET_PIECE_GOLD, day)) return undefined; // the purse: hunted as today
     const have = vb.get("$gold") ?? available("gold", world, name), short = Math.max(0, gold - have);
     const up = world.events.some((e) => e.code === sel.event);
-    const buyH = (short > 0 ? short / m.income : 0) + (up ? 0 : (m.gaps[sel.event] ?? Infinity) / 3600);
+    const gap = m.gaps[sel.event];
+    if (!up && !(gap > 0)) return undefined; // a merchant the journal has not seen come twice: no next visit to wait for
+    const buyH = short > 0 ? short / m.income : 0; // task 050 (C.1): the hours to earn the gold, not the wait for the merchant
     const h = hunterSec(code, world);
     const huntH = ev ? materialCal(code, q, world).hours : (q * (Number.isFinite(h) ? h : perOf(s.work) * sec0(s.work, s.gates, world))) / 3600;
     if (!Number.isFinite(buyH) || buyH > huntH) return undefined;
     vb.set("$gold", have - Math.min(have, gold));
     vb.set("$spent", (vb.get("$spent") ?? 0) + gold);
-    return { code, qty: n, npc: sel.npc, name: sel.name, event: sel.event, up, price: sel.price, buyH, huntH };
+    return { code, qty: n, npc: sel.npc, name: sel.name, event: sel.event, up, price: sel.price, buyH, huntH, ...(m.last?.[sel.event] ? { last: m.last[sel.event] } : {}), ...(gap > 0 ? { gap } : {}) };
   };
   const need = (code: string, q: number, depth: number): void => {
     if (q <= 1e-9) return;
