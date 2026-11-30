@@ -109,7 +109,10 @@ const live = (w: World) => { const e = spawnOf(demon, w.now)!; return { e, w: { 
   const base = worldOf({ noFood: true, noRaw: true, bank: { cooked_wolf_meat: 300, raw_beef: 500, shrimp: 500, raw_chicken: 500 } });
   const first = rank("First", base).step;
   const w = { ...base, current: { First: first } } as World;
-  const s = rank("Third", w).step;
+  // task 053: a wall's piece whose materials the bank holds goes first (049's "a piece first": Fifth's Gold Platelegs at 44); the
+  // cook is the step after it
+  const s0 = rank("Third", w).step;
+  const s = s0.reason?.rule === "fed" && s0.target.startsWith("gear:") ? rank("Third", { ...w, blocked: { ...w.blocked, [`${s0.target}@Third`]: { until: w.now + 3.6e6, why: "check" } } }).step : s0;
   cases.push(["C1. the cooked stock under the fighters' burn, raw in the bank → the cook's next step is the cook, the most healing",
     s.reason?.rule === "cook" && ["mat:cooked_beef", "mat:cooked_shrimp"].includes(s.target) && (first.withdraw?.cooked_wolf_meat ?? 0) > 0,
     `First running: ${said(first)}; Third: ${said(s)}; ${s.why.slice(0, 200)}`]);

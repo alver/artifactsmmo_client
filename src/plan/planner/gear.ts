@@ -37,6 +37,13 @@
 // extraCandidates — here reach.ts planRec) and the drop pass of `proposeGearGoals` (:154-178: drop the dearest piece,
 // keep the drop when it still pays — here: while the need still holds).
 //
+// Task 053 (A, B): the wall ahead — with a stage's `pieces`, a fighter whose road ends below its gate for want of an XP source
+// (bundle.ts `wall`) has the wall solved now, from where the road sees it: the fighter at the wall's level, every reachable
+// monster at most two levels above it that pays XP there, the listed pieces, the cheapest set the floor admits (wallsOf).
+// That set is a need of the road for every fighter the wall stands before; counted as banked, the road is walked on to the
+// next wall, until the gate or a wall no listed set opens. It ranks by its payback as a tool does with H0 ∞ (no road past
+// it): the bundle's points ÷ the hours to make it and the walls before it — so ahead of a speed-up, whose hours hold the road.
+//
 // Bounds (the service has one thread): (a) solves only the current pick (a speed-up) and the four monsters at most two
 // levels above the character with the most XP at its level that it does not win now (a flip) — every such monster
 // when it wins none — all reachable and giving XP; (b) only objectives on monsters at most ten levels above, and none whose hours no piece could cut enough;
@@ -54,7 +61,8 @@ import { actionSec, craftTrips, hoursOf, hoursToLevel, killWalk, levelHoursEstim
 import { achHours, bundleOf, bundleScore } from "./bundle";
 import { isOn, met } from "./gates";
 import { pickMonster } from "./pick";
-import { fightSecOf, gatherCut, nearestSpot, placeOf, planRec, admitted, setWisdom, toolCut, admits } from "./reach";
+import { fightSecOf, gatherCut, nearestSpot, placeOf, planRec, admitted, setWisdom, toolCut, admits, chAt } from "./reach";
+import { bankPlus } from "./forward";
 import { crafterOf, fights, rolesOf } from "./roles";
 import { poolBank } from "./stock";
 import { billOf, fleetSec, recipeDemand } from "./supply";
@@ -96,7 +104,7 @@ const solve = planRec;
 const killSec = (ch: Character, world: World, monster: string, r: GearRecommendation): number =>
   fightSecOf(r, world, ch.name, monster) + killWalk(ch, world, monster);
 
-interface Cands { fight: string[]; tools: string[]; rejected: Rejected[]; bought: Set<string> }
+interface Cands { fight: string[]; tools: string[]; rejected: Rejected[]; bought: Set<string>; wall: string[] }
 type OnSale = { code: string; level: number; ask: number };
 const candMemo = new WeakMap<World, Map<string, Cands>>();
 /** The craftable pieces this character could be given now, and the ones rejected with why. */
@@ -108,7 +116,7 @@ export function candidatesOf(ch: Character, world: World): Cands {
   // The candidates do not depend on the pool (a piece the pool holds is in the solve anyway, and newPieces counts
   // only what it lacks), so the solves' key holds still while pieces are made and change hands.
   const bySlot = new Map<string, string[]>();
-  const tools: string[] = [];
+  const tools: string[] = [], wall: string[] = []; // task 053: wall — every listed piece in reach, whatever its level
   const rejected: Rejected[] = [];
   // task 032b: more than ten levels below the character, a piece is a candidate only where its slot has none inside the ten
   // levels and it beats the piece worn there (the slime shield at combat 31: no shield of 21–31 in reach, an iron shield worn);
@@ -123,10 +131,13 @@ export function candidatesOf(ch: Character, world: World): Cands {
     const order = world.market && it.subtype !== "tool" ? bestOrder(world, it.code, ch.name) : undefined; // task 032c: never a tool
     if (!it.craft && !order) continue;
     const below = it.level < ch.level - 10;
-    if (!canEquip(ch, it) || (below && (it.subtype === "tool" || !(it.level > worn(it.type)) || !(worn(it.type) > 0)))) continue;
-    const reject = (why: string): void => void (below ? lowRejected.set(it.type, [...(lowRejected.get(it.type) ?? []), { for: ch.name, piece: it.code, why }]) : rejected.push({ for: ch.name, piece: it.code, why }));
+    // task 053: a listed piece below the window is still a wall's candidate (wall), never (a)'s or (b)'s
+    const out = below && (it.subtype === "tool" || !(it.level > worn(it.type)) || !(worn(it.type) > 0));
+    if (!canEquip(ch, it) || (out && (!listed || it.subtype === "tool"))) continue;
+    const reject = (why: string): void => void (out ? undefined : below ? lowRejected.set(it.type, [...(lowRejected.get(it.type) ?? []), { for: ch.name, piece: it.code, why }]) : rejected.push({ for: ch.name, piece: it.code, why }));
     // task 032c (A.1): what the fleet cannot make is a bought candidate while it is on sale and the market takes it
     const buy = (why: string): void => {
+      if (out) return;
       const q = order && marketQuote(world, ch.name, it.code, 1);
       if (!q) return void (it.craft && reject(why));
       if (q.hours == null) return reject(`${itemName(it.code)}: ${q.why}`);
@@ -147,7 +158,10 @@ export function candidatesOf(ch: Character, world: World): Cands {
       continue;
     }
     if (it.subtype === "tool") tools.push(it.code);
-    else (below ? low : bySlot).set(it.type, [...((below ? low : bySlot).get(it.type) ?? []), it.code]);
+    else {
+      if (listed) wall.push(it.code);
+      if (!out) (below ? low : bySlot).set(it.type, [...((below ? low : bySlot).get(it.type) ?? []), it.code]);
+    }
   }
   const inside = new Set(bySlot.keys());
   for (const [type, cs] of low) if (!inside.has(type)) bySlot.set(type, cs);
@@ -161,9 +175,9 @@ export function candidatesOf(ch: Character, world: World): Cands {
     for (const c of cs.slice(0, BOUGHT_PER_SLOT)) { bought.add(c.code); fight.push(c.code); }
     for (const c of cs.slice(BOUGHT_PER_SLOT)) rejected.push({ for: ch.name, piece: c.code, why: `on sale, beyond the ${BOUGHT_PER_SLOT} bought candidates a slot` });
   }
-  const out = { fight, tools, rejected, bought };
-  byName.set(ch.name, out);
-  return out;
+  const res = { fight, tools, rejected, bought, wall: [...wall, ...bought] };
+  byName.set(ch.name, res);
+  return res;
 }
 
 /** G: the hours to make these pieces — their bill (supply), the crafts, and each crafter's levels where its skill is short. */
@@ -193,8 +207,9 @@ export function makeHours(pieces: Map<string, number>, ch: Character, world: Wor
   return { G: bill.hours + crafts + levels + gold, parts: { supply: bill.hours - bill.crafts + gold, crafts: crafts + bill.crafts, levels }, offered };
 }
 
-/** The new pieces of a solved set (codes the pool does not hold, with their copies). */
-function newPieces(r: GearRecommendation, ch: Character, world: World): Map<string, number> {
+/** The new pieces of a solved set (codes the pool does not hold, with their copies); undefined: a copy short that no recipe makes
+ *  (task 053: told apart from a set the pool holds whole). */
+function newPieces(r: GearRecommendation, ch: Character, world: World): Map<string, number> | undefined {
   const pool = ownedQtyOf(ch, poolBank(world, ch.name));
   const used = new Map<string, number>();
   // task 031: a potion is no piece (candidatesOf leaves utilities out; row B's free potions are at hand, not made — with alchemy
@@ -203,7 +218,7 @@ function newPieces(r: GearRecommendation, ch: Character, world: World): Map<stri
   const out = new Map<string, number>();
   for (const [c, n] of used) if (n > (pool.get(c) ?? 0)) out.set(c, n - (pool.get(c) ?? 0));
   const bought = candidatesOf(ch, world).bought; // task 032c: or the market sells it
-  return [...out.keys()].every((c) => item(c)?.craft || bought.has(c)) ? out : new Map(); // a copy short that no recipe makes: no set
+  return [...out.keys()].every((c) => item(c)?.craft || bought.has(c)) ? out : undefined; // a copy short that no recipe makes: no set
 }
 
 /**
@@ -217,7 +232,7 @@ function fightNeed(ch: Character, world: World, monster: string, cands: string[]
     const r = solve(ch, world, monster, extra);
     if (!r || !admits(r, world)) break;
     const pieces = newPieces(r, ch, world);
-    if (!pieces.size) break; // it wins without a new piece
+    if (!pieces?.size) break; // it wins without a new piece
     const H1 = h1(r), mk = makeHours(pieces, ch, world);
     if (mk.G + H1 <= ratioOf(world) * H0) best = { pieces, H1, mk };
     else if (best) break; // the set without the dearest piece no longer pays: keep the last that did
@@ -234,6 +249,86 @@ export function piecesFor(ch: Character, world: World, monster: string): { piece
   const n = fightNeed(ch, world, monster, candidatesOf(ch, world).fight, Infinity, () => 0);
   return n && { pieces: n.pieces, G: n.mk.G };
 }
+
+type Least = { pieces: Map<string, number>; mk: ReturnType<typeof makeHours>; r: GearRecommendation };
+/** Task 053: the least set of new pieces the floor admits against a monster — solved with every candidate, then the dearest new
+ *  piece of the set left out while the solve is still admitted (the solver may take another piece in its place), a piece it
+ *  cannot lose kept; the cheapest admitted set seen. At most one solve a candidate. */
+function leastSet(ch: Character, world: World, monster: string, cands: string[]): Least | undefined {
+  const at = (extra: string[]): Least | undefined => {
+    const r = solve(ch, world, monster, extra);
+    const pieces = r && admits(r, world) ? newPieces(r, ch, world) : undefined;
+    return r && pieces ? { pieces, mk: makeHours(pieces, ch, world), r } : undefined; // no new piece: what it holds opens it
+  };
+  let cur = at(cands), best = cur, extra = cands;
+  const kept = new Set<string>();
+  for (;;) {
+    const left = cur && [...cur.pieces.keys()].filter((c) => !kept.has(c));
+    if (!cur || !left?.length) return best;
+    const dear = left.map((c) => ({ c, g: makeHours(new Map([[c, cur!.pieces.get(c)!]]), ch, world).G })).sort((a, b) => b.g - a.g || (a.c < b.c ? -1 : 1))[0].c;
+    const next = at(extra.filter((c) => c !== dear));
+    if (!next) { kept.add(dear); continue; }
+    cur = next;
+    extra = extra.filter((c) => c !== dear);
+    if (next.mk.G < best!.mk.G) best = next;
+  }
+}
+
+/** Task 053: a wall on a fighter's road — the level it ends at, the monster the cheapest listed set opens there and that set
+ *  (none: no listed set opens a source), G (makeHours on the World with the walls before it banked), H1 the road from the
+ *  fighter's level to the gate with the sets of this wall and the ones before it, `ends` the next wall. */
+export interface Wall { level: number; monster?: string; pieces: Map<string, number>; G: number; H1: number; ends?: number; mk?: ReturnType<typeof makeHours> }
+const wallMemo = new WeakMap<World, Map<string, Wall[]>>();
+/** Task 053 (A, B): the walls ahead of a fighter, nearest first (the module's header) — none with no stage's `pieces`. A wall's
+ *  set is the least G the drop pass finds that the floor admits; past it the road goes at the better of the road as it is and
+ *  each wall's monster with its set (its kill seconds at the wall's level, as cost.ts roadRate's), to the next level where
+ *  neither pays: the next wall. Not the road re-solved with the set banked: its capped solve can leave a banked piece out.
+ *  shortcut: the candidates are the fighter's at its own level (every listed piece is of level 40 or less), and a wall's set is
+ *  banked without its materials leaving the bank; upgrade when a listed piece is above a fighter's level. Memoised per World. */
+export function wallsOf(ch: Character, world: World): Wall[] {
+  let byName = wallMemo.get(world);
+  if (!byName) wallMemo.set(world, (byName = new Map()));
+  const hit = byName.get(ch.name);
+  if (hit) return hit;
+  const out: Wall[] = [];
+  byName.set(ch.name, out);
+  const fight = stageOf(world)?.pieces && fights(ch.name, world) ? candidatesOf(ch, world).wall : [];
+  const b = fight.length ? bundleOf("combat", ch.name, world) : undefined;
+  if (b?.wall == null || b.wall < ch.level) return out;
+  const xpNeeded = atlas()?.xpNeeded ?? [];
+  const rates: ((l: number) => number)[] = []; // XP a second at a level, of each wall's monster with its set
+  let w = world, W = b.wall, H = hoursToLevel("combat", ch.level, W, world, ch), pace = W > ch.level ? H / (W - ch.level) : Infinity;
+  while (W < b.next) {
+    // the fighter as it will stand at the wall: its own pool, solved as play will solve it there (not a level above's fleet gear)
+    const at = chAt(ch, W), wW: World = at === ch ? w : { ...w, characters: w.characters.map((c) => (c.name === ch.name ? at : c)) };
+    let best: { monster: string; xp: number; n: Least } | undefined;
+    for (const m of catalog().monsters.values()) {
+      const xp = fightXp(m.level, m.hp, m.type, W);
+      if (m.type === "boss" || m.type === "raid_boss" || m.level > W + 2 || xp <= 0 || !nearestSpot(placeOf(ch), "monster", m.code, w)) continue;
+      const n = leastSet(at, wW, m.code, fight);
+      if (n && (!best || n.mk.G < best.n.mk.G || (n.mk.G === best.n.mk.G && xp > best.xp))) best = { monster: m.code, xp, n };
+    }
+    if (!best) { out.push({ level: W, pieces: new Map(), G: Infinity, H1: Infinity }); break; }
+    const mon = monsterOf(best.monster)!, sec = killSec(at, wW, best.monster, best.n.r), wis = setWisdom(at, best.n.r);
+    rates.push((l) => fightXp(mon.level, mon.hp, mon.type, l, wis) / sec);
+    w = { ...w, bank: bankPlus(w.bank, best.n.pieces) };
+    let l = W;
+    for (; l < b.next; l++) {
+      const rate = Math.max(...rates.map((f) => f(l)));
+      const h = Math.min(hoursToLevel("combat", l, l + 1, world, ch), rate > 0 ? (xpNeeded[l] ?? Infinity) / (rate * 3600) : Infinity);
+      if (!Number.isFinite(h)) break;
+      H += pace = h;
+    }
+    out.push({ level: W, monster: best.monster, pieces: best.n.pieces, G: best.n.mk.G, mk: best.n.mk, H1: H + (b.next - l) * pace, ...(l < b.next ? { ends: l } : {}) }); // past the next wall at the pace before it (bundle.ts)
+    W = l;
+  }
+  return out;
+}
+/** Task 053: "the Goblin Guard opens with an Obsidian Battleaxe" — a wall's set in words. */
+export const wallText = (wl: Wall): string => {
+  const one = (code: string, n: number): string => { const s = itemName(code); return `${n > 1 ? n : /^[aeiou]/i.test(s) ? "an" : "a"} ${s}`; };
+  return wl.monster ? `the ${monsterOf(wl.monster)?.name ?? wl.monster} opens with ${[...wl.pieces].map(([c, n]) => one(c, n)).join(" and ") || "what it holds"}` : "no listed set opens an XP source there";
+};
 
 /** Task 032c: the bought pieces of a set, for its Need. */
 const boughtOf = (pieces: Map<string, number>, c: Cands): { bought?: string[] } => { const b = [...pieces.keys()].filter((x) => c.bought.has(x)); return b.length ? { bought: b } : {}; };
@@ -311,6 +406,16 @@ export function gearNeeds(world: World, name = ""): { needs: Need[]; rejected: R
       if (best) {
         const s = bundleScore(b, best.mk.G + best.H1 + rest + (unpaced ? (unpaced * best.H1) / Math.max(1, end - L) : 0), calH); // 027e: never 0 × ∞
         push({ work: `combat ${L} → ${end}${end < b.next ? ` (of ${b.next})` : ""}`, key: `lvl:combat:${b.next}`, monster: best.monster, pieces: best.pieces, H0, H1: best.H1, G: best.mk.G, parts: best.mk.parts, points: s.points, fit: s.fit, any: s.any, hours: s.hours, offered: best.mk.offered, ...boughtOf(best.pieces, c) });
+      }
+      // task 053 (A, B): each wall ahead is a need of the road now — its payback: the points ÷ its hours to make and the walls'
+      // before it (the module's header)
+      let made = 0;
+      for (const wl of wallsOf(ch, world)) {
+        if (!wl.monster || !wl.mk || !Number.isFinite(wl.H1)) break;
+        if (!wl.pieces.size) continue; // what it holds opens this wall (the road's capped solve left a banked piece out)
+        made += wl.G;
+        const s = bundleScore(b, made + wl.H1, calH), k = s.hours / Math.max(made, 1e-6);
+        push({ work: `the wall at ${wl.level}: ${wallText(wl)}`, key: `lvl:combat:${b.next}`, monster: wl.monster, pieces: wl.pieces, H0: Infinity, H1: wl.H1, G: wl.G, parts: wl.mk.parts, points: s.points, fit: s.fit * k, any: s.any * k, hours: s.hours, offered: wl.mk.offered, ...boughtOf(wl.pieces, c) });
       }
     }
 

@@ -18,6 +18,8 @@
 //      no stages First and Fifth the Obsidian Helmet's obsidian (COIN_FLOOR 5 alone moves them: its coins are in the bank)
 //      and the obsidian chain's hours; task 052: alchemy-none-052.json — 048's but for Second, whose step is the tidy (the
 //      fighters' margin outdates its level-20 weapons; this case keeps the fixture's bank slots, the others a roomy bank);
+//      task 053: alchemy-none-053.json — 052's but for First's and Fifth's obsidian hunt, whose piece's best work is now Fifth's
+//      wall at 41 (gear.ts wallsOf);
 //   6. A: Second is a worker (weaponcrafting and woodcutting; Fourth mining only); under the stage's weaponcrafting (31) with a
 //      batch in the bank its step is the worker's batch — rule `train`, no `bank` flag (it may source), as before 039b.
 // On 09d425d cases 1, 2, 3, 5 (its Second a fighter) and 6 fail. npm run check -- check-alchemy
@@ -112,7 +114,7 @@ const said = (ss: Step[]): string => ss.map((s) => `${s.reason?.rule} ${s.target
 
 // ── 5. a World with no stage, or a stage that names no alchemy: 09d425d's decisions ──
 {
-  const rec = JSON.parse(await readFile("scripts/fixtures/alchemy-none-052.json", "utf8")) as { w: string; name: string; key: string; rule?: string; why: string }[];
+  const rec = JSON.parse(await readFile("scripts/fixtures/alchemy-none-053.json", "utf8")) as { w: string; name: string; key: string; rule?: string; why: string }[];
   const diff = rec.filter((x) => {
     const s = decide(x.name, { ...worldOf({ stages: x.w === "no stages" ? null : fx.stages }), bankSlots: fx.bankSlots }); // the record's bank as it was
     return s.key !== x.key || s.why !== x.why || s.reason?.rule !== x.rule;
