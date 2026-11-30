@@ -15,7 +15,8 @@
 //      Fourth at combat 27 and mining 37 (no character-level gate), the weaponcrafter's next step crafts it (rule `tool`), and
 //      the holder's next mining step wears it; 8. the same at weaponcrafting 25 → the steel one (the gold one's G holds the
 //      level road); 9. on the live World of 21:07 UTC on 11-28 (scripts/fixtures/world-2026-11-28-2107.json): Second crafts
-//      the Gold Pickaxe, Third buys the Steel Fishing Rod's crystals before the fighters' food (rule `tool` before `fed`), and
+//      the Gold Pickaxe, Third buys the Steel Fishing Rod's crystals before the fighters' food (rule `tool` before `fed`; task 055:
+//      the bank's cooked food over the fighters' burn, the stage's pieces taken as made), and
 //      with a fighter's step resting on raw rat meat Third cooks first (`cook`); 10. 80 coins, 2 Astralyte Crystals asked → the
 //      purchase is planned and no src:tasks_coin step (at 29 too: COIN_FLOOR 5); at 5 coins none is spent.
 //   node --import tsx scripts/check-tools.mts
@@ -62,6 +63,8 @@ const toolNeeds = (w: World, code: string) => gearNeeds(w).needs.filter((n) => n
 // they test is not the cook)
 const RAW_FOOD = /^(trout|raw_|shrimp|gudgeon|bass|salmon|milk_bucket|egg|apple)/;
 const noRaw = <T extends { code: string }>(b: T[]): T[] => b.filter((x) => !RAW_FOOD.test(x.code));
+// task 055 (A): under the fighters' burn a worker's food step goes before `tool` — the tool cases bank cooked food over it
+const fedBank = (b: BankItem[]): BankItem[] => [...noRaw(b).filter((x) => x.code !== "cooked_beef"), { code: "cooked_beef", quantity: 8000 }];
 const cases: [string, boolean, string][] = [];
 
 // Fourth (mining 29, the lane's holder) wears an iron pickaxe; a mining road to 35 and an iron objective are open
@@ -98,7 +101,7 @@ const MATS = { steel_bar: 7, pig_skin: 3, spider_leg: 3, astralyte_crystal: 2 };
   const bank = { ...Object.fromEntries(fixture.bank.filter((b) => b.code !== "ogre_skin").map((b) => [b.code, b.quantity])), steel_bar: 7, green_cloth: 3, astralyte_crystal: 2 };
   const third = { fishing_level: 20, gearcrafting_level: 30 };
   const w1c = worldOf(fish, bank, { Third: third });
-  const s = rank("Third", { ...w1c, bank: noRaw(w1c.bank) }).step;
+  const s = rank("Third", { ...w1c, bank: fedBank(w1c.bank) }).step;
   cases.push(["a worker hunts the materials of its own lane's tool when it is admitted (a fighter is admitted too)", s.target === "src:ogre_skin" && s.work.kind === "kill" && s.why.startsWith("worker, a tool"), `Third: ${said(s)}`]);
   const strip = Object.fromEntries(["weapon", "shield", "helmet", "body_armor", "leg_armor", "boots", "ring1", "ring2", "amulet", "rune"].map((g) => [`${g}_slot`, ""]));
   const w0 = worldOf(fish, { steel_bar: 7, green_cloth: 3, astralyte_crystal: 2 }, { Third: { ...third, ...strip } });
@@ -149,7 +152,7 @@ const MATS = { steel_bar: 7, pig_skin: 3, spider_leg: 3, astralyte_crystal: 2 };
   for (const [c, q] of Object.entries(live.bags ?? {})) bank.set(c, (bank.get(c) ?? 0) + q);
   bank.set("ogre_skin", 2).set("astralyte_crystal", 2);
   const w: World = {
-    ...live, bank: noRaw([...bank].map(([code, quantity]) => ({ code, quantity }))), bags: {}, current: {}, blocked: {}, favors: undefined, bankSlots: undefined, nextExpansion: undefined,
+    ...live, bank: fedBank([...bank].map(([code, quantity]) => ({ code, quantity }))), bags: {}, current: {}, blocked: {}, favors: undefined, bankSlots: undefined, nextExpansion: undefined,
     characters: live.characters.map((c) => ({ ...c, bag_slot: "satchel", ...({ Third: { fishing_level: 20 }, Fourth: { weapon_slot: "steel_pickaxe" }, Second: { weapon_slot: "steel_axe" } } as Record<string, object>)[c.name] }) as Character),
     // task 030: the payback ranks a tool inside one tier — GEAR_FIRST off (on, a tool's leaf is tier (1b): check-gear-first)
     config: { ...live.config, roles: ROLES, on: Object.fromEntries(ALL.map((n) => [n, true])), gearFirst: "off" } as unknown as World["config"],
@@ -181,8 +184,10 @@ const MATS = { steel_bar: 7, pig_skin: 3, spider_leg: 3, astralyte_crystal: 2 };
 
   // 9. the live World of 21:07 UTC on 11-28: tools first, after the cook step
   const live = (JSON.parse(await readFile("scripts/fixtures/world-2026-11-28-2107.json", "utf8")) as { world: World }).world;
-  const lw: World = { ...live, current: {}, bankSlots: undefined }; // task 052: a roomy bank — the tidy (the fighters' margin outdates level-20 gear) is not what this check tests
-  const sec = rank("Second", lw).step, thr = rank("Third", { ...lw, bank: noRaw(lw.bank) }), fedC = [...thr.objectives, ...thr.levels, ...thr.supply].filter((c) => c.fed || c.staged);
+  const lw: World = { ...live, current: {}, bankSlots: undefined };
+  // task 055 (B): the listed pieces the bank feeds are made first (a piece first) — taken as made here: this case is the tool's
+  const MADE = Object.fromEntries([...new Set((live.stages ?? []).flatMap((x) => x.pieces ?? []))].map((c) => [`gear:${c}@Third`, { until: live.now + 864e5, why: "check" }])); // task 052: a roomy bank — the tidy (the fighters' margin outdates level-20 gear) is not what this check tests
+  const sec = rank("Second", lw).step, thr = rank("Third", { ...lw, bank: fedBank(lw.bank), blocked: MADE }), fedC = [...thr.objectives, ...thr.levels, ...thr.supply].filter((c) => c.fed || c.staged);
   cases.push(["9. the live World: Second's next step crafts the Gold Pickaxe the bank covers (rule tool)", sec.target === "gear:gold_pickaxe" && sec.reason?.rule === "tool", `Second: ${said(sec)}`]);
   cases.push(["…Third takes the Steel Fishing Rod's crystals before the fighters' food (rule tool before fed)", thr.step.target === "mat:astralyte_crystal" && thr.step.reason?.rule === "tool" && fedC.length > 0, `Third: ${said(thr.step)}; ${fedC.length} fed candidates (${fedC.slice(0, 2).map((c) => c.target.key).join(", ")})`]);
   // a fighter's step at the Owlbear that rests, the bank's cooked food gone and raw rat meat in it (the trout is a fishing

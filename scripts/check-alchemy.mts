@@ -20,7 +20,8 @@
 //      fighters' margin outdates its level-20 weapons; this case keeps the fixture's bank slots, the others a roomy bank);
 //      task 053: alchemy-none-053.json — 052's but for First's and Fifth's obsidian hunt, whose piece's best work is now Fifth's
 //      wall at 41 (gear.ts wallsOf); task 054: alchemy-none-054.json — 053's but for that why's wall set, the one that saves most
-//      after its G (the Cultist Acolyte with the staff, the helmet, the Flying Boots and an Emerald Ring);
+//      after its G (the Cultist Acolyte with the staff, the helmet, the Flying Boots and an Emerald Ring); task 055: alchemy-none-055.json —
+//      054's but for Third on the fixture's stages, which crafts the Flying Boots the bank feeds first (a piece first), not the topaz;
 //   6. A: Second is a worker (weaponcrafting and woodcutting; Fourth mining only); under the stage's weaponcrafting (31) with a
 //      batch in the bank its step is the worker's batch — rule `train`, no `bank` flag (it may source), as before 039b.
 // On 09d425d cases 1, 2, 3, 5 (its Second a fighter) and 6 fail. npm run check -- check-alchemy
@@ -115,7 +116,7 @@ const said = (ss: Step[]): string => ss.map((s) => `${s.reason?.rule} ${s.target
 
 // ── 5. a World with no stage, or a stage that names no alchemy: 09d425d's decisions ──
 {
-  const rec = JSON.parse(await readFile("scripts/fixtures/alchemy-none-054.json", "utf8")) as { w: string; name: string; key: string; rule?: string; why: string }[];
+  const rec = JSON.parse(await readFile("scripts/fixtures/alchemy-none-055.json", "utf8")) as { w: string; name: string; key: string; rule?: string; why: string }[];
   const diff = rec.filter((x) => {
     const s = decide(x.name, { ...worldOf({ stages: x.w === "no stages" ? null : fx.stages }), bankSlots: fx.bankSlots }); // the record's bank as it was
     return s.key !== x.key || s.why !== x.why || s.reason?.rule !== x.rule;

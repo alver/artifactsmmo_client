@@ -176,7 +176,7 @@ Design: `docs/design/planner.md`. **Core** `src/plan/planner/` (pure): `decide(n
   reaches, a gather it has the level for), the cook at the level now, each eaten once a win at least (`hp` ≤ the least loss) —
   sized to the shortfall: a parent `cons:<food>:fed` (never bought: market rule 1), its `src:` leaves a worker's gather or kill,
   its `mat:` leaf the cook's as the raw comes, scored by the fighters' combat bundles over its making hours. **A worker's order**:
-  the market, the stock's cook step, a lane holder's tool (task 046: rule `tool`), then **the fighters' food** (rule `fed`, "worker, the fighters' food: …": the ask's leaves
+  the market, the stock's cook step, a lane holder's tool (task 046: rule `tool`), then **the fighters' food** (task 055: while the stock is under the burn, before `gate` and `tool` — "The roles"; rule `fed`, "worker, the fighters' food: …": the ask's leaves
   and a piece on the stage's `pieces` or a leaf of one — `Candidate.fed`, `.staged` —, today's scoring, a food leaf with no score
   by its key; task 044: and a bag's piece or leaf, `.bag`, with no score by its key too, "worker, a bag: …"), then the batch from the bank and the rest of the order; no fighter's step (a fighter fights for XP or its stage
   set). **The split** (`foodShare`): a fight step's share of a food is the stock it may plan with plus what the others' running
@@ -316,7 +316,19 @@ one's (one owner a gathering skill) — so Fourth holds woodcutting from the mom
   fight admitted: …", "fighter, at the level cap: …"). So a kill objective's materials, a tool's kill materials and its coins wait
   for a fighter's fifth tier, or a worker admitted to the fight (027g: every one is a worker's then). A **worker**, in this order (after
   the market's purchase): (0) task 031 (`KITCHEN`, on since 031b): **the stock's cook step** while a fighter rests (rule `cook`, the
-  consumables paragraph); task 054 (B): **the craft level an asked piece waits on** (rule `gate`, gear by need's task 054 paragraph);
+  consumables paragraph); task 055 (B): **a listed piece the bank feeds** — a stage piece asked, its materials banked, its crafter
+  at the recipe's level (the card's "it can be made now"; the staged `gear:` craft) — right after the cook (before the cook ahead:
+  049's piece), rule `fed`, "worker, a piece first (the bank holds its materials): …" (the Royal Skeleton Rings of 11-30 waited from 09:20
+  in the fed tier, behind `gate` and `tool`, under the food leaves' score); task 055 (A; Alex, 11-29: the fighters' food is the workers'
+  first job): **under the burn, the food first** — while the fighters' cooked food (`fedNeed`'s stock: the bank's cooked and what
+  its raw makes; plus what the others' food steps in flight bring — a running `src:` step under a `cons:<food>:fed` parent — and the
+  bags' of the ask's food and raw, which its leaves count) is under their burn of the kitchen's horizon, the food step (the fed
+  rule's own food leaves, `Candidate.fed`; the cooking holder's `fishStep`) goes before `gate` and `tool` (the walls' coins with
+  them): of the workers free now (no step in flight), by the HP a worker-second they bring of the ask's food (its raw at their own
+  `pickSource` seconds; a tie by name), a better one's chunk (`CHUNK_SEC`) counted first, only those that close the gap — "worker,
+  the fighters' food first: the stock 235k HP is under their burn of 3 h (314k): …"; over the burn the order is as before
+  (`scripts/check-fed-first.mts`: the live World of 12:54 UTC on 11-30, `scripts/fixtures/world-2026-11-30-1254.json`, with its
+  steps in flight, and 054's World of 11:35); task 054 (B): **the craft level an asked piece waits on** (rule `gate`, gear by need's task 054 paragraph);
   task 046 (B; Alex, 11-24 and 11-28: the simple tools that speed gathering first): **a lane holder's tool** —
   the piece's craft and every leaf of its chain (a material, a purchase, its coins, a kill the worker is admitted to: `Candidate.tool`, by any
   parent the leaf serves), a craft the bank covers first (the weaponcrafter's next step), today's scoring else (rule `tool`, "worker, a
@@ -402,7 +414,7 @@ one's (one owner a gathering skill) — so Fourth holds woodcutting from the mom
   `train` item levels alchemy (`queue.ts isCraftSkill`); the forward model banks a product it does not recycle. A World with no
   stage, or a stage that names no alchemy, decides as before (`check-alchemy` case 5, `scripts/fixtures/alchemy-none-042.json`; task 044: `alchemy-none-044.json`, the doll's cut counted; task 045: `alchemy-none-045.json`, a craft's walks once a bagful).
   `POTIONS` stays off: the potions stay in the bank for a party.
-- **UI**: each hero card shows the role under its name and, in Why, the role's order with the rule that took the step (task 028; task 029 added `train-kill` and `train` to `decide.ts ORDER`; task 030 `need-cons`: with `GEAR_FIRST` on, the worker's tier (1) is two rules; task 031 `cook`: with `KITCHEN` on, the stock's cook step before (1a); task 046 `tool`, after `cook`; task 054 `gate`, between them).
+- **UI**: each hero card shows the role under its name and, in Why, the role's order with the rule that took the step (task 028; task 029 added `train-kill` and `train` to `decide.ts ORDER`; task 030 `need-cons`: with `GEAR_FIRST` on, the worker's tier (1) is two rules; task 031 `cook`: with `KITCHEN` on, the stock's cook step before (1a); task 046 `tool`, after `cook`; task 054 `gate`, between them; task 055: `fed` takes a step ahead of `gate` under the burn and right after `cook` for a piece the bank feeds — its label says so).
 - **The road (task 027b)**: from `logs/world/2026-11-24.json` to the deadline the roles give **93** (43 / 46 / 56 on days 7, 14, 28; the fighters at combat 34 / 37 / 43–45 / 46–50), the same tree with the roles off **93** (47 / 55 / 66), `a394ae1` 96 (45 / 53 / 63); 027 without the forging gave 84 (report 027: the fighters walled at 39–41 with level-20 weapons). The roles-off road spends 3,052 hours in the gather fallback against `a394ae1`'s 229 — not looked into (report 027b).
 - **Checks**: task 038: `check-fed` (the kitchen's ask, the split, the pick that sees the food); `check-seconds`, `check-train`,
   `check-level` and `check-fighters` case 6 moved where the model's fed or resting price moved a pick (each says so). Task 031: `check-kitchen` (no potion parent, the fight a potion alone admits, the stock's cook step, the kitchen's roles

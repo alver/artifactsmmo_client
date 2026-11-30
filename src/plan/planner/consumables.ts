@@ -797,7 +797,7 @@ export function foodShare(world: World, name: string, code: string, rate: number
   return hp > 0 ? Math.max(0, Math.min(share, Math.floor(over! / hp + 1e-9))) : share;
 }
 /** A food's heal (its `heal` effect), 0 for none. */
-const foodHp = (code: string): number => item(code)?.effects?.find((e) => e.code === "heal")?.value ?? 0;
+export const foodHp = (code: string): number => item(code)?.effects?.find((e) => e.code === "heal")?.value ?? 0;
 /** The expected seconds a win of `kills` kills of which `fedKills` are fed (`secF`) and the rest rest (`secR`). */
 const mix = (secF: number, secR: number, fedKills: number, kills: number): number =>
   kills > 0 && fedKills < kills ? (Math.max(0, fedKills) * secF + (kills - Math.max(0, fedKills)) * secR) / kills : secF;
