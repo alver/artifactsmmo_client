@@ -327,7 +327,8 @@ function startOfTurn(c: Combatant, opp: Combatant, all?: Combatant[], allies?: C
   }
   if (c.reconstitution > 0 && c.turns % c.reconstitution === 0) c.hp = c.maxHp;
   if (c.healing > 0 && c.turns % 3 === 0) c.hp = Math.min(c.maxHp, c.hp + (c.maxHp * c.healing) / 100);
-  if (c.barrierRegen > 0 && c.turns > 1 && (c.turns - 1) % 5 === 0) c.barrier += c.barrierRegen;
+  // the King Slime's turn log of 11-11: "refreshes its barrier to 100 HP" at the start of its 5th, 10th, 15th own turn (task 051)
+  if (c.barrierRegen > 0 && c.turns % 5 === 0) c.barrier = c.barrierRegen;
   if (c.restores) for (const r of c.restores) if (r.left > 0 && c.hp < 0.5 * c.maxHp) { c.hp = Math.min(c.maxHp, c.hp + r.v); c.restored += r.v; r.left--; r.n++; }
   if (c.voidDrain > 0 && c.turns % 4 === 0) {
     if (all) { for (const o of all) if (o.hp > 0) drain(c, o); } else drain(c, opp);

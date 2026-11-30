@@ -1,0 +1,83 @@
+{
+ "asks": [
+  {
+   "code": "goblin_guard_shield",
+   "ask": 7000,
+   "units": 1,
+   "level": 35
+  },
+  {
+   "code": "mithril_axe",
+   "ask": 10000,
+   "units": 3,
+   "level": 40
+  },
+  {
+   "code": "mithril_gloves",
+   "ask": 10000,
+   "units": 2,
+   "level": 40
+  },
+  {
+   "code": "mithril_pickaxe",
+   "ask": 10000,
+   "units": 4,
+   "level": 40
+  },
+  {
+   "code": "mithril_ring",
+   "ask": 20000,
+   "units": 4,
+   "level": 40
+  }
+ ],
+ "runes": [
+  {
+   "code": "burn_rune",
+   "price": 30000
+  },
+  {
+   "code": "healing_aura_rune",
+   "price": 25000
+  },
+  {
+   "code": "healing_rune",
+   "price": 10000
+  },
+  {
+   "code": "lifesteal_rune",
+   "price": 20000
+  },
+  {
+   "code": "protection_rune",
+   "price": 30000
+  }
+ ],
+ "made": [
+  "enchanter_boots",
+  "enchanter_pants",
+  "diamond_sword",
+  "dreadful_armor",
+  "jester_hat",
+  "ancient_jean",
+  "strangold_sword",
+  "masterful_necklace",
+  "ancestral_talisman",
+  "corrupted_stone_amulet",
+  "dreadful_battleaxe",
+  "diamond_amulet",
+  "dreadful_shield",
+  "cursed_sceptre",
+  "magic_bow",
+  "cursed_hat",
+  "strangold_helmet",
+  "malefic_ring",
+  "malefic_armor",
+  "strangold_armor",
+  "strangold_legs_armor"
+ ],
+ "lacking": [
+  "gold_shield",
+  "conjurer_cloak"
+ ]
+}

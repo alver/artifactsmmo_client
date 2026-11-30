@@ -36,6 +36,10 @@ const cases: [string, unknown, unknown][] = [
   ["void drain takes 10% of current HP every 4 own turns", run(fighter(), mon({ hp: 1000 }, [{ code: "void_drain", value: 10 }])).hpRemaining, 810],
   // EV: 50% crit = ×1.25; frenzy 20 adds 0.5·20 = +10 dmg% from the 2nd attack → round(110 × 1.25)
   ["frenzy in EV mode: +crit×value% dmg from the 2nd attack", (() => { const t: TurnEvent[] = []; simulate(fighter({ critical_strike: 50 }, [{ code: "frenzy", value: 20 }]), mon({ hp: 1e6 }), { trace: t }); return t.filter((e) => e.actor === "player").slice(0, 2).map((e) => e.dmg).join(); })(), "125,138"],
+  // task 051: the King Slime's turn log of 11-11 (logs/dev.log 411384–411595): "Fight start: The monster raises a barrier of
+  // 100 HP", then "The monster refreshes its barrier to 100 HP" at the start of its 5th, 10th, 15th… own turn — the player
+  // (first, 100 a hit) loses its 1st, 6th and 11th hits to it
+  ["barrier: at the start, then refreshed at the bearer's 5th, 10th… own turn", hits(fighter(), mon({ hp: 2000 }, [{ code: "barrier", value: 100 }])).slice(0, 12).join(), "0,100,100,100,100,0,100,100,100,100,0,100"],
   ["protective bubble EV: a quarter of hits shielded (65%)", hits(fighter(), mon({}, [{ code: "protective_bubble", value: 65 }]))[0] > 0, true],
 ];
 // EV bubble: exact expected first hit = 0.75·100 + 0.25·35 = 83.75

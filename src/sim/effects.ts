@@ -11,7 +11,8 @@ import { isCombatEffect } from "./types";
  * Combat effects with turn-by-turn semantics implemented in combat.ts.
  *  - poison        : flat HP/turn on the opponent from its first turn
  *  - burn          : value% of attacker's total attack, decaying 10%/turn
- *  - barrier       : value HP shield at start + every 5 turns (absorbs hits)
+ *  - barrier       : value HP shield at start, set back to value at the start of the bearer's 5th, 10th… own turn (the King
+ *                    Slime's turn log of 11-11; task 051 — it was the 6th, 11th…, added); absorbs hits
  *  - healing       : +value% max HP every 3 turns
  *  - reconstitution: full HP heal every value turns
  *  - berserker_rage: +value% damage permanently below 25% HP (once)
