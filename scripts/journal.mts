@@ -8,11 +8,10 @@
 // events and the spawn ratio; the levels; the achievements; the bank's lines; (task 017) what was spent; (task 019) the
 // outlook's runs. Writes nothing.
 
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { SPAWN_LOG } from "../src/plan/planner/config";
-
-type Rec = { t: string; run: string; k: string } & Record<string, any>;
+import { GROUPS, dayOf as day, journalFiles, pairEnds, readJournal, sumMeters } from "./journal-read.mts";
 const arg = (name: string): string | undefined => {
   const i = process.argv.indexOf(`--${name}`);
   return i > 0 ? process.argv[i + 1] : undefined;
@@ -23,27 +22,16 @@ const to = arg("to") ? Date.parse(arg("to")!) : Date.now();
 const from = arg("from") ? Date.parse(arg("from")!) : to - 24 * 3_600_000;
 if (!Number.isFinite(from) || !Number.isFinite(to)) { console.error("--from / --to: an ISO time, e.g. 2026-11-21T09:00Z"); process.exit(1); }
 
-const day = (t: number): string => new Date(t).toISOString().slice(0, 10);
 let names: string[] = [];
 try {
   // a day's file is named by its day; a window's files are its days (and the day before: a record is filed by its own time)
-  names = file ? [path.basename(file)] : readdirSync(dir).filter((f) => /^\d{4}-\d\d-\d\d\.jsonl$/.test(f) && f.slice(0, 10) >= day(from - 864e5) && f.slice(0, 10) <= day(to)).sort();
+  names = file ? [path.basename(file)] : journalFiles(dir, day(from - 864e5), day(to));
 } catch {
   console.error(`no journal at ${dir}`);
   process.exit(1);
 }
-const recs: Rec[] = [];
-let bad = 0;
-for (const f of names) for (const l of readFileSync(path.join(dir, f), "utf8").split("\n")) {
-  if (!l.trim()) continue;
-  try {
-    const r = JSON.parse(l) as Rec;
-    const t = Date.parse(r.t);
-    if (t >= from && t <= to) recs.push(r);
-  } catch {
-    bad++;
-  }
-}
+const { recs, bad } = readJournal(dir, names, from, to);
+type Rec = (typeof recs)[number];
 const of = (k: string): Rec[] => recs.filter((r) => r.k === k);
 const items = new Map<string, { type: string; name: string }>(
   (JSON.parse(readFileSync("public/data/items.json", "utf8")) as { code: string; type: string; name: string }[]).map((i) => [i.code, i]),
@@ -72,15 +60,7 @@ table(["time", "run", "commit", "mode", "per character"], of("boot").map((b) => 
   Object.entries(b.chars ?? {}).map(([n, c]: [string, any]) => `${n}: ${c.step ? `re-attached ${c.step}` : c.took ? `took over (dropped ${c.took.length})` : "free"}${c.ints?.length ? `, ${c.ints.length} interrupt(s) queued` : ""}`).join("; ")]));
 
 // ── the steps ────────────────────────────────────────────────────────────────
-// a key comes back (`#n` counts the consecutive chunks of a target): an end belongs to the latest step of its key before it
-// that has no end yet, of its own run — or of an earlier run when it is partial (re-attached after a restart)
-const endOf = new Map<Rec, Rec>();
-const ended = new Set<Rec>();
-const stepsR = of("step").reverse();
-for (const e of of("end")) {
-  const s = stepsR.find((x) => x.key === e.key && x.who === e.who && x.t <= e.t && !endOf.has(x) && (x.run === e.run || e.partial));
-  if (s) { endOf.set(s, e); ended.add(e); }
-}
+const { endOf, ended } = pairEnds(recs); // an end belongs to the latest open step of its key (journal-read.mts pairEnds)
 const ends = { get: (s: Rec): Rec | undefined => endOf.get(s) };
 const whos = [...new Set(recs.map((r) => r.who).filter((w): w is string => typeof w === "string"))].sort();
 console.log("## Steps per character");
@@ -129,15 +109,12 @@ if (of("slow").length) console.log(`Slower than expected: ${of("slow").map((s) =
 
 // ── where the time goes ──────────────────────────────────────────────────────
 console.log("## Where the time goes (the meter: steps' and interrupts' ends in the window)");
-const G = ["fight", "rest", "eat", "bank", "walk", "gear", "gather", "craft", "trade", "task", "other", "wait"];
+const G = GROUPS;
 const rows: unknown[][] = [];
 for (const who of whos) {
-  const ms = [...of("end"), ...ints].filter((r) => r.who === who && r.m);
-  const all = ms.reduce((s, r) => s + r.m.s, 0);
-  if (!all) continue;
-  const by = (g: string): number => ms.reduce((s, r) => s + (r.m.by[g] ?? 0), 0);
-  const inInt = ints.filter((r) => r.who === who && r.m).reduce((s, r) => s + r.m.s, 0);
-  rows.push([who, h1(all), ...G.map((g) => pct(by(g), all)), pct(inInt, all)]);
+  const sum = sumMeters([...of("end"), ...ints].filter((r) => r.who === who));
+  if (!sum.s) continue;
+  rows.push([who, h1(sum.s), ...G.map((g) => pct(sum.by[g], sum.s)), pct(sumMeters(ints.filter((r) => r.who === who)).s, sum.s)]);
 }
 table(["who", "hours", ...G, "in interrupts"], rows);
 

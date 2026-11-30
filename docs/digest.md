@@ -1,0 +1,82 @@
+# The digest
+
+A UTC day of the journal (`docs/journal.md`) in one small markdown file, for the planning chat, which reads files and
+runs nothing. `scripts/digest.mts` writes it every hour from the scheduled task `ArtifactsMMO digest`
+(`scripts/digest/README.md`), no part of the service: it is written while the service is down too, and says so. No
+request to anything, no `.env`; it writes only under `logs/digest/`, each file through a `.tmp` and a rename.
+
+```
+npm run digest -- [--day <YYYY-MM-DD>] [--rebuild] [--dir <logs>] [--out <dir>]
+```
+`--day` writes that day's file again; `--rebuild` every day and every row again; `--dir` the logs to read (default
+`logs`), `--out` where to write (default `<dir>/digest`).
+
+## The files (`logs/digest/`)
+| file | what | written |
+|---|---|---|
+| `<YYYY-MM-DD>.md` | a day, at most 12,000 characters | today's at every run ("so far, to hh:mm"); a past day's by the runs after 00:00 UTC until every step begun in it has ended (at most 6 h), then left alone |
+| `days.md` | the pace and a row a day, at most 10,000 characters | every run |
+| `days.json` | the rows of `days.md`, a day each; a whole day's is computed once | every run |
+| `needs.json` | each asked piece: since when, the last sight, its `waits` | every run, from a status not seen before |
+| `runs.jsonl` | a line a run: `start`, `sec`, `files` (bytes), `error` | every run |
+
+A file over its budget is a failed run: a table that does not fit keeps its top rows and ends "… and N more"; an empty
+one is "none".
+
+## A day's file
+1. **Head.** "**DOWN since hh:mm**" first when the status is more than two minutes old (today's file). The runs (id, the
+   commit's first 7, from, to) and the minutes down: the day's time no run covers, a run lasting from its first to its
+   last record or raw line (the status's run to now while the status is fresh); time before the journal's first record is
+   not counted. The game's outages: the raw log's holds (`queue: network trouble — retrying in 60s`; a gap over 3 min ends
+   one), their minutes and the answers that held them; the pauses and the server errors.
+2. **The fleet.** Points from the day's World (`logs/world/<day>.json`) to the next day's (today: the status); the
+   achievements. The bank's gold the same way, in (fights' gold less bags opened in them, merchants' purchases, bags,
+   achievements) and out (the exchange, merchants, expansions, fares), and what the records do not split. The bank's
+   slots, the next expansion, the stage and its change.
+3. **Each hero.** Role and lanes; combat's and each lane's level start → end (the Worlds; today the status). XP by skill
+   (the meter); a fighter's combat XP an hour of fight+rest+eat and of the day's hours, a worker's lane XP an hour of the
+   hours of its steps that gave it XP (0.1 h at least) and of the day's. The metered hours and the meter's groups in
+   percent. The steps by rule and target (the six largest by hours run). What it is on (today: the status's queue head).
+4. **Fights.** A row a hero and monster, from the kill steps' ends (`fight`): the forecast's win rate and seconds a win
+   (weighted) against what was won and run, XP a fight, XP an hour of the steps' running hours.
+5. **Trouble.** The steps' ends by `how`; blocks, flaps, stalls, `nostep`, `defect`, stopped queues, `slow`, pauses,
+   server errors, removed interrupts: the count and the five most frequent lines (numbers aside), the latest's text.
+6. **Asked longest.** Below.
+7. **The market.** The exchange's purchases (`spend` `market`: code, units, price, the step's parent), the gold against
+   the day's purse, the refused orders, the five most wanted by hours saved.
+
+A meter's record (`end`, `int-end`) belongs to the day its step began (an end with no step: its `wall` before it; an
+interrupt: its `s` before it). A step's rule is read from its `why`'s lead-in (`digest.mts LEADS`, one a rule of
+`decide.ts ORDER`); a why that matches none — the tidy, a why before task 028 — is "other".
+
+## `days.md`
+1. **The pace.** The stage in force (the status's; with none, `stage.json`'s first stage some fighter has not reached),
+   the days to the config's deadline. A fighter a row: level, the stage's `fighters`, XP left to it, XP a day (the mean
+   of the last three whole days, from the Worlds' XP), the days at that pace and the day it lands. A named skill a row
+   the same way.
+2. **A row a day**, newest first: the last 14 whole days and today; older days a row a week, as means. Metered
+   hero-hours of 120, minutes down, restarts, each fighter's level, combat XP gained and XP an hour of fight+rest+eat,
+   each named craft's level, fights won/lost, points, the bank's gold, free slots, blocks, the meter's `wait` in percent.
+   Today's XP is the day's World plus the meter's XP since, held inside the status's level.
+
+## Asked longest
+A need is a stage piece with someone in `asked` (the status's `stage.pieces`), by code. `needs.json` keeps its first
+and last sight and its `waits`; a need no longer asked is dropped; a status already seen (the same `t`) changes nothing.
+Its age counts from the first sight: "≥ N" for a need the digest's first run already saw. The work on it: the `step`
+records since then whose `target` or `parent` names its code (and whose `for`, if any, is one it is asked for) — steps,
+hours run, the last one's time. The oldest first, at most 15. With a missing or stale status the last list seen stands,
+with its time. Tools and bags are not listed: the status names only the stage's pieces.
+
+## The check
+`npm run check -- digest` (`scripts/check-digest.mts`): `journal-2026-01-15.jsonl` with a made-up status, two Worlds, a
+raw log and a day before it, in a scratch logs directory (never `logs/`). The day's file and `days.md` are the ones it
+holds (`scripts/fixtures/digest/`; `AMMO_CHECK_RECORD=1` writes them anew — after reading the difference) and inside
+their budgets; a torn last line changes nothing; a second run 20 s later changes only "written"; a stale status gives
+"DOWN since"; a need asked on two runs a day apart is 1.0 d old and one no longer asked is dropped; a day of 300 fights
+fits by "… and N more"; every rule of `LEADS` is one of `decide.ts ORDER`, and `ruleOf` reads the planner's lead-ins.
+
+## The marks (⚑)
+- **no XP** (Fights): the row's fights gave no combat XP.
+- **under forecast** (Fights): 20 fights or more, and the rate won more than 10 points under the forecast's.
+- **no step in 48 h** (Asked longest): asked for two days or more, and no step on it in the last 48 hours.
+- **made now, twice** (Asked longest): its `waits` was "nothing: it can be made now" at two sights in a row.

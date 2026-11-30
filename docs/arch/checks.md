@@ -101,6 +101,7 @@
   and who would go; the cloak waits for its horns; one hunter a drop — the faster worker, the slower only with its lanes
   at the stage's levels, its kill step at its own seconds; the cooking holder fishes, hunts nothing; under the fighters'
   burn the cook cooks the most healing raw and a worker's fight step goes with no food, over it with its share.
+- `check-digest` — the digest on fixtures: what it holds is in `docs/digest.md` ("The check").
 - `check-docs` — budgets: `CLAUDE.md` 150 lines and 12,000 characters, no `@` import; a rule file 40 lines and 4,000 (no
   frontmatter counted); a `docs/arch/` file 30,000 characters. In them a backticked name with a file extension (.ts,
   .tsx, .mts, .mjs, .json, .md, .css) is a file of the repo by path or tail, a symbol after it in a file of that name

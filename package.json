@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "check": "node --import tsx scripts/check.mts",
     "journal": "node --import tsx scripts/journal.mts",
+    "digest": "node --import tsx scripts/digest.mts",
     "market": "node --import tsx scripts/market.mts",
     "outlook": "node --import tsx scripts/outlook.mts",
     "assets": "bash scripts/download-assets.sh",

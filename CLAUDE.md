@@ -16,6 +16,7 @@
 - `npm run check -- <name>` — one of them with its whole output (a scenario prints its action trace).
 - `npm run check -- planner` — the planner's replay rows to the deadline: over an hour.
 - `npm run journal` — the journal's tables, the last 24 h by default (`-- --from <ISO> --to <ISO> --file <f>`).
+- `npm run digest` — the digest into `logs/digest/`, as the hourly task runs it (`-- --day <YYYY-MM-DD> --rebuild`).
 - `npm run market` — the market read's tables (`-- --from --to --code a,b --all --file`).
 - `npm run outlook` — a day's World snapshot played to the deadline (`-- --world <file> --days N --json`):
   tens of minutes.
@@ -96,6 +97,7 @@ Rule files are in `.claude/rules/` and load with a file of their area; the refer
 | planner: a party | `src/plan/planner/party.ts` | `fight.md` | `docs/arch/planner/party.md` |
 
 - `docs/journal.md` — the journal's records and the raw log, field by field.
+- `docs/digest.md` — the digest: a day of the journal in one small file, written every hour.
 - `docs/game-actions.md` — the game's actions as this client calls them.
 - `docs/design/planner.md` — the planner's design.
 - `docs/audit/domain-rules.md` — the game's rules as read from its documents.
