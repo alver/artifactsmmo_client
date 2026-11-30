@@ -1,9 +1,8 @@
 # 054 — The shield first: report
 
 ## Summary
-Started on `de0767e` (`origin/rework` `ac8b3fd` + Alex's unpushed Bank-tab commit, pushed with this one). Uncommitted at start: this
-task only; `stage.json`, `docs/season-plan.md` equal `HEAD`: no `Rework notes`. Live state: `/events` of 11:33 UTC through a zero-call
-scratch service (the journal copied read-only for the merchants), now `scripts/fixtures/world-2026-11-30-1135.json`.
+Started on `de0767e` (`ac8b3fd` + Alex's unpushed Bank-tab commit, pushed with this one); only this task uncommitted, no `Rework notes`.
+Live state: `/events` of 11:33 UTC through a zero-call scratch service, now `scripts/fixtures/world-2026-11-30-1135.json`.
 - **Why the road never asked for the shield before the wall**: with a wall ahead gear work (a) priced the road with H0 ∞, so its drop
   pass walked to the cheapest set and a speed-up whose walled levels went at the pace before them (027e) outscored a flip — Fifth's
   Jester Hat speed-up (G + H1 203 h) beat the Wolfrider flip with the shield (227 h); for First the level-30 axe sat outside (a)'s
