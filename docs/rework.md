@@ -3,7 +3,19 @@
 The state of the rework, for a planning chat that starts fresh. Kept by the planning chat (Claude in the desktop
 app, with Alex); Claude Code reads it when a task says so and does not edit it.
 
-Last updated: 2026-11-27 (evening). **The approach changes (decision 89, Alex): levels first, by a plan written from
+Last updated: 2026-11-30 — this note, "How we work" and the tasks' table (056, 057) only. **The state blocks below end
+on the night of 11-28/29 (report 047b); 048 to 055 are not in this file: read `docs/season-plan.md` and their reports
+in `tasks/`.** On 11-30 the project's instruction files were taken apart (task 056; Alex: Claude Code warned that
+`CLAUDE.md` was over its limit): `CLAUDE.md` now holds the commands, the working rules, the rules of the code and a
+map; `.claude/rules/` holds an area's musts, loaded with a file of that area; `docs/arch/` is the reference — what the
+code does now, a file an area (its index: `docs/arch/README.md`; the two orders of rules, a fighter's and a worker's:
+`docs/arch/planner/order.md`; the switches with their values: `docs/arch/planner/core.md`). `check-docs` in
+`npm run check` holds their budgets and every file name and symbol they name. A task no longer says "`CLAUDE.md`
+follows" ("How we work" below). Task 057 repaired what 056's reading of the code found: a failed read of the bank's
+items at a sync no longer empties the bank, a 598 at the altar is any item's 598, the fighter's order on the page is
+`rank`'s.
+
+Earlier — 2026-11-27 (evening). **The approach changes (decision 89, Alex): levels first, by a plan written from
 the top — `docs/season-plan.md`. Read that file before anything below; the queue below is frozen until the plan is
 accepted and the engine is given its stages. Report 033 read and accepted the same evening: committed and
 pushed on top of `05e15c4`, 126 checks ok, `TRAIN_HUNT` off; its report says that on the live state of 15:57 UTC no fighter takes a
@@ -450,19 +462,20 @@ accepted, Alex restarted the service (run `[yewz]`,
 - **Alex is asked only what is his to decide**: what the game is played for, what is spent, what is deleted for
   good. Technical choices and estimates are settled in the planning chat and recorded here; a report's "Decisions for
   Alex" that are not his get their default.
-- Rules that go into every task file (a "workflow" section in `CLAUDE.md` is postponed until the rules for working
-  next to the live service are settled):
-  - only `G:\alex\projects\artifactsmmo\` is changed; `D:\Temp` and the session scratch directory are free for
-    scratch files; files inside the project may be deleted when the work calls for it;
-  - the real service is running and playing: no start, stop or restart; no `npm run build` into `dist/`; no request
-    to the game or to the local service unless the task says so;
-  - no new dependencies unless the task lists them;
-  - Claude Code makes every commit (leftovers included); from task 015 on the work lives on the branch `rework`
-    and is pushed to `origin/rework` after each task's commits, never to `main` (decision 38); one task at a
-    time; it never writes the
-    next task;
-  - the report sections: Summary · Decisions for Alex · How Alex verifies · What was done / files · Notes ·
-    To delete (Alex).
+- The rules for working next to the live service are in `CLAUDE.md` ("Working rules"; since task 056, 11-30), so
+  every Claude Code session has them: only this directory is changed and scratch goes to `D:\Temp`; the live service
+  is not started, stopped or restarted, nothing is built into `dist/` or written under `logs/`; no request to the
+  game unless the task allows it; the planning chat's files (`tasks/*.md`, this file, `docs/season-plan.md`,
+  `stage.json`) are read, not edited; commits are staged by path and pushed to `origin/rework`, never to `main`
+  (decision 38); no new dependency; English. A task's "Rules" names only its own rules and what it lifts.
+- What a task file holds since 056:
+  - "Read first" names files of `docs/arch/` (and reports), not `CLAUDE.md`;
+  - the gate ends "the reference follows: <the files of `docs/arch/`>; `check-docs` green", never "`CLAUDE.md`
+    follows" — `CLAUDE.md` changes only with a command, a rule of its own or its map; what was measured or decided on
+    a date stays in the task's report;
+  - the report sections: Summary (with whether a restart is needed) · Decisions for Alex · How Alex verifies · Files.
+- Claude Code makes every commit (leftovers included); one task at a time; it never writes the next task. Files
+  inside the project may be deleted when the work calls for it.
 - **Alex restarts the service himself (`npm start`). The planning chat tells him when** — after a task that changes
   the engine is accepted.
 - **The chat can read the service's state** (found 2026-11-21): copy `.ammo/storage.db` and `.ammo/storage.db-wal`
@@ -2976,6 +2989,9 @@ accepted, Alex restarted the service (run `[yewz]`,
 | — | **The morning check of 11-28 (run `qk2r`, 11.7 h up, no restart)**: First 31 → 35, 77,771 combat XP (159k a day); Fifth 31 → 33, 40,525 (83k a day); no fighter's step at 0 XP; the_reaper (+3) and ecologist (+1) done, **46 points**; both slime shields made and worn (Fourth hunted the wool, the slimeballs bought); weaponcrafting 30 (02:56) and held, jewelrycrafting 26 → 29, gearcrafting 30; the steel pickaxe's and the fishing rod's coins earned by monster tasks (three tasks turned in); First 0.7 h at the demon event with a gold sword. **`wait` ÷ actions by hour of uptime: 0.41–0.47 s in each of the twelve hours — the timers question is closed, no scheduled restart.** **What stood out**: Fifth rests 50–65% of its fight time and First 30–36% — the kitchen cooks only what raw the bank holds (702 apple pies and 1,080 trout, both for First), nobody is sent for raw, Third fished 1.4 h while about 20 worker-hours went to jewelrycrafting's materials: 038. Also seen, not acted on: 28 losses of Fifth at the Owlbear (forecast 85–93%, 3.2–3.7 trout a kill); a tool's coins cost about 3 a monsters task of an hour, 53–57 short a tool; weaponcrafting is 30, so by Alex's word of 11-23 Second is due to become the third fighter — held until the food is settled. | |
 | — | **The clock, checked on 11-27 evening (Alex: are the timings back to normal; is it the JS timers; restart every few hours?)**: `wait` ÷ actions by hour of 11-27 — 1.38 at 00 h climbing to 2.11 at 11 h, **0.46 at 12 h** (the resync of 11:41, nine minutes before the restart of 11:50; the gather's interval fell with the resync) and 0.43–0.55 in every hour since, on 032's part E from 13:45. By uptime it does not climb (the run of 14:40: 0.53, 0.49; of 16:50: 0.56, 0.43). **One run stands out: `zft3`, 16:06–16:50, 1.99 s an action** in its first hour, in stretches (ash gathers 2.5–2.8 s, steps between them 0.49) — not the uptime, not the clock's drift; unexplained (two Claude Code sessions were running, 033b's gate and 034; or the game's API). No run since the fix is longer than 1.6 h, so the night of 11-27/28 is the first long one: **to check on 11-28 — `wait` ÷ actions by hour of uptime of run `xukt`; flat near 0.5 closes it, a climb makes a scheduled restart worth it.** | |
 | 030… | **Renumbered on 11-25 (decision 78): the crafts are 029, the gear road 030, group bosses 031.** Before that, on 11-25 (decision 76): one page is 028, the gear road 029, group bosses 030. Before that, renumbered on 11-24: the roles are 027, the gear road 028, group bosses 029. As it stood before — 026 the roles (decisions 63, 64, Alex): First and Fifth fighters for good, Second at weaponcrafting 30, Third and Fourth — and Second until then — a lane and a craft each, the crafts to 30; the yardstick 33 → 41 points in four days; the details on the model (decision 62); the leaders' and neighbours' read every four hours if 025 did not take it. 027 the gear road — a look above a fighter's level, the set for the fleet, the gear crafts and their levels, tasks coins on purpose, a task for the monster that is farmed; 028 group boss fights, King Slime first (24 of the 25 leaders have it). Waiting besides: the needs that pay (decision 58: a need only for a work that completes); the leaders' days read on about 11-30. As it stood before report 023 — the gear road (decision 56): the planner aims at the set that needs no potions for the whole fleet, tasks coins earned on purpose, the healing rune bought and worn by the plan (Alex: up to 50,000 gold if it pays), the crafting level's price as measured; first on 022's harness, then built. Then: group boss fights (with decision 48's parked cuts), `use` objectives, the layers; the offerings round (the cheapest completable bracket, one hunter for the fleet); the Lab (decision 36). When it fits: the service's own checkout (decision 47); the market analysis | |
+| 041, 043–055 | not entered in this table: each has its task file and its report in `tasks/` | — |
+| 056 | `CLAUDE.md` is the rules and the map (Alex, 11-30: Claude Code warned that the file was over its limit — 203,329 characters, every task had added its paragraph): `CLAUDE.md` written anew, 8,767 characters in 112 lines; six rule files with `paths:` in `.claude/rules/`; the reference in `docs/arch/`, 23 files of at most 30,000 characters, stating the present and checked against the code (29 stale places of the old text corrected); a ledger of every paragraph of the old file (`tasks/056-claude-md.ledger.md`); `scripts/check-docs.mts` holds the budgets and every file name and symbol the three tiers name | done, two commits on `rework` (the second `554eceb`), pushed to `origin/rework`; read on 2026-11-30; 159 checks ok. No engine change, no restart. |
+| 057 | Small repairs from 056's reading: a failed read of `/my/bank/items` at a sync keeps the known bank (it emptied it: a hero then decided on an empty bank); a 598 at the altar reaches the runner's own answer (look again, twice in a row skip) instead of a pause; `ORDER.fighter` lists `market` before `party`, as `rank` takes them; stale comments, two functions nobody called, the Bank tab's footer; `docs/strategy/024/tools/model.mts` repaired; `.gitignore`: `docs/ideas/` (Alex's pictures) | done, commit `057: small repairs` on `554eceb`, pushed to `origin/rework`; read on 2026-11-30; 161 checks ok. **Engine change: Alex was told to restart the service on 2026-11-30**; the next planning chat asks whether it happened. Left for the next task that opens those files: the Items tab's footer ("by hand", `src/ui/TableTabs.tsx`) and the head of `stage.ts` (`gathering` "nothing"). |
 
 ## Open questions
 - **What shape should the fleet have?** Settled (decisions 63, 64): First and Fifth fight; Second wood and
