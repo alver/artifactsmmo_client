@@ -1,0 +1,72 @@
+[
+ {
+  "w": "no stages",
+  "name": "First",
+  "key": "src:piece_of_obsidian@First#1",
+  "rule": "need-kill",
+  "why": "fighter, a need's kill: supply: Piece of Obsidian: 1067 actions short for Obsidian Helmet for Fifth (cultist_purifier (cultist_acolyte)) (+4 pts, chain ~15 h); Imp: 69 combat XP a kill, 78% of the lane's best; 62 kills now (1.5 h) with 75 Cooked Trout from the bank; wins 100% of fights, 88 s a win"
+ },
+ {
+  "w": "no stages",
+  "name": "Second",
+  "key": "tidy:hunting_bow@Second#1",
+  "rule": "tidy",
+  "why": "tidy: Hunting Bow ×5 and Shuriken ×10 and Steel Battleaxe ×18 recycled: frees 3 bank slots (20 → 23 free of 150), 5 Hardwood Plank, 4 Green Cloth, 3 Ogre Skin, 3 Pig Skin, 10 Steel Bar, 8 Wolf Bone, 6 Ogre Skin, 6 Flying Wing, 18 Steel Bar, 18 Hardwood Plank, 18 Skeleton Bone, 18 Wolf hair back"
+ },
+ {
+  "w": "no stages",
+  "name": "Third",
+  "key": "mat:topaz@Third#1",
+  "rule": "tool",
+  "why": "worker, a tool: supply: Topaz: 1.0 short for Gold Pickaxe for Fourth (mining 37 → 50 and 2 gathering objectives (tool: 158.8 h saved)) (+1 pts, chain ~459 h); 1 made now (0.0 h)"
+ },
+ {
+  "w": "no stages",
+  "name": "Fourth",
+  "key": "tidy:water_ring@Fourth#1",
+  "rule": "tidy",
+  "why": "tidy: Water Ring ×5 recycled: frees 1 bank slot (20 → 21 free of 150), 6 Iron Bar, 5 Blue Slimeball, 4 Flying Wing back"
+ },
+ {
+  "w": "no stages",
+  "name": "Fifth",
+  "key": "src:piece_of_obsidian@Fifth#1",
+  "rule": "need-kill",
+  "why": "fighter, a need's kill: supply: Piece of Obsidian: 1067 actions short for Obsidian Helmet for Fifth (cultist_purifier (cultist_acolyte)) (+4 pts, chain ~15 h); Imp: 68 combat XP a kill, 51% of the lane's best; 62 kills now (1.5 h) with 75 Cooked Trout from the bank; wins 100% of fights, 88 s a win"
+ },
+ {
+  "w": "the fixture's stages",
+  "name": "First",
+  "key": "src:piece_of_obsidian@First#1",
+  "rule": "need-kill",
+  "why": "fighter, a need's kill: supply: Piece of Obsidian: 1867 actions short for Obsidian Helmet for Fifth (combat 34 → 44 (of 50)) (+3 pts, chain ~149 h); Imp: 69 combat XP a kill, 78% of the lane's best; 62 kills now (1.5 h) with 75 Cooked Trout from the bank; wins 100% of fights, 88 s a win"
+ },
+ {
+  "w": "the fixture's stages",
+  "name": "Second",
+  "key": "tidy:hunting_bow@Second#1",
+  "rule": "tidy",
+  "why": "tidy: Hunting Bow ×5 and Shuriken ×10 and Steel Battleaxe ×18 recycled: frees 3 bank slots (20 → 23 free of 150), 5 Hardwood Plank, 4 Green Cloth, 3 Ogre Skin, 3 Pig Skin, 10 Steel Bar, 8 Wolf Bone, 6 Ogre Skin, 6 Flying Wing, 18 Steel Bar, 18 Hardwood Plank, 18 Skeleton Bone, 18 Wolf hair back"
+ },
+ {
+  "w": "the fixture's stages",
+  "name": "Third",
+  "key": "mat:topaz@Third#1",
+  "rule": "tool",
+  "why": "worker, a tool: supply: Topaz: 1.0 short for Gold Pickaxe for Fourth (mining 37 → 50 and 2 gathering objectives (tool: 158.8 h saved)) (+1 pts, chain ~459 h); 1 made now (0.0 h)"
+ },
+ {
+  "w": "the fixture's stages",
+  "name": "Fourth",
+  "key": "tidy:water_ring@Fourth#1",
+  "rule": "tidy",
+  "why": "tidy: Water Ring ×5 recycled: frees 1 bank slot (20 → 21 free of 150), 6 Iron Bar, 5 Blue Slimeball, 4 Flying Wing back"
+ },
+ {
+  "w": "the fixture's stages",
+  "name": "Fifth",
+  "key": "src:piece_of_obsidian@Fifth#1",
+  "rule": "need-kill",
+  "why": "fighter, a need's kill: supply: Piece of Obsidian: 1867 actions short for Obsidian Helmet for Fifth (combat 34 → 44 (of 50)) (+3 pts, chain ~149 h); Imp: 68 combat XP a kill, 51% of the lane's best; 62 kills now (1.5 h) with 75 Cooked Trout from the bank; wins 100% of fights, 88 s a win"
+ }
+]

@@ -7,7 +7,7 @@
 // only these building blocks are shared.
 
 import * as actions from "../api/actions";
-import { catalog } from "../catalog";
+import { catalog, item } from "../catalog";
 import { ApiError, api, getAllPages } from "../api/client";
 import { achievements, bankDetails, bankItems, characters } from "./store";
 import { liveEvents } from "./events";
@@ -207,6 +207,8 @@ export const reportNoSlot = (name: string, codes: string[]): void => void (codes
  * holds and the codes it holds a stack of go in one more call. Never a retry of the same deposit. Returns what was kept.
  */
 export async function deposit(name: string, items: { code: string; quantity: number }[]): Promise<string[]> {
+  const opened = await openBags(name); // task 052: a bag of gold or gems is used, never banked
+  items = items.filter((i) => !opened.has(i.code));
   const left = new Set(noSlotFor(items.map((i) => i.code)));
   let go = items.filter((i) => !left.has(i.code));
   if (go.length) {
@@ -223,7 +225,53 @@ export async function deposit(name: string, items: { code: string; quantity: num
     }
   }
   reportNoSlot(name, [...left]);
+  await bankBags(name);
   return [...left];
+}
+
+// ── Task 052 (Alex, 11-30): the bags of gold and gems are opened at once ──
+
+/** A bag of gold or gems: a consumable of subtype `bag` whose every effect is gold or gems. */
+const isPurse = (code: string): boolean => {
+  const it = item(code);
+  return it?.type === "consumable" && it.subtype === "bag" && !!it.effects?.length && it.effects.every((e) => e.code === "gold" || e.code === "gems");
+};
+const refused = new Set<string>(); // a bag the game would not open: banked as any item from then on, never tried again (no loop)
+
+/** Use every bag of gold or gems in the character's bag (one `use` a code); its gold lands in the pocket. Returns the codes used. */
+async function openBags(name: string): Promise<Set<string>> {
+  const done = new Set<string>();
+  const bags = (characters.value[name]?.inventory ?? []).filter((s) => s.code && s.quantity > 0 && isPurse(s.code) && !refused.has(s.code)).map((s) => ({ code: s.code, n: s.quantity }));
+  for (const { code, n } of bags) {
+    try {
+      await step(name, () => actions.use(name, code, n));
+    } catch (e) {
+      // the game's refusals of a `use` (docs/api); anything else (an outage, a cooldown) goes to runLoop as before
+      if (!(e instanceof ApiError) || ![403, 404, 476, 478, 496].includes(e.code)) throw e;
+      refused.add(code);
+      devlog(`${name} could not open ${n}× ${code}: ${e.message} (code ${e.code}) — banked as any item from now on`);
+      continue;
+    }
+    done.add(code);
+    journal("bag", { who: name, code, n, ...Object.fromEntries((item(code)?.effects ?? []).map((e) => [e.code, e.value * n])) });
+  }
+  return done;
+}
+
+/** The bank's bags of gold and gems, taken and opened by a character that stands at the bank: no step, no walk of their own. */
+async function bankBags(name: string): Promise<void> {
+  const ch = characters.value[name], inv = ch?.inventory ?? [];
+  const take = bankItems.value.filter((b) => isPurse(b.code) && !refused.has(b.code)).map((b) => ({ code: b.code, quantity: b.quantity }));
+  const units = inv.reduce((s, it) => s + (it.quantity || 0), 0) + take.reduce((s, b) => s + b.quantity, 0);
+  // no room in the bag: the next visit takes them
+  if (!ch || !take.length || units > ch.inventory_max_items || inv.filter((x) => x.code).length + take.length > inv.length) return;
+  try {
+    await step(name, () => actions.withdrawItems(name, take));
+  } catch (e) {
+    if (e instanceof ApiError && (e.code === 404 || e.code === 478)) return; // a sibling took them first
+    throw e;
+  }
+  await openBags(name);
 }
 
 const BANK_READ_MS = 10 * 60_000;
@@ -261,7 +309,7 @@ export async function depositAll(name: string, except?: Set<string>, keepGold = 
   const items = (ch?.inventory || [])
     .filter((s) => s.code && s.quantity > 0 && !except?.has(s.code))
     .map((s) => ({ code: s.code, quantity: s.quantity }));
-  if (items.length) await deposit(name, items);
+  await deposit(name, items); // with nothing to bank still: the bank's bags (task 052)
   // task 017, settled point 6: the sweep leaves a trip's fares in the pocket
   const gold = (characters.value[name]?.gold ?? 0) - keepGold;
   if (gold > 0) await step(name, () => actions.depositGold(name, gold));

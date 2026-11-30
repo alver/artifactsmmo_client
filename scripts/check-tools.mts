@@ -181,7 +181,7 @@ const MATS = { steel_bar: 7, pig_skin: 3, spider_leg: 3, astralyte_crystal: 2 };
 
   // 9. the live World of 21:07 UTC on 11-28: tools first, after the cook step
   const live = (JSON.parse(await readFile("scripts/fixtures/world-2026-11-28-2107.json", "utf8")) as { world: World }).world;
-  const lw: World = { ...live, current: {} };
+  const lw: World = { ...live, current: {}, bankSlots: undefined }; // task 052: a roomy bank — the tidy (the fighters' margin outdates level-20 gear) is not what this check tests
   const sec = rank("Second", lw).step, thr = rank("Third", { ...lw, bank: noRaw(lw.bank) }), fedC = [...thr.objectives, ...thr.levels, ...thr.supply].filter((c) => c.fed || c.staged);
   cases.push(["9. the live World: Second's next step crafts the Gold Pickaxe the bank covers (rule tool)", sec.target === "gear:gold_pickaxe" && sec.reason?.rule === "tool", `Second: ${said(sec)}`]);
   cases.push(["…Third takes the Steel Fishing Rod's crystals before the fighters' food (rule tool before fed)", thr.step.target === "mat:astralyte_crystal" && thr.step.reason?.rule === "tool" && fedC.length > 0, `Third: ${said(thr.step)}; ${fedC.length} fed candidates (${fedC.slice(0, 2).map((c) => c.target.key).join(", ")})`]);

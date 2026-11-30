@@ -22,7 +22,7 @@ import { isOn } from "./gates";
 import { gearPieces } from "./gear";
 import { monsterName, pickMonster } from "./pick";
 import { fightRec, nearestSpot, placeOf } from "./reach";
-import { crafterOf, roleOf, rolesFor } from "./roles";
+import { crafterOf, fights, roleOf, rolesFor } from "./roles";
 import { available, poolBank } from "./stock";
 import { mayCraft, supplyNeeds } from "./supply";
 import { sourceFor, targetsOf } from "./targets";
@@ -109,7 +109,8 @@ const verdictMemo = new WeakMap<World, Map<string, Verdict[]>>();
 /**
  * Settled point 3: every gear code in the bank, outdated or kept, with the clause that decided. Outdated when all of:
  * it has a recipe, is recyclable, and somebody that is on may recycle it (and xp.ts autoRecyclable: no rare ingredient
- * comes back mostly lost); its level is at least TIDY_MARGIN below the lowest combat level of the characters that are on;
+ * comes back mostly lost); its level is at least TIDY_MARGIN below the lowest combat level of the fighters that are on (task
+ * 052; with no fighter on, of everyone that is on);
  * nobody wears it, no running step's `wear` names it, no solve the planner makes today picks it (solvePicks); no recipe
  * uses it and no open objective's inputs, bill or gear piece asks for it; what comes back is held by the bank, or the
  * codes that bring a new one free more slots than they add, together. Memoised per World and name.
@@ -120,7 +121,9 @@ export function tidyVerdicts(world: World, name = ""): Verdict[] {
   const hit = byName.get(name);
   if (hit) return hit;
   const on = world.characters.filter((c) => isOn(c.name, world));
-  const minCombat = on.length ? Math.min(...on.map((c) => c.level)) : -Infinity;
+  // task 052: the margin is the fighters' (the workers do not level combat); with none on, everyone's
+  const ring = on.filter((c) => fights(c.name, world));
+  const minCombat = on.length ? Math.min(...(ring.length ? ring : on).map((c) => c.level)) : -Infinity;
   const held = new Set(world.bank.filter((b) => b.quantity > 1e-9).map((b) => b.code));
   const inputs = new Set(targetsOf(world, true).flatMap((t) => (t.achievement ? (t.inputs ?? []).map((i) => i.code) : [])));
   const bills = new Set(baseParents(world, name).flatMap((p) => p.demand.map(([c]) => c)));
@@ -144,7 +147,7 @@ export function tidyVerdicts(world: World, name = ""): Verdict[] {
     v.by = [crafterOf(lane, world), ...on.map((c) => c.name)].find((x): x is string => !!x && isOn(x, world) && mayCraft(lane, r.level, x, world));
     const step = Object.values(world.current).find((s) => s && Object.values(s.wear ?? {}).includes(b.code));
     const uses = itemUses(b.code).recipes;
-    if (it.level > minCombat - TIDY_MARGIN) kept(`the level margin (level ${it.level}; the lowest combat level on is ${minCombat})`);
+    if (it.level > minCombat - TIDY_MARGIN) kept(`the level margin (level ${it.level}; the lowest fighter's combat level is ${minCombat})`);
     else if (v.worn.length) kept(`worn (${v.worn.join(", ")})`);
     else if (step) kept(`a running step wears it (${step.key})`);
     else if (uses.length) kept(`an ingredient (${uses.map((u) => itemName(u.code)).slice(0, 3).join(", ")}${uses.length > 3 ? ", …" : ""})`);

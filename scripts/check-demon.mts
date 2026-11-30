@@ -36,7 +36,7 @@ const RAW = new Set(["raw_rat_meat", "apple", "egg", "trout", "raw_wolf_meat", "
 function worldOf(o: { bank?: Record<string, number>; patch?: Record<string, Partial<Character>>; current?: World["current"]; noFood?: boolean; noRaw?: boolean } = {}): World {
   const out = (c: string): boolean => (!!o.noFood && COOKED.has(c)) || (!!o.noRaw && RAW.has(c)) || c in (o.bank ?? {});
   return {
-    ...fx, current: o.current ?? {}, blocked: {}, bags: undefined,
+    ...fx, current: o.current ?? {}, blocked: {}, bags: undefined, bankSlots: undefined, // task 052: a roomy bank — the tidy (the fighters' margin outdates level-20 gear) is not what this check tests
     bank: [...fx.bank.filter((b) => !out(b.code)), ...Object.entries(o.bank ?? {}).filter(([, q]) => q > 0).map(([code, quantity]) => ({ code, quantity }))],
     characters: fx.characters.map((c) => ({ ...c, ...o.patch?.[c.name] }) as Character),
     config: { ...fx.config, on: Object.fromEntries(ALL.map((n) => [n, true])) },

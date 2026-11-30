@@ -24,7 +24,7 @@ import { liveEvents } from "./events";
 import { marketOf, marketState, noteOffers, spentToday } from "./market";
 import { incomeOf } from "./income";
 import { cutNow, noCookAheadNow, potionsNow, stageTick, stagesNow } from "./stage";
-import { invCount, setFightBlocks, setMinWin } from "./exec";
+import { aboveFloor, invCount, minWinNow, setFightBlocks, setMinWin } from "./exec";
 import { noSlotFor, setNoSlotHook } from "./loopkit";
 import { DEFAULTS } from "../plan/planner/config";
 import { EXPAND_BELOW, TIDY_BELOW, expansionOk, freeSlots, tidyLeft, tidyVerdicts, usedSlots } from "../plan/planner/bank";
@@ -1055,6 +1055,19 @@ function dropCraftStalls(now: number): void {
   if (Object.keys(blocked).length !== Object.keys(st.blocked).length) put({ blocked, strikes });
 }
 
+/** Task 052: a brake block that stands at boot and that the brake would not write now — its tally credibly above the floor
+ *  (exec.ts aboveFloor; Fifth's Cursed Tree of 11-30, "forecast 99%, won 49 of 52") — is dropped. A gate's block stays. */
+function dropFloorBrakes(now: number): void {
+  const blocked = { ...planner.value.blocked };
+  for (const [k, b] of Object.entries(blocked)) {
+    const m = /^forecast \d+%, won (\d+) of (\d+)$/.exec(b.why);
+    if (!k.startsWith("kill:") || b.until <= now || !m || !aboveFloor(Number(m[2]), Number(m[2]) - Number(m[1]))) continue;
+    delete blocked[k];
+    devlog(`plan: block of ${k} dropped at boot — play above the floor ${Math.round(100 * minWinNow())}% (${b.why})`);
+  }
+  if (Object.keys(blocked).length !== Object.keys(planner.value.blocked).length) put({ blocked });
+}
+
 /**
  * Called from boot()/login() after resumeQueue(). Per owned character: anything queued that
  * is not the planner's → taken over; the step's items still queued → re-attached (nothing written, the queue
@@ -1069,6 +1082,7 @@ export function resumePlanner(r: Reads): void {
   const after: (() => void)[] = [];
   if (names.length) activate();
   dropCraftStalls(Date.now());
+  dropFloorBrakes(Date.now());
   for (const name of names) {
     const q = queues.value[name];
     const r = planner.value.current[name];

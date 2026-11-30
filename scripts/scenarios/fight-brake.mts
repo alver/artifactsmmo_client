@@ -9,6 +9,7 @@ import { insertItem, queues, runQueue } from "../../src/state/queue";
 import { plannerOn } from "../../src/state/store";
 import { planner } from "../../src/state/planner";
 import type { QueueItem } from "../../src/plan/queue";
+import { braking } from "../../src/state/exec";
 
 const items = (who: string, times: number): QueueItem[] => [
   { id: `pl:ach:made_up_slimes:0@${who}#1:0`, kind: "gear", job: { kind: "fight", monster: "green_slime" }, reset: true, wear: { weapon: "copper_dagger" } },
@@ -17,12 +18,12 @@ const items = (who: string, times: number): QueueItem[] => [
 const W = { result: "win" as const }, L = { result: "loss" as const };
 await scenario(
   {
-    characters: [{ name: "Ben", level: 9, x: 4, y: 1 }, { name: "Ann", level: 9, x: 4, y: 1 }], // on the bank
-    bank: { copper_dagger: 2 },
-    limits: { actions: 600, minutes: 240 },
+    characters: [{ name: "Ben", level: 9, x: 4, y: 1 }, { name: "Ann", level: 9, x: 4, y: 1 }, { name: "Cy", level: 20, x: 4, y: 1 }], // on the bank
+    bank: { copper_dagger: 3 },
+    limits: { actions: 900, minutes: 600 },
   },
   async (t) => {
-    plannerOn.value = { Ann: true, Ben: true }; // the runner judges them as the planner's (its block hook writes for owned ones)
+    plannerOn.value = { Ann: true, Ben: true, Cy: true }; // the runner judges them as the planner's (its block hook writes for owned ones)
     const blocked = (who: string) => (planner.value.blocked as Record<string, { why: string; until: number; level?: number; set?: string } | undefined>)[`kill:green_slime@${who}`];
 
     // Ben: as forecast
@@ -45,5 +46,19 @@ await scenario(
     t.ok(!!b && Math.abs(b.until - Date.now() - 24 * 3600_000) < 3600_000, "…for 24 h (or until her set or level changes)");
     t.ok(t.journal("block").some((r) => r.who === "Ann" && r.target === "kill:green_slime"), "a `block` record");
     t.ok(!t.devlog().some((l) => /lost 2 fights in a row|not a safe win/.test(l)) && !queues.value.Ann?.items.some((i) => i.error), "no pause, no strike");
+
+    // Task 052: the brake looks at the floor (0.75) — it blocks only while play is not credibly above it
+    const tally = (won: number, n: number, p: number) => ({ item: "x", fights: n, losses: n - won, pSum: n * p });
+    t.eq([tally(49, 52, 0.99), tally(1, 4, 0.9), tally(2, 6, 0.76), tally(48, 76, 0.76)].map(braking), [false, true, true, true],
+      "won 49 of 52 at 99% no block (Fifth's Cursed Tree of 11-30); 1 of 4, 2 of 6 and 48 of 76 (the Goblin Guard's night) block");
+    // Cy wins the green slime at p 1 and loses 3 of 41 — against the forecast, credibly above the floor: the step runs on
+    t.world.forceFight("Cy", ...Array(20).fill(W), L, ...Array(10).fill(W), L, ...Array(5).fill(W), L, W, W, W);
+    items("Cy", 38).forEach((it, i) => insertItem("Cy", it, i));
+    runQueue("Cy");
+    await t.run({ until: () => !queues.value.Cy?.items.length || !!queues.value.Cy.items[0].error });
+    t.eq(t.calls("fight", "Cy").length, 41, "Cy: 41 fights, 3 lost — the step ran to its end");
+    t.ok(!blocked("Cy") && !t.journal("block").some((r) => r.who === "Cy"), "…and nothing is blocked: 3 losses in 41 are far above the floor");
+    const miss = t.journal("miss").filter((r) => r.who === "Cy");
+    t.ok(miss.length === 1 && miss[0].fights === 38 && miss[0].losses === 3 && miss[0].why === "forecast 100%, won 35 of 38", `one \`miss\` record for the item, with the tally: ${JSON.stringify(miss)}`);
   },
 );

@@ -578,8 +578,9 @@ export function gateP(ch: Character, m: Monster): number {
   const ev = simulate(f, m);
   return ev.win && !ev.timedOut ? winRate(f, m) : 0;
 }
-/** One item's fights against its monster, for the brake: the fights, the losses and the forecast's p summed. */
-export interface FightTally { item: string; fights: number; losses: number; pSum: number }
+/** One item's fights against its monster, for the brake: the fights, the losses and the forecast's p summed; `missed` once
+ *  its `miss` record is written (task 052). */
+export interface FightTally { item: string; fights: number; losses: number; pSum: number; missed?: boolean }
 /** P(X ≥ k) for X ~ Binomial(n, q): the chance of k or more losses in n fights at a loss rate q. */
 export function lossTail(n: number, k: number, q: number): number {
   if (k <= 0) return 1;
@@ -589,13 +590,18 @@ export function lossTail(n: number, k: number, q: number): number {
   for (let i = 0; i < k; i++) { below += term; term *= ((n - i) / (i + 1)) * (q / (1 - q)); }
   return Math.max(0, 1 - below);
 }
-/** Task 025, settled point 2: the brake is play against the forecast — at least BRAKE_LOSSES losses, and that many or more
- *  in that many fights had a chance below BRAKE_TAIL at the forecast's p (its mean over the fights). */
+/** Task 025, settled point 2: play against the forecast — at least BRAKE_LOSSES losses, and that many or more in that many
+ *  fights had a chance below BRAKE_TAIL at the forecast's p (its mean over the fights). */
 export const BRAKE_LOSSES = 3;
 export const BRAKE_TAIL = 0.05;
-export function braking(t: FightTally): boolean {
-  return t.losses >= BRAKE_LOSSES && lossTail(t.fights, t.losses, 1 - t.pSum / Math.max(1, t.fights)) < BRAKE_TAIL;
-}
+export const missesForecast = (t: FightTally): boolean =>
+  t.losses >= BRAKE_LOSSES && lossTail(t.fights, t.losses, 1 - t.pSum / Math.max(1, t.fights)) < BRAKE_TAIL;
+/** Task 052: play credibly above the floor — `losses` or fewer in `fights` had a chance below BRAKE_TAIL at the floor's loss
+ *  rate (1 − minWin): 49 of 52 is (0.04%), 1 of 4, 2 of 6 and 48 of 76 are not. */
+export const aboveFloor = (fights: number, losses: number, floor = minWin): boolean =>
+  1 - lossTail(fights, losses + 1, 1 - floor) < BRAKE_TAIL;
+/** The brake: play against the forecast and not credibly above the floor (task 052; Alex, 11-23: do not over-insure). */
+export const braking = (t: FightTally): boolean => missesForecast(t) && !aboveFloor(t.fights, t.losses);
 /** The brake's why: forecast and observed, e.g. "forecast 82%, won 3 of 9". */
 export const brakeWhy = (t: FightTally): string => `forecast ${Math.round((100 * t.pSum) / Math.max(1, t.fights))}%, won ${t.fights - t.losses} of ${t.fights}`;
 
@@ -677,6 +683,11 @@ export async function fightRound(
   if (!won && braking(T)) {
     blockFight(name, ch, m.code, brakeWhy(T));
     return "brake";
+  }
+  // task 052: against the forecast but above the floor — the step goes on; one record an item keeps the miss in sight
+  if (!won && !T.missed && missesForecast(T)) {
+    T.missed = true;
+    journal("miss", { who: name, monster: m.code, item: T.item, fights: T.fights, losses: T.losses, why: brakeWhy(T), floor: minWin });
   }
   return won ? "won" : "lost";
 }

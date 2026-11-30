@@ -6,17 +6,20 @@
 //   C. the Gemstone Merchant not up (its last visit 20 h ago, every 30.2 h), the gold banked, a listed piece short of obsidian →
 //      nobody hunts the Imp, the card says "buy: Gemstone Merchant (event), not up, last came …, every 30.2 h"; the bank's gold
 //      at its floor and an income of 100 an hour → hunted;
-//   D. raw chicken and gudgeon the bank's only raw, noCookAhead naming their foods → the kitchen's ask asks for Cooked Trout.
+//   D. raw chicken and gudgeon the bank's only raw, noCookAhead naming their foods → the kitchen's ask asks for Cooked Trout;
+//   E. task 052 (049's decision 3): the bank's only raw is gudgeon (no cooked food) → a fighter's road names no Cooked Gudgeon
+//      while a food off noCookAhead can be had: 200 Cooked Trout in the bank, or trout a worker fishes now (on 79644a3: Cooked
+//      Gudgeon ×1500 for a road both times, Third's 1,080 of 11-30 08:38); every food on the list → Cooked Gudgeon, as before.
 // The A part (a craft fits what it makes) is the scenarios craft-fits-products and craft-full-twice.
-// On 763d580 B, C and D fail. node --import tsx scripts/check-cheese.mts
+// On 763d580 B, C and D fail; on 79644a3 E. node --import tsx scripts/check-cheese.mts
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
-import { loadCatalog } from "../src/catalog";
+import { catalog, loadCatalog } from "../src/catalog";
 import { loadAtlas } from "../src/catalog/atlas";
 import { rank } from "../src/plan/planner/decide";
 import { eventOf } from "../src/plan/planner/events";
 import { needsOf } from "../src/plan/planner/needs";
-import { fedNeed } from "../src/plan/planner/consumables";
+import { consumableNeeds, fedNeed } from "../src/plan/planner/consumables";
 import { setStageNeeds, setStageText, stageTick } from "../src/state/stage";
 import type { Step, World } from "../src/plan/planner/types";
 setDataReader(async (name) => JSON.parse(await readFile(`public/data/${name}.json`, "utf8")));
@@ -75,6 +78,18 @@ const cases: [string, boolean, string][] = [];
   cases.push(["D. raw chicken and gudgeon the bank's only raw, noCookAhead naming their foods → the kitchen's ask asks for Cooked Trout",
     n?.code === "cooked_trout" && n.units > 0,
     n ? `ask: ${n.code ?? "none"} ×${n.units} — ${n.why}` : "no ask"]);
+}
+
+// ── E. a road's food honours noCookAhead while a food off the list can be had ──
+{
+  const FOODS = [...catalog().items.values()].filter((i) => i.type === "consumable" && i.subtype === "food").map((i) => i.code);
+  const bank = (o: Record<string, number>) => ({ ...only({}), ...Object.fromEntries(FOODS.map((c) => [c, 0])), ...o });
+  const road = (b: Record<string, number>, list: string[]) => consumableNeeds(worldOf({ bank: bank(b), noCookAhead: list }), "Third").filter((n) => n.food && n.work.includes("road")).map((n) => `${n.code} ×${Math.round(n.demand)}`);
+  const NCA = ["cooked_chicken", "cooked_gudgeon"];
+  const cooked = road({ gudgeon: 1500, cooked_trout: 200 }, NCA), fished = road({ gudgeon: 1500 }, NCA), none = road({ gudgeon: 1500 }, FOODS);
+  cases.push(["E. gudgeon the bank's only raw: with 200 Cooked Trout banked, or trout a worker fishes now → no road names Cooked Gudgeon; every food listed → it does",
+    !cooked.some((x) => x.startsWith("cooked_gudgeon")) && !fished.some((x) => x.startsWith("cooked_gudgeon")) && none.some((x) => x.startsWith("cooked_gudgeon")),
+    `trout cooked in the bank: ${cooked.join(", ") || "no road food"}; trout to fish: ${fished.join(", ") || "no road food"}; every food listed: ${none.join(", ") || "no road food"}`]);
 }
 
 let bad = 0;

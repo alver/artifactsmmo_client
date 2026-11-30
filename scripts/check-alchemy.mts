@@ -16,7 +16,8 @@
 //      task 045: alchemy-none-045.json — 044's but for a craft's walks once a bagful (the trout's 1080 cooked in 1.7 h, not 1.5);
 //      task 048: alchemy-none-048.json — 046's but for the fighters' obsidian hunt's why, which names the Conjurer Cloak (gear.ts (f), its horns in that bank) beside the helmet; task 046: alchemy-none-046.json — Second and Third take a tool first (the Gold Axe, the Gold Pickaxe's topaz), and with
 //      no stages First and Fifth the Obsidian Helmet's obsidian (COIN_FLOOR 5 alone moves them: its coins are in the bank)
-//      and the obsidian chain's hours;
+//      and the obsidian chain's hours; task 052: alchemy-none-052.json — 048's but for Second, whose step is the tidy (the
+//      fighters' margin outdates its level-20 weapons; this case keeps the fixture's bank slots, the others a roomy bank);
 //   6. A: Second is a worker (weaponcrafting and woodcutting; Fourth mining only); under the stage's weaponcrafting (31) with a
 //      batch in the bank its step is the worker's batch — rule `train`, no `bank` flag (it may source), as before 039b.
 // On 09d425d cases 1, 2, 3, 5 (its Second a fighter) and 6 fail. npm run check -- check-alchemy
@@ -39,7 +40,7 @@ const fx = (JSON.parse(await readFile("scripts/fixtures/world-2026-11-28-1404.js
 const ALL = ["First", "Second", "Third", "Fourth", "Fifth"];
 const NAMED: World["stages"] = fx.stages!.map((s, i) => ({ ...s, gathering: { ...s.gathering, alchemy: [40, 40, 45][i] ?? 50 } }));
 const worldOf = (o: { bank?: Record<string, number>; stages?: World["stages"] | null; patch?: Record<string, Partial<Character>>; blocked?: World["blocked"] } = {}): World => ({
-  ...fx, current: {}, costs: {}, bags: undefined, market: undefined, blocked: o.blocked ?? {}, stages: o.stages === null ? undefined : o.stages ?? NAMED,
+  ...fx, current: {}, costs: {}, bags: undefined, bankSlots: undefined, market: undefined, blocked: o.blocked ?? {}, stages: o.stages === null ? undefined : o.stages ?? NAMED,
   bank: [...fx.bank.filter((b) => !(o.bank && b.code in o.bank)), ...Object.entries(o.bank ?? {}).filter(([, q]) => q > 0).map(([code, quantity]) => ({ code, quantity }))],
   characters: fx.characters.map((c) => ({ ...c, bag_slot: "satchel", ...o.patch?.[c.name] }) as Character), // task 044: a bag each (the bag need is check-wears')
   config: { ...DEFAULTS, ...fx.config, on: Object.fromEntries(ALL.map((n) => [n, true])), roles: DEFAULTS.roles } as World["config"],
@@ -111,9 +112,9 @@ const said = (ss: Step[]): string => ss.map((s) => `${s.reason?.rule} ${s.target
 
 // ── 5. a World with no stage, or a stage that names no alchemy: 09d425d's decisions ──
 {
-  const rec = JSON.parse(await readFile("scripts/fixtures/alchemy-none-048.json", "utf8")) as { w: string; name: string; key: string; rule?: string; why: string }[];
+  const rec = JSON.parse(await readFile("scripts/fixtures/alchemy-none-052.json", "utf8")) as { w: string; name: string; key: string; rule?: string; why: string }[];
   const diff = rec.filter((x) => {
-    const s = decide(x.name, worldOf({ stages: x.w === "no stages" ? null : fx.stages }));
+    const s = decide(x.name, { ...worldOf({ stages: x.w === "no stages" ? null : fx.stages }), bankSlots: fx.bankSlots }); // the record's bank as it was
     return s.key !== x.key || s.why !== x.why || s.reason?.rule !== x.rule;
   });
   cases.push(["5. no stages, and stages that name no alchemy → the five decisions of 09d425d (Second a worker there too)", rec.length === 10 && !diff.length,

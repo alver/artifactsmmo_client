@@ -259,11 +259,11 @@ function making(world: World, name: string, code: string, qty: number): { G: num
 }
 /** The food a need may ask for: the cheapest a HP by its chain (one unit at least eaten a fight); task 027g (B.4): with
  *  FOOD_FISHING off, one the bank's raw food feeds. */
-function foodFor(ch: Character, world: World, lost: number, name: string): { code: string; hp: number; n: number } | undefined {
+function foodFor(ch: Character, world: World, lost: number, name: string, skip: (code: string) => boolean = () => false): { code: string; hp: number; n: number } | undefined {
   let best: { code: string; hp: number; n: number; s: number } | undefined;
   const mats = parentMats(world, name), fish = fishing(world);
   for (const f of foodCands(ch)) {
-    if (item(f.code)?.craft?.items.some((g) => mats.has(g.code))) continue; // never from an open parent's own material
+    if (skip(f.code) || item(f.code)?.craft?.items.some((g) => mats.has(g.code))) continue; // never from an open parent's own material
     if (!fish && feedable(f.code, world, name) < 1) continue;
     const n = Math.floor(lost / f.hp);
     const s = chainSec(world, ch.name, f.code) / f.hp;
@@ -415,10 +415,19 @@ export function consumableNeeds(world: World, name = ""): ConsNeed[] {
       const q = (code: string): number => Math.max(1, item(code)?.craft?.quantity ?? 1);
       const makes = (code: string): number => Math.max(0, feedable(code, world, name) * q(code) - (rawTaken.get(code) ?? 0));
       // task 031 (B.4): with the kitchen, a food the kitchen can make at its levels (a cook that is on, at the recipe's level)
-      const raw = foodCands(ch).filter((x) => makes(x.code) >= 1 && (!kitchenOn(world) || cookable(world, x.code)));
-      const fed: World = raw.length ? { ...world, bank: [...world.bank, ...raw.map((x) => ({ code: x.code, quantity: makes(x.code) }))] } : world;
-      const p1 = raw.length ? pickMonster(ch, fed, new Set()) : undefined, b1 = p1 && fightRec(ch, fed, p1.monster);
-      const f = b1 && foodFor(ch, world, lostOf(b1.forecast), name);
+      const cooks = (code: string): boolean => makes(code) >= 1 && (!kitchenOn(world) || cookable(world, code));
+      const choose = (skip: (code: string) => boolean) => {
+        const raw = foodCands(ch).filter((x) => !skip(x.code) && cooks(x.code));
+        const fed: World = raw.length ? { ...world, bank: [...world.bank, ...raw.map((x) => ({ code: x.code, quantity: makes(x.code) }))] } : world;
+        const p1 = raw.length ? pickMonster(ch, fed, new Set()) : undefined, b1 = p1 && fightRec(ch, fed, p1.monster);
+        return { fed, p1, b1, f: b1 ? foodFor(ch, world, lostOf(b1.forecast), name, skip) : undefined };
+      };
+      // task 052 (049's decision 3): a food stage.json's noCookAhead names is no road's food while one off that list can be had —
+      // cooked in the bank, its raw banked, or a source a worker reaches now (judgeFed's rule); with none, as before
+      const listed = (code: string): boolean => !!world.noCookAhead?.includes(code);
+      let c = choose(() => false);
+      if (c.f && listed(c.f.code) && foodCands(ch).some((x) => !listed(x.code) && x.hp <= lostOf(base.forecast) && (available(x.code, world, name) >= 1 || cooks(x.code) || workerGets(world, x.code)))) c = choose(listed);
+      const { fed, p1, b1, f } = c;
       if (p1 && b1 && f && makes(f.code) >= 1) {
         const make = makes(f.code), kills = make / f.n;
         // per level the better of the pick it makes and the pool's own pace without that food (the potions' way, (a) above)
@@ -885,16 +894,6 @@ function judgeFed(world: World): Fed | undefined {
   // admitted to, a gather a worker has the level for), its cook at the level now; each eaten once a win at least
   const codes = [...new Set(eat.flatMap((x) => [x.code, ...(item(x.code)?.craft?.items ?? []).map((g) => g.code)]))];
   const bare = noStock(world, codes);
-  /** A field action's seconds at the quickest worker that is on and meets its gates (a kill: admitted to it and reaching it). */
-  const workerSec = (w: Work, gates: Gate[], wx: World): number => {
-    let s = Infinity;
-    for (const c of wx.characters) {
-      if (!isOn(c.name, wx) || roleOf(c.name, wx) !== "worker" || !gates.every((g) => g.kind === "win" || met(g, c, wx))) continue;
-      if (w.kind === "kill" && !(admitted(c, wx, w.monster) && nearestSpot(placeOf(c), "monster", w.monster, wx, c.name))) continue;
-      s = Math.min(s, actionSec(w, c, wx));
-    }
-    return s;
-  };
   let best: { code: string; hp: number; s: number } | undefined;
   for (const x of eat) {
     if (x.hp > minLost || !cookable(world, x.code)) continue;
@@ -906,6 +905,21 @@ function judgeFed(world: World): Fed | undefined {
   if (!best) return { ...base, units: 0, demand: 0, hours: 0, why: `${said}: no food a worker gets now` };
   const units = Math.ceil((total - stock) / best.hp - 1e-9);
   return { ...base, code: best.code, hp: best.hp, units, demand: held(best.code) + units, secUnit: best.s, hours: (units * best.s) / 3600, why: `${said}; ${itemName(best.code)} ${Math.round((10 * best.hp) / best.s) / 10} HP a worker-second` };
+}
+/** A field action's seconds at the quickest worker that is on and meets its gates (a kill: admitted to it and reaching it). */
+function workerSec(w: Work, gates: Gate[], wx: World): number {
+  let s = Infinity;
+  for (const c of wx.characters) {
+    if (!isOn(c.name, wx) || roleOf(c.name, wx) !== "worker" || !gates.every((g) => g.kind === "win" || met(g, c, wx))) continue;
+    if (w.kind === "kill" && !(admitted(c, wx, w.monster) && nearestSpot(placeOf(c), "monster", w.monster, wx, c.name))) continue;
+    s = Math.min(s, actionSec(w, c, wx));
+  }
+  return s;
+}
+/** Task 052: whether a worker that is on gets `code` from the field now — its chain at workerSec, with no stock of it or its ingredients. */
+function workerGets(world: World, code: string): boolean {
+  const b = billOf(noStock(world, [code, ...(item(code)?.craft?.items ?? []).map((g) => g.code)]), "", [[code, 1]], new Map(), true, workerSec, false);
+  return !b.out.length && !b.gated.length && Number.isFinite(b.hours);
 }
 /** A.1, A.2: the kitchen's ask as a parent of supply (`cons:<code>:fed`, never bought: market.ts rule 1) — its leaves open the
  *  field (a worker's gather or kill for the raw) and the cook's craft as the raw comes; scored by the fighters' road (the

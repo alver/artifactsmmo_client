@@ -37,7 +37,7 @@ const RAW = new Set(FOODS.flatMap((i) => (i.craft?.items ?? []).map((g) => g.cod
 const FOOD = new Set(FOODS.map((i) => i.code));
 function worldOf(o: { bank?: Record<string, number>; patch?: Record<string, Partial<Character>>; blocked?: World["blocked"]; current?: World["current"]; live?: boolean; off?: string[] } = {}): World {
   return toolsMade({
-    ...fx, current: o.current ?? {}, blocked: o.blocked ?? {}, costs: {}, bags: undefined,
+    ...fx, current: o.current ?? {}, blocked: o.blocked ?? {}, costs: {}, bags: undefined, bankSlots: undefined, // task 052: a roomy bank — the tidy (the fighters' margin outdates level-20 gear) is not what this check tests
     bank: [...fx.bank.filter((b) => o.live || (!FOOD.has(b.code) && !RAW.has(b.code))), ...Object.entries(o.bank ?? {}).map(([code, quantity]) => ({ code, quantity }))],
     characters: fx.characters.map((c) => ({ ...c, bag_slot: "satchel", ...o.patch?.[c.name] }) as Character), // task 044: a bag each (the bag need is check-wears')
     config: { ...DEFAULTS, ...fx.config, on: Object.fromEntries(ALL.map((n) => [n, !o.off?.includes(n)])), roles: ROLES_038 } as World["config"],

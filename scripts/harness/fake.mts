@@ -568,13 +568,17 @@ const ACTIONS: Record<string, (d: Draft, body: never) => Done> = {
   },
   "npc/sell": (d, body: ItemStack) => trade(d, body, "sell_price"),
 
-  // Consumables that heal (food) only. Codes and the reply shape are OpenAPI's.
+  // Consumables that heal (food), and (task 052) the bags of gold and gems. Codes and the reply shape are OpenAPI's.
   use(d, body: ItemStack) {
     const it = item(body.code);
     if (!it) throw new GameError(404, "Item not found.");
     if (it.type !== "consumable") throw new GameError(476, "This item is not a consumable.");
     if (!canEquip(d.ch, it)) throw new GameError(496, "Conditions not met."); // a food's level condition
     take(d.ch, body.code, body.quantity);
+    if (it.subtype === "bag") { // gold into the inventory; gems to the account, which the fake does not keep
+      d.ch.gold += eff(it, "gold") * body.quantity;
+      return { seconds: 3, reason: "use", data: { item: it } };
+    }
     const heal = eff(it, "heal");
     if (!heal) fatal(`use of ${body.code}: only consumables that heal are implemented`);
     d.ch.hp = Math.min(d.ch.max_hp, d.ch.hp + heal * body.quantity); // per unit, up to the maximum [1.4]

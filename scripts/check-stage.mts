@@ -49,7 +49,7 @@ const lx = (JSON.parse(await readFile("scripts/fixtures/world-2026-11-27-1635.js
 const ALL = ["First", "Fifth", "Second", "Third", "Fourth"];
 function worldOf(o: { stages?: Stage[]; market?: World["market"]; current?: World["current"]; patch?: Record<string, Partial<Character>>; blocked?: World["blocked"] } = {}): World {
   return toolsMade({
-    ...lx, current: o.current ?? {}, ...(o.market ? { market: o.market } : {}), ...(o.stages ? { stages: o.stages } : {}),
+    ...lx, current: o.current ?? {}, bankSlots: undefined, ...(o.market ? { market: o.market } : {}), ...(o.stages ? { stages: o.stages } : {}), // task 052: a roomy bank — the tidy (the fighters' margin outdates level-20 gear) is not what this check tests
     blocked: { ...lx.blocked, ...Object.fromEntries(["First", "Fifth"].map((n) => [`src:cyclops_eye@${n}`, { until: lx.now + 864e5, why: "check" }])), ...o.blocked },
     characters: lx.characters.map((c) => ({ ...c, bag_slot: "satchel", ...o.patch?.[c.name] }) as Character), // task 044: a bag each (the bag need is check-wears')
     config: { ...DEFAULTS, ...lx.config, on: { ...DEFAULTS.on, ...lx.config.on }, roles: ROLES_038 } as World["config"],

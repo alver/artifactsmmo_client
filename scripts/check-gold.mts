@@ -128,11 +128,22 @@ const cases: [string, boolean, string][] = [];
 
 // ── 7. C: the tidy below 40 free ──
 {
-  const w19 = worldOf({ bank: { copper_ring: 3 }, free: 19 }), w40 = worldOf({ bank: { copper_ring: 3 }, free: 40 });
+  // task 052: without the level-20 weapons the fighters' margin outdates (case 8), which a tidy would take first
+  const ring = { copper_ring: 3, hunting_bow: 0, shuriken: 0, steel_battleaxe: 0 };
+  const w19 = worldOf({ bank: ring, free: 19 }), w40 = worldOf({ bank: ring, free: 40 });
   const v = tidyVerdicts(w19).find((x) => x.code === "copper_ring");
   const s19 = ALL.map((n) => tidyStep(w19, n)).find(Boolean), s40 = ALL.map((n) => tidyStep(w40, n)).find(Boolean);
   cases.push(["7. an outdated ring with 19 slots free is tidied; with 40 free, no tidy", !!v?.outdated && !!s19 && s19.work.kind === "recycle" && !!s19.work.codes?.copper_ring && !s40,
     `Copper Ring: ${v?.why}; 19 free: ${s19?.key ?? "none"} — ${s19?.why ?? ""}; 40 free: ${s40?.key ?? "none"}`]);
+}
+
+// ── 8. task 052: the tidy's margin counts the fighters (First 36, Fifth 34; the workers 27–29 do not level combat) ──
+{
+  const vs = tidyVerdicts(worldOf()), of = (c: string) => vs.find((x) => x.code === c);
+  const margin = vs.filter((x) => x.level < 25 && x.why.startsWith("the level margin"));
+  cases.push(["8. the level margin is the lowest fighter's: level-20 gear goes (Steel Battleaxe ×18, Shuriken ×10); what a worker wears stays (Battlestaff, Fourth)",
+    !margin.length && !!of("steel_battleaxe")?.outdated && !!of("shuriken")?.outdated && of("battlestaff")?.why === "worn (Fourth)",
+    `kept by the margin below 25: ${margin.map((x) => x.code).join(", ") || "none"}; Steel Battleaxe: ${of("steel_battleaxe")?.why}; Shuriken: ${of("shuriken")?.why}; Battlestaff: ${of("battlestaff")?.why}`]);
 }
 
 let bad = 0;

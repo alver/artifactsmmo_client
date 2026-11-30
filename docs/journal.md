@@ -240,6 +240,22 @@ overworld with 1 HP (as play shows: every loss since 11-19), recover, walk back,
 {"t":"2026-01-15T12:00:20.050Z","run":"x2a1","k":"loss","who":"Ann","monster":"chicken","set":["copper_dagger"],"p":1,"hp":165,"max":165,"turns":6,"item":"pl:ach:made_up_chickens:0@Ann#1:1","fights":1,"losses":1}
 ```
 
+### `miss`: play against the forecast, above the floor (task 052; `src/state/exec.ts fightRound`)
+Once an item, when its losses are against the forecast by the brake's test (at least 3, and that many or more in that many
+fights a chance below 5% at the forecast's mean p) but credibly above the floor (that few or fewer a chance below 5% at the
+floor's loss rate, 1 − `minWin`): the step goes on, nothing is blocked. `who`, `monster`, `item` (the tally key), `fights`,
+`losses`, `why` (the brake's "forecast 99%, won 49 of 52"), `floor`.
+```json
+{"t":"2026-01-15T12:23:46.800Z","run":"myeg","k":"miss","who":"Cy","monster":"green_slime","item":"pl:ach:made_up_slimes:0@Cy#1:1","fights":38,"losses":3,"why":"forecast 100%, won 35 of 38","floor":0.75}
+```
+
+### `bag`: a bag of gold or gems opened (task 052; `src/state/loopkit.ts deposit`)
+Any character's, at the `use` that opens it: one in its bag before a deposit, the bank's taken on a visit to the bank.
+`who`, `code`, `n` (the units used), `gold` or `gems` (the effect × n).
+```json
+{"t":"2026-01-15T12:00:03.050Z","run":"x2a1","k":"bag","who":"Ann","code":"small_bag_of_gold","n":2,"gold":2000}
+```
+
 ### `party`: a boss fought by the party (task 039c; `src/state/queue.ts runParty`)
 One a fight, written by the leader when its `fight` with `participants` answers — so the planning chat reads 039's unread rules
 from play: whether each member rolls the drops, what a member that falls in a won fight gets, the forecast against the turns.
