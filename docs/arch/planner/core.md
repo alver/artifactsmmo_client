@@ -143,7 +143,6 @@ Every switch and default of the planner. `config.ts` is `src/plan/planner/config
 | `KITCHEN` | `config.ts` | `true` | the kitchen roles, rule `cook`, the road's food in `need`, the food tiers |
 | `GEAR_FIRST` | `config.ts` | `"all"` | a worker's `need` / `need-cons` halves; `"pick"`; `"off"`: one tier |
 | `TRAIN_HUNT` | `config.ts` | `false` | `true`: a training's kill is a fighter's (rule `train-kill`) |
-| `FOOD_FISHING` | `config.ts` | `false` | `false`: a food need opens no gather or kill step |
 | `risk.minWin` | `config.ts` | `0.75` | the floor of a fight's rolled win rate (`docs/arch/fight.md`) |
 | `deadline` | `config.ts` | `2027-02-24T00:00:00Z` | the season's end: what fits, where the roads end |
 | `first` | `config.ts` | `[]` | achievements taken first whenever in reach (⭐) |
@@ -163,7 +162,6 @@ Every switch and default of the planner. `config.ts` is `src/plan/planner/config
 | `events` | `config.ts` | `1` | 1: an event is a calendar, the forward model attends it; 0: an event is a wall |
 | `tolls` | `config.ts` | `1` | 1: paid transitions open, coins spent, slivers refused, the roads' gold moves |
 | `sliver` | `types.ts` | `SLIVER` (5) | a kill step its potion stock caps below this is no candidate; 0: off |
-| `foodFishing` | `types.ts` | — | overrides `FOOD_FISHING` |
 | `trainHunt` | `types.ts` | — | overrides `TRAIN_HUNT` |
 | `gearFirst` | `types.ts` | — | overrides `GEAR_FIRST` |
 | `potions` | `types.ts` | — | overrides `POTIONS` |
@@ -172,7 +170,7 @@ Every switch and default of the planner. `config.ts` is `src/plan/planner/config
 | `LEADERS` | `.env` | unset | `off`: no daily leaders' read (`docs/arch/data.md`) |
 
 - The page writes `on` (🧭), `first`, `exclude`, `weight`, `risk` and `market`; no other key is on it.
-- `foodFishing`, `trainHunt`, `gearFirst`, `potions` and `kitchen` are for the roads and the checks only; the roles stay
+- `trainHunt`, `gearFirst`, `potions` and `kitchen` are for the roads and the checks only; the roles stay
   `DEFAULTS.roles`', so a road with the other `kitchen` passes its roles in its patch.
 - `potionK`, `potionStock`, `consumables`, `events`, `tolls` and `sliver` are for the replay's rows only
   (`npm run check -- planner`); the executor's own solves keep `potionK` 1.
@@ -184,8 +182,8 @@ Every switch and default of the planner. `config.ts` is `src/plan/planner/config
   (rule `cook`); the kitchen's fishing and cooking rise to the next food tier in rule `craft-ahead`.
 - `GEAR_FIRST`: `"all"` splits a worker's needs into weapons and armour (`need`) and the rest (`need-cons`); `"pick"`
   puts a fighter's XP pick's consumables in the first half; `"off"` is one tier `need`.
-- `FOOD_FISHING` off: the cook cooks what the bank holds raw (`docs/arch/planner/food.md`); on, a food need's
-  ingredients come from the field.
+- No switch fishes or hunts for food: a food need opens no gather or kill step; the cook cooks what the bank holds raw
+  (`docs/arch/planner/food.md`).
 - `risk.minWin` reaches the executor through `exec.ts setMinWin`; a World without it takes `bis.ts MIN_WIN` (0.75)
   (`reach.ts minWinOf`).
 - `FILLER`: `tasks_coins_fan`, `ecologist`, `the_planet_thanks_you`, `making_a_nether_portal`, `pearl_fisher`.

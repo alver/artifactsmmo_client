@@ -137,10 +137,6 @@ export const GATHER_LOG = 1.05; // 30.6 s against the formula's 30–39 s
 /** Task 014, settled point 3: consumables are made for the next HORIZON chunks of a work, plus MARGIN (a fifth). */
 export const HORIZON = 2;
 export const MARGIN = 1.2;
-/** Task 027g, B.4 (Alex: nothing is fished or hunted for food alone): false — a food need opens no gather or kill step;
- *  the cook cooks what the bank holds raw (the by-products: the trout of the algae step, the hunts' meat). true — today's
- *  chain (a need's ingredients from the field). `config.foodFishing` overrides it for the roads and the checks only. */
-export const FOOD_FISHING = false;
 /** Task 029, A.3 (Alex: the crafts first now): true — a training's src: kill is a fighter's work before its XP pick, whoever
  *  else is admitted and whether or not it gives the fighter XP (the workers are the crafters); false — such a kill follows
  *  task 027g's rule (a worker that is on and admitted hunts it). `config.trainHunt` overrides it for the roads and checks only.

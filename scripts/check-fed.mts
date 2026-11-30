@@ -2,14 +2,11 @@
 // (scripts/fixtures/world-2026-11-28-0946.json, a zero-call service's snapshot: First at combat 35, Fifth at 33, stage 1),
 // every character on, nothing running, no block and no measured cost (the seconds are the model's), the bank's food and raw
 // food out but what a case puts in:
-//   1. First short of food, 120 Cooked Trout (alone on: Fifth's fed pick loses 381 HP, under the rat meat's 400); a worker admitted to the Rat and to no other monster that drops a raw food, nobody
-//      fishing (every fishing level 0) → the kitchen asks for Cooked Rat Meat and that worker's step is the Rat for raw rat meat (rule fed), ahead of
-//      the crafts' training's material; with the bank's food of the live state back, the step is no food's;
 //   2. one stock, 120 Cooked Trout, two fighters → First's step, then Fifth's with First's running, both carry trout, split by
 //      the HP their fights lose a second (within 10 points of the burns' shares);
 //   3. 5 Cooked Trout → the Owlbear's kill is priced with its rest (over 1.3 × its seconds fed with 2,000) and First's XP pick
 //      is a monster that loses less; with 2,000 it is the Owlbear.
-// On 0a38c06 all three fail. node --import tsx scripts/check-fed.mts
+// On 0a38c06 both fail (case 1, the kitchen's ask's field leaf, went with task 061: check-fed-first). node --import tsx scripts/check-fed.mts
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
 import { catalog, monster } from "../src/catalog";
@@ -18,8 +15,7 @@ import { loadAtlas } from "../src/catalog/atlas";
 import { DEFAULTS } from "../src/plan/planner/config";
 import { rank } from "../src/plan/planner/decide";
 import { actionSec } from "../src/plan/planner/cost";
-import { fightRec, admitted } from "../src/plan/planner/reach";
-import { roleOf } from "../src/plan/planner/roles";
+import { fightRec } from "../src/plan/planner/reach";
 import * as C from "../src/plan/planner/consumables";
 import type { Character } from "../src/types/api";
 import type { Step, World } from "../src/plan/planner/types";
@@ -47,28 +43,6 @@ const ch = (w: World, n: string): Character => w.characters.find((c) => c.name =
 const mon = (s: Step | undefined): string | undefined => (s?.work.kind === "kill" ? s.work.monster : undefined);
 const said = (s: Step): string => `${s.reason?.rule} ${s.target}${mon(s) ? ` (${mon(s)})` : ""} ${JSON.stringify(s.withdraw ?? {})}`;
 const cases: [string, boolean, string][] = [];
-
-// ── 1. a worker admitted to the Rat alone: the Rat for raw rat meat, ahead of the training's material ──
-{
-  const workers = ALL.filter((n) => roleOf(n, worldOf()) === "worker");
-  // First alone on: Fifth's fed pick, the Death Knight, loses 381 HP — under the rat meat's 400, it would not eat one
-  // every monster that drops a raw food but the Rat is blocked for the workers; nobody fishes (every fishing level 0)
-  const drops = [...catalog().monsters.values()].filter((m) => m.code !== "rat" && m.drops.some((d) => RAW.has(d.code))).map((m) => m.code);
-  const until = fx.now + 864e5;
-  const blocked = Object.fromEntries(workers.flatMap((n) => drops.map((m) => [`kill:${m}@${n}`, { until, why: "check" }])));
-  const patch = Object.fromEntries(ALL.map((n) => [n, { fishing_level: 0 } as Partial<Character>]));
-  // 120 Cooked Trout: short of First's burn, enough to keep its pick the Owlbear (with none it is the Rat, whose drops come
-  // along with a fighter's pick and are no worker's: 027g)
-  const w = worldOf({ blocked, patch, off: ["Fifth"], bank: { cooked_trout: 120 } });
-  const need = (C as { fedNeed?: (w: World) => { code?: string; units: number; why: string } | undefined }).fedNeed?.(w);
-  const hunter = workers.find((n) => admitted(ch(w, n), w, "rat"));
-  const r = hunter ? rank(hunter, w) : undefined;
-  const train = r?.supply.find((c) => c.train);
-  const wl = worldOf({ blocked, patch, live: true, off: ["Fifth"] }), sl = hunter ? rank(hunter, wl).step : undefined;
-  cases.push(["1. short, a worker admitted to the Rat alone → its step the Rat for raw rat meat, ahead of the training's material",
-    need?.code === "cooked_rat_meat" && !!r && r.step.target === "src:raw_rat_meat" && mon(r.step) === "rat" && r.step.reason?.rule === "fed" && !!train && !!sl && sl.reason?.rule !== "fed",
-    `the kitchen: ${need ? `${need.why}; ${need.code} ×${need.units}` : "no such thing"}; ${hunter ?? "no worker admitted"}: ${r ? said(r.step) : "—"}; the training's leaf ${train?.target.key ?? "none"}; with the live bank: ${sl ? said(sl) : "—"}`]);
-}
 
 // ── 2. one stock, two fighters: each step's food by its burn ──
 {

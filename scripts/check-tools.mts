@@ -15,8 +15,8 @@
 //      Fourth at combat 27 and mining 37 (no character-level gate), the weaponcrafter's next step crafts it (rule `tool`), and
 //      the holder's next mining step wears it; 8. the same at weaponcrafting 25 → the steel one (the gold one's G holds the
 //      level road); 9. on the live World of 21:07 UTC on 11-28 (scripts/fixtures/world-2026-11-28-2107.json): Second crafts
-//      the Gold Pickaxe, Third buys the Steel Fishing Rod's crystals before the fighters' food (rule `tool` before `fed`; task 055:
-//      the bank's cooked food over the fighters' burn, the stage's pieces taken as made), and
+//      the Gold Pickaxe, Third buys the Steel Fishing Rod's crystals before the stage's pieces (rule `tool` before `fed`; the
+//      bank's cooked food over the fighters' burn, the stage's pieces taken as made), and
 //      with a fighter's step resting on raw rat meat Third cooks first (`cook`); 10. 80 coins, 2 Astralyte Crystals asked → the
 //      purchase is planned and no src:tasks_coin step (at 29 too: COIN_FLOOR 5); at 5 coins none is spent.
 //   node --import tsx scripts/check-tools.mts
@@ -187,9 +187,9 @@ const MATS = { steel_bar: 7, pig_skin: 3, spider_leg: 3, astralyte_crystal: 2 };
   const lw: World = { ...live, current: {}, bankSlots: undefined };
   // task 055 (B): the listed pieces the bank feeds are made first (a piece first) — taken as made here: this case is the tool's
   const MADE = Object.fromEntries([...new Set((live.stages ?? []).flatMap((x) => x.pieces ?? []))].map((c) => [`gear:${c}@Third`, { until: live.now + 864e5, why: "check" }])); // task 052: a roomy bank — the tidy (the fighters' margin outdates level-20 gear) is not what this check tests
-  const sec = rank("Second", lw).step, thr = rank("Third", { ...lw, bank: fedBank(lw.bank), blocked: MADE }), fedC = [...thr.objectives, ...thr.levels, ...thr.supply].filter((c) => c.fed || c.staged);
+  const sec = rank("Second", lw).step, thr = rank("Third", { ...lw, bank: fedBank(lw.bank), blocked: MADE }), fedC = [...thr.objectives, ...thr.levels, ...thr.supply].filter((c) => c.staged);
   cases.push(["9. the live World: Second's next step crafts the Gold Pickaxe the bank covers (rule tool)", sec.target === "gear:gold_pickaxe" && sec.reason?.rule === "tool", `Second: ${said(sec)}`]);
-  cases.push(["…Third takes the Steel Fishing Rod's crystals before the fighters' food (rule tool before fed)", thr.step.target === "mat:astralyte_crystal" && thr.step.reason?.rule === "tool" && fedC.length > 0, `Third: ${said(thr.step)}; ${fedC.length} fed candidates (${fedC.slice(0, 2).map((c) => c.target.key).join(", ")})`]);
+  cases.push(["…Third takes the Steel Fishing Rod's crystals before the stage's pieces (rule tool before fed)", thr.step.target === "mat:astralyte_crystal" && thr.step.reason?.rule === "tool" && fedC.length > 0, `Third: ${said(thr.step)}; ${fedC.length} staged candidates (${fedC.slice(0, 2).map((c) => c.target.key).join(", ")})`]);
   // a fighter's step at the Owlbear that rests, the bank's cooked food gone and raw rat meat in it (the trout is a fishing
   // objective's own material: never cooked) → the cook step first (check-kitchen's 3b)
   const FOOD = (code: string): boolean => item(code)?.type === "consumable" && (item(code)?.effects ?? []).some((e) => e.code === "heal");

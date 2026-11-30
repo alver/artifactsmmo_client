@@ -79,3 +79,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | 058 | The digest: a day of the journal in one small file and days.md under logs/digest/, written hourly by a scheduled task | 2026-11-30 | no |
 | 059 | The planning notes: `docs/rework.md` archived; `docs/state.md`, `decisions.md`, `parked.md` and this file; `check-docs` holds a row a report | 2026-11-30 | no |
 | 060 | The food table (read-only): HP a worker-second food by food, the fleet brings 63% of the burn, what fishing 30/40 buys, the board's food; three proposals | 2026-11-30 | no |
+| 061 | No hunt for food: rule 5 and the kitchen's field ask gone, `FOOD_FISHING` gone; fishing is Third's lane alone, its lanes take a turn each by the chunk | 2026-11-30 | yes |

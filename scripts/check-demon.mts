@@ -7,8 +7,8 @@
 //   A3. the cloak waits for the horns: no candidate serves it; with 8 horns in the bank its other materials are candidates;
 //   B1. one drop, two workers (the Imp's obsidian, the bank's pieces out: Second about 96 s a win, Fourth about 200 s) → Second hunts, Fourth does
 //       not; Fourth's lanes at the stage's levels → it may; Second's kill step of N kills runs N × its own seconds a win;
-//   B2. the cooking holder (Third, fishing 23 of the stage's 40), the kitchen asking for raw, a drop it is admitted to → no
-//       kill candidate, its step the fishing lane;
+//   B2. the cooking holder (Third, fishing 23 of the stage's 40), no food in the bank, a drop it is admitted to → no kill
+//       candidate; in its fishing's turn (task 061: a turn each by the chunk) its step the fishing lane;
 //   C1. the cooked stock under the fighters' burn, raw beef, shrimp and chicken in the bank, First's fight step running with a
 //       full take → Third's step the cook, the most healing (beef or shrimp);
 //   C2. a worker's fight step (the Imp's obsidian): the cooked stock under the burn → sent with no food; over it → with its share.
@@ -23,6 +23,7 @@ import { eventMembers, eventOf, spawnOf } from "../src/plan/planner/events";
 import { needsOf } from "../src/plan/planner/needs";
 import { roleOf } from "../src/plan/planner/roles";
 import { pickSource } from "../src/plan/planner/pick";
+import { CHUNK_SEC } from "../src/plan/planner/config";
 import type { Character } from "../src/types/api";
 import type { Step, World } from "../src/plan/planner/types";
 setDataReader(async (name) => JSON.parse(await readFile(`public/data/${name}.json`, "utf8")));
@@ -99,12 +100,14 @@ const WALL44 = { greater_dreadful_staff: 1, conjurer_skirt: 1 };
 
 // ── B2. the cooking holder does not hunt ──
 {
-  const w = worldOf({ noFood: true, noRaw: true });
-  const r = rank("Third", w), s = r.step;
-  const kills = r.supply.filter((c) => c.step.work.kind === "kill").map((c) => c.target.key);
-  const fishing = s.work.kind === "gather" && resource(s.work.resource)?.skill === "fishing";
-  cases.push(["B2. the cooking holder, fishing under the stage's, the kitchen asking raw → no kill, its step the fishing lane",
-    !kills.length && fishing && (s.reason?.rule === "fed" || s.reason?.rule === "cook"), `Third: ${said(s)}; its kill candidates: ${kills.join(", ") || "none"}; ${s.why.slice(0, 200)}`]);
+  // task 061 (B): its lanes take a turn each by the chunk — three clocks a chunk apart, one of them its fishing's turn
+  const w = worldOf({ noFood: true, noRaw: true }), slot = Math.floor(w.now / (CHUNK_SEC * 1000));
+  const rs = [0, 1, 2].map((k) => rank("Third", { ...w, now: (slot + k) * CHUNK_SEC * 1000 + 60_000 }));
+  const kills = rs.flatMap((r) => r.supply.filter((c) => c.step.work.kind === "kill").map((c) => c.target.key));
+  const isFish = (x: Step): boolean => x.work.kind === "gather" && resource(x.work.resource)?.skill === "fishing";
+  const s = rs.map((r) => r.step).find(isFish) ?? rs[0].step;
+  cases.push(["B2. the cooking holder, fishing under the stage's, no food in the bank → no kill; in its fishing's turn its step the fishing lane",
+    !kills.length && isFish(s) && s.reason?.rule === "fed", `Third: ${rs.map((r) => said(r.step)).join(" | ")}; its kill candidates: ${kills.join(", ") || "none"}; ${s.why.slice(0, 200)}`]);
 }
 
 // ── C1. the cook runs ahead ──

@@ -59,7 +59,7 @@
 - Switches set in the World's config: `potions: true` (and `kitchen: false` for the roles before the kitchen) in
   `check-gear-first`, `check-kitchen`, `check-level`, `check-roles`, `check-seconds`, `check-planner` and the scenarios
   `consumables-no-field-brew`, `consumables-supply-chain`, `kill-sliver`; `trainHunt: true` in `check-fighters` and
-  `check-train`; `foodFishing` in `check-seconds`.
+  `check-train`.
 - A stage `potions` list that keeps none (`potions: []`), where a case must not lean on the party's potions in a fight
   alone: `check-bought`, `check-carries`, `check-fighters`, `check-gear-first`, `check-market`, `check-seconds`.
 - Pinned roles: `ROLES_038` (Second a worker with weaponcrafting and woodcutting) in `check-boss`, `check-bought`,
@@ -93,9 +93,8 @@
   wears it; `potions` is read, a code that is no potion left out and named.
 - `check-cheese` — on `world-2026-11-29-0934.json` with `World.merchants` as the runtime builds it: with `mat:cheese`
   blocked the cook takes its next food; the Gemstone Merchant not up and the gold banked, nobody hunts the Imp and the
-  Stage card says when it last came and its gap, the gold at its floor with a small income hunts; `noCookAhead` naming
-  the only raw's foods makes the kitchen ask for trout; a road's food need names no `noCookAhead` food while one off the
-  list can be had, and names it when every food is listed.
+  Stage card says when it last came and its gap, the gold at its floor with a small income hunts; a road's food need
+  names no `noCookAhead` food while one off the list can be had, and names it when every food is listed.
 - `check-demon` — on `world-2026-11-29-0934.json`: the portal up and a listed piece short of obsidian, the admitted go
   (a fighter at 0 XP among them), nobody with every listed piece banked; the Stage card names the horns' event, not up,
   and who would go; the cloak waits for its horns; one hunter a drop — the faster worker, the slower only with its lanes
@@ -121,15 +120,14 @@
   shell feed recipes), the fish merchant the golden shrimp, the Nomadic Merchant the golden eggs and a Lost World Map
   for each character without one inside the gold floor — none short of gold, nothing once all hold one;
   `eventorders.ts reactToEvents` gives a character the planner does not own no trip and no plan.
-- `check-fed` — the fighters fight fed (`world-2026-11-28-0946.json`, the bank's food out but what a case puts in): a
-  fighter short of food makes the kitchen ask for Cooked Rat Meat and an admitted worker's step the Rat (rule `fed`),
-  ahead of the training; one trout stock split between two fighters by the HP their fights lose a second; with 5 trout
-  the Owlbear is priced with its rest and the XP pick moves to a monster that loses less, with 2,000 it is the Owlbear.
-- `check-fed-first` — fed first, on `world-2026-11-30-1254.json` (steps in flight) and `world-2026-11-30-1135.json`:
-  under the burn a worker's food step (rule `fed`) goes before a gate's leaf and before a wall's coins (rule `tool`);
-  only as many workers as close the gap, the one that brings the most HP a worker-second first (a tie by name), none
-  when a step in flight closes it; over the burn the order is as it is; a piece the bank feeds is made at its crafter's
-  next decision after `cook` (rule `fed`, "a piece first").
+- `check-fed` — the fighters fight fed (`world-2026-11-28-0946.json`, the bank's food out but what a case puts in): one
+  trout stock split between two fighters by the HP their fights lose a second; with 5 trout the Owlbear is priced with
+  its rest and the XP pick moves to a monster that loses less, with 2,000 it is the Owlbear.
+- `check-fed-first` — no hunt for food, on `world-2026-11-30-1254.json` (steps in flight) and on it with no cooked or
+  raw food in the bank or the bags: no worker has a kill or a gather for the fighters' food; Second's and Fourth's next
+  steps are the gate's leaves, a tool, a piece or their lanes; the cook cooks the banked raw; Third at three clocks a
+  chunk apart takes a turn each of its fishing (rule `fed`, "the fishing lane"), the alchemy and the gearcrafting; no
+  fishing candidate of Second's or Fourth's; the fighters fight on resting.
 - `check-fighters` — a fighter fights for XP (`world-2026-11-27.json`, `world-2026-11-27-1635.json`): a training's kill
   that gives the fighter no XP is a worker's step and the fighter takes its XP pick; no worker admitted: no fighter's
   step for a training's leaf alone; a no-XP task's coins are a worker's candidate, the pick's monster's ride on the
@@ -214,7 +212,7 @@
 - `check-seconds` — the fighter's seconds: a road need's kill within 25% of the pick is the pick, another a worker's
   when one is admitted, the fighter's before its pick when none is (`world-2026-11-21.json`, fighters unarmed); a food a
   better work asks is withdrawn and eaten, a potion under an event's reserve held, banked raw cooked by the cook, no
-  field food with `FOOD_FISHING` off, resting where faster and said (`world-2026-11-25.json`); the take carries the
+  field food, resting where faster and said (`world-2026-11-25.json`); the take carries the
   orc's Health Potion and the Sandwarden's set is solved with the worn Novice Guide (`inv3-orc.json`,
   `inv3-sandwarden.json`).
 - `check-shield` — on `world-2026-11-30-1135.json`: a wall's set saves the most hours after its G, an event's drop
@@ -250,7 +248,7 @@
   `world-2026-11-28-2107.json`): the tool that saves the most after its cost, crafted by the weaponcrafter (rule
   `tool`); none dearer than it saves, none for a fighter, one copy a lane; the holder's next gather wears it; a worker
   hunts its tool's materials where admitted; a tool ranks by its payback; no character-level gate; a craft level road in
-  G; on the live World the weaponcrafter crafts, a worker buys crystals before the fighters' food, the cook first for a
+  G; on the live World the weaponcrafter crafts, a worker buys crystals before the stage's pieces, the cook first for a
   resting fighter; coins above `COIN_FLOOR` buy, none at the floor.
 - `check-train` — the crafts' training (`world-2026-11-25.json`): a craft under its target makes its training's leaves a
   worker's first-tier needs, none at the target; a training's kill is the fighter's with `trainHunt` on, a worker's off,

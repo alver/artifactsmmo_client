@@ -326,7 +326,7 @@ export interface Parent {
   demand: [string, number][];
   gated?: Gated[];        // task 012: the chain's crafts whose level nobody that may craft them meets (finite roads)
   reserve?: boolean;      // task 014, settled point 7: an event's consumables — served before every other parent
-  noField?: boolean;      // task 027g (B.4): a food need with FOOD_FISHING off — its bill opens no src: leaf (no gather or kill for food alone)
+  noField?: boolean;      // task 027g (B.4), 061: a food need — its bill opens no src: leaf (no gather or kill for food alone)
   waits?: string[];       // task 048 (A.4): a piece whose bill is short of an event's drop — the events it waits for (its other leaves wait too)
   buys?: boolean;         // task 049: a piece or an objective — its materials may be bought from an event's merchant (supplyNeeds)
   copies?: number;        // task 054: a piece's copies — one purchase each inside the market's piece budget (billOf's `buys`)

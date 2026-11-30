@@ -16,8 +16,8 @@
 // less the stock and what is in flight (supply.ts supplyNeeds). The stock is shared from the best-scoring parent down;
 // an event's is a reserve no other bill or fight step takes (reservable).
 // Task 027g (Alex: whoever fights eats): a food is held back for no work and no event (reservable); one the pool holds costs
-// nothing to eat (consPrice: a fight eats where that is faster than resting); with FOOD_FISHING off a food need opens no
-// gather or kill (supply.ts Parent.noField) — the road's is for the raw food the bank holds, the cook's first tier.
+// nothing to eat (consPrice: a fight eats where that is faster than resting); a food need opens no gather or kill (supply.ts
+// Parent.noField; task 061: nothing is fished or hunted for food alone) — the road's is for the raw food the bank holds.
 //
 // The fight step (settled point 4): its consumables are its `withdraw` (fightTake), its kills the chunk or what the
 // reservable stock covers; nothing covered: that set is no candidate, a set that wins without them stays one.
@@ -36,7 +36,7 @@ import { restSeconds } from "../../sim/cost";
 import type { Food } from "../bis";
 import { gearMaterial, healingFoods } from "../consumables";
 import { CRAFT_SEC, fightXp, potionSec } from "../xp";
-import { CHUNK_SEC, FOOD_FISHING, HORIZON, KITCHEN, MARGIN, NEED_RATIO, POTIONS } from "./config";
+import { CHUNK_SEC, HORIZON, KITCHEN, MARGIN, NEED_RATIO, POTIONS } from "./config";
 import { actionSec, killWalk, levelHoursEstimate, levelOf, perOf } from "./cost";
 import { achHours, bundleOf, bundleScore } from "./bundle";
 import { eventDemand, usableSec } from "./events";
@@ -61,8 +61,6 @@ export const STACK = 100;
 const cons = (world: World): boolean => !!(world.config.consumables ?? 1);
 /** Row B: every consumable a fight wants is at hand and free. */
 export const consFree = (world: World): boolean => cons(world) && (world.config.potionK ?? 1) === 0;
-/** Task 027g, B.4: whether a food need may fish or hunt for its ingredients (config.ts FOOD_FISHING; the roads' override). */
-const fishing = (world: World): boolean => world.config.foodFishing ?? FOOD_FISHING;
 /** Task 031, A: whether a potion may be a need (config.ts POTIONS; the roads' override). */
 export const potionsOn = (world: World): boolean => world.config.potions ?? POTIONS;
 /** Task 031, B: whether Third is the kitchen (config.ts KITCHEN; the roads' override). */
@@ -257,14 +255,14 @@ function making(world: World, name: string, code: string, qty: number): { G: num
   const b = billOf(world, name, [[code, qty]]);
   return b.out.length || !Number.isFinite(b.hours) ? undefined : { G: b.hours, gated: b.gated.filter((g) => Number.isFinite(g.hours)) };
 }
-/** The food a need may ask for: the cheapest a HP by its chain (one unit at least eaten a fight); task 027g (B.4): with
- *  FOOD_FISHING off, one the bank's raw food feeds. */
+/** The food a need may ask for: the cheapest a HP by its chain (one unit at least eaten a fight), one the bank's raw food
+ *  feeds (task 027g, B.4; task 061: nothing is fished or hunted for food alone). */
 function foodFor(ch: Character, world: World, lost: number, name: string, skip: (code: string) => boolean = () => false): { code: string; hp: number; n: number } | undefined {
   let best: { code: string; hp: number; n: number; s: number } | undefined;
-  const mats = parentMats(world, name), fish = fishing(world);
+  const mats = parentMats(world, name);
   for (const f of foodCands(ch)) {
     if (skip(f.code) || item(f.code)?.craft?.items.some((g) => mats.has(g.code))) continue; // never from an open parent's own material
-    if (!fish && feedable(f.code, world, name) < 1) continue;
+    if (feedable(f.code, world, name) < 1) continue;
     const n = Math.floor(lost / f.hp);
     const s = chainSec(world, ch.name, f.code) / f.hp;
     if (n >= 1 && Number.isFinite(s) && (!best || s < best.s)) best = { ...f, n, s };
@@ -397,19 +395,11 @@ export function consumableNeeds(world: World, name = ""): ConsNeed[] {
       if (ns.length && h < bestH) { best = ns; bestH = h; }
     }
     out.push(...best);
-    // the food of the road at its pick (the pool's set now): eating it against the pool's healing now
     const base = pick && fightRec(ch, world, pick.monster);
-    if (pick && base && fishing(world)) {
-      const lost = base.forecast.maxHp - base.forecast.hpRemaining, f = foodFor(ch, world, lost, name);
-      if (f) {
-        const wis = setWisdom(ch, base);
-        const secF = freeSec(base, ch, world, pick.monster, f), r1 = road(pick.monster, secF, wis, false);
-        const n = needOf({ ...w, monster: pick.monster }, world, f.code, true, f.n, r1.kills, road(pick.monster, freeSec(base, ch, world, pick.monster, potionPrice(world, ch.name).food?.(lost, base.forecast.maxHp)), wis, false).h, r1.h, secF);
-        if (n) out.push(score(n));
-      }
-    } else if (pick && base) {
-      // task 027g (B.4): FOOD_FISHING off — the need is for the raw food the bank holds: judged at the pick eating it would
-      // make (the World with what the raw makes cooked) against the road at today's pick without that food, so the cook
+    if (pick && base) {
+      // the food of the road (task 027g, B.4; 061: nothing is fished or hunted for food alone) is for the raw food the bank
+      // holds: judged at the pick eating it would make (the World with what the raw makes cooked) against the road at
+      // today's pick without that food, so the cook
       // cooks the raw whatever is cooked already; its demand is what is cooked and what the raw makes (no src: leaf:
       // consParents), the raw going to one fighter's road
       const q = (code: string): number => Math.max(1, item(code)?.craft?.quantity ?? 1);
@@ -521,11 +511,10 @@ export function baseParents(world: World, name: string): Parent[] {
 /** Settled point 3: each need as a parent of supply — its demand (the horizon), its work's score on every link; an
  *  event's is a reserve (supply.ts supplyNeeds serves it first, as a floor comes off before any parent). */
 export function consParents(world: World, name: string): Parent[] {
-  const fish = fishing(world);
   return consumableNeeds(world, name).map((n) => ({
-    key: n.key, label: `${itemName(n.code)} ×${Math.ceil(n.demand)} for ${n.work} (${monsterOf(n.monster)?.name ?? n.monster}, ${n.reserve ? "one spawn" : n.food && !fish ? "the raw in the bank" : `${HORIZON} chunks`})`,
+    key: n.key, label: `${itemName(n.code)} ×${Math.ceil(n.demand)} for ${n.work} (${monsterOf(n.monster)?.name ?? n.monster}, ${n.reserve ? "one spawn" : n.food ? "the raw in the bank" : `${HORIZON} chunks`})`,
     points: n.points, fit: n.fit, any: n.any, hours: n.hours, demand: [[n.code, n.demand]], gated: n.gated, reserve: n.reserve,
-    ...(n.food && !fish ? { noField: true } : {}), // task 027g (B.4): no gather or kill step for food alone
+    ...(n.food ? { noField: true } : {}), // task 027g (B.4), 061: no gather or kill step for food alone
   }));
 }
 
@@ -833,11 +822,10 @@ export function sentSec(world: World, ch: Character, monster: string, r: GearRec
 }
 
 /** A.1: what the kitchen knows — per fighter its burn at its pick over the kitchen's horizon (HORIZON chunks, the demand a
- *  consumables need takes), the food the bank holds for them in HP (cooked, and the raw the kitchen cooks now), and short of
- *  it the food with the most healing a worker-second that the fighters eat and a worker gets now, and how many. */
-/** Task 048 (C): `total` — the burn summed; `cooked` — the HP the bank holds cooked of the foods the fighters eat (`eat`: every
- *  fighter may eat it and a fight of theirs loses that much, the most healing first). */
-export interface Fed { burn: Record<string, number>; total: number; stock: number; cooked: number; eat: Food[]; code?: string; hp?: number; units: number; demand: number; secUnit?: number; hours: number; why: string }
+ *  consumables need takes). Task 048 (C): `total` — the burn summed; `cooked` — the HP the bank holds cooked of the foods the
+ *  fighters eat (`eat`: every fighter may eat it and a fight of theirs loses that much, the most healing first). Task 061: it
+ *  asks for no food from the field — the cook cooks what the bank and the fishing lane bring. */
+export interface Fed { burn: Record<string, number>; total: number; cooked: number; eat: Food[] }
 const fedMemo = new WeakMap<World, Fed | null>();
 let fedding = 0; // task 048: a fedNeed inside another's (a worker's kill priced on a bank without food) is none
 export function fedNeed(world: World): Fed | undefined {
@@ -867,7 +855,7 @@ function judgeFed(world: World): Fed | undefined {
   const eat = foodCands(fighters[0]).filter((x) => fighters.every((c) => foodCands(c).some((y) => y.code === x.code)));
   const fedW: World = { ...world, bank: [...world.bank, ...eat.map((x) => ({ code: x.code, quantity: 1e6 }))] };
   const burn: Record<string, number> = {};
-  let total = 0, minLost = Infinity, maxLost = 0;
+  let total = 0, maxLost = 0;
   for (const f of fighters) {
     const p = pickMonster(f, fedW, new Set()), r = p && fightRec(f, fedW, p.monster);
     if (!p || !r || !admits(r, fedW)) continue;
@@ -875,36 +863,13 @@ function judgeFed(world: World): Fed | undefined {
     if (!(b.sec > 0) || !(b.lost > 0)) continue;
     burn[f.name] = (b.lost * HORIZON * CHUNK_SEC) / b.sec;
     total += burn[f.name];
-    minLost = Math.min(minLost, lostOf(r.forecast));
     maxLost = Math.max(maxLost, lostOf(r.forecast));
   }
   if (!(total > 0)) return undefined;
-  // the HP the bank holds of the foods every fighter eats — the raw counted where the kitchen cooks it now; task 050 (D): not the
-  // raw of a food noCookAhead names (chicken, gudgeon): it is not food to wait for, so the fighters' raw is asked for beside it
-  const q = (code: string): number => Math.max(1, item(code)?.craft?.quantity ?? 1);
-  const held = (code: string): number => available(code, world, "") + (cookable(world, code) && !world.noCookAhead?.includes(code) ? feedable(code, world, "") * q(code) : 0);
-  const stock = eat.reduce((t, x) => t + held(x.code) * x.hp, 0);
   // task 048 (C.2): the cooked part, of the foods a fight of theirs eats (one loses that much), the most healing first
   const eaten = eat.filter((x) => x.hp <= maxLost).sort((a, b) => b.hp - a.hp || (a.code < b.code ? -1 : 1));
   const cooked = eaten.reduce((t, x) => t + Math.max(0, available(x.code, world, "")) * x.hp, 0);
-  const said = `${Object.entries(burn).map(([n, h]) => `${n} ${Math.round(h / 1000)}k`).join(", ")} HP over ${HORIZON * CHUNK_SEC / 3600} h, the bank ${Math.round(stock / 1000)}k`;
-  const base = { burn, total, stock, cooked, eat: eaten };
-  if (stock >= total) return { ...base, units: 0, demand: 0, hours: 0, why: said };
-  // the food with the most healing a worker-second: its chain from the field at a worker's seconds (a kill a worker is
-  // admitted to, a gather a worker has the level for), its cook at the level now; each eaten once a win at least
-  const codes = [...new Set(eat.flatMap((x) => [x.code, ...(item(x.code)?.craft?.items ?? []).map((g) => g.code)]))];
-  const bare = noStock(world, codes);
-  let best: { code: string; hp: number; s: number } | undefined;
-  for (const x of eat) {
-    if (x.hp > minLost || !cookable(world, x.code)) continue;
-    const b = billOf(bare, "", [[x.code, UNITS]], new Map(), true, workerSec, false);
-    if (b.out.length || b.gated.length || !Number.isFinite(b.hours) || !(b.hours > 0)) continue;
-    const s = (b.hours * 3600) / UNITS;
-    if (!best || x.hp / s > best.hp / best.s) best = { code: x.code, hp: x.hp, s };
-  }
-  if (!best) return { ...base, units: 0, demand: 0, hours: 0, why: `${said}: no food a worker gets now` };
-  const units = Math.ceil((total - stock) / best.hp - 1e-9);
-  return { ...base, code: best.code, hp: best.hp, units, demand: held(best.code) + units, secUnit: best.s, hours: (units * best.s) / 3600, why: `${said}; ${itemName(best.code)} ${Math.round((10 * best.hp) / best.s) / 10} HP a worker-second` };
+  return { burn, total, cooked, eat: eaten };
 }
 /** A field action's seconds at the quickest worker that is on and meets its gates (a kill: admitted to it and reaching it). */
 function workerSec(w: Work, gates: Gate[], wx: World): number {
@@ -921,18 +886,6 @@ function workerGets(world: World, code: string): boolean {
   const b = billOf(noStock(world, [code, ...(item(code)?.craft?.items ?? []).map((g) => g.code)]), "", [[code, 1]], new Map(), true, workerSec, false);
   return !b.out.length && !b.gated.length && Number.isFinite(b.hours);
 }
-/** A.1, A.2: the kitchen's ask as a parent of supply (`cons:<code>:fed`, never bought: market.ts rule 1) — its leaves open the
- *  field (a worker's gather or kill for the raw) and the cook's craft as the raw comes; scored by the fighters' road (the
- *  best of their combat bundles) over its making hours. */
-export function fedParents(world: World): Parent[] {
-  const n = fedNeed(world);
-  if (!n?.code || !(n.units > 0)) return [];
-  const calH = calHOf(world);
-  const pts = Math.max(0, ...Object.keys(n.burn).map((f) => bundleOf("combat", f, world)?.behind.reduce((s, x) => s + x.points, 0) ?? 0));
-  const h = Math.max(0.01, n.hours);
-  return [{ key: `cons:${n.code}:fed`, label: `${itemName(n.code)} ×${n.units} more for the fighters (${n.why})`, points: pts, fit: h <= calH ? pts / h : 0, any: pts / h, hours: h, demand: [[n.code, n.demand]] }];
-}
-
 /** Settled point 8: what a step's fights drink and eat in the forward model — its consumables (a kill step's `withdraw`,
  *  an event step's) less MARGIN, never more than the bank holds less the others' reservations. */
 export function consumed(world: World, step: Step): Map<string, number> {

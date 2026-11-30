@@ -1,102 +1,89 @@
-// Task 055: the fighters are fed first — on two zero-call service's Worlds of 11-30, every character on:
-//   W12 (scripts/fixtures/world-2026-11-30-1254.json, the live run eutl at 12:54 UTC): First 42 and Fifth 41 at their XP picks,
-//   Third on the fighters' trout since 12:09 (its 186 in the bank and still its step), the bank's cooked food 193k HP against the
-//   fighters' burn of 314k over 3 h, the kitchen's ask Cooked Trout, gearcrafting 35 waiting on Third at 31, the materials of the
-//   Royal Skeleton Ring banked; Second and Fourth (on the walls' coins there) decide, the others' steps in flight;
-//   W11 (054's World of 11:35, nothing running): the ask Cooked Wolf Meat, Fourth's step the walls' coins by rule `tool`.
-//   1. (A) under the burn a worker takes the food step (rule `fed`, "the fighters' food first: the stock …k HP is under their
-//      burn of 3 h (…k)") before a gate's leaf — W12: Second's trout, not the snake hide gearcrafting 35 waits on;
-//   2. (A) and before a wall's coins — W11, the ring made, Second and Third on the gate's steps: Fourth's wolf meat, not the
-//      coins for the Stormforged Armor (rule `tool`);
-//   3. (A) no more workers than close the gap, the one that brings the most HP a worker-second first — W12 with Fourth fishing as
-//      Second does (a tie: by name): the gap under a step of either and both free, only that one takes the food, whichever
-//      decides; with Fourth's step in flight closing it, Second does not; over a chunk both do;
-//   4. (A) over the burn the order is as it is: W12 Second's gate, W11 Fourth's coins;
-//   5. (B) a piece that can be made now is made at its crafter's next decision after `cook`: Fourth crafts the Royal Skeleton
-//      Ring ×2 (rule `fed`, "a piece first") on W12 under the burn and over it, and on W11.
-// On 9089396 every case fails but 4. node --import tsx scripts/check-fed-first.mts
+// Task 061: no hunt for food — the kitchen cooks what the bank and the fishing lane bring. On 055's World of 11-30 12:54 UTC
+// (scripts/fixtures/world-2026-11-30-1254.json: First 42 and Fifth 41 at their XP picks, the bank's cooked food 193k HP against
+// the fighters' burn of 314k over 3 h, gearcrafting 35 waiting on Third at 31), every character on, Second and Fourth free, the
+// others' steps in flight (W12); and on it with the stock at zero — no cooked food, no raw food in the bank or the bags (W0):
+//   1. no worker takes a kill or a gather for the fighters' food — no such candidate, on W12 and W0, whoever decides;
+//   2. Second's and Fourth's next steps are the gate's leaves, a tool, a piece or their lanes — W12 and W0;
+//   3. the cook still cooks the banked raw — W12, Third free: rule `cook`;
+//   4. Third fishes, and Second does not — W0, Third free, at three clocks a chunk apart: a turn each of its lanes under the
+//      stage's numbers, its fishing to the stage's (rule `fed`, "worker, the fishing lane"), the alchemy, the gearcrafting;
+//      no fishing candidate of Second's or Fourth's, on W12 and W0;
+//   5. the fighters go on with no food — W0: First's and Fifth's steps are their fights (resting).
+// On 766580d cases 1, 2 and 4 fail (055's rule 5: Second fishes trout for the fighters). node --import tsx scripts/check-fed-first.mts
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
-import { loadCatalog } from "../src/catalog";
+import { catalog, item, loadCatalog, resource } from "../src/catalog";
 import { loadAtlas } from "../src/catalog/atlas";
-import { decide } from "../src/plan/planner/decide";
-import { fedNeed } from "../src/plan/planner/consumables";
-import { pickSource } from "../src/plan/planner/pick";
+import { rank } from "../src/plan/planner/decide";
+import type { Candidate } from "../src/plan/planner/decide";
+import { CHUNK_SEC } from "../src/plan/planner/config";
 import type { Step, World } from "../src/plan/planner/types";
-import type { Character } from "../src/types/api";
 setDataReader(async (name) => JSON.parse(await readFile(`public/data/${name}.json`, "utf8")));
 await loadCatalog();
 await loadAtlas();
 
-const ALL = ["First", "Second", "Third", "Fourth", "Fifth"];
-const load = async (f: string): Promise<World> => (JSON.parse(await readFile(`scripts/fixtures/${f}`, "utf8")) as { world: World }).world;
+const ALL = ["First", "Second", "Third", "Fourth", "Fifth"], WORKERS = ["Second", "Third", "Fourth"];
+const w12 = (JSON.parse(await readFile("scripts/fixtures/world-2026-11-30-1254.json", "utf8")) as { world: World }).world;
 const allOn = (w: World): World => ({ ...w, config: { ...w.config, on: Object.fromEntries(ALL.map((n) => [n, true])) } });
-const w12 = await load("world-2026-11-30-1254.json");
 const { Second: _2, Fourth: _4, ...running } = w12.current; // Second and Fourth are free: they decide
-const base = allOn({ ...w12, current: running });
-const w11 = allOn({ ...(await load("world-2026-11-30-1135.json")), current: {} });
-/** `hp` more HP of cooked `code` in the bank. */
-const plus = (w: World, hp: number, code = "cooked_trout", heal = 225): World => ({ ...w, bank: w.bank.map((b) => (b.code === code ? { ...b, quantity: b.quantity + Math.round(hp / heal) } : b)) });
-/** The ring made: none of its ogre skin left in the bank. */
-const ringless = (w: World): World => ({ ...w, bank: w.bank.filter((b) => b.code !== "ogre_skin") });
-/** Decisions in turn, each step in flight for the next. */
-const steps = (w: World, who: string[]): Record<string, Step> => { const cur = { ...w.current }; const out: Record<string, Step> = {}; for (const n of who) cur[n] = out[n] = decide(n, { ...w, current: { ...cur } }); return out; };
+const W12 = allOn({ ...w12, current: running });
+/** A healing food, or what a cooking recipe of one takes. */
+const food = (code: string): boolean => item(code)?.type === "consumable" && (item(code)?.effects ?? []).some((e) => e.code === "heal");
+/** Every healing food and what a cooking recipe of one takes: none of it in W0's bank or bags. */
+const RAW = new Set([...catalog().items.values()].flatMap((it) => (food(it.code) ? [it.code, ...(it.craft?.skill === "cooking" ? it.craft.items.map((g) => g.code) : [])] : [])));
+const W0: World = { ...W12, bank: W12.bank.filter((b) => !RAW.has(b.code)), bags: Object.fromEntries(Object.entries(W12.bags ?? {}).filter(([c]) => !RAW.has(c))) };
+const { Third: _3, ...noThird } = W12.current;
+const free3 = (w: World): World => ({ ...w, current: Object.fromEntries(Object.entries(noThird).filter(([n]) => n !== "Second" && n !== "Fourth")) });
+
 const said = (s: Step): string => `${s.reason?.rule} ${s.target}${s.work.kind === "kill" ? ` (${s.work.monster})` : ""} ×${s.units}`;
-const food = (s: Step, code = "cooked_trout"): boolean => s.reason?.rule === "fed" && /^worker, the fighters' food first: the stock \d+k HP is under their burn of 3 h \(\d+k\)/.test(s.why) && s.parent === `cons:${code}:fed`;
-/** W12's gap: the burn less the bank's food, Third's trout in flight and the bags' trout. */
-const gap = (w: World): number => { const f = fedNeed(w)!; return f.total - f.stock - (186 + (w.bags?.trout ?? 0) + (w.bags?.cooked_trout ?? 0)) * 225; };
-const ring = (x: Step): boolean => x.reason?.rule === "fed" && x.target === "gear:royal_skeleton_ring" && x.units === 2 && x.why.startsWith("worker, a piece first (the bank holds its materials): ");
+const fishing = (s: Step): boolean => s.work.kind === "gather" && resource(s.work.resource)?.skill === "fishing";
+/** A field step for the fighters' food: a kill or a gather under a food's parent, or by the fed rule's food whys. */
+const forFood = (s: Step): boolean => (s.work.kind === "kill" || s.work.kind === "gather")
+  && (food((/^cons:([^:]+):/.exec(s.parent ?? "") ?? [])[1] ?? "") || /^worker, the fighters' (food|raw)/.test(s.why));
+const cands = (n: string, w: World): Candidate[] => { const r = rank(n, w); return [{ step: r.step } as Candidate, ...r.objectives, ...r.levels, ...r.supply]; };
+const decideFree = (n: string, w: World): Step => rank(n, { ...w, current: Object.fromEntries(Object.entries(w.current).filter(([x]) => x !== n)) }).step;
+/** The gate's leaves, a tool, a piece, or its lanes (a level, a batch, a need, today's rule, the fallback). */
+const own = (s: Step): boolean => !forFood(s) && !fishing(s) && (["gate", "tool", "train", "need", "need-cons", "short", "craft-ahead", "today", "fallback"].includes(s.reason?.rule ?? "")
+  || (s.reason?.rule === "fed" && (s.target.startsWith("gear:") || (s.parent ?? "").startsWith("gear:"))));
 const cases: [string, boolean, string][] = [];
 
-// ── 1. A: the food before a gate's leaf ──
+// ── 1. no field step for food, whoever decides ──
 {
-  const s = steps(base, ["Second"]).Second;
-  cases.push(["1. (A) W12 under the burn: Second takes the fighters' trout first (rule `fed`), not the gate's snake hide",
-    food(s) && s.target === "src:trout", `gap ${Math.round(gap(base) / 1000)}k HP; Second ${said(s)} — ${s.why.slice(0, 160)}`]);
+  const bad = [W12, W0].flatMap((w, i) => WORKERS.flatMap((n) => cands(n, { ...w, current: Object.fromEntries(Object.entries(w.current).filter(([x]) => x !== n)) }).filter((c) => forFood(c.step)).map((c) => `${["W12", "W0"][i]} ${n} ${said(c.step)} for ${c.step.parent}`)));
+  cases.push(["1. no worker takes a kill or a gather for the fighters' food (W12, W0; no such candidate)", !bad.length, bad.slice(0, 4).join("; ") || "none"]);
 }
 
-// ── 2. A: the food before a wall's coins ──
-// Second and Third on the gate's steps (as decided over the burn), Fourth decides under it
-const gates11 = ((w) => ({ ...w, current: { Second: decide("Second", plus(w, 300_000, "cooked_wolf_meat", 200)), Third: decide("Third", w) } }))(ringless(w11));
+// ── 2. Second's and Fourth's next steps: the gate's leaves, a tool, a piece or their lanes ──
 {
-  const s = decide("Fourth", gates11), f = fedNeed(gates11)!;
-  cases.push(["2. (A) W11 under the burn, Second and Third on the gate: Fourth's wolf meat first, not the walls' coins (rule `tool`)",
-    gates11.current.Second?.reason?.rule === "gate" && gates11.current.Third?.reason?.rule === "gate" && food(s, "cooked_wolf_meat"),
-    `the burn ${Math.round(f.total / 1000)}k, the bank ${Math.round(f.stock / 1000)}k; Second ${said(gates11.current.Second!)}, Third ${said(gates11.current.Third!)}; Fourth ${said(s)} — ${s.why.slice(0, 140)}`]);
+  const s = [W12, W0].flatMap((w) => ["Second", "Fourth"].map((n) => decideFree(n, w)));
+  cases.push(["2. Second's and Fourth's next steps are the gate's leaves, a tool, a piece or their lanes (W12, W0)", s.every(own),
+    s.map((x, i) => `${["W12", "W0"][i >> 1]} ${x.character} ${said(x)} — ${x.why.slice(0, 90)}`).join(" | ")]);
 }
 
-// ── 3. A: no more workers than close the gap, the most HP a worker-second first ──
+// ── 3. the cook still cooks the banked raw ──
 {
-  // Fourth fishing as Second does; the ring made
-  const w = ringless({ ...base, characters: base.characters.map((c) => (c.name === "Fourth" ? { ...c, fishing_level: 24 } : c)) as Character[] });
-  const sec = (n: string) => { const p = pickSource("trout", w.characters.find((c) => c.name === n)!, w)!; return p.sec * p.per; };
-  const best = sec("Second") < sec("Fourth") - 1e-9 ? "Second" : "Fourth"; // a tie goes by name: Fourth
-  const chunk = Math.min(...["Second", "Fourth"].map((n) => (225 * 5400) / sec(n)));
-  const small = plus(w, gap(w) - 9000); // the gap at 40 trout, under a step of either (191)
-  const fed = (x: Step): boolean => food(x);
-  // both free: only the better one (a tie: by name) takes it, whichever decides
-  const s2 = decide("Second", small), s4 = decide("Fourth", small);
-  // Fourth's half bag of trout in flight (decided over the gap of 58k): Second does not
-  const f4 = decide("Fourth", w), s2b = decide("Second", { ...small, current: { ...small.current, Fourth: f4 } });
-  const both = steps(w, ["Second", "Fourth"]); // over a chunk: both
-  cases.push(["3. (A) W12, two fishers: the gap under a step — only the one that brings the most HP a worker-second takes the food, whichever decides; none more once a step in flight closes it; over a chunk both do",
-    gap(small) > 0 && fed(best === "Second" ? s2 : s4) && !fed(best === "Second" ? s4 : s2) && fed(f4) && f4.units * 225 > gap(small) && !fed(s2b) && fed(both.Second) && fed(both.Fourth) && gap(w) > chunk,
-    `trout ${sec("Second").toFixed(1)} s (Second), ${sec("Fourth").toFixed(1)} s (Fourth); gap ${Math.round(gap(small) / 1000)}k, a chunk ${Math.round(chunk / 1000)}k: Second ${said(s2)}, Fourth ${said(s4)}; Fourth's ${said(f4)} in flight: Second ${said(s2b)} | gap ${Math.round(gap(w) / 1000)}k: Second ${said(both.Second)}, then Fourth ${said(both.Fourth)}`]);
+  const s = decideFree("Third", free3(W12));
+  cases.push(["3. W12, Third free: the cook cooks the banked raw (rule `cook`)", s.reason?.rule === "cook" && s.work.kind === "craft" && food(s.work.code), `Third ${said(s)} — ${s.why.slice(0, 140)}`]);
 }
 
-// ── 4. A: over the burn the order is as it is ──
+// ── 4. Third fishes, and Second does not; Third's lanes share its hours ──
 {
-  const over = plus(base, 300_000), s = steps(over, ["Second"]).Second;
-  const o11 = plus(gates11, 300_000, "cooked_wolf_meat", 200), t = decide("Fourth", o11);
-  cases.push(["4. (A) over the burn: W12 Second's gate first; W11 Fourth's walls' coins (rule `tool`)",
-    gap(over) < 0 && s.reason?.rule === "gate" && t.reason?.rule === "tool" && t.target === "src:tasks_coin", `gap ${Math.round(gap(over) / 1000)}k; Second ${said(s)}; W11: Fourth ${said(t)} — ${t.why.slice(0, 120)}`]);
+  // W0, Third free, at three clocks a chunk apart: a turn each — its fishing, the stage's alchemy, the gearcrafting train step
+  const slot = Math.floor(W0.now / (CHUNK_SEC * 1000));
+  const three = [0, 1, 2].map((k) => decideFree("Third", free3({ ...W0, now: (slot + k) * CHUNK_SEC * 1000 + 60_000 })));
+  const lane = (s: Step): string => (fishing(s) ? "fishing" : s.target.startsWith("lvl:") ? s.target.split(":")[1] : /^train:(.+)$/.exec(s.parent ?? "")?.[1] ?? "other");
+  const f = three.find(fishing);
+  const others = [W12, W0].flatMap((w) => ["Second", "Fourth"].flatMap((n) => cands(n, { ...w, current: Object.fromEntries(Object.entries(w.current).filter(([x]) => x !== n)) }).filter((c) => fishing(c.step)).map((c) => `${n} ${said(c.step)}`)));
+  cases.push(["4. W0, Third free at three clocks a chunk apart: a turn each — it fishes to the stage's (rule `fed`, the fishing lane), the alchemy, the gearcrafting; no fishing candidate of Second's or Fourth's (W12, W0)",
+    !!f && f.reason?.rule === "fed" && f.target.startsWith("lvl:fishing:") && f.why.startsWith("worker, the fishing lane: ") && new Set(three.map(lane)).size === 3 && ["fishing", "alchemy", "gearcrafting"].every((l) => three.some((s) => lane(s) === l)) && !others.length,
+    `Third ${three.map((s) => `${lane(s)}: ${said(s)}`).join(" | ")}; ${f ? f.why.slice(0, 100) : ""}; Second/Fourth fishing: ${others.slice(0, 3).join(", ") || "none"}`]);
 }
 
-// ── 5. B: a piece that can be made now is made ──
+// ── 5. the fighters go on with no food ──
 {
-  const s = steps(base, ["Second", "Fourth"]).Fourth, o = steps(plus(base, 300_000), ["Second", "Fourth"]).Fourth, e = steps(w11, ALL).Fourth;
-  cases.push(["5. (B) Fourth crafts the Royal Skeleton Ring ×2 (rule `fed`, a piece first): W12 under the burn and over it, W11",
-    ring(s) && ring(o) && ring(e), `W12 under: Fourth ${said(s)}; over: ${said(o)}; W11: ${said(e)}`]);
+  const s = ["First", "Fifth"].map((n) => decideFree(n, W0));
+  cases.push(["5. W0: First and Fifth fight on, resting (no food in the bank)", s.every((x) => x.work.kind === "kill" && !Object.keys(x.withdraw ?? {}).some(food)),
+    s.map((x) => `${x.character} ${said(x)} — ${x.why.slice(0, 100)}`).join(" | ")]);
 }
 
 let bad = 0;

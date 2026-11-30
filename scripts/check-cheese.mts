@@ -6,12 +6,11 @@
 //   C. the Gemstone Merchant not up (its last visit 20 h ago, every 30.2 h), the gold banked, a listed piece short of obsidian →
 //      nobody hunts the Imp, the card says "buy: Gemstone Merchant (event), not up, last came …, every 30.2 h"; the bank's gold
 //      at its floor and an income of 100 an hour → hunted;
-//   D. raw chicken and gudgeon the bank's only raw, noCookAhead naming their foods → the kitchen's ask asks for Cooked Trout;
 //   E. task 052 (049's decision 3): the bank's only raw is gudgeon (no cooked food) → a fighter's road names no Cooked Gudgeon
 //      while a food off noCookAhead can be had: 200 Cooked Trout in the bank, or trout a worker fishes now (on 79644a3: Cooked
 //      Gudgeon ×1500 for a road both times, Third's 1,080 of 11-30 08:38); every food on the list → Cooked Gudgeon, as before.
 // The A part (a craft fits what it makes) is the scenarios craft-fits-products and craft-full-twice.
-// On 763d580 B, C and D fail; on 79644a3 E. node --import tsx scripts/check-cheese.mts
+// On 763d580 B and C fail; on 79644a3 E (D, the kitchen's ask, went with task 061). node --import tsx scripts/check-cheese.mts
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
 import { catalog, loadCatalog } from "../src/catalog";
@@ -19,7 +18,7 @@ import { loadAtlas } from "../src/catalog/atlas";
 import { rank } from "../src/plan/planner/decide";
 import { eventOf } from "../src/plan/planner/events";
 import { needsOf } from "../src/plan/planner/needs";
-import { consumableNeeds, fedNeed } from "../src/plan/planner/consumables";
+import { consumableNeeds } from "../src/plan/planner/consumables";
 import { setStageNeeds, setStageText, stageTick } from "../src/state/stage";
 import type { Step, World } from "../src/plan/planner/types";
 setDataReader(async (name) => JSON.parse(await readFile(`public/data/${name}.json`, "utf8")));
@@ -69,15 +68,6 @@ const cases: [string, boolean, string][] = [];
     !!eventOf("gemstone_merchant") && !h.length && short.length > 0 && short.every((s) => s.buy && !s.buy.up && s.buy.buyH === 0)
       && card.length > 0 && card.every((c) => c.includes(`buy: Gemstone Merchant (event), not up, last came ${when} UTC, every 30.2 h`)) && hp.length > 0,
     `hunts: ${h.join(", ") || "none"}; card: ${card.join(" | ").slice(0, 400)}; poor: ${hp[0] ?? "nobody"}`]);
-}
-
-// ── D. the kitchen's ask: chicken and gudgeon in noCookAhead are no food to wait for → trout asked ──
-{
-  const w = worldOf({ bank: only({ raw_chicken: 2936, gudgeon: 2193 }), noCookAhead: ["cooked_chicken", "cooked_gudgeon"] });
-  const n = fedNeed(w);
-  cases.push(["D. raw chicken and gudgeon the bank's only raw, noCookAhead naming their foods → the kitchen's ask asks for Cooked Trout",
-    n?.code === "cooked_trout" && n.units > 0,
-    n ? `ask: ${n.code ?? "none"} ×${n.units} — ${n.why}` : "no ask"]);
 }
 
 // ── E. a road's food honours noCookAhead while a food off the list can be had ──

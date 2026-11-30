@@ -9,9 +9,10 @@
 //      (36), and holds it with the stage's gearcrafting at 34;
 //   4. (A) the card and the order: the shield asked by First and Fifth, waiting on gearcrafting 35 and on the Gemstone Merchant for
 //      its obsidian (a purchase a copy inside the piece budget); the merchant's order holds the shields' and the axes' obsidian;
-//   5. (B) the gating craft is the piece's need: Second hunts the training's material and Third trains gearcrafting, both by rule
-//      `gate`, their why naming the shield; the fighters keep their XP picks — task 055: with the bank's cooked food over the
-//      fighters' burn; on the road's World (under it) the kitchen's stock rule stays first (Third cooks) and Second's food is first;
+//   5. (B) the gating craft is the piece's need: Second hunts the training's material and Third trains gearcrafting (in its
+//      gearcrafting's turn: task 061, its lanes take a turn each by the chunk), both by rule `gate`, their why naming the
+//      shield; the fighters keep their XP picks — with the bank's cooked food over the fighters' burn; on the road's World
+//      (under it) the kitchen's stock rule stays first (Third cooks) and Second's step is the gate (task 061: no food first);
 //   6. (B) a stage whose gearcrafting stops below the pieces' level gates nothing: no rule `gate`.
 // On de0767e cases 1–5 fail. node --import tsx scripts/check-shield.mts
 import { readFile } from "node:fs/promises";
@@ -25,6 +26,7 @@ import { baseParents } from "../src/plan/planner/consumables";
 import { npcBuys } from "../src/plan/planner/supply";
 import { materialCal } from "../src/plan/planner/events";
 import { bankPlus } from "../src/plan/planner/forward";
+import { CHUNK_SEC } from "../src/plan/planner/config";
 import type { Step, World } from "../src/plan/planner/types";
 setDataReader(async (name) => JSON.parse(await readFile(`public/data/${name}.json`, "utf8")));
 await loadCatalog();
@@ -82,13 +84,15 @@ const cases: [string, boolean, string][] = [];
 
 // ── 5. B: the gating craft is the piece's need — the workers' rule `gate`, the fighters' picks, the kitchen first ──
 {
-  // task 055 (A): under the fighters' burn a worker's food goes before `gate` — now with the bank's cooked food over it (rule gate as
-  // it is); the road's World stays under it: the cook first, then Second's food first
+  // the bank's cooked food over the fighters' burn (no cook step); the road's World stays under it: the cook first. Task 061:
+  // Third's gate in its gearcrafting's turn — of three clocks a chunk apart, the one where Third trains
   const over: World = { ...base, bank: [...base.bank.filter((b) => b.code !== "cooked_beef"), { code: "cooked_beef", quantity: 8000 }] };
-  const s = steps(over), r = steps(roadOf(base));
+  const slot = Math.floor(over.now / (CHUNK_SEC * 1000));
+  const turns = [0, 1, 2].map((k) => steps({ ...over, now: (slot + k) * CHUNK_SEC * 1000 + 60_000 }));
+  const s = turns.find((x) => x.Third.reason?.rule === "gate") ?? turns[0], r = steps(roadOf(base));
   const gate = (x: Step): boolean => x.reason?.rule === "gate" && /^worker, gearcrafting 31 → 35 for .*Dreadful Shield/.test(x.why);
-  cases.push(["5. (B) over the burn Second and Third by rule `gate` (Third trains gearcrafting), the why naming the shield; the fighters' XP picks; on the road's World (under it) Third cooks first, Second's food first (055)",
-    gate(s.Second) && gate(s.Third) && s.Third.work.kind === "train" && s.Third.work.lane === "gearcrafting" && FIGHTERS.every((f) => s[f].reason?.rule === "xp-pick") && r.Third.reason?.rule === "cook" && r.Second.reason?.rule === "fed" && r.Second.why.startsWith("worker, the fighters' food first: "),
+  cases.push(["5. (B) over the burn Second and Third by rule `gate` (Third trains gearcrafting in its turn), the why naming the shield; the fighters' XP picks; on the road's World (under it) Third cooks first, Second by rule `gate`",
+    gate(s.Second) && gate(s.Third) && s.Third.work.kind === "train" && s.Third.work.lane === "gearcrafting" && FIGHTERS.every((f) => s[f].reason?.rule === "xp-pick") && r.Third.reason?.rule === "cook" && gate(r.Second),
     `now: ${ALL.map((n) => `${n} ${said(s[n])}`).join(", ")} | road: ${ALL.map((n) => `${n} ${said(r[n])}`).join(", ")} | ${s.Third.why.slice(0, 200)}`]);
 }
 

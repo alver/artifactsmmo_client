@@ -8,6 +8,7 @@
 //   2. its own craft under the target, the bank not covering a batch (its (1a) leaves blocked) → `all`: the train step;
 //   3. (1a) empty (the train step blocked too) → `all`: the consumables need, its own rule (`need-cons`);
 //   4. `pick`: the pick's food ranks with the gear work ((1a), `need`), the later monster's potion after it ((1b)); `all`: both (1b).
+// Task 061: fishing is its holder's alone, so Second holds the lane here (its algae) and Fourth's (1b) step is no algae.
 // On 2d3f66e every case fails. node --import tsx scripts/check-gear-first.mts
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
@@ -22,7 +23,8 @@ await loadCatalog();
 const fx = JSON.parse(await readFile("scripts/fixtures/world-gear-first.json", "utf8")) as { world: World };
 const of = (gearFirst: string, blocks: string[] = []): World => toolsMade({
   ...fx.world, potions: [], /* task 045 (D): 030's boosts are solo needs here — a stage list that keeps none (044's solo pools) */ characters: fx.world.characters.map((c) => ({ ...c, bag_slot: "satchel" })), // task 044: a bag each (the bag need is check-wears')
-  config: { ...fx.world.config, gearFirst, potions: true, kitchen: false } as World["config"], // task 031: 030's potions and roles
+  // task 031: 030's potions and roles; task 061: fishing is its holder's alone — Second holds it here (its algae in 030's World)
+  config: { ...fx.world.config, gearFirst, potions: true, kitchen: false, roles: { ...fx.world.config.roles, Second: { role: "worker", craft: ["weaponcrafting"], gather: ["woodcutting", "fishing"] } } } as World["config"],
   blocked: { ...fx.world.blocked, ...Object.fromEntries(blocks.map((k) => [k, { until: fx.world.now + 3.6e6, why: "check" }])) },
 });
 const cands = (r: ReturnType<typeof rank>): Candidate[] => [...r.objectives, ...r.levels, ...r.supply];
@@ -53,7 +55,7 @@ const cases: [string, boolean, string][] = [];
   const blocks = [...cands(rp).filter((c) => c.need && c.gear && c.target.key !== "mat:cooked_trout").map((c) => `${c.target.key}@Fourth`), "lvl:jewelrycrafting:35@Fourth"];
   const sp = rank("Fourth", of("pick", blocks)).step, sa = rank("Fourth", of("all", blocks)).step;
   cases.push(["4. pick: the pick's food ranks with the gear work (1a), the later monster's potion after it (1b)",
-    !!trout?.gear && !!later && !later.gear && !find(ra, "mat:cooked_trout")?.gear && sp.target === "mat:cooked_trout" && sp.reason?.rule === "need" && sa.target !== "mat:cooked_trout" && sa.reason?.rule === "need-cons",
+    !!trout?.gear && !!later && !later.gear && !find(ra, "mat:cooked_trout")?.gear && sp.target === "mat:cooked_trout" && sp.reason?.rule === "need" && sa.reason?.rule === "need-cons", // task 061: Fourth fishes no algae; the trout in (1b)
     `pick: Cooked Trout (${trout?.step.parent}) (1a) ${!!trout?.gear}, Yellow Slimeball (${later?.step.parent}) (1a) ${!!later?.gear}; all: Cooked Trout (1a) ${!!find(ra, "mat:cooked_trout")?.gear} | (1a)'s gear blocked: pick ${said(sp)} | all ${said(sa)}`]);
 }
 

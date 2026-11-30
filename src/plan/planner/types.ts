@@ -143,7 +143,6 @@ export interface PlannerConfig {
   tolls: number;                          // task 017: 1 = conditional transitions open, tasks coins spent; 0 = report 016's model whole (the replay's row only)
   goldPerHour: number;                    // task 017: gold a character-hour is worth (design D.2): a fare's price in hours
   sliver?: number;                        // task 017: a kill step the potion stock caps below this many kills (and a third of its chunk) is no candidate; 0 = off (the replay only)
-  foodFishing?: boolean;                  // task 027g: overrides config.ts FOOD_FISHING (the roads and the checks only)
   trainHunt?: boolean;                    // task 029: overrides config.ts TRAIN_HUNT (the roads and the checks only)
   gearFirst?: "off" | "all" | "pick";    // task 030: overrides config.ts GEAR_FIRST (the roads and the checks only)
   potions?: boolean;                      // task 031: overrides config.ts POTIONS (the roads and the checks only)

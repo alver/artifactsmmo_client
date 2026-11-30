@@ -2,7 +2,7 @@
 
 - Code: `src/plan/planner/consumables.ts` (pure); the switches are in `src/plan/planner/config.ts`, their values in
   `docs/arch/planner/core.md`.
-- When a worker takes a food step (the cook, the fighters' food, the kitchen's levels) is told only in
+- When a worker takes a food step (the cook, the kitchen's levels) is told only in
   `docs/arch/planner/order.md`; this file tells what is asked and how the step is built.
 - For a character the planner owns, the plan is the one writer of potions and food: its fight item eats and drinks
   its `take`, and nothing is brewed, cooked or gathered inside an item (`docs/arch/gear.md`).
@@ -21,14 +21,18 @@
   is planned (`bossWorld`).
 - `KITCHEN` on: `DEFAULTS.roles` give cooking and fishing to one worker, the kitchen, and alchemy nobody pins is
   nobody's lane unless the stage names it (`roles.ts rolesOf`, `docs/arch/planner/order.md`).
-- `KITCHEN` on: the kitchen's ask (`fedNeed`), the cook step (`stockCook`), the kitchen's levels (`nextFoodTier`) and a
-  worker's food cap (`fedOver`) exist, and with `FOOD_FISHING` off the road's food need is only a food a cook that is
-  on may make now (`cookable`). Off: none of them, and `DEFAULTS.roles` take their other branch.
-- `FOOD_FISHING` off: nothing is fished or hunted for food alone (task 027g) — a need's food parent opens no `src:`
-  leaf (`Parent.noField`: `supplyNeeds` drops them), `foodFor` takes only a food the bank's ingredients feed
-  (`supply.ts feedable`), and the road's food need is for the raw food the bank holds (below).
-- `FOOD_FISHING` off leaves the kitchen's ask alone: its `src:` leaves open the field.
-- `FOOD_FISHING` on: a food need's ingredients come from the field like any bill's.
+- `KITCHEN` on: the fighters' burn (`fedNeed`), the cook step (`stockCook`), the kitchen's levels (`nextFoodTier`) and a
+  worker's food cap (`fedOver`) exist, and the road's food need is only a food a cook that is on may make now
+  (`cookable`). Off: none of them, and `DEFAULTS.roles` take their other branch.
+
+## No step for food alone
+- Nothing is fished or hunted for food alone (tasks 027g, 061; no switch): a need's food parent opens no `src:` leaf
+  (`Parent.noField`: `supplyNeeds` drops them), `foodFor` takes only a food the bank's ingredients feed
+  (`supply.ts feedable`), the road's food need is for the raw food the bank holds (below), and the fighters' burn
+  opens no parent at all.
+- The raw comes from the fishing lane (its holder's alone, `docs/arch/planner/order.md`) and from what other work drops
+  beside it (beef with a need's cowhide, chicken with the eggs); nothing asks for more.
+- With less food a fighter's step rests, and its pick is priced with the food it has (below).
 - `config.consumables` 0 (a replay row only) turns this file off: no need, no take, `reach.ts potionPrice`'s stock
   price and `KILL_LOG_013` (task 014).
 - `config.potionK` 0 (the free row, a replay row only: `consFree`): every consumable is free and at hand — no need,
@@ -76,8 +80,7 @@
   potion makes it a need of the road) and two flips (non-boss monsters up to two levels above that give XP, reachable,
   not admitted); H1 per level the better of that monster's run and the pool's; the needs of the monster with the least
   G + H1 are kept.
-- (a)'s food with `FOOD_FISHING` on: at the XP pick, `foodFor` eaten against the pool's healing now.
-- (a)'s food with `FOOD_FISHING` off: for the raw food the bank holds — judged at the XP pick eating it would make (the
+- (a)'s food: for the raw food the bank holds — judged at the XP pick eating it would make (the
   World with what the raw makes cooked) against the pool's own pace without that food, level by level; its demand is
   what is cooked plus what the raw makes; one raw goes to one fighter's road (`rawTaken`).
 - A food `stage.json`'s `noCookAhead` names is no road's food while one off that list the loss covers can be had:
@@ -98,7 +101,7 @@
 - Its demand: `HORIZON` 2 chunks of the work plus `MARGIN` 1.2, at most the work's own kills.
 - An event's need is a reserve (`Parent.reserve`): `supplyNeeds` serves it first, one spawn a member, a potion at most
   a utility slot's `STACK` 100 a member; no other bill or fight step takes it.
-- With `FOOD_FISHING` off a food need is `noField`: its label says "the raw in the bank".
+- A food need is `noField`: its label says "the raw in the bank".
 
 ## The fight step's take
 - `fightTake`: a kill step's potions and food are its `withdraw`, compiled into the fight item's `take` — the units
@@ -151,23 +154,14 @@
 - `nextFoodTier`: the first tier above the lower of the holder's fishing and cooking — the kitchen's level target.
 
 ## The fighters fight fed
-- The kitchen's ask (`fedNeed`, memoised per World; `KITCHEN` on, consumables 1, the fighters that are on below the
+- The fighters' burn (`fedNeed`, memoised per World; `KITCHEN` on, consumables 1, the fighters that are on below the
   level cap): each fighter's burn at its pick as it would be fed — `pickMonster` on the World with every food all
-  fighters eat plentiful. Short of food a pick moves to a monster that loses little, whose burn would never ask for the
-  food that moves it back (task 038).
+  fighters eat plentiful (task 038).
 - `burnOf`: the HP a win loses (the fight's loss and, (1 − p) ÷ p times, waking at 1 HP) over the seconds a win fed
   (the most healing food the loss covers, eaten free); a fighter's burn (`Fed.burn`) is that rate over `HORIZON`
-  chunks, `Fed.total` their sum.
-- `Fed.stock`: the HP the bank holds of the foods every fighter eats — cooked, and the raw a cook may cook now, but not
-  the raw of a `noCookAhead` food: it is no food to wait for (task 050). `Fed.cooked`: the cooked part, of the foods a
-  fight of theirs eats.
-- Short of the burn: the food with the most healing a worker-second — its chain on a bank without it or its
-  ingredients, at the quickest worker that is on (`workerSec`: a kill it is admitted to and reaches, a gather it meets
-  the gates of), the cook at its level now, no level road; eaten once a win at least (its heal at most the least
-  loss) — `Fed.units` of it, sized to the shortfall.
-- `fedParents`: the ask as a parent `cons:<food>:fed`, never bought (`market.ts`, rule 1); its `src:` leaves a
-  worker's gather or kill, its `mat:` leaf the cook's as the raw comes; scored by the best of the fighters' combat
-  bundles over its making hours. No fighter's rank opens it: a fighter fights for XP or its stage set.
+  chunks, `Fed.total` their sum. `Fed.cooked`: the HP the bank holds cooked of the foods a fight of theirs eats.
+- It times the cook ahead (`Fed.cooked` against `Fed.total`, above) and a worker's food cap (`fedOver`, below); it asks
+  for no food from the field (task 061).
 - The split (`foodShare`): a step's share of a food is the stock it may plan with plus what the others' running steps
   took of it, × its HP lost a second fed ÷ everyone's (the running kill steps' on the sets they wear — a worker's hunt
   is one more mouth — and an idle fighter's at its pick), at most the stock; nobody else burning, the stock. A fighter
@@ -199,5 +193,5 @@
   prices like every solve.
 
 ## Checks
-- `check-kitchen`, `check-fed`, `check-cheese`, `check-demon`, scenario `food-level-eats` and the `consumables-*`
+- `check-kitchen`, `check-fed`, `check-fed-first`, `check-cheese`, `check-demon`, scenario `food-level-eats` and the `consumables-*`
   scenarios (`docs/arch/checks.md`).

@@ -6,7 +6,7 @@
 //      takes its pick; with none, the fighter's, before its pick; the coins a fighter's candidate (task 033: a worker's too);
 //   B. (the World of 11-25) a cooked food a better work's need asks → the pick's step withdraws it and eats; a potion under an
 //      event's reserve is still held; raw food in the bank, none cooked → the cook's first-tier step cooks it; no raw → no
-//      gather or kill for food with FOOD_FISHING off, today's chain with it on; a fight where resting is faster rests, and
+//      gather or kill for food (task 061: no switch); a fight where resting is faster rests, and
 //      the why says so;
 //   C. (the replay's row E, reports 027d and 027e) the take carries the orc's Health Potion; the Sandwarden's set is solved
 //      with the worn Novice Guide: the step's verdict is the solve's, at the floor.
@@ -116,17 +116,17 @@ const workerAdmitted = (w: World, m: string): boolean => WORKERS.some((n) => adm
   const cook = third.supply.find((c) => c.target.key.startsWith("mat:") && item(c.target.key.slice(4))?.subtype === "food" && !!c.need && !!c.road);
   const makes = cook ? feedable(cook.target.key.slice(4), noCooked, "Third") * (item(cook.target.key.slice(4))?.craft?.quantity ?? 1) : 0;
   cases.push(["…raw food in the bank, none cooked → the cook's first-tier candidate cooks what the raw makes (a chunk of it)", !!cook && cook.step.units >= Math.min(makes, 1000), `Third's candidate: ${cook ? `${said(cook.step)}, ${cook.step.units} of the ${makes} the raw makes` : "none"}; its step ${third.step.key}`]);
-  // (d) the switch: 100 raw trout, no other raw food, none cooked — FOOD_FISHING off, every food parent opens no field step
-  // (no gather or kill for food alone: none for anyone); on, today's chain — a food parent's bill short of raw fishes for it
+  // (d) 100 raw trout, no other raw food, none cooked — every food parent opens no field step (no gather or kill for food
+  // alone: none for anyone); without its mark a food parent's bill short of raw would fish for it
   const ingr = new Set([...catalog().items.values()].flatMap((it) => (it.craft?.skill === "cooking" ? [it.code, ...it.craft.items.map((g) => g.code)] : [])));
   const low: World = { ...base0, bank: [...base0.bank.filter((b) => !ingr.has(b.code)), { code: "trout", quantity: 100 }] };
   const isFoodParent = (p: Parent): boolean => item(p.key.split(":")[1])?.type === "consumable";
   const fieldFood = (w: World): string[] => ALL.flatMap((n) => rank(n, w).supply.filter((c) => c.target.key.startsWith("src:") && /^cons:/.test(c.step.parent ?? "") && item((c.step.parent ?? "").split(":")[1])?.type === "consumable").map((c) => `${n} ${c.target.key} for ${c.step.parent}`));
-  const off = consParents(low, "Third").filter(isFoodParent), on = consParents({ ...low, config: { ...low.config, foodFishing: true } as World["config"] }, "Third").filter(isFoodParent);
+  const off = consParents(low, "Third").filter(isFoodParent);
   const ask = (p: Parent, noField?: boolean): Parent => ({ ...p, demand: [[p.demand[0][0], 1000]], noField });
   const src = (p: Parent): string[] => supplyNeeds(low, "Third", [p], () => 0).filter((x) => x.kind === "src").map((x) => x.key);
   const ff = fieldFood(low);
-  cases.push(["…no gather or kill step for food (FOOD_FISHING off), today's chain with it on", off.length > 0 && off.every((p) => p.noField) && !src(ask(off[0], true)).length && !ff.length && on.every((p) => !p.noField) && src(ask(off[0])).length > 0, `off: ${off.map((p) => `${p.key} noField ${!!p.noField}`).join(", ") || "no food parent"}, field steps for food: ${ff.join("; ") || "none"}; on: ${on.map((p) => `${p.key} noField ${!!p.noField}`).join(", ") || "no food parent"}; 1,000 asked without the mark: ${off[0] ? src(ask(off[0])).join(", ") : "—"}`]);
+  cases.push(["…no gather or kill step for food (the mark closes the field)", off.length > 0 && off.every((p) => p.noField) && !src(ask(off[0], true)).length && !ff.length && src(ask(off[0])).length > 0, `${off.map((p) => `${p.key} noField ${!!p.noField}`).join(", ") || "no food parent"}, field steps for food: ${ff.join("; ") || "none"}; 1,000 asked without the mark: ${off[0] ? src(ask(off[0])).join(", ") : "—"}`]);
   // (e) resting is faster: First at 3,000 max HP, the bank's only food Cooked Gudgeon (75 HP, 2.5% of it: one `use` of 4.5 s
   // saves 3 s of rest) — the fight of the 11-21 fixture whose loss covers a unit and stays under 135 HP rests, and says why
   const big = worldOf([], { First: { max_hp: 3000, hp: 3000 } }, { cooked_gudgeon: 500 });

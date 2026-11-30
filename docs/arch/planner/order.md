@@ -79,42 +79,44 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
    fighters' burn of the kitchen's horizon (`consumables.ts fedNeed`), the raw of every food a fight of theirs eats,
    the most healing first, not a food `stage.json`'s `noCookAhead` names; a food whose `mat:` cook is blocked is passed
    over for the next.
-5. `fed` — "worker, the fighters' food first: the stock …k HP is under their burn of 3 h (…k): …": with no cook step,
-   while the fighters' cooked food — the bank's, what its raw makes, what the others' food steps in flight bring and the
-   bags' — is under their burn: of the workers free now (no step in flight), ranked by the HP a worker-second they bring
-   of the ask's food (its raw at their own `pickSource` seconds; the cooking holder below the stage's fishing brings no
-   kill), a better one's chunk counted first, this worker when the gap is still open at it; the fed rule's best food
-   leaf, or the cooking holder's fishing step (rule 8). Ahead of `gate` and `tool` (task 055).
-6. `gate` — "worker, <lane> <level> → <level> for the <piece>: …": no cook, not under the burn — the craft level an
-   asked piece (made, not bought) waits on, up to the stage's number: the holder's train step whose batch the bank
-   covers, else the training's leaves (any worker), else the holder's own train step; the why names every piece it
-   gates (`docs/arch/planner/needs.md`).
-7. `tool` — "worker, a tool: …": a lane holder's tool — its `gear:` craft first, else every leaf of its chain (a
+5. `gate` — "worker, <lane> <level> → <level> for the <piece>: …": no cook — the craft level an asked piece (made, not
+   bought) waits on, up to the stage's number: the holder's train step whose batch the bank covers, else the
+   training's leaves (any worker), else the holder's own train step; the why names every piece it gates
+   (`docs/arch/planner/needs.md`).
+6. `tool` — "worker, a tool: …": a lane holder's tool — its `gear:` craft first, else every leaf of its chain (a
    material, a purchase, its coins, a kill the worker is admitted to: `Candidate.tool`); today's scoring.
-8. `fed` — the day's alchemy offerings' leaf first ("worker, the day's offerings: …", `Candidate.offer`, by its key);
-   the cooking holder below the stage's fishing (`pick.ts noHunt`): a fed leaf it fishes or cooks, else its fishing to
-   the stage's level on the best node ("worker, the fighters' raw: …"); else the kitchen's ask's leaves
-   (`Candidate.fed`), a listed piece or its leaf (`Candidate.staged`; the cooking holder's only a craft), a bag's piece
-   or leaf (`Candidate.bag`) — "worker, the fighters' food: …" / "worker, a bag: …"; today's scoring, the unscored by
-   key.
-9. `train` — "worker, a batch from the bank: …": its gear craft's (or the stage's alchemy) train step whose batch the
+7. `fed` — the day's alchemy offerings' leaf first ("worker, the day's offerings: …", `Candidate.offer`, by its key);
+   the cooking holder below the stage's fishing (`pick.ts noHunt`): its fishing to the stage's `gathering.fishing` on
+   the node that gives it the most fishing XP an hour at its level (`pickNode`), a chunk a step, whatever the kitchen's
+   stock holds ("worker, the fishing lane: …"; the fish is banked, the cook cooks it); else a listed piece or its leaf
+   (`Candidate.staged`; the cooking holder's only a craft), a bag's piece or leaf (`Candidate.bag`) — "worker, a piece
+   of the stage's set: …" / "worker, a bag: …"; today's scoring, the unscored by key.
+8. `train` — "worker, a batch from the bank: …": its gear craft's (or the stage's alchemy) train step whose batch the
    bank covers.
-10. `need` — "worker, a need: …": with `GEAR_FIRST` `all` or `pick`, weapons and armour of the fighters' road
-    (`Candidate.gear`: gear work (a) of a piece that is no tool, the craft level such a piece asks, a craft's training
-    and its leaves; with `KITCHEN`, the road's food need; with `pick`, the consumables of a fighter's XP pick of
-    today), today's scoring, then its own train step the bank does not cover (it sources what the bank lacks); with
-    `off`, every need (`Candidate.need`) in this one tier.
-11. `need-cons` — "worker, a need (consumables): …": only when `need` has none (not with `off`) — the other needs of
+9. `need` — "worker, a need: …": with `GEAR_FIRST` `all` or `pick`, weapons and armour of the fighters' road
+   (`Candidate.gear`: gear work (a) of a piece that is no tool, the craft level such a piece asks, a craft's training
+   and its leaves; with `KITCHEN`, the road's food need — the cook of the bank's raw, no field leaf; with `pick`, the
+   consumables of a fighter's XP pick of today), today's scoring, then its own train step the bank does not cover (it
+   sources what the bank lacks); with `off`, every need (`Candidate.need`) in this one tier.
+10. `need-cons` — "worker, a need (consumables): …": only when `need` has none (not with `off`) — the other needs of
     the road, its consumables.
-12. `short` — "worker, done within 6 h: …": an objective whose achievement completes within `WORKER_SHORT_H` 6 h of
+11. `short` — "worker, done within 6 h: …": an objective whose achievement completes within `WORKER_SHORT_H` 6 h of
     its work (`bundle.ts achHours`), any lane, never a kill.
-13. `craft-ahead` — "worker, craft to <N>: …" / "worker, the kitchen to <T>: …": its gear craft (or the stage's
+12. `craft-ahead` — "worker, craft to <N>: …" / "worker, the kitchen to <T>: …": its gear craft (or the stage's
     alchemy) to `train.ts craftTarget` (`docs/arch/planner/training.md`); with `KITCHEN` and its cooking lane, beside it
     its fishing and cooking to the next food tier (`consumables.ts nextFoodTier`); the lane whose level candidate scores
     best, none scoring: the gear craft.
-14. `today` — "worker: …": today's rule over its candidates inside its lanes (a work of no lane — a task, a trade —
+13. `today` — "worker: …": today's rule over its candidates inside its lanes (a work of no lane — a task, a trade —
     included; a kill or drop objective's needs and an event's rank here); `first` when an ⭐ achievement is what it
     takes; `fallback`: a gather in its own gathering lanes.
+- No step for food alone (task 061): no worker and no fighter takes a kill or a gather for the fighters' food, in any
+  rule — a food's parent opens no field leaf (`docs/arch/planner/food.md`); the cook steps (rules 2, 4, and the road's
+  food need in 9) cook what the bank holds.
+- The cooking holder's lanes share its hours (task 061): below the stage's fishing, its fishing and each of its own
+  trainings under the stage's numbers (the gearcrafting train step, the stage's alchemy: its batch and its plants) take a
+  turn each by the chunk of the World's clock (`CHUNK_SEC`), in that order (fishing, then its trainings by name); in a
+  lane's turn the other two lanes' steps — their train step, the gate's, their leaves, the fishing — are no candidates,
+  so its fishing goes ahead of the gate in its own turn; a lane with no step passes its turn to the next.
 
 ## The guards
 - No XP, no fight (`decide.ts noXp`; task 035): while a fighter has an XP pick, a candidate whose work is a kill this
@@ -132,7 +134,9 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
   makes the drop in the fewest seconds (`pick.ts dropSec`, its own `pickSource`; a tie to the name; the cooking holder
   below the stage's fishing aside); a slower one takes it only when each of its lanes stands at the stage's number.
 - The cooking holder hunts nothing (`pick.ts noHunt`; task 048): a worker that holds cooking, while the stage names a
-  `gathering.fishing` level its fishing is below — no kill leaf, no tasks coins, no kill in the food-first rate.
+  `gathering.fishing` level its fishing is below — no kill leaf, no tasks coins.
+- Fishing is its holder's alone (task 061): a worker without the fishing lane takes no fishing objective and no fishing
+  leaf (`decide.ts fishOut`).
 - A worker takes the tasks coins (`coinCand`) only while no fighter's held task is that fighter's XP pick, and not the
   cooking holder.
 - A fighter's weapon stays a fighter's (`stock.ts setPoolOut`, set in `decide.ts`; task 033): a worker's pool leaves out
