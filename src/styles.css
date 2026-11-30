@@ -337,10 +337,6 @@ button:disabled {
   font-weight: 400;
   font-size: 11px;
 }
-.bank-grid {
-  max-height: 320px;
-  overflow-y: auto;
-}
 /* ── activity log ───────────────────────────────────────── */
 .log {
   display: flex;
