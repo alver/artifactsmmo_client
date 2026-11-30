@@ -1,77 +1,122 @@
 # Sync: one read, then the echoes
 
-## The core invariant: one sync, then no polling
+## One sync at boot
+- Read `src/state/sync.ts` and `src/state/apply.ts` together: the whole read budget is spent or saved there.
+- `boot()` (`sync.ts`, called by `main.ts` once the port is bound): drops the deleted features' stored keys
+  (`sync.ts dropOld`, `docs/arch/runner.md`), restores the persisted state (`persist.ts loadPersisted`), loads the
+  catalog from `public/data/*.json` (`docs/arch/data.md`), then, with a token: `reconcile()`, `resumeQueue()`,
+  `resumePlanner()`, the event orders and their poll (`watchEvents`), the market poll (`market.ts startMarket`).
+- `reconcile()` is the one authoritative read of the account: `/my/characters`, `/my/bank`, `/my/bank/items`,
+  `/events/active` and `/my/pending_items` at once, then `/accounts/{account}`. A failed bank, events, pending or
+  account read keeps what is held, but a failed `/my/bank/items` read leaves `bankItems` empty; a failed characters
+  read sets `lastError`.
+- The pending items are the achievements' unclaimed payouts: the Achievements tab's badge and list. The planner's
+  `claim` interrupt claims them; a claim's echo drops the row in `apply.ts`, with no read.
+- `reconcile()` runs again only on the Refresh button. `login()` (the token gate) does what `boot()` does after the
+  catalog; `logout()` forgets the token, and the runners fail their next call and pause.
+- Read on demand, never polled: `loadAchievements` (the planner's reads, `docs/arch/planner/core.md`; the Achievements
+  tab's first show and its ↻) and `loadPendingRewards` (the tab's ↻). The offerings: `docs/arch/runner.md`.
 
-This is the whole design and the thing most likely to be violated by accident. Read `src/state/sync.ts` and
-`src/state/apply.ts` together.
+## After the sync: the echoes
+- Nothing polls the account. Every action endpoint echoes the authoritative `character` (a fight: `characters`; a give:
+  the receiver too) and an item move the whole bank (a gold move: the bank's gold).
+- `applyActionResult` (`src/state/apply.ts`) is the single chokepoint that folds an answer into state: no GET after a
+  write. It also folds an offering's accept and complete, drops a claimed reward and hands each fight to the
+  simulator's check (`sim/validate.ts`, `docs/arch/fight.md`).
+- The account's reads, about 300 an hour, are the scarcest budget; actions are about 2,000 an hour, and the runners,
+  paced by each action's cooldown, stay well under.
 
-- At service start (`server/main.ts` → `boot()` in `sync.ts`): restore from storage, load static catalogs from
-  `public/data/*.json` into memory, then do **exactly one** authoritative read of `/my/characters`, `/my/bank`,
-  `/my/bank/items`, `/events/active`, `/my/pending_items` (unclaimed achievement payouts → 🎁 topbar badge + claim
-  drawer; a claim's echo updates state, `apply.ts` drops the row — no re-read), account.
+## The standing polls: public data endpoints
+- Events: `/events/active` into `activeEvents` (`store.ts`; the helpers in `src/state/events.ts`). Read in the sync,
+  then by `refreshEvents` (`sync.ts`) every `eventorders.ts eventPollMs`: 2 min while an owned character's World has
+  event-gated demand open (`src/plan/planner/events.ts eventDemandOpen`), else 5 min (task 013).
+- A failed events poll keeps the list; the next poll is scheduled whatever happened, and the event orders run after
+  each one.
+- Why a poll: an event is not seen in any echo; it spawns by chance (1 in `rate` a minute while not up) and lasts its
+  `duration`. `/events/active` is a public data endpoint (2,000 an hour per IP), never the account's bucket; the
+  realtime websocket that pushes `event_spawn` is for members, and the account is not one.
+- A new spawn is a ⚡ line of the activity log. An event's expiry is enforced locally: the 4 Hz clock in `store.ts`
+  drops one whose `expiration` has passed, and `src/state/events.ts liveEvents` reads only the unexpired.
+- Event tiles overlay the static map: `MapView`'s drawing, hover and click, `src/state/events.ts liveTileAt`,
+  `loopkit.ts nearest` and `loopkit.ts missingText`.
+- The market read (task 017): `GET /grandexchange/orders`, every page, at boot and every `market.ts MARKET_MS`
+  (10 min), every `MARKET_SLOW_MS` (20 min) while the orders take more than `MARKET_PAGES` (10) pages. A public data
+  endpoint: the docs' `data` bucket, 200 a minute and 2,000 an hour per IP.
+- Each read is one line of `logs/market/<day>.jsonl` (`market.ts marketLine`, `journal.ts writeMarket`, through the
+  journal's file sinks): per code the lowest ask, the quantity at it, the quantity on sale and the sell orders, then
+  the same four for the highest bid; whole (`full`) at a run's first read and a UTC day's, else the codes that changed
+  and `gone`. A failed poll writes nothing. `npm run market` reads them (`docs/journal.md`, "The market").
+- The last read's sell orders are kept for the planner's World (`market.ts marketOf`); what the planner buys with them
+  and the trades' reference reads: `docs/arch/planner/money.md`.
+- In the harness the market lines go to a Map; the fake answers the read from `world.ge` and counts it in
+  `world.geReads`, not `reads`.
+- The leaders' daily read: `docs/arch/data.md`.
 
-- **Time-limited map events** (`/events/active` → `activeEvents` signal in `store.ts`, helpers in
-  `src/state/events.ts`): fetched in that sync and then by **the first standing poll** — `refreshEvents` in sync.ts,
-  every 5 min, every 2 min while the planner's characters have event-gated demand open (task 013, `eventorders.ts
-  eventPollMs`): events can't be seen in action echoes, spawn about daily (a 1/rate chance per minute while not up; the
-  log of 11-17 to 11-20 holds 33 spawns where the docs expect 54, so the planner's mean gap is `SPAWN_LOG` 1.64 ×
-  (rate + duration)) for 60–90 min, and `/events/active` is a public DATA endpoint (2,000/h per IP — 12 or 30 an hour
-  never touch the 300/h account bucket; the realtime websocket that pushes `event_spawn` is members-only and the account
-  isn't one). New spawns are logged (⚡). Each event's expiration is enforced **locally** by the 4 Hz clock. Event tiles
-  overlay the static map everywhere — MapView drawing/hover/click, `liveTileAt`, `nearest()` in loopkit, and the Group
-  fight's boss picker (`availableMonsters`, tagged ⚡).
+## The event standing orders
+- `src/plan/events.ts` is the pure half, `src/state/eventorders.ts` the runtime; `reactToEvents` runs after every sync
+  and poll.
+- Each live spawn (`src/state/events.ts eventKey`: `code@created_at`) is handled once: its verdict is kept in
+  `eventPlans`, persisted under `ammo:v1:eventOrders`, synced, and shown under the live events on the Roadmap's Season
+  card. An ended spawn's verdict goes; a verdict that changes writes an `event` record.
+- A character the planner does not own gets no order of any kind (task 018).
 
-- **The second standing poll: the market read (task 017, `src/state/market.ts`)**: `GET /grandexchange/orders`, every
-  page (960 orders on 10 pages on 2026-11-21), at boot and every 10 minutes (every 20 above 10 pages) — a public DATA
-  endpoint (the docs' `data` bucket: 200 a minute, 2,000 an hour per IP), never the account's — summed per code into
-  `logs/market/<day>.jsonl` (a whole line at a run's start and a day's, then the codes that changed and `gone`), through
-  the journal's file sinks (the harness: a Map; the fake answers it from `world.ge`, its reads counted in
-  `world.geReads`, not `reads`). A failed poll writes nothing. `npm run market` is the reader.
+## The merchants' order (`src/plan/events.ts merchantOrder`)
+- A merchant spawn's order goes to the nearest free owned character by grid distance (owned, its queue running, its
+  head no `group` or `event` interrupt), as the planner's `merchant` interrupt; the step underneath resumes after it.
+- Nobody free: retried at the next poll. Nothing worth doing: "nothing to do", and the spawn is not looked at again.
+- Sell, with a `sell` list in `stage.json` (task 041; `docs/arch/planner/stage.md`): each listed code down to the
+  count the bank keeps, to a merchant that buys it for gold; nothing off the list is sold.
+- Sell, with no list: the codes of `src/plan/events.ts SELL_FLOORS` above their floors, but never a code any recipe
+  uses.
+- Kept from a sale: a gear code a running step's `wear` names or a solve of today picks (`bank.ts soldKept`, the
+  tidy's own test), and the small pearls while a perfect pearl is wanted (`wears.ts pearlKept`).
+- One bagful of the character sent a visit, the most gold a unit first; the rest waits for the next visit. A `sell`
+  item is `partial`: it completes when the stock runs out. Each sale is a `sale` record.
+- Then the planner's purchases from this merchant, the materials it buys rather than hunts (`supply.ts npcBuys` over
+  `consumables.ts baseParents`; `docs/arch/planner/money.md`), each cut to the gold left.
+- Then the wishlist in order: one `lost_world_map` for each character that may wear it, one `backpack` for each worker
+  that is on and may wear one, none for a fighter (task 044); counted against the copies the account holds (bank,
+  bags, worn).
+- The budget is the bank's gold plus the sales less `GOLD_FLOOR` (20,000); the wishlist stops at the first wish it
+  cannot pay for whole.
+- Under `MIN_SALE` (1,000) gold of sales and no purchase, no order.
+- Nothing is hunted, gathered or made for the list; the golden egg's sale is a planner objective
+  (`docs/arch/planner/needs.md`); the forward model plays no merchant's order.
 
-- **Event standing orders** (`src/plan/events.ts` pure + `src/state/eventorders.ts` runtime, `reactToEvents` after every
-  sync/poll): each live spawn (`eventKey` = code@created_at, handled set persisted in `ammo:v1:eventOrders`, mirrored as
-  the synced `eventPlans` shown on Fleet's "Needs you" event rows) is handled once. Merchants: the nearest free owned
-  character (running queue, its head not a `group` or `event` interrupt) gets the planner's `merchant` interrupt — sell
-  — **task 041: `stage.json`'s `sell` list** ("The stage"; Alex, 11-28: what the plan asks for nothing is sold, sap is
-  not): each listed code down to the count the bank keeps, to the merchant that buys it — the list replaces
-  `SELL_FLOORS` and "no recipe uses it" (settled point 6 ends: the chat answers for the list), nothing off it is sold; a
-  listed gear code is kept while a running step's `wear` names it or a solve of today picks it (`bank.ts soldKept`, the
-  tidy's own test); one bagful of the character sent a visit, the most gold first (unit price), the rest waits for the
-  next visit; under `MIN_SALE` 1,000 gold of sales and no purchase, no order; a file with no `sell`: today's rule — the
-  `SELL_FLOORS` whitelist above its floor (golden shrimp/egg 0; task 015: never a code any recipe uses); `partial` sells
-  complete when stock runs out; each sale a `sale` record (the merchant, the code, the count, the gold); nothing is
-  hunted, gathered or made for the list, the golden egg's rule stays, the forward model sells nothing new —, then buy
-  the `WISHLIST` — one `lost_world_map` per Lv 20+ character (pinned); task 044 (A.3; Alex, 11-28: the backpacks for the
-  crafters first, the fighters do without for now): one `backpack` (50,000) per worker that is on (`merchantOrder`'s
-  `workers`, from the planner's World), never for a fighter (2026-11-18's "no backpacks" ends); small pearls are kept
-  from the sale while a perfect pearl is wanted (`wears.ts pearlKept`) — task 049: after the sales and before the
-  wishlist, what the planner buys from this merchant rather than hunts (`supply.ts npcBuys` over `baseParents`, each
-  code cut to the gold left; "The planner", bought where gold is faster) — from bank gold + the sales minus `GOLD_FLOOR`
-  (20k), stopping at the first wish it can't fully pay for. Nobody free = retried next poll; nothing worth doing =
-  "nothing to do". **Task 018: a character the planner does not own gets no order of any kind** (the old `fieldOrder`
-  for monster and resource events, `ev:*` trip ids and the non-owned merchant trip are deleted).
-  `scripts/check-events.mts`. **The planner's characters (task 013)**: a monster or resource spawn's members come from
-  the core (`src/plan/planner/events.ts eventPlans` → `eventMembers`) at every poll while it is up, after the first
-  achievements read; each member gets `interrupt(name, "event", tripOf(…), eventKey)` = [bank reset into the set for the
-  work, fight or gather ×∞, the step underneath's own bank reset (else deposit-all)]; one `plan: event …` dev-log line
-  per spawn (the demand, the members, every other owned character's reason), one more when someone joins later.
+## The planner's event trips
+- A monster or resource spawn's members come from the core (`src/plan/planner/events.ts eventPlans`, who goes and why:
+  `docs/arch/planner/events.md`) at every poll while it is up, once the first achievements read is in.
+- Taken, so not free for a spawn (`eventorders.ts busyOf`): a character in a party or a `group` interrupt, on another
+  spawn's trip, or after 22:00 UTC with its offering interrupt queued. A member whose trip was removed (a pause) is
+  not sent to that spawn again by this process.
+- Each member gets `interrupt(name, "event", tripOf(…), eventKey)`: a bank reset into the set for the work, fight or
+  gather ×∞, then the step underneath's own bank reset, else `deposit-all` (`planner/events.ts tripOf`); a fight
+  carries the member's planned `wear` and `take`.
+- A spawn whose demand is covered ends its members' trips: the reset and the fight go, the way back stays.
+- A spawn nobody needs, or whose demand does not fit, is not judged again for its hour.
+- One `plan: event …` raw line a spawn (the demand, the members, every other owned character's reason), one more when
+  someone joins later.
 
-- After that, **nothing polls** the account. Every action endpoint echoes the full authoritative `character` (and bank
-  item moves echo `bank`), so `applyActionResult` (`src/state/apply.ts`) is the single chokepoint that folds responses
-  into state — no GET-after-write. Re-sync only on the manual Refresh button (`reconcile()`).
-
-- Budgets to respect: per-account **read** endpoints are the scarcest (~300/hr) — never add polling/GET loops. Actions
-  are ~2000/hr; automation loops are paced by the cooldown each action returns, which keeps them well under.
-
-`src/api/client.ts` is the only place that does `fetch` to the game API (the tab's only fetches are `/rpc` in
-`lib/remote.ts` and the catalog files). It handles 429 (rate-limit) and 499 (still-on-cooldown) retries, transient
-network failures (transport-level backoff, 2s→30s over ~90s, then a code-0 ApiError — which the queue runner
-holds-and-retries on instead of pausing), and pagination, and returns the unwrapped `data`. New API calls go through
-`api()` / typed wrappers in `src/api/actions.ts`, which route every response through `applyActionResult`.
+## The API client (`src/api/client.ts`)
+- The only `fetch` to the game. `api()` returns the unwrapped `data`; `getAllPages()` reads every page, 100 a page.
+- Inside `api()`: a 429 waits its `Retry-After`; a 499 (still on cooldown) and a 461 (another character's bank
+  transaction) wait the seconds the message names, else 2 s; at most 4 attempts.
+- A transport failure (offline, DNS, a reset) is retried with a growing wait, 2 s to 30 s, six times (about 90 s), then
+  becomes a code-0 `ApiError`, which the queue runner holds and retries instead of pausing (`docs/arch/runner.md`).
+  Safe for an action: if the lost answer's action landed, the retry gets a 499.
+- `getAllPages()` retries a 429 and the transport alike, not a 499 or a 461.
+- `client.ts publicGet` (the leaders' read): no token, no `Authorization`, no retry. `client.ts accountIdle`: no
+  `api()` call is in flight.
+- A new API call goes through `api()` or a typed wrapper in `src/api/actions.ts`, whose answers pass through
+  `applyActionResult`. Every `api()` call and its answer is a raw line, the token never.
 
 ## State
-
-`src/state/store.ts` holds all dynamic state as `@preact/signals` (`characters`, `bankItems`, `bankDetails`,
-`selectedCharacter`, `panelTarget`, a 4 Hz `now` clock for cooldown countdowns, etc.). Components read signals directly
-and re-render automatically. `src/state/persist.ts` mirrors the durable signals to the service's `localStorage` (key
-`ammo:v1:state`) so a restart resumes instantly.
+- `src/state/store.ts` holds the account's state as `@preact/signals`: `characters`, `bankItems`, `bankDetails`,
+  `account`, `activeEvents`, `pendingRewards`, `offerings`, `achievements`, the activity `log`; and the tab's own
+  (`selectedCharacter`, `panelTarget`, `route`). Components read the signals and re-render.
+- The 4 Hz `now` clock in `store.ts` drives the cooldown countdowns.
+- The runners' signals live in their modules (`queues`, `planner`, `outlook`, `last24`, `eventPlans`, `marketState`,
+  `stageView`), each persisting its own key (`docs/arch/service.md`).
+- `src/state/persist.ts` mirrors the durable signals of `store.ts` (the characters, the bank, the account, the log, the
+  sync time, the live events, the pending rewards, today's offerings) to `ammo:v1:state` with a debounced save, so a
+  restart paints at once before its sync; expired events and past offerings are dropped at load.

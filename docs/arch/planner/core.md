@@ -1,66 +1,193 @@
 # The planner: core and runtime
 
-Design: `docs/design/planner.md`. **Core** `src/plan/planner/` (pure): `decide(name, world)` picks the next ~90-minute
-step for one free character (rules 1–5 of A.2; since task 011 rule 4 ranks `config.first`, then a real candidate —
-objective, level, supply — that fits the deadline, then a filler that fits, then real by points per hour, then filler by
-points per hour, so a road that fits nothing takes the fallback's hours, never a fitting filler's; it always returns a
-step, else the fallback gather, passing over a blocked `fallback:<skill>`); `itemsOf(step, ch)` compiles it to ≤ 4 queue
-items with ids `pl:<step.key>:<i>`; `forward` plays the rule to the deadline — the outlook's child runs it through
-`road.ts` (task 019; task 020: a character that is off is not played — no decision, no step, its gear stays on it;
-`outlook()` is deleted). **Runtime** `src/state/planner.ts` (server-only, key `ammo:v1:planner`, the SYNCED `planner`
-signal: `current`, `costs`, `blocked`, `strikes`, the config **patch** over `DEFAULTS`, `achievementsAt`).
+## The design
+- The design is `docs/design/planner.md`; the files beside this one say what the code does now
+  (`docs/arch/README.md`).
 
-- **Who is on**: `config.on`, `DEFAULTS.on = { Fifth: true }`; `setPlannerConfig(patch)` (guard + expose; a hero card's
-  🧭 switch). `isOwned(name)` lives in `store.ts` (`plannerOn`) so queue.ts / eventorders.ts can read it without
-  importing planner.ts. With nobody on the runtime does nothing. Switched on: the queue's items are logged and dropped;
-  switched off: the `pl:` items go, the queue is left empty and stopped, and nobody writes to it (task 018). Task 019:
-  `PlannerState.optedOut` (the hive's opt-out list) left the type; a stored one is dropped at load.
+## The core
+- `src/plan/planner/` is pure: it reads a World (`types.ts World`) and imports nothing of `src/state/`.
+- `decide.ts decide(name, world)` picks the next step for one free character, a chunk of about `CHUNK_SEC` (5,400 s) of
+  work; `decide.ts rank` returns it with every candidate scored. The same World gives the same step.
+- A role's order (`docs/arch/planner/order.md`) picks among the candidates; where it ends, and for a character with no
+  role, today's rule: an achievement on `config.first` (by fit, else by points per hour), then a real candidate
+  (objective, level, supply) that fits the deadline, a filler that fits, a real candidate by points per hour, a filler
+  by points per hour, the fallback — so a road that fits nothing takes the fallback's hours, never a fitting filler's.
+- A candidate's score is its points × fit ÷ hours; it fits when its points fit the deadline (`fit` > 0); a step taken
+  by points per hour says "(nothing fits the deadline: points per hour)" in its why.
+- The target the character was on last gets +10%; ties go to the target key.
+- The fallback (`decide.ts fallback`): a gather chunk on the best node of the highest gathering skill — a worker's in
+  its own gathering lanes, never alchemy the stage trains — passing over a blocked `fallback:<skill>`; all blocked, the
+  one whose block ends first; no node at all is an error (the runtime's `no step — …`).
+- A step's key is `<target>@<character>#<n>`, n counting the consecutive chunks of one target.
+- `compile.ts itemsOf(step, ch)` compiles a step into at most four queue items, ids `pl:<step.key>:<i>`.
+- `forward.ts forward` plays the rule to the deadline: each character that is on decides through `decide()`; one that is
+  off is not played (no decision, its gear stays on it). The outlook's child runs it through `road.ts`
+  (`docs/arch/outlook.md`).
 
-- **One writer.** The planner is the only automatic writer of an owned queue; it writes through `insertItem`,
-  `dropItem`, `runQueue`, `haltQueue`, `resetQueue` (queue.ts, not exposed). What else can write (`addItem` and
-  `startQueue` for the harness, the fold's `queuePrepare`) refuses an owned character with one log line;
-  `queueOfferings` issues the planner's offering interrupt. Anything ahead of a step goes through **`interrupt(name,
-  cls, items, what)`**: ids `pl:int:<cls>:<what>:<i>`, ahead of the head, behind an interrupt of the same or a higher
-  class (`group` › `event` › `merchant` › `bank` › `offering` › `claim`). The offerings (`setOwnedOfferings` hook), the
-  event standing orders (`reactToEvents`; task 013: for a monster or resource spawn, every member the core's
-  `eventMembers` names) and the `claim` item (a new achievement completion → pending rewards → claim at the bank,
-  deposit) come in that way. A step is never inserted ahead. **Offerings (task 010)**: the planner keeps per owned
-  character the offerings day (the date of the most recent 00:05 UTC) whose interrupt it issued (`PlannerState.offered`)
-  and catches up — at boot, at switch-on and on the five-minute tick (`catchUpOfferings`; task 018 deleted the 00:05
-  trigger); a removed offering interrupt comes back an hour later, at most three times a day; the panel's "＋ Queue" / "＋
-  Queue for all" and the altar drawer's button issue the interrupt for an owned character (`queueOfferings` → the hook,
-  before `refused`), and the panel shows the bracket `offeringPick` will take (run in the tab, memoised per bank
-  snapshot).
+## The runtime
+- `src/state/planner.ts`, server-only: the `planner` signal (in `SYNCED`), persisted under `ammo:v1:planner`
+  (`types.ts PlannerState`): `current` (each character's running step), `costs` (measured means), `blocked`,
+  `strikes`, `config` (the patch over `DEFAULTS`), `achievementsAt`, `offered`, `hunted`. A stored `optedOut` is
+  dropped at load.
+- `planner.ts configOf(patch)`: `DEFAULTS` with the patch over them, `on` merged key by key; any other key of the patch
+  replaces its default whole.
+- `planner.ts worldOf(now)` builds the World `decide()` reads: the characters, the bank and its slots, the achievements,
+  the live events, the others' steps in flight (a running `ach:` step and a named recipe's train step only for what is
+  left), costs, blocks, the config, the favors, the bags, the market, the stage file's `stages`, `cut`, `potions` and
+  `noCookAhead`, the day's alchemy offerings, the merchants. `now` is the only clock the core sees.
 
-- **The loop**: `resumePlanner()` after `resumeQueue()` (re-attach by ids / take over / decide after the first
-  achievements read, ≤ 5 min wait); one microtask tick per queue write and a 5-minute heartbeat. A step ends when no
-  `pl:<key>:` item is left → sample (`running s ÷ units` into `costs`; `level:` keys hold hours) → an achievements read
-  after an objective's or filler's step (≤ 6 reads an hour) → decide. A paused step item, a stall (counter still for
-  `max(20 min, 5 × unit)` of running time; task 027f: a level step's counter is its own work — any XP, kill, gather or
-  craft its items metered, `journal.ts meterWork` — and its bound `LEVEL_STALL_SEC` 60 min; the clock, `run` and
-  `movedAt`, is kept with the step and summed over restarts, the meter's first look after a boot a baseline; the block's
-  why says what stood still and for how long, "stalled: no XP, kill, gather or craft of its own for 61 min of running
-  (…)"; **task 047**: no shorter than two of the step's longest calls with their trip as the planner prices them —
-  `cost.ts callSec`: a bagful's craft, a bagful's recycle, a training's half-bag batch at `CRAFT_SEC` a run, plus
-  `stepSec`'s round trip — the cook's bagful of 154 trout 842 s, so 28 min, a tidy's bagful 27–31 min on the World of
-  21:07 on 11-28; and a re-attached step's stall clock, but a level step's, starts again at the boot — an item's `done`
-  lands after its call's cooldown, so the call in flight at a restart moves nothing: its cooldown is waited out and its
-  bagful banked uncounted; at boot a standing block whose why begins "stalled: its counter still" on a craft's target —
-  `mat:` with a recipe, `gear:`, `cut:`, an `ach:` crafting objective — is dropped with its target's strikes, a raw line
-  each, `dropCraftStalls`; scenarios `stall-bagful-restart`, `stall-bagful`, `stall-craft-still`, `stall-boot-drop`;
-  **task 047b**: a craft's, a recycle's, a training batch's and a sale's units are now counted at the call's echo,
-  before its cooldown — `StepCtx.crafted` beside `bought`, the recycle and sell items inside `step()` — so a restart
-  loses no call and makes none twice: the bank's exact stock suffices, `stall-bagful-more`, `recycle-restart`; a fight,
-  a gather and a task-loop's turn-in still count after the cooldown, and a restart there repeats one harmless call) or a
-  step that ended with no unit → `blocked["<target>@<name>"]` 6 h (third time running: everyone, until the next UTC day
-  or a level-up); a paused interrupt is removed. Brake (task 010, per target): a target this character started 6 times
-  within 10 min is blocked for it for 30 min and the decision is made again (at most three times in one `start()`); 20
-  starts of any kind within 10 min block every candidate (the ceiling) → fallback.
+## Who is on
+- `config.on` names the characters the planner plays (its default in the switches below); `setPlannerConfig(patch)`
+  writes the patch (guard + expose: a hero card's 🧭 switch, the Roadmap's knobs).
+- `store.ts isOwned(name)` reads `plannerOn`, which an effect in `planner.ts` keeps from `config.on`, so `queue.ts` and
+  `eventorders.ts` read it without importing the planner.
+- With nobody on the runtime does nothing: no tick, no heartbeat, no status.
+- Switched on (`takeOver`): every queued item but the planner's interrupts is dropped, a raw line each and a `config`
+  record; it decides at once (after an achievements read when none is loaded).
+- Switched off (`handBack`): the `pl:` items go, the queue is left empty and stopped, a running step's `end` record says
+  `dropped`; blocks and costs are kept. Nobody writes to that queue (`docs/arch/runner.md`).
 
-- **Dev log** (the raw log, `logs/raw/<day>/<HH>.log`; the journal records beside these lines: `docs/journal.md`): `plan
-  <name>: <step.key> (<as>, <units> units, <h> h) — <why>`, `plan <name>: interrupt <cls> — …`, `blocked <target> 6 h —
-  <why>`, `sample <key> <s> s (n=…, estimate … s)`, `took over — dropped [<id>] …`, `re-attached …`, `handed back …`,
-  `offering interrupt comes back at <hh:mm>Z (n of 3 today)`, `offering interrupt issued again (n of 3 today)`; defects:
-  `queue found stopped — started`, `flapping — <target>: n starts in 10 min, blocked 30 min` (the ceiling: `flapping —
-  20 starts in 10 min, every candidate blocked …`); `plan: completed …`, `plan: slower than expected — …`, `claim
-  <name>: …`.
+## One writer and the interrupts
+- The planner is the only writer of an owned queue: `insertItem`, `dropItem`, `runQueue`, `haltQueue`, `resetQueue`
+  (`queue.ts`, none exposed). `addItem` and `startQueue` (the harness's) refuse an owned character with an activity line
+  ("the planner owns this queue — not changed", `queue.ts refused`).
+- A decided step's items go behind whatever is queued; a step is never inserted ahead.
+- `planner.ts interrupt(name, cls, items, what)` is the only way ahead of the head: ids `pl:int:<cls>:<what>:<i>`,
+  ahead of the step, behind any interrupt of the same or a higher class; once a (cls, what); false for a character
+  that is off. The step keeps its items, their progress and its place.
+- The classes, highest first (`planner.ts CLASSES`): `group` › `event` › `merchant` › `bank` › `offering` › `claim`.
+- Who issues them: `event` — `eventorders.ts reactToEvents`, for every member `events.ts eventMembers` names; `merchant`
+  — the merchants' order (`eventorders.ts`), the rune (`runeCheck`), the pearl (`pearlCheck`); `bank` — an expansion
+  (`bankCheck`); `offering` — `catchUpOfferings`; `claim` — `claimRewards`; `group` — nobody (reserved).
+- A member of a party (its queue holds a party's fight item) is given no interrupt but `group`
+  (`docs/arch/planner/party.md`).
+- A paused interrupt is removed, not the step under it (`interrupt removed — …`).
+- The offerings day is the date of the most recent 00:05 UTC; `offered` keeps per character the day whose interrupt
+  was issued. `catchUpOfferings` issues it at boot, at switch-on and on the five-minute tick; a removed offering
+  interrupt comes back `AGAIN_MS` (an hour) later, at most `AGAIN_MAX` 3 times a day; a category left open is tried
+  again once its item is banked (`retryOffering`, `docs/arch/runner.md`).
+- An achievements read that finds a new completion is followed by one pending-rewards read and a `claim` interrupt on
+  the owned character with the emptiest bag, one at a time.
+
+## The loop
+- `resumePlanner()` runs after `resumeQueue()` (`sync.ts`): per owned character, a queued item that is not the planner's
+  is taken over; a step whose items are still queued is re-attached and its queue started; a step whose items are gone
+  ends with an `end` record (`gone`, or `dropped` when taken over) and no sample.
+- At boot a craft's stall block (`dropCraftStalls`: a block "stalled: its counter still" of a `mat:` craft, a `gear:`,
+  a `cut:` or a crafting objective, with its strikes) and a brake block whose tally play now holds above the floor
+  (`dropFloorBrakes`, `docs/arch/fight.md`) are dropped, a raw line each.
+- A free character's first decision waits for the boot's achievements read (forced, retried every minute), at most
+  five minutes.
+- Every queue write schedules one microtask tick (`planner.ts tick`). The five-minute heartbeat (`TICK_MS`) ends a long
+  block at a level-up of a lane in its gates, starts a queue found stopped, reads the achievements when none was read
+  for `READ_EVERY` (30 min), and runs `catchUpOfferings`, `bankCheck`, `runeCheck`, `pearlCheck` and a tick.
+- The tick observes each running step (`observe`): its running seconds (only while one of its own items is the running
+  head and no outage holds), its counter and its units done.
+- A step ends when no `pl:<key>:` item is left: sampled (`stepSample`: a kill, gather, task or craft step's running
+  seconds ÷ units into `costs`), an achievements read after an objective's or a filler's step, then the next decision.
+- A level step's level run whole (begun at an observed level-up) is one sample in hours (`level:<lane>:<L>`).
+- Achievements reads are at most `READS_AN_HOUR` (6) an hour, the forced ones aside (the boot's; the Roadmap's ↻,
+  once a minute).
+- Blocks: a paused step item, a stall, or a step that ended with no unit (why "ended empty", with the skip's line)
+  blocks `<target>@<name>` for `BLOCK_MS` (6 h); the third block in a row of a target (`strikes`) blocks it for every
+  owned character until the next UTC day or a level-up of a lane in its gates; a step that ends unblocked clears its
+  target's strikes.
+- A step that ended empty because the bank had no slot is not blocked (`docs/arch/planner/bank.md`); a fight's own
+  block, `kill:<monster>@<name>` for 24 h, is the brake's or the gate's (`docs/arch/fight.md`).
+- The stall: the counter still for the longest of `STALL_SEC` (20 min), 5 × the step's planned seconds a unit and two of
+  its longest calls with their trip (`cost.ts callSec`: a bagful's craft or recycle, a training's half-bag batch; task
+  047) of running time. A level step's counter is its own metered work (`journal.ts meterWork`: XP, kills, gathers,
+  crafts of its items) and its bound `LEVEL_STALL_SEC` (60 min). The clock (`run`, `movedAt`) is kept with the step over
+  restarts; the block's why says what stood still and for how long ("stalled: …").
+- A re-attached step's stall clock starts again at the boot, a level step's excepted: an item's `done` lands after its
+  call's cooldown, so the call in flight at a restart moves nothing (task 047).
+- A craft's, a recycle's, a training batch's and a sale's units count at the call's echo (`exec.ts StepCtx`'s
+  `crafted`), so a restart loses no call and makes none twice; a fight's, a gather's and a task-loop turn-in's count
+  after the cooldown (task 047b).
+- The brake, per target: a target this character started `BRAKE_N` (6) times within `BRAKE_WINDOW` (10 min) is blocked
+  for it `BRAKE_HOLD` (30 min) when chosen again, and the decision is made again, at most three times in one `start()`.
+- The ceiling: `BRAKE_ALL` (20) starts of any kind within 10 min block every candidate for 30 min, so the rule gives the
+  fallback; past it, a character whose steps end within a second waits `SPIN_HOLD` (60 s).
+
+## The dev log
+- The planner's lines go to the raw log (`docs/arch/service.md`); the journal records beside them are in
+  `docs/journal.md`.
+- A step: `plan <name>: <step.key> (<as>, <units> units, <h> h) — <why>`; an interrupt: `plan <name>: interrupt <cls> —
+  …`.
+- Blocks: `blocked <target> 6 h — <why>`; `blocked <target> for everyone until <time>Z or a level-up of <lanes> — <why>
+  (three times running)`; `blocked <monster> for <name> 24 h or until its set or level changes — <why>`.
+- Samples: `sample <key> <s> s (n=…, estimate … s)`; `plan: slower than expected — <key> …` once a mean passes twice
+  its estimate.
+- Ownership: `took over — dropped [<id>] …`, `re-attached <key>`, `handed back — …`, `<key> dropped — joins the party
+  vs <boss>`, `<key> ended with no unit — the bank had no slot; not blocked`.
+- Offerings: `offering interrupt comes back at <hh:mm>Z (n of 3 today)`, `offering interrupt issued again (n of 3
+  today)`, `offering interrupt not issued again — …`, `offering tried again: <categories> — its item is in the bank`.
+- Defects: `queue found stopped — started`, `defect: a decision while a step item is queued — none made`, `flapping —
+  <target>: n starts in 10 min, blocked 30 min`, `flapping — n starts in 10 min, every candidate blocked 30 min (…)`,
+  `spinning — …`, `no step — <error>`.
+- Achievements: `plan: completed …`, `plan: achievements read failed — …`; a claim's `claim <name>: …` (`queue.ts`).
+- The bank's, the events', the rune's and the pearl's lines are told in their files.
+
+## The switches
+Every switch and default of the planner. `config.ts` is `src/plan/planner/config.ts`; a key with no default is
+`types.ts PlannerConfig`'s optional one.
+
+| switch | file | now | what it switches |
+|---|---|---|---|
+| `on` | `config.ts` | `{ Fifth: true }` | who the planner plays; the 🧭 switches are a patch over it |
+| `roles.First`, `roles.Fifth` | `config.ts` | fighter | no lane (`docs/arch/planner/order.md`) |
+| `roles.Second` | `config.ts` | worker | weaponcrafting; woodcutting (crafts; gathering lanes) |
+| `roles.Third` | `config.ts` | worker | gearcrafting, cooking; fishing (`KITCHEN` off: no cooking; + alchemy) |
+| `roles.Fourth` | `config.ts` | worker | jewelrycrafting; mining, woodcutting (`KITCHEN` off: + cooking) |
+| `POTIONS` | `config.ts` | `false` | no potion is a need; a fight is admitted on gear, rune and food |
+| `KITCHEN` | `config.ts` | `true` | the kitchen roles, rule `cook`, the road's food in `need`, the food tiers |
+| `GEAR_FIRST` | `config.ts` | `"all"` | a worker's `need` / `need-cons` halves; `"pick"`; `"off"`: one tier |
+| `TRAIN_HUNT` | `config.ts` | `false` | `true`: a training's kill is a fighter's (rule `train-kill`) |
+| `FOOD_FISHING` | `config.ts` | `false` | `false`: a food need opens no gather or kill step |
+| `risk.minWin` | `config.ts` | `0.75` | the floor of a fight's rolled win rate (`docs/arch/fight.md`) |
+| `deadline` | `config.ts` | `2027-02-24T00:00:00Z` | the season's end: what fits, where the roads end |
+| `first` | `config.ts` | `[]` | achievements taken first whenever in reach (⭐) |
+| `exclude` | `config.ts` | `[]` | achievements never worked on (⛔; "excluded by config") |
+| `weight` | `config.ts` | `{}` | × an achievement's points in every score |
+| `filler` | `config.ts` | `FILLER` (5 codes) | ranked after the real candidates of a tier; in no bundle |
+| `market` | `config.ts` | `{ day: 25000, piece: 10000 }` | the market's purse (`docs/arch/planner/money.md`) |
+| `expansionCap` | `config.ts` | `60000` | the most one bank expansion may cost (`docs/arch/planner/bank.md`) |
+| `goldPerHour` | `config.ts` | `300` | gold's price in hours: a fare, a purchase |
+| `offeringsPerDay` | `config.ts` | `10` | the forward model's offerings a day, fleet-wide |
+| `offeringMin` | `config.ts` | `20` | minutes one offering takes (the forward model, a favor's price) |
+| `craftK` | `config.ts` | `0.1` | × the atlas's training hours of a gear craft level under 40 |
+| `craftAbove40` | `config.ts` | `60` | hours a gear craft level from 40 on |
+| `potionK` | `config.ts` | `1` | × a drunk potion's price in the core; 0: consumables free |
+| `potionStock` | `config.ts` | `1` | 1: an ingredient the stock covers for 100 runs is free; 0: the field price |
+| `consumables` | `config.ts` | `1` | 1: potions and food by need through the bank; 0: report 013's model whole |
+| `events` | `config.ts` | `1` | 1: an event is a calendar, the forward model attends it; 0: an event is a wall |
+| `tolls` | `config.ts` | `1` | 1: paid transitions open, coins spent, slivers refused, the roads' gold moves |
+| `sliver` | `types.ts` | `SLIVER` (5) | a kill step its potion stock caps below this is no candidate; 0: off |
+| `foodFishing` | `types.ts` | — | overrides `FOOD_FISHING` |
+| `trainHunt` | `types.ts` | — | overrides `TRAIN_HUNT` |
+| `gearFirst` | `types.ts` | — | overrides `GEAR_FIRST` |
+| `potions` | `types.ts` | — | overrides `POTIONS` |
+| `kitchen` | `types.ts` | — | overrides `KITCHEN` |
+| `HORIZON_DAYS` | `outlook.ts` | `21` | the days the outlook plays; 0: to the deadline (`docs/arch/outlook.md`) |
+| `LEADERS` | `.env` | unset | `off`: no daily leaders' read (`docs/arch/data.md`) |
+
+- The page writes `on` (🧭), `first`, `exclude`, `weight`, `risk` and `market`; no other key is on it.
+- `foodFishing`, `trainHunt`, `gearFirst`, `potions` and `kitchen` are for the roads and the checks only; the roles stay
+  `DEFAULTS.roles`', so a road with the other `kitchen` passes its roles in its patch.
+- `potionK`, `potionStock`, `consumables`, `events`, `tolls` and `sliver` are for the replay's rows only
+  (`npm run check -- planner`); the executor's own solves keep `potionK` 1.
+- `roles`: a gathering lane pinned by several workers is the first's, so Second holds woodcutting and Fourth mining
+  only; with `KITCHEN` on alchemy is nobody's lane unless the stage names it (`docs/arch/planner/order.md`).
+- `POTIONS` off: no potion set is solved for a need and no potion is a parent of supply; the bank's potions are drunk
+  until they are gone (`docs/arch/planner/food.md`).
+- `KITCHEN` on: the road's food need is a worker's `need`; while a fighter rests, the bank's raw is the cook's step
+  (rule `cook`); the kitchen's fishing and cooking rise to the next food tier in rule `craft-ahead`.
+- `GEAR_FIRST`: `"all"` splits a worker's needs into weapons and armour (`need`) and the rest (`need-cons`); `"pick"`
+  puts a fighter's XP pick's consumables in the first half; `"off"` is one tier `need`.
+- `FOOD_FISHING` off: the cook cooks what the bank holds raw (`docs/arch/planner/food.md`); on, a food need's
+  ingredients come from the field.
+- `risk.minWin` reaches the executor through `exec.ts setMinWin`; a World without it takes `bis.ts MIN_WIN` (0.75)
+  (`reach.ts minWinOf`).
+- `FILLER`: `tasks_coins_fan`, `ecologist`, `the_planet_thanks_you`, `making_a_nether_portal`, `pearl_fisher`.
+- `LEADERS` is read at the start by `src/server/main.ts`; the daily read runs only in the service on port 5173, not in
+  dev.

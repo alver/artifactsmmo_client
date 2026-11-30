@@ -1,43 +1,66 @@
 # The planner: the crafts' training
 
-- **The crafts' training (task 029, `src/plan/planner/train.ts`; Alex: send the whole fleet to level the crafts)**: a
-  gear craft whose holder (a worker that is on) stands under the target (`craftTarget`: the highest fighter's level + 5,
-  down to a multiple of 5, at least `WORKER_CRAFT` 30 — the worker's tier (3) above; task 036: the stage's number, "The
-  stage") has its next level as a parent of supply, `train:<lane>`: the picked recipe's materials for the runs that
-  level still takes, recycling's return off (`recycleReturn` ÷ the materials, by expectation); its leaves are needs of
-  the fighters' road (`needs`, `road` in `rank`) — a worker's first tier, a fighter's (3) for a kill. **One picker**
-  (`trainPick`) names the recipe for the parent and the step (`Work.train.code`, the train item's `code`, which the loop
-  crafts): XP an hour at the seconds of whoever supplies a material under this task (`supplierSec`: the quickest fighter
-  that is on and admitted for a kill, the lane holder for a gather, `fleetSec` else; the bank's stock free — `billOf`'s
-  `sec0` hook), only recipes the loop recycles (`autoRecyclable`); a recipe whose batch (the loop's: half a bag of
-  direct materials, or the level's last runs) the bank covers goes first, so banked materials are used before the choice
-  moves; while the holder runs a train step every other character supplies that step's recipe for what is left of the
-  level after it (`trainParents`' `fixed`; the runtime's `worldOf` counts the step's runs left). Its score is no new
-  term: the best of a fighter's road (rule 3's combat bundle), the lane's own bundle and a gear need whose piece asks
-  that craft above the holder's level; none: no parent, and tier (3) trains it as before. **The train step**
-  (`trainPlan`, `planLevel`'s gear-craft branch, also the level a needed piece asks): `runs` of the picked recipe within
-  its level — what the bank covers when that is a batch or more (its hours the crafts and recycles, 10 s a run, and a
-  bank trip a batch), else a chunk (`CHUNK_SEC`) of the runs the bank covers free and those whose shortfall the crafter
-  sources itself at its own seconds; undefined when it cannot source a shortfall (the fleet's work). The forward model's
-  train step takes the batch from the bank — the share recycling does not return — and gives its runs' XP, crafts and
-  recycles; the far road (`hoursToLevel` beyond the next level, the gated roads of the bills) stays the atlas's ×
-  `craftK`. `scripts/check-train.mts`; scenarios `train-from-bank`, `train-hunt-eats`, `train-bag-room`.
+## The target
+- A gear craft is trained to `train.ts craftTarget(world, lane)`: with a stage that names crafts, the stage's number
+  (a gear craft it does not name: 0, not trained — `docs/arch/planner/stage.md`); else the highest fighter's (on)
+  combat level + 5, down to a multiple of 5, at least `WORKER_CRAFT` 30, at most the level cap.
+- The lanes trained (`train.ts trainLanes`): the three gear crafts, and alchemy where the stage names it (below).
+- No level candidate of a trained lane goes past the stage's number (`decide.ts levelCand`, `stage.ts stageCraft`).
 
-- **Alchemy, a lane (task 043; Alex, 11-28: bring alchemy to 40 — potions are what a party runs on)**: where the stage's
-  `gathering` names `alchemy` (`stage.ts alchemyStaged`, `stageCraft` gives its number) it has a holder (the highest
-  alchemy of the workers, Third: `rolesOf`) and is trained as a gear craft is, to the number and not past it (`train.ts
-  trainLanes`; `levelCand` refuses a level above it; the fallback never gathers it) — **brewed in bulk from the bank**,
-  the board's way: the picker takes the recipe whose whole chain gives the most XP an hour (its plants at the holder's
-  gathers, a drop at a worker's kill, else the market's quote — `supplierSec`, `billOf`), a product it banks (never
-  recycled: `runSec` is the craft alone, no return), and among recipes within a tenth of the best (same cover) one the
-  fleet will use (task 045: `stage.ts usedPotions`, stage.json's `potions`; a file with none: `USED` — the splash potion
-  and the element boosts, the greater health and health boost potions, forest_bank and recall). Its training parent is
-  the holder's alone (its plants are the holder's to gather; a kill drop too — a shortcut). In Third's order: a covered
-  batch is rule `train` right after the fighters' food (`fed`), the gathering for it (the parent's leaves) in (1a), its
-  train step that sources itself last in (1a), and tier (3) (`ahead`) as a backstop — all before fishing for its own
-  level. `planLevel` gathers instead only where a node's XP an hour beats the brewing chain's (no node gives XP at
-  37–39). The runtime's `train` item levels alchemy (`queue.ts isCraftSkill`); the forward model banks a product it does
-  not recycle. A World with no stage, or a stage that names no alchemy, decides as before (`check-alchemy` case 5,
-  `scripts/fixtures/alchemy-none-042.json`; task 044: `alchemy-none-044.json`, the doll's cut counted; task 045:
-  `alchemy-none-045.json`, a craft's walks once a bagful). `POTIONS` stays off: the potions stay in the bank for a
-  party.
+## The training parent (`train.ts trainParents`)
+- A trained lane whose holder (`roles.ts crafterOf`, on, with a role) stands under the target has its next level as a
+  parent of supply, `train:<lane>`: the picked recipe's materials for the runs the level still takes, recycling's
+  return off (`xp.ts recycleReturn` ÷ the materials, by expectation).
+- While the holder runs a train step, every other character supplies that step's recipe for what is left of the level
+  after it (`trainPick`'s `fixed`); the runtime's World counts the step's runs left (`state/planner.ts`).
+- Its score is no new term (`trainScore`): the best of the fighters' combat bundles, the lane's own bundle and a gear
+  need whose piece asks the craft above the holder's level. None scores: no parent, and the worker's rule
+  `craft-ahead` still trains it.
+- Its leaves are needs of the fighters' road on the weapons-and-armour side, never a fighter's road kill
+  (`Candidate.road` leaves `train:` out); who takes them: `docs/arch/planner/order.md`.
+- A craft level an asked piece waits on ranks as that piece: `docs/arch/planner/needs.md` (the gating craft).
+
+## One picker (`train.ts trainPick`)
+- It names the recipe for the parent and the train step (`Work.train.code`), which the train item's loop crafts
+  (`queue.ts loopPick`).
+- Its candidates: the lane's recipes at or below the holder's level that give XP and that the loop recycles
+  (`xp.ts autoRecyclable`); alchemy's products are banked instead.
+- Its rate: the level's XP over its hours — the bill (`supply.ts billOf` priced by `train.ts supplierSec`) and the runs
+  (`CRAFT_SEC` the craft and as much the recycle; the craft alone for a banked product).
+- `supplierSec`: a field action at the seconds of whoever supplies it under this task — a kill at the quickest worker
+  that is on, admitted and reaching it (a fighter with `TRAIN_HUNT`), a gather at its lane's holder; the bank's stock
+  is free.
+- A kill none of them makes has no fleet price: the bill takes the drop's fair ask inside the purse
+  (`market.ts marketQuote`), else the recipe is no candidate. A World whose characters hold no role prices by
+  `supply.ts fleetSec`.
+- A recipe whose batch the bank covers goes first (the loop's batch: half a bag of direct materials, or the level's last
+  runs), so banked materials are used before the choice moves; then the rate, the fewer materials, the code.
+- Among the recipes within a tenth of the best rate (the same cover), one the fleet will use goes first
+  (`stage.ts usedPotions`).
+
+## The train step (`train.ts trainPlan`)
+- `runs` of the picked recipe within its level: what the bank covers when that is a batch or more — the crafts, the
+  recycles and a bank trip a batch; else about a chunk (`CHUNK_SEC`): the runs the bank covers free and those whose
+  shortfall the crafter sources itself, at its own seconds.
+- None when the crafter cannot source a shortfall itself: that is the fleet's work.
+- It is `planLevel`'s gear-craft branch, also for the level a needed piece asks; it compiles to [reset, a `train` item
+  with `code` and `runs`] (`compile.ts itemsOf`).
+- The forward model's train step takes the batch from the bank, less the share recycling returns, and gives its runs'
+  XP, crafts and recycles; a product it does not recycle is banked, as in play.
+- The far road (`cost.ts hoursToLevel` past the next level, a bill's gated roads) is the atlas's `craftTrain` ×
+  `config.craftK`, `config.craftAbove40` a level from 40; a measured `level:<lane>:<L>` replaces it.
+
+## Alchemy, a lane
+- Where the stage's `gathering` names `alchemy` (`stage.ts alchemyStaged`; `stageCraft` gives its number) it has a
+  holder (the workers' highest alchemy, `roles.ts rolesOf`) and is trained as a gear craft is, to the number and not
+  past it; the fallback never gathers it.
+- It is brewed in bulk from the bank: the picker takes the recipe whose whole chain gives the most XP an hour (its
+  plants at the holder's gathers, a drop at a worker's kill, else the market's quote).
+- The products are banked, never recycled: the party's stock (`docs/arch/planner/party.md`).
+- Its training parent is the holder's alone: its plants are the holder's to gather; a kill drop of the chain too,
+  though priced at the quickest worker (a shortcut in `train.ts`).
+- `planLevel` gathers instead only where a node's XP an hour beats the brewing chain's.
+- The runtime's `train` item levels alchemy (`queue.ts isCraftSkill`).
+- In the holder's order its batch, its leaves and its train step rank as a gear craft's training
+  (`docs/arch/planner/order.md`).
+- A World with no stage, or a stage that names no alchemy, decides as before.

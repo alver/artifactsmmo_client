@@ -11,8 +11,8 @@ paths:
 - A step is never inserted ahead: whatever goes ahead of it is an `interrupt()`, behind one of the same or a higher
   class (`group` › `event` › `merchant` › `bank` › `offering` › `claim`).
 - A character that is off gets no item from anyone.
-- A fighter's step never kills a monster it gets no combat XP from (`noXp`), whatever asks; only its last rule (no
-  admitted fight that gives XP, or the level cap) may.
+- While a fighter has an XP pick, its step never kills a monster it gets no combat XP from (`noXp`), whatever asks,
+  but by its rule `wall` (its wall piece's drops).
 - A role is read in one place, `roles.ts roleOfCh`.
 - A role's order is told once, in `docs/arch/planner/order.md`; `decide.ts ORDER` names its rules on the page.
 - The why is the string of record: a change that moves a why re-records the fixture `check-onepage` compares.

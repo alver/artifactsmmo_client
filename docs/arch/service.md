@@ -1,72 +1,85 @@
 # The service: browser and server
 
-## What this is
+## The split
+- One Node process, `src/server/main.ts` under `tsx`, runs the whole engine and serves the page; the engine left the
+  browser tab after repeated tab out-of-memory crashes, so closing or crashing the tab touches no runner.
+- The engine modules (`state/`, `api/`, `plan/`, `sim/`, `catalog/`) load on both sides: in the tab for the signals and
+  the pure helpers, in the service for real. `IS_SERVER` (`src/lib/remote.ts`, `typeof window === "undefined"`)
+  decides what runs where.
+- A runner module hydrates from and persists to storage only `if (IS_SERVER)`: `queue.ts`, `planner.ts`,
+  `outlook.ts`, `eventorders.ts`, `sim/validate.ts`. In the tab their signals are mirrors.
+- `client.ts api` and `client.ts getAllPages` throw in the browser; the token lives in the service alone
+  (`ammo:v1:token`, `client.ts setToken` is exposed so the token gate can hand one over).
+- The tab's only requests are `POST /rpc`, the `GET /events` stream and the catalog files under `/data/`.
 
-A local client for [ArtifactsMMO](https://play.artifactsmmo.com/) (TypeScript + Preact, `@preact/signals` for state).
-**One Node service on this PC** (`src/server/main.ts`, run under `tsx`) runs the whole engine — queue runners, the
-planner, every call to the game API (`https://api.artifactsmmo.com`, Bearer token from `.env`) — and serves the browser
-UI, which is **only a view**. Moved off the browser tab 2026-11-05 after repeated Firefox tab OOM crashes; GitHub Pages
-was dropped.
+## UI → server: `/rpc`
+- An engine function the UI calls starts with `if (!IS_SERVER) return rpc("name", [args]);` and its module ends with
+  `expose({ name, … })` (`remote.ts expose`).
+- In the tab the call becomes `POST /rpc {fn, args}` and returns a Promise of the server's value; on the server it is
+  the real function, so the engine's own callers keep sync semantics.
+- The reply is `{value}` or `{error, code}`; an unknown name is an error; a failed call writes one raw line
+  (`rpc <fn> failed: …`). The state stream is flushed before every reply, so the caller's next read sees the change.
+- `act()` in `src/api/actions.ts` is the one door for every action, so an action needs no wrapper of its own.
 
-## Commands
+## Server → UI: `/events`
+- `SYNCED` (`src/state/synced.ts`) lists every server-owned signal the UI reads. A tab that connects to `GET /events`
+  (SSE) gets a snapshot of all of them, then each changed one, coalesced over 50 ms.
+- An idle service sends an empty message every 15 s; `synced.ts connect` reopens a stream that is closed or silent for
+  45 s (it looks every 5 s), and the new stream starts with a whole snapshot.
+- `connect()` (called from `main.tsx`) mirrors the messages into the tab's signals and loads the catalog;
+  `catalogReady` waits for both.
+- A claimed reward is dropped from `pendingRewards` in `apply.ts`, from the echo: the next push would overwrite a
+  change the tab made to a synced signal.
 
-**Dev forensics**: the service appends a trace of every API action (method, path, body cut at 600 characters, status),
-queue note change, head-item transition, activity-log entry, service start and failed rpc — the raw log — to hourly
-files `logs/raw/<YYYY-MM-DD>/<HH>.log` by each line's own UTC time (gitignored; `src/lib/devlog.ts`, sinks in
-`src/lib/journal.ts fileSinks`, installed by `server/main.ts`; a per-process tag, the run id, distinguishes service
-starts). `logs/dev.log` is the archive to 2026-11-21. Read it to debug runner behavior post-hoc — it is how the
-potion-brew bank livelock was caught. **The journal (task 016, schema `docs/journal.md`)**: beside it,
-`logs/journal/<day>.jsonl` — one JSON record a line written by the runtime when the thing happens (`boot` with the
-commit, every `step` and its `end` with units, wall/running/planned seconds and **the meter**: per character, every
-action's echo's `cooldown.total_seconds` by its `reason` group — fight · rest · eat · bank · walk · gear · gather ·
-craft · trade · task · other — plus `wait`, counts, XP, drops, potions drunk, food eaten, bank moves, cut at every step
-and interrupt boundary in `act()`; `int`/`int-end`, `block`, `flap`, `nostep`, `defect`, `stopped`, `sample`, `slow`,
-`event`, `bank`, `ach`, `level`, `pause`, `server`, `config`; task 017: `spend`; task 041: `sale`); `logs/status.json`
-rewritten every minute (older than two minutes = the service is down); `logs/world/<day>.json`, the day's World snapshot
-(`decide()` runs on it alone). `npm run journal` prints the tables a task's "read the log" section needs. A service on
-another port writes under `logs/port-<N>/`; the checks and the harness write no file (memory sinks: `t.journal()`,
-`t.files()`).
+## Storage
+- Node's built-in `localStorage` (`--experimental-webstorage --localstorage-file=.ammo/storage.db`, SQLite, a quota of
+  about 10 MB), so the engine's persistence code is the same on both sides.
+- The keys: `ammo:v1:state` (`persist.ts`), `ammo:v1:queue`, `ammo:v1:planner`, `ammo:v1:outlook`,
+  `ammo:v1:eventOrders`, `ammo:v1:simdev`, `ammo:v1:token`.
+- `.env` `TOKEN` seeds the token when none is stored (`process.loadEnvFile`, then `setToken`); `LEADERS` is read from
+  `.env` too, `PORT` only from the process's environment (it is read before `.env`).
+- A one-time import from the browser era: a brand-new service (no `ammo:server:imported` marker, no queues) accepts
+  `importLocal` from a tab that still holds `ammo:*` keys (`synced.ts`, on the first snapshot's `_fresh`), writes
+  them, then exits so the supervisor restarts it into the imported queues; `ammo:v1:migrated` in the browser stops a
+  second import.
 
-## The local service: browser ↔ server split
+## The process
+- `scripts/serve.mjs` supervises: it runs the service with the storage flags and restarts it on exit with a doubling
+  delay, 1 s to 5 min, reset after 5 minutes of running (every start costs a boot sync).
+- Exit code 3 (the port is busy) is final: the supervisor exits too.
+- `--watch` (`npm run dev`) restarts the service 300 ms after a `src/**/*.ts` change; `.tsx` and `.css` are Vite's hot
+  reload alone. In dev Vite runs inside the service as middleware; `npm start` serves the built `dist/` (a missing
+  asset is a 404, any other path the page, no `dist/` a 500 that says to run `npm start`).
+- The service binds `127.0.0.1` on `PORT` (5173 by default) before `boot()`, so a second copy dies before it could run
+  a second set of runners.
+- It exits when the supervisor's IPC channel closes (no orphan runners) and logs an unhandled rejection or uncaught
+  exception (a raw line and a `server` record) instead of dying.
+- `/events` and `/rpc` refuse a non-local `Host` or `Origin` (403); `/rpc` takes only a `POST` of `application/json`
+  (415 otherwise), which a cross-site page cannot send without a preflight the service never answers.
+- At start `main.ts`, in order: installs the file sinks, watches `stage.json` (`docs/arch/planner/stage.md`), reads the
+  commit from `.git` (no child process), hydrates the last 24 hours (`docs/arch/ui.md`) and the fleet's income from
+  the journal (`docs/arch/planner/money.md`), sets the catalog's disk reader, reads `.env`, injects the outlook's runner
+  (`docs/arch/outlook.md`), binds, then `boot()` (`docs/arch/sync.md`) and, on port 5173 and not in dev, the leaders'
+  read (`docs/arch/data.md`).
+- `npm start` for unattended play, `npm run dev` while editing; both take port 5173, so one runs at a time. Local only:
+  no deploy, no CI. A smoke test on a spare port is the `verify` skill's (`.claude/skills/verify/SKILL.md`).
 
-The engine modules (`state/`, `api/`, `plan/`, `sim/`, `catalog/`) are loaded by BOTH sides — the browser for signals
-and pure helpers, the service for real — and `IS_SERVER` (`src/lib/remote.ts`, `typeof window === "undefined"`) decides
-what runs where. The rules:
-
-- **The tab never runs the engine.** Runner modules hydrate from and persist to storage only `if (IS_SERVER)` (queue,
-  planner, event orders, sim/validate); `api()`/`getAllPages()` throw in the browser; the tab holds no token.
-
-- **UI → server:** every engine function the UI calls starts with `if (!IS_SERVER) return rpc("name", [args]);` and its
-  module ends with `expose({ name, … })`. In the tab the call becomes `POST /rpc {fn, args}` (it returns a Promise — UI
-  callers must not use sync return values); on the server it is the real function, so internal callers keep sync
-  semantics. `act()` in `api/actions.ts` is the one chokepoint for every action, so the `actions.*` the UI calls need no
-  wrappers of their own. **A new UI-called mutator needs the guard + expose, or it silently runs against the tab's
-  mirror.**
-
-- **Server → UI:** `SYNCED` in `src/state/synced.ts` lists every server-owned signal the UI reads; the service sends a
-  snapshot on `GET /events` (SSE), then each changed one (50 ms coalesced; flushed before every rpc reply). `connect()`
-  (from `main.tsx`) mirrors them and loads the catalog. **A new server-owned signal the UI shows must be added to
-  `SYNCED`; the UI must never write one** (the next push overwrites it — e.g. a claimed reward is dropped in `apply.ts`,
-  not in the drawer). Pure UI state (`selectedCharacter`, `route`, `panelTarget`, …) stays local.
-
-- **Storage:** Node's built-in `localStorage` (`--experimental-webstorage --localstorage-file=.ammo/storage.db`, SQLite,
-  ~10 MB quota), so the engine's persistence code is unchanged. Token: `.env` `TOKEN` seeds `ammo:v1:token` when none is
-  stored. One-time migration: a brand-new service (no `ammo:server:imported` marker, no queues) accepts `importLocal`
-  from a tab that still has browser-era `ammo:*` keys, then exits so the supervisor restarts it into the imported queues
-  (`ammo:v1:migrated` in the browser stops re-imports).
-
-- **Process:** `scripts/serve.mjs` supervises — restarts on exit with a doubling delay (1 s → 5 min; every start costs a
-  boot sync, so a crash loop must not spin), exit code 3 (port busy) is final, `--watch` restarts on `src/**/*.ts`
-  changes (`.tsx`/`.css` are Vite HMR only). The service binds `127.0.0.1:5173` BEFORE `boot()` (a second copy dies
-  before it could run a second set of runners), exits when the supervisor's IPC channel closes (no orphans), and logs
-  rather than dies on unhandled rejections. `/events` + `/rpc` reject non-local `Host`/`Origin`; `/rpc` requires
-  `application/json` (cross-site requests need a preflight the service never answers) — whoever can call `/rpc` plays
-  the account.
-
-## Running
-
-Local only — no deploy, no CI. `npm start` for unattended play (built UI, supervised service), `npm run dev` while
-editing. Both use port 5173, so only one runs at a time. The UI bundle ships no token (`.env` is read by the service
-only); the base path is always `/`. Shared engine code must not use `import.meta.env` (undefined under tsx) —
-`lib/devlog.ts`, `lib/util.ts` and `catalog/load.ts` were de-Vited for that; `catalog/load.ts` takes a disk reader from
-the service via `setDataReader`.
+## The raw log and the journal
+- The raw log (`src/lib/devlog.ts devlog`): every API call (method, path, the body cut at 600 characters, status),
+  queue note change, head item transition, activity-log entry, service start and failed rpc, each line stamped with
+  its UTC time and the run id (`devlog.ts RUN`, a random tag a process).
+- Lines are buffered and flushed every 500 ms into `logs/raw/<YYYY-MM-DD>/<HH>.log` by each line's own time
+  (`journal.ts fileSinks`, installed by `main.ts`); `logs/dev.log`, the older archive, gets no line. A write that fails
+  is dropped and never breaks a runner; in the tab nothing is written.
+- Read the raw log to debug the runners after the fact.
+- The journal (task 016): `logs/journal/<day>.jsonl`, one JSON record a line written by the runtime when the thing
+  happens, never derived from the raw log (`src/lib/journal.ts journal`); a run's records start with its `boot`.
+- The meter sits in `act()`: per character the echoes' cooldown seconds by their reason's group, cut at every step
+  and interrupt boundary.
+- Beside them: `logs/status.json`, rewritten every minute while anybody is on and at every step and end (older than
+  two minutes = the service is down); `logs/world/<day>.json`, the day's World snapshot, on which `decide()` runs alone;
+  `logs/market/<day>.jsonl` (`docs/arch/sync.md`); `logs/leaders/` (`docs/arch/data.md`).
+- Every record kind, the meter's groups, the status and the snapshot are told field by field in `docs/journal.md`;
+  `npm run journal` prints the tables.
+- A service on another port writes under `logs/port-<N>/`; the checks and the harness write no file (memory sinks:
+  `t.journal()`, `t.files()`).

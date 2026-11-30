@@ -1,193 +1,251 @@
 # The runner: the queue
 
-## The automation runner (the queue)
+## The queue
+- One runner per character executes everything: the queue (`src/state/queue.ts` runs it; the item vocabulary is
+  `src/plan/queue.ts`), paced only by the cooldown each action returns (`setTimeout` chains). It runs in the service:
+  closing the tab does not touch it.
+- A queue is a stored document (`QueueState`: `items`, `running`, the head's live `note`) under `ammo:v1:queue`; being
+  in the `queues` signal is not running, `running` is.
+- The items are the only execution vocabulary: the planner compiles its steps down to them
+  (`src/plan/planner/compile.ts`) and never runs machinery of its own.
+- Every item checks its completion before it acts, so a satisfied item is skipped and a restart resumes mid-item;
+  progress lives on the item, and every increment goes through the signal.
+- A craft's, a recycle's, a sale's and a training batch's units are counted at the call's echo, before its cooldown
+  (`StepCtx.crafted`, the recycle and sell items inside `step()`), so a restart loses no call and makes none twice; a
+  fight, a gather and a task-loop's turn-in count after the cooldown (task 047b).
+- Shared risky mechanics — the bank-off, food-first healing, the fight gate, gear swaps — live once in
+  `src/state/exec.ts`; the cooldown-paced primitives (wait, move, nearest tile, deposit) in `src/state/loopkit.ts`.
 
-Exactly **one** per-character async runner executes everything: the **queue** (`src/state/queue.ts` + item vocabulary in
-`src/plan/queue.ts`), driven entirely by action cooldowns (`setTimeout` chains) — **it runs in the local service;
-closing the browser tab doesn't touch it.**
+## The items
+- `fight` ×`times` (0 = forever): `gear` re-derives the set each round and swaps when it improves; `food` (on unless
+  `false`) eats between fights and provisions when the hand runs dry; `take` and `wear` are a planner step's planned
+  consumables, toll and set (`docs/arch/gear.md`); `party` is a boss fought together (`docs/arch/planner/party.md`);
+  `ended` ends it. A lost fight is an outcome, the gate's refusal or the brake ends the item (`docs/arch/fight.md`).
+- `gather` ×`times` (0 = forever): `gear` keeps the bank's gathering set for the resource's skill on; `take` is a toll.
+- `craft` ×`quantity` (0 = forever: a bagful from the bank, craft, deposit, until the bank cannot feed the recipe; it
+  completes then). A finite order no bag + bank can feed fails at once, naming the missing ingredient.
+- A craft fits what it makes: the game checks the bag after the craft, so a bagful is ⌊bag ÷ the more of a run's
+  materials and its products⌋ runs — the craft item, `exec.ts produceOnce` and the planner's `cost.ts craftTrips`
+  (task 050).
+- A craft answered 497 while the bag holds only its own materials marks the item `full` (runLoop banks the bag; the
+  next batch takes the room of materials and products together); a second such 497 pauses it, and the planner blocks
+  the step.
+- `craft` with `wait` holds and looks again every 15 s when bag + bank cannot feed one run, instead of pausing;
+  nothing writes it now.
+- `withdraw`: done when the bag holds the quantity, or when a full bag holds nothing else; no stock left in the bank
+  pauses it.
+- `deposit-all`: done when nothing the bank has a slot for is left in the bag and the pocket is empty.
+- `buy` (an NPC): self-funds from the bank's gold; done only once `bought` is on the item — set the moment `npc/buy`
+  succeeds and checked first on every tick, so the tick that withdraws the gold is not the purchase, and a discarded
+  tick or a restart never buys twice. One call buys the whole quantity.
+- `sell`: to the NPC that buys the code (`acquire.ts npcForSell`), pulling bank stock a bagful at a time when the
+  hand is empty; each sale a `sale` record; `partial` completes when the stock runs out instead of pausing.
+- `recycle`: at the workshop that crafts the code, pulling bank stock as `sell` does.
+- `train`: a crafting level (below).
+- `gear`: `desired` (a frozen slot map), `job` (a live spec solved at run time), `wear` (a planner step's set),
+  `reset` (a full bank reset first), `keep`; done when the worn set matches what is to be had (`docs/arch/gear.md`).
+- `task-loop` ×`times` (0 = forever): accept → work the current task → turn in, one item; `done` counts turn-ins.
+  A bank reset into the task's set once a task (`geared` remembers it), then the monster is fought, or the item got
+  in the field — gathered, or gathered and crafted — and handed to the items master a bagful at a time: task stock
+  never moves through the bank.
+- A task-loop's dead end (`giveUpTask`: no field source, or the gate or the brake refuses its monster): an items
+  task's bank stock is handed over, then the task is cancelled for a tasks coin, fetched from the bank when not in
+  hand; only with no coin anywhere does the queue pause.
+- `task-visit`: one visit to the tasks master — a finished task turned in, `cancel` cancelled while it is the task
+  held (a coin from the bag or the bank; with none, the task is kept), a monsters task taken when none is held
+  (`docs/arch/planner/tasks.md`).
+- Cancelling fetches the coin, walks and cancels in one call (`cancelTask`, every leg with `walkTo`): a no-win
+  verdict exists only on the monster's tile, so returning between the legs walked straight back there.
+- `offering`: today's seasonal offerings (below).
+- `claim`: every pending reward claimed at the bank, then what it claimed (`got`) deposited; a reward that does not fit
+  the bag is a 497 the full-bag path banks first.
+- `expand`: one bank expansion at the agreed `price`: a higher price at the bank skips it; the gold is withdrawn to the
+  pocket, `buyExpansion`, then one read of `/my/bank`; `bought` as for `buy` (`docs/arch/planner/bank.md`).
+- `ge-buy`: one Grand Exchange purchase — exactly price × quantity withdrawn, the order read again by its id at the
+  exchange and bought only at `price`; `bought` (the units) at the echo; `ended` is the market's answer, nothing bought
+  (`docs/arch/planner/money.md`).
 
-A queue is an ordered list of simple actions — fight ×N / gather ×N / craft ×N / withdraw / deposit-all / buy / sell /
-recycle / train (a crafting level) / gear / task-loop / task-visit (task 027d: one visit to the tasks master) / offering
-/ prepare / claim / expand — written by the planner and the Group fight fold only (see "Who writes a queue" below; the
-tab edits nothing since task 018). `task-loop` chains accept → work the CURRENT task → turn in as ONE repeating item (×N
-tasks, 0 = forever; `runWorkTask`): a bank-reset gear swap once per task (`geared` remembers it, re-armed per new task),
-then fight the task monster, or acquire the task item in the field — gather it, or gather materials + craft — handing
-bagfuls straight to the items master; task stock never moves through the bank — EXCEPT at a dead end (`giveUpTask`: no
-field source, no winnable set): bank stock is handed over, then the task is **cancelled** for a tasks coin (fetched from
-the bank when not in hand), and only with no coin anywhere does the queue pause; `done` counts turn-ins. Fight, gather
-and craft items with a count of `0` run **forever** (craft ∞ = withdraw-a-bagful → craft → deposit cycles until the bank
-can't feed the recipe); **task 050 (A): a craft fits what it makes** — the game checks the bag after the craft
-(materials out, products in: on 11-28 a full bag of 152 trout cooked, on 11-29 191 milk → 382 cheese was a 497 every 38
-s; docs/api says only "inventory is full"), so a bagful is ⌊bag ÷ the more of a run's materials and its products⌋ runs
-(cheese and cookie give more than they take: 95 milk a trip in a bag of 191) — the craft item, `produceOnce` and the
-planner's `cost.ts craftTrips`/`callSec`; a craft answered 497 while the bag holds only its own materials marks the item
-`full` (runLoop banks the bag; the next batch takes the room of both, 63 milk) and a second ends it paused — the planner
-blocks the step at once (scenarios `craft-fits-products`, `craft-full-twice`); a craft with `wait` (the deleted hive's
-pipelining, written by nobody now) holds and re-polls instead of pausing when bag + bank can't feed one run. Every item
-is skip-if-satisfied, so reloads resume mid-item; failure **pauses** the queue with the error on the head item — EXCEPT
-a missing map target (monster/resource/shop/workshop/master not on the map, e.g. an expired event): that **skips** the
-item with a log line (`skipItem`) so queues survive events ending. Multi-character bank races never pause either: a
-withdraw hitting 404/478 (a sibling took the stock first) drops the code from the local `bankItems` signal and re-plans
-next tick (`gearSwapStep` + `runStep` in exec.ts), and 461 (concurrent bank transaction) is waited out inside `api()`
-like a cooldown. A 486 ("an action is already in progress" — the answer to the retry after a server 500) is held 5 s and
-retried up to 6 times in `runLoop` before it pauses. Only an outage is held 60 s and retried (`isOutage`: code 0 from
-the transport, or a code ≥ 500 that `docs/api/openapi.json` does not define — 500, 502, …); every code the document
-defines (595/596, 574–577, 550–573) is the game's answer and takes the ordinary error path, the pause text ending in
-`(code N)` — except 598 "not found on this map" at action time, a vanished target (task 008): the item runs once more
-and picks its tile again, a second 598 in a row skips it (`runOffering` still catches its own).
+## Pause, skip, hold
+- A failure pauses the queue: the item stays at the head with its error, `running` drops to false, a `pause` record
+  is written; the pause text ends in `(code N)` for a game code. The planner removes a paused interrupt and blocks a
+  paused step (`docs/arch/planner/core.md`).
+- A missing map target — no monster, resource, NPC, workshop, master or bank on the map, e.g. an expired event — skips
+  the item with a log line (`skipItem`), so queues survive events ending.
+- No route to the item's place (a `NoRouteError` from `moveTo`, `bankOff` or a gear swap) skips it the same way.
+- 598 "not found on this map" at action time is a vanished target: the item runs once more and picks its tile
+  again; a second 598 in a row skips it (task 008).
+- A full bag (497) inside an item: runLoop banks the bag (`bankOff` with the item's `keep`) and goes on; a bag full of
+  codes the bank has no slot for (`BankFullError`) ends the item, never a pause (`docs/arch/planner/bank.md`).
+- A bank race never pauses: a withdrawal answered 404 or 478 (another character took the stock) drops the code from
+  the local `bankItems` and re-plans next tick (`gearSwapStep`, `runStep`); 461 is waited out inside `api()`.
+- 486 "an action is already in progress" (the answer to the retry after a server 500) is held `BUSY_WAIT_S` 5 s and
+  retried `BUSY_RETRIES` 6 times in a row before it pauses.
+- An outage is held 60 s and retried, never paused (`isOutage`): code 0 from the transport, or a code ≥ 500 that
+  `docs/api/openapi.json` does not define (500, 502, …); its note is `OUTAGE_NOTE`.
+- A code ≥ 500 the document defines (`GAME_CODES`: 550–552, 560–567, 570–577, 595, 596, 598) is the game's answer and
+  takes the ordinary error path.
+- A `move` answered 595 or 596 where `route()` found a path pauses with "the map's regions are wrong".
 
-**Movement: layers and transitions (task 006, 2026-11-18).** The map has three layers (overworld / underground /
-interior) joined by 30 transition tiles. `src/plan/route.ts` (pure) builds regions once per catalog — tiles `move`
-travels between: never `blocked`; `restricted` only with restricted (the Enchanted Forest is entered by its toll
-transition); `conditional` a destination, never a corridor — and `route(from, to, may)` returns walk / transition legs
-through the transitions `may` opens: `FREE` (no conditions, 21 of 30) for the planner's free questions; task 017: the
-runner's `mayFor(ch)` (loopkit) opens FREE plus every transition whose conditions the character meets now — the gold in
-its pocket (twice the fare where the way back is paid too: nobody is stranded), the key in its bag, the carried item in
-its bag or worn — and the core's `mayOf(world, name)` (reach.ts) every one the plan can meet: a key or carried item it
-may take, a fare the gold budget covers with the way back; `config.tolls` 0 = FREE everywhere. `travelSec` = 5 s per map
-crossed (BFS path length) + 5 s per transition. In loopkit: `nearest(type, code, character)` considers only tiles with a
-route, ranked by travel time (event tiles on their own layer); `moveTo(name, place)` walks ONE leg per call and returns
-true once there (a route is interruptible between legs; callers re-derive the target every tick and check a full bag
-BEFORE walking toward work, so a bank trip of several legs never turns back); `walkTo` walks every leg for the one
-sequence that must not split (`giveUpTask`'s coin fetch + cancel); `isAt` compares x, y AND layer. No route = no
-candidate from `nearest` (the skip text from `missingText` says "only on another layer") or a `NoRouteError` from
-`moveTo` (runLoop skips the item). A queue item's persisted x, y without `layer` is on the overworld; `runStep` targets
-carry a `Place` (`at`). A `buy` item is done only when `npc/buy` succeeded: the purchase is recorded on the item
-(`bought`) the moment it happens and checked first on every tick, so the tick that withdraws the gold is not the
-purchase, and a step result discarded because the head changed, or a restart, never buys twice. Key `ammo:v1:queue`.
+## Movement: layers and transitions
+- The map has three layers (overworld, underground, interior) joined by transition tiles (task 006). `move`
+  path-finds inside one layer; `transition` is the only way between layers.
+- `src/plan/route.ts` (pure) builds regions once a catalog — the tiles `move` travels between: never `blocked`;
+  `restricted` only with restricted (the Enchanted Forest is entered by its toll transition); `conditional` a
+  destination, never a corridor.
+- `route(from, to, may)` returns walk and transition legs through the transitions `may` opens; `FREE` opens those
+  without conditions.
+- `travelSec`: 5 s a map crossed plus 5 s a transition.
+- The runner's `loopkit.ts mayFor(ch)` opens `FREE` plus every transition whose conditions the character meets now:
+  an achievement of the account, the key in its bag, the carried item in its bag or worn, the fare in its pocket —
+  twice the fare where the way back is paid too, so nobody is stranded (task 017).
+- The planner's `reach.ts mayOf` opens what the plan can meet (`docs/arch/planner/money.md`).
+- `nearest(type, code, character)` considers only tiles with a route, ranked by travel time; live event tiles count,
+  on their own layer. `nearestBank` never picks a conditional (achievement-gated) bank.
+- `moveTo(name, place)` walks one leg a call and returns true once there, so a route is interruptible between legs;
+  callers re-derive the target every tick and check a full bag before walking toward work, so a bank trip of several
+  legs never turns back.
+- `walkTo` walks every leg (at most 12) for the one sequence that must not split: the coin fetch and the cancel.
+- `isAt` compares x, y and layer. No route: no candidate from `nearest` (`missingText` says "only on another layer")
+  or a `NoRouteError` from `moveTo`.
+- An item's stored x, y without `layer` is on the overworld (`pinnedAt`); a `runStep` target carries a `Place` (`at`).
 
-**Seasonal offerings (season 9, Seasonal Altar tile)**: the `offering` item does today's offerings — read
-`/my/{name}/offerings` once per character per UTC day (`todayOfferings`/`loadOfferings` in `src/state/offerings.ts`,
-cache `offerings` in store.ts, persisted, folded from accept/complete echoes in apply.ts — never polled), then at the
-altar accept every category (combat + 2 rotating skills) for the character's level bracket FIRST (the favor ×1.5
-xp/drops boosts the farming) — but only one it can complete: `canObtainOffering` dry-runs the same sources (bank,
-favored target — or another monster with the drop when the favored one is off the map — field source, fight sim for
-drops); brackets above 10–20 ask for the TOP-of-bracket item (21–30 wants Lv 30 gold ore / cooked rat meat), so
-`offeringPick` falls back to the next LOWER bracket that is feasible (the reward is a % of the character's current level
-XP either way; the game accepts a lower bracket — confirmed 2026-11-18, mining 24 took mining_10_20), and only with none
-left is the category skipped for the day un-accepted (`scripts/check-offering.mts`), get each requirement (bank →
-favored target → field source, two craft levels deep; a craft offering never takes its product from the bank — banked
-gear is the fleet's; task 045: but a potion, `queue.ts offeringBank`), complete. A dead end skips that category for the
-day (`day`/`skip` on the item) instead of pausing. **Task 023, what an offering may give away** (`src/state/offerings.ts
-keptFromOfferings`, `offeringMayTake`): never from the bank — as the requirement or as a craft's ingredient at any depth
-— a code some recipe uses that cannot be had again at will: event-only (every monster or node that drops it stands on an
-event's tiles, or only an achievement pays it), a boss or raid drop, bought with tasks coins, or rare by `xp.ts`'s rule
-(over `RARE_ACTIONS` actions a unit; the function is copied there, private in xp.ts) — 50 codes of today's catalog, the
-11-23 offerings' 15 lizard eyes among them; and the bank it reads is the bank less what the planner's running steps
-reserved (`exec.ts freeQty`). With the bank closed it goes on as before (favored target, field source, the next lower
-bracket, else skipped). An owned character's offering fights wear the one verdict's set (below), brew nothing and cook
-nothing: they eat what is in hand and rest (`queue.ts ctxOf`; scenarios `offering-keeps-lizard-eyes`,
-`offering-drained-stack`). UI: Fleet 🛐 fold (`OfferingsSection`; its "＋ Queue" buttons issue the planner's offering
-interrupt for an owned character, nothing for one that is off) + the altar drawer (`AltarPanel`, manual
-accept/complete). runOffering catches 574–577/598 itself (written when runLoop still held every code ≥ 500 as an
-outage). **The trigger is the planner's** (`catchUpOfferings`: boot, switch-on, its five-minute tick — the offerings day
-starts at 00:05 UTC, just after the midnight-UTC rotation); task 018 deleted the old daily trigger (`scheduleOfferings`,
-marker `ammo:v1:offeringsDaily`), so the interrupt comes at most five minutes after 00:05. Favors feed A Helping Hand
-(50 → 5 `altar_doll`, −10% gather + craft cooldown) and A Favored Champion (500 → 5 `altar_totem`, Lv 40). **Task 045
-(C; 11-28 did 8 of 15: four alchemy offerings "can't get 10× Minor Health Potion", three combat ones asked at 00:05 for
-owlbear hair the fighters banked from 01:46)**: an offering left open at the day's round is **tried again that day**
-once its item is in the bank (`queue.ts offeringsBanked`: a category not done whose bracket item — or a lower bracket's
-— the bank holds for it, `freeQty`, `offeringMayTake`, `offeringBank`) — the five-minute tick's `catchUpOfferings` →
-`retryOffering`, at most once an hour a category (task 047b: `PlannerState.offered[name].retried`, the last try a
-category; 045's one `retry` of the day counts for every category) — every banked category not tried in the last hour in
-one interrupt, whatever else was tried, the categories still out of reach or tried within the hour in the item's `skip`,
-a dev-log line `offering tried again: <categories> — its item is in the bank`; and **the alchemy offerings' potions are
-a need of the alchemy holder**: `World.offerings` (the runtime's World only — `state/planner.ts offeringAsks`, from the
-day's cache: an owned character's alchemy category not done whose potion — the accepted one's, else the lowest bracket's
-at its level — it cannot brew itself) → `train.ts offeringParents` (key `offer:alchemy`, no points) → its leaves are
-`Candidate.offer`, first of the worker's rule `fed` (before the tier's scored candidates: the round is today's),
-"worker, the day's offerings: …"; the brew goes to the bank and the next tick's retry takes it. Scenarios
-`offering-retry-category` (task 047b), `offering-retry` (the fake's day lists the scenario's categories other than
-combat as its skills), `check-carries` case 2.
+## The offering item
+- The `offering` item does today's seasonal offerings at the Seasonal Altar: combat and two rotating skills a day.
+- Today's offerings are read once a character a UTC day (`offerings.ts todayOfferings`, `loadOfferings`; the cache
+  `offerings` in `store.ts`, persisted, folded from the accept and complete echoes in `apply.ts`) — never polled. A
+  read answered 575 (none today) skips the item, and no read is tried for an hour.
+- At the altar it completes what the bag covers, then accepts every open category first — the favor's ×1.5 XP and
+  drops help the farming — then gets the first owed requirement, then back to the altar.
+- It accepts only what it can complete: `canObtainOffering` dry-runs the same sources (the bank, the favored target —
+  or another monster with the drop when the favored one is off the map —, the field source, the fight's verdict).
+- `offeringPick` takes the character's own bracket, else the next lower one that clears (the game accepts a lower
+  bracket; the reward is a share of the character's level XP either way); with none, the category is skipped for the
+  day, not accepted.
+- A requirement comes from the bank, else the favored target, else its field source, a craft two levels deep. A craft
+  offering never takes its product from the bank (banked gear is the fleet's) — but a potion (`queue.ts offeringBank`).
+- A dead end skips the category for the day (`day`, `skip` on the item; `offeringSkips` says why) instead of pausing.
+- What an offering may give away (`offerings.ts keptFromOfferings`, `offeringMayTake`): never from the bank — as the
+  requirement or as a craft's ingredient at any depth — a code some recipe uses that cannot be had again at will:
+  event-only (every node or monster that drops it stands on an event's tiles, or only an achievement pays it), a boss
+  or raid drop, bought with tasks coins, or rare (over `RARE_ACTIONS` actions a unit) (task 023).
+- The bank it reads is the bank less what the planner's running steps reserved (`exec.ts freeQty`). A code it may not
+  take from the bank comes from the favored target or the field, else a lower bracket, else the category is skipped.
+- An owned character's offering fights wear the one verdict's set, brew and cook nothing, eat what is in hand and
+  rest (`queue.ts ctxOf`; `docs/arch/gear.md`).
+- Its own codes: 575 at the altar skips the category; 574, 576, 577 (the cached day is stale) read the day again; 598
+  pauses the item.
+- The trigger is the planner's (`catchUpOfferings`; the offerings day starts at 00:05 UTC; a removed interrupt comes
+  back an hour later, three times a day at most: `docs/arch/planner/core.md`).
+- An offering left open is tried again that day once its item is in the bank (`queue.ts offeringsBanked`: a category
+  not done whose bracket item, or a lower bracket's, the bank holds for it — `freeQty`, `offeringMayTake`,
+  `offeringBank`): the five-minute tick's `catchUpOfferings` → `retryOffering`, at most once an hour a category
+  (`PlannerState.offered[name].retried`), every such category in one interrupt, the others in its `skip`; a dev-log
+  line `offering tried again: <categories> — its item is in the bank` (task 045).
+- The day's alchemy offerings' potions an owned character cannot brew itself (`state/planner.ts offeringAsks`, from the
+  day's cache, the runtime's World only) are a need of the alchemy holder (`train.ts offeringParents`, key
+  `offer:alchemy`, no points), taken by a worker's rule `fed` (`docs/arch/planner/order.md`); the brew goes to the bank
+  and the next retry takes it.
+- The favors feed A Helping Hand (50 → 5 `altar_doll`, −10% gather and craft cooldown) and A Favored Champion (500 → 5
+  `altar_totem`, Lv 40).
 
-**The `train` item: a crafting level (the planner's `lvl:` step of a workshop lane).** It levels a workshop skill
-(`toLevel`, 0 = forever; `levels` = +N from the level it started at, `from` recorded on first run) in a self-contained
-loop in `runTrainCraft` — `trainRecipe` picks the recipe with the best **XP per fleet-second** (`src/plan/xp.ts`: the
-docs' crafting-XP formula — tier base by ITEM level, a √(ingredient count) multiplier, zero once the skill is 10+ above
-the item; cost = gather cooldown × drop rate per unit, a one-deep smelt of gathers, or a winnable drop fight at ~40 s ×
-rate — `canBeat`, a bank-pool BIS solve memoized per bank reference — minus recycling's floor((n−1)/5)+1 random units
-back; an ingredient nobody can produce counts as free while bag + bank cover a run and caps the batch at that stock;
-stock on hand is already paid for — over one batch only the runs `stockOf` can't cover are charged field time, so banked
-materials get used first). The craft itself is ~5 s; materials are 99% of the time, so the model's whole point is XP per
-material unit and **every workshop recipe from Lv 10 up needs a monster drop** (feathers 1/8, slimeballs 1/10,
-cowhide/wool 1/12 — a drop costs about what a smelted bar costs). A batch is half a bag of DIRECT materials (6 bars per
-axe — a one-deep sub-craft is staged through the free half a bagful at a time, so 48 bars' 480 ore never has to fit at
-once), `sourceOne` fills a short ingredient (bank → gather → hunt, `fightGear` wears the one verdict's fight set — task
-023: no brew set for an owned character, its stacks capped at what the bank may give, a hunt priced at its verdict's
-seconds a kill, fight + rest + potions, not `FIGHT_SEC` — → sub-craft), craft (weapon slot swapped to the best
-`<skill>_crafting` tool first — `craftGear`; it ping-pongs with the gathering tool as a bag-only equip because
-`trainKeep` holds spare tools), then recycle the product (or bank a non-recyclable one), repeat. Fights in a train loop
-rest instead of eating (no food provisioning) — **task 029**: an owned character's eat by 027g's rule: the bank's best
-food, withdrawn (`provisionFood`, the bank only for an owned character — nothing cooked or gathered), eaten where the
-deficit covers a unit. **Task 029 (A.2, B.1)**: a planner's train item names its recipe and runs (`code`, `runs`, `done`
-— the one picker's, `plan/planner/train.ts`): the loop crafts that recipe (`loopPick`; an item without `code`, the
-harness's, keeps `trainRecipe`), ends when its runs are made (the last batch's products recycled first) or the level is
-reached, and ends — never a pause — where an ingredient the bank lacks is one the crafter cannot get itself (the fleet's
-supply); its hunt never takes more than the bag holds beside its batch (`StepCtx.room` from `trainRoom`: a third each,
-to the potion stacks and the food, of the bag less the batch's direct materials and a set's 12 pieces — Fourth's 100 +
-18 potions and steel bars of 11-25: "inventory full of protected working stock"). **Automation never recycles a
-rare-ingredient product** (`autoRecyclable` in `plan/xp.ts`, 2026-11-09): recycling hands back random units, so a gem or
-tasks-coin crystal is mostly lost — an ingredient over `RARE_ACTIONS` (50) actions per unit from its cheapest source
-(best drop rate, a craft's ingredients summed, an NPC trade priced in drops; gold prices don't count) keeps the product
-banked for a manual decision, in the train picker (charged full materials), the train loop and the recycling
-achievement. 157 of 257 recyclable recipes are gated that way (the whole jasper/astralyte tier), yet every craft skill
-keeps a common-only recipe at every level 1–50. The `recycle` queue item (the planner's tidy step) is untouched.
-`scripts/check-recycle.mts` asserts the split offline. **Deleted in task 018** (with their writers, handlers, UI and
-checks): the 📌 pins (`skillPins`, `craftPins`, "Train pins"), the `train` item of combat (`trainingMonsterFor`) and of a
-gathering skill, the helpers (`train` with `for`, "Fleet helps", `runTrainAssist`, `assistPick`) and the queue's 🔁
-repeat flag. The branches that only those shapes reach inside surviving functions (`helpersOf`, the `for` reads of
-`trainKeep` and `sourceOne`, `keepOf`/`ctxOf`'s combat-train terms) stay, listed in `tasks/018-clean-up.report.md`.
+## The `train` item
+- It levels a crafting skill — a workshop skill or alchemy (`isCraftSkill`) — in a self-contained loop
+  (`runTrainCraft`): `toLevel` (0 = forever) or `levels` = +N from the level it started at (`from`, recorded on its
+  first run). The planner's train step writes it with `levels: 1` and `gear` (`docs/arch/planner/training.md`).
+- A planner's item names its recipe and runs (`code`, `runs`, `done` — the one picker's, `plan/planner/train.ts`):
+  the loop crafts that recipe (`loopPick`) and ends when its runs are made (the last batch's products recycled first)
+  or the level is reached.
+- It ends — never a pause — where an ingredient the bank lacks is one the crafter cannot get itself: the fleet supplies
+  it. With `bank` it takes its batch from the bank only and never gathers or hunts.
+- A batch is half a bag of direct materials (`batchRuns`); a one-deep sub-craft is staged through the free half a
+  bagful at a time, so a batch's raw ore never has to fit at once.
+- `sourceOne` fills a short ingredient: the bank → a gather → a hunt → a one-deep sub-craft.
+- Its hunt wears the one verdict's fight set (`fightGear`; `docs/arch/gear.md`) and is priced at its verdict's
+  seconds a win (`huntSec`; `FIGHT_SEC` for a character the planner does not own).
+- An owned character's hunt eats the bank's best food, withdrawn (`exec.ts provisionFood`: the bank only — nothing
+  cooked or gathered), eaten where the deficit covers a unit; any other train loop's fights rest.
+- An owned character's hunt never takes more than the bag holds beside its batch (`StepCtx.room` from `trainRoom`: a
+  third each, to the potion stacks and the food, of the bag less the batch's direct materials and a set's 12 pieces).
+- Before a craft the weapon slot takes the best `<skill>_crafting` tool (`craftGear`); it alternates with the gathering
+  tool in the bag, since `trainKeep` holds spare tools.
+- After a craft the product is recycled, or banked when it is not to be recycled; then the loop repeats.
+- An item without `code` (the harness's) picks with `trainRecipe`: the best XP per fleet-second among the recipes the
+  crafter can feed — `xp.ts craftXp` (tier base by item level, a √ingredients multiplier, zero more than 10 levels
+  above the item) over `CRAFT_SEC` plus the materials' field seconds (a gather, a one-deep smelt of gathers, or a drop
+  fight it is admitted to, `canBeat`), less recycling's floor((n−1)/5)+1 units back (`recycleReturn`).
+- In `trainRecipe` stock on hand is already paid for: over one batch only the runs `stockOf` cannot cover cost field
+  time; an ingredient nobody can produce counts free while bag + bank cover a run and caps the batch at that stock.
+- Automation never recycles a product of a rare ingredient (`xp.ts autoRecyclable`): recycling hands back random units,
+  so a gem or a tasks-coin crystal is mostly lost. An ingredient over `RARE_ACTIONS` (50) actions a unit from its
+  cheapest source (the best drop rate, a craft's ingredients summed, an NPC trade priced in drops; gold prices do not
+  count) keeps the product banked — in the train picker (charged full materials), the train loop and the recycling
+  achievement. The `recycle` item (the planner's tidy step) is not gated.
+- Branches only the deleted helper and combat-training shapes reach stay inside surviving functions: `helpersOf`, the
+  `for` reads of `trainKeep` and `sourceOne`, the combat-train terms of `keepOf` and `ctxOf` (task 018).
 
-These simple items are the **only execution vocabulary**. The old planner/campaign layer (goal compiler,
-task/train-craft phase machines, acquisition resolver) was removed 2026-07-06 — a planner must compile goals **down to
-queue items**, never run its own machinery. The planner (`src/plan/planner/`, `src/state/planner.ts`, below) is that
-planner.
+## Running and stopping
+- `runQueue` starts a stopped queue (clearing a paused head's error); `startQueue` is the same for the harness, refused
+  for an owned character. A queue with no items left stops itself ("queue complete").
+- `haltQueue` (the planner's take-over and hand-back) persists `running: false` at once, so a reload never resurrects
+  a stopped queue, while the loop drains its in-flight action; `liveLoops` covers that gap, so a `runQueue` during the
+  drain cancels the stop instead of launching a second loop. Never two loops a character.
+- `resumeQueue()` re-launches the queues that were running, from `boot()` and `login()` in `sync.ts` after the sync; a
+  queue whose character is gone is demoted to stopped, its items kept.
+- In dev the supervisor restarts the whole service on an engine edit (a hot swap would leave the old runLoop running
+  against old objects); `queue.ts` and `planner.ts` reload the tab on HMR so its mirror signals stay single.
 
-Stop semantics: `haltQueue` (the planner's take-over and hand-back) persists `running: false` IMMEDIATELY (a reload can
-never resurrect a stopped queue) while the loop drains its in-flight action — `liveLoops` covers that gap so a
-`runQueue` during the drain just cancels the stop instead of double-launching. In dev the supervisor restarts the whole
-service on an engine edit (a hot swap would zombie the old runLoop); `queue.ts`/`planner.ts` still self-reload the TAB
-on HMR so its mirror signals stay single.
-
-The runner pattern (copy it if a second runner ever returns): a `signal<Record<name, Job>>`, a module-level `stopFlags`
-Set, `step()` = run one action then `waitCooldownFull` (`src/state/loopkit.ts`; task 032, E: a cooldown is waited by the
-game's clock — `lib/util.ts cooldownLeft`, the local clock corrected by the skew of the latest echo, its
-`cooldown.started_at` less its arrival (`noteEcho` in `act()`); before a character's first echo of the run, by the local
-clock as before; scenario `cooldown-skew`, the fake's `world.skew`), and the **reload-resume** pattern — the job signal
-is hydrated from its own `localStorage` key at module load, an `effect()` writes it back on change, and `resumeQueue()`
-(called from `boot()`/`login()` in `sync.ts` **after** the sync) re-launches. Hydrate before the persisting `effect`
-first runs or it overwrites the saved jobs — and both only `if (IS_SERVER)`. **Do not route runner persistence through
-`persist.ts`** (import cycle: `persist → queue → actions → apply → persist`) — the runner owns its key. Shared risky
-mechanics (bank-off, food-first healing, forecast gating, gear swaps) live once in `src/state/exec.ts`.
+## The runner pattern
+- The pattern for a runner: a `signal<Record<name, Job>>`, a module-level `stopFlags` Set, `step()` = one action then
+  `waitCooldownFull` (`src/state/loopkit.ts`).
+- A cooldown is waited by the game's clock (`lib/util.ts cooldownLeft`): the local clock corrected by the skew of the
+  latest echo, its `cooldown.started_at` less its arrival (`noteEcho` in `act()`); before a character's first echo of
+  the run, the local clock (task 032).
+- Reload-resume: the job signal is hydrated from its own `localStorage` key at module load, an `effect()` writes it
+  back on change, and `resumeQueue()` re-launches after the boot sync. Hydrate before the persisting `effect` first
+  runs or it overwrites the saved jobs; both only `if (IS_SERVER)`.
+- Runner persistence never goes through `persist.ts` (the import cycle persist → queue → actions → apply → persist):
+  the runner owns its key.
 
 ## Who writes a queue
-
-The planner is the only writer of a queue (task 028 deleted the one exception, the Group fight fold's `queuePrepare` and
-its `prepare` item):
-
-- **`src/state/planner.ts`**: a step's items appended to an empty owned queue (`itemsOf`, ids `pl:<step.key>:<i>`), and
-  `interrupt()` ahead of the step (ids `pl:int:<cls>:<what>:<i>`: `group` › `event` › `merchant` › `bank` › `offering` ›
-  `claim`). It writes through `insertItem`, `dropItem`, `runQueue`, `haltQueue`, `resetQueue` (queue.ts, not exposed).
-
-- **A character whose planner is off gets no item from anyone** — no offering, no event trip, no merchant order, no
-  training. Switched off (`setPlannerConfig({ on })`, the 🧭 button), its queue is emptied and stopped and it stands
-  still. Task 028: the tab has no direct action left (the action bar, gear slots, the drawer's actions, claiming a
-  reward and walking by a map click are deleted; `act` and `move` are no longer exposed), so such a character waits for
-  the 🧭 switch.
-
-- **The tab edits no queue and plays no character** (task 028: `queueOfferings` and `queuePrepare` are deleted).
-  `addItem` and `startQueue` survive unexposed for the harness (`t.queue`, which may write a queue — the tab may not).
-  What the tab can still ask for: `setPlannerConfig` (🧭, the knobs, the floor), `refreshAchievements`, `refreshOutlook`,
-  `reconcile`, `loadAchievements`, `loadPendingRewards`, `login`, `logout`.
-
-- **Stored state of the deleted features** is dropped at boot, one raw line each (`sync.ts dropOld`): the keys
+- The planner is the only writer: `src/state/planner.ts` appends a step's items to an empty owned queue (`itemsOf`, ids
+  `pl:<step.key>:<i>`) and puts `interrupt()` ahead of the step (ids `pl:int:<cls>:<what>:<i>`, classes `group` ›
+  `event` › `merchant` › `bank` › `offering` › `claim`; `docs/arch/planner/core.md`).
+- It writes through `insertItem`, `dropItem`, `runQueue`, `haltQueue`, `resetQueue` (`queue.ts`, not exposed). Its
+  event standing orders (`src/state/eventorders.ts`) issue their trips through `interrupt()` and drop a trip's items
+  with `dropItem` when its demand is covered.
+- A character whose planner is off gets no item from anyone — no offering, event trip, merchant order or training.
+  Switched off (`setPlannerConfig({ on })`, the 🧭 switch), its queue is emptied and stopped and it stands still.
+- `addItem` and `startQueue` survive, not exposed, for the harness (`t.queue`); they refuse an owned character with one
+  log line. The tab edits no queue and plays no character.
+- What the tab can ask the service for: `setPlannerConfig` (🧭, the knobs, the floor), `refreshAchievements`,
+  `refreshOutlook`, `reconcile`, `loadAchievements`, `loadPendingRewards`, `login`, `logout`, `setToken`, and
+  `importLocal` (the one-time migration).
+- Stored state of the deleted features is dropped at boot, one raw line each (`sync.ts dropOld`): the keys
   `ammo:v1:hive` and `ammo:v1:offeringsDaily`, the pins in `ammo:v1:state`, and from a stored queue (`queue.ts
   loadStored` → `droppedAtLoad`) every item of a deleted kind (`move`, `rest`, `accept-task`, `work-task`, `deliver`,
-  `turn-in`; task 028: `prepare`), a `train` of combat or a gathering skill or with `for`, and the 🔁 flag.
-  `scripts/scenarios/cleanup-boot.mts`.
+  `turn-in`, `prepare`), a `train` of combat or a gathering skill or with `for`, and the 🔁 flag.
 
-Deleted with it (decision 15 of `docs/rework.md`): the hive (`src/state/hive.ts`, `src/plan/hive/*`, its panel), the
-pins and the training loops, the helpers, 🔁, the queue editor and every "+ Queue" button, the old Roadmap tab
-(`src/plan/roadmap.ts`, `src/plan/fleetcheck.ts`, `src/state/roadmap.ts`, `ui/RoadmapTab.tsx` — task 019's Roadmap,
-drawn from the planner, is a new file of that name), the gear coverage view (`src/plan/coverage.ts`, its panel), and the
-standing orders of a character the planner does not own.
+## Gone, not to come back
+- Decision 15 of `docs/rework.md` and the clean-ups after it (task 018, task 028) removed, for good:
+- The old planner and campaign layer (goal compiler, task and train-craft phase machines, acquisition resolver):
+  `src/plan/acquire.ts` keeps only `npcForSell`.
+- The hive (pipelined crafts across characters); the craft item's `wait` is its leftover.
+- The pins (skill pins, craft pins, "Train pins").
+- The `train` item of combat and of a gathering skill: the planner trains crafts only.
+- The helpers ("Fleet helps", a `train` with `for`).
+- The queue's 🔁 repeat flag.
+- The queue editor and every "+ Queue" button, the Fleet offerings fold and the altar drawer's manual accept and
+  complete.
+- The item kinds `move`, `rest`, `accept-task`, `work-task`, `deliver`, `turn-in`.
+- The Group fight fold's `prepare` item: a boss is fought by the planner's party step.
+- Direct play from the tab: the action bar, gear slots, the drawer's actions, claiming a reward, walking by a map
+  click; `act` and `move` are not exposed.
+- The old daily offerings trigger: the planner's catch-up issues the offering interrupt.
+- The old Roadmap tab (milestones to Lv 40, fleet analysis): today's Roadmap is drawn from the planner and the outlook.
+- The gear coverage view: the planner's gear by need answers what the fleet lacks.
+- The standing orders of a character the planner does not own.
+
+## Checks
+- `check-offering`, `check-recycle`, `check-carries`; scenarios `craft-fits-products`, `craft-full-twice`,
+  `cooldown-skew`, `offering-keeps-lizard-eyes`, `offering-drained-stack`, `offering-retry`, `offering-retry-category`,
+  `train-from-bank`, `train-bank-only`, `train-gear-loop`, `cleanup-boot` (`docs/arch/checks.md`).

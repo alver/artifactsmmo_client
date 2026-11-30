@@ -1,142 +1,299 @@
 # The checks
 
-## Commands
+## Running them
+- There is no test framework: the gate is `npm run typecheck` and `npm run check` (and a build for a UI change).
+- `npm run check` (`scripts/check.mts`) finds every `scripts/check-*.mts` and every `scripts/scenarios/*.mts` by name
+  and runs each in its own Node process:
+  `node --import tsx --experimental-webstorage --localstorage-file=<scratch>/<name>.db`, so the engine's module state
+  and storage are fresh for each and no check sees `.ammo/storage.db`.
+- The scratch directory is `ammo-check-*` in the OS temp dir, named to the child in `AMMO_CHECK_DB`, removed at the end.
+- Four run at a time (`check.mts PARALLEL`); the results print in listing order.
+- A real-time backstop kills a check still running (a livelock ends on a scenario's virtual limits first): 300 s each,
+  900 s for `check-planner` in the plain run, 4,500 s for a named check (`check.mts TIMEOUT_MS`, `timeoutOf`).
+- `npm run check -- <name>` runs the check or scenario named `<name>` or `check-<name>` with its whole output
+  (`AMMO_CHECK_VERBOSE` is "1"); an unknown name lists the known ones and exits 1.
+- A check's verdict is its last line, printed beside its name: `ok` (exit 0), `known` (exit 3: a scenario marked `known`
+  failed as it should), `FAIL` (any other exit; in the plain run its output follows, indented).
+- The run ends with `N checks: a ok, b known defects reproduced, c failed — s` and exits 1 when anything failed.
+- The harness, the fake game and every scenario: `docs/arch/scenarios.md`.
 
-There is no test framework. The correctness gate is `npm run typecheck` + `npm run check` (+ `npm run build` for UI
-changes). `npm run check` (`scripts/check.mts`) runs each check in its own Node process with fresh scratch storage in
-the temp dir — never `.ammo/`. **Runner scenarios** (`scripts/scenarios/*.mts`, API in `scripts/harness/index.mts`) boot
-the real engine through `boot()` against a fake game behind `fetch` (`scripts/harness/fake.mts`: a world of characters +
-bank, actions with the game's response shapes and error codes, fault injection) on a virtual clock
-(`scripts/harness/clock.mts`), run queues to the end and assert on the world, the action trace and the queue; every
-scenario ends with a mirror check (engine state = the fake's world). A scenario marked `known: "<audit ref>"` reproduces
-a recorded defect: it must fail ("known defect reproduced"), and the run fails once it passes until the marker is
-removed. Three more checks run on every scenario: the mirror check above, the bounce check (a withdraw of a code
-followed by a deposit of it with only moves between fails the scenario unless it declares `bounces: true`) and the layer
-check (any action the fake answers 598 — the right x, y on the wrong layer — fails the scenario unless it declares
-`expect598: true`). The fake walks `move` on its own path-finding (596 blocked, 595 no path, 5 s per map crossed) and
-has `transition` with its conditions; it has no XP/levels and no task / recycle actions (`use` covers food and, task
-052, the bags of gold; achievements, pending rewards + `claim_item` and the altar's `offering` actions answer from what
-the scenario wrote) — an unimplemented call ends the scenario with an error. `ScenarioDef.planner` sets the planner's
-config before boot; `t.restart()` boots a second engine in a new process on the same storage and world
-(planner-restart). To smoke-test the service without disturbing the real one, run it on a spare port with throwaway
-storage: `PORT=5199 node --import tsx --experimental-webstorage --localstorage-file=<scratch>/test.db
---disable-warning=ExperimentalWarning src/server/main.ts` (it syncs once with the `.env` token; with no queues it makes
-no actions), then curl `/events` + `/rpc` or drive it with puppeteer-core.
+## `check-planner`
+- The core on the saved fleet: `docs/design/snapshot/`'s characters, achievements and time, the bank of
+  `roadmap-fleet.json`, the catalog and atlas (none: it fails); every character on (`ALL_ON`).
+- The plain run: the roles against the role table it holds (`DEFAULTS.roles`), the unhandled objectives, each
+  character's first step, Fifth alone on, the alchemy and smelting prints, the first week played forward with every
+  invariant checked on every decision, and the made-up worlds by mechanism (the two traps of `bis.ts`, prices, events,
+  consumables, the bank on `bank-2026-11-20.json`, the day's snapshot, keys and tolls).
+- Its mechanism cases run on `EVEN`: five characters with no `role`.
+- The invariants (`check-planner.mts INV`, 21): a step for every free character; a route the plan may open to every
+  place; every kill admitted at the floor (`Step.fight` too); skill and level gates met; no more units than left; a
+  filler only when no real candidate fits (a worker's ordered step exempt), the fallback when nothing scores; at most
+  four items, none infinite, ids `pl:`; one World, one step; no blocked pair before its until; points never fall; the
+  roles as at the start; no piece in two sets, no stock another reserved; no step over two chunks but a train level, a
+  task, a drop's item or a kill; a supply step's parent open, its crafter on; bank stock never under zero or a floor; a
+  piece made worn by its fighter within a day; a craft, trade or gear step at its fixed seconds; a character's event
+  shares under its whole time; nothing drunk or eaten the bank did not hold; no consumable made past its parent's
+  horizon; no tidy step in the forward model.
+- A named run (`npm run check -- planner`, or `-v`) adds the following; the rows and the fresh run start first, as child
+  processes with storage files of their own, so they have the whole backstop.
+- The caches off against on: a child (`AMMO_PLANNER_FRESH`) plays `world-2026-11-20.json` for `FRESH_H` hours with every
+  solve fresh (`reach.ts setCaches`), then cached; the two must give the same lines.
+- The replay rows to the deadline (`check-planner.mts ROWS`): A the default (consumables by need, through the bank); B
+  consumables free (`potionK` 0); C `consumables` 0; D the floor 0.5; E no events; F all five hold the alchemy role; G
+  `tolls` 0. A, B, C, E and G by default; `AMMO_PLANNER_ROWS=all` plays all seven.
+- `AMMO_PLANNER_ROW=6,4,2` plays the rows of those indexes in that order in one process, a `##ROW` line each: a row's
+  points do not depend on the rows played before it.
+- Beside the rows: row A against E (what events cost), against G (what keys, tolls and coins paid), against C (what the
+  consumables paid); and the tables its `*Table` functions print (`safeTable`: safe, a wall or a price).
+- The last line: `OK (<n> invariant checks, <m> made-up cases)`, a named run adding the rows' deadline points; else
+  `FAILED`, the invariants' table and every `MISMATCH` above it.
 
-## The planner
+## What the core's checks share
+- Most checks of the core are pure: a World fixture changed per case (a block, the bank, a level, a stage, a step in
+  flight) and asked `decide`, `rank`, `road` or a needs function; no harness.
+- `tools-made.mts toolsMade` banks every tool gear by need asks (up to four rounds), so a check of another rule does not
+  meet a tool first: `check-carries`, `check-fed`, `check-fighters`, `check-gear-first`, `check-market`, `check-stage`,
+  `check-train`, `check-wears`.
+- A roomy bank (`bankSlots` undefined), so the tidy does not come first: `check-alchemy` (but its recorded case),
+  `check-demon`, `check-fed`, `check-seconds`, `check-stage`, `check-tools`.
+- Switches set in the World's config: `potions: true` (and `kitchen: false` for the roles before the kitchen) in
+  `check-gear-first`, `check-kitchen`, `check-level`, `check-roles`, `check-seconds`, `check-planner` and the scenarios
+  `consumables-no-field-brew`, `consumables-supply-chain`, `kill-sliver`; `trainHunt: true` in `check-fighters` and
+  `check-train`; `foodFishing` in `check-seconds`.
+- A stage `potions` list that keeps none (`potions: []`), where a case must not lean on the party's potions in a fight
+  alone: `check-bought`, `check-carries`, `check-fighters`, `check-gear-first`, `check-market`, `check-seconds`.
+- Pinned roles: `ROLES_038` (Second a worker with weaponcrafting and woodcutting) in `check-boss`, `check-bought`,
+  `check-fed`, `check-fighters`, `check-market`, `check-stage`, `check-train`; `ROLES_039B` (Second a fighter holding
+  weaponcrafting: a rule kept unused) in `check-party-step` and `check-third`.
 
-- **Checks**: the `planner-*` and `event-*` scenarios (`npm run check -- planner-picks-kill` …, `planner-supply-step`,
-  `event-fleet-monster`, `planner-inflight-left`; task 014: `consumables-fight-takes`, `-no-field-brew`, `-run-dry`,
-  `-supply-chain`, `-not-owned`, `-event-trip`; task 015: `bank-full-deposit`, `bank-not-owned`, `bank-tidy`,
-  `bank-expand`, `bank-full-stuck`, `merchant-keeps-sap`, `consumables-food-bag`, `consumables-food-fits`; task 017:
-  `transition-key`, `-toll`, `-carried`, `-no-way-back`, `-refused`, `coins-own-material`, `fight-wears-plan`,
-  `event-trip-takes-plan`, `kill-sliver`, `market-poll`; task 018: `cleanup-boot`; task 019: `check-road`,
-  `check-outlook-child` — the one check that starts the real child —, `outlook-service`; task 020: `check-road` two runs
-  in one process give the same lines, a character that is off is not played, and a speed guard — its first road, six
-  hours of the made-up world cold, at most three times report 020's —, `check-planner` the caches off against on — a
-  child beside the rows — and `AMMO_PLANNER_ROW=6,4,2,1,0` plays rows in that order in one process; task 021:
-  `check-solve` — the fight solve is right, below —, and `buy-with-bank-gold` asserts a gold purchase's `spend` record;
-  task 023: `check-event-stock`, `event-take-pays`, `train-hunt-verdict`, `offering-drained-stack`,
-  `offering-keeps-lizard-eyes`, and `check-planner`'s case "gold for one way only"; task 025: `check-stats`,
-  `check-verdict`, `loss-fight-step`, `loss-offering`, `loss-train-hunt`, `fight-brake`, `rune-stays`, `rune-bought`,
-  `leaders-daily`, and invariant 3 on the step's own verdict — `Step.fight` at the floor); `npm run check -- planner`
-  prints the core's first steps, the first week, the made-up worlds, the invariants, and the replay rows to the deadline
-  (task 014: A default — consumables by need through the bank; B consumables free; C `config.consumables` 0 — report
-  013's row A, the anchor; D a win is enough; E no events; F all five hold the alchemy role; run as child processes
-  started first, so they have the whole backstop; task 015: A, B, C and E by default, D and F only with
-  `AMMO_PLANNER_ROWS=all`) with the "safe: a wall or a price" tables, what a pig fight drinks (the log against the
-  simulator), the potion table on the real sets, the by-products and every gear need, task 012's tables (fight XP
-  against the log, the kill samples against the repaired estimate, a kill step's parts, healing as it is, a step's fixed
-  cost, stock covered against the field price, the node and the gate), and task 013's (the spawns of the log against the
-  docs, every logged spawn under the new rule, events in the score per code, what events add to the bundles and the
-  bills, what the events cost: row A against row E), and task 014's (what consumables cost, every fighter on its road,
-  the levers, what gold would buy, the kill samples on the new healing, what the round paid: row A against row C); task
-  015's (the bank of 23:32:55 UTC on 11-20, `scripts/fixtures/bank-2026-11-20.json`: the slots by kind, every gear
-  code's verdict, the tidy today, the price ladder; per row the fights that ate against those that rested and the kill
-  steps the bag capped; rows A and C the bank's distinct codes on the check days); task 017's (row G, `config.tolls` 0 —
-  report 016's model; task 021 removed its pin to report 016's row A, 86, the row stays in the line; row A's transitions
-  used, its bank gold over the season, First's hours per ten days by answer; made-up cases for a keyed place, a fare
-  inside and outside the budget, the fare's price, a carried item, a boss behind a key, tolls 0, a tidy step in flight);
-  the plain `npm run check` plays the first week only (the whole plain run about 3 min with four checks side by side,
-  task 021 — the real-time backstop of `scripts/check.mts` is 5 min a check, 15 min for `check-planner`, 75 min for one
-  named check; task 025: the plain run 346.5 s, `check-planner`'s first week 345 s of it — 672 s beside another job that
-  held most of the machine, near that 15-minute backstop). **Task 031b (`KITCHEN` on): `OK (641874 invariant checks, 97
-  made-up cases; deadline points 87 / 95 / 91 / 74 / 58)`** in 4,979 s without the backstop (row B 4,957 s; report
-  031b). **Task 031 (`POTIONS` off, `KITCHEN` off): `OK (640537 invariant checks, 97 made-up cases; deadline points 90 /
-  99 / 94 / 80 / 62)`** in 5,220 s without the backstop (row B alone 5,201 s; report 031). **Task 030 (`GEAR_FIRST`
-  `all`): `OK (802105 invariant checks, 97 made-up cases; deadline points 78 / 112 / 94 / 87 / 86)`** in 4,856 s without
-  the backstop, beside the roads (`pick`: 96 / 112 / 94 / 86 / 86; report 030). **Task 029 (the crafts' training): `OK
-  (838785 invariant checks, 97 made-up cases; deadline points 91 / 114 / 96 / 87 / 80)`** in 5,303 s run without the
-  backstop (row B alone 5,281 s — over the named backstop of 4,500 s, so `npm run check -- planner` is killed; report
-  029, decision 2). **Task 027 (the roles, with 027b's forging): the replay's line is `OK (625032 invariant checks, 97
-  made-up cases; deadline points 97 / 117 / 83 / 72 / 85)`** for rows A / B / C / E / G, in 2,336 s (beside two long
-  runs; 027 without the forging: `651170 … 86 / 109 / 88 / 73 / 83`) — task 025's beside it: `OK (629839 invariant
-  checks, 97 made-up cases; deadline points 95 / 123 / 100 / 81 / 85)`; the made-up cases that test a mechanism on five
-  even characters run on the pins before 027 (`EVEN`). Task 025: the replay's line was `OK (629839 invariant checks, 97
-  made-up cases; deadline points 95 / 123 / 100 / 81 / 85)` for rows A / B / C / E / G, in 3,595 s (60 min; not alone: a
-  light job of the user's beside it; row D is the floor 0.5 now — "a win is enough" ended — and invariant 3 holds the
-  step's own verdict at the floor too). Task 023's was `OK (681887 invariant checks, 97 made-up cases; deadline points
-  92 / 121 / 102 / 84 / 89)` for rows A / B / C / E / G, in 2,855 s alone (the stranding lifted, the event members'
-  kills capped by their takes, the atlas of 11-23; one case more: the stranding's). Task 021's was `OK (694523 invariant
-  checks, 96 made-up cases; deadline points 88 / 121 / 108 / 86 / 81)` (report 020: 90 / 121 / 108 / 81 / 86, 731,517
-  checks, 99 cases — the repaired solver moved the numbers once more; three cases went: row G's pin to 86 and the two
-  `KILL_LOG` pins, whose medians the solver's sets moved — they are printed now), in about 56 minutes alone (report 020:
-  81). The named backstop of `scripts/check.mts` is 4,500 s.
+## Every check
+- `check-alchemy` — alchemy a lane, on `world-2026-11-28-1404.json` with stages naming alchemy in `gathering`: the
+  holder is the workers' highest alchemy (nobody's when the stage does not name it); under the number its step is a
+  batch of the best recipe from the bank's plants (rule `train`), the plants' gathering when the bank lacks them, the
+  train item crafting that recipe; a tie goes to a potion the fleet uses, a covered recipe first; at the number no
+  alchemy work; Second a worker whose batch carries no `bank` flag; with no stages or no alchemy named, every decision
+  equals `alchemy-none-055.json`.
+- `check-atlas` — the atlas's pins: the Lv 20 plus tier trains on wolves at about 32 s a kill, the core tier stalls at
+  35 and the plus tier at 44, nine bands to 50, the 20–24 plus set wears forest rings most, a jasper crystal costs 8
+  tasks coins, the steel axe needs weaponcrafting and mining 20. Run it after `npm run atlas`.
+- `check-boss` — a boss is a source of its drops (`world-2026-11-26.json`): admitted alone, the King Slime's kills are a
+  `src:king_slimeball` step for a shield need and the gearcrafter crafts it from banked materials; slimeballs on sale
+  for less than half the kills' hours are bought, dearer they are not; with nobody admitted a fair ask is bought "no
+  source of ours", an unfair or missing one leaves no need and the fighters' whys say the market's answer; nobody
+  admitted and no market: every decision equals `boss-none-046.json`.
+- `check-bought` — what the fleet cannot make is bought (`world-2026-11-26.json`, `world-2026-11-27.json`, a made-up
+  exchange): a drop on sale at a fair ask is a bought candidate and a need, one copy a wearer, each worker's step its
+  purchase (rule `market`); two fighters and two orders of one, a copy each, a unit in flight not bought twice; an ask
+  over 1.25 × the reference, under `MARKET_MIN_TRADES` trades or a reference from asks only buys nothing, the why says
+  which; a piece with a chain in reach is no bought candidate; no market: every decision equals `bought-none-048.json`.
+- `check-carries` — on `world-2026-11-28-1404.json`: a craft of three bagfuls is priced with three round trips bank ↔
+  workshop, a bagful with one; the day's alchemy offerings others cannot brew are the alchemy holder's brew step (rule
+  `fed`), before the tier's scored candidates, none when banked, none for another character; a fighter's XP pick takes
+  no party potion at the same verdict, takes it again when `stage.json` `potions` names none, while the lich trio still
+  wears it; `potions` is read, a code that is no potion left out and named.
+- `check-cheese` — on `world-2026-11-29-0934.json` with `World.merchants` as the runtime builds it: with `mat:cheese`
+  blocked the cook takes its next food; the Gemstone Merchant not up and the gold banked, nobody hunts the Imp and the
+  Stage card says when it last came and its gap, the gold at its floor with a small income hunts; `noCookAhead` naming
+  the only raw's foods makes the kitchen ask for trout; a road's food need names no `noCookAhead` food while one off the
+  list can be had, and names it when every food is listed.
+- `check-demon` — on `world-2026-11-29-0934.json`: the portal up and a listed piece short of obsidian, the admitted go
+  (a fighter at 0 XP among them), nobody with every listed piece banked; the Stage card names the horns' event, not up,
+  and who would go; the cloak waits for its horns; one hunter a drop — the faster worker, the slower only with its lanes
+  at the stage's levels, its kill step at its own seconds; the cooking holder fishes, hunts nothing; under the fighters'
+  burn the cook cooks the most healing raw and a worker's fight step goes with no food, over it with its share.
+- `check-docs` — budgets: `CLAUDE.md` 150 lines and 12,000 characters, no `@` import; a rule file 40 lines and 4,000 (no
+  frontmatter counted); a `docs/arch/` file 30,000 characters. In them a backticked name with a file extension (.ts,
+  .tsx, .mts, .mjs, .json, .md, .css) is a file of the repo by path or tail, a symbol after it in a file of that name
+  (skipped: names with `<`, `*` or `{`, under `logs/`, `.ammo/`, `dist/`, `node_modules/`, outside the repo); a rule
+  file's `paths:` match and its last line names an existing reference; `docs/arch/README.md` lists every `docs/arch/`
+  file; `CLAUDE.md`'s map names only paths that exist.
+- `check-doll` — `jobgear.ts jobGear` wears the `altar_doll` in a gather set (mining) and a craft set (cooking).
+- `check-effects` — every combat effect `simulate()` models, on synthetic 1v1 fights with round numbers (no crits, no
+  catalog): poison and who strikes first, antipoison, corrupted, sun shield, greed, enchanted mirror, void drain,
+  frenzy, the barrier at the start and at the bearer's 5th, 10th… own turn, the protective bubble (expected and rolled),
+  two restore potions in slot order, a worn stack that runs out, an empty one that never fires.
+- `check-event-stock` — a recorded trip (`world-2026-11-22-0600.json`, the World at the two polls that sent its
+  members): a take names every consumable its set's forecast uses, holds no more than the bank and its own bag give, and
+  its kills are what it pays for (`MARGIN` kept); at the second poll, a reset still to run, no set names more copies of
+  a piece than bank and members hold, no take more potion than is left.
+- `check-events` — `events.ts merchantOrder` on a fixed bank: the timber and gemstone merchants get nothing (sap and
+  shell feed recipes), the fish merchant the golden shrimp, the Nomadic Merchant the golden eggs and a Lost World Map
+  for each character without one inside the gold floor — none short of gold, nothing once all hold one;
+  `eventorders.ts reactToEvents` gives a character the planner does not own no trip and no plan.
+- `check-fed` — the fighters fight fed (`world-2026-11-28-0946.json`, the bank's food out but what a case puts in): a
+  fighter short of food makes the kitchen ask for Cooked Rat Meat and an admitted worker's step the Rat (rule `fed`),
+  ahead of the training; one trout stock split between two fighters by the HP their fights lose a second; with 5 trout
+  the Owlbear is priced with its rest and the XP pick moves to a monster that loses less, with 2,000 it is the Owlbear.
+- `check-fed-first` — fed first, on `world-2026-11-30-1254.json` (steps in flight) and `world-2026-11-30-1135.json`:
+  under the burn a worker's food step (rule `fed`) goes before a gate's leaf and before a wall's coins (rule `tool`);
+  only as many workers as close the gap, the one that brings the most HP a worker-second first (a tie by name), none
+  when a step in flight closes it; over the burn the order is as it is; a piece the bank feeds is made at its crafter's
+  next decision after `cook` (rule `fed`, "a piece first").
+- `check-fighters` — a fighter fights for XP (`world-2026-11-27.json`, `world-2026-11-27-1635.json`): a training's kill
+  that gives the fighter no XP is a worker's step and the fighter takes its XP pick; no worker admitted: no fighter's
+  step for a training's leaf alone; a no-XP task's coins are a worker's candidate, the pick's monster's ride on the
+  pick; a banked Perfect Bow a worker's kill step would wear stays for the fighter's next pick step; the jewelry
+  training's King Slimeball is no fighter's step, a worker buys it at a fair ask, none on sale moves the training to its
+  next recipe; the no-XP King Slime steps (with `trainHunt` on, off, and a leaf shared with the fighter's own amulet)
+  become fights that pay.
+- `check-food` — `src/plan/consumables.ts foodPlan` (the food of a character the planner does not own) on the catalog:
+  nothing fished at 20 (gudgeon to trout lose to resting), bass at 30, swordfish at 50; apples and mushrooms are no food
+  (an ingredient, gear material); eggs are fried; stocked raw fish is cooked; stocked food, mushroom soup too, is eaten.
+- `check-gear-first` — a worker's tier (1) in two halves by `GEAR_FIRST` (`world-gear-first.json`, candidates removed by
+  blocks): `all` takes a training's leaf over a road consumables need, its own train step when the leaves are blocked,
+  the consumables need (rule `need-cons`) when (1a) is empty; `off` the consumables need; `pick` ranks the pick's food
+  with the gear work and a later monster's potion after it.
+- `check-gold` — gold in (`world-2026-11-28-1404.json`): `stage.json` `sell` and `cut` are read, a bad code left out and
+  named; a listed code is sold down to its count, off-list sap stays, a listed shell is sold; no `sell`: `SELL_FLOORS`
+  less what a recipe uses; sales under `MIN_SALE` make no order; a listed gear code a solve picks or a running `wear`
+  names is kept; more than a bagful is cut to the most gold; stones for 7 gems make the mining holder's cut step (whole
+  batches, first with nothing to tidy), for 5 none, four products in two steps; an outdated ring is tidied below
+  `TIDY_BELOW` free.
+- `check-kitchen` — the kitchen (`world-2026-11-26.json`, against `potions` on, `kitchen` off and the roles before it):
+  with `POTIONS` off no potion is a parent of supply; a fight admitted only with a potion has no candidate without one
+  and drinks the bank's when there; a fighter resting with raw trout banked makes the cook step (rule `cook`) first, raw
+  rat meat cooked at cooking 32, not at 29; the kitchen's roles; its tier (3) names fishing 30, then fishing and cooking
+  40.
+- `check-level` — a fighter levels, the workers serve its road (`world-2026-11-21.json`): the fighter's order (the XP
+  pick over a kill objective, the objective's monster within 25% of the pick, ⭐ first, a need's kill before the pick,
+  today's rule with no admitted XP fight or at the level cap); a worker's first tier holds a road need, not a kill
+  objective's; its craft target follows the highest fighter (26 → 30, 30 → 35, 36 → 40); a sliver's step without the
+  potion; a potion-only XP fight's potion a first-tier need; a walled road's need scores finitely, a candidate dropped
+  is said.
+- `check-market` — the market as a source (`world-2026-11-26.json`, a made-up exchange): a need passing rules 1–4 is
+  each worker's purchase (`buy:<code>`, rule `market`, its gold reserved, [deposit-all, ge-buy, deposit-all]); an ask
+  over 1.25 × the reference buys nothing and the need's own step says why; no reference, not bought; dearer than its
+  chain (rule 2), not bought; over a purchase's cap or the day's budget, wanted, bought the next UTC day; a food's or
+  potion's ingredient never (rule 1); `config.market` day 0: no verdict at all.
+- `check-merchant` — bought where gold is faster (`world-2026-11-29-0934.json`): the Gemstone Merchant up, its order
+  buys the obsidian short within the budgets and nobody hunts the Imp; not up and buying faster, nobody hunts and the
+  needs say "buy: Gemstone Merchant, not up", the demon's hour still counting its obsidian; buying slower or the day's
+  budget spent, hunted; a long wait with the gold banked, nobody hunts; the cooking holder makes a banked piece before
+  the cook ahead; `noCookAhead` keeps chicken and gudgeon raw.
+- `check-offering` — `queue.ts canObtainOffering` with `offeringBank`: a craft offering never takes its product from the
+  bank but a potion; a gather above the skill only from the bank; `queue.ts offeringPick` falls back to the next lower
+  bracket and has none below the lowest.
+- `check-onepage` — the page's data: every step's why on the whys' Worlds (`whys.mts whysOf`: `world-2026-11-25.json`
+  played forward, the decisions on `world-2026-11-24.json`, `check-seconds`' made-up World, the 11-21 fixture with no
+  open achievement) equals `whys-050.json` to the letter, its rule the one its head names; an XP pick, a worker's need
+  and a craft-ahead step carry rule, goal and limits; the road's lines carry levels and gear made, two cold runs (a
+  child with `AMMO_ONEPAGE_ROAD`) the same lines; the needs line on made-up Worlds; the 24-hour signal adds up and
+  survives a restart.
+- `check-outlook-child` — the one check that starts the real child (`src/server/outlook-run.ts`): on `check-road`'s
+  world, six hours, it prints `waiting`, `next`, `done`, exits 0, the lines this process gives; killed halfway it is
+  gone, no file left; stdin closed early: exit 2, no line.
+- `check-party` — the party's fight, verdict and solver on made-up fighters and bosses: a party of one is `simulate()`
+  to the unit (expected and rolled); every actor's action is one turn; the boss strikes the highest threat (equal threat
+  the lowest HP; rolled, a tenth on the lowest HP); a fallen member is passed over; a pair wins where one loses;
+  `party.ts partyPlan` on `world-2026-11-28-0946.json` admits First and Fifth where First alone is not, no piece in both
+  sets; `party.ts lowestThird` gives Second's lowest level for the trio.
+- `check-party-kit` — the kit (`world-2026-11-28-1404.json` for the solver): the healing aura turns a loss into a win
+  and heals no caster; a splash potion heals the other member that lost the most, only under half its HP, one potion a
+  proc; shell against a boss only; the solver's kit admits the lich trio its pool does not, the aura rune it lacks among
+  it, and `healing_rune` in its place loses; with `POTIONS` off `reach.ts fightOptions` offers no kit potion to a fight
+  alone.
+- `check-party-step` — the party's step (`world-2026-11-28-1404.json`, `ROLES_039B`, Second at 30, a stage listing the
+  lich trio's pieces): an open kill objective makes the party's first kill (rule `party`) with each member's share, set
+  and key, the same party from another member's decision; after it the party only while the boss is every member's pick;
+  none at 45 (no XP) or with a member blocked; the forward model's party step pulls its members and completes the kill.
+- `check-queue-kinds` — a stored queue with `claim`, `expand`, `ge-buy` and `deposit-all` items keeps every one when
+  `queue.ts` loads it from storage.
+- `check-recycle` — `xp.ts autoRecyclable` on the catalog: copper ring, iron sword, steel ring, hard leather armor yes;
+  ruby ring, dreadful staff, ring of chance, sapphire amulet, copper bar no.
+- `check-road` — `road.ts road` on a made-up world (the fleet of `check-planner`, all five on, 17:00 UTC, eight hours):
+  `road.ts leftOf`'s units; `waiting` first, `done` last, `next` before the first `day`; a character with a step in
+  flight starts its next at that step's expected end with what it brings banked; two runs in one process give the same
+  lines; a character that is off is not played; a speed guard — the process's first road, six hours cold, at most three
+  times `check-road.mts SIX_HOURS_SEC`.
+- `check-roles` — the roles (`world-2026-11-21.json`, its own role table): a fighter with a gathering objective fights;
+  a worker trains its craft over an admitted monster; a 3-hour objective before the craft, not a 10-hour one; a `src:`
+  kill to the fighter, to a worker only with no fighter admitted; a worker with `fighterFrom` works at weaponcrafting 29
+  and fights at 30, Fourth then holding woodcutting; the golden egg hunted, sold and its hunt stopped; a short stack at
+  the gate.
+- `check-seconds` — the fighter's seconds: a road need's kill within 25% of the pick is the pick, another a worker's
+  when one is admitted, the fighter's before its pick when none is (`world-2026-11-21.json`, fighters unarmed); a food a
+  better work asks is withdrawn and eaten, a potion under an event's reserve held, banked raw cooked by the cook, no
+  field food with `FOOD_FISHING` off, resting where faster and said (`world-2026-11-25.json`); the take carries the
+  orc's Health Potion and the Sandwarden's set is solved with the worn Novice Guide (`inv3-orc.json`,
+  `inv3-sandwarden.json`).
+- `check-shield` — on `world-2026-11-30-1135.json`: a wall's set saves the most hours after its G, an event's drop
+  priced as its calendar; gear work (a) on the walled road asks the Dreadful Shield with a finite H0; a craft level the
+  stage trains to anyway is in no piece's G; the card and the merchant's order hold the shield's obsidian (a purchase a
+  copy); the gating craft is the piece's need (rule `gate`, the why naming the piece) over the burn, the kitchen first
+  under it; a stage that stops below the pieces' level gates nothing.
+- `check-solve` — `bis.ts bestInSlot` on every character of `world-2026-11-20.json` and `world-2026-11-21.json` against
+  every monster with `reach.ts fightOptions` at caps 3/3, 6/6 and 12/10: each answer a fixpoint (no change of one slot,
+  the weapon too, or of one group — ring pair, artifacts, utility pair — scores higher), 6/6 never below 3/3 nor 12/10
+  below 6/6; on the sample fights (`solve-sample.json`, the replay rows' highwayman) the tier (safe, win, lost) of the
+  best set known.
+- `check-stage` — the stage narrows the asks (`world-2026-11-27-1635.json`, stages written in the check): a craft is
+  trained to the stage's number and no level candidate passes it; a piece off the list is neither need nor purchase; an
+  achievement off the list is no candidate and only a listed kill's monster joins the pick's bonus, the tidy seeing all;
+  the current stage is the first some fighter has not reached; the file read again, a broken one keeping the last good;
+  a quiet worker gathers its lane's best node; a stage with no fields is no stage; a training's no-hunter drop is bought
+  or the next recipe taken; a listed piece is a need when it pays for itself.
+- `check-stats` — the stat arithmetic gives the API's every stat on each fight set of the newest read in
+  `docs/strategy/024/base/characters.jsonl` (no tool as weapon), both ways: the solve's (`stats.ts baseStats` and
+  `applyGear` on the atlas's hypothetical character) and the live gate's (`stats.ts currentFighter`).
+- `check-tasks` — tasks and coins (`world-2026-11-21.json`): a fighter's kill step starts with the visit when it holds
+  no task or a finished one, a worker's never, an items task cancelled there; the task's monster within 25% of the pick
+  is chosen; a piece short of coins is a fighter's `src:tasks_coin` step, the piece made after; no fighter able: the
+  wall's text; a task not admitted or long is cancelled with a bank coin, a short one kept, none without a coin or
+  unworked.
+- `check-third` — a fighter that holds a craft (`world-2026-11-28-1404.json`, `ROLES_039B`): weaponcrafting stays
+  Second's pin, woodcutting is Fourth's; under the stage's number and with a batch banked, Second's step after forging
+  and a need's kill is that batch from the bank only (`bank`), never sourced; the party's needs — the trio passes with
+  the stage's pieces, the pieces its members lack asked cheapest chain first, none off the list, nothing when no party
+  passes.
+- `check-tools` — gathering tools by need (`world-2026-11-21.json`, `world-2026-11-24.json`,
+  `world-2026-11-28-2107.json`): the tool that saves the most after its cost, crafted by the weaponcrafter (rule
+  `tool`); none dearer than it saves, none for a fighter, one copy a lane; the holder's next gather wears it; a worker
+  hunts its tool's materials where admitted; a tool ranks by its payback; no character-level gate; a craft level road in
+  G; on the live World the weaponcrafter crafts, a worker buys crystals before the fighters' food, the cook first for a
+  resting fighter; coins above `COIN_FLOOR` buy, none at the floor.
+- `check-train` — the crafts' training (`world-2026-11-25.json`): a craft under its target makes its training's leaves a
+  worker's first-tier needs, none at the target; a training's kill is the fighter's with `trainHunt` on, a worker's off,
+  and joins the pick within 25%; a banked batch is the crafter's train step first, priced as crafting; the forward model
+  takes the batch from the bank and gives its XP; a step's food up to half the bag.
+- `check-verdict` — the verdict on made-up fights (`world-2026-11-21.json`): admitted at p ≥ `config.risk.minWin`,
+  refused below; a kill's price with its losses by hand against `reach.ts winSecOf`; a loss behind a toll pays the way
+  back, and a fight whose losses' fares the gold cannot pay is refused (`reach.ts strands`); a potion at its chain's
+  price; the rune bought where it pays within its budget and the gold floor (`consumables.ts runePays`, the forward
+  model's `runeBought`); food taken where eating beats resting (`consumables.ts fightTake`).
+- `check-wall` — the wall ahead (`world-2026-11-30-1008.json`): each fighter's wall at 45 is a need now, ahead of its
+  road's other needs, its obsidian bought by the merchant's order and nobody hunting it; the wall at 46 too, both named
+  in the road's line; a fighter at its wall hunts its piece's drop at 0 XP, the workers not; no `pieces`, no wall
+  solved; a wall set made and banked asks nothing more.
+- `check-wears` — what the fleet wears (`world-2026-11-28-1404.json`): a satchel is a need of each character that is on
+  with no bag beyond the bank's; the gearcrafter crafts it from banked materials (rule `fed`, "worker, a bag"), else a
+  worker gathers them; the bag worn in every set; the Nomadic Merchant's order a backpack per worker, none for a
+  fighter; 20 small pearls banked buy a perfect pearl, a fighter's first; a fighter's kill step wears the pearl in the
+  doll's slot, a gather keeps the doll; a worker's pool leaves the pearl while a fighter lacks one; small pearls kept
+  from sale.
 
-## The fight round
+## Fixtures (`scripts/fixtures/`)
+- World snapshots `world-<day>.json`, `world-<day>-<HHMM>.json`: the World and `planner` state as the service writes
+  `logs/world/<day>.json`, at a day's start or a minute.
+- `world-gear-first.json`: a World part-way along a road; `world-2026-11-22-0600.json`: a World rebuilt from a day's
+  snapshot and the logs at two polls; `inv3-orc.json`, `inv3-sandwarden.json`: the Worlds of two replay decisions.
+- `roadmap-fleet.json`: the bank beside the fleet of `docs/design/snapshot/`; `bank-2026-11-20.json`: a bank with its
+  slots and the fleet's levels; `solve-sample.json`: `check-solve`'s sample (character, pool, potion prices a fight).
+- Records of decisions, compared to the letter: `whys-<tree>.json` (every why and rule on the whys' Worlds),
+  `boss-none-<tree>.json`, `bought-none-<tree>.json`, `alchemy-none-<tree>.json` (no script writes the last).
+- `scripts/whys.mts` writes a whys record: `node --import tsx scripts/whys.mts <tree> <out.json> [hours]`, against a
+  tree's `src/` and `public/data/`; `check-boss` and `check-bought` write theirs with `--record <tree> <out.json>`.
+- A check reads one record (its bullet names it); the older records stay, read by nothing.
+- `journal-2026-01-15.jsonl` and `market-2026-11-21.jsonl`: sample input for `npm run journal -- --file …` and
+  `npm run market -- --file …` (`docs/journal.md`).
+- No scenario reads a fixture: a scenario writes its own world.
 
-- **Checks**: `check-stats` (024's 40 fight sets: no stat differs), `check-verdict` (the floor, the price by hand, a
-  toll, the potion's price, the rune's rule, food), scenarios `loss-fight-step`, `loss-offering`, `loss-train-hunt`,
-  `fight-brake`, `rune-stays`, `rune-bought`, `leaders-daily`. The forecast against play:
-  `docs/strategy/025/tools/forecast.mts` (report 025).
-
-## The roles
-
-- **Checks**: task 038: `check-fed` (the kitchen's ask, the split, the pick that sees the food); `check-seconds`,
-  `check-train`, `check-level` and `check-fighters` case 6 moved where the model's fed or resting price moved a pick
-  (each says so). Task 031: `check-kitchen` (no potion parent, the fight a potion alone admits, the stock's cook step,
-  the kitchen's roles and levels on the World of 11-26); the older mechanism checks (`check-gear-first`, `check-level`,
-  `check-roles`, `check-seconds`, the scenarios `consumables-no-field-brew`, `consumables-supply-chain`, `kill-sliver`)
-  run with `potions: true` (and `kitchen: false` where 030's roles or tiers are what they test); `check-onepage`
-  compares `scripts/fixtures/whys-050.json` (task 050: a cheese cook walks a trip for every 95 milk, so its hours; 049:
-  `whys-049.json`, task 049: a banked piece before the cook ahead, the 11-25 road moves; 048: `whys-048.json`; 045:
-  `whys-045.json`, task 045: a craft's walks once a bagful, the party's potions out of a fight alone; 044's
-  `whys-044.json`: the bags and the doll's gather cut; 038's `whys-038.json`; task 036: a training's kill at a worker's
-  seconds, five chains' hours; 033's, `whys-033.json`, the fighters' XP pick where they took a training's kill; 032b's,
-  `whys-032b.json`, a boss admitted alone a source of its drops; 031b's, `whys-031b.json`, the kitchen on; its road from
-  the World of 11-27 under DEFAULTS, 18 h — the first piece at 14.3 h; from 11-25's it comes at 151 h now). Task 033:
-  `check-fighters` (the World of 11-27: a training's no-XP kill a worker's and the fighter's step its pick; no worker
-  admitted → the fighter's by (3) — task 033b: still no fighter's for a leaf of a training alone; on the live World of
-  16:35 UTC on 11-27, a zero-call service's snapshot (`scripts/fixtures/world-2026-11-27-1635.json`), the jewelry
-  training's King Slimeball with the fighters admitted alone: Fifth's XP pick, a worker's purchase where the market's
-  rules pass, nobody's step with none on sale, and — task 035 — no fighter's kill where Fifth's own Greater Dreadful
-  Amulet asks it too (033b had it the fighters', at 0 XP); the coins of a no-XP task a worker's candidate, of the pick's
-  monster riding on the pick; a banked Perfect Bow left by a worker's kill step and worn by the fighter's next pick
-  step); `check-train`'s A.3 sets `trainHunt: true` (task 035: `check-market`'s case 2 no longer — a worker's own step
-  carries its why). Task 030: `check-gear-first` (the two halves on one World of the 11-26 road,
-  `scripts/fixtures/world-gear-first.json`); `check-roles` (made-up worlds of the 11-21 fixture: a fighter with a
-  gathering objective fights; a worker trains its craft over an admitted monster; a 3-hour objective before the craft,
-  not a 10-hour one; a `src:` kill to the fighter, to a worker only with no fighter admitted; Second at weaponcrafting
-  29 and 30, Fourth's woodcutting; 027b: a fighter forges a needed piece, trains the level it asks, fights with no need
-  and while a worker gathers the materials, First never forges, with no admitted fight it takes an objective; the golden
-  egg's hunt, sale and stop; a short stack at the gate); `check-planner` invariant 11 (roles change only with a role),
-  invariant 6 (a worker's first three tiers), the roles table.
-
-## The stage
-
-- **Checks**: `check-stage` (the World of 16:35 on 11-27: crafts, pieces, achievements, the stage's advance, the file,
-  gathering, a stage that narrows nothing, B.1, B.2; case 6: the workers' free hours on their lanes' best nodes; case
-  10, task 037: the slime shield at The Reaper a need at 4.6% saved, the gold shield's 29 h none); `check-fighters`
-  cases 5, 7, 8 read the training on Skull Amulet where it is bought.
-
-## A party
-
-- **Checks**: `check-party-kit` (task 042: the aura turns a loss into a win and heals no caster; the splash heals the
-  other member that lost the most, under half its HP; shell against a boss only; the solver's kit admits the trio of
-  14:04 where its pool does not, healing_rune in place of the aura loses; `POTIONS` off keeps the kit out of a fight
-  alone); `check-party` (the solo equivalence, a turn an actor, whom the boss strikes, a pair where one loses, the
-  solver's party on the World of 09:46 on 11-28 and Second's lowest level); `check-third` (task 039b, the World of 14:04
-  on 11-28, `scripts/fixtures/world-2026-11-28-1404.json`: Second a fighter, its batch from the bank, the party's
-  needs); `check-party-step` (task 039c: the first kill, every member's share and key, the boss as every member's pick,
-  none at 45 or blocked, the forward model's pull); scenarios `party-step` (participants, a key a member an entry, the
-  echoes, no other interrupt, a `party` record a fight) and `party-loss` (a loss ends the step for all).
+## Read-only tools (not checks)
+- `scripts/journal.mts`, `scripts/market.mts`, `scripts/outlook.mts` (`npm run journal`, `market`, `outlook`; their
+  arguments in `CLAUDE.md`): `docs/arch/service.md`, `docs/arch/sync.md`, `docs/arch/outlook.md`; `journal.mts` also
+  takes `--dir <dir>`.
+- `scripts/market-list.mts [--world <file>] [--market <file>] [--orders <file>] [--refs <file>] [--json]`: the shopping
+  list — `rank()`'s market verdicts of every character that is on, by code, the largest gain first, on the newest
+  `logs/world/` and `logs/market/`; writes nothing.
+- `scripts/party.mts` and `scripts/party-kit.mts`: the party tables (`docs/arch/planner/party.md`).
+- `docs/strategy/025/tools/forecast.mts`: every solo fight the logs hold, rebuilt and put to the simulator — the
+  forecast against play (task 025).

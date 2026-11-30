@@ -1,73 +1,97 @@
 # The outlook
 
-## The outlook
+## What it is
+- The live World played forward off the service's thread, so the page shows the road ahead: what waits, the needs, each
+  character's next steps, the points and levels by day (task 019).
+- One pure function plays it, `road.ts road(world, running, until, emit)`: the service's child, `npm run outlook` and
+  the checks call it.
+- A run is exact: the same World gives the same road in any process, whatever was solved before (the solve cache,
+  `docs/arch/fight.md`; `check-road`).
 
-The live World played forward, off the service's thread — **21 days** (`HORIZON_DAYS` 21 again since task 021: with the
-repaired fight solve the fleet fights on, and the live World of 11-22 is not played to the deadline within the child's
-30 minutes — 3,588 s alone, 21 days in about 7 minutes —, though the World of 11-21 still is: 412 s and 477 MB alone;
-task 020 had played to the deadline), `npm run outlook` to the deadline (or `--days N`). The child runs with a 1 GB heap
-(`--max-old-space-size=1024`, `src/server/main.ts`): a whole run holds about 100 MB live, the rest of its peak was
-garbage (2 GB without the cap, report 021). **One pure function** plays it, `road(world, running, until, emit)`
-(`src/plan/planner/road.ts`): the steps in flight are part of the start (`leftOf`: units less the units done, hours pro
-rata; `forward()`'s optional `seed`, so such a character's step ends first), the World made the forward model's (no bank
-slots, bags banked), and it emits `waiting` (`waitingOf`), `needs` (task 028: `needs.ts needsOf` on the start World —
-every open need of the fighters' road, gear work (a) and the road's consumables, and every tool: what, for whom, what it
-gives — H0, H1, G and the points as the why says them —, the craft level it waits for — skill, crafter, its level
-against the one asked —, the materials short on the bank shared from the best parent down in `supplyNeeds`' order, each
-with its source — kill, gather, craft, buy, tasks — and who may do it, who works on it now; the ones nobody works on
-first; a need that throws is `needs: []` with its `error`, never a lost road), `next` (three steps per character, each
-with the text its queue item would carry), a `day` line per simulated UTC day (task 028: with `levels`, per character
-its combat and eight skills' levels at the day's end in `LEVEL_KEYS`' order), `done` (the completions, the points at the
-end and by day — each day with its levels —, seconds, steps; task 028: `start` — the levels at the start —, `made` —
-every `gear:` step that ended: when, the piece or tool, how many, for whom, by whom —, `picks` — each fighter's XP pick
-(`Step.reason.rule` `xp-pick`) and each change of its monster —, `crafters` — the gear crafts' crafters). **The child**
-`src/server/outlook-run.ts` reads `{ world, running, until }` on stdin, loads the catalog and the atlas like the
-service, writes one JSON line per road line and exits 0; it imports nothing of `src/state/`, opens no storage (a store
-that keeps nothing stands in for `localStorage`), writes no file, makes no request, and exits when stdin closes early
-(2) or its parent is gone. **The service's side** `src/state/outlook.ts`: the `outlook` signal (in `SYNCED`, persisted
-under `ammo:v1:outlook`: the state, the last day line while running, `waiting`, `needs` and `next` of the newest run,
-the last whole road with its levels, made pieces, picks and crafters — replaced only when a run ends) and the schedule —
-two minutes after a boot's first achievements read, three hours after the last run ended, 30 s after a config change
-(any key; it kills a running child), the Roadmap's ↻ (`refreshOutlook`, at most once a minute, kills too); one child at
-a time, below normal priority, killed after 90 minutes (task 030; 30 before). It never spawns: `src/server/main.ts`
-injects the runner (`setOutlookRunner`), the harness a fake or none (no runner: no outlook, no line). **It can fail
-freely**: a child that cannot start, dies, hangs or prints garbage costs one raw line (`outlook: failed — …`), an
-`outlook` journal record and `failed` on the page; nothing in play waits for it. Every ended run is an `outlook` record
-(docs/journal.md) and `logs/status.json` carries `outlook`. `npm run outlook` is the same function on a day's snapshot,
-in the terminal. **The reference (task 025)**: from `logs/world/2026-11-22.json` to the deadline the final tree of 025
-gives **100** (42 / 51 / 56 / 62 / 78 / 89 / 94 / 97 on days 7–84), 37 completions, 6,688 steps, 14% of the
-character-hours making consumables, 22,742 potions drunk, no food, five healing runes on day 1, the top combat level 40
-on day 14 and 45 on day 28; from `logs/world/2026-11-23.json` **92** (39 and 45) — `docs/strategy/025/runs/Z.jsonl`,
-`Z23.jsonl` (`docs/strategy/025/tools/drive.mts` + `tab.mjs`; the rows of report 025, one a change, beside them). **The
-outlook's speed (task 025)**: its 21 days take 1,267 s from the World of 11-23 (beside a light job of the user's, not
-alone; 023's tree: 361.6 s) — over the ten minutes task 025 set, left to Alex (report 025, decision 1) — a road that
-fights asks twice the solves (110,036 against 54,833 in the first 21 days from 11-22), the needs 89% of the time;
-lowering `WIN_N` made it slower (the road moves). Task 029: 3,326 s from the World of 11-25 (beside two roads and the
-replay; 851 MB peak) — over the child's 30 minutes then (task 030: 90 minutes); the crafts' training asks 2.5 times the
-solves (report 029, decision 2). **Task 023's reference (024's baseline)**: from `logs/world/2026-11-22.json` to the
-deadline the final tree of 023 gives **82** (40 / 42 / 47 / 53 / 63 / 76 / 80 / 80 on days 7–84), 30 completions, 9,138
-steps, 65% of the character-hours making consumables, 147,800 potions and foods drunk
-(`docs/strategy/022/tools/drive.mts` + `tab.mjs`); 022's `P0s` (the stranding repaired alone) 100, 37, 8,916; the
-repairs on the old atlas 94 — the new atlas's cheaper fights make consumables by need spend on works that do not
-complete (report 023, section 4). **A run is exact (task 020)**: the same World gives the same road in any process,
-whatever was solved before (the solve cache, below, serves only an equal key) — two runs in one process give the same
-lines (`check-road`).
+## The road
+- The steps in flight are part of the start (`road.ts leftOf`: the units less the units done, the hours pro rata), given
+  to `forward.ts forward` as its `seed`, so such a character's step ends first.
+- The World is made the forward model's (below); a character that is off is not played: no decision, no step, its gear
+  stays on it.
+- It emits `waiting` and `needs` first, `next` once it is whole, a `day` line a simulated UTC day as the road passes
+  it, and `done` last (`road.ts RoadLine`).
+- `waiting`: `forward.ts waitingOf` of the start World.
+- `needs`: `needs.ts needsOf` on the start World — every open need of the fighters' road (gear work (a), the road's
+  consumables) and every tool, the ones nobody works on first.
+- A need's row: what, for whom, what it gives (H0, H1, G and the points as the why says them), the craft level it waits
+  for (skill, crafter, its level against the one asked), who works on it now.
+- Its materials short: on the bank shared from the best parent down in `supply.ts supplyNeeds`' order, each with its
+  source (kill, gather, craft, buy, tasks) and who may do it.
+- A need that throws gives `needs: []` with its `error`, never a lost road.
+- `next`: three steps per character, each with the text its queue item would carry (`road.ts stepText`), once every
+  character that is on has three (at the end otherwise).
+- `day`: the points, and per character its combat and eight skills' levels at the day's end in `road.ts LEVEL_KEYS`'
+  order.
+- `done`: the completions, the points at the start, at the end and by day (each day with its levels), the seconds and
+  the steps played.
+- `done` also holds `start` (the levels at the start), `made` (every `gear:` craft step that ended: when, the piece or
+  tool, how many, for whom, by whom), `picks` (each fighter's XP pick, `Step.reason.rule` `xp-pick`, and each change of
+  its monster) and `crafters` (the gear crafts' crafters).
 
-**The step's reason (task 028, `types.ts Reason`, `Step.reason`)**: built in `decide.ts rank()` where the why is built,
-beside it — the why stays the one string of record, to the letter (`scripts/check-onepage.mts` compares every why on
-three fixture Worlds with 027g's, `scripts/fixtures/whys-027g.json`, recorded by `scripts/whys.mts` on c03bff4): the
-role, the rule of the role's order that took it (`ORDER`: a fighter's first · forging · a need's kill · a training's
-kill (029) · the XP pick · the free pass; a worker's batch from the bank (029) · need · short · craft ahead · today ·
-fallback; `tidy`), the goal ("combat 27 → 50", "Steel Axe ×1", "weaponcrafting 22 → 30"), for whom, why this one (the
-points and hours, the rate, the win rate and seconds a win, what it saves), the limits (`fightTake`'s note in clauses —
-the potions and food from the bank, a bag cap, why it rests —, a toll, a task visit) and the three candidates that
-ranked next by today's scoring (fit first, then points per hour; the role's tiers are not replayed), each with its text
-and score.
+## The forward model
+- `forward.ts forward` plays `decide` and `forward.ts advance` to a time, by the estimates: it wears sets, banks drops
+  and crafts, and makes gear.
+- The road's World has the bags banked and no bank slots (no tidy step, no expansion), no market, no cut, no offerings
+  and no merchants' purchases; the page's needs keep the live merchants.
+- How it plays a fight, a party and an event is told in `docs/arch/fight.md`, `docs/arch/planner/party.md` and
+  `docs/arch/planner/events.md`.
 
-## The roles
+## The child
+- `src/server/outlook-run.ts` reads `{ world, running, until }` on stdin, loads the catalog and the atlas from
+  `public/data/` as the service does, writes one JSON line per road line and exits 0 after `done`.
+- It exits 2 when stdin closes before the document is whole, 1 on anything else (a catalog file it cannot read), and at
+  once when its parent is gone.
+- It imports nothing of `src/state/`, opens no storage (a store that keeps nothing stands in for `localStorage`), writes
+  no file and makes no request (its `fetch` rejects).
+- `src/server/main.ts` starts it with a 1 GB heap (`--max-old-space-size=1024`: a run's peak is mostly garbage, task
+  021), below normal priority, and kills it when the service exits.
 
-- **The road (task 027b)**: from `logs/world/2026-11-24.json` to the deadline the roles give **93** (43 / 46 / 56 on
-  days 7, 14, 28; the fighters at combat 34 / 37 / 43–45 / 46–50), the same tree with the roles off **93** (47 / 55 /
-  66), `a394ae1` 96 (45 / 53 / 63); 027 without the forging gave 84 (report 027: the fighters walled at 39–41 with
-  level-20 weapons). The roles-off road spends 3,052 hours in the gather fallback against `a394ae1`'s 229 — not looked
-  into (report 027b).
+## The service's side
+- `src/state/outlook.ts` holds the `outlook` signal, in `SYNCED`, persisted under its own key `ammo:v1:outlook`
+  (hydrated before its persisting effect); a run that was on when the service stopped is gone with it.
+- It holds the state (`idle`, `running`, `failed` with its error), the last day line while running, `waiting`, `needs`
+  and `next` of the newest run, and the last whole road (`outlook.ts OutlookRoad`), replaced only when a run ends.
+- The last whole road: its points at the start and expected at the end, completions, days with levels, made pieces,
+  picks, crafters, seconds, steps and the service's commit.
+- It never spawns: `src/server/main.ts` injects the runner (`outlook.ts setOutlookRunner`), the harness a fake or none;
+  with no runner there is no outlook and no line about it.
+- A run plays to the deadline or `outlook.ts HORIZON_DAYS` days from now, the sooner (0: to the deadline; its value is
+  tabled in `docs/arch/planner/core.md`).
+- A run starts only while a character is owned and the achievements are read.
+- `BOOT_MS`: two minutes after a boot's first achievements read.
+- `EVERY_MS`: three hours after the last run ended or failed; it skips while a run is on.
+- `CONFIG_MS`: 30 s after a change of the planner's config (any key) or of `stage.json`, killing a running child.
+- The Roadmap's ↻ (`outlook.ts refreshOutlook`): a run now, at most once a minute (`ASK_MS`), killing a running child.
+- One child at a time; a run not ended after `KILL_MS` 90 minutes is killed and counts as failed.
+- It can fail freely: a child that cannot start, dies, hangs or prints a line that is not the road's costs one raw line
+  (`outlook: failed — …`), an `outlook` journal record and `failed` on the page; the last road stays, and nothing in
+  play waits for it.
+- Every ended run is an `outlook` record (`docs/journal.md`); `logs/status.json` carries `outlook` (the last road's
+  World time, expected points, seconds and the state).
+- The Stage card reads the newest run's needs (`stage.ts setStageNeeds`).
+
+## `npm run outlook`
+- `scripts/outlook.mts [--world <file>] [--days N] [--json]`: a day's snapshot (the newest under `logs/world/` by
+  default: its `world` and its planner's `current`) played to the deadline or N days by `road`.
+- It plays this code's `DEFAULTS` under the snapshot's config patch: what the service plays on that World after a
+  restart.
+- It prints the season line (points now, expected at the end, the badges crossed), the run's seconds and peak memory,
+  the next steps per character, the open achievements by what they wait for, and the road.
+- `--json` prints the road's lines as they come; it starts no child, needs no service and writes no file.
+
+## The step's reason
+- `Step.reason` (`types.ts Reason`) is built in `decide.ts rank` beside the why; the why stays the one string of record,
+  to the letter (`check-onepage`).
+- Its parts: the role; the rule of the role's order that took the step (`decide.ts ORDER`, told in
+  `docs/arch/planner/order.md`); the goal ("combat 27 → 50", "Steel Axe ×1", "weaponcrafting 22 → 30"); for whom.
+- Why this one: the points and hours, the rate, the win rate and seconds a win, what it saves.
+- The limits: `fightTake`'s note in clauses (the potions and food from the bank, a bag cap, why it rests), a toll, a
+  task visit.
+- `next`: the three candidates that ranked next by today's scoring, the step's own target left out — fit first, then
+  points per hour; the role's order is not replayed — each with its text, its score and whether it fits.
+- The hero card's Why shows it (`docs/arch/ui.md`); the road's `picks` read its rule.

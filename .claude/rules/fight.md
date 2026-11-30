@@ -15,7 +15,8 @@ paths:
 - The solve cache serves only an equal key: everything `bestInSlot` reads is in `solveKey`. A new input of a solve
   goes into the key, or the same World stops giving the same road.
 - The planner's solves do not read what is worn (`worn: false`), except the worn pinned artifacts (`fixed`).
-- A loss is an outcome: the item goes on; only the brake (`braking`, judged against the floor) blocks a monster.
+- A loss is an outcome: the item goes on. Only the brake (`braking`, judged against the floor) or a gate that
+  refused (`blockFight`) blocks a monster.
 - An effect the docs leave ambiguous has its reading recorded in `src/sim/effects.ts` (`MODELED`) and pinned by
   `scripts/check-effects.mts`.
 - A party of one is `simulate()`'s fight to the unit (`check-party` case 1).

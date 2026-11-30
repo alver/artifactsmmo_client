@@ -1,27 +1,40 @@
 # The planner: tasks and coins
 
-- **Tasks and coins (task 027d, `tasks.ts`; Alex: coins are no limit, they are earned by doing tasks)**: a **fighter
-  holds a monsters task** — its kill step (objective, level or supply) starts with a `task-visit` item at the master
-  when it holds none or a finished one (turn in, take one; an items task is cancelled there for a bank coin), its walk
-  in the step's hours (`visitSec`); its kills count for the task whatever the fight is for, and of near-equal fights the
-  task's monster wins (it joins `pickMonster`'s ×1.25 `bonus`). A worker holds none by this rule — task 033 (A.2): but
-  one whose step works the coins (below). **Coins a need's bill lacks** are a supply leaf `src:tasks_coin` (`supply.ts
-  billOf`, priced as `codeSec`'s coin) for a fighter: kills of its held task's monster a chunk at a time, scored as the
-  parent, the step that finishes the task turning it in (`visit` end: [reset, fight, task-visit, deposit-all]) — a visit
-  alone where it holds nothing to work; with no fighter on, task 017's wall and its text. **Task 033 (A.2; Alex: a
-  fighter's level is a goal in itself)**: a fighter takes no step for coins on a task whose monster gives it no XP —
-  `src:tasks_coin` is a fighter's in (3) only where its held task's monster is its XP pick (the held task's ×1.25 among
-  the pick's bonus: the coins ride on the pick), else a worker's by today's rules for a worker's need (its tier by the
-  leaf's parents) while no fighter's held task is its pick (`decide.ts` `rides`): the same `coinCand` — its held
-  monsters task's kills, or a visit that takes one (`tasks.ts startVisit` no longer asks the role: its callers do) or
-  cancels its items task for a coin (`cancelOf`); the forward model and the runner's `task-visit` read no role. A
-  fighter's free pass (5) keeps its coins candidate. **Cancel** only where a task is worked on purpose
-  (`src:tasks_coin`, the filler `tasks_coins_fan`), at the master before the work: not admitted to its monster, or its
-  hours left over a fresh draw's mean hours plus one coin's (`cancelOf`: the monsters tasks at or below the character's
-  combat level — the game's rule as read, docs/api states none — at their mean quantity and its seconds a win, a draw it
-  is not admitted to a coin's hours more); the fee from the bank, none without a coin. The forward model plays it
-  without dice (`playVisit`: the fleet's n-th draw (`World.drawn`) takes the pool's task n × 0.618… (mod 1) of the way
-  through it, by level, at its mean quantity — a Weyl sequence, so draws spread over the levels as dice do; coins banked
-  and `task:` counted at a turn-in). The runner's `task-visit` (`state/queue.ts`, `cancelTask` shared with the dead-end
-  cancel); the fake answers `task/new` (the scenario's `draws`), `complete`, `cancel`. `scripts/check-tasks.mts`,
-  scenario `task-visit`.
+## A fighter's task (`tasks.ts`)
+- Coins are no limit: they are earned by doing tasks (task 027d).
+- A fighter holds a monsters task: its kill step (an objective, a level or supply) starts with a `task-visit` item at
+  the master when it holds none or a finished one — turn in, take one; an items task is cancelled there for a coin
+  (`tasks.ts startVisit`) — the walk in the step's hours (`tasks.ts visitSec`). A party's step makes no visit.
+- Its kills count for the task whatever the fight is for; the held task's monster joins `pickMonster`'s ×1.25 bonus,
+  so of near-equal fights the task's wins.
+- A worker holds no task by this rule, only one whose step works the coins (below); `startVisit` does not ask the
+  role, its callers do.
+
+## Coins a bill lacks
+- They are one supply leaf, `src:tasks_coin` (`supply.ts billOf`), priced as `cost.ts codeSec`'s coin: a task's seconds
+  (measured, else `TASK_SEC` 1.95 h) ÷ `COINS_PER_TASK` 3.69, the mean coins a task pays (`public/data/tasks.json`).
+- With no fighter on, coins are out of reach: "tasks coins: N of M".
+- The step (`decide.ts coinCand`): the kills of the held monsters task, a chunk at a time, the step that finishes it
+  turning it in (`visit` at its end: [reset, fight, task-visit, deposit-all]); a visit alone where it holds nothing to
+  work (none, a finished task, an items task, or one the cancel rule drops).
+- A fighter's only where its held task's monster is its XP pick (the coins ride on the pick), else a worker's while no
+  fighter's held task is its pick (`rides`); the rules that take it: `docs/arch/planner/order.md`.
+- The others' steps that turn a task in count its coins in flight (`tasks.ts coinsInFlight`).
+- `COIN_FLOOR` 5: the coins the bank keeps from a purchase (`stock.ts floor`) — a cancel a character (task 046).
+
+## Cancel (`tasks.ts cancelOf`)
+- Only where a task is worked on purpose (`src:tasks_coin`, the filler `tasks_coins_fan`), at the master before the
+  work: the character is not admitted to its monster, or its hours left exceed a fresh draw's mean hours plus a coin's.
+- A fresh draw: the monsters tasks at or below its combat level (the game's rule as read: its docs state none), each
+  at its mean quantity and the character's seconds a win; a draw it is not admitted to costs a coin's hours more.
+- Asked only with a coin in the bank; the runner pays with one in the bag, else withdraws one (`queue.ts cancelTask`).
+- A held task nobody works is never cancelled.
+
+## The forward model and the runner
+- The forward model throws no dice (`tasks.ts playVisit`): the fleet's n-th draw (`World.drawn`) takes the pool's task
+  n × 0.618… (mod 1) of the way through it, by level, at its mean quantity (`tasks.ts drawOf`: a Weyl sequence, so the
+  draws spread over the levels as dice do); coins are banked and `task:` counted at a turn-in.
+- The runner's `task-visit` (`state/queue.ts`): a finished task turned in, the step's cancel while it is the task held,
+  a monsters task taken when none is held; `cancelTask` is shared with the dead-end cancel (`docs/arch/runner.md`).
+- Neither reads a role.
+- Checks: `check-tasks`, scenario `task-visit`.

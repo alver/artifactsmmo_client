@@ -1,130 +1,172 @@
-# The gear model
+# Gear from the bank
 
-Gear is **never crafted or acquired for a character** — the bank is the single source of truth. Read
-`src/plan/jobgear.ts` (planner + stateless differ) with `gearSwapStep` in `src/state/exec.ts`.
+## The rule
+- Gear is never crafted or acquired for a character: the bank is the single source of truth. A job's set is chosen from
+  what is owned now (bank ∪ bag ∪ worn, `jobgear.ts ownedQtyOf`) by `src/plan/jobgear.ts` and worn one action at a
+  time by `exec.ts gearSwapStep`.
+- `jobgear.ts` is pure (catalog lookups, no signals, no API): `jobGear` maps a job to a set, `nextGearAction` is the
+  stateless differ that turns worn against desired into the one next action, re-derived from live state every tick —
+  so it is restart-safe and heals itself when two characters race the same bank stock.
+- In a desired map an absent slot is unmanaged and `""` strips the slot to the bank.
 
-- **A gear-managed job starts with a full bank reset**: go to the bank, deposit EVERYTHING (whole inventory, all pocket
-  gold, every worn slot incl. utility potion stacks), then withdraw + equip the best set **available in the bank at that
-  moment** (`jobGear`: fights via the bank-only BIS solver, gather/craft via prospecting/wisdom/tool argmax, plus a
-  non-tool cooldown cut like `altar_doll` — `scripts/check-doll.mts`). Implemented as the `reset` mode of
-  `nextGearAction`; the queue's `gear` item carries `reset: true`.
+## The bank reset
+- A gear-managed job starts with a full bank reset (`gear` item with `reset: true`; the `reset` mode of
+  `nextGearAction`): at the bank, deposit everything — the whole bag but `keep` and what the set itself needs, all
+  pocket gold but a trip's fares (`opts.gold`) — strip what the set does not wear, utility stacks included, then
+  withdraw and equip the best set the bank holds at that moment.
+- The reset's map is `{ ...RESET_UTILITY_STRIP, ...desired }`: the utility strip is an underlay, so a fight set's
+  potions survive and every other job strips the utility slots.
+- With no set at all a reset strips every slot (`stripAllMap`), but a fight's, which pauses ("can't plan gear vs … —
+  unknown monster"); outside a reset a job with no set keeps the current gear.
+- An owned step's reset puts exactly its planned potions into the utility slots (`nextGearAction` opts `utility`: a
+  worn stack of the same potion topped up or trimmed, the top-up kept out of the stash), its planned food into the bag
+  (at most half the bag), and its fares into the pocket; the gear item of a `pl:` step reads the `take` of the fight
+  or gather item right behind it (`queue.ts takeOf`). Keys and carried items ride `keep` (`docs/arch/planner/money.md`).
 
-- **Fight sets include utility potions**: the BIS search covers the utility slots from owned stock (restore/boost
-  potions change the forecast honestly — the live gate sees worn stacks via `currentFighter`). The differ equips whole
-  stacks (game cap 100) and re-fills a slot from the bank when it drains empty; non-fight desired maps leave utility
-  slots unmanaged, and a reset merges `RESET_UTILITY_STRIP` as an **underlay** so a fight set's potion picks survive
-  while other jobs strip them.
+## A set for a job (`jobGear`)
+- A fight: the bank-only BIS solve (`bis.ts bestInSlot` over the owned pool, no craftable pieces), its utility slots
+  in the search (`docs/arch/fight.md`). The solve always returns a set — the longest-surviving one when nothing owned
+  wins; whether to fight is the gate's call.
+- A gather or a craft: a per-slot argmax over the non-combat effects. A gather wants drops first (prospecting, and a
+  non-tool cooldown cut such as the `altar_doll`'s counted as 100 PP a 10%), wisdom second; a craft wants wisdom and
+  the cut. A slot that scores nothing is stripped, so combat gear goes back to the bank.
+- The weapon slot of a gather or a craft takes the tool with the largest `<skill>_gathering` or `<skill>_crafting` cut;
+  ties go to the higher item level, then the worn one, then the code — never map order.
+- The artifacts of every set are `artifactsFor`'s and the bag `bestBag`'s (below).
 
-- **Potions get brewed when the bank runs out**: `brewablePotions` (consumables.ts) lists potions the character could
-  produce (alchemy skill + every ingredient stocked or gatherable); jobGear runs a second BIS solve with them as
-  `extraCandidates` and adopts the set **only on a material forecast gain** (win-flip / safe-flip / fewer seconds per
-  kill) — the solver's fills-a-slot tiebreak alone must never send anyone on a brew expedition. The BIS objective
-  (`bis.ts`, `killSeconds`) is **seconds per kill** — fight cooldown (2 s/turn) + rest back from the HP missing at the
-  fight's end (1 s per 1% of max HP, the docs and the log — task 012; it was 5 HP/s) + every potion the fight drinks
-  (`FightForecast.used`: a restore potion one a proc, any other one a fight) at what making another takes (`potionSec`,
-  `src/plan/xp.ts`; task 010) — an ingredient the stock holds for 100 runs of the recipe free (`potionPriceOf`, task
-  012: the executor's solves pass the bank they are given, the planner `available`) — never HP remaining: a restore
-  potion heals every turn under half health, so an HP objective rewarded a slow weapon that dragged fights out
-  (2026-11-07: fire staff over iron sword vs cow; a longer fight now drinks more potions), and rest-to-full alone let
-  the potion pin end-of-fight HP at half of max, so every +HP armor read as extra rest and the solver stripped body
-  armor (2026-11-08; armor now saves procs). `scripts/check-planner.mts` keeps both traps. `provisionPotions` (exec.ts,
-  called from the fight item and taskGear after the swap converges) then brews a batch sized by the forecast — the units
-  a fight drinks × the item's fights left, at most `BREW_MAX` (45) — via the shared `produceOnce` machinery, and the
-  next gear tick equips it. **Task 014: none of this for a character the planner owns** — its fight items carry `take`
-  (the potions and food its step planned, `{}` when none) and the item tells the path apart: the solve counts as potions
-  only the planned ones, free (`jobGear(…, planned)`), nothing is brewed, cooked or gathered inside the item, the step's
-  reset puts exactly the planned quantity into the utility slots (`nextGearAction` opts `utility`: a worn stack of the
-  same potion is topped up or trimmed, the top-up kept out of the reset's stash) and the planned food into the bag (the
-  gear item of a `pl:` step reads the `take` of the fight item right behind it), a round never refills a utility slot
-  from the bank, the next reset banks what is left, and an item whose potions or food are gone and whose fresh forecast
-  is no win ends there (`ran dry …`, a completed item: sampled, never blocked); with the food gone it rests. The
-  executor's choice for characters the planner does not own is today's.
+## The differ (`nextGearAction`)
+- One action a tick, in order: (reset legs) → unequip mismatches → equip from the bag → withdraw from the bank → stow
+  replaced or junk gear → the bag last. Equip and unequip are batched, one request for several slots.
+- Like slots (the two rings, the three artifacts, the two utility slots) are interchangeable: a wanted piece already
+  worn keeps its slot. Artifacts are distinct (the game's 485 "already equipped"): a repeated code drops the losing
+  slot from management (`dedupeArtifacts`).
+- A wanted piece nowhere to be had (not worn, not in the bag, not banked) leaves its slot as it is, so a frozen map
+  naming gear not made yet is safe.
+- A utility slot takes a whole stack (`UTILITY_STACK` 100, the game's cap) or the planned quantity; an emptied slot is
+  re-filled from the bank on the tick after it drains. A map that does not name the utility slots leaves them alone.
+- The bag is swapped only at the bank, the junk stowed first, and only when the load survives the capacity shrink of
+  taking the worn bag off.
+- 483 at an unequip ("not enough HP to unequip"): the character heals a step (food in hand, else rest) and the next
+  tick retries; a fighter under a quarter of its HP heals before any swap (`exec.ts recoverFirst`).
+- A withdrawal answered 404 or 478 (another character took the stock) drops the codes from the local `bankItems` and
+  re-plans next tick.
+- A gear swap is not a bank-off: outside a reset it deposits only junk gear (replaced, or wanted by no slot — at the
+  bank, never a trip of its own) and, on the bank tile, exactly the room the swap itself needs (`roomOf`: a strip, a
+  withdrawal or a bag change that would not fit; never `keep`, never an unmet want), so what a sourcing path has just
+  withdrawn is not sent back (task 003). Loot leaves the bag through `bankOff` when the bag is full, and through resets.
+- The swap's `keep` adds a brew's or a cook's pending ingredients (`brewKeep`, `foodKeep`) and the codes the bank has
+  no slot for.
+- The harness fails any scenario with a bounce: a withdrawal of a code, then a deposit of it with only moves between
+  (`docs/arch/checks.md`).
 
-- **One verdict (task 023, settled point 2)**: for an owned character whatever decides that a fight will be fought and
-  the gate that admits it (`exec.ts fightRound`) judge the same set with the same stacks. `exec.ts fightSetFor(name, ch,
-  monster, take?)` is the one memo (per character and job; keyed on the bank array, the others' reservations, the level
-  — and re-solved when a utility stack the set named is gone: not worn, not in the bag, none the bank may give; settled
-  point 2 (a)): the set and the forecast of exactly that set (`simulate` of its codes, what the gate sees once it is
-  worn) and its seconds a kill (`jobgear.ts fightSeconds`). An owned character's fight outside a planned take — a train
-  loop's hunt, an offering's, a task's — gets the best set of what it holds and the bank may give it (`ownedFightRec` on
-  the bank less the running steps' reservations: `exec.ts freeQty`, the hook `setReservedOf` set in `eventorders.ts`
-  from `stock.ts reserved` on the live World), never `jobGear`'s brew set; the swap's utility stacks are capped at what
-  it wears and holds plus what the bank may give (`stackCaps`); nothing is brewed (`provisionPotions` only for a
-  character the planner does not own) and nothing cooked or gathered (`ctxOf`: an owned offering's and task's fights eat
-  what is in hand and rest). `queue.ts canBeat` for an owned character is that verdict's `win`, so a train loop's recipe
-  whose drop it cannot win that way is not picked. Paths: a `pl:` fight step and an event trip wear their planned set
-  (`plannedSet`) and their take; the offering's, the train loop's and the task's fights the verdict's set; `prepare` is
-  refused for an owned character. Scenarios `train-hunt-verdict` (the train loop's hunt with a brewable potion nobody
-  holds), `offering-drained-stack`.
+## Mid-job trips and self-heal
+- A full bag mid-job goes to the bank (`exec.ts bankOff`): loot and pocket gold are deposited (a trip's fares stay),
+  worn gear stays, `keep` stays, and so does the gear a swap has just withdrawn to wear and not worn yet (`exec.ts
+  toWear`, cleared when the swap converges; in memory, so a restart costs one withdrawal at most) (task 027f).
+- `otherCargo` applies the same test to the train item's and the task loop's own full-bag checks, so the next tick
+  equips the gear instead of banking it.
+- `bankOff` throws "inventory full of protected working stock" when nothing in the bag may go, a `BankFullError` (the
+  item ends) when nothing in it has a slot in the bank, a `NoRouteError` (a skip) when no bank is reachable; a code
+  the bank has no slot for stays in the bag (`loopkit.ts deposit`, `docs/arch/planner/bank.md`).
+- Self-heal: a fight or gather round re-derives the desired set from the live bank and swaps when something better
+  appears. A fight set is memoized (`fightSetFor`); a gather or craft set is a cheap scan, computed fresh.
+- A planner's fight item wears its step's set (`wear`, `queue.ts plannedSet`) instead of a fresh solve; a piece of it
+  nowhere to be had falls back to the executor's own solve, one raw line a step. Its bag and artifacts are worn where
+  they are to be had, the slot left as it is otherwise.
 
-- Mid-job bank trips (inventory full) deposit loot + gold but keep worn gear — and (task 027f) the gear a swap has just
-  withdrawn to wear and not worn yet (`exec.ts toWear`, cleared when the swap converges): `bankOff` and the train item's
-  and the task loop's own full-bag tests (`otherCargo`) leave it in the bag, so the next tick equips it — Fourth's train
-  loop of 11-23 → 11-25 banked and withdrew its hunt's set 3,379 times; scenario `train-gear-loop`
-  (`depositAll`/`bankOff`); a code the bank has no slot for stays in the bag (task 015: `loopkit.ts deposit`, the
-  planner's section). **A gear swap is not a bank-off** (2026-11-18; it used to sweep the whole bag whenever it stood on
-  a bank tile, so anything a sourcing path had just withdrawn and its `keep` list did not name went straight back — raw
-  beef, the tasks coin, a helper's ore for 7 hours). Outside a reset, `nextGearAction` deposits only junk gear
-  (replaced, or wanted by no slot — at the bank, never a trip of its own) and, on the bank tile, exactly the room the
-  swap itself needs (`roomOf`: a strip, a withdrawal or a bag change that would not fit; never `keep`, never an unmet
-  want). Loot leaves the bag through `bankOff` when the bag is full, and through resets. The harness fails any scenario
-  with a **bounce** (a withdraw of a code, then a deposit of it with only moves between).
+## Potions in a fight set
+- The fight solve covers the utility slots from owned stock: restore and boost potions change the forecast, and the
+  live gate sees the worn stacks (`currentFighter`).
+- The objective is seconds, never HP remaining: a restore potion heals every turn under half HP, so an HP objective
+  rewards a slow weapon that drags fights out, and resting to full makes every +HP piece read as extra rest (task
+  010; the objective: `docs/arch/fight.md`).
+- The executor prices a drunk potion with `xp.ts potionPriceOf` over the bank it is given — an ingredient the bank
+  holds for 100 runs is free (`jobgear.ts fightSeconds`, `fightWinSeconds`).
+- For a character the planner does not own, potions are brewed when the bank runs out: `consumables.ts
+  brewablePotions` lists those it could make (its alchemy, every ingredient stocked or gatherable); `jobGear` solves
+  again with them as `extraCandidates` and adopts that set only on a material gain — a win where there was none, p
+  crossing `MIN_WIN`, or fewer seconds a kill. The solver's fills-a-slot tiebreak alone never sends anyone to brew.
+- `provisionPotions` (`exec.ts`; from the fight item, `taskGear` and an offering's hunt, after the swap converges)
+  then brews a batch sized by the forecast — the units a fight drinks × the item's fights left, at most `BREW_MAX` 45 —
+  through `produceOnce`, and the next gear tick equips it.
+- For a character the planner owns, none of this: its fight items carry `take` (the potions and food its step
+  planned, `{}` when none). The solve counts only the planned potions, free (`jobGear(…, planned)`); nothing is brewed,
+  cooked or gathered inside the item; a round never refills a utility slot from the bank; the next reset banks what is
+  left.
+- An owned fight item whose planned potions or food are gone and whose fresh forecast is below the floor ends there
+  (`ran dry …`: a completed item, sampled, never blocked); with only the food gone it rests.
 
-- **Per-iteration self-heal**: fight/gather rounds re-derive the desired set from the live bank signal (memoized per
-  bank reference — free until a bank echo changes it) and swap when something better appears.
+## One verdict (`exec.ts fightSetFor`)
+- For an owned character, whatever decides that a fight will be fought and the gate that admits it (`exec.ts
+  fightRound`) judge the same set with the same stacks (task 023).
+- `fightSetFor(name, ch, monster, take?)` is the one memo, per character and job: the set, the forecast of exactly that
+  set (`simulate` of its codes, what the gate sees once it is worn), its p (`winRate`) and its expected seconds a win
+  (`jobgear.ts fightWinSeconds`). It is solved again when the bank changes (by reference), the others' reservations or
+  the level change, or a utility stack the set named is gone (not worn, not in the bag, none the bank may give).
+- An owned character's fight outside a planned take — a train loop's hunt, an offering's, a task's — wears the best set
+  of what it holds and the bank may give it (`ownedFightRec` on the bank less the running steps' reservations: `exec.ts
+  freeQty`, the hook `setReservedOf` set from `stock.ts reserved` on the live World), never a brew set.
+- That solve leaves out the party's potions (`stage.ts partyPotions`; `docs/arch/planner/party.md`).
+- Its swap's utility stacks are capped at what it wears and holds plus what the bank may give (`stackCaps`); nothing is
+  brewed, cooked or gathered (`queue.ts ctxOf`: an owned offering's and task's fights eat what is in hand and rest).
+- `queue.ts canBeat` for an owned character is that verdict: p at the floor and the monster not blocked for that set,
+  so a train loop's recipe whose drop it is not admitted to is not picked.
+- A character the planner does not own gets `jobGear`'s set with its brew escalation.
+- Paths: a `pl:` fight step and an event trip wear their planned set (`plannedSet`) and their take; the offering's, the
+  train loop's and the task's fights wear the verdict's set.
 
-- **Between-fight food is self-provisioned** (fight / task-loop items, `food: false` on a fight item opts out): a hurt
-  fighter eats the best food in hand (`healOnce`), and when the hand runs dry `provisionFood` (exec.ts, plan side in
-  `src/plan/consumables.ts`) sources more — withdraw the best stocked bank food, else **cook** the best recipe the stock
-  can feed, else **gather** the raw materials in the field and cook them — only when that beats resting (`gatherPays`:
-  the run's heal ≥ 1.25× the rest its gather time buys; rest is 5 HP/s here (`restSeconds` at its 500-HP default — task
-  012 left `gatherPays` on it), a gather ~30 s, so gudgeon/shrimp/trout lose and fishing for food starts at bass); a
-  food that is another recipe's ingredient (apple → apple pie, coconut/lava fish → potions) is never eaten or picked
-  (`healingFoods`), and an ingredient that feeds a gear recipe is never cooked (`gearMaterial`: mushroom → life ring /
-  mushmush gear, so no mushroom soup — fighters ate a hive order's mushrooms); `scripts/check-food.mts` asserts this
-  offline; batch sized by the fight forecast's expected HP loss (capped at ⅓ bag). Infeasible ⇒ falls back to rest —
-  food never pauses a queue. Carried food + its ingredients ride the `keep` list so bank-offs and gear resets don't
-  stash them; the task deliverable is never eaten. **Task 014: a planner's fight item (`take`) does not provision**
-  (`fed` false in `ctxOf`): it eats what its reset took (`healOnce`) and rests when that is gone — food for the owned
-  characters is planned and cooked through the bank (the planner section); `gatherPays` and its 5 HP/s stay for the
-  others' path.
+## Food for a character the planner does not own
+- The fight, task-loop and offering items keep it fed (`food: false` on a fight item opts out): a hurt fighter eats the
+  best food in hand (`exec.ts healOnce`: every unit the deficit takes in one `use`, else a rest), and with none in hand
+  `provisionFood` sources more — the bank's best stocked food, else cook the best recipe the stock can feed, else
+  gather the raw materials and cook them (`consumables.ts foodPlan`).
+- Gathering for food happens only when it beats resting (`gatherPays`): the rest the run's heal saves (`restSeconds` at
+  its 500-HP default, 5 HP/s) is at least 1.25 × its gather time; it passes from bass (fishing 30) up.
+- A food that is another recipe's ingredient is never eaten or picked (`healingFoods`): an apple makes apple pie,
+  coconut and lava fish make potions. An ingredient of a gear recipe is never cooked (`gearMaterial`: mushrooms make
+  life rings, not soup).
+- A batch is sized by the forecast's HP loss × the fights left (at most 50, `FOOD_HORIZON`) × 1.3, at most a third of
+  the bag and what exists (`foodQuantity`), and at most `StepCtx.room` in a train loop's hunt.
+- Nothing feasible: it rests. Food never pauses a queue.
+- Carried food rides `keep` (`queue.ts keepOf`), and a cook's ingredients `foodKeep`, so bank-offs and resets do not
+  stash them; the item task's deliverable is never eaten (`foodExclude`).
+- For an owned character: a fight item with `take` eats what its reset took and rests when it is gone; an offering's
+  and a task's fights eat what is in hand and rest; a train loop's hunt takes only the bank's food (`provisionFood`'s
+  bank tier). Food for the owned characters is planned and cooked through the bank (`docs/arch/planner/food.md`).
 
-- **Pinned artifacts** (`PINNED_ARTIFACTS` in jobgear.ts: `novice_guide`, `lost_world_map` — wisdom +100, bought by the
-  Nomadic Merchant standing order): once owned, every job set of a character that meets its conditions (novice_guide:
-  level ≥ 10, lost_world_map: ≥ 20) includes one, and a worn copy is NEVER removed — the differ drops its slot from
-  management entirely (even under a reset/stripAll), so it survives all swaps. Spare copies still deposit. Also:
-  artifacts must be DISTINCT (game rule, 485 "already equipped") — `artifactsFor` and the differ both dedupe artifact
-  codes.
+## Artifacts, the bag, the rune
+- Pinned artifacts (`PINNED_ARTIFACTS`: `novice_guide`, `lost_world_map`): once owned, every job set of a character that
+  may wear one (`novice_guide` from level 10, `lost_world_map` from 20) includes it, and a worn copy is never removed —
+  the differ drops its slot from management, even under a reset or `stripAllMap`. Spare copies still go to the bank. The
+  Lost World Maps are bought by the merchant standing order (`docs/arch/sync.md`).
+- `artifactsFor(ch, qty, kind)` fills the three artifact slots: the pinned ones first, then (a fight) the solve's combat
+  artifacts, then wisdom, then prospecting — the `perfect_pearl` before the `altar_doll`, which does nothing in a fight;
+  (a gather) drops, a 10% cooldown cut counted as 100 PP, the cut first on a tie; (a craft) wisdom and the cut.
+- A worn artifact worth nothing to the job stays (no swap for nothing); a chosen code already worn keeps its slot, so a
+  worn pinned artifact is never displaced.
+- `bestBag`: the largest bag (`inventory_space`) the bank or the character holds that it may wear; a tie keeps the worn
+  one.
+- `jobGear`'s gather and craft sets and every executor fight set (`jobSetFromRecommendation`) use both.
+- A worn healing rune stays on through every reset and every non-fight job (`PINNED_RUNE`); only a set that names
+  another rune takes it off (`docs/arch/planner/money.md`).
 
-- **The artifacts by the step, the bag in every set (task 044; `docs/season-plan.md` 8, package 7)**: `jobgear.ts
-  artifactsFor(ch, qty, kind)` fills the three artifact slots — the pinned ones first, then (a fight) the solve's combat
-  artifacts, then wisdom, then prospecting: the `perfect_pearl` before the `altar_doll`, which does nothing in a fight;
-  (a gather) drops with a 10% cooldown cut as 100 PP, the cut first on a tie — the doll; (a craft) wisdom and the cut —
-  the doll; a worn artifact worth nothing to the job stays (no swap for nothing); a chosen code worn keeps its slot (it
-  replaced the pin overlay, which could write `novice_guide` into two slots). `jobGear`'s gather/craft sets and every
-  executor fight set (`jobSetFromRecommendation`; an owned character's own solve on the bank less the others'
-  reservations) use it, with `bestBag` — the largest bag the bank or the character holds. **A planner's kill step**
-  carries both in its `wear` (`planner/wears.ts kitOf`, on its pool, added after the step's verdict: neither moves a
-  fight), so the reservations share them; `queue.ts plannedSet` wears a bag or artifact of `wear` where it is to be had
-  and leaves the slot as it is otherwise (never the set given up). **Who gets which** (`decide.ts`'s pool hook,
-  `wears.ts lacking`): a banked pearl is out of a worker's pool while a fighter that is on lacks one ("a fighter gets
-  the first pearl, then the workers' kill steps"), a banked backpack out of a fighter's while a worker that is on wears
-  none. **The pearl** (B.1, `wears.ts pearlBuy`, `state/planner.ts pearlCheck` on the five-minute tick): while the bank
-  holds the archaeologist's 20 small pearls (less reservations) and a pearl is wanted for a character that is on
-  (`pearlsWanted`: may wear one, wears or carries none, beyond the banked pearls; fighters first, then by name), the
-  `merchant` interrupt of the first it is wanted for — [withdraw 20 small pearls, buy at (6, 13), deposit-all], as a
-  `mat:` trade's items — one at a time; its next kill step's reset wears it. The forward model buys no pearl and no
-  backpack (prospecting and bag space are not modelled). The party's other members keep their artifacts and bag
-  (shortcut). **The doll in the planner's gather prices**: the pin overlay had dropped the doll from every gather set
-  where `novice_guide` was worn before it (the fleet's layout), so `reach.ts gatherCut` and every gather price left its
-  10% out while play wore it; now counted — gear by need's tool test (c) compares a tool with the held tool (the set's
-  cut less the held tool's, plus the new one's), not with the whole set's cut. `scripts/check-wears.mts`, scenario
-  `pearl-bought`; the mechanism checks give every character a satchel (the bag need is `check-wears`'), `whys-044.json`
-  and `alchemy-none-044.json` recorded on this tree (038's and 042's but for the bags and the doll's cut).
+## What a planner's kill step wears beside its set
+- A kill step carries a bag and its artifacts in its `wear` (`planner/wears.ts kitOf`, on its pool, added after the
+  step's verdict: neither moves the fight), so the reservations share them.
+- Who gets which (`decide.ts`'s pool hook, `wears.ts lacking`): a banked perfect pearl is out of a worker's pool while
+  a fighter that is on lacks one; a banked backpack is out of a fighter's pool while a worker that is on wears none.
+- The pearl (`wears.ts pearlBuy`, `state/planner.ts pearlCheck` on the five-minute tick): while the bank holds the
+  archaeologist's 20 small pearls (less reservations) and a pearl is wanted (`pearlsWanted`: on, may wear one, wears
+  or carries none, beyond the banked pearls; fighters first, then by name), the first it is wanted for gets the
+  `merchant` interrupt [withdraw 20 small pearls, buy, deposit-all], one at a time; its next kill step's reset wears it.
+- The forward model buys no pearl and no backpack (prospecting and bag space are not modelled). A party's other members
+  keep their artifacts and bag (shortcut).
+- The planner's gather prices read the same gathering set: `reach.ts gatherCut` is the cut `jobGear`'s gathering set
+  on the pool takes off (the tool and the doll); gear by need's tool test compares a tool with the held tool — the
+  set's cut less the held tool's, plus the new one's (`docs/arch/planner/needs.md`).
 
-- **The Sim playground's 🏦 "Best in bank"** button runs the same owned-pool BIS solve the gear reset runs, for a chosen
-  monster. (The Fleet gear coverage view, `src/plan/coverage.ts`, was deleted in task 018: the planner's gear by need is
-  the one answer to "what does the fleet lack".)
-
-- `src/plan/acquire.ts` is now only the `npcForSell` catalog lookup (the full acquisition resolver went with the planner
-  layer).
+## Elsewhere
+- The Sim playground's 🏦 "Best in bank" button runs the same owned-pool solve as the gear reset, for a chosen monster.
+- `src/plan/acquire.ts` holds only the `npcForSell` catalog lookup.
+- Checks: `check-doll`, `check-food`, `check-wears`, `check-planner`; scenarios `train-hunt-verdict`,
+  `offering-drained-stack`, `train-gear-loop`, `pearl-bought` (`docs/arch/checks.md`).

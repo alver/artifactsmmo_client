@@ -1,61 +1,115 @@
 # Static data, the atlas, the leaders
 
-## Static catalog
+## The static catalog
+- `public/data/*.json` is a committed snapshot of the game's static data: items, maps, monsters, resources, npcs (each
+  with its trades), npc_items, effects, achievements, tasks, task_rewards, events, badges, and `manifest.json` (when
+  it was fetched, the counts, the server's version and season).
+- `src/catalog/` loads it once into typed `Map`s (`catalog/index.ts loadCatalog`) and answers sync lookups (`item()`,
+  `monster()`, `mapAt()`, `tileAt()`, `itemName()`, …) that return `undefined` before the load.
+- The tab fetches `/data/<name>.json`; the service reads the disk (`load.ts setDataReader`, set by `main.ts`), so the
+  shared loader needs no Vite.
+- A missing catalog file falls back to the API's paginated read (`load.ts loadCatalogFile`); a generated file with no
+  API counterpart (the atlas, the manifest) is `null` when missing (`load.ts loadOptionalFile`).
+- `public/assets/` (map tiles and icons, committed) is served locally. Most `<img>`s fall back to the CDN
+  (`assetFallback`), but the map tiles in `MapView` have no fallback: they ship in the build or the map renders blank.
 
-`public/data/*.json` is a committed snapshot of the game's static data (items, maps, monsters, resources, npcs, …).
-`src/catalog/` loads it once into typed `Map`s and exposes sync lookups (`item()`, `monster()`, `mapAt()`, `tileAt()`,
-`itemName()`, …) that safely return `undefined` before load. `public/assets/` (map tiles + icons, committed) is served
-locally; most `<img>`s fall back to the CDN via `assetFallback`, **but map tiles in `MapView` have no fallback** — they
-must ship in the build or the map renders blank.
+## A new season
+- `node scripts/fetch-data.mjs [outDir]` re-snapshots `public/data/*.json` and `manifest.json` from the API's public
+  data endpoints (no token; a 429 is retried five times).
+- `node scripts/fetch-map-assets.mjs` fetches the map tile art, one PNG a distinct `skin` of `maps.json`, into
+  `public/assets/maps/`; files already there are skipped.
+- `npm run assets` (`scripts/download-assets.sh`) downloads every icon the catalogs name into
+  `public/assets/<kind>/`: resumable (present files are skipped), 16 at a time, each checked to be a PNG; a code with
+  no art on the CDN is left out.
+- `npm run atlas` regenerates the atlas, about 6 minutes; run it after `fetch-data.mjs`, and after a change of the
+  simulator or the set solve.
 
 ## The atlas
+- `public/data/atlas.json`, committed; its type and accessors in `src/catalog/atlas.ts` (`atlas()`, `atlasItem`,
+  `atlasMonster`, `bandOf`), loaded with the catalog but optional (`loadOptionalFile`, no API fallback).
+- The planner's core reads it (`consumables.ts`, `cost.ts`, `decide.ts`, `forward.ts`, `gear.ts`, `train.ts`), and so
+  does `check-planner`.
+- Generated offline by `scripts/atlas.mts` with `scripts/atlas/model.mts`, `combat.mts` and `econ.mts`
+  (`npm run atlas`, about 6 min, on a storage file of its own, `.ammo/atlas.db`).
+- Hypothetical characters (`combat.mts hypo`: base HP 115 + 5 × level, every skill at the level, no initiative of
+  their own, so `stats.ts BASE_INITIATIVE`) fight every monster but the raid bosses with the client's own
+  `bestInSlot` and `simulate`.
+- A target is admitted as a fight step is: a rolled win rate at least `bis.ts MIN_WIN`, no timeout; its kill seconds
+  are the expected seconds a win (a loss rests from 1 HP; the atlas has no places, so no way back).
+- Items are in obtain tiers (`model.mts`): 0 core (map nodes, normal monsters), 1 plus (tasks crystals, gems, gold,
+  rare drops, level achievements), 2 special (events, bosses, keys), 9 no source.
+- The pools are progressive: an item counts at level L only once the same tier's gear beats every monster its recipe
+  needs drops from.
+- It holds: per monster the lowest level each tier wins and is admitted at, and a kill's seconds; per level 1–49 the
+  best XP target per tier and the plus tier's set against it (`path`); per band the loadout the band-end solves pick
+  most (`bands[].loadout[tier]`); per item its tier, flags, required skills and monsters, work seconds and first level
+  per tier (`availAt`); the crafts' and gatherings' training rows; per tier the level each monster is unlocked at; the
+  Tasks Trader's `coinPrices`; the events.
+- `check-atlas` holds its known numbers (`docs/arch/checks.md`).
 
-The Roadmap tab (`#/roadmap`: milestones to Lv 40, next steps, fleet analysis — `src/plan/roadmap.ts`,
-`src/plan/fleetcheck.ts`, `src/state/roadmap.ts`, `ui/RoadmapTab.tsx`, `ui/roadmapText.ts`, `scripts/check-roadmap.mts`)
-was deleted in task 018; task 019's Roadmap (UI layout) is drawn from the planner and the outlook instead. The atlas
-stays: the planner's core reads it.
+## The leaders' base (`docs/strategy/024/`)
+- Public reads (no token) of the top 25 accounts by achievement points and this account (`alverus`): each fleet and
+  every achievement with its progress, byte for byte under `snapshot/<UTC stamp>/`, every request a line of
+  `requests.log`. `docs/strategy/024/README.md` says what every file holds; nothing in it changes the engine.
+- `docs/strategy/024/tools/fetch.mjs` is its only file that reaches the network: `--cap` (lines of the log, which
+  counts every request ever made; 150 by default), `--top`, `--me`, `--accounts`, `--only characters`; a new stamped
+  folder a run, one request at a time at least 1.3 s apart; a 429 stops it.
+- `docs/strategy/024/tools/build.mjs [<snapshots dir> [<out dir>]]` builds `base/` (`characters.jsonl`,
+  `accounts.jsonl`, `achievements.jsonl`) from the snapshot folders alone — `docs/strategy/022/snapshot/` and every
+  `docs/strategy/024/snapshot/<stamp>/`, then a given directory's reads; the same input gives the same bytes.
+- `docs/strategy/024/tools/stats.mjs [<dir> [<out dir>]]` prints the tables (a)–(h) and writes them to `tables/2*.md`;
+  given a directory, it reads that directory's base, writes its tables there, and adds table (i), the days.
+- `docs/strategy/024/tools/model.mts` (`node --import tsx`, by hand) runs the leaders' characters through this fleet's
+  stat arithmetic, simulator and XP pick, and this fleet's five the other way (`tables/3*.md`, from the newest
+  `logs/world/` snapshot). It calls a `safeWin` that `reach.ts` no longer exports.
 
-- **The atlas** (`public/data/atlas.json`, committed, type + accessors in `src/catalog/atlas.ts`, loaded with the
-  catalog but OPTIONAL — `loadOptionalFile`, no API fallback). Generated offline by `scripts/atlas.mts` +
-  `scripts/atlas/{model,combat,econ}.mts` (~5 min): hypothetical characters (base HP 115+5·L) vs every monster with the
-  client's own `bestInSlot`/`simulate`, items in obtain tiers 0 core / 1 plus (crystals, gems, gold, rare drops, level
-  achievements) / 2 special (events, bosses, keys) with **progressive pools** (an item counts at level L only once the
-  same tier's gear beats every monster its recipe needs drops from). Holds: per-level best-XP target per tier + the plus
-  BIS set (`path`), per band the loadout most picked by the band-end BIS (`bands[].loadout[tier]`), per item
-  tier/flags/req skills+monsters/work seconds/first farmable level, craft/gather training rows, Tasks Trader
-  `coinPrices`. `scripts/check-atlas.mts` asserts known numbers (Lv 20 plus vs wolf ≈ 32 s — task 023; the 11-17 atlas:
-  pig ≈ 49 s —, core stalls at 35, plus at 44 — task 025: 29 and 38 under the safe rule —, the 20–24 plus set's rings
-  forest rings most). **Regenerated 2026-11-30 by task 052** (`generatedAt` 2026-11-30T09:46:04Z, 340 s): from the atlas
-  of 11-24 51 of 13,335 leaves move (the simulator's changes since, 051's barrier among them; leaf for leaf 051's
-  scratch run) — the full moon vampire's plus-tier safe level 22 → 24, the plus path's pig at 22–23 (39 → 43 s a kill),
-  King Slime and Cyclops unlocked at 24 (22), nine items' `availAt` and twelve band picks; no leaf of a monster of level
-  28 or over. Before it, **regenerated 2026-11-23 by task 025** (`generatedAt` 2026-11-23T15:43:30Z, 467 s beside eleven
-  long runs): the first atlas of the verdict (a target is admitted at a rolled win rate of 0.75, its kill seconds the
-  expected seconds a win; the hypothetical character's initiative 100; the plus tier's healing rune); the one before was
-  task 023's (2026-11-23T08:48:42Z), the first of the repaired solver (task 021).
+## The daily read (`src/state/leaders.ts`)
+- The service reads the leaders once a UTC day at 12:22 (task 025): the leaderboard's first page, its first 25
+  accounts and this one, each one's characters (all of them first: one moment), then each one's achievements (one
+  page) — 53 requests.
+- `main.ts` starts it, but not for a dev service, a port other than 5173, or `LEADERS=off` in `.env`. Its first look
+  comes `FIRST_MS` (2 min) after the start, then at 12:22 UTC, at most `TICK_MS` (1 h) apart.
+- Public GETs (`client.ts publicGet`) against the `data` bucket, one at a time at least `GAP_MS` (1.3 s) apart, each
+  once no `api()` call is in flight (`client.ts accountIdle`, waited for 10 s at most); at most `leaders.ts CAP` (60) a
+  UTC day. A 429, a 5xx or no answer ends the day's read.
+- The bodies go byte for byte into `logs/leaders/<stamp>/` (024's file names), a line a request into
+  `logs/leaders/requests.log`, and a `leaders` journal record ends it — through the journal's file sinks
+  (`journal.ts writeLeaders`; the harness: a Map).
+- The newest stamped folder decides whether today was read: a service down at 12:22 reads in its first minutes, a
+  restart does not read twice (but a day whose first request failed left no folder, so a restart that day reads).
+- `npm run leaders` runs `build.mjs` and `stats.mjs` on `logs/leaders` (`logs/leaders/base/`, `logs/leaders/tables/`,
+  table (i) included); with no argument the two rebuild 024's committed `base/` and `tables/`, the same bytes.
+- Scenario `leaders-daily` (`docs/arch/checks.md`).
 
-## The leaders' base
-
-`docs/strategy/024/` holds one public read (no token) of the top 25 accounts by achievement points and this account
-(`alverus`), each with its whole fleet and every achievement with its progress, kept byte for byte under `snapshot/<UTC
-stamp>/` with every request in `requests.log` (53 of a cap of 150 spent on 2026-11-23); report 022's read of 11-22
-(`docs/strategy/022/snapshot/`) is its earlier snapshot. `tools/fetch.mjs` is the only file that reaches the network
-(`--only characters` for a light read of 27, a new stamped folder each time, the cap counted on the log);
-`tools/build.mjs` builds `base/` (`characters.jsonl`, `accounts.jsonl`, `achievements.jsonl`) from the snapshot folders
-alone; `tools/stats.mjs` prints report 024's tables (a)–(h) and writes them to `tables/2*.md`; `tools/model.mts` (`node
---import tsx`) runs the leaders' characters through this fleet's stat arithmetic, simulator, `safeWin` and XP pick and
-this fleet's five the other way (`tables/3*.md`, reading the newest `logs/world/` snapshot); `model.mts` runs by hand
-(task 025: `npm run leaders` is the daily read's tables, below). `docs/strategy/024/README.md` says what every file
-holds. Read-only: nothing in it changes the engine.
-
-**The daily read (task 025)**: the service makes that read itself, once a UTC day at 12:22 (`src/state/leaders.ts`,
-started in `src/server/main.ts` — not for a dev service, a port other than 5173, or `LEADERS=off` in `.env`): the
-leaderboard, its first 25 accounts and this one, characters then achievements (one page) — 53 public GETs (`client.ts
-publicGet`: no token, no `Authorization`, no retry) against the data bucket, one at a time at least 1.3 s apart, each
-once no `api()` call is in flight (`accountIdle`: behind the actions), at most 60 a day; a 429, a 5xx or no answer ends
-the day's read. The bodies byte for byte into `logs/leaders/<stamp>/` (024's file names), `logs/leaders/requests.log`, a
-`leaders` journal record — through the journal's file sinks (`writeLeaders`, `Disk.list`; the harness: its Map). The
-newest stamped folder decides: a service down at 12:22 reads in its first minutes, a restart does not read twice.
-`build.mjs`/`stats.mjs [<dir> [<out>]]`: no argument = 024's committed `base/` and `tables/`, the same bytes; `npm run
-leaders` = both on `logs/leaders` (`logs/leaders/base/`, `logs/leaders/tables/`, + table (i), the days). Scenario
-`leaders-daily`.
+## The board watch (`scripts/board/`, task 026)
+- A raw read of the leading accounts every two hours, kept on disk for the planning chat; nothing in it analyses.
+  Standalone: nothing of `src/`, no dependency, no token, `.env` never read. `scripts/board/README.md` is its manual.
+- `node scripts/board/watch.mjs [--no-guard]`: one read, then exit — `GET /leaderboard/accounts` sorted by achievement
+  points, every page; then positions 1–50, every account within 10 positions of `alverus`, and `alverus`; each one's
+  characters (all of them first), then each one's achievements, every page.
+- Public GETs to the `data` bucket only: one at a time, at least 1.3 s from start to start, at most 150 a read, 30 s
+  each; a 429, a 5xx or no answer ends the read (not retried), any other non-200 is noted and skipped; past 12 minutes
+  no request is started.
+- On disk: every 200 body gzipped under `logs/board/<YYYY-MM-DD>/<HHMM>Z/` (024's file names + `.gz`; a read with no
+  200 leaves no folder); `logs/board/reads.jsonl`, one line a run (the README lists its fields).
+- The guard: a run within 90 minutes of a read's start (the newest read line, or the newest read folder, so a read
+  still running counts) writes a `skipped` line and exits; `--no-guard` lifts it.
+- Exit 0 for a whole read or a skip, 2 for a read that ended early (429, 5xx, no answer, the cap, 12 minutes), 1 for a
+  crash.
+- The schedule: the Windows task `ArtifactsMMO board watch`, registered, re-registered or removed (`-Remove`) by
+  `scripts/board/register.ps1` — every 2 hours on even UTC hours, a missed start run as soon as possible, stopped after
+  15 minutes, never two at once; `run.vbs` starts `watch.mjs` with no window. It runs only while the user is logged on.
+- The viewer, `npm run board:view` (offline, no request, writes only under `logs/board/`; task 034), first runs
+  `scripts/board/derive.mjs [--all]`: every whole read (50 accounts, not stopped, at least 90 minutes after the read
+  kept before it) and 024's two committed reads become one small file a read, `logs/board/derived/reads/`, holding what
+  changed since the read before; a read already derived is not opened again (`--all` derives them all again).
+- From those files it writes the page's data, `logs/board/derived/data.js`, and the planning chat's summary,
+  `logs/board/derived/summary.json` (a day a row for every account and character, at most 1 MB, the oldest days left
+  out first).
+- Then `scripts/board/view/build.mjs` copies the page (`index.html`, `app.js`) and its data into `logs/board/view/`:
+  `index.html` opens by a double click (`file://`, no network), with four views — everyone, an account, a level, two
+  accounts side by side — and its state in the URL's hash.
+- `run.vbs` starts both steps after each read without waiting for them, so a failure there changes neither the read
+  nor its exit code.
+- `node scripts/board/verify.mjs` replays the derived files against every raw read, field by field (exit 1 on a
+  mismatch).

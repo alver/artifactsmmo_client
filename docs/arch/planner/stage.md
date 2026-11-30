@@ -1,60 +1,87 @@
 # The planner: the stage
 
-**The targets are data** (Alex, 11-27, with `docs/season-plan.md`): `stage.json` at the repo's root (written by the
-planning chat; the service never writes it) holds the plan's stages — `name`, `fighters` (the level that ends it), and
-optional `crafts`, `gathering` (levels), `pieces`, `achievements` (codes). The current stage is the first whose
-`fighters` level some fighter (`roleOfCh` fighter) has not reached; the last stays (`plan/planner/stage.ts stageOf`). A
-field a stage leaves out narrows nothing; **a World without `stages` (the made-up worlds, the fixtures) decides as
-before** (`check-stage` case 7). The planner keeps deciding how; the stage narrows what is asked:
+## The file
+- `stage.json` at the repo's root holds the season plan's stages as data; the planning chat writes it, the service
+  never does. The planner keeps deciding how; the stage narrows what is asked.
+- `src/server/main.ts` reads it once the catalog is loaded (its codes are checked against the catalog) and again on
+  every change (`watchFile`, every 2 s): no restart.
+- `state/stage.ts setStageText` parses it with `stage.ts parseStages`: no file, no stages — every target as before; a
+  file that does not parse keeps the last good one (raw line `stage: stage.json does not parse (…)`); a code left out
+  is named (`stage: stage.json read — …; left out: …`), on the Stage card and in the status.
+- `planner.ts worldOf` puts `stages`, `cut`, `potions` and `noCookAhead` into the runtime's World, so the next decision
+  uses them; `sell` goes to the merchants' order (`state/stage.ts sellNow`, read by `eventorders.ts`).
+- The forward model keeps `stages`, `potions` and `noCookAhead` (a road moves from stage to stage as its fighters level)
+  and has no `cut` (`road.ts`); a new file reruns the outlook as a config change does (`state/outlook.ts`).
+- A top-level field the parser does not name (`about`, `aboutGold`, …) is not read.
 
-- **crafts** (A.1): a gear craft is trained to the stage's number and not past it — `train.ts craftTarget(world, lane)`
-  is the number (0 for a gear craft the stage does not name: not trained), in the training parents, the worker's train
-  step and its tier (3); `decide.ts levelCand` refuses any gear-craft level above it (a piece's, a chain's, a bundle's).
-  A training parent still needs a score: with a stage's achievements the fighters' bundle may hold none, and then the
-  craft rises in tier (3) only.
+## A stage's fields
+- `stages` is a non-empty list; each stage asks for `name` (a string) and `fighters` (a number: the fighters' level that
+  ends it). Without them the file is no stage list and the last good one is kept.
+- Optional: `crafts` (gear craft → level), `gathering` (gathering skill, alchemy included → level), `pieces` (wearable
+  codes), `achievements` (achievement codes).
+- Left out and named: in `crafts` a key that is no gear craft (`config.ts GEAR_CRAFT`), in `gathering` one that is no
+  gathering skill, or a value that is no number; in `pieces` a code the catalog lacks or that is no wearable (a tool,
+  an item with no slot); in `achievements` an unknown code.
+- A field a stage leaves out narrows nothing; a World without `stages` (the made-up worlds, the fixtures) decides as
+  before.
 
-- **pieces** (A.2): `gear.ts candidatesOf` takes only a wearable on the list (made or bought, 032c); tools are not
-  narrowed. A need for a piece off the list is gone at the next decision; what was gathered for it stays in the bank; a
-  step in flight ends as it is. **Task 037 (Alex: six minutes of work is nothing — such things are to be made)**: with a
-  stage's `pieces`, gear by need's works (a) and (b) take the tools' rule (c), a piece is needed when it pays for
-  itself, `G ≤ H0 − H1` (`gear.ts ratioOf`: G + H1 ≤ 1 × H0); `NEED_RATIO` 0.85 stays for a World with no stage, a stage
-  with no list, and consumables. A work it serves is still needed: under stage 1 neither fighter has (a) (no listed
-  achievement behind a combat gate, no combat bundle), so the slime shield is asked only by (b), The Reaper's kills left
-  — on 11-27 20:09 UTC 116, which save 3.9 min against its 5.8 min chain.
+## The current stage
+- `stage.ts stageOf`: the first stage whose `fighters` level some fighter (by role, `roles.ts roleOfCh`) has not
+  reached; past the last, the last stays. Once a World.
 
-- **achievements** (A.3): `targets.ts` makes an objective only of a listed achievement (the others are `unhandled`, "not
-  in the stage"), so only a listed kill's monster joins the pick's bonus, and bundles, events' demand and tools' lane
-  roads read the list; every achievement still completes and is claimed; the tidy reads them all (`targetsOf(world,
-  true)`).
+## What a stage narrows
+- `crafts`: a gear craft is trained to the stage's number and not past it. `stage.ts stageCraft` is the number, 0 for a
+  gear craft the stage does not name (not trained); `train.ts craftTarget` gives it to the training parents, the
+  worker's train step and rule `craft-ahead`; `decide.ts levelCand` refuses any gear-craft level above it (a piece's, a
+  chain's, a bundle's). A stage with no `crafts`: `craftTarget`'s own rule (`docs/arch/planner/training.md`).
+- A training parent needs a score (`train.ts trainParents`): where the stage's achievements leave the fighters' bundles
+  none, the craft rises only in a worker's rule `craft-ahead` (`docs/arch/planner/order.md`).
+- A craft level up to the stage's number is no piece's G, and a piece that waits on one is a worker's rule `gate`
+  (`docs/arch/planner/needs.md`).
+- `pieces`: `gear.ts candidatesOf` takes only a wearable on the list (made or bought); tools are not narrowed. A need
+  for a piece off the list is gone at the next decision; what was gathered for it stays in the bank; a step in flight
+  ends as it is.
+- With a stage's `pieces`, gear by need's works (a) and (b) take the tools' rule, a piece needed when it pays for itself
+  (`gear.ts ratioOf`, `docs/arch/planner/needs.md`; task 037).
+- The listed pieces are also the walls' sets, the pieces a worker makes first from the bank (rule `fed`), the drops one
+  hunter takes and the materials an event's demand counts (`docs/arch/planner/needs.md`,
+  `docs/arch/planner/order.md`, `docs/arch/planner/events.md`).
+- `achievements`: `targets.ts targetsOf` makes an objective only of a listed achievement (the others are unhandled, "not
+  in the stage"), so only a listed kill's monster joins the XP pick's bonus, and the bundles, the events' demand and the
+  tools' lane roads read the list; every achievement still completes and is claimed; the tidy reads them all
+  (`targetsOf(world, true)`).
+- `gathering` narrows no gathering lane: a worker's free hours go to its own lane's best node (the fallback,
+  `pick.ts pickNode`; a listed gathering objective is that node). Three readings:
+- `gathering.alchemy` makes alchemy a lane with a holder, brewed in bulk to the number and not past it
+  (`stage.ts alchemyStaged`, `stageCraft`; `docs/arch/planner/training.md`).
+- `gathering.fishing` keeps the cooking holder off every hunt while its fishing is below it (`pick.ts noHunt`) and is
+  the level its fishing step aims at (`docs/arch/planner/order.md`).
+- Each `crafts` and `gathering` number is what one hunter a drop reads: a slower worker hunts a listed piece's drop
+  only when its own lanes stand at their numbers (`docs/arch/planner/order.md`).
 
-- **gathering** (A.4): nothing is built — a worker's free hours already go to its own lane's best node (each holds one
-  gathering lane; the fallback's `pickNode`, and a listed gathering objective is that node: `check-stage` case 6); a
-  3-day road from the live state of 11-27 18:55 with a `stage` rule for it reached fishing 27, mining 37, woodcutting
-  37, without it 29, 38, 38 at the same points (report 036). The levels are on the card only. **But alchemy (task
-  043)**: named, it is a lane with a holder, brewed in bulk to its number and not past it ("Alchemy, a lane" under "The
-  roles").
+## The other top-level fields
+- `sell` (code → the count the bank keeps): the merchants' standing order sells each listed code down to that count to
+  the merchant that buys it, and nothing off the list (`docs/arch/sync.md`); left out: an unknown code, a count that is
+  no number ≥ 0, a code no merchant buys for gold.
+- `cut` (products made of one material): the mining holder cuts the bank's stones into them (`bank.ts cutStep`,
+  `docs/arch/planner/bank.md`); left out: a code not made of one material. The runtime's World only.
+- `noCookAhead` (cooked foods): the cook ahead does not make them, their raw stays (`consumables.ts stockCook`,
+  `docs/arch/planner/food.md`); left out: a code no cooking recipe makes.
+- `potions` (potion codes): the potions the fleet will use (`stage.ts usedPotions`) — the alchemy lane's preference
+  (`docs/arch/planner/training.md`) and, of them the fight potions (`stage.ts partyPotions`), the party's stock no fight
+  alone takes (`docs/arch/planner/party.md`); with none, `USED`'s nine; left out: a code that is no potion.
 
-- **Where it is read**: `server/main.ts` reads the file once the catalog is loaded and again on every change
-  (`watchFile`, 2 s), no restart; `state/stage.ts setStageText` parses it — a file that does not parse keeps the last
-  good one, an unknown code (or one that cannot be what its field asks) is left out, both named — and `planner.ts
-  worldOf` puts `stages` into the World, so the next decision uses it; the outlook's child and the forward model keep it
-  (a road moves from stage to stage as its fighters level), and a new file reruns the outlook like a config change.
-  **Task 041: two more top-level fields**, read with the stages (`parseStages`; a code the catalog does not know, one no
-  merchant buys for gold, one not made of one material left out and named as an unknown piece is): `sell` (code → the
-  count the bank keeps: the merchants' order, `state/stage.ts sellNow` → `eventorders.ts`) and `cut` (the products cut
-  from the bank's stones: `World.cut` in the runtime's World only — "The bank"); task 045: and `noCookAhead` (task 049:
-  cooked foods the cook ahead does not make — a code no cooking recipe makes left out: `World.noCookAhead`, the forward
-  model keeps it), and `potions` (the potions the fleet will use — a code that is no potion left out: `World.potions`,
-  `stage.ts usedPotions`; a file with none: 043's nine, `USED` — the alchemy lane's preference, and its fight potions
-  the party's, "A party"). **The Stage card** (Roadmap, under Season; `stageView`, synced) and the status's `stage` are
-  one object built at every status: the fighters against the stage's end, each named craft and gathering skill (holder,
-  level against the number), each piece (worn, in the bank, asked and what it waits for — from the outlook's needs),
-  each listed achievement's progress; a `stage` journal record when the current stage changes (the first after a boot
-  names the one in force).
+## The Stage card
+- `state/stage.ts stageTick` builds, at every status (`planner.ts statusOf`), one object: the Roadmap's Stage card
+  (`stageView`, in `SYNCED`) and the status's `stage`. No file and no error: no card.
+- It holds the file's time, its error and what was left out; the current stage's name, its place in the list and its
+  `fighters`; each fighter's level; each named craft and gathering skill with its holder, the holder's level and the
+  number.
+- Each listed piece: who wears it, the bank's count, for whom the road asks it and what it waits for — from the
+  outlook's newest needs (`setStageNeeds`): the craft level it waits on, each short material with its source (an event's
+  drop names its event and who would go; a merchant's purchase names the seller, when it last came, its mean gap and the
+  hours to buy against the hours to hunt), else "nothing: it can be made now"; a piece the needs do not hold, "not asked
+  by the road".
+- Each listed achievement's progress.
+- A `stage` journal record when the current stage changes; the first after a boot names the one in force.
 
-- **B (033b's leftovers, with or without a stage)**: `train.ts supplierSec` prices a training's kill at a worker that is
-  on and admitted (a fighter with `TRAIN_HUNT`); none: no fleet price — `billOf` takes the drop's fair ask inside the
-  purse (`marketQuote`), else the recipe is no candidate and the picker takes its next. The market's rule 2 (`market.ts
-  ownHours`) prices a kill of the own chain only where someone of ours hunts it — a worker or a roleless character
-  admitted, a fighter admitted that gets combat XP from it (035) and, for a training's need alone, only with
-  `TRAIN_HUNT` (033b); else ∞: "no source of ours". A World whose characters hold no role prices as before.

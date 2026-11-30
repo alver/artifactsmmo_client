@@ -1,108 +1,185 @@
 # The planner: needs and supply
 
-## The planner
+## Supply through the bank (`supply.ts`)
+- Every open craft or buy objective and every gear piece is a parent of supply (`supply.ts Parent`): its key, the
+  points behind it, its score, the hours of its whole chain and its demand.
+- A parent's bill of materials (`supply.ts billOf`) opens its recipe, as deep as the recipes go, until each leaf is
+  stock, a field source (`targets.ts sourceFor`: a gather or a kill), a trade or out of reach.
+- The stock a bill counts is what the character may plan with (`stock.ts available`: the bank less the others'
+  reservations and the floors) plus what lies in the bags (`World.bags`).
+- A short code is a target of its own: `src:<code>`, its field source, in actions; `mat:<code>`, its craft from the
+  bank or a trade for an item currency (the currency is demand in turn). The piece itself is `gear:<code>`.
+- A supply step (`Step.as` `"supply"`) compiles to [reset, the field item or the craft, deposit-all], a trade to
+  [withdraw the currency, buy, deposit-all] (`compile.ts itemsOf`); what it makes is in the bank when it ends.
+- Supply is made for open demand only: when the parent closes, its leaves are gone.
+- The leaves (`supply.ts supplyNeeds`): the bank shared from the best-scoring parent down (an event's reserve first);
+  each leaf scored by its best parent, listing every parent it serves (`SupplyNeed.via`); the others' steps in flight
+  on it count against it, by the items they bring (`decide.ts rank`).
+- A bill's hours: its `src:` leaves at the quickest character that is on (`supply.ts fleetSec`), `CRAFT_SEC` a run and
+  each `mat:` leaf's fixed step seconds, the gated crafts' roads (`docs/arch/planner/prices.md`), the event calendars,
+  the merchants' purchases.
+- Out of reach (`Bill.out`, with its reason, `supply.ts priceOf`): a code sold only for gold, a raid's drop, tasks
+  coins while no fighter is on ("tasks coins: N of M"), a source behind a gate nobody meets now (a group fight, a layer
+  nobody that is on may open, an achievement's tile; an event not up, with `config.events` 0). A parent with anything
+  out waits (`supply.ts objectiveParents`); a piece with it is rejected (below).
+- An event-only material is a leaf priced by its calendar (`events.ts materialCal`), ∞ when nobody can ever be a
+  member; it is never a step: the event interrupt does that work (`docs/arch/planner/events.md`).
+- A boss's drop is a kill like any other: its source is a win of one character alone (`targets.ts sourceFor`), fought
+  as a step would fight it (`consumables.ts bossWorld`).
+- A material with no source of ours is priced by the market, else out with the market's answer; a kill's drop or an
+  event's material an event's merchant sells is bought where that is as fast (`Bill.buys`), a purchase a copy of a
+  piece inside the market's piece budget (`Parent.copies`, `supply.ts buysOf`) — `docs/arch/planner/money.md`.
 
-- **The core's second round (task 009)**: roles are pinned in `DEFAULTS.roles` (they never follow levels; task 027:
-  fighters and workers, "The roles" below); a combat level is priced by the character's own XP monster per level
-  (`levelHoursEstimate(lane, L, world, ch)`), a far gate is walked to the first level with no XP source (the "wall") and
-  gear is asked for there; a kill's level is solved (`winLevel`, ten levels at most). **Supply through the bank**
-  (`supply.ts`): every craft/buy objective and gear piece has a bill of materials; a short code is a target —
-  `src:<code>` (a gather or kill chunk, units are actions), `mat:<code>` (a craft from the bank, or a trade for an item
-  currency) — compiled to `[reset, field item | craft | withdraw+buy, deposit-all]`, `Step.as` `"supply"`, scored by its
-  parent's chain. **Gear by need** (`gear.ts`): a set of craftable pieces is made when `G + H1 ≤ 0.85 × H0` (task 037: a
-  stage's listed piece when `G ≤ H0 − H1` — "The stage") for the XP road (judged on its next ten levels, per fighter),
-  an open kill objective (task 011: the fleet's work — what is left less the others' running steps on it, `H0` the
-  best-placed character's hours, ∞ only when nobody that is on wins it safely, at most one need per objective: the least
-  `G + H1`, ties to the name; `gearNeeds(world, name)` with the deciding character), or a gathering lane — task 027c: a
-  tool is needed when it pays for itself over all that is left of the lane (the road to its last open gate and its open
-  gathering objectives), `G ≤ H0 − H1`, one need a lane for its one holder (`rolesOf` without the event lanes' extra
-  gatherers), the lowest-level tool that improves on the one held and pays (Alex) — task 046 (A.1; Alex, 11-28: the
-  simple tools that speed gathering, made first): of the tools that pay, the one that saves the most hours after its own
-  cost, the largest `(H0 − H1) − G`, ties to the larger cut, then the code (a crafter's level road is in G: the gold
-  pickaxe from the bank over a steel one short of coins; the steel one at weaponcrafting 25); a tool held is replaced by
-  the same rule; no character-level gate (`canEquip` reads the item's skill condition) —, and it is a need of the
-  weaponcrafter whatever its role (`decide.ts`: a worker's rule `tool` — task 046 (B) —, a fighter's forging), its
-  holder hunting its kill materials itself where admitted — `scripts/check-tools.mts` (task 046: cases 7–10, the live
-  World of 21:07 UTC on 11-28 `scripts/fixtures/world-2026-11-28-2107.json`); task 027d (Alex): such a tool ranks by its
-  payback, `points × (H0 − H1) ÷ H0 ÷ G`, fit when G fits the calendar; `gear:<code>` is crafted by the role's holder, a
-  short crafter gets `lvl:<lane>:<level>` with the piece's points; task 044 (A.2; Alex, 11-28: a satchel for all): **(e)
-  a bag** — for each character that is on and wears or carries none, beyond the bags the bank holds (the first by name
-  take those), the bag with the cheapest chain it may wear (the `satchel`: gearcrafting 5, 5 cowhide, 2 feathers, a
-  jasper crystal of 8 tasks coins), one copy, key `bag:<name>`, no points; its parent `gear:satchel` and its leaves are
-  `Candidate.bag`, taken in a worker's rule `fed` after the scored candidates, by key ("worker, a bag: …"), its coins in
-  the one `src:tasks_coin` leaf beside the tools'; task 048 (A.4): **(f) a listed piece that needs an event's drop**
-  (`gear.ts eventDrop`: its chain holds an event-only material — the demon's horns, the full moon's capes, the bandit
-  camp's lizard skins) and that no other work asks, nobody that is on wears or carries and the bank holds none — one
-  copy, for the first fighter it is a candidate of, key `lvl:combat:<gate>` (so the Stage card shows it asked), no
-  points: like a bag, a worker's rule `fed` takes it after the scored ones, by its key (`Candidate.staged` with no
-  score), and no fighter hunts for it; **a piece whose bill is short of an event's drop waits** (`pieceParent`'s
-  `Parent.waits`): `rank()` opens no leaf of it (`supplyNeeds` on the other parents) — its other materials are not
-  hunted, gathered or bought ahead of the drop — and the event's demand counts it; task 053 (Alex: a road that ends asks
-  now for what opens it): **(g) the wall ahead** — with a stage's `pieces`, a fighter whose road ends below its gate for
-  want of an XP source (`bundle.ts` `wall`) has the wall solved now, from where the road sees it (`gear.ts wallsOf`,
-  memoised per World): the fighter as it will stand at the wall (`chAt` in the World: its own pool, solved as play will
-  solve it there — not the fleet gear of a level above, whose Gold Platelegs a worker wears), every reachable non-boss
-  monster at most two levels above the wall that pays XP there, every listed piece in reach as a candidate whatever its
-  level (`Cands.wall`: 032b's ten-level window left out — the axe is 30, the fighters 41–42), the least set the floor
-  admits (`leastSet`: the dearest new piece left out while the solve stays admitted, a piece it cannot lose kept, the
-  cheapest set seen — 1,255 solve keys for both fighters, about 0.1 s a World when the solves are cached, 3 s cold; a
-  wall the fighter's pool already opens — the set made, the road's capped solve leaving the banked axe out — asks
-  nothing, "opens with what it holds", and the road walks on: `newPieces` tells a set held whole from a copy no recipe
-  makes); that set is a need of the road now (key `lvl:combat:<gate>`, work "the wall at 45: the Goblin Guard opens with
-  an Obsidian Battleaxe and a Gold Platelegs"), one for each fighter it stands before, H0 ∞, ranked by its payback as a
-  tool with H0 ∞ — the bundle's points ÷ its G and the G of the walls before it — so ahead of a speed-up, whose hours
-  hold the whole road; its materials open as any need's (the obsidian waits for the merchant by 049's rule and is on its
-  order). **B**: counted as banked, the road is walked on at the better of the road as it is and each wall's monster
-  with its set (its seconds at the wall, as `roadRate`'s; not the road re-solved: its capped solve leaves a banked axe
-  out) to the next level where neither pays — the next wall, solved the same way, until the gate or a wall no listed set
-  opens; the fighter's road line says them ("its road ends at 45 (…); the walls ahead, asked: 45: …; 46: the Goblin
-  Wolfrider opens with …; then to the gate (159 h)", or "…: no listed set opens an XP source there"). **C, a fighter at
-  its wall** (the first wall at its own level, its piece not made): in its own decision that wall's pieces do not wait
-  for a merchant (`buys: false` on their parents), and their drops are its first fight after ⭐ first and the market
-  (rule `wall`, "fighter, at its wall (45): …", also at 0 XP — the Imp for the axe's obsidian until the merchant sells
-  it), then the order as before; the workers still wait for the merchant. On the live state of 11-30 10:08 a fighter at
-  45 had no XP pick and took rule (5)'s free pass (Vermin Leather for a Gold Platelegs), and with its wall's set banked
-  its pick is the Goblin Guard (86%, 0.61 XP/s). `scripts/check-wall.mts` (the World of 10:08 UTC on 11-30,
-  `scripts/fixtures/world-2026-11-30-1008.json`), `alchemy-none-053.json` re-recorded (the fighters' obsidian hunt's why
-  names Fifth's wall at 41). **Task 054 (the shield first)**: (A) **a wall's set by the hours it saves** — of every
-  monster's admitted sets the drop pass visits (`leastSets`), the least G + H1 (H1 the road to the gate with it, its
-  levels past the set's end at the pace before them; 046's rule for the tools — 053 took the least G); an event's drop
-  is in G as its calendar (`billOf`'s `materialCal`: the Gold Shield's 4 horns 29 h); **gear work (a) on a walled road**
-  is priced as the plan walks it (`wallRoad`: the World with the walls' pieces banked, each level's hours as `wallsOf`
-  walks them, the walls' pieces in every solve) — before, H0 was ∞, the drop pass walked to the cheapest set and a
-  speed-up whose walled levels went at the pace before them (027e) outscored the Goblin Wolfrider flip at 41–42; **a
-  craft level the stage trains the craft to anyway is no piece's G** (`makeHours`: `stageCraft` ≥ the recipe's level —
-  the Dreadful Shield's G 62 → 11 h; the wait is the training's rank, (B)); and a piece's merchant purchase is one a
-  copy inside the piece budget (`Parent.copies`, `supply.ts buysOf`: two shields' 64 obsidian). (B) **the gating craft
-  is the piece's need**: a worker's rule `gate`, right after the kitchen's `cook` (before `tool`, the food, the other
-  trainings and gathering) — an asked piece (not bought) whose craft level the holder lacks and the stage trains to
-  (`decide.ts gated`): the holder's covered batch of that training, else the training's leaves (`Candidate.gate`, any
-  worker that can), else the holder's own train step; the why names every piece it gates ("worker, gearcrafting 31 → 35
-  for the Ancient Jean: the wall at 45: the Goblin Guard (Fifth); …; the Dreadful Shield: the Goblin Wolfrider from 42
-  (First): …"). (C, a worker's piece to a fighter: a reading only — report 054.) `scripts/check-shield.mts` (the World
-  of 11:35 UTC on 11-30, `scripts/fixtures/world-2026-11-30-1135.json`); `alchemy-none-054.json` re-recorded (a why's
-  wall set), `check-wall` case 1 the new wall at 45, `check-demon` A3/B1/C2 with Fifth's wall-44 set banked,
-  `check-merchant` case 4 a roomy bank; pieces with gold / tasks-coin / raid materials are listed as rejected (task 013:
-  an event-only material is priced by its calendar, not rejected — rejected only when nobody can ever be a member of its
-  event; task 032b: a boss's drop is a material like any other, below; task 032c: a wearable on sale the fleet cannot
-  make is a bought candidate instead, at most two a slot — "The second standing poll"). Task 032b: a piece more than ten
-  levels below the character is a candidate only where its slot has none inside the ten levels and it beats the piece
-  worn there (an empty slot takes none) — the slime shield (20) at combat 31, where no shield of 21–31 is in reach and
-  an iron shield is worn. The pool a character plans gear with is the bank less the others' reserved `Step.wear`, plus
-  its own.
+## The combat road and its wall
+- A combat level is priced by the character's own XP monster at that level (`cost.ts levelHoursEstimate`): the XP the
+  level needs over `pickMonster`'s XP an hour — at its own level on the fleet's gear (`reach.ts openOf`), above it at
+  the best monster its pool wins by then (`cost.ts roadRate`, up to ten levels up).
+- A measured `level:<lane>:<L>` of 3 samples or more replaces the estimate (`cost.ts hoursToLevel`).
+- A kill's level is solved (`reach.ts winLevel`): the first level, at most ten above, at which the character is
+  admitted with its pool; none: the achievement waits for gear and is in no bundle.
+- A far gate is walked as far as the road goes (`bundle.ts bundleOf`): the first level with no XP source is the wall
+  (`Bundle.wall`), the level target stops there, and the score counts the levels past it at the pace of the last level
+  before. A wall at the character's own level is no candidate.
+- Gear is asked for at the wall: work (a) and the walls ahead (below).
 
-## The roles
+## Gear by need (`gear.ts`)
+- A set of pieces is needed for a work when `G + H1 ≤ NEED_RATIO × H0` (`NEED_RATIO` 0.85): H0 the work's hours
+  without it (∞ when it is not won, so a flip always qualifies), H1 with it, G the hours to make it.
+- With a stage's `pieces` the rule is the tools': needed when it pays for itself, `G ≤ H0 − H1` (`gear.ts ratioOf`) —
+  a few minutes saved is worth making (task 037).
+- The set (`fightNeed`): solved with every candidate (`reach.ts planRec`), then the dearest new piece left out while
+  the need still holds, at most `DROPS` 3 times — the cheapest set that qualifies.
+- `gear.ts gearNeeds(world, name)` holds every need of the characters that are on and the candidates rejected,
+  memoised per World and deciding character; that character's `current` is the step it just finished, so only the
+  others' steps count in flight.
+- A need is offered only while every piece's crafter is on (`Need.offered`). `gear.ts gearPieces` turns the offered
+  needs into pieces: the copies for each character, whose work each copy is, the best-scoring need.
+- A piece is a parent of supply (`gear.ts pieceParent`, key `gear:<code>`): its recipe for the copies not in flight; a
+  bought piece has no recipe demand.
+- `gear:<code>` is crafted by its craft's holder (`roles.ts crafterOf`); a holder short of the recipe's level gets
+  `lvl:<lane>:<level>` with the piece's score, unless its own training reaches that level
+  (`docs/arch/planner/training.md`).
+- Which role takes which of these, and when: `docs/arch/planner/order.md`.
 
-- **Needs**: gear by need's (a) combat road and (b) kill objectives, and the consumable needs' (a) and (b), are the
-  fighters' only (`roles.ts fights`: a fighter or a character with no role) — a worker has no combat road. `reach.ts
-  openOf` counts no fighter's worn set as the bank's (each fighter gets its own set; `check-planner`'s "two fighters,
-  one piece" in its old reading).
+## The works
+- (a) A fighter's road to its next combat gate (its bundle), judged on its next ten levels: H0 the road's hours over
+  them, H1 per level the better of its own pace and the monster with the new set, the levels past the ten at the pace
+  of the last priced; key `lvl:combat:<gate>`.
+- (a) looks at the current pick (a speed-up) and the `FLIPS` 4 monsters at most two levels up with the most XP at its
+  level that it is not admitted to (a flip) — every such monster when it has no pick — reachable, giving XP, no boss.
+- (a) on a walled road is priced as the plan walks it (`gear.ts wallRoad`): the walls' sets banked and in every solve,
+  each level's hours as `wallsOf` walks them.
+- (b) An open kill or drop objective is the fleet's work: what is left less the others' running steps on it; H0 the
+  least hours of the fighters that are on, meet its other gates and are admitted (∞ when none is); only monsters at
+  most ten levels above the fighter; at most one need an objective — the least `G + H1`, ties to the name.
+- (c) A gathering lane's tool, for the lane's holder (Tools, below).
+- (d) A boss a listed achievement asks: the party's missing pieces (`docs/arch/planner/party.md`).
+- (e) A bag for a character that has none (The bag, below).
+- (f) A listed piece that needs an event's drop (Event drops, below).
+- (g) The walls ahead of a fighter (The walls ahead, below).
+- (a), (b), (d) and (g) are the fighters' only (`roles.ts fights`: a fighter, or a character with no role) — a worker
+  has no combat road; so are the consumable needs' (a) and (b) (`docs/arch/planner/food.md`).
 
-- **The golden egg** (`turning_treasures_to_gold`): a `sell` target's input is its item's field source (`targets.ts`:
-  the chicken, 1 in 1,000), so it is a parent of supply (`supply.ts objectiveParents`; its price the hunt, its fit the
-  hunt plus one mean gap of the merchant's spawns, `saleWait`) and a fighter hunts until one egg is in the bank; the
-  merchant standing order sells it. The hunt stops at `HUNT_STOP` 3 × the drop's actions a unit (3,000 kills, 95% sure;
-  `huntStop`), counted in `PlannerState.hunted` → `World.hunted` (the runtime adds a step's kills at its end, the
-  forward model its own). The forward model credits the sale one mean gap after a whole egg is in the bank (`forward.ts
-  sales`); `waitingOf` says "a sale: its item is hunted" (kills of the stop), "a sale: the merchant", "a sale: the hunt
-  stopped".
+## Candidates (`gear.ts candidatesOf`)
+- A wearable with a recipe the character can equip now (`bis.ts canEquip`) — no rune, artifact, utility or bag — whose
+  bill is in reach (bank stock counts), that someone who is on can source and that has a crafter.
+- With a stage's `pieces`, only a listed wearable; tools are not narrowed (`docs/arch/planner/stage.md`).
+- At most ten levels below the character; lower only where its slot has none inside the ten levels and it beats the
+  piece worn there (an empty slot takes none). Per slot the `PER_SLOT` 3 highest-level candidates.
+- A wearable in that window that is no candidate (no recipe, no crafter, a bill out or infinite) and is on sale is a
+  bought candidate when the market's quote passes, at most `BOUGHT_PER_SLOT` 2 a slot, never a tool
+  (`docs/arch/planner/money.md`).
+- The rest are rejected with why (`gear.ts Rejected`): what is out of the bill, "nobody that is on sources X yet", "no
+  XP source on the way to <lane> <level>", "nobody can ever be a member of the event for X", a bought one past the two.
+- `Cands.wall`: every listed piece in reach whatever its level — the walls' candidates.
+- Memoised per World and character: the candidates do not depend on the pool.
+
+## G, the hours to make (`gear.ts makeHours`)
+- The pieces' bill (`supply.ts billOf`), their crafts (`CRAFT_SEC` a run and `cost.ts stepSec` with `craftTrips`), and
+  each crafter's road to the highest recipe level asked where it is short (`cost.ts hoursToLevel`).
+- A craft level the stage trains the craft to anyway is no piece's G (`stage.ts stageCraft` at or above the recipe's
+  level): the piece's wait is the training's rank (The gating craft, below).
+- An event's drop is in G as its calendar (`Bill.events`).
+- A bought piece's G is its gold at `config.goldPerHour` plus the trip (`market.ts marketQuote`): no bill, crafter or
+  level road.
+
+## Tools (work (c))
+- For each gathering lane's one holder (`roles.ts rolesOf` without the event lanes' extra gatherers) the tools whose
+  cut beats the held tool's (`reach.ts toolCut` of what `jobGear` wears); the rest of the set's cut (the altar doll's)
+  counts on both sides.
+- H0: all that is left of the lane — its open gathering objectives and the road to its last open level target, as far
+  as it goes; H1: H0 scaled by the gather cooldown with the tool (a shortcut in `gear.ts`).
+- A tool is needed when it pays for itself, `G ≤ H0 − H1`; of those, the one that saves the most after its cost, the
+  largest `(H0 − H1) − G`, ties to the larger cut, then the code (task 046). A held tool is replaced by the same rule.
+- No character-level gate: `bis.ts canEquip` reads the item's skill condition.
+- It ranks by its payback, `points × (H0 − H1) ÷ H0 ÷ G` (the lane's bundle, else its objectives' points), and fits
+  when G fits the calendar; key `lvl:<lane>:<gate>`, else its first objective's.
+- A tool is a need of its crafter whatever its role: a worker's rule `tool`, a fighter's forging
+  (`docs/arch/planner/order.md`).
+
+## The bag (work (e))
+- A character that is on and wears or carries no bag, beyond the bags the bank holds (those go to the first in the
+  World's order), asks for the bag with the cheapest chain it may wear (a recipe and a crafter), one copy.
+- Key `bag:<name>`, no work behind it, no points; its piece and leaves are `Candidate.bag`, taken by key in a worker's
+  rule `fed` after the scored ones (`docs/arch/planner/order.md`); its coins join the one `src:tasks_coin` leaf.
+
+## Event drops (work (f))
+- A listed piece whose chain holds an event-only material (`gear.ts eventDrop`: an ingredient whose field source has
+  an event gate, four recipes deep) is asked for while no other work asks it, nobody that is on wears or carries one,
+  and neither the bags (`World.bags`) nor the bank hold one.
+- One copy, for the first fighter (in the World's order) it is a candidate of, key `lvl:combat:<gate>` (the Stage card
+  shows it asked), H0 ∞, no points: a worker's rule `fed` takes it by its key (`Candidate.staged`, no score).
+- Any piece whose bill is short of an event's drop waits (`Parent.waits`): `decide.ts rank` opens no leaf of it, so
+  its other materials are not hunted, gathered or bought ahead of the drop; the event's demand counts it
+  (`events.ts materialNeeds`).
+
+## The walls ahead (work (g), `gear.ts wallsOf`)
+- With a stage's `pieces`, a fighter whose road ends below its gate for want of an XP source (`Bundle.wall`) has each
+  wall solved now, from where the road sees it; memoised per World.
+- At a wall: the fighter as it will stand there (`reach.ts chAt`: its own pool, solved as play will solve it there),
+  every reachable monster, no boss, at most two levels above the wall that gives XP there, and the listed pieces in
+  reach (`Cands.wall`: the ten-level window left out).
+- Per monster the drop pass (`leastSets`): solved with every candidate, then the dearest new piece left out while the
+  solve stays admitted, a piece it cannot lose kept; every admitted set it visits is a choice.
+- The wall's set saves the most hours of the road to the gate after its own cost: the least `G + H1` (H1 the road to
+  the gate with it), ties to the lower G, then the monster with more XP (task 054).
+- A set the pool already holds whole asks nothing ("opens with what it holds") and the road walks on; a copy short that
+  no recipe makes is no set (`newPieces`).
+- Past a wall, its set counted as banked, the road goes at the better of the road as it is and each wall's monster with
+  its set (its kill seconds at the wall, as `cost.ts roadRate`) to the next level where neither pays: the next wall,
+  solved the same way, until the gate or a wall no listed set opens; levels past a set's end go at the pace before.
+- Each wall's set is a need of the road for every fighter it stands before: key `lvl:combat:<gate>`, work "the wall at
+  N: the X opens with …", H0 ∞; it ranks as a tool with H0 ∞ — the bundle's points over its G and the G of the walls
+  before it — so ahead of a speed-up, whose hours hold the whole road. Its materials open as any need's.
+- The fighter's level candidate's why names the walls ahead and where the road ends, or "no listed set opens an XP
+  source there".
+- A fighter at its wall (the first wall at its own level, its set still to make): in its own decision that set's
+  pieces do not wait for a merchant (`buys: false`) and their drops are its rule `wall` (`docs/arch/planner/order.md`);
+  the workers still wait for the merchant.
+- Shortcut: the candidates are the fighter's at its own level, and a wall's set is banked without its materials
+  leaving the bank.
+
+## The gating craft (`decide.ts gated`)
+- For a deciding worker, per lane: the best-scoring asked piece (made, not bought) whose craft level its holder lacks
+  and the stage trains the craft to, while the lane has a training parent (`train:<lane>`).
+- That training ranks as the piece: its leaves are `Candidate.gate`; a worker's rule `gate` takes the holder's covered
+  batch, else the training's leaves (any worker that can), else the holder's own train step
+  (`docs/arch/planner/order.md`). The why names every piece it gates.
+
+## The pool
+- A character plans gear with `stock.ts poolBank`: the bank less the others' reservations (their steps' withdrawals
+  and the pieces of their `Step.wear` they do not hold yet), whole copies of gear only, plus what it wears and holds.
+- A worker's pool also leaves out the pieces the fighters' XP-pick sets hold (`stock.ts setPoolOut`,
+  `docs/arch/planner/order.md`).
+- `reach.ts openOf` (the fleet's gear) counts the worn sets of the characters that are not fighters as the bank's,
+  never a fighter's: each fighter gets its own set.
+
+## A sale's item (the golden egg)
+- A `sell` objective's input is its item's field source (`targets.ts`: the golden egg, the chicken's 1 in 1,000), so
+  it is a parent of supply (`supply.ts objectiveParents`): priced as the hunt, fit with one mean gap of the merchant's
+  spawns after it (`supply.ts saleWait`); it is hunted until one is in the bank, and the merchant's standing order
+  sells it.
+- The hunt stops at `HUNT_STOP` 3 × the drop's actions a unit (about 95% sure of one, `supply.ts huntStop`), counted in
+  `PlannerState.hunted` → `World.hunted`: the runtime adds a step's kills at its end, the forward model its own.
+- The forward model credits the sale one mean gap after a whole item is in the bank (`forward.ts sales`);
+  `forward.ts waitingOf` says "a sale: its item is hunted", "a sale: the merchant" or "a sale: the hunt stopped".

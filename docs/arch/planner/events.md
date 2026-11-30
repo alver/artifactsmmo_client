@@ -1,49 +1,106 @@
 # The planner: events
 
-- **Events (task 013, `src/plan/planner/events.ts`)**: event work has one writer, the `event` interrupt — a target with
-  an `event` gate is never a step (`rank()`), nor is an event-only material's `src:` leaf, nor an event input inside an
-  objective's own step (`inStep`). A spawn counts when its content serves open demand (`eventDemand`): an open objective
-  that kills its monster (or a drop of it) or gathers a drop of its node, and what an open parent's bill (objective
-  parents, gear pieces) is short of of an event-only material from it; one action serves all, so the demand is the
-  largest in actions; it "can still pay" when the achievement (a material's parent) completes by the deadline at this
-  event's calendar with everybody that can ever be a member (`possibleMembers`: a node's skill or the lane's role; a
-  safe win now or within ten levels by `winLevel`; a free route; no boss — a toll or key event has a layer gate,
-  `targets.ts placeGates`). `eventMembers(event, world, busy, demand, trips)`: every owned character that is on, not in
-  a group, not on another spawn's trip, not after 22:00 UTC with its offering open, meets the gate (a safe win from its
-  pool, the node's level), reaches the tile with 15 min left after the walk and the reset — the one that brings the most
-  actions first, each on the pool less the earlier members' sets, while the demand left exceeds what the members bring;
-  two spawns at once: the better-scoring demand first (`eventPlans`, the second spawn's members on what the first's
-  left). **Task 023, settled point 2 (c) and (d)**: a member's set, kills and take come from one stock (`events.ts
-  stockWorld`): what its take may draw after its reset — of a potion or a food the bank less the others' reservations
-  (`stock.ts available`, the members before it included) plus its own bag and worn stacks (the reset banks them first);
-  its kills are the lesser of what the spawn's time gives and what that take pays for at its forecast's use a kill,
-  MARGIN kept (`paidKills`, as `consumables.ts fightTake`), the demand left goes down by that number, and the line says
-  it ("≈6 kills in 10 min with 87 Health Potion (its stacks buy 6; the spawn's time 35)"); a member whose stacks buy
-  fewer than `SLIVER` 5 kills is none ("its stacks buy N kills"). A member already on its trip is booked with its trip's
-  set and, while its reset is still to run, its take (`Trips`, from the queue: `eventorders.ts tripsOf`), and counted
-  for what it carries (no second take inside a spawn); a member's set is booked beside its step underneath's `wear`,
-  never over it (`withSet`). `scripts/check-event-stock.mts` on the bandit camp trip of 06:00 UTC on 11-22 rebuilt
-  (`scripts/fixtures/world-2026-11-22-0600.json`), scenario `event-take-pays`. The forward model's shares
-  (`sharesOf`/`stretch`) follow the capped kills: they read the member's `actions` and `use` (its kills × its seconds a
-  kill). **An event in the score is a calendar** (`calendar`: whole spawns needed × the mean gap `gapSec` = (rate +
-  duration) min × `SPAWN_LOG` 1.64, measured on the log): an event achievement sits behind its lane's level in a bundle
-  (its hours the members' character-hours, it fits when road + calendar fit; the members at that level: a gathering
-  lane's role holders, the fighters that win by then), a bill's event-only material adds its calendar to the parent's
-  hours (`materialCal`; ∞ with nobody: the parent waits, and `waitingOf` says "an event" only then or when it does not
-  fit), an event monster's kill objective has gear by need like any other. The forward model attends events by
-  expectation (`sharesOf`/`stretch`: a member gives the share usable seconds ÷ mean gap of its time while the demand
-  lasts; the step takes that much longer; the work is applied after it as a kill or gather step's — `Played.events`);
-  `config.events` 0 (row E only, potionK's rules) makes an event a wall again. The runtime's World counts a running
-  `ach:` step in flight only for what it still has to do (`worldOf`, settled point 9). **Task 048 (A; the planning chat,
-  11-29: the demon's hour)**: the demand counts too every material a **listed piece** (`stage.json` `pieces`) is short
-  of that the content drops, event-only or not — the demon's obsidian beside its horns (`materialNeeds`; the shortfall,
-  in actions of its static source, turned into actions at this content: `perUnit`), the line naming every piece it is
-  for, such an item fitting by the stage's call; a member's kills are capped by its potions only (`paidKills`: short of
-  food it goes and rests — 11-29: First's take emptied the trout and Fifth, admitted, was "its stacks buy 0 kills"); **a
-  fighter goes also where the content gives it no XP** — 035's guard is the fighter's step's (`decide.ts`), not the
-  trip's: the one exception, an event's hour; **a member stays until the event ends or its demand is covered**
-  (`eventorders.ts ownedEvents`: a spawn nobody needs any more ends its members' trips — the reset and the fight go,
-  `tripOf`'s way back stays —, `plan: event <code> — its demand is covered, the trips end: …`; scenario
-  `event-covered`); the Stage card names an event's drop by its event (`needs.ts NeedShort.event`, `events.ts wouldGo` —
-  the live spawn, else one assumed up now): "4 Demon Horn (event: Portal (Demon), not up; would go: First, Fifth)", not
-  "kill: nobody".
+- The core is `src/plan/planner/events.ts` (pure); the runtime of the event standing orders — the poll, the merchants'
+  order, each member's trip as an `event` interrupt — is told in `docs/arch/sync.md`.
+
+## One writer
+- Event work has one writer, the `event` interrupt: a target with an `event` gate is never a step, live or not
+  (`decide.ts rank`), nor is an event-only material's `src:` leaf, nor an event input inside an objective's own step
+  (`supply.ts inStep`).
+- A monster or resource spawn's members come from the core (`events.ts eventPlans` → `eventMembers`); a merchant's
+  spawn has no content here.
+- `config.events` 0 (the replay's row only) makes an event a wall: no demand, no member, no share, and an event-only
+  material is out of reach.
+
+## The demand
+- A spawn counts when its content serves open demand (`events.ts eventDemand`, memoised per World, name and event).
+- An open objective that kills its monster (kills, or a drop of it) or gathers a drop of its node.
+- What an open parent's bill (the objective parents, the gear pieces) is short of of an event-only material from this
+  content (`materialNeeds`).
+- Every material a listed piece (`stage.json` `pieces`) is short of that the content drops, event-only or not: the
+  shortfall in actions of its static source, turned into actions at this content (`targets.ts perUnit`); the line
+  names every piece it is for.
+- XP alone is no demand.
+- It can still pay: an achievement's item fits when it completes by the deadline at this event's calendar with
+  everybody that can ever be a member, is handled, has no layer or group gate, and its other event objectives fit at
+  their own events.
+- A material's item fits when its parent fits the deadline with the calendar in its hours, or the parent is a listed
+  piece (the stage's call).
+- One action serves every demand at once, so the demand in actions is the largest of the items that fit; its score is
+  their best points per hour.
+- Nothing needed, or nothing that fits: no member, and the line says why ("nobody needs it: …", "does not fit: …").
+
+## Who can ever be a member
+- `possibleMembers` (memoised per World): every character that is on, with a free route from the city to one of the
+  event's tiles (an event behind a toll or a key carries a layer gate: `targets.ts placeGates`).
+- A node: its skill's level met, or the lane's role held.
+- A monster that is no boss: admitted now or within ten levels (`reach.ts winLevel`), judged on the fleet's gear
+  (`reach.ts openOf`), and with its potion set at its level now (`consumables.ts potionSet`) where the gear alone is not
+  admitted.
+- A bundle's members at a level (`membersAt`): a gathering lane's role holders; the fighters admitted by that level.
+
+## The members of a live spawn
+- `eventMembers(event, world, busy, demand, trips)`: every owned character that is on and not busy — in a group or a
+  party, on another spawn's trip, after 22:00 UTC with its offering interrupt in its queue (`eventorders.ts busyOf`).
+- One whose trip to this spawn was removed is not sent to it again (`done:<key>`).
+- A member meets the gate (an admitted win on its pool, a boss being nobody's; the node's skill level) and reaches the
+  tile by a free route with `EVENT_MIN_SEC` 15 min of the spawn left after the walk (to a bank, then the tile) and the
+  reset's bank moves (`STEP_BANK_SEC`).
+- Chosen one at a time, the one that brings the most actions first (a tie by name), each on the pool the members
+  before it left, while the demand left exceeds what the members bring.
+- Two spawns at once: the better-scoring demand first (`eventPlans`), the second spawn's members on what the first's
+  left.
+- A fighter goes also where the content gives it no XP: the no-XP guard is a fighter's step's (`decide.ts noXp`), not a
+  trip's — an event's hour is its one exception.
+
+## One stock for a member's take
+- A member's set, kills and take come from one stock (`events.ts stockWorld`): of a potion or a food, the bank less the
+  others' reservations (`stock.ts available`, the members before it included) plus its own bag and worn stacks (the
+  reset banks them first); its gear, the pool the members before it left (`stock.ts poolBank`).
+- The set (`setOf`): the fight solve's for a monster, the gather argmax for a node; a monster's trip wears it (`wear`
+  on its items, `tripOf`).
+- Its take: what its set drinks and eats over its kills, `MARGIN` kept (`consumables.ts takeOf`), capped at the stock
+  it may take, a potion at one stack, the food at half its bag.
+- Its kills: the lesser of what the spawn's time gives and what its potions pay for at its forecast's use a kill,
+  `MARGIN` kept (`paidKills`, as `consumables.ts fightTake`); short of food it goes and rests (task 048).
+- The line says it: "≈N kills in M min with <take> (its stacks buy N; the spawn's time T)".
+- A member whose potions buy fewer than `SLIVER` 5 kills is none ("its stacks buy N kills"); `config.sliver` overrides
+  it for the replay; with `config.tolls` 0 no take caps the kills.
+- A member already on its trip is booked with its trip's set and, while its reset is still to run, its take (`Trips`,
+  from the queue: `eventorders.ts tripsOf`), and counted for what it carries: no second take inside a spawn, and the
+  members after it never plan on a piece or a potion its reset has not withdrawn yet (task 023).
+- A member's set is booked beside its step underneath's `wear`, never over it (`withSet`): the trip's reset banks the
+  step's pieces, its way back wears them again.
+- Checks: `check-event-stock`; scenario `event-take-pays` (`docs/arch/checks.md`).
+
+## A member stays until covered
+- A member stays until the event ends or its demand is covered.
+- A spawn nobody needs any more ends its members' trips (`eventorders.ts ownedEvents`): the reset and the fight go,
+  `tripOf`'s way back stays, and a raw line says `plan: event <code> — its demand is covered, the trips end: …`.
+- Checks: scenario `event-covered` (`docs/arch/checks.md`).
+
+## An event in the score is a calendar
+- `calendar(ev, actions, members)`: the whole spawns needed — the actions ÷ what all the members bring a spawn (each
+  one's `usableSec` ÷ its seconds an action) — × the mean gap `gapSec`; ∞ with nobody.
+- `gapSec` = (rate + duration) min × `SPAWN_LOG` 1.64.
+- `usableSec`: the spawn's duration less half a poll (`EVENT_SEEN_SEC`), the reset's bank moves and the walks.
+- An event achievement sits behind its lane's level in a bundle (`bundle.ts`): its hours the members' character-hours;
+  it fits when the road plus the calendar fit.
+- A bill's event-only material adds its calendar to the parent's hours (`materialCal`); ∞ with nobody: the parent
+  waits, and `waitingOf` says "an event" only then or when the calendar does not fit.
+- An event monster's kill objective has gear by need like any other (`docs/arch/planner/needs.md`).
+
+## The forward model
+- It attends events by expectation (`sharesOf`, `stretch`): per event with open demand, a spawn assumed live now
+  (`spawnOf`) and the member rule on that World with nobody busy.
+- A member gives the share `use` ÷ the mean gap of its time; `use` is its kills × its seconds a kill, so the capped
+  kills.
+- The step under it takes that much longer while the demand lasts, and the event's work is applied after it as a kill
+  or gather step's (`eventStep`, `Played.events`): what it drinks and eats leaves the bank with it.
+- A party step attends no event.
+- The runtime's World counts a running `ach:` step in flight only for what it still has to do
+  (`state/planner.ts worldOf`).
+
+## The Stage card
+- It names an event's drop by its event (`needs.ts NeedShort.event`, `events.ts wouldGo`: the live spawn, else one
+  assumed up now): "N <item> (event: <event>, up|not up; would go: <members>)", not "kill: nobody".

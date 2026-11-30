@@ -46,7 +46,8 @@
   demand is open), the market read (`src/state/market.ts`, every 10 or 20 min; a code's trades at most hourly) and
   the leaders' daily read (`src/state/leaders.ts`). Never add a poll or a GET loop on the account.
 - Account reads past the boot are rationed: achievements at most six an hour (`READS_AN_HOUR` in
-  `src/state/planner.ts`), the offerings once a character a UTC day. The account has ~300 reads an hour and ~2,000
+  `src/state/planner.ts`), the offerings once a character a UTC day, the bank after a 462 (at most once in ten minutes)
+  and after an expansion is bought. The account has ~300 reads an hour and ~2,000
   actions; the runners are paced by each action's cooldown.
 - `src/api/client.ts` is the only `fetch` to the game; every action goes through `act()` in `src/api/actions.ts`.
 - The tab never runs the engine (`IS_SERVER`, `src/lib/remote.ts`). An engine function the UI calls starts with
@@ -54,8 +55,9 @@
   tab's mirror.
 - A server-owned signal the UI shows is in `SYNCED` (`src/state/synced.ts`); the tab never writes one.
   Nothing in the tab makes a character act.
-- The planner (`src/state/planner.ts`) is the only writer of a queue. Queue items (`src/plan/queue.ts`) are the only
-  execution vocabulary: a plan compiles down to them and never runs machinery of its own.
+- The planner (`src/state/planner.ts`, and `src/state/eventorders.ts` for its event trips) is the only writer of a
+  queue. Queue items (`src/plan/queue.ts`) are the only execution vocabulary: a plan compiles down to them and never
+  runs machinery of its own.
 - Gear comes from the bank only: a job's set is what the bank holds at its reset (`src/plan/jobgear.ts`); a piece the
   plan makes or buys goes to the bank first.
 - The planner and the executor judge a fight on the same set at the same floor: `exec.ts fightSetFor`, the floor
@@ -78,7 +80,8 @@ Rule files are in `.claude/rules/` and load with a file of their area; the refer
 | the UI | `src/ui/`, `src/app.tsx` | `service-ui.md` | `docs/arch/ui.md` |
 | the outlook | `src/state/outlook.ts`, `src/plan/planner/road.ts` | `planner.md` | `docs/arch/outlook.md` |
 | data, atlas, leaders | `public/data/`, `src/catalog/`, `scripts/atlas.mts` | — | `docs/arch/data.md` |
-| the checks | `scripts/check.mts`, `scripts/harness/`, `scripts/scenarios/` | `checks.md` | `docs/arch/checks.md` |
+| the checks | `scripts/check.mts`, `scripts/check-*.mts` | `checks.md` | `docs/arch/checks.md` |
+| the scenarios, the fake | `scripts/harness/`, `scripts/scenarios/` | `checks.md` | `docs/arch/scenarios.md` |
 | planner: core, switches | `src/plan/planner/`, `src/state/planner.ts` | `planner.md` | `docs/arch/planner/core.md` |
 | planner: the two orders | `src/plan/planner/decide.ts` | `planner.md` | `docs/arch/planner/order.md` |
 | planner: needs, supply | `src/plan/planner/gear.ts`, `supply.ts` | `planner.md` | `docs/arch/planner/needs.md` |
