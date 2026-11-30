@@ -52,6 +52,7 @@ import { isOn, met } from "./gates";
 import { consFree, consParents, consumableNeeds, fedParents, fightTake, gearWorld, kitchenOn, nextFoodTier, stockCook } from "./consumables";
 import type { Take } from "./consumables";
 import { candidatesOf, gearNeeds, gearPieces, pieceParent, wallText, wallsOf } from "./gear";
+import type { Need } from "./gear";
 import { atlas } from "../../catalog/atlas";
 import { dropSec, monsterName, noHunt, pickMonster, pickNode, pickRecipe, pickSource } from "./pick";
 import { partyChoice } from "./party";
@@ -103,7 +104,7 @@ export const ORDER: Record<"fighter" | "worker" | "none", [Rule, string][]> = {
   // task 038 (docs/season-plan.md 5: the workers are for the fighters' food first): the stock's cook step and the fighters' food
   // (a stage piece beside it) before the craft's batch
   // task 046 (B.1; Alex: the simple tools that speed gathering first): a lane holder's tool after the cook step, before the food
-  worker: [["market", "a need bought on the Grand Exchange"], ...(KITCHEN ? [["cook", "the bank's raw food, while a fighter rests"]] as [Rule, string][] : []), ["tool", "a lane holder's tool: its craft and its chain"], ["fed", "the fighters' food, a piece of their stage set beside it"], ["train", "its gear craft or the stage's alchemy: a batch from the bank"], ...(GEAR_FIRST === "off" ? [["need", "a need of the fighters' road"]] as [Rule, string][]
+  worker: [["market", "a need bought on the Grand Exchange"], ...(KITCHEN ? [["cook", "the bank's raw food, while a fighter rests"]] as [Rule, string][] : []), ["gate", "the craft level an asked piece waits on: its batches, its materials"], ["tool", "a lane holder's tool: its craft and its chain"], ["fed", "the fighters' food, a piece of their stage set beside it"], ["train", "its gear craft or the stage's alchemy: a batch from the bank"], ...(GEAR_FIRST === "off" ? [["need", "a need of the fighters' road"]] as [Rule, string][]
     : [["need", `weapons and armour for the fighters' road${KITCHEN ? ", its food" : ""}${GEAR_FIRST === "pick" ? ", the XP pick's consumables" : ""}`], ["need-cons", `the road's ${GEAR_FIRST === "pick" || KITCHEN ? "other " : ""}consumables`]] as [Rule, string][]), ["short", `an objective done within ${WORKER_SHORT_H} h`], ["craft-ahead", KITCHEN ? "its gear craft ahead of the fighters, the kitchen's next food tier" : "its gear craft ahead of the fighters"], ["today", "today's rule in its lanes"], ["fallback", "the fallback: gather in its lanes"]],
   none: [["first", "an achievement on ⭐ first"], ["today", "today's rule"], ["fallback", "the fallback: gather"]],
 };
@@ -304,7 +305,8 @@ function wearOf(w: Work, ch: Character, world: World): Record<string, string> | 
  *  stage's list, or a leaf of one (a worker's tier with the food). */
 /** Task 044: `bag` — a bag's piece, or a leaf of one (gear.ts work (e)): no points behind it, a worker's beside the food. */
 /** Task 045 (C.2): `offer` — a leaf of the day's alchemy offerings (train.ts offeringParents): no points, the holder's beside the food. */
-export interface Candidate { target: Target; step: Step; fit: number; any: number; need?: boolean; out?: boolean; road?: boolean; train?: boolean; covered?: boolean; gear?: boolean; fed?: boolean; staged?: boolean; bag?: boolean; offer?: boolean; tool?: boolean; wall?: boolean }
+/** Task 054 (B): `gate` — a leaf of a craft's training whose level an asked piece waits on (a worker's rule `gate`). */
+export interface Candidate { target: Target; step: Step; fit: number; any: number; need?: boolean; out?: boolean; road?: boolean; train?: boolean; covered?: boolean; gear?: boolean; fed?: boolean; staged?: boolean; bag?: boolean; offer?: boolean; tool?: boolean; wall?: boolean; gate?: boolean }
 /** Task 032: `market` — every need with a sell order and the market's verdict (market.ts), with a market only. */
 export interface Ranking { step: Step; objectives: Candidate[]; levels: Candidate[]; supply: Candidate[]; fillers: Candidate[]; lanes: Lane[]; market?: Offer[] }
 
@@ -503,13 +505,25 @@ export function rank(name: string, world: World, free = false): Ranking {
   const staged = (keys: string[]): boolean => keys.some((k) => k.startsWith("gear:") && listed.has(k.slice(5)));
   const bagged = (keys: string[]): boolean => keys.some((k) => k.startsWith("gear:") && item(k.slice(5))?.type === "bag"); // task 044 (A.2)
   const tooled = (keys: string[]): boolean => keys.some((k) => k.startsWith("gear:") && item(k.slice(5))?.subtype === "tool"); // task 046 (B.1)
-  const flags = (via: string[]): Partial<Candidate> => ({ ...(via.some((k) => needs.has(k)) ? { need: true } : {}), ...(via.some((k) => road.has(k) && !k.startsWith("train:")) ? { road: true } : {}), ...(via.some((k) => gearSide.has(k)) ? { gear: true } : {}), ...(via.some((k) => fedKeys.has(k)) ? { fed: true } : {}), ...(staged(via) ? { staged: true } : {}), ...(bagged(via) ? { bag: true } : {}), ...(tooled(via) ? { tool: true } : {}), ...(via.some((k) => k.startsWith("offer:")) ? { offer: true } : {}), ...(via.some((k) => wallKeys.has(k)) ? { wall: true } : {}) });
+  const flags = (via: string[]): Partial<Candidate> => ({ ...(via.some((k) => needs.has(k)) ? { need: true } : {}), ...(via.some((k) => road.has(k) && !k.startsWith("train:")) ? { road: true } : {}), ...(via.some((k) => gearSide.has(k)) ? { gear: true } : {}), ...(via.some((k) => fedKeys.has(k)) ? { fed: true } : {}), ...(staged(via) ? { staged: true } : {}), ...(bagged(via) ? { bag: true } : {}), ...(tooled(via) ? { tool: true } : {}), ...(via.some((k) => k.startsWith("offer:")) ? { offer: true } : {}), ...(via.some((k) => wallKeys.has(k)) ? { wall: true } : {}), ...(via.some((k) => gateKeys.has(k)) ? { gate: true } : {}) });
   const roadPieces = new Set(gearNeeds(world, name).needs.filter((n) => n.offered && n.key.startsWith("lvl:combat:")).flatMap((n) => [...n.pieces.keys()])); // gear.ts (a)
   // Task 029 (A.1): a gear craft's next level under the target is a parent of supply, a need of the fighters' road (train.ts);
   // a worker's own craft in training has one train step (below): a piece's or a chain's level of it up to the target is that one
   const target = (lane: Lane): number => craftTarget(world, lane); // task 036 (A.1): the stage's number of each craft
   const trains = trainParents(world, name, calH);
   const ownTrain = new Set(worker ? trains.map((p) => p.key.slice(6) as Lane).filter((l) => lanes.includes(l)) : []);
+  // Task 054 (B): an asked piece that waits on a craft level the stage trains the craft to — that training ranks as the piece
+  // (by the hours it saves): per lane the best-scoring such piece, for the why ("gearcrafting 31 → 35 for the Dreadful Shield")
+  const gated = new Map<Lane, { code: string; level: number; at: number; n: Need; all: { code: string; n: Need }[] }>();
+  for (const [code, piece] of worker ? gearPieces(world, name) : []) {
+    const r = piece.bought ? undefined : item(code)?.craft, lane = r?.skill as Lane | undefined;
+    const h = lane && world.characters.find((c) => c.name === crafterOf(lane, world));
+    if (!r || !lane || !h || levelOf(h, lane) >= r.level || !(r.level <= (stageCraft(world, lane) ?? 0)) || !trains.some((p) => p.key === `train:${lane}`)) continue; // a level the stage trains to (decision 1's)
+    const had = gated.get(lane), n = piece.best, all = [...(had?.all ?? []), { code, n }];
+    if (!had || n.fit > had.n.fit || (n.fit === had.n.fit && (n.any > had.n.any || (n.any === had.n.any && code < had.code)))) gated.set(lane, { code, level: r.level, at: levelOf(h, lane), n, all });
+    else had.all = all;
+  }
+  const gateKeys = new Set([...gated.keys()].map((l) => `train:${l}`));
   const mneeds: MarketNeed[] = []; // task 032: the needs the market may serve — a piece one copy a wearer, a leaf's shortfall
   for (const [code, piece] of gearPieces(world, name)) {
     const { copies, works, best: n } = piece;
@@ -691,6 +705,13 @@ export function rank(name: string, world: World, free = false): Ranking {
     const c = top(pool, "fit") ?? top(pool, "any");
     return c && { ...c.step, why: `worker, ${label}: ${c.step.as}: ${c.step.why}` };
   };
+  const pick2 = (pool: Candidate[]): Candidate | undefined => top(pool, "fit") ?? top(pool, "any");
+  /** Task 054 (B): what the piece a craft level gates is for — "the Goblin Wolfrider from 42 (First)", or a wall's work. */
+  const gateWhy = (n: { for: string; work: string; monster?: string }): string => {
+    if (!n.monster) return `${n.work} (${n.for})`;
+    if (n.work.startsWith("the wall at ")) return `${n.work.split(":")[0]}: the ${monsterName(n.monster)} (${n.for})`;
+    return `the ${monsterName(n.monster)} from ${world.characters.find((c) => c.name === n.for)?.level ?? "?"} (${n.for})`;
+  };
   // task 027e (B.3): the gear craft ahead of the fighters — the tier they wear next: the highest fighter's combat level + 5,
   // down to a multiple of 5 (the gear's tiers), at least WORKER_CRAFT (task 029: train.ts craftTarget)
   const fighterTop = Math.max(0, ...world.characters.filter((c) => isOn(c.name, world) && roleOf(c.name, world) === "fighter").map((c) => c.level));
@@ -818,6 +839,15 @@ export function rank(name: string, world: World, free = false): Ranking {
     // task 038 (A.2): the fighters' food first — the stock's cook step (task 031, B.3), then the kitchen's ask for raw with a
     // piece of the fighters' stage set beside it (today's scoring; a food leaf with no score is taken by its key)
     const cook = !kitchen ? undefined : cookStep();
+    // task 054 (B): the craft level an asked piece waits on ranks as the piece — after the kitchen's stock rule, before the other
+    // trainings and gathering targets: the holder's batch from the bank, else the training's materials (any worker that can),
+    // else the holder's own train step (it sources the rest itself)
+    const gateT = trainC.filter((c) => gated.has(c.target.key.split(":")[1] as Lane)), gateL = all.filter((c) => c.gate);
+    const gc = cook ? undefined : pick2(gateT.filter((c) => c.covered)) ?? pick2(gateL) ?? pick2(gateT);
+    const gl = gc && (gc.target.key.startsWith("lvl:") ? gc.target.key.split(":")[1] as Lane : [...gated.keys()].find((l) => gc.step.parent === `train:${l}`) ?? [...gated.keys()][0]);
+    const gw = gl && gated.get(gl);
+    const gfor = gw && [...gw.all].sort((a, b) => b.n.fit - a.n.fit || b.n.any - a.n.any || (a.code < b.code ? -1 : 1)).map((x) => `the ${itemName(x.code)}: ${gateWhy(x.n)}`).join("; ");
+    const gate = gc && gw && { ...gc.step, why: `worker, ${gl} ${gw.at} → ${gw.level} for ${gfor}: ${gc.step.as}: ${gc.step.why}` };
     // task 049 (B.1): a piece of its craft whose materials are banked (a gear: craft the bank feeds) before the cook ahead — it is
     // minutes; today's scoring among them, a piece with no score by its key
     const pieceC = cook && cookAhead ? all.filter((c) => c.target.key.startsWith("gear:") && c.step.work.kind === "craft") : [];
@@ -833,25 +863,25 @@ export function rank(name: string, world: World, free = false): Ranking {
     // task 046 (B.1, B.2): a lane holder's tool — its craft and every leaf of its chain — after the cook step, before the
     // fighters' food; a tool whose bill the bank covers is crafted first (the weaponcrafter's next step), today's scoring else
     const toolC = all.filter((c) => c.tool), made = toolC.filter((c) => c.target.key.startsWith("gear:"));
-    const tool = cook ? undefined : tier(made, "a tool") ?? tier(toolC, "a tool");
+    const tool = cook || gate ? undefined : tier(made, "a tool") ?? tier(toolC, "a tool");
     // task 048 (B.3): the cooking holder's pieces are its craft's from banked materials (a craft step: the bank feeds it), and
     // the fighters' raw is its fishing lane — a fed leaf it fishes or cooks, else its fishing to the stage's level (its level and
     // the food in one)
     const fedC = all.filter((c) => c.fed || (c.staged && (!cookHold || c.step.work.kind === "craft")) || bagOnly(c));
     const offerC = all.filter(offerOnly).sort(byKey)[0];
-    const fish = cook || tool || offerC || !cookHold || !fedC.some((c) => c.fed) ? undefined : fishStep(fedC);
+    const fish = cook || gate || tool || offerC || !cookHold || !fedC.some((c) => c.fed) ? undefined : fishStep(fedC);
     // task 048 (A.4): a listed piece no work asks (gear.ts (f): no points) after the scored ones, by its key, as a bag's
-    const fc = cook || tool || fish ? undefined : offerC ?? top(fedC, "fit") ?? top(fedC, "any") ?? fedC.filter((c) => c.fed || bagOnly(c) || stagedOnly(c)).sort(byKey)[0];
+    const fc = cook || gate || tool || fish ? undefined : offerC ?? top(fedC, "fit") ?? top(fedC, "any") ?? fedC.filter((c) => c.fed || bagOnly(c) || stagedOnly(c)).sort(byKey)[0];
     const feed = fish ?? (fc && { ...fc.step, why: `worker, ${bagOnly(fc) && !fc.fed ? "a bag" : offerOnly(fc) && !fc.fed ? "the day's offerings" : "the fighters' food"}: ${fc.step.as}: ${fc.step.why}` });
-    const batch = cook || tool || feed ? undefined : tier(trainC.filter((c) => c.covered), "a batch from the bank");
+    const batch = cook || gate || tool || feed ? undefined : tier(trainC.filter((c) => c.covered), "a batch from the bank");
     // task 030 (A): GEAR_FIRST on — (1a) weapons and armour, its own train step last; (1b) the rest only when (1a) has none
     const needC = all.filter((c) => c.need), off = gearFirst === "off";
-    const need = batch || cook || tool || feed ? undefined : tier(off ? needC : needC.filter((c) => c.gear), "a need") ?? tier(trainC, "a need");
-    const cons = batch || cook || tool || feed || need || off ? undefined : tier(needC.filter((c) => !c.gear), "a need (consumables)");
-    const sh = batch || cook || tool || feed || need || cons ? undefined : tier(short, `done within ${WORKER_SHORT_H} h`);
-    const ca = batch || cook || tool || feed || need || cons || sh ? undefined : tier3();
-    step = (buy && { ...buy, why: `worker, the market: ${buy.as}: ${buy.why}` }) ?? piece ?? cook ?? tool ?? feed ?? batch ?? need ?? cons ?? sh ?? ca ?? (({ why, ...s }) => ({ ...s, why: `worker: ${why}` }))(today());
-    rule = buy ? "market" : piece ? "fed" : cook ? "cook" : tool ? "tool" : feed ? "fed" : batch ? "train" : need ? "need" : cons ? "need-cons" : sh ? "short" : ca ? "craft-ahead" : todayRule();
+    const need = batch || cook || gate || tool || feed ? undefined : tier(off ? needC : needC.filter((c) => c.gear), "a need") ?? tier(trainC, "a need");
+    const cons = batch || cook || gate || tool || feed || need || off ? undefined : tier(needC.filter((c) => !c.gear), "a need (consumables)");
+    const sh = batch || cook || gate || tool || feed || need || cons ? undefined : tier(short, `done within ${WORKER_SHORT_H} h`);
+    const ca = batch || cook || gate || tool || feed || need || cons || sh ? undefined : tier3();
+    step = (buy && { ...buy, why: `worker, the market: ${buy.as}: ${buy.why}` }) ?? piece ?? cook ?? gate ?? tool ?? feed ?? batch ?? need ?? cons ?? sh ?? ca ?? (({ why, ...s }) => ({ ...s, why: `worker: ${why}` }))(today());
+    rule = buy ? "market" : piece ? "fed" : cook ? "cook" : gate ? "gate" : tool ? "tool" : feed ? "fed" : batch ? "train" : need ? "need" : cons ? "need-cons" : sh ? "short" : ca ? "craft-ahead" : todayRule();
   } else if (fighter) {
     // task 027e (Alex: a fighter's level is a goal in itself), an order of work: (1) an achievement on config.first; (2)
     // forging by need (027b: one weapon speeds every fighter); (3) a kill a need of a fighter's road asks (a src: kill or

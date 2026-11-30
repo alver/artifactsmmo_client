@@ -1,7 +1,8 @@
 // Task 053: the wall ahead — on the zero-call service's World of 10:08 UTC on 11-30 (scripts/fixtures/world-2026-11-30-1008.json:
 // First 42, Fifth 41, both roads ending at 45 for want of an XP source, stage 3 with the board's wolfrider set listed), every
 // character on:
-//   1. (A) three levels under the wall, each fighter's wall at 45 is a need now (the Goblin Guard with an Obsidian Battleaxe), ahead
+//   1. (A) three levels under the wall, each fighter's wall at 45 is a need now (the Goblin Guard; task 054: with the set that saves
+//      most after its G — the axe now the wall at 46's), ahead
 //      of every other need of its road; with the Gemstone Merchant up its order buys the axe's obsidian, nobody hunts it, and the
 //      fighters keep their XP picks;
 //   2. (B) two walls in a row: the wall at 46 (the Goblin Wolfrider) is a need too, and the road's line names both walls;
@@ -47,7 +48,9 @@ const cases: [string, boolean, string][] = [];
 // ── 1. A: the wall at 45 seen from 42 and 41 — a need now, ahead of the road's other needs; the merchant buys its obsidian ──
 {
   const w = worldOf({ up: true });
-  const walls = FIGHTERS.map((f) => ({ f, wall: roadNeeds(w, f).find((n) => n.work.startsWith("the wall at 45: the Goblin Guard opens with an Obsidian Battleaxe")), rest: roadNeeds(w, f).filter((n) => !n.work.startsWith("the wall at")) }));
+  // task 054: the wall's set by the hours it saves — the Goblin Guard with the Jester Hat, Stormforged Armor and Ancient Jean; the
+  // axe is the wall at 46's (053: the least G, the axe at 45)
+  const walls = FIGHTERS.map((f) => ({ f, wall: roadNeeds(w, f).find((n) => n.work.startsWith("the wall at 45: the Goblin Guard opens with")), rest: roadNeeds(w, f).filter((n) => !n.work.startsWith("the wall at")) }));
   const ahead = walls.every((x) => x.wall && x.rest.every((n) => x.wall!.fit > n.fit && x.wall!.any > n.any));
   const axe = needsOf(w).find((r) => r.code === "obsidian_battleaxe" && r.kind === "gear");
   const short = axe?.short.find((s) => s.code === "piece_of_obsidian");

@@ -48,6 +48,9 @@ const said = (s: Step): string => `${s.reason?.rule} ${s.target}${mon(s) ? ` (${
 const cases: [string, boolean, string][] = [];
 const demon = eventOf("portal_demon")!, dm = monster("demon")!;
 const live = (w: World) => { const e = spawnOf(demon, w.now)!; return { e, w: { ...w, events: [e] } as World }; };
+// task 054: a wall's set by the hours it saves asks Fifth's wall at 44 here (the Cursed Tree: a Greater Dreadful Staff and a Conjurer
+// Skirt), a step of minutes ahead of the work A3, B1 and C2 test — banked there, the wall asks nothing
+const WALL44 = { greater_dreadful_staff: 1, conjurer_skirt: 1 };
 
 // ── A1. the portal up: a listed piece short of obsidian alone → the admitted go, a fighter at 0 XP among them ──
 {
@@ -75,17 +78,17 @@ const live = (w: World) => { const e = spawnOf(demon, w.now)!; return { e, w: { 
 // ── A3. the cloak waits for the horns ──
 {
   const serves = (w: World): string[] => ALL.flatMap((n) => rank(n, w).supply.filter((c) => c.step.parent === "gear:conjurer_cloak").map((c) => `${n} ${c.target.key}`));
-  const before = serves(worldOf()), after = serves(worldOf({ bank: { demon_horn: 8 } }));
+  const before = serves(worldOf({ bank: WALL44 })), after = serves(worldOf({ bank: { ...WALL44, demon_horn: 8 } }));
   cases.push(["A3. the cloak's other materials wait for its horns; with 8 horns in the bank they are candidates", !before.length && after.length > 0,
     `without horns: ${before.join(", ") || "none"}; with 8: ${after.join(", ") || "none"}`]);
 }
 
 // ── B1. one hunter a drop ──
 {
-  const w = worldOf({ bank: { piece_of_obsidian: 0 } }); // the helmet short of obsidian, as on 11-28 (14 pieces cover it today)
+  const w = worldOf({ bank: { ...WALL44, piece_of_obsidian: 0 } }); // the helmet short of obsidian, as on 11-28 (14 pieces cover it today)
   const hunts = (n: string, wx: World): boolean => rank(n, wx).supply.some((c) => c.target.key === "src:piece_of_obsidian" && mon(c.step) === "imp");
   const sec = (n: string, wx: World): number => { const s = pickSource("piece_of_obsidian", ch(wx, n), wx); return s ? s.sec : NaN; };
-  const w2 = worldOf({ bank: { piece_of_obsidian: 0 }, patch: { Fourth: { mining_level: 40, jewelrycrafting_level: 30 } } });
+  const w2 = worldOf({ bank: { ...WALL44, piece_of_obsidian: 0 }, patch: { Fourth: { mining_level: 40, jewelrycrafting_level: 30 } } });
   const s = rank("Second", w).step, unit = (s.hours * 3600) / Math.max(1, s.units), own = s.fight?.sec ?? NaN;
   cases.push(["B1. one drop, two workers → the faster hunts, the slower not; at the stage's levels the slower may",
     hunts("Second", w) && !hunts("Fourth", w) && hunts("Fourth", w2) && sec("Second", w) < sec("Fourth", w),
@@ -121,7 +124,7 @@ const live = (w: World) => { const e = spawnOf(demon, w.now)!; return { e, w: { 
 // ── C2. a worker's food: none under the burn, its share over it ──
 {
   const food = (s: Step): string[] => Object.keys(s.withdraw ?? {}).filter((c) => COOKED.has(c));
-  const under = rank("Second", worldOf({ bank: { piece_of_obsidian: 0 } })).step, over = rank("Second", worldOf({ bank: { piece_of_obsidian: 0, cooked_beef: 3000 } })).step;
+  const under = rank("Second", worldOf({ bank: { ...WALL44, piece_of_obsidian: 0 } })).step, over = rank("Second", worldOf({ bank: { ...WALL44, piece_of_obsidian: 0, cooked_beef: 3000 } })).step;
   cases.push(["C2. a worker's fight: the cooked stock under the burn → no food; over it → its share",
     mon(under) === "imp" && !food(under).length && mon(over) === "imp" && food(over).length > 0,
     `under: ${said(under)}; over: ${said(over)} (${food(over).map(itemName).join(", ") || "no food"})`]);

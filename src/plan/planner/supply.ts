@@ -183,7 +183,7 @@ export function priceOf(code: string, qty: number): string {
  * sources it; not an event's) is priced by the market (market.ts marketQuote) — else it is out with the market's answer;
  * false: the own chain alone (market.ts ownHours).
  */
-export function billOf(world: World, name: string, demand: [string, number][], vb = new Map<string, number>(), price = true, sec0: (w: Work, gates: Gate[], world: World) => number = fleetSec, market = true, buys = false): Bill {
+export function billOf(world: World, name: string, demand: [string, number][], vb = new Map<string, number>(), price = true, sec0: (w: Work, gates: Gate[], world: World) => number = fleetSec, market = true, buys: boolean | number = false): Bill {
   const bill: Bill = { leaves: new Map(), out: [], hours: 0, crafts: 0, gated: [], events: [], buys: [] };
   const laneTop = new Map<Lane, { code: string; level: number }>(); // settled point 8: per lane the highest craft level of the chain
   const evQty = new Map<string, number>(); // task 013: an event-only material's quantity, priced by its calendar at the end
@@ -203,7 +203,8 @@ export function billOf(world: World, name: string, demand: [string, number][], v
     if (!m || !sel) return undefined;
     const n = Math.ceil(q - 1e-9), gold = n * sel.price;
     const day = (world.config.market?.day ?? MARKET_DAY_GOLD) - m.spent - (vb.get("$spent") ?? 0);
-    if (gold > Math.min(world.config.market?.piece ?? MARKET_PIECE_GOLD, day)) return undefined; // the purse: hunted as today
+    // the purse: hunted as today. Task 054: a piece's purchase is one a copy — each fighter's piece a need inside the budget
+    if (gold > Math.min((world.config.market?.piece ?? MARKET_PIECE_GOLD) * (typeof buys === "number" ? Math.max(1, buys) : 1), day)) return undefined;
     const have = vb.get("$gold") ?? available("gold", world, name), short = Math.max(0, gold - have);
     const up = world.events.some((e) => e.code === sel.event);
     const gap = m.gaps[sel.event];
@@ -328,7 +329,10 @@ export interface Parent {
   noField?: boolean;      // task 027g (B.4): a food need with FOOD_FISHING off — its bill opens no src: leaf (no gather or kill for food alone)
   waits?: string[];       // task 048 (A.4): a piece whose bill is short of an event's drop — the events it waits for (its other leaves wait too)
   buys?: boolean;         // task 049: a piece or an objective — its materials may be bought from an event's merchant (supplyNeeds)
+  copies?: number;        // task 054: a piece's copies — one purchase each inside the market's piece budget (billOf's `buys`)
 }
+/** Task 054: what billOf's `buys` takes for a parent — false, or the purchases it may make (a piece's copies: a need each). */
+export const buysOf = (p: Parent): number | false => (p.buys ? p.copies ?? 1 : false);
 
 /** One unit of an objective, with nothing in the bank, is all field work the fleet can do, at most three sources,
  *  inside 2 × CHUNK_SEC: the objective's own step sources it (Tanner's Exchange), no supply targets. */
@@ -406,7 +410,7 @@ export function supplyNeeds(world: World, name: string, parents: Parent[], inFli
   const vb = new Map<string, number>();
   const out = new Map<string, SupplyNeed>();
   for (const p of [...parents].sort((a, b) => Number(!!b.reserve) - Number(!!a.reserve) || b.fit - a.fit || b.any - a.any || (a.key < b.key ? -1 : 1))) {
-    const bill = billOf(world, name, p.demand, vb, false, fleetSec, true, buys && !!p.buys);
+    const bill = billOf(world, name, p.demand, vb, false, fleetSec, true, buys && buysOf(p));
     if (bill.buys.length) continue; // task 049 (`buys`: a decision's): it waits for the merchant — none of its leaves is opened
     for (const l of bill.leaves.values()) {
       if (p.noField && l.kind === "src") continue;
@@ -425,7 +429,7 @@ export function supplyNeeds(world: World, name: string, parents: Parent[], inFli
 export function npcBuys(world: World, parents: Parent[], npc: string): { code: string; qty: number; price: number }[] {
   const vb = new Map<string, number>(), out = new Map<string, { code: string; qty: number; price: number }>();
   for (const p of [...parents].sort((a, b) => Number(!!b.reserve) - Number(!!a.reserve) || b.fit - a.fit || b.any - a.any || (a.key < b.key ? -1 : 1))) {
-    for (const b of billOf(world, "", p.demand, vb, false, fleetSec, true, !!p.buys).buys) {
+    for (const b of billOf(world, "", p.demand, vb, false, fleetSec, true, buysOf(p)).buys) {
       if (b.npc !== npc) continue;
       const x = out.get(b.code) ?? out.set(b.code, { code: b.code, qty: 0, price: b.price }).get(b.code)!;
       x.qty += b.qty;

@@ -90,9 +90,12 @@ const cases: [string, boolean, string][] = [];
 
 // ── 4. the cooking holder: a piece's materials banked → the piece before the cook ahead, then the cook ──
 {
-  const piece = rank("Third", worldOf({ bank: { obsidian_bar: 6, piece_of_obsidian: 0 } })).step;
+  // task 054: a roomy bank — with 17 slots free the tidy goes first once the piece is made (the solves that kept the Hard Leather
+  // Pants moved with the walls' sets), and the tidy is not what this case tests (052's rule for the mechanism checks)
+  const roomy = (w: World): World => ({ ...w, bankSlots: undefined });
+  const piece = rank("Third", roomy(worldOf({ bank: { obsidian_bar: 6, piece_of_obsidian: 0 } }))).step;
   const made = piece.work.kind === "craft" ? piece.work.code : "";
-  const then = rank("Third", worldOf({ bank: { obsidian_bar: 0, piece_of_obsidian: 0, ...(made ? { [made]: 1 } : {}) } })).step;
+  const then = rank("Third", roomy(worldOf({ bank: { obsidian_bar: 0, piece_of_obsidian: 0, ...(made ? { [made]: 1 } : {}) } }))).step;
   cases.push(["4. the cooking holder, the cook ahead due and a piece's materials banked → the piece, then the cook",
     piece.target.startsWith("gear:") && /a piece first/.test(piece.why) && then.reason?.rule === "cook",
     `first: ${said(piece)} — ${piece.why.slice(0, 120)}; then: ${said(then)} — ${then.why.slice(0, 120)}`]);
