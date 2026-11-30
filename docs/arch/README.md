@@ -1,0 +1,26 @@
+# The reference: what the code does now
+
+One file an area; `CLAUDE.md` holds the rules that hold everywhere and the map, `.claude/rules/` an area's musts.
+A task that changes behaviour replaces the statement here; what was measured or decided on a date is in its report.
+
+- `service.md` — how do the service and the tab split the engine; how is the service run, logged and supervised?
+- `sync.md` — what is read at boot, what is polled, and how do action echoes keep the state?
+- `runner.md` — what is a queue, what items exist, how does one run, pause, skip and move?
+- `gear.md` — how is a set chosen and worn from the bank; potions, food and artifacts in a set?
+- `fight.md` — how is a fight judged (the win rate, the price of a loss), solved and simulated?
+- `ui.md` — what does each tab of the page show, and from which signals?
+- `outlook.md` — how is the World played forward, and what does the page get from it?
+- `data.md` — the static catalog, the atlas, the leaders' reads: where they come from and how to refresh them.
+- `checks.md` — what does each check and scenario hold, on which fixture?
+- `planner/core.md` — the planner's core and runtime: who is on, the loop, the dev log, the switches.
+- `planner/order.md` — the roles and the two orders: which rule takes a fighter's or a worker's step?
+- `planner/needs.md` — when is a piece, a tool or a material a need, and how is it supplied through the bank?
+- `planner/prices.md` — what does a fight, a craft, a potion or a step cost in the planner's hours?
+- `planner/food.md` — consumables and food: priced, needed, cooked, split and taken by a fight step.
+- `planner/bank.md` — the bank's slots: the tidy, the cut, the expansion, a full bank, the bags of gold.
+- `planner/money.md` — gold: the market, the merchants, tolls and keys, the rune.
+- `planner/events.md` — how an event's spawn is judged, who goes and with what.
+- `planner/tasks.md` — tasks and tasks coins.
+- `planner/training.md` — how a craft is trained, alchemy included.
+- `planner/stage.md` — how `stage.json` narrows what the planner asks.
+- `planner/party.md` — a boss fought by two or three of ours: rules, verdict, sets, needs, the step.

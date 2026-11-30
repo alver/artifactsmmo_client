@@ -113,7 +113,8 @@ Achievements · Map · Sim** — with an always-on activity panel beside them.
   (~300/hr), so we minimize them. `src/api/client.ts` handles cooldown (error 499)
   and rate-limit (429) retries and pagination.
 
-See [CLAUDE.md](CLAUDE.md) for the architecture in more depth.
+See [CLAUDE.md](CLAUDE.md) for the rules and the map, and [docs/arch/](docs/arch/README.md) for the architecture in
+more depth.
 
 ## Project structure
 

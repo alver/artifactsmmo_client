@@ -1,0 +1,27 @@
+---
+paths:
+  - "src/plan/planner/**"
+  - "src/state/{planner,stage,outlook}.ts"
+  - "src/server/outlook-run.ts"
+  - "stage.json"
+---
+# The planner
+- A road is exact: the same World gives the same road in any process (`check-road`, `check-planner` with the caches
+  off against on). No memo serves an unequal key; the core's only clock is the World's `now`.
+- A step is never inserted ahead: whatever goes ahead of it is an `interrupt()`, behind one of the same or a higher
+  class (`group` › `event` › `merchant` › `bank` › `offering` › `claim`).
+- A character that is off gets no item from anyone.
+- A fighter's step never kills a monster it gets no combat XP from (`noXp`), whatever asks; only its last rule (no
+  admitted fight that gives XP, or the level cap) may.
+- A role is read in one place, `roles.ts roleOfCh`.
+- A role's order is told once, in `docs/arch/planner/order.md`; `decide.ts ORDER` names its rules on the page.
+- The why is the string of record: a change that moves a why re-records the fixture `check-onepage` compares.
+- The forward model has no market, no bank slots, no merchants' income: a rule of the runtime's World alone does
+  nothing there (`road.ts` drops them).
+- A World without `stages` decides as before (the made-up worlds, the older fixtures).
+- `stage.json` is the planning chat's: the service never writes it; a file that does not parse keeps the last good one.
+- A switch of `config.ts` (`POTIONS`, `KITCHEN`, `GEAR_FIRST`, …) is overridden by its `config` key for the roads and
+  the checks only.
+- The outlook's child imports nothing of `src/state/`, opens no storage, writes no file, makes no request; nothing in
+  play waits for it.
+- Reference: `docs/arch/planner/core.md` and the files beside it (`docs/arch/README.md`).

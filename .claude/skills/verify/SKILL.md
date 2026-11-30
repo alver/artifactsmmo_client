@@ -7,7 +7,7 @@ description: Drive the real app end-to-end — the local game service (src/serve
 
 Since 2026-11-05 the engine runs in the LOCAL SERVICE (src/server/main.ts), not
 the tab — the browser is a view over an SSE state stream + POST /rpc (see
-CLAUDE.md "The local service"). typecheck+build alone can't observe behavior;
+docs/arch/service.md). typecheck+build alone can't observe behavior;
 this recipe drives the REAL service against the REAL game API.
 
 ## Setup (once per session)
