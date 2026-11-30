@@ -133,7 +133,7 @@
 - An owned character's offering fights wear the one verdict's set, brew and cook nothing, eat what is in hand and
   rest (`queue.ts ctxOf`; `docs/arch/gear.md`).
 - Its own codes: 575 at the altar skips the category; 574, 576, 577 (the cached day is stale) read the day again; 598
-  pauses the item.
+  is any item's: looked for again, skipped at the second in a row.
 - The trigger is the planner's (`catchUpOfferings`; the offerings day starts at 00:05 UTC; a removed interrupt comes
   back an hour later, three times a day at most: `docs/arch/planner/core.md`).
 - An offering left open is tried again that day once its item is in the bank (`queue.ts offeringsBanked`: a category

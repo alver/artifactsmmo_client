@@ -201,7 +201,6 @@ export function BankTab() {
             </div>
           </div>
         ))}
-        <div class="muted small dt-foot">Withdraw / deposit by hand from the bank building on the Map tab.</div>
       </section>
     </div>
   );

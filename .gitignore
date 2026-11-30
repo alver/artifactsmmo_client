@@ -21,3 +21,6 @@ logs/
 
 # local game service storage (queues, hive, token) — see src/server/main.ts
 .ammo/
+
+# Alex's pictures (reference images, not the project's)
+docs/ideas/

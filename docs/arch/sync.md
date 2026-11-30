@@ -7,9 +7,10 @@
   catalog from `public/data/*.json` (`docs/arch/data.md`), then, with a token: `reconcile()`, `resumeQueue()`,
   `resumePlanner()`, the event orders and their poll (`watchEvents`), the market poll (`market.ts startMarket`).
 - `reconcile()` is the one authoritative read of the account: `/my/characters`, `/my/bank`, `/my/bank/items`,
-  `/events/active` and `/my/pending_items` at once, then `/accounts/{account}`. A failed bank, events, pending or
-  account read keeps what is held, but a failed `/my/bank/items` read leaves `bankItems` empty; a failed characters
-  read sets `lastError`.
+  `/events/active` and `/my/pending_items` at once, then `/accounts/{account}`. A failed bank, bank items, events,
+  pending or account read keeps what is held (the bank's items: at boot the stored ones, with one raw line
+  `sync: /my/bank/items not read (<message>) — the known bank kept: <n> codes`); a read that succeeds with no item is
+  an empty bank. A failed characters read sets `lastError`.
 - The pending items are the achievements' unclaimed payouts: the Achievements tab's badge and list. The planner's
   `claim` interrupt claims them; a claim's echo drops the row in `apply.ts`, with no read.
 - `reconcile()` runs again only on the Refresh button. `login()` (the token gate) does what `boot()` does after the

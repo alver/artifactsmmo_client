@@ -147,5 +147,3 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
   that took the step; a tidy or a cut step shows one line instead.
 - `ORDER`'s worker list follows `KITCHEN` (the `cook` rule, `need`'s label) and `GEAR_FIRST` (`need` and `need-cons`,
   or one `need`).
-- `ORDER` lists a fighter's `party` before `market`; `rank` applies the market first (a fighter's market runs only with
-  no worker on).

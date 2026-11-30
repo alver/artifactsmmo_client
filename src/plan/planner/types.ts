@@ -210,7 +210,7 @@ export interface Stage {
   name: string;
   fighters: number;
   crafts?: Record<string, number>;     // a gear craft trained to this level, not past it; one not named is not trained
-  gathering?: Record<string, number>;  // a gathering lane's level this stage aims at — shown on the Stage card, narrows nothing (A.4)
+  gathering?: Record<string, number>;  // a gathering skill's level this stage aims at — narrows no lane; alchemy, fishing and a worker's drop hunt read it (stage.ts)
   pieces?: string[];                   // the only wearables the fighters' gear work may ask for (made or bought)
   achievements?: string[];             // the only achievements chased as objectives
 }

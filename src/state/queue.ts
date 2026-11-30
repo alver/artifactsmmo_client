@@ -1464,7 +1464,7 @@ async function runOffering(name: string, ch: Character, it: OfferingItem, ctx: S
     try {
       await loadOfferings(name);
     } catch (e) {
-      // runLoop treats every code ≥ 500 as an outage and retries forever — 575 is the game saying "none today".
+      // 575 is the game saying "none today": the item is skipped for an hour (the error path would pause it).
       if (e instanceof ApiError && e.code === 575) {
         offeringsUnavailable.set(name, Date.now() + 3_600_000);
         return skipItem(name, it, "no seasonal offerings right now");
@@ -1505,7 +1505,6 @@ async function runOffering(name: string, ch: Character, it: OfferingItem, ctx: S
       if (e.code === 575) return skipCategory(next.category, "not available for this character");
       // 574 already completed / 576 already chosen / 577 not accepted yet: the cached day is stale — re-read it.
       if (e.code === 574 || e.code === 576 || e.code === 577) { await loadOfferings(name); return false; }
-      if (e.code === 598) throw new Error(e.message); // a game code, not an outage — pause, don't retry forever
       throw e;
     }
     if (ready) log(name, `${next.category} offering completed`, "ok");

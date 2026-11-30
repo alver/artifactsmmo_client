@@ -134,8 +134,8 @@ export async function walkTo(name: string, to: Place): Promise<void> {
 
 /**
  * The map tile whose content matches `type` (and `code`, if given) that `who`
- * reaches soonest — by route, through free transitions only, ranked by travel
- * time; a tile with no route is not a candidate. Active event tiles count too,
+ * reaches soonest — by route, through the transitions it may take now (mayFor),
+ * ranked by travel time; a tile with no route is not a candidate. Active event tiles count too,
  * on their own layer — a queued fight/gather can target an event
  * monster/resource while its event runs.
  */

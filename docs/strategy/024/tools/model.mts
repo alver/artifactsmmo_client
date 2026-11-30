@@ -133,7 +133,7 @@ const pc = (x: number) => (Number.isFinite(x) ? `${(100 * x).toFixed(x >= 0.9995
     const withInit = run({ stats: { ...cf.stats, initiative: ch.initiative }, effects: cf.effects }, m);
     const boss = m.type === "boss";
     const w = worldFor(ch);
-    const rule = boss ? undefined : reach.safeWin(ch, w, m.code);
+    const rule = boss ? undefined : reach.admitted(ch, w, m.code);
     const rec = boss ? undefined : reach.fightRec(ch, w, m.code);
     const wr = boss ? NaN : winRate(cf, m), wrI = boss ? NaN : winRate({ stats: { ...cf.stats, initiative: ch.initiative }, effects: cf.effects }, m);
     if (!boss) solo.push({ c, m, rule, wr, wrI, xp: c.level - m.level <= 10 });
@@ -141,8 +141,8 @@ const pc = (x: number) => (Number.isFinite(x) ? `${(100 * x).toFixed(x >= 0.9995
     rows.push([snap === NOW ? "now" : "11-22", acct(c.account), c.name, c.level, `${m.code}${boss ? " (boss: a group)" : ""}`, m.level, c.level - m.level, vtxt(gate), boss ? "—" : pc(wr), vtxt(withInit), boss ? "—" : pc(wrI), boss ? "—" : rule ? "safe" : `**refused** (${rec?.forecast.win ? "win, not safe" : "loss"})`]);
   }
   table("3b-fights", "(3b) Every active leader on a monster's tile: this fleet's simulator on the character as it is, and this fleet's rule",
-    ["read", "account", "character", "combat", "monster", "level", "gap", "the gate's fighter (worn set; initiative 0 + items)", "wins of 2,000 (crits rolled)", "the same with the API's initiative", "wins of 2,000", "reach.ts safeWin on its own pool"], rows,
-    `Of ${solo.length} solo fights (bosses left out) the rule refuses ${solo.filter((x) => !x.rule).length}; of the ${solo.filter((x) => x.xp).length} that give XP (gap ≤ 10) it refuses ${solo.filter((x) => x.xp && !x.rule).length}. The refused fights' win rate with crits rolled: min ${pc(Math.min(...refused.map((r) => r.wr)))}, median ${pc(med(refused.map((r) => r.wr)))}; with the API's initiative min ${pc(Math.min(...refused.map((r) => r.wrI)))}, median ${pc(med(refused.map((r) => r.wrI)))}. ` + "Each cell: safe / win, not safe / loss (src/sim/combat.ts simulate, the expected fight; safe = the pessimistic pass — the player never crits, the monster always does — wins too, src/plan/bis.ts:330); turns; HP left of max; the potions the fight drinks; \"2nd\" = the monster strikes first (combat.ts:394, initiative). The rule: reach.ts:475 safeWin on a World holding only this character, its bag and no bank (its pool = what it wears and carries). A boss is a group fight (1v1 not simulated).");
+    ["read", "account", "character", "combat", "monster", "level", "gap", "the gate's fighter (worn set; initiative 0 + items)", "wins of 2,000 (crits rolled)", "the same with the API's initiative", "wins of 2,000", "reach.ts admitted on its own pool"], rows,
+    `Of ${solo.length} solo fights (bosses left out) the rule refuses ${solo.filter((x) => !x.rule).length}; of the ${solo.filter((x) => x.xp).length} that give XP (gap ≤ 10) it refuses ${solo.filter((x) => x.xp && !x.rule).length}. The refused fights' win rate with crits rolled: min ${pc(Math.min(...refused.map((r) => r.wr)))}, median ${pc(med(refused.map((r) => r.wr)))}; with the API's initiative min ${pc(Math.min(...refused.map((r) => r.wrI)))}, median ${pc(med(refused.map((r) => r.wrI)))}. ` + "Each cell: safe / win, not safe / loss (src/sim/combat.ts simulate, the expected fight; safe = the pessimistic pass — the player never crits, the monster always does — wins too, src/plan/bis.ts:330); turns; HP left of max; the potions the fight drinks; \"2nd\" = the monster strikes first (combat.ts:394, initiative). The rule: reach.ts admitted on a World holding only this character, its bag and no bank (its pool = what it wears and carries). A boss is a group fight (1v1 not simulated).");
   refused.sort((a, b) => Number(a.gate.win) - Number(b.gate.win) || a.gate.hp / a.gate.maxHp - b.gate.hp / b.gate.maxHp);
   table("3b-fights", `(3b) The fights this fleet's rule refuses: ${refused.length}`, ["account", "character", "combat", "monster (level)", "the worn set", "wins of 2,000 (model / API initiative)", "the task", "the rule's best set of its pool", "HP at the read"],
     refused.map((r) => [r.c.account, r.c.name, r.c.level, `${r.m.code} (${r.m.level})`, vtxt(r.gate), `${pc(r.wr)} / ${pc(r.wrI)}`, r.c.task ? `${r.c.task.code} ${r.c.task.progress}/${r.c.task.total}` : "—", r.rec ? `${vtxt({ win: r.rec.forecast.win && !r.rec.forecast.timedOut, safe: r.rec.safe, turns: r.rec.forecast.turns, hp: Math.round(r.rec.forecast.hpRemaining), maxHp: r.rec.forecast.maxHp, used: "", first: r.rec.forecast.playerFirst })}` : "—", `${r.c.stats.hp}/${r.c.stats.max_hp}`]));
@@ -177,7 +177,7 @@ function paceOf(c: any): string {
     let here = "—";
     if (t?.type === "monster" && monster(t.code)!.type !== "boss") {
       const xp = (await import("../../../../src/plan/xp.ts")).fightXp(t.level, monster(t.code)!.hp, monster(t.code)!.type, c.level, reach.setWisdom(ch, reach.fightRec(ch, w, t.code)));
-      const safe = reach.safeWin(ch, w, t.code);
+      const safe = reach.admitted(ch, w, t.code);
       const sec = safe ? actionSec({ kind: "kill", monster: t.code }, ch, w) : NaN;
       here = `${t.code} (${t.level}) · ${safe ? `${f1(sec)} s · ${xp > 0 ? f1(XP[c.level] / ((xp / sec) * 3600)) + " h" : "no XP"}` : "refused"}`;
     } else if (t) here = `${t.type} ${t.code}`;
@@ -185,7 +185,7 @@ function paceOf(c: any): string {
   }
   table("3c-pick", "(3c) Every leader's fighter at combat 25–39 (both reads), its own worn set and bag as the pool: this fleet's XP pick and the hours it gives a level",
     ["read", "account", "character", "combat", "weapon", "pick.ts pickMonster: monster · seconds a kill · potions a kill · hours a level", "where it stands, priced the same way", "measured between the reads (table f1)"], rows,
-    "pickMonster (src/plan/planner/pick.ts:34-48): every monster ≤ L+10 that gives XP, reachable, reach.ts safeWin; XP by xp.ts fightXp with the set's wisdom; seconds by cost.ts actionSec (the fight, its rest or food, the potions at the chain's price, × KILL_LOG, the walks to the bank). Hours a level = xpNeeded[L] ÷ XP an hour. The pace measured for the same characters is table (f1).");
+    "pickMonster (src/plan/planner/pick.ts:34-48): every monster ≤ L+10 that gives XP, reachable, reach.ts admitted; XP by xp.ts fightXp with the set's wisdom; seconds by cost.ts actionSec (the fight, its rest or food, the potions at the chain's price, × KILL_LOG, the walks to the bank). Hours a level = xpNeeded[L] ÷ XP an hour. The pace measured for the same characters is table (f1).");
 }
 
 // ===== 3d. this fleet's fighters the other way =====

@@ -2,8 +2,8 @@
 // written (as when the service ran at 00:05 with every queue stopped), offerings are open, no interrupt was issued:
 // at boot each owned character gets exactly one offering interrupt, the one that is not owned none; the five-minute
 // tick issues none more. Ann did today's offering by hand already: her catch-up is one item that ends at once, with
-// no walk and no action. Pia's accept answers 598 at the altar: the interrupt pauses, is removed, and comes back an
-// hour later, when the offering is done.
+// no walk and no action. Pia's accept answers 422 at the altar (an error that pauses; task 057: a 598 no longer does, it is
+// any item's — offering-598): the interrupt pauses, is removed, and comes back an hour later, when the offering is done.
 import { achievement, planLines, scenario } from "../harness/index.mts";
 import { world } from "../harness/fake.mts";
 import { T0 } from "../harness/clock.mts";
@@ -15,7 +15,6 @@ const ID = "pl:int:offering:2026-01-15:0";
 
 await scenario(
   {
-    expect598: true, // the altar's answer, on purpose
     planner: { on: { Pia: true, Ann: true } },
     characters: [{ name: "Pia", level: 10, x: 4, y: 1 }, { name: "Ann", level: 10, x: 4, y: 1 }, { name: "Bob", level: 10, x: 4, y: 1 }],
     bank: { feather: 2 },
@@ -28,7 +27,7 @@ await scenario(
     limits: { actions: 400, minutes: 120 },
   },
   async (t) => {
-    t.world.fault({ who: "Pia", action: "offering/accept", n: 1, code: 598, message: "Seasonal altar not found on this map." });
+    t.world.fault({ who: "Pia", action: "offering/accept", n: 1, code: 422, message: "Request could not be processed due to an invalid payload." });
     const lines = (name: string): string[] => planLines(t, name).filter((l) => l.startsWith("interrupt offering"));
     await t.run({ minutes: 7 }); // the boot, the pause, and the first five-minute tick
     t.eq([lines("Pia").length, lines("Ann").length, lines("Bob").length], [1, 1, 0], "one offering interrupt for each owned character, none for Bob, after the boot and a tick");
@@ -42,7 +41,7 @@ await scenario(
     t.ok(!t.q("Ann").items.some((it) => it.id === ID), "…and is gone");
     t.eq(t.calls(undefined, "Ann").filter((c) => c.action.startsWith("offering")), [], "no altar action for Ann");
 
-    // Pia: the 598 pauses the interrupt; the planner removes it and brings it back an hour later.
+    // Pia: the 422 pauses the interrupt; the planner removes it and brings it back an hour later.
     const pia = planLines(t, "Pia");
     t.ok(pia.some((l) => l.startsWith(`interrupt removed — `)), "the paused interrupt was removed");
     const back = pia.find((l) => l.startsWith("offering interrupt comes back at "));
@@ -55,6 +54,6 @@ await scenario(
     const at = Date.parse(t.devlog().find((l) => l.includes(" plan Pia: offering interrupt issued again"))!.slice(0, 24));
     t.ok(at - removedAt >= 3_600_000 && at - removedAt < 3_600_000 + 6 * 60_000, `issued again ${((at - removedAt) / 60_000).toFixed(0)} min after the removal`);
     t.eq(lines("Pia").length, 2, "Pia: two offering interrupts in all (the boot's and the one that came back)");
-    t.eq(t.calls().filter((c) => c.who === "Pia" && c.action.startsWith("offering")).map((c) => [c.action, c.code]), [["offering/accept", 598], ["offering/accept", 200], ["offering", 200]], "accept refused once, then accepted and completed");
+    t.eq(t.calls().filter((c) => c.who === "Pia" && c.action.startsWith("offering")).map((c) => [c.action, c.code]), [["offering/accept", 422], ["offering/accept", 200], ["offering", 200]], "accept refused once, then accepted and completed");
   },
 );

@@ -15,10 +15,11 @@
 // Task 025: the leaders' read — the leaderboard, `/accounts/{a}/characters` and
 // `/accounts/{a}/achievements` asked without a token — answers byte for byte from
 // report 024's snapshot (`world.publicReads`, `world.publicFault`).
+// Task 027d: the tasks master's new, complete and cancel (a won fight of the held monsters task counts for it).
+// Task 039c: a group fight (`participants`, groupFight).
 // Not modelled: XP and levels (a level is what the scenario set), achievement
-// conditions of transitions (always unmet), task trade and exchange (task 027d: new, complete and cancel are modelled) /
-// give actions, `use` of anything but food,
-// group fights. Achievements are what the scenario wrote (`world.achievements`;
+// conditions of transitions (always unmet), task trade and exchange, give actions, `use` of anything but food.
+// Achievements are what the scenario wrote (`world.achievements`;
 // it moves progress by hand — nothing the fake does counts toward them).
 // The altar knows only what the scenario's `offerings` list holds (task 045: the day's skills its categories other than combat): no favor
 // effects, no XP reward, no daily rotation.
@@ -117,6 +118,8 @@ export const world = {
    *  counted apart from `reads`; `publicFault` answers the public request after `after` more with `code`, once. */
   publicReads: [] as { t: number; path: string }[],
   publicFault: null as { after: number; code: number } | null,
+  /** Task 057: an account read's path → how many of its next reads answer 503 (kept over a restart: a boot's read can fail). */
+  readFail: {} as Record<string, number>,
   ended: false,
   /** What each gather of a resource / kill of a monster yields; unset = the catalog default (see yieldOf). */
   yields: new Map<string, ItemStack[]>(),
@@ -224,10 +227,10 @@ export function seedWorld(init: WorldInit): void {
 export const saveWorld = (): unknown => ({
   chars: [...world.chars], bank: [...world.bank], gold: world.gold, events: world.events, achievements: world.achievements,
   pending: world.pending, offerings: world.offerings, altar: [...world.altar], trace: world.trace, counts: [...counts],
-  slots: world.slots, expansions: world.expansions, nextCost: world.nextCost, ladder: world.ladder, draws: world.draws,
+  slots: world.slots, expansions: world.expansions, nextCost: world.nextCost, ladder: world.ladder, draws: world.draws, readFail: world.readFail,
 });
 export function loadWorld(s: ReturnType<typeof JSON.parse>): void {
-  Object.assign(world, { chars: new Map(s.chars), bank: new Map(s.bank), gold: s.gold, events: s.events, achievements: s.achievements, pending: s.pending, offerings: s.offerings, altar: new Map(s.altar), trace: s.trace, slots: s.slots, expansions: s.expansions, nextCost: s.nextCost, ladder: s.ladder, draws: s.draws ?? [] });
+  Object.assign(world, { chars: new Map(s.chars), bank: new Map(s.bank), gold: s.gold, events: s.events, achievements: s.achievements, pending: s.pending, offerings: s.offerings, altar: new Map(s.altar), trace: s.trace, slots: s.slots, expansions: s.expansions, nextCost: s.nextCost, ladder: s.ladder, draws: s.draws ?? [], readFail: s.readFail ?? {} });
   for (const [k, v] of s.counts as [string, number][]) counts.set(k, v);
 }
 
@@ -863,6 +866,7 @@ export async function fakeFetch(input: unknown, init: { method?: string; body?: 
   // Task 025: a public path asked without a token is the leaders' read; with one it is the account's (read(): its own
   // achievements, and anything else of the three ends the scenario)
   if (method === "GET" && PUBLIC.test(url.pathname) && !new Headers(init.headers).has("authorization")) return publicRead(url);
+  if (method === "GET" && (world.readFail[url.pathname] ?? 0) > 0) return world.readFail[url.pathname]--, refuse(503, "injected fault 503");
   if (method === "GET") return reply(read(url));
   const m = method === "POST" ? /^\/my\/([^/]+)\/action\/(.+)$/.exec(url.pathname) : null;
   if (!m) return fatal(`${method} ${url.pathname} is not implemented`);

@@ -61,7 +61,7 @@
   given a directory, it reads that directory's base, writes its tables there, and adds table (i), the days.
 - `docs/strategy/024/tools/model.mts` (`node --import tsx`, by hand) runs the leaders' characters through this fleet's
   stat arithmetic, simulator and XP pick, and this fleet's five the other way (`tables/3*.md`, from the newest
-  `logs/world/` snapshot). It calls a `safeWin` that `reach.ts` no longer exports.
+  `logs/world/` snapshot); its rule is `reach.ts admitted`.
 
 ## The daily read (`src/state/leaders.ts`)
 - The service reads the leaders once a UTC day at 12:22 (task 025): the leaderboard's first page, its first 25

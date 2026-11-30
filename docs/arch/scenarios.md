@@ -55,7 +55,8 @@
   `pending`, `offerings`, the bank's `slots` (default 500), `nextExpansion` (4,500) and `ladder`, the tasks' `draws`
   (default Chicken ×50).
 - Beside it: `world.ge` and `world.geHistory` (the exchange), `world.skew` (the game's clock less the engine's),
-  `world.yields` (a source's fixed yield), `world.geFail` and `world.publicFault` (refused public reads), and the
+  `world.yields` (a source's fixed yield), `world.geFail` and `world.publicFault` (refused public reads),
+  `world.readFail` (a path's next account reads answer 503; kept over a restart), and the
   counters `trace` (every action call), `reads` (account reads), `geReads`, `geHistoryReads`, `publicReads`.
 - Fault injection: `world.fault({ who?, action?, n, code, message? })` answers the next n matching calls with the code
   (`"network"`: a transport failure); `world.forceFight(who, …)` fixes its next fights (result, HP lost, turns, gold,
@@ -183,7 +184,7 @@
 - `planner-interrupt-offering` — the offering interrupt goes ahead of the running fight, does the day's offering, and
   the step resumes with its counter; its seconds are not the step's.
 - `planner-offering-catchup` — at boot one offering interrupt for each owned character, none for another; one already
-  done ends at once; a 598 at the altar removes it and it comes back an hour later (`expect598`).
+  done ends at once; a pause at the altar (a 422) removes it and it comes back an hour later.
 - `planner-merchant` — the Nomadic Merchant's order for an owned character goes in through `interrupt()` ahead of the
   running item; the step resumes with its counter.
 
@@ -261,6 +262,8 @@
 - `offering-retry` — an offering left open is tried again that day once its item is banked, a craft offering's potion
   taken from the bank.
 - `offering-retry-category` — the hour between retries is a category's.
+- `offering-598` — a 598 at the altar once: looked for again, accepted and completed; twice in a row: the offering
+  skipped, the next item runs; never a pause (`expect598`).
 
 ## Scenarios: training
 - `train-from-bank` — the train item crafts its recipe's runs from the bank, recycles, never hunts, ends at its runs.
@@ -286,6 +289,8 @@
   most once a minute; a restart shows the stored road.
 - `cleanup-boot` — what deleted features stored is dropped at boot, a raw line each; the planner's step re-attaches; a
   kept item of a character that is off runs to its end.
+- `boot-bank-read-fails` — a restart whose `/my/bank/items` read fails: the stored bank is kept, a raw line says so,
+  and the planner's first step is the one it took on the bank read before.
 
 ## Scenarios: a party
 - `party-step` — three members reach the lich through its keyed transition (a key each) and wait; the leader fights with

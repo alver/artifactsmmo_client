@@ -126,7 +126,11 @@ export async function reconcile(): Promise<void> {
     const [chars, bank, items, events, pending] = await Promise.all([
       api<Character[]>("/my/characters"),
       api<BankDetails>("/my/bank").catch(() => null),
-      getAllPages<BankItem>("/my/bank/items").catch(() => [] as BankItem[]),
+      // a failed read keeps the bank (at boot the stored one): an empty bank would send every hero after what it holds
+      getAllPages<BankItem>("/my/bank/items").catch((e) => {
+        devlog(`sync: /my/bank/items not read (${(e as Error).message}) — the known bank kept: ${bankItems.value.length} codes`);
+        return bankItems.value;
+      }),
       // Time-limited map events (also polled by refreshEvents; expiry is
       // handled locally by the clock in store.ts).
       getAllPages<ActiveEvent>("/events/active").catch(() => activeEvents.value),

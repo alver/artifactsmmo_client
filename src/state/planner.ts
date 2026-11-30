@@ -946,7 +946,7 @@ function retryOffering(name: string, day: string, o: Offered, now: number): void
   interrupt(name, "offering", [{ kind: "offering", day: st.date, ...(skip.length ? { skip } : {}) }], day);
 }
 
-/** A paused offering interrupt was removed (a 598 at the altar): it comes back in an hour, three times a day at most. */
+/** A paused offering interrupt was removed (an error at the altar): it comes back in an hour, three times a day at most. */
 function offeringLater(name: string, now: number): void {
   const day = offerDay(now);
   const o = planner.value.offered?.[name];

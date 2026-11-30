@@ -2,7 +2,7 @@
 //   npm run check             — roles, unhandled objectives, the first step of each character, Fifth alone on, the
 //                               alchemy and smelting prints, the first week played forward with every invariant on
 //                               every decision, the made-up worlds
-//   npm run check -- planner  — the same, plus the four replay rows to the deadline and "safe: a wall or a price"
+//   npm run check -- planner  — the same, plus the five replay rows to the deadline and "safe: a wall or a price"
 // Inputs: public/data/* (catalog, atlas); the characters, achievements and server time of docs/design/snapshot/
 // (2026-11-18); the bank of scripts/fixtures/roadmap-fleet.json (2026-11-17). The check and the replay run with all
 // five characters on (task 009, settled point 9).
