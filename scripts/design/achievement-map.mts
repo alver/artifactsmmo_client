@@ -37,7 +37,7 @@ const FIGHTERS = chars.length;
 const NOW = new Date(status.server_time);
 const START = new Date(status.season.start_date);
 const DEADLINE = new Date(START); DEADLINE.setUTCMonth(DEADLINE.getUTCMonth() + 4); // docs: "approximately 4 months"
-const DEADLINE_ALT = new Date("2027-03-06T00:00:00Z"); // docs/rework.md: season 8's length (18 weeks) after 2026-10-31
+const DEADLINE_ALT = new Date("2027-03-06T00:00:00Z"); // docs/design/achievement-map.md: season 8's length (18 weeks) after 2026-10-31
 const days = (a: Date, b: Date) => (b.getTime() - a.getTime()) / 864e5;
 const RAID_COIN: Record<string, string> = { enchanted_coin: "enchanted_fairy (pixie)", sonnengott_coin: "god_of_the_sun (sonnengott)" };
 const CRAFT_GEAR = ["weaponcrafting", "gearcrafting", "jewelrycrafting"];
@@ -327,7 +327,7 @@ console.log(`# Achievement map — computed tables\n`);
 console.log(`${rows.length} achievements, ${rows.reduce((s, r) => s + r.a.points, 0)} points. Account \`${account.username}\`: ${account.achievements_points} points (api: account.json), ${rows.filter((r) => r.done).length} achievements complete (api: achievements.json, sum of their points = ${earned}). Member: ${account.member}.\n`);
 
 console.log(`## A. Season\n`);
-console.log(`Season ${status.season.number} "${status.season.name}", start ${iso(START)} (api: status.json). Snapshot taken ${status.server_time}. Deadline used: ${iso(DEADLINE)} (start + 4 months, docs) = ${n(days(NOW, DEADLINE), 1)} days = ${n(days(NOW, DEADLINE) / 7, 1)} weeks away; alternative ${iso(DEADLINE_ALT)} (docs/rework.md) = ${n(days(NOW, DEADLINE_ALT) / 7, 1)} weeks away.\n`);
+console.log(`Season ${status.season.number} "${status.season.name}", start ${iso(START)} (api: status.json). Snapshot taken ${status.server_time}. Deadline used: ${iso(DEADLINE)} (start + 4 months, docs) = ${n(days(NOW, DEADLINE), 1)} days = ${n(days(NOW, DEADLINE) / 7, 1)} weeks away; alternative ${iso(DEADLINE_ALT)} (docs/design/achievement-map.md) = ${n(days(NOW, DEADLINE_ALT) / 7, 1)} weeks away.\n`);
 table(["points", "reward", "type", "qty", "member only", "first only"], status.season.rewards.map((r: any) => [r.required_points, r.code, r.type, r.quantity, r.member_required ? "yes" : "no", r.first_only ? "yes" : "no"]));
 
 console.log(`## B. Account\n`);

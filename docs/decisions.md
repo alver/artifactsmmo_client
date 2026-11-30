@@ -1,0 +1,206 @@
+# Decisions in force
+
+The planning chat's file, ≤ 30,000 characters: a decision replaced by a later one is deleted here, its successor kept.
+A line: the rule · whose word · the date (2026) · its source — `dN` decision N (its text and reasons in
+`docs/archive/rework-2026-11-30.md`), `task NNN` (`tasks/`), `11-NN list` or `the list` (Alex's words as task 059
+listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the switch (`docs/arch/planner/core.md`) or the `stage.json` field.
+
+## The aim and the strategy
+- The client plays the season by itself; the aim is the most achievement points by the season's end, the working
+  deadline 2027-02-24 [`deadline`] · Alex · 11-18 · d7
+- Levels first, by a plan from the top (`docs/season-plan.md`): the characters are levelled the way the board's fleets
+  did; achievements are closed on the way where the level allows; points an hour is not the goal · Alex · 11-27 · d89
+  (d11, d71, d75)
+- The target: the whole group at 50 in every category (combat and the eight skills), then the achievements · Alex ·
+  11-28 · plan
+- The near road, not the season's: what the next levels need is taken from the others' path · Alex · 11-27 · d86
+- Alex cannot re-check the chat's calculations: what other accounts did is the check, so a plan line carries its count
+  and named characters · Alex · 11-27 · d58, d89, 11-27 list
+- A reference fleet is a yardstick and a check on the planner, not a script; where the planner parts from the fastest
+  fleet of the same stage, the task says why · Alex · 11-23 · d64, d86
+- The engine follows the current stage's targets as data; the chat changes the strategy by editing `stage.json`
+  [`stages`] · the chat · 11-27 · d89, task 036
+- No achievement is chased ahead of its stage: the stage's list is the only objectives [`achievements`] · the chat ·
+  11-27 · plan § 6, task 036
+- The counters that ask only time (favors, tasks, recycles, food and potions used) run from now beside the levelling,
+  where they cost a fighter nothing · the chat · 11-28 · d11, plan § 4
+- What play shows goes to a list and is fixed in batches, only where it costs the stage its hours · Alex, the chat ·
+  11-27 · d4, d89
+- Once a day four numbers against the plan: each fighter's combat XP of the day (floor 30k, target 60k), the levels,
+  the crafts' and gathering levels, the points · the chat · 11-27 · d89, plan § 2, § 7
+
+## The fleet's shape and roles
+- First and Fifth are the fighters: no gathering or craft lane, fight work only [`roles.First`, `roles.Fifth`] · Alex
+  · 11-23 · d63, d64, d66
+- Second, Third and Fourth are workers; Second stays a worker (weaponcrafting, woodcutting) while the party waits
+  [`roles.Second`] · Alex · 11-28 · 11-28 list, task 043
+- Third holds the kitchen (cooking, fishing) and gearcrafting; Fourth jewelrycrafting and mining [`roles.Third`,
+  `roles.Fourth`, `KITCHEN`] · the chat · 11-26 · d81, d82
+- Who holds which lane is the chat's call; one owner a gathering skill; no craft changes hands (a move pays its levels
+  again) · Alex, the chat · 11-23, 11-25 · d62, d64, d66, d78
+- Alchemy to 40: a lane while the stage names it, held by the highest alchemy (Third), brewed in bulk from the bank to
+  the stage's number and not past it [`gathering.alchemy`] · Alex · 11-28 · 11-28 list, task 043
+- The workers' combat is not levelled for fights; it comes after the fighters' cap (stage 5) · Alex · 11-24, 11-28 ·
+  d71, plan § 3
+- The fighters' food is the workers' first job: while the fighters' cooked food is under their 3 h burn, a worker's
+  food step goes before `gate` and `tool` · Alex · 11-29 · 11-29 list, tasks 048, 055
+- One hunter a drop: a listed piece's drop is hunted by the worker that gets it fastest; a slower one only once its
+  own lanes stand at the stage's numbers · the chat · 11-29 · task 048
+- The cooking holder hunts nothing while its fishing is under the stage's: it cooks, fishes the fighters' raw, makes
+  its pieces from the bank, brews [`gathering.fishing`] · the chat · 11-29 · task 048
+
+## Fights and risk
+- A fight is taken at a 75–80% chance of winning, the floor 0.75 of its rolled win rate for the planner and the
+  executor alike; risk is part of the game, no over-insurance [`risk.minWin`] · Alex · 11-23 · d61, d65, 11-23 list
+- A loss is an outcome, not a stop: a monster is braked (24 h) for a character only when play misses its forecast and
+  is not credibly above the floor · the chat · 11-23, 11-30 · d61, task 052
+- A fighter's fight is for XP or for a key resource: no fight that gives it no XP, whoever asks for the drop; with an
+  XP source it never leaves its pick for a material · Alex · 11-27, 11-29 · d88, task 035, 11-29 list, task 053
+- The key resources at 0 XP: an event's monster while a listed piece is short of its drop (task 048), and at a
+  fighter's wall its own wall pieces' drops (rule `wall`, task 053) · the chat · 11-29, 11-30 · tasks 048, 053
+- A need's kills and a craft training's kills are the workers', never a fighter's [`TRAIN_HUNT`] · Alex · 11-25,
+  11-27 · d74, d88, tasks 033b, 035
+- A fighter works tasks coins only on a task whose monster gives it XP · the chat · 11-27 · d88
+- An owned fight is chosen and admitted on one set with the same stacks, its kills what its take pays for; nothing is
+  brewed, cooked or gathered inside it · the chat · 11-23 · d35, d57, d58
+
+## Gear and tools
+- Gear goes through the bank: a piece made or bought is banked first; supply is made for open demand only, the cook
+  ahead and the gem cut excepted [`cut`] · the chat · 11-19 · d19, d20, d23
+- A fighter's wearables come only from the stage's list, made or bought; a piece is made when it pays for itself in
+  hours on the work it serves [`pieces`] · the chat · 11-27 · tasks 036, 037
+- emerald_ring is off the stages' lists: none of the board's characters wears it · Alex · 11-29 · `stage.json`
+- A wall is solved ahead: when a fighter's road ends below its gate for want of an XP source, the set that opens one is
+  asked now, ahead of a speed-up of the pick; then the next wall · the chat · 11-30 · task 053
+- A wall's set is the one that saves the most hours to the gate after its own cost; an event drop's wait counts in
+  that cost · the chat · 11-30 · task 054
+- An asked piece waiting on a craft level the stage trains to: that training ranks as the piece (rule `gate`); a
+  listed piece the bank feeds is made at its crafter's next decision, after the kitchen's stock cook · the chat ·
+  11-29, 11-30 · tasks 049, 054, 055
+- A craft is trained only to the stage's level; no craft past 31 before the fighters pass 40 [`crafts`] · the chat ·
+  11-27 · d89, plan § 6
+- Weapons are made as the fighters need them: a fighter must not stick on weak monsters for want of one · Alex ·
+  11-24 · d68
+- A worker's needs: the fighters' weapons and armour before the rest [`GEAR_FIRST`] · the chat · 11-26 · d81
+- A worker's fight step leaves the fighters' XP-pick weapons in the bank · the chat · 11-27 · d88
+- The simple tools that speed gathering are made first: a lane's tool is the one that saves the most hours after its
+  own cost; a tool is gated by its skill, not by the combat level · Alex · 11-28 · 11-28 list, task 046 (d69)
+- Tools are made by the weaponcrafter, whatever its role · Alex · 11-24 · d70
+- Every set wears the largest bag held; a satchel for each character · Alex · 11-28 · task 044
+- Backpacks go to the crafters first; the fighters do without for now · Alex · 11-28 · 11-28 list, task 044
+- A perfect pearl is bought when 20 small pearls are banked and one is wanted, fighters first; a fight's artifacts:
+  the pinned ones, then wisdom, then prospecting · the chat · 11-28 · task 044
+- A healing rune is bought and worn where it pays for a character's fights; the fleet's runes within 50,000 gold ·
+  Alex · 11-23 · d56, d61
+- Mithril rings are not bought: where the mass of the board does not wear a thing, the fleet does not buy it · Alex ·
+  11-30 · 11-30 list, task 051
+
+## Food and potions
+- No potion is a need: a fight alone is admitted on gear, rune and food; the bank's potions are drunk until gone
+  [`POTIONS`] · Alex · 11-26 · d81
+- The party's fight potions are kept: no fight alone takes one; the minor and plain health potions it may drink
+  [`potions`] · the chat · 11-28 · task 045
+- The kitchen is on: the cook cooks the raw the bank holds; no gather or kill step for food alone [`KITCHEN`,
+  `FOOD_FISHING`] · Alex, the chat · 11-25, 11-27 · d74, d77, d81, d82
+- The kitchen cooks ahead only the filling foods (beef, shrimp, cheese, wolf meat, trout), not chicken or gudgeon; a
+  road names those two only when no other food can be had [`noCookAhead`] · Alex · 11-29 · 11-29 list, tasks 049, 052
+- The cook runs ahead while the bank's cooked food is under the fighters' burn of 3 h, the most healing raw first ·
+  the chat · 11-29 · tasks 048, 050
+- A worker takes cooked food only from the stock over the fighters' burn; under it a worker's kill goes with none ·
+  Alex · 11-29 · task 048
+- No food is held back for an achievement or an event: the fighters eat what the bank holds when eating beats
+  resting · the chat · 11-25 · d74
+
+## Gold, the market and the bank
+- The planner spends gold, tasks coins and event currency by itself where that earns points sooner than work: a
+  budget Alex may tighten, not approvals · the chat · 11-18 · d10
+- The bank keeps 20,000 gold that no purchase, fare or expansion touches, and 5 tasks coins · the chat · 11-18, 11-28
+  · d10, task 046
+- Nothing is bought for potions, food or their ingredients · Alex · 11-23 · d56, d83
+- The exchange buys only a need's shortfall; nothing is sold there and no buy order is placed · Alex ("be careful with
+  prices"), the chat · 11-27 · d83
+- An exchange purchase pays: its gold at 300 an hour plus the trip is at most half its own chain's hours; the ask at
+  most 1.25 × the 7 days' median; with no chain of ours, at least 3 trades; no reference, no purchase
+  [`goldPerHour`] · the chat · 11-27 · d83, d87
+- A wearable on sale the fleet cannot make is a candidate, where the mass of the board wears it · Alex · 11-27, 11-30
+  · d87, 11-30 list
+- The market's purse is Alex's; he raised it on 11-30: 50,000 a day, 20,000 a purchase in `logs/status.json` (the
+  code's defaults 25,000 / 10,000) [`market`] · Alex · 11-27, 11-30 · d83, 11-30 list, tasks 051, 053
+- A hard-to-get material that can be bought (a kill's or an event's drop) is bought when its gold is earned as fast
+  or faster than the hunt; it waits for the merchant's next visit, nobody hunts it · Alex · 11-29 · 11-29 list,
+  tasks 049, 050
+- A merchant's trade paid in items is a chain like a craft, not spending · the chat · 11-19 · d25
+- Only the codes on the `sell` list are sold, to the merchants, down to the count kept; sap is not sold; diamonds,
+  small pearls, strange ore and wolf ears are kept [`sell`, `cut`] · Alex · 11-28 · 11-28 list, task 041
+- The gems are not spent by the planner (no event opened for gems) · Alex · 11-18 · d15
+- The bags of gold and of gems are opened at once, never sold or kept · Alex · 11-30 · 11-30 list, task 052
+- Keys and paid ways are open to the plan, fares from the bank's gold above the floor [`tolls`] · the chat · 11-21 ·
+  d45
+- Tasks coins are no limit, they are earned by tasks; they buy an objective's or a needed piece's material at the
+  Tasks Trader · Alex, the chat · 11-21, 11-24 · d45, d69
+- The tidy runs under 40 free slots: gear under the lowest fighter's level less a margin is recycled, a piece needed
+  again is made again · the chat · 11-21, 11-28 · d39, d41, tasks 041, 052
+- Gear with a rare ingredient is kept for now · Alex · 11-21 · d43, 11-21 list
+- An expansion only under 10 free slots with nothing to tidy, at most 60,000 gold; none at 112,000 [`expansionCap`]
+  · Alex · 11-20, 11-28 · d39, d42, plan § 8
+- A full bank blocks nobody: what has no slot stays in the bag · the chat · 11-21 · d41
+
+## Tasks, offerings and events
+- The daily offerings are a priority: all five every day, caught up after a boot; an open one is tried again that day
+  once its item is banked · Alex, the chat · 11-19, 11-28 · d24, task 045
+- No skill is trained only to open an offering's bracket · Alex · 11-19 · d17, d24
+- An offering never gives away a code a recipe uses that is event-only, a boss's or a raid's drop, bought with tasks
+  coins or rare, nor what running steps reserve · the chat · 11-23 · d57, d58
+- An event is attended only for open demand (an objective's work, an event-only material a bill lacks, a listed
+  piece's drop); XP alone calls nobody; everyone admitted goes; an event that can still pay goes before any step ·
+  the chat · 11-20, 11-29 · d33, task 048
+- A listed piece that needs an event-only drop waits for the event; its other materials are not hunted ahead · the
+  chat · 11-29 · task 048
+
+## The party and bosses
+- The party waits; the bosses' achievements are taken later, without XP · Alex · 11-28 · 11-28 list, task 043
+- When a party's kit is gathered, the healing aura rune comes before the crafters' backpacks · Alex · 11-28 · 11-28
+  list
+- A boss a character wins alone at the floor is a source of its drops like any monster; the market stands beside it,
+  the cheaper wins · Alex, the chat · 11-27 · d86
+- Raids are looked into last, after the plan's packages 1–8, read-only first · Alex · 11-28 · 11-28 list, plan § 8
+
+## The page and play by hand
+- Nothing is done by hand on the page: the fleet is steered through the planning chat · Alex · 11-25 · d76, 11-25
+  list
+- The planner is the only writer of the queues; the hive, pins, helpers, 🔁, the queue editor and the Roadmap's
+  suggestions are deleted for good · Alex · 11-18 · d3, d15
+- A planner defect is answered by a fix, or by `git revert` and a restart, never by handing a character back · Alex ·
+  11-18 · d15
+- All five are the planner's [`on`] · Alex · 11-19 · d24
+- The page's controls: 🧭 a character (off: its queue emptied and stopped, nobody writes it), the achievement knobs,
+  the fight floor, the market's purse, the two ↻ [`on`, `first`, `exclude`, `weight`, `risk`, `market`] · Alex ·
+  11-25 · d47, d49, d76
+- `docs/ideas/` is Alex's pictures, kept out of git · Alex · 11-30 · 11-30 list, task 057
+
+## The work
+- No rewrite from scratch; the solution may be reworked whole and functionality removed · Alex, the chat · 11-18 ·
+  d1, the goal
+- Alex is asked only what is his: what the game is played for, what is spent, what is deleted for good; questions to
+  him in one place (`docs/state.md`) · Alex · 11-20, 11-30 · d38, d39, the list
+- One topic a chat; a topic stays in its chat while it lasts · Alex · 11-27 · the list
+- Work goes on the branch `rework`, pushed to `origin/rework`; `main` is not moved until the rework is finished · Alex
+  · 11-20 · d38, d41
+- Alex restarts the service himself, after a task's report, and is told each time one is due; no alert is built for
+  a stopped service · Alex · 11-20 · d16, d28, d38, d42, d44, d48, the list
+- A task may run many processes side by side (the physical cores less four, under 40 GB, unnoticed by the service);
+  scratch in `D:\Temp` · Alex · 11-22, 11-30 · d55, the list
+- A read-only task may run in a parallel Claude Code session · Alex · 11-25 · d79
+- Simpler and more direct: the model's roads do not choose between fine variants · Alex, the chat · 11-24 · d65
+- No task is judged by the far end: a task is proven by its checks and, where days matter, a road of at most 14 days;
+  `npm run check -- planner` only when the invariants' own code is touched · the chat · 11-27 · d86
+- The outlook plays 21 days; nothing waits for it [`HORIZON_DAYS`] · Alex · 11-24 · d65
+- The reads of the game past the service's own: the board watch every two hours (public, no token, kept raw on disk),
+  the exchange's public poll; the service's daily leaders' read is off [`LEADERS`] · Alex · 11-21, 11-24 · d45, d59,
+  d65, d67
+- Of other players' tools only what the chat needs to analyse and decide is taken: the digest (`logs/digest/`, hourly)
+  · Alex · 11-30 · 11-30 list, task 058
+- A change of behaviour edits its area's `docs/arch/` file; what was measured or decided on a date goes in the task's
+  report only; a docs task changes no code to fit the docs · the chat · 11-30 · task 056
+- The planning chat keeps `docs/state.md`, `docs/decisions.md`, `docs/parked.md`, `docs/season-plan.md` and
+  `stage.json`; Claude Code adds a task's row to `docs/tasks.md` with its report · the chat · 11-30 · task 059

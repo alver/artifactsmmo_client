@@ -102,12 +102,12 @@
   at the stage's levels, its kill step at its own seconds; the cooking holder fishes, hunts nothing; under the fighters'
   burn the cook cooks the most healing raw and a worker's fight step goes with no food, over it with its share.
 - `check-digest` — the digest on fixtures: what it holds is in `docs/digest.md` ("The check").
-- `check-docs` — budgets: `CLAUDE.md` 150 lines and 12,000 characters, no `@` import; a rule file 40 lines and 4,000 (no
-  frontmatter counted); a `docs/arch/` file 30,000 characters. In them a backticked name with a file extension (.ts,
-  .tsx, .mts, .mjs, .json, .md, .css) is a file of the repo by path or tail, a symbol after it in a file of that name
-  (skipped: names with `<`, `*` or `{`, under `logs/`, `.ammo/`, `dist/`, `node_modules/`, outside the repo); a rule
-  file's `paths:` match and its last line names an existing reference; `docs/arch/README.md` lists every `docs/arch/`
-  file; `CLAUDE.md`'s map names only paths that exist.
+- `check-docs` — budgets: `CLAUDE.md` 150 lines and 12,000 characters, no `@` import; a rule file 40 lines and 4,000
+  (no frontmatter); a `docs/arch/` file 30,000. There a backticked name with an extension of `check-docs.mts EXT` is a
+  repo file by path or tail, a symbol after it in that file (skipped: names with `<`, `*` or `{`, under `logs/`,
+  `.ammo/`, `dist/`, `node_modules/`, outside the repo); `paths:` match, a rule file ends on a reference,
+  `docs/arch/README.md` lists every file, the map's paths exist; `docs/tasks.md` has a row ≤ 200 characters a report.
+  `docs/state.md`, `docs/decisions.md`, `docs/parked.md` over budget: a `NOTE` only.
 - `check-doll` — `jobgear.ts jobGear` wears the `altar_doll` in a gather set (mining) and a craft set (cooking).
 - `check-effects` — every combat effect `simulate()` models, on synthetic 1v1 fights with round numbers (no crits, no
   catalog): poison and who strikes first, antipoison, corrupted, sun shield, greed, enchanted mirror, void drain,

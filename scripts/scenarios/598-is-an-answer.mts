@@ -1,5 +1,6 @@
-// 598 "… not found on this map" at action time is a vanished target (task 008, settled point 8; decision 16 of
-// docs/rework.md), for every queue. Task 006 made it pause the queue; before 006 it was held for 60 s as an outage.
+// 598 "… not found on this map" at action time is a vanished target (task 008, settled point 8; decision 16, in
+// docs/archive/rework-2026-11-30.md), for every queue. Task 006 made it pause the queue; before 006 it was held for
+// 60 s as an outage.
 // Now: one 598 → the item runs once more and picks its tile again; a second 598 in a row on the same item skips
 // it. Never a pause, never "network trouble". (The outage path is covered by transient-faults and 486-after-500.)
 import { scenario } from "../harness/index.mts";

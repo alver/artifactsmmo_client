@@ -1,0 +1,80 @@
+# Tasks
+
+Claude Code's file: a row a task, added with the task's report (`check-docs`: a row for every report, a row ≤ 200
+characters). The date is the commit's; "restart" says whether the change needed the service restarted.
+
+| # | what it did | date | restart |
+|---|---|---|---|
+| 001 | Read-only code audit: `docs/audit/code-audit.md`, `docs/audit/domain-rules.md`; two runner defects confirmed (`buy` never buys, the helpers' ping-pong) | 2026-11-18 | no |
+| 002 | Offline harness: a fake game behind `fetch`, a virtual clock, runner scenarios in `npm run check`; `src/` unchanged | 2026-11-18 | no |
+| 003 | Runner fixes: `buy` buys, the gear swap's bank-tile sweep (the helpers' ping-pong) gone, a 486 held and retried | 2026-11-18 | yes |
+| 004 | The achievement map, `docs/design/achievement-map.md`: what each achievement needs, its gates, the order by points an hour | 2026-11-18 | no |
+| 005 | The planner's design, `docs/design/planner.md`: one pure `decide` a step, one `interrupt()`; the map checked against the leaderboard | 2026-11-18 | no |
+| 006 | Movement knows layers (`src/plan/route.ts`), free transitions walked, 598 an answer; the `train` item's node | 2026-11-18 | yes |
+| 007 | The planner's pure core, `src/plan/planner/*`, and `scripts/check-planner.mts` (first week, replay to the deadline); nothing imports it | 2026-11-18 | no |
+| 008 | The planner's runtime, `src/state/planner.ts`: steps, blocks, stalls, `interrupt()`, the `claim` item; Fifth on the planner | 2026-11-18 | yes |
+| 009 | The core's second round: gear by need, supply through the bank, alchemy, a level gate's price, roles, the forward model | 2026-11-19 | yes |
+| 010 | The live round: a potion priced at what making it costs, the brake per target, offerings that catch up | 2026-11-19 | yes |
+| 011 | The calibration round: what a fight drinks on the worn sets, filler before a road that does not fit, an objective is the fleet's work | 2026-11-19 | yes |
+| 012 | The prices round: fight XP and kill seconds against the log, a step's fixed cost, stock is free, a gated craft in a chain | 2026-11-19 | yes |
+| 013 | The fleet on events: who goes to a spawn, an event in the score, events in the forward model | 2026-11-20 | yes |
+| 014 | Consumables by need: potions and food made through the bank and taken by the step that planned them; one price | 2026-11-20 | yes |
+| 015 | The bank: a full bank answered, outdated gear recycled, an expansion under a cap; sap not sold from under recipes; branch `rework` | 2026-11-21 | yes |
+| 016 | The journal: `logs/journal/`, the raw log in hourly files, `logs/status.json`, a daily World snapshot, `npm run journal` | 2026-11-21 | yes |
+| 017 | Keys and tolls: conditional transitions with a fare budget, tasks coins on an objective's material, `spend` records, the market read | 2026-11-21 | yes |
+| 018 | The clean-up: the planner the only writer; the hive, pins, training loops, helpers, queue editor, old Roadmap and their state deleted | 2026-11-21 | yes |
+| 019 | The Roadmap as home; the outlook, a child process playing the live World 21 days; `npm run outlook` | 2026-11-21 | yes |
+| 020 | The forward run exact, then fast: a solve keyed on what it reads, a new reference line; an off character is not played | 2026-11-22 | yes |
+| 021 | The fight solve right, then fast: a fixpoint search; the wall at combat 23–26 was the model's stranding; `HORIZON_DAYS` 21 | 2026-11-22 | yes |
+| 022 | The strategy experiment, read-only: the leaders' play, the policies played to the deadline by the forward model; none built | 2026-11-22 | no |
+| 023 | Repairs: the model's stranding lifted, one verdict for a fight, an offering gives away no event, boss, coin-bought or rare material, a new atlas | 2026-11-23 | yes |
+| 024 | The leaders' base, read-only: the top 25 accounts read once into `docs/strategy/024/`; the safe-win rule found too strict | 2026-11-23 | no |
+| 025 | The fight round: a fight admitted at its rolled win rate (floor 0.75), a loss priced, the rune bought (≤ 50,000), the leaders read daily | 2026-11-23 | yes |
+| 026 | The board watch: a script and a Windows scheduled task read the ladder and the first 50 accounts every two hours into `logs/board/` | 2026-11-24 | no |
+| 026b | The board read whole, read-only: `docs/strategy/board/whole-1.md`, what the fast fleets do that ours can copy | 2026-11-26 | no |
+| 027 | Roles: First and Fifth fighters, Second a worker to weaponcrafting 30, Third and Fourth workers; `decide` respects the role | 2026-11-24 | yes |
+| 027b | Roles finished: a fighter with a gear craft forges by need, one with no admitted fight works by today's rule; the board's reader | 2026-11-24 | yes |
+| 027c | Gathering tools: a tool is needed when it pays for itself over its lane's whole known work, one copy a lane holder | 2026-11-24 | yes |
+| 027d | Tasks and coins: a fighter holds a monsters task, a long draw is cancelled, coins earned on purpose for a needed piece | 2026-11-24 | yes |
+| 027e | Level first: the fighter's order (first, forging, a road's kill, the XP pick, today's rule at a wall); workers serve the fighters' road | 2026-11-25 | yes |
+| 027f | Fourth's loop: the train item no longer banks and re-withdraws its own gear; a level step's stall counts over restarts | 2026-11-25 | yes |
+| 027g | The fighter's seconds: a need's kill goes to a worker where one is admitted; a fight eats the bank's food; no fishing for food alone | 2026-11-25 | yes |
+| 028 | One page: Roadmap, Fleet and Character in one page (hero cards, the plan in levels); every manual action and its code deleted | 2026-11-25 | yes |
+| 029 | The fleet levels the crafts: a gear craft's next level is a parent of supply, the train step crafts from the bank; cooking to Fourth | 2026-11-26 | yes |
+| 030 | Weapons before potions: `GEAR_FIRST`, gear work first in a worker's tier (1), consumables and tools after; the outlook killed at 90 min | 2026-11-26 | yes |
+| 031 | No potions, a kitchen: `POTIONS` off, no potion is a need; `KITCHEN` built (Third cooks and fishes), committed off | 2026-11-26 | yes |
+| 031b | The kitchen is on: `KITCHEN = true` | 2026-11-27 | yes |
+| 032 | The market: a need's shortfall may be bought on the Grand Exchange at a fair ask, under per-purchase and daily gold caps | 2026-11-27 | yes |
+| 032b | A boss is a source of its drops, the market the other: the slime shield a need, its king slimeballs bought | 2026-11-27 | yes |
+| 032c | What the fleet cannot make is bought: a wearable on sale with no chain in reach is a candidate (the perfect bows) | 2026-11-27 | yes |
+| 033 | A fighter fights for XP: `TRAIN_HUNT` off, a training's kill is a worker's; no fighter's coin task at 0 XP | 2026-11-27 | yes |
+| 033b | A fighter takes no training's kill: a `train:` leaf is out of the fighter's rule (3) | 2026-11-27 | yes |
+| 034 | The board, seen: `npm run board:view`, a dataset from the raw reads and a page in `logs/board/view/`; committed with 035 | 2026-11-27 | no |
+| 035 | A fighter never takes a fight that gives it no XP: the guard `decide.ts noXp`; commits 034's files | 2026-11-27 | yes |
+| 036 | The engine follows the stage: `stage.json` narrows crafts, pieces, achievements and lanes; the Stage card; re-read on change | 2026-11-27 | yes |
+| 037 | A stage's listed piece is made when it pays for itself (`G ≤ H0 − H1`); a craft's 5 s found right, its walks the gap | 2026-11-27 | yes |
+| 038 | The fighters fight fed: food is their first need, the kitchen asks a worker for raw, a fight step priced with its food's rest | 2026-11-28 | yes |
+| 039 | A boss fought by two or three: the party's simulator, solver and verdict, the bosses' table; no step, nothing decides with it | 2026-11-28 | no |
+| 039b | Second a fighter; a fighter holding a gear craft trains it in whole batches from the bank; a party's listed pieces are needs | 2026-11-28 | yes |
+| 039c | The party's step: the smallest passing party, food shares, a key a member, the leader fights with `participants`, a `party` record | 2026-11-28 | yes |
+| 040 | Gold, read-only: income and spending a day, the ways to earn ranked, the bank slot by slot, the plan's bill | 2026-11-28 | no |
+| 041 | Gold in: `stage.json`'s `sell` list replaces the sell floors, gems cut (`cut`) and sold, the tidy below 40 free slots | 2026-11-28 | yes |
+| 042 | The party's kit, in part: runes and potions in the party fight and its solver, the bosses' table; the kit's score, the boss, alchemy left | 2026-11-28 | yes |
+| 043 | Second a worker again (weaponcrafting, woodcutting); alchemy a lane when the stage names it, brewed in bulk to its number | 2026-11-28 | yes |
+| 044 | Every set wears the largest bag: a satchel for each, backpacks for the workers; the perfect pearl bought; artifacts by the step (wisdom pick left) | 2026-11-28 | yes |
+| 045 | The party's fight potions kept from fights alone (`potions`); an open offering retried that day; a craft's walks priced a bagful (teleport potions left) | 2026-11-28 | yes |
+| 046 | Tools first: the tool that saves most after its cost, a worker rule of its own, gold tools made from the bank; `COIN_FLOOR` 50 → 5 | 2026-11-28 | yes |
+| 047 | A restart is not a stall: the stall clock restarts at a re-attach, the bound counts the longest call; craft stall blocks dropped at boot | 2026-11-28 | yes |
+| 047b | A craft's, recycle's, training batch's and sale's units counted at the call's echo; the offering retry's hour per category | 2026-11-28 | yes |
+| 048 | The demon's hour taken while a listed piece lacks its drop (fighters at 0 XP too); one hunter a drop; the cook runs ahead; workers eat over the burn | 2026-11-29 | yes |
+| 049 | A hard-to-get material bought from an event merchant when its gold comes faster than the hunt; a banked piece before the cook; `noCookAhead` | 2026-11-29 | yes |
+| 050 | A craft's batch fits its products (the cheese loop); a blocked food passed over; hours to buy without the merchant's wait; the ask skips `noCookAhead` | 2026-11-29 | yes |
+| 051 | The road past 44: the fighters' table at 43–48 in four wardrobes, the bills, the answer (axe, then shield, jean); the simulator's barrier turn fixed | 2026-11-30 | yes |
+| 052 | The brake looks at the floor; gold and gems bags opened at once; the tidy's margin by the fighters; a road's food honours noCookAhead; the atlas regenerated | 2026-11-30 | yes |
+| 053 | The wall ahead: a road that ends below its gate asks now for the set that opens the next XP source, wall after wall; at its wall a fighter takes its piece's drops | 2026-11-30 | yes |
+| 054 | The shield first: a wall's set by the hours it saves (the Dreadful Shield asked); the gating craft ranks as the piece (rule gate) | 2026-11-30 | yes |
+| 055 | The fighters fed first: under the 3 h burn a worker's food step goes before gate and tool; a piece the bank feeds is made right after the cook | 2026-11-30 | yes |
+| 056 | CLAUDE.md cut to the rules and the map; .claude/rules/ by area; the reference in docs/arch/; check-docs holds the budgets | 2026-11-30 | no |
+| 057 | Small repairs: a failed bank read keeps the bank; an altar 598 is any item's; the page's fighter order is rank's; stale comments; docs/ideas/ ignored | 2026-11-30 | yes |
+| 058 | The digest: a day of the journal in one small file and days.md under logs/digest/, written hourly by a scheduled task | 2026-11-30 | no |
+| 059 | The planning notes: `docs/rework.md` archived; `docs/state.md`, `decisions.md`, `parked.md` and this file; `check-docs` holds a row a report | 2026-11-30 | no |

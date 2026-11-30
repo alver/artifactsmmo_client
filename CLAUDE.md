@@ -33,8 +33,8 @@
   under `logs/` or `.ammo/`. A report says whether its change needs a restart.
 - No request to the game unless the task allows it (its public documentation may be read). A smoke test is the
   `verify` skill's: a spare port, throwaway storage, the zero-call mock.
-- The planning chat's files are read, not edited: `tasks/*.md` (the reports are yours), `docs/rework.md`,
-  `docs/season-plan.md`, `stage.json`.
+- The planning chat's files are read, not edited: `tasks/*.md` (the reports are yours), `docs/state.md`,
+  `docs/decisions.md`, `docs/parked.md`, `docs/season-plan.md`, `stage.json`. `docs/tasks.md` is yours.
 - Commits are staged by path and pushed to `origin/rework`, never `main`.
 - No new dependency. Everything is written in English.
 
@@ -108,7 +108,8 @@ Rule files are in `.claude/rules/` and load with a file of their area; the refer
 - A change of behaviour edits its area's file under `docs/arch/`: the old statement is replaced by what the code does
   now, never a "task NNN: …" line beside it.
 - What was measured, tried or decided on a date goes in the task's report only.
+- A task adds its row to `docs/tasks.md` with its report: number · what it did · date · restart.
 - A rule file gets a line only for a must or a never that a change in its area can break.
 - This file changes when a command, a rule above or the map changes, and for nothing else.
 - `npm run check -- check-docs` holds the budgets: this file ≤ 150 lines and 12,000 characters, a rule file ≤ 40
-  lines and 4,000, a reference file ≤ 30,000.
+  lines and 4,000, a reference file ≤ 30,000, a row of `docs/tasks.md` ≤ 200 characters and one for every report.

@@ -226,7 +226,8 @@
   `turn-in`, `prepare`), a `train` of combat or a gathering skill or with `for`, and the 🔁 flag.
 
 ## Gone, not to come back
-- Decision 15 of `docs/rework.md` and the clean-ups after it (task 018, task 028) removed, for good:
+- Decision 15 (`docs/decisions.md`; its text in `docs/archive/rework-2026-11-30.md`) and the clean-ups after it
+  (task 018, task 028) removed, for good:
 - The old planner and campaign layer (goal compiler, task and train-craft phase machines, acquisition resolver):
   `src/plan/acquire.ts` keeps only `npcForSell`.
 - The hive (pipelined crafts across characters); the craft item's `wait` is its leftover.
