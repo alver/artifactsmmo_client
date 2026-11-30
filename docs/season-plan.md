@@ -137,6 +137,24 @@ The stage lines below name the monsters fought alone; **the party (tasks 039–0
 - **Weapon**: obsidian_battleaxe 30 holds to 47; then level 40 — bloodblade, mithril_sword.
 - **The set**: the level-30 set with single pieces of 35–40 — jester_hat 35, dreadful_shield 35, enchanter_pants 35,
   mithril_platelegs 40, cultist_cloak 40, mithril_ring 40.
+- **Checked 11-30, on Alex's question whether others wear mithril rings** (the reads to 11-30 08:00, 265 characters of
+  53 accounts; an interval: the same tile at two reads running, combat XP gained). **mithril_ring is the top's ring**:
+  11 of 16 characters at 48–50 (uaprsf, Fox___, Wudagem; ten wear two), 2 of 37 at 44–47 (LewisHeidrick/LH_Fighter,
+  Wudagem/Boris), 2 of 54 at 40–43. **The wolfrider at 44–48 is farmed in an earth set, not in mithril**: 30 intervals
+  of 12 characters, 8 accounts (brinko's five, Eloimaya/Daze, Trobyss, Turbofish/Orchid, hunter2/Viconia) wear
+  obsidian_battleaxe 24 · dreadful_shield 27 · jester_hat 23 (lich_crown 5) · stormforged_armor (level 25) 23 ·
+  ancient_jean 19, gold_platelegs 10 · gold_boots 26 · of 60 ring slots royal_skeleton_ring 35, topaz_ring 19,
+  mithril_ring 6 · greater_topaz_amulet 17, topaz_amulet (level 25) 10 · healing_rune 30 · a potion in none. Best
+  10,193 an hour at 45 (brinko/Capablanca), 9,282 at 47 (Eloimaya/Daze); the median 2,800. LH_Fighter, the one
+  character in the axe and two mithril rings on a level-30 base, went 44 → 45 in 3.5 days and stood at the wolfrider
+  once (2,600 an hour): no reference for the model's 8k with the rings. Board-wide stormforged_armor and topaz_amulet
+  are on 67 characters each (first worn at a median 40 and 39), the axe on 83 (40); **ours wear none of the three**,
+  and task 051's wardrobes left the level-25 pieces out (W3 took 31–40). Both ask jasper crystals (2 a piece, 8 tasks
+  coins each; a buy order at 5,000 gold stands on the exchange). `stage.json` lists the set for stages 3 and 4 since
+  09:19 UTC; **mithril rings are not bought (Alex, 11-30: the board has already worked out what they are worth; here the
+  fleet follows the mass)**. **The engine did not ask for the axe** (the card of
+  09:20: "not asked by the road"; asked: royal_skeleton_ring, jester_hat, ancient_jean) — `gear.ts` solves flips at
+  most two levels above the character, so the wall at 45 is seen only from 45: task 053.
 - **This is the crafts' stage: 30 → 35–40.** Medians at top combat 41–45 (17 accounts): 32 / 36 / 35; at 46–50 (8
   accounts): 38 / 41 / 39. **How** (S4): the 47 characters that gained 30,000 craft XP in 24 h made a median 5,020 XP
   an hour while training (ours 1,909–2,112) — in batches from the bank, the others bringing the materials, gold bars

@@ -1,5 +1,5 @@
 {
-  "about": "The season plan's stages as data (docs/season-plan.md). Edited by the planning chat; the service reads it at boot and whenever it changes (task 036). A stage is current until every fighter has reached `fighters`; the last stage stays. A field left out of a stage narrows nothing. crafts / gathering: the level a skill is trained to in this stage, not past it. pieces: the only wearables the fighters' gear work may ask for (made or bought). achievements: the only achievements chased as objectives; any other still completes when it happens. The professional_ and master_ gathering achievements are listed in every stage on purpose: they are the far gates of the workers' lanes, so a lane's tool (steel axe, steel pickaxe, steel fishing rod) still pays over its road (036's report, D.4). grand_master (combat 50) is listed in every stage for the same reason: it is the fighters' far gate, without it a fighter has no road for a listed piece to pay over and a training has no points (037's report, decision 1). The lich's pieces (greater_dreadful_staff, conjurer_cloak, flying_boots, obsidian_helmet) and lich_please / life_lover are listed in stages 1 and 2 since 039's table: only a trio takes the lich, in these level-30 pieces, from Second at combat 30; the party's step and its needs come with 039b. emerald_ring stood on that list until 11-29 and is taken off (Alex): of the board's 260 characters none wears it and one account did over the week, while a ring takes 4 obsidian bars; the two rings First already wears stay worn. Stage 3 carries stage 2's pieces and achievements since 11-30 (Alex) as a stopgap: with no lists it narrowed nothing, and in the night of 11-29/30 the fighters hunted cursed wood and goblin guard feet for level 35-40 pieces (Jester Hat, Malefic Ring, Ancient Jean) instead of XP, Fifth for 6 of 8.6 hours; stage 3's own list of level 35-40 pieces is still to be written by the planning chat.",
+  "about": "The season plan's stages as data (docs/season-plan.md). Edited by the planning chat; the service reads it at boot and whenever it changes (task 036). A stage is current until every fighter has reached `fighters`; the last stage stays. A field left out of a stage narrows nothing. crafts / gathering: the level a skill is trained to in this stage, not past it. pieces: the only wearables the fighters' gear work may ask for (made or bought). achievements: the only achievements chased as objectives; any other still completes when it happens. The professional_ and master_ gathering achievements are listed in every stage on purpose: they are the far gates of the workers' lanes, so a lane's tool (steel axe, steel pickaxe, steel fishing rod) still pays over its road (036's report, D.4). grand_master (combat 50) is listed in every stage for the same reason: it is the fighters' far gate, without it a fighter has no road for a listed piece to pay over and a training has no points (037's report, decision 1). The lich's pieces (greater_dreadful_staff, conjurer_cloak, flying_boots, obsidian_helmet) and lich_please / life_lover are listed in stages 1 and 2 since 039's table: only a trio takes the lich, in these level-30 pieces, from Second at combat 30; the party's step and its needs come with 039b. emerald_ring stood on that list until 11-29 and is taken off (Alex): of the board's 260 characters none wears it and one account did over the week, while a ring takes 4 obsidian bars; the two rings First already wears stay worn. Stage 3 carries stage 2's pieces and achievements since 11-30 (Alex) as a stopgap: with no lists it narrowed nothing, and in the night of 11-29/30 the fighters hunted cursed wood and goblin guard feet for level 35-40 pieces (Jester Hat, Malefic Ring, Ancient Jean) instead of XP, Fifth for 6 of 8.6 hours. Stages 3 and 4 carry the board's wolfrider set since 11-30 09:30 UTC (the planning chat, on Alex's question whether others wear mithril rings; docs/season-plan.md, stage 3): of the board's 30 two-hour intervals at the Goblin Wolfrider at 44-48 (12 characters, 8 accounts) 24 wear obsidian_battleaxe, 27 dreadful_shield, 23 jester_hat, 23 stormforged_armor, 19 ancient_jean (10 gold_platelegs), 26 gold_boots, 27 a topaz amulet, the rings royal_skeleton_ring and topaz_ring; mithril rings in 3. mithril_ring is left off on purpose (the top three accounts' ring at 48-50, 2 of 37 characters at 44-47; 20,000 each on the exchange; Alex, 11-30: not bought, the fleet follows what the mass of the board wears), topaz_ring too (4 obsidian bars and 2 magical cures each: later). Stage 4 has the same lists so that it narrows as stage 3 does.",
   "aboutGold": "Task 041 (report 040, Alex 11-28). sell: a code the merchants' standing order sells down to the count kept in the bank, to the merchant that buys it; nothing off this list is sold. Sap is not on it on purpose (Alex: little to earn, it stays). Diamonds, small pearls (the perfect pearl), strange ore and wolf ears are kept. The 8 gems of a kind cover the stage's pieces (5 emeralds, 2 sapphires) and the gold tools. cut: products of one material the mining holder makes from the bank's stock (24 stones a gem). Until task 041 is in, the service ignores both.",
   "sell": {
     "ruby": 8, "sapphire": 8, "emerald": 8, "topaz": 8,
@@ -57,7 +57,9 @@
       "pieces": [
         "slime_shield", "death_knight_sword", "royal_skeleton_pants", "gold_platelegs", "royal_skeleton_armor",
         "gold_helm", "gold_shield", "conjurer_skirt", "greater_dreadful_amulet",
-        "greater_dreadful_staff", "conjurer_cloak", "flying_boots", "obsidian_helmet"
+        "greater_dreadful_staff", "conjurer_cloak", "flying_boots", "obsidian_helmet",
+        "obsidian_battleaxe", "stormforged_armor", "topaz_amulet", "gold_boots", "royal_skeleton_ring",
+        "dreadful_shield", "jester_hat", "ancient_jean"
       ],
       "achievements": [
         "ecologist", "the_reaper", "expert_lumberjack", "cabinet_maker", "expert_fisherman",
@@ -70,7 +72,20 @@
       "name": "4: fighters to 50, the cap",
       "fighters": 50,
       "crafts": { "weaponcrafting": 38, "gearcrafting": 41, "jewelrycrafting": 39 },
-      "gathering": { "fishing": 50, "mining": 50, "woodcutting": 50, "alchemy": 50 }
+      "gathering": { "fishing": 50, "mining": 50, "woodcutting": 50, "alchemy": 50 },
+      "pieces": [
+        "slime_shield", "death_knight_sword", "royal_skeleton_pants", "gold_platelegs", "royal_skeleton_armor",
+        "gold_helm", "gold_shield", "conjurer_skirt", "greater_dreadful_amulet",
+        "greater_dreadful_staff", "conjurer_cloak", "flying_boots", "obsidian_helmet",
+        "obsidian_battleaxe", "stormforged_armor", "topaz_amulet", "gold_boots", "royal_skeleton_ring",
+        "dreadful_shield", "jester_hat", "ancient_jean"
+      ],
+      "achievements": [
+        "ecologist", "the_reaper", "expert_lumberjack", "cabinet_maker", "expert_fisherman",
+        "cultist_purifier", "diamond_in_the_sky",
+        "professional_fisherman", "professional_lumberjack", "professional_miner",
+        "master_fisherman", "master_lumberjack", "master_miner", "grand_master"
+      ]
     },
     {
       "name": "5: every skill to the cap, then the walk",
