@@ -27,10 +27,8 @@ scratch service (the journal copied read-only for the merchants), now `scripts/f
   holder's covered batch, else the training's leaves (any worker), else its own train step; the why: "worker, gearcrafting 31 → 35
   for the Ancient Jean: the wall at 45: the Goblin Guard (Fifth); the Jester Hat: …; the Dreadful Shield: the Goblin Wolfrider from
   42 (First): …". **Gearcrafting 35 by the forward model: 12-02 10:40 → 12-01 07:38 UTC** (36: 12-03 13:26 → 12-02 05:07).
-- **C, a reading**: no worker wears a listed piece — the Gold Platelegs is on First (a reset already handed it over) — and nothing asks
-  one: none is made. Not built (no live case).
-- **Steps** (`proof-before.txt`, `proof-after.txt`; the fighters' unchanged now and the road's first three; seen too in the zero-call
-  service's raw log):
+- **C, a reading**: no worker wears a listed piece (the Gold Platelegs is on First already) and nothing asks one: none made, not built.
+- **Steps** (`proof-*.txt`; the fighters' unchanged, now and the road's first three; also in the zero-call service's raw log):
 
 | who | before (now; road 2, 3) | after |
 |---|---|---|
@@ -49,9 +47,8 @@ scratch service (the journal copied read-only for the merchants), now `scripts/f
 2. **The day's 50,000 binds**: 136 of 160 obsidian fit; the cloak's 24 wait for the next visit (56,000 takes all).
 3. **The forward model** (no merchants: the shields' obsidian hunted) has Fifth at 47 and 48 a day sooner, First at 50 18 h later
    (12-06 08:53 against 12-05 15:02); the 6-day roads are `gc-before.txt` and `gc-after.txt`.
-4. **C** is not built: a worker wearing an asked piece would still see a new one made.
-5. `logs/port-5199/` in the repo is run `hie1` of 11:31 UTC (commit `ac8b3fd`, Fifth only, actions refused) — before this session's
-   first service; not mine, left as it is.
+4. **C** is not built: a worker wearing an asked piece would still see a new one made. 5. `logs/port-5199/` in the repo is run
+   `hie1` of 11:31 UTC (commit `ac8b3fd`, Fifth only) — before this session's first service; not mine, left as it is.
 
 ## How Alex verifies
 - `npm run check -- check-shield` (6 cases; 1–5 fail on `de0767e`: `D:\Temp\ammo-054\shield-red.txt`), `-- check-wall`.
@@ -61,5 +58,4 @@ scratch service (the journal copied read-only for the merchants), now `scripts/f
   Gemstone Merchant buys about 136 obsidian.
 
 ## Files
-`src/plan/planner/{gear,decide,supply,needs,types}.ts`; `scripts/check-shield.mts` (new), `check-{alchemy,demon,merchant,wall}.mts`;
-`scripts/fixtures/world-2026-11-30-1135.json`, `alchemy-none-054.json` (new); `CLAUDE.md`; the task; this report.
+`src/plan/planner/{gear,decide,supply,needs,types}.ts`; `scripts/check-shield.mts` (new), `check-{alchemy,demon,merchant,wall}.mts`; `scripts/fixtures/world-2026-11-30-1135.json`, `alchemy-none-054.json` (new); `CLAUDE.md`; the task; this report.
