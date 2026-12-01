@@ -17,6 +17,10 @@
 - An open objective that kills its monster (kills, or a drop of it) or gathers a drop of its node.
 - What an open parent's bill (the objective parents, the gear pieces) is short of of an event-only material from this
   content (`materialNeeds`).
+- What a training under the stage's number (`train.ts trainParents`, a lane the stage names) is short of of an
+  event-only material from this content: its picker takes a recipe with the event's drop while the spawn is up (the Gold
+  Sword's Demon Horn at the Portal), for the runs its level still takes; the line names the training
+  ("for weaponcrafting 31 → 32 (Gold Sword ×11)"). A lane at its number asks nothing.
 - Every material a listed piece (`stage.json` `pieces`) is short of that the content drops, event-only or not: the
   shortfall in actions of its static source, turned into actions at this content (`targets.ts perUnit`); the line
   names every piece it is for.
@@ -25,7 +29,7 @@
   everybody that can ever be a member, is handled, has no layer or group gate, and its other event objectives fit at
   their own events.
 - A material's item fits when its parent fits the deadline with the calendar in its hours, or the parent is a listed
-  piece (the stage's call).
+  piece or a training (the stage's call).
 - One action serves every demand at once, so the demand in actions is the largest of the items that fit; its score is
   their best points per hour.
 - Nothing needed, or nothing that fits: no member, and the line says why ("nobody needs it: …", "does not fit: …").
@@ -43,6 +47,8 @@
 - `eventMembers(event, world, busy, demand, trips)`: every owned character that is on and not busy — in a group or a
   party, on another spawn's trip, after 22:00 UTC with its offering interrupt in its queue (`eventorders.ts busyOf`).
 - One whose trip to this spawn was removed is not sent to it again (`done:<key>`).
+- A fighter is no member where every item that fits is a training's alone ("a fighter: the demand is a training's"):
+  a training's drops are the workers' work; with an objective or a listed piece beside it the fighters go as below.
 - A member meets the gate (an admitted win on its pool, a boss being nobody's; the node's skill level) and reaches the
   tile by a free route with `EVENT_MIN_SEC` 15 min of the spawn left after the walk (to a bank, then the tile) and the
   reset's bank moves (`STEP_BANK_SEC`).

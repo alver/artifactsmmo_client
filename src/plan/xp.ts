@@ -42,13 +42,19 @@ function unitActions(code: string, depth = 0): number {
   if (depth === 0) unitMemo.set(code, best);
   return best;
 }
+/** Task 066 (B): an ingredient is rare by its actions a unit, but one that is itself crafted only when one of its own
+ *  ingredients is rare — a skeleton piece or a Dreadful Amulet is many common actions; a gem stays rare by its stone. */
+const rare = (code: string, depth = 0): boolean => {
+  const r = item(code)?.craft;
+  return unitActions(code) > RARE_ACTIONS && !(r && depth < 3 && !r.items.some((g) => rare(g.code, depth + 1)));
+};
 /** Whether automation may recycle `code`: recyclable AND made of common stuff
  *  only. Recycling hands back random units, so a rare ingredient (a gem, a
  *  task-reward crystal) is mostly lost — such products are banked for a manual
  *  decision instead. */
 export const autoRecyclable = (code: string): boolean => {
   const it = item(code);
-  return !!it?.recyclable && !!it.craft && it.craft.items.every((g) => unitActions(g.code) <= RARE_ACTIONS);
+  return !!it?.recyclable && !!it.craft && it.craft.items.every((g) => !rare(g.code));
 };
 
 /** Gather cooldown, seconds, before tool bonuses. */

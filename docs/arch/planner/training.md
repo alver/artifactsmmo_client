@@ -24,10 +24,13 @@
 - It names the recipe for the parent and the train step (`Work.train.code`), which the train item's loop crafts
   (`queue.ts loopPick`).
 - Its candidates: the lane's recipes at or below the holder's level that give XP and that the loop recycles
-  (`xp.ts autoRecyclable`); alchemy's products are banked instead.
+  (`xp.ts autoRecyclable`: no rare ingredient — a crafted one is rare only when one of its own is, so the Royal
+  Skeleton set and the Greater Dreadful Amulet train); alchemy's products are banked instead.
 - It takes no recipe it cannot make now: a direct material that is an event's drop (its source gated on an event, the
   Gold Sword's Demon Horn) is to be had only while that event is up or the bank covers the batch's need of it; else the
   recipe is no candidate and the picker takes the next. None left: no parent, no train step, no block.
+- While the spawn is up, what such a recipe is short of of the drop is the event's demand, the workers its members
+  (`docs/arch/planner/events.md`); after the visit the bank covers a batch and the holder's step is rule `train`.
 - Its rate: the level's XP over its hours — the bill (`supply.ts billOf` priced by `train.ts supplierSec`) and the runs
   (`CRAFT_SEC` the craft and as much the recycle; the craft alone for a banked product).
 - `supplierSec`: a field action at the seconds of whoever supplies it under this task — a kill at the quickest worker

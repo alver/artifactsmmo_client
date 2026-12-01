@@ -71,7 +71,10 @@
   `item`, `units`, `price`, `ref`, `order`).
 - A purchase leaves the kept order with what the counter read less what was bought (`state/market.ts soldFrom`): the
   next decision does not take those units again before the next read (task 032c).
-- `scripts/market-list.mts` prints a World snapshot's shopping list (every character's market verdicts), read-only.
+- `scripts/market-list.mts [--world <file>] [--market <file>] [--orders <file>] [--refs <file>] [--json]` prints the
+  shopping list, read-only: `rank()`'s market verdicts of every character that is on, by code, the largest gain first,
+  then what passes and what fails only the purse against the day's purse, on the newest `logs/world/` and
+  `logs/market/`.
 
 ## The market beside a source
 - With a source of ours, rule 2 compares the purchase's gold with the chain's hours, and the cheaper way is taken.

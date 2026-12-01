@@ -5,7 +5,8 @@
 //      trout into Cooked Trout (a stack the bank holds), no withdrawal, no reset; with a slot free it banks them instead;
 //   2. D1: no demon up, weaponcrafting's picker takes no Gold Sword (its Demon Horn is an event's drop); with the batch's horns
 //      banked the Gold Sword is a candidate again;
-//   3. D2: no snakeskin banked, Third plans no gearcrafting train step and Fourth's next step brings the hides (mat:snakeskin);
+//   3. D2: no snakeskin (nor skeleton piece) banked, Third plans no gearcrafting train step and Fourth's next step brings the
+//      hides (mat:snakeskin);
 //      with the 39 banked the train step is back;
 //   4. D3: a piece in a bag (the bank had no slot for it: Gold Boots) is not made a second time;
 //   5. E: a marked code with no buyer and no recipe (raw chicken) is deleted — a step of the tidy's rank, every banked copy;
@@ -66,7 +67,8 @@ const show = (s?: Step): string => (s ? `${s.key} (${s.as}) — ${s.why.slice(0,
 
 // ── 3. D2: a training that waits for the fleet's material plans no train step ──
 {
-  const w = W({ bank: { snakeskin: 0 } });
+  // task 066: the banked skeleton pieces out too — else the Royal Skeleton Armor (a run of them banked) is the pick
+  const w = W({ bank: { snakeskin: 0, skeleton_armor: 0, skeleton_pants: 0, skeleton_helmet: 0 } });
   const plan = trainPlan("gearcrafting", ch(w, "Third"), w);
   const third = rank("Third", w).step, fourth = rank("Fourth", w).step;
   const back = trainPlan("gearcrafting", ch(W(), "Third"), W());

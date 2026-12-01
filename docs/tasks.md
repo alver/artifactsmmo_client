@@ -84,3 +84,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | 063 | A full bank stops no step (batch beside refused pieces, a bagful crafted in place, `noslot` taken once); trainings that can be made; the mark deletes; the cap on the page | 2026-12-01 | yes |
 | 064 | The crafts' roads (read-only): each gear craft 31→40 recipe by recipe and source, the board's crafters, events and offerings; three engine changes proposed | 2026-12-01 | no |
 | 065 | Bought where gold is faster (rule 2 at the fleet's income); a worker's piece a fighter's road asks is that fighter's; holds, rules, tools in journal and digest; repairs | 2026-12-01 | yes |
+| 066 | A training's event drop is the spawn's demand (workers go, no fighter); a crafted ingredient rare only by its own: the Royal Skeleton set and Greater Dreadful Amulet train | 2026-12-01 | yes |

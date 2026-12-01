@@ -10,7 +10,7 @@
 //      reset item; Third's fishing reset (the executor's own solve, which keeps a prospecting armor) strips the armor;
 //   4. after those resets the two banked pieces stay First's (out of the workers' and Fifth's pools): nothing is made for First,
 //      Second's next kill set and Third's fishing reset do not take them back, First's set wears them when its fight takes them
-//      (at 46, its next step wears the Gold Boots; at 44 its XP pick's set takes neither);
+//      (at 46, its fight set wears the Gold Boots — since 066 its free step there is a craft; at 44 its XP pick's set takes neither);
 //   5. a copy Fifth wears is never taken: with Second's pair gone, First's Gold Boots are made;
 //   6. on the live World (two armors banked, Third wearing one) with Fifth's running step booking a banked one: no armor made.
 // On 0a2d060 there is no handover: First's Gold Boots and two armors are made, and nothing strips a worker's piece.
@@ -21,6 +21,7 @@ import { loadCatalog } from "../src/catalog";
 import { loadAtlas } from "../src/catalog/atlas";
 import { DEFAULTS } from "../src/plan/planner/config";
 import { rank } from "../src/plan/planner/decide";
+import { fightRec } from "../src/plan/planner/reach";
 import { itemsOf } from "../src/plan/planner/compile";
 import { wear } from "../src/plan/planner/forward";
 import * as gear from "../src/plan/planner/gear";
@@ -85,11 +86,15 @@ const s2 = rank("Second", w1).step, s3 = rank("Third", w1).step;
   // First at its wall's level: its next set takes its banked Gold Boots (the wall's other pieces are not made yet)
   const at46 = handed({ ...wb, characters: wb.characters.map((c) => (c.name === "First" ? { ...c, level: 46, max_hp: c.max_hp + 10 } : c)) });
   const f46 = rank("First", at46).step;
+  // task 066: at its wall First has no admitted fight and its free step is the gearcrafting training's (the Royal Skeleton
+  // Armor's gold bars: a craft, no set) — its fight set is read from the solve its kill steps wear (the flying snake's, the
+  // Snakeskin Legs Armor's hides it hunted before 066)
+  const set46 = fightRec(at46.characters.find((c) => c.name === "First")!, at46, "flying_snake")?.slots ?? ({} as Record<string, string>);
   const ok = [BOOTS, ARMOR].every((c) => h4.some((h) => h.code === c && h.to === "First" && !h.from)) && !gear.gearPieces(w4).get(BOOTS)?.copies.get("First")
     && !gear.gearPieces(w4).get(ARMOR)?.copies.get("First") // Fifth's is the one Third's running step makes
-    && !Object.values(n2.wear ?? {}).includes(BOOTS) && fish.body_armor !== ARMOR && Object.values(f46.wear ?? {}).includes(BOOTS);
+    && !Object.values(n2.wear ?? {}).includes(BOOTS) && fish.body_armor !== ARMOR && Object.values(set46).includes(BOOTS);
   cases.push(["4. banked by those resets, they stay First's: nothing made for First, no worker takes them back, First's set wears them", ok,
-    `bank: ${w4.bank.filter((x) => x.code === BOOTS || x.code === ARMOR).map((x) => `${x.code} ${x.quantity}`).join(", ")}; hand ${JSON.stringify(h4.filter((h) => h.code === BOOTS || h.code === ARMOR))}; gold boots: ${copies(w4, BOOTS)}; armor: ${copies(w4, ARMOR)} · Second ${n2.key} boots ${n2.wear?.boots ?? "none"} · Third ${n3.key} off ${JSON.stringify(n3.off)}, its fishing reset's body armor ${fish.body_armor || "none"} · First at 44: ${rank("First", w4).step.key} wears boots ${rank("First", w4).step.wear?.boots}, body ${rank("First", w4).step.wear?.body_armor}; at 46: ${f46.key} [${f46.reason?.rule}] wears boots ${f46.wear?.boots}, body ${f46.wear?.body_armor}`]);
+    `bank: ${w4.bank.filter((x) => x.code === BOOTS || x.code === ARMOR).map((x) => `${x.code} ${x.quantity}`).join(", ")}; hand ${JSON.stringify(h4.filter((h) => h.code === BOOTS || h.code === ARMOR))}; gold boots: ${copies(w4, BOOTS)}; armor: ${copies(w4, ARMOR)} · Second ${n2.key} boots ${n2.wear?.boots ?? "none"} · Third ${n3.key} off ${JSON.stringify(n3.off)}, its fishing reset's body armor ${fish.body_armor || "none"} · First at 44: ${rank("First", w4).step.key} wears boots ${rank("First", w4).step.wear?.boots}, body ${rank("First", w4).step.wear?.body_armor}; at 46: ${f46.key} [${f46.reason?.rule}], its fight set at the flying snake boots ${set46.boots}, body ${set46.body_armor}`]);
 }
 // ── 5. a fighter's copy is never taken ──
 {

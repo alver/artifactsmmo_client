@@ -1,13 +1,14 @@
 // Task 065 (A): the exchange buys where gold is faster — rule 2 prices a purchase's gold at the fleet's measured income
 // (World.merchants, state/income.ts) and buys when those hours with the trip are no more than the own chain's (MARKET_PAYS 1).
 // On the live World of 12-01 12:52 UTC (scripts/fixtures/world-2026-12-01-1252.json, its config under this tree's DEFAULTS;
-// income 2,207 gold an hour) with a made-up Grand Exchange:
-//   1. Snake Hide at 5 (the merchants' hides for gearcrafting, Second's and Fourth's flying snakes at 0 XP) → a worker's step
-//      is `buy:snake_hide`, its why says both sides ("… gold is N h with the trip against N h to make");
+// income 2,207 gold an hour) with a made-up Grand Exchange — task 066: Skeleton Bone at 10, the gearcrafting training's leaf
+// since the Royal Skeleton Armor trains (it was Snake Hide at 5, the Snakeskin Legs Armor's):
+//   1. Skeleton Bone at 10 (the gate's bones, Second's skeleton hunt) → a worker's step
+//      is `buy:skeleton_bone`, its why says both sides ("… gold is N h with the trip against N h to make");
 //   2. the same ask above 1.25 × the reference → refused (rule 3), no buy step;
 //   3. the day's purse spent (49,998 of 50,000) → wanted (rule 4), no buy step (10 left would buy 2 units: a batch is cut);
 //   4. a food's raw on sale (Trout at 1, faster than fishing) → never bought (rule 1);
-//   5. no World.merchants (or an income of 0) → goldPerHour: Snake Hide refused by rule 2, as before ("500 gold is 1.7 h …").
+//   5. no World.merchants (or an income of 0) → goldPerHour: Skeleton Bone refused by rule 2, as before ("420 gold is 1.4 h …").
 // On 0a2d060 rule 2 reads goldPerHour and half the own chain: case 1 fails (and 2–4, which reach rule 2 first).
 //   node --import tsx scripts/check-exchange.mts
 import { readFile } from "node:fs/promises";
@@ -34,29 +35,29 @@ const of = (orders: [string, number, number][], refs: Record<string, MarketRef>,
   ({ ...w, market: { orders: orders.map(([code, price, quantity], i) => ({ id: `o${i}`, code, price, quantity, account: "TheCarriedOne" })), refs, spent: 0, account: "someone", ...extra } });
 const hide = (w: World): { who: string; o?: Offer; step: string; rule?: string }[] => WORKERS.map((n) => {
   const r = rank(n, w);
-  return { who: n, o: r.market?.find((x) => x.code === "snake_hide"), step: r.step.target, rule: r.step.reason?.rule };
+  return { who: n, o: r.market?.find((x) => x.code === "skeleton_bone"), step: r.step.target, rule: r.step.reason?.rule };
 });
 const said = (xs: ReturnType<typeof hide>): string => xs.map((x) => `${x.who}: ${x.step} [${x.rule}]${x.o ? ` — rule ${x.o.rule}: ${x.o.why}` : ""}`).join(" · ");
-const HIDES: [string, number, number][] = [["snake_hide", 5, 100], ["snake_hide", 5, 100]];
+const HIDES: [string, number, number][] = [["skeleton_bone", 10, 100], ["skeleton_bone", 10, 100]];
 const cases: [string, boolean, string][] = [];
 
-// ── 1. Snake Hide at 5, a reference of 5 ──
+// ── 1. Skeleton Bone at 10, a reference of 10 ──
 {
-  const xs = hide(of(HIDES, { snake_hide: trades(5) }));
-  const buy = xs.find((x) => x.step === "buy:snake_hide");
+  const xs = hide(of(HIDES, { skeleton_bone: trades(10) }));
+  const buy = xs.find((x) => x.step === "buy:skeleton_bone");
   const ok = !!buy && buy.rule === "market" && /gold is [\d.]+ h with the trip against [\d.]+ h to make/.test(buy.o?.why ?? "") && buy.o?.rule === 0;
-  cases.push(["1. Snake Hide at 5 → a worker buys it, the why with both sides", ok, said(xs)]);
+  cases.push(["1. Skeleton Bone at 10 → a worker buys it, the why with both sides", ok, said(xs)]);
 }
 // ── 2. the ask above 1.25 × the reference ──
 {
-  const xs = hide(of(HIDES, { snake_hide: trades(3) }));
-  const ok = xs.every((x) => x.step !== "buy:snake_hide") && xs.some((x) => x.o?.rule === 3 && /above 1.25 × 3/.test(x.o.why));
+  const xs = hide(of(HIDES, { skeleton_bone: trades(3) }));
+  const ok = xs.every((x) => x.step !== "buy:skeleton_bone") && xs.some((x) => x.o?.rule === 3 && /above 1.25 × 3/.test(x.o.why));
   cases.push(["2. an ask above 1.25 × the reference → refused (rule 3)", ok, said(xs)]);
 }
 // ── 3. the day's purse spent ──
 {
-  const xs = hide(of(HIDES, { snake_hide: trades(5) }, { spent: 49_998 }));
-  const ok = xs.every((x) => x.step !== "buy:snake_hide") && xs.some((x) => x.o?.rule === 4 && /wanted/.test(x.o.why));
+  const xs = hide(of(HIDES, { skeleton_bone: trades(10) }, { spent: 49_998 }));
+  const ok = xs.every((x) => x.step !== "buy:skeleton_bone") && xs.some((x) => x.o?.rule === 4 && /wanted/.test(x.o.why));
   cases.push(["3. the day's gold spent (49,998 of 50,000: not one unit left) → wanted (rule 4)", ok, said(xs)]);
 }
 // ── 4. a food's raw (no food need on this World — potions off, food hunted by nobody: the need handed over as rank() would) ──
@@ -68,9 +69,9 @@ const cases: [string, boolean, string][] = [];
 }
 // ── 5. no merchants; an income of 0 ──
 {
-  const none = hide(of(HIDES, { snake_hide: trades(5) }, {}, { ...w0, merchants: undefined }));
-  const zero = hide(of(HIDES, { snake_hide: trades(5) }, {}, { ...w0, merchants: { ...w0.merchants!, income: 0 } }));
-  const refused = (xs: ReturnType<typeof hide>): boolean => xs.every((x) => x.step !== "buy:snake_hide") && xs.some((x) => x.o?.rule === 2);
+  const none = hide(of(HIDES, { skeleton_bone: trades(10) }, {}, { ...w0, merchants: undefined }));
+  const zero = hide(of(HIDES, { skeleton_bone: trades(10) }, {}, { ...w0, merchants: { ...w0.merchants!, income: 0 } }));
+  const refused = (xs: ReturnType<typeof hide>): boolean => xs.every((x) => x.step !== "buy:skeleton_bone") && xs.some((x) => x.o?.rule === 2);
   cases.push(["5. no World.merchants, or an income of 0 → goldPerHour: refused by rule 2, as before", refused(none) && refused(zero), `${said(none)} ‖ income 0: ${said(zero)}`]);
 }
 

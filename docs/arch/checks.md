@@ -111,11 +111,14 @@
   members): a take names every consumable its set's forecast uses, holds no more than the bank and its own bag give, and
   its kills are what it pays for (`MARGIN` kept); at the second poll, a reset still to run, no set names more copies of
   a piece than bank and members hold, no take more potion than is left.
+- `check-event-train` — `world-2026-12-01-1252.json`, weaponcrafting up: a Portal's line names the Gold Sword
+  training, workers go, no fighter (with an objective: one); at the number nobody needs it; a camp's line its
+  trainings; after the visit Second's batch (`train`); the Royal Skeleton set and Greater Dreadful Amulet train.
 - `check-events` — `events.ts merchantOrder` on a fixed bank: the timber and gemstone merchants get nothing (sap and
   shell feed recipes), the fish merchant the golden shrimp, the Nomadic Merchant the golden eggs and a Lost World Map
   for each character without one inside the gold floor — none short of gold, nothing once all hold one;
   `eventorders.ts reactToEvents` gives a character the planner does not own no trip and no plan.
-- `check-exchange` — rule 2 at the fleet's income (`world-2026-12-01-1252.json`, a made-up market): Snake Hide at 5
+- `check-exchange` — rule 2 at the fleet's income (`world-2026-12-01-1252.json`, a made-up market): Skeleton Bone at 10
   bought, both sides in its why; rules 1, 3 and 4, and a World with no income, as before.
 - `check-fed` — the fighters fight fed (`world-2026-11-28-0946.json`, the bank's food out but what a case puts in): one
   trout stock split between two fighters by the HP their fights lose a second; with 5 trout the Owlbear is priced with
@@ -292,9 +295,7 @@
 - `scripts/journal.mts`, `scripts/market.mts`, `scripts/outlook.mts` (`npm run journal`, `market`, `outlook`; their
   arguments in `CLAUDE.md`): `docs/arch/service.md`, `docs/arch/sync.md`, `docs/arch/outlook.md`; `journal.mts` also
   takes `--dir <dir>`.
-- `scripts/market-list.mts [--world <file>] [--market <file>] [--orders <file>] [--refs <file>] [--json]`: the shopping
-  list — `rank()`'s market verdicts of every character that is on, by code, the largest gain first, then what passes
-  and what fails only the purse against the day's purse, on the newest `logs/world/` and `logs/market/`; writes nothing.
+- `scripts/market-list.mts`: the shopping list (`docs/arch/planner/money.md`).
 - `scripts/party.mts` and `scripts/party-kit.mts`: the party tables (`docs/arch/planner/party.md`).
 - `docs/strategy/025/tools/forecast.mts`: every solo fight the logs hold, rebuilt and put to the simulator — the
   forecast against play (task 025).

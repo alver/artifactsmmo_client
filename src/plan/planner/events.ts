@@ -24,8 +24,9 @@ import { WEAR_SLOTS } from "./decide";
 import { isOn } from "./gates";
 import { gearPieces, pieceParent } from "./gear";
 import { CITY, bankSec, chAt, fightRec, openOf, placeOf, planRec, admitted, travel, winLevel, admits, winSecOf } from "./reach";
-import { rolesFor } from "./roles";
-import { stageOf } from "./stage";
+import { roleOf, rolesFor } from "./roles";
+import { stageCraft, stageOf } from "./stage";
+import { trainParents } from "./train";
 import { available, poolBank, reserved } from "./stock";
 import { STACK, potionSet, takeOf, useOf, useOfSet } from "./consumables";
 
@@ -172,6 +173,7 @@ export interface DemandItem {
   points: number;
   hours: number;      // the achievement's calendar with everybody (the parent's whole chain)
   fits: boolean;      // settled point 4: it completes by the deadline
+  train?: boolean;    // task 066 (A): a training's alone — its members are the workers
   spawns: number;     // the spawns it needs with everybody
 }
 export interface Demand { items: DemandItem[]; actions: number; score: number; expected: number }
@@ -180,14 +182,16 @@ const unitOf = (c: Content, w: Work): string =>
   w.kind === "kill" && !w.drop ? `${monsterOf(c.code)?.name ?? c.code} kills` : itemName(w.kind === "kill" || w.kind === "gather" ? w.drop ?? "" : "");
 
 const matMemo = new WeakMap<World, Map<string, ReturnType<typeof supplyNeeds>>>();
-/** The open parents' event-only materials short (rank()'s parents: the objective parents and the gear pieces). */
+/** The open parents' event-only materials short (rank()'s parents: the objective parents, the gear pieces and, task 066 (A),
+ *  the stage's trainings under its numbers). */
 function materialNeeds(world: World, name: string): ReturnType<typeof supplyNeeds> {
   let byName = matMemo.get(world);
   if (!byName) matMemo.set(world, (byName = new Map()));
   let out = byName.get(name);
   if (!out) {
     const calH = Math.max(0, (Date.parse(world.config.deadline) - world.now) / 3.6e6);
-    const parents: Parent[] = objectiveParents(world, name, calH);
+    // task 066 (A): a training under the stage's number — its picker takes the event's drop while the spawn is up
+    const parents: Parent[] = [...objectiveParents(world, name, calH), ...trainParents(world, name, calH).filter((p) => stageCraft(world, p.key.slice(6) as Lane) != null)];
     const others = Object.entries(world.current).filter(([n, s]) => n !== name && s).map(([, s]) => s!);
     for (const [code, p] of gearPieces(world, name)) {
       const qty = [...p.copies.values()].reduce((s, x) => s + x, 0) - others.reduce((t, s) => t + (s.target === `gear:${code}` ? s.units : 0), 0) - (world.bags?.[code] ?? 0); // task 063 (D.3)
@@ -262,8 +266,11 @@ function demandOf(ev: GameEvent, world: World, name: string): Demand {
     if (!per || !Number.isFinite(per)) continue;
     const items = s.short / perOf(sw), actions = items * per;
     const cal = calendar(ev, actions, members());
-    const more = s.via.filter((k) => k !== s.parent.key && k.startsWith("gear:")).map((k) => itemName(k.slice(5))); // task 048: every piece it is for
-    out.items.push({ what: `${Math.ceil(items - 1e-9)} ${itemName(s.code)}`, for: `${s.parent.label}${more.length ? ` and ${more.join(", ")}` : ""}`, key: s.parent.key, actions, points: s.parent.points, hours: s.parent.hours, fits: s.parent.fit > 0 || listed.has(s.parent.key.slice(5)), spawns: cal.spawns }); // task 048: a listed piece is the stage's call
+    // task 048: every piece it is for; task 066 (A): and every training
+    const more = s.via.filter((k) => k !== s.parent.key && /^(gear|train):/.test(k)).map((k) => (k.startsWith("gear:") ? itemName(k.slice(5)) : k.slice(6)));
+    const train = s.via.every((k) => k.startsWith("train:"));
+    // task 048: a listed piece is the stage's call; task 066 (A): a training under the stage's number too
+    out.items.push({ what: `${Math.ceil(items - 1e-9)} ${itemName(s.code)}`, for: `${s.parent.label}${more.length ? ` and ${more.join(", ")}` : ""}`, key: s.parent.key, actions, points: s.parent.points, hours: s.parent.hours, fits: s.parent.fit > 0 || listed.has(s.parent.key.slice(5)) || s.via.some((k) => k.startsWith("train:")), spawns: cal.spawns, ...(train ? { train } : {}) });
   }
   for (const i of out.items) if (i.fits) {
     out.actions = Math.max(out.actions, i.actions);
@@ -421,6 +428,7 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
   const fit = d.items.filter((i) => i.fits);
   const late = d.items.filter((i) => !i.fits).map((i) => `${what(i)} does not fit (${f0(i.spawns)} spawns needed, ${d.expected.toFixed(1)} expected by the deadline)`);
   if (!fit.length) return done(`does not fit: ${late.join("; ")}`);
+  const workers = fit.every((i) => i.train); // task 066 (A): a training's demand alone — no fighter goes for it
 
   let left = d.actions;
   const rest: { ch: Character; sec: number }[] = []; // seconds of the spawn each candidate would work
@@ -432,6 +440,7 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
     if (b === "group") { others.push({ name: ch.name, member: false, why: "in a group fight" }); continue; }
     if (b === "offering") { others.push({ name: ch.name, member: false, why: "its offering first (after 22:00 UTC)" }); continue; }
     if (b) { others.push({ name: ch.name, member: false, why: `on the trip to ${b.split("@")[0]}` }); continue; }
+    if (workers && roleOf(ch.name, world) === "fighter") { others.push({ name: ch.name, member: false, why: "a fighter: the demand is a training's" }); continue; }
     if (content.type === "monster" && ["boss", "raid_boss"].includes(monsterOf(content.code)?.type ?? "")) { others.push({ name: ch.name, member: false, why: "a boss: group work" }); continue; }
     if (content.type === "resource") {
       const r = resourceOf(content.code)!, lv = levelOf(ch, r.skill as Lane);

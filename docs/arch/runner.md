@@ -188,7 +188,8 @@
   so a gem or a tasks-coin crystal is mostly lost. An ingredient over `RARE_ACTIONS` (50) actions a unit from its
   cheapest source (the best drop rate, a craft's ingredients summed, an NPC trade priced in drops; gold prices do not
   count) keeps the product banked — in the train picker (charged full materials), the train loop and the recycling
-  achievement. The `recycle` item (the planner's tidy step) is not gated.
+  achievement; one that is itself crafted only when one of its own ingredients is rare (a gem by its stone; a skeleton
+  piece or a Dreadful Amulet, many common actions, is not). The `recycle` item (the planner's tidy step) is not gated.
 - Branches only the deleted helper and combat-training shapes reach stay inside surviving functions: `helpersOf`, the
   `for` reads of `trainKeep` and `sourceOne`, the combat-train terms of `keepOf` and `ctxOf` (task 018).
 

@@ -52,6 +52,11 @@
   bonus), at most 1, and counts only for a holder of the lane's role (combat is everyone's).
 - Ties go to fewer gross seconds, then the code; a source of more than two chunks an action is none.
 - `targets.ts sourceFor` stays the static answer for gates, inputs and bills.
+- A training's run gets back part of its materials (`xp.ts recycleReturn`, by expectation) only where the loop recycles
+  the product (`xp.ts autoRecyclable`): no rare ingredient — over `RARE_ACTIONS` 50 actions a unit from its cheapest
+  source (`unitActions`), and for an ingredient that is itself crafted, one of its own ingredients rare (a gem by its
+  stone, a crystal or a cure by having no field source; the Royal Skeleton set's skeleton piece is none). The actions a
+  unit, as the offerings (`state/offerings.ts`) read them, are unchanged.
 - A craft of a chain (a `mat:` leaf or an objective's own) at a level nobody that may craft it has puts the road to it,
   for whoever gets there first, into the parent's hours (`supply.ts gateRoad`); the level is a candidate of the lane's
   role holders with the parent's score; with no road the parent waits (`forward.ts waitingOf`: "a level with no XP

@@ -10,7 +10,8 @@
 //   4. (A) the card and the order: the shield asked by First and Fifth, waiting on gearcrafting 35 and on the Gemstone Merchant for
 //      its obsidian (a purchase a copy inside the piece budget); the merchant's order holds the shields' and the axes' obsidian;
 //   5. (B) the gating craft is the piece's need: Second hunts the training's material and Third trains gearcrafting (in its
-//      gearcrafting's turn: task 061, its lanes take a turn each by the chunk), both by rule `gate`, their why naming the
+//      gearcrafting's turn: task 061, its lanes take a turn each by the chunk; since 066 the Royal Skeleton Pants' training,
+//      its leaf first: Third crafts their Skeleton Pants), both by rule `gate`, their why naming the
 //      shield; the fighters keep their XP picks — with the bank's cooked food over the fighters' burn; on the road's World
 //      (under it) the kitchen's stock rule stays first (Third cooks) and Second's step is the gate (task 061: no food first);
 //   6. (B) a stage whose gearcrafting stops below the pieces' level gates nothing: no rule `gate`.
@@ -93,7 +94,7 @@ const cases: [string, boolean, string][] = [];
   const s = turns.find((x) => x.Third.reason?.rule === "gate") ?? turns[0], r = steps(roadOf(base));
   const gate = (x: Step): boolean => x.reason?.rule === "gate" && /^worker, gearcrafting 31 → 35 for .*Dreadful Shield/.test(x.why);
   cases.push(["5. (B) over the burn Second and Third by rule `gate` (Third trains gearcrafting in its turn), the why naming the shield; the fighters' XP picks; on the road's World (under it) Third cooks first, Second by rule `gate`",
-    gate(s.Second) && gate(s.Third) && s.Third.work.kind === "train" && s.Third.work.lane === "gearcrafting" && FIGHTERS.every((f) => s[f].reason?.rule === "xp-pick") && r.Third.reason?.rule === "cook" && gate(r.Second),
+    gate(s.Second) && gate(s.Third) && ((s.Third.work.kind === "train" && s.Third.work.lane === "gearcrafting") || s.Third.parent === "train:gearcrafting") && FIGHTERS.every((f) => s[f].reason?.rule === "xp-pick") && r.Third.reason?.rule === "cook" && gate(r.Second),
     `now: ${ALL.map((n) => `${n} ${said(s[n])}`).join(", ")} | road: ${ALL.map((n) => `${n} ${said(r[n])}`).join(", ")} | ${s.Third.why.slice(0, 200)}`]);
 }
 
