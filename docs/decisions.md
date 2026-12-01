@@ -92,10 +92,10 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   Dreadful Shield, the Jester Hat) is on it. No crafts' package: they rise in the background on the board's own
   recipes — an event's drops for a training are taken by the workers, never by a fighter · Alex, the chat · 12-01 ·
   tasks 064, 066
-- weaponcrafting stands at 31 in stages 3 and 4: every weapon recipe of level 25–30 takes a tasks crystal or cure,
-  obsidian or an event's drop, and 31 → 35 on the picker's best is about 1,519 hours of the workers' hunts; the
-  day's offering still pays its XP; raised to 35 (stage 3) and 40 (stage 4) once task 066 has landed · the chat · 12-01 ·
-  tasks 063, 064, `stage.json`
+- weaponcrafting is trained to 35 in stage 3 and 40 in stage 4 on the events' recipes (Gold Sword, Perfect Bow,
+  Elderwood Staff): every other weapon recipe of level 25–30 takes a tasks crystal or cure or obsidian. It goes back
+  to 31 if a training takes a listed piece's obsidian or eats its holder's lane · the chat · 12-01 · tasks 063,
+  064, 066, `stage.json`
 - Weapons are made as the fighters need them: a fighter must not stick on weak monsters for want of one · Alex ·
   11-24 · d68
 - A worker's needs: the fighters' weapons and armour before the rest [`GEAR_FIRST`] · the chat · 11-26 · d81

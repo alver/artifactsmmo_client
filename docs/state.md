@@ -55,14 +55,17 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - The code: `CLAUDE.md` (the rules and the map) and its reference `docs/arch/README.md`.
 - `docs/archive/rework-2026-11-30.md`: the old notes, not kept — a decision's text and reasons by its number.
 
-## Now (2026-12-01, 13:55 UTC)
-- `origin/rework`: `c7d0936` (065) on 064's `588bfb1`. **Written and not run: 066 (an event's drops for a training,
-  the Royal Skeleton recipes), then 067 (the XP pick by XP a second, a training at its set's wisdom).**
+## Now (2026-12-01, 14:55 UTC)
+- `origin/rework`: 066's commit on `c7d0936` (065). **066 is accepted: the restart is due and Alex is told (14:30).
+  067 (the XP pick by XP a second, a training at its set's wisdom) is written and runs next.**
 - **The crafts are off the fighters' road (Alex and the chat, 12-01, on 064 and the board):** of the board's 26
   fighters at 46–49, 18 fight in a level-30 weapon; hunter2's Viconia and Aerie are at 50 in the Obsidian Battleaxe;
   Eloimaya/Daze is 49 with crafts 31/35/33. Only gearcrafting 35 is on the road. No crafts' package: 066 lets them
   rise in the background.
-- The service runs `c7d0936` (065) since 12-01 13:51:51 UTC, run `ephq`: **no restart is due**.
+- The service still ran `c7d0936` (065, run `ephq`, up since 13:51:51 UTC) at 14:51.
+- 066 as built: a training's event drop is the event's demand and its members are the workers alone; the Royal
+  Skeleton set and the Greater Dreadful Amulet are trainings. Gearcrafting picks the Royal Skeleton Armor (the banked
+  Snakeskin batch first); its leaf is the skeleton bone (12 banked, 6 an armor; the exchange has bones and armors).
 - 065 as built: the exchange prices gold at the fleet's income (2,207 an hour) and buys when that is no more than
   making; its purse is what the bank holds above about 132,000 (the floor and the expansion under the cap), so it
   spends about the day's income. A listed piece a fighter's road set holds is the fighter's: a banked copy is held,
@@ -77,17 +80,16 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
   weak cooked food. Not dead: the skeleton pieces (the royal skeleton recipes), feather, spruce_plank, flying_wing,
   green_cloth, mushroom, cowhide, the slimeballs, the tasks' crystals and cures.
 - The stage in force: "3: fighters to 45". No ancient_jean in stages 3 and 4 since 09:35 (Alex). **weaponcrafting
-  stands at 31 in stages 3 and 4 since 12:05** (the chat, on 063; raised when 066 has landed).
+  is 35 in stage 3 and 40 in stage 4 since 14:30** (the chat, on 066).
 - The morning check of 12-01 (the plan's daily log): on 061's model. First 44, Fifth 43, about 2.6k XP an hour: 45
   about 12-01 23:00 and 12-02 15:00; First's 46 about 12-02 17:00. The wall at 46 waits only for gearcrafting 35 (33).
 - Levels, points, gold and the bank change by the hour: read them in `logs/digest/<today>.md` and `logs/status.json`.
 
 ## Next
-- After the restart for 065: the Stage card's Stormforged Armor (worn by Second, Third and Fourth at 13:42, asked by
-  First and Fifth) and Gold Boots read "goes to …" or "banked: …'s" and no new one is made; a worker buys the snake
-  hides once the bank is over about 132,400.
-- Then 066. Accepted and restarted: `stage.json` gets weaponcrafting 35 in stage 3 and 40 in stage 4; the digest
-  shows Second's hours at the cyclops (the Elderwood Staff's eyes) — if they eat its lane the number goes back.
+- After the restart for 066: at the next Portal the event's line names the Gold Sword and sends Second, Third and
+  Fourth, no fighter; then Second's batch. To watch: gearcrafting 35 — it opens the Wolfrider for both fighters at
+  once (054: from 42 and 41), not only the wall at 46; no training takes the shields' 17 obsidian bars; Second's hours
+  at the cyclops (the Elderwood Staff's eyes) — else weaponcrafting goes back to 31 in `stage.json`.
 - Then 067 (Alex, 12-01: this order). It measures first and stops if neither fighter gains 3% XP a second: the
   fighters fight at wisdom 145 and 125, the bank holds Wolf Ears ×38, Wisdom Amulets ×15, one pair of Old Boots.
   Left for later: the craft set's own wisdom (the board's crafters 365–755, ours 334–415).
