@@ -13,7 +13,7 @@ const FILL = ["birch_wood", "coal", "iron_ore", "spruce_wood", "sunflower", "net
 
 await scenario(
   {
-    planner: { on: { Pia: true } },
+    planner: { on: { Pia: true }, expansionCap: 60_000 }, // task 065 (E): the cap this scenario was written against (DEFAULTS: 112,000)
     characters: [{ name: "Pia", level: 5, x: 4, y: 1, bag: { copper_ore: 5 } }], // on the bank
     bank: { copper_ore: 50, ash_wood: 5, copper_bar: 5, ash_plank: 5, green_slimeball: 5, yellow_slimeball: 5, blue_slimeball: 5, red_slimeball: 5, gold_ore: 5, iron_bar: 5 },
     slots: 18, // 10 codes: 8 free

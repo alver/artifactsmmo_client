@@ -39,7 +39,8 @@
   commit and start; the live events with the planner's verdict (`eventPlans`, `docs/arch/sync.md`).
 - **Stage** (`stageView`, `docs/arch/planner/stage.md`): the stage in force — the fighters against its end, its
   crafts and gathering skills (holder, level against the number), its pieces (worn, in the bank, asked and what each
-  waits for), its achievements; a `stage.json` that does not parse, or names unknown codes, says so.
+  waits for, and in bold the handover: "worn: Fourth — goes to First at Fourth's next reset"), the tools and bags the
+  road asks (for whom, what each waits for), its achievements; a `stage.json` that does not parse, or names unknown codes, says so.
 - **The heroes**: one `HeroCard` each, in the `.heroes` grid (cards at least 220 px wide, as many columns as fit).
 - A card's head: the avatar in its cooldown ring, the name, the role (with a `fighterFrom`: "worker → fighter at
   <skill> <level>"), the 🧭 switch, the combat level with its XP bar, the levels of its role's lanes, HP, where it
@@ -58,7 +59,8 @@
   each with a title, and a title a day's column; then the same as a table at days 1, 3, 7, 14 and 21.
 - **Who supplies whom**: the outlook's `needs`, a row a need — what and for whom, what it gives, the craft level it
   waits for, the materials short and who brings them, who works on it now, the day the road makes it.
-- **Blocked**, only when something is: each block's target, who, until when and why.
+- **Blocked**, only when something is: each block's target, who, until when and why; a `noslot` block that has lifted
+  (the bank's codes or the bag changed) is off the list at the next status (`planner.ts statusNow`).
 - Folded, **🏆 Achievements**: the road — its completions with their dates and a line where a tier is crossed, with ↻
   (`refreshOutlook`, at most once a minute; a run that is on starts anew).
 - Then the open achievements, grouped: in work now, on the road, then by what `waitingOf` says. Each has three knobs:
@@ -90,7 +92,8 @@
   more".
 - **Items** is the whole catalog in one table: the bank's and the fleet's stock, the recipe with the bank's stock of
   each ingredient, how many can be made, the best crafter by level, NPC buy offers and the best sell offer with its
-  reachability; filtered by source (craftable, NPCs sell, NPCs buy, in the bank), type and craft skill.
+  reachability; filtered by source (craftable, NPCs sell, NPCs buy, in the bank), type and craft skill. A 🗑 column
+  is the Bank tab's mark, the same `toggleMark` (`config.letGo`), for any code, banked or not.
 - **Monsters**: each character's `simulate()` verdict on its current gear (memoised per characters echo); 🏦 Best
   runs the set solve on the character's and the bank's pieces (`bestInSlot`) for that one monster, on demand.
 - `WhereCell` (`TableTabs.tsx`): a static tile (a click focuses it on the Map tab), else ⚡ a live event's

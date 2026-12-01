@@ -23,7 +23,7 @@ import * as actions from "../api/actions";
 import { ApiError, api } from "../api/client";
 import { catalog, item as itemOf, itemName, monster as monsterOf, resource as resourceOf } from "../catalog";
 import { npcForSell } from "../plan/acquire";
-import { RESET_UTILITY_STRIP, ownedFightForecast, stripAllMap } from "../plan/jobgear";
+import { RESET_UTILITY_STRIP, ownedFightForecast, stripAllMap, withOff } from "../plan/jobgear";
 import { QUEUE_KINDS, queueItemText } from "../plan/queue";
 import { CRAFT_SEC, FIGHT_SEC, autoRecyclable, craftXp, gatherSec, recycleReturn } from "../plan/xp";
 import { cooldownLeft, titleCase } from "../lib/util";
@@ -612,7 +612,8 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
           throw new Error(`can't plan gear vs ${monsterOf(it.job.monster)?.name ?? it.job.monster} — unknown monster`);
         }
         // Utility strip as an UNDERLAY: a fight set's potion picks override it.
-        const total = { ...RESET_UTILITY_STRIP, ...(desired ?? stripAllMap()) };
+        // task 065 (B): a worn piece handed to a fighter (`off`) is banked here, whatever the job's own solve would keep
+        const total = withOff(ch, { ...RESET_UTILITY_STRIP, ...(desired ?? stripAllMap()) }, it.off);
         if ((await gearSwapStep(name, ch, total, ctx, { reset: true, utility: take, gold: take?.gold })) === "acted") return false;
         // task 014, settled point 4: an owned step's reset puts exactly its planned potions on (utility, above) and its
         // planned food into the bag — task 015, settled point 7: never more than a third of the bag, whatever the item says
@@ -1728,7 +1729,9 @@ async function runLoop(name: string): Promise<void> {
         if (isOutage(e)) {
           log(name, `network trouble — retrying in 60s (${(e as Error).message})`, "bad");
           setQueue(name, { note: OUTAGE_NOTE });
+          const from = new Date().toISOString();
           for (let i = 0; i < 60 && !stopFlags.has(name); i++) await sleep(1000);
+          journal("hold", { who: name, from, to: new Date().toISOString(), status: (e as ApiError).code }); // task 065 (C): the digest reads it
           continue;
         }
         const stillBusy = e instanceof ApiError && e.code === 486;

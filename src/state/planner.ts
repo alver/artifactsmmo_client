@@ -35,12 +35,13 @@ import { achievement as achievementOf, item as itemOf, itemName } from "../catal
 import { callSec, costKey, levelHoursEstimate, levelOf, perOf, sample, unitSec } from "../plan/planner/cost";
 import { BankWait, rank } from "../plan/planner/decide";
 import { itemsOf } from "../plan/planner/compile";
+import { handOver } from "../plan/planner/gear";
 import { stepText } from "../plan/planner/road";
 import { isDone, targetsOf } from "../plan/planner/targets";
 import { queueItemText } from "../plan/queue";
 import type { QueueItem, QueueItemInput } from "../plan/queue";
 import type { AccountAchievement, Character } from "../types/api";
-import type { Lane, PartyStep, PlannerConfig, PlannerState, Running, Step, World } from "../plan/planner/types";
+import type { Hand, Lane, PartyStep, PlannerConfig, PlannerState, Running, Step, World } from "../plan/planner/types";
 
 // ── state ────────────────────────────────────────────────────────────────────
 
@@ -115,6 +116,14 @@ const stepItems = (name: string, key: string): QueueItem[] => (queues.value[name
 const laneOf = (s: Step): Lane | undefined => (s.as === "level" ? (s.target.split(":")[1] as Lane) : undefined);
 
 const NONE: AccountAchievement[] = [];
+/** Task 065 (B): the last decision's handover (gear.ts handOver) — the Stage card's rows and the status's `stage` say it. */
+let lastHand: Hand[] = [];
+/** Task 065 (B): a decision's handover, read once on the live World without it (its gear needs) and put in the World rank()
+ *  reads. */
+function handNow(now: number): Hand[] {
+  return (lastHand = handOver(worldOf(now)));
+}
+
 /** The snapshot decide() reads. `now` is the only clock the core sees. */
 export function worldOf(now: number): World {
   const st = planner.value;
@@ -247,7 +256,9 @@ function start(name: string): void {
   let step: Step;
   let items: QueueItem[];
   let offers: ReturnType<typeof rank>["market"]; // task 032: the market's verdicts of the decision taken
-  const choose = (): Step => { const r = rank(name, worldOf(now)); offers = r.market; return r.step; };
+  let hand: Hand[] | undefined; // task 065 (B): read once a decision, at its first rank
+  const decisionWorld = (): World => ({ ...worldOf(now), hand: (hand ??= handNow(now)) });
+  const choose = (): Step => { const r = rank(name, decisionWorld()); offers = r.market; return r.step; };
   const hold = (keys: string[]): void => {
     const blocked = { ...planner.value.blocked };
     for (const k of keys) blocked[`${k}@${name}`] = { until: now + BRAKE_HOLD, why: "flapping" };
@@ -258,7 +269,7 @@ function start(name: string): void {
       // The ceiling, for what nobody foresaw: everything this character could do now is blocked for 30 minutes, so
       // the rule gives the fallback.
       plog(name, `flapping — ${recent.length} starts in 10 min, every candidate blocked 30 min (${recent.map((s) => s.key).join(", ")})`);
-      const r = rank(name, worldOf(now));
+      const r = rank(name, decisionWorld());
       const all = [...r.objectives, ...r.levels, ...r.supply, ...r.fillers].map((c) => c.target.key);
       hold(all);
       journal("flap", { who: name, n: recent.length, until: iso(now + BRAKE_HOLD), keys: recent.map((s) => s.key), targets: all.length });
@@ -314,7 +325,7 @@ function begin(name: string, step: Step, items: QueueItem[], now: number): void 
   runQueue(name);
   plog(name, `${step.key} (${step.as}, ${step.units} units, ${fmtH(step.hours)} h) — ${step.why}`);
   journal("step", {
-    who: name, key: step.key, target: step.target, as: step.as, work: step.work, units: step.units, h: Math.round(step.hours * 1000) / 1000,
+    who: name, key: step.key, target: step.target, as: step.as, rule: step.reason?.rule, work: step.work, units: step.units, h: Math.round(step.hours * 1000) / 1000,
     score: Number(step.score.toPrecision(4)), why: step.why, text: stepText(step, items), parent: step.parent, for: step.for, wd: some(step.withdraw), wear: some(step.wear), until: step.until && iso(step.until),
   });
 }
@@ -401,6 +412,9 @@ let snapDay = "";
  *  the live events, the last pause or server record. Rewritten whole every minute and at every step and end. */
 function statusNow(): void {
   if (!IS_SERVER) return;
+  // task 063 (C), 065 (D): a `noslot` block whose bank or bag changed has lifted — off the stored list too (the Blocked card)
+  const bl = planner.value.blocked, lifted = Object.keys(bl).filter((k) => bl[k].bank && bl[k].bank !== bankSig(k.slice(k.lastIndexOf("@") + 1)));
+  if (lifted.length) put({ blocked: Object.fromEntries(Object.entries(bl).filter(([k]) => !lifted.includes(k))) });
   // task 017, settled point 13: a status that cannot be built is dropped like one that cannot be written
   try {
     statusOf();
@@ -412,7 +426,7 @@ function statusOf(): void {
   const now = Date.now(), st = planner.value, d = bankDetails.value, info = runInfo();
   const done = achievements.value?.filter(isDone);
   const codes = new Set(bankItems.value.map((b) => b.code)).size;
-  const stage = stageTick(worldOf(now)); // task 036: the Stage card, and a stage record when the current stage changes
+  const stage = stageTick(worldOf(now), lastHand); // task 036: the Stage card, and a stage record when the current stage changes
   writeStatus({
     t: iso(now), run: RUN, commit: info.commit, branch: info.branch, dev: info.dev, up: info.up,
     points: done ? done.reduce((s, a) => s + a.points, 0) : null,
@@ -423,7 +437,8 @@ function statusOf(): void {
         owned: isOwned(ch.name), lv: ch.level,
         skills: Object.fromEntries(["mining", "woodcutting", "fishing", "weaponcrafting", "gearcrafting", "jewelrycrafting", "cooking", "alchemy"].map((s) => [s, (ch as unknown as Record<string, number>)[`${s}_level`]])),
         at: [ch.x, ch.y, (ch as { layer?: string }).layer ?? "overworld"], hp: [ch.hp, ch.max_hp],
-        step: r && !r.over ? { key: r.step.key, as: r.step.as, why: r.step.why, since: iso(r.startedAt), units: r.units, of: r.step.units, h: Math.round(r.step.hours * 1000) / 1000, ran: Math.round(r.run) } : null,
+        gold: ch.gold, // task 065 (C)
+        step: r && !r.over ? { key: r.step.key, as: r.step.as, rule: r.step.reason?.rule, why: r.step.why, since: iso(r.startedAt), units: r.units, of: r.step.units, h: Math.round(r.step.hours * 1000) / 1000, ran: Math.round(r.run) } : null,
         head: head ? `[${head.id}] ${queueItemText(head)}` : null, note: q?.note ?? null, running: !!q?.running, error: head?.error ?? null,
       }];
     })),

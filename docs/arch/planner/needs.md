@@ -174,6 +174,22 @@
 - `reach.ts openOf` (the fleet's gear) counts the worn sets of the characters that are not fighters as the bank's,
   never a fighter's: each fighter gets its own set.
 
+## A fighter's copy (`gear.ts handOver`, `World.hand`)
+- A copy of a stage's listed piece (no tool, bag, artifact, rune or potion) that a fighter's road asks is that
+  fighter's: gear work (a) or a wall's solved set holds it (`Need.set`) and the fighter wears and carries none.
+- The copies, the bank's first, then the ones the workers that are on wear (account order), go each to the asker with
+  the fewest levels left to the wall that asks it (0: asked now), a tie to the name; a copy a fighter wears is never
+  handed. Two askers and one copy: the other's is made.
+- Read on the runtime's World without it, once a decision (`state/planner.ts handNow`), and carried in the World rank()
+  reads; the forward model has none (no handover on the road).
+- A worker's worn copy: the fighter's need counts it as held (`newPieces`: nothing made or bought for it); out of the
+  worker's pool (`reach.ts poolOf`), so its fights are solved without it and one admitted only with it is no candidate;
+  its steps carry `Step.off` and their reset banks it (`docs/arch/gear.md`). Its running step ends as it is.
+- A banked copy: out of the workers' and the other fighters' pools (`decide.ts`'s pool hook); a worker's reset takes
+  none (`Step.off`, but one it wears and keeps).
+- The fighter wears it when its fight's set takes it (at its wall, or a fight it helps).
+- The Stage card says it (`docs/arch/planner/stage.md`).
+
 ## A sale's item (the golden egg)
 - A `sell` objective's input is its item's field source (`targets.ts`: the golden egg, the chicken's 1 in 1,000), so
   it is a parent of supply (`supply.ts objectiveParents`): priced as the hunt, fit with one mean gap of the merchant's

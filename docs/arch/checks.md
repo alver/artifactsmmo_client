@@ -24,15 +24,9 @@
   invariant checked on every decision, and the made-up worlds by mechanism (the two traps of `bis.ts`, prices, events,
   consumables, the bank on `bank-2026-11-20.json`, the day's snapshot, keys and tolls).
 - Its mechanism cases run on `EVEN`: five characters with no `role`.
-- The invariants (`check-planner.mts INV`, 21): a step for every free character; a route the plan may open to every
-  place; every kill admitted at the floor (`Step.fight` too); skill and level gates met; no more units than left; a
-  filler only when no real candidate fits (a worker's ordered step exempt), the fallback when nothing scores; at most
-  four items, none infinite, ids `pl:`; one World, one step; no blocked pair before its until; points never fall; the
-  roles as at the start; no piece in two sets, no stock another reserved; no step over two chunks but a train level, a
-  task, a drop's item or a kill; a supply step's parent open, its crafter on; bank stock never under zero or a floor; a
-  piece made worn by its fighter within a day; a craft, trade or gear step at its fixed seconds; a character's event
-  shares under its whole time; nothing drunk or eaten the bank did not hold; no consumable made past its parent's
-  horizon; no tidy step in the forward model.
+- The invariants (`check-planner.mts INV`, 21: steps, routes, admission, gates, units, fillers, items, one World one
+  step, blocks, points, roles, reservations, chunks, parents, bank floors, made pieces worn, fixed seconds, event
+  shares, consumables held and their horizon, no tidy in the forward model), each printed with its count.
 - A named run (`npm run check -- planner`, or `-v`) adds the following; the rows and the fresh run start first, as child
   processes with storage files of their own, so they have the whole backstop.
 - The caches off against on: a child (`AMMO_PLANNER_FRESH`) plays `world-2026-11-20.json` for `FRESH_H` hours with every
@@ -65,6 +59,8 @@
 - Pinned roles: `ROLES_038` (Second a worker with weaponcrafting and woodcutting) in `check-boss`, `check-bought`,
   `check-fed`, `check-fighters`, `check-market`, `check-stage`, `check-train`; `ROLES_039B` (Second a fighter holding
   weaponcrafting: a rule kept unused) in `check-party-step` and `check-third`.
+- Old defaults patched in (task 065): `market` 25,000/10,000 (`check-market`), `expansionCap` 60,000 (`check-planner`,
+  `bank-expand`).
 
 ## Every check
 - `check-alchemy` — alchemy a lane (`world-2026-11-28-1404.json`, stages naming it in `gathering`): the holder is the
@@ -119,6 +115,8 @@
   shell feed recipes), the fish merchant the golden shrimp, the Nomadic Merchant the golden eggs and a Lost World Map
   for each character without one inside the gold floor — none short of gold, nothing once all hold one;
   `eventorders.ts reactToEvents` gives a character the planner does not own no trip and no plan.
+- `check-exchange` — rule 2 at the fleet's income (`world-2026-12-01-1252.json`, a made-up market): Snake Hide at 5
+  bought, both sides in its why; rules 1, 3 and 4, and a World with no income, as before.
 - `check-fed` — the fighters fight fed (`world-2026-11-28-0946.json`, the bank's food out but what a case puts in): one
   trout stock split between two fighters by the HP their fights lose a second; with 5 trout the Owlbear is priced with
   its rest and the XP pick moves to a monster that loses less, with 2,000 it is the Owlbear.
@@ -147,6 +145,8 @@
   names is kept; more than a bagful is cut to the most gold; stones for 7 gems make the mining holder's cut step (whole
   batches, first with nothing to tidy), for 5 none, four products in two steps; an outdated ring is tidied below
   `TIDY_BELOW` free.
+- `check-handover` — a fighter's copy (`world-2026-12-01-1252.json`): no Gold Boots made for First, one armor not two;
+  the workers' sets and resets leave them out (`off`), banked they stay First's; a fighter's copy is never taken.
 - `check-kitchen` — the kitchen (`world-2026-11-26.json`, against `potions` on, `kitchen` off and the roles before it):
   with `POTIONS` off no potion is a parent of supply; a fight admitted only with a potion has no candidate without one
   and drinks the bank's when there; a fighter resting with raw trout banked makes the cook step (rule `cook`) first, raw
@@ -293,8 +293,8 @@
   arguments in `CLAUDE.md`): `docs/arch/service.md`, `docs/arch/sync.md`, `docs/arch/outlook.md`; `journal.mts` also
   takes `--dir <dir>`.
 - `scripts/market-list.mts [--world <file>] [--market <file>] [--orders <file>] [--refs <file>] [--json]`: the shopping
-  list — `rank()`'s market verdicts of every character that is on, by code, the largest gain first, on the newest
-  `logs/world/` and `logs/market/`; writes nothing.
+  list — `rank()`'s market verdicts of every character that is on, by code, the largest gain first, then what passes
+  and what fails only the purse against the day's purse, on the newest `logs/world/` and `logs/market/`; writes nothing.
 - `scripts/party.mts` and `scripts/party-kit.mts`: the party tables (`docs/arch/planner/party.md`).
 - `docs/strategy/025/tools/forecast.mts`: every solo fight the logs hold, rebuilt and put to the simulator — the
   forecast against play (task 025).

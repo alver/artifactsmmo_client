@@ -284,7 +284,8 @@ export function deleteStep(world: World, name: string): Step | undefined {
     withdraw: Object.fromEntries(codes),
   };
 }
-/** Task 063 (E): a `delete` call's cooldown. guess: as a `use`, the minimum. */
+/** Task 063 (E): a `delete` call's cooldown. Task 065 (D): measured 3 s whatever the quantity — the runner's next action 3.08–3.2 s
+ *  after each of the 18 deletes of 12-01 11:52–12:08 UTC (7 to 201 units; logs/raw/2026-12-01/), its tick included. */
 const DELETE_SEC = 3;
 
 /**

@@ -1,5 +1,5 @@
 // Task 028 (A.3): the needs as the page shows them — every open need of the fighters' road (gear work (a), the road's
-// consumables, consumables.ts work (a)) and every tool (gear.ts (c)): what, for whom, what it gives (the figures its score
+// consumables, consumables.ts work (a)), every tool (gear.ts (c)) and bag (e; task 065): what, for whom, what it gives (the figures its score
 // was made of), what is missing (the craft level: skill, crafter, its level against the one asked; the materials short, each
 // with its source and who may do it) and who works on it now. Only what gear.ts, consumables.ts and supply.ts compute; the
 // outlook's child emits it on the start World (road.ts). Pure.
@@ -21,7 +21,7 @@ import type { Lane, World } from "./types";
 export interface NeedShort { code: string; qty: number; source: "kill" | "gather" | "craft" | "buy" | "task"; who: string[]; event?: { name: string; up: boolean; who: string[] }; buy?: Buy & { who?: string } }
 export interface NeedRow {
   key: string;                 // the parent's key: gear:<code> or cons:<code>:<work>
-  kind: "gear" | "tool" | "potion" | "food";
+  kind: "gear" | "tool" | "bag" | "potion" | "food";
   code: string;
   qty: number;
   for: string[];
@@ -91,9 +91,9 @@ export function needsOf(world: World): NeedRow[] {
   for (const n of gearNeeds(world).needs) {
     if (!n.offered) continue; // the crafter is not on: no parent of supply (gear.ts gearPieces)
     for (const [code, k] of n.pieces) {
-      const tool = item(code)?.subtype === "tool";
-      if (!tool && !n.key.startsWith("lvl:combat:")) continue; // a kill objective's piece (work (b)) is not the road's
-      row(`gear:${code}`, code, tool ? "tool" : "gear", k, [n.for], n.work, `H0 ${fmt(n.H0)} h, with it ${fmt(n.H1)} h + ${fmt(n.G)} h to make; +${n.points} pts behind it`);
+      const tool = item(code)?.subtype === "tool", bag = item(code)?.type === "bag"; // task 065 (C): a bag (gear.ts (e)) too
+      if (!tool && !bag && !n.key.startsWith("lvl:combat:")) continue; // a kill objective's piece (work (b)) is not the road's
+      row(`gear:${code}`, code, tool ? "tool" : bag ? "bag" : "gear", k, [n.for], n.work, `H0 ${fmt(n.H0)} h, with it ${fmt(n.H1)} h + ${fmt(n.G)} h to make; +${n.points} pts behind it`);
     }
   }
   for (const n of consumableNeeds(world)) {

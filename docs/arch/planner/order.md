@@ -145,6 +145,10 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
   banked pearl while a fighter lacks one; a fighter's pool leaves out a banked backpack while a worker that is on wears
   none (`wears.ts lacking`). Shortcut: a road need's kill monster is not in that pick's bonus. The executor's own solves
   (`exec.ts freeQty`) do not read it.
+- A fighter's copy of a listed piece stays the fighter's (`World.hand`, `docs/arch/planner/needs.md`): a worker's pool
+  leaves out the copy it hands over (its fights solved without it; one admitted only with it is no candidate) and the
+  bank's copies handed to a fighter, a fighter's pool the bank's copies handed to another; a worker's step carries them in
+  `Step.off`, which its reset leaves in the bank.
 - The forward model decides through `decide()` (`forward.ts`), so every rule and guard holds on the roads.
 
 ## On the page

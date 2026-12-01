@@ -3,8 +3,8 @@
 // Task 058: the digest (docs/digest.md) — a UTC day of the journal in one small markdown file for the planning chat,
 // `<out>/<day>.md` (≤ 12,000 characters), and the days in a row, `<out>/days.md` (≤ 10,000), from a row a day kept in
 // `<out>/days.json`; `<out>/needs.json` keeps since when each stage piece is asked; `<out>/runs.jsonl` a line a run.
-// Reads `<dir>/journal`, `<dir>/status.json`, `<dir>/world`, `<dir>/raw` (the outage holds and the runs' last lines: the
-// journal has neither), `stage.json` and `public/data/atlas.json`. Writes only under `<out>`, each file through a `.tmp`
+// Reads `<dir>/journal`, `<dir>/status.json`, `<dir>/world`, `<dir>/raw` (the runs' last lines, and the outage holds of a day
+// whose journal has no `hold` record), `stage.json` and `public/data/atlas.json`. Writes only under `<out>`, each file through a `.tmp`
 // and a rename. No request, no `.env`, nothing of the engine: the service may be down.
 
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
@@ -33,6 +33,8 @@ export const LEADS: [RegExp, string][] = [
   [/^worker, (craft|the kitchen) to \d+:/, "craft-ahead"], [/^worker: fallback/, "fallback"], [/^worker: /, "today"],
 ];
 export const ruleOf = (why = ""): string => LEADS.find(([re]) => re.test(why))?.[1] ?? "other";
+/** Task 065 (C): a step's rule — the record's (`step.rule`, the status's `step.rule`), else read from its why. */
+const ruleIn = (s: Record<string, any>): string => (typeof s.rule === "string" ? s.rule : ruleOf(String(s.why ?? "")));
 
 export interface Opts { dir: string; out: string; now: number; day?: string; rebuild?: boolean; stage?: string; data?: string }
 
@@ -156,11 +158,22 @@ function service(c: Ctx, D: Day): { runs: { run: string; commit: string; from: n
   return { runs: runs.map((x) => ({ run: x.run, commit: commit(x.run), from: Math.max(x.a, D.d0), to: Math.min(x.b, D.end) })), down: Math.max(0, D.end - D.start - up) / 60000, restarts: D.of("boot").length };
 }
 
-/** The game's outages: the raw log's holds, a gap of more than 3 minutes between two holds ends one. */
-function outages(c: Ctx, D: Day): { spans: [number, number][]; status: Map<string, number> } {
+/** The game's outages: the journal's `hold` records (task 065), else the raw log's holds; a gap of more than 3 minutes between
+ *  two holds ends one. */
+function outages(c: Ctx, D: Day): { spans: [number, number][]; status: Map<string, number>; from: string } {
+  const hs = D.of("hold").map((h) => ({ a: Date.parse(h.from), b: Date.parse(h.to), st: String(h.status ?? "0") })).filter((h) => h.a <= h.b).sort((x, y) => x.a - y.a);
+  if (hs.length) {
+    const spans: [number, number][] = [], status = new Map<string, number>();
+    for (const h of hs) {
+      const s = spans[spans.length - 1];
+      if (s && h.a - s[1] <= 3 * 60000) s[1] = Math.max(s[1], h.b); else spans.push([h.a, h.b]);
+      status.set(h.st, (status.get(h.st) ?? 0) + 1);
+    }
+    return { spans, status, from: "the journal's holds" };
+  }
   const r = raw(c, D.day), spans: [number, number][] = [];
   for (const t of r.holds) { const s = spans[spans.length - 1]; if (s && t - s[1] <= 3 * 60000) s[1] = t; else spans.push([t, t]); }
-  return { spans: spans.map(([a, b]) => [a, b + 60000]), status: r.status };
+  return { spans: spans.map(([a, b]) => [a, b + 60000]), status: r.status, from: "the raw log's holds" };
 }
 
 /** Levels and XP totals at the day's start (its World) and end (the next day's World; today, the start plus the meter's XP
@@ -228,7 +241,7 @@ function dayFile(c: Ctx, D: Day, needs: NeedsView): string {
   parts.push(`service: ${sv.runs.length} run(s), ${sv.restarts} restart(s), ${Math.round(sv.down)} min down${D.start > D.d0 ? ` (the journal begins at ${hm(D.start)})` : ""}`);
   parts.push(table(["run", "commit", "from", "to"], sv.runs.map((x) => row([x.run, x.commit, hm(x.from), D.today && x.to >= c.now - 1000 ? "now" : hm(x.to)]))));
   const ou = outages(c, D), held = sum(ou.spans.map(([a, b]) => b - a)) / 60000;
-  parts.push(`game outages (the raw log's holds): ${ou.spans.length ? `${ou.spans.length}, ${Math.round(held)} min held — ${ou.spans.map(([a, b]) => `${hm(a)}–${hm(b)}`).join(", ")}; answers ${[...ou.status].map(([s, n]) => `${s === "0" ? "none" : s} ×${n}`).join(", ")}` : "none"} · pauses ${D.of("pause").length} · server errors ${D.of("server").length}`);
+  parts.push(`game outages (${ou.from}): ${ou.spans.length ? `${ou.spans.length}, ${Math.round(held)} min held — ${ou.spans.map(([a, b]) => `${hm(a)}–${hm(b)}`).join(", ")}; answers ${[...ou.status].map(([s, n]) => `${s === "0" ? "none" : s} ×${n}`).join(", ")}` : "none"} · pauses ${D.of("pause").length} · server errors ${D.of("server").length}`);
 
   // 2. the fleet
   parts.push("", "## The fleet");
@@ -264,18 +277,20 @@ function dayFile(c: Ctx, D: Day, needs: NeedsView): string {
     const lv = (s: string): string => x.lv0 ? (x.lv1 && x.lv1[s] !== x.lv0[s] ? `${s} ${x.lv0[s]} → ${x.lv1[s]}` : `${s} ${x.lv0[s]}`) : `${s} ?`;
     parts.push(`levels: ${["combat", ...lanes].map(lv).join(" · ")}`);
     const fh = (m.by.fight + m.by.rest + m.by.eat) / 3600;
-    const xps = Object.entries(m.xp).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([s, v]) => {
-      if (role.role === "fighter" && s === "combat") return `combat ${k(v)} (${fh ? k(v / fh) : "—"}/h of fight+rest+eat ${fh.toFixed(1)} h; ${k(v / hours)}/h of ${hours.toFixed(1)} h)`;
-      if (role.role === "fighter" || !lanes.includes(s)) return `${s} ${k(v)}`;
+    // task 065 (C): the offerings' part of a skill's XP, apart (their interrupts' meters)
+    const offXp = (s: string): number => sum(ms.filter((r) => r.k === "int-end" && r.cls === "offering").map((r) => r.m.xp?.[s] ?? 0));
+    const xps = Object.entries(m.xp).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([s, v]) => `${s} ${k(v)}${offXp(s) > 0 ? `, of it offerings ${k(offXp(s))}` : ""}${((): string => {
+      if (role.role === "fighter" && s === "combat") return ` (${fh ? k(v / fh) : "—"}/h of fight+rest+eat ${fh.toFixed(1)} h; ${k(v / hours)}/h of ${hours.toFixed(1)} h)`;
+      if (role.role === "fighter" || !lanes.includes(s)) return "";
       const own = sum(ms.filter((r) => r.m.xp?.[s] > 0).map((r) => r.m.s)) / 3600;
-      return `${s} ${k(v)} (${own >= 0.1 ? `${k(v / own)}/h of its ${own.toFixed(1)} h; ` : ""}${k(v / hours)}/h of ${hours.toFixed(1)} h)`;
-    });
+      return ` (${own >= 0.1 ? `${k(v / own)}/h of its ${own.toFixed(1)} h; ` : ""}${k(v / hours)}/h of ${hours.toFixed(1)} h)`;
+    })()}`);
     parts.push(`XP: ${xps.join(" · ") || "none"}`);
     parts.push(`metered ${h1(m.s)} h of ${hours.toFixed(1)}: ${GROUPS.filter((q) => m.by[q] >= 0.005 * m.s && m.s).map((q) => `${q} ${pc(m.by[q], m.s)}`).join(" · ") || "—"} (%)`);
     const byRule = new Map<string, { n: number; s: number; done: number; of: number }>();
     for (const r of [...D.steps.filter((s) => s.who === who), ...D.meters.filter((e) => e.who === who && e.k === "end" && !c.stepOf.has(e))]) {
       const s = r.k === "step" ? r : undefined, e = s ? c.endOf.get(s) : r;
-      const key = `${s ? ruleOf(s.why) : "other"}|${s?.target ?? String(r.key).split("@")[0]}`;
+      const key = `${s ? ruleIn(s) : "other"}|${s?.target ?? String(r.key).split("@")[0]}`;
       const a = byRule.get(key) ?? { n: 0, s: 0, done: 0, of: 0 };
       a.n++; a.s += e?.ran ?? 0; a.done += e?.units ?? 0; a.of += s?.units ?? e?.of ?? 0;
       byRule.set(key, a);
@@ -283,8 +298,8 @@ function dayFile(c: Ctx, D: Day, needs: NeedsView): string {
     parts.push(table(["rule", "target", "steps", "h run", "units"], [...byRule].sort((a, b) => b[1].s - a[1].s)
       .map(([key, a]) => row([...key.split("|"), a.n, h1(a.s), `${a.done}/${a.of}`])), 6));
     const cur = D.today ? st?.chars?.[who] : undefined, last = D.steps.filter((s) => s.who === who).pop();
-    if (cur?.step) parts.push(`on: ${String(cur.head ?? "").replace(/^\[[^\]]*\] /, "")}${cur.note ? ` — ${cur.note}` : ""} (${cur.step.key}, ${ruleOf(cur.step.why)}, ${h1(cur.step.ran ?? 0)} h run)`);
-    else if (last) parts.push(`the last step begun: ${last.text ?? last.work?.kind ?? ""} (${last.key}, ${ruleOf(last.why)}${c.endOf.get(last) ? `, ${c.endOf.get(last)!.how}` : ", running"})`);
+    if (cur?.step) parts.push(`on: ${String(cur.head ?? "").replace(/^\[[^\]]*\] /, "")}${cur.note ? ` — ${cur.note}` : ""} (${cur.step.key}, ${ruleIn(cur.step)}, ${h1(cur.step.ran ?? 0)} h run)`);
+    else if (last) parts.push(`the last step begun: ${last.text ?? last.work?.kind ?? ""} (${last.key}, ${ruleIn(last)}${c.endOf.get(last) ? `, ${c.endOf.get(last)!.how}` : ", running"})`);
   }
 
   // 4. fights
@@ -303,7 +318,8 @@ function dayFile(c: Ctx, D: Day, needs: NeedsView): string {
   parts.push(table(["who", "monster", "fights", "won", "lost", "win: forecast → won", "s a win: forecast → run", "XP a fight", "XP/h", "mark"],
     [...fights].filter(([, a]) => a.f).sort((a, b) => b[1].f - a[1].f).map(([key, a]) => {
       const fc = a.pn ? a.pf / a.pn : undefined, wr = a.w / a.f;
-      const mark = [!a.xp && "no XP", fc != null && a.f >= 20 && wr < fc - 0.1 && "under forecast"].filter(Boolean).join(", ");
+      // task 065 (C): "no XP" on a fighter's fights only — a worker's hunt for a drop is 0 XP by design
+      const mark = [!a.xp && D.roles[key.split("|")[0]]?.role === "fighter" && "no XP", fc != null && a.f >= 20 && wr < fc - 0.1 && "under forecast"].filter(Boolean).join(", ");
       return row([...key.split("|"), a.f, a.w, a.l, `${fc != null ? pc(fc, 1) : "—"} → ${pc(wr, 1)}%`, `${a.sw ? Math.round(a.sec / a.sw) : "—"} → ${a.w ? Math.round(a.ran / a.w) : "—"}`,
         Math.round(a.xp / a.f), a.ran ? k(a.xp / (a.ran / 3600)) : "—", mark ? `⚑ ${mark}` : ""]);
     })));
@@ -315,7 +331,7 @@ function dayFile(c: Ctx, D: Day, needs: NeedsView): string {
   parts.push(`steps' ends: ${[...how].sort((a, b) => b[1] - a[1]).map(([h, n]) => `${h} ${n}`).join(" · ") || "none"}`);
   const kinds: [string, Rec[], (r: Rec) => [string, string, string]][] = [
     ["block", D.of("block"), (r) => [r.who, r.target, r.why]],
-    ["flap", D.of("flap"), (r) => [r.who, r.target ?? `the ceiling (${r.targets} held)`, `${r.n} starts in 10 min`]],
+    ["flap", D.of("flap"), (r) => [r.who, r.target ?? (r.targets != null ? `the ceiling (${r.targets} held)` : r.spin ? "spinning" : "the ceiling"), `${r.n} starts in 10 min`]],
     ["stall", ends.filter((e) => /^stalled/.test(e.why ?? "")), (r) => [r.who, String(r.key).split("@")[0], r.why]],
     ["nostep", D.of("nostep"), (r) => [r.who, "", r.why]],
     ["defect", D.of("defect"), (r) => [r.who, "", r.what]],
@@ -355,31 +371,33 @@ function dayFile(c: Ctx, D: Day, needs: NeedsView): string {
 }
 
 // ── C. asked longest ─────────────────────────────────────────────────────────
-interface Need { code: string; who: string[]; first: string; last: string; waits: string; now: number }
+interface Need { code: string; who: string[]; first: string; last: string; waits: string; now: number; kind?: string }
 interface NeedsFile { first: string; at?: string; from?: string; needs: Record<string, Need> }
 interface NeedsView { file: NeedsFile; seen: boolean }
-/** needs.json updated from a fresh status: a need is a listed piece with someone in `asked` (its code; for whom: `asked`). */
+/** needs.json updated from a fresh status: a need is a listed piece with someone in `asked` (its code; for whom: `asked`), or
+ *  (task 065) a tool or a bag the road asks (the status's `stage.asks`: for whom, `for`). */
 function updateNeeds(c: Ctx, file: NeedsFile | undefined): NeedsView {
   const f: NeedsFile = file ?? { first: new Date(c.now).toISOString(), needs: {} };
   const pieces = c.status?.stage?.pieces;
   if (!c.fresh || !Array.isArray(pieces)) return { file: f, seen: false };
   if (f.at === c.status.t) return { file: f, seen: true }; // the same status read again is not another run's sight
   const now = new Date(c.now).toISOString(), next: Record<string, Need> = {};
-  for (const p of pieces.filter((x: any) => x.asked?.length)) {
+  const asks = (Array.isArray(c.status.stage.asks) ? c.status.stage.asks : []).map((a: any) => ({ ...a, asked: a.for }));
+  for (const p of [...pieces, ...asks].filter((x: any) => x.asked?.length)) {
     const o = f.needs[p.code];
-    next[p.code] = { code: p.code, who: p.asked, first: o?.first ?? now, last: now, waits: p.waits ?? "", now: p.waits === NOW_WAITS ? (o?.now ?? 0) + 1 : 0 };
+    next[p.code] = { code: p.code, who: p.asked, first: o?.first ?? now, last: now, waits: p.waits ?? "", now: p.waits === NOW_WAITS ? (o?.now ?? 0) + 1 : 0, ...(p.kind ? { kind: p.kind } : {}) };
   }
   return { file: { first: f.first, at: c.status.t, from: c.status.stage.needsFrom, needs: next }, seen: true };
 }
 function needsPart(c: Ctx, v: NeedsView): Part[] {
   const f = v.file, list = Object.values(f.needs).sort((a, b) => (a.first < b.first ? -1 : a.first > b.first ? 1 : a.code < b.code ? -1 : 1));
-  const head = `${v.seen ? "the status of" : "**the status is missing or stale: the last list seen**, the status of"} ${f.at ? dhm(f.at) : "?"} (the road's needs of ${f.from ? dhm(f.from) : "?"}); the digest has watched since ${dhm(f.first)}. Tools and bags are not listed: the status names only the stage's pieces.`;
+  const head = `${v.seen ? "the status of" : "**the status is missing or stale: the last list seen**, the status of"} ${f.at ? dhm(f.at) : "?"} (the road's needs of ${f.from ? dhm(f.from) : "?"}); the digest has watched since ${dhm(f.first)}; the stage's pieces, and the tools and bags the road asks.`;
   const steps = c.recs.filter((r) => r.k === "step");
   const rows = list.map((n) => {
     const from = Date.parse(n.first), age = (c.now - from) / DAY, names = (s: Rec): boolean => `${s.target} ${s.parent ?? ""}`.split(/[:@ ]/).includes(n.code) && (!s.for || n.who.includes(s.for));
     const ws = steps.filter((s) => Date.parse(s.t) >= from && names(s)), lastS = ws[ws.length - 1];
     const mark = [age >= 2 && !ws.some((s) => c.now - Date.parse(s.t) <= 2 * DAY) && "no step in 48 h", n.now >= 2 && "made now, twice"].filter(Boolean).join(", ");
-    return row([n.code, n.who.join(", "), `${n.first === f.first ? "≥ " : ""}${age.toFixed(1)}`, cut(n.waits, 170), ws.length, h1(sum(ws.map((s) => c.endOf.get(s)?.ran ?? 0))), lastS ? dhm(lastS.t) : "—", mark ? `⚑ ${mark}` : ""]);
+    return row([n.kind ? `${n.code} (${n.kind})` : n.code, n.who.join(", "), `${n.first === f.first ? "≥ " : ""}${age.toFixed(1)}`, cut(n.waits, 170), ws.length, h1(sum(ws.map((s) => c.endOf.get(s)?.ran ?? 0))), lastS ? dhm(lastS.t) : "—", mark ? `⚑ ${mark}` : ""]);
   });
   return [head, table(["need", "for", "asked (d)", "waits for", "steps", "h run", "the last step", "mark"], rows, 15)];
 }

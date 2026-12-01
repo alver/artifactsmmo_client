@@ -45,6 +45,15 @@ export const PINNED_ARTIFACTS = new Set(["novice_guide", "lost_world_map"]);
 /** Task 025, settled point 5: the rune the plan wears and buys; worn, no swap or reset takes it off (nextGearAction). */
 export const PINNED_RUNE = "healing_rune";
 
+/** Task 065 (B): a reset's set with `off` left out — a slot that would wear such a code, or that the set leaves alone while
+ *  the character wears one, is stripped (the reset banks it; the job's own solve may keep a prospecting piece). */
+export function withOff(ch: Character, desired: Partial<Record<GearSlot, string>>, off?: string[]): Partial<Record<GearSlot, string>> {
+  if (!off?.length) return desired;
+  const out = { ...desired };
+  for (const g of GEAR_SLOTS) if (off.includes(out[g] ?? slotCode(ch, g))) out[g] = "";
+  return out;
+}
+
 /** Every gear slot mapped to "" — the desired map for a full strip. */
 export function stripAllMap(): Partial<Record<GearSlot, string>> {
   const out: Partial<Record<GearSlot, string>> = {};

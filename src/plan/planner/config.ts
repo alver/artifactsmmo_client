@@ -30,16 +30,18 @@ export const POTIONS = false;
 export const KITCHEN = true;
 
 /** Task 032 (decision 83, Alex: let us try the market — be careful with prices): the market's purse, `config.market` — the gold a
- *  UTC day (0 = nothing is bought) and the most one purchase (a piece, or a step's batch of a material) may cost. */
-export const MARKET_DAY_GOLD = 25_000;
-export const MARKET_PIECE_GOLD = 10_000;
+ *  UTC day (0 = nothing is bought) and the most one purchase (a piece, or a step's batch of a material) may cost. Task 065 (E):
+ *  Alex's live values (25,000 and 10,000 before). */
+export const MARKET_DAY_GOLD = 50_000;
+export const MARKET_PIECE_GOLD = 20_000;
 /** Task 032, B.3: an ask is bought at most at this × the code's reference. */
 export const MARKET_FAIR = 1.25;
 /** Task 032c (B): where a purchase has no chain of ours to compare with (a material with no source of ours, a piece the fleet
  *  cannot make), its reference must be the median of at least this many trades of 7 days — not the asks. */
 export const MARKET_MIN_TRADES = 3;
-/** Task 032, B.2: a purchase pays when its gold at goldPerHour plus the trip is at most this share of its own chain's hours. */
-export const MARKET_PAYS = 0.5;
+/** Task 032, B.2: a purchase pays when its gold plus the trip is at most this share of its own chain's hours. Task 065 (A; Alex,
+ *  11-29: bought when its gold is earned in the same time or faster): 1, the gold at the fleet's income (market.ts). */
+export const MARKET_PAYS = 1;
 /** Task 032, B.3 (the service's, state/market.ts): the reference's windows — the trades of 7 days; with none, the lowest asks
  *  of 72 h once the code has been on sale for 24 h; a code's trades read at most once an hour. */
 export const MARKET_WINDOWS = { tradesMs: 7 * 86_400_000, asksMs: 72 * 3_600_000, onSaleMs: 24 * 3_600_000, readMs: 3_600_000 };
@@ -68,7 +70,7 @@ export const DEFAULTS: PlannerConfig = {
     Fourth: KITCHEN ? { role: "worker", craft: ["jewelrycrafting"], gather: ["mining", "woodcutting"] } : { role: "worker", craft: ["jewelrycrafting", "cooking"], gather: ["mining", "woodcutting"] },
     Fifth: { role: "fighter" },
   },
-  on: { Fifth: true }, // task 008: one character for a day of real play; 010 turns the other four on
+  on: { First: true, Second: true, Third: true, Fourth: true, Fifth: true }, // task 065 (E): the live value (008: Fifth alone)
   offeringsPerDay: 10, // measured 2026-11-17 and 11-18 (report 006); the cap is 15
   offeringMin: 20,
   craftK: 0.1,
@@ -91,8 +93,8 @@ export const DEFAULTS: PlannerConfig = {
   // row C only, with the same rules as potionK.
   consumables: 1,
   // Task 015, settled point 5: the most one bank expansion may cost (Alex, 2026-11-20: 60,000; his to move with a patch).
-  // The price doubles with each (7,000 → 14,000 → 28,000 in the log), so 60,000 buys the next two.
-  expansionCap: 60_000,
+  // The price doubles with each (7,000 → 14,000 → 28,000 in the log). Task 065 (E): 112,000, the live value — the next one.
+  expansionCap: 112_000,
   // Task 017, settled point 10: 1 = the conditional transitions open to the planner and the runner, tasks coins are spent
   // on an objective's own material, a kill step the stock caps to a sliver is no candidate, the forward model's gold
   // moves; 0 = report 016's model whole — the replay's row only, with the same rules as potionK (not in the UI).

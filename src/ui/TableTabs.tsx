@@ -1,6 +1,6 @@
 // The catalog tabs as tables: Bank, Items (recipes + NPC trades + stock), Monsters. Pure views over
-// the static catalog + bank/characters/events signals — no API calls. Tile-bound one-off actions
-// (withdraw, buy, craft by hand) stay in the Map tab's building drawer.
+// the static catalog + bank/characters/events signals — no API calls; nothing here makes a character act. The one control is
+// the 🗑 mark (the Bank tab's tiles, the Items table's column): the planner's config, `letGo` (task 062).
 
 import { useMemo, useState } from "preact/hooks";
 import { bankDetails, bankItems, characterList, characters, focusTile, go } from "../state/store";
@@ -330,6 +330,7 @@ export function ItemsTab() {
   const [skill, setSkill] = useState("");
   const [canOnly, setCanOnly] = useState(false);
   const [nowOnly, setNowOnly] = useState(false);
+  const marks = configOf(planner.value.config).letGo ?? [], fates = bankView.value; // task 065 (D): the Bank tab's mark
 
   const canMake = (i: Item) => (i.craft ? Math.min(...i.craft.items.map((g) => Math.floor((bank.get(g.code) ?? 0) / g.quantity))) : 0);
   const all = allItems();
@@ -352,6 +353,13 @@ export function ItemsTab() {
     { label: "Item", width: "minmax(190px, 1.3fr)", sort: (i) => i.name, cell: (i) => <ItemCell code={i.code} sub={titleCase(i.subtype || i.type)} /> },
     { label: "Lv", width: "44px", align: "right", sort: (i) => i.level, cell: (i) => i.level },
     { label: "In bank", width: "70px", align: "right", sort: (i) => bank.get(i.code) ?? 0, cell: (i) => bank.get(i.code)?.toLocaleString() || <span class="muted">—</span> },
+    {
+      label: "🗑", width: "44px", align: "center", sort: (i) => Number(marks.includes(i.code)),
+      cell: (i) => {
+        const marked = marks.includes(i.code);
+        return <button class={"cat-btn" + (marked ? " buy" : "")} aria-pressed={marked} title={marked ? "Marked to go — click to take the mark off" : "Let it go: recycled or sold whatever the tidy says"} onClick={() => toggleMark(i.code, marks, fates[i.code])}>🗑</button>;
+      },
+    },
     {
       label: "Total", width: "70px", align: "right", sort: (i) => fleet.get(i.code) ?? 0,
       cell: (i) => <span title="Bank + every character's bag + worn gear">{fleet.get(i.code)?.toLocaleString() || <span class="muted">—</span>}</span>,
@@ -468,7 +476,6 @@ export function ItemsTab() {
           }
           empty="No item matches."
         />
-        <div class="muted small dt-foot">Buy / sell / craft by hand at the building on the Map tab.</div>
       </section>
     </div>
   );

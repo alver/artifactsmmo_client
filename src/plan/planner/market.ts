@@ -4,8 +4,9 @@
 // decision without a market is the one of before. A need — rank()'s: a gear piece of the plan, one copy a wearer; a mat: or
 // src: leaf of a first-tier or an objective's parent, its shortfall — with a sell order is bought from its lowest ask when
 //   (1) it is no potion, food or their ingredient (decision 56 stands; nothing for stock, nothing sold, no buy order);
-//   (2) its gold at config.goldPerHour plus the trip (bank → the Grand Exchange → bank) is at most MARKET_PAYS of the hours
-//       its own chain gives the same units (billOf as it prices today, a level road left out);
+//   (2) its gold at the fleet's measured income (World.merchants, state/income.ts; none or 0: config.goldPerHour) plus the trip
+//       (bank → the Grand Exchange → bank) is at most MARKET_PAYS (1, task 065: where gold is faster) of the hours its own
+//       chain gives the same units (billOf as it prices today, a level road left out);
 //   (3) the ask is at most MARKET_FAIR × the code's reference (no reference: not bought);
 //   (4) it costs at most config.market.piece, the day's purchases (the steps in flight counted) at most config.market.day,
 //       and the bank's gold after it covers what runePays asks (the floor, the fares, a due expansion) — a need that passes
@@ -121,6 +122,7 @@ export function marketOffers(world: World, name: string, needs: MarketNeed[]): O
   const spot = nearestSpot(placeOf(ch), GE, GE, world);
   const trip = spot ? stepSec(spot.place) / 3600 : Infinity;
   const { day, piece, left, purse } = purseOf(world, name);
+  const gph = world.merchants?.income || cfg.goldPerHour; // task 065 (A): the gold at the fleet's income
   const out: Offer[] = [];
   for (const n of needs) {
     const order = bestOrder(world, n.code, name);
@@ -128,7 +130,7 @@ export function marketOffers(world: World, name: string, needs: MarketNeed[]): O
     const ask = order.price;
     const base = { ...n, order, ask, ref: m.refs[n.code], place: spot?.place };
     const judge = (units: number): { units: number; gold: number; buyH: number; ownH: number; pays: boolean } => {
-      const gold = ask * units, buyH = gold / cfg.goldPerHour + trip, ownH = n.bought ? Infinity : ownHours(world, name, n.code, units, !!n.via?.length && n.via.every((k) => k.startsWith("train:"))); // 032c: never made
+      const gold = ask * units, buyH = gold / gph + trip, ownH = n.bought ? Infinity : ownHours(world, name, n.code, units, !!n.via?.length && n.via.every((k) => k.startsWith("train:"))); // 032c: never made
       return { units, gold, buyH, ownH, pays: buyH <= MARKET_PAYS * ownH };
     };
     const at = (units: number): string => `${itemName(n.code)} ×${units} at ${g(ask)}`;
@@ -140,7 +142,7 @@ export function marketOffers(world: World, name: string, needs: MarketNeed[]): O
     const j0 = judge(units0);
     // task 032b (B.2): no chain of ours to compare with — rule 2 has nothing to say (∞ passes it), the why says so
     const hours = (j: typeof j0): string => `${g(j.gold)} gold is ${fmtH(j.buyH)} h with the trip ${Number.isFinite(j.ownH) ? `against ${fmtH(j.ownH)} h to make` : "— no source of ours"}`;
-    if (!j0.pays) { out.push({ ...base, ...j0, rule: 2, why: `${at(units0)}: ${hours(j0)} — more than half` }); continue; }
+    if (!j0.pays) { out.push({ ...base, ...j0, rule: 2, why: `${at(units0)}: ${hours(j0)} — more than to make` }); continue; }
     const ref = base.ref;
     if (!ref) { out.push({ ...base, ...j0, rule: 3, why: `${at(units0)}: ${ref === null ? "no reference — no trade in 7 days and under 24 h on sale" : "no reference read yet"}` }); continue; }
     if (!Number.isFinite(j0.ownH) && thin(ref)) { out.push({ ...base, ...j0, rule: 3, why: `${at(units0)}: ${thin(ref)}` }); continue; } // task 032c (B)
@@ -154,7 +156,7 @@ export function marketOffers(world: World, name: string, needs: MarketNeed[]): O
       continue;
     }
     const j = units === units0 ? j0 : judge(units);
-    if (!j.pays) { out.push({ ...base, ...j, rule: 2, why: `${at(units)}: ${hours(j)} — more than half` }); continue; }
+    if (!j.pays) { out.push({ ...base, ...j, rule: 2, why: `${at(units)}: ${hours(j)} — more than to make` }); continue; }
     out.push({ ...base, ...j, rule: 0, why: `${at(units)} (reference ${refText(ref)}): ${hours(j)}` });
   }
   return out;

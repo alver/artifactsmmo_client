@@ -7,7 +7,7 @@
 //      bank Third (the gearcrafter) has the craft as a candidate; with two shields in the bank the fighters' next fight steps
 //      wear one;
 //   2. king slimeballs on sale at a fair ask for less than half the kills' hours → a worker's purchase; at an ask whose gold
-//      is more than half → not bought (rule 2), the kills stay a candidate;
+//      is more than the kills' hours → not bought (rule 2; task 065: "more than to make"), the kills stay a candidate;
 //   3. nobody admitted alone (the World without its potions and healing runes, bank and worn: p 0) and a fair ask → the shield a need, its
 //      slimeballs bought under B.2 ("no source of ours"); the ask above 1.25 × the reference, or no sell order → no need, no
 //      leaf, the fighters' whys say the market's answer;
@@ -91,7 +91,7 @@ const cases: [string, boolean, string][] = [];
   const offer = (rank("Second", dear).market ?? []).find((o: { code: string }) => o.code === "king_slimeball");
   const noBuy = NAMES.every((n) => rank(n, dear).step.target !== "buy:king_slimeball");
   const still = NAMES.some((n) => cand(dear, n, "src:king_slimeball"));
-  const ok = !!buy && /against [\d.]+ h to make/.test(buy.why) && offer?.rule === 2 && /more than half/.test(offer.why) && noBuy && still;
+  const ok = !!buy && /against [\d.]+ h to make/.test(buy.why) && offer?.rule === 2 && /more than to make/.test(offer.why) && noBuy && still;
   cases.push(["2. a fair ask under half the kills' hours → bought; over half → killed", ok, `bought: ${buy?.character} ${buy?.why.slice(0, 170)} · dear: ${offer?.why} · the kill candidate stays: ${still}`]);
 }
 

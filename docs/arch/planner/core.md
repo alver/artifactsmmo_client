@@ -137,7 +137,7 @@ Every switch and default of the planner. `config.ts` is `src/plan/planner/config
 
 | switch | file | now | what it switches |
 |---|---|---|---|
-| `on` | `config.ts` | `{ Fifth: true }` | who the planner plays; the 🧭 switches are a patch over it |
+| `on` | `config.ts` | all five `true` | who the planner plays; the 🧭 switches are a patch over it |
 | `roles.First`, `roles.Fifth` | `config.ts` | fighter | no lane (`docs/arch/planner/order.md`) |
 | `roles.Second` | `config.ts` | worker | weaponcrafting; woodcutting (crafts; gathering lanes) |
 | `roles.Third` | `config.ts` | worker | gearcrafting, cooking; fishing (`KITCHEN` off: no cooking; + alchemy) |
@@ -152,8 +152,8 @@ Every switch and default of the planner. `config.ts` is `src/plan/planner/config
 | `exclude` | `config.ts` | `[]` | achievements never worked on (⛔; "excluded by config") |
 | `weight` | `config.ts` | `{}` | × an achievement's points in every score |
 | `filler` | `config.ts` | `FILLER` (5 codes) | ranked after the real candidates of a tier; in no bundle |
-| `market` | `config.ts` | `{ day: 25000, piece: 10000 }` | the market's purse (`docs/arch/planner/money.md`) |
-| `expansionCap` | `config.ts` | `60000` | the most one bank expansion may cost (Priorities; `docs/arch/planner/bank.md`) |
+| `market` | `config.ts` | `{ day: 50000, piece: 20000 }` | the market's purse (`docs/arch/planner/money.md`) |
+| `expansionCap` | `config.ts` | `112000` | the most one bank expansion may cost (Priorities; `docs/arch/planner/bank.md`) |
 | `letGo` | `config.ts` | `[]` | codes Alex lets go (the Bank tab's 🗑): recycled, sold, or deleted with no way out |
 | `goldPerHour` | `config.ts` | `300` | gold's price in hours: a fare, a purchase |
 | `offeringsPerDay` | `config.ts` | `10` | the forward model's offerings a day, fleet-wide |

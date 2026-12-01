@@ -59,6 +59,7 @@ The working tree may differ from the commit: the service runs `src/` as it is.
 ### `step`: a decision (`planner.ts start`)
 - `who`, `key` (`<target>@<name>#<n>`; a key can come back later, since `#n` counts the consecutive chunks of a target), `target`;
 - `as`: the answer, one of `objective`, `level`, `filler`, `fallback`, `supply`, `tidy`;
+- `rule` (task 065): the rule of its role's order that took it (`Step.reason.rule`, `decide.ts ORDER`; `tidy`, `cut`, `bag`);
 - `work`: the core's `Work`, e.g. `{"kind":"kill","monster":"vampire"}` or `{"kind":"recycle","codes":{…}}`;
 - `units` and `h`, planned;
 - `score`;
@@ -301,8 +302,10 @@ Beside it, under `logs/leaders/`: every 200 body byte for byte in `<stamp>/` wit
 `requests.log`, one line a request: `<path> <status> <bytes> <iso start>`. `npm run leaders` builds `logs/leaders/base/` and
 `logs/leaders/tables/` from them (024's tools, `docs/strategy/024/README.md`).
 
-### `pause` and `server`: errors
+### `pause`, `hold` and `server`: errors
 - `pause`: a queue paused on an error (`queue.ts runLoop`). Keys: `who`, `id`, `item`, `err`, `code` (the API's, when it was one).
+- `hold` (task 065): an outage's hold of a queue (`queue.ts runLoop`: code 0, or ≥ 500 and no game code), written when its
+  minute is over. Keys: `who`, `from`, `to`, `status` (the answer's code; 0: none).
 - `server`: an unhandled rejection or exception (`src/server/main.ts report`). Keys: `what`, `err` (the stack's first lines).
 ```json
 {"t":"2026-11-21T02:33:24.690Z","run":"tdhi","k":"pause","who":"Third","id":"pl:ach:alchemist:2@Third#1:3","item":"Craft 95× Health Splash Potion","err":"no Nettle Leaf (need 2) for Health Splash Potion in bag + bank"}
@@ -362,15 +365,18 @@ Written by `planner.ts statusNow`:
 - `points`: the account's, from the last achievements read;
 - `bank`: `codes`, `slots`, `free`, `gold`, `next`;
 - `chars`, per character:
-  - `owned`, `lv`, `skills`;
+  - `owned`, `lv`, `skills`, `gold` (task 065: its own purse);
   - `at`: `[x, y, layer]`; `hp`: `[hp, max]`;
-  - `step`: `key`, `as`, `why`, `since`, `units` (done), `of`, `h`, `ran`;
+  - `step`: `key`, `as`, `rule` (task 065), `why`, `since`, `units` (done), `of`, `h`, `ran`;
   - `head`: the queue's head; `note`; `running`; `error`;
 - `blocked`: `[{k, until, why}]`;
 - `events`: the live events, `[{code, at, until}]`;
 - `market` (task 032): `day` (UTC), `spent` (the gold the day's purchases took), `budget` (`config.market`: `day`, `piece`),
   `buys` (the day's purchases: `t`, `who`, `code`, `units`, `price`, `ref`, `order`), `wanted` (`code`, `ask`, `units`, `gold`,
   `saves`, `for`, `why`);
+- `stage` (task 036): the Stage card's object (`state/stage.ts StageView`, `docs/arch/planner/stage.md`) — its `pieces` (`code`,
+  `worn`, `bank`, `asked`, `waits`, task 065: `hand`, the handover's words) and (task 065) `asks`, the tools and bags the road
+  asks (`code`, `kind`, `for`, `waits`);
 - `last`: the last `pause` and `server` record of this run;
 - `outlook` (task 019): `at` (the World's time of the last whole road), `expected`, `sec`, `state` (`idle`, `running`,
   `failed`).

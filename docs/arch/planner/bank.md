@@ -71,7 +71,7 @@
 - A step of the tidy's rank (`decide.ts rank`, rule `tidy`, right after the tidy step) and `as` "tidy": one at a time
   with the tidy's, and "something is left to tidy" while it runs; at any number of free slots; none in the forward model.
 - Target `delete:<code>`, work `delete` with the codes and copies, the copies reserved (`withdraw`), its hours the walk
-  to the bank and a `delete` call a bagful; its why "tidy: <Code> ×n deleted (marked; no recycler, no buyer): frees …".
+  to the bank and a `delete` call a bagful (`DELETE_SEC` 3 s whatever the quantity: the 18 calls of 12-01); its why "tidy: <Code> ×n deleted (marked; no recycler, no buyer): frees …".
 - Compiled to a `delete` item a code (`docs/arch/runner.md`): at the bank a bagful withdrawn and deleted, again until
   the bank holds none; a `delete` record each call. A mark taken off drops the code's `delete` items at once.
 

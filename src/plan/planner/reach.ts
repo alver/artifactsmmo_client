@@ -291,9 +291,10 @@ function poolOf(ch: Character, world: World): Pool {
   let p = byCh.get(ch);
   if (!p) {
     const qty = new Map<string, number>();
-    for (const [c, q] of ownedQtyOf(ch, bank)) {
-      const it = item(c);
-      if (it && SLOTS_FOR_TYPE[it.type] && canEquip(ch, it)) qty.set(c, Math.min(q, it.type === "ring" ? 2 : 1));
+    const off = (world.hand ?? []).filter((h) => h.from === ch.name); // task 065 (B): a worn piece it hands to a fighter is out
+    for (const [c, q0] of ownedQtyOf(ch, bank)) {
+      const it = item(c), q = q0 - off.filter((h) => h.code === c).length;
+      if (it && q > 0 && SLOTS_FOR_TYPE[it.type] && canEquip(ch, it)) qty.set(c, Math.min(q, it.type === "ring" ? 2 : 1));
     }
     p = { sig: [...qty].map(([c, q]) => `${c}:${q}`).sort().join(","), qty };
     byCh.set(ch, p);

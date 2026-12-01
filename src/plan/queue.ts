@@ -67,7 +67,8 @@ export type QueueItem = { id: string; error?: string } & (
   // run time (hand-added). `reset` ⇒ full bank reset first: deposit EVERYTHING
   // (inventory + gold), strip every slot incl. utilities, then wear the job
   // set from the bank. Completes when the worn gear matches desired ∩ available.
-  | { kind: "gear"; desired?: Partial<Record<GearSlot, string>>; job?: GearJob; keep?: string[]; reset?: boolean; wear?: Record<string, string> }
+  // task 065 (B): `off` — codes the reset leaves in the bank (a worker's piece handed to a fighter: jobgear.ts withOff)
+  | { kind: "gear"; desired?: Partial<Record<GearSlot, string>>; job?: GearJob; keep?: string[]; reset?: boolean; wear?: Record<string, string>; off?: string[] }
   // Complete tasks in a loop: accept at the given master → work the CURRENT task
   // in the field (monsters task ⇒ fight the task monster; items task ⇒ acquire
   // ch.task where it lives and hand bagfuls straight to the items master — stock

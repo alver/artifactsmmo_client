@@ -130,6 +130,29 @@ const leads: [string, string][] = [
 ];
 for (const [why, r] of leads) ok(ruleOf(why) === r, `ruleOf("${why}") = ${ruleOf(why)}, not ${r}`);
 
+// 7. task 065 (C): a day with the new records — the step's rule, the holds, a worker's 0-XP hunt, the offerings' XP, a spin, the
+// status's tools; case 1 is the day without them, read as before
+const nr = logs("r", false, { ...(st0 as object), stage: { ...(st0 as { stage: object }).stage, asks: [{ code: "copper_pickaxe", kind: "tool", for: ["Ben"], waits: "nothing: it can be made now" }] } });
+appendFileSync(path.join(nr, "journal", "2026-01-15.jsonl"), [
+  { t: "2026-01-15T03:01:00.000Z", run: "vaxg", k: "hold", who: "Ann", from: "2026-01-15T03:00:00.000Z", to: "2026-01-15T03:01:00.000Z", status: 502 },
+  { t: "2026-01-15T03:02:30.000Z", run: "vaxg", k: "hold", who: "Pia", from: "2026-01-15T03:01:30.000Z", to: "2026-01-15T03:02:30.000Z", status: 502 },
+  { t: "2026-01-15T03:10:00.000Z", run: "vaxg", k: "step", who: "Ben", key: "src:feather@Ben#9", target: "src:feather", as: "supply", rule: "gate", work: { kind: "kill", monster: "chicken" }, units: 5, h: 0.1, why: "worker, a need: supply: Feather" },
+  { t: "2026-01-15T03:20:00.000Z", run: "vaxg", k: "end", who: "Ben", key: "src:feather@Ben#9", units: 5, of: 5, wall: 600, ran: 600, plan: 600, how: "done", fight: { fights: 5, wins: 5, losses: 0, p: 1, sec: 20 }, m: { s: 600, by: { fight: 600 }, won: 5 } },
+  { t: "2026-01-15T03:10:00.000Z", run: "vaxg", k: "step", who: "Pia", key: "src:slime@Pia#9", target: "src:yellow_slimeball", as: "supply", rule: "wall", work: { kind: "kill", monster: "yellow_slime" }, units: 5, h: 0.1, why: "fighter: the XP pick: combat 3 → 5" },
+  { t: "2026-01-15T03:20:00.000Z", run: "vaxg", k: "end", who: "Pia", key: "src:slime@Pia#9", units: 5, of: 5, wall: 600, ran: 600, plan: 600, how: "done", fight: { fights: 5, wins: 5, losses: 0, p: 1, sec: 20 }, m: { s: 600, by: { fight: 600 }, won: 5 } },
+  { t: "2026-01-15T03:30:00.000Z", run: "vaxg", k: "int-end", who: "Cat", cls: "offering", what: "2026-01-15", how: "done", s: 300, m: { s: 300, by: { craft: 300 }, xp: { gearcrafting: 25 } } },
+  { t: "2026-01-15T03:40:00.000Z", run: "vaxg", k: "flap", who: "Bo", n: 12, until: "2026-01-15T03:41:00.000Z", spin: true },
+].map((r) => JSON.stringify(r)).join("\n") + "\n");
+run(nr, "r", NOW);
+const rd = md("r", "2026-01-15.md");
+ok(rd.includes("game outages (the journal's holds): 1, 3 min held — 03:00–03:02; answers 502 ×2"), "the hold records are not the head's outage");
+ok(rd.includes("| gate | src:feather |") && rd.includes("| wall | src:yellow_slimeball |"), "a step's rule is not the record's");
+const fightRow = (who: string, m: string): string => rd.split("\n").find((l) => l.startsWith(`| ${who} | ${m} |`)) ?? "";
+ok(fightRow("Pia", "yellow_slime").includes("⚑ no XP") && fightRow("Ben", "chicken") && !fightRow("Ben", "chicken").includes("no XP"), "\"no XP\" is not on the fighter's 0-XP fight alone");
+ok(/gearcrafting [^\n]*, of it offerings 25/.test(rd), "the offerings' XP is not named apart");
+ok(rd.includes("| Bo | spinning |") && !rd.includes("undefined held"), "a spin's flap row says \"undefined held\"");
+ok(rd.includes("| copper_pickaxe (tool) | Ben |"), "Asked longest does not list the road's tool");
+
 rmSync(root, { recursive: true, force: true });
 if (fails.length) { console.log(fails.map((f) => `FAIL ${f}`).join("\n")); process.exit(1); }
-console.log(`check-digest: the day's file ${chars(day)} / ${BUDGET_DAY}, days.md ${chars(days0)} / ${BUDGET_DAYS} characters; torn line, second run, DOWN, needs' age and drop, a crowded day, ${LEADS.length} lead-ins — all hold`);
+console.log(`check-digest: the day's file ${chars(day)} / ${BUDGET_DAY}, days.md ${chars(days0)} / ${BUDGET_DAYS} characters; torn line, second run, DOWN, needs' age and drop, a crowded day, ${LEADS.length} lead-ins, a day with 065's records — all hold`);

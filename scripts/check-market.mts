@@ -30,7 +30,8 @@ await loadCatalog();
 await loadAtlas();
 
 const fx = JSON.parse(await readFile("scripts/fixtures/world-2026-11-26.json", "utf8")) as { world: World };
-const config = { ...DEFAULTS, ...fx.world.config, on: { ...DEFAULTS.on, ...fx.world.config.on }, roles: ROLES_038, market: DEFAULTS.market } as World["config"];
+// task 065 (E): the purse this check was written against (DEFAULTS: 50,000 and 20,000, Alex's live values)
+const config = { ...DEFAULTS, ...fx.world.config, on: { ...DEFAULTS.on, ...fx.world.config.on }, roles: ROLES_038, market: { day: 25_000, piece: 10_000 } } as World["config"];
 const w0: World = toolsMade({ ...fx.world, potions: [], config, /* task 045 (D): what this check tests is not the party's potions — a stage list that keeps none (044's solo pools) */ characters: fx.world.characters.map((c) => ({ ...c, bag_slot: "satchel" })) }); // task 044: a bag each (the bag need is check-wears')
 const NAMES = w0.characters.map((c) => c.name);
 const WORKERS = ["Second", "Third", "Fourth"], FIGHTERS = ["First", "Fifth"];

@@ -16,6 +16,9 @@
   withdraw and equip the best set the bank holds at that moment.
 - The reset's map is `{ ...RESET_UTILITY_STRIP, ...desired }`: the utility strip is an underlay, so a fight set's
   potions survive and every other job strips the utility slots.
+- A planner's reset item may carry `off` (`Step.off`: a worker's piece handed to a fighter, a fighter's banked copy;
+  `docs/arch/planner/needs.md`): `jobgear.ts withOff` strips a slot whose set names such a code, or that the set leaves
+  alone while the character wears one — whatever the job's own solve keeps (a gather set keeps a prospecting armor).
 - With no set at all a reset strips every slot (`stripAllMap`), but a fight's, which pauses ("can't plan gear vs … —
   unknown monster"); outside a reset a job with no set keeps the current gear.
 - An owned step's reset puts exactly its planned potions into the utility slots (`nextGearAction` opts `utility`: a

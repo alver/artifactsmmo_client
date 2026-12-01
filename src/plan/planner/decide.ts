@@ -262,11 +262,19 @@ export const WEAR_SLOTS: GearSlot[] = GEAR_SLOTS.filter((g) => !g.startsWith("ar
 const pickHold = new WeakMap<World, Map<string, number> | null>();
 setPoolOut((world, name) => {
   const role = roleOf(name, world);
-  if (role === "fighter") { const n = lacking(world, BACKPACK, "worker"); return n ? new Map([[BACKPACK, n]]) : undefined; }
+  // task 065 (B): a banked copy handed to a fighter (World.hand) is out of the workers' and the other fighters' pools
+  const banked = (h: { from?: string; to: string }): boolean => !h.from && h.to !== name;
+  if (role === "fighter") {
+    const out = new Map<string, number>(), n = lacking(world, BACKPACK, "worker");
+    if (n) out.set(BACKPACK, n);
+    for (const h of world.hand ?? []) if (banked(h)) out.set(h.code, (out.get(h.code) ?? 0) + 1);
+    return out.size ? out : undefined;
+  }
   if (role !== "worker") return undefined;
   if (pickHold.has(world)) return pickHold.get(world);
   pickHold.set(world, null); // a pool asked while the sets are solved is the pool without them, and is not kept
   const out = new Map<string, number>();
+  for (const h of world.hand ?? []) if (banked(h)) out.set(h.code, (out.get(h.code) ?? 0) + 1);
   const cap = atlas()?.xpNeeded.length ?? Infinity;
   const kills = targetsOf(world).flatMap((t) => (t.work.kind === "kill" ? [t.work.monster] : []));
   for (const f of world.characters) {
@@ -1005,7 +1013,9 @@ export function rank(name: string, world: World, free = false): Ranking {
   // pearl before the doll) — after its verdict: neither moves a fight. The party's other members keep their artifacts and bag
   // (planner.ts joinParty: shortcut, upgrade if a party fights often)
   const worn = wear && step.work.kind === "kill" ? { ...wear, ...kitOf(ch, world) } : wear;
-  return { step: { ...step, why, ...(worn ? { wear: worn } : {}), ...(fight ? { fight } : {}), reason }, objectives, levels, supply, fillers, lanes, ...(offers.length ? { market: offers } : {}) };
+  // task 065 (B): its reset banks the pieces it hands over and takes none of a fighter's banked copies (one it wears and keeps stays)
+  const off = [...new Set((world.hand ?? []).filter((h) => h.from === name || (!h.from && roleOf(name, world) === "worker" && !GEAR_SLOTS.some((g) => slotCode(ch, g) === h.code))).map((h) => h.code))];
+  return { step: { ...step, why, ...(worn ? { wear: worn } : {}), ...(fight ? { fight } : {}), ...(off.length ? { off } : {}), reason }, objectives, levels, supply, fillers, lanes, ...(offers.length ? { market: offers } : {}) };
 }
 
 /** C.4: a gather chunk on the best node of the character's highest gathering skill — always possible. Task 009:

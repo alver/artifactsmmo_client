@@ -1455,13 +1455,14 @@ const BANK_NOW = bankWorld();
   const outdated = new Set(tidyVerdicts(BANK_NOW).filter((v) => v.outdated).map((v) => v.code));
   const cleanBank = BANK_NOW.bank.filter((b) => !outdated.has(b.code));
   const clean = bankWorld({ bank: cleanBank, bankSlots: cleanBank.length + 8 });
-  const e1 = expansionOk(clean), e2 = expansionOk({ ...clean, nextExpansion: 70_000 }), e3 = expansionOk({ ...clean, bankGold: 40_000 });
+  const cap60 = (w: World): World => ({ ...w, config: { ...w.config, expansionCap: 60_000 } }); // task 065 (E): the cap these cases were written against
+  const e1 = expansionOk(clean), e2 = expansionOk(cap60({ ...clean, nextExpansion: 70_000 })), e3 = expansionOk({ ...clean, bankGold: 40_000 });
   cases.push(["…nothing to tidy, 8 free, the next price 28,000 — an expansion is asked for", freeSlots(clean)! < EXPAND_BELOW && !tidyVerdicts(clean).some((v) => v.outdated) && e1.ok && e1.price === 28_000]);
   cases.push(["…the price 70,000 — none, with the why", !e2.ok && /above the cap of 60,000/.test(e2.why ?? "")]);
   cases.push(["…gold at 40,000 — none (the floor)", !e3.ok && /under the floor/.test(e3.why ?? "")]);
   console.log(`  nothing to tidy, 8 free: ${e1.ok ? `bought at ${e1.price}` : e1.why}; at 70,000: ${e2.why}; at 40,000 gold: ${e3.why}`);
   // no slot free and nothing possible: a step that would bank a new code is no candidate
-  const stuck = bankWorld({ bank: cleanBank, bankSlots: cleanBank.length, nextExpansion: 70_000 });
+  const stuck = cap60(bankWorld({ bank: cleanBank, bankSlots: cleanBank.length, nextExpansion: 70_000 }));
   const open = bankWorld({ bank: cleanBank, bankSlots: undefined });
   const fresh = (st: Step): boolean => st.as === "fallback" || !newCodes(st, stuck).length;
   const rs = ["Third", "Fifth"].map((n) => rank(n, stuck).step), ro = ["Third", "Fifth"].map((n) => rank(n, open));

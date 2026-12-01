@@ -8,10 +8,12 @@
 //   pieces       the fighters' gear work asks only for a wearable on the list, made or bought (gear.ts candidatesOf);
 //   achievements only a listed achievement is an objective (targets.ts) — so only a listed kill's monster joins the pick's
 //                bonus; the others still complete and are claimed;
-//   gathering    nothing (A.4: a worker's free hours already go to its lane's best node — decide.ts fallback, pick.ts
-//                pickNode — so nothing is built); the Stage card shows each lane against its number. Task 043 (B): but
-//                alchemy — named, it has a holder (roles.ts rolesOf: the highest alchemy) and is trained to its number and not
-//                past it, brewed in bulk from the bank as a gear craft is trained (train.ts; stageCraft below).
+//   gathering    no gathering lane (a worker's free hours go to its lane's best node — decide.ts fallback, pick.ts pickNode);
+//                the Stage card shows each lane against its number. Three readings: alchemy, named, has a holder (roles.ts
+//                rolesOf: the highest alchemy) and is trained to its number and not past it, brewed in bulk from the bank as a
+//                gear craft is trained (task 043; train.ts, stageCraft below); fishing keeps the cooking holder off every hunt
+//                while below it and is its fishing step's aim (pick.ts noHunt); each number is what one hunter a drop reads (a
+//                slower worker hunts a listed piece's drop only when its own lanes stand at their numbers).
 // Pure.
 
 import { achievement, item } from "../../catalog";

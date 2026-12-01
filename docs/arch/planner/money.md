@@ -17,8 +17,12 @@
 - The market buys only for a need: nothing for stock; it sells nothing and places no buy order.
 - Rule 1: never a potion, a food or their ingredient — a consumables parent's leaf, the leaf of an objective that makes
   one, an item of type utility or consumable (task 032).
-- Rule 2, it pays: the purchase's gold at `config.goldPerHour` plus the trip (bank → the exchange → bank,
-  `cost.ts stepSec`) is at most `MARKET_PAYS` 0.5 × the hours the plan's own chain takes for the same units.
+- Rule 2, it pays where gold is faster (Alex, 11-29): the purchase's gold at the fleet's measured income
+  (`World.merchants.income`, below; none, or 0: `config.goldPerHour`) plus the trip (bank → the exchange → bank,
+  `cost.ts stepSec`) is at most `MARKET_PAYS` 1 × the hours the plan's own chain takes for the same units.
+- The why says both sides: "Snake Hide ×79 at 5 (reference …): 395 gold is 0.2 h with the trip against 1.2 h to make";
+  refused, "… — more than to make".
+- A bought piece's G (`gear.ts makeHours`), a no-source material's quote (`marketQuote`) and a fare keep `goldPerHour`.
 - The own chain (`market.ts ownHours`): `billOf` with the code itself opened, no market in it, a level road left out;
   ∞ when it cannot be had.
 - A kill of the own chain is priced only where someone of ours hunts it: a worker or a character with no role that is
@@ -34,7 +38,7 @@
 - With no chain of ours to compare with (a material with no source of ours, a bought piece) the reference holds an ask
   only as the median of at least `MARKET_MIN_TRADES` 3 trades of 7 days; one from asks or fewer trades: "n trades in
   7 days, no price to hold the ask against" (task 032c). With a chain of ours any reference serves.
-- Rule 4, the purse (`config.market`; `MARKET_DAY_GOLD` 25,000 a UTC day, `MARKET_PIECE_GOLD` 10,000 a purchase; two
+- Rule 4, the purse (`config.market`; `MARKET_DAY_GOLD` 50,000 a UTC day, `MARKET_PIECE_GOLD` 20,000 a purchase; two
   rows on the Roadmap's Priorities card): a purchase at most the piece's gold; the day's purchases, the others' in
   flight counted, at most the day's gold; the bank's gold after it covers the floor, the fares and a due expansion.
 - The bank's gold for rule 4 is `stock.ts available` of gold — the bank's gold less the others' reservations (their

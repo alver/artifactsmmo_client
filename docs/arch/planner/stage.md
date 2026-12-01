@@ -84,6 +84,9 @@
   drop names its event and who would go; a merchant's purchase names the seller, when it last came, its mean gap and the
   hours to buy against the hours to hunt), else "nothing: it can be made now"; a piece the needs do not hold, "not asked
   by the road".
+- The handover of the last decision (`World.hand`, `docs/arch/planner/needs.md`), on the piece's row: "worn: Fourth — goes
+  to First at Fourth's next reset", "banked: First's" (`stageTick(world, hand)`).
+- The tools and bags the road asks (the outlook's needs of kind `tool` and `bag`, `asks`): for whom, what each waits for.
 - Each listed achievement's progress.
 - A `stage` journal record when the current stage changes; the first after a boot names the one in force.
 

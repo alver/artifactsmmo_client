@@ -63,8 +63,8 @@ import { isOn, met } from "./gates";
 import { pickMonster } from "./pick";
 import { fightSecOf, gatherCut, nearestSpot, placeOf, planRec, admitted, setWisdom, toolCut, admits, chAt } from "./reach";
 import { bankPlus } from "./forward";
-import { crafterOf, fights, rolesOf } from "./roles";
-import { poolBank } from "./stock";
+import { crafterOf, fights, roleOf, rolesOf } from "./roles";
+import { poolBank, reserved } from "./stock";
 import { billOf, fleetSec, recipeDemand } from "./supply";
 import type { Parent } from "./supply";
 import { perUnit, sourceFor, targetsOf } from "./targets";
@@ -74,7 +74,7 @@ import { bestOrder, marketQuote } from "./market";
 import { GEAR_SLOTS, SLOTS_FOR_TYPE, slotCode } from "../../types/api";
 import type { Character } from "../../types/api";
 import type { GearRecommendation } from "../types";
-import type { Lane, Target, World } from "./types";
+import type { Hand, Lane, Target, World } from "./types";
 
 export interface Need {
   for: string;
@@ -89,6 +89,8 @@ export interface Need {
   hours: number;                   // G + H1 + the bundle's own hours
   offered: boolean;                // every piece's crafter is on (section 7)
   bought?: string[];               // task 032c: the pieces bought on the market, not made
+  wall?: number;                   // task 053: a wall's level (task 065: the levels left to the wall that asks a piece)
+  set?: string[];                  // task 065: (a) and a wall — the codes of the solved set, the pool's pieces with the new ones
 }
 export interface Rejected { for: string; piece: string; why: string }
 
@@ -213,6 +215,7 @@ export function makeHours(pieces: Map<string, number>, ch: Character, world: Wor
  *  (task 053: told apart from a set the pool holds whole). */
 function newPieces(r: GearRecommendation, ch: Character, world: World): Map<string, number> | undefined {
   const pool = ownedQtyOf(ch, poolBank(world, ch.name));
+  for (const h of world.hand ?? []) if (h.to === ch.name && h.from) pool.set(h.code, (pool.get(h.code) ?? 0) + 1); // task 065 (B): a worker's copy handed to it
   const used = new Map<string, number>();
   // task 031: a potion is no piece (candidatesOf leaves utilities out; row B's free potions are at hand, not made — with alchemy
   // nobody's lane its crafter is nobody)
@@ -227,16 +230,16 @@ function newPieces(r: GearRecommendation, ch: Character, world: World): Map<stri
  * The cheapest set that qualifies for a fight work: solve with every candidate, then drop the dearest new piece
  * while the need holds. `h1` prices the work with a solved set (∞ when it does not win as config.risk asks).
  */
-function fightNeed(ch: Character, world: World, monster: string, cands: string[], H0: number, h1: (r: GearRecommendation) => number): { pieces: Map<string, number>; H1: number; mk: ReturnType<typeof makeHours> } | undefined {
+function fightNeed(ch: Character, world: World, monster: string, cands: string[], H0: number, h1: (r: GearRecommendation) => number): { pieces: Map<string, number>; H1: number; mk: ReturnType<typeof makeHours>; codes: string[] } | undefined {
   let extra = cands;
-  let best: { pieces: Map<string, number>; H1: number; mk: ReturnType<typeof makeHours> } | undefined;
+  let best: { pieces: Map<string, number>; H1: number; mk: ReturnType<typeof makeHours>; codes: string[] } | undefined;
   for (let d = 0; d <= DROPS && extra.length; d++) {
     const r = solve(ch, world, monster, extra);
     if (!r || !admits(r, world)) break;
     const pieces = newPieces(r, ch, world);
     if (!pieces?.size) break; // it wins without a new piece
     const H1 = h1(r), mk = makeHours(pieces, ch, world);
-    if (mk.G + H1 <= ratioOf(world) * H0) best = { pieces, H1, mk };
+    if (mk.G + H1 <= ratioOf(world) * H0) best = { pieces, H1, mk, codes: r.codes };
     else if (best) break; // the set without the dearest piece no longer pays: keep the last that did
     // the dearest new piece goes (a piece nobody can source yet is ∞) and the solve looks again
     const dear = [...pieces.keys()].map((c) => ({ c, g: makeHours(new Map([[c, pieces.get(c)!]]), ch, world).G })).sort((a, b) => b.g - a.g || (a.c < b.c ? -1 : 1))[0].c;
@@ -281,7 +284,7 @@ function leastSets(ch: Character, world: World, monster: string, cands: string[]
 /** Task 053: a wall on a fighter's road — the level it ends at, the monster the cheapest listed set opens there and that set
  *  (none: no listed set opens a source), G (makeHours on the World with the walls before it banked), H1 the road from the
  *  fighter's level to the gate with the sets of this wall and the ones before it, `ends` the next wall. */
-export interface Wall { level: number; monster?: string; pieces: Map<string, number>; G: number; H1: number; ends?: number; mk?: ReturnType<typeof makeHours> }
+export interface Wall { level: number; monster?: string; pieces: Map<string, number>; G: number; H1: number; ends?: number; mk?: ReturnType<typeof makeHours>; set?: string[] }
 /** Task 054 (A.3): the road with the walls' sets — the World with their pieces banked, the hours of each level from the
  *  fighter's own (as wallsOf walks it: the road as it is or a wall's monster with its set, to where the last set ends), and the
  *  pieces (the extras of a solve on it: the capped solve can leave a banked piece out). */
@@ -351,7 +354,7 @@ function walledOf(ch: Character, world: World): Walled {
     road.push(...best.walk.hs);
     for (const h of best.walk.hs) H += pace = h;
     const l = best.walk.l;
-    out.push({ level: W, monster: best.monster, pieces: best.n.pieces, G: best.n.mk.G, mk: best.n.mk, H1: best.walk.H1, ...(l < b.next ? { ends: l } : {}) });
+    out.push({ level: W, monster: best.monster, pieces: best.n.pieces, G: best.n.mk.G, mk: best.n.mk, H1: best.walk.H1, set: best.n.r.codes, ...(l < b.next ? { ends: l } : {}) });
     W = l;
   }
   res.world = w;
@@ -424,7 +427,7 @@ export function gearNeeds(world: World, name = ""): { needs: Need[]; rejected: R
       const flips = [...catalog().monsters.values()].filter((m) => m.level <= L + 2 && ok(m.code) && !admitted(ch, aw, m.code))
         .sort((x, y) => fightXp(y.level, y.hp, y.type, L) - fightXp(x.level, x.hp, x.type, L) || (x.code < y.code ? -1 : 1)).slice(0, cur ? FLIPS : Infinity).map((m) => m.code);
       const short = [...new Set([cur?.monster ?? "", ...flips])].filter(Boolean);
-      let best: { monster: string; pieces: Map<string, number>; H1: number; mk: ReturnType<typeof makeHours> } | undefined;
+      let best: { monster: string; pieces: Map<string, number>; H1: number; mk: ReturnType<typeof makeHours>; codes: string[] } | undefined;
       for (const m of short) {
         const mon = monsterOf(m)!;
         // H1: per level to the gate, the better of the pool's own pick and this monster with the new set
@@ -445,7 +448,7 @@ export function gearNeeds(world: World, name = ""): { needs: Need[]; rejected: R
       }
       if (best) {
         const s = bundleScore(b, best.mk.G + best.H1 + rest + (unpaced ? (unpaced * best.H1) / Math.max(1, end - L) : 0), calH); // 027e: never 0 × ∞
-        push({ work: `combat ${L} → ${end}${end < b.next ? ` (of ${b.next})` : ""}`, key: `lvl:combat:${b.next}`, monster: best.monster, pieces: best.pieces, H0, H1: best.H1, G: best.mk.G, parts: best.mk.parts, points: s.points, fit: s.fit, any: s.any, hours: s.hours, offered: best.mk.offered, ...boughtOf(best.pieces, c) });
+        push({ work: `combat ${L} → ${end}${end < b.next ? ` (of ${b.next})` : ""}`, key: `lvl:combat:${b.next}`, monster: best.monster, pieces: best.pieces, H0, H1: best.H1, G: best.mk.G, parts: best.mk.parts, points: s.points, fit: s.fit, any: s.any, hours: s.hours, offered: best.mk.offered, set: best.codes, ...boughtOf(best.pieces, c) });
       }
       // task 053 (A, B): each wall ahead is a need of the road now — its payback: the points ÷ its hours to make and the walls'
       // before it (the module's header)
@@ -455,7 +458,7 @@ export function gearNeeds(world: World, name = ""): { needs: Need[]; rejected: R
         if (!wl.pieces.size) continue; // what it holds opens this wall (the road's capped solve left a banked piece out)
         made += wl.G;
         const s = bundleScore(b, made + wl.H1, calH), k = s.hours / Math.max(made, 1e-6);
-        push({ work: `the wall at ${wl.level}: ${wallText(wl)}`, key: `lvl:combat:${b.next}`, monster: wl.monster, pieces: wl.pieces, H0: Infinity, H1: wl.H1, G: wl.G, parts: wl.mk.parts, points: s.points, fit: s.fit * k, any: s.any * k, hours: s.hours, offered: wl.mk.offered, ...boughtOf(wl.pieces, c) });
+        push({ work: `the wall at ${wl.level}: ${wallText(wl)}`, key: `lvl:combat:${b.next}`, monster: wl.monster, pieces: wl.pieces, H0: Infinity, H1: wl.H1, G: wl.G, parts: wl.mk.parts, points: s.points, fit: s.fit * k, any: s.any * k, hours: s.hours, offered: wl.mk.offered, wall: wl.level, set: wl.set, ...boughtOf(wl.pieces, c) });
       }
     }
 
@@ -590,6 +593,35 @@ export function gearNeeds(world: World, name = ""): { needs: Need[]; rejected: R
   }
   const out = { needs, rejected };
   byName.set(name, out);
+  return out;
+}
+
+/** Task 065 (B): a copy of a listed piece (no tool, bag, artifact, rune or potion) that a fighter's road — gear work (a) and its
+ *  walls — asks is that fighter's: the road's solved set holds it and the fighter wears, carries and has booked (its running
+ *  step's set) none. The bank's copies no running step has booked go first, then the copies the workers that are on wear (account order), each to the asker with the fewest levels left to the
+ *  wall that asks it (0: asked now), a tie to the name. A copy a fighter wears is never handed. Read on the World without a
+ *  handover; state/planner.ts puts it in the decision's World (`World.hand`): a worn copy counts as held by its fighter, out of
+ *  its worker's sets, banked at its next reset; a banked copy is out of the workers' and the other fighters' pools. */
+export function handOver(world: World): Hand[] {
+  const listed = stageOf(world)?.pieces;
+  if (!listed) return [];
+  const road = gearNeeds(world).needs.filter((n) => n.offered && n.key.startsWith("lvl:combat:") && roleOf(n.for, world) === "fighter");
+  const out: Hand[] = [];
+  for (const code of listed) {
+    const it = item(code);
+    if (!it || it.subtype === "tool" || ["bag", "artifact", "rune", "utility"].includes(it.type)) continue;
+    const left = new Map<string, number>();
+    for (const n of road) {
+      const f = world.characters.find((c) => c.name === n.for)!;
+      if (!(n.set ?? [...n.pieces.keys()]).includes(code) || GEAR_SLOTS.some((g) => slotCode(f, g) === code) || (f.inventory ?? []).some((s) => s.code === code && s.quantity > 0)
+        || Object.values(world.current[f.name]?.wear ?? {}).includes(code)) continue;
+      left.set(f.name, Math.min(left.get(f.name) ?? Infinity, Math.max(0, (n.wall ?? f.level) - f.level)));
+    }
+    const askers = [...left].sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1)).map(([n]) => n);
+    const banked = Math.max(0, Math.floor(world.bank.reduce((t, b) => t + (b.code === code ? b.quantity : 0), 0) - (reserved(world).get(code) ?? 0) + 1e-9));
+    const from: (string | undefined)[] = [...Array(banked).fill(undefined), ...world.characters.filter((c) => isOn(c.name, world) && roleOf(c.name, world) === "worker").flatMap((c) => GEAR_SLOTS.filter((g) => slotCode(c, g) === code).map(() => c.name))];
+    askers.slice(0, from.length).forEach((to, i) => out.push({ code, to, ...(from[i] ? { from: from[i] } : {}) }));
+  }
   return out;
 }
 

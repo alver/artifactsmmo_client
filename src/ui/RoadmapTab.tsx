@@ -157,7 +157,7 @@ function Season() {
 }
 
 /** Task 036 (C.1): the stage the engine follows (stage.json), read-only — its fighters against its end, its crafts and gathering
- *  skills (holder, level against the number), its pieces (worn, in the bank, asked, what each waits for), its achievements. */
+ *  skills (holder, level against the number), its pieces (worn, in the bank, asked, what each waits for, task 065: the handover), the tools and bags the road asks, its achievements. */
 function StageCard() {
   const v = stageView.value;
   if (!v) return null;
@@ -182,8 +182,15 @@ function StageCard() {
                 <div key={p.code}>
                   {mark(p.worn.length > 0)}<b>{itemName(p.code)}</b>
                   {" — "}{p.worn.length ? `worn by ${p.worn.join(", ")}` : "worn by nobody"} · {p.bank} in the bank · {p.asked.length ? `asked for ${p.asked.join(", ")}: ${p.waits}` : p.waits}
+                  {p.hand ? <> · <b>{p.hand}</b></> : null}
                 </div>
               ))}
+            </div>
+          ) : null}
+          {v.asks?.length ? (
+            <div class="small">
+              <div class="muted">tools and bags the road asks:</div>
+              {v.asks.map((a) => <div key={`${a.kind}:${a.code}`}><b>{itemName(a.code)}</b> ({a.kind}) for {a.for.join(", ")}: {a.waits}</div>)}
             </div>
           ) : null}
           {v.achievements.length ? (

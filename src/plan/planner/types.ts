@@ -76,6 +76,7 @@ export interface Step {
   for?: string;           // a gear step: the character the piece is made for
   toll?: Toll;            // task 017: the conditional transitions of its round trip (bank → place → bank), in `withdraw` too
   fight?: FightVerdict;   // task 025: a kill step's verdict on the set it wears (its why states it; the runtime's end record)
+  off?: string[];         // task 065 (B): a worker's worn pieces handed to a fighter (World.hand): its reset leaves them in the bank
   /** Task 027d: a visit to the tasks master (tasks.ts) — `start`: before the work, turn a finished task in, cancel `cancel`
    *  (a coin from the bank), take a monsters task; `end`: after the fights, turn the finished task in and take the next. */
   visit?: { at: "start" | "end"; cancel?: string };
@@ -209,7 +210,15 @@ export interface World {  // everything decide() reads — a snapshot, so it run
   merchants?: { income: number; gaps: Record<string, number>; spent: number; last?: Record<string, number> };
   /** Task 049 (B.2): stage.json's `noCookAhead` — cooked foods the cook ahead does not make (consumables.ts stockCook). */
   noCookAhead?: string[];
+  /** Task 065 (B): the copies of the stage's pieces a fighter's road asks that are that fighter's (gear.ts handOver, on the World
+   *  without them): worn by a worker — counted as held by the fighter, out of the worker's sets (reach.ts poolOf), banked at its
+   *  next reset (Step.off) —, or the bank's — out of the workers' and the other fighters' pools (decide.ts's pool hook). The
+   *  runtime's World only (state/planner.ts); the forward model has none. */
+  hand?: Hand[];
 }
+
+/** Task 065 (B): a copy of `code` that is fighter `to`'s: worn by worker `from`, else the bank's. */
+export interface Hand { code: string; to: string; from?: string }
 
 /** Task 036: a stage of the season plan (stage.json): it is current until every fighter has reached `fighters`. A field left
  *  out narrows nothing (stage.ts). */

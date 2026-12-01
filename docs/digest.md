@@ -27,27 +27,30 @@ one is "none".
 1. **Head.** "**DOWN since hh:mm**" first when the status is more than two minutes old (today's file). The runs (id, the
    commit's first 7, from, to) and the minutes down: the day's time no run covers, a run lasting from its first to its
    last record or raw line (the status's run to now while the status is fresh); time before the journal's first record is
-   not counted. The game's outages: the raw log's holds (`queue: network trouble — retrying in 60s`; a gap over 3 min ends
-   one), their minutes and the answers that held them; the pauses and the server errors.
+   not counted. The game's outages: the journal's `hold` records (who, from, to, the status), or for a day with none the
+   raw log's holds (`queue: network trouble — retrying in 60s`); a gap over 3 min ends one; their minutes and the answers
+   that held them (a record each, or the raw log's answers); the pauses and the server errors.
 2. **The fleet.** Points from the day's World (`logs/world/<day>.json`) to the next day's (today: the status); the
    achievements. The bank's gold the same way, in (fights' gold less bags opened in them, merchants' purchases, bags,
    achievements) and out (the exchange, merchants, expansions, fares), and what the records do not split. The bank's
    slots, the next expansion, the stage and its change.
 3. **Each hero.** Role and lanes; combat's and each lane's level start → end (the Worlds; today the status). XP by skill
-   (the meter); a fighter's combat XP an hour of fight+rest+eat and of the day's hours, a worker's lane XP an hour of the
+   (the meter; the offerings' part named apart, ", of it offerings N", from their `int-end` meters); a fighter's combat XP an hour of fight+rest+eat and of the day's hours, a worker's lane XP an hour of the
    hours of its steps that gave it XP (0.1 h at least) and of the day's. The metered hours and the meter's groups in
    percent. The steps by rule and target (the six largest by hours run). What it is on (today: the status's queue head).
 4. **Fights.** A row a hero and monster, from the kill steps' ends (`fight`): the forecast's win rate and seconds a win
    (weighted) against what was won and run, XP a fight, XP an hour of the steps' running hours.
 5. **Trouble.** The steps' ends by `how`; blocks, flaps, stalls, `nostep`, `defect`, stopped queues, `slow`, pauses,
-   server errors, removed interrupts: the count and the five most frequent lines (numbers aside), the latest's text.
+   server errors, removed interrupts: the count and the five most frequent lines (numbers aside), the latest's text; a
+   flap of the ceiling says how many targets it held, a spin "spinning".
 6. **Asked longest.** Below.
 7. **The market.** The exchange's purchases (`spend` `market`: code, units, price, the step's parent), the gold against
    the day's purse, the refused orders, the five most wanted by hours saved.
 
 A meter's record (`end`, `int-end`) belongs to the day its step began (an end with no step: its `wall` before it; an
-interrupt: its `s` before it). A step's rule is read from its `why`'s lead-in (`digest.mts LEADS`, one a rule of
-`decide.ts ORDER`); a why that matches none — the tidy, a why before task 028 — is "other".
+interrupt: its `s` before it). A step's rule is its record's `rule` (the status's `step.rule`); a record without one (before
+task 065) has it read from its `why`'s lead-in (`digest.mts LEADS`, one a rule of `decide.ts ORDER`); a why that matches
+none — the tidy, a why before task 028 — is "other".
 
 ## `days.md`
 1. **The pace.** The stage in force (the status's; with none, `stage.json`'s first stage some fighter has not reached),
@@ -60,12 +63,13 @@ interrupt: its `s` before it). A step's rule is read from its `why`'s lead-in (`
    Today's XP is the day's World plus the meter's XP since, held inside the status's level.
 
 ## Asked longest
-A need is a stage piece with someone in `asked` (the status's `stage.pieces`), by code. `needs.json` keeps its first
+A need is a stage piece with someone in `asked` (the status's `stage.pieces`), or a tool or a bag the road asks (its
+`stage.asks`, "<code> (tool)"), by code. `needs.json` keeps its first
 and last sight and its `waits`; a need no longer asked is dropped; a status already seen (the same `t`) changes nothing.
 Its age counts from the first sight: "≥ N" for a need the digest's first run already saw. The work on it: the `step`
 records since then whose `target` or `parent` names its code (and whose `for`, if any, is one it is asked for) — steps,
 hours run, the last one's time. The oldest first, at most 15. With a missing or stale status the last list seen stands,
-with its time. Tools and bags are not listed: the status names only the stage's pieces.
+with its time.
 
 ## The check
 `npm run check -- digest` (`scripts/check-digest.mts`): `journal-2026-01-15.jsonl` with a made-up status, two Worlds, a
@@ -73,10 +77,11 @@ raw log and a day before it, in a scratch logs directory (never `logs/`). The da
 holds (`scripts/fixtures/digest/`; `AMMO_CHECK_RECORD=1` writes them anew — after reading the difference) and inside
 their budgets; a torn last line changes nothing; a second run 20 s later changes only "written"; a stale status gives
 "DOWN since"; a need asked on two runs a day apart is 1.0 d old and one no longer asked is dropped; a day of 300 fights
-fits by "… and N more"; every rule of `LEADS` is one of `decide.ts ORDER`, and `ruleOf` reads the planner's lead-ins.
+fits by "… and N more"; every rule of `LEADS` is one of `decide.ts ORDER`, and `ruleOf` reads the planner's lead-ins; a
+day with `hold` records, steps' `rule`, a worker's 0-XP hunt, an offering's XP, a spin and the status's tools reads them.
 
 ## The marks (⚑)
-- **no XP** (Fights): the row's fights gave no combat XP.
+- **no XP** (Fights): a fighter's row whose fights gave no combat XP (a worker's hunt for a drop is 0 XP by design).
 - **under forecast** (Fights): 20 fights or more, and the rate won more than 10 points under the forecast's.
 - **no step in 48 h** (Asked longest): asked for two days or more, and no step on it in the last 48 hours.
 - **made now, twice** (Asked longest): its `waits` was "nothing: it can be made now" at two sights in a row.

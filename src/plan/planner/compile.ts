@@ -36,7 +36,8 @@ export function itemsOf(step: Step, ch: Character): QueueItem[] {
   const w = step.work;
   // task 017, settled point 13: a kill step's reset and fight item wear the set the step planned (`wear`)
   const wear = w.kind === "kill" && step.wear && Object.keys(step.wear).length ? step.wear : undefined;
-  const reset = (x: Work): QueueItemInput => ({ kind: "gear", job: jobOf(x), reset: true, ...(wear && x === w ? { wear } : {}) });
+  // task 065 (B): and leaves a worker's pieces handed to a fighter in the bank (`off`)
+  const reset = (x: Work): QueueItemInput => ({ kind: "gear", job: jobOf(x), reset: true, ...(wear && x === w ? { wear } : {}), ...(step.off?.length ? { off: step.off } : {}) });
   const sources = (step.sources ?? []).map((s) => fieldItem(s.work, s.times));
   let out: QueueItemInput[];
   // Task 009: a supply step (src:, mat:, gear:) is [gear reset, the field item or the craft, deposit-all] — what it
