@@ -14,7 +14,7 @@ await scenario(
   {
     planner: { on: { Pia: true } },
     characters: [{ name: "Pia", level: 10, x: 4, y: 1, weapon_slot: "copper_dagger" }],
-    bank: { wooden_staff: 1 },
+    bank: { wooden_staff: 1, wooden_shield: 1, ash_plank: 6 }, // task 063 (D2): a run of the training (a Wooden Shield, one banked: no need) — no train step without one
     achievements: [achievement("made_up_level", 5, ["combat_level", null, 30])],
     limits: { actions: 6000, minutes: 150 },
   },

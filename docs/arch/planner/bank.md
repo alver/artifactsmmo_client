@@ -34,15 +34,18 @@
   somebody that is on, else sold; the worn copies stay, the banked ones go — once no running step holds one (its
   `withdraw`, a `wear` its character does not own yet: `stock.ts reserved`), which the tidy (every copy free to it) and
   the merchants (`soldKept`) wait for.
-- A marked code that is no gear is sold whole to its merchant; one nobody buys has no way out.
+- A marked code that is no gear is sold whole to its merchant.
+- A marked code with no way out — nobody that is on recycles it, no merchant buys it — is deleted (the delete step,
+  below); one with a buyer waits for its buyer, one somebody recycles is recycled. The planner deletes nothing unmarked.
 - The mark stays until Alex takes it off: what reaches the bank under that code later goes too. Nothing is made, hunted
   or gathered for a sale.
 
 ## The Bank tab's verdicts
 - `bankFates`: every bank code's fate — "goes: recycled by <who>", "goes: [n] sold to <merchant> at its next visit" (a
-  marked code, an outdated piece with no recycler, a code of the sell list above its count), "kept: <clause>" (a
-  material: the recipes that use it, up to which level), "no way out"; with the count of recipes that use it and their
-  highest level.
+  marked code, an outdated piece with no recycler, a code of the sell list above its count), "goes: deleted" (a marked
+  code with no way out), "kept: <clause>" (a material: the recipes that use it, up to which level), "no way out" (an
+  unmarked piece); with the count of recipes that use it and their highest level, and `noWay` when a mark would delete it
+  (nobody that is on recycles it, no merchant buys it: the 🗑 confirm says so).
 - `state/planner.ts bankView` (in `SYNCED`) holds it, rebuilt on the planner's minute (`bankViewNow`, about one
   decision's cost) and at once when a mark changes; sent only when it changed.
 
@@ -61,6 +64,25 @@
 - `tidyLeft`: "something is left to tidy" is "somebody that is on has a tidy step, or runs one" — a step in flight
   counts, else the others' codes read as nothing left during the last one and an expansion is bought early (task 017).
 
+## The delete step
+- `deleteStep`: the marked codes with no way out (a gear code's verdict `way` "none"; any other code with no
+  `npcForSell` buyer), every banked copy free to the character (`stock.ts available`: never what a running step holds;
+  a worn copy is no banked one), up to three codes, the most copies first, not blocked for it (`delete:<code>`).
+- A step of the tidy's rank (`decide.ts rank`, rule `tidy`, right after the tidy step) and `as` "tidy": one at a time
+  with the tidy's, and "something is left to tidy" while it runs; at any number of free slots; none in the forward model.
+- Target `delete:<code>`, work `delete` with the codes and copies, the copies reserved (`withdraw`), its hours the walk
+  to the bank and a `delete` call a bagful; its why "tidy: <Code> ×n deleted (marked; no recycler, no buyer): frees …".
+- Compiled to a `delete` item a code (`docs/arch/runner.md`): at the bank a bagful withdrawn and deleted, again until
+  the bank holds none; a `delete` record each call. A mark taken off drops the code's `delete` items at once.
+
+## A bagful worked where it is
+- `bagStep`: with no slot free, a code of the character's bag the bank holds no stack of, at least half the bag (the
+  cook's fish, the miner's ore), that it may craft at its level, from the bag alone, into a product the bank holds a stack
+  of: that craft, every run the bag makes (the most runs first), not blocked for it (`bag:<product>`).
+- It goes before the tidy (`decide.ts rank`, rule `bag`, goal "the bag free again"); `as` "bag", target
+  `bag:<product>`, no withdrawal; compiled to [craft, deposit-all] with no reset, as the cut. None with a slot free or in
+  the forward model; no such craft: the `noslot` end waits (below).
+
 ## The cut
 - `cutStep`: the products `stage.json`'s `cut` lists (`World.cut`, the runtime's World only) that are made of one
   material — a gem of its stones — made from the bank's stock; no objective, training or need.
@@ -75,8 +97,12 @@
 - The forward model has no `World.cut` (`road.ts`), so it does not cut.
 
 ## The expansion
-- `expansionOk`: the next expansion may be bought when its price is at most `config.expansionCap` (not in the UI)
-  and the bank keeps `GOLD_FLOOR` 20,000 gold after it (`src/plan/events.ts`).
+- `expansionOk`: the next expansion may be bought when its price is at most `config.expansionCap` (Priorities' "a bank
+  expansion may cost at most", one `setPlannerConfig`) and the bank keeps `GOLD_FLOOR` 20,000 gold after it
+  (`src/plan/events.ts`).
+- `expansionLine`: the Season card's word on it (`state/planner.ts bankBuy`, in `SYNCED`, rebuilt with `bankView` and at
+  once when the cap changes): "the next is not bought: <above the cap of …, the bank would keep … under the floor, or
+  something is left to tidy>", else when it is bought.
 - `bankCheck` runs at boot (once the first achievements read is done), on the planner's five-minute heartbeat and at
   once when a deposit met no slot; nothing with nobody on or before the bank's details are known.
 - Below `EXPAND_BELOW` 10 free slots, with no `expand` item queued and nothing left to tidy (`tidyLeft`): when
@@ -107,7 +133,15 @@
 - A gear swap keeps such a code in the bag (`exec.ts gearSwapStep`); `deposit-all` is done when nothing in the bag has
   a slot and the pocket is empty.
 - The planner hears every refusal (`setNoSlotHook`): a line, a `bankCheck` at once, and a step that ends with no unit
-  after it is not blocked (its `end` record `noslot`).
+  after it is taken once: no block and no strike, its start not counted by the brake or the ceiling, and no candidate
+  for that character for `NOSLOT_MS` (10 min) or until the bank's slots and codes or its own bag's codes the bank has no
+  slot for change (`state/planner.ts bankSig`, the block's `bank`; `worldOf` drops a block whose signature moved); one raw
+  line and its `end` record `noslot`.
+- A fallback that ended `noslot` is never "the one whose block ends first" (`decide.ts fallback`); with nothing else left
+  the character waits (`BankWait`): one `no step` line and a `nostep` record with its `until`, no decision until the
+  earliest such block runs out or the signature moves.
+- So a refused piece stops no step: the craft item's batch is the room beside it (`docs/arch/runner.md`), and a step ends
+  for the bank only when the bag has no room for its next unit and nothing in it can be banked.
 
 ## The bags of gold and gems
 - A consumable of subtype `bag` whose every effect is `gold` or `gems` (the catalog's small and plain bags of gold and
@@ -144,10 +178,12 @@
 - `plan: bank — … the next expansion costs <price> gold: not bought (<why>)` — once a UTC day (the activity log too).
 - `plan: bank — no slot free, nothing to tidy, no expansion (<why>): … ; kept in bags: …` — at most an hour.
 - `bank read after a 462: <codes> codes of <slots> slots (<free> free)`.
-- `plan <name>: <key> ended with no unit — the bank had no slot; not blocked`, and the activity log's
-  `bank full — <item> ends: …` when an item ends for a full bag.
+- `plan <name>: <key> ended with no unit — the bank had no slot; no candidate for 10 min or until the bank's codes or
+  its bag change`, and the activity log's `bank full — <item> ends: …` when an item ends for a full bag.
+- `plan <name>: no step — <name> waits: <targets> ended with no slot in the bank — … (<hh:mm>Z at the latest)`.
 - `<name> could not open <n>× <code>: … — banked as any item from now on`.
 
 ## Checks
-- `check-gold`, `check-tidy`; scenarios `bank-tidy`, `bank-expand`, `bank-full-deposit`, `bank-full-stuck`, `bank-not-owned`,
+- `check-gold`, `check-tidy`, `check-full-bank`; scenarios `bank-tidy`, `bank-expand`, `bank-full-craft`, `bank-noslot-once`,
+  `bank-delete`, `bank-full-deposit`, `bank-full-stuck`, `bank-not-owned`,
   `bank-462-read`, `bag-opened`, `planner-claims`, `planner-merchant`, `merchant-keeps-sap` (`docs/arch/checks.md`).

@@ -129,15 +129,19 @@ const BANK_SORTS: Record<string, [string, (a: Stack, b: Stack) => number]> = {
 /** Task 062 (D): the Bank tab's filters over the planner's verdicts (bankView) and Alex's marks. */
 const BANK_FILTERS: Record<string, [string, (b: Stack, f: Fate | undefined, marks: string[]) => boolean]> = {
   all: ["all", () => true],
-  goes: ["goes", (_, f) => f?.go === "recycle" || f?.go === "sell"],
+  goes: ["goes", (_, f) => f?.go === "recycle" || f?.go === "sell" || f?.go === "delete"],
   kept: ["kept", (_, f) => f?.go === "kept"],
   marked: ["marked", (b, _, m) => m.includes(b.code)],
   unused: ["used by no recipe", (_, f) => f?.uses === 0],
 };
-/** Task 062 (D): mark a code, or take the mark off — one setPlannerConfig with the whole new list. */
-function toggleMark(code: string, marks: string[]): void {
-  if (marks.includes(code)) void setPlannerConfig({ letGo: marks.filter((c) => c !== code) });
-  else if (confirm(`Let ${itemName(code)} go? Every banked copy is recycled or sold, and whatever comes back later, until the mark is taken off.`)) void setPlannerConfig({ letGo: [...marks, code] });
+/** Task 062 (D): mark a code, or take the mark off — one setPlannerConfig with the whole new list. Task 063 (E): a code with no way
+ *  out (bankFates' `noWay`: no recycler that is on, no buyer) is deleted for good once marked — the confirm says so. */
+function toggleMark(code: string, marks: string[], fate?: Fate): void {
+  if (marks.includes(code)) return void setPlannerConfig({ letGo: marks.filter((c) => c !== code) });
+  const ask = fate?.noWay
+    ? `Let ${itemName(code)} go? Nobody recycles it and no merchant buys it: every banked copy is DELETED FOR GOOD with the game's delete, and whatever comes back later, until the mark is taken off. Worn copies stay.`
+    : `Let ${itemName(code)} go? Every banked copy is recycled or sold, and whatever comes back later, until the mark is taken off.`;
+  if (confirm(ask)) void setPlannerConfig({ letGo: [...marks, code] });
 }
 
 /** One bank stack: icon, name, quantity; sell value + recipe uses underneath; what the planner does with it (task 062) and
@@ -159,11 +163,11 @@ function BankTile({ b, fate, marks }: { b: Stack; fate?: Fate; marks: string[] }
           {v && uses ? " · " : ""}
           {uses ? `${uses} recipe${uses === 1 ? "" : "s"}${fate?.top ? ` (≤ Lv ${fate.top})` : ""}` : ""}
         </div>
-        {fate && <div class={`small bank-tile-name ${fate.go === "kept" ? "muted" : fate.go === "none" ? "bad-text" : "ok-text"}`} title={fate.text}>{fate.text.replace(/ \(.*\)$/, "")}</div>}
+        {fate && <div class={`small bank-tile-name ${fate.go === "kept" ? "muted" : fate.go === "none" || fate.go === "delete" ? "bad-text" : "ok-text"}`} title={fate.text}>{fate.text.replace(/ \(.*\)$/, "")}</div>}
       </div>
       <b class="bank-tile-qty">{b.quantity.toLocaleString()}</b>
       <button class={"cat-btn" + (marked ? " buy" : "")} aria-pressed={marked} title={marked ? "Marked to go — click to take the mark off" : "Let it go: recycled or sold whatever the tidy says"}
-        onClick={() => toggleMark(b.code, marks)}>🗑</button>
+        onClick={() => toggleMark(b.code, marks, fate)}>🗑</button>
     </div>
   );
 }

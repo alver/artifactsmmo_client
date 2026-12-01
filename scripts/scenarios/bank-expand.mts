@@ -2,9 +2,12 @@
 // buys one expansion on Pia (the only owned character, so the shortest walk to a bank): at the bank, the price withdrawn
 // from the bank's gold (the game takes it from the character's), buy_expansion, the slots +20 read back, the lines with the
 // price, the slots before and after and the next price. Then the bank fills to 7 free again (another account action) with
-// the next price at 70,000, above the cap of 60,000: nothing is bought, one `plan: bank` line says so with the price.
+// the next price at 70,000, above the cap of 60,000: nothing is bought, one `plan: bank` line says so with the price. Task 063
+// (F): the Season card's line (`bankBuy`) says why; the page writes a cap of 80,000 (Priorities' one setPlannerConfig) and the
+// verdict moves to the gold floor (72,000 in the bank, 2,000 left after it).
 import { scenario } from "../harness/index.mts";
 import { bankDetails } from "../../src/state/store";
+import { bankBuy, setPlannerConfig } from "../../src/state/planner";
 
 const FILL = ["birch_wood", "coal", "iron_ore", "spruce_wood", "sunflower", "nettle_leaf", "algae", "shrimp", "gudgeon", "trout", "feather", "cowhide", "wool", "raw_chicken", "raw_beef", "egg", "milk_bucket", "mushroom", "apple", "sap", "shell"];
 
@@ -37,5 +40,11 @@ await scenario(
     t.eq(after.length, 1, `one line says so: ${after.join(" | ")}`);
     t.ok(after[0]?.includes("the next expansion costs 70,000 gold: not bought (above the cap of 60,000)"), "with the price and the cap");
     t.ok(t.q("Pia").running && !t.q("Pia").items.some((i) => i.error), "nobody paused");
+    // task 063 (F): the Season card's bank line says why, and the cap is the page's (Priorities: one setPlannerConfig)
+    t.eq(bankBuy.value, "the next is not bought: above the cap of 60,000", "the Season card's bank line says why");
+    setPlannerConfig({ expansionCap: 80_000 });
+    await t.run({ minutes: 6 });
+    t.eq(bankBuy.value, "the next is not bought: the bank would keep 2,000 gold, under the floor of 20,000", "the cap written by the page changes the verdict: now the gold floor holds it");
+    t.eq(t.calls("bank/buy_expansion").length, 1, "still one bought");
   },
 );

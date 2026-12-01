@@ -152,7 +152,14 @@
 - `bank-tidy` — tidy steps recycle outdated gear before anything else, a workshop's codes whole, until `TIDY_BELOW`
   slots are free; then an ordinary step.
 - `bank-expand` — nothing to tidy and few slots free: the bank interrupt buys one expansion on the character nearest a
-  bank, with its lines; at a price over `config.expansionCap`, nothing bought and a `plan: bank` line.
+  bank, with its lines; at a price over `config.expansionCap`, nothing bought, a `plan: bank` line and the Season card's
+  `bankBuy` saying so; the cap written by `setPlannerConfig` moves the verdict to the gold floor.
+- `bank-full-craft` — a full bank, three refused pieces in a bag of 108: the craft runs to its 150 units in batches the
+  room beside them takes, the pieces stay aboard.
+- `bank-noslot-once` — a bag full of a code the full bank has no slot for: each fallback starts once in ten minutes, one
+  line and one `noslot` end each, then a wait; no flap, brake, block or strike; tried again past ten minutes.
+- `bank-delete` — a marked code with no buyer and no recipe: the delete step withdraws and deletes a bagful at a time
+  until the bank holds none, a `delete` record each.
 - `bank-full-stuck` — no slot, nothing to tidy, no expansion: a step bringing a new code is no candidate, the character
   works with what the bank holds, a `plan: bank` line within the hour.
 - `bag-opened` — a carried bag of gold is opened before the deposit, the bank's bags taken and opened on the same visit,
@@ -268,6 +275,8 @@
 ## Scenarios: training
 - `train-from-bank` — the train item crafts its recipe's runs from the bank, recycles, never hunts, ends at its runs.
 - `train-bank-only` — a train item with `bank` and a drop missing ends without hunting.
+- `train-fleet-wait` — a train step whose materials went ends with no unit and no block or strike; a block of that kind
+  standing at boot is dropped.
 - `train-hunt-eats` — a train item short of a drop hunts it and eats the bank's food in the room its batch leaves.
 - `train-hunt-verdict` — the hunt wears the set its verdict judged, not a brew set, and fights.
 - `train-gear-loop` — the hunt's set withdrawn into a nearly full bag is worn, never banked again.

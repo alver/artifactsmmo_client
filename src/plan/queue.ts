@@ -50,6 +50,9 @@ export type QueueItem = { id: string; error?: string } & (
   // Recycle at the workshop that crafts the item (returns a share of the
   // materials); like sell, pulls bank stock when the hand is empty.
   | { kind: "recycle"; code: string; quantity: number; done: number; skill?: string; x?: number; y?: number; layer?: string }
+  // Task 063 (E): delete a marked code for good — at the bank a bagful withdrawn, deleted (the game's `delete`), again until
+  // `quantity` are gone or the bank holds none.
+  | { kind: "delete"; code: string; quantity: number; done: number }
   // Level a workshop skill: loop source materials → craft a batch → recycle →
   // repeat on the best in-window recipe the character can feed. toLevel 0 =
   // forever; `levels` = +N from the level the item STARTED at (`from`, recorded
@@ -106,7 +109,7 @@ export type QueueItemKind = QueueItem["kind"];
 // typecheck (task 032c: `claim` and `expand` were missing, so a stored one was dropped at a restart).
 const KINDS: Record<QueueItemKind, true> = {
   fight: true, gather: true, craft: true, withdraw: true, "deposit-all": true, buy: true, sell: true, recycle: true, train: true, gear: true,
-  "task-loop": true, offering: true, "task-visit": true, claim: true, expand: true, "ge-buy": true,
+  "task-loop": true, offering: true, "task-visit": true, claim: true, expand: true, "ge-buy": true, delete: true,
 };
 export const QUEUE_KINDS = Object.keys(KINDS) as QueueItemKind[];
 
@@ -128,6 +131,7 @@ export function queueItemText(it: QueueItem): string {
     case "buy": return `Buy ${it.quantity}× ${itemName(it.code)}`;
     case "sell": return `Sell ${it.quantity}× ${itemName(it.code)}`;
     case "recycle": return `Recycle ${it.quantity}× ${itemName(it.code)}`;
+    case "delete": return `Delete ${it.quantity}× ${itemName(it.code)} for good`;
     case "train": return it.code && it.runs ? `Train ${titleCase(it.skill)}: ${itemName(it.code)} ×${it.runs}` : `${it.for ? `Help ${it.for} train` : "Train"} ${titleCase(it.skill)} ${it.levels ? `+${it.levels} level${it.levels === 1 ? "" : "s"}` : it.toLevel > 0 ? `to Lv ${it.toLevel}` : "(∞)"}`;
     case "gear": {
       const what = it.job
@@ -152,7 +156,7 @@ export function queueItemText(it: QueueItem): string {
 
 export const queueItemIcon: Record<QueueItemKind, string> = {
   "fight": "⚔", "gather": "⛏", "craft": "⚙",
-  "withdraw": "🏦", "deposit-all": "📦", "buy": "🪙", "sell": "💰", "recycle": "♻",
+  "withdraw": "🏦", "deposit-all": "📦", "buy": "🪙", "sell": "💰", "recycle": "♻", "delete": "🗑",
   "train": "🎓", "gear": "🧰",
   "task-loop": "🔁", "task-visit": "📜", "offering": "🛐", "claim": "🎁", "expand": "🏦", "ge-buy": "🪙",
 };

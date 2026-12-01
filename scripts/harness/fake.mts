@@ -588,6 +588,12 @@ const ACTIONS: Record<string, (d: Draft, body: never) => Done> = {
     return { seconds: 3, reason: "use", data: { item: it } }; // guess: the minimum cooldown
   },
 
+  // Task 063: `delete` destroys items of the bag (docs/api/openapi.json: 478 for a missing item). guess: 3 s, as a use.
+  delete(d, body: ItemStack) {
+    take(d.ch, body.code, body.quantity);
+    return { seconds: 3, reason: "delete", data: { item: { code: body.code, quantity: body.quantity } } };
+  },
+
   // The seasonal altar, the least the `offering` item needs: accept an offering of the scenario's list, then
   // complete it with the requirement in the bag. guess: the codes (404 unknown, 576 already chosen, 577 not
   // accepted), 3 s cooldowns, no XP reward.

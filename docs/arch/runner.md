@@ -27,6 +27,11 @@
 - A craft fits what it makes: the game checks the bag after the craft, so a bagful is ⌊bag ÷ the more of a run's
   materials and its products⌋ runs — the craft item, `exec.ts produceOnce` and the planner's `cost.ts craftTrips`
   (task 050).
+- The craft item's bag is the room beside what the bank has no slot for (`noSlotFor`: a swap's pieces in a full bank),
+  so two or three refused pieces end nothing; only a bag with no room for one run and nothing bankable ends it
+  (`bankOff`'s `BankFullError`).
+- A finite craft whose products the bag already holds is done at once, with a skip line saying so ("… holds N already
+  (the bank has no slot for it)"), so a planner step that made none ends with that reason.
 - A craft answered 497 while the bag holds only its own materials marks the item `full` (runLoop banks the bag; the
   next batch takes the room of materials and products together); a second such 497 pauses it, and the planner blocks
   the step.
@@ -41,6 +46,9 @@
 - `sell`: to the NPC that buys the code (`acquire.ts npcForSell`), pulling bank stock a bagful at a time when the
   hand is empty; each sale a `sale` record; `partial` completes when the stock runs out instead of pausing.
 - `recycle`: at the workshop that crafts the code, pulling bank stock as `sell` does.
+- `delete` ×`quantity`: the bag's copies deleted with the game's `delete` (`actions.deleteItem`; counted at the echo, a
+  `delete` record each), then the next bagful withdrawn; done when `quantity` are gone or the bank holds none. Only the
+  planner's delete step writes it, for a code Alex marked (`docs/arch/planner/bank.md`); the mark taken off drops it.
 - `train`: a crafting level (below).
 - `gear`: `desired` (a frozen slot map), `job` (a live spec solved at run time), `wear` (a planner step's set),
   `reset` (a full bank reset first), `keep`; done when the worn set matches what is to be had (`docs/arch/gear.md`).
@@ -155,8 +163,9 @@
 - A planner's item names its recipe and runs (`code`, `runs`, `done` — the one picker's, `plan/planner/train.ts`):
   the loop crafts that recipe (`loopPick`) and ends when its runs are made (the last batch's products recycled first)
   or the level is reached.
-- It ends — never a pause — where an ingredient the bank lacks is one the crafter cannot get itself: the fleet supplies
-  it. With `bank` it takes its batch from the bank only and never gathers or hunts.
+- It ends — never a pause — where an ingredient the bank lacks is one the crafter cannot get itself: its skip line ends
+  "— the fleet supplies it" (`FLEET_SUPPLIES`), and the planner writes no block for such an end. With `bank` it takes its
+  batch from the bank only and never gathers or hunts.
 - A batch is half a bag of direct materials (`batchRuns`); a one-deep sub-craft is staged through the free half a
   bagful at a time, so a batch's raw ore never has to fit at once.
 - `sourceOne` fills a short ingredient: the bank → a gather → a hunt → a one-deep sub-craft.
@@ -248,5 +257,5 @@
 
 ## Checks
 - `check-offering`, `check-recycle`, `check-carries`; scenarios `craft-fits-products`, `craft-full-twice`,
-  `cooldown-skew`, `offering-keeps-lizard-eyes`, `offering-drained-stack`, `offering-retry`, `offering-retry-category`,
+  `bank-full-craft`, `bank-delete`, `cooldown-skew`, `offering-keeps-lizard-eyes`, `offering-drained-stack`, `offering-retry`, `offering-retry-category`,
   `train-from-bank`, `train-bank-only`, `train-gear-loop`, `cleanup-boot` (`docs/arch/checks.md`).

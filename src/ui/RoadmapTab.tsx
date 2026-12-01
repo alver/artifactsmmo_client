@@ -14,7 +14,7 @@ import { signal, useSignal } from "@preact/signals";
 import type { Signal } from "@preact/signals";
 import type { ComponentChildren } from "preact";
 import { PIN_SKILLS, achievements, bankDetails, bankItems, characterList, focusTile, go, isOwned, service, skillKey } from "../state/store";
-import { configOf, planner, refreshAchievements, setPlannerConfig } from "../state/planner";
+import { bankBuy, configOf, planner, refreshAchievements, setPlannerConfig } from "../state/planner";
 import { outlook, refreshOutlook } from "../state/outlook";
 import { eventKey, liveEvents } from "../state/events";
 import { eventPlans } from "../state/eventorders";
@@ -147,7 +147,7 @@ function Season() {
       </div>
       <Levels />
       <div class="season-facts small">
-        <span>bank: {bankItems.value.length}{bank ? ` of ${bank.slots}` : ""} slots · {bank ? `${bank.gold.toLocaleString()} gold · the next expansion ${bank.next_expansion_cost.toLocaleString()} gold` : "not read yet"}</span>
+        <span>bank: {bankItems.value.length}{bank ? ` of ${bank.slots}` : ""} slots · {bank ? `${bank.gold.toLocaleString()} gold · the next expansion ${bank.next_expansion_cost.toLocaleString()} gold` : "not read yet"}{bank && bankBuy.value ? ` — ${bankBuy.value}` : ""}</span>
         <Market />
         <span>service: {svc ? <>run {svc.run} · {svc.commit ? svc.commit.slice(0, 7) : "no commit"}{svc.dev ? " (dev)" : ""} · up since {when(Date.parse(svc.up))}</> : "not told yet"}</span>
       </div>
@@ -360,6 +360,8 @@ function Priorities() {
       {/* task 032: the market's purse — the gold a UTC day (0: nothing is bought) and the most a purchase may cost */}
       <div class="prio-row">🪙 the market spends at most <select value={String(purse.day)} onChange={(e) => void setPlannerConfig({ market: { ...purse, day: Number((e.target as HTMLSelectElement).value) } })}>{opts([0, 10_000, 25_000, 50_000], purse.day).map((v) => <option key={v} value={String(v)}>{v ? v.toLocaleString("en-US") : "nothing (off)"}</option>)}</select> gold a day</div>
       <div class="prio-row">🪙 one purchase at most <select value={String(purse.piece)} onChange={(e) => void setPlannerConfig({ market: { ...purse, piece: Number((e.target as HTMLSelectElement).value) } })}>{opts([2_000, 5_000, 10_000, 20_000], purse.piece).map((v) => <option key={v} value={String(v)}>{v.toLocaleString("en-US")}</option>)}</select> gold</div>
+      {/* task 063 (F): the most one bank expansion may cost (config.expansionCap) — the Season card's bank line says why the next waits */}
+      <div class="prio-row">🏦 a bank expansion may cost at most <select value={String(cfg.expansionCap)} onChange={(e) => void setPlannerConfig({ expansionCap: Number((e.target as HTMLSelectElement).value) })}>{opts([30_000, 60_000, 120_000, 250_000, 500_000], cfg.expansionCap).map((v) => <option key={v} value={String(v)}>{v.toLocaleString("en-US")}</option>)}</select> gold</div>
       {first.map((c) => <div key={`f:${c}`} class="prio-row">⭐ first: {nameOf(c)} {x("Take it out of first", () => void setPlannerConfig({ first: cfg.first.filter((y) => y !== c) }))}</div>)}
       {out.map((c) => <div key={`x:${c}`} class="prio-row">⛔ excluded: {nameOf(c)} {x("Let the planner work on it again", () => void setPlannerConfig({ exclude: cfg.exclude.filter((y) => y !== c) }))}</div>)}
       {weight.map(([c, v]) => <div key={`w:${c}`} class="prio-row">⚖ weight ×{v}: {nameOf(c)} {x("Back to ×1", () => { const { [c]: _, ...rest } = cfg.weight; void setPlannerConfig({ weight: rest }); })}</div>)}

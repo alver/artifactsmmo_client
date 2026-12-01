@@ -23,6 +23,7 @@ export type Work =
   | { kind: "task" } | { kind: "favor" }
   | { kind: "recycle"; codes?: Record<string, number> } // the recycling objective; task 015: a tidy step's codes and copies
   | { kind: "use"; code: string }
+  | { kind: "delete"; codes: Record<string, number> } // task 063: a marked code with no way out, its banked copies deleted
   | { kind: "level"; lane: Lane; to: number }
   | { kind: "train"; lane: Lane; code?: string; runs?: number; bank?: true }; // a workshop skill through the `train` item: one level, or (task 029) `runs` of the recipe `code` the picker named (train.ts); task 039b: `bank` — a fighter's batch, from the bank only
 
@@ -47,8 +48,9 @@ export interface Target {
 }
 
 /** "supply": a `src:` / `mat:` / `gear:` step — material or a gear piece for an open parent (task 009). "tidy": outdated
- *  gear recycled to free bank slots (task 015, bank.ts). "cut": the bank's stones made gems (task 041, bank.ts cutStep). */
-export type Answer = "objective" | "level" | "filler" | "fallback" | "supply" | "tidy" | "cut";
+ *  gear recycled to free bank slots (task 015, bank.ts), or a marked code deleted (task 063, bank.ts deleteStep). "cut": the bank's
+ *  stones made gems (task 041, bank.ts cutStep). "bag": a bagful the bank refuses crafted where it is (task 063, bank.ts bagStep). */
+export type Answer = "objective" | "level" | "filler" | "fallback" | "supply" | "tidy" | "cut" | "bag";
 
 export interface Place { x: number; y: number; layer: string }
 
@@ -96,7 +98,7 @@ export interface PartyStep {
 /** Task 028: the rule of a role's order that took a step (decide.ts ORDER): a fighter's first · forging · a need's kill ·
  *  the XP pick · the free pass; a worker's need · short · craft ahead · today · fallback; anyone's tidy. Task 029: a fighter's
  *  training's kill (`train-kill`), a worker's batch from the bank (`train`). */
-export type Rule = "first" | "party" | "forging" | "need-kill" | "train-kill" | "xp-pick" | "free" | "train" | "need" | "need-cons" | "short" | "craft-ahead" | "today" | "fallback" | "tidy" | "cook" | "market" | "fed" | "cut" | "tool" | "wall" | "gate";
+export type Rule = "first" | "party" | "forging" | "need-kill" | "train-kill" | "xp-pick" | "free" | "train" | "need" | "need-cons" | "short" | "craft-ahead" | "today" | "fallback" | "tidy" | "cook" | "market" | "fed" | "cut" | "tool" | "wall" | "gate" | "bag";
 /** Task 028 (A.1): a step's reason in parts. */
 export interface Reason {
   role?: "fighter" | "worker";
@@ -161,7 +163,9 @@ export interface World {  // everything decide() reads — a snapshot, so it run
   current: Record<string, Step | undefined>;
   costs: Costs;
   /** Key "<target key>@<character>". `levels`: a long block (three strikes) also ends when one of these lanes passes its level. */
-  blocked: Record<string, { until: number; why: string; levels?: Record<string, number>; level?: number; set?: string }>;
+  /** Task 063 (C): `bank` — a `noslot` end's: the bank's codes and the character's bag when it ended (state/planner.ts); the
+   *  block holds while they are the same. */
+  blocked: Record<string, { until: number; why: string; levels?: Record<string, number>; level?: number; set?: string; bank?: string }>;
   config: PlannerConfig;
   /** Forward model only: when each character is free (ms). Missing = `now`. */
   clock?: Record<string, number>;

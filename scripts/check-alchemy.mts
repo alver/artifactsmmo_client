@@ -6,7 +6,7 @@
 //   2. B.2–B.4: under the number, Third's step — the market's, the stock's cook and the fighters' food blocked as they come —
 //      is a batch of the best recipe from the bank's plants (Health Splash Potion, rule `train`, "a batch from the bank"), and
 //      nothing of fishing comes before it; with no nettle in the bank it is the gathering for it (the training's own leaf), and
-//      the training's train step sources the rest itself; the train item crafts that recipe;
+//      (task 063, D2) no train step while the bank covers no run; the train item crafts that recipe;
 //   3. B.3: with eggs in the bank Health Potion's batch is as good (same XP, same stock) and first by its code — the splash
 //      potion, one the fleet uses, is taken; a recipe the bank covers still goes before one it does not;
 //   4. B.1: at the number (alchemy 40) no candidate of Third's is alchemy work, and its step is none either;
@@ -89,9 +89,9 @@ const said = (ss: Step[]): string => ss.map((s) => `${s.reason?.rule} ${s.target
   const b = walk("Third", { bank: { nettle_leaf: 0 } }, (s) => !before(s) && alchemy(s));
   const fishFirst = b.seen.some((s) => s.target.startsWith("lvl:fishing") || s.target === "fallback:fishing");
   const own = walk("Third", { bank: { nettle_leaf: 0 } }, (s) => s.work.kind === "train" && s.work.lane === "alchemy");
-  cases.push(["…no nettle in the bank → the gathering for it (the training's leaf), before any fishing; its train step sources the rest itself",
+  cases.push(["…no nettle in the bank → the gathering for it (the training's leaf), before any fishing; no train step while the bank covers no run",
     b.step.parent === "train:alchemy" && b.step.target === "src:nettle_leaf" && b.step.work.kind === "gather" && !fishFirst
-      && own.step.work.kind === "train" && own.step.why.includes("the rest sourced itself") && !own.seen.some((s) => s.target.startsWith("lvl:fishing")),
+      && own.step.work.kind !== "train" && !own.seen.some((s) => s.work.kind === "train" && s.work.lane === "alchemy"),
     `${said(b.seen)}; then ${said(own.seen.slice(b.seen.length))}`]);
 }
 

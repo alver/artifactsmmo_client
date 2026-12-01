@@ -18,7 +18,7 @@ import { IS_SERVER, expose, rpc } from "../lib/remote";
 import { RUN, devlog } from "../lib/devlog";
 import { journal, lastRecords, meterCut, meterWork, runInfo, setMeterKey, writeStatus, writeWorld } from "../lib/journal";
 import { achievements, achievementsError, bankDetails, bankItems, characterList, characters, isOwned, log as activity, offerings, pendingRewards, plannerOn, pushLog } from "./store";
-import { OUTAGE_NOTE, dropItem, haltQueue, insertItem, offeringSkips, offeringsBanked, queues, resetQueue, runQueue } from "./queue";
+import { FLEET_SUPPLIES, OUTAGE_NOTE, dropItem, haltQueue, insertItem, offeringSkips, offeringsBanked, queues, resetQueue, runQueue } from "./queue";
 import { categoryLevel, offeringSlots, todayOfferings } from "./offerings";
 import { liveEvents } from "./events";
 import { marketOf, marketState, noteOffers, spentToday } from "./market";
@@ -27,13 +27,13 @@ import { cutNow, noCookAheadNow, potionsNow, sellNow, stageTick, stagesNow } fro
 import { aboveFloor, invCount, minWinNow, setFightBlocks, setMinWin } from "./exec";
 import { noSlotFor, setNoSlotHook } from "./loopkit";
 import { DEFAULTS } from "../plan/planner/config";
-import { EXPAND_BELOW, TIDY_BELOW, bankFates, expansionOk, freeSlots, tidyLeft, tidyVerdicts, usedSlots, type Fate } from "../plan/planner/bank";
+import { EXPAND_BELOW, TIDY_BELOW, bankFates, expansionLine, expansionOk, freeSlots, tidyLeft, tidyVerdicts, usedSlots, type Fate } from "../plan/planner/bank";
 import { bankSec, minWinOf, placeOf, staticTiles } from "../plan/planner/reach";
 import { RUNE, runeOffer, runePays, runesHeld } from "../plan/planner/consumables";
 import { PEARL, pearlBuy } from "../plan/planner/wears";
 import { achievement as achievementOf, item as itemOf, itemName } from "../catalog";
 import { callSec, costKey, levelHoursEstimate, levelOf, perOf, sample, unitSec } from "../plan/planner/cost";
-import { rank } from "../plan/planner/decide";
+import { BankWait, rank } from "../plan/planner/decide";
 import { itemsOf } from "../plan/planner/compile";
 import { stepText } from "../plan/planner/road";
 import { isDone, targetsOf } from "../plan/planner/targets";
@@ -61,6 +61,8 @@ function load(): PlannerState {
 export const planner = signal<PlannerState>(IS_SERVER ? load() : EMPTY);
 /** Task 062 (D): every bank code's fate (bank.ts bankFates), rebuilt with the status; the Bank tab shows it. */
 export const bankView = signal<Record<string, Fate>>({});
+/** Task 063 (F): the Season card's word on the next bank expansion (bank.ts expansionLine), rebuilt with bankView. */
+export const bankBuy = signal<string>("");
 let saved = IS_SERVER ? localStorage.getItem(KEY) : null;
 if (IS_SERVER) effect(() => {
   const s = JSON.stringify(planner.value);
@@ -126,7 +128,9 @@ export function worldOf(now: number): World {
   for (const [n, r] of Object.entries(st.current)) if (config.on[n] && r) current[n] = left(r);
   return {
     now, characters: characterList(), bank: bankItems.value, bankGold: bankDetails.value?.gold ?? 0,
-    achievements: achievements.value ?? NONE, events: liveEvents(), current, costs: st.costs, blocked: st.blocked, config,
+    // task 063 (C): a `noslot` end's block holds while the bank's codes and the character's bag are what they were
+    achievements: achievements.value ?? NONE, events: liveEvents(), current, costs: st.costs, config,
+    blocked: Object.values(st.blocked).some((b) => b.bank) ? Object.fromEntries(Object.entries(st.blocked).filter(([k, b]) => !b.bank || b.bank === bankSig(k.slice(k.lastIndexOf("@") + 1)))) : st.blocked,
     favors: favorsOf(now), bags: bagsOf(config),
     // task 015, settled point 2: the bank's slots and the next expansion's price
     bankSlots: bankDetails.value?.slots, nextExpansion: bankDetails.value?.next_expansion_cost,
@@ -212,6 +216,7 @@ const LEVEL_STALL_SEC = 60 * 60;
 const lastWork = new Map<string, { key: string; w: number }>();
 const SPIN_HOLD = 60_000; // task 017: a character whose steps end at once waits this long before the next decision
 const holdUntil = new Map<string, number>();
+const waiting = new Map<string, { until: number; sig: string }>(); // task 063 (C): a character with nothing but `noslot` ends left
 
 /** Decide for a character that has no step; its items go behind whatever is queued (interrupts), then run. */
 function start(name: string): void {
@@ -228,6 +233,11 @@ function start(name: string): void {
   // Task 017: a character whose every step ends at once (each item skipped: no route off a paid isle without the fare)
   // would be decided for again and again inside one second; past the ceiling it waits a minute, with one line.
   if ((holdUntil.get(name) ?? 0) > now) return;
+  // task 063 (C): nothing but steps that ended `noslot` was left — no decision until the earliest of them runs out or the bank or
+  // the bag changes
+  const w = waiting.get(name);
+  if (w && w.until > now && w.sig === bankSig(name)) return;
+  waiting.delete(name);
   if (recent.length >= BRAKE_ALL && now - recent[recent.length - 1].at < 1000) {
     holdUntil.set(name, now + SPIN_HOLD);
     plog(name, `spinning — ${recent.length} starts in 10 min, the last ones ending at once; the next decision in a minute`);
@@ -267,6 +277,13 @@ function start(name: string): void {
     }
     items = itemsOf(step, ch);
   } catch (e) {
+    if (e instanceof BankWait) {
+      const until = Math.min(now + NOSLOT_MS, ...Object.entries(planner.value.blocked).filter(([k, b]) => b.bank && k.endsWith(`@${name}`)).map(([, b]) => b.until));
+      waiting.set(name, { until, sig: bankSig(name) });
+      setTimeout(scheduleTick, until - now + 1000); // the decision when the wait runs out, not at the next heartbeat
+      journal("nostep", { who: name, why: e.message, until: iso(until) });
+      return void plog(name, `no step — ${e.message} (${new Date(until).toISOString().slice(11, 16)}Z at the latest)`);
+    }
     journal("nostep", { who: name, why: (e as Error).message });
     return void plog(name, `no step — ${(e as Error).message}`); // the next queue change or tick tries again
   }
@@ -441,8 +458,11 @@ function minute(): void {
  *  sent only when they changed. */
 function bankViewNow(): void {
   try {
-    const fates = bankFates(worldOf(Date.now()));
+    const world = worldOf(Date.now());
+    const fates = bankFates(world);
     if (JSON.stringify(fates) !== JSON.stringify(bankView.peek())) bankView.value = fates;
+    const line = bankDetails.value ? expansionLine(world) : "";
+    if (line !== bankBuy.peek()) bankBuy.value = line;
   } catch {
     /* the next minute's goes through */
   }
@@ -463,8 +483,9 @@ function measure(r: Running, ch: Character): { counter: number; units: number } 
   const last = mine.find((it) => it.id === counts);
   // task 017, settled point 13: a tidy step's units are the copies of all its codes (a finished recycle item: its quantity);
   // task 041: a cut step's, the gems of all its crafts
-  const tidy = r.step.as === "tidy" || r.step.as === "cut" ? itemsOf(r.step, ch).reduce((s, it) => {
-    if (it.kind !== "recycle" && it.kind !== "craft") return s;
+  // task 063: a delete step's, the copies deleted; a bag step's, its craft's products
+  const tidy = r.step.as === "tidy" || r.step.as === "cut" || r.step.as === "bag" ? itemsOf(r.step, ch).reduce((s, it) => {
+    if (it.kind !== "recycle" && it.kind !== "craft" && it.kind !== "delete") return s;
     const live = mine.find((x) => x.id === it.id);
     return s + (live?.kind === it.kind ? live.done : it.quantity);
   }, 0) : undefined;
@@ -582,15 +603,25 @@ async function next(name: string, block?: string): Promise<void> {
     if (r && !r.over) {
       for (const it of stepItems(name, r.step.key)) dropItem(name, it.id);
       setRunning(name, { ...r, over: true });
-      // task 015, settled point 1: a step that ended because the bank had no slot is not blocked for it
+      // task 015, settled point 1: a step that ended because the bank had no slot is not blocked for it; task 063 (C): it is
+      // taken once — no candidate for NOSLOT_MS or until the bank's codes or its bag change, and no start for the brake
       const noSlot = !block && r.units === 0 && (noSlotAt.get(name) ?? 0) >= r.startedAt;
-      if (noSlot) plog(name, `${r.step.key} ended with no unit — the bank had no slot; not blocked`);
+      if (noSlot) {
+        put({ blocked: { ...planner.value.blocked, [`${r.step.target}@${name}`]: { until: Date.now() + NOSLOT_MS, why: "noslot: the bank had no slot", bank: bankSig(name) } } });
+        starts.set(name, (starts.get(name) ?? []).filter((s) => s.key !== r.step.key));
+        plog(name, `${r.step.key} ended with no unit — the bank had no slot; no candidate for ${NOSLOT_MS / 60_000} min or until the bank's codes or its bag change`);
+      }
       // task 025: a step the brake or the gate ended has its monster blocked already (setFightBlocks) — not blocked again
       const brake = brakedSteps.get(name);
       brakedSteps.delete(name);
       const empty = !block && !noSlot && !brake && r.units === 0;
       if (empty) block = `ended empty${skipReason(name, r.startedAt)}`;
       endRecord(name, r, noSlot ? "noslot" : brake && !block ? "braked" : empty ? "empty" : block ? "blocked" : "done", block ?? brake);
+      // task 063 (D2): a training whose material went between the decision and the craft waits for the fleet — no block, no strike
+      if (empty && r.step.work.kind === "train" && block!.includes(FLEET_SUPPLIES)) {
+        plog(name, `${r.step.key} ended with no unit${skipReason(name, r.startedAt)}; not blocked`);
+        block = undefined;
+      }
       // task 027: the kills of a sale's hunt (the golden egg's chickens), for its stop (supply.ts huntStop)
       const sold = r.units > 0 && r.step.work.kind === "kill" && r.step.target.startsWith("src:") ? r.step.target.slice(4) : "";
       if (sold && targetsOf(worldOf(Date.now())).some((t) => t.work.kind === "sell" && t.work.code === sold)) {
@@ -757,6 +788,18 @@ function pearlCheck(): void {
 // ── the bank (task 015) ──────────────────────────────────────────────────────
 
 const noSlotAt = new Map<string, number>(); // the last time the bank had no slot for a code this character carried
+/** Task 063 (C): how long a step that ended `noslot` is no candidate for its character, at most (the task's ten minutes). */
+const NOSLOT_MS = 10 * 60_000;
+/** Task 063 (C): what a `noslot` end waits on, hashed — the bank's slots and codes, the character's bag codes the bank has no
+ *  slot for and their quantities (a tool swap's bankable codes are no change). */
+function bankSig(name: string): string {
+  const inv = (characters.value[name]?.inventory ?? []).filter((s) => s.code && s.quantity > 0);
+  const out = new Set(noSlotFor(inv.map((s) => s.code)));
+  const text = `${bankDetails.value?.slots}|${[...new Set(bankItems.value.filter((b) => b.quantity > 0).map((b) => b.code))].sort().join(",")}|${inv.filter((s) => out.has(s.code)).map((s) => `${s.code}:${s.quantity}`).sort().join(",")}`;
+  let h = 0;
+  for (let i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) | 0;
+  return h.toString(36);
+}
 const said = new Map<string, number>(); // a bank line's key → when it was written (each at most once in its period)
 const fmtG = (n: number): string => Math.round(n).toLocaleString("en-US");
 /** One `plan: bank` line, at most once per `every` ms for the same `key`; the activity log too when `activityToo`. Task 016:
@@ -1024,7 +1067,9 @@ export function setPlannerConfig(patch: Partial<PlannerConfig>): void {
   const was = configOf(st.config).on;
   put({ config: { ...st.config, ...patch, ...(patch.on ? { on: { ...st.config.on, ...patch.on } } : {}) } });
   journal("config", { patch });
-  if (patch.letGo) bankViewNow(); // task 062: the Bank tab's verdicts follow a mark at once
+  if (patch.letGo || patch.expansionCap != null) bankViewNow(); // task 062: the Bank tab's verdicts follow a mark at once (063: the cap's line too)
+  // task 063 (E): a mark taken off stops the deletion of that code at once
+  if (patch.letGo) for (const n of owned()) for (const it of queues.value[n]?.items ?? []) if (it.kind === "delete" && !patch.letGo.includes(it.code)) dropItem(n, it.id);
   const on = configOf(planner.value.config).on;
   for (const name of Object.keys(characters.value)) {
     if (!!on[name] === !!was[name]) continue;
@@ -1062,10 +1107,12 @@ function dropCraftStalls(now: number): void {
   };
   for (const [k, b] of Object.entries(st.blocked)) {
     const target = k.slice(0, k.lastIndexOf("@"));
-    if (b.until <= now || !b.why.startsWith("stalled: its counter still") || !crafts(target)) continue;
+    const stall = b.why.startsWith("stalled: its counter still") && crafts(target);
+    const fleet = b.why.includes(FLEET_SUPPLIES); // task 063 (D2): a training that waited for the fleet's material is no block
+    if (b.until <= now || (!stall && !fleet)) continue;
     delete blocked[k];
     strikes[target] = 0;
-    devlog(`plan: block of ${k} dropped at boot, its strikes 0 — a bagful's cooldown across a restart, not a stall (${b.why})`);
+    devlog(`plan: block of ${k} dropped at boot, its strikes 0 — ${stall ? "a bagful's cooldown across a restart, not a stall" : "a training waits for the fleet's material, no block"} (${b.why})`);
   }
   if (Object.keys(blocked).length !== Object.keys(st.blocked).length) put({ blocked, strikes });
 }

@@ -74,7 +74,7 @@
   is taken over; a step whose items are still queued is re-attached and its queue started; a step whose items are gone
   ends with an `end` record (`gone`, or `dropped` when taken over) and no sample.
 - At boot a craft's stall block (`dropCraftStalls`: a block "stalled: its counter still" of a `mat:` craft, a `gear:`,
-  a `cut:` or a crafting objective, with its strikes) and a brake block whose tally play now holds above the floor
+  a `cut:` or a crafting objective, with its strikes), a training's "— the fleet supplies it" block (with its strikes) and a brake block whose tally play now holds above the floor
   (`dropFloorBrakes`, `docs/arch/fight.md`) are dropped, a raw line each.
 - A free character's first decision waits for the boot's achievements read (forced, retried every minute), at most
   five minutes.
@@ -92,8 +92,11 @@
   blocks `<target>@<name>` for `BLOCK_MS` (6 h); the third block in a row of a target (`strikes`) blocks it for every
   owned character until the next UTC day or a level-up of a lane in its gates; a step that ends unblocked clears its
   target's strikes.
-- A step that ended empty because the bank had no slot is not blocked (`docs/arch/planner/bank.md`); a fight's own
-  block, `kill:<monster>@<name>` for 24 h, is the brake's or the gate's (`docs/arch/fight.md`).
+- A step that ended empty because the bank had no slot is not blocked: it is no candidate for that character for 10 min
+  or until the bank or its bag changes, and its start counts for neither the brake nor the ceiling
+  (`docs/arch/planner/bank.md`); a train step whose material went is not blocked either
+  (`docs/arch/planner/training.md`); a fight's own block, `kill:<monster>@<name>` for 24 h, is the brake's or the gate's
+  (`docs/arch/fight.md`).
 - The stall: the counter still for the longest of `STALL_SEC` (20 min), 5 × the step's planned seconds a unit and two of
   its longest calls with their trip (`cost.ts callSec`: a bagful's craft or recycle, a training's half-bag batch; task
   047) of running time. A level step's counter is its own metered work (`journal.ts meterWork`: XP, kills, gathers,
@@ -150,8 +153,8 @@ Every switch and default of the planner. `config.ts` is `src/plan/planner/config
 | `weight` | `config.ts` | `{}` | × an achievement's points in every score |
 | `filler` | `config.ts` | `FILLER` (5 codes) | ranked after the real candidates of a tier; in no bundle |
 | `market` | `config.ts` | `{ day: 25000, piece: 10000 }` | the market's purse (`docs/arch/planner/money.md`) |
-| `expansionCap` | `config.ts` | `60000` | the most one bank expansion may cost (`docs/arch/planner/bank.md`) |
-| `letGo` | `config.ts` | `[]` | codes Alex lets go (the Bank tab's 🗑): recycled or sold whatever the tidy says |
+| `expansionCap` | `config.ts` | `60000` | the most one bank expansion may cost (Priorities; `docs/arch/planner/bank.md`) |
+| `letGo` | `config.ts` | `[]` | codes Alex lets go (the Bank tab's 🗑): recycled, sold, or deleted with no way out |
 | `goldPerHour` | `config.ts` | `300` | gold's price in hours: a fare, a purchase |
 | `offeringsPerDay` | `config.ts` | `10` | the forward model's offerings a day, fleet-wide |
 | `offeringMin` | `config.ts` | `20` | minutes one offering takes (the forward model, a favor's price) |
@@ -170,7 +173,8 @@ Every switch and default of the planner. `config.ts` is `src/plan/planner/config
 | `HORIZON_DAYS` | `outlook.ts` | `21` | the days the outlook plays; 0: to the deadline (`docs/arch/outlook.md`) |
 | `LEADERS` | `.env` | unset | `off`: no daily leaders' read (`docs/arch/data.md`) |
 
-- The page writes `on` (🧭), `first`, `exclude`, `weight`, `risk`, `market` and `letGo`; no other key is on it.
+- The page writes `on` (🧭), `first`, `exclude`, `weight`, `risk`, `market`, `expansionCap` and `letGo`; no other key is
+  on it.
 - `trainHunt`, `gearFirst`, `potions` and `kitchen` are for the roads and the checks only; the roles stay
   `DEFAULTS.roles`', so a road with the other `kitchen` passes its roles in its patch.
 - `potionK`, `potionStock`, `consumables`, `events`, `tolls` and `sliver` are for the replay's rows only

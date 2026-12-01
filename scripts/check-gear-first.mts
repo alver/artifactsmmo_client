@@ -5,7 +5,8 @@
 // the Rat) and a potion of a later road monster (Earth Boost Potion, the Owlbear). A candidate is taken away by a block
 // (`world.blocked`, a World's own state):
 //   1. a training's leaf and a road consumables need both open → `all`: the leaf; `off`: 2d3f66e's choice (the Algae);
-//   2. its own craft under the target, the bank not covering a batch (its (1a) leaves blocked) → `all`: the train step;
+//   2. its own craft under the target, the bank not covering a batch (its (1a) leaves blocked) → `all`: the train step (task 063,
+//      D2: one run covered — three Wolf Bones banked — for no train step is planned without one);
 //   3. (1a) empty (the train step blocked too) → `all`: the consumables need, its own rule (`need-cons`);
 //   4. `pick`: the pick's food ranks with the gear work ((1a), `need`), the later monster's potion after it ((1b)); `all`: both (1b).
 // Task 061: fishing is its holder's alone, so Second holds the lane here (its algae) and Fourth's (1b) step is no algae.
@@ -21,8 +22,8 @@ setDataReader(async (name) => JSON.parse(await readFile(`public/data/${name}.jso
 await loadCatalog();
 
 const fx = JSON.parse(await readFile("scripts/fixtures/world-gear-first.json", "utf8")) as { world: World };
-const of = (gearFirst: string, blocks: string[] = []): World => toolsMade({
-  ...fx.world, potions: [], /* task 045 (D): 030's boosts are solo needs here — a stage list that keeps none (044's solo pools) */ characters: fx.world.characters.map((c) => ({ ...c, bag_slot: "satchel" })), // task 044: a bag each (the bag need is check-wears')
+const of = (gearFirst: string, blocks: string[] = [], add: Record<string, number> = {}): World => toolsMade({
+  ...fx.world, bank: [...fx.world.bank.filter((b) => !(b.code in add)), ...Object.entries(add).map(([code, quantity]) => ({ code, quantity }))], potions: [], /* task 045 (D): 030's boosts are solo needs here — a stage list that keeps none (044's solo pools) */ characters: fx.world.characters.map((c) => ({ ...c, bag_slot: "satchel" })), // task 044: a bag each (the bag need is check-wears')
   // task 031: 030's potions and roles; task 061: fishing is its holder's alone — Second holds it here (its algae in 030's World)
   config: { ...fx.world.config, gearFirst, potions: true, kitchen: false, roles: { ...fx.world.config.roles, Second: { role: "worker", craft: ["weaponcrafting"], gather: ["woodcutting", "fishing"] } } } as World["config"],
   blocked: { ...fx.world.blocked, ...Object.fromEntries(blocks.map((k) => [k, { until: fx.world.now + 3.6e6, why: "check" }])) },
@@ -40,7 +41,8 @@ const cases: [string, boolean, string][] = [];
     `off ${said(off)} | all ${said(ra.step)} | the training's leaves ${leaves.join(", ") || "none"}`]);
   const own = "lvl:weaponcrafting:35@Second";
   const gear = cands(ra).filter((c) => c.need && c.gear).map((c) => `${c.target.key}@Second`);
-  const s2 = rank("Second", of("all", gear)).step, o2 = rank("Second", of("off", gear)).step;
+  const run = { wolf_bone: 3 }; // task 063 (D2): a run the bank covers
+  const s2 = rank("Second", of("all", gear, run)).step, o2 = rank("Second", of("off", gear, run)).step;
   cases.push(["2. its own craft under the target, the bank short of a batch, (1a)'s leaves blocked → all: the train step", gear.length > 0 && s2.key.startsWith(own) && s2.work.kind === "train" && s2.reason?.rule === "need" && o2.target === "src:algae",
     `blocked ${gear.join(", ") || "none"} | all ${said(s2)} | off ${said(o2)}`]);
   const s3 = rank("Second", of("all", [...gear, own])).step;

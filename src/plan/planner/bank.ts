@@ -9,6 +9,8 @@
 //     config.expansionCap and the bank keeps GOLD_FLOOR after it (settled point 5; state/planner.ts bankCheck).
 //   - With no slot, nothing to tidy and no purchase possible, a step that would bring a code the bank does not hold is no
 //     candidate (bankStuck, newCodes; decide.ts).
+//   - Task 063: with no slot free, a bagful the bank refuses is crafted where it is into a product the bank holds (bagStep);
+//     a marked code with no way out is deleted (deleteStep) — only under Alex's mark.
 
 import { catalog, item, itemName, itemUses, monster as monsterOf, npc as npcOf, resource as resourceOf } from "../../catalog";
 import { npcForSell } from "../acquire";
@@ -247,6 +249,81 @@ export function tidyStep(world: World, name: string): Step | undefined {
   };
 }
 
+/**
+ * Task 063 (E): Alex's mark deletes — the marked codes (config.letGo) with no way out (a gear code: tidyVerdicts' "none", nobody
+ * that is on recycles it and no merchant buys it; any other code: no merchant buys it), every banked copy free to `name`
+ * (stock.ts available: never what a running step holds; a worn copy is no banked one), deleted with the game's `delete` a bagful
+ * at a time (queue.ts "delete"); up to three codes, the most copies first. A step of the tidy's rank (decide.ts) and `as` "tidy",
+ * so one at a time with the tidy's and "something is left to tidy" while it runs. Nothing unmarked is ever deleted. Undefined
+ * where the World has no slots (the forward model).
+ */
+export function deleteStep(world: World, name: string): Step | undefined {
+  if (freeSlots(world) == null || !world.config.letGo?.length) return undefined;
+  if (Object.entries(world.current).some(([n, s]) => n !== name && s?.as === "tidy")) return undefined;
+  const ch = world.characters.find((c) => c.name === name);
+  if (!ch) return undefined;
+  const vs = new Map(tidyVerdicts(world, name).map((v) => [v.code, v]));
+  const blocked = (code: string): boolean => (world.blocked[`delete:${code}@${name}`]?.until ?? 0) > world.now;
+  const codes = world.config.letGo
+    .filter((c) => (isGear(c) ? vs.get(c)?.way === "none" : !npcForSell(c)) && !blocked(c))
+    .map((c): [string, number] => [c, Math.floor(available(c, world, name) + 1e-9)])
+    .filter(([, n]) => n > 0)
+    .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
+    .slice(0, 3);
+  if (!codes.length) return undefined;
+  const copies = codes.reduce((s, [, n]) => s + n, 0);
+  const bagfuls = codes.reduce((s, [, n]) => s + Math.ceil(n / Math.max(1, ch.inventory_max_items)), 0);
+  const target = `delete:${codes[0][0]}`, last = world.current[name];
+  const n = last?.target === target ? Number(last.key.split("#").pop()) + 1 : 1;
+  const free = freeSlots(world)!;
+  return {
+    key: `${target}@${name}#${n}`, target, character: name, as: "tidy",
+    work: { kind: "delete", codes: Object.fromEntries(codes) },
+    units: copies, hours: (stepSec(undefined, placeOf(ch), bagfuls) + bagfuls * DELETE_SEC) / 3600, score: 0,
+    why: `tidy: ${codes.map(([c, q]) => `${itemName(c)} ×${q}`).join(" and ")} deleted (marked; no recycler, no buyer): frees ${codes.length} bank slot${codes.length > 1 ? "s" : ""} (${free} → ${free + codes.length} free of ${world.bankSlots})`,
+    withdraw: Object.fromEntries(codes),
+  };
+}
+/** Task 063 (E): a `delete` call's cooldown. guess: as a `use`, the minimum. */
+const DELETE_SEC = 3;
+
+/**
+ * Task 063 (B): a bagful the bank refuses, worked where it is — with no slot free, a code of `name`'s bag the bank holds no stack
+ * of, at least half the bag (the cook's fish, the miner's ore), that it may craft (at its level, from the bag alone) into a product
+ * the bank holds a stack of: that craft is its next step, every run the bag makes, the most runs first; no withdrawal and no reset
+ * (compile.ts), the product banked. Undefined with a slot free, in the forward model, or with no such craft (a `noslot` end then
+ * waits: state/planner.ts).
+ */
+export function bagStep(world: World, name: string): Step | undefined {
+  const free = freeSlots(world);
+  const ch = world.characters.find((c) => c.name === name);
+  if (free == null || free > 0 || !ch) return undefined;
+  const held = new Set(world.bank.filter((b) => b.quantity > 1e-9).map((b) => b.code));
+  const bag = new Map<string, number>();
+  for (const s of ch.inventory ?? []) if (s.code && s.quantity > 0) bag.set(s.code, (bag.get(s.code) ?? 0) + s.quantity);
+  const blocked = (key: string): boolean => (world.blocked[`${key}@${name}`]?.until ?? 0) > world.now;
+  let best: { src: string; code: string; skill: string; per: number; runs: number } | undefined;
+  for (const [src, q] of bag) {
+    if (held.has(src) || q < ch.inventory_max_items / 2) continue;
+    for (const u of itemUses(src).recipes) {
+      const r = item(u.code)?.craft;
+      if (!r || !held.has(u.code) || levelOf(ch, r.skill as Lane) < r.level || blocked(`bag:${u.code}`)) continue;
+      const runs = Math.min(...r.items.map((g) => Math.floor((bag.get(g.code) ?? 0) / g.quantity)));
+      if (runs >= 1 && (!best || runs > best.runs || (runs === best.runs && u.code < best.code))) best = { src, code: u.code, skill: r.skill, per: Math.max(1, r.quantity), runs };
+    }
+  }
+  const spot = best && nearestSpot(placeOf(ch), "workshop", best.skill, world);
+  if (!best || !spot) return undefined;
+  const units = best.runs * best.per, target = `bag:${best.code}`, last = world.current[name];
+  const n = last?.target === target ? Number(last.key.split("#").pop()) + 1 : 1;
+  return {
+    key: `${target}@${name}#${n}`, target, character: name, as: "bag",
+    work: { kind: "craft", code: best.code }, units, hours: (stepSec(spot.place, placeOf(ch)) + best.runs * CRAFT_SEC) / 3600, score: 0,
+    why: `bag: ${bag.get(best.src)} ${itemName(best.src)} in ${name}'s bag, which the full bank has no slot for: ${units} ${itemName(best.code)} made where it stands, banked — the bag free again`,
+    place: spot.place,
+  };
+}
+
 /** Task 016, settled point 12: "something is left to tidy" is "somebody that is on has a tidy step" — the question tidyStep
  *  asks (its own verdicts, what it may recycle, the copies the others did not reserve, its blocks), not tidyVerdicts
  *  without a name, which can call a code outdated that no character's step takes (state/planner.ts bankCheck). */
@@ -278,7 +355,8 @@ export function letGoSales(world: World): string[] {
 /** Task 062 (D): a bank code's fate as the Bank tab says it (state/planner.ts bankView): `text` "goes: recycled by …",
  *  "goes: sold to … at its next visit", "kept: <clause>" or "no way out"; `uses` the recipes that use it, `top` their highest
  *  level. */
-export interface Fate { go: "recycle" | "sell" | "kept" | "none"; text: string; uses: number; top: number }
+/** Task 063 (E): `noWay` — marked, it would be deleted (nobody that is on recycles it, no merchant buys it): the 🗑 confirm says so. */
+export interface Fate { go: "recycle" | "sell" | "kept" | "none" | "delete"; text: string; uses: number; top: number; noWay?: true }
 export function bankFates(world: World): Record<string, Fate> {
   const vs = new Map(tidyVerdicts(world).map((v) => [v.code, v]));
   const letGo = new Set(world.config.letGo ?? []);
@@ -293,9 +371,11 @@ export function bankFates(world: World): Record<string, Fate> {
     const rs = itemUses(b.code).recipes;
     const f = { uses: rs.length, top: Math.max(0, ...rs.map((r) => item(r.code)?.craft?.level ?? 0)) };
     const v = vs.get(b.code), keep = world.sell?.[b.code];
-    const text = (go: Fate["go"], t: string): Fate => ({ go, text: t, ...f });
-    if (v) out[b.code] = v.way === "recycle" ? text("recycle", `goes: recycled by ${v.by}`) : v.way === "sell" ? text("sell", sold(b.code)!) : v.way === "none" ? text("none", "no way out") : text("kept", `kept: ${v.why}`);
-    else if (letGo.has(b.code)) out[b.code] = sold(b.code) ? text("sell", sold(b.code)!) : text("none", "no way out");
+    const noWay = v ? !v.by && !v.buyer : !npcForSell(b.code);
+    const text = (go: Fate["go"], t: string): Fate => ({ go, text: t, ...f, ...(noWay ? { noWay: true as const } : {}) });
+    // task 063 (E): a marked code with no way out is deleted (deleteStep); an unmarked one is only named
+    if (v) out[b.code] = v.way === "recycle" ? text("recycle", `goes: recycled by ${v.by}`) : v.way === "sell" ? text("sell", sold(b.code)!) : v.way === "none" ? (v.marked ? text("delete", "goes: deleted") : text("none", "no way out")) : text("kept", `kept: ${v.why}`);
+    else if (letGo.has(b.code)) out[b.code] = sold(b.code) ? text("sell", sold(b.code)!) : text("delete", "goes: deleted");
     else if (keep != null && b.quantity > keep && sold(b.code)) out[b.code] = text("sell", sold(b.code, Math.floor(b.quantity - keep))!);
     else out[b.code] = text("kept", `kept: ${rs.length ? `used by ${rs.length} recipe${rs.length === 1 ? "" : "s"} up to level ${f.top}` : "used by no recipe"}`);
   }
@@ -351,6 +431,15 @@ export function expansionOk(world: World): { ok: boolean; price: number; why?: s
   if (!(price <= cap)) return { ok: false, price, why: `above the cap of ${cap.toLocaleString("en-US")}` };
   if (world.bankGold - price < GOLD_FLOOR) return { ok: false, price, why: `the bank would keep ${(world.bankGold - price).toLocaleString("en-US")} gold, under the floor of ${GOLD_FLOOR.toLocaleString("en-US")}` };
   return { ok: true, price };
+}
+
+/** Task 063 (F): the Season card's word on the next expansion — why it is not bought (over the cap, under the gold floor,
+ *  something left to tidy), else when it is (state/planner.ts bankBuy). */
+export function expansionLine(world: World): string {
+  const e = expansionOk(world);
+  if (!e.ok) return `the next is not bought: ${e.why}`;
+  if (tidyLeft(world)) return "the next is not bought: something is left to tidy";
+  return (freeSlots(world) ?? Infinity) < EXPAND_BELOW ? "the next is bought now" : `the next is bought below ${EXPAND_BELOW} free slots`;
 }
 
 /** Settled point 5: no slot free, nothing left to tidy, no purchase possible — the bank takes no new code. */

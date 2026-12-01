@@ -190,7 +190,7 @@ function materialNeeds(world: World, name: string): ReturnType<typeof supplyNeed
     const parents: Parent[] = objectiveParents(world, name, calH);
     const others = Object.entries(world.current).filter(([n, s]) => n !== name && s).map(([, s]) => s!);
     for (const [code, p] of gearPieces(world, name)) {
-      const qty = [...p.copies.values()].reduce((s, x) => s + x, 0) - others.reduce((t, s) => t + (s.target === `gear:${code}` ? s.units : 0), 0);
+      const qty = [...p.copies.values()].reduce((s, x) => s + x, 0) - others.reduce((t, s) => t + (s.target === `gear:${code}` ? s.units : 0), 0) - (world.bags?.[code] ?? 0); // task 063 (D.3)
       if (qty > 0) parents.push(pieceParent(code, p, qty, world, name));
     }
     // task 048 (A.1): and every material a listed piece is short of — an event's content may drop it too (the demon's obsidian)

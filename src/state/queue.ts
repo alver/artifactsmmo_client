@@ -423,6 +423,30 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
       }
       throw new Error(`nothing left to recycle — no ${itemName(it.code)} in hand or bank`);
     }
+    case "delete": {
+      // task 063 (E): a marked code with no way out, for good — the bag's copies deleted (counted at the echo, as a recycle's),
+      // then the next bagful withdrawn; the bank holding none ends it. Only the planner's step writes it, only for a marked code.
+      const left = it.quantity - it.done;
+      if (left <= 0) return true;
+      const held = invQty(ch, it.code);
+      if (held > 0) {
+        const qty = Math.min(held, left);
+        ctx.note(`delete ${itemName(it.code)}`);
+        await step(name, async () => {
+          await actions.deleteItem(name, it.code, qty);
+          patchItem(name, it.id, { done: it.done + qty });
+          journal("delete", { who: name, code: it.code, quantity: qty });
+        });
+        return false;
+      }
+      const banked = bankQty(it.code);
+      if (banked <= 0) return true;
+      if (freeSpace(ch) === 0) { await bankOff(name, [it.code], ctx.note); return false; } // bag full of other stuff
+      const bank = nearestBank(ch);
+      if (!bank) return skipItem(name, it, "no bank on the map");
+      await runStep(name, ch, { kind: "withdraw", code: it.code, quantity: Math.min(banked, left, freeSpace(ch)), at: bank }, ctx);
+      return false;
+    }
     case "gather": {
       if (it.times > 0 && it.done >= it.times) return true; // times 0 = forever
       const tile = pinnedAt(it) ?? nearest("resource", it.resource, ch);
@@ -442,7 +466,8 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
     case "craft": {
       const infinite = it.quantity === 0; // 0 = ∞: craft while the bank can feed the recipe
       if (!infinite && it.done >= it.quantity) return true;
-      if (!infinite && it.done === 0 && invQty(ch, it.code) >= it.quantity) return true; // already have them
+      // already have them; task 063 (D.3): said, so a planner step that made none ends with its reason (a piece the bank refused)
+      if (!infinite && it.done === 0 && invQty(ch, it.code) >= it.quantity) return skipItem(name, it, `${name}'s bag holds ${invQty(ch, it.code)} already${noSlotFor([it.code]).length ? " (the bank has no slot for it)" : ""}`);
       const recipe = itemOf(it.code)?.craft;
       if (infinite && !recipe) throw new Error(`${itemName(it.code)} has no recipe`);
       const per = Math.max(1, recipe?.quantity ?? 1);
@@ -453,7 +478,11 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
       // milk → 382 cheese is a 497), so a run takes the room of its materials or its products, the more; after a 497 with only
       // its materials in the bag (`full`), of both (A.2)
       const room = it.full ? matsPerRun + per : Math.max(matsPerRun, per);
-      const bagTimes = Math.max(1, Math.floor(ch.inventory_max_items / room));
+      // task 063 (A): what the bank has no slot for rides along (a swap's pieces) — the batch is the room the bag has beside it,
+      // not a whole bag; only a bag with no room for one run and nothing bankable ends the item (bankOff's BankFullError)
+      const aboard = noSlotFor((ch.inventory ?? []).filter((s) => s.code && s.quantity > 0 && !recipe?.items.some((g) => g.code === s.code)).map((s) => s.code));
+      const refused = (ch.inventory ?? []).reduce((t, s) => t + (s.code && aboard.includes(s.code) ? s.quantity : 0), 0);
+      const bagTimes = Math.max(1, Math.floor((ch.inventory_max_items - refused) / room));
       const wantTimes = infinite ? bagTimes : Math.ceil((it.quantity - it.done) / per);
       const left = wantTimes * per;
       // Materials ran out mid-chain: pull the next batch from the bank, clamped
@@ -964,6 +993,9 @@ function trainKeep(ch: Character, it: Extract<QueueItem, { kind: "train" }>): st
   ];
 }
 
+/** Task 063 (D2): the train item's end when its material is the fleet's to supply — the planner writes no block for it. */
+export const FLEET_SUPPLIES = "the fleet supplies it";
+
 /**
  * One tick of workshop-skill training, a self-contained loop: source a
  * half-bag batch of materials (bank → one-deep sub-craft → gather / fight) →
@@ -1020,7 +1052,7 @@ async function runTrainCraft(name: string, ch: Character, it: Extract<QueueItem,
   }
   // task 029 (A.4): the planner's recipe — an ingredient the bank lacks and the crafter cannot get itself is the fleet's work: the
   // item ends (the planner decides again; the fleet supplies it), never a pause
-  if (!own && it.code) return skipItem(name, it, `${itemName(shorts[0].code)}: none in the bank, and ${name} ${it.bank ? "trains from the bank only" : "cannot get it itself"} — the fleet supplies it`);
+  if (!own && it.code) return skipItem(name, it, `${itemName(shorts[0].code)}: none in the bank, and ${name} ${it.bank ? "trains from the bank only" : "cannot get it itself"} — ${FLEET_SUPPLIES}`);
   const short = own ?? shorts[0];
   return sourceOne(name, ch, it, short.code, short.quantity * runs - invQty(ch, short.code), ctx, true);
 }

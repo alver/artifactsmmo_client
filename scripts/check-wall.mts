@@ -42,7 +42,9 @@ function worldOf(o: { up?: boolean; levels?: Record<string, number>; stages?: Wo
 }
 const said = (s: Step): string => `${s.reason?.rule} ${s.target}${s.work.kind === "kill" ? ` (${s.work.monster})` : ""} ×${s.units}`;
 const roadNeeds = (w: World, who: string) => gearNeeds(w).needs.filter((n) => n.for === who && n.key.startsWith("lvl:combat:"));
-const hunts = (w: World, names: string[]): string[] => names.flatMap((n) => rank(n, w).supply.filter((c) => c.target.key === "src:piece_of_obsidian").map((c) => `${n} ${said(c.step)}`));
+// task 063 (D1): `axe` — only the hunts for the pieces' obsidian; weaponcrafting's training asks its own since no demon is up (its
+// Gold Sword's horn gone, the Obsidian Battleaxe picked)
+const hunts = (w: World, names: string[], axe = false): string[] => names.flatMap((n) => rank(n, w).supply.filter((c) => c.target.key === "src:piece_of_obsidian" && !(axe && c.step.parent?.startsWith("train:"))).map((c) => `${n} ${said(c.step)}`));
 const cases: [string, boolean, string][] = [];
 
 // ── 1. A: the wall at 45 seen from 42 and 41 — a need now, ahead of the road's other needs; the merchant buys its obsidian ──
@@ -55,7 +57,7 @@ const cases: [string, boolean, string][] = [];
   const axe = needsOf(w).find((r) => r.code === "obsidian_battleaxe" && r.kind === "gear");
   const short = axe?.short.find((s) => s.code === "piece_of_obsidian");
   const order = npcBuys(w, baseParents(w, ""), "gemstone_merchant").find((b) => b.code === "piece_of_obsidian")?.qty ?? 0;
-  const h = hunts(w, ALL), steps = FIGHTERS.map((f) => decide(f, w));
+  const h = hunts(w, ALL, true), steps = FIGHTERS.map((f) => decide(f, w));
   cases.push(["1. (A) three levels under the wall: each fighter's wall at 45 is a need now, ahead of its road's other needs; the merchant up buys the axe's obsidian, nobody hunts it, the fighters keep their XP picks",
     ahead && !!axe && FIGHTERS.every((f) => axe.for.includes(f)) && !!short?.buy && order >= short.qty && !h.length && steps.every((s) => s.reason?.rule === "xp-pick"),
     `${walls.map((x) => `${x.f}: ${x.wall ? `${x.wall.work} (fit ${x.wall.fit.toPrecision(3)}, G ${x.wall.G.toFixed(1)} h)` : "no wall need"}; others ${x.rest.map((n) => `${[...n.pieces.keys()].join("+")} ${n.fit.toPrecision(3)}`).join(", ") || "none"}`).join(" | ")}; the axe asked by ${axe?.for.join(", ") || "nobody"}, ${short ? `${short.qty} obsidian short` : "no obsidian short"}; the order ${order}; hunts ${h.join(", ") || "none"}; ${steps.map((s) => `${s.character} ${said(s)}`).join(", ")}`]);

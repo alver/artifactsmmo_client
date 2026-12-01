@@ -60,8 +60,9 @@ export function itemsOf(step: Step, ch: Character): QueueItem[] {
     case "craft": {
       // task 041: a cut step — each product's whole batches from the bank (the craft item withdraws a bagful at a time and
       // banks what it made between them), what is left banked; no reset, as the tidy's (a bank nearly full)
-      if (step.as === "cut") {
-        out = [...Object.entries(w.codes ?? {}).map(([code, quantity]): QueueItemInput => ({ kind: "craft", code, quantity, done: 0 })), { kind: "deposit-all" }];
+      // task 063 (B): a bag step likewise — the craft from the bag (nothing to withdraw), its product banked
+      if (step.as === "cut" || step.as === "bag") {
+        out = [...Object.entries(w.codes ?? { [w.code]: step.units }).map(([code, quantity]): QueueItemInput => ({ kind: "craft", code, quantity, done: 0 })), { kind: "deposit-all" }];
         break;
       }
       if (supply) {
@@ -102,6 +103,9 @@ export function itemsOf(step: Step, ch: Character): QueueItem[] {
       out = [...codes.map(([code, quantity]): QueueItemInput => ({ kind: "recycle", code, quantity, done: 0, skill })), { kind: "deposit-all" }];
       break;
     }
+    case "delete": // task 063 (E): every banked copy of each marked code, a bagful at a time (the item withdraws and deletes)
+      out = Object.entries(w.codes).map(([code, quantity]): QueueItemInput => ({ kind: "delete", code, quantity, done: 0 }));
+      break;
     default:
       throw new Error(`a ${w.kind} step has no queue items`);
   }

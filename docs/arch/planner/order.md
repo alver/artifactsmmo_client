@@ -21,7 +21,8 @@
 
 ## Before either order
 - `decide.ts rank` is the order: a candidate the role forbids is no candidate; a role adds no scoring term.
-- The tidy (`bank.ts tidyStep`, rule `tidy`) and then the cut (`bank.ts cutStep`, rule `cut`) go before any rule of any
+- A bagful the full bank refuses crafted where it is (`bank.ts bagStep`, rule `bag`), the tidy (`bank.ts tidyStep`, then
+  the delete step `deleteStep`, rule `tidy`) and then the cut (`bank.ts cutStep`, rule `cut`) go before any rule of any
   role (`docs/arch/planner/bank.md`); a fighter tidies only pieces of a gear craft it holds.
 - A target with an event gate is never a step (`docs/arch/planner/events.md`); with no bank slot free and nothing to
   tidy, a step that would bring a new code is no candidate (`docs/arch/planner/bank.md`).

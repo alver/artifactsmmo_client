@@ -500,7 +500,7 @@ export function baseParents(world: World, name: string): Parent[] {
     out = objectiveParents(world, name, calHOf(world));
     const others = Object.entries(world.current).filter(([n, s]) => n !== name && s).map(([, s]) => s!);
     for (const [code, p] of gearPieces(world, name)) {
-      const qty = [...p.copies.values()].reduce((s, x) => s + x, 0) - others.reduce((t, s) => t + (s.target === `gear:${code}` ? s.units : 0), 0);
+      const qty = [...p.copies.values()].reduce((s, x) => s + x, 0) - others.reduce((t, s) => t + (s.target === `gear:${code}` ? s.units : 0), 0) - (world.bags?.[code] ?? 0); // task 063 (D.3)
       if (qty > 0) out.push(pieceParent(code, p, qty, world, name));
     }
     byName.set(name, out);

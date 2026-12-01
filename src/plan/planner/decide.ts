@@ -47,7 +47,7 @@ import { PINNED_ARTIFACTS, jobGear, ownedQtyOf } from "../jobgear";
 import { CHUNK_SEC, GATHER_LANES, GEAR_CRAFT, GEAR_FIRST, KITCHEN, TRAIN_HUNT, TRAIN_LANES } from "./config";
 import { actionSec, bagActions, craftTrips, craftsPerLevel, fareShare, hoursToLevel, levelOf, perOf, recycleLane, stepSec, unitSec } from "./cost";
 import { achHours, bundleOf, bundleScore } from "./bundle";
-import { bankStuck, cutStep, newCodes, tidyStep } from "./bank";
+import { bagStep, bankStuck, cutStep, deleteStep, newCodes, tidyStep } from "./bank";
 import { isOn, met } from "./gates";
 import { consFree, consParents, consumableNeeds, fightTake, gearWorld, kitchenOn, nextFoodTier, stockCook } from "./consumables";
 import type { Take } from "./consumables";
@@ -345,10 +345,13 @@ export function rank(name: string, world: World, free = false): Ranking {
     const mine = itemSec(code, ch);
     return world.characters.find((c) => c.name !== name && isOn(c.name, world) && roleOf(c.name, world) === "worker" && !noHunt(c, world) && (itemSec(code, c) < mine - 1e-9 || (Math.abs(itemSec(code, c) - mine) <= 1e-9 && c.name < name)))?.name;
   };
-  // Task 015, settled point 4: while fewer than TIDY_BELOW bank slots are free, a tidy step goes before any other (task
-  // 027: not a fighter's — bank.ts tidyStep)
-  const tidy = tidyStep(world, name);
   const realRole = roleOf(name, world) as Reason["role"];
+  // Task 063 (B): a bagful the full bank refuses, crafted where it is — before anything that needs the bag (bank.ts bagStep)
+  const bagS = bagStep(world, name);
+  if (bagS) return { step: { ...bagS, reason: { ...(realRole ? { role: realRole } : {}), rule: "bag", goal: "the bag free again", because: [bagS.why.replace(/^bag: /, "")], limits: [] } }, objectives: [], levels: [], supply: [], fillers: [], lanes };
+  // Task 015, settled point 4: while fewer than TIDY_BELOW bank slots are free, a tidy step goes before any other (task
+  // 027: not a fighter's — bank.ts tidyStep); task 063 (E): a marked code with no way out deleted, of the same rank (deleteStep)
+  const tidy = tidyStep(world, name) ?? deleteStep(world, name);
   if (tidy) return { step: { ...tidy, reason: { ...(realRole ? { role: realRole } : {}), rule: "tidy", goal: "free bank slots", because: [tidy.why.replace(/^tidy: /, "")], limits: [] } }, objectives: [], levels: [], supply: [], fillers: [], lanes };
   // Task 041 (B): the cut, right after the tidy — the bank's stones made the listed products (bank.ts cutStep)
   const cut = cutStep(world, name);
@@ -526,7 +529,8 @@ export function rank(name: string, world: World, free = false): Ranking {
   const mneeds: MarketNeed[] = []; // task 032: the needs the market may serve — a piece one copy a wearer, a leaf's shortfall
   for (const [code, piece] of gearPieces(world, name)) {
     const { copies, works, best: n } = piece;
-    const qty = [...copies.values()].reduce((s, x) => s + x, 0) - inFlight(`gear:${code}`) - buying(code);
+    // task 063 (D.3): a copy in a bag (the bank had no slot for it) is on its way, not made a second time
+    const qty = [...copies.values()].reduce((s, x) => s + x, 0) - inFlight(`gear:${code}`) - buying(code) - (world.bags?.[code] ?? 0);
     if (qty <= 0) continue;
     const par0 = pieceParent(code, piece, qty, world, name), par = wallKeys.has(par0.key) ? { ...par0, buys: false } : par0; // task 053 (C)
     parents.push(par);
@@ -1012,6 +1016,7 @@ function fallback(ch: Character, world: World, last: Step | undefined, lanes?: L
   const own = GATHER_LANES.filter((l) => lanes?.includes(l) && !(l === "alchemy" && trainLanes(world).includes(l)));
   const skills = [...(own.length ? own : GATHER_LANES)].sort((a, b) => levelOf(ch, b) - levelOf(ch, a));
   const opts: { skill: Lane; until: number; c: Plan; p: NonNullable<ReturnType<typeof pickNode>> }[] = [];
+  const waits: string[] = [];
   for (const skill of skills) {
     const p = pickNode(skill, levelOf(ch, skill), ch, world, true);
     if (!p) continue;
@@ -1019,9 +1024,12 @@ function fallback(ch: Character, world: World, last: Step | undefined, lanes?: L
     const c = chunk(work, p.sec * perOf(work), Infinity, world, p, ch);
     if (!c) continue;
     const b = world.blocked[`fallback:${skill}@${ch.name}`];
+    // task 063 (C): a fallback that ended `noslot` is no candidate while its block holds — never "the one that ends first"
+    if (b?.bank && b.until > world.now) { waits.push(`fallback:${skill}`); continue; }
     opts.push({ skill, until: b && b.until > world.now ? b.until : 0, c, p });
   }
   const o = opts.find((x) => !x.until) ?? [...opts].sort((a, b) => a.until - b.until)[0];
+  if (!o && waits.length) throw new BankWait(`${ch.name} waits: ${waits.join(", ")} ended with no slot in the bank — no candidate until the bank's codes or its bag change`);
   if (!o && own.length) return fallback(ch, world, last); // none in its own lanes: any lane
   if (!o) throw new Error(`${ch.name} reaches no gathering node at all`);
   const key = `fallback:${o.skill}`;
@@ -1047,6 +1055,9 @@ const unitWord = (w: Work): string =>
   : w.kind === "gather" ? itemName(w.drop)
   : w.kind === "craft" || w.kind === "buy" ? itemName(w.code)
   : w.kind === "task" ? "tasks" : w.kind;
+
+/** Task 063 (C): nothing is left to a character but steps that ended `noslot` — it waits (state/planner.ts start). */
+export class BankWait extends Error {}
 
 /** The next step for one free character. The same World gives the same Step. */
 export const decide = (name: string, world: World): Step => rank(name, world).step;

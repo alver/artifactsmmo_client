@@ -151,7 +151,8 @@ const NO_EGG = { bank: fixture.bank.filter((b) => b.code !== "golden_egg") };
   const mats: Record<string, number> = { hardwood_plank: 12, steel_bar: 8, wolf_bone: 6, blue_slimeball: 10 }; // two Battlestaffs
   const sB = step(fw(mats, unarmed), "Second"), fB = step(fw(mats, unarmed), "First");
   cases.push(["027b: Second, a fighter at weaponcrafting 30, the fighters' Battlestaff open and its materials banked → forges it", sB.target === "gear:battlestaff" && sB.why.startsWith("fighter, forging"), `Second: ${said(sB)}`]);
-  const sT = step(fw(mats, { ...unarmed, Second: { weaponcrafting_level: 18 } }, ROLES_F), "Second");
+  // task 063 (D2): a run of its pick (the Greater Wooden Staff: 6 Spruce Planks) banked — no train step is planned without one
+  const sT = step(fw({ ...mats, spruce_plank: 6 }, { ...unarmed, Second: { weaponcrafting_level: 18 } }, ROLES_F), "Second");
   cases.push(["…the piece asks weaponcrafting 20 of a fighter at 18 → it trains the craft (the train item)", sT.target === "lvl:weaponcrafting:20" && sT.work.kind === "train", `Second (fighter, weaponcrafting 18): ${said(sT)}`]);
   const geared = fw(Object.fromEntries(fixture.bank.map((b) => [b.code, b.quantity])), {});
   const sN = step(geared, "Second");

@@ -1,7 +1,6 @@
 # The checks
 
 ## Running them
-- There is no test framework: the gate is `npm run typecheck` and `npm run check` (and a build for a UI change).
 - `npm run check` (`scripts/check.mts`) finds every `scripts/check-*.mts` and every `scripts/scenarios/*.mts` by name
   and runs each in its own Node process:
   `node --import tsx --experimental-webstorage --localstorage-file=<scratch>/<name>.db`, so the engine's module state
@@ -68,12 +67,11 @@
   weaponcrafting: a rule kept unused) in `check-party-step` and `check-third`.
 
 ## Every check
-- `check-alchemy` — alchemy a lane, on `world-2026-11-28-1404.json` with stages naming alchemy in `gathering`: the
-  holder is the workers' highest alchemy (nobody's when the stage does not name it); under the number its step is a
-  batch of the best recipe from the bank's plants (rule `train`), the plants' gathering when the bank lacks them, the
-  train item crafting that recipe; a tie goes to a potion the fleet uses, a covered recipe first; at the number no
-  alchemy work; Second a worker whose batch carries no `bank` flag; with no stages or no alchemy named, every decision
-  equals `alchemy-none-062.json`.
+- `check-alchemy` — alchemy a lane (`world-2026-11-28-1404.json`, stages naming it in `gathering`): the holder is the
+  workers' highest alchemy, nobody's unnamed; under the number a batch of the best recipe from the bank's plants (rule
+  `train`) the train item crafts; the plants' gathering and no train step when the bank lacks them; a tie to a potion
+  the fleet uses, a covered recipe first; at the number no alchemy work; Second a worker, no `bank` flag; no stages or
+  alchemy unnamed: every decision equals `alchemy-none-062.json`.
 - `check-atlas` — the atlas's pins: the Lv 20 plus tier trains on wolves at about 32 s a kill, the core tier stalls at
   35 and the plus tier at 44, nine bands to 50, the 20–24 plus set wears forest rings most, a jasper crystal costs 8
   tasks coins, the steel axe needs weaponcrafting and mining 20. Run it after `npm run atlas`.
@@ -130,7 +128,7 @@
   chunk apart takes a turn each of its fishing (rule `fed`, "the fishing lane"), the alchemy and the gearcrafting; no
   fishing candidate of Second's or Fourth's; the fighters fight on resting.
 - `check-fighters` — a fighter fights for XP (`world-2026-11-27.json`, `world-2026-11-27-1635.json`): a training's kill
-  that gives the fighter no XP is a worker's step and the fighter takes its XP pick; no worker admitted: no fighter's
+  giving the fighter no XP is a worker's step, the fighter's its XP pick; no worker admitted: no fighter's
   step for a training's leaf alone; a no-XP task's coins are a worker's candidate, the pick's monster's ride on the
   pick; a banked Perfect Bow a worker's kill step would wear stays for the fighter's next pick step; the jewelry
   training's King Slimeball is no fighter's step, a worker buys it at a fair ask, none on sale moves the training to its
@@ -139,10 +137,10 @@
 - `check-food` — `src/plan/consumables.ts foodPlan` (the food of a character the planner does not own) on the catalog:
   nothing fished at 20 (gudgeon to trout lose to resting), bass at 30, swordfish at 50; apples and mushrooms are no food
   (an ingredient, gear material); eggs are fried; stocked raw fish is cooked; stocked food, mushroom soup too, is eaten.
-- `check-gear-first` — a worker's tier (1) in two halves by `GEAR_FIRST` (`world-gear-first.json`, candidates removed by
-  blocks): `all` takes a training's leaf over a road consumables need, its own train step when the leaves are blocked,
-  the consumables need (rule `need-cons`) when (1a) is empty; `off` the consumables need; `pick` ranks the pick's food
-  with the gear work and a later monster's potion after it.
+- `check-gear-first` — a worker's tier (1) in halves by `GEAR_FIRST` (`world-gear-first.json`, candidates blocked):
+  `all`: a training's leaf over a road consumables need, its train step (a run banked) with the leaves blocked, the
+  consumables need (`need-cons`) with (1a) empty; `off`: the consumables need; `pick`: the pick's food with the gear
+  work, a later monster's potion after it.
 - `check-gold` — gold in (`world-2026-11-28-1404.json`): `stage.json` `sell` and `cut` are read, a bad code left out and
   named; a listed code is sold down to its count, off-list sap stays, a listed shell is sold; no `sell`: `SELL_FLOORS`
   less what a recipe uses; sales under `MIN_SALE` make no order; a listed gear code a solve picks or a running `wear`
@@ -205,11 +203,10 @@
   flight starts its next at that step's expected end with what it brings banked; two runs in one process give the same
   lines; a character that is off is not played; a speed guard — the process's first road, six hours cold, at most three
   times `check-road.mts SIX_HOURS_SEC`.
-- `check-roles` — the roles (`world-2026-11-21.json`, its own role table): a fighter with a gathering objective fights;
-  a worker trains its craft over an admitted monster; a 3-hour objective before the craft, not a 10-hour one; a `src:`
-  kill to the fighter, to a worker only with no fighter admitted; a worker with `fighterFrom` works at weaponcrafting 29
-  and fights at 30, Fourth then holding woodcutting; the golden egg hunted, sold and its hunt stopped; a short stack at
-  the gate.
+- `check-roles` — the roles (`world-2026-11-21.json`, its role table): a fighter with a gathering objective fights; a
+  worker trains its craft over an admitted monster; a 3-h objective before the craft, not a 10-h one; a `src:` kill to
+  the fighter, to a worker only with no fighter admitted; a worker with `fighterFrom` works at weaponcrafting 29, fights
+  at 30, Fourth then holding woodcutting; the golden egg hunted, sold, its hunt stopped; a short stack at the gate.
 - `check-seconds` — the fighter's seconds: a road need's kill within 25% of the pick is the pick, another a worker's
   when one is admitted, the fighter's before its pick when none is (`world-2026-11-21.json`, fighters unarmed); a food a
   better work asks is withdrawn and eaten, a potion under an event's reserve held, banked raw cooked by the cook, no
@@ -245,8 +242,10 @@
   and a need's kill is that batch from the bank only (`bank`), never sourced; the party's needs — the trio passes with
   the stage's pieces, the pieces its members lack asked cheapest chain first, none off the list, nothing when no party
   passes.
-- `check-tidy` — the clean-up (`world-2026-12-01-0940.json`): a rare ingredient, a stage's piece, no recipe, the
-  sell list; a mark on a material, a worn piece, a held one; `MIN_SALE`.
+- `check-tidy`, `check-full-bank` — `world-2026-12-01-0940.json`. The clean-up: a rare ingredient, a stage's piece,
+  no recipe, the sell list; a mark on a material, a worn piece, a held one; `MIN_SALE`. A full bank: the cook's trout
+  cooked in its bag; no Gold Sword without its event or horns, no train step without a banked run; a bag's piece not
+  made twice; the mark deletes a code with no way out, not a worn copy.
 - `check-tools` — gathering tools by need (`world-2026-11-21.json`, `world-2026-11-24.json`,
   `world-2026-11-28-2107.json`): the tool that saves the most after its cost, crafted by the weaponcrafter (rule
   `tool`); none dearer than it saves, none for a fighter, one copy a lane; the holder's next gather wears it; a worker
@@ -262,10 +261,10 @@
   back, and a fight whose losses' fares the gold cannot pay is refused (`reach.ts strands`); a potion at its chain's
   price; the rune bought where it pays within its budget and the gold floor (`consumables.ts runePays`, the forward
   model's `runeBought`); food taken where eating beats resting (`consumables.ts fightTake`).
-- `check-wall` — the wall ahead (`world-2026-11-30-1008.json`): each fighter's wall at 45 is a need now, ahead of its
-  road's other needs, its obsidian bought by the merchant's order and nobody hunting it; the wall at 46 too, both named
-  in the road's line; a fighter at its wall hunts its piece's drop at 0 XP, the workers not; no `pieces`, no wall
-  solved; a wall set made and banked asks nothing more.
+- `check-wall` — the wall ahead (`world-2026-11-30-1008.json`): each fighter's wall at 45 a need now, ahead of its
+  road's other needs, its obsidian bought by the merchant's order, not hunted; the wall at 46 too, both in the road's
+  line; a fighter at its wall hunts its piece's drop at 0 XP, the workers not; no `pieces`, no wall; a banked set asks
+  no more.
 - `check-wears` — what the fleet wears (`world-2026-11-28-1404.json`): a satchel is a need of each character that is on
   with no bag beyond the bank's; the gearcrafter crafts it from banked materials (rule `fed`, "worker, a bag"), else a
   worker gathers them; the bag worn in every set; the Nomadic Merchant's order a backpack per worker, none for a

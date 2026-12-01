@@ -32,7 +32,8 @@
   deadline by the last whole road, with its age (a road that stops short of the deadline says so); when the
   achievements were read, with ↻ (`refreshAchievements`, at most once a minute).
 - Season, then: the fighters' and the gear crafts' (the crafter's) levels now → at the road's end; the bank's slots
-  used, gold and the next expansion's price; the market's day (`docs/arch/planner/money.md`); the service's run id,
+  used, gold, the next expansion's price and why it is not bought (over the cap, under the gold floor, something left to
+  tidy: the synced `bankBuy`, `docs/arch/planner/bank.md`); the market's day (`docs/arch/planner/money.md`); the service's run id,
   commit and start; the live events with the planner's verdict (`eventPlans`, `docs/arch/sync.md`).
 - **Stage** (`stageView`, `docs/arch/planner/stage.md`): the stage in force — the fighters against its end, its
   crafts and gathering skills (holder, level against the number), its pieces (worn, in the bank, asked and what each
@@ -62,7 +63,8 @@
   ⭐ `config.first`, ⛔ `config.exclude` (with a confirm), the weight ×0.5/×1/×2/×4 — one `setPlannerConfig` each,
   with the whole new list.
 - Then **Priorities**: the floor ("fights admitted at a win rate of at least", 50–99%, `config.risk.minWin`), the
-  market's purse (`config.market`: the gold a day, the most a purchase), then what the patch holds, each with ✕.
+  market's purse (`config.market`: the gold a day, the most a purchase), "a bank expansion may cost at most"
+  (`config.expansionCap`, one `setPlannerConfig`), then what the patch holds, each with ✕.
 - Folded, **📊 The fleet's skills**: a characters × skills grid of levels with their XP bars.
 - A failing outlook, an empty 24 hours or a road not played yet says what it waits for.
 
@@ -76,9 +78,10 @@
   the stock sells for.
 - Each tile says what the planner does with its code, from the synced `bankView` (`bank.ts bankFates`,
   `docs/arch/planner/bank.md`; nothing of it computed in the tab): "goes: recycled by …", "goes: sold to … at its next
-  visit", "kept: …" (the full clause in its title), "no way out"; and a 🗑 toggle, Alex's mark (`config.letGo`, one
-  `setPlannerConfig` with the whole new list; marking asks for a confirm).
-- A "show" filter (all, goes, kept, marked, used by no recipe); above it the marks, each with ✕, a code the bank no
+  visit", "goes: deleted" (a marked code with no way out), "kept: …" (the full clause in its title), "no way out"; and a
+  🗑 toggle, Alex's mark (`config.letGo`, one `setPlannerConfig` with the whole new list; marking asks for a confirm,
+  which for a code with no way out says every banked copy will be deleted for good).
+- A "show" filter (all, goes — deleted ones too —, kept, marked, used by no recipe); above it the marks, each with ✕, a code the bank no
   longer holds too.
 - **Items** and **Monsters** (`TableTabs.tsx`) use `src/ui/DataTable.tsx`, the one table component: CSS-grid tracks a
   column, sortable headers, a search box, a toolbar slot, a `detail` line a row, an optional `pageSize` with "show

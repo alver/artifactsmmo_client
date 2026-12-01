@@ -36,6 +36,7 @@ import { admitted, nearestSpot, placeOf } from "./reach";
 import { crafterOf, roleOf, rolesFor } from "./roles";
 import { available } from "./stock";
 import { billOf, fleetSec } from "./supply";
+import { sourceFor } from "./targets";
 import type { Gated, Parent } from "./supply";
 import { craftXpOf } from "./xp";
 import type { Character } from "../../types/api";
@@ -133,6 +134,9 @@ export function trainPick(lane: Lane, ch: Character, world: World, fixed?: strin
     const hours = bill.hours + (runs * runSec(it.code)) / 3600;
     const covered = Math.min(...r.items.map((g) => Math.floor(available(g.code, world, ch.name) / g.quantity + 1e-9)));
     const batch = Math.max(1, Math.floor(ch.inventory_max_items / 2 / Math.max(1, n)));
+    // task 063 (D1): a material that is an event's drop is to be had only while its event is up or the bank covers the batch
+    // (the Gold Sword's Demon Horn) — else the recipe is no candidate and the picker takes its next
+    if (r.items.some((g) => { const s = sourceFor(g.code); return typeof s !== "string" && s.gates.some((x) => x.kind === "event" && !met(x, ch, world)) && available(g.code, world, ch.name) < g.quantity * Math.min(batch, runs) - 1e-9; })) continue;
     cands.push({ lane, code: it.code, L, xp, runs, batch, covered, demand, hours, gated: bill.gated, n, rate: (runs * xp) / Math.max(hours, 1e-9) });
   }
   const cov = (x: C): boolean => x.covered >= Math.min(x.batch, x.runs);
@@ -211,11 +215,14 @@ export interface TrainPlan { work: Work & { kind: "train" }; units: number; hour
 /** A.4, A.5: the crafter's train step — `runs` of the picked recipe, within its level: what the bank covers when that is a
  *  batch or more (the crafts and a bank trip a batch), else a chunk (about CHUNK_SEC): the runs the bank covers free and those
  *  whose materials the crafter sources itself in the rest, at its own seconds (the loop's sourceOne) — so the fleet goes on
- *  supplying the rest of the level. Undefined: no recipe, or a shortfall the crafter cannot source itself (the fleet's). */
+ *  supplying the rest of the level. Undefined: no recipe, no run the bank covers (task 063), or a shortfall the crafter cannot
+ *  source itself (the fleet's). */
 export function trainPlan(lane: Lane, ch: Character, world: World): TrainPlan | undefined {
   const p = trainPick(lane, ch, world);
   const here = placeOf(ch), spot = nearestSpot(here, "workshop", lane, world);
-  if (!p || !spot) return undefined;
+  // task 063 (D2): no train step without a run the bank covers — the supply is the fleet's (the training parent's leaves), and
+  // the holder takes the training at its next decision once a run is covered
+  if (!p || !spot || p.covered < 1) return undefined;
   const r = item(p.code)!.craft!;
   const covered = p.covered >= Math.min(p.batch, p.runs); // a batch, or every run the level still takes
   let runs = covered ? Math.min(p.runs, p.covered) : p.runs, own = 0;

@@ -84,8 +84,10 @@ wears and the expected seconds a win, a loss priced in; the core's `Step.fight`)
 - `how`, one of:
   - `done`;
   - `blocked`, with `why`: a paused item, or "stalled";
-  - `empty`, with `why`: it ended with no unit, and is blocked as such;
-  - `noslot`: it ended with no unit because the bank had no slot, and is not blocked;
+  - `empty`, with `why`: it ended with no unit, and is blocked as such — but a train step whose `why` ends "— the fleet
+    supplies it" (its material went), which is not;
+  - `noslot`: it ended with no unit because the bank had no slot: not blocked, no candidate for its character for 10 min
+    or until the bank or its bag changes;
   - `dropped`, with `why`: a take-over, or a hand-back;
   - `gone`: its items were gone at boot;
   - `braked` (task 025), with `why`: the brake or the gate ended it (`<monster>: forecast 75%, won 0 of 3`, or the gate's
@@ -116,7 +118,8 @@ wears and the expected seconds a win, a loss priced in; the core's `Step.fight`)
 - `block`: a target is blocked for a character (`blockStep`). Keys: `who`, `target`, `key` (the step), `until`, `why`, and `strikes` (the blocks in a row).
   The third strike blocks it for everyone (`all: true`) until the next UTC day or a level-up of `lanes`.
 - `flap`: the brake (`start`). Keys: `who`, `target`, `n` (starts in 10 min), `until`. The ceiling has no `target`; it has `targets` (how many were held) and `keys` (the recent starts). Task 017: `spin: true` — past the ceiling the last steps ended at once (every item skipped), and the next decision waits a minute (`until`).
-- `nostep`: no decision could be made. Keys: `who`, `why` (the exception).
+- `nostep`: no decision could be made. Keys: `who`, `why` (the exception); `until` when it waits for the bank (every
+  step left ended `noslot`: the latest time of its next decision).
 - `defect`: a decision while a step item is queued. Keys: `who`, `what`.
 - `stopped`: the heartbeat found an owned queue with items stopped, and started it. Keys: `who`, `head`.
 - Task 025: a fight block — `target` `kill:<monster>`, `who`, `until` (24 h), `why` (the brake's "forecast 75%, won 0 of 3",
@@ -247,6 +250,12 @@ floor's loss rate, 1 − `minWin`): the step goes on, nothing is blocked. `who`,
 `losses`, `why` (the brake's "forecast 99%, won 49 of 52"), `floor`.
 ```json
 {"t":"2026-01-15T12:23:46.800Z","run":"myeg","k":"miss","who":"Cy","monster":"green_slime","item":"pl:ach:made_up_slimes:0@Cy#1:1","fights":38,"losses":3,"why":"forecast 100%, won 35 of 38","floor":0.75}
+```
+
+### `delete`: a marked code deleted for good (task 063; `src/state/queue.ts` `delete`, at the action's echo)
+`who`, `code`, `quantity` (the units deleted by that call).
+```json
+{"t":"2026-01-15T12:00:09.500Z","run":"x2a1","k":"delete","who":"Pia","code":"raw_chicken","quantity":108}
 ```
 
 ### `bag`: a bag of gold or gems opened (task 052; `src/state/loopkit.ts deposit`)

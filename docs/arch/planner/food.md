@@ -149,6 +149,8 @@
 - The step: target `mat:<food>`, a craft from the bank's raw, a chunk (`CHUNK_SEC` of crafts at `xp.ts CRAFT_SEC`) or
   what the bank feeds, no parent, score 0; its why "<food> ×n from the bank's raw for <fighters>: <the ahead clause,
   or 'their fight steps rest or take too little food'>"; rule `cook`.
+- With no slot free in the bank, a cook whose bag is half full or more of a fish the bank holds no stack of cooks it
+  from the bag first, into a food the bank holds (`bank.ts bagStep`, rule `bag`, `docs/arch/planner/bank.md`).
 - The food tiers (`foodTiers`): the levels where a fish and its cooked food open together, from the catalog (trout
   20, bass 30, salmon 40, swordfish 50).
 - `nextFoodTier`: the first tier above the lower of the holder's fishing and cooking — the kitchen's level target.

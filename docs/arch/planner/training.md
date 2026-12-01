@@ -25,6 +25,9 @@
   (`queue.ts loopPick`).
 - Its candidates: the lane's recipes at or below the holder's level that give XP and that the loop recycles
   (`xp.ts autoRecyclable`); alchemy's products are banked instead.
+- It takes no recipe it cannot make now: a direct material that is an event's drop (its source gated on an event, the
+  Gold Sword's Demon Horn) is to be had only while that event is up or the bank covers the batch's need of it; else the
+  recipe is no candidate and the picker takes the next. None left: no parent, no train step, no block.
 - Its rate: the level's XP over its hours — the bill (`supply.ts billOf` priced by `train.ts supplierSec`) and the runs
   (`CRAFT_SEC` the craft and as much the recycle; the craft alone for a banked product).
 - `supplierSec`: a field action at the seconds of whoever supplies it under this task — a kill at the quickest worker
@@ -42,7 +45,13 @@
 - `runs` of the picked recipe within its level: what the bank covers when that is a batch or more — the crafts, the
   recycles and a bank trip a batch; else about a chunk (`CHUNK_SEC`): the runs the bank covers free and those whose
   shortfall the crafter sources itself, at its own seconds.
+- None without a run the bank covers (the picked recipe's direct materials for one run): the supply is the fleet's —
+  the training parent's leaves, rule `gate` where a piece waits on the level — and the holder takes the training at its
+  next decision once a run is covered.
 - None when the crafter cannot source a shortfall itself: that is the fleet's work.
+- A train step that ends with no unit because its material went between the decision and the craft (the train item's
+  "— the fleet supplies it") writes no block and no strike; such a block standing at boot is dropped
+  (`state/planner.ts dropCraftStalls`, a raw line each).
 - It is `planLevel`'s gear-craft branch, also for the level a needed piece asks; it compiles to [reset, a `train` item
   with `code` and `runs`] (`compile.ts itemsOf`).
 - The forward model's train step takes the batch from the bank, less the share recycling returns, and gives its runs'
