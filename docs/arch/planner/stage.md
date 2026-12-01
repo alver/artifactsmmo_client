@@ -43,6 +43,7 @@
   ends as it is.
 - With a stage's `pieces`, gear by need's works (a) and (b) take the tools' rule, a piece needed when it pays for itself
   (`gear.ts ratioOf`, `docs/arch/planner/needs.md`; task 037).
+- The tidy keeps a banked piece the current stage or a later one lists (`docs/arch/planner/bank.md`).
 - The listed pieces are also the walls' sets, the pieces a worker makes first from the bank (rule `fed`), the drops one
   hunter takes and the materials an event's demand counts (`docs/arch/planner/needs.md`,
   `docs/arch/planner/order.md`, `docs/arch/planner/events.md`).
@@ -61,8 +62,9 @@
 
 ## The other top-level fields
 - `sell` (code → the count the bank keeps): the merchants' standing order sells each listed code down to that count to
-  the merchant that buys it, and nothing off the list (`docs/arch/sync.md`); left out: an unknown code, a count that is
-  no number ≥ 0, a code no merchant buys for gold.
+  the merchant that buys it, and nothing off the list but the bank's clean-up (`docs/arch/sync.md`); the tidy takes its
+  codes last (`World.sell`, the runtime's World only); left out: an unknown code, a count that is no number ≥ 0, a code
+  no merchant buys for gold.
 - `cut` (products made of one material): the mining holder cuts the bank's stones into them (`bank.ts cutStep`,
   `docs/arch/planner/bank.md`); left out: a code not made of one material. The runtime's World only.
 - `noCookAhead` (cooked foods): the cook ahead does not make them, their raw stays (`consumables.ts stockCook`,

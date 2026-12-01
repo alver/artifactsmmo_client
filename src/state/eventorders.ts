@@ -20,7 +20,7 @@ import { dropItem, queues } from "./queue";
 import { setReservedOf } from "./exec";
 import { interrupt, planner, worldOf } from "./planner";
 import { sellNow } from "./stage";
-import { soldKept } from "../plan/planner/bank";
+import { letGoSales, soldKept } from "../plan/planner/bank";
 import { reserved } from "../plan/planner/stock";
 import { pearlKept } from "../plan/planner/wears";
 import { isOn } from "../plan/planner/gates";
@@ -82,10 +82,12 @@ function orderFor(e: ActiveEvent, all: Character[]): EventOrder | "none" | undef
     // character sent (nobody free: no bag, only whether there is something to do)
     // task 044: small pearls kept while a perfect pearl is wanted (B.3); a backpack wished for each worker that is on (A.3)
     const w = worldOf(Date.now());
-    const keep = (code: string): boolean => !!soldKept(w, code) || pearlKept(w, code);
+    // task 062 (D): Alex's mark sells the small pearls too
+    const keep = (code: string): boolean => !!soldKept(w, code) || (!w.config.letGo?.includes(code) && pearlKept(w, code));
     const workers = w.characters.filter((ch) => isOn(ch.name, w) && roleOf(ch.name, w) === "worker");
     // task 049 (A.2): and what the planner buys from it rather than hunts (supply.ts npcBuys, every parent of baseParents)
-    const o = merchantOrder(c.code, bankItems.value, bankDetails.value?.gold ?? 0, Object.values(characters.value), sellNow(), keep, near?.inventory_max_items, workers, npcBuys(w, baseParents(w, ""), c.code));
+    // task 062 (C, D): and the outdated gear nobody recycles and the marked codes, whole (bank.ts letGoSales)
+    const o = merchantOrder(c.code, bankItems.value, bankDetails.value?.gold ?? 0, Object.values(characters.value), sellNow(), keep, near?.inventory_max_items, workers, npcBuys(w, baseParents(w, ""), c.code), letGoSales(w));
     if (!o) return "none";
     return near ? { ...o, character: near.name } : undefined;
   }

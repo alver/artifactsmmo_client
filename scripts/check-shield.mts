@@ -34,7 +34,8 @@ await loadAtlas();
 
 const fx = (JSON.parse(await readFile("scripts/fixtures/world-2026-11-30-1135.json", "utf8")) as { world: World }).world;
 const ALL = ["First", "Second", "Third", "Fourth", "Fifth"], FIGHTERS = ["First", "Fifth"];
-const base = { ...fx, current: {}, config: { ...fx.config, on: Object.fromEntries(ALL.map((n) => [n, true])) } } as World;
+// task 062: a roomy bank (bankSlots undefined): the rare ingredients' pieces would go first (Second's tidy), and the tidy is not this check
+const base = { ...fx, current: {}, bankSlots: undefined, config: { ...fx.config, on: Object.fromEntries(ALL.map((n) => [n, true])) } } as World;
 /** The stage in force with gearcrafting at `gc`. */
 const gcAt = (gc: number): World => ({ ...base, stages: base.stages!.map((s) => (s.name.startsWith("3") ? { ...s, crafts: { ...s.crafts, gearcrafting: gc } } : s)) });
 /** The forward model's World (road.ts): bags banked, no bank slots, market, merchants. */

@@ -54,8 +54,9 @@
 - `tools-made.mts toolsMade` banks every tool gear by need asks (up to four rounds), so a check of another rule does not
   meet a tool first: `check-carries`, `check-fed`, `check-fighters`, `check-gear-first`, `check-market`, `check-stage`,
   `check-train`, `check-wears`.
-- A roomy bank (`bankSlots` undefined), so the tidy does not come first: `check-alchemy` (but its recorded case),
-  `check-demon`, `check-fed`, `check-seconds`, `check-stage`, `check-tools`.
+- A roomy bank (`bankSlots` undefined), no tidy first: `check-alchemy` (but its recorded case), `check-carries`,
+  `check-demon`, `check-fed`, `check-fed-first`, `check-merchant`, `check-seconds`, `check-shield`, `check-stage`,
+  `check-third`, `check-tools`.
 - Switches set in the World's config: `potions: true` (and `kitchen: false` for the roles before the kitchen) in
   `check-gear-first`, `check-kitchen`, `check-level`, `check-roles`, `check-seconds`, `check-planner` and the scenarios
   `consumables-no-field-brew`, `consumables-supply-chain`, `kill-sliver`; `trainHunt: true` in `check-fighters` and
@@ -72,7 +73,7 @@
   batch of the best recipe from the bank's plants (rule `train`), the plants' gathering when the bank lacks them, the
   train item crafting that recipe; a tie goes to a potion the fleet uses, a covered recipe first; at the number no
   alchemy work; Second a worker whose batch carries no `bank` flag; with no stages or no alchemy named, every decision
-  equals `alchemy-none-055.json`.
+  equals `alchemy-none-062.json`.
 - `check-atlas` — the atlas's pins: the Lv 20 plus tier trains on wolves at about 32 s a kill, the core tier stalls at
   35 and the plus tier at 44, nine bands to 50, the 20–24 plus set wears forest rings most, a jasper crystal costs 8
   tasks coins, the steel axe needs weaponcrafting and mining 20. Run it after `npm run atlas`.
@@ -244,6 +245,8 @@
   and a need's kill is that batch from the bank only (`bank`), never sourced; the party's needs — the trio passes with
   the stage's pieces, the pieces its members lack asked cheapest chain first, none off the list, nothing when no party
   passes.
+- `check-tidy` — the clean-up (`world-2026-12-01-0940.json`): a rare ingredient, a stage's piece, no recipe, the
+  sell list; a mark on a material, a worn piece, a held one; `MIN_SALE`.
 - `check-tools` — gathering tools by need (`world-2026-11-21.json`, `world-2026-11-24.json`,
   `world-2026-11-28-2107.json`): the tool that saves the most after its cost, crafted by the weaponcrafter (rule
   `tool`); none dearer than it saves, none for a fighter, one copy a lane; the holder's next gather wears it; a worker

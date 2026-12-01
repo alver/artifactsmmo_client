@@ -69,8 +69,11 @@
   count the bank keeps, to a merchant that buys it for gold; nothing off the list is sold.
 - Sell, with no list: the codes of `src/plan/events.ts SELL_FLOORS` above their floors, but never a code any recipe
   uses.
+- Sell, list or not: every banked copy of the outdated gear nobody that is on may recycle and of Alex's marked codes
+  (`bank.ts letGoSales`, `docs/arch/planner/bank.md`), as a listed code kept at 0.
 - Kept from a sale: a gear code a running step's `wear` names or a solve of today picks (`bank.ts soldKept`, the
-  tidy's own test), and the small pearls while a perfect pearl is wanted (`wears.ts pearlKept`).
+  tidy's own test), a marked code only while a running step holds banked copies, and the small pearls while
+  a perfect pearl is wanted and they are not marked (`wears.ts pearlKept`).
 - One bagful of the character sent a visit, the most gold a unit first; the rest waits for the next visit. A `sell`
   item is `partial`: it completes when the stock runs out. Each sale is a `sale` record.
 - Then the planner's purchases from this merchant, the materials it buys rather than hunts (`supply.ts npcBuys` over
@@ -80,7 +83,7 @@
   bags, worn).
 - The budget is the bank's gold plus the sales less `GOLD_FLOOR` (20,000); the wishlist stops at the first wish it
   cannot pay for whole.
-- Under `MIN_SALE` (1,000) gold of sales and no purchase, no order.
+- Under `MIN_SALE` (1,000) gold of sales and no purchase, no order — unless it sells an outdated or a marked code.
 - Nothing is hunted, gathered or made for the list; the golden egg's sale is a planner objective
   (`docs/arch/planner/needs.md`); the forward model plays no merchant's order.
 

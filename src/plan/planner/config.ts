@@ -48,6 +48,7 @@ export const DEFAULTS: PlannerConfig = {
   deadline: "2027-02-24T00:00:00Z",
   exclude: [],
   first: [],
+  letGo: [], // task 062: the Bank tab's marks
   weight: {},
   filler: FILLER,
   // Task 009: every role pinned, so roles never follow levels. Task 027 (Alex, decisions 63, 64): two fighters, three

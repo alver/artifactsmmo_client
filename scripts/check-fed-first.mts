@@ -26,7 +26,8 @@ const ALL = ["First", "Second", "Third", "Fourth", "Fifth"], WORKERS = ["Second"
 const w12 = (JSON.parse(await readFile("scripts/fixtures/world-2026-11-30-1254.json", "utf8")) as { world: World }).world;
 const allOn = (w: World): World => ({ ...w, config: { ...w.config, on: Object.fromEntries(ALL.map((n) => [n, true])) } });
 const { Second: _2, Fourth: _4, ...running } = w12.current; // Second and Fourth are free: they decide
-const W12 = allOn({ ...w12, current: running });
+// task 062: a roomy bank (bankSlots undefined): the rare ingredients' pieces would go first (Second's tidy), and the tidy is not this check
+const W12 = allOn({ ...w12, current: running, bankSlots: undefined });
 /** A healing food, or what a cooking recipe of one takes. */
 const food = (code: string): boolean => item(code)?.type === "consumable" && (item(code)?.effects ?? []).some((e) => e.code === "heal");
 /** Every healing food and what a cooking recipe of one takes: none of it in W0's bank or bags. */

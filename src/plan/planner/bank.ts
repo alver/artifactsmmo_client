@@ -10,10 +10,11 @@
 //   - With no slot, nothing to tidy and no purchase possible, a step that would bring a code the bank does not hold is no
 //     candidate (bankStuck, newCodes; decide.ts).
 
-import { catalog, item, itemName, itemUses, monster as monsterOf, resource as resourceOf } from "../../catalog";
+import { catalog, item, itemName, itemUses, monster as monsterOf, npc as npcOf, resource as resourceOf } from "../../catalog";
+import { npcForSell } from "../acquire";
 import { GOLD_FLOOR } from "../events";
 import { jobGear } from "../jobgear";
-import { CRAFT_SEC, autoRecyclable, recycleReturn } from "../xp";
+import { CRAFT_SEC, recycleReturn } from "../xp";
 import { GATHER_LANES, GEAR_CRAFT } from "./config";
 import { levelOf, perOf, stepSec } from "./cost";
 import { baseParents } from "./consumables";
@@ -23,8 +24,9 @@ import { gearPieces } from "./gear";
 import { monsterName, pickMonster } from "./pick";
 import { fightRec, nearestSpot, placeOf } from "./reach";
 import { crafterOf, fights, roleOf, rolesFor } from "./roles";
-import { available, poolBank } from "./stock";
+import { available, poolBank, reserved } from "./stock";
 import { mayCraft, supplyNeeds } from "./supply";
+import { stageOf } from "./stage";
 import { sourceFor, targetsOf } from "./targets";
 import { GEAR_SLOTS, slotCode } from "../../types/api";
 import type { Character } from "../../types/api";
@@ -50,6 +52,9 @@ export const usedSlots = (world: World): number => new Set(world.bank.filter((b)
 /** Free slots; undefined where the World has no slots (the forward model). */
 export const freeSlots = (world: World): number | undefined => (world.bankSlots == null ? undefined : world.bankSlots - usedSlots(world));
 
+/** Task 062: gear the tidy keeps by Alex's word whatever its level (docs/decisions.md, 11-28); his mark lets it go. */
+const KEPT: Record<string, string> = { wolf_ears: "Alex keeps it (11-28: a wisdom piece)" };
+
 /** One gear code of the bank and the verdict of settled point 3. */
 export interface Verdict {
   code: string;
@@ -57,11 +62,20 @@ export interface Verdict {
   type: string;
   bank: number;             // copies in the bank
   worn: string[];           // who wears one
-  outdated: boolean;
-  why: string;              // "outdated", or the clause that keeps it
+  outdated: boolean;        // it goes, and has a way out (`way` recycle or sell)
+  why: string;              // "outdated", "marked", or the clause that keeps it
+  way?: "recycle" | "sell" | "none"; // task 062: how it goes — recycled (`by`), sold (`buyer`), or no way out
+  marked?: boolean;         // task 062: on config.letGo
   by?: string;              // who recycles it: the lane's crafter first (supply.ts mayCraft)
+  buyer?: string;           // task 062: the merchant that buys it for gold (acquire.ts npcForSell)
   back: [string, number][]; // the units expected back for every copy (xp.ts recycleReturn, spread by the recipe)
   added: string[];          // what comes back that the bank holds no stack of
+}
+
+/** Task 062 (B.5): the pieces the current stage and every later one list — the planning chat's word on what is worn. */
+function stagedPieces(world: World): Set<string> {
+  const ss = world.stages ?? [], cur = stageOf(world);
+  return new Set(ss.slice(cur ? ss.indexOf(cur) : ss.length).flatMap((s) => s.pieces ?? []));
 }
 
 const picksMemo = new Map<string, Map<string, string>>();
@@ -107,13 +121,14 @@ function solvePicks(world: World, name: string): Map<string, string> {
 
 const verdictMemo = new WeakMap<World, Map<string, Verdict[]>>();
 /**
- * Settled point 3: every gear code in the bank, outdated or kept, with the clause that decided. Outdated when all of:
- * it has a recipe, is recyclable, and somebody that is on may recycle it (and xp.ts autoRecyclable: no rare ingredient
- * comes back mostly lost); its level is at least TIDY_MARGIN below the lowest combat level of the fighters that are on (task
- * 052; with no fighter on, of everyone that is on);
- * nobody wears it, no running step's `wear` names it, no solve the planner makes today picks it (solvePicks); no recipe
- * uses it and no open objective's inputs, bill or gear piece asks for it; what comes back is held by the bank, or the
- * codes that bring a new one free more slots than they add, together. Memoised per World and name.
+ * Settled point 3: every gear code in the bank, outdated or kept, with the clause that decided. Task 062: it goes when all
+ * of: its level is at least TIDY_MARGIN below the lowest combat level of the fighters that are on (task 052; with no fighter
+ * on, of everyone that is on); nobody wears it, no running step's `wear` names it; Alex does not keep it (KEPT); no recipe
+ * uses it; no open objective's inputs, bill or gear piece asks for it; no stage from the current one on lists it; no solve
+ * the planner makes today picks it (solvePicks); recycled, what comes back is held by the bank, or the codes that bring a
+ * new one free more slots than they add, together. Whatever it is made of: recycled by somebody that is on, else sold to
+ * the merchant that buys it, else no way out (`way`). A marked code (config.letGo) goes whatever the clauses say (the copies
+ * a running step holds wait: tidyStep, soldKept). Memoised per World and name.
  */
 export function tidyVerdicts(world: World, name = ""): Verdict[] {
   let byName = verdictMemo.get(world);
@@ -128,8 +143,11 @@ export function tidyVerdicts(world: World, name = ""): Verdict[] {
   const inputs = new Set(targetsOf(world, true).flatMap((t) => (t.achievement ? (t.inputs ?? []).map((i) => i.code) : [])));
   const bills = new Set(baseParents(world, name).flatMap((p) => p.demand.map(([c]) => c)));
   const pieces = gearPieces(world, name);
+  const staged = stagedPieces(world);
+  const letGo = new Set(world.config.letGo ?? []);
   const out: Verdict[] = [];
   const pending: Verdict[] = [];
+  const marked: Verdict[] = [];
   for (const b of world.bank) {
     if (b.quantity < 1 || !isGear(b.code)) continue;
     const it = item(b.code)!;
@@ -137,23 +155,29 @@ export function tidyVerdicts(world: World, name = ""): Verdict[] {
     const v: Verdict = {
       code: b.code, level: it.level, type: it.type, bank: Math.floor(b.quantity), outdated: false, why: "", back: [], added: [],
       worn: world.characters.filter((c) => GEAR_SLOTS.some((g) => slotCode(c, g) === b.code)).map((c) => c.name),
+      ...(letGo.has(b.code) ? { marked: true } : {}), buyer: npcForSell(b.code)?.code,
     };
     const kept = (why: string): void => void out.push({ ...v, why });
-    if (!r || !it.recyclable) { kept("not recyclable"); continue; }
-    const n = r.items.reduce((s, g) => s + g.quantity, 0);
-    v.back = r.items.map((g) => [g.code, (v.bank * recycleReturn(n) * g.quantity) / n]);
-    v.added = r.items.filter((g) => !held.has(g.code)).map((g) => g.code);
-    const lane = r.skill as Lane;
-    v.by = [crafterOf(lane, world), ...on.map((c) => c.name)].find((x): x is string => !!x && isOn(x, world) && mayCraft(lane, r.level, x, world));
+    // task 062 (C): no recipe, not recyclable or nobody on to recycle it — it goes all the same, by sale
+    if (r && it.recyclable) {
+      const n = r.items.reduce((s, g) => s + g.quantity, 0);
+      v.back = r.items.map((g) => [g.code, (v.bank * recycleReturn(n) * g.quantity) / n]);
+      v.added = r.items.filter((g) => !held.has(g.code)).map((g) => g.code);
+      const lane = r.skill as Lane;
+      v.by = [crafterOf(lane, world), ...on.map((c) => c.name)].find((x): x is string => !!x && isOn(x, world) && mayCraft(lane, r.level, x, world));
+    }
     const step = Object.values(world.current).find((s) => s && Object.values(s.wear ?? {}).includes(b.code));
     const uses = itemUses(b.code).recipes;
-    if (it.level > minCombat - TIDY_MARGIN) kept(`the level margin (level ${it.level}; the lowest fighter's combat level is ${minCombat})`);
+    // task 062 (D): a mark lets every banked copy go whatever the clauses say; the copies a running step holds (its `withdraw`,
+    // a `wear` its character does not own yet: stock.ts reserved) wait for its end — the tidy takes a code whose copies are free
+    if (v.marked) marked.push(v);
+    else if (it.level > minCombat - TIDY_MARGIN) kept(`the level margin (level ${it.level}; the lowest fighter's combat level is ${minCombat})`);
     else if (v.worn.length) kept(`worn (${v.worn.join(", ")})`);
     else if (step) kept(`a running step wears it (${step.key})`);
+    else if (KEPT[b.code]) kept(KEPT[b.code]);
     else if (uses.length) kept(`an ingredient (${uses.map((u) => itemName(u.code)).slice(0, 3).join(", ")}${uses.length > 3 ? ", …" : ""})`);
     else if (inputs.has(b.code) || bills.has(b.code) || pieces.has(b.code)) kept("an open objective or bill asks for it");
-    else if (!v.by) kept(`nobody that is on may recycle it (${lane} ${r.level})`);
-    else if (!autoRecyclable(b.code)) kept("a rare ingredient would come back mostly lost (xp.ts autoRecyclable)");
+    else if (staged.has(b.code)) kept("a stage lists it (stage.json pieces)");
     else pending.push(v);
   }
   // the solves only when something is left to ask about (the dearest clause)
@@ -163,13 +187,18 @@ export function tidyVerdicts(world: World, name = ""): Verdict[] {
     if (s) out.push({ ...v, why: `in a solve: ${s}` });
     return !s;
   });
-  // what comes back: codes that bring a new one go only when they free more slots than they add, together
-  const adding = left.filter((v) => v.added.length);
+  const goes = (v: Verdict, why: string): Verdict => {
+    const way = v.by ? "recycle" : v.buyer ? "sell" : "none";
+    return { ...v, why, way, outdated: way !== "none" };
+  };
+  // what comes back of a recycling: codes that bring a new one go only when they free more slots than they add, together
+  const adding = left.filter((v) => v.by && v.added.length);
   const net = adding.length > new Set(adding.flatMap((v) => v.added)).size;
   for (const v of left) {
-    if (v.added.length && !net) out.push({ ...v, why: `what comes back needs a new slot (${v.added.map(itemName).join(", ")})` });
-    else out.push({ ...v, outdated: true, why: "outdated" });
+    if (v.by && v.added.length && !net) out.push({ ...v, why: `what comes back needs a new slot (${v.added.map(itemName).join(", ")})` });
+    else out.push(goes(v, "outdated"));
   }
+  for (const v of marked) out.push(goes(v, "marked"));
   out.sort((a, b) => a.level - b.level || (a.code < b.code ? -1 : 1));
   byName.set(name, out);
   return out;
@@ -186,16 +215,19 @@ export const backText = (back: [string, number][]): string => back.map(([c, q]) 
  */
 export function tidyStep(world: World, name: string): Step | undefined {
   const free = freeSlots(world);
-  if (free == null || free >= TIDY_BELOW) return undefined;
+  if (free == null) return undefined;
   if (Object.entries(world.current).some(([n, s]) => n !== name && s?.as === "tidy")) return undefined;
   const ch = world.characters.find((c) => c.name === name);
   if (!ch) return undefined;
   const blocked = (key: string): boolean => (world.blocked[`${key}@${name}`]?.until ?? 0) > world.now;
+  const sell = world.sell ?? {};
   const mine = tidyVerdicts(world, name).filter((v) => {
+    // task 062 (D): a marked code at any number of free slots, the others under TIDY_BELOW
+    if (v.way !== "recycle" || (free >= TIDY_BELOW && !v.marked)) return false;
     const r = item(v.code)!.craft!;
     // task 027b: a fighter recycles only pieces of the gear craft it holds
-    return v.outdated && mayCraft(r.skill as Lane, r.level, name, world) && (roleOf(name, world) !== "fighter" || GEAR_CRAFT.includes(r.skill as Lane)) && available(v.code, world, name) >= v.bank && !blocked(`tidy:${v.code}`);
-  });
+    return mayCraft(r.skill as Lane, r.level, name, world) && (roleOf(name, world) !== "fighter" || GEAR_CRAFT.includes(r.skill as Lane)) && available(v.code, world, name) >= v.bank && !blocked(`tidy:${v.code}`);
+  }).sort((a, b) => Number(a.code in sell) - Number(b.code in sell)); // task 062 (B): the sell list's codes last — they wait for a buyer while slots allow
   if (!mine.length) return undefined;
   const skill = item(mine[0].code)!.craft!.skill;
   const codes = mine.filter((v) => item(v.code)!.craft!.skill === skill).slice(0, 3);
@@ -206,7 +238,7 @@ export function tidyStep(world: World, name: string): Step | undefined {
   const target = `tidy:${codes[0].code}`;
   const n = last?.target === target ? Number(last.key.split("#").pop()) + 1 : 1;
   const slots = world.bankSlots!;
-  const why = `${codes.map((v) => `${itemName(v.code)} ×${v.bank}`).join(" and ")} recycled: frees ${codes.length} bank slot${codes.length > 1 ? "s" : ""} (${free} → ${free + codes.length} free of ${slots}), ${codes.map((v) => backText(v.back)).join(", ")} back`;
+  const why = `${codes.map((v) => `${itemName(v.code)} ×${v.bank}${v.marked ? " (marked)" : ""}`).join(" and ")} recycled: frees ${codes.length} bank slot${codes.length > 1 ? "s" : ""} (${free} → ${free + codes.length} free of ${slots}), ${codes.map((v) => backText(v.back)).join(", ")} back`;
   return {
     key: `${target}@${name}#${n}`, target, character: name, as: "tidy",
     work: { kind: "recycle", codes: Object.fromEntries(codes.map((v) => [v.code, v.bank])) },
@@ -224,13 +256,50 @@ export const tidyLeft = (world: World): boolean =>
   world.characters.some((c) => isOn(c.name, world) && (world.current[c.name]?.as === "tidy" || !!tidyStep(world, c.name)));
 
 /** Task 041 (A.3): why the merchants keep a gear code of the sell list — a running step's `wear` names it, or a solve of today
- *  picks it (the tidy's own test: solvePicks); undefined: it may be sold. */
+ *  picks it (the tidy's own test: solvePicks); undefined: it may be sold. Task 062 (D): a marked code, gear or not, only
+ *  while a running step holds banked copies of it (its `withdraw`, a `wear` its character does not own yet: stock.ts reserved). */
 export function soldKept(world: World, code: string): string | undefined {
+  if (world.config.letGo?.includes(code)) return (reserved(world).get(code) ?? 0) > 0 ? "a running step holds it" : undefined;
   if (!isGear(code)) return undefined;
   const step = Object.values(world.current).find((s) => s && Object.values(s.wear ?? {}).includes(code));
   if (step) return `a running step wears it (${step.key})`;
   const s = solvePicks(world, "").get(code);
   return s && `in a solve: ${s}`;
+}
+
+/** Task 062 (C, D): the codes the merchants sell whole (kept at 0, MIN_SALE holding none back) — the outdated gear nobody
+ *  that is on may recycle, and every marked code but the gear somebody recycles (the tidy's). */
+export function letGoSales(world: World): string[] {
+  const vs = tidyVerdicts(world);
+  const recycled = new Set(vs.filter((v) => v.way === "recycle").map((v) => v.code));
+  return [...new Set([...vs.filter((v) => v.way === "sell").map((v) => v.code), ...(world.config.letGo ?? []).filter((c) => !recycled.has(c))])];
+}
+
+/** Task 062 (D): a bank code's fate as the Bank tab says it (state/planner.ts bankView): `text` "goes: recycled by …",
+ *  "goes: sold to … at its next visit", "kept: <clause>" or "no way out"; `uses` the recipes that use it, `top` their highest
+ *  level. */
+export interface Fate { go: "recycle" | "sell" | "kept" | "none"; text: string; uses: number; top: number }
+export function bankFates(world: World): Record<string, Fate> {
+  const vs = new Map(tidyVerdicts(world).map((v) => [v.code, v]));
+  const letGo = new Set(world.config.letGo ?? []);
+  // shortcut: every gold buyer of today's catalog is an event's merchant (the merchants' order); a standing one would sell now
+  const sold = (code: string, n?: number): string | undefined => {
+    const b = npcForSell(code);
+    return b && `goes: ${n != null ? `${n} ` : ""}sold to ${npcOf(b.code)?.name ?? b.code} at its next visit`;
+  };
+  const out: Record<string, Fate> = {};
+  for (const b of world.bank) {
+    if (b.quantity <= 1e-9) continue;
+    const rs = itemUses(b.code).recipes;
+    const f = { uses: rs.length, top: Math.max(0, ...rs.map((r) => item(r.code)?.craft?.level ?? 0)) };
+    const v = vs.get(b.code), keep = world.sell?.[b.code];
+    const text = (go: Fate["go"], t: string): Fate => ({ go, text: t, ...f });
+    if (v) out[b.code] = v.way === "recycle" ? text("recycle", `goes: recycled by ${v.by}`) : v.way === "sell" ? text("sell", sold(b.code)!) : v.way === "none" ? text("none", "no way out") : text("kept", `kept: ${v.why}`);
+    else if (letGo.has(b.code)) out[b.code] = sold(b.code) ? text("sell", sold(b.code)!) : text("none", "no way out");
+    else if (keep != null && b.quantity > keep && sold(b.code)) out[b.code] = text("sell", sold(b.code, Math.floor(b.quantity - keep))!);
+    else out[b.code] = text("kept", `kept: ${rs.length ? `used by ${rs.length} recipe${rs.length === 1 ? "" : "s"} up to level ${f.top}` : "used by no recipe"}`);
+  }
+  return out;
 }
 
 /**
@@ -288,7 +357,7 @@ export function expansionOk(world: World): { ok: boolean; price: number; why?: s
 export function bankStuck(world: World, name = ""): boolean {
   const free = freeSlots(world);
   if (free == null || free > 0) return false;
-  return !tidyVerdicts(world, name).some((v) => v.outdated) && !expansionOk(world).ok;
+  return !tidyVerdicts(world, name).some((v) => v.way === "recycle") && !expansionOk(world).ok; // a sale waits for a merchant
 }
 
 /** The codes a step would bring that the bank holds no stack of: a craft's or a buy's product, a kill's or a gather's

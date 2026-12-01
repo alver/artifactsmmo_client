@@ -23,11 +23,11 @@ import { categoryLevel, offeringSlots, todayOfferings } from "./offerings";
 import { liveEvents } from "./events";
 import { marketOf, marketState, noteOffers, spentToday } from "./market";
 import { incomeOf } from "./income";
-import { cutNow, noCookAheadNow, potionsNow, stageTick, stagesNow } from "./stage";
+import { cutNow, noCookAheadNow, potionsNow, sellNow, stageTick, stagesNow } from "./stage";
 import { aboveFloor, invCount, minWinNow, setFightBlocks, setMinWin } from "./exec";
 import { noSlotFor, setNoSlotHook } from "./loopkit";
 import { DEFAULTS } from "../plan/planner/config";
-import { EXPAND_BELOW, TIDY_BELOW, expansionOk, freeSlots, tidyLeft, tidyVerdicts, usedSlots } from "../plan/planner/bank";
+import { EXPAND_BELOW, TIDY_BELOW, bankFates, expansionOk, freeSlots, tidyLeft, tidyVerdicts, usedSlots, type Fate } from "../plan/planner/bank";
 import { bankSec, minWinOf, placeOf, staticTiles } from "../plan/planner/reach";
 import { RUNE, runeOffer, runePays, runesHeld } from "../plan/planner/consumables";
 import { PEARL, pearlBuy } from "../plan/planner/wears";
@@ -59,6 +59,8 @@ function load(): PlannerState {
 
 // The tab never hydrates or persists: its copy is a mirror fed by state/synced.ts.
 export const planner = signal<PlannerState>(IS_SERVER ? load() : EMPTY);
+/** Task 062 (D): every bank code's fate (bank.ts bankFates), rebuilt with the status; the Bank tab shows it. */
+export const bankView = signal<Record<string, Fate>>({});
 let saved = IS_SERVER ? localStorage.getItem(KEY) : null;
 if (IS_SERVER) effect(() => {
   const s = JSON.stringify(planner.value);
@@ -132,6 +134,7 @@ export function worldOf(now: number): World {
     ...((m) => (m ? { market: m } : {}))(marketOf(now)), // task 032: the last read's sell orders and the references
     ...((s) => (s ? { stages: s } : {}))(stagesNow()), // task 036: the plan's stages (stage.json, state/stage.ts)
     ...((c) => (c ? { cut: c } : {}))(cutNow()), // task 041: what the bank's stones are cut into (bank.ts cutStep)
+    ...((s) => (s ? { sell: s } : {}))(sellNow()), // task 062: the sell list, which the tidy takes last (bank.ts tidyStep)
     ...((p) => (p ? { potions: p } : {}))(potionsNow()), // task 045 (D): the potions the fleet will use (stage.ts usedPotions)
     ...((o) => (o.length ? { offerings: o } : {}))(offeringAsks(config)), // task 045 (C.2): the alchemy offerings' potions
     merchants: { ...incomeOf(now), spent: spentToday(now) }, // task 049: the fleet's income, the merchants' visits, the day's purchases
@@ -431,7 +434,18 @@ function snapshotDue(): void {
 function minute(): void {
   if (!owned().length) return;
   statusNow();
+  bankViewNow();
   snapshotDue();
+}
+/** Task 062 (D): the Bank tab's verdicts (bank.ts bankFates: about a decision's cost), every minute and when a mark changes;
+ *  sent only when they changed. */
+function bankViewNow(): void {
+  try {
+    const fates = bankFates(worldOf(Date.now()));
+    if (JSON.stringify(fates) !== JSON.stringify(bankView.peek())) bankView.value = fates;
+  } catch {
+    /* the next minute's goes through */
+  }
 }
 
 /** The step's counter (the stall check) and its units done, from the queue and the character. */
@@ -1010,6 +1024,7 @@ export function setPlannerConfig(patch: Partial<PlannerConfig>): void {
   const was = configOf(st.config).on;
   put({ config: { ...st.config, ...patch, ...(patch.on ? { on: { ...st.config.on, ...patch.on } } : {}) } });
   journal("config", { patch });
+  if (patch.letGo) bankViewNow(); // task 062: the Bank tab's verdicts follow a mark at once
   const on = configOf(planner.value.config).on;
   for (const name of Object.keys(characters.value)) {
     if (!!on[name] === !!was[name]) continue;

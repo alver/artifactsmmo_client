@@ -57,11 +57,12 @@ const h = (x: number): string => `${(x * 3600).toFixed(0)} s`;
 
 // ── 2. C.2: the day's alchemy offerings, the holder's brew ──
 {
-  const offerings = ["First", "Second", "Fourth", "Fifth"].map((name) => ({ name, code: "minor_health_potion", quantity: 10 }));
+  // task 062: a roomy bank (bankSlots undefined) — the Adventurer Pants' tidy would go first, and the tidy is not this case
+  const offerings = ["First", "Second", "Fourth", "Fifth"].map((name) => ({ name, code: "minor_health_potion", quantity: 10 })), bankSlots = undefined;
   // task 055 (B): the Flying Boots the bank feeds are made first (a piece first) — banked here: this case is the brew
-  const s = rank("Third", worldOf({ offerings, drop: ["minor_health_potion"], add: { flying_boots: 1 } })).step;
-  const banked = rank("Third", worldOf({ offerings, add: { minor_health_potion: 40, flying_boots: 1 } })).step;
-  const other = rank("Fourth", worldOf({ offerings, drop: ["minor_health_potion"] })).step;
+  const s = rank("Third", worldOf({ offerings, bankSlots, drop: ["minor_health_potion"], add: { flying_boots: 1 } })).step;
+  const banked = rank("Third", worldOf({ offerings, bankSlots, add: { minor_health_potion: 40, flying_boots: 1 } })).step;
+  const other = rank("Fourth", worldOf({ offerings, bankSlots, drop: ["minor_health_potion"] })).step;
   cases.push(["2. four open alchemy offerings → Third (the alchemy holder) brews their 40 Minor Health Potions; with 40 banked, not; Fourth, not",
     s.target === "mat:minor_health_potion" && s.units === 40 && s.reason?.rule === "fed" && s.why.startsWith("worker, the day's offerings") && banked.target !== s.target && other.target !== s.target,
     `${s.reason?.rule} ${s.target} ×${s.units} (${s.hours.toFixed(2)} h): ${s.why.slice(0, 200)}; banked: ${banked.target}; Fourth: ${other.target}`]);

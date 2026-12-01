@@ -1,0 +1,72 @@
+[
+ {
+  "w": "no stages",
+  "name": "First",
+  "key": "src:piece_of_obsidian@First#1",
+  "rule": "need-kill",
+  "why": "fighter, a need's kill: supply: Piece of Obsidian: 1067 actions short for Obsidian Helmet for Fifth (cultist_purifier (cultist_acolyte)) (+4 pts, chain ~15 h); Imp: 69 combat XP a kill, 78% of the lane's best; 62 kills now (1.5 h) with 75 Cooked Trout from the bank; wins 100% of fights, 88 s a win"
+ },
+ {
+  "w": "no stages",
+  "name": "Second",
+  "key": "tidy:wooden_staff@Second#1",
+  "rule": "tidy",
+  "why": "tidy: Wooden Staff ×2 and Mushmush Bow ×5 and Mushstaff ×5 recycled: frees 3 bank slots (20 → 23 free of 150), 0 Wooden Stick, 2 Ash Wood, 6 Spruce Plank, 3 Wolf hair, 5 Mushroom, 1 Jasper Crystal, 6 Spruce Plank, 5 Mushroom, 3 Green Cloth, 1 Jasper Crystal back"
+ },
+ {
+  "w": "no stages",
+  "name": "Third",
+  "key": "tidy:adventurer_pants@Third#1",
+  "rule": "tidy",
+  "why": "tidy: Adventurer Pants ×5 recycled: frees 1 bank slot (20 → 21 free of 150), 7 Ash Plank, 3 Hard Leather, 3 Green Cloth, 2 Cloth back"
+ },
+ {
+  "w": "no stages",
+  "name": "Fourth",
+  "key": "tidy:water_ring@Fourth#1",
+  "rule": "tidy",
+  "why": "tidy: Water Ring ×5 recycled: frees 1 bank slot (20 → 21 free of 150), 6 Iron Bar, 5 Blue Slimeball, 4 Flying Wing back"
+ },
+ {
+  "w": "no stages",
+  "name": "Fifth",
+  "key": "src:piece_of_obsidian@Fifth#1",
+  "rule": "need-kill",
+  "why": "fighter, a need's kill: supply: Piece of Obsidian: 1067 actions short for Obsidian Helmet for Fifth (cultist_purifier (cultist_acolyte)) (+4 pts, chain ~15 h); Imp: 68 combat XP a kill, 51% of the lane's best; 62 kills now (1.5 h) with 75 Cooked Trout from the bank; wins 100% of fights, 88 s a win"
+ },
+ {
+  "w": "the fixture's stages",
+  "name": "First",
+  "key": "src:piece_of_obsidian@First#1",
+  "rule": "need-kill",
+  "why": "fighter, a need's kill: supply: Piece of Obsidian: 2400 actions short for Obsidian Helmet for Fifth (the wall at 41: the Cultist Acolyte opens with a Greater Dreadful Staff and an Obsidian Helmet and a Flying Boots and an Emerald Ring) (+3 pts, chain ~168 h); Imp: 69 combat XP a kill, 78% of the lane's best; 62 kills now (1.5 h) with 75 Cooked Trout from the bank; wins 100% of fights, 88 s a win"
+ },
+ {
+  "w": "the fixture's stages",
+  "name": "Second",
+  "key": "tidy:wooden_staff@Second#1",
+  "rule": "tidy",
+  "why": "tidy: Wooden Staff ×2 and Mushmush Bow ×5 and Mushstaff ×5 recycled: frees 3 bank slots (20 → 23 free of 150), 0 Wooden Stick, 2 Ash Wood, 6 Spruce Plank, 3 Wolf hair, 5 Mushroom, 1 Jasper Crystal, 6 Spruce Plank, 5 Mushroom, 3 Green Cloth, 1 Jasper Crystal back"
+ },
+ {
+  "w": "the fixture's stages",
+  "name": "Third",
+  "key": "tidy:adventurer_pants@Third#1",
+  "rule": "tidy",
+  "why": "tidy: Adventurer Pants ×5 recycled: frees 1 bank slot (20 → 21 free of 150), 7 Ash Plank, 3 Hard Leather, 3 Green Cloth, 2 Cloth back"
+ },
+ {
+  "w": "the fixture's stages",
+  "name": "Fourth",
+  "key": "tidy:water_ring@Fourth#1",
+  "rule": "tidy",
+  "why": "tidy: Water Ring ×5 recycled: frees 1 bank slot (20 → 21 free of 150), 6 Iron Bar, 5 Blue Slimeball, 4 Flying Wing back"
+ },
+ {
+  "w": "the fixture's stages",
+  "name": "Fifth",
+  "key": "src:piece_of_obsidian@Fifth#1",
+  "rule": "need-kill",
+  "why": "fighter, a need's kill: supply: Piece of Obsidian: 2400 actions short for Obsidian Helmet for Fifth (the wall at 41: the Cultist Acolyte opens with a Greater Dreadful Staff and an Obsidian Helmet and a Flying Boots and an Emerald Ring) (+3 pts, chain ~168 h); Imp: 68 combat XP a kill, 51% of the lane's best; 62 kills now (1.5 h) with 75 Cooked Trout from the bank; wins 100% of fights, 88 s a win"
+ }
+]

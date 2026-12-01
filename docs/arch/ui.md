@@ -14,7 +14,8 @@
   character's live queue note (a click shows its card), then the `log` feed. "Hide ›" folds it to a thin edge strip,
   remembered in the browser's `localStorage` (`ammo:v1:ui:activityHidden`).
 - The controls left in the tab: a hero's 🧭 switch, the knobs of the open achievements, the priorities (the fight
-  floor, the market's purse), the ↻ of the achievements, the road and the pending rewards, Refresh and Sign out — each
+  floor, the market's purse), the Bank tab's marks, the ↻ of the achievements, the road and the pending rewards, Refresh
+  and Sign out — each
   one call of `setPlannerConfig`, `refreshAchievements`, `refreshOutlook`, `loadAchievements`, `loadPendingRewards`,
   `reconcile` or `logout`.
 - Nothing reads the 4 Hz clock but `Cooldown.tsx CooldownRing` and `EventsPanel.tsx EventTimer`.
@@ -73,6 +74,12 @@
   value, recipe uses; hover for the item card), grouped by item type (the equipment one group, the potions with the
   consumables), with a search and a sort (name, quantity, value, level); its head counts the slots, the gold and what
   the stock sells for.
+- Each tile says what the planner does with its code, from the synced `bankView` (`bank.ts bankFates`,
+  `docs/arch/planner/bank.md`; nothing of it computed in the tab): "goes: recycled by …", "goes: sold to … at its next
+  visit", "kept: …" (the full clause in its title), "no way out"; and a 🗑 toggle, Alex's mark (`config.letGo`, one
+  `setPlannerConfig` with the whole new list; marking asks for a confirm).
+- A "show" filter (all, goes, kept, marked, used by no recipe); above it the marks, each with ✕, a code the bank no
+  longer holds too.
 - **Items** and **Monsters** (`TableTabs.tsx`) use `src/ui/DataTable.tsx`, the one table component: CSS-grid tracks a
   column, sortable headers, a search box, a toolbar slot, a `detail` line a row, an optional `pageSize` with "show
   more".

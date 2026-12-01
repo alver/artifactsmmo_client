@@ -25,7 +25,7 @@ import {
   syncing,
 } from "./store";
 import { queues } from "./queue";
-import { planner } from "./planner";
+import { bankView, planner } from "./planner";
 import { outlook } from "./outlook";
 import { last24 } from "./last24";
 import { eventPlans } from "./eventorders";
@@ -60,6 +60,7 @@ export const SYNCED: Record<string, Signal<unknown>> = {
   simDeviations,
   marketState,
   stageView,
+  bankView,
 } as Record<string, Signal<unknown>>;
 
 const MIGRATED = "ammo:v1:migrated";

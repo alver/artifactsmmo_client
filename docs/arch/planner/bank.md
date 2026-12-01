@@ -12,23 +12,48 @@
 - `tidyVerdicts`: every gear code of the bank (a weapon, tools included, a shield, helmet, body, legs, boots, ring or
   amulet — never an artifact, a rune, a bag or a utility) with its verdict and the clause that decided; memoised per
   World and name.
-- Kept, in this order, when: it has no recipe or is not recyclable; its level is above the lowest combat level of the
-  fighters that are on (a character with no role counts: `roles.ts fights`; with none on, everyone that is on) less
-  `TIDY_MARGIN` 10 — the workers do not level combat (task 052); anyone wears it; a running step's `wear` names it.
-- Kept, then, when: a recipe uses it; an open objective's inputs, a bill or a gear piece asks for it; nobody that is
-  on may recycle it (`supply.ts mayCraft`, the lane's crafter first); a rare ingredient would come back mostly lost
-  (`xp.ts autoRecyclable`).
+- Kept, in this order, when: its level is above the lowest combat level of the fighters that are on (a character with
+  no role counts: `roles.ts fights`; with none on, everyone that is on) less `TIDY_MARGIN` 10 — the workers do not level
+  combat (task 052); anyone wears it; a running step's `wear` names it; Alex keeps it (`bank.ts KEPT`: the wolf ears,
+  his word of 11-28).
+- Kept, then, when: a recipe uses it; an open objective's inputs, a bill or a gear piece asks for it; the current stage
+  or a later one lists it in `pieces` (`docs/arch/planner/stage.md`).
 - Kept, last, when a solve the planner makes today picks it (`solvePicks`, asked only when something is left): each
   character's XP pick, the monsters of the open kill objectives and `src:` kills (for characters up to ten levels below
   the monster), the events it can be a member of, every gathering lane's tool.
-- Kept when what comes back needs a new slot, unless the codes that bring a new one free more slots than they add,
-  together; else outdated.
+- Else it goes, whatever it is made of (a rare ingredient lost included), by its way (`Verdict.way`): recycled when
+  somebody that is on may recycle it (`supply.ts mayCraft`, the lane's crafter first: `by`); else sold to the merchant
+  that buys it for gold (`acquire.ts npcForSell`: `buyer`); else no way out — kept, named on the Bank tab.
+- Recycled, it is kept when what comes back needs a new slot, unless the codes that bring a new one free more slots
+  than they add, together.
+- `outdated` is "it goes and has a way out".
+
+## Alex's mark
+- `config.letGo`: item codes, gear or not; the Bank tab writes the whole list (`setPlannerConfig`).
+- A marked gear code goes whatever the clauses say (its why "marked"), at any number of free slots: recycled by
+  somebody that is on, else sold; the worn copies stay, the banked ones go — once no running step holds one (its
+  `withdraw`, a `wear` its character does not own yet: `stock.ts reserved`), which the tidy (every copy free to it) and
+  the merchants (`soldKept`) wait for.
+- A marked code that is no gear is sold whole to its merchant; one nobody buys has no way out.
+- The mark stays until Alex takes it off: what reaches the bank under that code later goes too. Nothing is made, hunted
+  or gathered for a sale.
+
+## The Bank tab's verdicts
+- `bankFates`: every bank code's fate — "goes: recycled by <who>", "goes: [n] sold to <merchant> at its next visit" (a
+  marked code, an outdated piece with no recycler, a code of the sell list above its count), "kept: <clause>" (a
+  material: the recipes that use it, up to which level), "no way out"; with the count of recipes that use it and their
+  highest level.
+- `state/planner.ts bankView` (in `SYNCED`) holds it, rebuilt on the planner's minute (`bankViewNow`, about one
+  decision's cost) and at once when a mark changes; sent only when it changed.
 
 ## The tidy step
-- `tidyStep`: while fewer than `TIDY_BELOW` 40 slots are free (task 041), a step that goes before any other of every
-  rank (`decide.ts rank`, rule `tidy`, goal "free bank slots"); none while another character's tidy step runs.
-- Its codes: the outdated ones this character may recycle at the recipe's level, every copy of them free to it, not
-  blocked for it (`tidy:<code>`); a fighter only pieces of a gear craft it holds; of one workshop, at most three.
+- `tidyStep`: while fewer than `TIDY_BELOW` 40 slots are free (task 041), or while a marked code may be recycled, a step
+  that goes before any other of every rank (`decide.ts rank`, rule `tidy`, goal "free bank slots"); none while another
+  character's tidy step runs.
+- Its codes: the ones that go by recycling this character may recycle at the recipe's level (at 40 free or more only the
+  marked ones), every copy of them free to it, not blocked for it (`tidy:<code>`); a fighter only pieces of a gear craft
+  it holds; by level, the codes of the `sell` list last (`World.sell`, the runtime's World only: with slots enough they
+  wait for their buyer); of one workshop, at most three.
 - Target `tidy:<code>`, `Step.as` `"tidy"`, every copy reserved (`withdraw`), its hours the walk and `xp.ts CRAFT_SEC`
   a copy; its why says the slots it frees ("a → b free of S") and what comes back.
 - Compiled to [recycle ×N of each code, deposit-all] with no reset: a craft reset strips the worn set into a nearly
@@ -64,7 +89,8 @@
   `/my/bank` (it failing, the slots +20 and the next price doubled locally).
 
 ## No slot, nothing to tidy, no purchase
-- `bankStuck`: no slot free, no outdated verdict and no expansion that `expansionOk` allows.
+- `bankStuck`: no slot free, no code that goes by recycling and no expansion that `expansionOk` allows (a sale waits
+  for a merchant).
 - Then a step that would bring a code the bank holds no stack of is no candidate (`newCodes`: a craft's or a buy's
   product, a kill's or a gather's drops its chunk expects one unit of at least): `decide.ts rank` asks it of its
   candidates.
@@ -97,7 +123,12 @@
 
 ## What is sold
 - The merchants' order — what is sold, kept and bought — is told in `docs/arch/sync.md`; `soldKept` keeps a gear
-  code of the sell list by the tidy's own tests (a running step's `wear`, a solve of today: `solvePicks`).
+  code of the sell list by the tidy's own tests (a running step's `wear`, a solve of today: `solvePicks`), a marked code
+  only while a running step holds banked copies of it (`stock.ts reserved`).
+- `letGoSales`: the codes the merchants sell whole — the outdated gear with no recycler and the marked codes but the
+  gear somebody recycles.
+- Every buyer for gold in today's catalog is an event's merchant (the Nomadic, Fish, Gemstone, Timber and Herbal
+  Merchants): no standing buyer, so a sale waits for the merchants' order.
 - What a step may plan with holds back `GOLD_FLOOR` of gold and `COIN_FLOOR` of tasks coins, nothing else: no
   merchant's floor (`stock.ts floor`).
 
@@ -118,5 +149,5 @@
 - `<name> could not open <n>× <code>: … — banked as any item from now on`.
 
 ## Checks
-- `check-gold`; scenarios `bank-tidy`, `bank-expand`, `bank-full-deposit`, `bank-full-stuck`, `bank-not-owned`,
+- `check-gold`, `check-tidy`; scenarios `bank-tidy`, `bank-expand`, `bank-full-deposit`, `bank-full-stuck`, `bank-not-owned`,
   `bank-462-read`, `bag-opened`, `planner-claims`, `planner-merchant`, `merchant-keeps-sap` (`docs/arch/checks.md`).

@@ -62,15 +62,16 @@ export interface EventOrder {
  * One bagful (`bag`) a visit, the most gold first; under MIN_SALE of sales and no purchase, no order. Task 044: `workers` — the
  * planner's workers that are on, a backpack wished for each. Task 049 (A.2): `buys` — the planner's purchases from this merchant
  * (supply.ts npcBuys: the materials it buys rather than hunts, within the market's budgets), after the sales and before the
- * wishlist, each cut to the gold left.
+ * wishlist, each cut to the gold left. Task 062 (C, D): `go` — the codes that leave the bank whole (bank.ts letGoSales: outdated
+ * gear nobody recycles, the marked codes), each kept at 0; MIN_SALE holds none of them back.
  */
-export function merchantOrder(npc: string, bank: BankItem[], bankGold: number, fleet: Character[], sell?: Record<string, number>, keep: (code: string) => boolean = () => false, bag = Infinity, workers: Character[] = [], buys: { code: string; qty: number; price: number }[] = []): Omit<EventOrder, "character"> | undefined {
+export function merchantOrder(npc: string, bank: BankItem[], bankGold: number, fleet: Character[], sell?: Record<string, number>, keep: (code: string) => boolean = () => false, bag = Infinity, workers: Character[] = [], buys: { code: string; qty: number; price: number }[] = [], go: string[] = []): Omit<EventOrder, "character"> | undefined {
   const shop = npcOf(npc)?.items ?? [];
   const items: QueueItemInput[] = [];
   const text: string[] = [];
   let budget = bankGold - GOLD_FLOOR;
   // task 015, settled point 6: without a list, nothing a recipe can use is sold
-  const floors = sell ?? Object.fromEntries(Object.entries(SELL_FLOORS).filter(([c]) => !itemUses(c).recipes.length));
+  const floors = { ...(sell ?? Object.fromEntries(Object.entries(SELL_FLOORS).filter(([c]) => !itemUses(c).recipes.length))), ...Object.fromEntries(go.map((c) => [c, 0])) };
   const lines = shop.flatMap((o) => {
     const qty = owned(o.code, bank, []) - (floors[o.code] ?? Infinity);
     return o.sell_price && o.currency === "gold" && qty > 0 && !keep(o.code) ? [{ code: o.code, qty, price: o.sell_price }] : [];
@@ -105,6 +106,6 @@ export function merchantOrder(npc: string, bank: BankItem[], bankGold: number, f
     }
     if (n < missing) break;
   }
-  if (sales < MIN_SALE && !items.some((it) => it.kind === "buy")) return undefined;
+  if (sales < MIN_SALE && !items.some((it) => it.kind === "buy" || (it.kind === "sell" && go.includes(it.code)))) return undefined;
   return { items, text: text.join(" · ") };
 }

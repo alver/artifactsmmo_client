@@ -132,7 +132,8 @@ const cases: [string, boolean, string][] = [];
   const ring = { copper_ring: 3, hunting_bow: 0, shuriken: 0, steel_battleaxe: 0 };
   const w19 = worldOf({ bank: ring, free: 19 }), w40 = worldOf({ bank: ring, free: 40 });
   const v = tidyVerdicts(w19).find((x) => x.code === "copper_ring");
-  const s19 = ALL.map((n) => tidyStep(w19, n)).find(Boolean), s40 = ALL.map((n) => tidyStep(w40, n)).find(Boolean);
+  // task 062: the rare ingredients' pieces go too (Second's weapons): the ring's step is the jeweller's
+  const s19 = ALL.map((n) => tidyStep(w19, n)).find((s) => s?.work.kind === "recycle" && !!s.work.codes?.copper_ring), s40 = ALL.map((n) => tidyStep(w40, n)).find(Boolean);
   cases.push(["7. an outdated ring with 19 slots free is tidied; with 40 free, no tidy", !!v?.outdated && !!s19 && s19.work.kind === "recycle" && !!s19.work.codes?.copper_ring && !s40,
     `Copper Ring: ${v?.why}; 19 free: ${s19?.key ?? "none"} — ${s19?.why ?? ""}; 40 free: ${s40?.key ?? "none"}`]);
 }

@@ -32,7 +32,7 @@ const fx = (JSON.parse(await readFile("scripts/fixtures/world-2026-11-28-1404.js
 const ALL = ["First", "Second", "Third", "Fourth", "Fifth"];
 const ROLES_039B = { ...DEFAULTS.roles, Second: { role: "fighter", craft: ["weaponcrafting"] } } as World["config"]["roles"];
 const worldOf = (o: { bank?: Record<string, number>; stages?: World["stages"]; second?: Partial<Character>; blocked?: World["blocked"] } = {}): World => ({
-  ...fx, current: {}, costs: {}, bags: undefined, market: undefined, blocked: o.blocked ?? {}, stages: o.stages ?? fx.stages,
+  ...fx, current: {}, costs: {}, bags: undefined, bankSlots: undefined, market: undefined, blocked: o.blocked ?? {}, stages: o.stages ?? fx.stages, // task 062: roomy (the tidy is not this check)
   bank: [...fx.bank.filter((b) => !(o.bank && b.code in o.bank)), ...Object.entries(o.bank ?? {}).filter(([, q]) => q > 0).map(([code, quantity]) => ({ code, quantity }))],
   characters: fx.characters.map((c) => (c.name === "Second" ? ({ ...c, ...o.second } as Character) : c)),
   config: { ...DEFAULTS, ...fx.config, on: Object.fromEntries(ALL.map((n) => [n, true])), roles: ROLES_039B } as World["config"],

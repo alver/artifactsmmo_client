@@ -151,6 +151,7 @@ Every switch and default of the planner. `config.ts` is `src/plan/planner/config
 | `filler` | `config.ts` | `FILLER` (5 codes) | ranked after the real candidates of a tier; in no bundle |
 | `market` | `config.ts` | `{ day: 25000, piece: 10000 }` | the market's purse (`docs/arch/planner/money.md`) |
 | `expansionCap` | `config.ts` | `60000` | the most one bank expansion may cost (`docs/arch/planner/bank.md`) |
+| `letGo` | `config.ts` | `[]` | codes Alex lets go (the Bank tab's 🗑): recycled or sold whatever the tidy says |
 | `goldPerHour` | `config.ts` | `300` | gold's price in hours: a fare, a purchase |
 | `offeringsPerDay` | `config.ts` | `10` | the forward model's offerings a day, fleet-wide |
 | `offeringMin` | `config.ts` | `20` | minutes one offering takes (the forward model, a favor's price) |
@@ -169,7 +170,7 @@ Every switch and default of the planner. `config.ts` is `src/plan/planner/config
 | `HORIZON_DAYS` | `outlook.ts` | `21` | the days the outlook plays; 0: to the deadline (`docs/arch/outlook.md`) |
 | `LEADERS` | `.env` | unset | `off`: no daily leaders' read (`docs/arch/data.md`) |
 
-- The page writes `on` (🧭), `first`, `exclude`, `weight`, `risk` and `market`; no other key is on it.
+- The page writes `on` (🧭), `first`, `exclude`, `weight`, `risk`, `market` and `letGo`; no other key is on it.
 - `trainHunt`, `gearFirst`, `potions` and `kitchen` are for the roads and the checks only; the roles stay
   `DEFAULTS.roles`', so a road with the other `kitchen` passes its roles in its patch.
 - `potionK`, `potionStock`, `consumables`, `events`, `tolls` and `sliver` are for the replay's rows only

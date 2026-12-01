@@ -5,6 +5,8 @@
 import { useMemo, useState } from "preact/hooks";
 import { bankDetails, bankItems, characterList, characters, focusTile, go } from "../state/store";
 import { npcForSell } from "../plan/acquire";
+import { bankView, configOf, planner, setPlannerConfig } from "../state/planner";
+import type { Fate } from "../plan/planner/bank";
 import { ownedQtyOf } from "../plan/jobgear";
 import { bestInSlot } from "../plan/bis";
 import { catalog, item, itemName, itemUses } from "../catalog";
@@ -124,11 +126,27 @@ const BANK_SORTS: Record<string, [string, (a: Stack, b: Stack) => number]> = {
   level: ["Level", (a, b) => (item(a.code)?.level ?? 0) - (item(b.code)?.level ?? 0)],
 };
 
-/** One bank stack: icon, name, quantity; sell value + recipe uses underneath; hover for the full item card. */
-function BankTile({ b }: { b: Stack }) {
+/** Task 062 (D): the Bank tab's filters over the planner's verdicts (bankView) and Alex's marks. */
+const BANK_FILTERS: Record<string, [string, (b: Stack, f: Fate | undefined, marks: string[]) => boolean]> = {
+  all: ["all", () => true],
+  goes: ["goes", (_, f) => f?.go === "recycle" || f?.go === "sell"],
+  kept: ["kept", (_, f) => f?.go === "kept"],
+  marked: ["marked", (b, _, m) => m.includes(b.code)],
+  unused: ["used by no recipe", (_, f) => f?.uses === 0],
+};
+/** Task 062 (D): mark a code, or take the mark off — one setPlannerConfig with the whole new list. */
+function toggleMark(code: string, marks: string[]): void {
+  if (marks.includes(code)) void setPlannerConfig({ letGo: marks.filter((c) => c !== code) });
+  else if (confirm(`Let ${itemName(code)} go? Every banked copy is recycled or sold, and whatever comes back later, until the mark is taken off.`)) void setPlannerConfig({ letGo: [...marks, code] });
+}
+
+/** One bank stack: icon, name, quantity; sell value + recipe uses underneath; what the planner does with it (task 062) and
+ *  the mark; hover for the full item card. */
+function BankTile({ b, fate, marks }: { b: Stack; fate?: Fate; marks: string[] }) {
   const it = item(b.code);
   const v = stockValue(b);
   const uses = itemUses(b.code).recipes.length;
+  const marked = marks.includes(b.code);
   return (
     <div class="bank-tile info-hover" {...itemHover(b.code)}>
       <Icon kind="items" code={b.code} />
@@ -139,10 +157,13 @@ function BankTile({ b }: { b: Stack }) {
           {(it?.level ?? 0) > 1 && (v || uses) ? " · " : ""}
           {v ? <span class="gold">{v.toLocaleString()}g</span> : ""}
           {v && uses ? " · " : ""}
-          {uses ? `${uses} recipe${uses === 1 ? "" : "s"}` : ""}
+          {uses ? `${uses} recipe${uses === 1 ? "" : "s"}${fate?.top ? ` (≤ Lv ${fate.top})` : ""}` : ""}
         </div>
+        {fate && <div class={`small bank-tile-name ${fate.go === "kept" ? "muted" : fate.go === "none" ? "bad-text" : "ok-text"}`} title={fate.text}>{fate.text.replace(/ \(.*\)$/, "")}</div>}
       </div>
       <b class="bank-tile-qty">{b.quantity.toLocaleString()}</b>
+      <button class={"cat-btn" + (marked ? " buy" : "")} aria-pressed={marked} title={marked ? "Marked to go — click to take the mark off" : "Let it go: recycled or sold whatever the tidy says"}
+        onClick={() => toggleMark(b.code, marks)}>🗑</button>
     </div>
   );
 }
@@ -150,12 +171,15 @@ function BankTile({ b }: { b: Stack }) {
 export function BankTab() {
   const details = bankDetails.value;
   const all = bankItems.value;
+  const fates = bankView.value;
+  const marks = configOf(planner.value.config).letGo ?? [];
   const [q, setQ] = useState("");
   const [sort, setSort] = useState("name");
+  const [filter, setFilter] = useState("all");
   const total = all.reduce((s, b) => s + stockValue(b), 0);
 
   const needle = q.trim().toLowerCase();
-  const shown = all.filter((b) => !needle || `${itemName(b.code)} ${b.code}`.toLowerCase().includes(needle)).sort(BANK_SORTS[sort][1]);
+  const shown = all.filter((b) => (!needle || `${itemName(b.code)} ${b.code}`.toLowerCase().includes(needle)) && BANK_FILTERS[filter][1](b, fates[b.code], marks)).sort(BANK_SORTS[sort][1]);
   const groups = new Map<string, Stack[]>();
   for (const b of shown) {
     const type = item(b.code)?.type || "other";
@@ -174,8 +198,28 @@ export function BankTab() {
         </span>
       </div>
       <section class="ws-card">
+        {marks.length > 0 && (
+          <div class="prio-row bank-marks">
+            🗑 let go:
+            {marks.map((c) => (
+              <span key={c}>
+                {itemName(c)} <button class="cat-btn" title="Take the mark off" onClick={() => toggleMark(c, marks)}>✕</button>
+              </span>
+            ))}
+          </div>
+        )}
         <div class="dt-tools">
           <input class="dt-search" type="search" placeholder="Search…" value={q} onInput={(e) => setQ((e.target as HTMLInputElement).value)} />
+          <label class="q-field">
+            show
+            <select class="cp-refine-select" value={filter} onChange={(e) => setFilter((e.target as HTMLSelectElement).value)}>
+              {Object.entries(BANK_FILTERS).map(([k, [label]]) => (
+                <option key={k} value={k}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
           <label class="q-field">
             sort
             <select class="cp-refine-select" value={sort} onChange={(e) => setSort((e.target as HTMLSelectElement).value)}>
@@ -196,7 +240,7 @@ export function BankTab() {
             </h3>
             <div class="bank-grid">
               {groups.get(t)!.map((b) => (
-                <BankTile key={b.code} b={b} />
+                <BankTile key={b.code} b={b} fate={fates[b.code]} marks={marks} />
               ))}
             </div>
           </div>

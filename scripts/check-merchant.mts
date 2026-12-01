@@ -60,7 +60,8 @@ const cases: [string, boolean, string][] = [];
   const within = qty * 350 <= 25_000 && qty * 350 <= w.bankGold - 20_000 && shorts.every((x) => x.qty * 350 <= 10_000);
   const h = hunts(w);
   // the purchase banked (the gold paid): the bars and the pieces follow — nothing waits for the merchant, nobody hunts
-  const after = worldOf({ up: true, bank: { piece_of_obsidian: 14 + qty }, gold: w.bankGold - qty * 350 });
+  // task 062: a roomy bank — with the obsidian banked the tidy (the rare ingredients' pieces) would go first, and it is not this case
+  const after = { ...worldOf({ up: true, bank: { piece_of_obsidian: 14 + qty }, gold: w.bankGold - qty * 350 }), bankSlots: undefined };
   const chain = ALL.flatMap((n2) => rank(n2, after).supply.filter((c) => c.target.key === "mat:obsidian_bar" || c.target.key.startsWith("gear:")).map((c) => `${n2} ${c.target.key}`));
   cases.push(["1. the merchant up, the gold banked → its order buys the short amount within the budgets, nobody hunts the Imp, the bars and the piece follow",
     qty > 0 && qty === n && qty === short && within && !h.length && !buysOf(after).length && chain.some((c) => c.endsWith("mat:obsidian_bar")) && !hunts(after).length,

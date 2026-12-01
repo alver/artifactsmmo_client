@@ -148,6 +148,7 @@ export interface PlannerConfig {
   potions?: boolean;                      // task 031: overrides config.ts POTIONS (the roads and the checks only)
   kitchen?: boolean;                      // task 031: overrides config.ts KITCHEN (the roads and the checks only; the roles are DEFAULTS.roles')
   market?: { day: number; piece: number }; // task 032: the market's purse — the gold a UTC day (0: nothing is bought), the most a purchase costs
+  letGo?: string[];                       // task 062: codes Alex lets go by hand (the Bank tab): recycled or sold whatever the tidy says
 }
 
 export type Costs = Record<string, { sec: number; n: number; at: number }>;
@@ -189,6 +190,9 @@ export interface World {  // everything decide() reads — a snapshot, so it run
   /** Task 041 (B): the products of one material cut from the bank's stock (stage.json `cut`) — the runtime's World only; the
    *  forward model has none (road.ts), so it does not cut. */
   cut?: string[];
+  /** Task 062: stage.json's `sell` (code → the count the bank keeps) — the tidy takes these codes last (bank.ts tidyStep). The
+   *  runtime's World only; the forward model has none (road.ts). */
+  sell?: Record<string, number>;
   /** Task 045 (C.2): today's alchemy offerings an owned character cannot brew itself (state/planner.ts offeringAsks) — a need
    *  of the alchemy holder (train.ts offeringParents). The runtime's World only: the forward model has none (road.ts). */
   offerings?: { name: string; code: string; quantity: number }[];
