@@ -19,7 +19,9 @@
   one call of `setPlannerConfig`, `refreshAchievements`, `refreshOutlook`, `loadAchievements`, `loadPendingRewards`,
   `reconcile` or `logout`.
 - Nothing reads the 4 Hz clock but `Cooldown.tsx CooldownRing` and `EventsPanel.tsx EventTimer`.
-- An item anywhere shows its card on hover (`src/ui/ItemPopup.tsx`).
+- An item anywhere shows its card on hover (`src/ui/ItemPopup.tsx`): every line of it — where to get it, every recipe
+  that uses it (more than eight in two columns on a wider card), every NPC trade — nothing cut short; the card is
+  measured and kept inside the window.
 
 ## The Roadmap (`src/ui/RoadmapTab.tsx`, `HeroCard.tsx`, `PlanChart.tsx`)
 - The home and the one page of the fleet, drawn only from synced signals (`planner`, `outlook`, `last24`,

@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from "preact/hooks";
 import { itemPopup } from "../state/store";
 import { effect, item, itemName, itemSources, itemUses } from "../catalog";
 import { asset, assetFallback, titleCase } from "../lib/util";
@@ -41,14 +42,21 @@ const opLabel: Record<string, string> = { gt: ">", lt: "<", ge: "≥", le: "≤"
  */
 export function ItemPopup() {
   const p = itemPopup.value;
+  const ref = useRef<HTMLDivElement>(null);
+  // Away from whichever viewport edge the cursor is nearer, then clamped inside the window: every line is shown (no
+  // "+N more"), so a long card must never hang off an edge — measured before paint.
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || !p) return;
+    const w = el.offsetWidth, h = el.offsetHeight, m = 8, gap = 14;
+    const x = p.x > window.innerWidth / 2 ? p.x - gap - w : p.x + gap;
+    const y = p.y > window.innerHeight / 2 ? p.y - gap - h : p.y + gap;
+    el.style.left = `${Math.max(m, Math.min(x, window.innerWidth - w - m))}px`;
+    el.style.top = `${Math.max(m, Math.min(y, window.innerHeight - h - m))}px`;
+  });
   if (!p) return null;
   const it = item(p.code);
   if (!it) return null;
-
-  // Flip away from whichever viewport edge the cursor is nearer.
-  const flipX = p.x > window.innerWidth / 2 ? "calc(-100% - 14px)" : "14px";
-  const flipY = p.y > window.innerHeight / 2 ? "calc(-100% - 14px)" : "14px";
-  const style = { left: `${p.x}px`, top: `${p.y}px`, transform: `translate(${flipX}, ${flipY})` };
 
   const sub = `Lv ${it.level} · ${titleCase(it.type)}${it.subtype && it.subtype !== it.type ? ` · ${titleCase(it.subtype)}` : ""}`;
   const effects = it.effects ?? [];
@@ -63,8 +71,9 @@ export function ItemPopup() {
     return parts.join(" · ");
   };
 
+  const cols = uses.recipes.length > 8; // a long "Used in" goes in two columns on a wider card
   return (
-    <div class="inspector item-popup" style={style}>
+    <div ref={ref} class={`inspector item-popup${cols ? " wide" : ""}`}>
       <div class="insp-head">
         <img class="insp-icon" src={asset("items", it.code)} alt="" onError={assetFallback("items", it.code)} />
         <div class="insp-titles">
@@ -122,7 +131,7 @@ export function ItemPopup() {
       {sources.length > 0 && (
         <div class="insp-list">
           <div class="insp-list-head">Where to get</div>
-          {sources.slice(0, 6).map((s, i) => (
+          {sources.map((s, i) => (
             <div key={i} class="ip-effect">
               <span class="ip-name">
                 {SOURCE_ICON[s.kind] ?? "•"} {s.label}
@@ -134,27 +143,25 @@ export function ItemPopup() {
               )}
             </div>
           ))}
-          {sources.length > 6 && <div class="insp-more">+{sources.length - 6} more</div>}
         </div>
       )}
 
       {uses.recipes.length > 0 && (
-        <div class="insp-list">
-          <div class="insp-list-head">Used in</div>
-          {uses.recipes.slice(0, 6).map((r) => (
+        <div class={`insp-list${cols ? " cols" : ""}`}>
+          <div class="insp-list-head">Used in · {uses.recipes.length}</div>
+          {uses.recipes.map((r) => (
             <div key={r.code} class="ip-effect">
               <span class="ip-name">⚙ {r.name} · {titleCase(r.skill)} Lv {r.level}</span>
               <span class="ip-val">×{r.quantity}</span>
             </div>
           ))}
-          {uses.recipes.length > 6 && <div class="insp-more">+{uses.recipes.length - 6} more</div>}
         </div>
       )}
 
       {(uses.trades.length > 0 || uses.currencyAt.length > 0) && (
         <div class="insp-list">
           <div class="insp-list-head">NPC trade</div>
-          {uses.trades.slice(0, 4).map((t, i) => (
+          {uses.trades.map((t, i) => (
             <div key={i} class="ip-effect">
               <span class="ip-name">🛒 {t.npc}</span>
               <span class="ip-val">{price(t)}</span>

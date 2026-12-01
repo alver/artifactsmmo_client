@@ -1153,6 +1153,27 @@ body,
   /* Above the .ach-backdrop drawers (40) — items inside the Fleet and
      Achievements panels are hoverable too. */
   z-index: 50;
+  max-width: 320px;
+}
+/* The item card shows every line (ItemPopup.tsx clamps it inside the window): nothing ellipsised or clamped, and a long
+   "Used in" in two columns on a wider card. */
+.inspector.item-popup.wide {
+  max-width: 560px;
+}
+.item-popup .ip-effect .ip-name {
+  white-space: normal;
+}
+.item-popup .insp-desc {
+  display: block;
+}
+.item-popup .insp-list.cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 16px;
+  row-gap: 3px;
+}
+.item-popup .insp-list.cols > .insp-list-head {
+  grid-column: 1 / -1;
 }
 .info-hover {
   cursor: help;
