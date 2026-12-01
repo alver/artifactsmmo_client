@@ -86,3 +86,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | 065 | Bought where gold is faster (rule 2 at the fleet's income); a worker's piece a fighter's road asks is that fighter's; holds, rules, tools in journal and digest; repairs | 2026-12-01 | yes |
 | 066 | A training's event drop is the spawn's demand (workers go, no fighter); a crafted ingredient rare only by its own: the Royal Skeleton set and Greater Dreadful Amulet train | 2026-12-01 | yes |
 | 067 | The XP pick by XP a second: stopped at A (First 0%, Fifth +1.5% at their picks), nothing changed; a training at its craft set's wisdom measured (−27% hours), not built | 2026-12-01 | no |
+| 068 | The party at today's levels (read-only): lich and priestess trios with Fourth 10–13k XP/h vs ~3k alone; priestess key-bound; needs a worker third and aura runes | 2026-12-01 | no |
