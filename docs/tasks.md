@@ -87,3 +87,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | 066 | A training's event drop is the spawn's demand (workers go, no fighter); a crafted ingredient rare only by its own: the Royal Skeleton set and Greater Dreadful Amulet train | 2026-12-01 | yes |
 | 067 | The XP pick by XP a second: stopped at A (First 0%, Fifth +1.5% at their picks), nothing changed; a training at its craft set's wisdom measured (−27% hours), not built | 2026-12-01 | no |
 | 068 | The party at today's levels (read-only): lich and priestess trios with Fourth 10–13k XP/h vs ~3k alone; priestess key-bound; needs a worker third and aura runes | 2026-12-01 | no |
+| 069 | The raid (read-only): XP on the party's damage; First, Fifth, Fourth win 94% with one aura rune, ~3× XP/h alone; tonight's pool lasted 1 h 50 min; toll ~30k a window | 2026-12-01 | no |
