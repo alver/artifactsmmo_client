@@ -55,41 +55,42 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - The code: `CLAUDE.md` (the rules and the map) and its reference `docs/arch/README.md`.
 - `docs/archive/rework-2026-11-30.md`: the old notes, not kept — a decision's text and reasons by its number.
 
-## Now (2026-12-01, 13:25 UTC)
-- `origin/rework`: `0a2d060` (Alex's "The item card shows every line") and 064's commit. **065 (the exchange, a
-  worker's piece, small repairs) is running; 066 (an event's drops for a training, the Royal Skeleton recipes) is
-  written and waits for it.**
+## Now (2026-12-01, 13:55 UTC)
+- `origin/rework`: `c7d0936` (065) on 064's `588bfb1`. **Written and not run: 066 (an event's drops for a training,
+  the Royal Skeleton recipes), then 067 (the XP pick by XP a second, a training at its set's wisdom).**
 - **The crafts are off the fighters' road (Alex and the chat, 12-01, on 064 and the board):** of the board's 26
   fighters at 46–49, 18 fight in a level-30 weapon; hunter2's Viconia and Aerie are at 50 in the Obsidian Battleaxe;
   Eloimaya/Daze is 49 with crafts 31/35/33. Only gearcrafting 35 is on the road. No crafts' package: 066 lets them
   rise in the background.
-- The service runs `0a2d060` since 12-01 12:01:57 UTC, run `askl`: **a restart is due when 065 is accepted**.
-- 062 and 063 as built: their reports, `docs/arch/planner/bank.md` and `training.md` (the 🗑 mark is `config.letGo`).
-- The bank at 13:22: 133 codes of 150 (17 free), gold 132.3k. `expansionCap` is 112,000 (Alex, 11:48): **one
+- The service runs `c7d0936` (065) since 12-01 13:51:51 UTC, run `ephq`: **no restart is due**.
+- 065 as built: the exchange prices gold at the fleet's income (2,207 an hour) and buys when that is no more than
+  making; its purse is what the bank holds above about 132,000 (the floor and the expansion under the cap), so it
+  spends about the day's income. A listed piece a fighter's road set holds is the fighter's: a banked copy is held,
+  a worker's worn one is banked at its next reset (`World.hand`). The status has gold, rules and `stage.asks`; the
+  code's defaults are the live values; the 🗑 mark is on the Items tab too.
+- The bank at 13:42: 137 codes of 150 (13 free), gold 133.8k. `expansionCap` is 112,000 (Alex, 11:48): **one
   expansion is bought** when fewer than 10 slots are free, nothing is left to tidy and the bank holds
   132,000; the next (224,000) is not. A set swap needs up to 18 free slots (062's E.3).
-- **Alex marks by hand since 11:49.** Deleted: wool ×49, raw_chicken ×1,393, snakeskin ×39, snake_hide ×22,
-  ash_plank ×35, cloth ×7. **Snakeskin and snake hide are gearcrafting's training** (19 runs went with them); both
-  marks are off (the storage at 12:08) and Second hunts the hides again since 11:53. Marked and still banked, waiting
-  for a way out: copper_ore, copper_bar, ash_wood, birch_wood, gudgeon, cooked_chicken, cooked_gudgeon, fried_eggs.
+- Alex marks by hand since 11:49 (`config.letGo`). Marked and still banked, waiting for a way out: copper_ore,
+  copper_bar, ash_wood, birch_wood, gudgeon, cooked_chicken, cooked_gudgeon, fried_eggs.
 - What a mark is safe on: `docs/decisions.md` (the bank). Dead: copper_ore, copper_bar, gudgeon, raw_chicken, the
   weak cooked food. Not dead: the skeleton pieces (the royal skeleton recipes), feather, spruce_plank, flying_wing,
   green_cloth, mushroom, cowhide, the slimeballs, the tasks' crystals and cures.
 - The stage in force: "3: fighters to 45". No ancient_jean in stages 3 and 4 since 09:35 (Alex). **weaponcrafting
-  stands at 31 in stages 3 and 4 since 12:05** (the chat; 063: 31 → 35 on the Obsidian Battleaxe is about 1,519 h
-  of the workers' hunts, every level 25–30 weapon takes a crystal, a cure, obsidian or an event's drop).
+  stands at 31 in stages 3 and 4 since 12:05** (the chat, on 063; raised when 066 has landed).
 - The morning check of 12-01 (the plan's daily log): on 061's model. First 44, Fifth 43, about 2.6k XP an hour: 45
   about 12-01 23:00 and 12-02 15:00; First's 46 about 12-02 17:00. The wall at 46 waits only for gearcrafting 35 (33).
 - Levels, points, gold and the bank change by the hour: read them in `logs/digest/<today>.md` and `logs/status.json`.
 
 ## Next
-- 065's report: read A's shopping list (what the exchange would buy, the gold against the purse) before telling Alex
-  to restart; then `docs/decisions.md` gets the exchange's rule and the handed-over piece.
+- After the restart for 065: the Stage card's Stormforged Armor (worn by Second, Third and Fourth at 13:42, asked by
+  First and Fifth) and Gold Boots read "goes to …" or "banked: …'s" and no new one is made; a worker buys the snake
+  hides once the bank is over about 132,400.
 - Then 066. Accepted and restarted: `stage.json` gets weaponcrafting 35 in stage 3 and 40 in stage 4; the digest
   shows Second's hours at the cyclops (the Elderwood Staff's eyes) — if they eat its lane the number goes back.
-- Then 067, wisdom (Alex, 12-01: this order): the XP pick's set by XP a second (044's C; uaprsf's four at 50 wear old
-  boots, the fleet's pieces are up to +18% XP a kill), the craft set's wisdom (the board's crafters 365–755, ours
-  334–415) and a training priced at it (064 prices at wisdom 0).
+- Then 067 (Alex, 12-01: this order). It measures first and stops if neither fighter gains 3% XP a second: the
+  fighters fight at wisdom 145 and 125, the bank holds Wolf Ears ×38, Wisdom Amulets ×15, one pair of Old Boots.
+  Left for later: the craft set's own wisdom (the board's crafters 365–755, ours 334–415).
 - At 46–47 the party is put to Alex again: the board at 47–49 spends a tenth of its fight hours at Rosenblood.
 - On the digests of 12-01 and 12-02: gearcrafting 35 before First's 46; the free slots and whether the expansion
   was bought; no `noslot` spin; the fighters at 45; Fourth's hours with the jean gone.
@@ -98,14 +99,14 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - The plan's § 6 gets 061's line. Stage 4 begins when Fifth reaches 45; its lists are stage 3's. Stage 5 is written
   by the chat when stage 3 ends.
 - Waiting by Alex's word: the party (package 1), raids last; package 5 from about 45; teleport potions (045's A).
-- Left by the reports, no task written (065 takes the rest of the old list):
+- Left by the reports, no task written:
   - the XP pick's fed price — the chunk price 15–40% under, the step's trip left out (051 A.3, 052 D, 055 C);
   - a banked axe above a fighter's level left out of the capped three-weapon solve (053's decision 4);
   - 063's half-bag threshold; the plan's text behind later words — § 3, § 6 and § 5 (059).
 - The rest: `docs/parked.md`.
 
 ## Waiting for an answer
-- Nothing is asked of Alex now. He started 065 knowing its A lets the exchange use his purse far more (12-01).
+- Nothing is asked of Alex now.
 - No answer on file, the default stands: 054.1 the craft road out of a piece's G (`makeHours`); 054.3 the model's
   First at 50 18 h later; 054.4 C not built; 054.5 `logs/port-5199/` left by run `hie1`; 055.4 a task on the pick's
   fed price, not written. 062: the wolf ears stay (worn; the word of 11-28).

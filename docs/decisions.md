@@ -71,6 +71,9 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   ahead and the gem cut excepted [`cut`] · the chat · 11-19 · d19, d20, d23
 - A fighter's wearables come only from the stage's list, made or bought; a piece is made when it pays for itself in
   hours on the work it serves [`pieces`] · the chat · 11-27 · tasks 036, 037
+- A listed piece a fighter's road set holds and the fighter lacks is the fighter's: a banked copy is held for it,
+  else a worker's worn copy is banked at the worker's next reset; nothing is made for that copy; worker to fighter
+  only · the chat · 12-01 · task 065 (053's decision 2)
 - emerald_ring is off the stages' lists: none of the board's characters wears it · Alex · 11-29 · `stage.json`
 - ancient_jean is off stages 3 and 4: the wall at 46 opens without it, a third of the board's wolfrider intervals
   wear the gold platelegs the fleet holds, and its magical cures cost a worker's hours in tasks coins; it comes back
@@ -136,13 +139,15 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - Nothing is bought for potions, food or their ingredients · Alex · 11-23 · d56, d83
 - The exchange buys only a need's shortfall; nothing is sold there and no buy order is placed · Alex ("be careful with
   prices"), the chat · 11-27 · d83
-- An exchange purchase pays: its gold at 300 an hour plus the trip is at most half its own chain's hours; the ask at
-  most 1.25 × the 7 days' median; with no chain of ours, at least 3 trades; no reference, no purchase
-  [`goldPerHour`] · the chat · 11-27 · d83, d87
+- An exchange purchase pays when its gold at the fleet's measured income (2,207 an hour on 12-01) plus the trip is
+  no more than its own chain's hours — Alex's rule of 11-29, one rule for the merchants and the exchange; the ask at
+  most 1.25 × the 7 days' median; with no chain of ours, at least 3 trades; no reference, no purchase. The purse
+  spends only what the bank holds above the floor and the next expansion under the cap (about 132,000 on 12-01) ·
+  the chat · 11-27, 12-01 · d83, d87, task 065
 - A wearable on sale the fleet cannot make is a candidate, where the mass of the board wears it · Alex · 11-27, 11-30
   · d87, 11-30 list
 - The market's purse is Alex's; he raised it on 11-30: 50,000 a day, 20,000 a purchase in `logs/status.json` (the
-  code's defaults 25,000 / 10,000) [`market`] · Alex · 11-27, 11-30 · d83, 11-30 list, tasks 051, 053
+  code's defaults too since 065) [`market`] · Alex · 11-27, 11-30 · d83, 11-30 list, tasks 051, 053
 - A hard-to-get material that can be bought (a kill's or an event's drop) is bought when its gold is earned as fast
   or faster than the hunt; it waits for the merchant's next visit, nobody hunts it · Alex · 11-29 · 11-29 list,
   tasks 049, 050
@@ -169,7 +174,7 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   catalog, the journal of 12-01
 - An expansion only under 10 free slots with nothing to tidy, at most the cap [`expansionCap`], the gold floor kept.
   **One expansion at 112,000 is bought** (the clean-up of 062 frees about 12 slots, a set swap needs up to 18); the
-  next, 224,000, is not. The cap is Alex's to set (the page; 60,000 the code's default) · Alex · 11-20, 11-28,
+  next, 224,000, is not. The cap is Alex's to set (the page; 112,000 is the code's default since 065) · Alex · 11-20, 11-28,
   12-01 · d39, d42, plan § 8, tasks 062, 063
 - A full bank blocks nobody: what has no slot stays in the bag · the chat · 11-21 · d41
 
