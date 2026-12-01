@@ -82,3 +82,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | 061 | No hunt for food: rule 5 and the kitchen's field ask gone, `FOOD_FISHING` gone; fishing is Third's lane alone, its lanes take a turn each by the chunk | 2026-11-30 | yes |
 | 062 | The bank's clean-up: outdated gear goes whatever it is made of (recycled, else sold), a stage's pieces stay; `letGo`: the Bank tab's mark and verdicts | 2026-12-01 | yes |
 | 063 | A full bank stops no step (batch beside refused pieces, a bagful crafted in place, `noslot` taken once); trainings that can be made; the mark deletes; the cap on the page | 2026-12-01 | yes |
+| 064 | The crafts' roads (read-only): each gear craft 31→40 recipe by recipe and source, the board's crafters, events and offerings; three engine changes proposed | 2026-12-01 | no |
