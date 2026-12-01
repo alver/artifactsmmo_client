@@ -58,8 +58,9 @@ no longer holds is deleted. Sources: a report (NNN), a decision (dN) or an open 
   fills, at a reset or with a helper's delivery (003).
 - A made piece goes to whoever resets first: the larger part of the duplicate gear (011).
 - Banked potions ride on fights that do not need them: a utility slot holds a stack used 0 times (011).
-- The XP pick's set is not chosen by XP a second: the fleet's wisdom pieces are not weighed on it (044's C;
-  plan, "Open" 3).
+- The XP pick's set is not chosen by XP a second. Measured on 12-01 (067's A): at the picks of 44 and 43 every wisdom
+  piece but one costs more seconds than it pays XP (Fifth's Piggy Armor: +1.5%), so it is not built. To measure again
+  when a pick changes (the Wolfrider, a short fight): the objective as 067 built and reverted it (its report).
 - The capped three-weapon solve leaves a banked axe out above a fighter's level (053's decision 4).
 - The cultist alchemist is not reached: it needs a Cultist Cloak carried, on no stage's list (051's T1).
 
@@ -149,6 +150,8 @@ no longer holds is deleted. Sources: a report (NNN), a decision (dN) or an open 
 - A reset that strips a whole fight set costs 120+ s of bank moves; `STEP_BANK_SEC` is the median, 42 s (012).
 - A gear craft's level costs 5.7–8.4 × the model once the bank's stock is gone, 0.3–0.6 from stock (023; oq6,
   oq41).
+- A training's runs are priced at wisdom 0; the craft set's 365–415 make play 27–29% quicker (064; 067's C,
+  measured, not built: one factor a lane, so no pick moves, only the training's hours).
 - `KILL_LOG` 1 and `KILL_LOG_013` 0.88 are printed, not pinned, since 021; to be measured on the journal's kill
   steps (oq13; 012, 014).
 - Guessed: combat hours to a gate from the atlas's plus set; a kill's bundle level from its safe level; 1.5× actions

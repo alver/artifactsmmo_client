@@ -196,7 +196,8 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   list
 - A boss a character wins alone at the floor is a source of its drops like any monster; the market stands beside it,
   the cheaper wins · Alex, the chat · 11-27 · d86
-- Raids are looked into last, after the plan's packages 1–8, read-only first · Alex · 11-28 · 11-28 list, plan § 8
+- Raids are looked at now, read-only first (task 069): the board's fleets stand at the Pixie's raid at 43–46 in
+  level-30 gear. They were to come last, after the plan's packages 1–8 · Alex · 11-28, 12-01 · 11-28 list, plan § 8
 
 ## The page and play by hand
 - Nothing is done by hand on the page: the fleet is steered through the planning chat; the one thing Alex sets by
