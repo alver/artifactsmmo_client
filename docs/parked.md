@@ -179,8 +179,10 @@ no longer holds is deleted. Sources: a report (NNN), a decision (dN) or an open 
   (015).
 - The boot line of 11-21 08:49 UTC that called Wooden Shield and Iron Armor outdated was reasoned, not recomputed
   (016).
-- The bank is near full: under the tidy's 40 free slots, the next expansion (112,000) over the 60,000 cap
-  (052's decision 3).
+- The bank stood full on 12-01 (150 of 150 codes; the expansion at 112,000 is not bought): task 062 cleans it. What
+  a full bank does to a step — "the bag is full" on two refused pieces, the same step taken again at once, the
+  cook's raw left in its bag — waits for task 063 (`docs/state.md`, "Next").
+- Read-only in 062's report: the codes the five wear that the bank holds no stack of — the slots a set swap needs.
 
 ## planner/money
 - A key is not made by supply (a way whose key is not banked stays shut); `mayFor` opens a paid way to any

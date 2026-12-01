@@ -42,8 +42,10 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   the stage's number and not past it [`gathering.alchemy`] · Alex · 11-28 · 11-28 list, task 043
 - The workers' combat is not levelled for fights; it comes after the fighters' cap (stage 5) · Alex · 11-24, 11-28 ·
   d71, plan § 3
-- The fighters' food is the workers' first job: while the fighters' cooked food is under their 3 h burn, a worker's
-  food step goes before `gate` and `tool` · Alex · 11-29 · 11-29 list, tasks 048, 055
+- The workers' first job is the key skills — the stage's crafts and gathering numbers — not the fighters' pace ("we
+  lose time and the fleet does not develop"): no worker hunts or gathers for the fighters' food, the fighters rest
+  for what the kitchen lacks · Alex · 11-30 · tasks 060, 061
+- Fishing is Third's lane and Third's alone: no other worker fishes · the chat · 11-30 · tasks 060, 061
 - One hunter a drop: a listed piece's drop is hunted by the worker that gets it fastest; a slower one only once its
   own lanes stand at the stage's numbers · the chat · 11-29 · task 048
 - The cooking holder hunts nothing while its fishing is under the stage's: it cooks, fishes the fighters' raw, makes
@@ -70,6 +72,9 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - A fighter's wearables come only from the stage's list, made or bought; a piece is made when it pays for itself in
   hours on the work it serves [`pieces`] · the chat · 11-27 · tasks 036, 037
 - emerald_ring is off the stages' lists: none of the board's characters wears it · Alex · 11-29 · `stage.json`
+- ancient_jean is off stages 3 and 4: the wall at 46 opens without it, a third of the board's wolfrider intervals
+  wear the gold platelegs the fleet holds, and its magical cures cost a worker's hours in tasks coins; it comes back
+  when the fighters stand at the wolfrider and the lanes are at their numbers · Alex, the chat · 12-01 · `stage.json`
 - A wall is solved ahead: when a fighter's road ends below its gate for want of an XP source, the set that opens one is
   asked now, ahead of a speed-up of the pick; then the next wall · the chat · 11-30 · task 053
 - A wall's set is the one that saves the most hours to the gate after its own cost; an event drop's wait counts in
@@ -79,6 +84,15 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   11-29, 11-30 · tasks 049, 054, 055
 - A craft is trained only to the stage's level; no craft past 31 before the fighters pass 40 [`crafts`] · the chat ·
   11-27 · d89, plan § 6
+- The crafts are not on the fighters' road to 50: of the board's 26 fighters at 46–49, 18 fight in a level-30 weapon
+  (two of hunter2's stand at 50 in the Obsidian Battleaxe), in armour of level 25–35; only gearcrafting 35 (the
+  Dreadful Shield, the Jester Hat) is on it. No crafts' package: they rise in the background on the board's own
+  recipes — an event's drops for a training are taken by the workers, never by a fighter · Alex, the chat · 12-01 ·
+  tasks 064, 066
+- weaponcrafting stands at 31 in stages 3 and 4: every weapon recipe of level 25–30 takes a tasks crystal or cure,
+  obsidian or an event's drop, and 31 → 35 on the picker's best is about 1,519 hours of the workers' hunts; the
+  day's offering still pays its XP; raised to 35 (stage 3) and 40 (stage 4) once task 066 has landed · the chat · 12-01 ·
+  tasks 063, 064, `stage.json`
 - Weapons are made as the fighters need them: a fighter must not stick on weak monsters for want of one · Alex ·
   11-24 · d68
 - A worker's needs: the fighters' weapons and armour before the rest [`GEAR_FIRST`] · the chat · 11-26 · d81
@@ -100,8 +114,8 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   [`POTIONS`] · Alex · 11-26 · d81
 - The party's fight potions are kept: no fight alone takes one; the minor and plain health potions it may drink
   [`potions`] · the chat · 11-28 · task 045
-- The kitchen is on: the cook cooks the raw the bank holds; no gather or kill step for food alone [`KITCHEN`,
-  `FOOD_FISHING`] · Alex, the chat · 11-25, 11-27 · d74, d77, d81, d82
+- The kitchen is on: the cook cooks the raw the bank holds and the fishing lane brings; no gather or kill step for
+  food alone [`KITCHEN`] · Alex, the chat · 11-25, 11-27, 11-30 · d74, d77, d81, d82, task 061
 - The kitchen cooks ahead only the filling foods (beef, shrimp, cheese, wolf meat, trout), not chicken or gudgeon; a
   road names those two only when no other food can be had [`noCookAhead`] · Alex · 11-29 · 11-29 list, tasks 049, 052
 - The cook runs ahead while the bank's cooked food is under the fighters' burn of 3 h, the most healing raw first ·
@@ -110,6 +124,9 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   Alex · 11-29 · task 048
 - No food is held back for an achievement or an event: the fighters eat what the bank holds when eating beats
   resting · the chat · 11-25 · d74
+- Weak food is worth nothing to keep (cooked gudgeon 75 HP, chicken 80, fried eggs 120: a bagful is a third of a
+  bagful of trout). The cooked leftovers are eaten; the raw chicken and gudgeon no merchant buys are Alex's to mark
+  · Alex · 12-01 · the catalog (`npc_items.json`)
 
 ## Gold, the market and the bank
 - The planner spends gold, tasks coins and event currency by itself where that earns points sooner than work: a
@@ -138,11 +155,22 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   d45
 - Tasks coins are no limit, they are earned by tasks; they buy an objective's or a needed piece's material at the
   Tasks Trader · Alex, the chat · 11-21, 11-24 · d45, d69
-- The tidy runs under 40 free slots: gear under the lowest fighter's level less a margin is recycled, a piece needed
-  again is made again · the chat · 11-21, 11-28 · d39, d41, tasks 041, 052
-- Gear with a rare ingredient is kept for now · Alex · 11-21 · d43, 11-21 list
-- An expansion only under 10 free slots with nothing to tidy, at most 60,000 gold; none at 112,000 [`expansionCap`]
-  · Alex · 11-20, 11-28 · d39, d42, plan § 8
+- The tidy runs under 40 free slots. Gear of an old level (under the lowest fighter's less a margin) that nobody
+  wears, no recipe uses as a component and no stage lists goes, whatever it is made of: recycled, or sold where it
+  cannot be; a piece needed again is made again · Alex, the chat · 11-21, 11-28, 12-01 · d39, d41, tasks 041, 052,
+  062
+- A code Alex marks on the Bank tab leaves the bank — recycled or sold — whatever the tidy says [`letGo`] · Alex ·
+  12-01 · task 062
+- A marked code with no way out (nobody may recycle it, no merchant buys it) is deleted. Only under Alex's mark: the
+  planner deletes nothing by itself · Alex · 12-01 · task 063
+- What a mark is safe on: a material's own level says nothing; what counts is the highest recipe it reaches (the
+  crafts go to 50) and the offerings, whose 10–20 bracket is paid from the bank's low drops and level 10–20 craft
+  materials (about 10k combat XP a fighter a day). A training's material is never marked · the chat · 12-01 · the
+  catalog, the journal of 12-01
+- An expansion only under 10 free slots with nothing to tidy, at most the cap [`expansionCap`], the gold floor kept.
+  **One expansion at 112,000 is bought** (the clean-up of 062 frees about 12 slots, a set swap needs up to 18); the
+  next, 224,000, is not. The cap is Alex's to set (the page; 60,000 the code's default) · Alex · 11-20, 11-28,
+  12-01 · d39, d42, plan § 8, tasks 062, 063
 - A full bank blocks nobody: what has no slot stays in the bag · the chat · 11-21 · d41
 
 ## Tasks, offerings and events
@@ -166,8 +194,8 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - Raids are looked into last, after the plan's packages 1–8, read-only first · Alex · 11-28 · 11-28 list, plan § 8
 
 ## The page and play by hand
-- Nothing is done by hand on the page: the fleet is steered through the planning chat · Alex · 11-25 · d76, 11-25
-  list
+- Nothing is done by hand on the page: the fleet is steered through the planning chat; the one thing Alex sets by
+  hand is the bank's marks (what may be recycled or sold) · Alex · 11-25, 12-01 · d76, 11-25 list, task 062
 - The planner is the only writer of the queues; the hive, pins, helpers, 🔁, the queue editor and the Roadmap's
   suggestions are deleted for good · Alex · 11-18 · d3, d15
 - A planner defect is answered by a fix, or by `git revert` and a restart, never by handing a character back · Alex ·
