@@ -93,9 +93,9 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   recipes — an event's drops for a training are taken by the workers, never by a fighter · Alex, the chat · 12-01 ·
   tasks 064, 066
 - weaponcrafting is trained to 35 in stage 3 and 40 in stage 4 on the events' recipes (Gold Sword, Perfect Bow,
-  Elderwood Staff): every other weapon recipe of level 25–30 takes a tasks crystal or cure or obsidian. It goes back
-  to 31 if a training takes a listed piece's obsidian or eats its holder's lane · the chat · 12-01 · tasks 063,
-  064, 066, `stage.json`
+  Elderwood Staff): every other weapon recipe of level 25–30 takes a tasks crystal or cure or obsidian. It stays
+  though Second hunts the cyclops for the staff's eyes (about 35 h a level): the wall's shields are made, every
+  skill goes to the cap and this is the longest lane · the chat · 12-01, 12-02 · tasks 063, 064, 066, `stage.json`
 - Weapons are made as the fighters need them: a fighter must not stick on weak monsters for want of one · Alex ·
   11-24 · d68
 - A worker's needs: the fighters' weapons and armour before the rest [`GEAR_FIRST`] · the chat · 11-26 · d81
@@ -195,8 +195,12 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - The party plays (it waited from 11-28): the fighters and a worker as its third — Fourth, which stays a worker
   [`party.third`]. It is for the first kills (the lich, the priestess), the drops and the workers' combat, not for
   the fighters' levels: they cap alone about 12-04 · Alex · 12-02 · tasks 068, 070 (11-28 list, task 043)
-- The party's two Healing Aura Runes (50,000) are bought from income, beside the fleet's 50,000 of healing runes;
-  while one is wanted its gold is kept aside from the market's purse · Alex · 12-01, 12-02 · tasks 068, 070
+- A party's Healing Aura Rune (25,000) is bought only where the party cannot pass without it, from income, beside
+  the fleet's 50,000 of healing runes; while one is wanted its gold is kept aside from the market's purse. None is
+  needed for the lich or the priestess at 46 and 45; the raid needs one · Alex, the chat · 12-01, 12-02 · tasks
+  068, 070
+- A listed boss stays the party's after its first kill while it is every member's pick; an entry's keys are counted
+  across the members · the chat · 12-02 · task 070
 - When a party's kit is gathered, the healing aura rune comes before the crafters' backpacks · Alex · 11-28 · 11-28
   list
 - A boss a character wins alone at the floor is a source of its drops like any monster; the market stands beside it,

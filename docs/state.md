@@ -55,50 +55,55 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - The code: `CLAUDE.md` (the rules and the map) and its reference `docs/arch/README.md`.
 - `docs/archive/rework-2026-11-30.md`: the old notes, not kept — a decision's text and reasons by its number.
 
-## Now (2026-12-02, 08:45 UTC)
-- `origin/rework`: `92d0623` (069's report). The service runs `a522dd3` (066) since 12-01 14:52 UTC, run `ieda`:
-  **no restart is due.** **Written and not run: 070 (a worker as the party's third, its runes bought; rewritten
-  12-02), then 071 (the raid as the party's step). Alex's go, 12-02 08:56 UTC: 070, 071, 072 in this order; the
-  raid waits for the potion, not the toll; the potion's salmon may be bought.**
-- **The fleet at 08:44: First 46, Fifth 45, stage 4 in force since the night.** Both stand at the Goblin Wolfrider in
-  the wall's set (the Dreadful Shield and the Jester Hat on both; gearcrafting 36): 4.3–5.0k XP an hour of fights,
-  about 100k a day with the offerings — **the cap about 12-04** (`logs/digest/days.md`). Second 34, Third 31, Fourth
+## Now (2026-12-02, 10:20 UTC)
+- `origin/rework`: `0bc19e0` (070). The service still ran `a522dd3` (066, run `ieda`) at 10:08: **a restart is due
+  for 070 and Alex is told (10:20).** Written and not run: 071 (the raid as the party's step; amended on 070's
+  report). Alex's word of 12-02: 070, 071, 072 in this order; the raid waits for the potion, not the toll; the
+  potion's salmon may be bought.
+- **`stage.json` since 10:20 (the chat): stage 4 has `party.third` Fourth and lists `lich_please` and
+  `take_her_down`; stage 5 has the third too.** weaponcrafting stays 40 though Second hunts the cyclops for the
+  staff's eyes (about 35 h a level): every skill goes to the cap and this is the longest lane.
+- **070 as built**: a worker as the party's third; a rune is bought only where the party cannot pass without it —
+  **none today**: in what it holds the trio passes the lich at 100% and the priestess at 84–96% (the raid needs
+  one: 73% with none). An entry's keys are counted across the members; a listed boss stays the party's after its
+  first kill while it is every member's pick. On the 09:00 road: First 50 on 12-04 20:31, Fifth 12-05 05:08.
+- **The potions are overcounted**: a restore or splash potion one a proc, where the board's raid stacks say one a
+  fight — a priestess entry takes 73 Greater Health for 3 kills, its keys buy 3–4 wins (068: 8–12), the road's
+  party stops after 1.5 h. 071's D settles it from our first live party fights and counts it right.
+- The fleet at 10:08: First 46, Fifth 45 at the Goblin Wolfrider (the cap about 12-04); Second 34, Third 31, Fourth
   31. Crafts 32 / 36 / 37; fishing 31, mining 42, woodcutting 40, alchemy 45, cooking 42. Points 52.
-- **The bank: the expansion was bought on 12-01 (112,000): 170 slots, 32 free, gold 38.0k**; the next (224,000) is
-  over the cap. Fights bring 36k gold a day, the merchants' sales beside. Held: 35 priestess hideout keys (the
-  wolfriders drop them), 308 tomb keys, Health Splash ×672, Greater Health ×209, Health Boost ×232; no aura rune.
-- **069, the raid** (its report): the Enchanted Fairy, Tue Thu Sat Sun 21:00 UTC until its pool (1.2M) is empty —
-  8.5 h on 11-29, 1 h 50 min on 12-01. A fight's XP is the boss's formula on the party's damage: about 950 a member,
-  13.5 fights an hour. First, Fifth and Fourth win 94% / 96% with one / two aura runes. A window: 25 coins (the
-  cap), 3,000 gold; the queen's 3 points in about five. The way in: 5,000 gold a member an entry and again after a
-  lost fight (about 30,000 a window), or an Enchanted Potion (alchemy 40: a mushroom that grows only inside, a
-  salmon). The God of the Sun: 0% for ours, nobody attends.
-- **068, the party**: the same trio takes the lich and the priestess at 97% with two aura runes (50,000); the
-  priestess pays 12–14k XP an hour while the average is 40 or under, ×0.7 to 45; 3 hideout keys an entry of 8–12
-  wins. Rosenblood waits on a Cultist Cloak held (gearcrafting 40, 2 enchanted fabric: the raid's coins).
-- **What the party and the raid are for now (the chat, 12-02): not the fighters' levels** — they cap in two days
-  alone. The first kills (+2 the lich, +2 the priestess), the queen (+3), the coins (the cloak: Rosenblood, the
-  cultist alchemist, the level-40 armour) and the workers' combat, which no lane levels.
-- The crafts are off the fighters' road (12-01, 064; `docs/decisions.md`): they rise in the background (066).
-- Alex marks by hand since 12-01 (`config.letGo`); what a mark is safe on: `docs/decisions.md` (the bank).
-- `stage.json`: weaponcrafting 35 in stage 3 and 40 in stage 4 since 12-01 14:30; no ancient_jean in stages 3 and 4.
-- Levels, points, gold and the bank change by the hour: read them in `logs/digest/<today>.md` and `logs/status.json`.
+- The bank: 170 slots (the expansion of 12-01, 112,000), 39 free, gold 36.7k; the next (224,000) is over the cap.
+  Fights bring 36k gold a day. Held: 35 hideout keys, 308 tomb keys, Health Splash ×672, Greater Health ×209,
+  Health Boost ×232; no aura rune.
+- **069, the raid** (its report): the Enchanted Fairy, Tue Thu Sat Sun 21:00 UTC until its pool is empty (8.5 h on
+  11-29, 1 h 50 min on 12-01). About 950 XP a member a fight, 13.5 fights an hour; 25 coins a window, the queen's 3
+  points in about five. The way in: 5,000 gold a member an entry and again after a lost fight, or an Enchanted
+  Potion (alchemy 40: a mushroom that grows only inside, a salmon). The God of the Sun: 0% for ours.
+- **What the party and the raid are for (the chat, 12-02): not the fighters' levels** — they cap in days alone. The
+  first kills (+2, +2), the queen (+3), the coins (the Cultist Cloak: Rosenblood's door, the cultist alchemist,
+  level-40 armour) and the workers' combat, which no lane levels.
+- The crafts rise in the background (066); Alex marks the bank by hand (`config.letGo`): `docs/decisions.md`.
+- Levels, points, gold and the bank change by the hour: `logs/digest/<today>.md`, `logs/status.json`.
 
 ## Next
-- Alex runs 070 and restarts; `stage.json`'s stage 4 gets `party.third` Fourth, `lich_please` and `take_her_down`.
-  Then 071 and a restart. Then 072, written on 071's report: the Enchanted Potion — Third's one tolled trip for the
-  mushrooms, the salmon bought, the brew, a `use` as the way in. `party.raids` is listed when the potions are
-  banked: the aim is Sat 12-05 or Sun 12-06.
+- After the restart for 070: Fourth's step is dropped ("joins the party vs lich"), the three go to the Tomb — the
+  lich's first kill (+2), then the priestess's (+2); lich chunks while the average is 40 or under (First's 47, about
+  17:00 UTC), then priestess entries of 3 kills at 84%. That farm costs keys until 071's D (24 for 18 wins on the
+  road); the wolfriders bring them back: it is left to run.
+- The first `party` records answer 039's unread rules (the drops a member, where a fallen member wakes) and the
+  potions' count (the raw log's stacks).
+- Alex runs 071 and restarts. Then 072, written on 071's report: the Enchanted Potion — Third's one tolled trip for
+  the mushrooms, the salmon bought, the brew, a `use` as the way in. `party.raids` is listed when the potions are
+  banked: the aim is Sat 12-05 or Sun 12-06. The raid's aura rune is bought ahead by 071's rule (25,000).
 - **Stage 5 is owed** (stage 3 ended on 12-01): what the fighters do at the cap — the bosses and the raid with a
-  worker carried, the walk — and the workers' combat. Written with 070's and 071's reports.
-- To watch: weaponcrafting 32 (11k XP a day: it waits on the Portal's and the Camp's visits; 33 lizard skins and 3
-  horns banked); Second's 4.1 of 8.1 h on 12-02 at the skeletons for the other crafts' bones (the exchange sold
-  them at 10) — a training's hunt against its purchase; the gold while the runes are wanted.
-- 067's finds: no wisdom piece pays at the picks (`docs/parked.md`, gear); a training is priced 27–29% too dear.
-- The plan's § 6 gets 061's line; its § 8 packages 1 and 9 carry 068's and 069's lines.
+  worker carried, the walk — and the workers' combat. Written with 071's report.
+- To watch: weaponcrafting 32 (the Portal's and the Camp's visits; 33 lizard skins and 3 horns banked; the eyes on
+  the exchange); a training's hunt against its purchase (Second's skeletons on 12-02); the Greater Health stock.
 - Waiting by Alex's word: package 5 (the island, the layers, `use`) from about 45; teleport potions (045's A; the
   Enchanted Potion is 072's).
 - Left by the reports, no task written:
+  - 070: runes "bought where they pay" (two aura runes: the priestess at 96–100% and fewer potions); a pulled
+    member's why is the deciding fighter's;
   - the XP pick's fed price — the chunk price 15–40% under, the step's trip left out (051 A.3, 052 D, 055 C);
   - a banked axe above a fighter's level left out of the capped three-weapon solve (053's decision 4);
   - 063's half-bag threshold; the plan's text behind later words — § 3, § 6 and § 5 (059).
