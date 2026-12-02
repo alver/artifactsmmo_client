@@ -137,13 +137,15 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - The bank keeps 20,000 gold that no purchase, fare or expansion touches, and 5 tasks coins · the chat · 11-18, 11-28
   · d10, task 046
 - Nothing is bought for potions, food or their ingredients · Alex · 11-23 · d56, d83
+- The exception: the Enchanted Potion's salmon is bought on the exchange (about 2 gold each) — the potion is the
+  raid's way in · Alex · 12-02 · task 072
 - The exchange buys only a need's shortfall; nothing is sold there and no buy order is placed · Alex ("be careful with
   prices"), the chat · 11-27 · d83
 - An exchange purchase pays when its gold at the fleet's measured income (2,207 an hour on 12-01) plus the trip is
   no more than its own chain's hours — Alex's rule of 11-29, one rule for the merchants and the exchange; the ask at
   most 1.25 × the 7 days' median; with no chain of ours, at least 3 trades; no reference, no purchase. The purse
-  spends only what the bank holds above the floor and the next expansion under the cap (about 132,000 on 12-01) ·
-  the chat · 11-27, 12-01 · d83, d87, task 065
+  spends only what the bank holds above the floor and an expansion due under the cap (none is due since 12-01: the
+  next is over it) · the chat · 11-27, 12-01 · d83, d87, task 065
 - A wearable on sale the fleet cannot make is a candidate, where the mass of the board wears it · Alex · 11-27, 11-30
   · d87, 11-30 list
 - The market's purse is Alex's; he raised it on 11-30: 50,000 a day, 20,000 a purchase in `logs/status.json` (the
@@ -173,9 +175,8 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   materials (about 10k combat XP a fighter a day). A training's material is never marked · the chat · 12-01 · the
   catalog, the journal of 12-01
 - An expansion only under 10 free slots with nothing to tidy, at most the cap [`expansionCap`], the gold floor kept.
-  **One expansion at 112,000 is bought** (the clean-up of 062 frees about 12 slots, a set swap needs up to 18); the
-  next, 224,000, is not. The cap is Alex's to set (the page; 112,000 is the code's default since 065) · Alex · 11-20, 11-28,
-  12-01 · d39, d42, plan § 8, tasks 062, 063
+  The expansion at 112,000 was bought on 12-01 (170 slots); the next, 224,000, is not. The cap is Alex's to set (the
+  page; 112,000 is the code's default since 065) · Alex · 11-20, 11-28, 12-01 · d39, d42, plan § 8, tasks 062, 063
 - A full bank blocks nobody: what has no slot stays in the bag · the chat · 11-21 · d41
 
 ## Tasks, offerings and events
@@ -191,13 +192,23 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   chat · 11-29 · task 048
 
 ## The party and bosses
-- The party waits; the bosses' achievements are taken later, without XP · Alex · 11-28 · 11-28 list, task 043
+- The party plays (it waited from 11-28): the fighters and a worker as its third — Fourth, which stays a worker
+  [`party.third`]. It is for the first kills (the lich, the priestess), the drops and the workers' combat, not for
+  the fighters' levels: they cap alone about 12-04 · Alex · 12-02 · tasks 068, 070 (11-28 list, task 043)
+- The party's two Healing Aura Runes (50,000) are bought from income, beside the fleet's 50,000 of healing runes;
+  while one is wanted its gold is kept aside from the market's purse · Alex · 12-01, 12-02 · tasks 068, 070
 - When a party's kit is gathered, the healing aura rune comes before the crafters' backpacks · Alex · 11-28 · 11-28
   list
 - A boss a character wins alone at the floor is a source of its drops like any monster; the market stands beside it,
   the cheaper wins · Alex, the chat · 11-27 · d86
-- Raids are looked at now, read-only first (task 069): the board's fleets stand at the Pixie's raid at 43–46 in
-  level-30 gear. They were to come last, after the plan's packages 1–8 · Alex · 11-28, 12-01 · 11-28 list, plan § 8
+- The raid is attended (it was to come last, 11-28): the Enchanted Fairy, Tue, Thu, Sat and Sun at 21:00 UTC, every
+  window, by the party — for the queen's 3 points, the coins (the Cultist Cloak: Rosenblood's door, the cultist
+  alchemist, level-40 armour) and the third's combat [`party.raids`] · Alex · 12-01, 12-02 · tasks 069, 071
+- Not by the toll (5,000 gold a member an entry and again after a lost fight: about 30,000 a window): the raid
+  waits for the Enchanted Potion as the way in; Third pays the toll once for the mushrooms · Alex · 12-02 · task 072
+- The raids' schedule and pool are read by a standing public poll, no token · Alex · 12-02 · task 071
+- The God of the Sun is not attended: 0% for every trio of ours, and nobody else attends · the chat · 12-01 · task
+  069
 
 ## The page and play by hand
 - Nothing is done by hand on the page: the fleet is steered through the planning chat; the one thing Alex sets by
