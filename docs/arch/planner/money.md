@@ -16,7 +16,10 @@
   units, then the id).
 - The market buys only for a need: nothing for stock; it sells nothing and places no buy order.
 - Rule 1: never a potion, a food or their ingredient — a consumables parent's leaf, the leaf of an objective that makes
-  one, an item of type utility or consumable (task 032).
+  one, a leaf of the raid's way in (`offer:raid:`), an item of type utility or consumable (task 032).
+- Its one exception (Alex, 12-02): the salmon of the raid's way in (the Enchanted Potion; `decide.ts raidSalmon`), wanted
+  by that need alone, while nobody that is on fishes 40 — judged as a material with no chain of ours (`MarketNeed.bought`:
+  rule 2 has nothing to compare with, the reference from 3 trades at least); fished from then on.
 - Rule 2, it pays where gold is faster (Alex, 11-29): the purchase's gold at the fleet's measured income
   (`World.merchants.income`, below; none, or 0: `config.goldPerHour`) plus the trip (bank → the exchange → bank,
   `cost.ts stepSec`) is at most `MARKET_PAYS` 1 × the hours the plan's own chain takes for the same units.
@@ -167,10 +170,20 @@
   as in play: it is never left behind a paid transition (task 023).
 - Checks: scenarios `transition-key`, `transition-toll`, `transition-carried`, `transition-no-way-back`,
   `transition-refused` (`docs/arch/checks.md`).
-- A raid's way in is a tolled step's (the Beastmaster's transition to the Enchanted Forest: 5,000 gold a member an entry,
-  out free); a lost raid fight wakes the party at (0, 0) and each member pays again. `config.raidGold` (Priorities; 30,000)
-  is the most one window's entries may take, the bank's floor kept: short of an entry's gold there is no party that
+- An item's way in (task 072): a spot on restricted tiles that an item's `teleport` reaches (`reach.ts teleportsInto`: the
+  Enchanted Potion lands on (−5, 9), inside the Enchanted Forest) is reached by it where the stock pays the trip
+  (`reach.ts wayIn`: the bank's, the others' reservations off, and the bag's, less the party's next window, `RAID_WAYS`
+  6, for any trip but the raid's while a listed raid read is reached by it) — before the fare. Its toll is the item,
+  consumed as a key (`keys`, `via` "use:<code>"): the reset withdraws it, the runner `use`s it from anywhere and walks
+  on the restricted tiles; the way out is the free transition. No other teleport is used (the recall and the forest bank
+  potions land on standard tiles).
+- A raid's way in is the Enchanted Potion where the stock pays every member's entry, else a tolled step's (the
+  Beastmaster's transition to the Enchanted Forest: 5,000 gold a member an entry, out free); a lost raid fight wakes the
+  party at (0, 0) and each member goes in again. `config.raidGold` (Priorities; 0 by default: no entry by the fare unless
+  Alex opens it) is the most one window's fares may take, the bank's floor kept: short of an entry there is no party that
   window, or the step ends (`docs/arch/planner/party.md`, the raid).
+- The brewer's trip for the raid's way in (`docs/arch/planner/needs.md`) pays its fare ahead of the party's wanted runes:
+  a rune is bought only where the bank frees its gold and that trip's fare (`party.ts partyRune`, `wayFare`).
 
 ## In play
 - A `pl:` fight step and an event trip wear their planned set (`wear` on the gear and fight items,
@@ -204,7 +217,8 @@
 
 ## What is spent
 - Every unit spent is a `spend` record, from the echo (`src/lib/journal.ts spent`): `fare` and `key` (a transition's
-  `cost`, with the tile), `coins` and `gold` (an NPC purchase), `expansion`.
+  `cost`, with the tile), `coins` and `gold` (an NPC purchase), `expansion`, `way` (an item's teleport used as a way in,
+  with the tile it was used on).
 - `market` is written by the `ge-buy` item when the purchase succeeds, with its reference and the order's id.
 
 ## The sliver

@@ -50,7 +50,7 @@
   ranks by turns survived) and against its share of the boss's HP with no attack and no self-heal (a striker: its
   damage), a monster under a code of its own.
 - Of the 2^n parties the best verdict is kept: the highest p, then the fewest turns; of parties that never win, the
-  least of the boss's HP left.
+  least of the boss's HP left. A kit pass's parties (below) are kept by its rule instead.
 - A member given a level is `reach.ts chAt` that level and may wear the stage's craftable pieces of it
   (`gear.ts candidatesOf` with the crafts at the stage's numbers, no market; the stage in force with the members at
   their levels).
@@ -60,7 +60,9 @@
   pinned artifacts, the floor and the stage's pieces — so the forward model solves a party again only when one moves;
   the table is cleared at `reach.ts MEMO_CAP`.
 - `party.ts smallestParty`: of the members, the pairs, then the trios; of one size the admitted party with the highest
-  p, then the fewest turns.
+  p, then the fewest turns. With the step's priced plans (`"held"`, `"runes"`) of the admitted parties of both sizes the
+  fewest seconds a win of all its members (`PartyPlan.sec` × its size; a tie to the pair): a pair that passes only on a stack
+  of potions a win is no cheaper than a trio that needs none.
 - `party.ts lowestThird`: the lowest level of a third member, from its own to 50, at which the trio is admitted.
 - `party.ts partyCycle`: a party's seconds a win, the fight and the slowest member's healing (its food, else rest), over
   p.
@@ -72,14 +74,22 @@
 - `party.ts kitPass` places it on each of the 2^n parties' solo-solved sets: a member's rune, a utility slot to a
   potion, a potion off — one change at a time, kept when better (`party.ts kitBetter`), in passes until none is (four at
   most).
-- Better: at the floor first; of two at it, the fewer potions a win that nobody brews (the bank's stock only), then the
-  fewer seconds a win (`party.ts kitSec`); of two under it, the higher p. The best party is kept by the same rule.
-- `kitSec`: the fight, the slowest member's rest, a member's fall priced as a beaten fighter's way back, and the potions
-  the fleet brews at their chain, over p.
-- Only `scripts/party-kit.mts` asks for the whole kit; the party's step plans in what the members hold, else with the
-  runes alone (below).
-- `partyPlan(…, "runes")`: the merchants' runes alone placed by `kitPass` (rune moves only, no potion moves) on the sets of
-  the plan in what they hold (its tank and strikers), in passes until none is better.
+- Better (`kitBetter`): at the floor first; of two at it, the fewer seconds a win (`party.ts kitSec`); of two under it, the
+  higher p. The best party is kept by the same rule (`PartyPlan.sec`).
+- `kitSec`: the fight, the slowest member's rest, a member's fall priced as a beaten fighter's way back and the potions
+  at their price, over p; and (1 − p) ÷ p losses at their cost in play (`party.ts lossSec`): the slowest way back from
+  (0, 0), the next entry's keys (one a member, `cost.ts codeSec`) and the boss blocked for each member (`FIGHT_BLOCK_MS`
+  24 h, as the runner applies it).
+- shortcut: the block's whole day is priced as the party's time, the members' next work in it not credited (an upper
+  bound: on 12-02 a blocked priestess leaves the lich's party, about 85% of its XP an hour).
+- A potion's price (`party.ts potSec`): its units a won fight (a restore or a splash one a proc, a boost one a fight) at its
+  recipe's chain seconds (`xp.ts potionSec`), whoever made the stock; one nobody of ours brews, the dearest brewed one's.
+- So a potion is worn where the party is under the floor without it, or where it saves more seconds a win than it costs
+  (a Greater Health is 442 s, a splash 207 s, a boost 432 s against a priestess fight's 180 s).
+- Only `scripts/party-kit.mts` asks for the whole kit (`true`); the party's step plans in what the members hold
+  (`"held"`: the bank's potions and a potion off placed by `kitPass`), else with the merchants' runes too (`"runes"`, on
+  the held plan's sets), in passes until none is better. The step's passes rank their moves on `RAID_SEARCH_N` rolls of one
+  stream, the answer rolled `WIN_N` times.
 - For a party potions are allowed — the bank's are in its pools whatever `POTIONS` says; a fight alone gets no kit
   (`reach.ts fightOptions`).
 - `healing_aura`: every 2 of the bearer's own turns, the other members standing heal value% of their max HP; never the
@@ -108,8 +118,8 @@
 - `party.ts partyChoice(world, name)`, only with a stage's `achievements`: for a boss a listed achievement asks, the
   smallest party of the fighters that are on and the stage's third (`stage.ts thirdOf`), that meet its other gates, are
   not blocked for it (`kill:<boss>@<name>`), reach its tile (its transition's key: one a character each entry) and are
-  admitted in what they hold (`smallestParty(…, false)`: no piece to make) — none, the smallest admitted with the
-  merchants' runes (`smallestParty(…, "runes")`) — with `name` among them.
+  admitted in what they hold (`smallestParty(…, false, "held")`: no piece to make, the bank's potions priced) — none, the
+  smallest admitted with the merchants' runes (`smallestParty(…, "runes")`) — with `name` among them.
 - The third (`stage.json` `party.third`, `docs/arch/planner/stage.md`) is a worker that is on; here it is a member like
   any other (the verdict, the gate, the runner), its own pick is not asked, and the party's XP counts its level in the
   average; everywhere else it stays a worker (its role, its lanes, `stageOf`'s fighters, a fighter's road).
@@ -131,10 +141,13 @@
 - shortcut: a key none of the fleet holds leaves each member without a spot — no party and no why.
 - Its place in a fighter's order is rule `party` (`docs/arch/planner/order.md`).
 - Each member's share (`Step.party.members`), the deciding member's step's too (its toll once): its set's slots (`wear`),
-  the potions its set drinks over the kills
-  (`MARGIN` kept, a stack at most, of the stock its users share — they cap the kills), the pool's best food its loss
-  covers (half its bag at most, the stock at most) and its tile's toll.
-- Each member's rate in the why: "First 9763 (its pick 2775)", the third's "Fourth 10808 (the third)".
+  the potions its set drinks over the kills (`MARGIN` kept, a stack at most), the pool's best food its loss covers (half
+  its bag at most, the stock at most) and its tile's toll.
+- An entry's kills are capped by what the plan really drinks: each potion's stock (less a listed raid's kept) over what all
+  its wearers drink a win, `MARGIN` kept, and a stack a wearer (task 072; a sliver drinker no longer halves the stock).
+- Each member's rate in the why: "First 9763 (its pick 2775)", the third's "Fourth 10808 (the third)"; and its potions
+  (`party.ts potsWhy`): "potions a win: First 9.0 Health Splash Potion, Fifth 1.0 Health Boost Potion (2,295 s at their
+  chain)", or "no potion".
 - The step (`Step.party`: key, boss, leader — the plan's first member —, the average level, p, turns, the members)
   compiles to [reset into the set with the take, the `fight` item with `party` (key, leader, members, p, turns),
   deposit-all] (`compile.ts`).
@@ -197,6 +210,10 @@
   set (`consumables.ts potionSet`) and out of an owned character's own fight solve (`exec.ts fightSetFor`: a train
   loop's hunt, an offering's, a task's).
 - The party's solve puts the bank's back (`party.ts partyQty`, part of its memo key).
+- The raid's are kept from the bosses (`party.ts raidKept`): while a raid is listed and read, of each potion its plan wears
+  (`raidParty`, admitted) a window's worth — `RAID_STOCK` 60 fights × its units a fight, wearer by wearer — is out of a
+  boss's party stock (`party.ts stockOf`: its pool, its kit pass's potions, its take's share); with none listed a potion
+  is only priced.
 
 ## The raid
 - `stage.json`'s `party.raids` (`docs/arch/planner/stage.md`) lists the raids the party attends while the stage is in
@@ -215,34 +232,45 @@
   ranked on `RAID_SEARCH_N` 160 rolls of one stream, the answer rolled `WIN_N` times.
 - Better (`raidBetter`): at the floor first; of two at it, the more damage a second — p × a won fight's damage over a
   fight's seconds (the fight, the slowest member's rest, a fallen member's and a loss's way back in at `wayBackSec`: the
-  walk and the fare at `config.goldPerHour`); of two under it the higher p, then the more damage; a tie (0.5%) to the fewer
-  potions a fight.
+  walk and its fare at `config.goldPerHour`, or the Enchanted Potion's way, and the potions a fight at their price,
+  `potSec` one a fight); of two under it the higher p, then the more damage; a tie (0.5%) to the fewer potions a fight.
 - `partyCycle` for a raid is a fight's seconds (the fight, the slowest member's healing, the walk back in after a fall or a
   loss), not a win's.
 - `party.ts raidChoice(world, name)`, asked before any boss (`partyChoice`): for each listed raid read, the fighters that
   are on and the stage's third (three at most, two at least), `name` among them, none blocked for the boss
   (`kill:<boss>@<name>`) or the raid (`raid:<code>@<name>`); their plan in what they hold, else with the merchants' runes,
-  at the floor; each member on the raid's tile by its toll (`reach.ts nearestSpot` "raid"); every member's XP over 0.
+  at the floor (`party.ts raidParty`, one a World); each member on the raid's tile (`reach.ts nearestSpot` "raid"); every
+  member's XP over 0.
+- The way in: the item whose `teleport` lands on the raid's tiles (the Enchanted Potion, `reach.ts teleportsInto`) where
+  the stock — the bank's (`available`) and the members' bags — pays every member's entry; else the fare
+  (`nearestSpot(…, true)`).
+- By the potion each member's take holds its entry's potion and its ways back — the window's expected losses at p
+  (`round(fights × (1 − p))`), one at least, three at most, the stock shared round by round — and no gold; the toll is
+  the potion (`via` "use:enchanted_potion").
 - It plays while the instance is open and from the pull — `PULL_SEC` 10 minutes, the reset's bank moves and the slowest
-  member's walk before the opening — whatever the members' picks say and whether the queen's count is done or not.
+  member's way (by the potion: the `use` and the walk from (−5, 9)) before the opening — whatever the members' picks
+  say and whether the queen's count is done or not.
 - Its step: the window's fights at the cycle (to its end), capped by the potions as a boss's take; the why: the window
-  ("opens 21:00Z: on its tile ahead", or "open until …, N of M left"), p, the damage a won fight, the fights an hour, each
-  member's XP a fight. Rule `party`, ahead of everything a fighter does.
+  ("opens 21:00Z: on its tile ahead", or "open until …, N of M left"), p, the damage a won fight, the fights an hour, its
+  potions a fight with their seconds, each member's XP a fight. Rule `party`, ahead of everything a fighter does.
 - It waits (`waits`, the fighter's why "the raid (Pixie: …) waits: …") for a rune its plan wears that the fleet does not
   hold — at any time, so `partyWants` asks the raid first and the rune is bought ahead as the party's runes are — and, in
-  the window, for an entry's gold: the members' fares against the window's purse (`config.raidGold` less `Raid.spent`)
-  and the bank's gold after the floor and a due expansion.
+  the window, for an entry's gold where no potion pays it: the members' fares against the window's purse
+  (`config.raidGold`, 0 by default, less `Raid.spent`) and the bank's gold after the floor and a due expansion. With the
+  purse at 0: "the raid (Pixie: …) waits: 3 Enchanted Potion an entry, 0 held".
 - The pull (`state/planner.ts raidPull`, the five-minute tick): a listed raid open or due and no member on its step — the
   first of its fighters has its running step dropped (an `end` record `dropped`, "the raid's pull") and decides again; the
   raid's step pulls the others (`joinParty`).
 - The runner (`queue.ts runParty` with `party.raid`): the raid's tile; the fight item has no count; before the opening the
   party waits on the tile, a 567 in the window's first two minutes is a wait; after them a 567, the end passed or a read
   saying the instance ended ends the step for all, no block (a 567 reads the raid at once).
-- A raid's loss is an outcome: every member wakes at (0, 0) and walks in again — out of the raid's tiles with less than
-  its fare, it fetches the fare from the bank once the window's purse pays the whole party's way back in and the bank's
-  gold over its floor pays it, else the step ends for all, no block. Play not credibly above the floor (the brake's
+- A raid's loss is an outcome: every member wakes at (0, 0) and goes in again — a teleport in its bag is used at once
+  (`loopkit.ts moveTo`); with none, one from the bank; with none there and less than its fare, it fetches the fare from the
+  bank once the window's purse pays the whole party's way back in and the bank's gold over its floor pays it, else the
+  step ends for all, no block. Play not credibly above the floor (the brake's
   rule, `exec.ts braking`) ends it with the boss blocked.
-- Each arrival on the tile from outside is an entry (`raids.ts raidEntry`, its fare the window's); each fight a `party`
+- Each arrival on the tile from outside is an entry (`raids.ts raidEntry`: its fare the window's, or the item that took it
+  in, counted in the window's `ways`); each fight a `party`
   record with `raid` and `dmg` and the window's tally (`raidFight`).
 - The forward model has no raids (`road.ts`): the outlook plays none.
 

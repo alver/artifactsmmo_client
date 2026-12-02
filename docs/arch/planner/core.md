@@ -154,7 +154,7 @@ Every switch and default of the planner. `config.ts` is `src/plan/planner/config
 | `filler` | `config.ts` | `FILLER` (5 codes) | ranked after the real candidates of a tier; in no bundle |
 | `market` | `config.ts` | `{ day: 50000, piece: 20000 }` | the market's purse (`docs/arch/planner/money.md`) |
 | `expansionCap` | `config.ts` | `112000` | the most one bank expansion may cost (Priorities; `docs/arch/planner/bank.md`) |
-| `raidGold` | `config.ts` | `30000` | the most one raid window's entries may take (Priorities; `docs/arch/planner/money.md`) |
+| `raidGold` | `config.ts` | `0` | the most one raid window's fares may take (Priorities; 0: none by the fare, `docs/arch/planner/money.md`) |
 | `letGo` | `config.ts` | `[]` | codes Alex lets go (the Bank tab's 🗑): recycled, sold, or deleted with no way out |
 | `goldPerHour` | `config.ts` | `300` | gold's price in hours: a fare, a purchase |
 | `offeringsPerDay` | `config.ts` | `10` | the forward model's offerings a day, fleet-wide |

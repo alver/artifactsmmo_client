@@ -75,8 +75,9 @@
   workshop at its level, `xp.ts recycleReturn` units of the recipe's ingredients back.
 - The bank: item and gold deposits and withdrawals, 462 for a code with no stack and no free slot; `bank/buy_expansion`
   adds 20 slots for the character's gold, the next price doubled unless `ladder` gives it.
-- `equip`, `unequip`, `npc/buy`, `npc/sell`, `grandexchange/buy`; `use` heals with a food and opens a bag (its gold into
-  the pocket, gems not kept), any other consumable ends the scenario; `offering/accept` and `offering` from the
+- `equip`, `unequip`, `npc/buy`, `npc/sell`, `grandexchange/buy`; `use` heals with a food, opens a bag (its gold into
+  the pocket, gems not kept) and (task 072) takes a teleport to its map, the item consumed (a walk onto restricted tiles
+  stays refused); any other consumable ends the scenario; `offering/accept` and `offering` from the
   scenario's list; `task/new`, `task/complete`, `task/cancel` (monsters tasks; a cancel takes a tasks coin);
   `claim_item/{id}`.
 - `fight` alone: `simulate()` with a fixed random source (circular on purpose — it tests the runner, not the simulator)
@@ -316,3 +317,7 @@
   rewards read after the end, claimed once the party is over (8 coins, a bag of gold opened); the window's `raid` record.
 - `raid-purse` — the window's purse (20,000) cannot pay the way back in after a loss: the step ends for all, the why,
   no fare fetched, no block.
+- `raid-potion` — the raid's way in by the Enchanted Potion, the purse at 0: each member `use`s its entry's potion from
+  the bank and stands on (−4, 10) before the opening, no transition; a loss — each uses its spare at (0, 0), back on the
+  tile, the step goes on; a second loss with no spare and none banked: the step ends for all with the why, no block; six
+  `spend` records `way`.

@@ -15,6 +15,7 @@ import { cooldownLeft } from "../lib/util";
 import { devlog } from "../lib/devlog";
 import { journal } from "../lib/journal";
 import { FREE, route, travelSec } from "../plan/route";
+import { teleportsInto } from "../plan/planner/reach";
 import type { May, Place } from "../plan/route";
 import { GEAR_SLOTS, slotCode } from "../types/api";
 import type { BankDetails, BankItem, Character } from "../types/api";
@@ -99,8 +100,30 @@ export function mayFor(ch: Character): May {
   return may;
 }
 
+/** Task 072 (C): the item in its bag whose `teleport` lands in the restricted region `to` stands in, where the character stands
+ *  outside it — the way in it takes before the fare (reach.ts teleportsInto: the Enchanted Potion; no other teleport). */
+export function teleportFor(ch: Character, to: Place): { code: string; to: Place } | undefined {
+  const tile = catalog().maps.find((m) => m.x === to.x && m.y === to.y && m.layer === to.layer);
+  if (tile?.access?.type !== "restricted") return undefined;
+  const from = placeOf(ch);
+  if (catalog().maps.some((m) => m.x === from.x && m.y === from.y && m.layer === from.layer && m.access?.type === "restricted") && route(from, to, FREE)) return undefined;
+  return teleportsInto(to).find((t) => (ch.inventory ?? []).some((i) => i.code === t.code && i.quantity > 0));
+}
+
+/** Task 072 (C): the gold fare of the cheapest conditional transition onto the restricted region `to` stands in (the Beastmaster's
+ *  5,000 into the Enchanted Forest); 0 where none leads there. */
+export function fareInto(to: Place): number {
+  let best = 0;
+  for (const m of catalog().maps) {
+    const t = m.interactions?.transition, g = t?.conditions?.find((c) => c.operator === "cost" && c.code === "gold")?.value;
+    const lands = t && catalog().maps.find((x) => x.x === t.x && x.y === t.y && x.layer === t.layer);
+    if (g && lands?.access?.type === "restricted" && route(lands, to, FREE) && (!best || g < best)) best = g;
+  }
+  return best;
+}
+
 /**
- * One leg toward `to` (a `move` or a `transition`, and its cooldown); true once
+ * One leg toward `to` (a `move`, a `transition` or, task 072, the `use` of a teleport into restricted tiles, and its cooldown); true once
  * the character stands on `to` — at once, with no call, when it already does.
  * One leg per call, so a route is interruptible between legs like every other
  * action: the next tick routes again from wherever the character is.
@@ -109,6 +132,8 @@ export async function moveTo(name: string, to: Place): Promise<boolean> {
   const ch = characters.value[name];
   if (!ch) return false;
   if (isAt(ch, to)) return true;
+  const tp = teleportFor(ch, to);
+  if (tp) { await step(name, () => actions.use(name, tp.code)); return isAt(characters.value[name] ?? ch, to); }
   const from = placeOf(ch);
   const legs = route(from, to, mayFor(ch));
   if (!legs) throw new NoRouteError(`${at(to)} is not reachable from ${at(from)} — another layer, behind a transition it cannot pass now (no key, carried item or fare for the way there and back)`);
@@ -147,8 +172,9 @@ export function nearest(type: string, code: string | null, who: Character, ok?: 
   const consider = (m: GameMap) => {
     const c = m.interactions?.content;
     if (!c || c.type !== type || (code != null && c.code !== code) || (ok && !ok(m))) return;
-    const legs = route(from, m, may);
-    const t = legs ? travelSec(legs) : Infinity;
+    const legs = route(from, m, may), tp = legs ? undefined : teleportFor(who, m); // task 072 (C): or by a teleport in its bag
+    const tl = tp && route(tp.to, m, FREE);
+    const t = legs ? travelSec(legs) : tl ? 5 + travelSec(tl) : Infinity;
     if (t < bestT) {
       bestT = t;
       best = m;

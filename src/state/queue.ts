@@ -34,7 +34,8 @@ import { currentFighter } from "../sim/stats";
 import { CRAFT_TRAIN_SKILLS, bankDetails, bankItems, characters, isOwned, pendingRewards, pushLog, skillKey } from "./store";
 import { devlog } from "../lib/devlog";
 import { journal } from "../lib/journal";
-import { BankFullError, NoRouteError, bankQty, deposit, depositAll, isAt, isInventoryFull, missingText, moveTo, nearest, nearestBank, noSlotFor, sleep, step, walkTo } from "./loopkit";
+import { BankFullError, NoRouteError, bankQty, deposit, depositAll, fareInto, isAt, isInventoryFull, missingText, moveTo, nearest, nearestBank, noSlotFor, sleep, step, teleportFor, walkTo } from "./loopkit";
+import { teleportsInto } from "../plan/planner/reach";
 import { bankOff, blockFight, brakeWhy, braking, healOnce, craftableTimes, desiredForJob, fightBlocked, fightRound, fightSetFor, foodInHand, freeQty, freeSpace, gateP, gearSwapStep, goToMaster, invCount, invQty, minWinNow, provisionPotions, recoverFirst, runStep, stackCaps, otherCargo } from "./exec";
 import { categoryLevel, loadOfferings, offeringMayTake, offeringSlots, todayOfferings } from "./offerings";
 import { dropOrder, soldFrom } from "./market";
@@ -191,8 +192,9 @@ function takeOf(name: string, it: QueueItem): Record<string, number> | undefined
   // task 017: a gather item's take is its toll
   return (next?.kind === "fight" || next?.kind === "gather") && next.id.startsWith("pl:") ? next.take : undefined;
 }
-/** Task 017: a take's consumables (potions and food) — not a toll's gold, keys or carried item. */
-const eaten = (c: string): boolean => c !== "gold" && ["utility", "consumable"].includes(itemOf(c)?.type ?? "");
+/** Task 017: a take's consumables (potions and food) — not a toll's gold, keys or carried item; task 072 (C): nor a teleport,
+ *  the way in a toll takes as a key. */
+const eaten = (c: string): boolean => c !== "gold" && ["utility", "consumable"].includes(itemOf(c)?.type ?? "") && !itemOf(c)?.effects?.some((e) => e.code === "teleport");
 /** Task 014, settled point 5: a planned potion is all drunk, or the planned food all eaten. */
 function ranDry(ch: Character, take: Record<string, number>): boolean {
   return Object.keys(take).filter(eaten).some((c) => invQty(ch, c) + (["utility1", "utility2"] as const).reduce((t, g) => t + (slotCode(ch, g) === c ? slotQuantity(ch, g) : 0), 0) === 0);
@@ -1570,6 +1572,8 @@ const S = (name: string, item: string): FightTally => {
 const lostLine = (name: string, item: string): string => { const t = S(name, item); return `lost a fight (${t.losses} of ${t.fights}; ${brakeWhy(t)}) — back, recover, fight on`; };
 /** The gate's refusal as a why: the worn set's p against the floor. */
 const gateWhy = (ch: Character, m: Monster): string => `forecast ${Math.round(100 * gateP(ch, m))}% at the gate vs ${m.name}, below the floor ${Math.round(100 * minWinNow())}%`;
+/** Task 072 (C): how a member's way into the raid started — by its fare (0) or a teleport (−1); its entry counts it. */
+const entryFare = new Map<string, number>();
 /** Task 071 (E): a character on a restricted tile — inside a raid's tiles, which join only each other (its fare paid). */
 const restricted = (ch: Character): boolean => catalog().maps.some((t) => t.x === ch.x && t.y === ch.y && t.layer === ((ch as { layer?: string }).layer ?? "overworld") && t.access?.type === "restricted");
 /** Task 039c: a member's fight item of the party `key` (every member runs one). */
@@ -1614,13 +1618,27 @@ async function runParty(name: string, ch: Character, it: Extract<QueueItem, { ki
   }
   if (ch.hp < ch.max_hp) { await healOnce(name, ch, foodInHand(ch), ctx.note); return false; }
   if (invCount(ch) >= ch.inventory_max_items) return end(`${name}'s bag is full`, false);
-  // task 071 (E): out of the raid's tiles with less than the fare (a loss woke it at (0, 0)): the fare from the bank, once the
-  // window's purse (config.raidGold) and the bank's gold over its floor pay it; else the step ends for all, no block
-  const fare = raid ? it.take?.gold ?? 0 : 0;
-  if (raid && fare > 0 && !isAt(ch, tile) && ch.gold < fare && !restricted(ch)) {
-    // the party's way back in at once: every member outside without its fare
-    const spent = raidSpent(raid.code, raid.opens), cap = raid.gold ?? 30_000;
-    const outside = p.members.filter((n) => { const c = characters.value[n]; return !!c && !isAt(c, tile) && !restricted(c) && c.gold < fare; }).length;
+  // task 072 (C): out of the raid's tiles (its entry, or a loss woke it at (0, 0)): its way in — a teleport in its bag (moveTo uses
+  // it), else one from the bank
+  const out = !!raid && !isAt(ch, tile) && !restricted(ch), tp = out ? teleportFor(ch, tile) : undefined;
+  const banked = out && !tp ? teleportsInto(tile).find((t) => bankQty(t.code) > 0) : undefined;
+  if (banked) {
+    const bank = nearestBank(ch);
+    if (!bank) return end("no bank for the raid's way in", false);
+    if (!isAt(ch, bank)) { ctx.note(`→ bank (the raid's ${itemName(banked.code)})`); await moveTo(name, bank); return false; }
+    ctx.note(`withdraw the raid's ${itemName(banked.code)}`);
+    await runStep(name, ch, { kind: "withdraw", code: banked.code, quantity: 1, at: bank }, ctx);
+    return false;
+  }
+  if (out && !tp) entryFare.set(name, 0); // by the fare (below); by a teleport the entry pays none
+  else if (tp) entryFare.set(name, -1);
+  // task 071 (E): else with less than the fare: the fare from the bank, once the window's purse (config.raidGold) and the bank's
+  // gold over its floor pay it; else the step ends for all, no block (task 072: the take holds no gold where it holds the potions)
+  const fare = raid ? it.take?.gold || fareInto(tile) : 0;
+  if (raid && fare > 0 && out && !tp && ch.gold < fare) {
+    // the party's way back in at once: every member outside without its fare or a teleport in its bag
+    const spent = raidSpent(raid.code, raid.opens), cap = raid.gold ?? 0;
+    const outside = p.members.filter((n) => { const c = characters.value[n]; return !!c && !isAt(c, tile) && !restricted(c) && c.gold < fare && !teleportFor(c, tile); }).length;
     if (spent + fare * outside > cap) return end(`the raid's purse is spent: ${spent.toLocaleString("en-US")} of ${cap.toLocaleString("en-US")} gold in entries, ${(fare * outside).toLocaleString("en-US")} more to go back in`, false);
     if ((bankDetails.value?.gold ?? 0) - GOLD_FLOOR < fare - ch.gold) return end(`the bank cannot pay ${name}'s entry (${fare.toLocaleString("en-US")} gold over its floor)`, false);
     const bank = nearestBank(ch);
@@ -1631,7 +1649,7 @@ async function runParty(name: string, ch: Character, it: Extract<QueueItem, { ki
     return false;
   }
   if (!isAt(ch, tile)) { ctx.note(`→ ${m.name} (the ${raid ? "raid" : "party"})`); await moveTo(name, tile); return false; }
-  if (raid) raidEntry(raid.code, raid.opens, name, fare); // an entry's fare, once until it leaves the raid's tiles
+  if (raid) { const e = entryFare.get(name); raidEntry(raid.code, raid.opens, name, e === -1 ? 0 : fare, e === -1 ? teleportsInto(tile)[0]?.code : undefined); } // an entry, once until it leaves the raid's tiles
   const ready = (n: string): boolean => { const c = characters.value[n]; return !!c && isAt(c, tile) && c.hp >= c.max_hp && cooldownLeft(c, Date.now()) <= 0; };
   const waitFor = p.leader !== name ? p.leader : mates.find((n) => !ready(n));
   if (waitFor) {

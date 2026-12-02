@@ -25,14 +25,14 @@
 import { catalog, item, itemName, resource as resourceOf } from "../../catalog";
 import { atlas } from "../../catalog/atlas";
 import { CRAFT_SEC, autoRecyclable, recycleReturn } from "../xp";
-import { CHUNK_SEC, GEAR_CRAFT, TRAIN_HUNT } from "./config";
+import { CHUNK_SEC, GEAR_CRAFT, RAID_WAYS, TRAIN_HUNT } from "./config";
 import { bossWorld } from "./consumables";
-import { alchemyStaged, stageCraft, usedPotions } from "./stage";
+import { alchemyStaged, stageCraft, stageOf, usedPotions } from "./stage";
 import { actionSec, levelOf, stepSec } from "./cost";
 import { bundleOf, bundleScore } from "./bundle";
 import { gearPieces } from "./gear";
 import { isOn, met } from "./gates";
-import { admitted, nearestSpot, placeOf } from "./reach";
+import { admitted, nearestSpot, placeOf, staticTiles, teleportsInto } from "./reach";
 import { crafterOf, roleOf, rolesFor } from "./roles";
 import { available } from "./stock";
 import { billOf, fleetSec } from "./supply";
@@ -163,6 +163,31 @@ export function offeringParents(world: World, name: string): Parent[] {
   const demand = new Map<string, number>();
   for (const o of asks) demand.set(o.code, (demand.get(o.code) ?? 0) + o.quantity);
   return demand.size ? [{ key: "offer:alchemy", label: `the day's alchemy offerings (${asks.map((o) => `${o.quantity} ${itemName(o.code)} for ${o.name}`).join(", ")})`, points: 0, fit: 0, any: 0, hours: 0, demand: [...demand] }] : [];
+}
+
+/** Task 072 (B): the raid's way in — while a listed raid the service has read is reached by an item's teleport (reach.ts
+ *  teleportsInto: the Enchanted Potion), that item is the need of the highest alchemy that is on and meets its recipe (a tie by
+ *  name): the stock of two windows (RAID_WAYS each: an entry and a way back a member) and one for the gatherer's next trip, the
+ *  bank's and the bags' first (billOf). It opens under RAID_WAYS + 1 held and, its step in flight, stays open to the stock.
+ *  No points: the worker's rule `fed` takes it as the offerings' (its key `offer:raid:<code>`); the forward model has no raids. */
+export function raidWayParents(world: World, name: string): Parent[] {
+  const out: Parent[] = [];
+  for (const code of stageOf(world)?.party?.raids ?? []) {
+    const raid = world.raids?.[code], tile = staticTiles("raid", code)[0];
+    if (!raid || !tile) continue;
+    for (const tp of teleportsInto({ x: tile.x, y: tile.y, layer: tile.layer })) {
+      const r = item(tp.code)?.craft;
+      if (r?.skill !== "alchemy") continue;
+      const brewer = world.characters.filter((c) => isOn(c.name, world) && levelOf(c, "alchemy") >= r.level).sort((a, b) => levelOf(b, "alchemy") - levelOf(a, "alchemy") || (a.name < b.name ? -1 : 1))[0];
+      if (brewer?.name !== name) continue;
+      const key = `offer:raid:${code}`, stock = 2 * RAID_WAYS + 1;
+      const held = world.bank.reduce((t, b) => t + (b.code === tp.code ? b.quantity : 0), 0) + (world.bags?.[tp.code] ?? 0) + world.characters.reduce((t, c) => t + (c.inventory ?? []).reduce((u, x) => u + (x.code === tp.code ? x.quantity : 0), 0), 0);
+      if (!(held < RAID_WAYS + 1 || (world.current[name]?.parent === key && held < stock))) continue;
+      const open = raid.status === "active" && (raid.end ?? Infinity) > world.now, at = open ? raid.start ?? world.now : raid.next;
+      out.push({ key, label: `the raid's way in: ${itemName(tp.code)} for the ${code.replace(/_/g, " ")} — ${held} held of ${stock} (two windows of ${RAID_WAYS} and the gatherer's next trip), for the window ${open ? "open now" : `of ${new Date(at).toISOString().slice(5, 16).replace("T", " ")}Z`}`, points: 0, fit: 0, any: 0, hours: 0, demand: [[tp.code, stock]], made: true });
+    }
+  }
+  return out;
 }
 
 /** A.1: the training parents — a gear craft's next level where its holder (a worker that is on; task 039b, A.2: or a fighter,

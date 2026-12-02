@@ -41,7 +41,8 @@ await loadCatalog();
 await loadAtlas();
 
 const fx = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-02-0900.json", "utf8")) as { world: World }).world;
-const config = { ...DEFAULTS, ...fx.config, on: { ...DEFAULTS.on, ...fx.config.on } } as World["config"];
+// task 072 (C): the fare's purse as 071 built it (config.raidGold 30,000; its default is 0 since), no Enchanted Potion held
+const config = { ...DEFAULTS, ...fx.config, on: { ...DEFAULTS.on, ...fx.config.on }, raidGold: 30_000 } as World["config"];
 const NEXT = Date.parse("2026-12-03T21:00:00Z"), H = 3_600_000;
 const read = (o: Partial<Raid> = {}): Record<string, Raid> => ({ enchanted_fairy: { code: "enchanted_fairy", monster: "pixie", next: NEXT, hours: 12, status: "finished_success", ...o } });
 type O = { raids?: string[] | null; third?: string | null; read?: Record<string, Raid> | null; now?: number; bank?: Record<string, number>; gold?: number; achievements?: string[] };
@@ -140,8 +141,9 @@ const trio = (pc?.plan.members ?? []).map((x) => ({ fighter: applyGear(baseStats
   const openRead = (spent = 0): Record<string, Raid> => read({ status: "active", start: NEXT, end: NEXT + 12 * H, left: 900_000, total: 1_200_000, spent });
   const poor = rank("First", worldOf({ now: NEXT + H, read: openRead(), gold: 30_000 })).step;
   const spent = rank("First", worldOf({ now: NEXT + H, read: openRead(20_000) })).step;
-  const ok = !poor.party?.raid && /the raid \(Pixie: First, Fifth, Fourth\) waits: the raid's entry takes 15,000 gold; the bank frees 10,000/.test(poor.why)
-    && !spent.party?.raid && /waits: the raid's entry takes 15,000 gold; the window's purse has 10,000 of 30,000 left/.test(spent.why);
+  // task 072 (C): with no Enchanted Potion for the entries the wait names them first
+  const ok = !poor.party?.raid && /the raid \(Pixie: First, Fifth, Fourth\) waits: 3 Enchanted Potion an entry, 0 held; the raid's entry takes 15,000 gold; the bank frees 10,000/.test(poor.why)
+    && !spent.party?.raid && /waits: 3 Enchanted Potion an entry, 0 held; the raid's entry takes 15,000 gold; the window's purse has 10,000 of 30,000 left/.test(spent.why);
   cases.push(["8. E: the gold short of an entry in the window — the bank's, then the window's purse: no raid, the why says so", ok,
     `bank 30,000: ${said(poor)} — ${/the raid \(.*?(?=; (?!the)|$)/.exec(poor.why)?.[0] ?? poor.why.slice(0, 160)} · purse spent 20,000: ${said(spent)} — ${/the raid \(.*?(?=; (?!the)|$)/.exec(spent.why)?.[0] ?? spent.why.slice(0, 160)}`]);
 }

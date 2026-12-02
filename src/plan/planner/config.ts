@@ -106,7 +106,7 @@ export const DEFAULTS: PlannerConfig = {
   market: { day: MARKET_DAY_GOLD, piece: MARKET_PIECE_GOLD },
   // Task 071 (E): the most gold one raid window's entries may take (5,000 a member an entry, again after a lost fight), the
   // bank's floor kept (the Priorities card's row).
-  raidGold: 30_000,
+  raidGold: 0, // task 072 (C): no entry paid by the fare unless Alex opens the purse (Priorities)
 };
 
 /** Task 017, settled point 11: the tasks coins the bank keeps (a task's cancel fee needs one). Task 046 (C): 5 — a cancel a
@@ -143,6 +143,12 @@ export const GATHER_LOG = 1.05; // 30.6 s against the formula's 30–39 s
 /** Task 014, settled point 3: consumables are made for the next HORIZON chunks of a work, plus MARGIN (a fifth). */
 export const HORIZON = 2;
 export const MARGIN = 1.2;
+/** Task 025: a fight block's hours (state/planner.ts writes it; task 072, A: a party's loss is priced with it, party.ts). */
+export const FIGHT_BLOCK_MS = 24 * 3600_000;
+/** Task 072 (A): the fights of a raid's window whose potions are kept from the bosses' party pools (party.ts raidKept). */
+export const RAID_STOCK = 60;
+/** Task 072 (B, C): a raid window's ways in — an entry and one way back for each of three members (the Enchanted Potion). */
+export const RAID_WAYS = 6;
 /** Task 029, A.3 (Alex: the crafts first now): true — a training's src: kill is a fighter's work before its XP pick, whoever
  *  else is admitted and whether or not it gives the fighter XP (the workers are the crafters); false — such a kill follows
  *  task 027g's rule (a worker that is on and admitted hunts it). `config.trainHunt` overrides it for the roads and checks only.

@@ -21,4 +21,5 @@ paths:
   `scripts/check-effects.mts`.
 - A party of one is `simulate()`'s fight to the unit (`check-party` case 1).
 - The party's potions are taken by no fight alone (`soloQty`, `partyQty`).
+- A party's plan never takes the bank's potions as free: each at its chain (`party.ts potSec`), a loss at its cost.
 - Reference: `docs/arch/fight.md`, `docs/arch/planner/party.md`.

@@ -13,13 +13,13 @@ import { FREE, route, travelSec } from "../route";
 import type { May } from "../route";
 import { MIN_WIN, bestInSlot, bisPools, canEquip, fightSig, killSeconds, lossSeconds, ownedPools, winSeconds } from "../bis";
 import type { BisOptions, Food } from "../bis";
-import { killLog } from "./config";
+import { RAID_WAYS, killLog } from "./config";
 import { potionPriceOf, potionSec, wisdomOf } from "../xp";
 import { PINNED_ARTIFACTS, jobGear, ownedQtyOf } from "../jobgear";
 import { consPrice, fedPlan, potionCands, sentSec } from "./consumables";
 import { available, poolBank } from "./stock";
 import { roleOfCh } from "./roles";
-import { partyPotions } from "./stage";
+import { partyPotions, stageOf } from "./stage";
 import { GEAR_SLOTS, SLOTS_FOR_TYPE, slotCode } from "../../types/api";
 import type { BankItem, Character, GearSlot } from "../../types/api";
 import type { GameMap, Transition } from "../../types/catalog";
@@ -135,33 +135,78 @@ export function travel(from: Place, to: Place, may: May = FREE): number | undefi
 export interface Spot { place: Place; sec: number; until?: number; event?: string; toll?: Toll }
 const spotMemo = new Map<string, Spot | null>();
 /** The nearest tile carrying the content that `from` reaches: static, or a live event's — by a free route, or (task 017,
- *  `name` given) through the transitions that character's plan may open (mayOf), its toll on the spot. */
-export function nearestSpot(from: Place, type: string, code: string, world: World, name?: string): Spot | undefined {
+ *  `name` given) through the transitions that character's plan may open (mayOf), its toll on the spot. Task 072 (C): a tile
+ *  on restricted tiles that an item's `teleport` reaches (teleportsInto) is reached by it where the stock pays the trip
+ *  (wayIn) — its toll the item, consumed as a key (`via` "use:<code>"); `fare` true: by the fare alone. */
+export function nearestSpot(from: Place, type: string, code: string, world: World, name?: string, fare = false): Spot | undefined {
   const may = mayOf(world, name);
+  const ways = fare || !name ? [] : wayIn(world, name, type);
   // task 020: what it reads — the transitions open (may), where from, the content and its live event tiles — is its key
   const live = eventTiles(type, code, world);
-  const k = `${mayKeys.get(may) ?? "?"}|${pkey(from)}|${type}:${code}|${live.map((e) => `${pkey({ x: e.tile.x, y: e.tile.y, layer: e.tile.layer })}<${e.until}:${e.event}`).join(";")}`;
+  const k = `${mayKeys.get(may) ?? "?"}|${pkey(from)}|${type}:${code}|${live.map((e) => `${pkey({ x: e.tile.x, y: e.tile.y, layer: e.tile.layer })}<${e.until}:${e.event}`).join(";")}|${ways.join(",")}`;
   const hit = caching ? spotMemo.get(k) : undefined;
   if (hit !== undefined) return hit ?? undefined;
-  const r = spotOf(from, type, code, live, may);
+  const r = spotOf(from, type, code, live, may, ways);
   if (caching) remember(spotMemo, k, r ?? null);
   return r;
 }
-function spotOf(from: Place, type: string, code: string, live: Live[], may: May): Spot | undefined {
+function spotOf(from: Place, type: string, code: string, live: Live[], may: May, ways: string[] = []): Spot | undefined {
   let best: Spot | undefined;
   const consider = (t: GameMap, until?: number, event?: string): void => {
     if (t.access?.type === "blocked") return;
     const place = { x: t.x, y: t.y, layer: t.layer };
+    const tp = t.access?.type === "restricted" ? teleportsInto(place).find((x) => ways.includes(x.code)) : undefined;
+    if (tp) { // task 072 (C): the item's way — a `use` from anywhere, the walk on the restricted tiles; out by the free transition
+      const sec = USE_SEC + (travel(tp.to, place) ?? Infinity), out = bankSec(place);
+      if (Number.isFinite(sec + out) && (!best || sec < best.sec)) best = { place, sec, until, event, toll: { gold: 0, keys: { [tp.code]: 1 }, carried: {}, sec: sec + out, via: [`use:${tp.code}`] } };
+      return;
+    }
     const sec = travel(from, place, may);
     if (sec != null && (!best || sec < best.sec)) best = { place, sec, until, event };
   };
   for (const t of staticTiles(type, code)) consider(t);
   for (const e of live) consider(e.tile, e.until, e.event);
-  if (best && may !== FREE) {
+  if (best && !best.toll && may !== FREE) {
     const toll = tollThrough(best.place, may);
     if (toll?.via.length) best = { ...best, toll };
   }
   return best;
+}
+
+// ── task 072 (C): an item's teleport as the way into restricted tiles ────────
+
+/** Seconds a `use` takes (the fake's guess, 3 s; a walk's 5 s a map). */
+const USE_SEC = 3;
+const tpMemo = new WeakMap<GameMap[], { code: string; to: Place }[]>();
+/** The items whose `teleport` lands on a restricted tile (the Enchanted Potion: map 715, (−5, 9)), once a catalog; the recall
+ *  and the forest bank potions land on standard tiles and stay parked (045's A). */
+export function teleports(): { code: string; to: Place }[] {
+  const maps = catalog().maps;
+  let t = tpMemo.get(maps);
+  if (!t) {
+    t = [];
+    for (const it of catalog().items.values()) for (const e of it.effects ?? []) {
+      const m = e.code === "teleport" ? maps.find((x) => x.map_id === e.value) : undefined;
+      if (m?.access?.type === "restricted") t.push({ code: it.code, to: { x: m.x, y: m.y, layer: m.layer } });
+    }
+    tpMemo.set(maps, t);
+  }
+  return t;
+}
+/** The teleports that land in the restricted region `place` stands in (a walk joins the landing and the place). */
+export const teleportsInto = (place: Place): { code: string; to: Place }[] => teleports().filter((t) => travel(t.to, place) != null);
+/**
+ * Task 072 (C): the teleports this character's trip may take (wayIn) — those whose stock pays the trip: the bank's (the others'
+ * reservations off) and its bag's, less, for any trip but the raid's own, the party's next window (RAID_WAYS: an entry and a
+ * way back a member) while a listed raid read is reached by it. The raid's step takes its members' way apart (party.ts).
+ */
+function wayIn(world: World, name: string, type: string): string[] {
+  const ch = world.characters.find((c) => c.name === name);
+  return teleports().filter((t) => {
+    const held = available(t.code, world, name) + (ch?.inventory ?? []).reduce((s, x) => s + (x.code === t.code ? x.quantity : 0), 0);
+    const raid = type !== "raid" && (stageOf(world)?.party?.raids ?? []).some((r) => world.raids?.[r] && staticTiles("raid", r).some((x) => travel(t.to, { x: x.x, y: x.y, layer: x.layer }) != null));
+    return held - (raid ? RAID_WAYS : 0) >= 1;
+  }).map((t) => t.code);
 }
 
 /** The city bank: where "reachable from the city" is asked when nobody in particular stands anywhere. */
@@ -456,13 +501,14 @@ const backMemo = new Map<string, { sec: number; gold: number; keys: Record<strin
 export function wayBack(world: World, name: string, monster: string): { sec: number; gold: number; keys: Record<string, number> } | undefined {
   const may = mayOf(world, name);
   const raid = Object.values(world.raids ?? {}).find((r) => r.monster === monster)?.code; // task 071 (E): a raid boss's tile is its raid's
-  const k = `${mayKeys.get(may) ?? "?"}|${monster}|${raid ?? ""}|${eventTiles("monster", monster, world).map((e) => pkey({ x: e.tile.x, y: e.tile.y, layer: e.tile.layer })).join(";")}`;
+  const k = `${mayKeys.get(may) ?? "?"}|${monster}|${raid ?? ""}|${wayIn(world, name, raid ? "raid" : "monster").join(",")}|${eventTiles("monster", monster, world).map((e) => pkey({ x: e.tile.x, y: e.tile.y, layer: e.tile.layer })).join(";")}`;
   let b = caching ? backMemo.get(k) : undefined;
   if (b === undefined) {
     b = null;
     const spot = raid ? nearestSpot(WAKE, "raid", raid, world, name) : nearestSpot(WAKE, "monster", monster, world, name);
     const legs = spot && route(WAKE, spot.place, may);
-    if (spot && legs) {
+    if (spot?.toll?.via[0]?.startsWith("use:")) b = { sec: spot.sec, gold: 0, keys: { ...spot.toll.keys } }; // task 072 (C): the item's way
+    else if (spot && legs) {
       b = { sec: spot.sec, gold: 0, keys: {} };
       for (const l of legs) if (l.kind === "transition") for (const c of l.to.conditions ?? []) {
         if (c.operator === "cost" && c.code === "gold") b.gold += c.value;

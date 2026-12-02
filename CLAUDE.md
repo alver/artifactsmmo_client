@@ -28,7 +28,9 @@
   (`npm run build -- --outDir <temp>`), never into `dist/`.
 
 ## Working rules
-- Only this directory is changed; scratch goes to `D:\Temp`.
+- Only this directory is changed; scratch goes to `D:\Temp`, a scratch worktree too. Its link to the project's
+  `node_modules` is removed as a link (`cmd /c rmdir <link>`) before its tree is deleted — never a recursive delete
+  through a junction (task 071: the project's `node_modules` stood empty for three minutes under the live service).
 - The live service on port 5173 is Alex's: no start, stop or restart, no build into `dist/`; nothing you run writes
   under `logs/` or `.ammo/`. A report says whether its change needs a restart.
 - No request to the game unless the task allows it (its public documentation may be read). A smoke test is the

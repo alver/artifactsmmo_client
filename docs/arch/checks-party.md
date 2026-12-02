@@ -15,8 +15,9 @@ The checks of a boss fought by two or three of ours and of the raid (`docs/arch/
   pieces listed): the first kill (rule `party`) with each member's share, set and key, the same from another member;
   after it only while every member's pick; none at 45 or blocked; the forward model pulls the members.
 - `check-party-third` — `world-2026-12-02-0900.json`, Fourth the stage's third: the trio, Fourth a worker pulled on the
-  road; no third, no party; 2 keys: it waits; aura runes bought one by one, then worn; gold short: it waits, the
-  exchange's purchase wanted; `party` parsed.
+  road; no third, no party (without the party's restore and boost potions); 2 keys: it waits; without the splash and
+  boost potions, at a floor of 99.9% (below it the bank's potions carry the trio, task 072), the runes bought one by one,
+  then worn; gold short: it waits, the exchange's purchase wanted; `party` parsed.
 - `check-raid` — `world-2026-12-02-0900.json` with one Healing Aura Rune banked, stage 4 naming Fourth the third and
   listing the Enchanted Fairy, a read of it assumed: against the Pixie a member standing at turn 100 wins and the damage
   is the HP the boss lost, typed `boss` the same sets lose; a restore or splash potion one unit a raid fight, one a proc
@@ -25,3 +26,11 @@ The checks of a boss fought by two or three of ours and of the raid (`docs/arch/
   decision as without; at the pull the raid's step (First, Fifth, Fourth; its why; a potion a fight a slot; a fare a
   member), an hour before none, open its pool; the bank's gold or the window's purse short of an entry: no raid, the why;
   no third: no raid; without the rune: wanted outside the window, bought as soon as its gold is there.
+- `check-raid-way` — the same fixture, the two first kills done, stage 4 naming Fourth the third (and listing the Enchanted
+  Fairy, read, where a case says so): two aura runes and Greater Health ×18 — the priestess's step drinks no Greater
+  Health, its potions a win priced in the why, each take its potions over the kills, the kills the stack's cap; one aura
+  rune — its potions worn where the bare sets are under the floor; listed — the raid's window of potions kept from the
+  boss's pool; the brewer's need (Third): its first trip by the fare, the why, closed at 13, open at 8 in flight and by a
+  potion then, none unlisted; the salmon bought at 5 trades, refused at 2, wanted with the purse short, the mushroom never
+  bought, the brew; the fare ahead of a wanted rune; at the pull with 13 potions each take an entry's potion and its ways
+  back, no gold; none and the purse at 0: the raid waits and says so; the purse at 15,000: the fare.

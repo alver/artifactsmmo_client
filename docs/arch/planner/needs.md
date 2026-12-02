@@ -29,6 +29,19 @@
 - A material with no source of ours is priced by the market, else out with the market's answer; a kill's drop or an
   event's material an event's merchant sells is bought where that is as fast (`Bill.buys`), a purchase a copy of a
   piece inside the market's piece budget (`Parent.copies`, `supply.ts buysOf`) — `docs/arch/planner/money.md`.
+- The day's alchemy offerings (`train.ts offeringParents`, key `offer:alchemy`) are the alchemy holder's parent: their
+  potions, the bank's first, brewed into the bank; no points — a worker's rule `fed` takes it by its key.
+- The raid's way in (`train.ts raidWayParents`, key `offer:raid:<code>`), in the same shape: while a raid the stage lists
+  and the service has read is reached by an item's `teleport` (the Enchanted Potion), that item is the need of the highest
+  alchemy that is on and meets its recipe (a tie by name). Its stock: two windows (`RAID_WAYS` 6: an entry and a way back
+  a member) and one for the gatherer's next trip — 13, the bank's and the bags' first. It opens under 7 held and, its
+  step in flight (`Step.parent`), stays open to 13. The forward model has no raids, so no such need.
+- Its demand is made by its recipe, never hunted (`Parent.made`: the potion is a dryad's drop too): the brew (alchemy 40);
+  the mushroom gathered on (−4, 8) or (−5, 9) — the first trip by the Beastmaster's fare (a tolled step), the later ones by
+  a potion once more than a window is held (`docs/arch/planner/money.md`, an item's way in); the salmon fished once someone
+  that is on fishes 40, until then bought on the exchange (rule 1's one exception). Its leaves' why: "worker, the raid's way
+  in: … — N held of 13 (two windows of 6 and the gatherer's next trip), for the window of 12-03 21:00Z".
+- While it is open its recipe's inputs are no cook's (`consumables.ts parentMats`): the salmon is brewed, never cooked.
 
 ## The combat road and its wall
 - A combat level is priced by the character's own XP monster at that level (`cost.ts levelHoursEstimate`): the XP the

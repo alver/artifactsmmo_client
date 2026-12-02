@@ -183,7 +183,7 @@ export function priceOf(code: string, qty: number): string {
  * sources it; not an event's) is priced by the market (market.ts marketQuote) — else it is out with the market's answer;
  * false: the own chain alone (market.ts ownHours).
  */
-export function billOf(world: World, name: string, demand: [string, number][], vb = new Map<string, number>(), price = true, sec0: (w: Work, gates: Gate[], world: World) => number = fleetSec, market = true, buys: boolean | number = false): Bill {
+export function billOf(world: World, name: string, demand: [string, number][], vb = new Map<string, number>(), price = true, sec0: (w: Work, gates: Gate[], world: World) => number = fleetSec, market = true, buys: boolean | number = false, made = false): Bill {
   const bill: Bill = { leaves: new Map(), out: [], hours: 0, crafts: 0, gated: [], events: [], buys: [] };
   const laneTop = new Map<Lane, { code: string; level: number }>(); // settled point 8: per lane the highest craft level of the chain
   const evQty = new Map<string, number>(); // task 013: an event-only material's quantity, priced by its calendar at the end
@@ -225,7 +225,7 @@ export function billOf(world: World, name: string, demand: [string, number][], v
     vb.set(code, have - take);
     q -= take;
     if (q <= 1e-9) return;
-    const s = sourceFor(code);
+    const s = made && depth === 0 && item(code)?.craft ? "made" : sourceFor(code); // task 072 (B): a made parent's code by its recipe
     if (typeof s !== "string") {
       // task 013, settled point 7: an event-only material is a calendar, not a wall (its other gates still decide)
       const ev = evOn && s.gates.some((g) => g.kind === "event");
@@ -329,6 +329,7 @@ export interface Parent {
   noField?: boolean;      // task 027g (B.4), 061: a food need — its bill opens no src: leaf (no gather or kill for food alone)
   waits?: string[];       // task 048 (A.4): a piece whose bill is short of an event's drop — the events it waits for (its other leaves wait too)
   buys?: boolean;         // task 049: a piece or an objective — its materials may be bought from an event's merchant (supplyNeeds)
+  made?: boolean;         // task 072 (B): its demand's own codes made by their recipe, never hunted (the Enchanted Potion is a dryad's drop too)
   copies?: number;        // task 054: a piece's copies — one purchase each inside the market's piece budget (billOf's `buys`)
 }
 /** Task 054: what billOf's `buys` takes for a parent — false, or the purchases it may make (a piece's copies: a need each). */
@@ -410,7 +411,7 @@ export function supplyNeeds(world: World, name: string, parents: Parent[], inFli
   const vb = new Map<string, number>();
   const out = new Map<string, SupplyNeed>();
   for (const p of [...parents].sort((a, b) => Number(!!b.reserve) - Number(!!a.reserve) || b.fit - a.fit || b.any - a.any || (a.key < b.key ? -1 : 1))) {
-    const bill = billOf(world, name, p.demand, vb, false, fleetSec, true, buys && buysOf(p));
+    const bill = billOf(world, name, p.demand, vb, false, fleetSec, true, buys && buysOf(p), !!p.made);
     if (bill.buys.length) continue; // task 049 (`buys`: a decision's): it waits for the merchant — none of its leaves is opened
     for (const l of bill.leaves.values()) {
       if (p.noField && l.kind === "src") continue;

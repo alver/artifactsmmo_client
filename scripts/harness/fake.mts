@@ -21,7 +21,8 @@
 // window or with the pool empty, the pool shared, a fight won by a member standing at turn 100, the XP on the party's damage; at
 // the instance's end a pending row of coins and bags by the damage.
 // Not modelled: XP and levels (a level is what the scenario set), achievement
-// conditions of transitions (always unmet), task trade and exchange, give actions, `use` of anything but food.
+// conditions of transitions (always unmet), task trade and exchange, give actions, `use` of anything but food, a bag and (task
+// 072) a teleport.
 // Achievements are what the scenario wrote (`world.achievements`;
 // it moves progress by hand — nothing the fake does counts toward them).
 // The altar knows only what the scenario's `offerings` list holds (task 045: the day's skills its categories other than combat): no favor
@@ -592,6 +593,13 @@ const ACTIONS: Record<string, (d: Draft, body: never) => Done> = {
     if (it.type !== "consumable") throw new GameError(476, "This item is not a consumable.");
     if (!canEquip(d.ch, it)) throw new GameError(496, "Conditions not met."); // a food's level condition
     take(d.ch, body.code, body.quantity);
+    const to = eff(it, "teleport");
+    if (to) { // task 072 (C): a teleport — the character stands on that map, the item consumed (a walk onto restricted tiles stays refused)
+      const m = catalog().maps.find((x) => x.map_id === to);
+      if (!m) fatal(`use of ${body.code}: no map ${to}`);
+      Object.assign(d.ch, { x: m!.x, y: m!.y, layer: m!.layer, map_id: m!.map_id });
+      return { seconds: 3, reason: "use", data: { item: it } };
+    }
     if (it.subtype === "bag") { // gold into the inventory; gems to the account, which the fake does not keep
       d.ch.gold += eff(it, "gold") * body.quantity;
       return { seconds: 3, reason: "use", data: { item: it } };

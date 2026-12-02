@@ -112,6 +112,11 @@
 - `moveTo(name, place)` walks one leg a call and returns true once there, so a route is interruptible between legs;
   callers re-derive the target every tick and check a full bag before walking toward work, so a bank trip of several
   legs never turns back.
+- A teleport into restricted tiles (task 072, `loopkit.ts teleportFor`): a target on restricted tiles, the character outside
+  their region and an item in its bag whose `teleport` lands in it (`reach.ts teleportsInto`: the Enchanted Potion) — its
+  `use` (the bags' action) is `moveTo`'s leg before any route, the fare's way included; then the walk on the restricted
+  tiles. `nearest` counts that way (5 s and the walk). No other teleport is used. A toll's teleport rides `keep` as a key
+  does: it is no food (`queue.ts eaten`) and never "ran dry".
 - `walkTo` walks every leg (at most 12) for the one sequence that must not split: the coin fetch and the cancel.
 - `isAt` compares x, y and layer. No route: no candidate from `nearest` (`missingText` says "only on another layer")
   or a `NoRouteError` from `moveTo`.

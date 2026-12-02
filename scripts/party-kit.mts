@@ -18,7 +18,7 @@ import { loadAtlas } from "../src/catalog/atlas";
 import { DEFAULTS } from "../src/plan/planner/config";
 import { bankPlus } from "../src/plan/planner/forward";
 import { parseStages, stageOf } from "../src/plan/planner/stage";
-import { brews, partyPlan, partyCycle } from "../src/plan/planner/party";
+import { partyPlan, partyCycle, potSec } from "../src/plan/planner/party";
 import { partyRate } from "../src/sim/monte";
 import { applyGear, baseStats } from "../src/sim/stats";
 import type { PartyPlan } from "../src/plan/planner/party";
@@ -76,12 +76,11 @@ function rerate(w: World, boss: string, plan: PartyPlan): PartyPlan {
   const wake = r.p > 0 ? (1 - r.p) / r.p : Infinity;
   return { ...plan, p: r.p, admitted: r.p >= FLOOR, turns: r.turns, members, hpPerWin: members.reduce((t, x) => t + x.lost + wake * (x.maxHp - 1), 0), left: r.left };
 }
-/** What picks between two plans, as party.ts kitBetter: at the floor; then the fewer potions a win nobody brews; then the fewer
- *  seconds a win with the potions at their chain. */
-const potsOf = (w: World, p: PartyPlan, brewn: boolean): number => p.members.reduce((s, x) => s + Object.entries(x.use).reduce((t, [c, q]) => t + (brews(w, c) === brewn ? (brewn ? q * potionSec(c) : q) : 0), 0), 0);
-const costOf = (w: World, p: PartyPlan): number => (p.p > 0 ? partyCycle(w, p) + potsOf(w, p, true) / p.p : Infinity);
-const better = (w: World, a: PartyPlan | undefined, b: PartyPlan | undefined): boolean => !!a && (!b || (a.admitted !== b.admitted ? a.admitted : !a.admitted ? a.p > b.p
-  : Math.abs(potsOf(w, a, false) - potsOf(w, b, false)) > 0.05 ? potsOf(w, a, false) < potsOf(w, b, false) : costOf(w, a) < costOf(w, b)));
+/** What picks between two plans, as party.ts kitBetter: at the floor; then the fewer seconds a win with every potion at its price
+ *  (party.ts potSec: its chain, one nobody brews the dearest brewed one's). */
+const potsOf = (w: World, p: PartyPlan): number => p.members.reduce((s, x) => s + Object.entries(x.use).reduce((t, [c, q]) => t + q * potSec(w, c), 0), 0);
+const costOf = (w: World, p: PartyPlan): number => (p.p > 0 ? partyCycle(w, p) + potsOf(w, p) / p.p : Infinity);
+const better = (w: World, a: PartyPlan | undefined, b: PartyPlan | undefined): boolean => !!a && (!b || (a.admitted !== b.admitted ? a.admitted : !a.admitted ? a.p > b.p : costOf(w, a) < costOf(w, b)));
 
 /** One row: the plan, each member's XP an hour there and alone, the kit and what of it is missing. */
 function row(w: World, boss: string, plan: PartyPlan | undefined): { text: string; pays: boolean } {

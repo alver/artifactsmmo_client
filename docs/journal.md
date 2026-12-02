@@ -188,10 +188,10 @@ Keys: `who`, `skill` (`combat` for the character level), `lv` (the new level).
 
 ### `spend`: a unit spent (task 017; `src/lib/journal.ts spent`, from the action's echo)
 - `who`;
-- `what`, one of `fare` (a transition's gold), `key` (the item a transition consumed), `coins` (a purchase paid in tasks coins), `gold` (task 021: a purchase paid in gold — the merchant interrupt's Lost World Maps, a shop's buy), `expansion` (a bank expansion's gold);
-- `code` (`gold`, the key's code, `tasks_coin`) and `q` (the quantity: the purchase's total price);
+- `what`, one of `fare` (a transition's gold), `key` (the item a transition consumed), `coins` (a purchase paid in tasks coins), `gold` (task 021: a purchase paid in gold — the merchant interrupt's Lost World Maps, a shop's buy), `expansion` (a bank expansion's gold), `way` (task 072: an item's teleport used as the way into restricted tiles — the Enchanted Potion, `q` 1);
+- `code` (`gold`, the key's code, `tasks_coin`, the teleport's code) and `q` (the quantity: the purchase's total price);
 - `for`: the bucket the action belonged to — the step's `pl:<key>` or the interrupt's `pl:int:<cls>:<what>`;
-- `via`: a transition's tile (`<layer>:<x>,<y>`); `item`: what the coins or the gold bought.
+- `via`: a transition's tile, or where a teleport was used (`<layer>:<x>,<y>`); `item`: what the coins or the gold bought.
 - Task 032: `market` — a Grand Exchange purchase (`src/state/queue.ts` `ge-buy`, written when the purchase succeeds): `code`
   `gold`, `q` the gold paid, `item`, `units`, `price` (a unit), `ref` (the reference it was judged on), `order` (the order's id).
 ```json
@@ -286,7 +286,7 @@ from play: whether each member rolls the drops, what a member that falls in a wo
   `active`, `finished_success`, …; `null`: none), `start`, `end` (the real end once ended, else the scheduled), `left`,
   `total`, `next` (the next opening).
 - `what` `window`: after an instance of ours ended and its rewards were read — `code`, `start`, `fights`, `won`, `lost`,
-  `dmg` (the won fights' damage), `xp` (each member's), `potions` (the units drunk), `tolls` (the entries' gold), `coins`
+  `dmg` (the won fights' damage), `xp` (each member's), `potions` (the units drunk), `tolls` (the entries' gold), `ways` (task 072: the entries by an item, by code), `coins`
   and `bags` (the enchanted coins and small bags of gold in the pending rows; the claim interrupt takes them).
 ```json
 {"t":"2026-01-15T12:55:00.000Z","run":"rbtm","k":"raid","what":"window","code":"enchanted_fairy","start":"2026-01-15T12:20:00.000Z","fights":5,"won":4,"lost":1,"dmg":40000,"xp":{"Ann":3360,"Ben":3360,"Cy":3360},"potions":{"greater_health_potion":15},"tolls":30000,"coins":8,"bags":1}

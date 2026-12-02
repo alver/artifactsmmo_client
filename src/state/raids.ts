@@ -25,7 +25,7 @@ export interface RaidView extends Raid { name?: string; weekdays?: string[]; rew
 export const raids = signal<Record<string, RaidView>>({});
 
 /** One window of ours: its fights, the damage, each member's XP, the potions, the entries' fares, who stands inside now. */
-export interface RaidWindow { code: string; start: number; fights: number; won: number; lost: number; dmg: number; xp: Record<string, number>; potions: Record<string, number>; tolls: number; inside: string[]; reads?: number; done?: boolean }
+export interface RaidWindow { code: string; start: number; fights: number; won: number; lost: number; dmg: number; xp: Record<string, number>; potions: Record<string, number>; tolls: number; inside: string[]; reads?: number; done?: boolean; ways?: Record<string, number> }
 
 const MIN = 60_000, HOT_MS = 5 * MIN, AHEAD_MS = 30 * MIN, DAY_MS = 24 * 60 * MIN, IDLE_MS = 60 * MIN;
 const KEY = "ammo:v1:raids";
@@ -59,12 +59,14 @@ export function raidFight(code: string, start: number, f: { won: boolean; dmg: n
   add(w.potions, f.potions);
   save();
 }
-/** A member onto the raid's tile from outside: an entry, its fare the window's (once until raidOut). */
-export function raidEntry(code: string, start: number, name: string, fare: number): void {
+/** A member onto the raid's tile from outside: an entry, its fare the window's (once until raidOut); task 072 (C): or the item
+ *  whose teleport took it in (`way`: the Enchanted Potion), counted apart. */
+export function raidEntry(code: string, start: number, name: string, fare: number, way?: string): void {
   const w = windowOf(code, start);
   if (w.inside.includes(name)) return;
   w.inside.push(name);
-  w.tolls += fare;
+  if (way) add((w.ways ??= {}), { [way]: 1 });
+  else w.tolls += fare;
   save();
 }
 /** Members out of the raid's tiles (a loss wakes them at (0, 0)): their next way in is an entry again. */
@@ -162,6 +164,6 @@ async function rewardsRead(key: string): Promise<void> {
   }
   w.done = true;
   save();
-  journal("raid", { what: "window", code: w.code, start: iso(w.start), fights: w.fights, won: w.won, lost: w.lost, dmg: w.dmg, xp: w.xp, potions: w.potions, tolls: w.tolls, coins: count("enchanted_coin"), bags: count("small_bag_of_gold") });
+  journal("raid", { what: "window", code: w.code, start: iso(w.start), fights: w.fights, won: w.won, lost: w.lost, dmg: w.dmg, xp: w.xp, potions: w.potions, tolls: w.tolls, ...(w.ways ? { ways: w.ways } : {}), coins: count("enchanted_coin"), bags: count("small_bag_of_gold") });
   devlog(`raids: ${w.code}'s window of ${iso(w.start)} — ${w.won} of ${w.fights} fights won, ${w.dmg.toLocaleString("en-US")} damage, ${w.tolls.toLocaleString("en-US")} gold in tolls, ${count("enchanted_coin")} coins to claim`);
 }

@@ -27,7 +27,7 @@ import { cutNow, noCookAheadNow, potionsNow, sellNow, stageTick, stagesNow } fro
 import { raidSpent, raids, raidsOfWorld } from "./raids";
 import { aboveFloor, invCount, minWinNow, setFightBlocks, setMinWin } from "./exec";
 import { noSlotFor, setNoSlotHook } from "./loopkit";
-import { DEFAULTS } from "../plan/planner/config";
+import { DEFAULTS, FIGHT_BLOCK_MS } from "../plan/planner/config";
 import { EXPAND_BELOW, TIDY_BELOW, bankFates, expansionLine, expansionOk, freeSlots, tidyLeft, tidyVerdicts, usedSlots, type Fate } from "../plan/planner/bank";
 import { bankSec, minWinOf, placeOf, staticTiles } from "../plan/planner/reach";
 import { RUNE, runeOffer, runePays, runesHeld } from "../plan/planner/consumables";
@@ -92,7 +92,6 @@ effect(() => setMinWin(minWinOf({ config: configOf(planner.value.config) } as Wo
 /** Task 025, settled point 2: a fight block — the brake (play against the forecast) or a gate that refused — keyed
  *  `kill:<monster>@<name>`, for 24 h or until the set (its combat pieces) or the level changes (the core reads it: reach.ts
  *  braked; the executor: exec.ts fightBlocked). No strike: the old "not a safe win", three times running, is this rule now. */
-const FIGHT_BLOCK_MS = 24 * 3600_000;
 const brakedSteps = new Map<string, string>(); // name → the why of a block written while its step ran (its end record)
 if (IS_SERVER) setFightBlocks((name, monster, why, set, level) => {
   if (!isOwned(name)) return;
