@@ -139,7 +139,8 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   is a need": no raid plan passes without the tank's Greater Health. Their ingredients are hunted and gathered, not
   bought (the eggs: a worker's chickens, half an hour; Alex's rule of 11-23 stands) · the chat · 12-02 · task 073
 - The salmon is bought with a stock: 50 kept while the raid is listed and nobody of ours fishes 40, taken at the
-  first read of the exchange that shows a sell order · Alex · 12-02 · task 076
+  first read of the exchange that shows a sell order, beside the runes' reservation (the floor stays) · Alex, the
+  chat · 12-02 · tasks 076, 077
 - The raid's kit stays the stage's `potions` (Greater Health) until the first window has settled the count; the
   Enhanced Health and the Air Res (96% and 99.5% against 84% and 97%) are looked at after it · the chat · 12-02 ·
   task 073
@@ -230,8 +231,9 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   the fleet's 50,000 of healing runes; while one is wanted its gold is kept aside from the market's purse. One was
   bought on 12-02 once the bosses had drunk the Greater Health · Alex, the chat · 12-01, 12-02 · tasks 068, 070
 - The second aura rune is listed by the chat [`party.runes`]: with it the raid passes at 98% against 77% (each lost
-  raid fight is three Enchanted Potions and the way back); Alex is told and may strike it · the chat · 12-02 ·
-  tasks 072, 073
+  raid fight is three Enchanted Potions and the way back); Alex is told and may strike it. Listed at 1 from 12-02
+  17:25 UTC until 077's D is live: its 25,000 kept aside refused the salmon's 100 gold · the chat · 12-02 · tasks
+  072, 073, 076
 - The raid's plan is kept between decisions (a level up re-rolls it, nothing drops it but a better plan or a
   piece gone), and an Enchanted Potion of a way back is priced at its chain, so the plan leans to the higher p. A
   slot left empty on purpose (the threat) is not searched before the first window · the chat · 12-02 · task 075
