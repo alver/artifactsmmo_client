@@ -195,6 +195,8 @@ export interface MarketState {
   day: string; spent: number;
   buys: { t: string; who: string; code: string; units: number; price: number; ref?: number; order: string }[];
   wanted: { code: string; ask: number; units: number; gold: number; saves: number; for: string; why: string }[];
+  /** Task 076 (B): the salmon's stock wanted and why it is not bought now (state/planner.ts salmonCheck). */
+  stock?: string;
 }
 /** Task 032 (B.7): the day's gold spent, the purchases, the wanted list — the page's season strip and the status's `market`. */
 export const marketState = signal<MarketState>({ day: "", spent: 0, buys: [], wanted: [] });
@@ -214,6 +216,14 @@ export function noteOffers(name: string, offers: Offer[] | undefined): void {
   }
   publish();
 }
+let stock: string | undefined;
+/** Task 076 (B): the salmon's stock's wanted line (none: bought now, or held) — on the page, a raw line each time it changes. */
+export function stockWanted(line: string | undefined): void {
+  if (line === stock) return;
+  stock = line;
+  if (line) devlog(`market: ${line}`);
+  publish();
+}
 function publish(): void {
   const now = Date.now(), b = today(now);
   const wanted = new Map<string, MarketState["wanted"][number]>();
@@ -225,5 +235,6 @@ function publish(): void {
     day: spentDay, spent: b.reduce((s, x) => s + (Number(x.q) || 0), 0),
     buys: b.filter((x) => x.what === "market").map((x) => ({ t: String(x.t), who: String(x.who), code: String(x.item), units: Number(x.units), price: Number(x.price), ...(x.ref != null ? { ref: Number(x.ref) } : {}), order: String(x.order) })),
     wanted: [...wanted.values()],
+    ...(stock ? { stock } : {}),
   };
 }

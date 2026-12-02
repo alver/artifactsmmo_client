@@ -62,7 +62,7 @@ import { cancelOf, coinsInFlight, monstersTask, startVisit, taskText, visitSec }
 import { available, poolBank, setPoolOut } from "./stock";
 import { feedable, inStep, mayCraft, objectiveParents, recipeDemand, supplyNeeds } from "./supply";
 import { sourceFor, targetsOf } from "./targets";
-import { WORKER_CRAFT, craftTarget, offeringParents, raidKitParents, raidWayParents, trainLanes, trainParents, trainPick, trainPlan } from "./train";
+import { SALMON, WORKER_CRAFT, craftTarget, offeringParents, raidKitParents, raidWayParents, salmonStock, trainLanes, trainParents, trainPick, trainPlan } from "./train";
 import { stageCraft, stageOf, thirdOf } from "./stage";
 import { BACKPACK, PEARL, kitOf, lacking } from "./wears";
 import { marketOffers } from "./market";
@@ -310,11 +310,6 @@ function wearOf(w: Work, ch: Character, world: World): Record<string, string> | 
 /** Task 030: `gear` — a need of weapons and armour (a worker's tier (1a), GEAR_FIRST): a piece of gear work (a), a craft's training. */
 /** Task 038: `staged` — a piece on the stage's list, or a leaf of one (a worker's rule `fed`). */
 /** Task 044: `bag` — a bag's piece, or a leaf of one (gear.ts work (e)): no points behind it, a worker's beside the food. */
-/** Task 072 (B, Alex 12-02): the one exception to "nothing is bought for potions, food or their ingredients" — the salmon of the
- *  raid's way in (the Enchanted Potion), wanted by that need alone, while nobody that is on fishes it (its level): no chain of
- *  ours (market.ts: rule 2 has nothing to compare with, the reference from 3 trades at least). Fished from then on. */
-const raidSalmon = (world: World, code: string, via: string[]): boolean => code === "salmon" && via.length > 0 && via.every((k) => k.startsWith("offer:raid:"))
-  && !world.characters.some((c) => isOn(c.name, world) && levelOf(c, "fishing") >= (resourceOf("salmon_spot")?.level ?? 40));
 /** Task 045 (C.2): `offer` — a leaf of the day's alchemy offerings (train.ts offeringParents): no points, the holder's beside the food. */
 /** Task 054 (B): `gate` — a leaf of a craft's training whose level an asked piece waits on (a worker's rule `gate`). */
 export interface Candidate { target: Target; step: Step; fit: number; any: number; need?: boolean; out?: boolean; road?: boolean; train?: boolean; covered?: boolean; gear?: boolean; staged?: boolean; bag?: boolean; offer?: boolean; tool?: boolean; wall?: boolean; gate?: boolean }
@@ -589,7 +584,9 @@ export function rank(name: string, world: World, free = false): Ranking {
   // makes a potion or a food is their ingredient (rule 1)
   const consumable = (code: string): boolean => ["utility", "consumable"].includes(item(code)?.type ?? "");
   const consK = (k: string): boolean => k.startsWith("cons:") || k.startsWith("offer:raid:") || k.startsWith("offer:kit:") || targets.some((t) => t.key === k && (t.work.kind === "craft" || t.work.kind === "buy") && consumable(t.work.code));
-  if (world.market) for (const l of leaves) if (l.code !== "tasks_coin") mneeds.push({ key: l.key, code: l.code, units: Math.ceil((l.kind === "src" ? l.short / perOf(l.work) : l.short) - 1e-9), label: l.parent.label, fit: l.parent.fit, any: l.parent.any, via: l.via, ...(raidSalmon(world, l.code, l.via) ? { bought: true } : l.via.some(consK) ? { cons: true } : {}) });
+  // task 076 (B): the salmon of the raid's way in is the stock's to buy (market.ts stockBuy, the five-minute tick), never a step's
+  const stocked = !!salmonStock(world);
+  if (world.market) for (const l of leaves) if (l.code !== "tasks_coin" && !(stocked && l.code === SALMON)) mneeds.push({ key: l.key, code: l.code, units: Math.ceil((l.kind === "src" ? l.short / perOf(l.work) : l.short) - 1e-9), label: l.parent.label, fit: l.parent.fit, any: l.parent.any, via: l.via, ...(l.via.some(consK) ? { cons: true } : {}) });
   const offers = world.market ? marketOffers(world, name, mneeds) : [];
   /** Task 027g (A.1): the monsters the other fighters' XP picks fight now — each with a road need's src: kill monster in its
    *  bonus (by its own source), as its own decision has it — what comes along with a pick (its drops) stays a fighter's. */

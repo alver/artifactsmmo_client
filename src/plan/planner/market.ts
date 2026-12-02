@@ -32,6 +32,7 @@ import { CITY, admitted, nearestSpot, placeOf } from "./reach";
 import { roleOf } from "./roles";
 import { available } from "./stock";
 import { billOf, fleetSec } from "./supply";
+import { SALMON, salmonStock } from "./train";
 import type { Character } from "../../types/api";
 import type { Gate, MarketOrder, MarketRef, Place, Work, World } from "./types";
 
@@ -164,4 +165,23 @@ export function marketOffers(world: World, name: string, needs: MarketNeed[]): O
     out.push({ ...base, ...j, rule: 0, why: `${at(units)} (reference ${refText(ref)}): ${hours(j)}` });
   }
   return out;
+}
+
+/** Task 076 (B): the salmon's stock (train.ts salmonStock) bought — by the nearest of `names` (the runtime's: in no party) that
+ *  is on and a worker, under the rules above as a need with no chain of ours (`bought`: rule 2 passes, the reference from 3
+ *  trades at least; a smaller order taken whole, the rest still wanted) — else the wanted line that says why not. Undefined: no
+ *  stock, or it is held. */
+export function stockBuy(world: World, names: string[], open = false): { held: number; want: number; who?: string; offer?: Offer; line?: string } | undefined {
+  const s = salmonStock(world, open);
+  if (!s?.want) return s;
+  const who = world.characters.filter((c) => names.includes(c.name) && isOn(c.name, world) && roleOf(c.name, world) === "worker")
+    .map((c) => ({ c, sec: nearestSpot(placeOf(c), GE, GE, world)?.sec ?? Infinity })).filter((x) => Number.isFinite(x.sec))
+    .sort((a, b) => a.sec - b.sec || (a.c.name < b.c.name ? -1 : 1))[0]?.c; // the walk to the exchange from where it stands
+  const wanted = (why: string) => ({ ...s, line: `${itemName(SALMON)} ×${s.want} wanted: ${why}` });
+  if (!who) return wanted("no worker that is on is free");
+  if (!world.market) return wanted("the exchange not read yet");
+  if (!((world.config.market?.day ?? MARKET_DAY_GOLD) > 0)) return wanted("the market is off (its day at 0)");
+  const o = marketOffers(world, who.name, [{ key: "stock:salmon", code: SALMON, units: s.want, label: `the salmon's stock for the raid's way in (${s.held} held)`, fit: 0, any: 0, bought: true }])[0];
+  // the refusing why without its head "Salmon ×N at A[ wanted (…)]: " — the line names the units already
+  return o?.rule === 0 ? { ...s, who: who.name, offer: o } : wanted(o ? o.why.replace(/^.+? ×\d+ at [\d,]+(?: wanted \([^)]*\))?: /, `the ask ${g(o.ask)} — `) : "no sell order stands");
 }

@@ -33,9 +33,14 @@ The checks of a boss fought by two or three of ours and of the raid (`docs/arch/
   over the kills, the kills a chunk within the stack's cap; one aura rune — the priestess's plan wears its potions where the
   bare sets are under the floor; listed — the raid's window of potions kept from the
   boss's pool; the brewer's need (Third): its first trip by the fare, the why, closed at 13, open at 8 in flight and by a
-  potion then, none unlisted; the salmon bought at 5 trades, refused at 2, wanted with the purse short, the mushroom never
-  bought, the brew; the fare ahead of a wanted rune; at the pull with 13 potions each take an entry's potion and its ways
+  potion then, none unlisted; the salmon no step's purchase (the stock's), the mushroom never bought, the brew; the fare
+  ahead of a wanted rune; at the pull with 13 potions each take an entry's potion and its ways
   back, no gold; none and the purse at 0: the raid waits and says so; the purse at 15,000: the fare.
+- `check-salmon-stock` — the same fixture, the Enchanted Fairy listed and read (Third fishing 31, no salmon banked), the
+  salmon's reference 5 trades at 2: an order of 100 — 50 bought by the nearest worker in no party (Fourth, by the mine's way
+  up; with Fourth in a party, Second); an order of 30 — 30 bought, then 20 still wanted, "Salmon ×20 wanted: no sell order
+  stands"; 30 held — nothing, 20 — 30 wanted; the fishing holder at 40 or no raid listed — no stock; an ask of 3 or 2
+  trades — the wanted line says which; no step buys it, no merchant sells it, the brew from 7 banked.
 - `check-raid-kit` — the same fixture (the first kills done, Fourth the third, the Enchanted Fairy listed and read where a
   case says so): Greater Health ×8 — the kit's need opens for the workers, the brewer Third's ("×52 … 8 held of 60"), the
   eggs the fastest worker's hunt (not the cooking holder), eggs banked the brew with the bank's glowstem, no fighter's;

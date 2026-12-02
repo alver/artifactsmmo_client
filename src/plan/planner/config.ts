@@ -149,6 +149,8 @@ export const FIGHT_BLOCK_MS = 24 * 3600_000;
 export const RAID_STOCK = 60;
 /** Task 072 (B, C): a raid window's ways in — an entry and one way back for each of three members (the Enchanted Potion). */
 export const RAID_WAYS = 6;
+/** Task 076 (A, Alex 12-02): the salmon the bank keeps for the raid's way in while nobody fishes it (train.ts salmonStock). */
+export const SALMON_STOCK = 50;
 /** Task 029, A.3 (Alex: the crafts first now): true — a training's src: kill is a fighter's work before its XP pick, whoever
  *  else is admitted and whether or not it gives the fighter XP (the workers are the crafters); false — such a kill follows
  *  task 027g's rule (a worker that is on and admitted hunts it). `config.trainHunt` overrides it for the roads and checks only.

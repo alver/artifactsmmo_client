@@ -21,7 +21,7 @@ import { achievements, achievementsError, bankDetails, bankItems, characterList,
 import { FLEET_SUPPLIES, OUTAGE_NOTE, dropItem, haltQueue, insertItem, offeringSkips, offeringsBanked, queues, resetQueue, runQueue } from "./queue";
 import { categoryLevel, offeringSlots, todayOfferings } from "./offerings";
 import { liveEvents } from "./events";
-import { marketOf, marketState, noteOffers, spentToday } from "./market";
+import { marketOf, marketState, noteOffers, spentToday, stockWanted, wantRefs } from "./market";
 import { incomeOf } from "./income";
 import { cutNow, noCookAheadNow, potionsNow, sellNow, stageTick, stagesNow } from "./stage";
 import { raidSpent, raids, raidsOfWorld } from "./raids";
@@ -33,6 +33,8 @@ import { bankSec, minWinOf, placeOf, staticTiles } from "../plan/planner/reach";
 import { RUNE, runeOffer, runePays, runesHeld } from "../plan/planner/consumables";
 import { partyRune, partyWants, raidChoice, raidKeep } from "../plan/planner/party";
 import { roleOf } from "../plan/planner/roles";
+import { stockBuy } from "../plan/planner/market";
+import { SALMON } from "../plan/planner/train";
 import { PEARL, pearlBuy } from "../plan/planner/wears";
 import { achievement as achievementOf, item as itemOf, itemName } from "../catalog";
 import { callSec, costKey, levelHoursEstimate, levelOf, perOf, sample, unitSec } from "../plan/planner/cost";
@@ -756,6 +758,7 @@ function heartbeat(): void {
   bankCheck();
   runeCheck();
   partyRuneCheck();
+  salmonCheck();
   raidKeepCheck();
   raidPull();
   claimRewards(); // task 071 (F): a pending row read while its claimers were in a party (a raid's rewards) is claimed after it
@@ -847,6 +850,27 @@ function partyRuneCheck(): void {
     { kind: "buy", code: r.code, quantity: 1, npc: r.npc, ...(tile ? { x: tile.x, y: tile.y, layer: tile.layer } : {}) },
     { kind: "deposit-all" },
   ], `party-rune${world.bank.reduce((t, b) => t + (b.code === r.code ? b.quantity : 0), 0)}`);
+}
+
+/** Task 076 (B): the salmon's stock (market.ts stockBuy) bought at the first read of the exchange that shows an order the rules
+ *  admit: on the five-minute tick, the merchant interrupt of the nearest worker that is on and in no party [deposit-all, the
+ *  purchase at the exchange, deposit-all], one at a time; else the wanted line that says why (state/market.ts stockWanted). Its
+ *  reference is read ahead while the stock is wanted (at most once an hour). Wanted once under half, it stays so until whole. */
+let stockOpen = false;
+function salmonCheck(): void {
+  if (owned().some((n) => queues.value[n]?.items.some((it) => it.id.startsWith("pl:int:merchant:salmon")))) return;
+  const s = stockBuy(worldOf(Date.now()), owned().filter((n) => !inParty(n)), stockOpen);
+  stockOpen = !!s?.want;
+  if (stockOpen) wantRefs([SALMON]);
+  stockWanted(s?.line);
+  const o = s?.offer;
+  if (!s?.who || !o) return;
+  plog(s.who, `buys for the salmon's stock — ${o.why}`);
+  interrupt(s.who, "merchant", [
+    { kind: "deposit-all" },
+    { kind: "ge-buy", code: SALMON, quantity: o.units, order: o.order.id, price: o.ask, ...(o.ref ? { ref: o.ref.price } : {}) },
+    { kind: "deposit-all" },
+  ], `salmon${s.held}`);
 }
 
 /** Task 044 (B.1): a perfect pearl bought as a trade for an item is (a step's `mat:` trade: the tasks trader's crystals) — the

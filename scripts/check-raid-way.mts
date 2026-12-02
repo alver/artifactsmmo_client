@@ -13,9 +13,8 @@
 //   4. B: the raid listed, no potion — Third's need opens (the brewer: alchemy 45): its first trip by the Beastmaster's fare, the
 //      why names the raid, the stock held and the window; closes at 13, stays open at 8 while its step is in flight; none listed:
 //      no need; 8 held: the gatherer's trip goes by a potion;
-//   5. B: the salmon bought on the exchange (the exception: no source of ours below fishing 40) — with a reference of 5 trades at 2,
-//      bought; of 2 trades, refused by the rules; the purse short, wanted; the mushroom never bought; mushrooms and salmon banked:
-//      the brew;
+//   5. B: the salmon is no step's purchase (task 076: the stock's, check-salmon-stock) — the brewer's decision with an order
+//      and a reference of 5 trades at 2 buys none; the mushroom never bought; mushrooms and salmon banked: the brew;
 //   6. B: the trip's fare paid ahead of a wanted rune: the gold frees one rune but not the rune and the fare — none bought while the
 //      need's trip is by the fare, the rune once the stock is held;
 //   7. C: at the pull with 13 potions banked — each member's take an entry's potion and its ways back (1 to 3, the stock shared),
@@ -111,13 +110,12 @@ const FED = { cooked_bass: 3000, healing_aura_rune: 2 };
 // ── 5. the salmon and the brew ──
 {
   const at = (ref: MarketRef, o: O = {}): { s: Step; o: string } => { const r = rank("Third", worldOf({ raid: true, market: market(ref), bank: FED, ...o })); const x = r.market?.find((y) => y.code === "salmon"); return { s: r.step, o: x ? `rule ${x.rule}: ${x.why}` : "no offer" }; };
-  const good = at(trades(2, 5)), thin = at(trades(2, 2)), poor = at(trades(2, 5), { gold: 20_000 });
+  const good = at(trades(2, 5));
   const mush = rank("Third", worldOf({ raid: true, market: market(trades(2, 5)), bank: FED })).market?.find((y) => y.code === "enchanted_mushroom");
   const brew = rank("Third", worldOf({ raid: true, bank: { ...FED, enchanted_mushroom: 7, salmon: 7 } })).step;
-  const ok = good.s.target === "buy:salmon" && /rule 0/.test(good.o) && /the raid's way in/.test(good.s.why) && thin.s.target !== "buy:salmon" && /rule 3: .*2 trades in 7 days/.test(thin.o)
-    && poor.s.target !== "buy:salmon" && /rule 4: .*wanted/.test(poor.o) && (!mush || mush.rule === 1) && brew.target === "mat:enchanted_potion" && brew.work.kind === "craft";
-  cases.push(["5. B: the salmon — bought at a reference of 5 trades, refused at 2, wanted with the purse short; the mushroom never bought; both banked: the brew", ok,
-    `5 trades: ${said(good.s)} (${good.o}) · 2 trades: ${said(thin.s)} (${thin.o}) · purse: ${said(poor.s)} (${poor.o}) · the mushroom: ${mush ? `rule ${mush.rule}: ${mush.why}` : "no offer"} · banked: ${said(brew)} — ${brew.why.slice(0, 160)}`]);
+  const ok = good.s.target !== "buy:salmon" && good.o === "no offer" && (!mush || mush.rule === 1) && brew.target === "mat:enchanted_potion" && brew.work.kind === "craft";
+  cases.push(["5. B: the salmon — no step's purchase (the stock's); the mushroom never bought; both banked: the brew", ok,
+    `5 trades: ${said(good.s)} (${good.o}) · the mushroom: ${mush ? `rule ${mush.rule}: ${mush.why}` : "no offer"} · banked: ${said(brew)} — ${brew.why.slice(0, 160)}`]);
 }
 // ── 6. the fare ahead of a wanted rune ──
 {

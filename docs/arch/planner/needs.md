@@ -39,9 +39,11 @@
 - Its demand is made by its recipe, never hunted (`Parent.made`: the potion is a dryad's drop too): the brew (alchemy 40);
   the mushroom gathered on (−4, 8) or (−5, 9) — the first trip by the Beastmaster's fare (a tolled step), the later ones by
   a potion once more than a window is held (`docs/arch/planner/money.md`, an item's way in); the salmon fished once someone
-  that is on fishes 40, until then bought on the exchange (rule 1's one exception). Its leaves' why: "worker, the raid's way
+  that is on fishes 40, until then the bank's stock of 50 bought on the exchange (rule 1's one exception, task 076), never
+  by a step. Its leaves' why: "worker, the raid's way
   in: … — N held of 13 (two windows of 6 and the gatherer's next trip), for the window of 12-03 21:00Z".
-- While it is open its recipe's inputs are no cook's (`consumables.ts parentMats`): the salmon is brewed, never cooked.
+- While it is open its recipe's inputs are no cook's (`consumables.ts parentMats`): the salmon is brewed, never cooked;
+  the salmon's stock is no cook's while it stands, the need open or not.
 - The raid's kit (`train.ts raidKitParents`, key `offer:kit:<raid>:<potion>`), in the same shape and rank: while a listed raid
   the service has read has a kit plan (`party.ts raidKit`, `docs/arch/planner/party.md`, the raid's kit), each potion it
   drinks that the fleet brews is a parent of every worker that is on, named for its brewer (`party.ts kitPotions`): a

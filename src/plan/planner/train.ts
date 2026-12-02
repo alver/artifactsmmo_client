@@ -25,7 +25,7 @@
 import { catalog, item, itemName, resource as resourceOf } from "../../catalog";
 import { atlas } from "../../catalog/atlas";
 import { CRAFT_SEC, autoRecyclable, recycleReturn } from "../xp";
-import { CHUNK_SEC, GEAR_CRAFT, RAID_STOCK, RAID_WAYS, TRAIN_HUNT } from "./config";
+import { CHUNK_SEC, GEAR_CRAFT, RAID_STOCK, RAID_WAYS, SALMON_STOCK, TRAIN_HUNT } from "./config";
 import { kitPotions } from "./party";
 import { bossWorld } from "./consumables";
 import { alchemyStaged, stageCraft, stageOf, usedPotions } from "./stage";
@@ -189,6 +189,22 @@ export function raidWayParents(world: World, name: string): Parent[] {
     }
   }
   return out;
+}
+
+export const SALMON = "salmon";
+/** Task 076 (A): the salmon's stock — while a listed raid the service has read is reached by an item brewed of salmon (the
+ *  Enchanted Potion) and nobody that is on fishes it (the salmon spot's level; from then on it is fished for the need, 072), the
+ *  bank keeps SALMON_STOCK: under half of it (or `open`: wanted since then, until whole) the difference is wanted on the exchange
+ *  (market.ts stockBuy), whether the potion's need is open or not. Undefined: no stock. */
+export function salmonStock(world: World, open = false): { held: number; want: number } | undefined {
+  if (world.characters.some((c) => isOn(c.name, world) && levelOf(c, "fishing") >= (resourceOf("salmon_spot")?.level ?? 40))) return undefined;
+  const way = (stageOf(world)?.party?.raids ?? []).some((code) => {
+    const t = staticTiles("raid", code)[0];
+    return !!world.raids?.[code] && !!t && teleportsInto({ x: t.x, y: t.y, layer: t.layer }).some((tp) => item(tp.code)?.craft?.items.some((x) => x.code === SALMON));
+  });
+  if (!way) return undefined;
+  const held = world.bank.reduce((t, b) => t + (b.code === SALMON ? b.quantity : 0), 0);
+  return { held, want: held < SALMON_STOCK && (open || held < SALMON_STOCK / 2) ? SALMON_STOCK - held : 0 };
 }
 
 /** Task 073 (A): the raid's kit — while a listed raid the service has read has a kit plan (party.ts raidKit: the runes held and

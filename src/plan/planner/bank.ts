@@ -30,6 +30,7 @@ import { available, poolBank, reserved } from "./stock";
 import { mayCraft, supplyNeeds } from "./supply";
 import { stageOf } from "./stage";
 import { sourceFor, targetsOf } from "./targets";
+import { SALMON, salmonStock } from "./train";
 import { GEAR_SLOTS, slotCode } from "../../types/api";
 import type { Character } from "../../types/api";
 import type { Lane, Step, World } from "./types";
@@ -337,6 +338,7 @@ export const tidyLeft = (world: World): boolean =>
  *  picks it (the tidy's own test: solvePicks); undefined: it may be sold. Task 062 (D): a marked code, gear or not, only
  *  while a running step holds banked copies of it (its `withdraw`, a `wear` its character does not own yet: stock.ts reserved). */
 export function soldKept(world: World, code: string): string | undefined {
+  if (code === SALMON && salmonStock(world)) return "the salmon's stock for the raid's way in"; // task 076 (A)
   if (world.config.letGo?.includes(code)) return (reserved(world).get(code) ?? 0) > 0 ? "a running step holds it" : undefined;
   if (!isGear(code)) return undefined;
   const step = Object.values(world.current).find((s) => s && Object.values(s.wear ?? {}).includes(code));

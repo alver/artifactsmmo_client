@@ -14,12 +14,23 @@
   units in flight; every supply leaf but the tasks coins, its shortfall in items.
 - Only a code with a sell order of another account is judged (`market.ts bestOrder`: the lowest ask, then the most
   units, then the id).
-- The market buys only for a need: nothing for stock; it sells nothing and places no buy order.
+- The market buys only for a need: nothing for stock but the salmon's (below); it sells nothing and places no buy order.
 - Rule 1: never a potion, a food or their ingredient — a consumables parent's leaf, the leaf of an objective that makes
   one, a leaf of the raid's way in (`offer:raid:`), an item of type utility or consumable (task 032).
-- Its one exception (Alex, 12-02): the salmon of the raid's way in (the Enchanted Potion; `decide.ts raidSalmon`), wanted
-  by that need alone, while nobody that is on fishes 40 — judged as a material with no chain of ours (`MarketNeed.bought`:
-  rule 2 has nothing to compare with, the reference from 3 trades at least); fished from then on.
+- Its one exception (Alex, 12-02): the salmon of the raid's way in (the Enchanted Potion), bought to a stock (task 076):
+  while a listed raid the service has read is reached by an item brewed of salmon and nobody that is on fishes 40
+  (`train.ts salmonStock`), the bank keeps `SALMON_STOCK` 50 — under half of it the difference is wanted, the potion's need
+  open or not, and stays wanted until the stock is whole; fished from then on. No step buys it (`decide.ts` leaves the
+  salmon out of the needs judged while the stock stands); the stock is no cook's (`consumables.ts parentMats`) and no
+  merchant's sale (`bank.ts soldKept`).
+- Its purchase (`market.ts stockBuy`): the nearest worker by its walk to the exchange that is on and in no party, the
+  salmon judged as a material with no chain of ours (`MarketNeed.bought`: rule 2 has nothing to compare with, the
+  reference from 3 trades at least), rules 3 and 4 as any; a smaller order taken whole, the rest still wanted. In play
+  `state/planner.ts salmonCheck` on the five-minute tick, with the last ten-minute read: the `merchant` interrupt of that
+  worker [deposit-all, the `ge-buy`, deposit-all], one at a time (a `spend` `market` record as any purchase); the salmon's
+  reference read ahead while the stock is wanted (at most once an hour). Else the stock's wanted line, "Salmon ×50 wanted:
+  no sell order stands" or the refusing rule's why ("… ask 5 above 1.25 × 2 (…)", "… the ask 2 — the bank's gold after it
+  would not cover …"), in the synced `marketState.stock` (the Roadmap's season strip) and a raw line each time it changes.
 - Rule 2, it pays where gold is faster (Alex, 11-29): the purchase's gold at the fleet's measured income
   (`World.merchants.income`, below; none, or 0: `config.goldPerHour`) plus the trip (bank → the exchange → bank,
   `cost.ts stepSec`) is at most `MARKET_PAYS` 1 × the hours the plan's own chain takes for the same units.

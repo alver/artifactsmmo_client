@@ -94,3 +94,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | 073 | The raid's kit: its fight potions a need to a window (Greater Health, eggs hunted); `party.runes`; a boss's loss under the brake, the pick paying its potions | 2026-12-02 | yes |
 | 074 | Stage 5 rehearsed (read-only): +27 pts in 14 days, the 50s on fillers, no boss; 43 of 151 points open now; the level-40 kit; Fourth the third | 2026-12-02 | no |
 | 075 | The raid's plan holds: the held search's ends, the kit's sets worn from what is held and the kept plan (`raidPlans`) crossed; the way in's potion priced | 2026-12-02 | yes |
+| 076 | The salmon bought to a stock of 50 (under half: the rest wanted, the need open or not), at the tick after the read that shows an order: the nearest free worker's interrupt | 2026-12-02 | yes |

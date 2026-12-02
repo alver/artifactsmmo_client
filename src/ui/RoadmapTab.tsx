@@ -234,6 +234,7 @@ function Market() {
       market: {purse.day ? `${g(m.spent)} of ${g(purse.day)} gold today` : "off"}
       {m.buys.length ? ` · bought ${m.buys.map((b) => `${itemName(b.code)} ×${b.units} at ${g(b.price)}`).join(", ")}` : ""}
       {m.wanted.length ? <span title={m.wanted.map((w) => w.why).join("\n")}>{` · wanted: ${m.wanted.map((w) => `${itemName(w.code)} at ${g(w.ask)} (saves ${w.saves} h)`).join(", ")}`}</span> : ""}
+      {m.stock ? ` · ${m.stock}` : ""}
     </span>
   );
 }

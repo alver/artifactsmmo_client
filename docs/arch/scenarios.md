@@ -324,3 +324,7 @@
   the bank and stands on (−4, 10) before the opening, no transition; a loss — each uses its spare at (0, 0), back on the
   tile, the step goes on; a second loss with no spare and none banked: the step ends for all with the why, no block; six
   `spend` records `way`.
+- `salmon-stock` — the salmon's stock (the Enchanted Fairy listed, nobody fishing 40, none banked): no order — the page's
+  line "Salmon ×50 wanted: no sell order stands", the reference read ahead once; an order of 100 at 2 laid between two
+  reads — on the tick after the read that shows it, Pia's (a worker's, gathering) `merchant` interrupt: the exact gold
+  withdrawn, 50 bought by the order's id, a `spend` `market` record, 50 banked, the line gone; her gather step runs on.
