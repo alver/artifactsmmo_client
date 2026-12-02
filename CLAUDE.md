@@ -39,6 +39,8 @@
   `docs/decisions.md`, `docs/parked.md`, `docs/season-plan.md`, `stage.json`. `docs/tasks.md` is yours.
 - Commits are staged by path and pushed to `origin/rework`, never `main`.
 - No new dependency. Everything is written in English.
+- Text files are LF (`.gitattributes`; the Task Scheduler's `.ps1`/`.vbs` CRLF on disk): a script that edits a file writes
+  its bytes (Python's text mode on Windows writes CRLF).
 
 ## Rules of the code
 - One sync at boot, then no polling of the account: `boot()` in `src/state/sync.ts` reads the characters, the bank,
