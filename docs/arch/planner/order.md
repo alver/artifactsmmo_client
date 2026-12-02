@@ -56,7 +56,7 @@ The why starts "fighter"; the rule's id is `ORDER`'s and the step's `Step.reason
 7. `train` — "fighter, a batch from the bank: …": its gear craft's train step whose batch the bank covers (its `train`
    work `bank`), when no rule above took a step.
 8. `party` — "fighter, the party, the boss every member's pick: …": after the first kill, in the XP pick's place while
-   the boss is every member's XP pick (the stage's third's pick is not asked).
+   the boss is every member's XP pick, its potions paid (the stage's third's pick is not asked).
 9. `xp-pick` — "fighter: the XP pick: …": the combat level's candidate — `pickMonster`'s monster, a chunk; its bonus
    (×1.25) holds an open objective's monster, the held task's and a road need's `src:` kill monster (by the fighter's
    own `pickSource`), so within 25% of the pick's rate their kills and drops come along; where the pick's potions are

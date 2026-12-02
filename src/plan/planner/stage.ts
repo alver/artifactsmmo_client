@@ -16,7 +16,8 @@
 //                slower worker hunts a listed piece's drop only when its own lanes stand at their numbers).
 //   party        task 070: `third` — a worker that is on joins the fighters' party (thirdOf; party.ts partyChoice); it stays a
 //                worker for everything else (its role, its lanes, stageOf's fighters). Task 071: `raids` — the raids the party
-//                attends every window while the stage is in force (party.ts raidChoice).
+//                attends every window while the stage is in force (party.ts raidChoice). Task 073: `runes` — the count of a
+//                rune the party holds while the stage is in force (party.ts listedRunes).
 // Pure.
 
 import { achievement, catalog, item } from "../../catalog";
@@ -68,7 +69,17 @@ export function parseStages(text: string): { stages: Stage[]; unknown: string[];
         if (!ok) unknown.push(`${s.name}: party.raids ${String(c)} (not a raid)`);
         return ok;
       }) };
-      else unknown.push(`${s.name}: party${k ? `.${k}` : ""} (${k === "third" ? "not a name" : k === "raids" ? "not a list" : "not known"})`);
+      // task 073 (B): `party.runes` — a rune a merchant sells for gold → the count the party holds (a whole number from 0 up)
+      else if (k === "runes" && v != null && typeof v === "object" && !Array.isArray(v)) {
+        const runes: Record<string, number> = {};
+        for (const [c, n] of Object.entries(v as Record<string, unknown>)) {
+          const why = item(c)?.type !== "rune" || ![...catalog().npcs.values()].some((x) => x.items?.some((o) => o.code === c && o.currency === "gold" && o.buy_price != null)) ? "no merchant sells it for gold" : typeof n !== "number" || !Number.isInteger(n) || n < 0 ? "not a count" : undefined;
+          if (why) unknown.push(`${s.name}: party.runes ${c} (${why})`);
+          else runes[c] = n as number;
+        }
+        party = { ...party, runes };
+      }
+      else unknown.push(`${s.name}: party${k ? `.${k}` : ""} (${k === "third" ? "not a name" : k === "raids" ? "not a list" : k === "runes" ? "not a map" : "not known"})`);
     }
     return { name: s.name, fighters: s.fighters, ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(party ? { party } : {}) };
   });

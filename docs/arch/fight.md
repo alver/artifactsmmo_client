@@ -75,8 +75,9 @@
 - The core reads a block through `reach.ts braked`, the executor through `exec.ts fightBlocked` (`canBeat`, an
   offering's dry run).
 - A fight step's `end` record carries `fight`: fights, wins, losses, p, pWon, sec, secWon (`docs/journal.md`).
-- A raid's fight: a loss is an outcome of the party's step too — the party goes in again (an Enchanted Potion each, else its
-  fares within the window's purse), and only the brake's rule ends it, the boss blocked (`docs/arch/planner/party.md`, the raid).
+- A party's fight (a boss's or a raid's): a loss is an outcome of the party's step too — the party goes in again (a boss's
+  next entry's key each from the bank; a raid's Enchanted Potion each, else its fares within the window's purse), and only
+  the brake's rule ends it, the boss blocked (`docs/arch/planner/party.md`, the runner and the raid).
 
 ## Who strikes first
 - A player's initiative is the API's (`stats.ts currentStats`); a Character without the field starts at
@@ -92,7 +93,9 @@
   where that beats resting in its own seconds (`consPrice`'s `food(lost, maxHp)`); food is told in
   `docs/arch/planner/food.md`.
 - A party's potions are taken by no fight alone (`docs/arch/planner/party.md`); a boss's party plan prices them as a fight
-  alone does (their chain, `party.ts potSec`) and its losses at their cost in play (`party.ts lossSec`); the healing rune
+  alone does (their chain, `party.ts potSec`) and its losses at their cost in play (`party.ts lossSec`: the way back and
+  the next entry's keys, no block); after its first kill a boss is the party's while each member's rate with those
+  potions paid beats its pick (`party.ts partyChoice`); the healing rune
   is bought by the planner (`docs/arch/planner/money.md`).
 
 ## The solve cache

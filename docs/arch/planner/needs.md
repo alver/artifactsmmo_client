@@ -42,6 +42,19 @@
   that is on fishes 40, until then bought on the exchange (rule 1's one exception). Its leaves' why: "worker, the raid's way
   in: … — N held of 13 (two windows of 6 and the gatherer's next trip), for the window of 12-03 21:00Z".
 - While it is open its recipe's inputs are no cook's (`consumables.ts parentMats`): the salmon is brewed, never cooked.
+- The raid's kit (`train.ts raidKitParents`, key `offer:kit:<raid>:<potion>`), in the same shape and rank: while a listed raid
+  the service has read has a kit plan (`party.ts raidKit`, `docs/arch/planner/party.md`, the raid's kit), each potion it
+  drinks that the fleet brews is a parent of every worker that is on, named for its brewer (`party.ts kitPotions`): a
+  window's worth (`RAID_STOCK` 60 fights × its units a fight, wearer by wearer) less the bank's, the bags' and the worn
+  stacks. It opens under half of it and, a step on it in flight (anyone's `Step.parent`), stays open to the whole. The
+  forward model has no raids, so no such need.
+- Its chain is a need's (`Parent.made`): the bank's materials, the gather (the glowstem, alchemy 40: the brewer's), a
+  worker's kill for a drop — never a fighter's (the parent is the workers'), the cooking holder hunts nothing and one
+  hunter a drop (`decide.ts outrun`: the worker that takes one in the fewest seconds, a tie by name; a slower one only once
+  its lanes stand at the stage's numbers) — and the brew, the brewer's (`supply.ts mayCraft`); a mushroom by the potion's
+  way. Nothing is bought for it (its leaves are a potion's: `MarketNeed.cons`, rule 1). Its leaves' why: "worker, the
+  raid's kit: … for the raid's kit: Greater Health Potion ×52 for the enchanted fairy, brewed by Third — 8 held of 60 (a
+  window of 60 fights), for the window of 12-03 21:00Z"; while it is open its recipe's inputs are no cook's (the eggs).
 
 ## The combat road and its wall
 - A combat level is priced by the character's own XP monster at that level (`cost.ts levelHoursEstimate`): the XP the

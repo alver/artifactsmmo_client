@@ -13,7 +13,8 @@ The checks of a boss fought by two or three of ours and of the raid (`docs/arch/
   trio its pool does not, with the aura rune (a healing rune there loses); `POTIONS` off: no kit potion alone.
 - `check-party-step` — the party's step (`world-2026-11-28-1404.json`, `ROLES_039B`, Second at 30, the lich trio's
   pieces listed): the first kill (rule `party`) with each member's share, set and key, the same from another member;
-  after it only while every member's pick; none at 45 or blocked; the forward model pulls the members.
+  after it the lich on ~20 splash a win is no member's pick, its potions paid (each fights alone); none at 45 or blocked;
+  the forward model pulls the members.
 - `check-party-third` — `world-2026-12-02-0900.json`, Fourth the stage's third: the trio, Fourth a worker pulled on the
   road; no third, no party (without the party's restore and boost potions); 2 keys: it waits; without the splash and
   boost potions, at a floor of 99.9% (below it the bank's potions carry the trio, task 072), the runes bought one by one,
@@ -27,10 +28,18 @@ The checks of a boss fought by two or three of ours and of the raid (`docs/arch/
   member), an hour before none, open its pool; the bank's gold or the window's purse short of an entry: no raid, the why;
   no third: no raid; without the rune: wanted outside the window, bought as soon as its gold is there.
 - `check-raid-way` — the same fixture, the two first kills done, stage 4 naming Fourth the third (and listing the Enchanted
-  Fairy, read, where a case says so): two aura runes and Greater Health ×18 — the priestess's step drinks no Greater
-  Health, its potions a win priced in the why, each take its potions over the kills, the kills the stack's cap; one aura
-  rune — its potions worn where the bare sets are under the floor; listed — the raid's window of potions kept from the
+  Fairy, read, where a case says so): two aura runes and Greater Health ×18 — the party's step (the lich: the priestess
+  on her splash pays no member's pick) drinks no Greater Health, its potions a win priced in the why, each take its potions
+  over the kills, the kills a chunk within the stack's cap; one aura rune — the priestess's plan wears its potions where the
+  bare sets are under the floor; listed — the raid's window of potions kept from the
   boss's pool; the brewer's need (Third): its first trip by the fare, the why, closed at 13, open at 8 in flight and by a
   potion then, none unlisted; the salmon bought at 5 trades, refused at 2, wanted with the purse short, the mushroom never
   bought, the brew; the fare ahead of a wanted rune; at the pull with 13 potions each take an entry's potion and its ways
   back, no gold; none and the purse at 0: the raid waits and says so; the purse at 15,000: the fare.
+- `check-raid-kit` — the same fixture (the first kills done, Fourth the third, the Enchanted Fairy listed and read where a
+  case says so): Greater Health ×8 — the kit's need opens for the workers, the brewer Third's ("×52 … 8 held of 60"), the
+  eggs the fastest worker's hunt (not the cooking holder), eggs banked the brew with the bank's glowstem, no fighter's;
+  closed at 60 and unlisted, at 40 open only in flight; Third at alchemy 30 — no need, the raid's why names it;
+  `party.runes` 2 with one held — wanted, its gold kept, bought by the kit plan's wearer, the way in's fare first; two
+  held — none; no `runes` — 070's rule; a bad code or count reported and ignored; the pick test — the priestess on her
+  splash is not the party's, the lich on one boost a win is.

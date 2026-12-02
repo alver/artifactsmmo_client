@@ -25,7 +25,8 @@
 import { catalog, item, itemName, resource as resourceOf } from "../../catalog";
 import { atlas } from "../../catalog/atlas";
 import { CRAFT_SEC, autoRecyclable, recycleReturn } from "../xp";
-import { CHUNK_SEC, GEAR_CRAFT, RAID_WAYS, TRAIN_HUNT } from "./config";
+import { CHUNK_SEC, GEAR_CRAFT, RAID_STOCK, RAID_WAYS, TRAIN_HUNT } from "./config";
+import { kitPotions } from "./party";
 import { bossWorld } from "./consumables";
 import { alchemyStaged, stageCraft, stageOf, usedPotions } from "./stage";
 import { actionSec, levelOf, stepSec } from "./cost";
@@ -185,6 +186,31 @@ export function raidWayParents(world: World, name: string): Parent[] {
       if (!(held < RAID_WAYS + 1 || (world.current[name]?.parent === key && held < stock))) continue;
       const open = raid.status === "active" && (raid.end ?? Infinity) > world.now, at = open ? raid.start ?? world.now : raid.next;
       out.push({ key, label: `the raid's way in: ${itemName(tp.code)} for the ${code.replace(/_/g, " ")} — ${held} held of ${stock} (two windows of ${RAID_WAYS} and the gatherer's next trip), for the window ${open ? "open now" : `of ${new Date(at).toISOString().slice(5, 16).replace("T", " ")}Z`}`, points: 0, fit: 0, any: 0, hours: 0, demand: [[tp.code, stock]], made: true });
+    }
+  }
+  return out;
+}
+
+/** Task 073 (A): the raid's kit — while a listed raid the service has read has a kit plan (party.ts raidKit: the runes held and
+ *  listed, the bank's potions and each potion the fleet brews now as if a window's worth were held), each potion of it the fleet
+ *  brews is the brewer's need (party.ts kitPotions: the highest alchemy that is on and meets its recipe), a parent of every worker
+ *  that is on — the brew is the brewer's (supply.ts mayCraft), a drop a worker's kill (never a fighter's; the cooking holder's rule
+ *  and one hunter a drop stand, decide.ts). Its stock: a window's worth (RAID_STOCK fights × its units a fight, wearer by wearer)
+ *  less the bank's, the bags' and what is worn. It opens under half of it and, a step on it in flight, stays open to the whole.
+ *  Made by its recipe; nothing bought (decide.ts: a potion's need); no points — the worker's rule `fed` takes it as the way in's
+ *  (its key `offer:kit:<raid>:<potion>`); the forward model has no raids. */
+export function raidKitParents(world: World, name: string): Parent[] {
+  const out: Parent[] = [];
+  if (!isOn(name, world) || roleOf(name, world) !== "worker") return out;
+  for (const code of stageOf(world)?.party?.raids ?? []) {
+    const raid = world.raids?.[code];
+    if (!raid) continue;
+    const open = raid.status === "active" && (raid.end ?? Infinity) > world.now, at = open ? raid.start ?? world.now : raid.next;
+    for (const k of kitPotions(world, code)) {
+      if (!k.brewer) continue; // the raid's why names it (party.ts kitWhy)
+      const key = `offer:kit:${code}:${k.code}`, held = k.held.bank + k.held.bags + k.held.worn;
+      if (!(held < k.want / 2 || (Object.values(world.current).some((s) => s?.parent === key) && held < k.want))) continue;
+      out.push({ key, label: `the raid's kit: ${itemName(k.code)} ×${k.want - held} for the ${code.replace(/_/g, " ")}, brewed by ${k.brewer} — ${held} held of ${k.want} (a window of ${RAID_STOCK} fights), for the window ${open ? "open now" : `of ${new Date(at).toISOString().slice(5, 16).replace("T", " ")}Z`}`, points: 0, fit: 0, any: 0, hours: 0, demand: [[k.code, k.want - k.held.worn]], made: true });
     }
   }
   return out;

@@ -2,10 +2,12 @@
 // in (C), on the live World of 09:00 UTC on 12-02 (scripts/fixtures/world-2026-12-02-0900.json: First 46, Fifth 45, Fourth 31,
 // Third alchemy 45 and fishing 31; Greater Health ×209, splash ×672, boost ×232; bank 38,589 gold), the lich's and the priestess's
 // first kills done, stage 4 naming Fourth the third, the Enchanted Fairy listed (`raids`) where a case says so, its read assumed:
-//   1. A: two aura runes, Greater Health ×18 — the priestess's step: its plan (no Greater Health: its 442 s a unit pay for no win),
-//      its potions a win in the why with their seconds (none drinks Greater Health), each member's take its potions over the kills, an entry's kills the cap of
-//      its dearest-drunk potion's stack;
-//   2. A: one aura rune — the plan wears its potions where the party is under the floor without them (the same sets rolled bare);
+//   1. A: two aura runes, Greater Health ×18 — the party's step (task 073, C: the priestess on her splash pays no member's pick;
+//      the lich on one boost a win does): its plan drinks no Greater Health (its 442 s a unit pay for no win), its potions a win
+//      in the why with their seconds, each member's take its potions over the kills, an entry's kills a chunk within the cap
+//      of its dearest-drunk potion's stack;
+//   2. A: one aura rune — the priestess's plan wears its potions where the party is under the floor without them (the same sets
+//      rolled bare);
 //   3. A: two aura runes, the bank's potions Greater Health ×18 alone — no raid listed: they are in the boss's pool (priced);
 //      listed: the raid's plan keeps a window of them (RAID_STOCK fights) and the boss's plan wears none;
 //   4. B: the raid listed, no potion — Third's need opens (the brewer: alchemy 45): its first trip by the Beastmaster's fare, the
@@ -24,7 +26,7 @@ import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
 import { loadCatalog, monster } from "../src/catalog";
 import { loadAtlas } from "../src/catalog/atlas";
-import { DEFAULTS, MARGIN } from "../src/plan/planner/config";
+import { CHUNK_SEC, DEFAULTS, MARGIN } from "../src/plan/planner/config";
 import { rank } from "../src/plan/planner/decide";
 import * as P from "../src/plan/planner/party";
 import * as Tr from "../src/plan/planner/train";
@@ -69,13 +71,15 @@ const FED = { cooked_bass: 3000, healing_aura_rune: 2 };
   const me = pc?.members.find((m) => m.name === "First"), x = pc?.plan.members.find((m) => m.name === "First");
   const cap = pc ? Math.min(...pc.plan.members.flatMap((m) => Object.entries(m.use).filter(([, u]) => u > 0).map(([c, u]) => Math.floor(Math.min(100, Math.floor((w.bank.find((b) => b.code === c)?.quantity ?? 0) / pc.plan.members.filter((y) => (y.use[c] ?? 0) > 0).length)) / (u * MARGIN))))) : 0;
   const takes = !!pc && pc.plan.members.every((m, i) => Object.entries(m.use).filter(([, u]) => u > 0).every(([c, u]) => pc.members[i].withdraw[c] === Math.min(100, Math.ceil(u * pc.kills * MARGIN))));
-  const ok = s.reason?.rule === "party" && pc?.boss === "goblin_priestess" && !drinks(pc, GHP) && /potions a win: .* \([\d,]+ s at their chain\)/.test(s.why) && takes && pc!.kills === cap && !!me && !!x && pc!.plan.sec != null;
-  cases.push(["1. A: the priestess's step — no Greater Health, its potions a win priced in the why, each take its potions over the kills, an entry's kills the stack's cap", ok,
+  const ok = s.reason?.rule === "party" && !!pc && !drinks(pc, GHP) && /potions a win: .* \([\d,]+ s at their chain\)/.test(s.why) && takes && pc.kills === Math.min(cap, Math.max(1, Math.floor(CHUNK_SEC / pc.cycle))) && !!me && !!x && pc.plan.sec != null;
+  cases.push(["1. A: the party's step — no Greater Health, its potions a win priced in the why, each take its potions over the kills, an entry's kills a chunk within the stack's cap", ok,
     `${said(s)} — ${/potions a win: [^;]*/.exec(s.why)?.[0] ?? "no potions in the why"} · ${pc ? `p ${(pc.plan.p * 100).toFixed(1)}%, ${Math.round(pc.plan.sec ?? NaN)} s a win, ${pc.kills} kills (cap ${cap}) · takes ${pc.members.map((m) => `${m.name} ${JSON.stringify(m.withdraw)}`).join("; ")}` : "no party"}`]);
 }
 // ── 2. under the floor without its potions, it wears them ──
 {
-  const w = worldOf({ bank: { healing_aura_rune: 1, [GHP]: 18 } }), pc = P.partyChoice(w, "First"), m = pc && monster(pc.boss);
+  const w = worldOf({ bank: { healing_aura_rune: 1, [GHP]: 18 } }), m = monster("goblin_priestess");
+  const plan = P.smallestParty(w, "goblin_priestess", ["First", "Fifth", "Fourth"].map((n) => w.characters.find((c) => c.name === n)!), false, "held");
+  const pc = plan && ({ boss: "goblin_priestess", plan } as P.PartyChoice); // task 073 (C): the plan, played or not
   const bare = pc && m ? partyRate(pc.plan.members.map((x) => { const codes = Object.entries(x.slots).filter(([g, c]) => !!c && !g.startsWith("utility")).map(([, c]) => c!); return { fighter: applyGear(baseStats(w.characters.find((c) => c.name === x.name)!), codes), threat: x.threat }; }), m).p : 1;
   const pots = pc?.plan.members.reduce((t, x) => t + Object.values(x.use).reduce((a, b) => a + b, 0), 0) ?? 0;
   const ok = !!pc && !pc.waits && pc.plan.admitted && pots > 1 && bare < (w.config.risk as { minWin: number }).minWin;

@@ -1,9 +1,11 @@
-// Task 039c (A.3): a lost fight ends the party's step for all — Ann leads Ben and Cy against the lich (as party-step), the
-// first fight is lost (forced): every member wakes at (0, 0), nobody fights again, each member's item ends, and the record says
-// the loss.
+// Task 039c (A.3), task 073 (C): a lost boss fight is an outcome of the party's step, as a raid's — Ann leads Ben and Cy against
+// the lich (as party-step), the first fight is lost (forced): every member wakes at (0, 0), takes its next entry's lich tomb key
+// from the bank, walks back through the keyed transition and the party fights on: the step's three wins, the boss blocked for
+// nobody, the record says the loss. On 5cc8f79 (072) the loss ended the step for all with the lich blocked for each.
 import { scenario } from "../harness/index.mts";
 import { insertItem, queues, startQueue } from "../../src/state/queue";
 import { plannerOn } from "../../src/state/store";
+import { setFightBlocks } from "../../src/state/exec";
 import type { QueueItem } from "../../src/plan/queue";
 
 const NAMES = ["Ann", "Ben", "Cy"];
@@ -13,10 +15,13 @@ await scenario(
   {
     characters: NAMES.map((name) => ({ name, ...strong })),
     bank: { lich_tomb_key: 10 },
-    limits: { actions: 300, minutes: 120 },
+    limits: { actions: 500, minutes: 180 },
   },
   async (t) => {
-    t.world.forceFight("Ann", { result: "loss", turns: 80 }, { result: "win", turns: 60 });
+    // the runner's blocks as it writes them (the planner's hook writes only for owned characters: plannerOn follows its config)
+    const blocks: string[] = [];
+    setFightBlocks((name, monster) => void blocks.push(`${name} ${monster}`), () => undefined);
+    t.world.forceFight("Ann", { result: "loss", turns: 80 }, { result: "win", turns: 60 }, { result: "win", turns: 60 }, { result: "win", turns: 60 });
     for (const n of NAMES) {
       const key = `pl:party:lich@${n}#1`;
       const items: QueueItem[] = [
@@ -29,8 +34,11 @@ await scenario(
     }
     plannerOn.value = Object.fromEntries(NAMES.map((n) => [n, true])); // owned once queued (startQueue refuses an owned character)
     await t.run({ until: () => NAMES.every((n) => !queues.value[n]?.items.some((it) => it.kind === "fight")) });
-    t.eq(t.calls("fight").length, 1, "one fight: the loss ends the step for all");
-    t.eq((t.journal("party") as unknown as { result: string }[]).map((r) => r.result), ["loss"], "its record says the loss");
-    t.eq(NAMES.map((n) => queues.value[n]?.items.some((it) => it.kind === "fight") ?? false), [false, false, false], "every member's fight item ended");
+    t.eq((t.journal("party") as unknown as { result: string }[]).map((r) => r.result), ["loss", "win", "win", "win"], "the loss, then the party goes in again: three wins");
+    t.eq(t.calls("fight").length, 4, "four fights, the leader's");
+    t.eq(NAMES.map((n) => t.calls("transition", n).filter((c) => c.code === 200).length >= 2), [true, true, true], "each member went through the keyed transition again");
+    t.eq(t.bank("lich_tomb_key"), 4, "a key a member for each entry: 3 + 3 from the bank");
+    t.eq(blocks, [], "the lich is blocked for nobody");
+    t.ok(t.devlog().some((l) => /the party: lost a fight vs Lich \(1 of 1; forecast \d+%, won 0 of 1\) — back in, fight on/.test(l)), "the loss's line: back in, fight on");
   },
 );

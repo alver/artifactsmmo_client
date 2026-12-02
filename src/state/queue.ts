@@ -34,7 +34,7 @@ import { currentFighter } from "../sim/stats";
 import { CRAFT_TRAIN_SKILLS, bankDetails, bankItems, characters, isOwned, pendingRewards, pushLog, skillKey } from "./store";
 import { devlog } from "../lib/devlog";
 import { journal } from "../lib/journal";
-import { BankFullError, NoRouteError, bankQty, deposit, depositAll, fareInto, isAt, isInventoryFull, missingText, moveTo, nearest, nearestBank, noSlotFor, sleep, step, teleportFor, walkTo } from "./loopkit";
+import { BankFullError, NoRouteError, bankQty, deposit, depositAll, fareInto, isAt, isInventoryFull, missingText, moveTo, nearest, nearestBank, noSlotFor, placeOf, sleep, step, teleportFor, walkTo } from "./loopkit";
 import { teleportsInto } from "../plan/planner/reach";
 import { bankOff, blockFight, brakeWhy, braking, healOnce, craftableTimes, desiredForJob, fightBlocked, fightRound, fightSetFor, foodInHand, freeQty, freeSpace, gateP, gearSwapStep, goToMaster, invCount, invQty, minWinNow, provisionPotions, recoverFirst, runStep, stackCaps, otherCargo } from "./exec";
 import { categoryLevel, loadOfferings, offeringMayTake, offeringSlots, todayOfferings } from "./offerings";
@@ -42,6 +42,7 @@ import { dropOrder, soldFrom } from "./market";
 import type { FightTally, StepCtx } from "./exec";
 import type { QueueItem } from "../plan/queue";
 import type { AcquisitionStep, GearJob } from "../plan/types";
+import { FREE, route } from "../plan/route";
 import type { Place } from "../plan/route";
 import { GEAR_SLOTS, slotCode, slotQuantity } from "../types/api";
 import type { BankDetails, BankItem, Character, CharacterOfferings, GearSlot, OfferingFavor, SeasonalOffering } from "../types/api";
@@ -565,8 +566,9 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
     case "fight": {
       if (it.times > 0 && it.done >= it.times) return true; // times 0 = forever
       const m = monsterOf(it.monster);
-      // task 071 (B): a raid's tile is its raid's — the static one (the toll's way in is runParty's: a fare after a loss)
-      const tile = m ? (it.party?.raid ? catalog().maps.find((t) => t.interactions?.content?.type === "raid" && t.interactions.content.code === it.party!.raid!.code) : nearest("monster", it.monster, ch)) : undefined;
+      // task 071 (B): a raid's tile is its raid's — the static one (the toll's way in is runParty's: a fare after a loss); task 073
+      // (C): a party's boss with no route now (a loss spent its key) its static one too — runParty takes the next key from the bank
+      const tile = m ? (it.party?.raid ? catalog().maps.find((t) => t.interactions?.content?.type === "raid" && t.interactions.content.code === it.party!.raid!.code) : nearest("monster", it.monster, ch) ?? (it.party ? catalog().maps.find((t) => t.interactions?.content?.type === "monster" && t.interactions.content.code === it.monster) : undefined)) : undefined;
       if (!m || !tile) return skipItem(name, it, missingText(it.party?.raid ? "raid" : "monster", it.party?.raid?.code ?? it.monster, ch));
       if (it.party) return runParty(name, ch, it, m, tile, ctx); // task 039c: a boss fought by the party
       // Bank-gear self-heal: when something better landed in the bank, detour
@@ -1586,9 +1588,11 @@ const r3 = (x: number): number => Math.round(x * 1000) / 1000;
  * the item done (its fights made — the leader counts them on every member's item —, or the party `ended`) → true; recover; the
  * planned set; heal to full (the food in hand, else rest); walk to the boss (the key the reset took opens its transition); then
  * a member waits, and the leader — once every member stands on the tile, healed and off cooldown — gates the party's forecast on
- * the sets as worn and fights. A lost fight, a member gone (its item off its queue: off, skipped for no key, paused), a member
- * not on the tile after a fight or the gate below the floor end the party for all (each member's item `ended`) with the boss
- * blocked for each, as a single fight's (exec.ts blockFight); a full bag ends it without. Each fight is a `party` record.
+ * the sets as worn and fights. A member gone (its item off its queue: off, skipped for no key, paused), a member not on the
+ * tile after a won fight or the gate below the floor end the party for all (each member's item `ended`) with the boss blocked
+ * for each, as a single fight's (exec.ts blockFight); a full bag ends it without. Each fight is a `party` record. Task 073 (C):
+ * a lost fight is an outcome, as a raid's — every member wakes at (0, 0) and goes in again, its next entry's key from the bank
+ * (none there: the step ends, no block); play not credibly above the floor (exec.ts braking) ends it with the boss blocked.
  * shortcut: a member that never comes is waited for — the planner's stall bound ends such a step; upgrade if that ever bites.
  */
 async function runParty(name: string, ch: Character, it: Extract<QueueItem, { kind: "fight" }>, m: Monster, tile: Place, ctx: StepCtx): Promise<boolean> {
@@ -1628,6 +1632,17 @@ async function runParty(name: string, ch: Character, it: Extract<QueueItem, { ki
     if (!isAt(ch, bank)) { ctx.note(`→ bank (the raid's ${itemName(banked.code)})`); await moveTo(name, bank); return false; }
     ctx.note(`withdraw the raid's ${itemName(banked.code)}`);
     await runStep(name, ch, { kind: "withdraw", code: banked.code, quantity: 1, at: bank }, ctx);
+    return false;
+  }
+  // task 073 (C): a boss's loss woke the member at (0, 0) — its next entry's key (the take held one an entry) from the bank
+  const key = !raid && !isAt(ch, tile) && !route(placeOf(ch), tile, FREE) ? Object.keys(it.take ?? {}).find((c) => invQty(ch, c) < 1 && catalog().maps.some((x) => x.interactions?.transition?.conditions?.some((k) => k.operator === "cost" && k.code === c))) : undefined;
+  if (key) {
+    if (bankQty(key) < 1) return end(`no ${itemName(key)} in the bank for ${name}'s way back in`, false);
+    const bank = nearestBank(ch);
+    if (!bank) return end(`no bank for ${name}'s ${itemName(key)}`, false);
+    if (!isAt(ch, bank)) { ctx.note(`→ bank (the party's ${itemName(key)})`); await moveTo(name, bank); return false; }
+    ctx.note(`withdraw the party's ${itemName(key)}`);
+    await runStep(name, ch, { kind: "withdraw", code: key, quantity: 1, at: bank }, ctx);
     return false;
   }
   if (out && !tp) entryFare.set(name, 0); // by the fare (below); by a teleport the entry pays none
@@ -1697,20 +1712,20 @@ async function runParty(name: string, ch: Character, it: Extract<QueueItem, { ki
   });
   if (raid) {
     raidFight(raid.code, raid.opens, { won, dmg: dmg ?? 0, xp: Object.fromEntries((r.fight?.characters ?? []).map((c) => [c.character_name, c.xp])), potions: Object.values(drunk).reduce<Record<string, number>>((t, d) => { for (const [c, q] of Object.entries(d)) t[c] = (t[c] ?? 0) + q; return t; }, {}) });
-    const t = S(name, it.id);
-    t.fights++;
-    t.pSum += gate;
-    if (!won) t.losses++;
     // task 071 (E): out of the tile after the fight (a loss wakes every member at (0, 0)): the next way in is an entry again
     raidOut(raid.code, raid.opens, p.members.filter((n) => { const c = characters.value[n]; return !c || !isAt(c, tile); }));
-    if (!won) {
-      // a loss is an outcome: the members walk in again (a fare each); play not credibly above the floor ends it, the boss blocked
-      if (braking(t)) return end(`the brake vs ${m.name}: ${brakeWhy(t)}`, true);
-      log(name, `the raid: lost a fight vs ${m.name} (${t.losses} of ${t.fights}; ${brakeWhy(t)}) — back in, fight on`, "bad");
-      return false;
-    }
   }
-  if (!won) return end(`lost a fight vs ${m.name}`, true);
+  // task 071 (E), 073 (C): a loss is an outcome — the members go in again (the raid's way in, a boss's next entry's key); play not
+  // credibly above the floor ends it, the boss blocked
+  const t = S(name, it.id);
+  t.fights++;
+  t.pSum += gate;
+  if (!won) {
+    t.losses++;
+    if (braking(t)) return end(`the brake vs ${m.name}: ${brakeWhy(t)}`, true);
+    log(name, `the ${raid ? "raid" : "party"}: lost a fight vs ${m.name} (${t.losses} of ${t.fights}; ${brakeWhy(t)}) — back in, fight on`, "bad");
+    return false;
+  }
   for (const n of p.members) { const x = n === name ? it : partyItemOf(n, p.key); if (x) patchItem(n, x.id, { done: x.done + 1 }); }
   const away = p.members.find((n) => { const c = characters.value[n]; return !c || !isAt(c, tile); });
   if (away && !raid) return end(`${away} is not on the tile after the fight`, true);

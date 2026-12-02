@@ -44,7 +44,8 @@
 - Rule 4, the purse (`config.market`; `MARKET_DAY_GOLD` 50,000 a UTC day, `MARKET_PIECE_GOLD` 20,000 a purchase; two
   rows on the Roadmap's Priorities card): a purchase at most the piece's gold; the day's purchases, the others' in
   flight counted, at most the day's gold; the bank's gold after it covers the floor, the fares, a due expansion and the
-  party's wanted runes (`party.ts partyGold`: "…, the next expansion and the party's runes (50,000)").
+  party's wanted runes (`party.ts partyGold`, the stage's listed runes short of their count among them: "…, the next
+  expansion and the party's runes (50,000)").
 - The bank's gold for rule 4 is `stock.ts available` of gold — the bank's gold less the others' reservations (their
   fares among them) less `src/plan/events.ts GOLD_FLOOR` 20,000 — less the next expansion when it is due under
   `config.expansionCap`, less the party's wanted runes.
@@ -242,7 +243,8 @@
 - The fleet's runes (worn, carried, banked: `runesHeld`) stay within `RUNE_GOLD` 50,000 at the vendor's catalog price
   (`runeOffer`), and the bank's gold after it covers the floor, the fares, a due expansion and the party's wanted runes.
 - A party's runes (the aura rune) are bought by the party's rule, not this one (`docs/arch/planner/party.md`, "The
-  party's runes"): where the party passes only with them, its gold kept aside until they are bought.
+  party's runes"): the stage's listed count (`party.runes`), else where the party passes only with them, its gold kept
+  aside until they are bought.
 - In play `state/planner.ts runeCheck` on the five-minute tick, one at a time, a character in a party aside: the
   `merchant` interrupt [buy one at the Rune Vendor, wear it], a `rune` record and a raw line; the buy's `spend` record
   comes from the echo.

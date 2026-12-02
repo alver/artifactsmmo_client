@@ -55,14 +55,14 @@ import { candidatesOf, gearNeeds, gearPieces, pieceParent, wallText, wallsOf } f
 import type { Need } from "./gear";
 import { atlas } from "../../catalog/atlas";
 import { dropSec, monsterName, noHunt, pickMonster, pickNode, pickRecipe, pickSource } from "./pick";
-import { partyChoice, potsWhy } from "./party";
+import { kitWhy, partyChoice, potsWhy } from "./party";
 import { admitted, fightRec, nearestSpot, placeOf, withToll, verdictOf } from "./reach";
 import { crafterOf, fights, roleOf, rolesFor } from "./roles";
 import { cancelOf, coinsInFlight, monstersTask, startVisit, taskText, visitSec } from "./tasks";
 import { available, poolBank, setPoolOut } from "./stock";
 import { feedable, inStep, mayCraft, objectiveParents, recipeDemand, supplyNeeds } from "./supply";
 import { sourceFor, targetsOf } from "./targets";
-import { WORKER_CRAFT, craftTarget, offeringParents, raidWayParents, trainLanes, trainParents, trainPick, trainPlan } from "./train";
+import { WORKER_CRAFT, craftTarget, offeringParents, raidKitParents, raidWayParents, trainLanes, trainParents, trainPick, trainPlan } from "./train";
 import { stageCraft, stageOf, thirdOf } from "./stage";
 import { BACKPACK, PEARL, kitOf, lacking } from "./wears";
 import { marketOffers } from "./market";
@@ -580,7 +580,7 @@ export function rank(name: string, world: World, free = false): Ranking {
     if (r && kitchen && item(p.key.split(":")[1])?.type === "consumable") gearSide.add(p.key); // task 031 (B.2): the road's food is (1a)
   }
   for (const p of trains) { parents.push(p); needs.add(p.key); road.add(p.key); gearSide.add(p.key); }
-  if (worker) parents.push(...offeringParents(world, name), ...raidWayParents(world, name)); // task 045 (C.2): the day's alchemy offerings, the holder's; task 072 (B): the raid's way in, the brewer's
+  if (worker) parents.push(...offeringParents(world, name), ...raidWayParents(world, name), ...raidKitParents(world, name)); // task 045 (C.2): the day's alchemy offerings, the holder's; task 072 (B): the raid's way in, the brewer's; task 073 (A): the raid's kit, every worker's
   // task 048 (A.4): a piece that waits for an event's drop (pieceParent's `waits`) opens no leaf — its other materials are not
   // hunted, gathered or bought ahead of the drop (the drop is the event's work: events.ts counts the piece)
   // task 049: and a piece or objective that buys a material from an event's merchant waits for it (supplyNeeds' `buys`)
@@ -588,7 +588,7 @@ export function rank(name: string, world: World, free = false): Ranking {
   // task 032: a leaf's shortfall in items (a src: leaf's is actions); the leaf of a consumables parent or of an objective that
   // makes a potion or a food is their ingredient (rule 1)
   const consumable = (code: string): boolean => ["utility", "consumable"].includes(item(code)?.type ?? "");
-  const consK = (k: string): boolean => k.startsWith("cons:") || k.startsWith("offer:raid:") || targets.some((t) => t.key === k && (t.work.kind === "craft" || t.work.kind === "buy") && consumable(t.work.code));
+  const consK = (k: string): boolean => k.startsWith("cons:") || k.startsWith("offer:raid:") || k.startsWith("offer:kit:") || targets.some((t) => t.key === k && (t.work.kind === "craft" || t.work.kind === "buy") && consumable(t.work.code));
   if (world.market) for (const l of leaves) if (l.code !== "tasks_coin") mneeds.push({ key: l.key, code: l.code, units: Math.ceil((l.kind === "src" ? l.short / perOf(l.work) : l.short) - 1e-9), label: l.parent.label, fit: l.parent.fit, any: l.parent.any, via: l.via, ...(raidSalmon(world, l.code, l.via) ? { bought: true } : l.via.some(consK) ? { cons: true } : {}) });
   const offers = world.market ? marketOffers(world, name, mneeds) : [];
   /** Task 027g (A.1): the monsters the other fighters' XP picks fight now — each with a road need's src: kill monster in its
@@ -631,7 +631,8 @@ export function rank(name: string, world: World, free = false): Ranking {
       // task 029 (A.3): a training's kill is the fighters' while one is admitted (TRAIN_HUNT) — the workers are the crafters
       if (fighter ? src.work.kind !== "kill" : worker && src.work.kind === "kill" && (along(src.work.monster) || (trainHunt && tr && fighterHunts(src.work.monster)))) continue;
       // task 048 (B.3): the cooking holder hunts nothing; (B.2): a listed piece's drop is the fastest worker's kill
-      if (worker && src.work.kind === "kill" && (cookHold || (staged(s.via) && !atStage() && outrun(s.code)))) continue;
+      // task 073 (A): and the raid's kit's drop (the eggs) is one hunter's as a listed piece's
+      if (worker && src.work.kind === "kill" && (cookHold || ((staged(s.via) || s.via.some((k) => k.startsWith("offer:kit:"))) && !atStage() && outrun(s.code)))) continue;
       if (fishOut(src.work)) continue; // task 061 (B): no fish leaf of a worker without the lane
       const items = s.short / perOf(s.work); // short is in actions of the static source (supplyNeeds)
       const acts = Math.ceil(items * src.per - 1e-9);
@@ -897,7 +898,7 @@ export function rank(name: string, world: World, free = false): Ranking {
     const fish = cook || gate || tool || offerC || (turn && turn !== "fishing") ? undefined : fished;
     // task 048 (A.4): a listed piece no work asks (gear.ts (f): no points) after the scored ones, by its key, as a bag's
     const fc = cook || gate || tool || fish ? undefined : offerC ?? top(fedC, "fit") ?? top(fedC, "any") ?? fedC.filter((c) => bagOnly(c) || stagedOnly(c)).sort(byKey)[0];
-    const feed = fish ?? (fc && { ...fc.step, why: `worker, ${bagOnly(fc) ? "a bag" : offerOnly(fc) ? (fc.step.parent?.startsWith("offer:raid:") ? "the raid's way in" : "the day's offerings") : "a piece of the stage's set"}: ${fc.step.as}: ${fc.step.why}` });
+    const feed = fish ?? (fc && { ...fc.step, why: `worker, ${bagOnly(fc) ? "a bag" : offerOnly(fc) ? (fc.step.parent?.startsWith("offer:raid:") ? "the raid's way in" : fc.step.parent?.startsWith("offer:kit:") ? "the raid's kit" : "the day's offerings") : "a piece of the stage's set"}: ${fc.step.as}: ${fc.step.why}` });
     const batch = cook || gate || tool || feed ? undefined : tier(trainC.filter((c) => c.covered), "a batch from the bank");
     // task 030 (A): GEAR_FIRST on — (1a) weapons and armour, its own train step last; (1b) the rest only when (1a) has none
     const needC = pool.filter((c) => c.need), off = gearFirst === "off";
@@ -935,7 +936,7 @@ export function rank(name: string, world: World, free = false): Ranking {
       const verdict = `wins ${Math.round(pc.plan.p * 100)}% of fights, ${Math.round(pc.plan.turns)} turns, ${Math.round(pc.cycle)} s a win`;
       // task 071 (B, C): a raid's why — its window, p, the damage and the XP a fight, the fights an hour, each member's take
       const rd = pc.raid, hm = (t: number): string => new Date(t).toISOString().slice(11, 16) + "Z";
-      const raidWhy = rd && `the raid: ${rd.code.replace(/_/g, " ")} (${monsterName(pc.boss)}) with ${others.join(" and ")} (${pc.members[0].name} leads; wins ${Math.round(pc.plan.p * 100)}% of fights, ${Math.round(pc.plan.dmg).toLocaleString("en-US")} damage a won fight, ${(3600 / pc.cycle).toFixed(1)} fights an hour), ${rd.open ? `open until ${hm(rd.ends)}${rd.left != null ? `, ${rd.left.toLocaleString("en-US")} of ${(rd.total ?? 0).toLocaleString("en-US")} left` : ""}` : `opens ${hm(rd.opens)}: on its tile ahead`}, ${pc.kills} fights now (${fmt(hours)} h), ${potsWhy(world, pc.plan)}; XP a fight at the party's level ${pc.avg}: ${pc.members.map((m) => `${m.name} ${Math.round(m.xp)}`).join(", ")}`;
+      const raidWhy = rd && `the raid: ${rd.code.replace(/_/g, " ")} (${monsterName(pc.boss)}) with ${others.join(" and ")} (${pc.members[0].name} leads; wins ${Math.round(pc.plan.p * 100)}% of fights, ${Math.round(pc.plan.dmg).toLocaleString("en-US")} damage a won fight, ${(3600 / pc.cycle).toFixed(1)} fights an hour), ${rd.open ? `open until ${hm(rd.ends)}${rd.left != null ? `, ${rd.left.toLocaleString("en-US")} of ${(rd.total ?? 0).toLocaleString("en-US")} left` : ""}` : `opens ${hm(rd.opens)}: on its tile ahead`}, ${pc.kills} fights now (${fmt(hours)} h), ${potsWhy(world, pc.plan)}${kitWhy(world, rd.code)}; XP a fight at the party's level ${pc.avg}: ${pc.members.map((m) => `${m.name} ${Math.round(m.xp)}`).join(", ")}`;
       const s = stepOf(t, { work: { kind: "kill", monster: pc.boss }, units: pc.kills, hours, place: me.place, withdraw: me.withdraw, toll: me.toll }, "objective", t.points > 0 ? pts(t.achievement ?? "", t.points) / Math.max(hours, 1e-6) : 0,
         raidWhy ?? `${pc.first ? "the party's first kill" : "the party, the boss every member's pick"}: ${monsterName(pc.boss)} with ${others.join(" and ")} (${pc.members[0].name} leads; ${verdict}), ${pc.kills} now (${fmt(hours)} h), ${potsWhy(world, pc.plan)}; XP an hour at the party's level ${pc.avg}: ${rates}`,
         { wear: me.wear }, parts(`${monsterName(pc.boss)} ×${pc.kills}`, pc.members.map((m) => m.name).join(", "), rd ? [`the raid ${rd.code} ${rd.open ? "is open" : "opens"}`, `wins ${Math.round(pc.plan.p * 100)}% of fights, ${Math.round(pc.plan.dmg)} damage a won fight`] : [pc.first ? "the first kill a listed achievement asks" : "the boss is every member's XP pick", verdict, `XP an hour: ${rates}`]));

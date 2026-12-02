@@ -815,15 +815,20 @@ function runeCheck(): void {
 /** Task 070 (B): the party's rune — the member that wears it in the party's plan buys it from the merchant that sells it for
  *  gold once the bank frees its gold (party.ts partyRune: after the floor, the others' reservations and a due expansion; the
  *  second after the first): the merchant interrupt [buy it, bank it], a `rune` record with `code`; the party's step wears it from
- *  the bank. One at a time, a character in a party aside. */
+ *  the bank. One at a time, a character in a party aside. Task 073 (B): the stage's listed runes too (party.ts listedRunes). */
+let runesSaid: string | undefined;
 function partyRuneCheck(): void {
   const names = owned().filter((n) => !inParty(n));
   if (!names.length || !bankDetails.value) return;
   if (owned().some((n) => queues.value[n]?.items.some((it) => it.id.startsWith("pl:int:merchant:party-rune")))) return;
   const world = worldOf(Date.now());
+  // task 073 (B): the runes wanted (the stage's listed count first), a raw line each time they change
+  const want = partyWants(world), said = want?.runes.map((x) => `${x.name} ${x.code}`).join(", ");
+  if (want && said !== runesSaid) plog(want.runes[0].name, `the party's runes wanted — ${want.waits}`);
+  runesSaid = said;
   const r = partyRune(world);
   if (!r || !names.includes(r.name)) return;
-  const tile = staticTiles("npc", r.npc)[0], why = `the party: ${partyWants(world)?.waits ?? ""}`;
+  const tile = staticTiles("npc", r.npc)[0], why = `the party: ${want?.waits ?? ""}`;
   plog(r.name, `buys a ${itemName(r.code)} for ${fmtG(r.price)} gold — ${why}`);
   journal("rune", { who: r.name, code: r.code, price: r.price, why, held: world.bank.reduce((t, b) => t + (b.code === r.code ? b.quantity : 0), 0) });
   interrupt(r.name, "merchant", [

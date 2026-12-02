@@ -28,7 +28,7 @@
 import { catalog, item, itemName, monster as monsterOf } from "../../catalog";
 import { partyPotions } from "./stage";
 import { partyGold } from "./party";
-import { raidWayParents } from "./train";
+import { raidKitParents, raidWayParents } from "./train";
 import { atlas } from "../../catalog/atlas";
 import { canEquip, healSeconds } from "../bis";
 import { applyGear, baseStats } from "../../sim/stats";
@@ -320,8 +320,9 @@ function parentMats(world: World, name: string): Set<string> {
   if (!byName) matMemo.set(world, (byName = new Map()));
   let out = byName.get(name);
   // the parents' demand and every open objective's own inputs (one sourced inside its own step is no parent); task 072 (B): the
-  // inputs of the raid's way in while its need is open, whoever brews it (the salmon is no cook's)
-  const way = (): string[] => world.characters.flatMap((c) => raidWayParents(world, c.name)).flatMap((p) => p.demand.flatMap(([c]) => item(c)?.craft?.items.map((g) => g.code) ?? []));
+  // inputs of the raid's way in while its need is open, whoever brews it (the salmon is no cook's); task 073 (A): and of the raid's
+  // kit (the eggs are no cook's)
+  const way = (): string[] => world.characters.flatMap((c) => [...raidWayParents(world, c.name), ...raidKitParents(world, c.name)]).flatMap((p) => p.demand.flatMap(([c]) => item(c)?.craft?.items.map((g) => g.code) ?? []));
   if (!out) byName.set(name, (out = new Set([...baseParents(world, name).flatMap((p) => p.demand.map(([c]) => c)), ...targetsOf(world).flatMap((t) => (t.achievement ? (t.inputs ?? []).map((i) => i.code) : [])), ...way()])));
   return out;
 }

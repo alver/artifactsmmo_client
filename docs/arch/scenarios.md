@@ -310,7 +310,10 @@
 ## Scenarios: a party
 - `party-step` — three members reach the lich through its keyed transition (a key each) and wait; the leader fights with
   `participants` twice; every echo folded; a `party` record a fight; no other interrupt meanwhile.
-- `party-loss` — a lost party fight ends the step for all, every member at (0, 0).
+- `party-loss` — a lost boss fight is an outcome: every member at (0, 0) takes its next entry's key from the bank, walks
+  back through the keyed transition and the party fights on to its kills; the boss blocked for nobody.
+- `party-brake` — three losses in a row against a forecast near a sure win: the first two are outcomes, the third is the
+  brake's — the step ends for all, the boss blocked for each member, the why "the brake vs Lich: forecast …, won 0 of 3".
 - `raid-window` — the raid's step: each member pays the 5,000 toll and stands on (−4, 10); no fight before the opening;
   a win, a loss (every member fetches its fare and walks in again), wins until the pool is empty, then the window's end
   ends it for all, no block; each `party` record with its damage from the XP and the potion stacks before and after; the

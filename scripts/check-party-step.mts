@@ -5,7 +5,9 @@
 //   1. A.1, B.1: lich_please open → First's step the party's first kill (rule `party`): the lich, one kill, First, Second and
 //      Fifth, each member's share with its set and one lich tomb key; its items the reset, the party's fight item, the deposit;
 //      Fifth's decision the same party;
-//   2. B.2: lich_please done, life_lover open → the party again, a chunk of kills: the boss is every member's pick;
+//   2. B.2: lich_please done, life_lover open → the party plays only while the boss is every member's pick, its potions paid
+//      (task 073, C): on ~20 Health Splash a win (their chain ~4,300 s on a ~160 s win) no member's rate reaches its pick — each
+//      fights alone (the chunk itself: check-raid-kit 5);
 //   3. …all three at 45: the lich gives them no XP at the party's level → no party step (each fights alone);
 //   4. …Fifth blocked for the lich → no party step;
 //   5. the forward model: First's party step pulls Second and Fifth (the same party key, the same end) and lich_please completes.
@@ -19,6 +21,7 @@ import { rank } from "../src/plan/planner/decide";
 import { itemsOf } from "../src/plan/planner/compile";
 import { gearNeeds } from "../src/plan/planner/gear";
 import { forward } from "../src/plan/planner/forward";
+import * as P from "../src/plan/planner/party";
 import type { Character } from "../src/types/api";
 import type { Step, World } from "../src/plan/planner/types";
 setDataReader(async (name) => JSON.parse(await readFile(`public/data/${name}.json`, "utf8")));
@@ -59,8 +62,10 @@ const said = (s: Step): string => `${s.reason?.rule} ${s.target} ×${s.units}${s
 }
 // ── 2.–4. after the first kill ──
 {
-  const s = rank("First", worldOf({ levels: { Second: 30 }, bank: pieces, done: ["lich_please"] })).step;
-  cases.push(["2. lich_please done, life_lover open → the party, a chunk: the boss is every member's pick", s.reason?.rule === "party" && s.units > 1 && s.why.includes("every member's pick"), `${said(s)}; ${s.why.slice(0, 200)}`]);
+  const w2 = worldOf({ levels: { Second: 30 }, bank: pieces, done: ["lich_please"] }), s = rank("First", w2).step;
+  const plan = P.smallestParty(w2, "lich", ["First", "Second", "Fifth"].map((n) => w2.characters.find((c) => c.name === n)!), false, "held");
+  const pots = plan?.members.reduce((t, x) => t + Object.values(x.use).reduce((a, b) => a + b, 0), 0) ?? 0;
+  cases.push(["2. lich_please done, life_lover open → its plan drinks its potions: the lich is no member's pick, each fights alone", s.reason?.rule === "xp-pick" && !s.party && !!plan?.admitted && pots >= 5, `${said(s)}; the lich's plan ${plan ? `p ${(plan.p * 100).toFixed(1)}%, ${P.potsWhy(w2, plan)}` : "none"}`]);
   const hi = rank("First", worldOf({ levels: { First: 45, Second: 45, Fifth: 45 }, bank: pieces, done: ["lich_please"] })).step;
   cases.push(["3. …all three at 45: no XP at the party's level → no party step", hi.reason?.rule !== "party" && !hi.party, said(hi)]);
   const bl = rank("First", worldOf({ levels: { Second: 30 }, bank: pieces, blocked: { "kill:lich@Fifth": { until: fx.now + 864e5, why: "check" } } })).step;
