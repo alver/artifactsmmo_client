@@ -55,48 +55,48 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - The code: `CLAUDE.md` (the rules and the map) and its reference `docs/arch/README.md`.
 - `docs/archive/rework-2026-11-30.md`: the old notes, not kept — a decision's text and reasons by its number.
 
-## Now (2026-12-02, 12:10 UTC)
-- `origin/rework`: `9aafc4b` (071). The service ran `0bc19e0` (070, run `cbel`, up since 10:22) at 11:58: **a
-  restart is due for 071 and Alex is told (12:10).** Written and not run: 072 (the raid's way in). **The raid is not
-  listed**: the chat adds `party.raids` after 072's report (072 sets the toll's purse to 0).
-- `stage.json` (unchanged since 10:20): stage 4 has `party.third` Fourth and lists `lich_please` and
-  `take_her_down`; stage 5 has the third and no lists. weaponcrafting stays 40 (the longest lane).
-- **The party played** (10:29–11:10): the lich once, the priestess nine times, all won — +4 points (56); 647 XP a
-  fight a fighter, Fourth 693; 12 hideout keys for 9 kills (30 left; 315 tomb keys).
-- **A boss's fight drinks a potion a proc** (071's D, from our own fights; the chat's "overcount" of 10:20 was
-  wrong): the ten fights drank 191 Greater Health (209 → 18). With the stock gone 070's rule bought an aura rune at
-  11:24 (25,000) and wants the second; the party waits for its gold (about 14 h of income), the fighters are back
-  at the wolfrider. Left to run: the runes stay, replace the potions and are the raid's kit.
-- **071 as built**: the raids' public read, `party.raids`, the pull 10 min ahead, a win standing at turn 100, XP on
-  the damage, the toll and `config.raidGold`, the rewards' claim, the `raid` record. A raid fight counts a potion a
-  fight **on the board's reading only**: the first window's `party` records (the stacks before and after) settle
-  it. Its "live" verdict (78 / 95 / 99% with 0 / 1 / 2 aura runes) read the bank of about 10:55 (82 Greater
-  Health): today's is 072's proof.
-- The fleet at 11:58: First 46, Fifth 45 at the Goblin Wolfrider (the cap about 12-04); Second 34, Third 31, Fourth
-  31. Crafts 32 / 36 / 37; fishing 32, mining 42, woodcutting 40, alchemy 45, cooking 42.
-- The bank: 170 slots, 37 free, gold 24.0k (the floor 20k; fights bring 31–36k a day; the next expansion, 224,000,
-  is over the cap). Greater Health ×18, Health Splash ×609, Health Boost ×232, one aura rune; no egg, no salmon.
+## Now (2026-12-02, 13:55 UTC)
+- `origin/rework`: 072 is built (its report). The service ran 071 (`9aafc4b`, run `2z8r`, up since 12:21) at 13:47:
+  **a restart is due for 072 and Alex is told (13:55).** Written and not run: 073 (the raid's kit) and 074 (stage 5
+  rehearsed, read-only, a session of its own).
+- `stage.json` (13:55): stages 4 and 5 carry `"party": { "third": "Fourth", "raids": ["enchanted_fairy"], "runes":
+  { "healing_aura_rune": 2 } }` (`runes` is 073's: ignored until then); **`lich_please` and `take_her_down` are off
+  stage 4** until 073 (both done; the farm would drink the raid's stock).
+- **The party played** (10:29–12:10): the lich twice, the priestess nine times, all won — +4 points (56); 647 XP a
+  fight a fighter, Fourth 693. **A boss's fight drinks a potion a proc**: the eleven fights took Greater Health
+  209 → 8. One aura rune was bought at 11:24 (070's rule, 25,000).
+- **072 as built**: a boss's step pays for its potions at their chain (Greater Health 442 s, splash 207 s, boost
+  432 s) and a listed raid's window stock is kept from the bosses; the Enchanted Potion is Third's need (13 held,
+  opens under 7: the first trip by the 5,000 fare, the salmon bought) and the way in (`use`, 1–3 spares a member);
+  `raidGold` is 0. A lost boss fight is priced at its 24 h block, so the priestess is planned on 24 splash a win
+  (073's C).
+- **The raid in today's bank** (072's proof, the 12:25 copy): one aura rune 77% (9,777 damage a won fight, 17
+  fights an hour), two 98%; **no plan passes without Greater Health**, and the 8 held pay 7–8 fights. A raid fight
+  counts a potion a fight on the board's reading only: the first window's `party` records settle it.
+- The fleet at 13:47: First 46, Fifth 46 at the Goblin Wolfrider (the cap about 12-04); Second 34, Third 31, Fourth
+  31. Crafts 32 / 36 / 37; fishing 32, mining 42, woodcutting 40, alchemy 45, cooking 43.
+- The bank: 170 slots, 32 free, gold 26.0k (the floor 20k; fights bring 31–36k a day). Greater Health ×8, Health
+  Splash ×609, Health Boost ×232, one aura rune; glowstem ×126, no egg, no salmon; 31 hideout keys, 312 tomb keys.
 - **The raid** (069): the Enchanted Fairy, Tue Thu Sat Sun 21:00 UTC until its pool is empty (8.5 h on 11-29, 1 h
-  50 min on 12-01); about 950 XP a member a fight, 13.5 fights an hour; a coin a 5,000 damage (25 a window; a
-  fabric costs one), the queen's 3 points at 75 won fights. The way in: 5,000 gold a member an entry, or an
-  Enchanted Potion (alchemy 40: a mushroom that grows only inside, a salmon; lands inside). The Pixie hits the tank
-  for 675 air a turn: the tank's Greater Health is its kit.
-- What the party and the raid are for (12-02): not the fighters' levels — the first kills (done), the queen (+3),
-  the coins (the Cultist Cloak: Rosenblood's door) and the workers' combat, which no lane levels.
+  50 min on 12-01); about 950 XP a member a fight; a coin a 5,000 damage (25 a window; a fabric costs one), the
+  queen's 3 points at 75 won fights. It is for the queen, the coins (the Cultist Cloak: Rosenblood's door) and the
+  workers' combat, not for the fighters' levels.
 - The crafts rise in the background (066); Alex marks the bank by hand (`config.letGo`): `docs/decisions.md`.
 - Levels, points, gold and the bank change by the hour: `logs/digest/<today>.md`, `logs/status.json`.
 
 ## Next
-- Alex restarts for 071, then runs 072: A a boss's party step pays for its potions (their chain's seconds) and
-  leaves the raid's window stock alone; B the Enchanted Potion brewed (Third's one tolled trip, the salmon bought;
-  a stock of 13); C the potion as the way in, `raidGold` 0; D the worktree rule (071's incident).
-- On 072's report the chat lists `"raids": ["enchanted_fairy"]` in stages 4 and 5. The first window is Thu 12-03
-  21:00 UTC if the potions are banked, else Sat 12-05. It is the experiment: the raid's potion count. Then 073: the
-  raid's fight potions brewed back (Greater Health: 2 glowstem, 1 egg, 1 algae → 2).
-- **Stage 5 is owed before the cap (about 12-04)**: with no `achievements` list the party plays no boss
-  (`partyChoice` asks a listed one) — its lists, the third's rotation, what the fighters do at 50. With 072's report.
-- To watch: the second rune's purchase and the priestess after it (the potions a win); weaponcrafting 32 (the
-  cyclops' eyes); the art of teleportation (100 uses of four potions, the enchanted one among them: 2 points).
+- Alex restarts for 072. To see: Third's trip (a `spend` `fare` 5,000, 7 mushrooms), the salmon's purchase — it
+  waits for its reference read (3 trades) — the brew, 14 potions banked.
+- 073, dated by Thursday: A the raid's fight potions are the brewer's need (Greater Health to 60: 2 glowstem, 1
+  egg, 1 algae → 2; the eggs a worker's chicken hunt); B `party.runes` (the second aura rune bought when the bank
+  frees it); C a boss's loss by the brake's rule and at its real price, the pick test paying for its potions. On
+  its report the two bosses come back to stage 4's list.
+- 074 (read-only): the planner with both fighters at 50, the points left, the board at the cap. **The chat writes
+  stage 5 from it before the cap**: its `achievements`, the party's bosses and third, what a fighter at 50 does.
+- The first window, Thu 12-03 21:00 UTC (the pull 20:45), is the experiment: the raid's potion count; then Sat
+  12-05 and Sun 12-06.
+- To watch: weaponcrafting 32 (the cyclops' eyes); the alchemy pick gathers enchanted mushrooms through a potion
+  above 6 held (kept: 4,809 XP an hour); the art of teleportation (100 uses of four potions: 2 points).
 - Waiting by Alex's word: package 5 (the island, the layers, `use`) from about 45; the recall and forest bank
   potions (045's A).
 - Left by the reports, no task written:
@@ -107,8 +107,10 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - The rest: `docs/parked.md`.
 
 ## Waiting for an answer
-- Nothing is asked of Alex now. Offered, no answer needed: a window by the toll (15,000 an entry) is his purse to
-  open (`raidGold`).
+- Asked 12-02 13:55: may the ingredients of the raid's fight potions (the eggs first) be bought on the exchange
+  under the market's rule? The default: no, a worker hunts them (Alex's rule of 11-23).
+- Told, his to strike: the second aura rune (25,000) is listed by the chat (`party.runes`). Offered: a window by
+  the toll (15,000 an entry) is his purse to open (`raidGold`).
 - No answer on file, the default stands: 054.1 the craft road out of a piece's G (`makeHours`); 054.3 the model's
   First at 50 18 h later; 054.4 C not built; 054.5 `logs/port-5199/` left by run `hie1`; 055.4 a task on the pick's
   fed price, not written. 062: the wolf ears stay (worn; the word of 11-28).
