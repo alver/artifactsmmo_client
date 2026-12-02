@@ -13,6 +13,10 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   (d11, d71, d75)
 - The target: the whole group at 50 in every category (combat and the eight skills), then the achievements · Alex ·
   11-28 · plan
+- At the cap that is the direction, not the order: first the level-40 kit (the crafts to 40, both capped fighters
+  feeding them), then in it the solo elites, the lab and Rosenblood; the crafts 40 → 50 and the workers' combat go on
+  beside. A craft's recipes of 45–50 ask drops only the kit's fighters win, and the board's capped accounts made 17
+  to 44 points in five to ten days in that kit · the chat, Alex told · 12-02 · task 074, plan § 4
 - The near road, not the season's: what the next levels need is taken from the others' path · Alex · 11-27 · d86
 - Alex cannot re-check the chat's calculations: what other accounts did is the check, so a plan line carries its count
   and named characters · Alex · 11-27 · d58, d89, 11-27 list
@@ -60,8 +64,12 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   XP source it never leaves its pick for a material · Alex · 11-27, 11-29 · d88, task 035, 11-29 list, task 053
 - The key resources at 0 XP: an event's monster while a listed piece is short of its drop (task 048), and at a
   fighter's wall its own wall pieces' drops (rule `wall`, task 053) · the chat · 11-29, 11-30 · tasks 048, 053
-- A need's kills and a craft training's kills are the workers', never a fighter's [`TRAIN_HUNT`] · Alex · 11-25,
-  11-27 · d74, d88, tasks 033b, 035
+- A need's kills and a craft training's kills are the workers', never a fighter's below the cap [`TRAIN_HUNT`] ·
+  Alex · 11-25, 11-27 · d74, d88, tasks 033b, 035
+- At the cap both rules end — a 50 loses no XP by any fight: a capped fighter is the fleet's hunter (the kit's and
+  the trainings' kills and their tasks coins, the listed objectives' kills) and works its monsters task as the
+  standing work, as the board's 50s do for their crafter; it never gathers or smelts · the chat, Alex told · 12-02 ·
+  tasks 074, 077
 - A fighter works tasks coins only on a task whose monster gives it XP · the chat · 11-27 · d88
 - An owned fight is chosen and admitted on one set with the same stacks, its kills what its take pays for; nothing is
   brewed, cooked or gathered inside it · the chat · 11-23 · d35, d57, d58
@@ -111,6 +119,10 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   Alex · 11-23 · d56, d61
 - Mithril rings are not bought: where the mass of the board does not wear a thing, the fleet does not buy it · Alex ·
   11-30 · 11-30 list, task 051
+- Stage 5's pieces are the board's level-40 kit — a mithril sword or bloodblade, the mithril and cultist armour, two
+  mithril rings, the cap's amulet — and stage 4's list (the tidy's margin is 40 at the cap). The rings are made at
+  jewelrycrafting 40, not bought; a piece the fleet's crafter makes within the stage's number is made [`pieces`] ·
+  the chat · 12-02 · task 074
 
 ## Food and potions
 - No potion is a need: a fight alone is admitted on gear, rune and food; the bank's potions are drunk until gone
@@ -126,6 +138,8 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - The raid's fight potions are the brewer's need, to a window's stock (60 fights) — the one exception to "no potion
   is a need": no raid plan passes without the tank's Greater Health. Their ingredients are hunted and gathered, not
   bought (the eggs: a worker's chickens, half an hour; Alex's rule of 11-23 stands) · the chat · 12-02 · task 073
+- The salmon is bought with a stock: 50 kept while the raid is listed and nobody of ours fishes 40, taken at the
+  first read of the exchange that shows a sell order · Alex · 12-02 · task 076
 - The raid's kit stays the stage's `potions` (Greater Health) until the first window has settled the count; the
   Enhanced Health and the Air Res (96% and 99.5% against 84% and 97%) are looked at after it · the chat · 12-02 ·
   task 073
@@ -202,6 +216,11 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   the chat · 11-20, 11-29 · d33, task 048
 - A listed piece that needs an event-only drop waits for the event; its other materials are not hunted ahead · the
   chat · 11-29 · task 048
+- Stage 5's list is what the fleet takes in what it holds or in the kit (074 B), the lanes' far gates with it. Left
+  off on purpose: making_a_nether_portal (290 fighter-hours in the road), palm_paradise, tasks_coins_fan as an
+  objective (it is the fleet's filler; the capped fighters' tasks move its count), the counters (they move by
+  themselves), life_lover and elementary_book until a boss is farmed for a drop at the cap, loktar_ogar, the
+  level-45, island and `use` ones [`achievements`] · the chat · 12-02 · task 074
 
 ## The party and bosses
 - The party plays (it waited from 11-28): the fighters and a worker as its third — Fourth, which stays a worker
@@ -213,6 +232,9 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - The second aura rune is listed by the chat [`party.runes`]: with it the raid passes at 98% against 77% (each lost
   raid fight is three Enchanted Potions and the way back); Alex is told and may strike it · the chat · 12-02 ·
   tasks 072, 073
+- The raid's plan is kept between decisions (a level up re-rolls it, nothing drops it but a better plan or a
+  piece gone), and an Enchanted Potion of a way back is priced at its chain, so the plan leans to the higher p. A
+  slot left empty on purpose (the threat) is not searched before the first window · the chat · 12-02 · task 075
 - The Rune Vendor's other gold runes (burn, lifesteal, protection) are listed at 0: the raid's search flipped under
   the floor on the live bank and 070's rule kept 30,000 aside for a Burn Rune the plan does not need. Looked at
   again once the solve holds and the first window is played · the chat · 12-02 · tasks 073, 075
@@ -224,6 +246,9 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   4's list, their first kills done, and stage 5 decides the workers' carry · the chat · 12-02 · tasks 072, 073
 - When a party's kit is gathered, the healing aura rune comes before the crafters' backpacks · Alex · 11-28 · 11-28
   list
+- Fourth stays the third; Second takes the place in turn once its woodcutting is 50; Third never (the kitchen, the
+  only brewer). At the cap the party is for the raid, Rosenblood (808 XP a fight for the third, the pages) and the
+  workers' combat · the chat · 12-02 · task 074 D.3
 - A boss a character wins alone at the floor is a source of its drops like any monster; the market stands beside it,
   the cheaper wins · Alex, the chat · 11-27 · d86
 - The raid is attended (it was to come last, 11-28): the Enchanted Fairy, Tue, Thu, Sat and Sun at 21:00 UTC, every

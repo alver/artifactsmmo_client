@@ -46,7 +46,7 @@ Sources:
 | 2 | 35 → 40 | 6 Dec | 2 Dec |
 | 3 | 40 → 45 | 13 Dec | 5 Dec |
 | 4 | 45 → 50, the cap | 21 Dec | 9 Dec |
-| 5 | every skill to the cap (the three crafts, gathering, alchemy, cooking) and the workers' combat with it | after the fighters; not dated yet | |
+| 5 | at the cap: the crafts to 40 and the level-40 kit, then the elites, the lab and Rosenblood in it; every skill and the workers' combat to 50 beside it (§ 4) | from the cap, about 12-05; the kit by the board's pace in about a week | |
 | 6 | the walk through the achievements, at the cap | from there to the season's end (working deadline 2027-02-24) | |
 
 Reference for "50 is reachable in weeks": uaprsf has all five at 50 on day 35; Fox___ three at 50; Wudagem 50 49
@@ -183,18 +183,55 @@ The stage lines below name the monsters fought alone; **the party (tasks 039–0
 - **Achievements on the way (to about 100)**: grand_master (3, level 50), blood_of_the_cursed, secure_the_island,
   the_worm_turns, elementary_book, the three "master" gathering ones. uaprsf stands at 98–100 with exactly this.
 
-### Stage 5 — the walk, at the cap
-Stage 4 ends the levelling, and the board's first account is already there: uaprsf, five characters at 50 and six
-skills at 50 on day 35, with 98–100 of 210. What it still lacks (107 points, S1) is not behind levels:
-- 53 behind monsters and bosses of 40–55 and their drops, fought at the cap (a_peaceful_island, around_the_world,
-  king_of_the_sun, secrets_in_the_sand, …);
-- 22 behind volume at the top of the gathering skills (6,000 of a level-50 resource, 500 bars, …);
-- 9 behind crafts of 45–50 (welcome_to_hell, heartbound, magic_power);
-- 23 behind counters that ask only time: 500 favors, 1,000 tasks, 2,500 recycles, the food and potions used.
+### Stage 5 — at the cap: the kit of 40, then the walk
+Written 12-02 from task 074 (the rehearsal: a copy of the live World with both fighters at 50; the points' table
+`tasks/074-stage-5-rehearsal.points.md`; the board's reads to 12-02 16:00). At the cap the account holds 59 points
+(grand_master's 3 with them); 151 are open in 54 achievements.
+- **What the planner did with no lists** (the 14-day road): 59 → 86. The two 50s did a worker's work — 45% of their
+  hours on obsidian bars for making_a_nether_portal (2 points), 39% on the tasks filler, the rest gold ore; no boss,
+  no raid pull. Weaponcrafting 32 and gearcrafting 36 did not move; Second spent 179 h on palm planks.
+- **What the board did at the cap** (074 C). Seven accounts have a 50. Since their cap: uaprsf 80 → 122 (ten days),
+  Wudagem 72 → 116 (six), hunter2 69 → 93 (nine), Fox___ 84 → 101 (five). The order is the same everywhere: the
+  orcs, Rosenblood's pages and first kill, the duskworm, the emperor (its_malefic), one-off crafts of 3 points, 6,000
+  of a resource, the island on 12-02.
+- **They do it in a level-40 crafted kit**: all 18 characters at 50 wear the Amulet of the Grand Master, 16 two
+  mithril rings, 15 mithril platelegs, 15 a bloodblade or mithril sword, 14 a cultist cloak and boots (074 C, the
+  raw reads; the daily summary `logs/board/derived/summary.json` shows the rings on 15 of 18). Level-50 pieces only
+  on uaprsf. Look at: Fox___/Fox_1 on 12-02 (mithril sword, cultist cloak and boots, two mithril rings, the amulet),
+  Wudagem/Wudagem (mithril sword, helm and platebody, two mithril rings, the amulet).
+- **Their 50s feed the crafter**: uaprsf/frtCraft ran 1,764 task kills while its crafts went 41/45/40 → 50/50/50
+  (11-22 → 11-30); frtFish and frtMiner gather their own lanes. A craft from 31–33 to 40 takes 150–280k XP and one
+  to seven days on the board (the summary: weaponcrafting ShadyBliss/Shady3 and br_lemes/br1 in a day, _zero_/Zero
+  three, Turbofish/Dorothy six, Alrick00/Astrid seven; gearcrafting krolov/Karina and automode/daemon three). Ours:
+  weaponcrafting 32 at 13–19k XP a day, gearcrafting 36, jewelrycrafting 37.
+- **The points by what they wait for** (074 B): 43 in what the fleet holds (16 today, 7 on an event's window, 7 the
+  party — the raid's queen and the lich's shards — 13 counters); 18 a gathering level (the lanes reach 50 between
+  12-06 and 12-09 on the road); 29 gear, a solo win — 10 in the level-40 kit (cult_destroyer 2, its_malefic 4,
+  clean_the_lab 3, loktar_ogar 1: 0% today, 100% in the kit), 8 in level-45 pieces (the efreet, the grimlet), 3 in
+  level-50 ones, 8 at 0% even then; 36 a boss or its door (Rosenblood's 7 — the trio passes at 77–82%, its house
+  opens on clean_the_lab and a held Cultist Cloak; the duskworm, the empress and the Sonnengott 0%); 11 a craft of
+  45–50; 14 `use` or unhandled.
 
-**The last group does not wait for the cap**: favors (108 / 500), tasks (409 / 1,000), recycles (971 / 2,500) and the
-eating run from now, beside the levelling, wherever they cost a fighter nothing. The rest is planned when stage 3
-ends, from what the leaders have done by then — nobody has walked it yet.
+**So the order at the cap** (the chat, 12-02; Alex told):
+1. **The crafts to 40 and the kit, with the whole fleet.** The capped fighters hunt the kit's and the trainings'
+   drops and work their monsters tasks — the swords, the helms, the platebody and the mithril boots take 24–40 tasks
+   coins a piece, every weaponcrafting recipe of level 35 a cure or a crystal; the workers smelt mithril, train and
+   keep their lanes. The first pieces need nothing new: mithril bars, drops of the goblins, the wolfrider, the bat,
+   the lizard, the imp, the owlbear, the vampire. The mithril shield and boots wait for the hellhound; the cloak for
+   malefic cloth (the emperor, an event's elite) and enchanted fabric (the raid's coins); the rings for the lab's dark
+   essence. Task 077 (a capped fighter's order; the crafts move).
+2. **The raid, every window** (the queen's 3 points at 75 won fights, the coins for the cloak and the boots, the
+   third's 950 XP a fight).
+3. **In the kit**: the emperor's event (cult_destroyer, its_malefic, the malefic cloth), the lab (clean_the_lab, the
+   dark essence), then Rosenblood — the first kill, the pages, and the workers' combat at 808 XP a fight for the
+   third (Wudagem carried three below 50 there at 20–23k XP an hour each). The task after 077: a boss farmed at the
+   cap for a listed drop and the third's XP; the third in turn (Fourth, then Second once woodcutting is 50).
+4. **Beside it, all along**: the lanes to 50 and their master_ achievements, the events' three (strange_miner,
+   magic_lumberjack, magic_harvester), king_of_the_goblins and crafted_with_honor, the counters.
+5. **After the kit**: the level-45 pieces (closing_the_gate, corruption_eradicator), package 5 (the island, the
+   layers, `use`), the crafts 40 → 50 and their one-off crafts (welcome_to_hell, heartbound, magic_power).
+"Every skill at 50, then the achievements" (Alex, 11-28) stays the direction; the kit comes first because the
+crafts' recipes of 45–50 ask the drops of monsters only the kit wins.
 
 ## 5. The workers
 - **What they are for**: gathering levels, the fighters' food and stage pieces, and the counters that ask only time.
@@ -242,7 +279,7 @@ Written 11-28 on Alex's question. A package is one to three tasks; the daily che
 | 3 | **The crafts in batches** | Stage 3 takes the crafts 30 → 35–40; the board trains at a median 5,020 XP an hour, ours at about 2,000: batches from the bank, gold bars, craft and recycle. Needed when the fighters pass 40. To weigh there: gold bars stood on the market at 14 gold (369 on sale, 11-28 05:22). **12-01, on 064's table (Alex): not built as a package — the crafts are off the fighters' road (stage 3's weapon line); only gearcrafting 35 is on it. Task 066 lets them rise in the background: an event's drops for a training (the workers' trip, never a fighter's), the Royal Skeleton recipes.** | medium |
 | 4 | **Gathering and better food** | Fishing 23 → 30 → 40 (bass, salmon: more healing a worker-second, so less rest for the fighters), the three steel tools (53–57 coins each). Mostly time and `stage.json`. | small |
 | 5 | **The island, the layers, `use`** | Stages 4–5: the monsters of 44–55, the keys and transitions, the potions and food that count when used (carnivore and gourmet_chef are half done). Needed from about 45. | large |
-| 6 | **Stage 5 written** | By the chat, from what the leaders have done by then. | — |
+| 6 | **Stage 5 written** | By the chat, from what the leaders have done by then. **Written 12-02 from task 074 (§ 4, `stage.json`). The engine's part: 077 (a capped fighter's order, the crafts move), then a boss farmed at the cap for a drop and the third's XP with the third in turn; the estimates (the portal priced 1.2 h and played 290) and `partyPlan` refusing an elite with it.** | 077, medium; the next, medium |
 | 7 | **What the fleet wears and carries, and the small things** — next after 039 | Checked on 11-28 against the board's 232 characters (all reads to 11-28 12:00), slot by slot, on Alex's question. **(a) The perfect pearl** (planned nowhere until then): an artifact, +100 prospecting, 20 small pearls at the archaeologist (6, 13; no condition); the bank holds 24 small pearls, so one today; more come 1 in 300 casts at the trout and the bass, 1 in 100 at the salmon, and about five stand on the market at 244. 47 of the 93 characters at 40–50 wear it (20 accounts), 15 of 74 at 30–39. Ours all wear novice_guide, lost_world_map and altar_doll — the doll does nothing in a fight, so on a fighter the pearl costs nothing. **(b) A bag: ours wear none.** satchel (+15 places; gearcrafting 5: 5 cowhide, 2 feathers, 1 jasper crystal = 8 coins) on 78 characters of 20 accounts, backpack (+35; 50,000 gold at the nomadic merchant) on 28 of 9; the bag at 30–39 is a median 176 places and at 40–50 193, ours 148–160 on 11-27. **Alex, 11-28: a satchel is cheap and goes to all; the backpacks go to the crafters first, the fighters do without for now.** **(c) Teleport potions: ours use none and the engine does not know them.** forest_bank_potion (to the forest bank; alchemy 20: 1 nettle, 1 trout; or 200 gold) sits in a bag in 1,686 of 11,169 character-reads (16 accounts), recall_potion (to the spawn; alchemy 5) in 1,638 (17 accounts); using them also counts for art_of_teleportation (2 points). Our craft steps walk 59% of their time (037's report), a fight step 5–10%. **045 (11-28) left them unbuilt** — only read: recall_potion lands at the spawn, forest_bank_potion at (7, 13), both brewed 2 a run; the seconds they would save were not measured, and art_of_teleportation asks 100 uses each of four potions (recall, forest bank, enchanted, sandwhisper), so its 2 points are far. The chat proposes to postpone them; Alex's word is open. **(d) The wisdom pieces the fleet owns on the XP pick** (wolf_ears +50, old_boots +70, wisdom_amulet +60). **(e)** The offerings' misses (package 2; the 500 favors also pay five altar totems, a level-40 artifact), a craft step's walks once a bagful, whatever the daily checks collect. **Built in 045, live since 11-28 21:52 UTC**: an open offering is tried again once its item is banked (the three combat ones were done two minutes after the boot: 11 of 15 that day), the alchemy offerings' potions are the alchemy holder's need, a craft step is priced with a round trip a bagful, and the party's fight potions (`potions` in `stage.json`) are not taken by a fight alone. **Nothing lost in**: the rune (healing_rune on 110 of 227, ours too; burn_rune on 17 of 93 at 40–50 — 30,000 gold, later), the utility slots (322 of 334 empty at 30 and over: no potions, as ours), the tasks (142 monsters tasks, 51 items, 34 none; ours hold five monsters tasks). **Tools**: the board's best a kind is gold (level 30, −40% cooldown) in 22–23 of 48 accounts; ours iron (−20%), steel (−30%) being bought with coins. **Corrected 11-28 (task 046):** a tool asks its skill's level only (gold 30, mithril 40; `items.json`'s one condition, and 29 of the board's 108 character-days with a gold pickaxe are below combat 30) — so Fourth at mining 37 can wear a gold pickaxe today; the engine asked for the steel tier first and kept 50 coins under a floor, which 046 changes (the tool that saves most, tools before the rest, the floor at 5). **Food**: at 30 and over the board carries cooked bass first (1,237 character-reads), then salmon (531); ours trout — package 4. | medium |
 | 8 | **Gold and the bank** | Alex, 11-28: the bank has little room (130 of 150 slots on 11-28, the next expansion 112,000 gold against his cap of 60,000) and will have to be cleaned; the ways gold is earned have to be found — the plan now spends it (backpacks 50,000 each, burn runes 30,000 at 40) and the fleet holds about 124,000. **Task 040 gathers the facts, read-only, in a second session**: our income and spending a day, the ways to earn ranked (kills, what merchants buy, what the market's bids take, crafts for sale), what the board shows, the bank slot by slot with what can leave and what it brings, the plan's bill. **Its report is discussed in a chat of its own.** **Read and decided (11-28):** no gold machine exists — 90% of the gold is kill gold (ours 37–45k a day, the board's best 37–58k in pocket gold at 44–46), and it grows with the levels. What pays is the bank's dead stock: the stones cut into gems and sold beyond 8 of a kind (about 51 × 1,500), the shells, the nomadic merchant's trophies — about 100,000 once, then about 4,000 a day from the gold rocks' stones. **Alex: sap is not sold** (little to earn, it stays in the bank). Diamonds, small pearls, strange ore and wolf ears are kept. No expansion at 112,000: the tidy runs under 40 free slots instead of 15. Not built: sell orders on the exchange (they come back with package 3, where the level-30 pieces of a batch can be sold for 1,700–2,500 instead of recycled), a worker's gold lane, buying stones to cut (the book holds three or four gems' worth a day). **Task 041** (`tasks/041-gold-in.md`): the sell list and the cut as data in `stage.json` (`sell`, `cut`), the tidy's threshold. **Backpacks go with the bags' task (package 7b)**: the fleet wears no bag yet. **12-01: the bank stood full from 02:02 UTC and the tidy found nothing. Alex: it is cleaned, no expansion at 112,000; gear of an old level that no recipe needs is recycled or sold whatever it is made of (his rule of 11-21 on rare ingredients revised); a mark on the Bank tab lets him let a code go by hand — task 062.** | 041, small; 062 |
 | 9 | **Raids — looked into last, after packages 1–8 are done** (Alex, 11-28, from a side chat) | The two raid bosses hold 3 and 5 points (package 1's count) and nothing in the plan says how they are taken. **Known from the public docs (docs.artifactsmmo.com/concepts/raids and the changelog's 8.0.0 and 8.2.3, read 11-28):** two raids exist — Enchanted Fairy (shared HP 1.2 million, one `enchanted_coin` per 5,000 damage; Sundays since 8.2.3, and it was open on Saturday 11-28) and God of the Sun (2 million, one `sonnengott_coin` per 10,000). A raid opens on set UTC weekdays for a limited time; a character on a map of content type `raid` uses the normal fight, up to three of ours on the tile; a fight counts when the character survives all 100 turns or finishes the boss, and a lost fight takes nothing off the shared HP; the rewards come after the raid ends, into the pending items — per damage, and by the account's rank on the raid's leaderboard. **To find out, read-only first:** the schedule and the tiles (`GET /raids`: `schedule`, `next_start_at`, `monster`, the rewards; the maps of content type `raid`) and their access conditions (a Sonnengott Key, level 50, came in the same patch); what the two coins buy and from whom; whether ours stand 100 turns at their levels (the simulator, alone and as a party of three) and what a raid hour brings against the XP pick; what the two achievements ask exactly (a won fight, damage, a finished raid); what the board's accounts do on raid days. Nothing is built before that reading. **Read on 12-01 (task 069; Alex: now, not last).** The Enchanted Fairy opens Tue, Thu, Sat and Sun at 21:00 UTC and lasts until the pool is empty: 8.5 h on 11-29 (8 accounts), 1 h 50 min on 12-01. A raid fight's XP is the boss's formula with the party's damage in the place of the boss's HP (aropan 847 a fight before wisdom at an average of 43; _zero_'s sum 265,140 against the leaderboard's 265,139); the queen counts a won party fight; an enchanted coin a 5,000 damage, 25 a window at most, 1,000 gold a 25,000 (3 at most). First, Fifth and Fourth win 94% with one Healing Aura Rune (96% with two): about 950 XP a fight each, 10,100 damage. The way in costs 5,000 gold a member an entry and again after a lost fight (about 30,000 a window), or an Enchanted Potion (alchemy 40: an enchanted mushroom, which grows only inside, and a salmon; lands at (−5, 9)). The God of the Sun: 0 participants, 0% for ours. **Tasks: 071 (the raid as the party's step), 072 (the potion as the way in).** **12-02: 071 is built (the read, the pull, a win standing at turn 100, XP on the damage, the rewards) and the raid is not listed yet: it waits for 072's potion (the toll's purse is 0). In a boss's fight a potion goes a proc — our ten party fights drank 191 Greater Health — so the raid's count of one a fight stands on the board's stacks alone: the first window (Thu 12-03 at the earliest) is the experiment, and the raid's fight potions are brewed back after it (073).** | 071, 072: medium each |
@@ -267,4 +304,5 @@ the clean-up of the rules the stage has made idle.
 1. The demon event: taken for its whole hour by everyone admitted while a listed piece is short of horns or obsidian (task 048, 11-29). emerald_ring is off the stage's pieces since 11-29: none of the board's 260 characters wears it.
 2. The lich needs a group and a key (ten lich tomb keys came with The Reaper); pair or trio is package 1's table.
 3. Whether a fighter's XP pick should wear the wisdom pieces the fleet owns (the solver's count, the engine's task).
-4. Stage 5.
+4. Stage 5: written 12-02 (§ 4); open in it — whether Second or Fourth gains more as the third, and the lich's
+   life_lover (about 1,200 wins at 0 XP for 4 points).
