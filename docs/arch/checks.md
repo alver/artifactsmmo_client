@@ -83,15 +83,7 @@
   purchase (rule `market`); two fighters and two orders of one, a copy each, a unit in flight not bought twice; an ask
   over 1.25 × the reference, under `MARKET_MIN_TRADES` trades or a reference from asks only buys nothing, the why says
   which; a piece with a chain in reach is no bought candidate; no market: every decision equals `bought-none-048.json`.
-- `check-cap` — a fighter at the cap (`world-2026-12-02-1848.json`, First and Fifth set to 50): with a gather, a smelt
-  and a filler in its free pass it takes none ("fighter, at the cap: …"); a training's kill a worker is admitted to is
-  the fighter's (rule `kit`) and no worker's; the listed pieces short of coins only: its task (`kit`); nothing asked: its
-  task (`task`); at 49 and with no fight admitted as before; at 49 with `TRAIN_HUNT` off the training's kill a worker's;
-  a level's last run asks a whole run (8 Gold Bars with 7 banked: the 8th smelted, by a capped fighter); the Mithril
-  Ring, made within the stage's number, is no bought candidate on sale with 100,000 gold. The swords listed:
-  crystals banked — the train step a coin recipe; none — its coins a capped fighter's leaf; horns banked — the event
-  recipe; the Portal up — the 50s its members, the horns to 40; the gate's gold — a 50's `gate-gather`, no worker's;
-  at 49 both the workers'.
+- `check-cap`, `check-emperor` — a fighter at the cap and the emperor's potions: `docs/arch/checks-cap.md`.
 - `check-carries` — on `world-2026-11-28-1404.json`: a craft of three bagfuls is priced with three round trips bank ↔
   workshop, a bagful with one; the day's alchemy offerings others cannot brew are the alchemy holder's brew step (rule
   `fed`), before the tier's scored candidates, none when banked, none for another character; a fighter's XP pick takes

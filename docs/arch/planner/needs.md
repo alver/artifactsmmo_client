@@ -57,6 +57,9 @@
   way. Nothing is bought for it (its leaves are a potion's: `MarketNeed.cons`, rule 1). Its leaves' why: "worker, the
   raid's kit: … for the raid's kit: Greater Health Potion ×52 for the enchanted fairy, brewed by Third — 8 held of 60 (a
   window of 60 fights), for the window of 12-03 21:00Z"; while it is open its recipe's inputs are no cook's (the eggs).
+- An event's stock (`consumables.ts eventStockParents`, key `stock:<potion>`), in the same shape: the potions a fighter at
+  the cap needs for an hour of an event's spawn, every worker's parent, never bought — but a need of the fighters' kit,
+  rule `need`'s first tier, scored by the demand it is for (`docs/arch/planner/events.md`, an event's fight has its stock).
 
 ## The combat road and its wall
 - A combat level is priced by the character's own XP monster at that level (`cost.ts levelHoursEstimate`): the XP the

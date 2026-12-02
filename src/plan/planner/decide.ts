@@ -49,7 +49,7 @@ import { actionSec, bagActions, craftTrips, craftsPerLevel, fareShare, hoursToLe
 import { achHours, bundleOf, bundleScore } from "./bundle";
 import { bagStep, bankStuck, cutStep, deleteStep, newCodes, tidyStep } from "./bank";
 import { isOn, met } from "./gates";
-import { consFree, consParents, consumableNeeds, fightTake, gearWorld, kitchenOn, nextFoodTier, stockCook } from "./consumables";
+import { consFree, consParents, consumableNeeds, eventStockParents, fightTake, gearWorld, kitchenOn, nextFoodTier, stockCook } from "./consumables";
 import type { Take } from "./consumables";
 import { candidatesOf, gearNeeds, gearPieces, pieceParent, wallText, wallsOf } from "./gear";
 import type { Need } from "./gear";
@@ -63,7 +63,7 @@ import { available, poolBank, setPoolOut } from "./stock";
 import { feedable, inStep, mayCraft, objectiveParents, recipeDemand, supplyNeeds } from "./supply";
 import { sourceFor, targetsOf } from "./targets";
 import { SALMON, WORKER_CRAFT, craftTarget, offeringParents, raidKitParents, raidWayParents, salmonStock, trainLanes, trainParents, trainPick, trainPlan } from "./train";
-import { stageCraft, stageOf, thirdOf } from "./stage";
+import { stageBuy, stageCraft, stageOf, thirdOf } from "./stage";
 import { BACKPACK, PEARL, kitOf, lacking } from "./wears";
 import { marketOffers } from "./market";
 import type { MarketNeed, Offer } from "./market";
@@ -558,7 +558,8 @@ export function rank(name: string, world: World, free = false): Ranking {
     if (qty <= 0) continue;
     const par0 = pieceParent(code, piece, qty, world, name), par = wallKeys.has(par0.key) ? { ...par0, buys: false } : par0; // task 053 (C)
     parents.push(par);
-    mneeds.push({ key: par.key, code, units: Math.min(qty, copies.size), label: par.label, fit: par.fit, any: par.any, ...(piece.bought ? { bought: true } : {}) });
+    // task 079 (D): a stage's bought piece, every copy the need asks (the pair of rings is one fighter's)
+    mneeds.push({ key: par.key, code, units: piece.bought && stageBuy(world, code) ? qty : Math.min(qty, copies.size), label: par.label, fit: par.fit, any: par.any, ...(piece.bought ? { bought: true } : {}) });
     const tool = item(code)!.subtype === "tool";
     const need = tool || [...copies.keys()].some((who) => roleOf(who, world) === "fighter"); // 027c (Alex): a lane holder's tool too
     if (fighter ? need : tool || roadPieces.has(code)) needs.add(par.key);
@@ -592,6 +593,8 @@ export function rank(name: string, world: World, free = false): Ranking {
   }
   for (const p of trains) { parents.push(p); needs.add(p.key); road.add(p.key); gearSide.add(p.key); }
   if (worker) parents.push(...offeringParents(world, name), ...raidWayParents(world, name), ...raidKitParents(world, name)); // task 045 (C.2): the day's alchemy offerings, the holder's; task 072 (B): the raid's way in, the brewer's; task 073 (A): the raid's kit, every worker's
+  // task 079 (A): an event's fight's stock, every worker's — a need of the fighters' kit (rule `need`, its first tier)
+  for (const p of worker ? eventStockParents(world, name) : []) { parents.push(p); needs.add(p.key); gearSide.add(p.key); }
   // task 048 (A.4): a piece that waits for an event's drop (pieceParent's `waits`) opens no leaf — its other materials are not
   // hunted, gathered or bought ahead of the drop (the drop is the event's work: events.ts counts the piece)
   // task 049: and a piece or objective that buys a material from an event's merchant waits for it (supplyNeeds' `buys`)
@@ -599,7 +602,7 @@ export function rank(name: string, world: World, free = false): Ranking {
   // task 032: a leaf's shortfall in items (a src: leaf's is actions); the leaf of a consumables parent or of an objective that
   // makes a potion or a food is their ingredient (rule 1)
   const consumable = (code: string): boolean => ["utility", "consumable"].includes(item(code)?.type ?? "");
-  const consK = (k: string): boolean => k.startsWith("cons:") || k.startsWith("offer:raid:") || k.startsWith("offer:kit:") || targets.some((t) => t.key === k && (t.work.kind === "craft" || t.work.kind === "buy") && consumable(t.work.code));
+  const consK = (k: string): boolean => k.startsWith("cons:") || k.startsWith("offer:raid:") || k.startsWith("offer:kit:") || k.startsWith("stock:") || targets.some((t) => t.key === k && (t.work.kind === "craft" || t.work.kind === "buy") && consumable(t.work.code));
   // task 076 (B): the salmon of the raid's way in is the stock's to buy (market.ts stockBuy, the five-minute tick), never a step's
   const stocked = !!salmonStock(world);
   if (world.market) for (const l of leaves) if (l.code !== "tasks_coin" && !(stocked && l.code === SALMON)) mneeds.push({ key: l.key, code: l.code, units: Math.ceil((l.kind === "src" ? l.short / perOf(l.work) : l.short) - 1e-9), label: l.parent.label, fit: l.parent.fit, any: l.parent.any, via: l.via, ...(l.via.some(consK) ? { cons: true } : {}) });

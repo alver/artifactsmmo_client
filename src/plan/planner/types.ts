@@ -247,6 +247,7 @@ export interface Stage {
   pieces?: string[];                   // the only wearables the fighters' gear work may ask for (made or bought)
   achievements?: string[];             // the only achievements chased as objectives
   party?: { third?: string; raids?: string[]; runes?: Record<string, number> }; // task 070: a worker that joins the fighters' party (stage.ts thirdOf); task 071: the raids the party attends; task 073: the runes the party holds (party.ts listedRunes)
+  buy?: Record<string, { count: number; max: number; when: string }>; // task 079 (D): a piece bought on the exchange though the fleet's crafter makes it (gear.ts candidatesOf)
 }
 
 /** Task 032: a sell order of the last read. */

@@ -69,8 +69,8 @@ import { poolBank, reserved } from "./stock";
 import { billOf, fleetSec, recipeDemand } from "./supply";
 import type { Parent } from "./supply";
 import { perUnit, sourceFor, targetsOf } from "./targets";
-import { smallestParty } from "./party";
-import { alchemyStaged, stageCraft, stageOf } from "./stage";
+import { heldOf, smallestParty } from "./party";
+import { alchemyStaged, stageBuy, stageCraft, stageOf } from "./stage";
 import { bestOrder, marketQuote } from "./market";
 import { GEAR_SLOTS, SLOTS_FOR_TYPE, slotCode } from "../../types/api";
 import type { Character } from "../../types/api";
@@ -148,6 +148,8 @@ export function candidatesOf(ch: Character, world: World): Cands {
       m.set(it.type, [...(m.get(it.type) ?? []), { code: it.code, level: it.level, ask: order!.price }]);
     };
     if (!it.craft) { buy("no recipe"); continue; }
+    // task 079 (D): a stage's `buy` — bought, though its crafter makes it (stageBuys)
+    if (stageBuys(world, it.code, ch.name)) { buy(`${itemName(it.code)}: the stage's purchase`); continue; }
     const crafter = crafterOf(it.craft.skill, world);
     if (!crafter) { buy(`no crafter of ${it.craft.skill}`); continue; }
     // in reach = nothing in its tree out of reach (bank stock counts), and someone that is on can source every leaf
@@ -183,6 +185,18 @@ export function candidatesOf(ch: Character, world: World): Cands {
   const res = { fight, tools, rejected, bought, wall: [...wall, ...bought] };
   byName.set(ch.name, res);
   return res;
+}
+
+/** Task 079 (D): a piece the stage's `buy` names is a bought candidate of `name` — while a copy of its `when` is banked or worn, the
+ *  fleet holds fewer copies than its count (banked, in a bag or worn), and `name` is the fighter the copies go to: the one that
+ *  holds a copy (worn or in its bag), else the first fighter that is on. */
+function stageBuys(world: World, code: string, name: string): boolean {
+  const b = stageBuy(world, code);
+  if (!b) return false;
+  const when = heldOf(world, b.when), had = heldOf(world, code);
+  if (when.bank + when.worn < 1 || had.bank + had.bags + had.worn >= b.count) return false;
+  const fs = world.characters.filter((c) => isOn(c.name, world) && roleOf(c.name, world) === "fighter");
+  return (fs.find((c) => GEAR_SLOTS.some((g) => slotCode(c, g) === code) || (c.inventory ?? []).some((x) => x.code === code && x.quantity > 0)) ?? fs[0])?.name === name;
 }
 
 /** G: the hours to make these pieces — their bill (supply), the crafts, and each crafter's levels where its skill is short. */

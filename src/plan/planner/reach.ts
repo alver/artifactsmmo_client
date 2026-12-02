@@ -669,10 +669,10 @@ export function openOf(world: World): World {
 
 /** Task 014: the planning-grade set of the pool's gear (its potions left out; `fleet`: the fleet's gear, openOf) with
  *  `potions` as candidates at `price` — a need's "the set that wins with them made" (consumables.ts potionSet). `price` is
- *  a function of the World and the character's name (its one caller's: the chain's price on the empty bank), so the ask
- *  names it by the table alone. */
-export function potionRec(ch: Character, world: World, monster: string, potions: string[], price: (code: string) => number, fleet = false): GearRecommendation | undefined {
-  return asked(world, ch, `potions|${monster}|${potions.join(",")}|${fleet ? "fleet" : ""}`, () => {
+ *  a function of the World and the character's name, named by `tag` (none: potionSet's, the chain's price on the empty bank;
+ *  "field": consumables.ts brewedPlan's, xp.ts potionSec), so the ask names it by the table and the tag. */
+export function potionRec(ch: Character, world: World, monster: string, potions: string[], price: (code: string) => number, fleet = false, tag = ""): GearRecommendation | undefined {
+  return asked(world, ch, `potions|${monster}|${potions.join(",")}|${fleet ? "fleet" : ""}|${tag}`, () => {
     const qty = bareOf(poolOf(ch, fleet ? openOf(world) : world).qty);
     return solve(ch, monster, { owned: new Set(qty.keys()), ownedQty: qty, includeCraftable: false, extraCandidates: potions, perSlotCap: 3, weaponCap: 3, potionPrice: price, worn: false, ...riskOf(ch, world, monster) });
   });

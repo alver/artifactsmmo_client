@@ -768,7 +768,7 @@ export function raidKeep(world: World): { plans: Record<string, KeptRaid>; said:
 }
 
 /** Task 073: a code the fleet holds — the bank's, the bags' and what is worn (a utility slot's stack, a rune or a piece). */
-function heldOf(world: World, code: string): { bank: number; bags: number; worn: number } {
+export function heldOf(world: World, code: string): { bank: number; bags: number; worn: number } {
   const bank = world.bank.reduce((t, b) => t + (b.code === code ? b.quantity : 0), 0);
   let bags = 0, worn = 0;
   for (const c of world.characters) {
@@ -779,6 +779,12 @@ function heldOf(world: World, code: string): { bank: number; bags: number; worn:
   return { bank, bags, worn };
 }
 const sum = (h: { bank: number; bags: number; worn: number }): number => h.bank + h.bags + h.worn;
+/** Task 073 (A), 079 (A): a potion's brewer — the highest alchemy that is on and meets its recipe (a tie by name, the fleet's
+ *  alchemy brews it: brews); undefined: the fleet does not brew it. */
+export function brewerOf(world: World, code: string): string | undefined {
+  const r = item(code)?.craft;
+  return r?.skill === "alchemy" && brews(world, code) ? world.characters.filter((c) => isOn(c.name, world) && (c.alchemy_level ?? 0) >= r.level).sort((a, b) => (b.alchemy_level ?? 0) - (a.alchemy_level ?? 0) || (a.name < b.name ? -1 : 1))[0]?.name : undefined;
+}
 
 /** Task 073 (A, B): a World built for a raid's kit is no source of another (raidKit) and wants no rune (partyWants). */
 const kitWorlds = new WeakSet<World>();
@@ -824,8 +830,7 @@ export function kitPotions(world: World, raid: string): KitPotion[] {
   const plan = raidKit(world, raid)?.plan, want = new Map<string, number>();
   if (plan?.admitted) for (const x of plan.members) for (const [c, u] of Object.entries(x.use)) if (u > 0) want.set(c, (want.get(c) ?? 0) + Math.ceil(RAID_STOCK * u - 1e-9));
   const out = [...want].sort(([a], [b]) => (a < b ? -1 : 1)).map(([code, w]): KitPotion => {
-    const r = item(code)?.craft;
-    const brewer = r?.skill === "alchemy" && brews(world, code) ? world.characters.filter((c) => isOn(c.name, world) && (c.alchemy_level ?? 0) >= r.level).sort((a, b) => (b.alchemy_level ?? 0) - (a.alchemy_level ?? 0) || (a.name < b.name ? -1 : 1))[0]?.name : undefined;
+    const brewer = brewerOf(world, code);
     return { code, want: w, held: heldOf(world, code), ...(brewer ? { brewer } : {}) };
   });
   byCode.set(raid, out);

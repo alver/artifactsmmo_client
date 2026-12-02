@@ -23,7 +23,8 @@
   waits on a level of the lane (the road to the gate, not the level in hand: "for weaponcrafting 32 → 40 for the Mithril
   Sword (Gold Sword ×244)"), else, a training parent with no gate, for the runs its level still takes ("for
   weaponcrafting 31 → 32 (Gold Sword ×11)"). A lane at its number asks nothing. A training is the stage's call (it
-  fits).
+  fits); its calendar (its hours, its spawns: `possibleMembers`' solves) is computed only when they are read, and the
+  demand's score too — the forward model's shares read the actions alone.
 - Every material a listed piece (`stage.json` `pieces`) is short of that the content drops, event-only or not: the
   shortfall in actions of its static source, turned into actions at this content (`targets.ts perUnit`); the line
   names every piece it is for.
@@ -43,7 +44,8 @@
 - A node: its skill's level met, or the lane's role held.
 - A monster that is no boss: admitted now or within ten levels (`reach.ts winLevel`), judged on the fleet's gear
   (`reach.ts openOf`), and with its potion set at its level now (`consumables.ts potionSet`) where the gear alone is not
-  admitted.
+  admitted; a fighter at the cap also with the potions the fleet brews (`consumables.ts brewedPlan`, the event's stock
+  below), whatever `POTIONS` says.
 - A bundle's members at a level (`membersAt`): a gathering lane's role holders; the fighters admitted by that level.
 
 ## The members of a live spawn
@@ -54,8 +56,10 @@
   training's"): a training's drops are the workers' work; with an objective or a listed piece beside it the fighters go
   as below.
 - At the cap the fighters are the members (the hunter's rule, `docs/arch/planner/order.md`): of a monster's spawn a
-  fighter at the cap that is on is admitted to and reaches, no worker is a member ("a worker: a fighter at the cap is
-  admitted (the hunter)"), whatever the demand; a capped fighter goes for a training's too.
+  fighter at the cap that is on is admitted to and reaches and is free to come, no worker is a member ("a worker: a
+  fighter at the cap is admitted (the hunter)"), whatever the demand; a capped fighter goes for a training's too. Free
+  to come: on this spawn's trip or on none, in no party's or raid's step (`Step.party`), and no raid the stage lists, read,
+  open or opening before the spawn ends (shortcut: its plan not asked). None free: the workers are members as below.
 - A member meets the gate (an admitted win on its pool, a boss being nobody's; the node's skill level) and reaches the
   tile by a free route with `EVENT_MIN_SEC` 15 min of the spawn left after the walk (to a bank, then the tile) and the
   reset's bank moves (`STEP_BANK_SEC`).
@@ -75,7 +79,9 @@
 - Its take: what its set drinks and eats over its kills, `MARGIN` kept (`consumables.ts takeOf`), capped at the stock
   it may take, a potion at one stack, the food at half its bag.
 - Its kills: the lesser of what the spawn's time gives and what its potions pay for at its forecast's use a kill,
-  `MARGIN` kept (`paidKills`, as `consumables.ts fightTake`); short of food it goes and rests (task 048).
+  `MARGIN` kept (`paidKills`, as `consumables.ts fightTake`); short of food it goes and rests (task 048). A potion whose
+  stack (or the stock it may take) ends its kills before the spawn's time is left out of its stock World, one at a
+  time, where the set still wins without it and kills more (a restore potion drunk five a win: a stack is 16 kills).
 - The line says it: "≈N kills in M min with <take> (its stacks buy N; the spawn's time T)".
 - A member whose potions buy fewer than `SLIVER` 5 kills is none ("its stacks buy N kills"); `config.sliver` overrides
   it for the replay; with `config.tolls` 0 no take caps the kills.
@@ -85,6 +91,30 @@
 - A member's set is booked beside its step underneath's `wear`, never over it (`withSet`): the trip's reset banks the
   step's pieces, its way back wears them again.
 - Checks: `check-event-stock`; scenario `event-take-pays` (`docs/arch/checks.md`).
+
+## An event's fight has its stock
+- `consumables.ts eventStocks` (memoised per World): an event's monster (no boss) whose open demand (fitting or not: the
+  members it waits for are the potions') has an item of a listed objective (`ach:`), a listed piece (`gear:`) or a gating
+  training (`DemandItem.gate`), and for which a fighter at the cap that is on has a plan naming a utility potion.
+- The plan (`brewedPlan`): the planning-grade set of its pool (`reach.ts potionRec`) with the potions a brewer of ours
+  makes (`party.ts brewerOf`: the highest alchemy that is on and meets the recipe; the party's kept left out) as
+  candidates at their chain from the field (`xp.ts potionSec`, as the party's kit is priced) — under the floor with the
+  gear alone it names what admits it; with the gear alone admitted, a potion only where it pays its brewing in the
+  seconds a win. A spawn's hour is worn from one stack of each potion: a potion whose stack ends the kills before the
+  hour is left out where the set still wins without it; the plan with the most kills in the hour is kept.
+- Its stock, a potion: every such fighter's kills an hour (the win's seconds with the potions free and the walks, a
+  stack's at most) × its units a win, `MARGIN` kept; held: the bank's, the bags', the worn stacks (the alchemy
+  training's product counts).
+- The need (`eventStockParents`, key `stock:<potion>`): one a potion, the largest of its events' stocks, a parent of
+  every worker that is on (the raid's kit's way, `docs/arch/planner/needs.md`): the brew the brewer's, the gathers its
+  lanes', a drop a worker's kill; never bought (`MarketNeed.cons`). Its demand the stock less the worn stacks; it opens
+  under half of it and, a step on it in flight, stays open to the whole. A need of the fighters' kit — rule `need`'s
+  first tier (`docs/arch/planner/order.md`); its score a fitting item's points over its hours and the stock's making.
+  The why: "worker, a need: supply: … for Air Res Potion ×162 for the Cultist Emperor's spawn (cult of darkness: an hour
+  of First and Fifth, ~120 kills), brewed by Third — 0 held of 162; for …".
+- A set that admits the emperor alone and pays no potion asks no stock; a stock banked asks nothing. At the spawn the
+  members' take is the stock's (above: a potion whose stack ends the kills is left out).
+- Checks: `check-emperor` (`docs/arch/checks-cap.md`).
 
 ## A member stays until covered
 - A member stays until the event ends or its demand is covered.

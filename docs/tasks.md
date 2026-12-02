@@ -97,3 +97,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | 076 | The salmon bought to a stock of 50 (under half: the rest wanted, the need open or not), at the tick after the read that shows an order: the nearest free worker's interrupt | 2026-12-02 | yes |
 | 077 | At the cap: a fighter's own order (kit kills, objectives, trainings, its task), the hunter; a level's last run asks a run; a made ring not bought; salmon beside the runes | 2026-12-02 | yes |
 | 078 | The cap's hours: coin recipes trained (recycled, the coins spent); at the cap the fighters are an event's members, the demand the road to the gate; the gate's gathers | 2026-12-02 | yes |
+| 079 | The emperor's potions: an event's fight has its stock (brewed ahead, rule `need`); the hunter leaves a spawn it cannot attend; the digest's cap whys; a stage's `buy` | 2026-12-02 | yes |

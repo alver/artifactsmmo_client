@@ -49,8 +49,9 @@ one is "none".
 
 A meter's record (`end`, `int-end`) belongs to the day its step began (an end with no step: its `wall` before it; an
 interrupt: its `s` before it). A step's rule is its record's `rule` (the status's `step.rule`); a record without one (before
-task 065) has it read from its `why`'s lead-in (`digest.mts LEADS`, one a rule of `decide.ts ORDER`); a why that matches
-none — the tidy, a why before task 028 — is "other".
+task 065) has it read from its `why`'s lead-in (`digest.mts LEADS`, one a rule of `decide.ts ORDER`; a fighter at the cap's
+"fighter, at the cap: …" by its own rule — `kit`, `objective`, `train-kill`, `gate-gather`, `task`, and its `first`,
+`market` and `party`); a why that matches none — the tidy, a why before task 028 — is "other".
 
 ## `days.md`
 1. **The pace.** The stage in force (the status's; with none, `stage.json`'s first stage some fighter has not reached),
@@ -77,7 +78,8 @@ raw log and a day before it, in a scratch logs directory (never `logs/`). The da
 holds (`scripts/fixtures/digest/`; `AMMO_CHECK_RECORD=1` writes them anew — after reading the difference) and inside
 their budgets; a torn last line changes nothing; a second run 20 s later changes only "written"; a stale status gives
 "DOWN since"; a need asked on two runs a day apart is 1.0 d old and one no longer asked is dropped; a day of 300 fights
-fits by "… and N more"; every rule of `LEADS` is one of `decide.ts ORDER`, and `ruleOf` reads the planner's lead-ins; a
+fits by "… and N more"; every rule of `LEADS` is one of `decide.ts ORDER`, and `ruleOf` reads the planner's lead-ins (a
+capped fighter's by their own names); a
 day with `hold` records, steps' `rule`, a worker's 0-XP hunt, an offering's XP, a spin and the status's tools reads them.
 
 ## The marks (⚑)

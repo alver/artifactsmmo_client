@@ -114,6 +114,13 @@
 - "Cannot make" is that, and never a piece whose crafter makes it within the stage's number (its recipe's level at or
   under `stage.ts stageCraft` of its skill): its bill out or infinite (a drop nobody of ours sources yet, the Mithril
   Ring's Dark Essence) rejects it with the bill's why, it is not bought (Alex, 11-30: the rings are made).
+- The one exception, a stage's `buy` (`docs/arch/planner/stage.md`; Alex, 12-02: the pair of Mithril Rings once a
+  Cultist Cloak is held): the piece is a bought candidate (`gear.ts stageBuys`) while a copy of its `when` is banked or
+  worn and the fleet holds (banked, in a bag or worn) fewer copies than its `count` — one fighter's, the one holding a
+  copy, else the first fighter that is on. No reference is asked: an ask above its `max` is refused ("ask 20,001 above
+  the stage's 20,000"), its `max` is the piece's budget a copy; the day's purse, the floor, a due expansion and the
+  runes' gold are kept as for any purchase. Its need asks every copy it lacks at once, up to the count ("Mithril Ring ×2
+  at 20,000 (the stage's purchase, at most 20,000 each)").
 - Never a tool, a utility, a bag, a rune or an artifact; with a stage's `pieces`, only a listed one.
 - At most `BOUGHT_PER_SLOT` 2 a slot beside `PER_SLOT`'s 3 made ones: the highest level, then the lowest ask; the
   rest rejected "beyond the 2 bought candidates a slot"; one below the window only for a slot with nothing inside it.

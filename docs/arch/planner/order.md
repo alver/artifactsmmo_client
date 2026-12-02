@@ -123,7 +123,8 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
    bank covers.
 9. `need` — "worker, a need: …": with `GEAR_FIRST` `all` or `pick`, weapons and armour of the fighters' road
    (`Candidate.gear`: gear work (a) of a piece that is no tool, the craft level such a piece asks, a craft's training
-   and its leaves; with `KITCHEN`, the road's food need — the cook of the bank's raw, no field leaf; with `pick`, the
+   and its leaves; an event's stock of potions for the capped fighters, `stock:<potion>`
+   (`docs/arch/planner/events.md`); with `KITCHEN`, the road's food need — the cook of the bank's raw, no field leaf; with `pick`, the
    consumables of a fighter's XP pick of today), today's scoring, then its own train step the bank does not cover (it
    sources what the bank lacks); with `off`, every need (`Candidate.need`) in this one tier.
 10. `need-cons` — "worker, a need (consumables): …": only when `need` has none (not with `off`) — the other needs of
@@ -161,7 +162,8 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
 - The capped fighter is the hunter (task 077): a worker takes no kill leaf of a capped fighter's rules 2–4 (a listed
   piece's, a tool's, a training's, a listed objective's) that a fighter at the cap that is on is admitted to and reaches,
   whatever `TRAIN_HUNT` says, and no tasks coins while such a fighter is on; `train.ts supplierSec` prices such a kill at
-  that fighter's seconds. The raid's kit's drops, the consumables' and the bags' kills stay the workers', as do the
+  that fighter's seconds. At an event's spawn it keeps the workers out only while it is free to come
+  (`docs/arch/planner/events.md`). The raid's kit's drops, the consumables' and the bags' kills stay the workers', as do the
   cooking holder's rule and one hunter a drop, among the workers, for what no capped fighter takes.
 - The gate's gathers are the capped fighter's: a worker takes no gather or smelt leaf of a listed piece or of
   a gating training that the skill of a fighter at the cap that is on allows (`decide.ts capGather`); it goes back to its

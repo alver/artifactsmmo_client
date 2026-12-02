@@ -26,8 +26,8 @@
 // by the highest-level character that wins it with a potion; (d) the possible members at their level now.
 
 import { catalog, item, itemName, monster as monsterOf } from "../../catalog";
-import { partyPotions } from "./stage";
-import { partyGold } from "./party";
+import { partyPotions, stageOf } from "./stage";
+import { brewerOf, heldOf, partyGold } from "./party";
 import { SALMON, raidKitParents, raidWayParents, salmonStock } from "./train";
 import { atlas } from "../../catalog/atlas";
 import { canEquip, healSeconds } from "../bis";
@@ -42,6 +42,7 @@ import { CHUNK_SEC, HORIZON, KITCHEN, MARGIN, NEED_RATIO, POTIONS } from "./conf
 import { actionSec, killWalk, levelHoursEstimate, levelOf, perOf } from "./cost";
 import { achHours, bundleOf, bundleScore } from "./bundle";
 import { eventDemand, usableSec } from "./events";
+import type { DemandItem } from "./events";
 import { isOn, met } from "./gates";
 import { gearPieces, pieceParent } from "./gear";
 import { pickMonster } from "./pick";
@@ -251,6 +252,84 @@ export function potionSet(ch: Character, world: World, monster: string, fleet = 
   const kept = partyPotions(world); // task 045 (D): a party's potion is no need of a fight alone, whatever POTIONS says
   const r = potionRec(ch, world, monster, potionCands(ch).filter((c) => Number.isFinite(price(c)) && !kept.has(c)), price, fleet);
   return r && admits(r, world) ? r : undefined;
+}
+/** Task 079 (A): the set a fighter wins `monster` with, the potions the fleet brews in — potionSet's solve (the planning grade, its
+ *  pool's gear, `fleet`: the fleet's) with the potions of a brewer of ours (brewerOf; the party's kept left out) that the fleet can
+ *  make (a finite chain on the empty bank) as candidates at their chain from the field (xp.ts potionSec, as the party's kit:
+ *  party.ts potSec — one price in every World, so the solve serves every decision), whatever POTIONS says: under the floor with the gear alone it takes what admits it;
+ *  admitted, a potion only where it pays its brewing in the seconds a win. A spawn's hour is worn from one stack of each potion (a
+ *  member's take): a potion whose stack ends the kills before the hour is left out where the set still wins without it — the plan
+ *  with the most kills in the hour. `use`: its potions' units a win; `kills`: an hour's (the potions free, as at the spawn, and the
+ *  walks), a stack's at most. Undefined: not admitted with them either. */
+export function brewedPlan(ch: Character, world: World, monster: string, fleet = false): { r: GearRecommendation; use: [string, number][]; kills: number } | undefined {
+  const kept = partyPotions(world), bare = emptyOf(world);
+  let cands = potionCands(ch).filter((c) => !kept.has(c) && !!brewerOf(world, c) && Number.isFinite(chainSec(bare, ch.name, c))), best: { r: GearRecommendation; use: [string, number][]; kills: number } | undefined;
+  for (;;) {
+    const r = potionRec(ch, world, monster, cands, potionSec, fleet, "field");
+    if (!admits(r, world)) return best;
+    const use = perWin(r!).filter(([c]) => item(c)?.type === "utility"), hour = 3600 / (winSecOf(r!, world, ch.name, monster, () => 0) + killWalk(ch, world, monster));
+    const stack = use.map(([c, u]): [string, number] => [c, STACK / (u * MARGIN)]).sort((a, b) => a[1] - b[1])[0];
+    const kills = Math.min(hour, stack?.[1] ?? Infinity);
+    if (!best || kills > best.kills) best = { r: r!, use, kills };
+    if (!stack || stack[1] >= hour) return best;
+    cands = cands.filter((c) => c !== stack[0]);
+  }
+}
+/** Task 079 (A): an event's fight's stock — a potion the bank keeps for a spawn's hour of the capped fighters. */
+export interface EventStock { event: string; monster: string; code: string; want: number; held: { bank: number; bags: number; worn: number }; brewer: string; fighters: string[]; kills: number; asks: DemandItem[] }
+const evStockMemo = new WeakMap<World, EventStock[]>();
+/**
+ * Task 079 (A): for an event's monster (no boss) whose kills or drop an open demand of a listed objective, a listed piece or a
+ * gating training asks (eventDemand's items, fitting or not: the members it waits for are the potions'), the potions the solver's
+ * plan names for each fighter at the cap that is on (brewedPlan). Each such potion's stock: a spawn's hour of every such fighter —
+ * its kills an hour, a stack's at most, × its units a win, MARGIN kept — and what the fleet holds
+ * (the bank's, the bags', the worn stacks: the alchemy training's product counts). Memoised per World.
+ */
+export function eventStocks(world: World): EventStock[] {
+  let out = evStockMemo.get(world);
+  if (out) return out;
+  evStockMemo.set(world, (out = []));
+  const cap = atlas()?.xpNeeded.length ?? Infinity;
+  const capped = world.characters.filter((c) => c.level >= cap && isOn(c.name, world) && roleOf(c.name, world) === "fighter");
+  if (!capped.length || !(world.config.events ?? 1)) return out;
+  const listed = new Set(stageOf(world)?.pieces ?? []);
+  for (const ev of catalog().events.values()) {
+    const m = ev.content.type === "monster" ? monsterOf(ev.content.code) : undefined;
+    if (!m || m.type === "boss" || m.type === "raid_boss") continue;
+    const asks = eventDemand(ev, world).items.filter((i) => i.key.startsWith("ach:") || (i.key.startsWith("gear:") && listed.has(i.key.slice(5))) || !!i.gate);
+    if (!asks.length) continue;
+    const want = new Map<string, number>(), fighters: string[] = [];
+    let kills = 0;
+    for (const ch of capped) {
+      const plan = brewedPlan(ch, world, m.code), use = plan?.use ?? [], k = plan?.kills ?? 0;
+      if (!use.length) continue;
+      fighters.push(ch.name);
+      kills += k;
+      for (const [c, u] of use) want.set(c, (want.get(c) ?? 0) + Math.ceil(k * u * MARGIN - 1e-9));
+    }
+    if (!want.size) continue;
+    for (const [code, n] of [...want].sort(([a], [b]) => (a < b ? -1 : 1))) out.push({ event: ev.code, monster: m.code, code, want: n, held: heldOf(world, code), brewer: brewerOf(world, code)!, fighters, kills, asks });
+  }
+  return out;
+}
+/** Task 079 (A): the event stocks as needs of every worker that is on (the raid's kit's way: the brew is the brewer's, supply.ts
+ *  mayCraft; a drop a worker's kill) — rule `need` (decide.ts: its key `stock:<potion>`; made by its recipe, never bought). One a
+ *  potion: the largest of its events' stocks (their spawns are an hour each, days apart). Its demand: the stock less what is worn
+ *  (the bill takes the bank's and the bags' first). It opens under half of it and, a step on it in flight, stays open to the whole.
+ *  Its score: the best of the demand it is for — a fitting item's points over its hours and the stock's making (G). */
+export function eventStockParents(world: World, name: string): Parent[] {
+  if (!isOn(name, world) || roleOf(name, world) !== "worker") return [];
+  const by = new Map<string, EventStock[]>();
+  for (const s of eventStocks(world)) by.set(s.code, [...(by.get(s.code) ?? []), s]);
+  const out: Parent[] = [];
+  for (const [code, ss] of by) {
+    const s = ss.reduce((a, b) => (b.want > a.want ? b : a)), key = `stock:${code}`, held = s.held.bank + s.held.bags + s.held.worn;
+    if (!(held < s.want / 2 || (Object.values(world.current).some((x) => x?.parent === key) && held < s.want))) continue;
+    const G = making(world, s.brewer, code, s.want - held)?.G ?? Infinity;
+    const top = ss.flatMap((x) => x.asks).filter((i) => i.fits).map((i) => ({ points: i.points, fit: i.points / Math.max(0.01, i.hours + G) })).reduce((a, b) => (b.fit > a.fit ? b : a), { points: 0, fit: 0 });
+    out.push({ key, label: `${itemName(code)} ×${s.want - held} for ${ss.map((x) => `the ${monsterOf(x.monster)?.name ?? x.monster}'s spawn (${x.event.replace(/_/g, " ")}: an hour of ${x.fighters.join(" and ")}, ~${Math.round(x.kills)} kills)`).join(" and ")}, brewed by ${s.brewer} — ${held} held of ${s.want}; for ${ss.flatMap((x) => x.asks.map((i) => `${i.what} for ${i.for}`)).join("; ")}`, points: top.points, fit: top.fit, any: top.fit, hours: G, demand: [[code, s.want - s.held.worn]], made: true });
+  }
+  return out;
 }
 /** The making hours of `qty` units (G): the bill, its level roads in it; undefined when it cannot be made. */
 function making(world: World, name: string, code: string, qty: number): { G: number; gated: Gated[] } | undefined {

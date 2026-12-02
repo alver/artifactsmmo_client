@@ -1,0 +1,24 @@
+# The checks: a fighter at the cap
+
+The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of an event's fight it is the hunter of
+(`docs/arch/planner/events.md`); how they run: `docs/arch/checks.md`.
+
+- `check-cap` — a fighter at the cap (`world-2026-12-02-1848.json`, First and Fifth set to 50): with a gather, a smelt
+  and a filler in its free pass it takes none ("fighter, at the cap: …"); a training's kill a worker is admitted to is
+  the fighter's (rule `kit`) and no worker's; the listed pieces short of coins only: its task (`kit`); nothing asked: its
+  task (`task`); at 49 and with no fight admitted as before; at 49 with `TRAIN_HUNT` off the training's kill a worker's;
+  a level's last run asks a whole run (8 Gold Bars with 7 banked: the 8th smelted, by a capped fighter); the Mithril
+  Ring, made within the stage's number, is no bought candidate on sale with 100,000 gold. The swords listed:
+  crystals banked — the train step a coin recipe; none — its coins a capped fighter's leaf; horns banked — the event
+  recipe; the Portal up — the 50s its members, the horns to 40; the gate's gold — a 50's `gate-gather`, no worker's;
+  at 49 both the workers'.
+- `check-emperor` — the emperor's potions, on `check-cap`'s World (stage 5, its_malefic and cult_destroyer listed): the
+  emperor's demand open and a 50 admitted only with a potion the fleet brews, none banked — the stock's parent
+  (`stock:<potion>`, "… for the Cultist Emperor's spawn"), its leaves rule `need`'s first tier, every worker's and no
+  fighter's, never bought; the stock banked — no need; a set worn that admits the emperor with no potion (the
+  Bloodblade, two Mithril Rings, the mithril helm, platebody and platelegs) — no stock; the Cult of Darkness up with
+  the stock banked — both 50s its members for the spawn's time, not a stack's; the Portal up while both 50s are in the
+  raid's step, or a listed raid opens before it ends — the workers are its members; one 50 free — no worker. Stage 5
+  with `buy` `mithril_ring` (2, 20,000, `cultist_cloak`): no cloak — not bought; a cloak banked, on sale at 20,000 — the
+  pair bought for First (Fifth no candidate), no third; at 20,001 — none; the parser names a bad `buy` and keeps the
+  good one.

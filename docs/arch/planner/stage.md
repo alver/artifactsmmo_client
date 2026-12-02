@@ -19,13 +19,15 @@
   ends it). Without them the file is no stage list and the last good one is kept.
 - Optional: `crafts` (gear craft → level), `gathering` (gathering skill, alchemy included → level), `pieces` (wearable
   codes), `achievements` (achievement codes), `party` (`{ "third": "<name>", "raids": ["<raid code>"], "runes": { "<rune
-  code>": <count> } }`).
+  code>": <count> } }`), `buy` (`{ "<wearable>": { "count": <copies>, "max": <gold>, "when": "<code held>" } }`).
 - Left out and named: in `crafts` a key that is no gear craft (`config.ts GEAR_CRAFT`), in `gathering` one that is no
   gathering skill, or a value that is no number; in `pieces` a code the catalog lacks or that is no wearable (a tool,
   an item with no slot); in `achievements` an unknown code; in `party` a key other than `third`, `raids` or `runes`
   ("party.<key> (not known)"), a `third` that is no string, a `raids` that is no list, a raid code no map tile carries
   ("party.raids <code> (not a raid)"), a `runes` that is no map, a rune code no merchant sells for gold ("party.runes
-  <code> (no merchant sells it for gold)") or a count that is not a whole number from 0 up ("… (not a count)").
+  <code> (no merchant sells it for gold)") or a count that is not a whole number from 0 up ("… (not a count)"); in `buy`
+  a code that is no wearable, a `count` that is not a whole number from 1, a `max` that is no price, a `when` that is no
+  code ("<stage>: buy.<code> (…)").
 - A field a stage leaves out narrows nothing; a World without `stages` (the made-up worlds, the fixtures) decides as
   before.
 
@@ -64,6 +66,9 @@
 - `party.runes`: the count of a rune the party holds while the stage is in force — short of it (worn, in the bags,
   banked) each copy is wanted and bought as a passing plan's rune is (`party.ts listedRunes`, `docs/arch/planner/party.md`,
   the party's runes); a listed rune is bought by this count alone, 070's rule stays for a rune no stage lists.
+- `buy`: a piece bought on the exchange though the fleet's crafter makes it within the stage's number (`stage.ts
+  stageBuy`, `gear.ts stageBuys`): up to `count` copies held in the fleet, at most `max` gold each, once a copy of `when`
+  is banked or worn — `docs/arch/planner/money.md`.
 - `gathering` narrows no gathering lane: a worker's free hours go to its own lane's best node (the fallback,
   `pick.ts pickNode`; a listed gathering objective is that node). Three readings:
 - `gathering.alchemy` makes alchemy a lane with a holder, brewed in bulk to the number and not past it

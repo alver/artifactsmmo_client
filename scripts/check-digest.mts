@@ -127,6 +127,11 @@ const leads: [string, string][] = [
   ["worker, gearcrafting 31 → 35 for the Jester Hat: …", "gate"], ["worker, a need (consumables): supply", "need-cons"],
   ["worker, a need (consumables or a tool): supply", "other"], ["worker: fallback (nothing else …)", "fallback"],
   ["worker: objective: …", "today"], ["tidy: Iron Armor ×8 recycled", "other"], ["objective: The Reaper", "other"],
+  // task 079 (C): a fighter at the cap's rules by their own names (ORDER.cap), the level cap's free pass as before
+  ["fighter, at the cap: the kit's kill: supply: Demoniac Dust", "kit"], ["fighter, at the cap: a listed objective's kill: supply: Goblin Tooth", "objective"],
+  ["fighter, at the cap: a training's kill: supply: Demon Horn", "train-kill"], ["fighter, at the cap: the gate's gather: supply: Gold Ore", "gate-gather"],
+  ["fighter, at the cap: its task: Ogre ×40", "task"], ["fighter, at the cap: first: supply: …", "first"], ["fighter, at the cap: the raid: enchanted fairy …", "party"],
+  ["fighter, at the level cap: worker: …", "free"],
 ];
 for (const [why, r] of leads) ok(ruleOf(why) === r, `ruleOf("${why}") = ${ruleOf(why)}, not ${r}`);
 

@@ -23,7 +23,10 @@ const CRAFTS = ["weaponcrafting", "gearcrafting", "jewelrycrafting"];
 /** The why's lead-in of each rule of `decide.ts ORDER` (decide.ts writes `fighter, <lead>: …` and `worker, <lead>: …`);
  *  the first that matches names the step's rule, none is "other" (a why written before task 028 has no role). */
 export const LEADS: [RegExp, string][] = [
-  [/^fighter, the party/, "party"], [/^fighter, first:/, "first"], [/^(fighter|worker), the market:/, "market"],
+  [/^fighter, (at the cap: )?the (party|raid)/, "party"], [/^fighter, (at the cap: )?first:/, "first"], [/^(fighter|worker), (at the cap: )?the market:/, "market"],
+  // task 079 (C): a fighter at the cap (decide.ts ORDER.cap)
+  [/^fighter, at the cap: the kit's kill:/, "kit"], [/^fighter, at the cap: a listed objective's kill:/, "objective"],
+  [/^fighter, at the cap: a training's kill:/, "train-kill"], [/^fighter, at the cap: the gate's gather:/, "gate-gather"], [/^fighter, at the cap: its task:/, "task"],
   [/^fighter, at its wall/, "wall"], [/^fighter, forging:/, "forging"], [/^fighter, a need's kill:/, "need-kill"],
   [/^fighter, a training's kill:/, "train-kill"], [/^(fighter|worker), a batch from the bank:/, "train"],
   [/^fighter: the XP pick:/, "xp-pick"], [/^fighter, (at the level cap|no fight admitted):/, "free"],

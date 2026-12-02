@@ -21,7 +21,7 @@ import { jobGear, ownedQtyOf } from "../jobgear";
 import { EVENT_MIN_SEC, EVENT_SEEN_SEC, MARGIN, SPAWN_LOG, STEP_BANK_SEC } from "./config";
 import { actionSec, killWalk, levelOf, perOf } from "./cost";
 import { WEAR_SLOTS } from "./decide";
-import { isOn } from "./gates";
+import { isOn, raidOpen } from "./gates";
 import { atlas } from "../../catalog/atlas";
 import { gearPieces, pieceParent } from "./gear";
 import { CITY, bankSec, chAt, fightRec, openOf, placeOf, planRec, admitted, travel, winLevel, admits, winSecOf } from "./reach";
@@ -29,7 +29,7 @@ import { crafterOf, roleOf, rolesFor } from "./roles";
 import { stageCraft, stageOf } from "./stage";
 import { trainLanes, trainParents, trainRoad } from "./train";
 import { available, poolBank, reserved } from "./stock";
-import { STACK, potionSet, takeOf, useOf, useOfSet } from "./consumables";
+import { STACK, brewedPlan, potionSet, takeOf, useOf, useOfSet } from "./consumables";
 
 /** Task 014: a member's potions are the event's reserve, made before the trip — free inside the hour. */
 const FREE_POTION = (): number => 0;
@@ -117,7 +117,9 @@ export function possibleMembers(ev: GameEvent, world: World): Member[] {
       // task 014, settled point 7: a member with the potions its reserve would hold — the potion set at its level now
       // (consumables.ts potionSet, on the fleet's gear: reach.ts openOf); the spawn itself still asks for an admitted win from
       // the pool (eventMembers)
-      const r = !Number.isFinite(sec) && (world.config.consumables ?? 1) ? potionSet(ch, world, m.code, true) : undefined;
+      // task 079 (A): and a fighter at the cap with the potions the fleet brews for it (the event's stock: consumables.ts eventStocks)
+      const top = ch.level >= (atlas()?.xpNeeded.length ?? Infinity) && roleOf(ch.name, world) === "fighter";
+      const r = !Number.isFinite(sec) && (world.config.consumables ?? 1) ? potionSet(ch, world, m.code, true) ?? (top ? brewedPlan(ch, world, m.code, true)?.r : undefined) : undefined;
       if (r) { at = ch.level; sec = winSecOf(r, world, ch.name, m.code, FREE_POTION) + killWalk(ch, world, m.code); }
       if (Number.isFinite(sec)) out.push({ name: ch.name, sec, level: at });
     }
@@ -175,6 +177,7 @@ export interface DemandItem {
   hours: number;      // the achievement's calendar with everybody (the parent's whole chain)
   fits: boolean;      // settled point 4: it completes by the deadline
   train?: boolean;    // task 066 (A): a training's alone — its members are the workers
+  gate?: boolean;     // task 079 (A): a gating training's (the craft level an asked piece waits on)
   spawns: number;     // the spawns it needs with everybody
 }
 export interface Demand { items: DemandItem[]; actions: number; score: number; expected: number }
@@ -309,14 +312,17 @@ function demandOf(ev: GameEvent, world: World, name: string): Demand {
   for (const t of drops.length ? trainRoads(world, name) : []) for (const d of drops) {
     const road = trainRoad(t.lane, t.h, world, t.to, d.code), per = perUnit(drops, d.code);
     if (!road?.qty || !Number.isFinite(per)) continue;
-    const actions = road.qty * per, cal = calendar(ev, actions, members());
-    out.items.push({ what: `${road.qty} ${itemName(d.code)}`, for: `${t.lane} ${t.L} → ${t.to}${t.gate ? ` for the ${t.gate}` : ""} (${itemName(road.code)} ×${road.runs})`, key: `train:${t.lane}`, actions, points: t.points, hours: t.gate ? Math.max(cal.hours, 0.01) : t.hours, fits: true, spawns: cal.spawns, train: true });
+    // task 079 (C): its calendar (possibleMembers' solves) only when its hours or spawns are read — the forward model's shares read
+    // the actions alone; a training always fits
+    const actions = road.qty * per, gate = t.gate;
+    let cal: Calendar | undefined;
+    const calOf = (): Calendar => (cal ??= calendar(ev, actions, members()));
+    out.items.push({ what: `${road.qty} ${itemName(d.code)}`, for: `${t.lane} ${t.L} → ${t.to}${gate ? ` for the ${gate}` : ""} (${itemName(road.code)} ×${road.runs})`, key: `train:${t.lane}`, actions, points: t.points, get hours() { return gate ? Math.max(calOf().hours, 0.01) : t.hours; }, fits: true, get spawns() { return calOf().spawns; }, train: true, ...(gate ? { gate: true } : {}) });
   }
-  for (const i of out.items) if (i.fits) {
-    out.actions = Math.max(out.actions, i.actions);
-    out.score = Math.max(out.score, i.points / Math.max(0.01, i.hours));
-  }
-  return out;
+  for (const i of out.items) if (i.fits) out.actions = Math.max(out.actions, i.actions);
+  // task 079 (C): the score (each fitting item's points ÷ its hours) when it is read
+  let score: number | undefined;
+  return Object.defineProperty(out, "score", { enumerable: true, get: () => (score ??= out.items.reduce((s, i) => (i.fits ? Math.max(s, i.points / Math.max(0.01, i.hours)) : s), 0)) });
 }
 
 // ── who goes to a spawn (settled point 3) ────────────────────────────────────
@@ -470,9 +476,14 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
   if (!fit.length) return done(`does not fit: ${late.join("; ")}`);
   const workers = fit.every((i) => i.train); // task 066 (A): a training's demand alone — no fighter below the cap goes for it
   // task 078 (B): at the cap the fighters are the members — a worker only where no capped fighter that is on is admitted to the
-  // monster and reaches its tile (the hunter's rule, decide.ts)
+  // monster and reaches its tile (the hunter's rule, decide.ts); task 079 (B): and is free to come — on this trip or on none, in
+  // no party's or raid's step, not held by a listed raid open or opening before the spawn ends
   const cap = atlas()?.xpNeeded.length ?? Infinity, capped = (c: Character): boolean => c.level >= cap && roleOf(c.name, world) === "fighter";
-  const hunter = content.type === "monster" && owned.some((c) => capped(c) && admitted(c, world, content.code) && walkTo(c, at) != null);
+  // shortcut: a listed raid read, open or opening before the spawn ends, holds every capped fighter, its plan not asked; upgrade if
+  // a raid stands unplayed in its window
+  const raidDue = (stageOf(world)?.party?.raids ?? []).some((r) => { const x = world.raids?.[r]; return !!x && (raidOpen(x, world.now) || (x.next > world.now && x.next < until)); });
+  const free = (c: Character): boolean => { const b = busy[c.name]; return (!b || b === key || (b.startsWith("done:") && b !== `done:${key}`)) && !world.current[c.name]?.party && !raidDue; };
+  const hunter = content.type === "monster" && owned.some((c) => capped(c) && free(c) && admitted(c, world, content.code) && walkTo(c, at) != null);
 
   let left = d.actions;
   const rest: { ch: Character; sec: number }[] = []; // seconds of the spawn each candidate would work
@@ -521,29 +532,40 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
     left -= n;
   }
   // one at a time: the most actions first — task 023 (c): the actions its stacks pay for — on the pool the members before it left
+  type Pick = { i: number; n: number; s: number; time: number; paid: number; wm: World; perKill?: Record<string, number>; cap: (c: string) => number };
   const gate = new Map<string, string>();
   const sliver = world.config.sliver ?? SLIVER;
   while (rest.length && left > 1e-9) {
-    type Pick = { i: number; n: number; s: number; time: number; paid: number; wm: World; perKill?: Record<string, number>; cap: (c: string) => number };
     let best: Pick | undefined;
     rest.forEach((x, i) => {
       // (c): the set, its kills and its take from one stock — what the take may draw after the reset
-      const wm = content.type === "monster" ? stockWorld(w, x.ch) : w;
-      const s = contentSec(content, x.ch, wm);
-      if (!Number.isFinite(s)) return void gate.set(x.ch.name, members.length ? "gate: no admitted win on the pool the members before it left" : "gate: no admitted win");
-      gate.delete(x.ch.name);
-      const time = x.sec / s;
+      const wm0 = content.type === "monster" ? stockWorld(w, x.ch) : w;
       // task 014, settled point 7: the trip's reset takes what the hour drinks and eats (its set's potions, its pool's food)
-      const perKill = content.type === "monster" ? useOf(wm, x.ch, content.code) : undefined;
       // task 017, settled point 13: what the trip plans is what the bank holds for it — the stock this member may take (the
       // others' running steps and the members before it off), a potion one stack, the food at most half the bag (task 029; the
       // reset's cap); the full moon trip of 01:12 UTC on 11-21 planned 100 + 100 potions and 72 trout of a bank that held 54, 0 and 9
-      const stock = (c: string): number => available(c, wm, x.ch.name);
-      const cap = (c: string): number => Math.floor(Math.min(stock(c), item(c)?.type === "utility" ? STACK : x.ch.inventory_max_items / 2) + 1e-9);
       // task 023 (c): its kills are what the spawn's time gives and its take pays for, the lesser (consumables.ts fightTake)
-      const paid = capOn ? paidKills(perKill, cap) : Infinity;
-      const n = Math.min(time, paid);
-      if (!best || n > best.n + 1e-9 || (Math.abs(n - best.n) <= 1e-9 && x.ch.name < rest[best.i].ch.name)) best = { i, n, s, time, paid, wm, perKill, cap };
+      const on = (wm: World): Pick | undefined => {
+        const s = contentSec(content, x.ch, wm);
+        if (!Number.isFinite(s)) return undefined;
+        const perKill = content.type === "monster" ? useOf(wm, x.ch, content.code) : undefined;
+        const cap = (c: string): number => Math.floor(Math.min(available(c, wm, x.ch.name), item(c)?.type === "utility" ? STACK : x.ch.inventory_max_items / 2) + 1e-9);
+        const time = x.sec / s, paid = capOn ? paidKills(perKill, cap) : Infinity;
+        return { i, n: Math.min(time, paid), s, time, paid, wm, perKill, cap };
+      };
+      let p = on(wm0);
+      if (!p) return void gate.set(x.ch.name, members.length ? "gate: no admitted win on the pool the members before it left" : "gate: no admitted win");
+      gate.delete(x.ch.name);
+      // task 079 (A): a potion whose stack (or stock) ends its kills before the spawn's time is left out where the set still wins
+      // without it and kills more — the spawn's count is the stock's, not a stack's
+      for (let q = p; q.paid < q.time;) {
+        const c = Object.entries(q.perKill ?? {}).filter(([k]) => item(k)?.type === "utility").sort(([a, u], [b, v]) => q.cap(a) / u - q.cap(b) / v)[0]?.[0];
+        const r = c ? on({ ...q.wm, bank: q.wm.bank.filter((b) => b.code !== c) }) : undefined;
+        if (!r || (r.perKill?.[c!] ?? 0) > 0) break; // not admitted without it, or it is its own (worn): it stays
+        if (r.n > p.n + 1e-9) p = r;
+        q = r;
+      }
+      if (!best || p.n > best.n + 1e-9 || (Math.abs(p.n - best.n) <= 1e-9 && x.ch.name < rest[best.i].ch.name)) best = p;
     });
     if (!best) break;
     const b = best as Pick;

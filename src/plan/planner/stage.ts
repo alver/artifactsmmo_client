@@ -81,7 +81,15 @@ export function parseStages(text: string): { stages: Stage[]; unknown: string[];
       }
       else unknown.push(`${s.name}: party${k ? `.${k}` : ""} (${k === "third" ? "not a name" : k === "raids" ? "not a list" : k === "runes" ? "not a map" : "not known"})`);
     }
-    return { name: s.name, fighters: s.fighters, ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(party ? { party } : {}) };
+    // task 079 (D): `buy` — a wearable → { count, max, when }: a piece bought (count copies at most, max gold each) once `when` is held
+    let buy: Stage["buy"];
+    if (s.buy != null) for (const [c, v] of Object.entries(typeof s.buy === "object" && !Array.isArray(s.buy) ? (s.buy as Record<string, unknown>) : { "": s.buy })) {
+      const x = (v ?? {}) as { count?: unknown; max?: unknown; when?: unknown }, it = item(c);
+      const why = !it || !SLOTS_FOR_TYPE[it.type] ? "not a wearable" : typeof x.count !== "number" || !Number.isInteger(x.count) || x.count < 1 ? "not a count" : typeof x.max !== "number" || !(x.max > 0) ? "not a price" : typeof x.when !== "string" || !item(x.when) ? "`when` not a code" : undefined;
+      if (why) unknown.push(`${s.name}: buy${c ? `.${c}` : ""} (${why})`);
+      else buy = { ...buy, [c]: { count: x.count as number, max: x.max as number, when: x.when as string } };
+    }
+    return { name: s.name, fighters: s.fighters, ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(party ? { party } : {}), ...(buy ? { buy } : {}) };
   });
   let sell: Record<string, number> | undefined;
   if (raw.sell != null) {
@@ -154,5 +162,7 @@ export function stageCraft(world: World, lane: Lane): number | undefined {
   const c = stageOf(world)?.crafts;
   return c && GEAR_CRAFT.includes(lane) ? (c[lane] ?? 0) : undefined;
 }
+/** Task 079 (D): the current stage's `buy` entry of a piece — bought, though its crafter makes it (gear.ts candidatesOf). */
+export const stageBuy = (world: World, code: string): { count: number; max: number; when: string } | undefined => stageOf(world)?.buy?.[code];
 /** Task 043 (B.1): the stage names alchemy — a lane with a holder, trained to the stage's number. */
 export const alchemyStaged = (world: World): boolean => stageCraft(world, "alchemy") != null;

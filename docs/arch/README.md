@@ -13,6 +13,7 @@ A task that changes behaviour replaces the statement here; what was measured or 
 - `data.md` — the static catalog, the atlas, the leaders' reads: where they come from and how to refresh them.
 - `checks.md` — how does `npm run check` run, and what does each `check-*.mts` hold, on which fixture?
 - `checks-party.md` — the party's and the raid's checks.
+- `checks-cap.md` — the checks of a fighter at the cap and of an event's stock.
 - `scenarios.md` — the harness, the fake game, and what each scenario holds.
 - `planner/core.md` — the planner's core and runtime: who is on, the loop, the dev log, the switches.
 - `planner/order.md` — the roles and the two orders: which rule takes a fighter's or a worker's step?

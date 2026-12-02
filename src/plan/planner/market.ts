@@ -28,12 +28,13 @@ import { MARKET_DAY_GOLD, MARKET_FAIR, MARKET_MIN_TRADES, MARKET_PAYS, MARKET_PI
 import { bossWorld } from "./consumables";
 import { stepSec } from "./cost";
 import { isOn } from "./gates";
-import { partyGold } from "./party";
+import { heldOf, partyGold } from "./party";
 import { CITY, admitted, nearestSpot, placeOf } from "./reach";
 import { roleOf } from "./roles";
 import { available } from "./stock";
 import { billOf, fleetSec } from "./supply";
 import { SALMON, salmonStock } from "./train";
+import { stageBuy } from "./stage";
 import type { Character } from "../../types/api";
 import type { Gate, MarketOrder, MarketRef, Place, Work, World } from "./types";
 
@@ -89,9 +90,9 @@ export function bestOrder(world: World, code: string, name = ""): MarketOrder | 
 /** Rule 4's numbers: the gold a purchase may cost, what is left of the day (the others' purchases in flight counted as
  *  spent) and the bank's gold after the floor, the fares, a due expansion and (task 070, B) the party's wanted runes — task
  *  077 (D): not for the salmon's stock (`keep` false), bought beside them. */
-function purseOf(world: World, name: string, keep = true): { day: number; piece: number; left: number; purse: number; runes: number } {
+function purseOf(world: World, name: string, keep = true, max?: number): { day: number; piece: number; left: number; purse: number; runes: number } {
   const m = world.market!, cfg = world.config;
-  const day = cfg.market?.day ?? MARKET_DAY_GOLD, piece = cfg.market?.piece ?? MARKET_PIECE_GOLD;
+  const day = cfg.market?.day ?? MARKET_DAY_GOLD, piece = max ?? cfg.market?.piece ?? MARKET_PIECE_GOLD; // task 079 (D): a stage's buy, its max
   const flying = Object.entries(world.current).reduce((s, [n, x]) => s + (n !== name && x?.target.startsWith("buy:") ? x.withdraw?.gold ?? 0 : 0), 0);
   const due = (world.nextExpansion ?? Infinity) <= cfg.expansionCap ? world.nextExpansion! : 0;
   const runes = keep ? partyGold(world) : 0;
@@ -105,17 +106,19 @@ function purseOf(world: World, name: string, keep = true): { day: number; piece:
 export function marketQuote(world: World, name: string, code: string, q: number): { hours?: number; why: string } | undefined {
   const m = world.market;
   if (!m || !((world.config.market?.day ?? MARKET_DAY_GOLD) > 0)) return undefined;
-  const ref = m.refs[code], low = bestOrder(world, code, name), n = Math.ceil(q - 1e-9);
+  // task 079 (D): a stage's buy asks no reference — its max holds the ask and is the piece's budget
+  const sb = stageBuy(world, code), ref = sb ? undefined : m.refs[code], low = bestOrder(world, code, name), n = Math.ceil(q - 1e-9);
   const no = (why: string): { why: string } => ({ why: `no source of ours; market: ${why}` });
   if (!low) return no("none on sale");
+  if (sb && low.price > sb.max) return no(`ask ${g(low.price)} above the stage's ${g(sb.max)}`);
   if (ref === null) return no(`ask ${g(low.price)}, no reference (no trade in 7 days, under 24 h on sale)`);
   if (ref && thin(ref)) return no(thin(ref)!); // task 032c (B)
   if (ref && low.price > MARKET_FAIR * ref.price) return no(`ask ${g(low.price)} above ${MARKET_FAIR} × ${refText(ref)}`);
-  const fair = m.orders.filter((o) => o.code === code && o.quantity > 0 && (!m.account || o.account !== m.account) && (!ref || o.price <= MARKET_FAIR * ref.price)).sort((a, b) => a.price - b.price);
+  const fair = m.orders.filter((o) => o.code === code && o.quantity > 0 && (!m.account || o.account !== m.account) && (sb ? o.price <= sb.max : !ref || o.price <= MARKET_FAIR * ref.price)).sort((a, b) => a.price - b.price);
   let gold = 0, got = 0;
   for (const o of fair) { const k = Math.min(n - got, o.quantity); gold += k * o.price; got += k; if (got >= n) break; }
   if (got < n) return no(`only ${got} of ${n} on sale at a fair price`);
-  const p = purseOf(world, name);
+  const p = purseOf(world, name, true, sb?.max);
   if (low.price > Math.min(p.piece, p.left, p.purse)) return no(`${itemName(code)} at ${g(low.price)}: ${low.price > p.piece ? `a purchase at most ${g(p.piece)}` : low.price > p.left ? `${g(Math.max(0, p.left))} of today's ${g(p.day)} left` : covers(p.runes)}`);
   const spot = nearestSpot(CITY, GE, GE, world);
   return { hours: gold / world.config.goldPerHour + (spot ? stepSec(spot.place) / 3600 : 0), why: `no source of ours: bought, ${n} for ${g(gold)}` };
@@ -146,17 +149,21 @@ export function marketOffers(world: World, name: string, needs: MarketNeed[], ru
       out.push({ ...base, ...judge(Math.min(n.units, order.quantity, 100)), rule: 1, why: `${itemName(n.code)}: a potion, food or their ingredient is never bought` });
       continue;
     }
-    const units0 = Math.min(n.units, order.quantity, 100); // the GE's 100 a buy
+    // task 079 (D): a stage's buy (a bought piece) — up to its count held in the fleet; no reference asked: its max holds the ask
+    const sb = n.bought ? stageBuy(world, n.code) : undefined, had = sb ? heldOf(world, n.code) : undefined;
+    const units0 = Math.min(n.units, order.quantity, 100, sb ? sb.count - had!.bank - had!.bags - had!.worn : Infinity); // the GE's 100 a buy
+    if (units0 < 1) continue;
     const j0 = judge(units0);
     // task 032b (B.2): no chain of ours to compare with — rule 2 has nothing to say (∞ passes it), the why says so
     const hours = (j: typeof j0): string => `${g(j.gold)} gold is ${fmtH(j.buyH)} h with the trip ${Number.isFinite(j.ownH) ? `against ${fmtH(j.ownH)} h to make` : "— no source of ours"}`;
     if (!j0.pays) { out.push({ ...base, ...j0, rule: 2, why: `${at(units0)}: ${hours(j0)} — more than to make` }); continue; }
     const ref = base.ref;
-    if (!ref) { out.push({ ...base, ...j0, rule: 3, why: `${at(units0)}: ${ref === null ? "no reference — no trade in 7 days and under 24 h on sale" : "no reference read yet"}` }); continue; }
-    if (!Number.isFinite(j0.ownH) && thin(ref)) { out.push({ ...base, ...j0, rule: 3, why: `${at(units0)}: ${thin(ref)}` }); continue; } // task 032c (B)
-    if (ask > MARKET_FAIR * ref.price) { out.push({ ...base, ...j0, rule: 3, why: `ask ${g(ask)} above ${MARKET_FAIR} × ${refText(ref)}` }); continue; }
+    if (sb && ask > sb.max) { out.push({ ...base, ...j0, rule: 3, why: `ask ${g(ask)} above the stage's ${g(sb.max)}` }); continue; }
+    if (!sb && !ref) { out.push({ ...base, ...j0, rule: 3, why: `${at(units0)}: ${ref === null ? "no reference — no trade in 7 days and under 24 h on sale" : "no reference read yet"}` }); continue; }
+    if (!sb && !Number.isFinite(j0.ownH) && thin(ref!)) { out.push({ ...base, ...j0, rule: 3, why: `${at(units0)}: ${thin(ref!)}` }); continue; } // task 032c (B)
+    if (!sb && ask > MARKET_FAIR * ref!.price) { out.push({ ...base, ...j0, rule: 3, why: `ask ${g(ask)} above ${MARKET_FAIR} × ${refText(ref!)}` }); continue; }
     // rule 4: the purse — a batch cut to what fits, else wanted
-    const caps: [number, string][] = [[Math.floor(piece / ask), `a purchase at most ${g(piece)}`], [Math.floor(left / ask), `${g(Math.max(0, left))} of today's ${g(day)} left`], [Math.floor(purse / ask), covers(kept)]];
+    const caps: [number, string][] = [...(sb ? [] : [[Math.floor(piece / ask), `a purchase at most ${g(piece)}`] as [number, string]]), [Math.floor(left / ask), `${g(Math.max(0, left))} of today's ${g(day)} left`], [Math.floor(purse / ask), covers(kept)]];
     const units = Math.min(units0, ...caps.map(([k]) => k));
     if (units < 1) {
       const why = caps.find(([k]) => k < 1)![1];
@@ -165,7 +172,7 @@ export function marketOffers(world: World, name: string, needs: MarketNeed[], ru
     }
     const j = units === units0 ? j0 : judge(units);
     if (!j.pays) { out.push({ ...base, ...j, rule: 2, why: `${at(units)}: ${hours(j)} — more than to make` }); continue; }
-    out.push({ ...base, ...j, rule: 0, why: `${at(units)} (reference ${refText(ref)}): ${hours(j)}` });
+    out.push({ ...base, ...j, rule: 0, why: `${at(units)} (${sb ? `the stage's purchase, at most ${g(sb.max)} each` : `reference ${refText(ref!)}`}): ${hours(j)}` });
   }
   return out;
 }
