@@ -125,7 +125,10 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   chat · 12-02 · tasks 071, 072
 - The raid's fight potions are the brewer's need, to a window's stock (60 fights) — the one exception to "no potion
   is a need": no raid plan passes without the tank's Greater Health. Their ingredients are hunted and gathered, not
-  bought (Alex is asked about the eggs) · the chat · 12-02 · task 073
+  bought (the eggs: a worker's chickens, half an hour; Alex's rule of 11-23 stands) · the chat · 12-02 · task 073
+- The raid's kit stays the stage's `potions` (Greater Health) until the first window has settled the count; the
+  Enhanced Health and the Air Res (96% and 99.5% against 84% and 97%) are looked at after it · the chat · 12-02 ·
+  task 073
 - The kitchen is on: the cook cooks the raw the bank holds and the fishing lane brings; no gather or kill step for
   food alone [`KITCHEN`] · Alex, the chat · 11-25, 11-27, 11-30 · d74, d77, d81, d82, task 061
 - The kitchen cooks ahead only the filling foods (beef, shrimp, cheese, wolf meat, trout), not chicken or gudgeon; a
@@ -210,11 +213,15 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - The second aura rune is listed by the chat [`party.runes`]: with it the raid passes at 98% against 77% (each lost
   raid fight is three Enchanted Potions and the way back); Alex is told and may strike it · the chat · 12-02 ·
   tasks 072, 073
+- The Rune Vendor's other gold runes (burn, lifesteal, protection) are listed at 0: the raid's search flipped under
+  the floor on the live bank and 070's rule kept 30,000 aside for a Burn Rune the plan does not need. Looked at
+  again once the solve holds and the first window is played · the chat · 12-02 · tasks 073, 075
 - A listed boss stays the party's after its first kill while it is every member's pick; an entry's keys are counted
   across the members · the chat · 12-02 · task 070
 - That pick pays for its potions (their chain's seconds a win), and a lost boss fight is an outcome under the
-  brake's rule, priced at its way back and keys, not at a day's block. Until that is built the lich and the
-  priestess are off stage 4's list: the first kills are done · the chat · 12-02 · tasks 072, 073
+  brake's rule, priced at its way back and keys, not at a day's block. Under it neither boss is farmed (the
+  priestess needs 8–16 Health Splash a win; the lich gives no XP at the party's average of 41): both are off stage
+  4's list, their first kills done, and stage 5 decides the workers' carry · the chat · 12-02 · tasks 072, 073
 - When a party's kit is gathered, the healing aura rune comes before the crafters' backpacks · Alex · 11-28 · 11-28
   list
 - A boss a character wins alone at the floor is a source of its drops like any monster; the market stands beside it,
