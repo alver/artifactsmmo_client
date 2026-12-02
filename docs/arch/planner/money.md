@@ -25,7 +25,9 @@
   merchant's sale (`bank.ts soldKept`).
 - Its purchase (`market.ts stockBuy`): the nearest worker by its walk to the exchange that is on and in no party, the
   salmon judged as a material with no chain of ours (`MarketNeed.bought`: rule 2 has nothing to compare with, the
-  reference from 3 trades at least), rules 3 and 4 as any; a smaller order taken whole, the rest still wanted. In play
+  reference from 3 trades at least), rules 3 and 4 as any but beside the party's wanted runes (their gold is not kept
+  from the stock's purse: the floor, the fares and a due expansion are); a smaller order taken whole, the rest still
+  wanted. In play
   `state/planner.ts salmonCheck` on the five-minute tick, with the last ten-minute read: the `merchant` interrupt of that
   worker [deposit-all, the `ge-buy`, deposit-all], one at a time (a `spend` `market` record as any purchase); the salmon's
   reference read ahead while the stock is wanted (at most once an hour). Else the stock's wanted line, "Salmon ×50 wanted:
@@ -40,8 +42,8 @@
 - The own chain (`market.ts ownHours`): `billOf` with the code itself opened, no market in it, a level road left out;
   ∞ when it cannot be had.
 - A kill of the own chain is priced only where someone of ours hunts it: a worker or a character with no role that is
-  on and admitted, or a fighter admitted that gets combat XP from it — for a training's need alone only with
-  `TRAIN_HUNT`; else ∞, "no source of ours".
+  on and admitted, a fighter at the level cap admitted, or a fighter admitted that gets combat XP from it — for a
+  training's need alone only with `TRAIN_HUNT`; else ∞, "no source of ours".
 - Rule 3, a fair price: the ask is at most `MARKET_FAIR` 1.25 × the code's reference; no reference, or none read yet:
   not bought.
 - The reference (`state/market.ts refOf`, `MARKET_WINDOWS`): the median unit price of the code's trades of 7 days
@@ -109,6 +111,9 @@
 - A wearable a character may equip, in `candidatesOf`'s level window, that is no craftable candidate (no recipe, no
   crafter, a bill out or infinite) and is on sale in `world.market` is a bought candidate when its lowest ask passes
   `marketQuote` (`gear.ts candidatesOf`).
+- "Cannot make" is that, and never a piece whose crafter makes it within the stage's number (its recipe's level at or
+  under `stage.ts stageCraft` of its skill): its bill out or infinite (a drop nobody of ours sources yet, the Mithril
+  Ring's Dark Essence) rejects it with the bill's why, it is not bought (Alex, 11-30: the rings are made).
 - Never a tool, a utility, a bag, a rune or an artifact; with a stage's `pieces`, only a listed one.
 - At most `BOUGHT_PER_SLOT` 2 a slot beside `PER_SLOT`'s 3 made ones: the highest level, then the lowest ask; the
   rest rejected "beyond the 2 bought candidates a slot"; one below the window only for a slot with nothing inside it.
@@ -118,7 +123,7 @@
 - It is bought by the buy step with rule 2 void ("— no source of ours"); refused, its wearer's why says the market's
   answer.
 - No market: no bought candidate; a piece bought already reaches the forward model as the bank's stock.
-- Checks: `check-market`, `check-boss`, `check-bought`; scenarios `market-buy`, `market-counter`, `market-bought-piece`
+- Checks: `check-market`, `check-boss`, `check-bought`, `check-cap`; scenarios `market-buy`, `market-counter`, `market-bought-piece`
   (`docs/arch/checks.md`).
 
 ## Bought where gold is faster

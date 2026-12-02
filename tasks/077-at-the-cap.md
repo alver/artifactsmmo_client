@@ -33,9 +33,9 @@ tidy), `docs/arch/planner/money.md`.
   made for a fighter that loses XP by them. At the cap it loses none (the planning chat, 12-02; `docs/decisions.md`).
 
 ## Where this starts
-The top of `origin/rework`: 076's commit if it has run, else 075's — name it. The working tree holds the planning
-chat's files: `stage.json` (**stage 5 now lists its `pieces` and `achievements`**, written 12-02 on 074),
-`docs/state.md`, `docs/decisions.md`, `docs/season-plan.md`, this file.
+The top of `origin/rework`: 076's commit — name it. The working tree holds the planning chat's files: `stage.json`
+(**stage 5 now lists its `pieces` and `achievements`**, written 12-02 on 074; `party.runes.healing_aura_rune` stands
+at 1 until D is live), `docs/state.md`, `docs/decisions.md`, `docs/season-plan.md`, this file.
 074's scratch is in `D:\Temp\ammo-074` (`mkworld.mts` → the 50-World, `seed.mts`, `svc.sh`, `raid-mock.mjs`,
 `road.mts`; its worktree is brought back as its report's last lines say). Use it; build a fresh 50-World from a new
 copy of the storage and name the copy (the newest `log` line's time, the gold, the fighters' levels and XP).
@@ -81,6 +81,15 @@ now, the `free` pass with no fight admitted included.
   makes within the stage's craft number is made, not bought (`docs/decisions.md`: only what the fleet cannot make;
   mithril rings are not bought). Say how the engine reads "cannot make" now; pin it by a check if it would buy.
 
+## D. The salmon's stock is bought beside the runes' reservation (076's decision 1; do this first, it is a line)
+- 076's proof: with an order of 100 at 2 the purse refuses the stock — "the bank's gold after it would not cover
+  the floor, the fares, the next expansion and the party's runes (25,000)" — so 100 gold of salmon waits until
+  about 45,000 is banked, and the raid's way in with it.
+- `stockBuy`'s purchase counts the floor, the fares and an expansion due, not the runes' gold kept aside. Only the
+  stock's: every other purchase keeps the reservation.
+- A check, red first: 25,000 gold banked, the second rune wanted, an order of 100 at 2 — 50 bought; under the
+  floor — refused. The planning chat then lists the rune at 2 again.
+
 ## Rules
 - `stage.json` is the planning chat's: not edited; a proof may use a scratch copy.
 - No request to the game. The live World from a copy of `.ammo/storage.db` and its `-wal` made in `D:\Temp` (never
@@ -106,7 +115,7 @@ now, the `free` pass with no fight admitted included.
    from `HEAD`), then `077: at the cap` (this task with it).
 
 ## Report
-`tasks/077-at-the-cap.report.md`, **at most 60 lines**: Summary (A and B as built, or where B stopped; the road's
+`tasks/077-at-the-cap.report.md`, **at most 60 lines**: Summary (D; A and B as built, or where B stopped; the road's
 table against 074's; C's three paragraphs; the checks red and green; the gate's line; **restart needed: yes**) ·
 Decisions for Alex · How Alex verifies (after the restart, once a fighter is 50: its why starts "fighter, at the
 cap", no gather or bar among its steps, the tasks turned in a day, the crafts' levels on the Stage card) · Files.

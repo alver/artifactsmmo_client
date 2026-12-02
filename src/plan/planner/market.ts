@@ -22,6 +22,7 @@
 // Pure.
 
 import { item, itemName, monster } from "../../catalog";
+import { atlas } from "../../catalog/atlas";
 import { fightXp } from "../xp";
 import { MARKET_DAY_GOLD, MARKET_FAIR, MARKET_MIN_TRADES, MARKET_PAYS, MARKET_PIECE_GOLD, TRAIN_HUNT } from "./config";
 import { bossWorld } from "./consumables";
@@ -59,8 +60,9 @@ const thin = (r: MarketRef): string | undefined => (r.from === "trades" && r.n >
  *  hours to compare with. */
 const huntedSec = (train: boolean) => (w: Work, gates: Gate[], world: World): number => {
   if (w.kind !== "kill") return fleetSec(w, gates, world);
-  const m = monster(w.monster), bw = bossWorld(world, w.monster), th = world.config.trainHunt ?? TRAIN_HUNT;
-  const hunts = (c: Character): boolean => roleOf(c.name, world) !== "fighter" || ((!train || th) && !!m && fightXp(m.level, m.hp, m.type, c.level) > 0);
+  const m = monster(w.monster), bw = bossWorld(world, w.monster), th = world.config.trainHunt ?? TRAIN_HUNT, cap = atlas()?.xpNeeded.length ?? Infinity;
+  // task 077 (A): a fighter at the cap is the hunter of what it is admitted to, at 0 XP
+  const hunts = (c: Character): boolean => roleOf(c.name, world) !== "fighter" || c.level >= cap || ((!train || th) && !!m && fightXp(m.level, m.hp, m.type, c.level) > 0);
   return world.characters.some((c) => isOn(c.name, world) && hunts(c) && admitted(c, bw, w.monster)) ? fleetSec(w, gates, world) : Infinity;
 };
 
@@ -85,13 +87,14 @@ export function bestOrder(world: World, code: string, name = ""): MarketOrder | 
 }
 
 /** Rule 4's numbers: the gold a purchase may cost, what is left of the day (the others' purchases in flight counted as
- *  spent) and the bank's gold after the floor, the fares, a due expansion and (task 070, B) the party's wanted runes. */
-function purseOf(world: World, name: string): { day: number; piece: number; left: number; purse: number; runes: number } {
+ *  spent) and the bank's gold after the floor, the fares, a due expansion and (task 070, B) the party's wanted runes — task
+ *  077 (D): not for the salmon's stock (`keep` false), bought beside them. */
+function purseOf(world: World, name: string, keep = true): { day: number; piece: number; left: number; purse: number; runes: number } {
   const m = world.market!, cfg = world.config;
   const day = cfg.market?.day ?? MARKET_DAY_GOLD, piece = cfg.market?.piece ?? MARKET_PIECE_GOLD;
   const flying = Object.entries(world.current).reduce((s, [n, x]) => s + (n !== name && x?.target.startsWith("buy:") ? x.withdraw?.gold ?? 0 : 0), 0);
   const due = (world.nextExpansion ?? Infinity) <= cfg.expansionCap ? world.nextExpansion! : 0;
-  const runes = partyGold(world);
+  const runes = keep ? partyGold(world) : 0;
   return { day, piece, left: day - m.spent - flying, purse: available("gold", world, name) - due - runes, runes };
 }
 
@@ -120,13 +123,13 @@ export function marketQuote(world: World, name: string, code: string, q: number)
 
 /** Every need of `needs` with a sell order, with the market's verdict (rules 1–4 above). Empty without a market or with
  *  config.market.day 0. */
-export function marketOffers(world: World, name: string, needs: MarketNeed[]): Offer[] {
+export function marketOffers(world: World, name: string, needs: MarketNeed[], runes = true): Offer[] {
   const m = world.market, cfg = world.config;
   const ch = world.characters.find((c) => c.name === name);
   if (!m || !ch || !((cfg.market?.day ?? MARKET_DAY_GOLD) > 0)) return [];
   const spot = nearestSpot(placeOf(ch), GE, GE, world);
   const trip = spot ? stepSec(spot.place) / 3600 : Infinity;
-  const { day, piece, left, purse, runes } = purseOf(world, name);
+  const { day, piece, left, purse, runes: kept } = purseOf(world, name, runes);
   const gph = world.merchants?.income || cfg.goldPerHour; // task 065 (A): the gold at the fleet's income
   const out: Offer[] = [];
   for (const n of needs) {
@@ -153,7 +156,7 @@ export function marketOffers(world: World, name: string, needs: MarketNeed[]): O
     if (!Number.isFinite(j0.ownH) && thin(ref)) { out.push({ ...base, ...j0, rule: 3, why: `${at(units0)}: ${thin(ref)}` }); continue; } // task 032c (B)
     if (ask > MARKET_FAIR * ref.price) { out.push({ ...base, ...j0, rule: 3, why: `ask ${g(ask)} above ${MARKET_FAIR} × ${refText(ref)}` }); continue; }
     // rule 4: the purse — a batch cut to what fits, else wanted
-    const caps: [number, string][] = [[Math.floor(piece / ask), `a purchase at most ${g(piece)}`], [Math.floor(left / ask), `${g(Math.max(0, left))} of today's ${g(day)} left`], [Math.floor(purse / ask), covers(runes)]];
+    const caps: [number, string][] = [[Math.floor(piece / ask), `a purchase at most ${g(piece)}`], [Math.floor(left / ask), `${g(Math.max(0, left))} of today's ${g(day)} left`], [Math.floor(purse / ask), covers(kept)]];
     const units = Math.min(units0, ...caps.map(([k]) => k));
     if (units < 1) {
       const why = caps.find(([k]) => k < 1)![1];
@@ -181,7 +184,7 @@ export function stockBuy(world: World, names: string[], open = false): { held: n
   if (!who) return wanted("no worker that is on is free");
   if (!world.market) return wanted("the exchange not read yet");
   if (!((world.config.market?.day ?? MARKET_DAY_GOLD) > 0)) return wanted("the market is off (its day at 0)");
-  const o = marketOffers(world, who.name, [{ key: "stock:salmon", code: SALMON, units: s.want, label: `the salmon's stock for the raid's way in (${s.held} held)`, fit: 0, any: 0, bought: true }])[0];
+  const o = marketOffers(world, who.name, [{ key: "stock:salmon", code: SALMON, units: s.want, label: `the salmon's stock for the raid's way in (${s.held} held)`, fit: 0, any: 0, bought: true }], false)[0]; // 077 (D): beside the runes' gold
   // the refusing why without its head "Salmon ×N at A[ wanted (…)]: " — the line names the units already
   return o?.rule === 0 ? { ...s, who: who.name, offer: o } : wanted(o ? o.why.replace(/^.+? ×\d+ at [\d,]+(?: wanted \([^)]*\))?: /, `the ask ${g(o.ask)} — `) : "no sell order stands");
 }

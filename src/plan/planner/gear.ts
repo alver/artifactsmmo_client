@@ -27,9 +27,10 @@
 // Task 032c (decision 87, Alex: the market, carefully — what the fleet cannot make): a wearable in that window that is no such
 // candidate (no recipe, no crafter, a bill out or infinite) and stands in `world.market` is a bought candidate when its lowest
 // ask passes the market's fair price (a reference from trades) and purse (market.ts marketQuote; a reference unread yet counts
-// as fair, the purchase waits for it) — never a tool, at most BOUGHT_PER_SLOT a slot beside PER_SLOT's (the highest level,
-// then the lowest ask); its G is its gold at goldPerHour plus the trip (no bill, crafter or level road), it is a need by the
-// same rule and bought by the market's step, never made (`Need.bought`, `Piece.bought`: no recipe demand). No market: none.
+// as fair, the purchase waits for it) — never a tool, never a piece whose crafter makes it within the stage's number (task
+// 077), at most BOUGHT_PER_SLOT a slot beside PER_SLOT's (the highest level, then the lowest ask); its G is its gold at
+// goldPerHour plus the trip (no bill, crafter or level road), it is a need by the same rule and bought by the market's step,
+// never made (`Need.bought`, `Piece.bought`: no recipe demand). No market: none.
 //
 // Restated from the hive (src/plan/hive/gear.ts, which the core may not import; it is deleted in the clean-up):
 // the candidate filter of `accountCraftableCandidates` (:72-98: equippable, a recipe, the level window, a crafter),
@@ -150,13 +151,15 @@ export function candidatesOf(ch: Character, world: World): Cands {
     const crafter = crafterOf(it.craft.skill, world);
     if (!crafter) { buy(`no crafter of ${it.craft.skill}`); continue; }
     // in reach = nothing in its tree out of reach (bank stock counts), and someone that is on can source every leaf
+    // task 077 (C): a piece its crafter makes within the stage's number is made, never bought (only what the fleet cannot make)
+    const made = (stageCraft(world, it.craft.skill as Lane) ?? 0) >= it.craft.level, miss = made ? reject : buy;
     const bill = billOf(world, ch.name, recipeDemand(it.code, 1));
-    if (bill.out.length) { buy(bill.out.join("; ")); continue; }
+    if (bill.out.length) { miss(bill.out.join("; ")); continue; }
     if (!Number.isFinite(bill.hours)) {
       const who = [...bill.leaves.values()].filter((l) => l.kind === "src" && !l.gates.some((g) => g.kind === "event") && !Number.isFinite(fleetSec(l.work, l.gates, world))).map((l) => itemName(l.code));
       const road = bill.gated.filter((g) => !Number.isFinite(g.hours)).map((g) => `${g.lane} ${g.level} for ${itemName(g.code)}`); // task 012
       const ev = bill.events.filter((e) => !Number.isFinite(e.hours)).map((e) => `${itemName(e.code)} (${e.event})`); // task 013
-      buy([who.length ? `nobody that is on sources ${who.join(", ")} yet` : "", road.length ? `no XP source on the way to ${road.join(", ")}` : "", ev.length ? `nobody can ever be a member of the event for ${ev.join(", ")}` : ""].filter(Boolean).join("; "));
+      miss([who.length ? `nobody that is on sources ${who.join(", ")} yet` : "", road.length ? `no XP source on the way to ${road.join(", ")}` : "", ev.length ? `nobody can ever be a member of the event for ${ev.join(", ")}` : ""].filter(Boolean).join("; "));
       continue;
     }
     if (it.subtype === "tool") tools.push(it.code);

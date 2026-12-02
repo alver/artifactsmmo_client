@@ -9,6 +9,7 @@
 //   4. A: the fishing holder at 40, or no raid listed — no stock, nothing bought;
 //   5. B: an ask over 1.25 × the median, 2 trades, or the bank's gold at the floor — the wanted line says which;
 //   6. A: the stock is no step's purchase (Third's decision buys no salmon) and no merchant's sale; the brew from the bank.
+//   7. (077, D) the second aura rune wanted: 25,000 banked buys the 50 beside the rune's reservation; 20,000 (the floor) does not.
 // On 21c2871 (075) every case fails. node --import tsx scripts/check-salmon-stock.mts
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
@@ -75,6 +76,15 @@ const cases: [string, boolean, string][] = [];
   const brew = rank("Third", worldOf({ salmon: 7, bank: { enchanted_mushroom: 7 } })).step;
   cases.push(["6. A: no step buys the stock's salmon, no merchant sells it; the brew from the bank", r.step.target !== "buy:salmon" && !r.market?.some((x) => x.code === "salmon") && !!kept && !free && brew.target === "mat:enchanted_potion",
     `Third: ${r.step.target} — offers ${r.market?.map((x) => `${x.code} rule ${x.rule}`).join(", ") || "none"} · the sale: ${kept ?? "may sell"} / not listed: ${free ?? "may sell"} · 7 banked: ${brew.target}`]);
+}
+
+{
+  // task 077 (D): the second aura rune wanted (one held, the stage lists two) keeps its 25,000 aside from every purchase but the
+  // stock's — 25,000 banked buys the 50 at 2; at the floor's gold the stock is still refused
+  const runes = (gold: number): World => { const w = worldOf({ gold, bank: { healing_aura_rune: 1 } }); return { ...w, stages: w.stages!.map((s) => (s.party ? { ...s, party: { ...s.party, runes: { healing_aura_rune: 2 } } } : s)) }; };
+  const a = buy(runes(25_000)), b = buy(runes(20_000));
+  cases.push(["7. D: 25,000 banked, the second rune wanted — 50 bought beside its reservation; under the floor — refused", a?.offer?.rule === 0 && a.offer.units === 50 && !b?.offer && /the floor/.test(b?.line ?? ""),
+    `25,000: ${said(a)} · 20,000: ${said(b)}`]);
 }
 
 let failed = 0;

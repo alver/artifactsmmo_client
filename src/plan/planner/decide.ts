@@ -97,8 +97,10 @@ function laneOfWork(w: Work, ch: Character, world: World): Lane | undefined {
 const fmt = (h: number): string => (!Number.isFinite(h) ? "∞" : h < 10 ? h.toFixed(1) : String(Math.round(h)));
 
 /** Task 028 (A.1): each role's order of rules, as the page lists it (rank() below is the order itself). */
-export const ORDER: Record<"fighter" | "worker" | "none", [Rule, string][]> = {
-  fighter: [["first", "an achievement on ⭐ first"], ["market", "a need bought on the Grand Exchange, with no worker on"], ["party", "a boss fought by the party"], ["wall", "at its wall: its wall piece's drops, also at 0 XP"], ["forging", "forging by need"], ["need-kill", "a kill a need of the road asks"], ["train-kill", "a kill a craft's training asks"], ["train", "its gear craft: a batch from the bank"], ["xp-pick", "the XP pick"], ["free", "no fight admitted, or the level cap: today's rule"]],
+export const ORDER: Record<"fighter" | "cap" | "worker" | "none", [Rule, string][]> = {
+  fighter: [["first", "an achievement on ⭐ first"], ["market", "a need bought on the Grand Exchange, with no worker on"], ["party", "a boss fought by the party"], ["wall", "at its wall: its wall piece's drops, also at 0 XP"], ["forging", "forging by need"], ["need-kill", "a kill a need of the road asks"], ["train-kill", "a kill a craft's training asks"], ["train", "its gear craft: a batch from the bank"], ["xp-pick", "the XP pick"], ["free", "no fight admitted: today's rule"]],
+  // task 077 (A): a fighter at the level cap — a fighter's work only, the kit's kills first, its monsters task the standing work
+  cap: [["first", "an achievement on ⭐ first"], ["market", "a need bought on the Grand Exchange, with no worker on"], ["party", "the raid, a boss's first kill"], ["kit", "the kit's kills: a listed piece's, a tool's, the training a listed piece waits on, their coins"], ["objective", "a listed objective's kills"], ["train-kill", "the other trainings' kills, the coins"], ["task", "its monsters task, the standing work"], ["free", "nothing of the above: today's rule"]],
   // task 030: GEAR_FIRST on — tier (1) in two halves, weapons and armour first
   // task 031 (KITCHEN): the stock's cook step before the rest of (1a); the road's food in (1a); the kitchen's levels in (3)
   // task 038: a stage piece before the craft's batch; task 061: no step for food alone but the cook's
@@ -312,7 +314,8 @@ function wearOf(w: Work, ch: Character, world: World): Record<string, string> | 
 /** Task 044: `bag` — a bag's piece, or a leaf of one (gear.ts work (e)): no points behind it, a worker's beside the food. */
 /** Task 045 (C.2): `offer` — a leaf of the day's alchemy offerings (train.ts offeringParents): no points, the holder's beside the food. */
 /** Task 054 (B): `gate` — a leaf of a craft's training whose level an asked piece waits on (a worker's rule `gate`). */
-export interface Candidate { target: Target; step: Step; fit: number; any: number; need?: boolean; out?: boolean; road?: boolean; train?: boolean; covered?: boolean; gear?: boolean; staged?: boolean; bag?: boolean; offer?: boolean; tool?: boolean; wall?: boolean; gate?: boolean }
+/** Task 077 (A): `obj` — a leaf of an objective (an `ach:` parent): a capped fighter's rule `objective`. */
+export interface Candidate { target: Target; step: Step; fit: number; any: number; need?: boolean; out?: boolean; road?: boolean; train?: boolean; covered?: boolean; gear?: boolean; staged?: boolean; bag?: boolean; offer?: boolean; tool?: boolean; wall?: boolean; gate?: boolean; obj?: boolean }
 /** Task 032: `market` — every need with a sell order and the market's verdict (market.ts), with a market only. */
 export interface Ranking { step: Step; objectives: Candidate[]; levels: Candidate[]; supply: Candidate[]; fillers: Candidate[]; lanes: Lane[]; market?: Offer[] }
 
@@ -332,6 +335,7 @@ export function rank(name: string, world: World, free = false): Ranking {
   const atWall = holder ? wallsOf(ch, world).find((w) => w.level === ch.level && w.monster) : undefined;
   const wallKeys = new Set([...(atWall?.pieces.keys() ?? [])].map((c) => `gear:${c}`));
   const cap = atlas()?.xpNeeded.length ?? Infinity; // 027e: the game's level cap (docs/api: a level is at most 50; the atlas's xpNeeded ends there)
+  const capped = holder && ch.level >= cap; // task 077 (A): a fighter at the cap — its own order (below)
   /** A worker's work outside its lanes (a work of no lane is inside; a kill is the admission rule's, below). */
   const outside = (w: Work): boolean => { const l = laneOfWork(w, ch, world); return worker && !!l && l !== "combat" && !lanes.includes(l); };
   /** Task 061 (B): fishing is a lane, its holder's alone — a worker without it fishes nothing. */
@@ -341,7 +345,10 @@ export function rank(name: string, world: World, free = false): Ranking {
   /** Task 029 (A.3): a training's src: kill is the fighters' while one that is on is admitted for it and reaches it (TRAIN_HUNT). */
   const trainHunt = cfg.trainHunt ?? TRAIN_HUNT;
   const kitchen = kitchenOn(world); // task 031, B
-  const fighterHunts = (monster: string): boolean => world.characters.some((c) => isOn(c.name, world) && roleOf(c.name, world) === "fighter" && admitted(c, world, monster) && !!nearestSpot(placeOf(c), "monster", monster, world, c.name));
+  const fighterHunts = (monster: string, top = false): boolean => world.characters.some((c) => isOn(c.name, world) && roleOf(c.name, world) === "fighter" && (!top || c.level >= cap) && admitted(c, world, monster) && !!nearestSpot(placeOf(c), "monster", monster, world, c.name));
+  /** Task 077 (A): a fighter at the cap that is on is the hunter — of the kills its rules take (the kit's, an objective's, a
+   *  training's) and of the coins; a worker takes none of them. */
+  const cappedOn = world.characters.some((c) => c.level >= cap && isOn(c.name, world) && roleOf(c.name, world) === "fighter");
   // Task 048 (B.3): the cooking holder hunts nothing while the stage's fishing level is not reached (its kills are no candidates)
   const stageFish = stageOf(world)?.gathering?.fishing;
   const cookHold = noHunt(ch, world);
@@ -425,12 +432,13 @@ export function rank(name: string, world: World, free = false): Ranking {
   /** Task 027d: a fighter's step for `short` coins of a parent (scored as the parent, as any supply leaf) — kills of its held
    *  monsters task, a chunk at a time, the step that finishes it turning it in at the master (`visit` end); a visit alone
    *  where it holds no task to work (none, a finished one, an items task, or one rule 4 cancels — tasks.ts cancelOf). */
-  const coinCand = (short: number, par: Parent, t: Target, via: string[]): Candidate | undefined => {
-    const fit = par.fit * boost(t.key), any = par.any * boost(t.key);
-    const head = `coins: ${fmt(short)} short for ${par.label} (+${par.points} pts, chain ~${fmt(par.hours)} h)`;
+  // task 077 (A): `par` undefined — a capped fighter's monsters task as the standing work (its coins banked, no parent short)
+  const coinCand = (short: number, par: Parent | undefined, t: Target, via: string[]): Candidate | undefined => {
+    const fit = (par?.fit ?? 0) * boost(t.key), any = (par?.any ?? 0) * boost(t.key);
+    const head = par ? `coins: ${fmt(short)} short for ${par.label} (+${par.points} pts, chain ~${fmt(par.hours)} h)` : "its monsters task, the standing work";
     const cand = (p: Plan & { wear?: Record<string, string> }, why: string, pt: Parts, visit?: Step["visit"]): Candidate =>
-      ({ target: t, step: stepOf(t, p, "supply", fit, why, { parent: par.key, ...(visit ? { visit } : {}) }, pt), fit, any, ...flags(via) });
-    const goal = `tasks coins: ${fmt(short)} short`, chain = `+${par.points} pts, chain ~${fmt(par.hours)} h`;
+      ({ target: t, step: stepOf(t, p, "supply", fit, why, { ...(par ? { parent: par.key } : {}), ...(visit ? { visit } : {}) }, pt), fit, any, ...flags(via) });
+    const goal = par ? `tasks coins: ${fmt(short)} short` : "its monsters task", chain = par ? `+${par.points} pts, chain ~${fmt(par.hours)} h` : "the coins, banked at each turn-in";
     const cancel = cancelOf(ch, world);
     const tk = cancel ? undefined : monstersTask(ch);
     if (!tk) {
@@ -438,7 +446,7 @@ export function rank(name: string, world: World, free = false): Ranking {
       const sec = v ? visitSec(ch, world, v.cancel) : Infinity;
       if (!v || !Number.isFinite(sec)) return undefined;
       const what = v.cancel ? `cancels task ${taskText(ch)} for a coin (${cancel ?? "a fighter's items task"})` : ch.task ? `turns in task ${taskText(ch)}` : "holds no task";
-      return cand({ work: { kind: "task" }, units: 1, hours: sec / 3600 }, `${head}; ${what}, takes a monsters task at the master (${fmt(sec / 3600)} h)`, parts(goal, par.label, [chain, `${what}, takes a monsters task at the master`]), { at: "start", ...v });
+      return cand({ work: { kind: "task" }, units: 1, hours: sec / 3600 }, `${head}; ${what}, takes a monsters task at the master (${fmt(sec / 3600)} h)`, parts(goal, par?.label ?? name, [chain, `${what}, takes a monsters task at the master`]), { at: "start", ...v });
     }
     const left = ch.task_total - ch.task_progress, w: Work = { kind: "kill", monster: tk };
     const spot = nearestSpot(placeOf(ch), "monster", tk, world, name);
@@ -453,7 +461,7 @@ export function rank(name: string, world: World, free = false): Ranking {
       if (g) { f = g; end = false; sec = 0; }
     }
     const hours = f.hours + (Number.isFinite(sec) ? sec : 0) / 3600;
-    return cand({ ...f, hours }, `${head}; task: ${taskText(ch)}, ${f.units} kills now${end ? ", turned in at the master" : ""} (${fmt(hours)} h)${f.note}`, parts(goal, par.label, [chain, `task: ${taskText(ch)}, ${f.units} kills now${end ? ", turned in at the master" : ""}`], f.note), end ? { at: "end" } : undefined);
+    return cand({ ...f, hours }, `${head}; task: ${taskText(ch)}, ${f.units} kills now${end ? ", turned in at the master" : ""} (${fmt(hours)} h)${f.note}`, parts(goal, par?.label ?? name, [chain, `task: ${taskText(ch)}, ${f.units} kills now${end ? ", turned in at the master" : ""}`], f.note), end ? { at: "end" } : undefined);
   };
 
   const objectives: Candidate[] = [];
@@ -515,7 +523,7 @@ export function rank(name: string, world: World, free = false): Ranking {
   const staged = (keys: string[]): boolean => keys.some((k) => k.startsWith("gear:") && listed.has(k.slice(5)));
   const bagged = (keys: string[]): boolean => keys.some((k) => k.startsWith("gear:") && item(k.slice(5))?.type === "bag"); // task 044 (A.2)
   const tooled = (keys: string[]): boolean => keys.some((k) => k.startsWith("gear:") && item(k.slice(5))?.subtype === "tool"); // task 046 (B.1)
-  const flags = (via: string[]): Partial<Candidate> => ({ ...(via.some((k) => needs.has(k)) ? { need: true } : {}), ...(via.some((k) => road.has(k) && !k.startsWith("train:")) ? { road: true } : {}), ...(via.some((k) => gearSide.has(k)) ? { gear: true } : {}), ...(staged(via) ? { staged: true } : {}), ...(bagged(via) ? { bag: true } : {}), ...(tooled(via) ? { tool: true } : {}), ...(via.some((k) => k.startsWith("offer:")) ? { offer: true } : {}), ...(via.some((k) => wallKeys.has(k)) ? { wall: true } : {}), ...(via.some((k) => gateKeys.has(k)) ? { gate: true } : {}) });
+  const flags = (via: string[]): Partial<Candidate> => ({ ...(via.some((k) => needs.has(k)) ? { need: true } : {}), ...(via.some((k) => road.has(k) && !k.startsWith("train:")) ? { road: true } : {}), ...(via.some((k) => gearSide.has(k)) ? { gear: true } : {}), ...(staged(via) ? { staged: true } : {}), ...(bagged(via) ? { bag: true } : {}), ...(tooled(via) ? { tool: true } : {}), ...(via.some((k) => k.startsWith("offer:")) ? { offer: true } : {}), ...(via.some((k) => wallKeys.has(k)) ? { wall: true } : {}), ...(via.some((k) => gateKeys.has(k)) ? { gate: true } : {}), ...(via.some((k) => k.startsWith("ach:")) ? { obj: true } : {}) });
   const roadPieces = new Set(gearNeeds(world, name).needs.filter((n) => n.offered && n.key.startsWith("lvl:combat:")).flatMap((n) => [...n.pieces.keys()])); // gear.ts (a)
   // Task 029 (A.1): a gear craft's next level under the target is a parent of supply, a need of the fighters' road (train.ts);
   // a worker's own craft in training has one train step (below): a piece's or a chain's level of it up to the target is that one
@@ -525,7 +533,7 @@ export function rank(name: string, world: World, free = false): Ranking {
   // Task 054 (B): an asked piece that waits on a craft level the stage trains the craft to — that training ranks as the piece
   // (by the hours it saves): per lane the best-scoring such piece, for the why ("gearcrafting 31 → 35 for the Dreadful Shield")
   const gated = new Map<Lane, { code: string; level: number; at: number; n: Need; all: { code: string; n: Need }[] }>();
-  for (const [code, piece] of worker ? gearPieces(world, name) : []) {
+  for (const [code, piece] of worker || capped ? gearPieces(world, name) : []) { // task 077 (A): the capped fighter's rule `kit` reads it
     const r = piece.bought ? undefined : item(code)?.craft, lane = r?.skill as Lane | undefined;
     const h = lane && world.characters.find((c) => c.name === crafterOf(lane, world));
     if (!r || !lane || !h || levelOf(h, lane) >= r.level || !(r.level <= (stageCraft(world, lane) ?? 0)) || !trains.some((p) => p.key === `train:${lane}`)) continue; // a level the stage trains to (decision 1's)
@@ -611,7 +619,7 @@ export function rank(name: string, world: World, free = false): Ranking {
     if (s.code === "tasks_coin") { // task 027d: coins are a fighter's work — its held task's kills
       // task 033 (A.2): a worker's where no fighter's held task is its XP pick (the fighter's own filter: its branch, below)
       const rides = (): boolean => [...picksNow()].some(([f, m]) => monstersTask(world.characters.find((c) => c.name === f)!) === m);
-      const c = holder || (worker && !rides() && !cookHold) ? coinCand(s.short, par, t, s.via) : undefined; // task 048 (B.3): a task's kills are a hunt
+      const c = holder || (worker && !rides() && !cookHold && !cappedOn) ? coinCand(s.short, par, t, s.via) : undefined; // task 048 (B.3): a task's kills are a hunt; 077 (A): the capped fighters' work
       if (c) supply.push(c);
       continue;
     }
@@ -626,7 +634,9 @@ export function rank(name: string, world: World, free = false): Ranking {
       // task 027 (pickSource admits at the floor); 027g (A.2): a worker hunts any src: kill it is admitted for, but what comes
       // along with a fighter's pick
       // task 029 (A.3): a training's kill is the fighters' while one is admitted (TRAIN_HUNT) — the workers are the crafters
-      if (fighter ? src.work.kind !== "kill" : worker && src.work.kind === "kill" && (along(src.work.monster) || (trainHunt && tr && fighterHunts(src.work.monster)))) continue;
+      // task 077 (A): and a kill of a capped fighter's rules (a listed piece's, a tool's, a training's, an objective's) is its own
+      const fl = flags(s.via), capK = tr || !!fl.staged || !!fl.tool || !!fl.obj;
+      if (fighter ? src.work.kind !== "kill" : worker && src.work.kind === "kill" && (along(src.work.monster) || (trainHunt && tr && fighterHunts(src.work.monster)) || (capK && fighterHunts(src.work.monster, true)))) continue;
       // task 048 (B.3): the cooking holder hunts nothing; (B.2): a listed piece's drop is the fastest worker's kill
       // task 073 (A): and the raid's kit's drop (the eggs) is one hunter's as a listed piece's
       if (worker && src.work.kind === "kill" && (cookHold || ((staged(s.via) || s.via.some((k) => k.startsWith("offer:kit:"))) && !atStage() && outrun(s.code)))) continue;
@@ -913,7 +923,6 @@ export function rank(name: string, world: World, free = false): Ranking {
     // game's level cap (docs/api: a character's level is at most 50, where the atlas's xpNeeded ends), today's rule over the
     // whole list (027b's free pass), kill objectives included
     const pick = (pool: Candidate[]): Candidate | undefined => top(pool, "fit") ?? top(pool, "any");
-    const capped = ch.level >= cap;
     const x = capped ? undefined : xpPick();
     // task 035 (docs/season-plan.md 6): with an XP pick, a fight that gives this fighter no combat XP is no candidate,
     // whatever asks for it — the next one by the order is taken, down to the pick (rule (5) without a pick stays as it is)
@@ -952,20 +961,32 @@ export function rank(name: string, world: World, free = false): Ranking {
     const trainKill = trainHunt && !!kill?.train;
     // task 053 (C): at its wall, its wall piece's drops first — the merchant may sell them later; the workers still wait for it
     const wallC = pick(supply.filter((c) => c.wall && c.step.work.kind === "kill"));
-    const c = first ?? wallC ?? forge ?? kill;
+    // task 077 (A): at the cap — no gather, smelt, craft or filler but its own task: after first, the market and the party, (2) the
+    // kit's kills (a listed piece's, a tool's, the training a listed piece waits on: rule gate's leaves) and their coins, (3) a
+    // listed objective's kills (a kill or drop objective, a kill leaf of one), (4) the other trainings' kills and the coins any
+    // other bill lacks, (5) its monsters task as the standing work (the coins step with no parent; the cancel rule holds); no
+    // XP pick, so nothing for the no-XP guard to guard. The coins rule 2 asks are rule 2's own leaf: they wait for nothing below
+    const leafKill = (c: Candidate): boolean => c.target.key.startsWith("src:") && (c.step.work.kind === "kill" || c.target.key === "src:tasks_coin");
+    const kitK = capped ? pick(all.filter((c) => leafKill(c) && (!!c.staged || !!c.tool || !!c.gate))) : undefined;
+    const objK = capped && !kitK ? pick(all.filter((c) => c.step.work.kind === "kill" && (c.target.key.startsWith("ach:") || (leafKill(c) && !!c.obj)))) : undefined;
+    const trainK = capped && !kitK && !objK ? pick(all.filter((c) => leafKill(c) && (!!c.train || c.target.key === "src:tasks_coin"))) : undefined;
+    const task = capped && !kitK && !objK && !trainK ? coinCand(0, undefined, { key: "src:tasks_coin", points: 0, work: { kind: "task" }, left: 1, gates: [], filler: false }, [])?.step : undefined;
+    const c = capped ? first ?? kitK ?? objK ?? trainK : first ?? wallC ?? forge ?? kill;
     // task 039b (A.2): its gear craft's training, a batch the bank covers — after forging and a need's kill, before the pick
-    const batch = c || buy ? undefined : pick(trainCands().filter((t) => t.covered && t.step.work.kind === "train"));
+    const batch = c || buy || capped ? undefined : pick(trainCands().filter((t) => t.covered && t.step.work.kind === "train"));
     // task 039c: the first kill, else in the pick's place; task 071 (B): a raid's window ahead of everything
     const party = !!ps && (!!pc!.raid || (!first && !buy && (pc!.first || (!c && !batch))));
-    if (!c && !x && !buy && !batch && !party) {
+    const fw = capped ? "fighter, at the cap: " : "fighter, ";
+    if (!c && !x && !task && !buy && !batch && !party) {
       const r = rank(name, world, true);
-      return { ...r, step: { ...r.step, why: `fighter, ${capped ? "at the level cap" : "no fight admitted"}: ${r.step.why}`, ...(r.step.reason ? { reason: { ...r.step.reason, role: "fighter", rule: "free" } } : {}) } };
+      return { ...r, step: { ...r.step, why: `fighter, ${capped ? "at the level cap" : "no fight admitted"}: ${r.step.why}`, ...(r.step.reason ? { reason: { ...r.step.reason, role: "fighter", rule: "free", ...(capped ? { cap: true as const } : {}) } } : {}) } };
     }
-    step = party ? { ...ps!, why: `fighter, ${ps!.why}` }
-      : c && c === first ? { ...c.step, why: `fighter, first: ${c.step.as}: ${c.step.why}` } : buy ? { ...buy, why: `fighter, the market: ${buy.as}: ${buy.why}` }
-      : c ? { ...c.step, why: `fighter, ${c === wallC ? `at its wall (${atWall!.level})` : c === forge ? "forging" : trainKill ? "a training's kill" : "a need's kill"}: ${c.step.as}: ${c.step.why}` }
-      : batch ? { ...batch.step, work: { ...batch.step.work, bank: true } as Work, why: `fighter, a batch from the bank: ${batch.step.as}: ${batch.step.why}` } : { ...x!, why: `fighter: ${x!.why}` };
-    rule = party ? "party" : c && c === first ? "first" : buy ? "market" : c ? (c === wallC ? "wall" : c === forge ? "forging" : trainKill ? "train-kill" : "need-kill") : batch ? "train" : "xp-pick";
+    step = party ? { ...ps!, why: `${fw}${ps!.why}` }
+      : c && c === first ? { ...c.step, why: `${fw}first: ${c.step.as}: ${c.step.why}` } : buy ? { ...buy, why: `${fw}the market: ${buy.as}: ${buy.why}` }
+      : c ? { ...c.step, why: `${fw}${c === kitK ? "the kit's kill" : c === objK ? "a listed objective's kill" : c === trainK ? "a training's kill" : c === wallC ? `at its wall (${atWall!.level})` : c === forge ? "forging" : trainKill ? "a training's kill" : "a need's kill"}: ${c.step.as}: ${c.step.why}` }
+      : batch ? { ...batch.step, work: { ...batch.step.work, bank: true } as Work, why: `fighter, a batch from the bank: ${batch.step.as}: ${batch.step.why}` }
+      : task ? { ...task, why: `${fw}its task: ${task.as}: ${task.why}` } : { ...x!, why: `fighter: ${x!.why}` };
+    rule = party ? "party" : c && c === first ? "first" : buy ? "market" : c ? (c === kitK ? "kit" : c === objK ? "objective" : c === trainK ? "train-kill" : c === wallC ? "wall" : c === forge ? "forging" : trainKill ? "train-kill" : "need-kill") : batch ? "train" : task ? "task" : "xp-pick";
     if (pc?.waits) waits = `the ${pc.raid ? "raid" : "party"} (${monsterName(pc.boss)}: ${pc.members.map((m) => m.name).join(", ")}) waits: ${pc.waits}`; // task 070
   } else { step = today(); rule = todayRule(); }
   const because: string[] = [], limits: string[] = []; // task 028: the clauses added below, beside the why's
@@ -1019,7 +1040,7 @@ export function rank(name: string, world: World, free = false): Ranking {
   const next = [...objectives, ...levels, ...supply, ...fillers].filter((c) => c.any > 0 && c.target.key !== step.target)
     .sort((a, b) => Number(b.fit > 0) - Number(a.fit > 0) || (b.fit > 0 ? b.fit - a.fit : b.any - a.any) || (a.target.key < b.target.key ? -1 : 1))
     .slice(0, 3).map((c) => ({ text: `${c.step.as}: ${c.step.reason?.goal ?? c.target.key}`, score: c.fit > 0 ? c.fit : c.any, fits: c.fit > 0 }));
-  const reason: Reason = { ...base, ...(realRole ? { role: realRole } : {}), rule, because: [...base.because, ...because], limits: [...base.limits, ...limits], ...(next.length ? { next } : {}) };
+  const reason: Reason = { ...base, ...(realRole ? { role: realRole } : {}), rule, ...(capped && fighter ? { cap: true as const } : {}), because: [...base.because, ...because], limits: [...base.limits, ...limits], ...(next.length ? { next } : {}) };
   // task 044 (A.1, B.2): a kill step wears the largest bag of its pool and the artifacts by the fight (the pinned ones, then the
   // pearl before the doll) — after its verdict: neither moves a fight. The party's other members keep their artifacts and bag
   // (planner.ts joinParty: shortcut, upgrade if a party fights often)

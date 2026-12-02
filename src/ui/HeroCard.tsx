@@ -150,7 +150,7 @@ function Why({ c }: { c: Character }) {
   if (!step) return <div class="small muted">Waiting for the planner's first decision.</div>;
   const why: Reason | undefined = step.reason;
   if (!why) return <div class="small"><span class="muted">decided before the reason had parts:</span> {step.why}</div>;
-  const order = ORDER[why.role ?? "none"];
+  const order = ORDER[why.cap ? "cap" : why.role ?? "none"]; // task 077: a fighter at the cap has its own order
   return (
     <div class="hero-why small">
       {r?.over && <div class="muted">the last step's — it is over, the next decision is due</div>}

@@ -10,7 +10,8 @@
 ## The training parent (`train.ts trainParents`)
 - A trained lane whose holder (`roles.ts crafterOf`, on, with a role) stands under the target has its next level as a
   parent of supply, `train:<lane>`: the picked recipe's materials for the runs the level still takes, recycling's
-  return off (`xp.ts recycleReturn` ÷ the materials, by expectation).
+  return off (`xp.ts recycleReturn` ÷ the materials, by expectation), each at least one run's (the return comes after
+  the craft: a level's last run asks its whole recipe).
 - While the holder runs a train step, every other character supplies that step's recipe for what is left of the level
   after it (`trainPick`'s `fixed`); the runtime's World counts the step's runs left (`state/planner.ts`).
 - Its score is no new term (`trainScore`): the best of the fighters' combat bundles, the lane's own bundle and a gear
@@ -33,9 +34,10 @@
   (`docs/arch/planner/events.md`); after the visit the bank covers a batch and the holder's step is rule `train`.
 - Its rate: the level's XP over its hours — the bill (`supply.ts billOf` priced by `train.ts supplierSec`) and the runs
   (`CRAFT_SEC` the craft and as much the recycle; the craft alone for a banked product).
-- `supplierSec`: a field action at the seconds of whoever supplies it under this task — a kill at the quickest worker
-  that is on, admitted and reaching it (a fighter with `TRAIN_HUNT`), a gather at its lane's holder; the bank's stock
-  is free.
+- `supplierSec`: a field action at the seconds of whoever supplies it under this task — a kill at the quickest fighter
+  at the level cap that is on, admitted and reaching it (it is the hunter, `docs/arch/planner/order.md`), else at the
+  quickest such worker (a fighter with `TRAIN_HUNT`), a gather at its lane's holder; the bank's stock is free. Tasks
+  coins at a task's seconds (`docs/arch/planner/tasks.md`).
 - A kill none of them makes has no fleet price: the bill takes the drop's fair ask inside the purse
   (`market.ts marketQuote`), else the recipe is no candidate. A World whose characters hold no role prices by
   `supply.ts fleetSec`.

@@ -18,13 +18,17 @@
   turning it in (`visit` at its end: [reset, fight, task-visit, deposit-all]); a visit alone where it holds nothing to
   work (none, a finished task, an items task, or one the cancel rule drops).
 - A fighter's only where its held task's monster is its XP pick (the coins ride on the pick), else a worker's while no
-  fighter's held task is its pick (`rides`); the rules that take it: `docs/arch/planner/order.md`.
+  fighter's held task is its pick (`rides`) and no fighter at the level cap is on; the rules that take it:
+  `docs/arch/planner/order.md`.
+- A fighter at the level cap takes it in its rules `kit` and `train-kill` wherever its task is, and with nothing asked
+  works its monsters task as the standing work (rule `task`: the same step with no parent short, "its monsters task, the
+  standing work"), the cancel rule below holding — whether or not `tasks_coins_fan` is listed.
 - The others' steps that turn a task in count its coins in flight (`tasks.ts coinsInFlight`).
 - `COIN_FLOOR` 5: the coins the bank keeps from a purchase (`stock.ts floor`) — a cancel a character (task 046).
 
 ## Cancel (`tasks.ts cancelOf`)
-- Only where a task is worked on purpose (`src:tasks_coin`, the filler `tasks_coins_fan`), at the master before the
-  work: the character is not admitted to its monster, or its hours left exceed a fresh draw's mean hours plus a coin's.
+- Only where a task is worked on purpose (`src:tasks_coin`, the filler `tasks_coins_fan`, a capped fighter's standing
+  task), at the master before the work: the character is not admitted to its monster, or its hours left exceed a fresh draw's mean hours plus a coin's.
 - A fresh draw: the monsters tasks at or below its combat level (the game's rule as read: its docs state none), each
   at its mean quantity and the character's seconds a win; a draw it is not admitted to costs a coin's hours more.
 - Asked only with a coin in the bank; the runner pays with one in the bag, else withdraws one (`queue.ts cancelTask`).
@@ -37,4 +41,4 @@
 - The runner's `task-visit` (`state/queue.ts`): a finished task turned in, the step's cancel while it is the task held,
   a monsters task taken when none is held; `cancelTask` is shared with the dead-end cancel (`docs/arch/runner.md`).
 - Neither reads a role.
-- Checks: `check-tasks`, scenario `task-visit`.
+- Checks: `check-tasks`, `check-cap`, scenario `task-visit`.

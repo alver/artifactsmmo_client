@@ -66,7 +66,7 @@ const supMemo = new WeakMap<World, Map<string, number>>();
  *  with TRAIN_HUNT off no fighter hunts a training's kill): the hunters are the workers (the fighters with TRAIN_HUNT, A.3), and
  *  a kill none of them makes has no fleet price — billOf prices the drop at its fair ask inside the purse (market.ts
  *  marketQuote), else the recipe is no candidate and the picker takes its next. A World whose characters hold no role: as
- *  before. */
+ *  before. Task 077 (A): a kill a fighter at the cap that is on is admitted to and reaches is its alone, at its seconds. */
 export function supplierSec(w: Work, gates: Gate[], world: World): number {
   let m = supMemo.get(world);
   if (!m) supMemo.set(world, (m = new Map()));
@@ -77,8 +77,11 @@ export function supplierSec(w: Work, gates: Gate[], world: World): number {
   const may = (c: Character): boolean => isOn(c.name, world) && gates.every((g) => g.kind === "win" || met(g, c, world));
   const roles = world.characters.some((c) => roleOf(c.name, world));
   if (w.kind === "kill") {
-    const hunter = (world.config.trainHunt ?? TRAIN_HUNT) ? "fighter" : "worker", bw = bossWorld(world, w.monster);
-    for (const c of world.characters) if (roleOf(c.name, world) === hunter && may(c) && admitted(c, bw, w.monster) && nearestSpot(placeOf(c), "monster", w.monster, world, c.name)) s = Math.min(s, actionSec(w, c, world));
+    const hunter = (world.config.trainHunt ?? TRAIN_HUNT) ? "fighter" : "worker", bw = bossWorld(world, w.monster), cap = atlas()?.xpNeeded.length ?? Infinity;
+    const hunts = (c: Character): boolean => may(c) && admitted(c, bw, w.monster) && !!nearestSpot(placeOf(c), "monster", w.monster, world, c.name);
+    // task 077 (A): a kill a fighter at the cap is admitted to is its (the workers leave it) — priced at its seconds
+    const top = world.characters.filter((c) => c.level >= cap && roleOf(c.name, world) === "fighter" && hunts(c));
+    for (const c of top.length ? top : world.characters.filter((c) => roleOf(c.name, world) === hunter && hunts(c))) s = Math.min(s, actionSec(w, c, world));
   } else if (w.kind === "gather") {
     const lane = resourceOf(w.resource)?.skill as Lane | undefined;
     const h = world.characters.find((c) => isOn(c.name, world) && !!lane && (rolesFor(world)[c.name] ?? []).includes(lane));
@@ -129,7 +132,9 @@ export function trainPick(lane: Lane, ch: Character, world: World, fixed?: strin
     const n = r.items.reduce((s, g) => s + g.quantity, 0);
     const runs = Math.ceil(left / xp - 1e-9);
     const keep = recycled ? 1 - recycleReturn(n) / n : 1; // recycling hands back that share of the materials (random units: by expectation)
-    const demand = r.items.map((g): [string, number] => [g.code, Math.ceil(g.quantity * runs * keep - 1e-9)]);
+    // task 077 (B): at least one run's — the return comes after the craft (the last run of a level asked 7 of the 8 bars it takes:
+    // no train step, no leaf, 13 days in 074's road)
+    const demand = r.items.map((g): [string, number] => [g.code, Math.max(g.quantity, Math.ceil(g.quantity * runs * keep - 1e-9))]);
     const bill = billOf(world, ch.name, demand, new Map(), true, supplierSec);
     if (bill.out.length || !Number.isFinite(bill.hours)) continue;
     const hours = bill.hours + (runs * runSec(it.code)) / 3600;

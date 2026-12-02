@@ -61,12 +61,32 @@ The why starts "fighter"; the rule's id is `ORDER`'s and the step's `Step.reason
    (×1.25) holds an open objective's monster, the held task's and a road need's `src:` kill monster (by the fighter's
    own `pickSource`), so within 25% of the pick's rate their kills and drops come along; where the pick's potions are
    held for better works, the pick of the gear alone (`docs/arch/planner/food.md`).
-10. `free` — "fighter, no fight admitted: …" / "fighter, at the level cap: …": with no step above and no XP pick (no
-    admitted fight gives XP, or the level cap, the atlas's `xpNeeded` length, 50): `rank(name, world, true)` — today's
-    rule over the whole list, kill objectives included, the role's filters off, its task visit and coins candidates
-    kept. A kill objective's materials, a tool's kill materials and their coins reach a fighter only here.
+10. `free` — "fighter, no fight admitted: …": below the cap, with no step above and no XP pick (no admitted fight gives
+    XP): `rank(name, world, true)` — today's rule over the whole list, kill objectives included, the role's filters off,
+    its task visit and coins candidates kept. A kill objective's materials, a tool's kill materials and their coins reach
+    a fighter below the cap only here.
 - A fighter's kill step then starts with a visit to the tasks master where its task asks one
   (`docs/arch/planner/tasks.md`).
+
+## A fighter at the cap
+A fighter whose combat level is the cap (the atlas's `xpNeeded` length, 50), in whichever stage is in force: the why
+starts "fighter, at the cap"; the step's `Reason.cap` is set and the page lists `ORDER.cap`. It stays a fighter — a
+fighter's candidates only: no gather, no smelt or craft, no worker's leaf, no filler; it has no XP pick, so the no-XP
+guard has nothing to guard. Its order:
+1. `first`, `market` (only while no worker is on), `party` (the raid, a listed boss's first kill), as above; an event
+   that can still pay is the interrupt's, as for anyone. The wall, forging and a batch from the bank are not its rules.
+2. `kit` — "fighter, at the cap: the kit's kill: …": a `src:` kill leaf, and the tasks coins, of a listed piece
+   (`Candidate.staged`), of a tool (`tool`) or of the training a listed piece waits on (`gate`, rule `gate`'s leaves);
+   today's scoring. The coins rule 2 asks are its own leaf: they wait for nothing below.
+3. `objective` — "fighter, at the cap: a listed objective's kill: …": a kill or drop objective it is admitted to, and a
+   kill leaf of a listed objective (`Candidate.obj`: an `ach:` parent); today's scoring.
+4. `train-kill` — "fighter, at the cap: a training's kill: …": the other trainings' kill leaves (`Candidate.train`), and
+   the coins any other bill lacks.
+5. `task` — "fighter, at the cap: its task: …": its monsters task, the standing work — the held task's kills a chunk at a
+   time, turned in, the next taken (`docs/arch/planner/tasks.md`; its cancel rule holds), with no parent short.
+- Nothing of these (no task it can work or take): the free pass, "fighter, at the level cap: …".
+- The party's boss after its first kill (rule 8) is left as it is: it asks every member's XP pick, which a capped
+  fighter has none of.
 
 ## A worker's order
 The why starts "worker"; the rules are applied in this order (`decide.ts rank`, the worker's branch).
@@ -128,13 +148,18 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
   fighter gets no combat XP from (fight XP's gap rule: more than 10 levels above the monster) is no candidate of rule
   `first` or `need-kill` / `train-kill`, whatever asked — a training, a need, an objective, a task; the next rule is
   taken, down to the XP pick, which never fights such a monster (`pickMonster`). The wall rule's drops are exempt,
-  the free pass (no XP pick) is not guarded, and a party counts its XP at its average level
+  the free pass and a fighter at the cap (no XP pick) are not guarded, and a party counts its XP at its average level
   (`docs/arch/planner/party.md`).
 - A no-XP drop no worker is admitted to has no hunter of ours: the market may buy it (`docs/arch/planner/money.md`),
   else a training takes its next recipe (`docs/arch/planner/training.md`).
 - A worker hunts a `src:` kill it is admitted for, but not a monster another fighter's XP pick fights now (`along`: each
   fighter's pick with its road kills in its bonus — the drops come along), nor, with `TRAIN_HUNT` on, a training's kill
   a fighter that is on is admitted to; it wears, drinks and eats as any fight step.
+- The capped fighter is the hunter (task 077): a worker takes no kill leaf of a capped fighter's rules 2–4 (a listed
+  piece's, a tool's, a training's, a listed objective's) that a fighter at the cap that is on is admitted to and reaches,
+  whatever `TRAIN_HUNT` says, and no tasks coins while such a fighter is on; `train.ts supplierSec` prices such a kill at
+  that fighter's seconds. The raid's kit's drops, the consumables' and the bags' kills stay the workers', as do the
+  cooking holder's rule and one hunter a drop, among the workers, for what no capped fighter takes.
 - One hunter a drop (task 048): a worker's kill for a listed piece's drop (`Candidate.staged`) is the worker's that
   makes the drop in the fewest seconds (`pick.ts dropSec`, its own `pickSource`; a tie to the name; the cooking holder
   below the stage's fishing aside); a slower one takes it only when each of its lanes stands at the stage's number.
@@ -156,7 +181,7 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
 - The forward model decides through `decide()` (`forward.ts`), so every rule and guard holds on the roads.
 
 ## On the page
-- A hero card's Why (`HeroCard.tsx`) lists `decide.ts ORDER` of its role, each rule with its label, and marks the rule
-  that took the step; a tidy or a cut step shows one line instead.
+- A hero card's Why (`HeroCard.tsx`) lists `decide.ts ORDER` of its role (a fighter at the cap: `ORDER.cap`), each rule
+  with its label, and marks the rule that took the step; a tidy or a cut step shows one line instead.
 - `ORDER`'s worker list follows `KITCHEN` (the `cook` rule, `need`'s label) and `GEAR_FIRST` (`need` and `need-cons`,
   or one `need`).

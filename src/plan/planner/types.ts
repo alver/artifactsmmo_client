@@ -101,12 +101,14 @@ export interface PartyStep {
 
 /** Task 028: the rule of a role's order that took a step (decide.ts ORDER): a fighter's first · forging · a need's kill ·
  *  the XP pick · the free pass; a worker's need · short · craft ahead · today · fallback; anyone's tidy. Task 029: a fighter's
- *  training's kill (`train-kill`), a worker's batch from the bank (`train`). */
-export type Rule = "first" | "party" | "forging" | "need-kill" | "train-kill" | "xp-pick" | "free" | "train" | "need" | "need-cons" | "short" | "craft-ahead" | "today" | "fallback" | "tidy" | "cook" | "market" | "fed" | "cut" | "tool" | "wall" | "gate" | "bag";
+ *  training's kill (`train-kill`), a worker's batch from the bank (`train`). Task 077: a capped fighter's kit's kill, a listed
+ *  objective's kill, its task (`kit`, `objective`, `task`). */
+export type Rule = "first" | "party" | "forging" | "need-kill" | "train-kill" | "xp-pick" | "free" | "train" | "need" | "need-cons" | "short" | "craft-ahead" | "today" | "fallback" | "tidy" | "cook" | "market" | "fed" | "cut" | "tool" | "wall" | "gate" | "bag" | "kit" | "objective" | "task";
 /** Task 028 (A.1): a step's reason in parts. */
 export interface Reason {
   role?: "fighter" | "worker";
   rule: Rule;
+  cap?: true;             // task 077 (A): a fighter at the level cap — its order is ORDER.cap
   goal: string;           // "combat 27 → 50", "Skull Wand ×1"
   for?: string;           // whom it is for (a fighter, a parent's label); none: the account
   because: string[];      // why this one: the rate, the win rate, the seconds a win, the points, what it saves

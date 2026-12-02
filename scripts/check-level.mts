@@ -2,7 +2,7 @@
 // no harness) from the fixture of 11-21 — its five characters, its bank, the roles of 027:
 //   1. a fighter's order: a ranked kill objective and an admitted XP fight → the XP pick; the objective's monster within
 //      25% of the pick's rate → that monster; a config.first achievement → first; a need's kill → before the pick; no
-//      admitted XP fight → today's rule; at the level cap → today's rule;
+//      admitted XP fight → today's rule; at the level cap → its own order (task 077: the kill objective, not the gather);
 //   2. a worker: a need of a kill objective is not its first tier, a need of a fighter's road is; its craft target follows
 //      the highest fighter (26 → 30, 30 → 35, 36 → 40);
 //   3. the sliver: the kill step stands without that potion; a potion-only XP fight → the potion is a first-tier need;
@@ -84,9 +84,9 @@ const LEVEL = made("made_up_level", 5, "combat_level", "", 30); // a combat gate
   const strip = Object.fromEntries(["weapon", "shield", "helmet", "body_armor", "leg_armor", "boots", "ring1", "ring2", "amulet", "rune", "utility1", "utility2"].map((g) => [`${g}_slot`, ""]));
   const se = step(worldOf([made("made_up_ore", 10, "gathering", "copper_ore", 100)], { First: strip }, {}), "First");
   cases.push(["…no admitted XP fight → today's rule over the whole list", se.target === "ach:made_up_ore:0" && se.why.startsWith("fighter, no fight admitted"), `First stripped: ${said(se)}`]);
-  // (f) at the game's level cap (50) → today's rule over the whole list, kill objectives included
+  // (f) at the game's level cap (50) → task 077: its own order — the kill objective, never the gathering one
   const sc = step(worldOf([made("made_up_ore", 10, "gathering", "copper_ore", 100), made("made_up_kill", 10, "combat_kill", "highwayman", 200)], { First: { level: 50 } }), "First");
-  cases.push(["…at the level cap → today's rule over the whole list", sc.why.startsWith("fighter, at the level cap"), `First at 50: ${said(sc)}`]);
+  cases.push(["…at the level cap → its own order: the kill objective, not the gather", sc.target === "ach:made_up_kill:0" && sc.why.startsWith("fighter, at the cap: a listed objective's kill"), `First at 50: ${said(sc)}`]);
 }
 
 // ── 2. a worker's order ──────────────────────────────────────────────────────
