@@ -55,60 +55,56 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - The code: `CLAUDE.md` (the rules and the map) and its reference `docs/arch/README.md`.
 - `docs/archive/rework-2026-11-30.md`: the old notes, not kept — a decision's text and reasons by its number.
 
-## Now (2026-12-02, 17:00 UTC)
-- `origin/rework`: 076 is built (the salmon's stock of 50, bought by the nearest free worker's interrupt at the
-  tick after a read shows an order); the service ran 075 (`21c2871`, run `7ap7`) at 17:15: **a restart is due and
-  Alex is told (17:25).** Written and not run: **077 (at the cap; its D first)**.
-- **076's decision 1**: the purse refused the salmon (the second rune's 25,000 kept aside, the bank frees 5,000).
-  `stage.json` lists healing_aura_rune at 1 since 17:25 (one held; 94.5%); 077's D buys the stock beside it.
-- **074 (stage 5 rehearsed)**: the fighters at 50, no lists: +27 points in 14 days (59 → 86). The 50s did a
-  worker's work — 45% obsidian bars for making_a_nether_portal, 39% the tasks filler; no boss, no raid pull;
-  weaponcrafting 32 and gearcrafting 36 flat.
-- **The points left at the cap** (151 open; `tasks/074-stage-5-rehearsal.points.md`): 43 in what the fleet holds
-  (13 counters); 18 a gathering level (on the road by 12-09); 29 gear, a solo win — **10 in the level-40
-  kit** (cult_destroyer, its_malefic, clean_the_lab, loktar_ogar), 8 in level-45 pieces; 36 a boss or its door
-  (Rosenblood's 7: the trio passes at 77–82% behind the lab and a held Cultist Cloak; the duskworm and the empress
-  0%); 11 a craft of 45–50; 14 `use`.
-- **The board at the cap** (074 C): seven accounts have a 50; since their cap uaprsf +42, Wudagem +44, hunter2 +24,
-  Fox___ +17. The 50s wear a level-40 kit and the cap's amulet and run tasks for the crafter (uaprsf/frtCraft:
-  crafts 41/45/40 → 50/50/50 in eight days). A craft from 31–33 to 40 takes one to seven days there; Second makes
-  13–19k weaponcrafting XP a day.
-- **`stage.json` (17:00): stage 5 has its lists** — `pieces` the level-40 kit and stage 4's list; 25
-  `achievements` (54 points, the lanes' far gates among them). Left off: making_a_nether_portal, palm_paradise,
-  tasks_coins_fan, the counters, life_lover and elementary_book (078), loktar_ogar, level 45 and up, `use`.
-- **The kit's chain** (the catalog): the swords, platebody, platelegs and helm take mithril bars, drops the fighters
-  win today and tasks coins (24–40 a piece); the shield and boots a hellhound's; the cloak malefic cloth (the
-  emperor's event) and enchanted fabric (raid coins); the rings dark essence (the lab's alchemist).
+## Now (2026-12-02, 20:05 UTC)
+- `origin/rework`: 077 is built; the service ran 076 (`7d6d959`, run `kk40`, up since 17:32) at 19:55: **a restart
+  is due and Alex is told (20:05).** Written and not run: **078 (the cap's hours)**.
+- **The salmon is bought**: 50 at 2 gold at 17:43, eleven minutes after 076's restart (Fourth). `stage.json` lists
+  the aura rune at 2 again (20:05; 077's D buys the stock beside the runes' gold).
+- **077 as built**: a fighter at the cap has its own order (`ORDER.cap`: the kit's kills and coins, a listed
+  objective's kills, the other trainings' kills, its monsters task) and is the hunter; a level's last run asks a
+  whole run (074's gearcrafting stood 13 days on 7 of 8 Gold Bars); a ring the fleet's crafter makes is not bought.
+- **077's road (14 days from the cap): 84 points on 12-16** (074's 86, HEAD's 74). The 50s give 93% of their hours
+  to the task (392 turned in, 1,194 coins banked unused). Gearcrafting 40 on 12-07 (Fourth mines its gold 83 h at 0
+  mining XP); jewelrycrafting 39; **weaponcrafting 33 for good** — every candidate at 32 takes an event's drop (the
+  Demon Horn; the Lizard Skin of the Bandit Camp), a coin recipe is no candidate (its product is not recycled).
+- **The kit in that road**: two Mithril Platelegs. Admitted: the orc 12-06 (First), the hellhound 12-07;
+  the alchemist and the emperor never. Held by: weaponcrafting (both swords); the Echoless Bat Wing of Silent Night
+  (helm, platebody, boots — the 50s are not admitted); the emperor's Malefic Cloth and the raid's fabric; the lab's
+  Dark Essence (rings); the Lizard Skin (shield). The exchange sells none of these drops (bids only) and no sword.
+- **The raid at 50** (077 C): pulled at once at 94%, 17.1 fights an hour; 074's "Earth Boost" was a tree before 075.
+  The tidy lets nothing go at 50, with or without stage 4's old pieces listed.
+- **The points left at the cap** (`tasks/074-stage-5-rehearsal.points.md`, 151 open): 43 in what the fleet holds
+  (13 counters); 18 a gathering level; 29 gear, a solo win — 10 in the level-40 kit; 36 a boss or its door
+  (Rosenblood's 7 behind the lab and a held Cultist Cloak); 11 a craft of 45–50; 14 `use`.
 - **The raid** (069, 075): the Enchanted Fairy, Tue Thu Sat Sun 21:00 UTC until its pool is empty (8.5 h on 11-29,
   1 h 50 min on 12-01); about 950 XP a member a fight; a coin a 5,000 damage (25 a window; a fabric costs one); the
-  queen's 3 points at 75 won fights. The kept plan (`raidPlans`): 94.5% with one aura rune, 97.5% with two. The way
-  in: the Enchanted Potion (a mushroom, a salmon); 7 mushrooms banked, **no salmon on the exchange since about
-  13:00**. A raid fight counts a potion a fight on the board's reading only (a boss's drinks one a proc); the
-  kit's Greater Health (8 held, to 60) is brewed from the eggs of Second's 312 chickens.
-- The fleet at 16:39: First 46 (58 h to 50 by its why), Fifth 46 (69 h); Second 34, Third 31, Fourth 31. Crafts
-  32 / 36 / 37; fishing 33, mining 42, woodcutting 41, alchemy 45, cooking 43. Points 56. The bank: 36 slots free,
-  gold 24.5k (the floor 20k; fights bring 31–36k a day); one aura rune of two.
+  queen's 3 points at 75 won fights. The way in: the Enchanted Potion (a mushroom, a salmon); 7 mushrooms banked.
+- The fleet at 19:55: First 47 (46 h to 50 by its why), Fifth 46 (54 h); Second 34, Third 31, Fourth 32. Crafts
+  33 / 36 / 37; fishing 33, mining 42, woodcutting 41, alchemy 45. Points 56. The bank: 30 slots free, gold 28.4k
+  (the floor 20k); one aura rune of two.
 
 ## Next
-- **Alex**: a restart for 076 now; then 077 and a restart — not inside a raid's window; 077 live before Sat 12-05
-  02:00 UTC (First's cap; Fifth's about 13:00, stage 5 from then). **After 077's restart the chat lists the aura
-  rune at 2 again.**
+- **Alex**: a restart for 077 now; then 078 and a restart — not inside a raid's window; live before Sat 12-05
+  02:00 UTC (First's cap).
+- **078**: a coin recipe is trained (the coins are the 50s' tasks'); at the cap the fighters are an event's members
+  for the kit's and the trainings' drops, the demand the road to the gate; a capped fighter takes the gate's
+  gathers before its task; read — the smallest set of pieces that admits the emperor, the alchemist and the
+  echoless bat, and where the road's points come from.
 - **Thu 12-03 21:00 UTC (the pull 20:45), the first window**: the experiment — the potions a raid fight, the
-  simulator's p against play. Before it: 14 Enchanted Potions, Greater Health at 60, the second rune.
-  **No salmon bought by Thursday noon UTC: Alex is asked** — four Enchanted Potions stand on the exchange at 1,500
-  (4,500 an entry), the toll (15,000), or none.
-- **On 077's report**: the road against 074's (the day each craft is 40, each piece worn, the elites admitted);
-  the raid at 50 (074 saw it dropped for 60 Earth Boost Potions, none held); what the tidy lets go at 50; whether
-  the market would buy a listed piece.
-- **078, after it**: a boss farmed at the cap for a listed drop and the third's XP (rule 8 asks an XP pick no 50
-  has): life_lover (the lich, about 1,200 wins), elementary_book and the carry at Rosenblood (808 XP a fight for
-  the third); `party.third` as a list — Fourth, then Second once woodcutting is 50 (074 D.3).
+  simulator's p against play. Before it: 14 Enchanted Potions (7 mushrooms were banked), Greater Health at 60;
+  the second rune when 45,000 is banked.
+- **079, after 078**: a boss farmed at the cap for a listed drop and the third's XP (rule 8 asks an XP pick no 50
+  has): the carry of the workers' combat, life_lover, Rosenblood behind the lab; `party.third` as a list (074 D.3).
+- An idea, not asked: buy orders on the exchange for the event drops (the board bids 28–60 gold for them); the
+  engine only takes sell orders.
 - After the first window: Enhanced Health and Air Res in the kit (073.2); a slot left empty (075.3); the vendor's
   other runes. Then package 5 (the island, the layers, `use`: 14 points) and the level-45 pieces (8 points).
+- Stage 5's old pieces that may leave the list (077 C): gold_sword, gold_shield, conjurer_skirt,
+  greater_dreadful_staff, flying_boots, stormforged_armor, topaz_amulet, dreadful_shield — no slot is freed by it.
 - Left by the reports: 070 a pulled member's why; 063's half-bag threshold. The rest: `docs/parked.md`.
 
 ## Waiting for an answer
-- Nothing is asked of Alex now. Told on 12-02, his to strike: at the cap the fighters hunt the crafts' drops and
-  work tasks (the rules of 11-25 and 11-27 end at the cap); the kit of 40 comes before "everything at 50"; mithril
-  rings are made, not bought; the second aura rune (25,000). Offered: a window by the toll (`raidGold`).
+- Nothing is asked of Alex now. Told on 12-02, his to strike: at the cap the fighters hunt the crafts' drops, work
+  tasks and take the gate's gathers; the kit of 40 comes before "everything at 50", and by 077's road it takes more
+  than two weeks; coin recipes are trained; mithril rings are made, not bought; the second aura rune (25,000).
 - 075's three decisions are the chat's: both stay as built; a slot left empty waits for the first window.

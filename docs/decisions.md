@@ -67,9 +67,10 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - A need's kills and a craft training's kills are the workers', never a fighter's below the cap [`TRAIN_HUNT`] ·
   Alex · 11-25, 11-27 · d74, d88, tasks 033b, 035
 - At the cap both rules end — a 50 loses no XP by any fight: a capped fighter is the fleet's hunter (the kit's and
-  the trainings' kills and their tasks coins, the listed objectives' kills) and works its monsters task as the
-  standing work, as the board's 50s do for their crafter; it never gathers or smelts · the chat, Alex told · 12-02 ·
-  tasks 074, 077
+  the trainings' kills and their tasks coins, the listed objectives' kills), an event's member for their drops, and
+  works its monsters task as the standing work, as the board's 50s do for their crafter. Of gathering it takes only
+  the gate's leaves, before its task (077's road: the gold of gearcrafting cost Fourth 83 h and the craft three
+  days); never a lane's · the chat, Alex told · 12-02 · tasks 074, 077, 078
 - A fighter works tasks coins only on a task whose monster gives it XP · the chat · 11-27 · d88
 - An owned fight is chosen and admitted on one set with the same stacks, its kills what its take pays for; nothing is
   brewed, cooked or gathered inside it · the chat · 11-23 · d35, d57, d58
@@ -189,6 +190,9 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   d45
 - Tasks coins are no limit, they are earned by tasks; they buy an objective's or a needed piece's material at the
   Tasks Trader · Alex, the chat · 11-21, 11-24 · d45, d69
+- A craft is trained on a coin recipe too (a cure, a crystal, a fabric in it): the coins are the capped fighters'
+  tasks'. 077's road stood at weaponcrafting 33 with 1,194 coins banked unused — every other candidate takes an
+  event's drop, and the exchange sells none of them · the chat (on Alex's word of 11-24) · 12-02 · tasks 077, 078
 - The tidy runs under 40 free slots. Gear of an old level (under the lowest fighter's less a margin) that nobody
   wears, no recipe uses as a component and no stage lists goes, whatever it is made of: recycled, or sold where it
   cannot be; a piece needed again is made again · Alex, the chat · 11-21, 11-28, 12-01 · d39, d41, tasks 041, 052,
@@ -231,9 +235,8 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   the fleet's 50,000 of healing runes; while one is wanted its gold is kept aside from the market's purse. One was
   bought on 12-02 once the bosses had drunk the Greater Health · Alex, the chat · 12-01, 12-02 · tasks 068, 070
 - The second aura rune is listed by the chat [`party.runes`]: with it the raid passes at 98% against 77% (each lost
-  raid fight is three Enchanted Potions and the way back); Alex is told and may strike it. Listed at 1 from 12-02
-  17:25 UTC until 077's D is live: its 25,000 kept aside refused the salmon's 100 gold · the chat · 12-02 · tasks
-  072, 073, 076
+  raid fight is three Enchanted Potions and the way back); Alex is told and may strike it · the chat · 12-02 ·
+  tasks 072, 073
 - The raid's plan is kept between decisions (a level up re-rolls it, nothing drops it but a better plan or a
   piece gone), and an Enchanted Potion of a way back is priced at its chain, so the plan leans to the higher p. A
   slot left empty on purpose (the threat) is not searched before the first window · the chat · 12-02 · task 075
