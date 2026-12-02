@@ -117,6 +117,13 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   [`POTIONS`] · Alex · 11-26 · d81
 - The party's fight potions are kept: no fight alone takes one; the minor and plain health potions it may drink
   [`potions`] · the chat · 11-28 · task 045
+- A boss's party fight drinks a restore or a splash potion a proc (our ten fights of 12-02 drank 191 Greater
+  Health): a party's step pays for its potions at their chain's seconds and wears one only where it cannot pass
+  without it or where it saves more than it costs; a listed raid's window stock is kept from the bosses · the chat
+  · 12-02 · tasks 071, 072
+- A raid fight's count, a potion a fight, rests on the board's reading: the first window's records settle it, and
+  the raid's fight potions (the tank's Greater Health) are brewed back only after it · the chat · 12-02 · tasks
+  071, 072
 - The kitchen is on: the cook cooks the raw the bank holds and the fishing lane brings; no gather or kill step for
   food alone [`KITCHEN`] · Alex, the chat · 11-25, 11-27, 11-30 · d74, d77, d81, d82, task 061
 - The kitchen cooks ahead only the filling foods (beef, shrimp, cheese, wolf meat, trout), not chicken or gudgeon; a
@@ -196,9 +203,9 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   [`party.third`]. It is for the first kills (the lich, the priestess), the drops and the workers' combat, not for
   the fighters' levels: they cap alone about 12-04 · Alex · 12-02 · tasks 068, 070 (11-28 list, task 043)
 - A party's Healing Aura Rune (25,000) is bought only where the party cannot pass without it, from income, beside
-  the fleet's 50,000 of healing runes; while one is wanted its gold is kept aside from the market's purse. None is
-  needed for the lich or the priestess at 46 and 45; the raid needs one · Alex, the chat · 12-01, 12-02 · tasks
-  068, 070
+  the fleet's 50,000 of healing runes; while one is wanted its gold is kept aside from the market's purse. One was
+  bought on 12-02 once the priestess had drunk the Greater Health; the second is wanted. The two stay: they replace
+  the potions at the bosses and are the raid's kit · Alex, the chat · 12-01, 12-02 · tasks 068, 070, 071
 - A listed boss stays the party's after its first kill while it is every member's pick; an entry's keys are counted
   across the members · the chat · 12-02 · task 070
 - When a party's kit is gathered, the healing aura rune comes before the crafters' backpacks · Alex · 11-28 · 11-28
@@ -209,7 +216,8 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   window, by the party — for the queen's 3 points, the coins (the Cultist Cloak: Rosenblood's door, the cultist
   alchemist, level-40 armour) and the third's combat [`party.raids`] · Alex · 12-01, 12-02 · tasks 069, 071
 - Not by the toll (5,000 gold a member an entry and again after a lost fight: about 30,000 a window): the raid
-  waits for the Enchanted Potion as the way in; Third pays the toll once for the mushrooms · Alex · 12-02 · task 072
+  waits for the Enchanted Potion as the way in; Third pays the toll once for the mushrooms. The toll's purse is 0
+  unless Alex opens it [`raidGold`]; the chat lists the raid once 072 is built · Alex, the chat · 12-02 · task 072
 - The raids' schedule and pool are read by a standing public poll, no token · Alex · 12-02 · task 071
 - The God of the Sun is not attended: 0% for every trio of ours, and nobody else attends · the chat · 12-01 · task
   069
