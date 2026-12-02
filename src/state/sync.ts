@@ -27,11 +27,13 @@ import {
 } from "./store";
 import { loadPersisted, saveState } from "./persist";
 import { droppedAtLoad, resumeQueue } from "./queue";
-import { resumePlanner } from "./planner";
+import { claimPending, resumePlanner } from "./planner";
 import { devlog } from "../lib/devlog";
 import { eventKey } from "./events";
 import { eventPollMs, reactToEvents } from "./eventorders";
 import { startMarket } from "./market";
+import { startRaids } from "./raids";
+import { stagesNow } from "./stage";
 import { api, getAllPages, hasToken, setToken } from "../api/client";
 import { loadCatalog } from "../catalog";
 import type { Account, AccountAchievement, ActiveEvent, BankDetails, BankItem, Character, PendingItem } from "../types/api";
@@ -76,8 +78,13 @@ export async function boot(): Promise<void> {
     resumePlanner({ loadAchievements, loadPendingRewards }); // the planner's characters: re-attach, take over, or decide after its first read
     watchEvents(); // events already up get their orders; then poll for new ones
     startMarket(); // task 017: the second standing poll, the Grand Exchange's orders into logs/market/ (market.ts)
+    startRaids(raidCodes, rewardsRead); // task 071 (A): the raids the stages list (raids.ts)
   }
 }
+/** Task 071 (F): a raid window's rewards — the pending items read, then claimed as an achievement's (planner.ts claimPending). */
+const rewardsRead = async (): Promise<void> => { await loadPendingRewards(); claimPending(); };
+/** Task 071 (A): the raids any stage lists (`party.raids`): the raids' read reads these. */
+const raidCodes = (): string[] => (stagesNow() ?? []).flatMap((s) => s.party?.raids ?? []);
 
 /**
  * Map events can't be seen in action echoes and spawn ~daily for 60–90 min, so
@@ -215,6 +222,7 @@ export async function login(): Promise<void> {
     resumePlanner({ loadAchievements, loadPendingRewards });
     watchEvents();
     startMarket();
+    startRaids(raidCodes, rewardsRead);
   }
 }
 

@@ -44,8 +44,9 @@
 - After that, state comes from action echoes: every answer goes through `applyActionResult` (`src/state/apply.ts`).
   No GET after a write.
 - The standing polls, all public data endpoints: `refreshEvents` (`src/state/sync.ts`, every 5 min, 2 while event
-  demand is open), the market read (`src/state/market.ts`, every 10 or 20 min; a code's trades at most hourly) and
-  the leaders' daily read (`src/state/leaders.ts`). Never add a poll or a GET loop on the account.
+  demand is open), the market read (`src/state/market.ts`, every 10 or 20 min; a code's trades at most hourly), the
+  raids' read (`src/state/raids.ts`, daily; every 5 min from 30 min before a listed raid opens to its end) and the
+  leaders' daily read (`src/state/leaders.ts`). Never add a poll or a GET loop on the account.
 - Account reads past the boot are rationed: achievements at most six an hour (`READS_AN_HOUR` in
   `src/state/planner.ts`), the offerings once a character a UTC day, the bank after a 462 (at most once in ten minutes)
   and after an expansion is bought. The account has ~300 reads an hour and ~2,000

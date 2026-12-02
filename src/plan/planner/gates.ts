@@ -5,7 +5,7 @@ import { nearestSpot, placeOf, admitted } from "./reach";
 import { levelOf } from "./cost";
 import { isDone } from "./targets";
 import type { Character } from "../../types/api";
-import type { Gate, World } from "./types";
+import type { Gate, Raid, World } from "./types";
 
 /** Whether a character meets a gate now. */
 export function met(g: Gate, ch: Character, world: World): boolean {
@@ -18,8 +18,12 @@ export function met(g: Gate, ch: Character, world: World): boolean {
     // task 017, settled point 2: a route through the transitions this character's plan may open (reach.ts mayOf)
     case "layer": return !!nearestSpot(placeOf(ch), g.type, g.code, world, ch.name);
     case "group": return false;
+    case "raid": return Object.values(world.raids ?? {}).some((r) => r.monster === g.monster && raidOpen(r, world.now));
   }
 }
+
+/** Task 071 (A): a raid's instance is open — the read says it is active, its pool not empty, its end not passed. */
+export const raidOpen = (r: Raid, now: number): boolean => r.status === "active" && (r.left ?? 1) > 0 && now < (r.end ?? Infinity);
 
 /** A target's gates this character does not meet; an admitted win is solved only when every other gate missing is a level
  *  (task 013: or an event — an event achievement sits behind its win like any other, bundle.ts). */
@@ -35,6 +39,7 @@ export function outOfReach(gates: Gate[], world: World): string | undefined {
   for (const g of gates) {
     if (g.kind === "event" && !world.events.some((e) => e.code === g.code && Date.parse(e.expiration) > world.now)) return `an event (${g.code})`;
     if (g.kind === "group") return "a boss (group fight)";
+    if (g.kind === "raid") return "a raid (the party's)";
     // task 017: another layer is out of reach only while no character that is on may open the way there
     if (g.kind === "layer" && !world.characters.some((c) => isOn(c.name, world) && met(g, c, world))) return "another layer";
     if (g.kind === "achievement" && !world.achievements.some((a) => a.code === g.code && isDone(a))) return `the achievement ${g.code}`;

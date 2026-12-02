@@ -2,7 +2,7 @@
 
 ## What it is
 - A boss fought by two or three of ours: the rules as read, the fight and its verdict, the sets, the party's pieces as
-  needs, the party's step, a worker as its third and its runes bought (tasks 039, 039b, 039c, 042, 070).
+  needs, the party's step, a worker as its third and its runes bought, the raid (tasks 039, 039b, 039c, 042, 070, 071).
 - A boss's kill objective keeps its `group` gate (`targets.ts`); the party's step is decided apart from it
   (`party.ts partyChoice`), and the leader fights with `actions.ts fight` and its `participants`.
 
@@ -32,11 +32,15 @@
 - In the expected pass a full tie goes to the members in their order, the boss after them, and the boss strikes the
   highest threat always.
 - The boss's void drain takes from every member standing ("from each enemy").
-- The party wins when the boss falls and loses when every member has fallen or at 100 turns.
+- The party wins when the boss falls and loses when every member has fallen or at 100 turns; against a raid boss a
+  member standing at turn 100 wins too (the raid, below). `PartyForecast.dmg` is the HP the boss lost.
 - The verdict (`monte.ts partyRate`): `WIN_N` rolled fights seeded by the boss and each member's fight key and threat,
   in the party's order, so one party gives one answer in every process.
 - It gives p and, over the wins, the turns (each member's cooldown 2 s a turn), each member's HP lost, the share of wins
-  it falls in and the potions it drinks; over all fights the boss's HP left, which ranks parties that never win.
+  it falls in, the potions it drinks and the damage (`dmg`; over all fights when none is won); over all fights the boss's
+  HP left, which ranks parties that never win.
+- `partyRate(…, stream)` rolls on a stream of its own instead (the raid's search: a set that differs by a piece that does
+  nothing rolls the very same fights).
 
 ## The sets
 - `party.ts partyPlan(world, names, boss, levels?, kit?)` solves each member with `bestInSlot` on `fightOptions`' pool
@@ -126,7 +130,8 @@
   2 held" or "…: 2 Healing Aura Rune: 50,000 gold; the bank frees 18,589".
 - shortcut: a key none of the fleet holds leaves each member without a spot — no party and no why.
 - Its place in a fighter's order is rule `party` (`docs/arch/planner/order.md`).
-- Each member's share (`Step.party.members`): its set's slots (`wear`), the potions its set drinks over the kills
+- Each member's share (`Step.party.members`), the deciding member's step's too (its toll once): its set's slots (`wear`),
+  the potions its set drinks over the kills
   (`MARGIN` kept, a stack at most, of the stock its users share — they cap the kills), the pool's best food its loss
   covers (half its bag at most, the stock at most) and its tile's toll.
 - Each member's rate in the why: "First 9763 (its pick 2775)", the third's "Fourth 10808 (the third)".
@@ -169,7 +174,7 @@
   turns it took, each member's xp, gold, drops, final HP, cooldown and where it stands after.
 - A lost fight, a member gone (its item off its queue: off, no key, paused), a member not on the tile after a fight or
   the gate below the floor end the party for all (each item `ended`) and block the boss for each member as a fight
-  alone's.
+  alone's; a raid's loss does not (the raid, below).
 - A member that ran dry ends it without the block; a full bag ends it without either.
 - A member that never comes is waited for; the planner's stall bound ends such a step.
 
@@ -181,7 +186,7 @@
 
 ## The fake
 - `scripts/harness/fake.mts` answers a fight with `participants`: a boss only (486), at most two more (422), every
-  member on the leader's tile (598) and off cooldown (499).
+  member on the leader's tile (598) and off cooldown (499); a raid's on its tile (`docs/arch/scenarios.md`).
 - The outcome is the leader's forced fight or `simulateParty` rolled; won, each member gets its own drops and gold;
   lost, all wake at (0, 0) with 1 HP; every member is in the fight's cooldown and echoed.
 
@@ -192,6 +197,54 @@
   set (`consumables.ts potionSet`) and out of an owned character's own fight solve (`exec.ts fightSetFor`: a train
   loop's hunt, an offering's, a task's).
 - The party's solve puts the bank's back (`party.ts partyQty`, part of its memo key).
+
+## The raid
+- `stage.json`'s `party.raids` (`docs/arch/planner/stage.md`) lists the raids the party attends while the stage is in
+  force; the service reads each (`src/state/raids.ts`, `docs/arch/sync.md`) into the World's `raids`.
+- A raid boss's kill objective (the queen's) has the `group` gate and a `raid` gate (`gates.ts raidOpen`: the read says
+  its instance is active, its pool not empty, its end not passed); no decision takes it but the party's; it is never a
+  source (`targets.ts killGates`).
+- The verdict: a member standing at turn 100 wins (`combat.ts simulateParty`), and a restore or splash potion is one unit a
+  fight while it heals at every proc (the board's stacks, report 069; a boss's fights and fights alone drink one a proc,
+  report 071).
+- The XP: the boss's formula with the party's damage in the boss's HP's place — `xp.ts fightXp(level, dmg, …)` at the
+  average level; `xp.ts raidDamage` turns a member's XP back into the damage.
+- The sets (`partyPlan` against a raid boss): a striker's share is a 5,000-HP Pixie with no attack (`RAID_SHARE`: its damage
+  while standing); each of the 2^n parties' solo-solved sets gets a kit pass of its own: a weapon for a member whose set has
+  none (a tank keeps its weapon), the bank's potions and a potion off and, with `"runes"`, the merchants' runes; the sets
+  ranked on `RAID_SEARCH_N` 160 rolls of one stream, the answer rolled `WIN_N` times.
+- Better (`raidBetter`): at the floor first; of two at it, the more damage a second — p × a won fight's damage over a
+  fight's seconds (the fight, the slowest member's rest, a fallen member's and a loss's way back in at `wayBackSec`: the
+  walk and the fare at `config.goldPerHour`); of two under it the higher p, then the more damage; a tie (0.5%) to the fewer
+  potions a fight.
+- `partyCycle` for a raid is a fight's seconds (the fight, the slowest member's healing, the walk back in after a fall or a
+  loss), not a win's.
+- `party.ts raidChoice(world, name)`, asked before any boss (`partyChoice`): for each listed raid read, the fighters that
+  are on and the stage's third (three at most, two at least), `name` among them, none blocked for the boss
+  (`kill:<boss>@<name>`) or the raid (`raid:<code>@<name>`); their plan in what they hold, else with the merchants' runes,
+  at the floor; each member on the raid's tile by its toll (`reach.ts nearestSpot` "raid"); every member's XP over 0.
+- It plays while the instance is open and from the pull — `PULL_SEC` 10 minutes, the reset's bank moves and the slowest
+  member's walk before the opening — whatever the members' picks say and whether the queen's count is done or not.
+- Its step: the window's fights at the cycle (to its end), capped by the potions as a boss's take; the why: the window
+  ("opens 21:00Z: on its tile ahead", or "open until …, N of M left"), p, the damage a won fight, the fights an hour, each
+  member's XP a fight. Rule `party`, ahead of everything a fighter does.
+- It waits (`waits`, the fighter's why "the raid (Pixie: …) waits: …") for a rune its plan wears that the fleet does not
+  hold — at any time, so `partyWants` asks the raid first and the rune is bought ahead as the party's runes are — and, in
+  the window, for an entry's gold: the members' fares against the window's purse (`config.raidGold` less `Raid.spent`)
+  and the bank's gold after the floor and a due expansion.
+- The pull (`state/planner.ts raidPull`, the five-minute tick): a listed raid open or due and no member on its step — the
+  first of its fighters has its running step dropped (an `end` record `dropped`, "the raid's pull") and decides again; the
+  raid's step pulls the others (`joinParty`).
+- The runner (`queue.ts runParty` with `party.raid`): the raid's tile; the fight item has no count; before the opening the
+  party waits on the tile, a 567 in the window's first two minutes is a wait; after them a 567, the end passed or a read
+  saying the instance ended ends the step for all, no block (a 567 reads the raid at once).
+- A raid's loss is an outcome: every member wakes at (0, 0) and walks in again — out of the raid's tiles with less than
+  its fare, it fetches the fare from the bank once the window's purse pays the whole party's way back in and the bank's
+  gold over its floor pays it, else the step ends for all, no block. Play not credibly above the floor (the brake's
+  rule, `exec.ts braking`) ends it with the boss blocked.
+- Each arrival on the tile from outside is an entry (`raids.ts raidEntry`, its fare the window's); each fight a `party`
+  record with `raid` and `dmg` and the window's tally (`raidFight`).
+- The forward model has no raids (`road.ts`): the outlook plays none.
 
 ## The tables
 - Both read a World snapshot (`--world`, the newest under `logs/world/` by default), write nothing and make no request;

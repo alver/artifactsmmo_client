@@ -16,7 +16,7 @@ import type { GearSlot } from "../types/api";
 // An x, y saved without `layer` is on the overworld (queues saved before layers were stored).
 /** Task 039c: a fight item of a party's step — the boss fought by `members` together, `leader` fighting with `participants`;
  *  `key` is the party's (every member's item carries it), `p` and `turns` its forecast (the `party` journal record). */
-export interface PartyItem { key: string; leader: string; members: string[]; p: number; turns: number }
+export interface PartyItem { key: string; leader: string; members: string[]; p: number; turns: number; /** Task 071: a raid's window (PartyStep.raid) and its purse (config.raidGold). */ raid?: { code: string; opens: number; ends: number; gold?: number } }
 
 export type QueueItem = { id: string; error?: string } & (
   // times 0 = infinite (fight until stopped / paused). `gear` ⇒ re-derive the

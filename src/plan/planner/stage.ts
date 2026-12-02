@@ -15,10 +15,11 @@
 //                while below it and is its fishing step's aim (pick.ts noHunt); each number is what one hunter a drop reads (a
 //                slower worker hunts a listed piece's drop only when its own lanes stand at their numbers).
 //   party        task 070: `third` — a worker that is on joins the fighters' party (thirdOf; party.ts partyChoice); it stays a
-//                worker for everything else (its role, its lanes, stageOf's fighters).
+//                worker for everything else (its role, its lanes, stageOf's fighters). Task 071: `raids` — the raids the party
+//                attends every window while the stage is in force (party.ts raidChoice).
 // Pure.
 
-import { achievement, item } from "../../catalog";
+import { achievement, catalog, item } from "../../catalog";
 import { npcForSell } from "../acquire";
 import { SLOTS_FOR_TYPE } from "../../types/api";
 import { GATHER_LANES, GEAR_CRAFT } from "./config";
@@ -57,11 +58,17 @@ export function parseStages(text: string): { stages: Stage[]; unknown: string[];
     const crafts = levels("crafts", GEAR_CRAFT), gathering = levels("gathering", GATHER_LANES);
     const pieces = codes("pieces", (c) => { const it = item(c); return !it ? "unknown" : !SLOTS_FOR_TYPE[it.type] || it.subtype === "tool" ? "not a wearable" : undefined; });
     const achievements = codes("achievements", (c) => (achievement(c) ? undefined : "unknown"));
-    // task 070 (A): `party.third` — a name (whether it is a worker that is on is the World's: thirdOf); another key is named
+    // task 070 (A): `party.third` — a name (whether it is a worker that is on is the World's: thirdOf); another key is named.
+    // Task 071 (B): `party.raids` — the raids the party attends, each a raid on the map (an unknown code named and left out)
     let party: Stage["party"];
     if (s.party != null) for (const [k, v] of Object.entries(typeof s.party === "object" ? (s.party as Record<string, unknown>) : { "": s.party })) {
-      if (k === "third" && typeof v === "string") party = { third: v };
-      else unknown.push(`${s.name}: party${k ? `.${k}` : ""} (${k === "third" ? "not a name" : "not known"})`);
+      if (k === "third" && typeof v === "string") party = { ...party, third: v };
+      else if (k === "raids" && Array.isArray(v)) party = { ...party, raids: v.filter((c): c is string => {
+        const ok = typeof c === "string" && catalog().maps.some((m) => m.interactions?.content?.type === "raid" && m.interactions.content.code === c);
+        if (!ok) unknown.push(`${s.name}: party.raids ${String(c)} (not a raid)`);
+        return ok;
+      }) };
+      else unknown.push(`${s.name}: party${k ? `.${k}` : ""} (${k === "third" ? "not a name" : k === "raids" ? "not a list" : "not known"})`);
     }
     return { name: s.name, fighters: s.fighters, ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(party ? { party } : {}) };
   });

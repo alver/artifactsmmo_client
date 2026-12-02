@@ -1,0 +1,27 @@
+# The checks: the party and the raid
+
+The checks of a boss fought by two or three of ours and of the raid (`docs/arch/planner/party.md`); how they run:
+`docs/arch/checks.md`.
+
+- `check-party` — the party's fight, verdict and solver on made-up fighters and bosses: a party of one is `simulate()`
+  to the unit (expected and rolled); every actor's action is one turn; the boss strikes the highest threat (equal threat
+  the lowest HP; rolled, a tenth on the lowest HP); a fallen member is passed over; a pair wins where one loses;
+  `party.ts partyPlan` on `world-2026-11-28-0946.json` admits First and Fifth where First alone is not, no piece in both
+  sets; `party.ts lowestThird` gives Second's lowest level for the trio.
+- `check-party-kit` — the kit (`world-2026-11-28-1404.json`): the aura heals the others, not its caster; a splash potion
+  heals the member that lost the most, under half its HP, one a proc; shell against a boss only; the kit admits the lich
+  trio its pool does not, with the aura rune (a healing rune there loses); `POTIONS` off: no kit potion alone.
+- `check-party-step` — the party's step (`world-2026-11-28-1404.json`, `ROLES_039B`, Second at 30, the lich trio's
+  pieces listed): the first kill (rule `party`) with each member's share, set and key, the same from another member;
+  after it only while every member's pick; none at 45 or blocked; the forward model pulls the members.
+- `check-party-third` — `world-2026-12-02-0900.json`, Fourth the stage's third: the trio, Fourth a worker pulled on the
+  road; no third, no party; 2 keys: it waits; aura runes bought one by one, then worn; gold short: it waits, the
+  exchange's purchase wanted; `party` parsed.
+- `check-raid` — `world-2026-12-02-0900.json` with one Healing Aura Rune banked, stage 4 naming Fourth the third and
+  listing the Enchanted Fairy, a read of it assumed: against the Pixie a member standing at turn 100 wins and the damage
+  is the HP the boss lost, typed `boss` the same sets lose; a restore or splash potion one unit a raid fight, one a proc
+  against a boss; the XP on the damage (847 at 10,125 and an average of 43) and `xp.ts raidDamage` back; `party.raids`
+  parsed, an unknown code left out; the queen's `group` and `raid` gates; not listed, not read or outside the pull: the
+  decision as without; at the pull the raid's step (First, Fifth, Fourth; its why; a potion a fight a slot; a fare a
+  member), an hour before none, open its pool; the bank's gold or the window's purse short of an entry: no raid, the why;
+  no third: no raid; without the rune: wanted outside the window, bought as soon as its gold is there.

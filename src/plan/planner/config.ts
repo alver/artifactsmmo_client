@@ -104,6 +104,9 @@ export const DEFAULTS: PlannerConfig = {
   goldPerHour: 300,
   // Task 032: the market's purse (the Priorities card's two rows; 0 a day = nothing is bought).
   market: { day: MARKET_DAY_GOLD, piece: MARKET_PIECE_GOLD },
+  // Task 071 (E): the most gold one raid window's entries may take (5,000 a member an entry, again after a lost fight), the
+  // bank's floor kept (the Priorities card's row).
+  raidGold: 30_000,
 };
 
 /** Task 017, settled point 11: the tasks coins the bank keeps (a task's cancel fee needs one). Task 046 (C): 5 — a cancel a

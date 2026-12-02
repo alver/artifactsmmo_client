@@ -427,12 +427,15 @@ function monsterSide(monster: Monster, pessimistic?: boolean): Combatant {
 
 /** The potions a fight drank (FightForecast.used) — the restore entries are in the order of the player's restore effects.
  *  Task 042: a splash potion one a proc with allies; alone, one a fight as before — a set that wears one it cannot drink pays
- *  for it, so a solo solve never takes it as a slot filler. */
-function usedOf(player: Fighter, P: Combatant, allies = false): Record<string, number> {
+ *  for it, so a solo solve never takes it as a slot filler. Task 071 (D): in a raid's fight a restore or splash potion heals at
+ *  every proc and costs one unit a fight that fired (the board's stacks, report 069 B; our boss fights and fights alone drink
+ *  one a proc, report 071 D). */
+function usedOf(player: Fighter, P: Combatant, allies = false, raid = false): Record<string, number> {
   let used = NO_USE;
   let ri = 0, si = 0;
   for (const e of player.effects) {
-    const n = e.code === "restore" ? P.restores![ri++].n : e.code === "splash_restore" && allies ? P.splashes![si++].n : 1;
+    const procs = e.code === "restore" ? P.restores![ri++].n : e.code === "splash_restore" && allies ? P.splashes![si++].n : 1;
+    const n = raid && (e.code === "restore" || e.code === "splash_restore") ? Math.min(1, procs) : procs;
     if (!e.potion) continue;
     if (used === NO_USE) used = {};
     used[e.potion] = Math.max(used[e.potion] ?? 0, n);
@@ -531,6 +534,8 @@ export interface PartyForecast {
   maxHp: number[];
   used: Record<string, number>[];
   bossHp: number; // the boss's HP at the end
+  /** Task 071 (C): the damage the party dealt — the boss's HP less what is left (a raid's pool counts it). */
+  dmg: number;
 }
 
 /** Whom the boss strikes: the highest threat 90% of the time, the lowest HP 10% (rolled only) — ties to the lowest HP, then
@@ -558,13 +563,16 @@ function targetOf(P: Combatant[], threat: number[], rng?: () => number): number 
  *     members in their order, the boss after them); a fallen member is passed over and its turn is no turn;
  *   - the boss strikes one member a turn (targetOf); its effects count its own turns, as in a solo fight; it drains every
  *     member standing (void drain, "from each enemy");
- *   - the party wins when the boss falls, loses when every member has fallen or at 100 turns.
+ *   - the party wins when the boss falls, loses when every member has fallen or at 100 turns;
+ *   - task 071 (C): against a `raid_boss` (its pool shared by every account) a member standing at turn 100 wins too, and a
+ *     restore or splash potion is one unit a fight (usedOf).
  * shortcut: the boss's first-turn poison or burn goes to the member it strikes first, and "lowest HP" is the HP now — the docs
  * leave both open; upgrade from the first group fight's log that shows them.
  */
 export function simulateParty(members: PartyMember[], monster: Monster, opts: SimOptions = {}): PartyForecast {
   const rng = opts.rng, roll = !!rng;
   const P = members.map((m) => playerSide(m.fighter, opts.pessimistic, isBoss(monster))), M = monsterSide(monster, opts.pessimistic);
+  const raid = monster.type === "raid_boss";
   const threat = members.map((m) => m.threat);
   const bubbles = roll && (!!M.bubble || P.some((p) => p.bubble));
   const dynamic = bubbles || !!(M.greed || M.frenzy || M.corrupted) || P.some((p) => p.greed || p.frenzy || p.corrupted || (p.shell && p.boss));
@@ -603,6 +611,7 @@ export function simulateParty(members: PartyMember[], monster: Monster, opts: Si
       if (p.hp <= 0 && --standing === 0) break;
     }
   }
-  if (turn > MAX_TURNS) { win = false; timedOut = true; turn = MAX_TURNS; }
-  return { win, turns: turn, timedOut, hp: P.map((p) => Math.max(0, Math.round(p.hp))), maxHp: P.map((p) => p.maxHp), used: members.map((m, i) => usedOf(m.fighter, P[i], P.length > 1)), bossHp: Math.max(0, Math.round(M.hp)) };
+  if (turn > MAX_TURNS) { win = raid && standing > 0; timedOut = true; turn = MAX_TURNS; }
+  const bossHp = Math.max(0, Math.round(M.hp));
+  return { win, turns: turn, timedOut, hp: P.map((p) => Math.max(0, Math.round(p.hp))), maxHp: P.map((p) => p.maxHp), used: members.map((m, i) => usedOf(m.fighter, P[i], P.length > 1, raid)), bossHp, dmg: monster.hp - bossHp };
 }

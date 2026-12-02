@@ -76,6 +76,13 @@ export function fightXp(monsterLevel: number, monsterHp: number, type: string, p
   const mult = type === "elite" ? 1.4 : type === "boss" || type === "raid_boss" ? 2 : 1;
   return Math.round(((monsterLevel / Math.max(1, playerLevel)) * 20 + monsterHp * 0.04) * penalty * mult * (1 + wisdom * 0.001));
 }
+/** Task 071 (C): a raid fight's damage from a member's XP — fightXp with the party's damage in the boss's HP's place (report 069
+ *  B: within 0.1% of the leaderboard), turned round at the party's average level and the member's wisdom; 0 where the gap pays
+ *  no XP. */
+export function raidDamage(xp: number, monsterLevel: number, avg: number, wisdom = 0): number {
+  const gap = avg - monsterLevel, penalty = gap > 10 ? 0 : gap > 5 ? 0.7 : 1;
+  return penalty ? Math.max(0, Math.round((xp / (penalty * 2 * (1 + wisdom * 0.001)) - (monsterLevel / Math.max(1, avg)) * 20) / 0.04)) : 0;
+}
 /** The wisdom of a set: the sum of its pieces' `wisdom` effects (what fightXp multiplies by). */
 export const wisdomOf = (codes: Iterable<string>): number => {
   let w = 0;

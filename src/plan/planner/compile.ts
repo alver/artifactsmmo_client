@@ -52,7 +52,8 @@ export function itemsOf(step: Step, ch: Character): QueueItem[] {
       // with `participants`; every member's item carries the party), and the members bank at its end
       if (step.party && w.kind === "kill") {
         const p = step.party;
-        out = [reset(w), { ...fieldItem(w, step.units, step.withdraw, wear), party: { key: p.key, leader: p.leader, members: p.members.map((m) => m.name), p: p.p, turns: p.turns } } as QueueItemInput, { kind: "deposit-all" }];
+        // task 071 (B): a raid's fight item has no count — it lasts to the window's end (state/queue.ts runParty)
+        out = [reset(w), { ...fieldItem(w, p.raid ? 0 : step.units, step.withdraw, wear), party: { key: p.key, leader: p.leader, members: p.members.map((m) => m.name), p: p.p, turns: p.turns, ...(p.raid ? { raid: p.raid } : {}) } } as QueueItemInput, { kind: "deposit-all" }];
         break;
       }
       // task 017: a fight item's take is the step's withdraw (its consumables and its toll); a gather item's, its toll

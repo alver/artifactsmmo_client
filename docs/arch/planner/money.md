@@ -167,6 +167,10 @@
   as in play: it is never left behind a paid transition (task 023).
 - Checks: scenarios `transition-key`, `transition-toll`, `transition-carried`, `transition-no-way-back`,
   `transition-refused` (`docs/arch/checks.md`).
+- A raid's way in is a tolled step's (the Beastmaster's transition to the Enchanted Forest: 5,000 gold a member an entry,
+  out free); a lost raid fight wakes the party at (0, 0) and each member pays again. `config.raidGold` (Priorities; 30,000)
+  is the most one window's entries may take, the bank's floor kept: short of an entry's gold there is no party that
+  window, or the step ends (`docs/arch/planner/party.md`, the raid).
 
 ## In play
 - A `pl:` fight step and an event trip wear their planned set (`wear` on the gear and fight items,

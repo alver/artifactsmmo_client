@@ -15,18 +15,18 @@
 import { achievement, catalog, item, itemName, monster as monsterOf } from "../../catalog";
 import { bestInSlot, canEquip } from "../bis";
 import { applyGear, baseStats } from "../../sim/stats";
-import { partyRate } from "../../sim/monte";
+import { WIN_N, partyRate } from "../../sim/monte";
 import type { PartyRate } from "../../sim/monte";
 import type { PartyMember } from "../../sim/combat";
 import { restSeconds } from "../../sim/cost";
 import { potionSec } from "../xp";
 import { ownedQtyOf } from "../jobgear";
 import { candidatesOf } from "./gear";
-import { MEMO_CAP, chAt, fightOptions, minWinOf, nearestSpot, placeOf, potionPrice, wayBackSec, withToll } from "./reach";
+import { MEMO_CAP, chAt, fightOptions, minWinOf, nearestSpot, placeOf, potionPrice, wayBack, wayBackSec, withToll } from "./reach";
 import { healSeconds } from "../bis";
 import { fightSec, fightXp, wisdomOf } from "../xp";
-import { CHUNK_SEC, MARGIN } from "./config";
-import { isOn, met } from "./gates";
+import { CHUNK_SEC, MARGIN, STEP_BANK_SEC } from "./config";
+import { isOn, met, raidOpen } from "./gates";
 import { roleOf } from "./roles";
 import { isDone, targetsOf } from "./targets";
 import { pickMonster } from "./pick";
@@ -52,13 +52,21 @@ export interface PartyPlan {
   hpPerWin: number;
   /** Over all its fights, the share of the boss's HP left: what ranks parties that never win. */
   left: number;
+  /** Task 071 (C): the party's damage a won fight — a raid's XP is the boss's formula on it (xp.ts fightXp). */
+  dmg: number;
 }
 
 /** The threat of a set: its pieces' `threat` (the API's Character.threat is the worn items' sum, 0 bare). */
 const threatOf = (codes: string[]): number => codes.reduce((t, c) => t + (item(c)?.effects ?? []).reduce((s, e) => s + (e.code === "threat" ? e.value : 0), 0), 0);
 /** A striker's share of the boss: its HP over the party, no attack and no self-heal (a share one member cannot finish before
  *  the boss heals whole loses whatever the set, and a lost solve ranks by turns survived), a code of its own. */
-const share = (m: Monster, n: number): Monster => ({ ...m, code: `${m.code}/${n}`, hp: Math.ceil(m.hp / n), attack_fire: 0, attack_earth: 0, attack_water: 0, attack_air: 0, effects: m.effects.filter((e) => e.code !== "reconstitution" && e.code !== "healing") });
+const share = (m: Monster, n: number): Monster => ({ ...m, code: `${m.code}/${n}`, hp: m.type === "raid_boss" ? RAID_SHARE : Math.ceil(m.hp / n), attack_fire: 0, attack_earth: 0, attack_water: 0, attack_air: 0, effects: m.effects.filter((e) => e.code !== "reconstitution" && e.code !== "healing") });
+
+/** Task 071 (C): a striker's share of a raid boss — a pool nobody empties, so its damage while standing: the fewest turns to deal
+ *  this much (069's raid.mts). */
+const RAID_SHARE = 5_000;
+/** Task 071 (C): the rolls a raid's kit pass ranks its sets by (the answer is rolled WIN_N times): 100-turn fights of three. */
+const RAID_SEARCH_N = 160;
 
 /** The stage's craftable pieces for a member at its level (gear.ts candidatesOf, crafts at the stage's numbers), no market. */
 function stagePieces(ch: Character, world: World): string[] {
@@ -127,7 +135,24 @@ function kitSec(world: World, r: PartyRate, maxHp: number[], back: number[]): nu
 }
 /** Task 042: the units a win of potions nobody brews (the bank's stock only: greater health potions at alchemy 37). */
 const dearOf = (world: World, r: PartyRate): number => r.used.reduce((s, u) => s + Object.entries(u).reduce((t, [c, q]) => t + (brews(world, c) ? 0 : q), 0), 0);
-interface Kitted { slots: Partial<Record<GearSlot, string>>[]; r: PartyRate; party: PartyMember[]; sec: number; dear: number }
+interface Kitted { slots: Partial<Record<GearSlot, string>>[]; r: PartyRate; party: PartyMember[]; sec: number; dear: number; dps: number }
+/** Task 071 (C): a raid fight's seconds — the fight, the slowest member's healing, a fallen member's way back in (the share of
+ *  wins it falls in) and a loss's (every member wakes at (0, 0): the slowest way back) — a fight's, not a win's. The solve's
+ *  ranking prices a way back as a fight's (reach.ts wayBackSec: the walk and its fares at config.goldPerHour); the step's
+ *  cycle (partyCycle: its fights an hour) counts the walk alone. */
+const raidSec = (r: Pick<PartyRate, "p" | "turns" | "fell">, heal: number, back: number[]): number => fightSec(r.turns) + heal + r.p * r.fell.reduce((s, f, i) => s + f * back[i], 0) + (1 - r.p) * Math.max(0, ...back);
+/** Task 071 (C): of two raid parties, the better — the one at the floor; of two at it, the more damage a second of the cycle
+ *  (p × a won fight's damage over raidSec); of two under it, the higher p, then (half a point of p apart at most) the more
+ *  damage a fight (PartyRate.dmg: a won fight's, every fight's when none is won — what climbs from sets that never win); a tie
+ *  (0.5%) to the fewer potions a fight, so a potion that does nothing comes off. */
+const pots = (k: Kitted): number => k.r.used.reduce((t, u) => t + Object.values(u).reduce((x, q) => x + q, 0), 0);
+const near = (x: number, y: number): boolean => Math.abs(x - y) <= 0.005 * Math.max(Math.abs(y), 1e-9);
+function raidBetter(floor: number, a: Kitted, b: Kitted): boolean {
+  if (a.r.p >= floor !== b.r.p >= floor) return a.r.p >= floor;
+  if (a.r.p < floor && Math.abs(a.r.p - b.r.p) > 0.005) return a.r.p > b.r.p;
+  const [x, y] = a.r.p < floor ? [a.r.dmg, b.r.dmg] : [a.dps, b.dps];
+  return near(x, y) ? pots(a) < pots(b) - 0.05 : x > y;
+}
 /** Task 042: of two kitted parties, the better — the one at the floor; of two at it, the fewer potions a win nobody brews, then the
  *  fewer seconds a win; of two under it, the higher p. */
 const kitBetter = (floor: number, a: Kitted, b: Kitted): boolean =>
@@ -139,23 +164,31 @@ const kitBetter = (floor: number, a: Kitted, b: Kitted): boolean =>
  * potions at their chain). Passes until none is (at most four).
  * shortcut: one change at a time on each of the 2^n parties' solo-solved sets, threat not searched (039's decision 4);
  * upgrade if a kit should change who tanks.
+ * Task 071 (C): against a raid boss the moves are a weapon for a member whose set has none (a tank keeps its weapon: the solo
+ * solve drops it against a boss it never beats), the bank's potions and, with `runesOnly`, the merchants' runes too; the sets
+ * are ranked by raidBetter on RAID_SEARCH_N rolls, the answer rolled WIN_N times.
  */
 function kitPass(world: World, base: World, chars: Character[], m: Monster, slots: Partial<Record<GearSlot, string>>[], runesOnly = false): Kitted {
+  const raid = m.type === "raid_boss", better = raid ? raidBetter : kitBetter;
   const floor = minWinOf(world), back = chars.map((c) => wayBackSec(world, c.name, m.code));
-  const rate = (ss: Partial<Record<GearSlot, string>>[]): Kitted => {
+  const rate = (ss: Partial<Record<GearSlot, string>>[], n = raid ? RAID_SEARCH_N : WIN_N): Kitted => {
     const party = chars.map((c, i) => { const codes = Object.values(ss[i]).filter((x): x is string => !!x); return { fighter: applyGear(baseStats(c), codes), threat: threatOf(codes) }; });
-    const r = partyRate(party, m);
-    return { slots: ss, r, party, sec: kitSec(world, r, party.map((x) => x.fighter.stats.hp), back), dear: dearOf(world, r) };
+    const r = partyRate(party, m, n, raid && n !== WIN_N ? m.code : undefined); // task 071: the raid's search on one stream
+    const sec = raid ? raidSec(r, Math.max(...r.lost.map((l, i) => restSeconds(l, party[i].fighter.stats.hp))), back) : kitSec(world, r, party.map((x) => x.fighter.stats.hp), back);
+    return { slots: ss, r, party, sec, dear: dearOf(world, r), dps: raid ? (r.p * r.dmg) / sec : 0 };
   };
   const kit = kitOf(world);
-  const runes = kit.filter((c) => item(c)?.type === "rune");
-  const potions = [...new Set([...kit, ...base.bank.map((b) => b.code)])].filter((c) => item(c)?.type === "utility" && item(c)!.effects?.some((e) => e.code !== "heal")).sort();
+  const runes = raid && !runesOnly ? [] : kit.filter((c) => item(c)?.type === "rune");
+  const potions = [...new Set([...(raid ? [] : kit), ...base.bank.map((b) => b.code)])].filter((c) => item(c)?.type === "utility" && item(c)!.effects?.some((e) => e.code !== "heal")).sort();
+  const stock = chars.map((c) => ownedQtyOf(c, poolBank(base, c.name)));
+  const weapons = chars.map((c, i) => (raid ? [...stock[i].keys()].filter((x) => item(x)?.type === "weapon" && item(x)!.subtype !== "tool" && canEquip(c, item(x)!)).sort() : []));
   let now = rate(slots.map((s) => ({ ...s })));
   for (let pass = 0; pass < 4; pass++) {
     let moved = false;
     for (let i = 0; i < chars.length; i++) {
       const moves: Partial<Record<GearSlot, string | undefined>>[] = runes.map((rune) => ({ rune }));
-      if (!runesOnly) for (const g of ["utility1", "utility2"] as const) {
+      if (!now.slots[i].weapon) for (const w of weapons[i]) if (now.slots.filter((s, j) => j !== i && s.weapon === w).length < (stock[i].get(w) ?? 0)) moves.push({ weapon: w });
+      if (!runesOnly || raid) for (const g of ["utility1", "utility2"] as const) {
         for (const s of potions) moves.push({ [g]: s });
         if (now.slots[i][g]) moves.push({ [g]: undefined });
       }
@@ -165,12 +198,12 @@ function kitPass(world: World, base: World, chars: Character[], m: Monster, slot
         if (u.utility1 && u.utility1 === u.utility2) continue; // one potion in both slots: the game refuses it
         if (Object.values(mv).some((c) => c && !canEquip(chars[i], item(c)!))) continue;
         const t = rate(now.slots.map((s, j) => (j === i ? { ...s, ...mv } : s)));
-        if (kitBetter(floor, t, now)) { now = t; moved = true; }
+        if (better(floor, t, now)) { now = t; moved = true; }
       }
     }
     if (!moved) break;
   }
-  return now;
+  return raid ? rate(now.slots, WIN_N) : now;
 }
 /** Task 039c: the slots of a set setOf solved (the step's `wear`). */
 const slotsOf = (base: World, codes: string[]): Partial<Record<GearSlot, string>> => slotMemo.get(base)?.get(codes.join(",")) ?? {};
@@ -217,7 +250,7 @@ export function partyPlan(world: World, names: string[], boss: Monster | string,
     plans.set(key, best);
     return best;
   }
-  const modes = [m, share(m, chars.length)];
+  const modes = [m, share(m, chars.length)], raid = m.type === "raid_boss";
   let best: PartyPlan | undefined, bestK: Kitted | undefined;
   for (let combo = 0; combo < 1 << chars.length; combo++) {
     const taken = new Map<string, number>();
@@ -226,9 +259,9 @@ export function partyPlan(world: World, names: string[], boss: Monster | string,
       for (const x of codes) taken.set(x, (taken.get(x) ?? 0) + 1);
       return codes;
     });
-    if (kit) { // task 042: the kit placed on each party, the best by kitBetter
+    if (kit || raid) { // task 042: the kit placed on each party, the best by kitBetter; task 071 (C): a raid's pass, by raidBetter
       const k = kitPass(world, at, chars, m, sets.map((s) => slotsOf(world, s)));
-      if (bestK && !kitBetter(minWinOf(world), k, bestK)) continue;
+      if (bestK && !(raid ? raidBetter : kitBetter)(minWinOf(world), k, bestK)) continue;
       bestK = k;
       best = planOf(world, m, chars, combo, k.slots, k.party, k.r);
       continue;
@@ -248,7 +281,7 @@ function planOf(world: World, m: Monster, chars: Character[], combo: number, slo
     return { name: c.name, level: c.level, as: (((combo >> i) & 1) ? "striker" : "tank") as "tank" | "striker", codes, slots: slots[i], threat: party[i].threat, maxHp: party[i].fighter.stats.hp, lost: r.lost[i], fell: r.fell[i], use: r.used[i] };
   });
   const wake = r.p > 0 ? (1 - r.p) / r.p : Infinity;
-  return { boss: m.code, p: r.p, admitted: r.p >= minWinOf(world), turns: r.turns, members, hpPerWin: members.reduce((t, x) => t + x.lost + wake * (x.maxHp - 1), 0), left: r.left };
+  return { boss: m.code, p: r.p, admitted: r.p >= minWinOf(world), turns: r.turns, members, hpPerWin: members.reduce((t, x) => t + x.lost + wake * (x.maxHp - 1), 0), left: r.left, dmg: r.dmg };
 }
 const plans = new Map<string, PartyPlan | undefined>();
 
@@ -282,9 +315,11 @@ export function lowestThird(world: World, pair: string[], third: string, boss: M
 }
 
 /** Task 039c: the seconds a party's win takes — the fight and the slowest member's healing as 038 counts it (its food, else
- *  rest), over p. Task 042: the table's XP an hour (scripts/party-kit.mts) reads it too. */
+ *  rest), over p. Task 042: the table's XP an hour (scripts/party-kit.mts) reads it too. Task 071 (C): a raid's, a fight's —
+ *  raidSec with that healing (a fallen member's and a loss's walk back in, reach.ts wayBack to the raid's tile). */
 export function partyCycle(world: World, plan: PartyPlan): number {
   const heal = plan.members.map((x) => { const pr = potionPrice(world, x.name); return healSeconds(x.lost, x.maxHp, pr.price, pr.food?.(x.lost, x.maxHp)); });
+  if (monsterOf(plan.boss)?.type === "raid_boss") return raidSec({ p: plan.p, turns: plan.turns, fell: plan.members.map((x) => x.fell) }, Math.max(...heal), plan.members.map((x) => wayBack(world, x.name, plan.boss)?.sec ?? 0));
   return (fightSec(plan.turns) + Math.max(...heal)) / plan.p;
 }
 
@@ -304,6 +339,8 @@ export interface PartyChoice {
   free?: number;
   /** Task 070: what the party waits for (its runes' gold, its keys) — no step while it is set; the fighter's why says it. */
   waits?: string;
+  /** Task 071 (B): a raid's step — its code, the window's opening and end (ms), whether it is open now (else the pull), its pool. */
+  raid?: { code: string; opens: number; ends: number; open: boolean; left?: number; total?: number };
 }
 /** Task 070 (B): a rune a member buys from the merchant that sells it for gold. */
 export interface Rune { name: string; code: string; npc: string; price: number }
@@ -332,13 +369,15 @@ export interface Rune { name: string; code: string; npc: string; price: number }
  * shortcut: a key none of the fleet holds leaves a member no spot — no party and no why, as before 070; upgrade if it matters.
  */
 export function partyChoice(world: World, name: string): PartyChoice | undefined {
-  if (!stageOf(world)?.achievements) return undefined;
+  const rc = raidChoice(world, name); // task 071 (B): a listed raid's window first, whatever the members' picks say
+  if (rc && !rc.waits) return rc;
+  if (!stageOf(world)?.achievements) return rc;
   const third = thirdOf(world); // task 070 (A): the stage's worker that joins the fighters, a member like any other here
   let waiting: PartyChoice | undefined, pick: PartyChoice | undefined;
   const xpOf = (pc: PartyChoice): number => pc.members.reduce((t, x) => t + x.rate, 0);
   const inFlight = (key: string): number => Object.entries(world.current).reduce((s, [n, x]) => s + (n !== name && x && x.target === key ? x.units : 0), 0);
   const bosses = new Map<string, Target[]>();
-  for (const t of targetsOf(world)) if (t.work.kind === "kill" && t.achievement && !t.filler && t.gates.some((g) => g.kind === "group") && t.left - inFlight(t.key) > 0) bosses.set(t.work.monster, [...(bosses.get(t.work.monster) ?? []), t]);
+  for (const t of targetsOf(world)) if (t.work.kind === "kill" && t.achievement && !t.filler && t.gates.some((g) => g.kind === "group") && !t.gates.some((g) => g.kind === "raid") && t.left - inFlight(t.key) > 0) bosses.set(t.work.monster, [...(bosses.get(t.work.monster) ?? []), t]);
   // task 070: a listed achievement's boss whose kill is done stays the party's while it is every member's pick (B.2 below)
   for (const code of stageOf(world)!.achievements!) {
     const a = world.achievements.find((x) => x.code === code);
@@ -398,9 +437,76 @@ export function partyChoice(world: World, name: string): PartyChoice | undefined
     ].join("; ");
     waiting ??= { ...pc, ...(runes.length ? { runes, free } : {}), waits };
   }
-  return pick ?? waiting;
+  return pick ?? waiting ?? rc;
 }
 const g = (n: number): string => Math.round(n).toLocaleString("en-US");
+
+/** Task 071 (B): the pull's margin — the members stand on the raid's tile this long before the opening, at least. */
+export const PULL_SEC = 600;
+/**
+ * Task 071 (B, C, E): the raid's step for `name` — for a raid the stage lists (`party.raids`) and the service has read
+ * (World.raids): the fighters that are on and the stage's third (three at most, the fighters first; two at least), `name` among
+ * them, not blocked for its boss; their plan in what they hold, else with the merchants' runes (partyPlan "runes"), admitted at
+ * the floor; every member on the raid's tile by its toll (reach.ts nearestSpot "raid") and getting XP at the average level (the
+ * boss's formula on the party's damage a won fight, xp.ts fightXp). It plays while the instance is open (gates.ts raidOpen) and
+ * from the pull — the reset, the slowest member's walk and the way in, and PULL_SEC more, before the opening — whatever the
+ * members' picks say and whether the queen's count is done or not; its fights are the window's (to its end, at partyCycle's
+ * seconds a fight), capped by the potions as a boss's. It waits (`waits`) for a rune the plan wears that the fleet does not hold
+ * — at any time, so the rune is bought ahead (partyWants) — and, in the window, for an entry's gold: the members' fares against
+ * the window's purse (config.raidGold less what its entries took, Raid.spent) and the bank's gold after the floor and a due
+ * expansion. Outside the window, nothing (undefined).
+ */
+export function raidChoice(world: World, name: string): PartyChoice | undefined {
+  const third = thirdOf(world);
+  for (const code of stageOf(world)?.party?.raids ?? []) {
+    const raid = world.raids?.[code], m = raid && monsterOf(raid.monster);
+    if (!raid || !m) continue;
+    const chs = world.characters.filter((c) => isOn(c.name, world) && roleOf(c.name, world) === "fighter").concat(world.characters.filter((c) => c.name === third))
+      .filter((c) => ![`kill:${m.code}@${c.name}`, `raid:${code}@${c.name}`].some((k) => (world.blocked[k]?.until ?? 0) > world.now)).slice(0, 3);
+    if (chs.length < 2 || !chs.some((c) => c.name === name)) continue;
+    const names = chs.map((c) => c.name);
+    const held = partyPlan(world, names, m);
+    const plan = held?.admitted ? held : partyPlan(world, names, m, {}, "runes");
+    if (!plan?.admitted) continue;
+    const spots = chs.map((c) => nearestSpot(placeOf(c), "raid", code, world, c.name));
+    const avg = Math.floor(chs.reduce((t, c) => t + c.level, 0) / chs.length);
+    const xps = plan.members.map((x) => fightXp(m.level, plan.dmg, m.type, avg, wisdomOf(x.codes)));
+    if (spots.some((sp) => !sp) || xps.some((x) => !(x > 0))) continue;
+    const open = raidOpen(raid, world.now), lead = (PULL_SEC + STEP_BANK_SEC + Math.max(...spots.map((sp) => sp!.sec))) * 1000;
+    const pull = !open && raid.status !== "active" && world.now >= raid.next - lead && world.now < raid.next + raid.hours * 3_600_000;
+    const runes = missingRunes(world, plan);
+    if (!open && !pull && !runes.length) continue;
+    const cycle = partyCycle(world, plan);
+    const opens = open ? raid.start ?? world.now : raid.next, ends = open ? raid.end ?? opens + raid.hours * 3_600_000 : raid.next + raid.hours * 3_600_000;
+    // the take as a boss's: each set's potions over the window's fights (a restore or splash potion one a fight here), MARGIN
+    // kept, a stack at most, of the stock its users share
+    const users = (c: string): number => plan.members.filter((x) => (x.use[c] ?? 0) > 0).length;
+    const share = (c: string, who: string): number => Math.floor(available(c, world, who) / users(c));
+    let kills = Math.max(1, Math.floor((ends - Math.max(world.now, opens)) / 1000 / cycle));
+    for (const [i, x] of plan.members.entries()) for (const [c, u] of Object.entries(x.use)) if (u > 0) kills = Math.min(kills, Math.floor(Math.min(STACK, share(c, chs[i].name)) / (u * MARGIN)));
+    if (kills < 1) continue;
+    const members = chs.map((c, i) => {
+      const x = plan.members[i], f = poolFood(world, c.name, x.lost);
+      const potions = Object.fromEntries(Object.entries(x.use).filter(([, u]) => u > 0).map(([c2, u]) => [c2, Math.min(STACK, share(c2, c.name), Math.ceil(u * kills * MARGIN))]));
+      const food = f && x.lost > 0 ? Math.min(Math.ceil((kills * x.lost) / f.hp), Math.floor(c.inventory_max_items / 2), Math.floor(available(f.code, world, c.name))) : 0;
+      const wear = Object.fromEntries(Object.entries(x.slots).filter(([sl, c2]) => !!c2 && WEAR_SLOTS.includes(sl as GearSlot))) as Record<string, string>;
+      return { name: c.name, wear, withdraw: withToll({ ...potions, ...(food > 0 ? { [f!.code]: food } : {}) }, spots[i]!.toll) ?? {}, toll: spots[i]!.toll, place: spots[i]!.place, xp: xps[i], rate: (plan.p * xps[i]) / cycle, own: 0 };
+    });
+    const pc: PartyChoice = { boss: m.code, plan, first: false, target: `raid:${code}`, kills, cycle, avg, members, raid: { code, opens, ends, open, ...(open ? { left: raid.left, total: raid.total } : {}) } };
+    // E: an entry's gold — every member's fare — against the window's purse and the bank's gold after the floor
+    const entry = spots.reduce((t, sp) => t + (sp!.toll?.gold ?? 0), 0), cap = world.config.raidGold ?? 30_000, purse = cap - (raid.spent ?? 0);
+    const due = (world.nextExpansion ?? Infinity) <= (world.config.expansionCap ?? 60_000) ? world.nextExpansion! : 0;
+    const free = available("gold", world, name) - due;
+    const short = (open || pull) && entry > Math.min(purse, free) ? `the raid's entry takes ${g(entry)} gold; ${purse < entry ? `the window's purse has ${g(purse)} of ${g(cap)} left` : `the bank frees ${g(free)}`}` : undefined;
+    if (!runes.length && !short) return pc;
+    const counts = new Map<string, number>();
+    for (const r of runes) counts.set(r.code, (counts.get(r.code) ?? 0) + 1);
+    const gold = runes.reduce((t, r) => t + r.price, 0);
+    const waits = [...(runes.length ? [`${[...counts].map(([c, n]) => `${n} ${itemName(c)}`).join(", ")}: ${g(gold)} gold; the bank frees ${g(free)}${free >= runes[0].price ? ` (${runes[0].name} buys one now)` : ""}`] : []), ...(short ? [short] : [])].join("; ");
+    return { ...pc, ...(runes.length ? { runes, free } : {}), waits };
+  }
+  return undefined;
+}
 
 /** Task 070 (B): the runes a plan wears that the fleet does not hold — a member's own (worn or in its bag) and the bank's copies
  *  (the others' reservations off) cover it, in the members' order; each other copy its wearer buys from the merchant that sells
@@ -426,9 +532,10 @@ export function partyWants(world: World): PartyChoice | undefined {
   if (wants.has(world)) return wants.get(world) ?? undefined;
   wants.set(world, null);
   let out: PartyChoice | undefined;
-  if (stageOf(world)?.achievements) for (const c of world.characters) {
+  if (stageOf(world)?.achievements || stageOf(world)?.party?.raids?.length) for (const c of world.characters) {
     if (!isOn(c.name, world) || roleOf(c.name, world) !== "fighter") continue;
-    const pc = partyChoice(world, c.name);
+    const rc = raidChoice(world, c.name); // task 071 (B): a listed raid's runes are bought ahead, whatever a boss's party plays
+    const pc = rc?.runes?.length ? rc : partyChoice(world, c.name);
     if (pc?.runes?.length) { out = pc; break; }
   }
   wants.set(world, out ?? null);

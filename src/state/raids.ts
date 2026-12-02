@@ -1,0 +1,167 @@
+// Task 071 (A, E, F): the raids the stages list (`party.raids`): read, their windows tallied, their rewards claimed. Server-owned.
+// The read (A): GET /raids/<code> — public (api/client.ts publicGet: no token, the docs' data bucket, never the account's) — at
+// boot, once a day, and from 30 minutes before `next_start_at` every 5 minutes until the instance has ended; a code a stage
+// lists and nobody read yet is read within the hour. Kept (`raids`, synced; the runtime's World.raids, planner.ts worldOf): the
+// boss, the next opening, the window's length and weekdays, the instance's status, start, end and pool left, the rewards. A
+// `raid` journal record (`what` "status") at a process's first read and at each change of status. The forward model has none: the outlook plays no raid.
+// The window (E, F): a raid party's fights and entries (queue.ts runParty: raidFight, raidEntry, raidOut), persisted under
+// ammo:v1:raids — its tolls are the window's spent purse (World.raids[code].spent, config.raidGold). After the instance's end
+// one pending-items read (at rewards_distributed_at, else 15 minutes after the end; once more an hour later if nothing came):
+// the planner's claim interrupt claims them, a bag of gold is opened as the bags are (queue.ts), the coins are banked and
+// nothing spends or sells them; then the window's `raid` record (`what` "window"): fights, won, lost, the damage, each member's
+// XP, the potions, the tolls' gold, the coins and bags come.
+
+import { signal } from "@preact/signals";
+import { publicGet } from "../api/client";
+import { devlog } from "../lib/devlog";
+import { journal } from "../lib/journal";
+import { IS_SERVER } from "../lib/remote";
+import { pendingRewards } from "./store";
+import type { Raid } from "../plan/planner/types";
+
+/** A raid as last read: the World's fields, its name and weekdays, the rewards, the instance's real end and the rewards' time. */
+export interface RaidView extends Raid { name?: string; weekdays?: string[]; rewards?: unknown; ended?: number; distributed?: number; at: number }
+/** The raids read, by code (synced: the Season card's line). */
+export const raids = signal<Record<string, RaidView>>({});
+
+/** One window of ours: its fights, the damage, each member's XP, the potions, the entries' fares, who stands inside now. */
+export interface RaidWindow { code: string; start: number; fights: number; won: number; lost: number; dmg: number; xp: Record<string, number>; potions: Record<string, number>; tolls: number; inside: string[]; reads?: number; done?: boolean }
+
+const MIN = 60_000, HOT_MS = 5 * MIN, AHEAD_MS = 30 * MIN, DAY_MS = 24 * 60 * MIN, IDLE_MS = 60 * MIN;
+const KEY = "ammo:v1:raids";
+const iso = (t: number | undefined): string | undefined => (t == null || !Number.isFinite(t) ? undefined : new Date(t).toISOString());
+function load(): Record<string, RaidWindow> {
+  try {
+    return (JSON.parse(localStorage.getItem(KEY) || "{}") as Record<string, RaidWindow>) ?? {};
+  } catch {
+    return {};
+  }
+}
+const windows: Record<string, RaidWindow> = IS_SERVER ? load() : {};
+function save(): void {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(windows));
+  } catch {
+    /* quota / unavailable — non-fatal */
+  }
+}
+const windowOf = (code: string, start: number): RaidWindow =>
+  (windows[`${code}@${start}`] ??= { code, start, fights: 0, won: 0, lost: 0, dmg: 0, xp: {}, potions: {}, tolls: 0, inside: [] });
+const add = (to: Record<string, number>, from: Record<string, number>): void => { for (const [k, v] of Object.entries(from)) to[k] = (to[k] ?? 0) + v; };
+
+/** A raid party's fight (queue.ts runParty): won or lost, the party's damage, each member's XP and potions drunk. */
+export function raidFight(code: string, start: number, f: { won: boolean; dmg: number; xp: Record<string, number>; potions: Record<string, number> }): void {
+  const w = windowOf(code, start);
+  w.fights++;
+  if (f.won) w.won++; else w.lost++;
+  w.dmg += f.dmg;
+  add(w.xp, f.xp);
+  add(w.potions, f.potions);
+  save();
+}
+/** A member onto the raid's tile from outside: an entry, its fare the window's (once until raidOut). */
+export function raidEntry(code: string, start: number, name: string, fare: number): void {
+  const w = windowOf(code, start);
+  if (w.inside.includes(name)) return;
+  w.inside.push(name);
+  w.tolls += fare;
+  save();
+}
+/** Members out of the raid's tiles (a loss wakes them at (0, 0)): their next way in is an entry again. */
+export function raidOut(code: string, start: number, names: string[]): void {
+  const w = windowOf(code, start);
+  w.inside = w.inside.filter((n) => !names.includes(n));
+  save();
+}
+/** The gold this window's entries took so far (the purse's spent part: config.raidGold). */
+export const raidSpent = (code: string, start: number | undefined): number => (start == null ? 0 : windows[`${code}@${start}`]?.tolls ?? 0);
+/** Task 071 (A): the World's raids — the reads with this window's spent purse; undefined when nothing was read. */
+export function raidsOfWorld(): Record<string, Raid> | undefined {
+  const rs = Object.values(raids.peek());
+  if (!rs.length) return undefined;
+  return Object.fromEntries(rs.map(({ name: _n, weekdays: _w, rewards: _r, ended: _e, distributed: _d, at: _a, ...r }) => [r.code, { ...r, spent: raidSpent(r.code, r.start) }]));
+}
+
+// ── the read ──
+
+let codesOf: () => string[] = () => [];
+let loadPending: () => Promise<void> = async () => {};
+let timer: ReturnType<typeof setTimeout> | undefined;
+const rewardTimers = new Map<string, ReturnType<typeof setTimeout>>();
+
+/** Around an opening: from 30 minutes before it to the instance's end, a read every 5 minutes. */
+const hot = (r: RaidView, now: number): boolean => r.status === "active" || (now >= r.next - AHEAD_MS && now < r.next + r.hours * 60 * MIN);
+const due = (r: RaidView | undefined, now: number): boolean => !r || now - r.at >= DAY_MS || (hot(r, now) && now - r.at >= HOT_MS - 5_000);
+
+/** One read of a raid: kept, a `raid` record at a change of status, and an ended instance of ours gets its rewards' reads. */
+export async function readRaid(code: string): Promise<void> {
+  const res = await publicGet(`/raids/${code}`);
+  let d: any;
+  try {
+    d = res.status === 200 ? JSON.parse(new TextDecoder().decode(res.body)).data : undefined;
+  } catch {
+    d = undefined;
+  }
+  if (!d?.monster) return void devlog(`raids: /raids/${code} answered ${res.status || "nothing"} — the last read kept`);
+  const inst = d.active_instance ?? d.latest_instance, now = Date.now(), t = (s: unknown): number | undefined => (typeof s === "string" ? Date.parse(s) : undefined);
+  const v: RaidView = {
+    code, monster: d.monster, next: t(d.next_start_at) ?? Infinity, hours: d.schedule?.duration_hours ?? 12, name: d.name, weekdays: d.schedule?.weekdays, rewards: d.rewards, at: now,
+    ...(inst ? { status: inst.status, start: t(inst.starts_at), end: t(inst.ends_at), left: inst.remaining_hp, total: inst.total_hp, ended: t(inst.ended_at), distributed: t(inst.rewards_distributed_at) } : {}),
+  };
+  const prev = raids.peek()[code];
+  raids.value = { ...raids.peek(), [code]: v };
+  if (!prev || prev.status !== v.status || prev.start !== v.start) {
+    journal("raid", { what: "status", code, status: v.status ?? null, start: iso(v.start), end: iso(v.ended ?? v.end), left: v.left, total: v.total, next: iso(v.next) });
+    devlog(`raids: ${code} — ${v.status ?? "no instance"}${v.left != null ? `, ${v.left.toLocaleString("en-US")} of ${(v.total ?? 0).toLocaleString("en-US")} left` : ""}; next opening ${iso(v.next)}`);
+  }
+  if (v.status !== "active" && v.start != null) rewardsDue(code, v);
+}
+
+async function poll(): Promise<void> {
+  if (timer) clearTimeout(timer);
+  timer = undefined;
+  const now = Date.now();
+  for (const code of [...new Set(codesOf())]) if (due(raids.peek()[code], now)) await readRaid(code);
+  const t = Date.now(), rs = codesOf().map((c) => raids.peek()[c]).filter((r): r is RaidView => !!r);
+  const wait = rs.some((r) => hot(r, t)) ? HOT_MS : Math.min(IDLE_MS, ...rs.map((r) => Math.max(10_000, r.next - AHEAD_MS - t)));
+  timer = setTimeout(() => void poll(), wait);
+}
+
+/** The raids' read: at once (the boot's), then as `due` says. `codes`: the raids the stages list; `pending`: the account's
+ *  pending-items read (sync.ts loadPendingRewards). Server only, started once. */
+export function startRaids(codes: () => string[], pending: () => Promise<void>): void {
+  codesOf = codes;
+  loadPending = pending;
+  if (!timer) void poll();
+}
+
+// ── the rewards (F) ──
+
+/** An ended instance with a window of ours: its pending-items read at rewards_distributed_at, else 15 minutes after the end. */
+function rewardsDue(code: string, v: RaidView): void {
+  const key = `${code}@${v.start}`, w = windows[key];
+  if (!w || w.done || rewardTimers.has(key)) return;
+  const at = (v.distributed ?? (v.ended ?? v.end ?? Date.now()) + 15 * MIN) + (w.reads ? 60 * MIN : 0);
+  rewardTimers.set(key, setTimeout(() => void rewardsRead(key), Math.max(0, at - Date.now())));
+}
+/** The pending-items read after a window: the coins and bags come → the window's `raid` record; nothing → once more an hour
+ *  later, then the record with what came. */
+async function rewardsRead(key: string): Promise<void> {
+  rewardTimers.delete(key);
+  const w = windows[key];
+  if (!w || w.done) return;
+  await loadPending();
+  w.reads = (w.reads ?? 0) + 1;
+  const rows = pendingRewards.peek().filter((p) => p.items.some((x) => x.code === "enchanted_coin" || x.code === "small_bag_of_gold"));
+  const count = (c: string): number => rows.reduce((t, p) => t + p.items.reduce((s, x) => s + (x.code === c ? x.quantity : 0), 0), 0);
+  if (!rows.length && w.reads < 2) {
+    save();
+    const r = raids.peek()[w.code];
+    if (r) rewardsDue(w.code, r);
+    return;
+  }
+  w.done = true;
+  save();
+  journal("raid", { what: "window", code: w.code, start: iso(w.start), fights: w.fights, won: w.won, lost: w.lost, dmg: w.dmg, xp: w.xp, potions: w.potions, tolls: w.tolls, coins: count("enchanted_coin"), bags: count("small_bag_of_gold") });
+  devlog(`raids: ${w.code}'s window of ${iso(w.start)} — ${w.won} of ${w.fights} fights won, ${w.dmg.toLocaleString("en-US")} damage, ${w.tolls.toLocaleString("en-US")} gold in tolls, ${count("enchanted_coin")} coins to claim`);
+}

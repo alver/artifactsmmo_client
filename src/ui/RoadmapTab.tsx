@@ -19,6 +19,7 @@ import { outlook, refreshOutlook } from "../state/outlook";
 import { eventKey, liveEvents } from "../state/events";
 import { eventPlans } from "../state/eventorders";
 import { marketState } from "../state/market";
+import { raids } from "../state/raids";
 import { stageView } from "../state/stage";
 import { itemName } from "../catalog";
 import { roleOfCh } from "../plan/planner/roles";
@@ -149,6 +150,7 @@ function Season() {
       <div class="season-facts small">
         <span>bank: {bankItems.value.length}{bank ? ` of ${bank.slots}` : ""} slots · {bank ? `${bank.gold.toLocaleString()} gold · the next expansion ${bank.next_expansion_cost.toLocaleString()} gold` : "not read yet"}{bank && bankBuy.value ? ` — ${bankBuy.value}` : ""}</span>
         <Market />
+        <Raids />
         <span>service: {svc ? <>run {svc.run} · {svc.commit ? svc.commit.slice(0, 7) : "no commit"}{svc.dev ? " (dev)" : ""} · up since {when(Date.parse(svc.up))}</> : "not told yet"}</span>
       </div>
       <Events />
@@ -202,6 +204,24 @@ function StageCard() {
       ) : null}
       <div class="small muted">stage.json read {v.file.at ? when(Date.parse(v.file.at)) : "never"}</div>
     </section>
+  );
+}
+
+/** Task 071 (A): each raid the stages list, as last read — the next opening, or the pool while one is open. */
+function Raids() {
+  const rs = Object.values(raids.value);
+  if (!rs.length) return null;
+  return (
+    <>
+      {rs.map((r) => (
+        <span key={r.code}>
+          raid {r.name ?? r.code}:{" "}
+          {r.status === "active" && r.end != null
+            ? <>open until {when(r.end)}, <b>{(r.left ?? 0).toLocaleString("en-US")}</b> of {(r.total ?? 0).toLocaleString("en-US")} left</>
+            : <>next opening <b>{when(r.next)}</b>{r.status ? <span class="muted"> (the last: {r.status.replace(/_/g, " ")})</span> : null}</>}
+        </span>
+      ))}
+    </>
   );
 }
 
@@ -369,6 +389,8 @@ function Priorities() {
       <div class="prio-row">🪙 one purchase at most <select value={String(purse.piece)} onChange={(e) => void setPlannerConfig({ market: { ...purse, piece: Number((e.target as HTMLSelectElement).value) } })}>{opts([2_000, 5_000, 10_000, 20_000], purse.piece).map((v) => <option key={v} value={String(v)}>{v.toLocaleString("en-US")}</option>)}</select> gold</div>
       {/* task 063 (F): the most one bank expansion may cost (config.expansionCap) — the Season card's bank line says why the next waits */}
       <div class="prio-row">🏦 a bank expansion may cost at most <select value={String(cfg.expansionCap)} onChange={(e) => void setPlannerConfig({ expansionCap: Number((e.target as HTMLSelectElement).value) })}>{opts([30_000, 60_000, 120_000, 250_000, 500_000], cfg.expansionCap).map((v) => <option key={v} value={String(v)}>{v.toLocaleString("en-US")}</option>)}</select> gold</div>
+      {/* task 071 (E): the most gold one raid window's entries may take (config.raidGold; 5,000 a member an entry) */}
+      <div class="prio-row">🏰 a raid window's entries take at most <select value={String(cfg.raidGold)} onChange={(e) => void setPlannerConfig({ raidGold: Number((e.target as HTMLSelectElement).value) })}>{opts([15_000, 30_000, 60_000, 100_000], cfg.raidGold ?? 30_000).map((v) => <option key={v} value={String(v)}>{v.toLocaleString("en-US")}</option>)}</select> gold</div>
       {first.map((c) => <div key={`f:${c}`} class="prio-row">⭐ first: {nameOf(c)} {x("Take it out of first", () => void setPlannerConfig({ first: cfg.first.filter((y) => y !== c) }))}</div>)}
       {out.map((c) => <div key={`x:${c}`} class="prio-row">⛔ excluded: {nameOf(c)} {x("Let the planner work on it again", () => void setPlannerConfig({ exclude: cfg.exclude.filter((y) => y !== c) }))}</div>)}
       {weight.map(([c, v]) => <div key={`w:${c}`} class="prio-row">⚖ weight ×{v}: {nameOf(c)} {x("Back to ×1", () => { const { [c]: _, ...rest } = cfg.weight; void setPlannerConfig({ weight: rest }); })}</div>)}

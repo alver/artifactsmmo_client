@@ -455,11 +455,12 @@ const backMemo = new Map<string, { sec: number; gold: number; keys: Record<strin
  *  Undefined: no way back (a loss would strand it). */
 export function wayBack(world: World, name: string, monster: string): { sec: number; gold: number; keys: Record<string, number> } | undefined {
   const may = mayOf(world, name);
-  const k = `${mayKeys.get(may) ?? "?"}|${monster}|${eventTiles("monster", monster, world).map((e) => pkey({ x: e.tile.x, y: e.tile.y, layer: e.tile.layer })).join(";")}`;
+  const raid = Object.values(world.raids ?? {}).find((r) => r.monster === monster)?.code; // task 071 (E): a raid boss's tile is its raid's
+  const k = `${mayKeys.get(may) ?? "?"}|${monster}|${raid ?? ""}|${eventTiles("monster", monster, world).map((e) => pkey({ x: e.tile.x, y: e.tile.y, layer: e.tile.layer })).join(";")}`;
   let b = caching ? backMemo.get(k) : undefined;
   if (b === undefined) {
     b = null;
-    const spot = nearestSpot(WAKE, "monster", monster, world, name);
+    const spot = raid ? nearestSpot(WAKE, "raid", raid, world, name) : nearestSpot(WAKE, "monster", monster, world, name);
     const legs = spot && route(WAKE, spot.place, may);
     if (spot && legs) {
       b = { sec: spot.sec, gold: 0, keys: {} };

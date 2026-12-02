@@ -25,7 +25,9 @@ import { catalog, item as itemOf, itemName, monster as monsterOf, resource as re
 import { npcForSell } from "../plan/acquire";
 import { RESET_UTILITY_STRIP, ownedFightForecast, stripAllMap, withOff } from "../plan/jobgear";
 import { QUEUE_KINDS, queueItemText } from "../plan/queue";
-import { CRAFT_SEC, FIGHT_SEC, autoRecyclable, craftXp, gatherSec, recycleReturn } from "../plan/xp";
+import { CRAFT_SEC, FIGHT_SEC, autoRecyclable, craftXp, gatherSec, raidDamage, recycleReturn } from "../plan/xp";
+import { GOLD_FLOOR } from "../plan/events";
+import { raidEntry, raidFight, raidOut, raidSpent, raids, readRaid } from "./raids";
 import { cooldownLeft, titleCase } from "../lib/util";
 import { partyRate } from "../sim/monte";
 import { currentFighter } from "../sim/stats";
@@ -33,7 +35,7 @@ import { CRAFT_TRAIN_SKILLS, bankDetails, bankItems, characters, isOwned, pendin
 import { devlog } from "../lib/devlog";
 import { journal } from "../lib/journal";
 import { BankFullError, NoRouteError, bankQty, deposit, depositAll, isAt, isInventoryFull, missingText, moveTo, nearest, nearestBank, noSlotFor, sleep, step, walkTo } from "./loopkit";
-import { bankOff, blockFight, brakeWhy, healOnce, craftableTimes, desiredForJob, fightBlocked, fightRound, fightSetFor, foodInHand, freeQty, freeSpace, gateP, gearSwapStep, goToMaster, invCount, invQty, minWinNow, provisionPotions, recoverFirst, runStep, stackCaps, otherCargo } from "./exec";
+import { bankOff, blockFight, brakeWhy, braking, healOnce, craftableTimes, desiredForJob, fightBlocked, fightRound, fightSetFor, foodInHand, freeQty, freeSpace, gateP, gearSwapStep, goToMaster, invCount, invQty, minWinNow, provisionPotions, recoverFirst, runStep, stackCaps, otherCargo } from "./exec";
 import { categoryLevel, loadOfferings, offeringMayTake, offeringSlots, todayOfferings } from "./offerings";
 import { dropOrder, soldFrom } from "./market";
 import type { FightTally, StepCtx } from "./exec";
@@ -561,8 +563,9 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
     case "fight": {
       if (it.times > 0 && it.done >= it.times) return true; // times 0 = forever
       const m = monsterOf(it.monster);
-      const tile = m ? nearest("monster", it.monster, ch) : undefined;
-      if (!m || !tile) return skipItem(name, it, missingText("monster", it.monster, ch));
+      // task 071 (B): a raid's tile is its raid's — the static one (the toll's way in is runParty's: a fare after a loss)
+      const tile = m ? (it.party?.raid ? catalog().maps.find((t) => t.interactions?.content?.type === "raid" && t.interactions.content.code === it.party!.raid!.code) : nearest("monster", it.monster, ch)) : undefined;
+      if (!m || !tile) return skipItem(name, it, missingText(it.party?.raid ? "raid" : "monster", it.party?.raid?.code ?? it.monster, ch));
       if (it.party) return runParty(name, ch, it, m, tile, ctx); // task 039c: a boss fought by the party
       // Bank-gear self-heal: when something better landed in the bank, detour
       // and swap (memoized per bank reference — free when nothing changed).
@@ -1567,6 +1570,8 @@ const S = (name: string, item: string): FightTally => {
 const lostLine = (name: string, item: string): string => { const t = S(name, item); return `lost a fight (${t.losses} of ${t.fights}; ${brakeWhy(t)}) — back, recover, fight on`; };
 /** The gate's refusal as a why: the worn set's p against the floor. */
 const gateWhy = (ch: Character, m: Monster): string => `forecast ${Math.round(100 * gateP(ch, m))}% at the gate vs ${m.name}, below the floor ${Math.round(100 * minWinNow())}%`;
+/** Task 071 (E): a character on a restricted tile — inside a raid's tiles, which join only each other (its fare paid). */
+const restricted = (ch: Character): boolean => catalog().maps.some((t) => t.x === ch.x && t.y === ch.y && t.layer === ((ch as { layer?: string }).layer ?? "overworld") && t.access?.type === "restricted");
 /** Task 039c: a member's fight item of the party `key` (every member runs one). */
 const partyItemOf = (name: string, key: string): Extract<QueueItem, { kind: "fight" }> | undefined =>
   queues.value[name]?.items.find((x): x is Extract<QueueItem, { kind: "fight" }> => x.kind === "fight" && x.party?.key === key);
@@ -1598,6 +1603,9 @@ async function runParty(name: string, ch: Character, it: Extract<QueueItem, { ki
   };
   const gone = mates.find((n) => !partyItemOf(n, p.key));
   if (gone) return end(`${gone} is not in the party any more`, true);
+  // task 071 (B): a raid's window over — its end passed, or the read says its instance has ended: the step ends for all, no block
+  const raid = p.raid, rr = raid && raids.value[raid.code];
+  if (raid && (Date.now() >= raid.ends || (rr?.start === raid.opens && !!rr.status && rr.status !== "active"))) return end(`the raid's window is over (${rr?.status ?? "its end"})`, false);
   if (await recoverFirst(name, ch, ctx)) return false;
   if (it.gear) {
     const desired = plannedSet(name, ch, it, it.take);
@@ -1606,11 +1614,34 @@ async function runParty(name: string, ch: Character, it: Extract<QueueItem, { ki
   }
   if (ch.hp < ch.max_hp) { await healOnce(name, ch, foodInHand(ch), ctx.note); return false; }
   if (invCount(ch) >= ch.inventory_max_items) return end(`${name}'s bag is full`, false);
-  if (!isAt(ch, tile)) { ctx.note(`→ ${m.name} (the party)`); await moveTo(name, tile); return false; }
+  // task 071 (E): out of the raid's tiles with less than the fare (a loss woke it at (0, 0)): the fare from the bank, once the
+  // window's purse (config.raidGold) and the bank's gold over its floor pay it; else the step ends for all, no block
+  const fare = raid ? it.take?.gold ?? 0 : 0;
+  if (raid && fare > 0 && !isAt(ch, tile) && ch.gold < fare && !restricted(ch)) {
+    // the party's way back in at once: every member outside without its fare
+    const spent = raidSpent(raid.code, raid.opens), cap = raid.gold ?? 30_000;
+    const outside = p.members.filter((n) => { const c = characters.value[n]; return !!c && !isAt(c, tile) && !restricted(c) && c.gold < fare; }).length;
+    if (spent + fare * outside > cap) return end(`the raid's purse is spent: ${spent.toLocaleString("en-US")} of ${cap.toLocaleString("en-US")} gold in entries, ${(fare * outside).toLocaleString("en-US")} more to go back in`, false);
+    if ((bankDetails.value?.gold ?? 0) - GOLD_FLOOR < fare - ch.gold) return end(`the bank cannot pay ${name}'s entry (${fare.toLocaleString("en-US")} gold over its floor)`, false);
+    const bank = nearestBank(ch);
+    if (!bank) return end("no bank for the raid's fare", false);
+    if (!isAt(ch, bank)) { ctx.note("→ bank (the raid's fare)"); await moveTo(name, bank); return false; }
+    ctx.note("withdraw the raid's fare");
+    await step(name, () => actions.withdrawGold(name, fare - ch.gold));
+    return false;
+  }
+  if (!isAt(ch, tile)) { ctx.note(`→ ${m.name} (the ${raid ? "raid" : "party"})`); await moveTo(name, tile); return false; }
+  if (raid) raidEntry(raid.code, raid.opens, name, fare); // an entry's fare, once until it leaves the raid's tiles
   const ready = (n: string): boolean => { const c = characters.value[n]; return !!c && isAt(c, tile) && c.hp >= c.max_hp && cooldownLeft(c, Date.now()) <= 0; };
   const waitFor = p.leader !== name ? p.leader : mates.find((n) => !ready(n));
   if (waitFor) {
     ctx.note(`the party: waiting for ${waitFor}${p.leader === name ? "" : ` to fight ${m.name}`}`);
+    for (let i = 0; i < 5 && !stopFlags.has(name); i++) await sleep(1000);
+    return false;
+  }
+  // task 071 (B): before the raid's opening the party waits on the tile (the game answers 567 until then)
+  if (raid && Date.now() < raid.opens) {
+    ctx.note(`the raid: waiting for its opening at ${new Date(raid.opens).toISOString().slice(11, 16)} UTC`);
     for (let i = 0; i < 5 && !stopFlags.has(name); i++) await sleep(1000);
     return false;
   }
@@ -1621,17 +1652,50 @@ async function runParty(name: string, ch: Character, it: Extract<QueueItem, { ki
     const dry = p.members.find((n) => { const x = n === name ? it : partyItemOf(n, p.key), c = characters.value[n]; return !!x?.take && !!c && ranDry(c, x.take); });
     return end(`forecast ${Math.round(gate * 100)}% at the gate, below the floor ${Math.round(minWinNow() * 100)}%${dry ? ` — ${dry} ran dry` : ""}`, !dry);
   }
-  ctx.note(`the party fights ${m.name} (${it.done + 1}/${it.times})`);
-  const r = await actions.fight(name, mates);
+  ctx.note(`the ${raid ? "raid" : "party"} fights ${m.name} (${it.done + 1}${it.times > 0 ? `/${it.times}` : ""})`);
+  // task 071 (D): each member's utility stacks before the fight (the `party` record's, beside the echo's after)
+  const stacks = (n: string): Record<string, number> => { const c = characters.value[n]; return Object.fromEntries((["utility1", "utility2"] as const).map((g) => [slotCode(c!, g), slotQuantity(c!, g)] as const).filter(([code]) => !!code)) as Record<string, number>; };
+  const before = Object.fromEntries(p.members.map((n) => [n, stacks(n)]));
+  const avg = Math.floor(p.members.reduce((t, n) => t + (characters.value[n]?.level ?? 0), 0) / p.members.length);
+  let r: Awaited<ReturnType<typeof actions.fight>>;
+  try {
+    r = await actions.fight(name, mates);
+  } catch (e) {
+    // task 071 (B): a 567 in the first two minutes of the window is a wait (the game's clock); later the window is over
+    if (!(raid && e instanceof ApiError && e.code === 567)) throw e;
+    if (Date.now() < raid.opens + 2 * 60_000) { ctx.note("the raid: not open yet (567)"); await sleep(5000); return false; }
+    void readRaid(raid.code); // the read catches up at once: no decision takes the raid again on a stale "active"
+    return end("the raid's window is over (567)", false);
+  }
   const won = r.fight?.result === "win";
+  const mine = r.fight?.characters?.find((c) => c.character_name === name);
+  const dmg = raid && mine ? raidDamage(mine.xp, m.level, avg, (characters.value[name] as { wisdom?: number } | undefined)?.wisdom ?? 0) : undefined;
+  const after = Object.fromEntries(p.members.map((n) => [n, stacks(n)]));
+  const drunk: Record<string, Record<string, number>> = {};
+  for (const n of p.members) for (const [c, q] of Object.entries(before[n])) if (q - (after[n][c] ?? 0) > 0) (drunk[n] ??= {})[c] = q - (after[n][c] ?? 0);
   journal("party", {
-    boss: m.code, key: p.key, p: r3(p.p), turns: Math.round(p.turns), gate: r3(gate), took: r.fight?.turns, result: r.fight?.result,
-    members: (r.fight?.characters ?? []).map((c) => { const a = characters.value[c.character_name]; return { name: c.character_name, xp: c.xp, gold: c.gold, drops: c.drops, hp: c.final_hp, cd: a?.cooldown, at: a ? { x: a.x, y: a.y, layer: (a as { layer?: string }).layer ?? "overworld" } : undefined }; }),
+    boss: m.code, key: p.key, p: r3(p.p), turns: Math.round(p.turns), gate: r3(gate), took: r.fight?.turns, result: r.fight?.result, ...(raid ? { raid: raid.code, dmg } : {}),
+    members: (r.fight?.characters ?? []).map((c) => { const a = characters.value[c.character_name]; return { name: c.character_name, xp: c.xp, gold: c.gold, drops: c.drops, hp: c.final_hp, cd: a?.cooldown, at: a ? { x: a.x, y: a.y, layer: (a as { layer?: string }).layer ?? "overworld" } : undefined, before: before[c.character_name], after: after[c.character_name] }; }),
   });
+  if (raid) {
+    raidFight(raid.code, raid.opens, { won, dmg: dmg ?? 0, xp: Object.fromEntries((r.fight?.characters ?? []).map((c) => [c.character_name, c.xp])), potions: Object.values(drunk).reduce<Record<string, number>>((t, d) => { for (const [c, q] of Object.entries(d)) t[c] = (t[c] ?? 0) + q; return t; }, {}) });
+    const t = S(name, it.id);
+    t.fights++;
+    t.pSum += gate;
+    if (!won) t.losses++;
+    // task 071 (E): out of the tile after the fight (a loss wakes every member at (0, 0)): the next way in is an entry again
+    raidOut(raid.code, raid.opens, p.members.filter((n) => { const c = characters.value[n]; return !c || !isAt(c, tile); }));
+    if (!won) {
+      // a loss is an outcome: the members walk in again (a fare each); play not credibly above the floor ends it, the boss blocked
+      if (braking(t)) return end(`the brake vs ${m.name}: ${brakeWhy(t)}`, true);
+      log(name, `the raid: lost a fight vs ${m.name} (${t.losses} of ${t.fights}; ${brakeWhy(t)}) — back in, fight on`, "bad");
+      return false;
+    }
+  }
   if (!won) return end(`lost a fight vs ${m.name}`, true);
   for (const n of p.members) { const x = n === name ? it : partyItemOf(n, p.key); if (x) patchItem(n, x.id, { done: x.done + 1 }); }
   const away = p.members.find((n) => { const c = characters.value[n]; return !c || !isAt(c, tile); });
-  if (away) return end(`${away} is not on the tile after the fight`, true);
+  if (away && !raid) return end(`${away} is not on the tile after the fight`, true);
   await step(name, () => Promise.resolve()); // wait out the fight's cooldown
   return false;
 }

@@ -53,7 +53,7 @@
 - The world (`WorldInit`): characters (any Character field, `bag`, `layer`; a new one has the naked base HP 115 + 5 ×
   level, initiative 100, every skill at 1, a bag of 100 + 2 × (level − 1)), `bank`, `gold`, `events`, `achievements`,
   `pending`, `offerings`, the bank's `slots` (default 500), `nextExpansion` (4,500) and `ladder`, the tasks' `draws`
-  (default Chicken ×50).
+  (default Chicken ×50), a `raid` (its code and boss, `opensIn` minutes, its hours and pool; `world.raid`).
 - Beside it: `world.ge` and `world.geHistory` (the exchange), `world.skew` (the game's clock less the engine's),
   `world.yields` (a source's fixed yield), `world.geFail` and `world.publicFault` (refused public reads),
   `world.readFail` (a path's next account reads answer 503; kept over a restart), and the
@@ -85,11 +85,16 @@
 - `fight` with `participants`: a boss only (486), two more at most (422), each on the tile (598) and off cooldown (499);
   `simulateParty` or the leader's forced fight; each member its own drops and gold; a loss wakes all at (0, 0); every
   member in the fight's cooldown and echoed.
+- `fight` on the raid's tile: 567 before its opening, after its end or with its pool empty; the members as a party's;
+  the forced fight (its `dmg`) or `simulateParty` (won: a member stands at turn 100); the pool less the damage; each
+  member's XP the boss's formula on the damage at the average level; each drinks its worn potions; a loss wakes all at
+  (0, 0). At the instance's end one pending row: a coin a 5,000 of the account's damage (25 at most), a small bag of gold
+  a 25,000 (3 at most).
 - Reads: `/my/characters`, `/my/bank`, `/my/bank/items`, `/events/active` (live events only), `/my/pending_items`, the
   account and its achievements, `/my/{name}/offerings` (the day's skills are the list's categories but combat).
 - Public reads: the exchange's orders from `world.ge`, an order by its id, a code's trades from `world.geHistory` (404
   when none); the leaders' read asked without a token, byte for byte from report 024's snapshot under
-  `docs/strategy/024/snapshot/`.
+  `docs/strategy/024/snapshot/`; `/raids/{code}` without a token from `world.raid` (counted in `world.raidReads`).
 - Not modelled: XP and levels (a level is what the scenario set), task trades and exchange, give; the achievements are
   what the scenario wrote and nothing the fake does moves them; the altar has no favor effects, XP reward or rotation.
 
@@ -305,3 +310,9 @@
 - `party-step` — three members reach the lich through its keyed transition (a key each) and wait; the leader fights with
   `participants` twice; every echo folded; a `party` record a fight; no other interrupt meanwhile.
 - `party-loss` — a lost party fight ends the step for all, every member at (0, 0).
+- `raid-window` — the raid's step: each member pays the 5,000 toll and stands on (−4, 10); no fight before the opening;
+  a win, a loss (every member fetches its fare and walks in again), wins until the pool is empty, then the window's end
+  ends it for all, no block; each `party` record with its damage from the XP and the potion stacks before and after; the
+  rewards read after the end, claimed once the party is over (8 coins, a bag of gold opened); the window's `raid` record.
+- `raid-purse` — the window's purse (20,000) cannot pay the way back in after a loss: the step ends for all, the why,
+  no fare fetched, no block.

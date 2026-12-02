@@ -30,6 +30,7 @@ import { outlook } from "./outlook";
 import { last24 } from "./last24";
 import { eventPlans } from "./eventorders";
 import { marketState } from "./market";
+import { raids } from "./raids";
 import { stageView } from "./stage";
 import { simDeviations } from "../sim/validate";
 import { loadCatalog } from "../catalog";
@@ -57,6 +58,7 @@ export const SYNCED: Record<string, Signal<unknown>> = {
   last24,
   service,
   eventPlans,
+  raids,
   simDeviations,
   marketState,
   stageView,

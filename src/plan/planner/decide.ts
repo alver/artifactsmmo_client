@@ -928,10 +928,14 @@ export function rank(name: string, world: World, free = false): Ranking {
       const t: Target = targets.find((x) => x.key === pc.target) ?? { key: pc.target, points: 0, work: { kind: "kill", monster: pc.boss }, left: pc.kills, gates: [], filler: false };
       const rates = pc.members.map((m) => `${m.name} ${Math.round(m.rate * 3600)} (${m.name === thirdOf(world) ? "the third" : `its pick ${Math.round(m.own * 3600)}`})`).join(", ");
       const verdict = `wins ${Math.round(pc.plan.p * 100)}% of fights, ${Math.round(pc.plan.turns)} turns, ${Math.round(pc.cycle)} s a win`;
+      // task 071 (B, C): a raid's why — its window, p, the damage and the XP a fight, the fights an hour, each member's take
+      const rd = pc.raid, hm = (t: number): string => new Date(t).toISOString().slice(11, 16) + "Z";
+      const raidWhy = rd && `the raid: ${rd.code.replace(/_/g, " ")} (${monsterName(pc.boss)}) with ${others.join(" and ")} (${pc.members[0].name} leads; wins ${Math.round(pc.plan.p * 100)}% of fights, ${Math.round(pc.plan.dmg).toLocaleString("en-US")} damage a won fight, ${(3600 / pc.cycle).toFixed(1)} fights an hour), ${rd.open ? `open until ${hm(rd.ends)}${rd.left != null ? `, ${rd.left.toLocaleString("en-US")} of ${(rd.total ?? 0).toLocaleString("en-US")} left` : ""}` : `opens ${hm(rd.opens)}: on its tile ahead`}, ${pc.kills} fights now (${fmt(hours)} h); XP a fight at the party's level ${pc.avg}: ${pc.members.map((m) => `${m.name} ${Math.round(m.xp)}`).join(", ")}`;
       const s = stepOf(t, { work: { kind: "kill", monster: pc.boss }, units: pc.kills, hours, place: me.place, withdraw: me.withdraw, toll: me.toll }, "objective", t.points > 0 ? pts(t.achievement ?? "", t.points) / Math.max(hours, 1e-6) : 0,
-        `${pc.first ? "the party's first kill" : "the party, the boss every member's pick"}: ${monsterName(pc.boss)} with ${others.join(" and ")} (${pc.members[0].name} leads; ${verdict}), ${pc.kills} now (${fmt(hours)} h); XP an hour at the party's level ${pc.avg}: ${rates}`,
-        { wear: me.wear }, parts(`${monsterName(pc.boss)} ×${pc.kills}`, pc.members.map((m) => m.name).join(", "), [pc.first ? "the first kill a listed achievement asks" : "the boss is every member's XP pick", verdict, `XP an hour: ${rates}`]));
-      return { ...s, party: { key: s.key, boss: pc.boss, leader: pc.members[0].name, avg: pc.avg, p: pc.plan.p, turns: pc.plan.turns, members: pc.members.map((m) => ({ name: m.name, wear: m.wear, withdraw: m.withdraw, ...(m.toll ? { toll: m.toll } : {}) })) } };
+        raidWhy ?? `${pc.first ? "the party's first kill" : "the party, the boss every member's pick"}: ${monsterName(pc.boss)} with ${others.join(" and ")} (${pc.members[0].name} leads; ${verdict}), ${pc.kills} now (${fmt(hours)} h); XP an hour at the party's level ${pc.avg}: ${rates}`,
+        { wear: me.wear }, parts(`${monsterName(pc.boss)} ×${pc.kills}`, pc.members.map((m) => m.name).join(", "), rd ? [`the raid ${rd.code} ${rd.open ? "is open" : "opens"}`, `wins ${Math.round(pc.plan.p * 100)}% of fights, ${Math.round(pc.plan.dmg)} damage a won fight`] : [pc.first ? "the first kill a listed achievement asks" : "the boss is every member's XP pick", verdict, `XP an hour: ${rates}`]));
+      // task 071: its take is its share as the party wrote it — the toll in it once (stepOf adds the toll to a withdraw again)
+      return { ...s, withdraw: me.withdraw, party: { key: s.key, boss: pc.boss, leader: pc.members[0].name, avg: pc.avg, p: pc.plan.p, turns: pc.plan.turns, members: pc.members.map((m) => ({ name: m.name, wear: m.wear, withdraw: m.withdraw, ...(m.toll ? { toll: m.toll } : {}) })), ...(rd ? { raid: { code: rd.code, opens: rd.opens, ends: rd.ends, gold: world.config.raidGold ?? 30_000 } } : {}) } };
     })();
     const forge = pick(all.filter((c) => c.step.work.kind !== "kill" && c.target.key !== "src:tasks_coin")); // 027d: a coins visit is fight work
     // task 027g (A): a road need's kill whose monster is the pick comes along with it (the pick's step); another goes to a
@@ -947,7 +951,8 @@ export function rank(name: string, world: World, free = false): Ranking {
     const c = first ?? wallC ?? forge ?? kill;
     // task 039b (A.2): its gear craft's training, a batch the bank covers — after forging and a need's kill, before the pick
     const batch = c || buy ? undefined : pick(trainCands().filter((t) => t.covered && t.step.work.kind === "train"));
-    const party = !!ps && !first && !buy && (pc!.first || (!c && !batch)); // task 039c: the first kill, else in the pick's place
+    // task 039c: the first kill, else in the pick's place; task 071 (B): a raid's window ahead of everything
+    const party = !!ps && (!!pc!.raid || (!first && !buy && (pc!.first || (!c && !batch))));
     if (!c && !x && !buy && !batch && !party) {
       const r = rank(name, world, true);
       return { ...r, step: { ...r.step, why: `fighter, ${capped ? "at the level cap" : "no fight admitted"}: ${r.step.why}`, ...(r.step.reason ? { reason: { ...r.step.reason, role: "fighter", rule: "free" } } : {}) } };
@@ -957,7 +962,7 @@ export function rank(name: string, world: World, free = false): Ranking {
       : c ? { ...c.step, why: `fighter, ${c === wallC ? `at its wall (${atWall!.level})` : c === forge ? "forging" : trainKill ? "a training's kill" : "a need's kill"}: ${c.step.as}: ${c.step.why}` }
       : batch ? { ...batch.step, work: { ...batch.step.work, bank: true } as Work, why: `fighter, a batch from the bank: ${batch.step.as}: ${batch.step.why}` } : { ...x!, why: `fighter: ${x!.why}` };
     rule = party ? "party" : c && c === first ? "first" : buy ? "market" : c ? (c === wallC ? "wall" : c === forge ? "forging" : trainKill ? "train-kill" : "need-kill") : batch ? "train" : "xp-pick";
-    if (pc?.waits) waits = `the party (${monsterName(pc.boss)}: ${pc.members.map((m) => m.name).join(", ")}) waits: ${pc.waits}`; // task 070
+    if (pc?.waits) waits = `the ${pc.raid ? "raid" : "party"} (${monsterName(pc.boss)}: ${pc.members.map((m) => m.name).join(", ")}) waits: ${pc.waits}`; // task 070
   } else { step = today(); rule = todayRule(); }
   const because: string[] = [], limits: string[] = []; // task 028: the clauses added below, beside the why's
   if (waits) { step = { ...step, why: `${step.why}; ${waits}` }; limits.push(waits); }

@@ -532,7 +532,7 @@ export function gearNeeds(world: World, name = ""): { needs: Need[]; rejected: R
   if (stageOf(world)?.achievements) {
     const listed = stageOf(world)?.pieces;
     const bosses = new Map<string, Target[]>();
-    for (const t of targetsOf(world)) if (t.work.kind === "kill" && t.achievement && !t.filler && t.gates.some((g) => g.kind === "group") && t.left - inFlight(t.key) > 0) bosses.set(t.work.monster, [...(bosses.get(t.work.monster) ?? []), t]);
+    for (const t of targetsOf(world)) if (t.work.kind === "kill" && t.achievement && !t.filler && t.gates.some((g) => g.kind === "group") && !t.gates.some((g) => g.kind === "raid") && t.left - inFlight(t.key) > 0) bosses.set(t.work.monster, [...(bosses.get(t.work.monster) ?? []), t]);
     for (const [boss, ts] of bosses) {
       const able = world.characters.filter((c) => isOn(c.name, world) && fights(c.name, world) && ts.every((t) => t.gates.every((g) => g.kind === "group" || met(g, c, world))));
       const plan = smallestParty(world, boss, able);

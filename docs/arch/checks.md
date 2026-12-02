@@ -183,20 +183,8 @@
 - `check-outlook-child` — the one check that starts the real child (`src/server/outlook-run.ts`): on `check-road`'s
   world, six hours, it prints `waiting`, `next`, `done`, exits 0, the lines this process gives; killed halfway it is
   gone, no file left; stdin closed early: exit 2, no line.
-- `check-party` — the party's fight, verdict and solver on made-up fighters and bosses: a party of one is `simulate()`
-  to the unit (expected and rolled); every actor's action is one turn; the boss strikes the highest threat (equal threat
-  the lowest HP; rolled, a tenth on the lowest HP); a fallen member is passed over; a pair wins where one loses;
-  `party.ts partyPlan` on `world-2026-11-28-0946.json` admits First and Fifth where First alone is not, no piece in both
-  sets; `party.ts lowestThird` gives Second's lowest level for the trio.
-- `check-party-kit` — the kit (`world-2026-11-28-1404.json`): the aura heals the others, not its caster; a splash potion
-  heals the member that lost the most, under half its HP, one a proc; shell against a boss only; the kit admits the lich
-  trio its pool does not, with the aura rune (a healing rune there loses); `POTIONS` off: no kit potion alone.
-- `check-party-step` — the party's step (`world-2026-11-28-1404.json`, `ROLES_039B`, Second at 30, the lich trio's
-  pieces listed): the first kill (rule `party`) with each member's share, set and key, the same from another member;
-  after it only while every member's pick; none at 45 or blocked; the forward model pulls the members.
-- `check-party-third` — `world-2026-12-02-0900.json`, Fourth the stage's third: the trio, Fourth a worker pulled on the
-  road; no third, no party; 2 keys: it waits; aura runes bought one by one, then worn; gold short: it waits, the
-  exchange's purchase wanted; `party` parsed.
+- The party's and the raid's checks (`check-party`, `check-party-kit`, `check-party-step`, `check-party-third`,
+  `check-raid`): `docs/arch/checks-party.md`.
 - `check-queue-kinds` — a stored queue with `claim`, `expand`, `ge-buy` and `deposit-all` items keeps every one when
   `queue.ts` loads it from storage.
 - `check-recycle` — `xp.ts autoRecyclable` on the catalog: copper ring, iron sword, steel ring, hard leather armor yes;

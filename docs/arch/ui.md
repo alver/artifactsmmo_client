@@ -35,7 +35,8 @@
   achievements were read, with ↻ (`refreshAchievements`, at most once a minute).
 - Season, then: the fighters' and the gear crafts' (the crafter's) levels now → at the road's end; the bank's slots
   used, gold, the next expansion's price and why it is not bought (over the cap, under the gold floor, something left to
-  tidy: the synced `bankBuy`, `docs/arch/planner/bank.md`); the market's day (`docs/arch/planner/money.md`); the service's run id,
+  tidy: the synced `bankBuy`, `docs/arch/planner/bank.md`); the market's day (`docs/arch/planner/money.md`); each raid read
+  (the synced `raids`, `docs/arch/sync.md`): its next opening, or while one is open its end and the pool left; the service's run id,
   commit and start; the live events with the planner's verdict (`eventPlans`, `docs/arch/sync.md`).
 - **Stage** (`stageView`, `docs/arch/planner/stage.md`): the stage in force — the fighters against its end, its
   crafts and gathering skills (holder, level against the number), its pieces (worn, in the bank, asked and what each
@@ -68,7 +69,8 @@
   with the whole new list.
 - Then **Priorities**: the floor ("fights admitted at a win rate of at least", 50–99%, `config.risk.minWin`), the
   market's purse (`config.market`: the gold a day, the most a purchase), "a bank expansion may cost at most"
-  (`config.expansionCap`, one `setPlannerConfig`), then what the patch holds, each with ✕.
+  (`config.expansionCap`, one `setPlannerConfig`), "a raid window's entries take at most" (`config.raidGold`), then what
+  the patch holds, each with ✕.
 - Folded, **📊 The fleet's skills**: a characters × skills grid of levels with their XP bars.
 - A failing outlook, an empty 24 hours or a road not played yet says what it waits for.
 

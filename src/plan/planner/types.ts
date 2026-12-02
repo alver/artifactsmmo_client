@@ -12,7 +12,8 @@ export type Gate =
   | { kind: "achievement"; code: string }              // a tile opened by another achievement
   | { kind: "event"; code: string }                    // the work exists only while this event is live
   | { kind: "layer"; type: string; code: string }      // no free route to any static tile carrying it
-  | { kind: "group" };                                 // a boss: three characters (stage 4)
+  | { kind: "group" }                                  // a boss: three characters (stage 4)
+  | { kind: "raid"; monster: string };                 // task 071: a raid boss — its instance active (World.raids), a party's alone
 
 export type Work =
   | { kind: "kill"; monster: string; drop?: string }   // units are kills, or items of `drop` (a combat_drop objective)
@@ -94,6 +95,8 @@ export interface PartyStep {
   p: number;
   turns: number;
   members: { name: string; wear: Record<string, string>; withdraw: Record<string, number>; toll?: Toll }[];
+  /** Task 071 (B): a raid's step — its code, the instance's opening and end (ms); no kill count: it lasts to the window's end. */
+  raid?: { code: string; opens: number; ends: number; gold?: number };
 }
 
 /** Task 028: the rule of a role's order that took a step (decide.ts ORDER): a fighter's first · forging · a need's kill ·
@@ -151,6 +154,7 @@ export interface PlannerConfig {
   potions?: boolean;                      // task 031: overrides config.ts POTIONS (the roads and the checks only)
   kitchen?: boolean;                      // task 031: overrides config.ts KITCHEN (the roads and the checks only; the roles are DEFAULTS.roles')
   market?: { day: number; piece: number }; // task 032: the market's purse — the gold a UTC day (0: nothing is bought), the most a purchase costs
+  raidGold?: number;                      // task 071 (E): the most gold one raid window's entries may take (the bank's floor kept)
   letGo?: string[];                       // task 062: codes Alex lets go by hand (the Bank tab): recycled or sold whatever the tidy says
 }
 
@@ -215,7 +219,13 @@ export interface World {  // everything decide() reads — a snapshot, so it run
    *  next reset (Step.off) —, or the bank's — out of the workers' and the other fighters' pools (decide.ts's pool hook). The
    *  runtime's World only (state/planner.ts); the forward model has none. */
   hand?: Hand[];
+  /** Task 071 (A): the raids read (state/raids.ts), by code — the runtime's World only; the forward model has none, so the
+   *  outlook plays no raid. */
+  raids?: Record<string, Raid>;
 }
+/** Task 071 (A): a raid as the service last read it (GET /raids/<code>): its boss, the next opening, the window's length, the
+ *  instance (open or the last one: its status, start, end, the pool left of its total) and the gold this window's entries took. */
+export interface Raid { code: string; monster: string; next: number; hours: number; status?: string; start?: number; end?: number; left?: number; total?: number; spent?: number }
 
 /** Task 065 (B): a copy of `code` that is fighter `to`'s: worn by worker `from`, else the bank's. */
 export interface Hand { code: string; to: string; from?: string }
@@ -229,7 +239,7 @@ export interface Stage {
   gathering?: Record<string, number>;  // a gathering skill's level this stage aims at — narrows no lane; alchemy, fishing and a worker's drop hunt read it (stage.ts)
   pieces?: string[];                   // the only wearables the fighters' gear work may ask for (made or bought)
   achievements?: string[];             // the only achievements chased as objectives
-  party?: { third: string };           // task 070: a worker that joins the fighters' party while this stage is in force (stage.ts thirdOf)
+  party?: { third?: string; raids?: string[] }; // task 070: a worker that joins the fighters' party (stage.ts thirdOf); task 071: the raids the party attends
 }
 
 /** Task 032: a sell order of the last read. */

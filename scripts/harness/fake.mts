@@ -17,6 +17,9 @@
 // report 024's snapshot (`world.publicReads`, `world.publicFault`).
 // Task 027d: the tasks master's new, complete and cancel (a won fight of the held monsters task counts for it).
 // Task 039c: a group fight (`participants`, groupFight).
+// Task 071: a raid (WorldInit.raid) — GET /raids/{code} (public), its tile's fight with participants (raidFight): 567 outside the
+// window or with the pool empty, the pool shared, a fight won by a member standing at turn 100, the XP on the party's damage; at
+// the instance's end a pending row of coins and bags by the damage.
 // Not modelled: XP and levels (a level is what the scenario set), achievement
 // conditions of transitions (always unmet), task trade and exchange, give actions, `use` of anything but food.
 // Achievements are what the scenario wrote (`world.achievements`;
@@ -28,7 +31,7 @@ import { readFileSync } from "node:fs";
 import { API_BASE } from "../../src/api/client";
 import { catalog, item, monster, npc, resource, task, tileAt } from "../../src/catalog";
 import { canEquip } from "../../src/plan/bis";
-import { fightSec, gatherSec, recycleReturn } from "../../src/plan/xp";
+import { fightSec, fightXp, gatherSec, recycleReturn } from "../../src/plan/xp";
 import { simulate, simulateParty } from "../../src/sim/combat";
 import { restSeconds } from "../../src/sim/cost";
 import { currentFighter } from "../../src/sim/stats";
@@ -57,7 +60,11 @@ export interface WorldInit {
   ladder?: number[];
   /** Task 027d: the monsters tasks `task/new` hands out, in order (default: Chicken ×50). */
   draws?: { code: string; total: number }[];
+  /** Task 071: a raid — its code and boss, its opening `opensIn` minutes after the start, its hours, its pool (left of total). */
+  raid?: { code: string; monster: string; opensIn: number; hours?: number; total?: number; left?: number };
 }
+/** Task 071: the raid's instance as the fake runs it (absolute ms); `dealt` the account's damage, `ended` its real end. */
+export interface FakeRaid { code: string; monster: string; opens: number; ends: number; total: number; left: number; dealt: number; ended?: number; rewarded?: boolean }
 /** One action call as the game saw it. `code` 200 = ok; "network" = an injected transport failure. */
 export interface Call {
   t: number; // virtual ms since the scenario started
@@ -82,6 +89,8 @@ export interface ForcedFight {
   drops?: ItemStack[];
   /** Task 014: the worn utility potions the fight drinks (a simulated fight drinks what simulate() says it uses). */
   used?: Record<string, number>;
+  /** Task 071: a raid fight's damage to the pool (the members' XP follow from it). */
+  dmg?: number;
 }
 
 type Char = Character & { layer: string; map_id: number };
@@ -121,6 +130,9 @@ export const world = {
   /** Task 057: an account read's path → how many of its next reads answer 503 (kept over a restart: a boot's read can fail). */
   readFail: {} as Record<string, number>,
   ended: false,
+  /** Task 071: the raid (WorldInit.raid), its reads (GET /raids/{code}). */
+  raid: null as FakeRaid | null,
+  raidReads: 0,
   /** What each gather of a resource / kill of a monster yields; unset = the catalog default (see yieldOf). */
   yields: new Map<string, ItemStack[]>(),
   /** "The next n calls matching (who, action) answer with `code`" — consumed in the order added. */
@@ -220,17 +232,19 @@ export function seedWorld(init: WorldInit): void {
   world.nextCost = init.nextExpansion ?? 4500;
   world.ladder = [...(init.ladder ?? [])];
   world.draws = [...(init.draws ?? [])];
+  const r = init.raid;
+  if (r) { const opens = Date.now() + r.opensIn * 60_000; world.raid = { code: r.code, monster: r.monster, opens, ends: opens + (r.hours ?? 12) * 3_600_000, total: r.total ?? 1_200_000, left: r.left ?? r.total ?? 1_200_000, dealt: 0 }; }
 }
 
 /** The world as JSON, for a second boot of the engine in a new process (index.mts restart()). Pending faults and
  *  forced fights stay behind. */
 export const saveWorld = (): unknown => ({
   chars: [...world.chars], bank: [...world.bank], gold: world.gold, events: world.events, achievements: world.achievements,
-  pending: world.pending, offerings: world.offerings, altar: [...world.altar], trace: world.trace, counts: [...counts],
+  pending: world.pending, offerings: world.offerings, altar: [...world.altar], trace: world.trace, counts: [...counts], raid: world.raid,
   slots: world.slots, expansions: world.expansions, nextCost: world.nextCost, ladder: world.ladder, draws: world.draws, readFail: world.readFail,
 });
 export function loadWorld(s: ReturnType<typeof JSON.parse>): void {
-  Object.assign(world, { chars: new Map(s.chars), bank: new Map(s.bank), gold: s.gold, events: s.events, achievements: s.achievements, pending: s.pending, offerings: s.offerings, altar: new Map(s.altar), trace: s.trace, slots: s.slots, expansions: s.expansions, nextCost: s.nextCost, ladder: s.ladder, draws: s.draws ?? [], readFail: s.readFail ?? {} });
+  Object.assign(world, { chars: new Map(s.chars), bank: new Map(s.bank), gold: s.gold, events: s.events, achievements: s.achievements, pending: s.pending, offerings: s.offerings, altar: new Map(s.altar), trace: s.trace, slots: s.slots, expansions: s.expansions, nextCost: s.nextCost, ladder: s.ladder, draws: s.draws ?? [], readFail: s.readFail ?? {}, raid: s.raid ?? null });
   for (const [k, v] of s.counts as [string, number][]) counts.set(k, v);
 }
 
@@ -645,6 +659,7 @@ const ACTIONS: Record<string, (d: Draft, body: never) => Done> = {
   },
 
   fight(d, body: { participants?: string[] } | undefined) {
+    if (tileOf(d.ch.x, d.ch.y, d.ch.layer)?.interactions.content?.type === "raid") return raidFight(d, body?.participants ?? []); // task 071
     const m = monster(standingOn(d.ch, "monster", "Monster").code)!;
     if (body?.participants?.length) return groupFight(d, m, body.participants);
     if (carried(d.ch) >= d.ch.inventory_max_items) throw new GameError(497, FULL); // a fight needs free space [3.1]
@@ -736,6 +751,79 @@ function groupFight(d: Draft, m: Monster, names: string[]): Done {
   return { seconds: fightSec(turns), reason: "fight", note: win ? "win" : "loss", data: { fight: { result: win ? "win" : "loss", turns, opponent: m.code, logs: [], characters: results } }, others: mates };
 }
 
+/** Task 071: the raid's instance now — ended at its end or when its pool is empty; once ended, the account's rewards (a coin a
+ *  5,000 of its damage, 25 at most; a small bag of gold a 25,000, 3 at most) are one pending row. */
+function raidNow(): FakeRaid | null {
+  const r = world.raid, now = Date.now();
+  if (r && r.ended == null && (now >= r.ends || r.left <= 0)) r.ended = Math.min(now, r.ends);
+  if (r && r.ended != null && !r.rewarded) {
+    r.rewarded = true;
+    const coins = Math.min(25, Math.floor(r.dealt / 5000)), bags = Math.min(3, Math.floor(r.dealt / 25000));
+    if (coins || bags) world.pending.push({ id: `raid-${r.code}`, account: "harness", source: "raid", source_id: r.code, description: `${r.code} rewards`, gold: 0, items: [...(coins ? [{ code: "enchanted_coin", quantity: coins }] : []), ...(bags ? [{ code: "small_bag_of_gold", quantity: bags }] : [])], created_at: new Date(r.ended).toISOString(), claimed_at: null });
+  }
+  return r;
+}
+/** Task 071: GET /raids/{code} — the instance active between its opening and its end (or the pool's), then finished; the next
+ *  opening two days after (guess: the schedule's next weekday). */
+function raidRead(code: string): unknown {
+  world.raidReads++;
+  const r = raidNow();
+  if (!r || r.code !== code) return { error: { code: 404, message: "Raid not found." } };
+  const now = Date.now(), active = now >= r.opens && r.ended == null, started = now >= r.opens;
+  const inst = started ? { starts_at: new Date(r.opens).toISOString(), ends_at: new Date(r.ends).toISOString(), status: active ? "active" : r.left <= 0 ? "finished_success" : "finished_failure", total_hp: r.total, remaining_hp: Math.max(0, r.left), participant_count: 1, ended_at: r.ended != null ? new Date(r.ended).toISOString() : null, result: active ? null : r.left <= 0 ? "success" : "failure", rewards_distributed_at: r.ended != null ? new Date(r.ended).toISOString() : null } : null;
+  return { data: { code: r.code, name: r.code, monster: r.monster, schedule: { weekdays: [], start_hour_utc: 21, start_minute_utc: 0, duration_hours: (r.ends - r.opens) / 3_600_000 }, rewards: {}, status: inst?.status ?? "scheduled", next_start_at: new Date(started ? r.opens + 2 * 864e5 : r.opens).toISOString(), participant_count: 0, active_instance: active ? inst : null, latest_instance: inst } };
+}
+/** Task 071: POST fight on the raid's tile — 567 outside the window or with the pool empty; the members on the tile and off
+ *  cooldown (as a group fight); the outcome the leader's forced fight (its `dmg`; won: a member stands at turn 100), else
+ *  simulateParty rolled; the pool loses the damage; each member's XP is the boss's formula on it at the average level (no
+ *  wisdom); each drinks its worn potions (the forced `used`, else the simulator's); lost, all wake at (0, 0) with 1 HP. */
+function raidFight(d: Draft, names: string[]): Done {
+  const r = raidNow();
+  if (!r || Date.now() < r.opens || r.ended != null) throw new GameError(567, "This raid phase is not currently active.");
+  const m = monster(r.monster)!;
+  if (names.length > 2) throw new GameError(422, "Request could not be processed due to an invalid payload.");
+  const mates = names.map((n) => {
+    const c = world.chars.get(n);
+    if (!c) throw new GameError(498, "Character not found.");
+    if (c.x !== d.ch.x || c.y !== d.ch.y || (c.layer ?? "overworld") !== (d.ch.layer ?? "overworld")) throw new GameError(598, "Monster not found on this map.");
+    const left = (Date.parse(c.cooldown_expiration ?? "") - (Date.now() + world.skew)) / 1000;
+    if (left > 0) throw new GameError(499, `The character is in cooldown: ${left.toFixed(2)} seconds left.`);
+    return structuredClone(c);
+  });
+  const all = [d.ch, ...mates], f = forced.get(d.ch.name)?.shift();
+  let win: boolean, turns: number, hp: number[], dmg: number, used: Record<string, number>[];
+  if (f) {
+    win = f.result === "win";
+    turns = f.turns ?? 100;
+    hp = all.map((c) => Math.max(1, c.hp - (f.hpLost ?? 0)));
+    dmg = f.dmg ?? 0;
+    used = all.map(() => f.used ?? {});
+  } else {
+    const x = simulateParty(all.map((c) => { const fi = currentFighter(c); return { fighter: { ...fi, stats: { ...fi.stats, hp: c.hp } }, threat: (c as { threat?: number }).threat ?? 0 }; }), m, { rng });
+    win = x.win;
+    turns = x.turns;
+    hp = x.hp.map((h) => Math.max(1, h));
+    dmg = x.dmg;
+    used = x.used;
+  }
+  r.left -= dmg;
+  r.dealt += dmg;
+  const avg = Math.floor(all.reduce((t, c) => t + c.level, 0) / all.length);
+  const results = all.map((c, i) => {
+    for (const g of ["utility1", "utility2"] as const) {
+      const code = str(c)[`${g}_slot`], n = Math.min(Math.round(used[i][code] ?? 0), num(c)[`${g}_slot_quantity`]);
+      if (!code || n <= 0) continue;
+      num(c)[`${g}_slot_quantity`] -= n;
+      if (num(c)[`${g}_slot_quantity`] === 0) { str(c)[`${g}_slot`] = ""; wear(c, item(code)!, -1); }
+    }
+    const xp = win ? fightXp(m.level, dmg, m.type, avg) : 0;
+    if (win) c.hp = hp[i];
+    else Object.assign(c, { hp: 1, x: 0, y: 0, layer: "overworld", map_id: tileAt(0, 0)?.map_id ?? 0 });
+    return { character_name: c.name, xp, gold: 0, drops: [], final_hp: win ? hp[i] : 0 };
+  });
+  return { seconds: fightSec(turns), reason: "fight", note: win ? "win" : "loss", data: { fight: { result: win ? "win" : "loss", turns, opponent: m.code, logs: [], characters: results } }, others: mates };
+}
+
 /** POST claim_item/{id}: a pending reward's items into the bag, its gold into the pocket (guess: the pocket, as a
  *  fight's gold; 404 for an id that is not pending; 497 when it does not fit; 3 s). */
 function claim(d: Draft, id: string): Done {
@@ -789,7 +877,7 @@ function read(url: URL): unknown {
   if (p === "/my/bank/items") return page(bankList(world.bank));
   if (p === "/events/active") return page(world.events.filter(liveEvent));
   // The scenario's achievements, pending rewards and offerings (empty unless it gave some).
-  if (p === "/my/pending_items") return page(world.pending);
+  if (p === "/my/pending_items") return (raidNow(), page(world.pending)); // task 071: a raid's rewards once it has ended
   if (/^\/accounts\/[^/]+\/achievements$/.test(p)) return page(world.achievements);
   if (/^\/accounts\/[^/]+$/.test(p)) return { data: { username: "harness", member: false, status: "standard", badges: [], skins: [], achievements_points: 0, banned: false } };
   const off = /^\/my\/([^/]+)\/offerings$/.exec(p);
@@ -816,6 +904,7 @@ const reply = (payload: unknown, status = 200): Response =>
     ok: status < 400,
     headers: { get: (k: string) => (k.toLowerCase() === "retry-after" ? "1" : null) },
     json: async () => JSON.parse(JSON.stringify(payload)), // a copy: the engine never shares objects with the world
+    arrayBuffer: async () => new TextEncoder().encode(JSON.stringify(payload)).buffer, // task 071: a public read takes the bytes
   }) as unknown as Response;
 const refuse = (code: number, message: string): Response => reply({ error: { code, message } }, code);
 
@@ -872,6 +961,9 @@ export async function fakeFetch(input: unknown, init: { method?: string; body?: 
   // Task 025: a public path asked without a token is the leaders' read; with one it is the account's (read(): its own
   // achievements, and anything else of the three ends the scenario)
   if (method === "GET" && PUBLIC.test(url.pathname) && !new Headers(init.headers).has("authorization")) return publicRead(url);
+  // Task 071: the raid's read — public, no token, counted in raidReads (not `reads`)
+  const raidPath = /^\/raids\/([^/]+)$/.exec(url.pathname);
+  if (method === "GET" && raidPath && !new Headers(init.headers).has("authorization")) { const b = raidRead(raidPath[1]) as { error?: { code: number } }; return b.error ? refuse(b.error.code, "Raid not found.") : reply(b); }
   if (method === "GET" && (world.readFail[url.pathname] ?? 0) > 0) return world.readFail[url.pathname]--, refuse(503, "injected fault 503");
   if (method === "GET") return reply(read(url));
   const m = method === "POST" ? /^\/my\/([^/]+)\/action\/(.+)$/.exec(url.pathname) : null;

@@ -272,10 +272,24 @@ from play: whether each member rolls the drops, what a member that falls in a wo
 - `boss`, `key` (the party's: every member's fight item carries it), `p` and `turns` (the plan's forecast: `party.ts partyPlan`),
   `gate` (the leader's gate before the fight: the party's rolled win rate on the sets as worn), `took` (the echo's turns),
   `result`; `members`, each its `name`, `xp`, `gold`, `drops`, `hp` (the echo's `final_hp`), `cd` (its cooldown, seconds, from
-  its echoed character) and `at` (where it stands after: x, y, layer). A loss is also each member's item ending (no `loss`
-  record: the party ends at once, its boss blocked for each member).
+  its echoed character) and `at` (where it stands after: x, y, layer), `before` and `after` (task 071: its utility potions'
+  stacks before the fight and after it, code → units). A loss is also each member's item ending (no `loss` record: the
+  party ends at once, its boss blocked for each member).
+- Task 071, a raid's fight: `raid` (its code) and `dmg` (the party's damage, from the leader's XP: `xp.ts raidDamage`; 0 for
+  a loss, which gives no XP); a loss does not end the party (every member walks in again).
 ```json
 {"t":"2026-01-15T12:01:08.500Z","run":"wimv","k":"party","boss":"lich","key":"party:lich@Ann#1","p":0.99,"turns":67,"gate":1,"took":67,"result":"win","members":[{"name":"Ann","xp":0,"gold":0,"drops":[{"code":"life_crystal_shard","quantity":1}],"hp":3700,"cd":134,"at":{"x":9,"y":8,"layer":"underground"}}]}
+```
+
+### `raid`: a raid read or a raid window of ours (task 071; `src/state/raids.ts`)
+- `what` `status`: a process's first read of a raid and each change of its status — `code`, `status` (the instance's:
+  `active`, `finished_success`, …; `null`: none), `start`, `end` (the real end once ended, else the scheduled), `left`,
+  `total`, `next` (the next opening).
+- `what` `window`: after an instance of ours ended and its rewards were read — `code`, `start`, `fights`, `won`, `lost`,
+  `dmg` (the won fights' damage), `xp` (each member's), `potions` (the units drunk), `tolls` (the entries' gold), `coins`
+  and `bags` (the enchanted coins and small bags of gold in the pending rows; the claim interrupt takes them).
+```json
+{"t":"2026-01-15T12:55:00.000Z","run":"rbtm","k":"raid","what":"window","code":"enchanted_fairy","start":"2026-01-15T12:20:00.000Z","fights":5,"won":4,"lost":1,"dmg":40000,"xp":{"Ann":3360,"Ben":3360,"Cy":3360},"potions":{"greater_health_potion":15},"tolls":30000,"coins":8,"bags":1}
 ```
 
 ### `rune`: the planner buys a healing rune (task 025; `src/state/planner.ts runeCheck`) or a party's rune (task 070; `partyRuneCheck`)
@@ -376,6 +390,7 @@ Written by `planner.ts statusNow`:
 - `market` (task 032): `day` (UTC), `spent` (the gold the day's purchases took), `budget` (`config.market`: `day`, `piece`),
   `buys` (the day's purchases: `t`, `who`, `code`, `units`, `price`, `ref`, `order`), `wanted` (`code`, `ask`, `units`, `gold`,
   `saves`, `for`, `why`);
+- `raids` (task 071): each raid read — `code`, `next`, `status`, `start`, `end`, `left`, `total`, `spent` (this window's entries);
 - `stage` (task 036): the Stage card's object (`state/stage.ts StageView`, `docs/arch/planner/stage.md`) — its `pieces` (`code`,
   `worn`, `bank`, `asked`, `waits`, task 065: `hand`, the handover's words) and (task 065) `asks`, the tools and bags the road
   asks (`code`, `kind`, `for`, `waits`);

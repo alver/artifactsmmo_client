@@ -438,7 +438,7 @@ export function waitingOf(world: World): { achievement: string; points: number; 
     const coins = ts.flatMap((t) => (t.work.kind === "craft" || t.work.kind === "buy" ? billOf(world, "", (t.inputs ?? []).map((i): [string, number] => [i.code, i.per * t.left]), undefined, false).out : [])).find((o) => o.startsWith("tasks coins:"));
     const waits =
       fare != null ? `gold: ${Math.ceil(fare)} short for the fare`
-      : has("layer") ? "another layer" : has("event") && evStuck(ts) ? "an event" : has("group") ? "a group"
+      : has("layer") ? "another layer" : has("event") && evStuck(ts) ? "an event" : has("raid") ? "a raid" : has("group") ? "a group"
       : coins ? coins
       : ts.some((t) => t.work.kind === "use") ? "use" : ts.every((t) => t.work.kind === "favor") ? "offerings"
       // task 027: a sale — its item hunted (supply.ts huntStop), then the merchant's next spawn

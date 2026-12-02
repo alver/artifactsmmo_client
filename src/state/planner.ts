@@ -24,13 +24,15 @@ import { liveEvents } from "./events";
 import { marketOf, marketState, noteOffers, spentToday } from "./market";
 import { incomeOf } from "./income";
 import { cutNow, noCookAheadNow, potionsNow, sellNow, stageTick, stagesNow } from "./stage";
+import { raidSpent, raids, raidsOfWorld } from "./raids";
 import { aboveFloor, invCount, minWinNow, setFightBlocks, setMinWin } from "./exec";
 import { noSlotFor, setNoSlotHook } from "./loopkit";
 import { DEFAULTS } from "../plan/planner/config";
 import { EXPAND_BELOW, TIDY_BELOW, bankFates, expansionLine, expansionOk, freeSlots, tidyLeft, tidyVerdicts, usedSlots, type Fate } from "../plan/planner/bank";
 import { bankSec, minWinOf, placeOf, staticTiles } from "../plan/planner/reach";
 import { RUNE, runeOffer, runePays, runesHeld } from "../plan/planner/consumables";
-import { partyRune, partyWants } from "../plan/planner/party";
+import { partyRune, partyWants, raidChoice } from "../plan/planner/party";
+import { roleOf } from "../plan/planner/roles";
 import { PEARL, pearlBuy } from "../plan/planner/wears";
 import { achievement as achievementOf, item as itemOf, itemName } from "../catalog";
 import { callSec, costKey, levelHoursEstimate, levelOf, perOf, sample, unitSec } from "../plan/planner/cost";
@@ -153,6 +155,7 @@ export function worldOf(now: number): World {
     ...((o) => (o.length ? { offerings: o } : {}))(offeringAsks(config)), // task 045 (C.2): the alchemy offerings' potions
     merchants: { ...incomeOf(now), spent: spentToday(now) }, // task 049: the fleet's income, the merchants' visits, the day's purchases
     ...((n) => (n ? { noCookAhead: n } : {}))(noCookAheadNow()), // task 049 (B.2): what the cook ahead does not make
+    ...((r) => (r ? { raids: r } : {}))(raidsOfWorld()), // task 071 (A): the raids read, each with its window's spent purse
   };
 }
 
@@ -446,6 +449,7 @@ function statusOf(): void {
     blocked: Object.entries(st.blocked).filter(([, b]) => b.until > now).map(([k, b]) => ({ k, until: iso(b.until), why: b.why })),
     events: liveEvents().map((e) => ({ code: e.code, at: [e.map.x, e.map.y, e.map.layer], until: e.expiration })),
     market: { ...marketState.value, budget: configOf(st.config).market }, // task 032 (B.7)
+    raids: Object.values(raids.value).map((r) => ({ code: r.code, next: iso(r.next), status: r.status ?? null, start: r.start != null ? iso(r.start) : null, end: r.end != null ? iso(r.ended ?? r.end) : null, left: r.left ?? null, total: r.total ?? null, spent: raidSpent(r.code, r.start) })), // task 071 (A)
     ...(stage ? { stage } : {}),
     last: lastRecords(),
   });
@@ -752,8 +756,35 @@ function heartbeat(): void {
   bankCheck();
   runeCheck();
   partyRuneCheck();
+  raidPull();
+  claimRewards(); // task 071 (F): a pending row read while its claimers were in a party (a raid's rewards) is claimed after it
   pearlCheck();
   tick();
+}
+
+/** Task 071 (B): the raid's pull — once a listed raid is open, or its pull has come (party.ts raidChoice: its members on its tile
+ *  at the opening, the reset, the walk and the way in counted, PULL_SEC ahead), the first fighter of its party that does not run
+ *  the raid's step has its running step dropped (an `end` record `dropped`) and decides again: the raid's step, which pulls the
+ *  others as a party's does (joinParty). One a heartbeat. */
+function raidPull(): void {
+  if (!stagesNow()?.some((st) => st.party?.raids?.length)) return;
+  const world = worldOf(Date.now());
+  if (!world.raids) return;
+  for (const name of owned()) {
+    if (roleOf(name, world) !== "fighter" || busy.has(name)) continue;
+    const pc = raidChoice(world, name);
+    if (!pc?.raid || pc.waits) continue;
+    if (pc.members.some((m) => planner.value.current[m.name]?.step.party?.raid && !planner.value.current[m.name]?.over)) return; // already pulled
+    const cur = planner.value.current[name];
+    if (cur && !cur.over) {
+      for (const it of stepItems(name, cur.step.key)) dropItem(name, it.id);
+      setRunning(name, { ...cur, over: true });
+      endRecord(name, cur, "dropped", `the raid's pull (${pc.raid.code})`);
+      plog(name, `${cur.step.key} dropped — the raid's pull (${pc.raid.code})`);
+    }
+    start(name);
+    return;
+  }
 }
 
 /** Task 025, settled point 5: the planner buys a healing rune for a character it pays for (consumables.ts runePays: its fight
@@ -949,6 +980,8 @@ export async function refreshAchievements(): Promise<void> {
   await readAchievements(true);
 }
 
+/** Task 071 (F): after the raid's rewards read (raids.ts), its rows are claimed as an achievement's. */
+export const claimPending = (): void => claimRewards();
 /** A pending reward → one `claim` interrupt, on the owned character with the emptiest bag; one at a time. */
 function claimRewards(): void {
   if (!pendingRewards.value.length) return;

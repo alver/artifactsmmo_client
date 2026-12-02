@@ -75,6 +75,8 @@
 - The core reads a block through `reach.ts braked`, the executor through `exec.ts fightBlocked` (`canBeat`, an
   offering's dry run).
 - A fight step's `end` record carries `fight`: fights, wins, losses, p, pWon, sec, secWon (`docs/journal.md`).
+- A raid's fight: a loss is an outcome of the party's step too — the party walks in again (its fares, the window's purse),
+  and only the brake's rule ends it, the boss blocked (`docs/arch/planner/party.md`, the raid).
 
 ## Who strikes first
 - A player's initiative is the API's (`stats.ts currentStats`); a Character without the field starts at
@@ -153,7 +155,9 @@
   log shows (task 051).
 - A restore potion fires at the start of an own turn under half HP, one unit a proc; two restore potions fire in slot
   order, the second only while HP is still under half after the first; any other potion is one a fight
-  (`FightForecast.used`).
+  (`FightForecast.used`). One a proc is play's count alone and in a boss's party fight (the stacks around the party's
+  fights of 12-02 and the journal's fights alone of 11-20 to 11-26, report 071); in a raid's fight a restore or splash
+  potion still heals at every proc but costs one unit a fight (the board's stacks, report 069; `combat.ts usedOf`).
 - A worn stack shorter than `stats.ts SHORT_STACK` (50, a side's turns in a fight) carries its quantity
   (`EffectEntry.qty`, set by `stats.ts currentFighter`) and stops when spent, so the gate sees a short stack; the
   planner's solves pass none, and `fightKey` carries it (task 027).

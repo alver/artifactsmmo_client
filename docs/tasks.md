@@ -89,3 +89,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | 068 | The party at today's levels (read-only): lich and priestess trios with Fourth 10–13k XP/h vs ~3k alone; priestess key-bound; needs a worker third and aura runes | 2026-12-01 | no |
 | 069 | The raid (read-only): XP on the party's damage; First, Fifth, Fourth win 94% with one aura rune, ~3× XP/h alone; tonight's pool lasted 1 h 50 min; toll ~30k a window | 2026-12-01 | no |
 | 070 | A worker as the party's third (`party.third`); its runes bought where only they pass, gold kept aside; keys counted; a boss stays the party's after its first kill | 2026-12-02 | yes |
+| 071 | The raid as the party's step: the read, the pull, a win standing at 100, XP on the damage, a potion a raid fight, the toll and `raidGold`, the rewards | 2026-12-02 | yes |

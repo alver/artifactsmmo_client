@@ -52,6 +52,18 @@
 - In the harness the market lines go to a Map; the fake answers the read from `world.ge` and counts it in
   `world.geReads`, not `reads`.
 - The leaders' daily read: `docs/arch/data.md`.
+- The raids' read (`src/state/raids.ts`): `GET /raids/<code>` for every raid a stage lists (`party.raids`), public
+  (`client.ts publicGet`: no token, the data bucket) — at boot, once a day, a code not read yet within the hour, and from
+  30 minutes before `next_start_at` every 5 minutes until the instance has ended. Kept in `raids` (synced; the World's
+  `raids`, `planner.ts worldOf`): the boss, the next opening, the window's hours and weekdays, the instance's status,
+  start, end and pool left, the rewards; a failed read keeps the last one. A `raid` record (`what` `status`) at a
+  process's first read and at each change of status.
+- A raid window of ours (its fights, entries and their fares, the members inside: `raidFight`, `raidEntry`, `raidOut`) is
+  kept under `ammo:v1:raids`; its tolls are the window's spent purse (`docs/arch/planner/money.md`).
+- After an instance of ours ended: one pending-items read (`sync.ts loadPendingRewards`) at its `rewards_distributed_at`,
+  else 15 minutes after its end, once more an hour later if no raid row came; then `planner.ts claimPending` (the claim
+  interrupt; one missed because its claimers were in a party is taken by the five-minute tick) and the window's `raid`
+  record (`what` `window`). The coins are banked; nothing spends or sells them.
 
 ## The event standing orders
 - `src/plan/events.ts` is the pure half, `src/state/eventorders.ts` the runtime; `reactToEvents` runs after every sync

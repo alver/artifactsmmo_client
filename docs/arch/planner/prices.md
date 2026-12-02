@@ -27,7 +27,8 @@
 
 ## XP
 - Fight XP is the docs' formula with the gap rule the log shows (`xp.ts fightXp`): × 0.7 more than 5 levels above the
-  monster, nothing more than 10 above.
+  monster, nothing more than 10 above. A raid fight's is the boss's formula with the party's damage in the boss's HP's
+  place, at the party's average level (report 069: within 0.1% of the board's); `xp.ts raidDamage` turns it back.
 - Its wisdom is that of the set the fight is planned with (`reach.ts setWisdom`: the solved set plus a worn pinned
   artifact); the forward model counts the worn set's `wisdom`.
 - An active offering favor multiplies its target's XP in `pick.ts pickMonster`, `pickNode` and `pickSource`

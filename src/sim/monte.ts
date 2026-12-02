@@ -118,16 +118,18 @@ export function winRate(player: Fighter, monster: Monster, key = fightKey(player
 /** A party's rolled verdict: p the share of wins over WIN_N fights, and over the wins (all fights when none is won) the mean
  *  turns — each member's cooldown is turns × 2 s —, each member's mean HP lost, the share of wins in which it fell and (task
  *  039c) the potions it drinks; over all fights the share of the boss's HP left (what ranks parties that never win). */
-export interface PartyRate { p: number; turns: number; lost: number[]; fell: number[]; left: number; used: Record<string, number>[] }
+export interface PartyRate { p: number; turns: number; lost: number[]; fell: number[]; left: number; used: Record<string, number>[]; /** Task 071 (C): the party's damage a won fight (all fights when none is won). */ dmg: number }
 const partyRates = new Map<string, PartyRate>();
 /** Task 039: the party's verdict as a solo fight's (winRate): rolled WIN_N times, seeded by what the fight is — the boss and
- *  each member's fight key and threat, in the party's order — so one party gives one answer in every process. */
-export function partyRate(members: PartyMember[], monster: Monster, n = WIN_N): PartyRate {
-  const key = `${n}|${members.map((m) => `${m.threat}@${fightKey(m.fighter, monster)}`).join("&")}`;
+ *  each member's fight key and threat, in the party's order — so one party gives one answer in every process. Task 071 (C):
+ *  `stream` seeds the rolls instead (a search's sets rolled on one stream: a set that differs by a piece that does nothing rolls
+ *  the very same fights). */
+export function partyRate(members: PartyMember[], monster: Monster, n = WIN_N, stream?: string): PartyRate {
+  const key = `${n}|${members.map((m) => `${m.threat}@${fightKey(m.fighter, monster)}`).join("&")}${stream ? `#${stream}` : ""}`;
   const hit = partyRates.get(key);
   if (hit) return hit;
-  const rng = seeded(hash(key));
-  let wins = 0, turns = 0, allTurns = 0, left = 0;
+  const rng = seeded(hash(stream ?? key));
+  let wins = 0, turns = 0, allTurns = 0, left = 0, dmg = 0, allDmg = 0;
   const lost = members.map(() => 0), lostAll = members.map(() => 0), fell = members.map(() => 0);
   const used = members.map((): Record<string, number> => ({})); // task 039c: the potions a won fight drinks, a member's
 
@@ -135,10 +137,12 @@ export function partyRate(members: PartyMember[], monster: Monster, n = WIN_N): 
     const f = simulateParty(members, monster, { rng });
     allTurns += f.turns;
     left += f.bossHp / monster.hp;
+    allDmg += f.dmg;
     for (let i = 0; i < members.length; i++) lostAll[i] += f.maxHp[i] - f.hp[i];
     if (!f.win) continue;
     wins++;
     turns += f.turns;
+    dmg += f.dmg;
     for (let i = 0; i < members.length; i++) {
       lost[i] += f.maxHp[i] - f.hp[i];
       if (f.hp[i] <= 0) fell[i]++;
@@ -146,7 +150,7 @@ export function partyRate(members: PartyMember[], monster: Monster, n = WIN_N): 
     }
   }
   const w = wins || n;
-  const r: PartyRate = { p: wins / n, turns: (wins ? turns : allTurns) / w, lost: (wins ? lost : lostAll).map((x) => x / w), fell: fell.map((x) => (wins ? x / wins : 0)), left: left / n, used: used.map((u) => Object.fromEntries(Object.entries(u).map(([c, q]) => [c, q / w]))) };
+  const r: PartyRate = { p: wins / n, turns: (wins ? turns : allTurns) / w, lost: (wins ? lost : lostAll).map((x) => x / w), fell: fell.map((x) => (wins ? x / wins : 0)), left: left / n, used: used.map((u) => Object.fromEntries(Object.entries(u).map(([c, q]) => [c, q / w]))), dmg: (wins ? dmg : allDmg) / w };
   if (partyRates.size >= RATES_CAP) partyRates.clear();
   partyRates.set(key, r);
   return r;

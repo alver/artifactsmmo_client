@@ -49,11 +49,12 @@ export function atlasSafeLevel(code: string): number {
 export const atlasKillSec = (code: string): number => atlasMonster(code)?.kill?.sec ?? GUESS_KILL;
 
 /** Task 032b (A.1): as the source of a drop (`solo`), a boss is a monster like any other — an admitted win of one character
- *  alone (no group fight is planned); a kill objective on a boss keeps its `group` gate. */
+ *  alone (no group fight is planned); a kill objective on a boss keeps its `group` gate. Task 071 (B): a raid boss has the
+ *  `group` gate and a `raid` gate (its instance active, gates.ts) — the party's alone (party.ts raidChoice); never a source. */
 function killGates(code: string, solo = false): Gate[] | string {
   const m = monsterOf(code);
   if (!m) return `unknown monster ${code}`;
-  if (m.type === "raid_boss") return `${code} is a raid boss (raids are out of scope)`;
+  if (m.type === "raid_boss") return solo ? `${code} is a raid boss (the party's)` : [{ kind: "group" }, { kind: "raid", monster: code }];
   const g = placeGates("monster", code);
   if (typeof g === "string") return g;
   return [...g, m.type === "boss" && !solo ? { kind: "group" } : { kind: "win", monster: code, level: atlasSafeLevel(code) }];
