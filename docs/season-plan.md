@@ -222,9 +222,13 @@ Written 12-02 from task 074 (the rehearsal: a copy of the live World with both f
    Camp's Lizard Skin) or a coin; the helm, the platebody and the boots on Silent Night's Echoless Bat Wing (the 50s
    are not admitted to the bat); the shield on the Lizard Skin and the hellhound (admitted in the platelegs); the
    cloak on malefic cloth (the emperor, an event's elite) and enchanted fabric (the raid's coins); the rings on the
-   lab's dark essence. The exchange sells none of these drops (bids only). Task 078: a coin recipe is trained, the
-   50s are the events' members, the gate's gathers before the task; it reads the smallest set that admits the
-   emperor, the alchemist and the echoless bat.
+   lab's dark essence. The exchange sells none of these drops (bids only). Task 078 (a coin recipe is trained, the
+   50s are the events' members, the gate's gathers before the task): **its road has weaponcrafting 40 on 12-16,
+   gearcrafting 40 on 12-08, jewelrycrafting 40 on 12-13 and 89 points on 12-16.** One piece admits the emperor and
+   the echoless bat (the platelegs 83% and 90%), and so do the res potions the alchemy training brews (90%, 79–87%);
+   the alchemist takes the cloak and two more (cloak + Bloodblade + platelegs 76%; cloak + ring 95.8% with potions).
+   So the kit's order is the platelegs → the emperor's cloth and the raid's fabric → the cloak → the lab → the
+   rings; task 079 keeps a stock of the potions for the emperor's spawn.
 2. **The raid, every window** (the queen's 3 points at 75 won fights, the coins for the cloak and the boots, the
    third's 950 XP a fight).
 3. **In the kit**: the emperor's event (cult_destroyer, its_malefic, the malefic cloth), the lab (clean_the_lab, the

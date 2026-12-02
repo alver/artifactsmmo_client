@@ -55,56 +55,57 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - The code: `CLAUDE.md` (the rules and the map) and its reference `docs/arch/README.md`.
 - `docs/archive/rework-2026-11-30.md`: the old notes, not kept — a decision's text and reasons by its number.
 
-## Now (2026-12-02, 20:05 UTC)
-- `origin/rework`: 077 is built; the service ran 076 (`7d6d959`, run `kk40`, up since 17:32) at 19:55: **a restart
-  is due and Alex is told (20:05).** Written and not run: **078 (the cap's hours)**.
-- **The salmon is bought**: 50 at 2 gold at 17:43, eleven minutes after 076's restart (Fourth). `stage.json` lists
-  the aura rune at 2 again (20:05; 077's D buys the stock beside the runes' gold).
-- **077 as built**: a fighter at the cap has its own order (`ORDER.cap`: the kit's kills and coins, a listed
-  objective's kills, the other trainings' kills, its monsters task) and is the hunter; a level's last run asks a
-  whole run (074's gearcrafting stood 13 days on 7 of 8 Gold Bars); a ring the fleet's crafter makes is not bought.
-- **077's road (14 days from the cap): 84 points on 12-16** (074's 86, HEAD's 74). The 50s give 93% of their hours
-  to the task (392 turned in, 1,194 coins banked unused). Gearcrafting 40 on 12-07 (Fourth mines its gold 83 h at 0
-  mining XP); jewelrycrafting 39; **weaponcrafting 33 for good** — every candidate at 32 takes an event's drop (the
-  Demon Horn; the Lizard Skin of the Bandit Camp), a coin recipe is no candidate (its product is not recycled).
-- **The kit in that road**: two Mithril Platelegs. Admitted: the orc 12-06 (First), the hellhound 12-07;
-  the alchemist and the emperor never. Held by: weaponcrafting (both swords); the Echoless Bat Wing of Silent Night
-  (helm, platebody, boots — the 50s are not admitted); the emperor's Malefic Cloth and the raid's fabric; the lab's
-  Dark Essence (rings); the Lizard Skin (shield). The exchange sells none of these drops (bids only) and no sword.
-- **The raid at 50** (077 C): pulled at once at 94%, 17.1 fights an hour; 074's "Earth Boost" was a tree before 075.
-  The tidy lets nothing go at 50, with or without stage 4's old pieces listed.
-- **The points left at the cap** (`tasks/074-stage-5-rehearsal.points.md`, 151 open): 43 in what the fleet holds
-  (13 counters); 18 a gathering level; 29 gear, a solo win — 10 in the level-40 kit; 36 a boss or its door
-  (Rosenblood's 7 behind the lab and a held Cultist Cloak); 11 a craft of 45–50; 14 `use`.
+## Now (2026-12-02, 21:20 UTC)
+- `origin/rework`: 078 is built; the service ran 077 (`3e16867`, run `3jyl`, up since 20:02) at 21:10: **a restart
+  is due and Alex is told (21:20).** Written and not run: **079 (the emperor's potions)**.
+- **078 as built**: a coin recipe is trained and its product recycled (the coins spent); at the cap the fighters
+  are an event's members and a gating training asks its whole road at a spawn (391 Demon Horns for weaponcrafting
+  32 → 40); rule 4b `gate-gather` — a capped fighter mines or cuts the gate's leaves before its task.
+- **078's road (14 days from the cap): 89 points on 12-16** (077's code on the same World 87). Weaponcrafting 40
+  on 12-16, gearcrafting 40 on 12-08, jewelrycrafting 40 on 12-13. The kit: two Mithril Platelegs on 12-08; the
+  Bloodblade, two Mithril Swords and two Mithril Shields on 12-16. The 50s' hours: kit 123–128, the gate's gathers
+  91–97, task 59–60; Fourth 288 of 321 h on its lanes. The road's points: the lanes' achievements, king_of_the_goblins,
+  crafted_with_honor, diamond_in_the_sky, shining_secrets, cult_destroyer and loktar_ogar on the last day.
+- **The kit's order** (078 D): the platelegs (gearcrafting 40) → the emperor's Malefic Cloth (one in 20 kills; 2 a
+  cloak, 2 the Cultist Boots) and the raid's fabric → the Cultist Cloak → the lab → the Dark Essence → the rings.
+  One piece admits the emperor and the echoless bat (the platelegs 83% and 90%, a sword 98%, two rings 100%); the
+  alchemist takes the cloak and two more: cloak + Bloodblade + platelegs 76%, or cloak + ring 95.8% with potions.
+- **A potion opens the emperor and the bat already**: with the Air and Water Res potions of the alchemy training
+  the 50s pass at 90% and 79–87% with no piece — but the road's stacks bought about 10 and 14 kills in 14 days.
+- The exchange (12-02): none of the event drops on sale (bids only), no sword; five Mithril Rings at 20,000.
+- **The salmon is bought** (50 at 2 gold, 17:43); the aura rune listed at 2; the raid at 50 is pulled at 94%.
 - **The raid** (069, 075): the Enchanted Fairy, Tue Thu Sat Sun 21:00 UTC until its pool is empty (8.5 h on 11-29,
   1 h 50 min on 12-01); about 950 XP a member a fight; a coin a 5,000 damage (25 a window; a fabric costs one); the
-  queen's 3 points at 75 won fights. The way in: the Enchanted Potion (a mushroom, a salmon); 7 mushrooms banked.
-- The fleet at 19:55: First 47 (46 h to 50 by its why), Fifth 46 (54 h); Second 34, Third 31, Fourth 32. Crafts
-  33 / 36 / 37; fishing 33, mining 42, woodcutting 41, alchemy 45. Points 56. The bank: 30 slots free, gold 28.4k
-  (the floor 20k); one aura rune of two.
+  queen's 3 points at 75 won fights. The way in: the Enchanted Potion (a mushroom, a salmon).
+- The fleet at 21:10: First 47 (38 h to 50 by its why), Fifth 46 (68 h); Second 34, Third 31, Fourth 32. Points 56.
+  The bank: 32 slots free, gold 28.6k (the floor 20k); one aura rune of two.
+- The points left at the cap: `tasks/074-stage-5-rehearsal.points.md`.
 
 ## Next
-- **Alex**: a restart for 077 now; then 078 and a restart — not inside a raid's window; live before Sat 12-05
-  02:00 UTC (First's cap).
-- **078**: a coin recipe is trained (the coins are the 50s' tasks'); at the cap the fighters are an event's members
-  for the kit's and the trainings' drops, the demand the road to the gate; a capped fighter takes the gate's
-  gathers before its task; read — the smallest set of pieces that admits the emperor, the alchemist and the
-  echoless bat, and where the road's points come from.
+- **Alex**: a restart for 078 now; then 079 and a restart — not inside a raid's window.
+- **After 078's restart, look at the plan below the cap**: weaponcrafting's number in stage 4 is 40, so the training
+  may now ask coins of the workers (tasks instead of lanes) and the whole road at a spawn; if a worker leaves its
+  lane for coins, stage 4's number goes down to the level in hand.
 - **Thu 12-03 21:00 UTC (the pull 20:45), the first window**: the experiment — the potions a raid fight, the
-  simulator's p against play. Before it: 14 Enchanted Potions (7 mushrooms were banked), Greater Health at 60;
-  the second rune when 45,000 is banked.
-- **079, after 078**: a boss farmed at the cap for a listed drop and the third's XP (rule 8 asks an XP pick no 50
+  simulator's p against play. Before it: 14 Enchanted Potions, Greater Health at 60; the second rune at 45,000.
+- **079**: an event's fight has its stock (the res potions for the emperor's and the bat's spawn, brewed ahead); a
+  worker is kept out of a spawn only while a capped fighter is free to come; the digest reads the cap's whys; the
+  forward model's road at an event once a pass (078 made it 2.2 times slower); D — a stage's `buy` (the pair of
+  rings once a cloak is held). **After it the chat writes `buy` in stage 5** (`mithril_ring`, 2, 20,000, the cloak).
+- **080, after it**: a boss farmed at the cap for a listed drop and the third's XP (rule 8 asks an XP pick no 50
   has): the carry of the workers' combat, life_lover, Rosenblood behind the lab; `party.third` as a list (074 D.3).
-- An idea, not asked: buy orders on the exchange for the event drops (the board bids 28–60 gold for them); the
-  engine only takes sell orders.
-- After the first window: Enhanced Health and Air Res in the kit (073.2); a slot left empty (075.3); the vendor's
-  other runes. Then package 5 (the island, the layers, `use`: 14 points) and the level-45 pieces (8 points).
+- An idea, not asked: buy orders on the exchange for the event drops (the board bids 28–60 gold for them).
+- After the first window: Enhanced Health and Air Res in the raid's kit (073.2); a slot left empty (075.3); the
+  vendor's other runes. Then package 5 (the island, the layers, `use`) and the level-45 pieces.
 - Stage 5's old pieces that may leave the list (077 C): gold_sword, gold_shield, conjurer_skirt,
   greater_dreadful_staff, flying_boots, stormforged_armor, topaz_amulet, dreadful_shield — no slot is freed by it.
 - Left by the reports: 070 a pulled member's why; 063's half-bag threshold. The rest: `docs/parked.md`.
 
 ## Waiting for an answer
-- Nothing is asked of Alex now. Told on 12-02, his to strike: at the cap the fighters hunt the crafts' drops, work
-  tasks and take the gate's gathers; the kit of 40 comes before "everything at 50", and by 077's road it takes more
-  than two weeks; coin recipes are trained; mithril rings are made, not bought; the second aura rune (25,000).
-- 075's three decisions are the chat's: both stay as built; a slot left empty waits for the first window.
+- Nothing is asked of Alex now. **Answered 12-02 21:16: one pair of Mithril Rings may be bought** (about 40,000
+  gold; with the cloak a ring opens the lab at 95.8%). 079's D builds `buy`; the chat then writes it in stage 5.
+- Told on 12-02, his to strike: at the cap the fighters hunt the crafts' drops, go to the events, work tasks and
+  take the gate's gathers; the kit of 40 comes before "everything at 50" and takes about two weeks by the road;
+  coin recipes are trained; the second aura rune (25,000).
+- 075's three decisions and 078's five are the chat's: 078.1 stands (the event's demand is the lane's, the road to
+  the gate); 078.2, 078.4 and 078.5 are 079's; 078.3 is 079's A.

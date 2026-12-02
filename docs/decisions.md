@@ -120,9 +120,11 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   Alex · 11-23 · d56, d61
 - Mithril rings are not bought: where the mass of the board does not wear a thing, the fleet does not buy it · Alex ·
   11-30 · 11-30 list, task 051
+- One pair of Mithril Rings may be bought (about 40,000 gold) once the Cultist Cloak is held: with the cloak a ring
+  opens the lab at 95.8%, and the lab's Dark Essence makes the others [`buy`] · Alex · 12-02 · tasks 078, 079
 - Stage 5's pieces are the board's level-40 kit — a mithril sword or bloodblade, the mithril and cultist armour, two
   mithril rings, the cap's amulet — and stage 4's list (the tidy's margin is 40 at the cap). The rings are made at
-  jewelrycrafting 40, not bought; a piece the fleet's crafter makes within the stage's number is made [`pieces`] ·
+  jewelrycrafting 40; a piece the fleet's crafter makes within the stage's number is made, not bought [`pieces`] ·
   the chat · 12-02 · task 074
 
 ## Food and potions
@@ -226,6 +228,14 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   objective (it is the fleet's filler; the capped fighters' tasks move its count), the counters (they move by
   themselves), life_lover and elementary_book until a boss is farmed for a drop at the cap, loktar_ogar, the
   level-45, island and `use` ones [`achievements`] · the chat · 12-02 · task 074
+- At a spawn a stage training's drop is the event's demand whenever a recipe of its lane takes it, and a training a
+  listed piece waits on asks its whole road to the gate (391 Demon Horns for weaponcrafting 32 → 40): the members
+  stay the hour. At the cap the members are the fighters; a worker only where none of them is free to come · the
+  chat · 12-02 · tasks 078, 079
+- An event's monster that a capped fighter passes only with a potion gets a stock of it for a spawn's hour, brewed
+  ahead, nothing bought (the emperor and the echoless bat: 90% and 79–87% with the res potions, no piece of the
+  kit). The kit's order: the platelegs → the emperor's cloth and the raid's fabric → the cloak → the lab → the
+  rings · the chat · 12-02 · tasks 078, 079
 
 ## The party and bosses
 - The party plays (it waited from 11-28): the fighters and a worker as its third — Fourth, which stays a worker
