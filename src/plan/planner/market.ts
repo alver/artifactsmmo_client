@@ -27,6 +27,7 @@ import { MARKET_DAY_GOLD, MARKET_FAIR, MARKET_MIN_TRADES, MARKET_PAYS, MARKET_PI
 import { bossWorld } from "./consumables";
 import { stepSec } from "./cost";
 import { isOn } from "./gates";
+import { partyGold } from "./party";
 import { CITY, admitted, nearestSpot, placeOf } from "./reach";
 import { roleOf } from "./roles";
 import { available } from "./stock";
@@ -42,6 +43,8 @@ export interface Offer extends MarketNeed { order: MarketOrder; ask: number; gol
 
 /** The GE's single tile (the bank beside it: the trip, bank → exchange → bank, is about a minute with the bank's moves). */
 const GE = "grand_exchange";
+/** Rule 4's purse refusal; task 070 (B): the party's wanted runes named with their gold. */
+const covers = (runes: number): string => `the bank's gold after it would not cover the floor, the fares${runes > 0 ? ", the next expansion and the party's runes (" + g(runes) + ")" : " and the next expansion"}`;
 const fmtH = (h: number): string => (!Number.isFinite(h) ? "∞" : h < 10 ? h.toFixed(1) : String(Math.round(h)));
 const g = (n: number): string => Math.round(n).toLocaleString("en-US");
 export const refText = (r: MarketRef): string => `${g(r.price)} (the median of ${r.n} ${r.from === "trades" ? `trade${r.n === 1 ? "" : "s"} of 7 days` : "lowest asks over 72 h"})`;
@@ -81,13 +84,14 @@ export function bestOrder(world: World, code: string, name = ""): MarketOrder | 
 }
 
 /** Rule 4's numbers: the gold a purchase may cost, what is left of the day (the others' purchases in flight counted as
- *  spent) and the bank's gold after the floor, the fares and a due expansion. */
-function purseOf(world: World, name: string): { day: number; piece: number; left: number; purse: number } {
+ *  spent) and the bank's gold after the floor, the fares, a due expansion and (task 070, B) the party's wanted runes. */
+function purseOf(world: World, name: string): { day: number; piece: number; left: number; purse: number; runes: number } {
   const m = world.market!, cfg = world.config;
   const day = cfg.market?.day ?? MARKET_DAY_GOLD, piece = cfg.market?.piece ?? MARKET_PIECE_GOLD;
   const flying = Object.entries(world.current).reduce((s, [n, x]) => s + (n !== name && x?.target.startsWith("buy:") ? x.withdraw?.gold ?? 0 : 0), 0);
   const due = (world.nextExpansion ?? Infinity) <= cfg.expansionCap ? world.nextExpansion! : 0;
-  return { day, piece, left: day - m.spent - flying, purse: available("gold", world, name) - due };
+  const runes = partyGold(world);
+  return { day, piece, left: day - m.spent - flying, purse: available("gold", world, name) - due - runes, runes };
 }
 
 /** Task 032b (B.2): `q` units of a code with no source of ours, as a bill prices them — the fair sell orders (not this
@@ -108,7 +112,7 @@ export function marketQuote(world: World, name: string, code: string, q: number)
   for (const o of fair) { const k = Math.min(n - got, o.quantity); gold += k * o.price; got += k; if (got >= n) break; }
   if (got < n) return no(`only ${got} of ${n} on sale at a fair price`);
   const p = purseOf(world, name);
-  if (low.price > Math.min(p.piece, p.left, p.purse)) return no(`${itemName(code)} at ${g(low.price)}: ${low.price > p.piece ? `a purchase at most ${g(p.piece)}` : low.price > p.left ? `${g(Math.max(0, p.left))} of today's ${g(p.day)} left` : "the bank's gold after it would not cover the floor, the fares and the next expansion"}`);
+  if (low.price > Math.min(p.piece, p.left, p.purse)) return no(`${itemName(code)} at ${g(low.price)}: ${low.price > p.piece ? `a purchase at most ${g(p.piece)}` : low.price > p.left ? `${g(Math.max(0, p.left))} of today's ${g(p.day)} left` : covers(p.runes)}`);
   const spot = nearestSpot(CITY, GE, GE, world);
   return { hours: gold / world.config.goldPerHour + (spot ? stepSec(spot.place) / 3600 : 0), why: `no source of ours: bought, ${n} for ${g(gold)}` };
 }
@@ -121,7 +125,7 @@ export function marketOffers(world: World, name: string, needs: MarketNeed[]): O
   if (!m || !ch || !((cfg.market?.day ?? MARKET_DAY_GOLD) > 0)) return [];
   const spot = nearestSpot(placeOf(ch), GE, GE, world);
   const trip = spot ? stepSec(spot.place) / 3600 : Infinity;
-  const { day, piece, left, purse } = purseOf(world, name);
+  const { day, piece, left, purse, runes } = purseOf(world, name);
   const gph = world.merchants?.income || cfg.goldPerHour; // task 065 (A): the gold at the fleet's income
   const out: Offer[] = [];
   for (const n of needs) {
@@ -148,7 +152,7 @@ export function marketOffers(world: World, name: string, needs: MarketNeed[]): O
     if (!Number.isFinite(j0.ownH) && thin(ref)) { out.push({ ...base, ...j0, rule: 3, why: `${at(units0)}: ${thin(ref)}` }); continue; } // task 032c (B)
     if (ask > MARKET_FAIR * ref.price) { out.push({ ...base, ...j0, rule: 3, why: `ask ${g(ask)} above ${MARKET_FAIR} × ${refText(ref)}` }); continue; }
     // rule 4: the purse — a batch cut to what fits, else wanted
-    const caps: [number, string][] = [[Math.floor(piece / ask), `a purchase at most ${g(piece)}`], [Math.floor(left / ask), `${g(Math.max(0, left))} of today's ${g(day)} left`], [Math.floor(purse / ask), `the bank's gold after it would not cover the floor, the fares and the next expansion`]];
+    const caps: [number, string][] = [[Math.floor(piece / ask), `a purchase at most ${g(piece)}`], [Math.floor(left / ask), `${g(Math.max(0, left))} of today's ${g(day)} left`], [Math.floor(purse / ask), covers(runes)]];
     const units = Math.min(units0, ...caps.map(([k]) => k));
     if (units < 1) {
       const why = caps.find(([k]) => k < 1)![1];

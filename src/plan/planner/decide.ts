@@ -63,7 +63,7 @@ import { available, poolBank, setPoolOut } from "./stock";
 import { feedable, inStep, mayCraft, objectiveParents, recipeDemand, supplyNeeds } from "./supply";
 import { sourceFor, targetsOf } from "./targets";
 import { WORKER_CRAFT, craftTarget, offeringParents, trainLanes, trainParents, trainPick, trainPlan } from "./train";
-import { stageCraft, stageOf } from "./stage";
+import { stageCraft, stageOf, thirdOf } from "./stage";
 import { BACKPACK, PEARL, kitOf, lacking } from "./wears";
 import { marketOffers } from "./market";
 import type { MarketNeed, Offer } from "./market";
@@ -837,7 +837,7 @@ export function rank(name: string, world: World, free = false): Ranking {
     }
     return trainC;
   };
-  let step: Step, rule: Rule;
+  let step: Step, rule: Rule, waits: string | undefined;
   if (worker) {
     // task 061 (B): the cooking holder below the stage's fishing shares its hours between its lanes under the stage's numbers —
     // its fishing and each of its trainings (the gearcrafting train step, the stage's alchemy: its batch and its plants) — a
@@ -922,11 +922,11 @@ export function rank(name: string, world: World, free = false): Ranking {
     // in the XP pick's place while it is every member's pick (party.ts partyChoice); this step is this member's share
     const pc = partyChoice(world, name);
     const ps = ((): Step | undefined => {
-      if (!pc) return undefined;
+      if (!pc || pc.waits) return undefined; // task 070: a party waiting for its runes or keys is said in the why (below)
       const me = pc.members.find((m) => m.name === name)!, others = pc.members.filter((m) => m !== me).map((m) => m.name);
       const hours = (pc.kills * pc.cycle) / 3600;
       const t: Target = targets.find((x) => x.key === pc.target) ?? { key: pc.target, points: 0, work: { kind: "kill", monster: pc.boss }, left: pc.kills, gates: [], filler: false };
-      const rates = pc.members.map((m) => `${m.name} ${Math.round(m.rate * 3600)} (its pick ${Math.round(m.own * 3600)})`).join(", ");
+      const rates = pc.members.map((m) => `${m.name} ${Math.round(m.rate * 3600)} (${m.name === thirdOf(world) ? "the third" : `its pick ${Math.round(m.own * 3600)}`})`).join(", ");
       const verdict = `wins ${Math.round(pc.plan.p * 100)}% of fights, ${Math.round(pc.plan.turns)} turns, ${Math.round(pc.cycle)} s a win`;
       const s = stepOf(t, { work: { kind: "kill", monster: pc.boss }, units: pc.kills, hours, place: me.place, withdraw: me.withdraw, toll: me.toll }, "objective", t.points > 0 ? pts(t.achievement ?? "", t.points) / Math.max(hours, 1e-6) : 0,
         `${pc.first ? "the party's first kill" : "the party, the boss every member's pick"}: ${monsterName(pc.boss)} with ${others.join(" and ")} (${pc.members[0].name} leads; ${verdict}), ${pc.kills} now (${fmt(hours)} h); XP an hour at the party's level ${pc.avg}: ${rates}`,
@@ -957,8 +957,10 @@ export function rank(name: string, world: World, free = false): Ranking {
       : c ? { ...c.step, why: `fighter, ${c === wallC ? `at its wall (${atWall!.level})` : c === forge ? "forging" : trainKill ? "a training's kill" : "a need's kill"}: ${c.step.as}: ${c.step.why}` }
       : batch ? { ...batch.step, work: { ...batch.step.work, bank: true } as Work, why: `fighter, a batch from the bank: ${batch.step.as}: ${batch.step.why}` } : { ...x!, why: `fighter: ${x!.why}` };
     rule = party ? "party" : c && c === first ? "first" : buy ? "market" : c ? (c === wallC ? "wall" : c === forge ? "forging" : trainKill ? "train-kill" : "need-kill") : batch ? "train" : "xp-pick";
+    if (pc?.waits) waits = `the party (${monsterName(pc.boss)}: ${pc.members.map((m) => m.name).join(", ")}) waits: ${pc.waits}`; // task 070
   } else { step = today(); rule = todayRule(); }
   const because: string[] = [], limits: string[] = []; // task 028: the clauses added below, beside the why's
+  if (waits) { step = { ...step, why: `${step.why}; ${waits}` }; limits.push(waits); }
   // Task 027d: a fighter's kill step starts at the monsters master when it holds no task, a finished one or an items task
   // (turn in, take a monsters task; an items task cancelled for a coin) — its walk in the step's hours; the filler's task,
   // worked on purpose, is cancelled there when rule 4 says so (tasks.ts cancelOf). A held task nobody works stays.

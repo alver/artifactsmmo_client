@@ -9,7 +9,7 @@ import { signal } from "@preact/signals";
 import { devlog } from "../lib/devlog";
 import { journal } from "../lib/journal";
 import { itemName } from "../catalog";
-import { parseStages, stageOf } from "../plan/planner/stage";
+import { parseStages, stageOf, thirdOff } from "../plan/planner/stage";
 import { levelOf } from "../plan/planner/cost";
 import { crafterOf, roleOfCh, rolesFor } from "../plan/planner/roles";
 import { isDone } from "../plan/planner/targets";
@@ -95,7 +95,7 @@ function viewOf(world: World, hand: Hand[]): StageView | null {
     skills.push({ skill, kind, ...(holder ? { holder } : {}), ...(h ? { level: levelOf(h, skill as Lane) } : {}), to });
   }
   return {
-    file: { at: iso(f.at), ...(f.error ? { error: f.error } : {}), unknown: f.unknown },
+    file: { at: iso(f.at), ...(f.error ? { error: f.error } : {}), unknown: ((t) => (t ? [...f.unknown, t] : f.unknown))(thirdOff(world)) }, // task 070: a third that is no worker on
     ...(st ? { name: st.name, index: f.stages!.indexOf(st) + 1, fighters: st.fighters } : {}), of: f.stages?.length ?? 0,
     heroes: world.characters.filter((c) => roleOfCh(c, world.config) === "fighter").map((c) => ({ name: c.name, level: c.level })),
     skills,

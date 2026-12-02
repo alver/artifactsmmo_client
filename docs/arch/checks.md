@@ -188,15 +188,15 @@
   the lowest HP; rolled, a tenth on the lowest HP); a fallen member is passed over; a pair wins where one loses;
   `party.ts partyPlan` on `world-2026-11-28-0946.json` admits First and Fifth where First alone is not, no piece in both
   sets; `party.ts lowestThird` gives Second's lowest level for the trio.
-- `check-party-kit` — the kit (`world-2026-11-28-1404.json` for the solver): the healing aura turns a loss into a win
-  and heals no caster; a splash potion heals the other member that lost the most, only under half its HP, one potion a
-  proc; shell against a boss only; the solver's kit admits the lich trio its pool does not, the aura rune it lacks among
-  it, and `healing_rune` in its place loses; with `POTIONS` off `reach.ts fightOptions` offers no kit potion to a fight
-  alone.
-- `check-party-step` — the party's step (`world-2026-11-28-1404.json`, `ROLES_039B`, Second at 30, a stage listing the
-  lich trio's pieces): an open kill objective makes the party's first kill (rule `party`) with each member's share, set
-  and key, the same party from another member's decision; after it the party only while the boss is every member's pick;
-  none at 45 (no XP) or with a member blocked; the forward model's party step pulls its members and completes the kill.
+- `check-party-kit` — the kit (`world-2026-11-28-1404.json`): the aura heals the others, not its caster; a splash potion
+  heals the member that lost the most, under half its HP, one a proc; shell against a boss only; the kit admits the lich
+  trio its pool does not, with the aura rune (a healing rune there loses); `POTIONS` off: no kit potion alone.
+- `check-party-step` — the party's step (`world-2026-11-28-1404.json`, `ROLES_039B`, Second at 30, the lich trio's
+  pieces listed): the first kill (rule `party`) with each member's share, set and key, the same from another member;
+  after it only while every member's pick; none at 45 or blocked; the forward model pulls the members.
+- `check-party-third` — `world-2026-12-02-0900.json`, Fourth the stage's third: the trio, Fourth a worker pulled on the
+  road; no third, no party; 2 keys: it waits; aura runes bought one by one, then worn; gold short: it waits, the
+  exchange's purchase wanted; `party` parsed.
 - `check-queue-kinds` — a stored queue with `claim`, `expand`, `ge-buy` and `deposit-all` items keeps every one when
   `queue.ts` loads it from storage.
 - `check-recycle` — `xp.ts autoRecyclable` on the catalog: copper ring, iron sword, steel ring, hard leather armor yes;

@@ -2,7 +2,7 @@
 
 ## What it is
 - A boss fought by two or three of ours: the rules as read, the fight and its verdict, the sets, the party's pieces as
-  needs and the party's step (tasks 039, 039b, 039c, 042).
+  needs, the party's step, a worker as its third and its runes bought (tasks 039, 039b, 039c, 042, 070).
 - A boss's kill objective keeps its `group` gate (`targets.ts`); the party's step is decided apart from it
   (`party.ts partyChoice`), and the leader fights with `actions.ts fight` and its `participants`.
 
@@ -72,7 +72,10 @@
   fewer seconds a win (`party.ts kitSec`); of two under it, the higher p. The best party is kept by the same rule.
 - `kitSec`: the fight, the slowest member's rest, a member's fall priced as a beaten fighter's way back, and the potions
   the fleet brews at their chain, over p.
-- Only `scripts/party-kit.mts` asks for the kit; the party's step plans in what the members hold.
+- Only `scripts/party-kit.mts` asks for the whole kit; the party's step plans in what the members hold, else with the
+  runes alone (below).
+- `partyPlan(…, "runes")`: the merchants' runes alone placed by `kitPass` (rune moves only, no potion moves) on the sets of
+  the plan in what they hold (its tank and strikers), in passes until none is better.
 - For a party potions are allowed — the bank's are in its pools whatever `POTIONS` says; a fight alone gets no kit
   (`reach.ts fightOptions`).
 - `healing_aura`: every 2 of the bearer's own turns, the other members standing heal value% of their max HP; never the
@@ -99,9 +102,13 @@
 
 ## The party's step
 - `party.ts partyChoice(world, name)`, only with a stage's `achievements`: for a boss a listed achievement asks, the
-  smallest party of the fighters that are on, meet its other gates, are not blocked for it (`kill:<boss>@<name>`), reach
-  its tile (its transition's key: one a character each entry) and are admitted in what they hold
-  (`smallestParty(…, false)`: no piece to make), with `name` among them.
+  smallest party of the fighters that are on and the stage's third (`stage.ts thirdOf`), that meet its other gates, are
+  not blocked for it (`kill:<boss>@<name>`), reach its tile (its transition's key: one a character each entry) and are
+  admitted in what they hold (`smallestParty(…, false)`: no piece to make) — none, the smallest admitted with the
+  merchants' runes (`smallestParty(…, "runes")`) — with `name` among them.
+- The third (`stage.json` `party.third`, `docs/arch/planner/stage.md`) is a worker that is on; here it is a member like
+  any other (the verdict, the gate, the runner), its own pick is not asked, and the party's XP counts its level in the
+  average; everywhere else it stays a worker (its role, its lanes, `stageOf`'s fighters, a fighter's road).
 - Every member must get XP at the party's average level, or there is no party (the no-XP guard,
   `docs/arch/planner/order.md`).
 - While a listed kill objective of the boss is open, the step is its kills left: the first kill, as soon as the party
@@ -109,18 +116,46 @@
 - After it, only while the boss is every member's XP pick: its rate there (the fight XP at the average level with its
   set's wisdom over `partyCycle`, × 1.25 while a listed achievement still asks the boss) at least its own pick's
   (`pick.ts pickMonster` with its bonus); then a chunk, `CHUNK_SEC` over the cycle; else each fights alone.
+- A listed achievement's boss whose kill is done stays asked under that rule (no bonus); a first kill is taken at once,
+  and of the bosses after it the one whose members make the most XP an hour in all.
+- An entry's keys, one a member, are counted together against the bank's (`available`) and the members' bags; short,
+  the party waits.
+- A party whose plan wears a rune the fleet does not hold waits for it (the party's runes, below).
+- A waiting party is no step: the next boss is asked, and with none playing `partyChoice` answers the first waiting one
+  with `waits`; the fighter's step then says "the party (<boss>: <members>) waits: 3 Priestess’ Hideout Key an entry,
+  2 held" or "…: 2 Healing Aura Rune: 50,000 gold; the bank frees 18,589".
+- shortcut: a key none of the fleet holds leaves each member without a spot — no party and no why.
 - Its place in a fighter's order is rule `party` (`docs/arch/planner/order.md`).
 - Each member's share (`Step.party.members`): its set's slots (`wear`), the potions its set drinks over the kills
   (`MARGIN` kept, a stack at most, of the stock its users share — they cap the kills), the pool's best food its loss
   covers (half its bag at most, the stock at most) and its tile's toll.
+- Each member's rate in the why: "First 9763 (its pick 2775)", the third's "Fourth 10808 (the third)".
 - The step (`Step.party`: key, boss, leader — the plan's first member —, the average level, p, turns, the members)
   compiles to [reset into the set with the take, the `fight` item with `party` (key, leader, members, p, turns),
   deposit-all] (`compile.ts`).
 - It has no tasks-master visit and no solo verdict: its why carries the party's.
 
+## The party's runes
+- `party.ts missingRunes`: the runes a plan wears that the fleet does not hold — a member's own (worn or in its bag), then
+  the bank's copies less the others' reservations, in the members' order; each other copy its wearer buys from the
+  merchant that sells it for gold, the cheapest (the Rune Vendor: the aura rune 25,000).
+- `PartyChoice.runes` and `free`: the bank's gold after the floor, the others' reservations and a due expansion.
+- `party.ts partyWants`: the party that waits for runes now — the choice of the first fighter that is on whose party
+  wants them; once a World (a call made while it is being found answers none).
+- `party.ts partyGold`: their gold, kept aside as a due expansion's — the exchange's rule 4, the merchants' order and the
+  healing rune do not spend it (`docs/arch/planner/money.md`).
+- `party.ts partyRune`: the first wanted, once the bank frees its gold; the second after it.
+- In play `state/planner.ts partyRuneCheck` on the five-minute tick: the `merchant` interrupt of its wearer [buy it at the
+  merchant, deposit-all], a `rune` record with `code`, one at a time, a member in a party aside; the party's step's reset
+  wears it from the bank.
+- The forward model buys it before a decision, whoever decides (play's interrupt goes ahead of its wearer's step): the
+  bank pays, the rune is banked.
+- Only a rune the passing plan wears is bought; no tool and no bag.
+
 ## The runtime
 - The deciding member's step is written as any step; every other member is pulled (`planner.ts joinParty`): its running
-  step's items dropped with an `end` record `dropped`, its share its step under the same key.
+  step's items dropped with an `end` record `dropped`, its share its step under the same key — the third as a fighter;
+  after the party's step its order is the worker's again.
 - A member already in this party is left as it is, and `start` decides nothing for a member pulled meanwhile.
 - A member with a party's fight item is given no interrupt but `group` (`planner.ts inParty`: `interrupt`, the
   offerings, the claim's, the bank's and the rune's picks); `eventorders.ts busyOf` counts it as "group".

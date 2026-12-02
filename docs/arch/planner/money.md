@@ -40,10 +40,11 @@
   7 days, no price to hold the ask against" (task 032c). With a chain of ours any reference serves.
 - Rule 4, the purse (`config.market`; `MARKET_DAY_GOLD` 50,000 a UTC day, `MARKET_PIECE_GOLD` 20,000 a purchase; two
   rows on the Roadmap's Priorities card): a purchase at most the piece's gold; the day's purchases, the others' in
-  flight counted, at most the day's gold; the bank's gold after it covers the floor, the fares and a due expansion.
+  flight counted, at most the day's gold; the bank's gold after it covers the floor, the fares, a due expansion and the
+  party's wanted runes (`party.ts partyGold`: "…, the next expansion and the party's runes (50,000)").
 - The bank's gold for rule 4 is `stock.ts available` of gold — the bank's gold less the others' reservations (their
   fares among them) less `src/plan/events.ts GOLD_FLOOR` 20,000 — less the next expansion when it is due under
-  `config.expansionCap`.
+  `config.expansionCap`, less the party's wanted runes.
 - A batch larger than rule 4 allows is cut to the units that fit and judged on rule 2 again; a purchase is at most 100
   units (the exchange's most a buy).
 - Wanted: a need that passes rules 1–3 and fails only rule 4 is never bought; it is a `market` record `wanted` once a
@@ -122,7 +123,8 @@
 - In a decision (`supplyNeeds(…, buys)`, the bank shared from the best parent down) such a parent waits for the
   merchant, as a piece waits for an event's drop: none of its leaves is opened, nobody hunts.
 - An event whose content drops such a material still counts it in its demand (`docs/arch/planner/events.md`).
-- The merchant's order buys the sum (`supply.ts npcBuys`; the order: `docs/arch/sync.md`).
+- The merchant's order buys the sum (`supply.ts npcBuys`; the order: `docs/arch/sync.md`), with the bank's gold less the
+  party's wanted runes (`state/eventorders.ts`).
 - `World.merchants` is the runtime World's only (`state/income.ts incomeOf`): the income is the `end` and `int-end`
   records' gold in (`m.gin`) over the last 24 h ÷ 24; each event's mean gap between visits is (last − first) ÷
   (visits − 1) of its `event` records' keys, two visits at least; and its last visit.
@@ -220,7 +222,9 @@
 - It pays when the character's fight work — its XP pick, its running kill step — costs at least `RUNE_GAIN` 5% fewer
   expected seconds a win with it, or crosses the floor with it; with no XP pick, when the rune admits one.
 - The fleet's runes (worn, carried, banked: `runesHeld`) stay within `RUNE_GOLD` 50,000 at the vendor's catalog price
-  (`runeOffer`), and the bank's gold after it covers the floor, the fares and a due expansion.
+  (`runeOffer`), and the bank's gold after it covers the floor, the fares, a due expansion and the party's wanted runes.
+- A party's runes (the aura rune) are bought by the party's rule, not this one (`docs/arch/planner/party.md`, "The
+  party's runes"): where the party passes only with them, its gold kept aside until they are bought.
 - In play `state/planner.ts runeCheck` on the five-minute tick, one at a time, a character in a party aside: the
   `merchant` interrupt [buy one at the Rune Vendor, wear it], a `rune` record and a raw line; the buy's `spend` record
   comes from the echo.

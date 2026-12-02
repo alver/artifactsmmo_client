@@ -39,7 +39,8 @@ The why starts "fighter"; the rule's id is `ORDER`'s and the step's `Step.reason
 2. `market` — "fighter, the market: …": the market's best purchase (`docs/arch/planner/money.md`), only while no
    worker is on.
 3. `party` — "fighter, the party's first kill: …": a boss a listed achievement asks, as soon as the party passes
-   (`party.ts partyChoice`, `docs/arch/planner/party.md`); not ahead of `first` or `market`.
+   (`party.ts partyChoice`, `docs/arch/planner/party.md`); not ahead of `first` or `market`. A party that waits (its
+   keys, its runes' gold) is no step: the step taken says "; the party (<boss>: <members>) waits: …".
 4. `wall` — "fighter, at its wall (<level>): …": at its wall (`gear.ts wallsOf`: a wall at its own level, its pieces not
    made), its wall pieces' drops, also at 0 XP; in its own decision those pieces' materials do not wait for a merchant
    (`docs/arch/planner/needs.md`).
@@ -55,7 +56,7 @@ The why starts "fighter"; the rule's id is `ORDER`'s and the step's `Step.reason
 7. `train` — "fighter, a batch from the bank: …": its gear craft's train step whose batch the bank covers (its `train`
    work `bank`), when no rule above took a step.
 8. `party` — "fighter, the party, the boss every member's pick: …": after the first kill, in the XP pick's place while
-   the boss is every member's XP pick.
+   the boss is every member's XP pick (the stage's third's pick is not asked).
 9. `xp-pick` — "fighter: the XP pick: …": the combat level's candidate — `pickMonster`'s monster, a chunk; its bonus
    (×1.25) holds an open objective's monster, the held task's and a road need's `src:` kill monster (by the fighter's
    own `pickSource`), so within 25% of the pick's rate their kills and drops come along; where the pick's potions are
@@ -69,6 +70,9 @@ The why starts "fighter"; the rule's id is `ORDER`'s and the step's `Step.reason
 
 ## A worker's order
 The why starts "worker"; the rules are applied in this order (`decide.ts rank`, the worker's branch).
+- The stage's third (`stage.json` `party.third`) takes the party's step only when a fighter member's decision pulls it
+  (`docs/arch/planner/party.md`): its own decision has no party rule, and after the party's step it decides by this
+  order again.
 1. `market` — "worker, the market: …": the market's best purchase (`docs/arch/planner/money.md`).
 2. `cook` — "worker, the stock first: supply: …" (`KITCHEN` on): `consumables.ts stockCook`'s food behind a fighter —
    a fighter's running fight step rests or takes too little food, and the bank's raw makes a food it eats that this

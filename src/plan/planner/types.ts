@@ -229,6 +229,7 @@ export interface Stage {
   gathering?: Record<string, number>;  // a gathering skill's level this stage aims at — narrows no lane; alchemy, fishing and a worker's drop hunt read it (stage.ts)
   pieces?: string[];                   // the only wearables the fighters' gear work may ask for (made or bought)
   achievements?: string[];             // the only achievements chased as objectives
+  party?: { third: string };           // task 070: a worker that joins the fighters' party while this stage is in force (stage.ts thirdOf)
 }
 
 /** Task 032: a sell order of the last read. */

@@ -18,10 +18,11 @@
 - `stages` is a non-empty list; each stage asks for `name` (a string) and `fighters` (a number: the fighters' level that
   ends it). Without them the file is no stage list and the last good one is kept.
 - Optional: `crafts` (gear craft → level), `gathering` (gathering skill, alchemy included → level), `pieces` (wearable
-  codes), `achievements` (achievement codes).
+  codes), `achievements` (achievement codes), `party` (`{ "third": "<name>" }`).
 - Left out and named: in `crafts` a key that is no gear craft (`config.ts GEAR_CRAFT`), in `gathering` one that is no
   gathering skill, or a value that is no number; in `pieces` a code the catalog lacks or that is no wearable (a tool,
-  an item with no slot); in `achievements` an unknown code.
+  an item with no slot); in `achievements` an unknown code; in `party` a key other than `third` ("party.<key> (not
+  known)"), a `third` that is no string.
 - A field a stage leaves out narrows nothing; a World without `stages` (the made-up worlds, the fixtures) decides as
   before.
 
@@ -51,6 +52,10 @@
   in the stage"), so only a listed kill's monster joins the XP pick's bonus, and the bundles, the events' demand and the
   tools' lane roads read the list; every achievement still completes and is claimed; the tidy reads them all
   (`targetsOf(world, true)`).
+- `party.third`: a worker that joins the fighters' party while the stage is in force (`stage.ts thirdOf`: a character
+  of the World, on, of role worker; `docs/arch/planner/party.md`); it stays a worker for everything else — its role, its
+  lanes, `stageOf`'s fighters. A name that is none of these is ignored and named on the Stage card's left-out list
+  ("<stage>: party.third <name> (no worker that is on)", `stage.ts thirdOff`).
 - `gathering` narrows no gathering lane: a worker's free hours go to its own lane's best node (the fallback,
   `pick.ts pickNode`; a listed gathering objective is that node). Three readings:
 - `gathering.alchemy` makes alchemy a lane with a holder, brewed in bulk to the number and not past it

@@ -278,10 +278,12 @@ from play: whether each member rolls the drops, what a member that falls in a wo
 {"t":"2026-01-15T12:01:08.500Z","run":"wimv","k":"party","boss":"lich","key":"party:lich@Ann#1","p":0.99,"turns":67,"gate":1,"took":67,"result":"win","members":[{"name":"Ann","xp":0,"gold":0,"drops":[{"code":"life_crystal_shard","quantity":1}],"hp":3700,"cd":134,"at":{"x":9,"y":8,"layer":"underground"}}]}
 ```
 
-### `rune`: the planner buys a healing rune (task 025; `src/state/planner.ts runeCheck`)
+### `rune`: the planner buys a healing rune (task 025; `src/state/planner.ts runeCheck`) or a party's rune (task 070; `partyRuneCheck`)
 - `who`, `price`, `why` (`consumables.ts runePays`: the fight work it pays for — "Pig: 82 → 71 s a win with it (−13%)", or
   "crosses the floor with it", or "no XP monster is admitted without it; with it …"), `held` (the fleet's runes before it).
   The purchase itself is the merchant interrupt's `buy` (a `spend` record with `what` `gold`) and a `gear` item that wears it.
+- A party's rune: `code` too, `why` "the party: <what it waits for>", `held` the bank's copies before it; the interrupt
+  banks it (`deposit-all`) and the party's step wears it.
 
 ### `stage`: the current stage changed (task 036; `src/state/stage.ts stageTick`, at a status)
 - `name`: the stage now in force (`stage.json`, CLAUDE.md "The stage"; `null`: none — no file, or every stage gone); `from`: the

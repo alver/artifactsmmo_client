@@ -30,6 +30,7 @@ import { DEFAULTS } from "../plan/planner/config";
 import { EXPAND_BELOW, TIDY_BELOW, bankFates, expansionLine, expansionOk, freeSlots, tidyLeft, tidyVerdicts, usedSlots, type Fate } from "../plan/planner/bank";
 import { bankSec, minWinOf, placeOf, staticTiles } from "../plan/planner/reach";
 import { RUNE, runeOffer, runePays, runesHeld } from "../plan/planner/consumables";
+import { partyRune, partyWants } from "../plan/planner/party";
 import { PEARL, pearlBuy } from "../plan/planner/wears";
 import { achievement as achievementOf, item as itemOf, itemName } from "../catalog";
 import { callSec, costKey, levelHoursEstimate, levelOf, perOf, sample, unitSec } from "../plan/planner/cost";
@@ -750,6 +751,7 @@ function heartbeat(): void {
   catchUpOfferings();
   bankCheck();
   runeCheck();
+  partyRuneCheck();
   pearlCheck();
   tick();
 }
@@ -778,6 +780,26 @@ function runeCheck(): void {
     ], `rune${runesHeld(world)}`);
     return;
   }
+}
+
+/** Task 070 (B): the party's rune — the member that wears it in the party's plan buys it from the merchant that sells it for
+ *  gold once the bank frees its gold (party.ts partyRune: after the floor, the others' reservations and a due expansion; the
+ *  second after the first): the merchant interrupt [buy it, bank it], a `rune` record with `code`; the party's step wears it from
+ *  the bank. One at a time, a character in a party aside. */
+function partyRuneCheck(): void {
+  const names = owned().filter((n) => !inParty(n));
+  if (!names.length || !bankDetails.value) return;
+  if (owned().some((n) => queues.value[n]?.items.some((it) => it.id.startsWith("pl:int:merchant:party-rune")))) return;
+  const world = worldOf(Date.now());
+  const r = partyRune(world);
+  if (!r || !names.includes(r.name)) return;
+  const tile = staticTiles("npc", r.npc)[0], why = `the party: ${partyWants(world)?.waits ?? ""}`;
+  plog(r.name, `buys a ${itemName(r.code)} for ${fmtG(r.price)} gold — ${why}`);
+  journal("rune", { who: r.name, code: r.code, price: r.price, why, held: world.bank.reduce((t, b) => t + (b.code === r.code ? b.quantity : 0), 0) });
+  interrupt(r.name, "merchant", [
+    { kind: "buy", code: r.code, quantity: 1, npc: r.npc, ...(tile ? { x: tile.x, y: tile.y, layer: tile.layer } : {}) },
+    { kind: "deposit-all" },
+  ], `party-rune${world.bank.reduce((t, b) => t + (b.code === r.code ? b.quantity : 0), 0)}`);
 }
 
 /** Task 044 (B.1): a perfect pearl bought as a trade for an item is (a step's `mat:` trade: the tasks trader's crystals) — the

@@ -27,6 +27,7 @@
 
 import { catalog, item, itemName, monster as monsterOf } from "../../catalog";
 import { partyPotions } from "./stage";
+import { partyGold } from "./party";
 import { atlas } from "../../catalog/atlas";
 import { canEquip, healSeconds } from "../bis";
 import { applyGear, baseStats } from "../../sim/stats";
@@ -979,6 +980,7 @@ function judgeRune(world: World, name: string): RuneVerdict {
   if ((runesHeld(world) + 1) * offer.price > RUNE_GOLD) return { pays: false, why: `the fleet holds ${runesHeld(world)}: another would pass ${RUNE_GOLD.toLocaleString("en-US")} gold` };
   const due = (world.nextExpansion ?? Infinity) <= (world.config.expansionCap ?? 60_000) ? world.nextExpansion! : 0;
   if (available("gold", world, name) - offer.price < due) return { pays: false, why: `the gold after it would not cover the floor, the fares and the next expansion` };
+  if (available("gold", world, name) - offer.price < due + partyGold(world)) return { pays: false, why: `the gold after it would not cover the floor, the fares, the next expansion and the party's runes` }; // task 070 (B)
   const r1 = withRune(ch);
   const monsters = new Set<string>();
   const pick = pickMonster(ch, world, new Set());

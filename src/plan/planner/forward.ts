@@ -28,6 +28,7 @@ import { decide, met } from "./decide";
 import { isOn } from "./gates";
 import { calendar, eventStep, eventWork, materialCal, possibleMembers, sharesOf, stretch } from "./events";
 import { consFree, consumed, potionSet, runeBought, runePays } from "./consumables";
+import { partyRune } from "./party";
 import { fareShort, fightRec, homeBankOf, winLevel } from "./reach";
 import { available } from "./stock";
 import { billOf, huntStop, saleWait } from "./supply";
@@ -357,6 +358,10 @@ export function forward(world: World, until: number, onDecide?: (w: World, step:
     // task 025, settled point 5: the planner buys a healing rune where it pays (consumables.ts runePays) — in play the
     // merchant interrupt's buy and equip (state/planner.ts runeCheck)
     if (runePays(w, name).pays) w = runeBought(w, name);
+    // task 070 (B): the party's rune, bought once the bank frees its gold and banked — play's merchant interrupt goes ahead of its
+    // wearer's step at once, so here at whoever's decision; one a decision, the second after it
+    const pr = partyRune(w);
+    if (pr) w = { ...w, bankGold: w.bankGold - pr.price, bank: bankPlus(w.bank, new Map([[pr.code, 1]])) };
     const step = decide(name, w);
     onDecide?.(w, step);
     const st = step.party ? { hours: step.hours, events: [] } : stretch(step.hours, sharesOf(name, w)); // a party attends no event

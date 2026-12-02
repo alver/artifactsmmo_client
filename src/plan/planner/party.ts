@@ -12,7 +12,7 @@
 // shortcut: no search over the party's sets as one (threat and HP as a tank's), and the best of 2^n by p is a little
 // optimistic (each p has 2.2 points of standard error at 0.75); upgrade if a boss sits on the floor.
 
-import { catalog, item, monster as monsterOf } from "../../catalog";
+import { achievement, catalog, item, itemName, monster as monsterOf } from "../../catalog";
 import { bestInSlot, canEquip } from "../bis";
 import { applyGear, baseStats } from "../../sim/stats";
 import { partyRate } from "../../sim/monte";
@@ -28,13 +28,13 @@ import { fightSec, fightXp, wisdomOf } from "../xp";
 import { CHUNK_SEC, MARGIN } from "./config";
 import { isOn, met } from "./gates";
 import { roleOf } from "./roles";
-import { targetsOf } from "./targets";
+import { isDone, targetsOf } from "./targets";
 import { pickMonster } from "./pick";
 import { monstersTask } from "./tasks";
 import { STACK, poolFood } from "./consumables";
 import { available } from "./stock";
 import { WEAR_SLOTS } from "./decide";
-import { partyPotions, stageOf } from "./stage";
+import { partyPotions, stageOf, thirdOf } from "./stage";
 import { poolBank } from "./stock";
 import type { BisOptions } from "../bis";
 import type { Character, GearSlot } from "../../types/api";
@@ -140,7 +140,7 @@ const kitBetter = (floor: number, a: Kitted, b: Kitted): boolean =>
  * shortcut: one change at a time on each of the 2^n parties' solo-solved sets, threat not searched (039's decision 4);
  * upgrade if a kit should change who tanks.
  */
-function kitPass(world: World, base: World, chars: Character[], m: Monster, slots: Partial<Record<GearSlot, string>>[]): Kitted {
+function kitPass(world: World, base: World, chars: Character[], m: Monster, slots: Partial<Record<GearSlot, string>>[], runesOnly = false): Kitted {
   const floor = minWinOf(world), back = chars.map((c) => wayBackSec(world, c.name, m.code));
   const rate = (ss: Partial<Record<GearSlot, string>>[]): Kitted => {
     const party = chars.map((c, i) => { const codes = Object.values(ss[i]).filter((x): x is string => !!x); return { fighter: applyGear(baseStats(c), codes), threat: threatOf(codes) }; });
@@ -155,7 +155,7 @@ function kitPass(world: World, base: World, chars: Character[], m: Monster, slot
     let moved = false;
     for (let i = 0; i < chars.length; i++) {
       const moves: Partial<Record<GearSlot, string | undefined>>[] = runes.map((rune) => ({ rune }));
-      for (const g of ["utility1", "utility2"] as const) {
+      if (!runesOnly) for (const g of ["utility1", "utility2"] as const) {
         for (const s of potions) moves.push({ [g]: s });
         if (now.slots[i][g]) moves.push({ [g]: undefined });
       }
@@ -183,7 +183,7 @@ const slotsOf = (base: World, codes: string[]): Partial<Record<GearSlot, string>
  * brews now or the bank holds), placed on each of the 2^n parties as the party fights (kitPass), the best kept by kitBetter.
  * For a party potions are allowed: the bank's are in the pool either way (POTIONS stays off for a fight alone).
  */
-export function partyPlan(world: World, names: string[], boss: Monster | string, levels: Record<string, number> = {}, kit = false): PartyPlan | undefined {
+export function partyPlan(world: World, names: string[], boss: Monster | string, levels: Record<string, number> = {}, kit: boolean | "runes" = false): PartyPlan | undefined {
   const m = typeof boss === "string" ? monsterOf(boss) : boss;
   if (!m) return undefined;
   // task 039b (B): the members at their own levels are the World's (its market's bought candidates too, as gear by need has them)
@@ -207,9 +207,16 @@ export function partyPlan(world: World, names: string[], boss: Monster | string,
   const key = `${m.code}:${m.hp}#` + chars.map((c, i) => {
     const o = fightOptions(c, at, m.code), stock = ownedQtyOf(c, poolBank(at, c.name));
     return [c.name, c.level, Object.values(baseStats(c)).join(","), [...partyQty(c, at, o, stock).keys()].sort().map((k) => `${k}:${stock.get(k)}`).join(","), (o.extraCandidates ?? []).join(","), potionPrice(at, c.name).key, (o.fixed ?? []).join(","), o.minWin, extras[i].join(",")].join("|");
-  }).join("&") + (kit ? "#kit" : "");
+  }).join("&") + (kit === "runes" ? "#runes" : kit ? "#kit" : "");
   if (plans.has(key)) return plans.get(key);
   if (plans.size >= MEMO_CAP) plans.clear();
+  if (kit === "runes") { // task 070 (B): the merchants' runes placed on the party in what it holds (its best solo-solved sets)
+    const held = partyPlan(world, names, m, levels);
+    const r = held && kitPass(world, at, chars, m, held.members.map((x) => ({ ...x.slots })), true);
+    const best = held && r && planOf(world, m, chars, held.members.reduce((c, x, i) => c | (x.as === "striker" ? 1 << i : 0), 0), r.slots, r.party, r.r);
+    plans.set(key, best);
+    return best;
+  }
   const modes = [m, share(m, chars.length)];
   let best: PartyPlan | undefined, bestK: Kitted | undefined;
   for (let combo = 0; combo < 1 << chars.length; combo++) {
@@ -248,7 +255,7 @@ const plans = new Map<string, PartyPlan | undefined>();
 /** Task 039b (B, C.1): the smallest party of `members` (two, then three) admitted against the boss, each at its own level in
  *  the stage's pieces (task 039c: `craft` false — in what each holds, the party's step); of one size the highest p, then the
  *  fewest turns. */
-export function smallestParty(world: World, boss: Monster | string, members: Character[], craft = true): PartyPlan | undefined {
+export function smallestParty(world: World, boss: Monster | string, members: Character[], craft = true, kit: false | "runes" = false): PartyPlan | undefined {
   const names = members.map((c) => c.name);
   for (const n of [2, 3]) {
     const parties: string[][] = [];
@@ -258,7 +265,7 @@ export function smallestParty(world: World, boss: Monster | string, members: Cha
     }
     let best: PartyPlan | undefined;
     for (const party of parties) {
-      const r = partyPlan(world, party, boss, craft ? Object.fromEntries(members.filter((c) => party.includes(c.name)).map((c) => [c.name, c.level])) : {});
+      const r = partyPlan(world, party, boss, craft ? Object.fromEntries(members.filter((c) => party.includes(c.name)).map((c) => [c.name, c.level])) : {}, kit);
       if (r?.admitted && (!best || r.p > best.p || (r.p === best.p && r.turns < best.turns))) best = r;
     }
     if (best) return best;
@@ -291,7 +298,15 @@ export interface PartyChoice {
   cycle: number;          // seconds a win: the fight and the slowest member's healing, over p
   avg: number;            // the party's average level, rounded down
   members: { name: string; wear: Record<string, string>; withdraw: Record<string, number>; toll?: Toll; place: Place; xp: number; rate: number; own: number }[];
+  /** Task 070 (B): the runes the plan wears that the fleet does not hold, each its wearer's to buy (the first first). */
+  runes?: Rune[];
+  /** Task 070 (B): the bank's gold after the floor, the others' reservations and a due expansion — what a rune may cost. */
+  free?: number;
+  /** Task 070: what the party waits for (its runes' gold, its keys) — no step while it is set; the fighter's why says it. */
+  waits?: string;
 }
+/** Task 070 (B): a rune a member buys from the merchant that sells it for gold. */
+export interface Rune { name: string; code: string; npc: string; price: number }
 
 /**
  * Task 039c: the party's step for `name`, a fighter (undefined: none). For a boss a listed achievement asks (a kill objective
@@ -308,18 +323,33 @@ export interface PartyChoice {
  * (the pool's best food its loss covers, half its bag at most) and its tile's toll.
  * shortcut: the members' food shares overlap the one stock (each `available` less the running steps' reservations) — the bank
  * held about 1,000 trout on 11-28; upgrade if a party's take ever exceeds the stock.
+ * Task 070: the stage's third (stage.ts thirdOf), a worker, is one of the members it chooses from (its own pick is not asked);
+ * no party passes in what they hold — the smallest that passes with the merchants' runes placed (partyPlan's "runes"); a party
+ * whose plan wears a rune the fleet does not hold, or whose entry's keys (one a member) the bank and the members' bags do not
+ * hold, waits (`waits`, `runes`): the next boss is asked, and with none playing the first waiting one is the answer. A first
+ * kill is taken at once; of the bosses after it (B.2), the one whose members make the most XP an hour.
+ * A listed achievement's boss whose kill is done is asked too, after the open ones: B.2 alone (every member's pick, no bonus).
+ * shortcut: a key none of the fleet holds leaves a member no spot — no party and no why, as before 070; upgrade if it matters.
  */
 export function partyChoice(world: World, name: string): PartyChoice | undefined {
   if (!stageOf(world)?.achievements) return undefined;
+  const third = thirdOf(world); // task 070 (A): the stage's worker that joins the fighters, a member like any other here
+  let waiting: PartyChoice | undefined, pick: PartyChoice | undefined;
+  const xpOf = (pc: PartyChoice): number => pc.members.reduce((t, x) => t + x.rate, 0);
   const inFlight = (key: string): number => Object.entries(world.current).reduce((s, [n, x]) => s + (n !== name && x && x.target === key ? x.units : 0), 0);
   const bosses = new Map<string, Target[]>();
   for (const t of targetsOf(world)) if (t.work.kind === "kill" && t.achievement && !t.filler && t.gates.some((g) => g.kind === "group") && t.left - inFlight(t.key) > 0) bosses.set(t.work.monster, [...(bosses.get(t.work.monster) ?? []), t]);
+  // task 070: a listed achievement's boss whose kill is done stays the party's while it is every member's pick (B.2 below)
+  for (const code of stageOf(world)!.achievements!) {
+    const a = world.achievements.find((x) => x.code === code);
+    if (a && isDone(a)) for (const o of achievement(code)?.objectives ?? []) if (o.type === "combat_kill" && o.target && monsterOf(o.target)?.type === "boss" && !bosses.has(o.target)) bosses.set(o.target, []);
+  }
   const objMonsters = targetsOf(world).flatMap((t) => (t.work.kind === "kill" ? [t.work.monster] : []));
   for (const [boss, ts] of bosses) {
     const m = monsterOf(boss);
-    const able = world.characters.filter((c) => isOn(c.name, world) && roleOf(c.name, world) === "fighter" && ts.every((t) => t.gates.every((g) => g.kind === "group" || met(g, c, world))) && !((world.blocked[`kill:${boss}@${c.name}`]?.until ?? 0) > world.now));
+    const able = world.characters.filter((c) => isOn(c.name, world) && (roleOf(c.name, world) === "fighter" || c.name === third) && ts.every((t) => t.gates.every((g) => g.kind === "group" || met(g, c, world))) && !((world.blocked[`kill:${boss}@${c.name}`]?.until ?? 0) > world.now));
     if (!m || !able.some((c) => c.name === name)) continue;
-    const plan = smallestParty(world, boss, able, false);
+    const plan = smallestParty(world, boss, able, false) ?? smallestParty(world, boss, able, false, "runes"); // task 070 (B): else with runes bought
     if (!plan || !plan.members.some((x) => x.name === name)) continue;
     const chs = plan.members.map((x) => world.characters.find((c) => c.name === x.name)!);
     const avg = Math.floor(chs.reduce((s, c) => s + c.level, 0) / chs.length);
@@ -330,7 +360,7 @@ export function partyChoice(world: World, name: string): PartyChoice | undefined
     const firstT = ts.find((t) => t.work.kind === "kill" && !t.work.drop && t.left - inFlight(t.key) > 0);
     const bonus = ts.some((t) => t !== firstT) ? 1.25 : 1;
     const rates = xps.map((x) => (x / cycle) * bonus);
-    const own = chs.map((c) => { const task = monstersTask(c); return pickMonster(c, world, new Set(task ? [...objMonsters, task] : objMonsters))?.rate ?? 0; });
+    const own = chs.map((c) => { if (c.name === third) return 0; const task = monstersTask(c); return pickMonster(c, world, new Set(task ? [...objMonsters, task] : objMonsters))?.rate ?? 0; }); // task 070: the third's pick is not asked
     if (!firstT && rates.some((r, i) => r < own[i])) continue; // B.2: the boss is every member's pick, else each fights alone
     // the potions each set drinks (a restore potion one a proc), from the stock its users share: they cap the chunk, and a set
     // whose potion the stock cannot give for one fight is no party (its verdict counted on it)
@@ -346,7 +376,69 @@ export function partyChoice(world: World, name: string): PartyChoice | undefined
       const wear = Object.fromEntries(Object.entries(x.slots).filter(([g, code]) => !!code && WEAR_SLOTS.includes(g as GearSlot))) as Record<string, string>;
       return { name: c.name, wear, withdraw: withToll({ ...potions, ...(food > 0 ? { [f!.code]: food } : {}) }, spots[i]!.toll) ?? {}, toll: spots[i]!.toll, place: spots[i]!.place, xp: xps[i], rate: rates[i], own: own[i] };
     });
-    return { boss, plan, first: !!firstT, target: firstT?.key ?? `party:${boss}`, kills, cycle, avg, members };
+    const pc: PartyChoice = { boss, plan, first: !!firstT, target: firstT?.key ?? `party:${boss}`, kills, cycle, avg, members };
+    // task 070 (A): an entry's keys, every member's, against the bank's and the members' bags (each spot counts its own alone)
+    const need = new Map<string, number>();
+    for (const sp of spots) for (const [k, q] of Object.entries(sp!.toll?.keys ?? {})) need.set(k, (need.get(k) ?? 0) + q);
+    const keys = [...need].map(([k, q]) => [k, q, available(k, world, name) + chs.reduce((t, c) => t + (c.inventory ?? []).reduce((u, x) => u + (x.code === k ? x.quantity : 0), 0), 0)] as const).filter(([, q, h]) => h < q);
+    // task 070 (B): the runes the plan wears that the fleet does not hold, at the bank's gold after the floor and a due expansion
+    const runes = missingRunes(world, plan);
+    if (!keys.length && !runes.length) {
+      if (pc.first) return pc;
+      if (!pick || xpOf(pc) > xpOf(pick)) pick = pc; // task 070: of the bosses every member's pick, the most XP an hour
+      continue;
+    }
+    const due = (world.nextExpansion ?? Infinity) <= (world.config.expansionCap ?? 60_000) ? world.nextExpansion! : 0;
+    const free = available("gold", world, name) - due, gold = runes.reduce((t, r) => t + r.price, 0);
+    const counts = new Map<string, number>();
+    for (const r of runes) counts.set(r.code, (counts.get(r.code) ?? 0) + 1);
+    const waits = [
+      ...keys.map(([k, q, h]) => `${q} ${itemName(k)} an entry, ${h} held`),
+      ...(runes.length ? [`${[...counts].map(([c, n]) => `${n} ${itemName(c)}`).join(", ")}: ${g(gold)} gold; the bank frees ${g(free)}${free >= runes[0].price ? ` (${runes[0].name} buys one now)` : ""}`] : []),
+    ].join("; ");
+    waiting ??= { ...pc, ...(runes.length ? { runes, free } : {}), waits };
   }
-  return undefined;
+  return pick ?? waiting;
+}
+const g = (n: number): string => Math.round(n).toLocaleString("en-US");
+
+/** Task 070 (B): the runes a plan wears that the fleet does not hold — a member's own (worn or in its bag) and the bank's copies
+ *  (the others' reservations off) cover it, in the members' order; each other copy its wearer buys from the merchant that sells
+ *  it for gold, the cheapest. */
+function missingRunes(world: World, plan: PartyPlan): Rune[] {
+  const bank = new Map<string, number>(), out: Rune[] = [];
+  for (const x of plan.members) {
+    const code = x.slots.rune, ch = world.characters.find((c) => c.name === x.name);
+    if (!code || !ch || ch.rune_slot === code || (ch.inventory ?? []).some((s) => s.code === code && s.quantity > 0)) continue;
+    const left = bank.get(code) ?? available(code, world, x.name);
+    if (left >= 1) { bank.set(code, left - 1); continue; }
+    let sale: { npc: string; price: number } | undefined;
+    for (const n of catalog().npcs.values()) for (const o of n.items ?? []) if (o.code === code && o.currency === "gold" && o.buy_price != null && (!sale || o.buy_price < sale.price)) sale = { npc: n.code, price: o.buy_price };
+    if (sale) out.push({ name: x.name, code, ...sale });
+  }
+  return out;
+}
+
+const wants = new WeakMap<World, PartyChoice | null>();
+/** Task 070 (B): the party that waits for runes now — the choice of the first fighter that is on whose party wants runes;
+ *  once a World (a call made while it is being found answers none: the market's purse inside a party's own solve). */
+export function partyWants(world: World): PartyChoice | undefined {
+  if (wants.has(world)) return wants.get(world) ?? undefined;
+  wants.set(world, null);
+  let out: PartyChoice | undefined;
+  if (stageOf(world)?.achievements) for (const c of world.characters) {
+    if (!isOn(c.name, world) || roleOf(c.name, world) !== "fighter") continue;
+    const pc = partyChoice(world, c.name);
+    if (pc?.runes?.length) { out = pc; break; }
+  }
+  wants.set(world, out ?? null);
+  return out;
+}
+/** Task 070 (B): the gold the party's wanted runes keep aside — as a due expansion's: the exchange's and the merchants' purchases
+ *  (market.ts purseOf, consumables.ts runePays, the merchants' order) do not spend it. */
+export const partyGold = (world: World): number => (partyWants(world)?.runes ?? []).reduce((t, r) => t + r.price, 0);
+/** Task 070 (B): the rune bought now — the first wanted, once the bank frees its gold; the second after it. */
+export function partyRune(world: World): Rune | undefined {
+  const pc = partyWants(world), r = pc?.runes?.[0];
+  return r && (pc!.free ?? 0) >= r.price ? r : undefined;
 }

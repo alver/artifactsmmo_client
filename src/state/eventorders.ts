@@ -30,6 +30,7 @@ import { merchantOrder, type EventOrder } from "../plan/events";
 import { itemsOf } from "../plan/planner/compile";
 import { npcBuys } from "../plan/planner/supply";
 import { baseParents } from "../plan/planner/consumables";
+import { partyGold } from "../plan/planner/party";
 import { eventDemandOpen, eventPlans as planEvents, tripOf } from "../plan/planner/events";
 import type { Trips } from "../plan/planner/events";
 import type { QueueItemInput } from "../plan/queue";
@@ -87,7 +88,8 @@ function orderFor(e: ActiveEvent, all: Character[]): EventOrder | "none" | undef
     const workers = w.characters.filter((ch) => isOn(ch.name, w) && roleOf(ch.name, w) === "worker");
     // task 049 (A.2): and what the planner buys from it rather than hunts (supply.ts npcBuys, every parent of baseParents)
     // task 062 (C, D): and the outdated gear nobody recycles and the marked codes, whole (bank.ts letGoSales)
-    const o = merchantOrder(c.code, bankItems.value, bankDetails.value?.gold ?? 0, Object.values(characters.value), sellNow(), keep, near?.inventory_max_items, workers, npcBuys(w, baseParents(w, ""), c.code), letGoSales(w));
+    // task 070 (B): the party's wanted runes keep their gold aside — the merchant's purchases do not spend it
+    const o = merchantOrder(c.code, bankItems.value, (bankDetails.value?.gold ?? 0) - partyGold(w), Object.values(characters.value), sellNow(), keep, near?.inventory_max_items, workers, npcBuys(w, baseParents(w, ""), c.code), letGoSales(w));
     if (!o) return "none";
     return near ? { ...o, character: near.name } : undefined;
   }

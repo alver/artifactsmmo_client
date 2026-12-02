@@ -14,6 +14,8 @@
 //                gear craft is trained (task 043; train.ts, stageCraft below); fishing keeps the cooking holder off every hunt
 //                while below it and is its fishing step's aim (pick.ts noHunt); each number is what one hunter a drop reads (a
 //                slower worker hunts a listed piece's drop only when its own lanes stand at their numbers).
+//   party        task 070: `third` — a worker that is on joins the fighters' party (thirdOf; party.ts partyChoice); it stays a
+//                worker for everything else (its role, its lanes, stageOf's fighters).
 // Pure.
 
 import { achievement, item } from "../../catalog";
@@ -55,7 +57,13 @@ export function parseStages(text: string): { stages: Stage[]; unknown: string[];
     const crafts = levels("crafts", GEAR_CRAFT), gathering = levels("gathering", GATHER_LANES);
     const pieces = codes("pieces", (c) => { const it = item(c); return !it ? "unknown" : !SLOTS_FOR_TYPE[it.type] || it.subtype === "tool" ? "not a wearable" : undefined; });
     const achievements = codes("achievements", (c) => (achievement(c) ? undefined : "unknown"));
-    return { name: s.name, fighters: s.fighters, ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}) };
+    // task 070 (A): `party.third` — a name (whether it is a worker that is on is the World's: thirdOf); another key is named
+    let party: Stage["party"];
+    if (s.party != null) for (const [k, v] of Object.entries(typeof s.party === "object" ? (s.party as Record<string, unknown>) : { "": s.party })) {
+      if (k === "third" && typeof v === "string") party = { third: v };
+      else unknown.push(`${s.name}: party${k ? `.${k}` : ""} (${k === "third" ? "not a name" : "not known"})`);
+    }
+    return { name: s.name, fighters: s.fighters, ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(party ? { party } : {}) };
   });
   let sell: Record<string, number> | undefined;
   if (raw.sell != null) {
@@ -107,6 +115,18 @@ export function stageOf(world: World): Stage | undefined {
     memo.set(world, (s = ss.find((x) => fighters.some((c) => c.level < x.fighters)) ?? ss[ss.length - 1]));
   }
   return s ?? undefined;
+}
+
+/** Task 070 (A): the stage's `party.third` — a character that is on and a worker joins the fighters' party (party.ts
+ *  partyChoice); a name that is neither is ignored (the Stage card names it: thirdOff). It stays a worker everywhere else. */
+export function thirdOf(world: World): string | undefined {
+  const n = stageOf(world)?.party?.third, ch = world.characters.find((c) => c.name === n);
+  return ch && world.config.on[ch.name] && roleOfCh(ch, world.config) === "worker" ? ch.name : undefined;
+}
+/** Task 070 (A): the stage's third when it is no worker that is on — the Stage card's line (undefined: none named, or it is one). */
+export function thirdOff(world: World): string | undefined {
+  const st = stageOf(world), n = st?.party?.third;
+  return n && !thirdOf(world) ? `${st!.name}: party.third ${n} (no worker that is on)` : undefined;
 }
 
 /** A.1: the level a gear craft is trained to — the stage's number, 0 for one it does not name; undefined: no stage crafts.

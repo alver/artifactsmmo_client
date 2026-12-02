@@ -1,0 +1,142 @@
+// Task 070: a worker as the party's third (A) and the party's runes bought (B), on the live World of 09:00 UTC on 12-02
+// (scripts/fixtures/world-2026-12-02-0900.json: First 46, Fifth 45, Fourth 31; 35 hideout keys, 308 tomb keys, no aura rune;
+// bank 38,589 gold, the next expansion 224,000 over the cap), its config under this tree's DEFAULTS, nothing running, with a
+// scratch stage — stage 4 (in force) lists lich_please and take_her_down and names Fourth the party's third:
+//   1. A: the party is First, Fifth and Fourth — First's step the lich's first kill (rule `party`, First leads), Fourth's rate "the
+//      third"; the stage in force is 4 with Fourth at combat 31 and Fourth still a worker;
+//   2. A: the forward model — First's party step pulls Fourth (the lich, the priestess, then chunks while they are the
+//      fighters' pick); Fourth's own decisions are a worker's, and its step after the party's is a worker's;
+//   3. A: no `party.third` — no party (the pair passes neither boss); a boss that is not listed — no party;
+//   4. A: the priestess (take_her_down listed alone) with 2 hideout keys held — the party waits for the third key and says so;
+//      with 35 — the party's first kill, one key a member: an entry;
+//   5. B: the bank without Greater Health Potions — the trio passes only with two Healing Aura Runes: with 200,000 gold, the party
+//      waits, its wearer buys one now (partyRune), then the second, then the party's step wears both; the forward model buys them
+//      before the party's first step;
+//   6. B: with the bank's 38,589 — the party waits and says so ("2 Healing Aura Rune: 50,000 gold; the bank frees …"), nothing
+//      is bought, and a training's purchase on the exchange (Skeleton Bone at 10, check-exchange's) is wanted, not bought: the
+//      runes' gold is kept aside; with the runes held the same purchase is made and the party's step comes at once;
+//   7. A: the file — `party.third` kept, another key of `party` named and left out; a third that is a fighter, off or no character
+//      is ignored (no party: the pair) and the Stage card's line names it.
+// On 92d0623 (069) cases 1, 2, 4, 5, 6 and 7 fail. node --import tsx scripts/check-party-third.mts
+import { readFile } from "node:fs/promises";
+import { setDataReader } from "../src/catalog/load";
+import { loadCatalog } from "../src/catalog";
+import { loadAtlas } from "../src/catalog/atlas";
+import { DEFAULTS } from "../src/plan/planner/config";
+import { rank } from "../src/plan/planner/decide";
+import { bankPlus, forward } from "../src/plan/planner/forward";
+import { roleOf } from "../src/plan/planner/roles";
+import * as S from "../src/plan/planner/stage";
+import * as P from "../src/plan/planner/party";
+import type { BankItem } from "../src/types/api";
+import type { MarketRef, Stage, Step, World } from "../src/plan/planner/types";
+setDataReader(async (name) => JSON.parse(await readFile(`public/data/${name}.json`, "utf8")));
+await loadCatalog();
+await loadAtlas();
+
+const fx = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-02-0900.json", "utf8")) as { world: World }).world;
+const config = { ...DEFAULTS, ...fx.config, on: { ...DEFAULTS.on, ...fx.config.on } } as World["config"];
+type O = { achievements?: string[]; third?: string | null; bank?: Record<string, number>; gold?: number; bags?: boolean };
+/** The fixture with stage 4 listing `achievements` (default the lich's and the priestess's) and naming `third` (default Fourth). */
+const worldOf = (o: O = {}): World => {
+  const stages = fx.stages!.map((s): Stage => (s.name.startsWith("4") ? { ...s, achievements: [...s.achievements!, ...(o.achievements ?? ["lich_please", "take_her_down"])], ...(o.third === null ? {} : { party: { third: o.third ?? "Fourth" } }) } : s));
+  const bank: BankItem[] = fx.bank.map((b) => ({ ...b, quantity: o.bank?.[b.code] ?? b.quantity })).filter((b) => b.quantity > 0);
+  for (const [code, quantity] of Object.entries(o.bank ?? {})) if (quantity > 0 && !bank.some((b) => b.code === code)) bank.push({ code, quantity });
+  const characters = o.bags === false ? fx.characters.map((c) => ({ ...c, inventory: (c.inventory ?? []).map((s) => (s.code === "priestess_hideout_key" ? { ...s, code: "", quantity: 0 } : s)) })) : fx.characters;
+  return { ...fx, config, stages, bank, characters, bankGold: o.gold ?? fx.bankGold, current: {}, market: undefined };
+};
+/** The forward model's World, as road.ts makes it: the bags banked, no bank slots, market, cut, sales or merchants. */
+const road = (w: World): World => ({ ...w, bank: bankPlus(w.bank, new Map(Object.entries(w.bags ?? {}))), bags: undefined, bankSlots: undefined, nextExpansion: undefined, market: undefined, cut: undefined, sell: undefined, offerings: undefined, merchants: undefined });
+const fn = <T,>(k: string): T | undefined => (P as Record<string, unknown>)[k] as T | undefined; // 92d0623 has neither
+const partyRune = (w: World): { name: string; code: string; price: number } | undefined => fn<typeof partyRune>("partyRune")?.(w);
+const partyGold = (w: World): number => fn<(w: World) => number>("partyGold")?.(w) ?? 0;
+const said = (s: Step): string => `${s.character}: [${s.reason?.role}/${s.reason?.rule}] ${s.target} ×${s.units}${s.party ? ` {${s.party.members.map((m) => `${m.name}${m.name === s.party!.leader ? "*" : ""} rune ${m.wear.rune ?? "-"} key ${Object.values(m.toll?.keys ?? {}).join("") || 0}`).join(", ")}}` : ""}`;
+const members = (s: Step): string => (s.party?.members.map((m) => m.name).sort().join(",") ?? "");
+const waits = (s: Step): string => /the party \([^)]*\) waits: .*?(?=; (?!the bank frees)|$)/.exec(s.why)?.[0] ?? "";
+const bought = (w: World, r: { code: string; price: number }): World => ({ ...w, bankGold: w.bankGold - r.price, bank: [...w.bank.filter((b) => b.code !== r.code), { code: r.code, quantity: (w.bank.find((b) => b.code === r.code)?.quantity ?? 0) + 1 }] });
+const cases: [string, boolean, string][] = [];
+
+// ── 1. the party is First, Fifth and Fourth ──
+{
+  const w = worldOf(), s = rank("First", w).step, f = rank("Fifth", w).step, fourth = w.characters.find((c) => c.name === "Fourth")!;
+  const ok = s.reason?.rule === "party" && s.target === "ach:lich_please:0" && members(s) === "Fifth,First,Fourth" && s.party?.leader === "First" && /Fourth \d+ \(the third\)/.test(s.why)
+    && f.reason?.rule === "party" && members(f) === "Fifth,First,Fourth" && S.stageOf(w)?.name.startsWith("4") === true && fourth.level === 31 && roleOf("Fourth", w) === "worker";
+  cases.push(["1. the party is First, Fifth and Fourth: the lich's first kill, First leads, Fourth the third; stage 4 in force, Fourth a worker at 31", ok,
+    `${said(s)}; ${said(f)}; stage ${S.stageOf(w)?.name}; Fourth ${roleOf("Fourth", w)} at ${fourth.level}; why: ${s.why.slice(0, 260)}`]);
+}
+// ── 2. Fourth's step after the party's is a worker's ──
+{
+  const w = road(worldOf()), own: Step[] = [];
+  const r = forward(w, w.now + 2 * 3.6e6, (_, s) => void (s.character === "Fourth" && own.push(s)));
+  const mine = r.played.filter((p) => p.step.character === "Fourth");
+  const i = mine.findIndex((p) => !!p.step.party), j = mine.findIndex((p, k) => k > i && !p.step.party), next = j > 0 ? mine[j] : undefined;
+  const ok = i >= 0 && members(mine[i].step) === "Fifth,First,Fourth" && !!next && next.step.reason?.role === "worker" && own.length > 0 && own.every((s) => !s.party && s.reason?.role === "worker")
+    && r.completed.some((c) => c.code === "lich_please") && r.completed.some((c) => c.code === "take_her_down");
+  cases.push(["2. the forward model: the party's steps pull Fourth; Fourth's own decisions and its step after the party's are a worker's; both first kills complete", ok,
+    `Fourth: ${mine.slice(0, j + 1).map((p) => `+${Math.round((p.at - w.now) / 60000)} min ${p.step.party ? `${p.step.target} ×${p.step.units}` : said(p.step)}`).join(" → ")}; its own decisions ${own.map((s) => `${s.reason?.role}/${s.reason?.rule}`).join(", ")}; completed ${r.completed.map((c) => c.code).join(", ") || "none"}`]);
+}
+// ── 3. no third; a boss not listed ──
+{
+  const a = rank("First", worldOf({ third: null })).step, b = rank("Fifth", worldOf({ third: null })).step;
+  const c = rank("First", worldOf({ achievements: [] })).step, d = rank("Fifth", worldOf({ achievements: [] })).step;
+  const ok = [a, b, c, d].every((s) => !s.party && s.reason?.rule !== "party" && !waits(s));
+  cases.push(["3. no party.third: no party (the pair passes neither boss); no boss listed: no party", ok, `no third: ${said(a)}; ${said(b)} · not listed: ${said(c)}; ${said(d)}`]);
+}
+// ── 4. the priestess's keys: 2 held, then 35 ──
+{
+  const two = rank("First", worldOf({ achievements: ["take_her_down"], bank: { priestess_hideout_key: 2 }, bags: false })).step;
+  const all = rank("First", worldOf({ achievements: ["take_her_down"] })).step;
+  const ok = !two.party && /the party \(Goblin Priestess: [^)]*\) waits: 3 Priestess\S* Hideout Key an entry, 2 held/.test(two.why)
+    && all.reason?.rule === "party" && all.target === "ach:take_her_down:0" && members(all) === "Fifth,First,Fourth" && !!all.party?.members.every((m) => m.toll?.keys.priestess_hideout_key === 1);
+  cases.push(["4. the priestess with 2 hideout keys held: the party waits for the third and says so; with 35: an entry, a key a member", ok, `2 held: ${said(two)} — ${waits(two) || two.why.slice(0, 160)} · 35 held: ${said(all)}`]);
+}
+// ── 5. the runes bought: the gold free ──
+{
+  const noGhp = { greater_health_potion: 0 };
+  let w = worldOf({ achievements: ["lich_please"], bank: noGhp, gold: 200_000 });
+  const s0 = rank("First", w).step, r1 = partyRune(w);
+  if (r1) w = bought(w, r1);
+  const r2 = partyRune(w);
+  if (r2) w = bought(w, r2);
+  const s1 = rank("First", w).step;
+  const decided: { at: number; step: Step; aura: number; gold: number }[] = [];
+  const w0 = road(worldOf({ achievements: ["lich_please"], bank: noGhp, gold: 200_000 }));
+  forward(w0, w0.now + 3600e3, (ww, step) => void decided.push({ at: ww.now, step, aura: ww.bank.find((b) => b.code === "healing_aura_rune")?.quantity ?? 0, gold: ww.bankGold }));
+  const firstParty = decided.find((d) => d.step.party);
+  const auras = (s: Step): number => s.party?.members.filter((m) => m.wear.rune === "healing_aura_rune").length ?? 0;
+  const ok = !s0.party && /waits: 2 Healing Aura Rune: 50,000 gold; the bank frees [\d,]+ \((Fourth|Fifth) buys one now\)/.test(s0.why)
+    && !!r1 && r1.code === "healing_aura_rune" && r1.price === 25_000 && r2?.code === "healing_aura_rune" && !partyRune(w) && s1.reason?.rule === "party" && auras(s1) === 2
+    && !!firstParty && auras(firstParty.step) === 2 && firstParty.aura === 2 && decided.filter((d) => d.at <= firstParty.at).every((d) => !d.step.party || d === firstParty);
+  cases.push(["5. without Greater Health Potions only two aura runes pass: with the gold free one is bought now, then the second, then the party's step wears both; the forward model the same", ok,
+    `${waits(s0) || said(s0)} · buys: ${r1 ? `${r1.name} ${r1.code} ${r1.price}` : "none"}, then ${r2 ? `${r2.name} ${r2.code}` : "none"} · then ${said(s1)} · forward: the first party step at +${firstParty ? Math.round((firstParty.at - w0.now) / 60000) : "-"} min, ${firstParty?.aura ?? 0} aura runes banked, gold ${firstParty?.gold ?? "-"}`]);
+}
+// ── 6. the gold short: the party waits, the exchange keeps its gold aside ──
+{
+  const trades = (price: number): MarketRef => ({ price, n: 20, from: "trades" });
+  const market = (w: World): World => ({ ...w, market: { orders: [{ id: "o0", code: "skeleton_bone", price: 10, quantity: 100, account: "TheCarriedOne" }], refs: { skeleton_bone: trades(10) }, spent: 0, account: "someone" } });
+  const bone = (w: World) => ["Second", "Third", "Fourth"].map((n) => { const r = rank(n, w); return { n, step: r.step, o: r.market?.find((x) => x.code === "skeleton_bone") }; });
+  const short = market(worldOf({ achievements: ["lich_please"], bank: { greater_health_potion: 0 } }));
+  const held = market(worldOf({ achievements: ["lich_please"], bank: { greater_health_potion: 0, healing_aura_rune: 2 } }));
+  const s = rank("First", short).step, h = rank("First", held).step, xs = bone(short), ys = bone(held);
+  const ok = !s.party && /waits: 2 Healing Aura Rune: 50,000 gold; the bank frees 18,589$/.test(waits(s)) && !partyRune(short) && partyGold(short) === 50_000
+    && xs.every((x) => x.step.target !== "buy:skeleton_bone") && xs.some((x) => x.o?.rule === 4 && /wanted .*the party's runes \(50,000\)/.test(x.o.why))
+    && ys.some((y) => y.step.target === "buy:skeleton_bone") && partyGold(held) === 0 && h.reason?.rule === "party" && h.party?.members.filter((m) => m.wear.rune === "healing_aura_rune").length === 2;
+  cases.push(["6. the gold short: the party waits and says so, the Skeleton Bone on the exchange is wanted (the runes' gold kept aside); with the runes held the bone is bought and the party's step comes at once", ok,
+    `${waits(s) || said(s)}; kept ${partyGold(short)} · ${xs.map((x) => `${x.n}: ${x.step.target}${x.o ? ` (rule ${x.o.rule}: ${x.o.why})` : ""}`).join(" · ")} · held: ${ys.map((y) => `${y.n}: ${y.step.target}`).join(", ")}; ${said(h)}`]);
+}
+// ── 7. the file's `party` ──
+{
+  const text = JSON.stringify({ stages: [{ name: "4: x", fighters: 50, achievements: ["lich_please"], party: { third: "Fourth", fourth: "Second" } }] });
+  const p = S.parseStages(text);
+  const as = (third: string, on = true): World => { const w = worldOf({ third }); return { ...w, config: { ...w.config, on: { ...w.config.on, [third]: on } } }; };
+  const ignored = [as("First"), as("Fourth", false), as("Nobody")].map((w) => ({ s: rank("First", w).step, line: (S as { thirdOff?: (w: World) => string | undefined }).thirdOff?.(w) }));
+  const ok = p.stages[0].party?.third === "Fourth" && p.unknown.some((u) => u === "4: x: party.fourth (not known)")
+    && ignored.every((x) => !x.s.party && /party\.third \S+ \(no worker that is on\)/.test(x.line ?? ""));
+  cases.push(["7. the file: party.third kept, an unknown key of party named; a third that is a fighter, off or nobody is ignored and named on the card", ok,
+    `party ${JSON.stringify(p.stages[0].party)}; left out: ${p.unknown.join(", ")} · ${ignored.map((x) => `${said(x.s)} — ${x.line ?? "no line"}`).join(" · ")}`]);
+}
+
+let failed = 0;
+for (const [name, pass, s] of cases) { console.log(`${pass ? "ok  " : "FAIL"} ${name}: ${s}`); if (!pass) failed++; }
+console.log(failed ? `check-party-third: ${failed} of ${cases.length} failed` : `check-party-third: ${cases.length} cases ok`);
+process.exit(failed ? 1 : 0);
