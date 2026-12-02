@@ -2,8 +2,10 @@
 // Second weaponcrafting 31, Third gearcrafting 33, Fourth jewelrycrafting 35), stage 3's weaponcrafting raised in memory:
 //   A. a training's event drop is the event's demand (events.ts materialNeeds takes the stage's trainings, train.ts trainParents):
 //      1. weaponcrafting 35, a Portal up: the line names the training, the members are workers and no fighter;
-//      2. weaponcrafting at its number (31): nobody needs it;
-//      3. weaponcrafting 35, a Bandit Camp up: the line names every training whose picker takes the camp's drops, workers only;
+//      2. weaponcrafting at its number (31): the line names no weaponcrafting (task 078: gearcrafting's road to its gate, the
+//         Gold Helm's horns, stays);
+//      3. weaponcrafting 35, a Bandit Camp up: the line names every training with a recipe on the camp's drops (task 078: the
+//         picker among those, train.ts trainRoad), workers only;
 //      4. guard: a demand with an objective's item beside the training's — the fighters are weighed as before (one goes);
 //      5. after the visit, its horns and a batch's gold bars banked (no spawn): Second's step is the Gold Sword batch, rule `train`
 //         (the fixture's block of 08:55, written by the code before 063 and gone at 14:55, dropped);
@@ -52,13 +54,13 @@ const cases: [string, boolean, string][] = [];
 // ── 2. at its number ──
 {
   const p = planOf(up("portal_demon", 31), "portal_demon");
-  cases.push(["2. a Portal, weaponcrafting at its number: nobody needs it", /nobody needs it/.test(p.line), p.line]);
+  cases.push(["2. a Portal, weaponcrafting at its number: no weaponcrafting demand", !/for weaponcrafting /.test(p.line), p.line]);
 }
 // ── 3. the Bandit Camp ──
 {
   const w = up("bandit_camp", 35), p = planOf(w, "bandit_camp");
   const drops = new Set(["lizard_skin", "lizard_eye"]);
-  const takes = LANES.filter((l) => { const h = holder(l, w); return levelOf(h, l) < (stageCraft(w, l) ?? 0) && !!trainPick(l, h, w)?.demand.some(([c]) => drops.has(c)); });
+  const takes = LANES.filter((l) => { const h = holder(l, w); return levelOf(h, l) < (stageCraft(w, l) ?? 0) && [...drops].some((d) => !!trainPick(l, h, w, undefined, d)); });
   const ok = takes.length > 0 && takes.every((l) => p.line.includes(`for ${l} `)) && p.members.length > 0 && p.members.every((m) => !fighter(m.name, w));
   cases.push(["3. a Bandit Camp, weaponcrafting 35: the line names the trainings whose pickers take its drops, workers go", ok, `pickers on its drops: ${takes.join(", ") || "none"} ‖ ${p.line}`]);
 }

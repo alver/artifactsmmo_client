@@ -25,13 +25,24 @@
 - It names the recipe for the parent and the train step (`Work.train.code`), which the train item's loop crafts
   (`queue.ts loopPick`).
 - Its candidates: the lane's recipes at or below the holder's level that give XP and that the loop recycles
-  (`xp.ts autoRecyclable`: no rare ingredient — a crafted one is rare only when one of its own is, so the Royal
-  Skeleton set and the Greater Dreadful Amulet train); alchemy's products are banked instead.
+  (`xp.ts trainRecycles`): of common stuff (`xp.ts autoRecyclable`: no rare ingredient — a crafted one is rare only when
+  one of its own is, so the Royal Skeleton set and the Greater Dreadful Amulet train), or holding a coin's material (a
+  Tasks Trader's cure, crystal or fabric, or a piece made of one: the Skull Wand, the Dreadful Staff, the Greater Dreadful
+  Staff, the gold tools) where the game recycles the product (the catalog's `recyclable`); a recipe whose only rare
+  ingredient is a gem is none. Alchemy's products are banked instead.
+- A run spends its materials less recycling's expected return (`xp.ts spentShare`): a common one `recycleReturn` ÷ the
+  materials back; a rare one (the coin's cure or crystal, a gem) counted as spent. Such a run costs its coins whole: the
+  Skull Wand and the Dreadful Staff 8 (a Jasper Crystal), the gold tools 16 (two Magical Cures); the bank gets back what
+  recycling happens to return.
+- A coin recipe's coins are a supply at a task's seconds (`docs/arch/planner/tasks.md`), the capped fighters' while one is
+  on (`docs/arch/planner/order.md`); its cure or crystal a worker's trade from the bank's coins.
 - It takes no recipe it cannot make now: a direct material that is an event's drop (its source gated on an event, the
   Gold Sword's Demon Horn) is to be had only while that event is up or the bank covers the batch's need of it; else the
   recipe is no candidate and the picker takes the next. None left: no parent, no train step, no block.
-- While the spawn is up, what such a recipe is short of of the drop is the event's demand, the workers its members
-  (`docs/arch/planner/events.md`); after the visit the bank covers a batch and the holder's step is rule `train`.
+- At a spawn, the event's demand is the training's road on its drop (`train.ts trainRoad`: the picker among the recipes
+  that take the drop, its event taken as up — `trainPick`'s `only`): the drop for the runs to the craft level an asked
+  piece waits on (the gate), else for the level in hand, less the bank's (`docs/arch/planner/events.md`). After the
+  visit the bank covers a batch and the event recipe, covered, goes first (rule `train` or `gate`).
 - Its rate: the level's XP over its hours — the bill (`supply.ts billOf` priced by `train.ts supplierSec`) and the runs
   (`CRAFT_SEC` the craft and as much the recycle; the craft alone for a banked product).
 - `supplierSec`: a field action at the seconds of whoever supplies it under this task — a kill at the quickest fighter
@@ -53,14 +64,16 @@
 - None without a run the bank covers (the picked recipe's direct materials for one run): the supply is the fleet's —
   the training parent's leaves, rule `gate` where a piece waits on the level — and the holder takes the training at its
   next decision once a run is covered.
-- None when the crafter cannot source a shortfall itself: that is the fleet's work.
+- None when the crafter cannot source a shortfall itself: that is the fleet's work. A trade (the Tasks Trader's cure)
+  and its coins are never sourced inside the loop: with such a shortfall the step is the runs the bank covers.
 - A train step that ends with no unit because its material went between the decision and the craft (the train item's
   "— the fleet supplies it") writes no block and no strike; such a block standing at boot is dropped
   (`state/planner.ts dropCraftStalls`, a raw line each).
 - It is `planLevel`'s gear-craft branch, also for the level a needed piece asks; it compiles to [reset, a `train` item
   with `code` and `runs`] (`compile.ts itemsOf`).
-- The forward model's train step takes the batch from the bank, less the share recycling returns, and gives its runs'
-  XP, crafts and recycles; a product it does not recycle is banked, as in play.
+- The forward model's train step takes the batch from the bank, less the share recycling returns (`spentShare`), and
+  gives its runs' XP, crafts and recycles; a product it does not recycle is banked, as in play.
+- The train loop recycles the product `trainRecycles` names, else banks it (`state/queue.ts runTrainCraft`).
 - The far road (`cost.ts hoursToLevel` past the next level, a bill's gated roads) is the atlas's `craftTrain` ×
   `config.craftK`, `config.craftAbove40` a level from 40; a measured `level:<lane>:<L>` replaces it.
 

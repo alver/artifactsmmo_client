@@ -22,8 +22,10 @@ setDataReader(async (name) => JSON.parse(await readFile(`public/data/${name}.jso
 await loadCatalog();
 
 const fx = JSON.parse(await readFile("scripts/fixtures/world-gear-first.json", "utf8")) as { world: World };
+const COIN_MATS = ["jasper_crystal", "magical_cure", "astralyte_crystal", "prime_fabric"];
 const of = (gearFirst: string, blocks: string[] = [], add: Record<string, number> = {}): World => toolsMade({
-  ...fx.world, bank: [...fx.world.bank.filter((b) => !(b.code in add)), ...Object.entries(add).map(([code, quantity]) => ({ code, quantity }))], potions: [], /* task 045 (D): 030's boosts are solo needs here — a stage list that keeps none (044's solo pools) */ characters: fx.world.characters.map((c) => ({ ...c, bag_slot: "satchel" })), // task 044: a bag each (the bag need is check-wears')
+  // task 078: what this check tests is not the coin recipes (a craft trains on a cure or a crystal) — no cure or crystal banked
+  ...fx.world, bank: [...fx.world.bank.filter((b) => !(b.code in add) && !COIN_MATS.includes(b.code)), ...Object.entries(add).map(([code, quantity]) => ({ code, quantity }))], potions: [], /* task 045 (D): 030's boosts are solo needs here — a stage list that keeps none (044's solo pools) */ characters: fx.world.characters.map((c) => ({ ...c, bag_slot: "satchel" })), // task 044: a bag each (the bag need is check-wears')
   // task 031: 030's potions and roles; task 061: fishing is its holder's alone — Second holds it here (its algae in 030's World)
   config: { ...fx.world.config, gearFirst, potions: true, kitchen: false, roles: { ...fx.world.config.roles, Second: { role: "worker", craft: ["weaponcrafting"], gather: ["woodcutting", "fishing"] } } } as World["config"],
   blocked: { ...fx.world.blocked, ...Object.fromEntries(blocks.map((k) => [k, { until: fx.world.now + 3.6e6, why: "check" }])) },

@@ -56,6 +56,8 @@
   `check-train`.
 - A stage `potions` list that keeps none (`potions: []`), where a case must not lean on the party's potions in a fight
   alone: `check-bought`, `check-carries`, `check-fighters`, `check-gear-first`, `check-market`, `check-seconds`.
+- No coin material banked (a training would take a coin recipe): `check-fighters`, `check-gear-first` (coins kept);
+  `check-demon`'s "nobody needs it" with the crafts at their numbers.
 - Pinned roles: `ROLES_038` (Second a worker with weaponcrafting and woodcutting) in `check-boss`, `check-bought`,
   `check-fed`, `check-fighters`, `check-market`, `check-stage`, `check-train`; `ROLES_039B` (Second a fighter holding
   weaponcrafting: a rule kept unused) in `check-party-step` and `check-third`.
@@ -85,8 +87,11 @@
   and a filler in its free pass it takes none ("fighter, at the cap: …"); a training's kill a worker is admitted to is
   the fighter's (rule `kit`) and no worker's; the listed pieces short of coins only: its task (`kit`); nothing asked: its
   task (`task`); at 49 and with no fight admitted as before; at 49 with `TRAIN_HUNT` off the training's kill a worker's;
-  a level's last run asks a whole run (8 Gold Bars with 7 banked: the 8th smelted); the Mithril Ring, made within the
-  stage's number, is no bought candidate on sale with 100,000 gold.
+  a level's last run asks a whole run (8 Gold Bars with 7 banked: the 8th smelted, by a capped fighter); the Mithril
+  Ring, made within the stage's number, is no bought candidate on sale with 100,000 gold. The swords listed:
+  crystals banked — the train step a coin recipe; none — its coins a capped fighter's leaf; horns banked — the event
+  recipe; the Portal up — the 50s its members, the horns to 40; the gate's gold — a 50's `gate-gather`, no worker's;
+  at 49 both the workers'.
 - `check-carries` — on `world-2026-11-28-1404.json`: a craft of three bagfuls is priced with three round trips bank ↔
   workshop, a bagful with one; the day's alchemy offerings others cannot brew are the alchemy holder's brew step (rule
   `fed`), before the tier's scored candidates, none when banked, none for another character; a fighter's XP pick takes
@@ -118,8 +123,9 @@
   its kills are what it pays for (`MARGIN` kept); at the second poll, a reset still to run, no set names more copies of
   a piece than bank and members hold, no take more potion than is left.
 - `check-event-train` — `world-2026-12-01-1252.json`, weaponcrafting up: a Portal's line names the Gold Sword
-  training, workers go, no fighter (with an objective: one); at the number nobody needs it; a camp's line its
-  trainings; after the visit Second's batch (`train`); the Royal Skeleton set and Greater Dreadful Amulet train.
+  training, workers go, no fighter (with an objective: one); at the number no weaponcrafting demand; a camp's line the
+  trainings with a recipe on its drops; after the visit Second's batch (`train`); the Royal Skeleton set and Greater
+  Dreadful Amulet train.
 - `check-events` — `events.ts merchantOrder` on a fixed bank: the timber and gemstone merchants get nothing (sap and
   shell feed recipes), the fish merchant the golden shrimp, the Nomadic Merchant the golden eggs and a Lost World Map
   for each character without one inside the gold floor — none short of gold, nothing once all hold one;

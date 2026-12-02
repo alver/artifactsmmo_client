@@ -25,7 +25,7 @@ import { catalog, item as itemOf, itemName, monster as monsterOf, resource as re
 import { npcForSell } from "../plan/acquire";
 import { RESET_UTILITY_STRIP, ownedFightForecast, stripAllMap, withOff } from "../plan/jobgear";
 import { QUEUE_KINDS, queueItemText } from "../plan/queue";
-import { CRAFT_SEC, FIGHT_SEC, autoRecyclable, craftXp, gatherSec, raidDamage, recycleReturn } from "../plan/xp";
+import { CRAFT_SEC, FIGHT_SEC, autoRecyclable, craftXp, gatherSec, raidDamage, recycleReturn, trainRecycles } from "../plan/xp";
 import { GOLD_FLOOR } from "../plan/events";
 import { raidEntry, raidFight, raidOut, raidSpent, raids, readRaid } from "./raids";
 import { cooldownLeft, titleCase } from "../lib/util";
@@ -1019,9 +1019,10 @@ async function runTrainCraft(name: string, ch: Character, it: Extract<QueueItem,
   const { code, recipe, xp } = pick;
   // 1. Product in hand → recycle it (materials come back), else bank it (not
   //    recyclable, or made of something rare — recycling would mostly lose it).
+  //    Task 078 (A): a run's product holding a coin's material is recycled too (xp.ts trainRecycles).
   const made = invQty(ch, code);
   if (made > 0) {
-    if (!autoRecyclable(code)) { await bankOff(name, ctx.keep, ctx.note); return false; }
+    if (!trainRecycles(code)) { await bankOff(name, ctx.keep, ctx.note); return false; }
     const t = nearest("workshop", recipe.skill, ch);
     if (!t) throw new Error(`no ${recipe.skill} workshop on the map`);
     if (!isAt(ch, t)) { ctx.note("→ workshop"); await moveTo(name, t); return false; }

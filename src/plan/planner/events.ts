@@ -22,11 +22,12 @@ import { EVENT_MIN_SEC, EVENT_SEEN_SEC, MARGIN, SPAWN_LOG, STEP_BANK_SEC } from 
 import { actionSec, killWalk, levelOf, perOf } from "./cost";
 import { WEAR_SLOTS } from "./decide";
 import { isOn } from "./gates";
+import { atlas } from "../../catalog/atlas";
 import { gearPieces, pieceParent } from "./gear";
 import { CITY, bankSec, chAt, fightRec, openOf, placeOf, planRec, admitted, travel, winLevel, admits, winSecOf } from "./reach";
-import { roleOf, rolesFor } from "./roles";
+import { crafterOf, roleOf, rolesFor } from "./roles";
 import { stageCraft, stageOf } from "./stage";
-import { trainParents } from "./train";
+import { trainLanes, trainParents, trainRoad } from "./train";
 import { available, poolBank, reserved } from "./stock";
 import { STACK, potionSet, takeOf, useOf, useOfSet } from "./consumables";
 
@@ -182,16 +183,15 @@ const unitOf = (c: Content, w: Work): string =>
   w.kind === "kill" && !w.drop ? `${monsterOf(c.code)?.name ?? c.code} kills` : itemName(w.kind === "kill" || w.kind === "gather" ? w.drop ?? "" : "");
 
 const matMemo = new WeakMap<World, Map<string, ReturnType<typeof supplyNeeds>>>();
-/** The open parents' event-only materials short (rank()'s parents: the objective parents, the gear pieces and, task 066 (A),
- *  the stage's trainings under its numbers). */
+/** The open parents' event-only materials short (rank()'s parents: the objective parents, the gear pieces; the stage's trainings
+ *  are trainRoads'). */
 function materialNeeds(world: World, name: string): ReturnType<typeof supplyNeeds> {
   let byName = matMemo.get(world);
   if (!byName) matMemo.set(world, (byName = new Map()));
   let out = byName.get(name);
   if (!out) {
     const calH = Math.max(0, (Date.parse(world.config.deadline) - world.now) / 3.6e6);
-    // task 066 (A): a training under the stage's number — its picker takes the event's drop while the spawn is up
-    const parents: Parent[] = [...objectiveParents(world, name, calH), ...trainParents(world, name, calH).filter((p) => stageCraft(world, p.key.slice(6) as Lane) != null)];
+    const parents: Parent[] = [...objectiveParents(world, name, calH)];
     const others = Object.entries(world.current).filter(([n, s]) => n !== name && s).map(([, s]) => s!);
     for (const [code, p] of gearPieces(world, name)) {
       const qty = [...p.copies.values()].reduce((s, x) => s + x, 0) - others.reduce((t, s) => t + (s.target === `gear:${code}` ? s.units : 0), 0) - (world.bags?.[code] ?? 0); // task 063 (D.3)
@@ -202,6 +202,37 @@ function materialNeeds(world: World, name: string): ReturnType<typeof supplyNeed
     out = supplyNeeds(world, name, parents, () => 0).filter((s) => s.kind === "src" && (s.gates.some((g) => g.kind === "event") || s.via.some((k) => k.startsWith("gear:") && listed.has(k.slice(5)))));
     byName.set(name, out);
   }
+  return out;
+}
+
+interface TrainRoad { lane: Lane; h: Character; L: number; to: number; gate?: string; points: number; hours: number }
+const roadMemo = new WeakMap<World, Map<string, TrainRoad[]>>();
+/** Task 066 (A), 078 (B): the stage's trainings under its numbers whose holder is on — to the gate (the craft level an asked
+ *  piece, made, not bought, waits on: the road to it, not the level in hand) or, a training parent with no gate, the level in
+ *  hand. Memoised per World and name. */
+function trainRoads(world: World, name: string): TrainRoad[] {
+  let byName = roadMemo.get(world);
+  if (!byName) roadMemo.set(world, (byName = new Map()));
+  let out = byName.get(name);
+  if (out) return out;
+  out = [];
+  const calH = Math.max(0, (Date.parse(world.config.deadline) - world.now) / 3.6e6);
+  let pars: Parent[] | undefined;
+  for (const lane of trainLanes(world)) {
+    const st = stageCraft(world, lane), h = world.characters.find((c) => c.name === crafterOf(lane, world));
+    if (st == null || !h || !isOn(h.name, world) || !roleOf(h.name, world)) continue;
+    const L = levelOf(h, lane);
+    if (L >= st) continue; // a lane at its number asks nothing
+    const asks = [...gearPieces(world, name)].filter(([code, p]) => { const r = p.bought ? undefined : item(code)?.craft; return !!r && r.skill === lane && r.level > L && r.level <= st; });
+    if (asks.length) {
+      const to = Math.min(...asks.map(([code]) => item(code)!.craft!.level)), at = asks.filter(([code]) => item(code)!.craft!.level === to);
+      out.push({ lane, h, L, to, gate: at.map(([c]) => itemName(c)).join(", "), points: Math.max(...at.map(([, p]) => p.best.points)), hours: 0 });
+      continue;
+    }
+    const par = (pars ??= trainParents(world, name, calH)).find((p) => p.key === `train:${lane}`);
+    if (par) out.push({ lane, h, L, to: L + 1, points: par.points, hours: par.hours });
+  }
+  byName.set(name, out);
   return out;
 }
 
@@ -271,6 +302,15 @@ function demandOf(ev: GameEvent, world: World, name: string): Demand {
     const train = s.via.every((k) => k.startsWith("train:"));
     // task 048: a listed piece is the stage's call; task 066 (A): a training under the stage's number too
     out.items.push({ what: `${Math.ceil(items - 1e-9)} ${itemName(s.code)}`, for: `${s.parent.label}${more.length ? ` and ${more.join(", ")}` : ""}`, key: s.parent.key, actions, points: s.parent.points, hours: s.parent.hours, fits: s.parent.fit > 0 || listed.has(s.parent.key.slice(5)) || s.via.some((k) => k.startsWith("train:")), spawns: cal.spawns, ...(train ? { train } : {}) });
+  }
+  // task 066 (A): what a training under the stage's number is short of of this content's drop, on the recipe its picker takes
+  // among those using it with the spawn up (train.ts trainRoad); task 078 (B): a gating training's to the gate, not the level in
+  // hand — the drop for the runs to the craft level an asked piece waits on; the bank's off. A training is the stage's call.
+  for (const t of drops.length ? trainRoads(world, name) : []) for (const d of drops) {
+    const road = trainRoad(t.lane, t.h, world, t.to, d.code), per = perUnit(drops, d.code);
+    if (!road?.qty || !Number.isFinite(per)) continue;
+    const actions = road.qty * per, cal = calendar(ev, actions, members());
+    out.items.push({ what: `${road.qty} ${itemName(d.code)}`, for: `${t.lane} ${t.L} → ${t.to}${t.gate ? ` for the ${t.gate}` : ""} (${itemName(road.code)} ×${road.runs})`, key: `train:${t.lane}`, actions, points: t.points, hours: t.gate ? Math.max(cal.hours, 0.01) : t.hours, fits: true, spawns: cal.spawns, train: true });
   }
   for (const i of out.items) if (i.fits) {
     out.actions = Math.max(out.actions, i.actions);
@@ -428,7 +468,11 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
   const fit = d.items.filter((i) => i.fits);
   const late = d.items.filter((i) => !i.fits).map((i) => `${what(i)} does not fit (${f0(i.spawns)} spawns needed, ${d.expected.toFixed(1)} expected by the deadline)`);
   if (!fit.length) return done(`does not fit: ${late.join("; ")}`);
-  const workers = fit.every((i) => i.train); // task 066 (A): a training's demand alone — no fighter goes for it
+  const workers = fit.every((i) => i.train); // task 066 (A): a training's demand alone — no fighter below the cap goes for it
+  // task 078 (B): at the cap the fighters are the members — a worker only where no capped fighter that is on is admitted to the
+  // monster and reaches its tile (the hunter's rule, decide.ts)
+  const cap = atlas()?.xpNeeded.length ?? Infinity, capped = (c: Character): boolean => c.level >= cap && roleOf(c.name, world) === "fighter";
+  const hunter = content.type === "monster" && owned.some((c) => capped(c) && admitted(c, world, content.code) && walkTo(c, at) != null);
 
   let left = d.actions;
   const rest: { ch: Character; sec: number }[] = []; // seconds of the spawn each candidate would work
@@ -440,7 +484,8 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
     if (b === "group") { others.push({ name: ch.name, member: false, why: "in a group fight" }); continue; }
     if (b === "offering") { others.push({ name: ch.name, member: false, why: "its offering first (after 22:00 UTC)" }); continue; }
     if (b) { others.push({ name: ch.name, member: false, why: `on the trip to ${b.split("@")[0]}` }); continue; }
-    if (workers && roleOf(ch.name, world) === "fighter") { others.push({ name: ch.name, member: false, why: "a fighter: the demand is a training's" }); continue; }
+    if (workers && roleOf(ch.name, world) === "fighter" && !capped(ch)) { others.push({ name: ch.name, member: false, why: "a fighter: the demand is a training's" }); continue; }
+    if (hunter && roleOf(ch.name, world) === "worker") { others.push({ name: ch.name, member: false, why: "a worker: a fighter at the cap is admitted (the hunter)" }); continue; }
     if (content.type === "monster" && ["boss", "raid_boss"].includes(monsterOf(content.code)?.type ?? "")) { others.push({ name: ch.name, member: false, why: "a boss: group work" }); continue; }
     if (content.type === "resource") {
       const r = resourceOf(content.code)!, lv = levelOf(ch, r.skill as Lane);

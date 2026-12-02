@@ -22,7 +22,8 @@ paths:
   anyone on a brew.
 - For a character the planner owns, nothing is brewed, cooked or gathered inside an item: it wears its step's set and
   eats and drinks its `take`.
-- Automation never recycles a product of a rare ingredient (`autoRecyclable` in `src/plan/xp.ts`).
+- Automation never recycles a product of a rare ingredient (`autoRecyclable` in `src/plan/xp.ts`), but a train
+  loop's product holding a coin's material (`trainRecycles`).
 - The harness fails a bounce: a withdraw of a code, then a deposit of it with only moves between.
 - A cooldown is waited by the game's clock (`cooldownLeft`), not the local one.
 - Reference: `docs/arch/runner.md`, `docs/arch/gear.md`.

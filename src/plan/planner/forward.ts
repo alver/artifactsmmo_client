@@ -22,7 +22,7 @@ import { atlas } from "../../catalog/atlas";
 import { item, itemName, monster as monsterOf, resource as resourceOf } from "../../catalog";
 import { STAT_CODES } from "../../sim/types";
 import { GEAR_SLOTS, slotCode } from "../../types/api";
-import { autoRecyclable, fightXp, recycleReturn } from "../xp";
+import { fightXp, spentShare, trainRecycles } from "../xp";
 import { craftsPerLevel, hoursToLevel, levelOf, perOf } from "./cost";
 import { decide, met } from "./decide";
 import { isOn } from "./gates";
@@ -208,8 +208,9 @@ export function advance(world: World, step: Step): World {
   if (w.kind === "train" && w.code && w.runs) {
     const r = item(w.code)?.craft;
     if (r) {
-      const n = r.items.reduce((t, g) => t + g.quantity, 0), back = autoRecyclable(w.code) ? recycleReturn(n) / n : 0;
-      for (const g of r.items) put(g.code, -Math.min(g.quantity * w.runs * (1 - back), available(g.code, world, ch.name)));
+      // task 078 (A): a rare material of a recycled product (a coin's cure or crystal) counted as spent (xp.ts spentShare)
+      const back = trainRecycles(w.code);
+      for (const g of r.items) put(g.code, -Math.min(g.quantity * w.runs * spentShare(w.code, g.code), available(g.code, world, ch.name)));
       add(`crafting:${w.code}`, w.runs);
       if (back) add("recycling:", w.runs);
       else put(w.code, w.runs * Math.max(1, r.quantity)); // task 043: a product not recycled (alchemy's potions) is banked, as in play

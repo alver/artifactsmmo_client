@@ -2,7 +2,8 @@
 // (scripts/fixtures/world-2026-11-29-0934.json: First at combat 39, Fifth at 37, stage 2, nothing running), every character on:
 //   A1. the portal up, a listed piece short of obsidian alone (the gold shield, the cloak and the skirt in the bank, no obsidian) → the
 //       admitted go, First at combat 41 (0 XP at the demon) among them, the verdict names the obsidian and the helmet; every
-//       listed piece in the bank → today's verdict, "nobody needs it";
+//       listed piece in the bank (and the crafts at the stage's numbers: task 078, a training's horns are its demand) →
+//       today's verdict, "nobody needs it";
 //   A2. the Stage card's needs: the gold shield's horns name the event, not up, and who would go; the conjurer cloak is asked;
 //   A3. the cloak waits for the horns: no candidate serves it; with 8 horns in the bank its other materials are candidates;
 //   B1. one drop, two workers (the Imp's obsidian, the bank's pieces out: Second about 96 s a win, Fourth about 200 s) → Second hunts, Fourth does
@@ -61,7 +62,9 @@ const WALL44 = { greater_dreadful_staff: 1, conjurer_skirt: 1 };
   const zero = p.members.filter((m) => roleOf(m.name, a.w) === "fighter" && fightXp(dm.level, dm.hp, dm.type, ch(a.w, m.name).level) <= 0).map((m) => m.name);
   cases.push(["A1. the portal up, a listed piece short of obsidian → the admitted go, a fighter at 0 XP among them, the verdict names the piece",
     zero.includes("First") && /Piece of Obsidian/.test(p.line) && /Obsidian Helmet/.test(p.line), `0 XP: ${zero.join(", ") || "none"}; ${p.line.slice(0, 600)}`]);
-  const b = live(worldOf({ bank: { ...held, obsidian_helmet: 2, gold_helm: 2, flying_boots: 2, greater_dreadful_staff: 2 }, patch: { First: { level: 41 } } }));
+  // task 078: the stage's trainings at their numbers here — their horns (train.ts trainRoad) are the event's demand otherwise
+  const b0 = live(worldOf({ bank: { ...held, obsidian_helmet: 2, gold_helm: 2, flying_boots: 2, greater_dreadful_staff: 2 }, patch: { First: { level: 41 } } }));
+  const b = { ...b0, w: { ...b0.w, stages: b0.w.stages?.map((s) => ({ ...s, crafts: Object.fromEntries(Object.keys(s.crafts ?? {}).map((l) => [l, 1])) })) } };
   const q = eventMembers(b.e, b.w);
   cases.push(["A1. every listed piece in the bank → today's verdict", !q.members.length && /nobody needs it/.test(q.line), q.line.slice(0, 300)]);
 }

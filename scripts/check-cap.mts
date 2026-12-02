@@ -18,7 +18,18 @@
 //      not 8 less recycling's expected return), so the miner smelts the 8th (074's road stood 13 days on that run).
 //   8. (C) the Mithril Ring on sale (5 at 20,000, a reference of 5 trades), 100,000 gold: its crafter makes it within the stage's
 //      jewelrycrafting 50, its Dark Essence has no source of ours yet — no bought candidate, no purchase.
-// On 7d6d959 (076) cases 1–4, 7 and 8 fail, 5 and 6 hold. node --import tsx scripts/check-cap.mts [debug]
+// Task 078 (the cap's hours), on the same World with the swords listed (bloodblade, mithril_sword: weaponcrafting 40 gates them):
+//   9. (A) weaponcrafting 32, coins and the Tasks Trader's crystals and cures banked, no Demon Horn or Lizard Skin, no event up →
+//      the holder's train step is a coin recipe (one holding a cure, a crystal, a fabric or a piece made of one);
+//  10. (A) none banked, crafted_with_honor off the list → the training's coins are a capped fighter's leaf, no worker's;
+//  11. (A) an event's batch banked (20 Demon Horns, the Gold Sword's other materials) beside the coins → the event recipe;
+//  12. (B) the Portal (Demon) up → the capped fighters are its members and no worker; the demand is the road to the gate (the
+//      horns for weaponcrafting 32 → 40), not the level in hand;
+//  13. (C) the platelegs' gearcrafting 36 → 40 short of gold alone, nothing above (the kit's drops banked, no coin asked) → a
+//      capped fighter mines or smelts it (rule `gate-gather`), no worker has a gold leaf;
+//  14. at 49 as before: the Portal's members are workers, no fighter; the gold is a worker's leaf, no fighter gathers.
+// On 7d6d959 (076) cases 1–4, 7 and 8 fail, 5 and 6 hold; on 3e16867 (077) cases 9, 10, 12 and 13 fail.
+// node --import tsx scripts/check-cap.mts [debug]
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
 import { loadCatalog } from "../src/catalog";
@@ -26,7 +37,9 @@ import { atlas, loadAtlas } from "../src/catalog/atlas";
 import { DEFAULTS } from "../src/plan/planner/config";
 import { rank } from "../src/plan/planner/decide";
 import { admitted } from "../src/plan/planner/reach";
-import { trainParents } from "../src/plan/planner/train";
+import { trainParents, trainPick, trainPlan } from "../src/plan/planner/train";
+import { eventMembers, eventOf, spawnOf } from "../src/plan/planner/events";
+import { item } from "../src/catalog";
 import { candidatesOf } from "../src/plan/planner/gear";
 import type { Ranking } from "../src/plan/planner/decide";
 import type { Character } from "../src/types/api";
@@ -61,8 +74,10 @@ const KIT_BANKED = { goblin_tooth: 200, goblin_guard_foot: 200, wolfrider_hair: 
   const free = rank("First", w, true), r = rank("First", w), f = rank("Fifth", w);
   const kinds = all(free).map((c) => c.step.work.kind), gather = kinds.includes("gather"), smelt = all(free).some((c) => c.target.key.startsWith("mat:") && c.step.work.kind === "craft"), filler = free.fillers.length > 0;
   show("First (free pass)", free); show("First", r);
-  const none = (x: Ranking): boolean => !all(x).some((c) => c.step.work.kind === "gather" || c.target.key.startsWith("mat:") || c.target.filler);
-  cases.push(["1. a capped fighter with a gather, a smelt and a filler in its free pass takes none", gather && smelt && filler && fighting(r) && fighting(f) && none(r) && none(f),
+  // task 078 (C): but the gate's gathers (a listed piece's, a gating training's ore and bars)
+  const none = (x: Ranking): boolean => !all(x).some((c) => ((c.step.work.kind === "gather" || c.target.key.startsWith("mat:")) && !c.gate && !c.staged) || c.target.filler);
+  const works = (x: Ranking): boolean => fighting(x) || (x.step.reason?.rule === "gate-gather" && x.step.why.startsWith("fighter, at the cap: the gate's gather: "));
+  cases.push(["1. a capped fighter with a gather, a smelt and a filler in its free pass takes none but the gate's", gather && smelt && filler && works(r) && works(f) && none(r) && none(f),
     `free pass: gather ${gather}, smelt ${smelt}, filler ${filler} · First ${said(r)} · Fifth ${said(f)}`]);
 }
 const imp = (o: O = {}): World => worldOf({ ...o, bank: { ...KIT_BANKED, demoniac_dust: 0, owlbear_hair: 0, tasks_coin: 500, ...o.bank } });
@@ -109,9 +124,10 @@ const imp = (o: O = {}): World => worldOf({ ...o, bank: { ...KIT_BANKED, demonia
   const w = { ...w0, characters: w0.characters.map((c) => (c.name === "Third" ? { ...c, gearcrafting_xp: xp } as Character : c)) };
   const calH = Math.max(0, (Date.parse(w.config.deadline) - w.now) / 3.6e6);
   const par = trainParents(w, "Fourth", calH).find((p) => p.key === "train:gearcrafting"), bars = par?.demand.find(([c]) => c === "gold_bar")?.[1] ?? 0;
-  const r = rank("Fourth", w), leaf = r.supply.find((c) => c.target.key === "mat:gold_bar");
+  // task 078 (C): the gate's smelt is a capped fighter's now (First at 50), else the miner's
+  const r = rank("Fourth", w), leaf = ["Fourth", "First"].map((n) => rank(n, w).supply.find((c) => c.target.key === "mat:gold_bar")).find(Boolean);
   cases.push(["7. B: a level's last run asks a run's materials: 8 Gold Bars with 7 banked — the 8th smelted", /Gold Helm ×1/.test(par?.label ?? "") && bars >= 8 && !!leaf,
-    `${third.gearcrafting_level} (${xp} XP): ${par?.label ?? "no training"}, gold bars asked ${bars}; Fourth's gold bar leaf: ${leaf ? leaf.step.why.slice(0, 90) : "none"} · Fourth ${said(r)}`]);
+    `${third.gearcrafting_level} (${xp} XP): ${par?.label ?? "no training"}, gold bars asked ${bars}; the gold bar leaf: ${leaf ? leaf.step.why.slice(0, 90) : "none"} · Fourth ${said(r)}`]);
 }
 
 {
@@ -124,6 +140,58 @@ const imp = (o: O = {}): World => worldOf({ ...o, bank: { ...KIT_BANKED, demonia
   const offers = rank("First", w).market?.filter((o) => o.code === "mithril_ring") ?? [];
   cases.push(["8. C: a piece its crafter makes within the stage's number is never a bought candidate (the Mithril Ring)", !c.bought.has("mithril_ring") && !!rej && !offers.some((o) => o.rule === 0),
     `bought: ${[...c.bought].join(", ") || "none"} · the ring: ${rej?.why ?? "not rejected"} · offers ${offers.map((o) => `rule ${o.rule}`).join(", ") || "none"}`]);
+}
+
+// task 078: the swords listed (weaponcrafting 40 gates them), the events' drops and the coin materials as each case says
+const SWORDS = (s: Stage): Stage => ({ ...s, pieces: ["bloodblade", "mithril_sword"] });
+const NO_HONOR = (s: Stage): Stage => ({ ...SWORDS(s), achievements: (s.achievements ?? []).filter((a) => a !== "crafted_with_honor") });
+const coinRecipe = (code?: string): boolean => !!code && !!item(code)?.craft?.items.some((g) => ["jasper_crystal", "magical_cure", "astralyte_crystal", "prime_fabric", "dreadful_staff"].includes(g.code));
+const second = (w: World): Character => w.characters.find((c) => c.name === "Second")!;
+const NONE = { demon_horn: 0, lizard_skin: 0, tasks_coin: 0, jasper_crystal: 0, magical_cure: 0, astralyte_crystal: 0, dreadful_staff: 0 };
+{
+  const w = worldOf({ bank: { ...NONE, tasks_coin: 200, jasper_crystal: 20, magical_cure: 20, astralyte_crystal: 20 }, stage: SWORDS });
+  const t = trainPlan("weaponcrafting", second(w), w), r = rank("Second", w);
+  show("Second", r);
+  cases.push(["9. A: coins and their crystals banked, no event's drop: the holder's train step is a coin recipe", coinRecipe(t?.work.code) && r.step.work.kind === "train" && coinRecipe(r.step.work.code),
+    `train step: ${t ? t.what : "none"} · Second ${said(r)}`]);
+}
+{
+  const w = worldOf({ bank: NONE, stage: NO_HONOR });
+  const f = rank("First", w), coin = f.supply.find((c) => c.target.key === "src:tasks_coin"), ws = ["Second", "Third", "Fourth"].filter((n) => rank(n, w).supply.some((c) => c.target.key === "src:tasks_coin"));
+  show("First", f);
+  const calH = Math.max(0, (Date.parse(w.config.deadline) - w.now) / 3.6e6), par = trainParents(w, "First", calH).find((p) => p.key === "train:weaponcrafting");
+  const pick = trainPick("weaponcrafting", second(w), w)?.code;
+  cases.push(["10. A: none banked: the training's coins are a capped fighter's leaf, no worker's", !!par && coinRecipe(pick) && !!coin?.gate && /^fighter, at the cap: /.test(f.step.why) && !ws.length,
+    `the training: ${par?.label ?? "none"} · First's coins: ${coin ? `${coin.gate ? "the gate's" : "not the training's"}, ${coin.step.why.slice(0, 60)}` : "none"} · workers with coins: ${ws.join(", ") || "none"} · First ${said(f)}`]);
+}
+{
+  const w = worldOf({ bank: { demon_horn: 20, gold_bar: 80, red_cloth: 40, dead_wood_plank: 40, imp_tail: 40, tasks_coin: 200, jasper_crystal: 20, magical_cure: 20 }, stage: SWORDS });
+  const t = trainPlan("weaponcrafting", second(w), w);
+  cases.push(["11. A: an event's batch banked beside the coins: the event recipe", !!t && !coinRecipe(t.work.code) && !!item(t.work.code ?? "")?.craft?.items.some((g) => g.code === "demon_horn"), `train step: ${t ? t.what : "none"}`]);
+}
+const portal = (w: World) => { const e = spawnOf(eventOf("portal_demon")!, w.now)!; return eventMembers(e, { ...w, events: [...w.events, e] }); };
+{
+  const p = portal(worldOf({ bank: NONE, stage: NO_HONOR })), m = p.members.map((x) => x.name);
+  const road = p.demand.items.find((i) => i.key === "train:weaponcrafting" && / → 40 /.test(i.for));
+  const level = Math.max(0, ...p.demand.items.filter((i) => i.key === "train:weaponcrafting" && i !== road).map((i) => i.actions));
+  cases.push(["12. B: the Portal up: the capped fighters are its members, no worker; the demand the road to the gate", m.length > 0 && m.every((n) => n === "First" || n === "Fifth") && !!road && road.actions > level && p.demand.actions >= road.actions,
+    p.line.slice(p.line.indexOf("demand:"), p.line.indexOf("demand:") + 420)]);
+}
+const GOLD_GATE = (s: Stage): Stage => ({ ...s, pieces: ["mithril_platelegs"], achievements: ["cult_destroyer"], crafts: { weaponcrafting: 32, gearcrafting: 40, jewelrycrafting: 37 } });
+const goldBank = { ...KIT_BANKED, tasks_coin: 0, magical_cure: 0, jasper_crystal: 0, gold_bar: 0, gold_ore: 0, red_cloth: 200, skeleton_armor: 20 };
+const gold = (r: Ranking): boolean => all(r).some((c) => c.target.key === "src:gold_ore" || c.target.key === "mat:gold_bar");
+{
+  const w = worldOf({ bank: goldBank, stage: GOLD_GATE });
+  const f = rank("First", w), ws = ["Second", "Third", "Fourth"].filter((n) => gold(rank(n, w)));
+  show("First", f);
+  cases.push(["13. C: the gate's gold short, nothing above: the capped fighter mines it, no worker's leaf", f.step.reason?.rule === "gate-gather" && /^fighter, at the cap: the gate's gather: /.test(f.step.why) && ["src:gold_ore", "mat:gold_bar"].includes(f.step.target) && !ws.length,
+    `First ${said(f)} · workers with a gold leaf: ${ws.join(", ") || "none"}`]);
+}
+{
+  const p = portal(worldOf({ level: 49, bank: NONE, stage: NO_HONOR })), m = p.members.map((x) => x.name);
+  const g = worldOf({ level: 49, bank: goldBank, stage: GOLD_GATE }), fs = ["First", "Fifth"].map((n) => rank(n, g)), ws = ["Second", "Third", "Fourth"].filter((n) => gold(rank(n, g)));
+  cases.push(["14. at 49 as before: the Portal's members workers, no fighter; the gold a worker's leaf, no fighter gathers", m.length > 0 && !m.includes("First") && !m.includes("Fifth") && ws.length > 0 && fs.every((x) => x.step.work.kind !== "gather" && !x.step.target.startsWith("mat:")),
+    `Portal: ${m.join(", ") || "none"} · workers with a gold leaf: ${ws.join(", ") || "none"} · First ${said(fs[0])}`]);
 }
 
 let failed = 0;

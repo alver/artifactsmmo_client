@@ -71,8 +71,8 @@ The why starts "fighter"; the rule's id is `ORDER`'s and the step's `Step.reason
 ## A fighter at the cap
 A fighter whose combat level is the cap (the atlas's `xpNeeded` length, 50), in whichever stage is in force: the why
 starts "fighter, at the cap"; the step's `Reason.cap` is set and the page lists `ORDER.cap`. It stays a fighter — a
-fighter's candidates only: no gather, no smelt or craft, no worker's leaf, no filler; it has no XP pick, so the no-XP
-guard has nothing to guard. Its order:
+fighter's candidates only: no gather, no smelt or craft but the gate's (rule 4b), no worker's leaf, no filler; it has no
+XP pick, so the no-XP guard has nothing to guard. Its order:
 1. `first`, `market` (only while no worker is on), `party` (the raid, a listed boss's first kill), as above; an event
    that can still pay is the interrupt's, as for anyone. The wall, forging and a batch from the bank are not its rules.
 2. `kit` — "fighter, at the cap: the kit's kill: …": a `src:` kill leaf, and the tasks coins, of a listed piece
@@ -82,6 +82,9 @@ guard has nothing to guard. Its order:
    kill leaf of a listed objective (`Candidate.obj`: an `ach:` parent); today's scoring.
 4. `train-kill` — "fighter, at the cap: a training's kill: …": the other trainings' kill leaves (`Candidate.train`), and
    the coins any other bill lacks.
+4b. `gate-gather` — "fighter, at the cap: the gate's gather: …": a gather or a smelt (a bar, a plank: mining or
+   woodcutting) leaf of a listed piece (`staged`) or of the training a listed piece waits on (`gate`) that its own
+   skill allows; today's scoring. Never a lane's gather, an objective's, a cook's, fishing or a filler.
 5. `task` — "fighter, at the cap: its task: …": its monsters task, the standing work — the held task's kills a chunk at a
    time, turned in, the next taken (`docs/arch/planner/tasks.md`; its cancel rule holds), with no parent short.
 - Nothing of these (no task it can work or take): the free pass, "fighter, at the level cap: …".
@@ -160,6 +163,9 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
   whatever `TRAIN_HUNT` says, and no tasks coins while such a fighter is on; `train.ts supplierSec` prices such a kill at
   that fighter's seconds. The raid's kit's drops, the consumables' and the bags' kills stay the workers', as do the
   cooking holder's rule and one hunter a drop, among the workers, for what no capped fighter takes.
+- The gate's gathers are the capped fighter's: a worker takes no gather or smelt leaf of a listed piece or of
+  a gating training that the skill of a fighter at the cap that is on allows (`decide.ts capGather`); it goes back to its
+  lane. At an event's spawn the capped fighters are the members (`docs/arch/planner/events.md`).
 - One hunter a drop (task 048): a worker's kill for a listed piece's drop (`Candidate.staged`) is the worker's that
   makes the drop in the fewest seconds (`pick.ts dropSec`, its own `pickSource`; a tie to the name; the cooking holder
   below the stage's fishing aside); a slower one takes it only when each of its lanes stands at the stage's number.

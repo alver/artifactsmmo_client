@@ -24,7 +24,7 @@
 
 import { catalog, item, itemName, resource as resourceOf } from "../../catalog";
 import { atlas } from "../../catalog/atlas";
-import { CRAFT_SEC, autoRecyclable, recycleReturn } from "../xp";
+import { CRAFT_SEC, spentShare, trainRecycles } from "../xp";
 import { CHUNK_SEC, GEAR_CRAFT, RAID_STOCK, RAID_WAYS, SALMON_STOCK, TRAIN_HUNT } from "./config";
 import { kitPotions } from "./party";
 import { bossWorld } from "./consumables";
@@ -46,7 +46,7 @@ import type { Gate, Lane, Place, Work, World } from "./types";
 /** Task 027 (decision 66): the least level a worker's gear craft is led to ahead of the fighters. */
 export const WORKER_CRAFT = 30;
 /** One run of a training: the craft and the recycle (one action each, the log's ~5 s); a banked product (a potion) the craft. */
-const runSec = (code: string): number => (autoRecyclable(code) ? 2 : 1) * CRAFT_SEC;
+const runSec = (code: string): number => (trainRecycles(code) ? 2 : 1) * CRAFT_SEC;
 /** Task 043 (B.1): the lanes trained to a number — the gear crafts, and alchemy where the stage names it. */
 export const trainLanes = (world: World): Lane[] => (alchemyStaged(world) ? [...GEAR_CRAFT, "alchemy"] : GEAR_CRAFT);
 
@@ -110,11 +110,12 @@ export interface TrainPick {
 }
 
 const pickMemo = new WeakMap<World, Map<string, TrainPick | null>>();
-/** A.2: the recipe `ch` trains `lane` on now (or `fixed`, a running step's), the bank as the crafter may plan with it. */
-export function trainPick(lane: Lane, ch: Character, world: World, fixed?: string): TrainPick | undefined {
+/** A.2: the recipe `ch` trains `lane` on now (or `fixed`, a running step's), the bank as the crafter may plan with it. Task 078
+ *  (B): `only` — among the recipes that take that material, its event taken as up (an event's drop at its spawn: trainRoad). */
+export function trainPick(lane: Lane, ch: Character, world: World, fixed?: string, only?: string): TrainPick | undefined {
   let memo = pickMemo.get(world);
   if (!memo) pickMemo.set(world, (memo = new Map()));
-  const key = `${lane}|${ch.name}|${fixed ?? ""}`;
+  const key = `${lane}|${ch.name}|${fixed ?? ""}|${only ?? ""}`;
   const hit = memo.get(key);
   if (hit !== undefined) return hit ?? undefined;
   const L = levelOf(ch, lane);
@@ -123,18 +124,19 @@ export function trainPick(lane: Lane, ch: Character, world: World, fixed?: strin
   const cands: C[] = [];
   for (const it of catalog().items.values()) {
     const r = it.craft;
-    if (!r || r.skill !== lane || r.level > L || (fixed && it.code !== fixed)) continue;
+    if (!r || r.skill !== lane || r.level > L || (fixed && it.code !== fixed) || (only && !r.items.some((g) => g.code === only))) continue;
     const xp = craftXpOf(it.code, L);
-    // the loop recycles its product; a product of rare stuff is banked at full cost (xp.ts autoRecyclable) — no training.
-    // Task 043: a potion is banked, never recycled — the training's product is the party's stock
-    const recycled = autoRecyclable(it.code);
+    // the loop recycles its product where the game does: of common stuff, or (task 078, A) holding a coin's material — a cure,
+    // a crystal, a fabric, its coins the capped fighters' tasks' (xp.ts trainRecycles); a product of other rare stuff (a gem
+    // alone) is no training. Task 043: a potion is banked, never recycled — the training's product is the party's stock
+    const recycled = trainRecycles(it.code);
     if (!(xp > 0) || (!recycled && lane !== "alchemy")) continue;
     const n = r.items.reduce((s, g) => s + g.quantity, 0);
     const runs = Math.ceil(left / xp - 1e-9);
-    const keep = recycled ? 1 - recycleReturn(n) / n : 1; // recycling hands back that share of the materials (random units: by expectation)
+    // recycling hands back a share of the materials (random units: by expectation); a rare one (the coin's) counted as spent
     // task 077 (B): at least one run's — the return comes after the craft (the last run of a level asked 7 of the 8 bars it takes:
     // no train step, no leaf, 13 days in 074's road)
-    const demand = r.items.map((g): [string, number] => [g.code, Math.max(g.quantity, Math.ceil(g.quantity * runs * keep - 1e-9))]);
+    const demand = r.items.map((g): [string, number] => [g.code, Math.max(g.quantity, Math.ceil(g.quantity * runs * spentShare(it.code, g.code) - 1e-9))]);
     const bill = billOf(world, ch.name, demand, new Map(), true, supplierSec);
     if (bill.out.length || !Number.isFinite(bill.hours)) continue;
     const hours = bill.hours + (runs * runSec(it.code)) / 3600;
@@ -142,7 +144,7 @@ export function trainPick(lane: Lane, ch: Character, world: World, fixed?: strin
     const batch = Math.max(1, Math.floor(ch.inventory_max_items / 2 / Math.max(1, n)));
     // task 063 (D1): a material that is an event's drop is to be had only while its event is up or the bank covers the batch
     // (the Gold Sword's Demon Horn) — else the recipe is no candidate and the picker takes its next
-    if (r.items.some((g) => { const s = sourceFor(g.code); return typeof s !== "string" && s.gates.some((x) => x.kind === "event" && !met(x, ch, world)) && available(g.code, world, ch.name) < g.quantity * Math.min(batch, runs) - 1e-9; })) continue;
+    if (r.items.some((g) => { const s = sourceFor(g.code); return g.code !== only && typeof s !== "string" && s.gates.some((x) => x.kind === "event" && !met(x, ch, world)) && available(g.code, world, ch.name) < g.quantity * Math.min(batch, runs) - 1e-9; })) continue;
     cands.push({ lane, code: it.code, L, xp, runs, batch, covered, demand, hours, gated: bill.gated, n, rate: (runs * xp) / Math.max(hours, 1e-9) });
   }
   const cov = (x: C): boolean => x.covered >= Math.min(x.batch, x.runs);
@@ -157,6 +159,30 @@ export function trainPick(lane: Lane, ch: Character, world: World, fixed?: strin
   const out = best ? (({ n, rate, ...p }) => p)(best) : undefined;
   memo.set(key, out ?? null);
   return out;
+}
+
+const takesMemo = new Map<Lane, Set<string>>();
+/** The direct materials of a lane's recipes (static per catalog). */
+const takes = (lane: Lane): Set<string> => {
+  let s = takesMemo.get(lane);
+  if (!s) takesMemo.set(lane, (s = new Set([...catalog().items.values()].flatMap((it) => (it.craft?.skill === lane ? it.craft.items.map((g) => g.code) : [])))));
+  return s;
+};
+/** Task 066 (A), 078 (B): a training's road at an event's spawn — `drop` for the runs from the holder's level to `to` on the
+ *  recipe its picker takes among those that use it (the spawn up), recycling's return off, the bank's off. */
+export function trainRoad(lane: Lane, h: Character, world: World, to: number, drop: string): { code: string; runs: number; qty: number } | undefined {
+  if (!takes(lane).has(drop)) return undefined; // no recipe of the lane takes it: no pick to ask (most of an event's drops)
+  const p = trainPick(lane, h, world, undefined, drop);
+  const g = p && item(p.code)?.craft?.items.find((x) => x.code === drop);
+  if (!p || !g) return undefined;
+  const need = atlas()?.xpNeeded ?? [];
+  let runs = p.runs;
+  for (let l = p.L + 1; l < to; l++) {
+    const xp = craftXpOf(p.code, l);
+    if (!(xp > 0)) break; // outleveled by 10: no XP past it
+    runs += Math.ceil((need[l] ?? 0) / xp - 1e-9);
+  }
+  return { code: p.code, runs, qty: Math.max(0, Math.ceil(g.quantity * runs * spentShare(p.code, drop) - available(drop, world, h.name) - 1e-9)) };
 }
 
 /** Task 045 (C.2): the day's alchemy offerings the others cannot brew themselves (World.offerings) — a need of the alchemy
@@ -303,7 +329,10 @@ export function trainPlan(lane: Lane, ch: Character, world: World): TrainPlan | 
     const b = billOf(world, ch.name, p.demand, new Map(), true, ownSec(ch));
     if (b.out.length || !Number.isFinite(b.hours)) return undefined;
     const free = Math.min(p.covered, p.runs), per = (b.hours * 3600) / Math.max(1, p.runs - free);
-    runs = Math.min(p.runs, Math.max(1, free + Math.floor(CHUNK_SEC / Math.max(per + runSec(p.code), 1e-6))));
+    // task 078 (A): a trade (the Tasks Trader's cure) and its coins are never sourced inside the loop — the fleet's: the runs the
+    // bank covers alone
+    const fleet = [...b.leaves.values()].some((l) => l.key === "src:tasks_coin" || l.work.kind === "buy");
+    runs = fleet ? free : Math.min(p.runs, Math.max(1, free + Math.floor(CHUNK_SEC / Math.max(per + runSec(p.code), 1e-6))));
     own = ((runs - free) * per) / 3600;
   }
   const trips = Math.ceil(runs / p.batch);

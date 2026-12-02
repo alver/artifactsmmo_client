@@ -17,10 +17,13 @@
 - An open objective that kills its monster (kills, or a drop of it) or gathers a drop of its node.
 - What an open parent's bill (the objective parents, the gear pieces) is short of of an event-only material from this
   content (`materialNeeds`).
-- What a training under the stage's number (`train.ts trainParents`, a lane the stage names) is short of of an
-  event-only material from this content: its picker takes a recipe with the event's drop while the spawn is up (the Gold
-  Sword's Demon Horn at the Portal), for the runs its level still takes; the line names the training
-  ("for weaponcrafting 31 → 32 (Gold Sword ×11)"). A lane at its number asks nothing.
+- A training under the stage's number (a lane the stage names, its holder on; `events.ts trainRoads`): the drop of this
+  content on the recipe its picker takes among those that use it, the event taken as up (`train.ts trainRoad`; the Gold
+  Sword's Demon Horn at the Portal), less the bank's — for the runs to the gate where an asked piece (made, not bought)
+  waits on a level of the lane (the road to the gate, not the level in hand: "for weaponcrafting 32 → 40 for the Mithril
+  Sword (Gold Sword ×244)"), else, a training parent with no gate, for the runs its level still takes ("for
+  weaponcrafting 31 → 32 (Gold Sword ×11)"). A lane at its number asks nothing. A training is the stage's call (it
+  fits).
 - Every material a listed piece (`stage.json` `pieces`) is short of that the content drops, event-only or not: the
   shortfall in actions of its static source, turned into actions at this content (`targets.ts perUnit`); the line
   names every piece it is for.
@@ -47,8 +50,12 @@
 - `eventMembers(event, world, busy, demand, trips)`: every owned character that is on and not busy — in a group or a
   party, on another spawn's trip, after 22:00 UTC with its offering interrupt in its queue (`eventorders.ts busyOf`).
 - One whose trip to this spawn was removed is not sent to it again (`done:<key>`).
-- A fighter is no member where every item that fits is a training's alone ("a fighter: the demand is a training's"):
-  a training's drops are the workers' work; with an objective or a listed piece beside it the fighters go as below.
+- A fighter below the cap is no member where every item that fits is a training's alone ("a fighter: the demand is a
+  training's"): a training's drops are the workers' work; with an objective or a listed piece beside it the fighters go
+  as below.
+- At the cap the fighters are the members (the hunter's rule, `docs/arch/planner/order.md`): of a monster's spawn a
+  fighter at the cap that is on is admitted to and reaches, no worker is a member ("a worker: a fighter at the cap is
+  admitted (the hunter)"), whatever the demand; a capped fighter goes for a training's too.
 - A member meets the gate (an admitted win on its pool, a boss being nobody's; the node's skill level) and reaches the
   tile by a free route with `EVENT_MIN_SEC` 15 min of the spawn left after the walk (to a bank, then the tile) and the
   reset's bank moves (`STEP_BANK_SEC`).
