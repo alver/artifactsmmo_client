@@ -92,3 +92,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | 071 | The raid as the party's step: the read, the pull, a win standing at 100, XP on the damage, a potion a raid fight, the toll and `raidGold`, the rewards | 2026-12-02 | yes |
 | 072 | The raid's way in: a boss party's potions priced (a loss at its block), the raid's kept; the Enchanted Potion brewed (salmon bought) and used to enter | 2026-12-02 | yes |
 | 073 | The raid's kit: its fight potions a need to a window (Greater Health, eggs hunted); `party.runes`; a boss's loss under the brake, the pick paying its potions | 2026-12-02 | yes |
+| 075 | The raid's plan holds: the held search's ends, the kit's sets worn from what is held and the kept plan (`raidPlans`) crossed; the way in's potion priced | 2026-12-02 | yes |

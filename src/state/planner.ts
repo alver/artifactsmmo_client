@@ -31,7 +31,7 @@ import { DEFAULTS, FIGHT_BLOCK_MS } from "../plan/planner/config";
 import { EXPAND_BELOW, TIDY_BELOW, bankFates, expansionLine, expansionOk, freeSlots, tidyLeft, tidyVerdicts, usedSlots, type Fate } from "../plan/planner/bank";
 import { bankSec, minWinOf, placeOf, staticTiles } from "../plan/planner/reach";
 import { RUNE, runeOffer, runePays, runesHeld } from "../plan/planner/consumables";
-import { partyRune, partyWants, raidChoice } from "../plan/planner/party";
+import { partyRune, partyWants, raidChoice, raidKeep } from "../plan/planner/party";
 import { roleOf } from "../plan/planner/roles";
 import { PEARL, pearlBuy } from "../plan/planner/wears";
 import { achievement as achievementOf, item as itemOf, itemName } from "../catalog";
@@ -155,6 +155,7 @@ export function worldOf(now: number): World {
     merchants: { ...incomeOf(now), spent: spentToday(now) }, // task 049: the fleet's income, the merchants' visits, the day's purchases
     ...((n) => (n ? { noCookAhead: n } : {}))(noCookAheadNow()), // task 049 (B.2): what the cook ahead does not make
     ...((r) => (r ? { raids: r } : {}))(raidsOfWorld()), // task 071 (A): the raids read, each with its window's spent purse
+    ...(st.raidPlans ? { raidPlans: st.raidPlans } : {}), // task 075 (B): the raids' kept plans
   };
 }
 
@@ -755,10 +756,21 @@ function heartbeat(): void {
   bankCheck();
   runeCheck();
   partyRuneCheck();
+  raidKeepCheck();
   raidPull();
   claimRewards(); // task 071 (F): a pending row read while its claimers were in a party (a raid's rewards) is claimed after it
   pearlCheck();
   tick();
+}
+
+/** Task 075 (B): the raids' kept plans — a listed raid's admitted plan in what is held kept in the planner's storage (party.ts
+ *  raidKeep), one a raid, with its time while its sets do not change; one that can no longer be worn dropped with a raw line. */
+function raidKeepCheck(): void {
+  if (!stagesNow()?.some((st) => st.party?.raids?.length)) return;
+  const k = raidKeep(worldOf(Date.now()));
+  if (!k) return;
+  for (const x of k.said) plog(x.name, x.text);
+  put({ raidPlans: k.plans });
 }
 
 /** Task 071 (B): the raid's pull — once a listed raid is open, or its pull has come (party.ts raidChoice: its members on its tile

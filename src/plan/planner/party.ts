@@ -41,7 +41,7 @@ import { poolBank } from "./stock";
 import type { BisOptions } from "../bis";
 import type { Character, GearSlot } from "../../types/api";
 import type { Monster } from "../../types/catalog";
-import type { Place, Raid, Target, Toll, World } from "./types";
+import type { KeptRaid, Place, Raid, Target, Toll, World } from "./types";
 
 export interface PartyPlan {
   boss: string;
@@ -58,6 +58,10 @@ export interface PartyPlan {
   dmg: number;
   /** Task 072 (A): a kit pass's seconds — a boss's a win (kitSec: the potions at their price, a loss at its cost), a raid's a fight. */
   sec?: number;
+  /** Task 075 (A): a raid's held search — every start's end (its kit pass), the raid's candidates. */
+  ends?: Partial<Record<GearSlot, string>>[][];
+  /** Task 075 (A): a raid's plan — where it came from: "the held search", "the kit's sets", "kept since 14:05Z", "crossed". */
+  from?: string;
 }
 
 /** The threat of a set: its pieces' `threat` (the API's Character.threat is the worn items' sum, 0 bare). */
@@ -188,12 +192,19 @@ function lossSec(world: World, chars: Character[], m: Monster, back: number[]): 
   const keys = chars.reduce((t, c) => t + Object.entries(wayBack(world, c.name, m.code)?.keys ?? {}).reduce((s, [k, q]) => s + q * codeSec(k, c, world), 0), 0);
   return Math.max(0, ...back) + (Number.isFinite(keys) ? keys : 0);
 }
+/** Task 075: a raid member's way back in as a price — the walk and its fares (wayBackSec) and the item that takes it in (the
+ *  Enchanted Potion: one a member a loss, at its chain, cost.ts codeSec), as a boss's loss prices its keys (lossSec). */
+const raidKeys = (world: World, chars: Character[], m: Monster): number[] => chars.map((c) => {
+  const keys = Object.entries(wayBack(world, c.name, m.code)?.keys ?? {}).reduce((s, [k, q]) => s + q * codeSec(k, c, world), 0);
+  return Number.isFinite(keys) ? keys : 0;
+});
+const raidBack = (world: World, chars: Character[], m: Monster): number[] => { const k = raidKeys(world, chars, m); return chars.map((c, i) => wayBackSec(world, c.name, m.code) + k[i]); };
 interface Kitted { slots: Partial<Record<GearSlot, string>>[]; r: PartyRate; party: PartyMember[]; sec: number; dps: number }
 /** Task 071 (C): a raid fight's seconds — the fight, the slowest member's healing, a fallen member's way back in (the share of
- *  wins it falls in) and a loss's (every member wakes at (0, 0): the slowest way back) — a fight's, not a win's. The solve's
- *  ranking prices a way back as a fight's (reach.ts wayBackSec: the walk and its fares at config.goldPerHour); the step's
- *  cycle (partyCycle: its fights an hour) counts the walk alone. */
-const raidSec = (r: Pick<PartyRate, "p" | "turns" | "fell">, heal: number, back: number[]): number => fightSec(r.turns) + heal + r.p * r.fell.reduce((s, f, i) => s + f * back[i], 0) + (1 - r.p) * Math.max(0, ...back);
+ *  wins it falls in) and a loss's (`loss`; the slowest way back by default) — a fight's, not a win's. The solve's ranking prices
+ *  a way back as raidBack does and a loss as the slowest walk and every member's item (task 075); the step's cycle (partyCycle:
+ *  its fights an hour) counts the walk alone. */
+const raidSec = (r: Pick<PartyRate, "p" | "turns" | "fell">, heal: number, back: number[], loss = Math.max(0, ...back)): number => fightSec(r.turns) + heal + r.p * r.fell.reduce((s, f, i) => s + f * back[i], 0) + (1 - r.p) * loss;
 /** Task 071 (C): of two raid parties, the better — the one at the floor; of two at it, the more damage a second of the cycle
  *  (p × a won fight's damage over raidSec); of two under it, the higher p, then (half a point of p apart at most) the more
  *  damage a fight (PartyRate.dmg: a won fight's, every fight's when none is won — what climbs from sets that never win); a tie
@@ -227,17 +238,26 @@ type KitMode = "kit" | "held" | "runes";
  * stockOf), "runes": those and the merchants' runes — ranked by kitBetter (every potion at its price, a loss at its cost) on
  * one stream likewise.
  */
-function kitPass(world: World, base: World, chars: Character[], m: Monster, slots: Partial<Record<GearSlot, string>>[], mode: KitMode): Kitted {
-  const raid = m.type === "raid_boss", better = raid ? raidBetter : kitBetter;
-  const search = raid || mode !== "kit"; // task 072 (A): the step's boss plans are searched on one stream as the raid's, the answer rolled WIN_N times
-  const floor = minWinOf(world), back = chars.map((c) => wayBackSec(world, c.name, m.code)), loss = raid ? 0 : lossSec(world, chars, m, back);
-  const rate = (ss: Partial<Record<GearSlot, string>>[], n = search ? RAID_SEARCH_N : WIN_N): Kitted => {
+type Slots = Partial<Record<GearSlot, string>>;
+/** A party's sets rated: `n` rolls, on `stream` (else seeded by the fight); a raid's seconds a fight and damage a second, a boss's
+ *  seconds a win (kitSec). */
+function rater(world: World, chars: Character[], m: Monster): (ss: Slots[], n: number, stream?: string) => Kitted {
+  const raid = m.type === "raid_boss", back = raid ? raidBack(world, chars, m) : chars.map((c) => wayBackSec(world, c.name, m.code));
+  // a boss's loss: the slowest way back and the next entry's keys; a raid's (task 075): the slowest walk and every member's item
+  const loss = raid ? Math.max(0, ...chars.map((c) => wayBackSec(world, c.name, m.code))) + raidKeys(world, chars, m).reduce((t, k) => t + k, 0) : lossSec(world, chars, m, back);
+  return (ss, n, stream) => {
     const party = chars.map((c, i) => { const codes = Object.values(ss[i]).filter((x): x is string => !!x); return { fighter: applyGear(baseStats(c), codes), threat: threatOf(codes) }; });
-    const r = partyRate(party, m, n, search && n !== WIN_N ? m.code : undefined); // task 071: the raid's search on one stream
+    const r = partyRate(party, m, n, stream);
     // task 072 (A): a raid fight's potions at their price too (one a fight), in the seconds its damage is ranked over
-    const sec = raid ? raidSec(r, Math.max(...r.lost.map((l, i) => restSeconds(l, party[i].fighter.stats.hp))), back) + potsSec(world, r) : kitSec(world, r, party.map((x) => x.fighter.stats.hp), back, loss);
+    const sec = raid ? raidSec(r, Math.max(...r.lost.map((l, i) => restSeconds(l, party[i].fighter.stats.hp))), back, loss) + potsSec(world, r) : kitSec(world, r, party.map((x) => x.fighter.stats.hp), back, loss);
     return { slots: ss, r, party, sec, dps: raid ? (r.p * r.dmg) / sec : 0 };
   };
+}
+function kitPass(world: World, base: World, chars: Character[], m: Monster, slots: Slots[], mode: KitMode): Kitted {
+  const raid = m.type === "raid_boss", better = raid ? raidBetter : kitBetter;
+  const search = raid || mode !== "kit"; // task 072 (A): the step's boss plans are searched on one stream as the raid's, the answer rolled WIN_N times
+  const floor = minWinOf(world), R = rater(world, chars, m);
+  const rate = (ss: Slots[], n = search ? RAID_SEARCH_N : WIN_N): Kitted => R(ss, n, search && n !== WIN_N ? m.code : undefined); // task 071: the raid's search on one stream
   const kit = kitOf(world);
   const runes = mode === "held" ? [] : kit.filter((c) => item(c)?.type === "rune");
   const stock = chars.map((c) => stockOf(c, base, m)); // task 072 (A): against a boss, a listed raid's potions out
@@ -304,7 +324,7 @@ export function partyPlan(world: World, names: string[], boss: Monster | string,
     return [c.name, c.level, Object.values(baseStats(c)).join(","), [...partyQty(c, at, o, stock).keys()].sort().map((k) => `${k}:${stock.get(k)}`).join(","), (o.extraCandidates ?? []).join(","), potionPrice(at, c.name).key, (o.fixed ?? []).join(","), o.minWin, extras[i].join(",")].join("|");
   }).join("&") + (kit === true ? "#kit" : kit ? `#${kit}` : "")
     // task 072 (A): what a kit pass prices — the ways back, a loss, the fleet's brewing (potSec)
-    + (kit || m.type === "raid_boss" ? `#${chars.map((c) => wayBackSec(at, c.name, m.code)).join(",")}|${Math.round(m.type === "raid_boss" ? 0 : lossSec(at, chars, m, []))}|${Math.round(dearest(world))}|${kitOf(world).join(",")}` : "");
+    + (kit || m.type === "raid_boss" ? `#${(m.type === "raid_boss" ? raidBack(at, chars, m) : chars.map((c) => wayBackSec(at, c.name, m.code))).join(",")}|${Math.round(m.type === "raid_boss" ? 0 : lossSec(at, chars, m, []))}|${Math.round(dearest(world))}|${kitOf(world).join(",")}` : "");
   if (plans.has(key)) return plans.get(key);
   if (plans.size >= MEMO_CAP) plans.clear();
   if (kit === "runes") { // task 070 (B): the merchants' runes placed on the party in what it holds (its best solo-solved sets)
@@ -316,6 +336,7 @@ export function partyPlan(world: World, names: string[], boss: Monster | string,
   }
   const modes = [m, share(m, chars.length)], raid = m.type === "raid_boss";
   let best: PartyPlan | undefined, bestK: Kitted | undefined;
+  const ends: Slots[][] = []; // task 075 (A): a raid's — every start's end, the raid's candidates
   for (let combo = 0; combo < 1 << chars.length; combo++) {
     const taken = new Map<string, number>();
     const sets = chars.map((c, i) => {
@@ -325,6 +346,7 @@ export function partyPlan(world: World, names: string[], boss: Monster | string,
     });
     if (kit || raid) { // task 042: the kit placed on each party, the best by kitBetter; task 071 (C): a raid's pass, by raidBetter
       const k = kitPass(world, at, chars, m, sets.map((s) => slotsOf(world, s)), kit === true ? "kit" : "held");
+      if (raid) ends.push(k.slots);
       if (bestK && !(raid ? raidBetter : kitBetter)(minWinOf(world), k, bestK)) continue;
       bestK = k;
       best = planOf(world, m, chars, combo, k.slots, k.party, k.r, k.sec);
@@ -335,6 +357,7 @@ export function partyPlan(world: World, names: string[], boss: Monster | string,
     if (best && (r.p < best.p || (r.p === best.p && (r.p > 0 ? r.turns >= best.turns : r.left >= best.left)))) continue;
     best = planOf(world, m, chars, combo, sets.map((s) => slotsOf(world, s)), party, r);
   }
+  if (best && ends.length) best = { ...best, ends };
   plans.set(key, best);
   return best;
 }
@@ -601,26 +624,147 @@ export function raidChoice(world: World, name: string): PartyChoice | undefined 
   return undefined;
 }
 
-/** Task 071 (B): a listed raid's party (072: apart, for raidKept) — the fighters that are on and the stage's third (three at most,
- *  the fighters first; two at least), none blocked for its boss or the raid; their plan in what they hold, else with the
- *  merchants' runes. Undefined: the raid not read, or fewer than two. */
-const raidMemo = new WeakMap<World, Map<string, { raid: Raid; m: Monster; chs: Character[]; plan?: PartyPlan } | null>>();
-function raidParty(world: World, code: string): { raid: Raid; m: Monster; chs: Character[]; plan?: PartyPlan } | undefined {
+/** Task 071 (B): a listed raid's members — the fighters that are on and the stage's third (three at most, the fighters first; two
+ *  at least), none blocked for its boss or the raid. Undefined: the raid not read, or fewer than two. */
+function raidMembers(world: World, code: string): { raid: Raid; m: Monster; chs: Character[] } | undefined {
+  const raid = world.raids?.[code], m = raid && monsterOf(raid.monster), third = thirdOf(world);
+  if (!raid || !m) return undefined;
+  const chs = world.characters.filter((c) => isOn(c.name, world) && roleOf(c.name, world) === "fighter").concat(world.characters.filter((c) => c.name === third))
+    .filter((c) => ![`kill:${m.code}@${c.name}`, `raid:${code}@${c.name}`].some((k) => (world.blocked[k]?.until ?? 0) > world.now)).slice(0, 3);
+  return chs.length >= 2 ? { raid, m, chs } : undefined;
+}
+/** Task 075 (B): a better candidate replaces the kept plan only by this much more damage a second. */
+export const RAID_KEEP = 0.03;
+interface RaidParty { raid: Raid; m: Monster; chs: Character[]; plan?: PartyPlan; dps?: number; dropped?: string }
+const raidMemo = new WeakMap<World, Map<string, RaidParty | null>>();
+/**
+ * Task 075 (A, B): a listed raid's plan in what is held — the best (raidBetter, every candidate rolled on one stream at WIN_N) of
+ * the held search's ends (each start's kit pass), the kit plan (raidKit) worn from what is held and the kept plan (World.raidPlans)
+ * where it can still be worn, then crossed from each source's best: a member's whole set from another candidate, then slot by
+ * slot among the candidates' pieces, runes and potions (a potion off too), one change at a time, kept when better, in passes
+ * until none is (four at most). The kept plan stays while it is at the floor and nothing is better by RAID_KEEP of its damage a
+ * second; one that can no longer be worn is `dropped` (raidKeep says it once). The answer is rolled WIN_N times seeded by the
+ * fight, as the runner's gate rolls it. Under the floor, the merchants' runes (partyPlan "runes", 070's rule).
+ */
+function raidParty(world: World, code: string): RaidParty | undefined {
   let byCode = raidMemo.get(world);
   if (!byCode) raidMemo.set(world, (byCode = new Map()));
   if (byCode.has(code)) return byCode.get(code) ?? undefined;
-  const raid = world.raids?.[code], m = raid && monsterOf(raid.monster), third = thirdOf(world);
-  let out: { raid: Raid; m: Monster; chs: Character[]; plan?: PartyPlan } | undefined;
-  if (raid && m) {
-    const chs = world.characters.filter((c) => isOn(c.name, world) && roleOf(c.name, world) === "fighter").concat(world.characters.filter((c) => c.name === third))
-      .filter((c) => ![`kill:${m.code}@${c.name}`, `raid:${code}@${c.name}`].some((k) => (world.blocked[k]?.until ?? 0) > world.now)).slice(0, 3);
-    if (chs.length >= 2) {
-      const names = chs.map((c) => c.name), held = partyPlan(world, names, m);
-      out = { raid, m, chs, plan: held?.admitted ? held : partyPlan(world, names, m, {}, "runes") };
+  const rm = raidMembers(world, code);
+  let out: RaidParty | undefined;
+  if (rm) {
+    const { m, chs } = rm, names = chs.map((c) => c.name), held = partyPlan(world, names, m);
+    out = { ...rm };
+    if (held) {
+      const wear = holds(world, chs, m), base = held.members.map((x) => x.slots);
+      const cands: { from: string; slots: Slots[]; kept?: boolean }[] = (held.ends ?? [base]).map((slots) => ({ from: "the held search", slots }));
+      const kit = raidKit(world, code)?.plan;
+      if (kit) cands.push({ from: "the kit's sets", slots: wear(kit.members.map((x) => x.slots), base).slots });
+      const kept = world.raidPlans?.[code];
+      if (kept) {
+        const w = kept.members.map((x) => x.name).join(",") === names.join(",") ? wear(kept.members.map((x) => x.slots)) : undefined;
+        if (!w) out.dropped = `its members were ${kept.members.map((x) => x.name).join(", ")}`;
+        else if (w.gone.length) out.dropped = `${[...new Set(w.gone)].map(itemName).join(", ")} gone`;
+        else cands.push({ from: `kept since ${new Date(kept.at).toISOString().slice(11, 16)}Z`, slots: w.slots, kept: true });
+      }
+      const R = rater(world, chs, m), floor = minWinOf(world), rate = (ss: Slots[]): Kitted => R(ss, WIN_N, m.code);
+      const rated = cands.map((c) => ({ ...c, k: rate(c.slots) }));
+      const better = (a: Kitted, b: Kitted): number => (raidBetter(floor, a, b) ? -1 : raidBetter(floor, b, a) ? 1 : 0);
+      // crossed from each source's best (the held search's, the kit's sets, the kept plan): a crossing ends near where it starts
+      const starts = [...new Set(rated.map((c) => c.from))].map((f) => rated.filter((c) => c.from === f).map((c) => c.k).sort(better)[0]);
+      const seen: Kitted[] = [];
+      for (let now of starts) {
+        seen.push(now);
+        for (let pass = 0; pass < 4; pass++) {
+          let moved = false;
+          for (let i = 0; i < chs.length; i++) {
+            const moves: Slots[] = rated.map((c) => c.slots[i]);
+            for (const g of new Set(rated.flatMap((c) => Object.keys(c.slots[i]) as GearSlot[]))) for (const x of new Set([...rated.map((c) => c.slots[i][g]), ...(g.startsWith("utility") ? [undefined] : [])])) moves.push({ ...now.slots[i], [g]: x }); // a potion off too
+            for (const mv of moves) {
+              if (same(mv, now.slots[i]) || (mv.utility1 && mv.utility1 === mv.utility2)) continue;
+              const ss = now.slots.map((s, j) => (j === i ? mv : s));
+              if (wear(ss).gone.length) continue;
+              const t = rate(ss);
+              if (raidBetter(floor, t, now)) { seen.push((now = t)); moved = true; }
+            }
+          }
+          if (!moved) break;
+        }
+      }
+      // the answer the runner's gate rolls (seeded by the fight): the best kept state it admits, else the next — the ranking's stream
+      // and the gate's roll part at the floor
+      const gate = (k: Kitted): { k: Kitted; fin: Kitted } | undefined => { const fin = R(k.slots, WIN_N); return fin.r.p >= floor ? { k, fin } : undefined; };
+      let best: { k: Kitted; fin: Kitted } | undefined;
+      for (const k of [...seen, ...rated.map((c) => c.k)].sort(better)) if ((best = gate(k))) break;
+      // the kept plan stays while the gate admits it and nothing is better by RAID_KEEP of its damage a second
+      const keptK = rated.find((c) => c.kept), keep = keptK && gate(keptK.k);
+      const pick = keep && !(best && best.k.dps > keep.k.dps * (1 + RAID_KEEP)) ? keep : best;
+      if (pick) {
+        const from = keep === pick ? keptK!.from : rated.find((c) => c.slots.every((s, i) => same(s, pick.k.slots[i])))?.from ?? "crossed";
+        const combo = held.members.reduce((c, x, i) => c | (x.as === "striker" ? 1 << i : 0), 0), { fin } = pick;
+        out.plan = { ...planOf(world, m, chs, combo, fin.slots, fin.party, fin.r, fin.sec), from };
+        out.dps = pick.k.dps;
+      }
     }
+    if (!out.plan) out.plan = partyPlan(world, names, m, {}, "runes"); // 070's rule: no candidate passes
   }
   byCode.set(code, out ?? null);
   return out;
+}
+const same = (a: Slots, b: Slots): boolean => { const ks = new Set([...Object.keys(a), ...Object.keys(b)]) as Set<GearSlot>; for (const k of ks) if ((a[k] || undefined) !== (b[k] || undefined)) return false; return true; };
+/**
+ * Task 075 (A): sets worn from what the members hold — each member's own copies (worn, in its bag) first, then the bank's (less the
+ * others' reservations: stockOf), one copy a slot. `want`'s pieces first, for every member; a piece not held: `fill`'s for that
+ * slot where it is held (a potion is off instead) and named in `gone`.
+ */
+function holds(world: World, chars: Character[], m: Monster): (want: Slots[], fill?: Slots[]) => { slots: Slots[]; gone: string[] } {
+  const own = chars.map((c) => ownedQtyOf(c, [])), stock = chars.map((c) => stockOf(c, world, m));
+  return (want, fill) => {
+    const used = chars.map(() => new Map<string, number>()), bank = new Map<string, number>(), gone: string[] = [];
+    const take = (i: number, c: string): boolean => {
+      const it = item(c), mine = own[i].get(c) ?? 0, u = used[i].get(c) ?? 0;
+      if (!it || !canEquip(chars[i], it)) return false;
+      if (u < mine) { used[i].set(c, u + 1); return true; }
+      const b = bank.get(c) ?? 0;
+      if (b >= (stock[i].get(c) ?? 0) - mine) return false;
+      bank.set(c, b + 1);
+      return true;
+    };
+    const slots = want.map((s, i) => {
+      const out: Slots = {};
+      for (const [g, c] of Object.entries(s) as [GearSlot, string | undefined][]) if (c) { if (take(i, c)) out[g] = c; else gone.push(c); }
+      return out;
+    });
+    if (fill) for (const [i, s] of fill.entries()) for (const [g, c] of Object.entries(s) as [GearSlot, string | undefined][]) if (c && !slots[i][g] && !g.startsWith("utility") && take(i, c)) slots[i][g] = c;
+    return { slots, gone };
+  };
+}
+/** Task 075 (A): the raid's plan in what is held where it is admitted, where it came from (PartyPlan.from) and its damage a second;
+ *  the kept plan `dropped` when it can no longer be worn. */
+export function raidPlan(world: World, code: string): { plan?: PartyPlan; from?: string; dps?: number; dropped?: string } | undefined {
+  const rp = raidParty(world, code);
+  return rp && { plan: rp.plan, from: rp.plan?.from, dps: rp.dps, dropped: rp.dropped };
+}
+/** Task 075 (B): the raids' kept plans after this World (state/planner.ts stores them) — a listed raid's admitted plan in what is
+ *  held, kept with its time while its sets do not change; a kept plan that can no longer be worn dropped, its line said (once: it
+ *  is gone after). Undefined: nothing changes. */
+export function raidKeep(world: World): { plans: Record<string, KeptRaid>; said: { name: string; text: string }[] } | undefined {
+  const plans = { ...(world.raidPlans ?? {}) }, said: { name: string; text: string }[] = [];
+  let changed = false;
+  for (const code of stageOf(world)?.party?.raids ?? []) {
+    const rp = raidParty(world, code), had = plans[code];
+    if (!rp) continue;
+    if (had && rp.dropped) {
+      delete plans[code];
+      changed = true;
+      said.push({ name: had.members[0].name, text: `the raid's plan (${code}, kept since ${new Date(had.at).toISOString().slice(11, 16)}Z) is dropped: ${rp.dropped}` });
+    }
+    const pl = rp.plan;
+    if (!pl?.admitted || !pl.from || (plans[code] && pl.members.every((x, i) => same(x.slots, plans[code].members[i]?.slots ?? {})))) continue;
+    plans[code] = { members: pl.members.map((x) => ({ name: x.name, slots: x.slots })), p: pl.p, dmg: pl.dmg, at: world.now };
+    changed = true;
+  }
+  return changed ? { plans, said } : undefined;
 }
 
 /** Task 073: a code the fleet holds — the bank's, the bags' and what is worn (a utility slot's stack, a rune or a piece). */
@@ -651,7 +795,7 @@ export function raidKit(world: World, code: string): { m: Monster; chs: Characte
   let byCode = kitMemo2.get(world);
   if (!byCode) kitMemo2.set(world, (byCode = new Map()));
   if (byCode.has(code)) return byCode.get(code) ?? undefined;
-  const rp = raidParty(world, code);
+  const rp = raidMembers(world, code); // task 075: the members alone (the raid's plan takes the kit plan as a candidate)
   let out: { m: Monster; chs: Character[]; plan?: PartyPlan } | undefined;
   if (rp) {
     const lay = new Map<string, number>();

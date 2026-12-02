@@ -131,7 +131,7 @@ const trio = (pc?.plan.members ?? []).map((x) => ({ fighter: applyGear(baseStats
   const takeOk = !!s.party && s.party.members.every((m, i) => Object.entries(pm[i]?.use ?? {}).every(([c, u]) => u <= 1 && (m.withdraw[c] ?? 0) === Math.ceil(u * s.units * MARGIN) || (m.withdraw[c] ?? 0) === 100))
     && s.party.members.every((m) => m.withdraw.gold === 5000 && m.toll?.gold === 5000);
   const ok = s.reason?.rule === "party" && s.party?.raid?.code === "enchanted_fairy" && s.party.members.map((m) => m.name).join(",") === "First,Fifth,Fourth"
-    && /the raid: enchanted fairy \(Pixie\) with Fifth and Fourth \(First leads; wins \d+% of fights, [\d,]+ damage a won fight, [\d.]+ fights an hour\), opens 21:00Z: on its tile ahead, \d+ fights now .*XP a fight at the party's level \d+: First \d+, Fifth \d+, Fourth \d+/.test(s.why)
+    && /the raid: enchanted fairy \(Pixie\) with Fifth and Fourth \(First leads; wins \d+% of fights \((the held search|the kit's sets|crossed)\), [\d,]+ damage a won fight, [\d.]+ fights an hour\), opens 21:00Z: on its tile ahead, \d+ fights now .*XP a fight at the party's level \d+: First \d+, Fifth \d+, Fourth \d+/.test(s.why)
     && takeOk && !early.party?.raid && open.party?.raid?.code === "enchanted_fairy" && /open until 09:00Z, 900,000 of 1,200,000 left/.test(open.why);
   cases.push(["7. B: at the pull First's step is the raid's (First, Fifth, Fourth; its why; a potion a fight a slot; a fare a member); an hour before, none; open, the raid with its pool", ok,
     `${said(s)} — ${s.why.slice(0, 330)} · takes ${s.party?.members.map((m) => `${m.name} ${JSON.stringify(m.withdraw)}`).join("; ")} · an hour before: ${said(early)} · open: ${said(open)} — ${open.why.slice(0, 200)}`]);

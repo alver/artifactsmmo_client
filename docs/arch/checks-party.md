@@ -43,3 +43,10 @@ The checks of a boss fought by two or three of ours and of the raid (`docs/arch/
   `party.runes` 2 with one held — wanted, its gold kept, bought by the kit plan's wearer, the way in's fare first; two
   held — none; no `runes` — 070's rule; a bad code or count reported and ignored; the pick test — the priestess on her
   splash is not the party's, the lich on one boost a win is.
+- `check-raid-hold` — `world-2026-12-02-1519.json` (the live World of 15:19 on 12-02: one aura rune, Greater Health ×8,
+  no Enchanted Potion), stage 4 naming Fourth the third and listing the Enchanted Fairy (read; open with 13 potions where a
+  case says so): two runes at an 80% floor — the held search under it (76%), the kit's sets held: the raid passes on the
+  candidates, asks no rune, its why names where the plan came from; the plan kept and a second decision with the four
+  boosts laid in (where the solve alone ends on other sets): the kept sets, "kept since …", the step wears them; a kept
+  plan whose piece is gone: dropped, said once; a kept set one swap from the best, a little worse, stays (`RAID_KEEP`); no
+  `party.runes`, one rune: a candidate passes, no rune asked, `partyWants` none.

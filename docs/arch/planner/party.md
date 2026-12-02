@@ -2,8 +2,8 @@
 
 ## What it is
 - A boss fought by two or three of ours: the rules as read, the fight and its verdict, the sets, the party's pieces as
-  needs, the party's step, a worker as its third and its runes bought, the raid and its kit (tasks 039, 039b, 039c, 042, 070,
-  071, 072, 073).
+  needs, the party's step, a worker as its third and its runes bought, the raid, its kit and its kept plan (tasks 039, 039b, 039c,
+  042, 070, 071, 072, 073, 075).
 - A boss's kill objective keeps its `group` gate (`targets.ts`); the party's step is decided apart from it
   (`party.ts partyChoice`), and the leader fights with `actions.ts fight` and its `participants`.
 
@@ -82,8 +82,7 @@
   (0, 0) and the next entry's keys (one a member, `cost.ts codeSec`) — a loss blocks nothing (the runner, below).
 - A potion's price (`party.ts potSec`): its units a won fight (a restore or a splash one a proc, a boost one a fight) at its
   recipe's chain seconds (`xp.ts potionSec`), whoever made the stock; one nobody of ours brews, the dearest brewed one's.
-- So a potion is worn where the party is under the floor without it, or where it saves more seconds a win than it costs
-  (a Greater Health is 442 s, a splash 207 s, a boost 432 s against a priestess fight's 180 s).
+- So a potion is worn where the party is under the floor without it, or where it saves more seconds a win than it costs.
 - Only `scripts/party-kit.mts` asks for the whole kit (`true`); the party's step plans in what the members hold
   (`"held"`: the bank's potions and a potion off placed by `kitPass`), else with the merchants' runes too (`"runes"`, on
   the held plan's sets), in passes until none is better. The step's passes rank their moves on `RAID_SEARCH_N` rolls of one
@@ -145,9 +144,8 @@
   its bag at most, the stock at most) and its tile's toll.
 - An entry's kills are capped by what the plan really drinks: each potion's stock (less a listed raid's kept) over what all
   its wearers drink a win, `MARGIN` kept, and a stack a wearer (task 072; a sliver drinker no longer halves the stock).
-- Each member's rate in the why, its potions paid: "First 9763 (its pick 2775)", the third's "Fourth 10808 (the third)"; and its potions
-  (`party.ts potsWhy`): "potions a win: First 9.0 Health Splash Potion, Fifth 1.0 Health Boost Potion (2,295 s at their
-  chain)", or "no potion".
+- Each member's rate in the why, its potions paid ("First 9763 (its pick 2775)", the third's "(the third)"), and its
+  potions (`party.ts potsWhy`: "potions a win: First 9.0 Health Splash Potion (1,863 s at their chain)", or "no potion").
 - The step (`Step.party`: key, boss, leader — the plan's first member —, the average level, p, turns, the members)
   compiles to [reset into the set with the take, the `fight` item with `party` (key, leader, members, p, turns),
   deposit-all] (`compile.ts`).
@@ -251,21 +249,34 @@
   report 071).
 - The XP: the boss's formula with the party's damage in the boss's HP's place — `xp.ts fightXp(level, dmg, …)` at the
   average level; `xp.ts raidDamage` turns a member's XP back into the damage.
-- The sets (`partyPlan` against a raid boss): a striker's share is a 5,000-HP Pixie with no attack (`RAID_SHARE`: its damage
-  while standing); each of the 2^n parties' solo-solved sets gets a kit pass of its own: a weapon for a member whose set has
-  none (a tank keeps its weapon), the bank's potions and a potion off and, with `"runes"`, the merchants' runes; the sets
-  ranked on `RAID_SEARCH_N` 160 rolls of one stream, the answer rolled `WIN_N` times.
+- The held search (`partyPlan` against a raid boss): a striker's share is a 5,000-HP Pixie with no attack (`RAID_SHARE`: its
+  damage while standing); each of the 2^n parties' solo-solved sets gets a kit pass of its own: a weapon for a member whose
+  set has none (a tank keeps its weapon), the bank's potions and a potion off and, with `"runes"`, the merchants' runes; the
+  sets ranked on `RAID_SEARCH_N` 160 rolls of one stream, the answer rolled `WIN_N` times; every start's end is kept
+  (`PartyPlan.ends`).
+- The raid's plan in what is held (`party.ts raidParty`, one a World; `raidPlan`): the best by `raidBetter`, every
+  candidate rolled on one stream at `WIN_N`, of the held search's ends, the kit plan (`raidKit`) worn from what is held
+  (`party.ts holds`: own copies first, then the bank's less the others' reservations; a piece or rune where held, else
+  the held search's for that slot; a potion where held, else off) and the kept plan (below) where it can still be worn.
+- Crossed from each source's best: a member's whole set from another candidate, then slot by slot among the candidates'
+  pieces, runes and potions (a potion off too), one change at a time, kept when better, in passes until none is (four at
+  most); a move not worn from what is held is not tried.
+- The answer is rolled `WIN_N` times seeded by the fight, as the gate rolls it: the best state kept whose roll is at the
+  floor, else the next. None: the merchants' runes (`"runes"`, 070's rule) — a rune only where no candidate passes.
+- `PartyPlan.from` is in the raid's why: "wins 98% of fights (the held search | the kit's sets | kept since 14:05Z |
+  crossed)".
 - Better (`raidBetter`): at the floor first; of two at it, the more damage a second — p × a won fight's damage over a
-  fight's seconds (the fight, the slowest member's rest, a fallen member's and a loss's way back in at `wayBackSec`: the
-  walk and its fare at `config.goldPerHour`, or the Enchanted Potion's way, and the potions a fight at their price,
-  `potSec` one a fight); of two under it the higher p, then the more damage; a tie (0.5%) to the fewer potions a fight.
+  fight's seconds (the fight, the slowest member's rest, a fallen member's way back in, a loss's — the slowest walk and
+  every member's item — and the potions a fight at their price, `potSec` one a fight); of two under it the higher p, then
+  the more damage; a tie (0.5%) to the fewer potions a fight.
+- A way back in (`party.ts raidBack`): `wayBackSec` (the walk and its fare at `config.goldPerHour`) and the item that takes
+  it in (the Enchanted Potion, one a member a loss) at its chain (`cost.ts codeSec`), as a boss's loss prices its keys.
 - `partyCycle` for a raid is a fight's seconds (the fight, the slowest member's healing, the walk back in after a fall or a
   loss), not a win's.
 - `party.ts raidChoice(world, name)`, asked before any boss (`partyChoice`): for each listed raid read, the fighters that
-  are on and the stage's third (three at most, two at least), `name` among them, none blocked for the boss
-  (`kill:<boss>@<name>`) or the raid (`raid:<code>@<name>`); their plan in what they hold, else with the merchants' runes,
-  at the floor (`party.ts raidParty`, one a World); each member on the raid's tile (`reach.ts nearestSpot` "raid"); every
-  member's XP over 0.
+  are on and the stage's third (three at most, two at least; `party.ts raidMembers`), `name` among them, none blocked for
+  the boss (`kill:<boss>@<name>`) or the raid (`raid:<code>@<name>`); the raid's plan (`raidParty`, above) at the floor;
+  each member on the raid's tile (`reach.ts nearestSpot` "raid"); every member's XP over 0.
 - The way in: the item whose `teleport` lands on the raid's tiles (the Enchanted Potion, `reach.ts teleportsInto`) where
   the stock — the bank's (`available`) and the members' bags — pays every member's entry; else the fare
   (`nearestSpot(…, true)`).
@@ -299,20 +310,26 @@
   record with `raid` and `dmg` and the window's tally (`raidFight`).
 - The forward model has no raids (`road.ts`): the outlook plays none.
 
+## The raid's kept plan
+- The raid's admitted plan in what is held (not the runes' plan) is kept in the planner's storage (`raidPlans`: each
+  member's slots, rune and potions, its p, its damage a won fight, the time), one a raid: `state/planner.ts
+  raidKeepCheck` on the five-minute tick stores `party.ts raidKeep`'s — a new plan when the sets change, else the time kept.
+- A candidate at every solve, it stays the plan while the gate admits it and nothing is better by `RAID_KEEP` (3%) of its
+  damage a second: between two decisions of a window the party keeps its sets.
+- One that can no longer be worn (a piece gone, a rune sold, a member that cannot equip it, another party) is dropped,
+  said once: "the raid's plan (enchanted_fairy, kept since 14:05Z) is dropped: Goblin Guard Shield gone"; a level up
+  keeps it.
+- A boss's party plan has no kept plan and no kit candidate (`smallestParty`, `kitBetter`).
+
 ## The tables
-- Both read a World snapshot (`--world`, the newest under `logs/world/` by default), write nothing and make no request;
-  they run with `node --import tsx --experimental-webstorage --localstorage-file=<scratch>/p.db`.
-- `scripts/party.mts [--world <file>] [--snap <events.json>] [--boss a,b]`: each boss (by default the lich, the goblin
-  priestess, rosenblood, the duskworm) against the pair (First, Fifth) and the trio (with Second), now and with all
-  three at 35, 40 and 45 — the rolled win rate against the floor, a won fight's turns, the Cooked Trout a win burns,
-  each member's set; then Second's lowest level at which the trio passes where the pair does not.
-- `--snap` lays a live `/events` snapshot's characters, bank and bags over the World.
-- `scripts/party-kit.mts --snap <events.json> [--world <file>] [--boss a,b] [--levels 36,38]`: the lich, the goblin
-  priestess and rosenblood by default against the trio now and with all three at each level (36 to 46 by twos by
-  default), with the kit.
-- A row of it: p, turns, each member's XP an hour there (the party's average level rounded down, its set's wisdom, over
-  `partyCycle`) against its own pick alone (at that level in the bank's gear, at least its pick today), the previous
-  row's sets rolled again where they do better, the runes and potions a win.
-- Then what is missing (pieces with `gear.ts makeHours` for all three at once, runes with their gold, potions beyond the
-  bank's stock with their brewing hours a win) and the day each boss first pays, from the snapshot's last road; it reads
-  `stage.json` too.
+- Both read a World snapshot (`--world`, the newest under `logs/world/`; `--snap` lays a live `/events` snapshot's
+  characters, bank and bags over it), write nothing, make no request; run with `node --import tsx
+  --experimental-webstorage --localstorage-file=<scratch>/p.db`.
+- `scripts/party.mts [--world] [--snap] [--boss a,b]`: each boss (the lich, the goblin priestess, rosenblood, the
+  duskworm) against the pair (First, Fifth) and the trio (with Second), now and all three at 35, 40 and 45 — p against
+  the floor, turns, the Cooked Trout a win, each set; then Second's lowest level for the trio where the pair fails.
+- `scripts/party-kit.mts --snap <events.json> [--world] [--boss a,b] [--levels 36,38]`: the lich, the priestess and
+  rosenblood against the trio now and at each level (36 to 46 by twos), with the kit: p, turns, each member's XP an hour
+  (the average level, its wisdom, over `partyCycle`) against its own pick alone, the previous row's sets where better,
+  the runes and potions a win; then what is missing (pieces at `gear.ts makeHours`, runes with their gold, potions with
+  their brewing hours) and the day each boss first pays, from the snapshot's last road; it reads `stage.json`.

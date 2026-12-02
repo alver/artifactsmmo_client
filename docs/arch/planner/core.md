@@ -27,8 +27,8 @@
 ## The runtime
 - `src/state/planner.ts`, server-only: the `planner` signal (in `SYNCED`), persisted under `ammo:v1:planner`
   (`types.ts PlannerState`): `current` (each character's running step), `costs` (measured means), `blocked`,
-  `strikes`, `config` (the patch over `DEFAULTS`), `achievementsAt`, `offered`, `hunted`. A stored `optedOut` is
-  dropped at load.
+  `strikes`, `config` (the patch over `DEFAULTS`), `achievementsAt`, `offered`, `hunted`, `raidPlans` (the raids' kept
+  plans, `docs/arch/planner/party.md`). A stored `optedOut` is dropped at load.
 - `planner.ts configOf(patch)`: `DEFAULTS` with the patch over them, `on` merged key by key; any other key of the patch
   replaces its default whole.
 - `planner.ts worldOf(now)` builds the World `decide()` reads: the characters, the bank and its slots, the achievements,

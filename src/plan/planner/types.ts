@@ -1,7 +1,7 @@
 // The planner's data (docs/design/planner.md B.1). Pure: no signals, no API.
 // The runtime that uses it is src/state/planner.ts (task 008).
 
-import type { AccountAchievement, ActiveEvent, BankItem, Character } from "../../types/api";
+import type { AccountAchievement, ActiveEvent, BankItem, Character, GearSlot } from "../../types/api";
 
 export type Lane = "combat" | "mining" | "woodcutting" | "fishing" | "alchemy"
                  | "weaponcrafting" | "gearcrafting" | "jewelrycrafting" | "cooking";
@@ -222,7 +222,12 @@ export interface World {  // everything decide() reads — a snapshot, so it run
   /** Task 071 (A): the raids read (state/raids.ts), by code — the runtime's World only; the forward model has none, so the
    *  outlook plays no raid. */
   raids?: Record<string, Raid>;
+  /** Task 075 (B): the raids' kept plans (PlannerState.raidPlans), by code — the runtime's World only. */
+  raidPlans?: Record<string, KeptRaid>;
 }
+/** Task 075 (B): an admitted raid plan kept in the planner's storage — each member's slots (its rune and potions with them), its
+ *  p, its damage a won fight, when it was admitted (ms). */
+export interface KeptRaid { members: { name: string; slots: Partial<Record<GearSlot, string>> }[]; p: number; dmg: number; at: number }
 /** Task 071 (A): a raid as the service last read it (GET /raids/<code>): its boss, the next opening, the window's length, the
  *  instance (open or the last one: its status, start, end, the pool left of its total) and the gold this window's entries took. */
 export interface Raid { code: string; monster: string; next: number; hours: number; status?: string; start?: number; end?: number; left?: number; total?: number; spent?: number }
@@ -284,4 +289,6 @@ export interface PlannerState {  // the synced, persisted signal of task 008 —
   offered?: Record<string, { day: string; n: number; again?: number; retry?: number; retried?: Record<string, number> }>; // task 045: `retry`, the last retry (C.1); task 047b: `retried`, the last retry a category (read before `retry`)
   /** Task 027: the kills done for a sale's item, by code (World.hunted). */
   hunted?: Record<string, number>;
+  /** Task 075 (B): the raids' kept plans, one a raid (party.ts raidKeep). */
+  raidPlans?: Record<string, KeptRaid>;
 }
