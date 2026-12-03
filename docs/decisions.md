@@ -240,8 +240,10 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   an event's drop at its spawn is the exception. The stock for a spawn is as large as its demand and is not drunk
   in other fights (079's road: gearcrafting 40 six days later, 77 h of Second on the stocks) · the chat · 12-03 ·
   tasks 079, 080
-- its_malefic is off stage 5's list until the kit passes the emperor without a potion: 24 shards at one in 50 are
-  about 30 spawns · the chat, Alex told · 12-03 · task 079
+- its_malefic stays on stage 5's list although its 24 shards are about 30 spawns: a listed piece is asked only for
+  a listed objective's fight, and with it off nothing asked the kit once cult_destroyer was done (080's road: no
+  gear craft trained for 14 days). It may leave when the stage's pieces are asked for themselves at the cap · the
+  chat (off at 07:30, back at 09:00), Alex told · 12-03 · tasks 079, 080
 
 ## The party and bosses
 - The party plays (it waited from 11-28): the fighters and a worker as its third — Fourth, which stays a worker
