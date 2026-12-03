@@ -63,6 +63,12 @@
   read (`docs/arch/data.md`).
 - `npm start` for unattended play, `npm run dev` while editing; both take port 5173, so one runs at a time. Local only:
   no deploy, no CI. A smoke test on a spare port is the `verify` skill's (`.claude/skills/verify/SKILL.md`).
+- Unattended play runs in the console, `scripts/service/console.mjs` (`scripts/service/README.md`): opened by
+  `console.cmd` (a double click) or by the scheduled task `ArtifactsMMO service` 30 s after Alex's logon. It repeats
+  `npm start`'s two steps, the build then `serve.mjs`, instead of calling npm (so no "Terminate batch job (Y/N)?"): the
+  two go together, a change to one is made to the other. Ctrl+C stops the supervisor and its child and the window
+  stays; Enter starts it again (a new build), Q closes the window. Exit code 3 is one line and the prompt, never a
+  loop; a failed build leaves its output and the prompt.
 
 ## The raw log and the journal
 - The raw log (`src/lib/devlog.ts devlog`): every API call (method, path, the body cut at 600 characters, status),

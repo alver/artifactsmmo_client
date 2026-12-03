@@ -10,6 +10,8 @@
 ## Commands
 - `npm start` — build the UI, then `scripts/serve.mjs` supervises the service on http://localhost:5173/ (Alex's).
 - `npm run dev` — the same with Vite HMR; an engine `.ts` edit restarts the service.
+- `scripts\service\console.cmd` — `npm start` in a window that stays (Ctrl+C stops, Enter starts again, Q closes);
+  the scheduled task `ArtifactsMMO service` opens it at logon (`scripts/service/README.md`).
 - `npm run build` — the UI into `dist/` (`vite build`).
 - `npm run typecheck` — `tsc --noEmit` over `src/` and `scripts/`.
 - `npm run check` — every `scripts/check-*.mts` and `scripts/scenarios/*.mts`, offline, four at a time: about 6 min.
