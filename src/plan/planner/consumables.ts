@@ -279,11 +279,13 @@ export function brewedPlan(ch: Character, world: World, monster: string, fleet =
 export interface EventStock { event: string; monster: string; code: string; want: number; held: { bank: number; bags: number; worn: number }; brewer: string; fighters: string[]; kills: number; asks: DemandItem[] }
 const evStockMemo = new WeakMap<World, EventStock[]>();
 /**
- * Task 079 (A): for an event's monster (no boss) whose kills or drop an open demand of a listed objective, a listed piece or a
- * gating training asks (eventDemand's items, fitting or not: the members it waits for are the potions'), the potions the solver's
- * plan names for each fighter at the cap that is on (brewedPlan). Each such potion's stock: a spawn's hour of every such fighter —
- * its kills an hour, a stack's at most, × its units a win, MARGIN kept — and what the fleet holds
- * (the bank's, the bags', the worn stacks: the alchemy training's product counts). Memoised per World.
+ * Task 079 (A): for an event's monster (no boss) whose kills or drop an open demand of a listed objective or a listed piece asks
+ * (eventDemand's items, fitting or not: the members it waits for are the potions'; task 080: no training's), the potions the solver's
+ * plan names for each fighter at the cap that is on (brewedPlan). Each such potion's stock: the kills the demand still takes here
+ * (task 080 (C): its largest ask's actions — a kill serves every ask: the cloth the listed pieces lack at its odds, an objective's
+ * kills), at most a spawn's hour of every such fighter (its kills an hour, a stack's at most), each fighter's share of them × its
+ * units a win, MARGIN kept — and what the fleet holds (the bank's, the bags', the worn stacks: the alchemy training's product
+ * counts). Memoised per World.
  */
 export function eventStocks(world: World): EventStock[] {
   let out = evStockMemo.get(world);
@@ -296,19 +298,28 @@ export function eventStocks(world: World): EventStock[] {
   for (const ev of catalog().events.values()) {
     const m = ev.content.type === "monster" ? monsterOf(ev.content.code) : undefined;
     if (!m || m.type === "boss" || m.type === "raid_boss") continue;
-    const asks = eventDemand(ev, world).items.filter((i) => i.key.startsWith("ach:") || (i.key.startsWith("gear:") && listed.has(i.key.slice(5))) || !!i.gate);
-    if (!asks.length) continue;
-    const want = new Map<string, number>(), fighters: string[] = [];
-    let kills = 0;
-    for (const ch of capped) {
-      const plan = brewedPlan(ch, world, m.code), use = plan?.use ?? [], k = plan?.kills ?? 0;
-      if (!use.length) continue;
-      fighters.push(ch.name);
-      kills += k;
-      for (const [c, u] of use) want.set(c, (want.get(c) ?? 0) + Math.ceil(k * u * MARGIN - 1e-9));
-    }
+    // task 080 (C): a listed objective's and a listed piece's — a training's drop asks no stock (180 cloth for the gate's recipe)
+    const asks = eventDemand(ev, world).items.filter((i) => i.key.startsWith("ach:") || (i.key.startsWith("gear:") && listed.has(i.key.slice(5))));
+    const need = Math.max(0, ...asks.map((i) => i.actions));
+    if (!(need > 0)) continue;
+    const plans = capped.map((ch) => ({ ch, plan: brewedPlan(ch, world, m.code) })).filter((x) => !!x.plan?.use.length);
+    const hour = plans.reduce((t, x) => t + x.plan!.kills, 0), share = Math.min(1, need / Math.max(hour, 1e-9));
+    const want = new Map<string, number>(), fighters = plans.map((x) => x.ch.name), kills = hour * share;
+    for (const { plan } of plans) for (const [c, u] of plan!.use) want.set(c, (want.get(c) ?? 0) + Math.ceil(plan!.kills * share * u * MARGIN - 1e-9));
     if (!want.size) continue;
     for (const [code, n] of [...want].sort(([a], [b]) => (a < b ? -1 : 1))) out.push({ event: ev.code, monster: m.code, code, want: n, held: heldOf(world, code), brewer: brewerOf(world, code)!, fighters, kills, asks });
+  }
+  return out;
+}
+/** Task 080 (C): the stocks as the next pass's World carries them (World.stocks): by potion, the largest want and its monsters. */
+export function stocksOf(world: World): World["stocks"] {
+  const ss = eventStocks(world);
+  if (!ss.length) return undefined;
+  const out: NonNullable<World["stocks"]> = {};
+  for (const s of ss) {
+    const o = (out[s.code] ??= { want: 0, monsters: [] });
+    o.want = Math.max(o.want, s.want);
+    if (!o.monsters.includes(s.monster)) o.monsters.push(s.monster);
   }
   return out;
 }
@@ -608,6 +619,9 @@ export function consParents(world: World, name: string): Parent[] {
 export function reservable(world: World, name: string, code: string, fit: number, any: number, monster?: string): number {
   let left = available(code, world, name);
   if (isFood(code)) return left;
+  // task 080 (C): an event's stock is its spawn's — another fight takes only what the fleet holds above it
+  const st = world.stocks?.[code];
+  if (st && !(monster && st.monsters.includes(monster))) left = Math.max(0, left - st.want);
   for (const n of consumableNeeds(world, name)) {
     if (n.code !== code || !(n.reserve || n.fit > fit || (n.fit === fit && n.any > any))) continue;
     // task 025: a need of this very fight (its monster, this character) holds no stock back from it — the two price its

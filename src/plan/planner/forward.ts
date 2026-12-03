@@ -27,7 +27,7 @@ import { craftsPerLevel, hoursToLevel, levelOf, perOf } from "./cost";
 import { decide, met } from "./decide";
 import { isOn } from "./gates";
 import { calendar, eventStep, eventWork, materialCal, possibleMembers, sharesOf, stretch } from "./events";
-import { consFree, consumed, potionSet, runeBought, runePays } from "./consumables";
+import { consFree, consumed, potionSet, runeBought, runePays, stocksOf } from "./consumables";
 import { partyRune } from "./party";
 import { fareShort, fightRec, homeBankOf, winLevel } from "./reach";
 import { available } from "./stock";
@@ -366,7 +366,9 @@ export function forward(world: World, until: number, onDecide?: (w: World, step:
     const step = decide(name, w);
     onDecide?.(w, step);
     const st = step.party ? { hours: step.hours, events: [] } : stretch(step.hours, sharesOf(name, w)); // a party attends no event
+    const stocks = stocksOf(w); // task 080 (C): the events' stocks of this decision's World, the next one's pools
     w = wear(w, step);
+    if (stocks || w.stocks) w = { ...w, stocks };
     steps++;
     if (keep) played.push(st.events.length ? { at: t, step, events: st.events } : { at: t, step });
     last[name] = pending[name] = step;

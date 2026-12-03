@@ -78,6 +78,13 @@ XP pick, so the no-XP guard has nothing to guard. Its order:
 2. `kit` — "fighter, at the cap: the kit's kill: …": a `src:` kill leaf, and the tasks coins, of a listed piece
    (`Candidate.staged`), of a tool (`tool`) or of the training a listed piece waits on (`gate`, rule `gate`'s leaves);
    today's scoring. The coins rule 2 asks are its own leaf: they wait for nothing below.
+   - First the level: a listed piece whose craft level does not stand yet (its crafter under the recipe's level) is no
+     parent of a capped fighter's decision — no kill, coin or gather of it is asked; only its gate (the training's
+     leaves). Once the level stands its bill is asked. An event's drop of it at its spawn is the event's
+     (`docs/arch/planner/events.md`: the demand counts it whatever the level, and the spawn's stock with it).
+   - Among the gates, the craft more listed pieces wait on first (`Candidate.gate`: the count of asked pieces its
+     gating craft holds back): in rules 2, 3, 4 and 4b a gate's leaf whose craft holds back fewer than another gate
+     that has a leaf here waits (a listed piece's, a tool's or an objective's leaf is not held back).
 3. `objective` — "fighter, at the cap: a listed objective's kill: …": a kill or drop objective it is admitted to, and a
    kill leaf of a listed objective (`Candidate.obj`: an `ach:` parent); today's scoring.
 4. `train-kill` — "fighter, at the cap: a training's kill: …": the other trainings' kill leaves (`Candidate.train`), and

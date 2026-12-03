@@ -28,9 +28,10 @@
   (`npm run build -- --outDir <temp>`), never into `dist/`.
 
 ## Working rules
-- Only this directory is changed; scratch goes to `D:\Temp`, a scratch worktree too. Its link to the project's
-  `node_modules` is removed as a link (`cmd /c rmdir <link>`) before its tree is deleted — never a recursive delete
-  through a junction (task 071: the project's `node_modules` stood empty for three minutes under the live service).
+- Only this directory is changed; scratch goes to `D:\Temp`, a scratch worktree too, with its own copy of
+  `node_modules`, never a link to the project's (task 071: a recursive delete through a junction emptied it).
+- The working tree's `node_modules` is the running service's, the outlook's child's and the hourly digest's: never
+  removed, reinstalled or rebuilt in place (12-02: gone for a night, every outlook and digest run failed at start).
 - The live service on port 5173 is Alex's: no start, stop or restart, no build into `dist/`; nothing you run writes
   under `logs/` or `.ammo/`. A report says whether its change needs a restart.
 - No request to the game unless the task allows it (its public documentation may be read). A smoke test is the

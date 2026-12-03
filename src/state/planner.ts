@@ -25,12 +25,12 @@ import { marketOf, marketState, noteOffers, spentToday, stockWanted, wantRefs } 
 import { incomeOf } from "./income";
 import { cutNow, noCookAheadNow, potionsNow, sellNow, stageTick, stagesNow } from "./stage";
 import { raidSpent, raids, raidsOfWorld } from "./raids";
-import { aboveFloor, invCount, minWinNow, setFightBlocks, setMinWin } from "./exec";
+import { aboveFloor, invCount, minWinNow, setFightBlocks, setMinWin, setStocks } from "./exec";
 import { noSlotFor, setNoSlotHook } from "./loopkit";
 import { DEFAULTS, FIGHT_BLOCK_MS } from "../plan/planner/config";
 import { EXPAND_BELOW, TIDY_BELOW, bankFates, expansionLine, expansionOk, freeSlots, tidyLeft, tidyVerdicts, usedSlots, type Fate } from "../plan/planner/bank";
 import { bankSec, minWinOf, placeOf, staticTiles } from "../plan/planner/reach";
-import { RUNE, runeOffer, runePays, runesHeld } from "../plan/planner/consumables";
+import { RUNE, runeOffer, runePays, runesHeld, stocksOf } from "../plan/planner/consumables";
 import { partyRune, partyWants, raidChoice, raidKeep } from "../plan/planner/party";
 import { roleOf } from "../plan/planner/roles";
 import { stockBuy } from "../plan/planner/market";
@@ -128,6 +128,10 @@ function handNow(now: number): Hand[] {
   return (lastHand = handOver(worldOf(now)));
 }
 
+/** Task 080 (C): the events' stocks of the last decision's World — the next World's (World.stocks): no solve reads the demand. */
+let lastStocks: World["stocks"];
+/** The same object while the stocks are the same (the executor's fight sets are memoised on it). */
+const keepStocks = (s: World["stocks"]): void => { if (JSON.stringify(s) !== JSON.stringify(lastStocks)) setStocks((lastStocks = s)); };
 /** The snapshot decide() reads. `now` is the only clock the core sees. */
 export function worldOf(now: number): World {
   const st = planner.value;
@@ -158,6 +162,7 @@ export function worldOf(now: number): World {
     ...((n) => (n ? { noCookAhead: n } : {}))(noCookAheadNow()), // task 049 (B.2): what the cook ahead does not make
     ...((r) => (r ? { raids: r } : {}))(raidsOfWorld()), // task 071 (A): the raids read, each with its window's spent purse
     ...(st.raidPlans ? { raidPlans: st.raidPlans } : {}), // task 075 (B): the raids' kept plans
+    ...(lastStocks ? { stocks: lastStocks } : {}), // task 080 (C)
   };
 }
 
@@ -264,7 +269,7 @@ function start(name: string): void {
   let offers: ReturnType<typeof rank>["market"]; // task 032: the market's verdicts of the decision taken
   let hand: Hand[] | undefined; // task 065 (B): read once a decision, at its first rank
   const decisionWorld = (): World => ({ ...worldOf(now), hand: (hand ??= handNow(now)) });
-  const choose = (): Step => { const r = rank(name, decisionWorld()); offers = r.market; return r.step; };
+  const choose = (): Step => { const w = decisionWorld(), r = rank(name, w); offers = r.market; keepStocks(stocksOf(w)); return r.step; };
   const hold = (keys: string[]): void => {
     const blocked = { ...planner.value.blocked };
     for (const k of keys) blocked[`${k}@${name}`] = { until: now + BRAKE_HOLD, why: "flapping" };

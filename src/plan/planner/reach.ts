@@ -20,6 +20,7 @@ import { consPrice, fedPlan, potionCands, sentSec } from "./consumables";
 import { available, poolBank } from "./stock";
 import { roleOfCh } from "./roles";
 import { partyPotions, stageOf } from "./stage";
+import { heldOf } from "./party";
 import { GEAR_SLOTS, SLOTS_FOR_TYPE, slotCode } from "../../types/api";
 import type { BankItem, Character, GearSlot } from "../../types/api";
 import type { GameMap, Transition } from "../../types/catalog";
@@ -347,10 +348,21 @@ function poolOf(ch: Character, world: World): Pool {
   return p;
 }
 
-/** Task 045 (D): a fight alone's pool — the party's potions left out (stage.ts partyPotions; party.ts puts them back). */
-const soloQty = (q: Map<string, number>, world: World): Map<string, number> => {
-  const kept = partyPotions(world);
-  return [...q.keys()].some((c) => kept.has(c)) ? new Map([...q].filter(([c]) => !kept.has(c))) : q;
+const soloMemo = new WeakMap<Map<string, number>, Map<string, Map<string, number>>>();
+/** Task 045 (D): a fight alone's pool — the party's potions left out (stage.ts partyPotions; party.ts puts them back). Task 080
+ *  (C): and an event's stock (World.stocks, the pass before's: no solve reads the demand) in every fight but its spawn's monster's,
+ *  while the fleet holds no more than the stock — the alchemy training's product above it stays free. */
+const soloQty = (q: Map<string, number>, world: World, monster?: string): Map<string, number> => {
+  const kept = partyPotions(world), st = world.stocks;
+  const out = (c: string): boolean => kept.has(c) || (!!st?.[c] && !(monster && st[c].monsters.includes(monster)) && (({ bank, bags, worn }) => bank + bags + worn)(heldOf(world, c)) <= st[c].want);
+  const drop = [...q.keys()].filter(out);
+  if (!drop.length) return q;
+  let by = soloMemo.get(q);
+  if (!by) soloMemo.set(q, (by = new Map()));
+  const k = drop.join(",");
+  let r = by.get(k);
+  if (!r) by.set(k, (r = new Map([...q].filter(([c]) => !drop.includes(c)))));
+  return r;
 };
 
 const bareMemo = new WeakMap<Map<string, number>, Map<string, number>>();
@@ -568,7 +580,7 @@ export function fightRec(ch: Character, world: World, monster: string): GearReco
 /** fightRec's options (task 021: scripts/check-solve.mts solves with them at the three caps). Task 021, settled point 5:
  *  the planner's solves do not read what is worn (bis.ts `worn`), so a solve serves every worn set. */
 export function fightOptions(ch: Character, world: World, monster?: string): BisOptions {
-  const qty = soloQty(poolOf(ch, world).qty, world);
+  const qty = soloQty(poolOf(ch, world).qty, world, monster);
   return { owned: new Set(qty.keys()), ownedQty: qty, includeCraftable: false, extraCandidates: freeExtra(ch, world, []), perSlotCap: 6, weaponCap: 6, potionPrice: potionPrice(world, ch.name).price, worn: false, fixed: wornPinned(ch), ...riskOf(ch, world, monster) };
 }
 /** Task 027g (C): the pinned artifacts the character wears — play never takes one off, so the step's set is solved with them. */
@@ -637,7 +649,7 @@ export function planRec(ch: Character, world: World, monster: string, extra: str
     // level only: with every potion a candidate above it the row ran an hour)
     const bare = !!(world.config.consumables ?? 1) && ch.level !== world.characters.find((c) => c.name === ch.name)?.level;
     const w = bare ? openOf(world) : world;
-    const qty = bare ? bareOf(poolOf(ch, w).qty) : soloQty(poolOf(ch, w).qty, world);
+    const qty = bare ? bareOf(poolOf(ch, w).qty) : soloQty(poolOf(ch, w).qty, world, monster);
     return solve(ch, monster, { owned: new Set(qty.keys()), ownedQty: qty, includeCraftable: false, extraCandidates: bare ? extra : freeExtra(ch, world, extra), perSlotCap: 3, weaponCap: 3, potionPrice: potionPrice(world, ch.name).price, noUtilities: bare, worn: false, ...riskOf(ch, world, monster) });
   });
 }

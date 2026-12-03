@@ -94,17 +94,26 @@
 
 ## An event's fight has its stock
 - `consumables.ts eventStocks` (memoised per World): an event's monster (no boss) whose open demand (fitting or not: the
-  members it waits for are the potions') has an item of a listed objective (`ach:`), a listed piece (`gear:`) or a gating
-  training (`DemandItem.gate`), and for which a fighter at the cap that is on has a plan naming a utility potion.
+  members it waits for are the potions') has an item of a listed objective (`ach:`) or a listed piece (`gear:`) — a
+  training's item asks no stock (the gearcrafting training's 180 Malefic Cloth would be 3,600 kills) —, and for which a
+  fighter at the cap that is on has a plan naming a utility potion.
 - The plan (`brewedPlan`): the planning-grade set of its pool (`reach.ts potionRec`) with the potions a brewer of ours
   makes (`party.ts brewerOf`: the highest alchemy that is on and meets the recipe; the party's kept left out) as
   candidates at their chain from the field (`xp.ts potionSec`, as the party's kit is priced) — under the floor with the
   gear alone it names what admits it; with the gear alone admitted, a potion only where it pays its brewing in the
   seconds a win. A spawn's hour is worn from one stack of each potion: a potion whose stack ends the kills before the
   hour is left out where the set still wins without it; the plan with the most kills in the hour is kept.
-- Its stock, a potion: every such fighter's kills an hour (the win's seconds with the potions free and the walks, a
-  stack's at most) × its units a win, `MARGIN` kept; held: the bank's, the bags', the worn stacks (the alchemy
-  training's product counts).
+- Its stock, a potion: the kills the demand still takes there — its largest ask's actions (a kill serves every ask: a
+  listed piece's drop short at its odds, 4 Bat Hearts 48 kills; an objective's kills left) —, at most a spawn's hour of
+  every such fighter (the win's seconds with the potions free and the walks, a stack's at most), each fighter's share ×
+  its units a win, `MARGIN` kept; held: the bank's, the bags', the worn stacks (the alchemy training's product counts).
+  The demand covered (the drop banked, the objective done), no stock.
+- The stock is its spawn's: `consumables.ts stocksOf` (by potion, the largest want and its monsters) of a decision's World
+  is the next World's `stocks` — the runtime's last decision (`state/planner.ts worldOf`; the executor's own fight sets
+  read it, `exec.ts setStocks`), the forward model's previous one —, so no solve reads the demand. A fight alone at
+  another monster leaves such a potion out of its pool while the fleet holds no more than the stock (`reach.ts soloQty`
+  in `fightOptions` and `planRec`; the executor's own set while the bank holds no more), and takes only what is held above
+  it (`consumables.ts reservable`); at its spawn's monster it is in the pool.
 - The need (`eventStockParents`, key `stock:<potion>`): one a potion, the largest of its events' stocks, a parent of
   every worker that is on (the raid's kit's way, `docs/arch/planner/needs.md`): the brew the brewer's, the gathers its
   lanes', a drop a worker's kill; never bought (`MarketNeed.cons`). Its demand the stock less the worn stacks; it opens
@@ -114,7 +123,7 @@
   of First and Fifth, ~120 kills), brewed by Third — 0 held of 162; for …".
 - A set that admits the emperor alone and pays no potion asks no stock; a stock banked asks nothing. At the spawn the
   members' take is the stock's (above: a potion whose stack ends the kills is left out).
-- Checks: `check-emperor` (`docs/arch/checks-cap.md`).
+- Checks: `check-emperor`, `check-level-first` (`docs/arch/checks-cap.md`).
 
 ## A member stays until covered
 - A member stays until the event ends or its demand is covered.

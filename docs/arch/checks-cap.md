@@ -22,3 +22,10 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   with `buy` `mithril_ring` (2, 20,000, `cultist_cloak`): no cloak — not bought; a cloak banked, on sale at 20,000 — the
   pair bought for First (Fifth no candidate), no third; at 20,001 — none; the parser names a bad `buy` and keeps the
   good one.
+- `check-level-first` — first the level, the stock's size and its spawn, on `check-cap`'s World (stage 5 without
+  its_malefic; Third's gearcrafting 36, Second's weaponcrafting 32): no leaf of a 50's for a listed piece whose craft
+  level does not stand (the Bloodblade's Bat Hearts), the gate's Gold Bars one; weaponcrafting 40 — the Bloodblade's
+  bill asked; the Silent Night up — the Bloodblade's hearts in its demand, the spawn's stock the 50s'; 4 hearts short —
+  the bat's stock their 48 kills, the emperor's cult_destroyer's one kill (not the training's 180 Malefic Cloth); the
+  hearts banked and cult_destroyer done — no stock; the stock banked with the pass before's list — no stocked potion in
+  First's pool or plan at any other non-event monster from level 25, each in its spawn's pool.

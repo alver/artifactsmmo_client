@@ -8,8 +8,9 @@
 //   2. a training's kill leaf a worker is also admitted to (gearcrafting's, the kit's gate: the Demoniac Dust and the Owlbear
 //      Hair none banked, the kit's other drops and 500 coins banked; the picker on Gold Platelegs, the Rat's hide) → the capped
 //      fighter takes it (rule `kit`), no worker's candidate is a kill of that monster;
-//   3. the listed pieces short of coins only (their drops banked, no coin; crafted_with_honor off the list) → the fighter's step
-//      is its task, for a piece (rule `kit`);
+//   3. the listed pieces short of coins only (their drops banked, no coin; crafted_with_honor off the list), their craft levels
+//      standing (weaponcrafting and gearcrafting 40: below them a piece asks only its gate, task 080) → the fighter's step is its
+//      task, for a piece (rule `kit`);
 //   4. nothing asked (no piece, no achievement listed, the crafts at their levels) → its task (rule `task`), the standing work;
 //   5. First at 49 decides as below the cap (no `cap`, an old rule), and with no fight admitted (the floor above 1) the free
 //      pass "fighter, no fight admitted: …";
@@ -51,10 +52,13 @@ await loadAtlas();
 
 const fx = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-02-1848.json", "utf8")) as { world: World }).world;
 const debug = process.argv[2] === "debug";
-type O = { level?: number; bank?: Record<string, number>; stage?: (s: Stage) => Stage; config?: Partial<World["config"]> };
+type O = { level?: number; bank?: Record<string, number>; stage?: (s: Stage) => Stage; config?: Partial<World["config"]>; skill?: Record<string, Record<string, number>> };
 const worldOf = (o: O = {}): World => {
   const L = o.level ?? 50;
-  const characters = fx.characters.map((c) => (c.name === "First" || c.name === "Fifth" ? { ...c, level: L, xp: 0, max_hp: c.max_hp + 5 * (L - c.level), hp: c.max_hp + 5 * (L - c.level) } : c) as Character);
+  const characters = fx.characters.map((c0) => {
+    const c = { ...c0, ...Object.fromEntries(Object.entries(o.skill?.[c0.name] ?? {}).map(([k, v]) => [`${k}_level`, v])) }; // task 080: a craft level set
+    return (c.name === "First" || c.name === "Fifth" ? { ...c, level: L, xp: 0, max_hp: c.max_hp + 5 * (L - c.level), hp: c.max_hp + 5 * (L - c.level) } : c) as Character;
+  });
   const want: Record<string, number> = { amulet_of_the_grand_master: 5, ...o.bank };
   const bank = fx.bank.map((b) => ({ ...b, quantity: want[b.code] ?? b.quantity })).filter((b) => b.quantity > 0);
   for (const [code, quantity] of Object.entries(want)) if (quantity > 0 && !bank.some((b) => b.code === code)) bank.push({ code, quantity });
@@ -91,7 +95,7 @@ const imp = (o: O = {}): World => worldOf({ ...o, bank: { ...KIT_BANKED, demonia
     `First ${said(r)} · workers admitted to it: ${by.join(", ") || "none"}; with a kill of it: ${wk.join(", ") || "none"}`]);
 }
 {
-  const w = imp({ bank: { demoniac_dust: 200, owlbear_hair: 200, tasks_coin: 0 }, stage: (s) => ({ ...s, achievements: (s.achievements ?? []).filter((a) => a !== "crafted_with_honor") }) }), r = rank("First", w);
+  const w = imp({ bank: { demoniac_dust: 200, owlbear_hair: 200, tasks_coin: 0 }, stage: (s) => ({ ...s, achievements: (s.achievements ?? []).filter((a) => a !== "crafted_with_honor") }), skill: { Second: { weaponcrafting: 40 }, Third: { gearcrafting: 40 } } }), r = rank("First", w);
   show("First", r);
   cases.push(["3. a listed piece short of coins only: its task, for the piece", r.step.target === "src:tasks_coin" && r.step.reason?.rule === "kit" && fighting(r) && /coins: [\d.]+ short for (?!crafted)/.test(r.step.why),
     said(r)]);

@@ -226,6 +226,10 @@ export interface World {  // everything decide() reads — a snapshot, so it run
   raids?: Record<string, Raid>;
   /** Task 075 (B): the raids' kept plans (PlannerState.raidPlans), by code — the runtime's World only. */
   raidPlans?: Record<string, KeptRaid>;
+  /** Task 080 (C): the events' stocks of the pass before (consumables.ts stocksOf: the runtime's last decision, the forward model's
+   *  previous one), by potion — its count and the monsters whose spawn it is for; a fight alone at another monster leaves the
+   *  potion out of its pool while the fleet holds no more (reach.ts soloQty). */
+  stocks?: Record<string, { want: number; monsters: string[] }>;
 }
 /** Task 075 (B): an admitted raid plan kept in the planner's storage — each member's slots (its rune and potions with them), its
  *  p, its damage a won fight, when it was admitted (ms). */

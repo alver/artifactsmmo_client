@@ -26,6 +26,7 @@ import { slotCode, slotQuantity } from "../types/api";
 import type { AcquisitionStep, FoodSpec, GearJob } from "../plan/types";
 import type { Place } from "../plan/route";
 import type { BankItem, Character, GearSlot } from "../types/api";
+import type { World } from "../plan/planner/types";
 import type { CraftRecipe, Monster } from "../types/catalog";
 import type { FightForecast } from "../sim/combat";
 
@@ -289,7 +290,10 @@ const UTILITY = ["utility1", "utility2"] as const;
  * or the level change — task 023, settled point 2 (a): or a utility stack the set named is gone (not worn, not in the bag,
  * none the bank may give): a drained stack re-solves. Gather/craft sets are a cheap scan and computed fresh.
  */
-const fightSetMemo = new Map<string, FightSet & { bank: unknown; sig: string; level: number }>();
+const fightSetMemo = new Map<string, FightSet & { bank: unknown; sig: string; level: number; stocks?: unknown }>();
+/** Task 080 (C): the events' stocks of the planner's last decision (World.stocks; state/planner.ts sets them). */
+let stocks: World["stocks"];
+export const setStocks = (s: World["stocks"]): void => void (stocks = s);
 /** Task 014: `take` — an owned step's planned consumables (the fight item's): its solve counts only those potions. */
 export function desiredForJob(name: string, ch: Character, job: GearJob, take?: Record<string, number>): Partial<Record<GearSlot, string>> | undefined {
   if (job.kind !== "fight") return jobGear(ch, bankItems.value, job);
@@ -313,12 +317,15 @@ export function fightSetFor(name: string, ch: Character, monster: string, take?:
     const c = d?.[g];
     return !!c && !UTILITY.some((u) => slotCode(ch, u) === c) && invQty(ch, c) === 0 && free(c) === 0;
   });
-  if (m && m.bank === bankItems.value && m.sig === sig && m.level === ch.level && !gone(m.desired)) return m;
+  if (m && m.bank === bankItems.value && m.sig === sig && m.level === ch.level && m.stocks === stocks && !gone(m.desired)) return m;
   let desired: FightSet["desired"];
   if (own) {
-    // task 045 (D): the party's potions stay in the bank — no fight alone takes them (plan/planner/stage.ts partyPotions)
+    // task 045 (D): the party's potions stay in the bank — no fight alone takes them (plan/planner/stage.ts partyPotions); task
+    // 080 (C): nor an event's stock at another monster while the bank holds no more than it (reach.ts soloQty counts the bags
+    // and the worn stacks too)
     const kept = partyPotions({ potions: potionsNow() });
-    const rec = ownedFightRec(ch, bank.filter((b) => !kept.has(b.code)), monster, minWin);
+    const out = (c: string): boolean => kept.has(c) || (!!stocks?.[c] && !stocks[c].monsters.includes(monster) && bankQty(c) <= stocks[c].want);
+    const rec = ownedFightRec(ch, bank.filter((b) => !out(b.code)), monster, minWin);
     desired = rec && jobSetFromRecommendation(ch, bank, rec); // task 044: its bag and pearl from what the bank may give it too
   } else desired = jobGear(ch, bankItems.value, { kind: "fight", monster }, take);
   const mon = monsterOf(monster);
@@ -326,7 +333,7 @@ export function fightSetFor(name: string, ch: Character, monster: string, take?:
   const forecast = fighter && mon ? simulate(fighter, mon) : undefined;
   // task 025: the verdict of exactly that set — p (what the gate reads once it is worn) and its expected seconds a win
   const p = fighter && mon && forecast?.win && !forecast.timedOut ? winRate(fighter, mon) : 0;
-  const v = { bank: bankItems.value, sig, level: ch.level, desired, forecast, p, sec: forecast && fightWinSeconds(forecast, p, bank) };
+  const v = { bank: bankItems.value, sig, level: ch.level, stocks, desired, forecast, p, sec: forecast && fightWinSeconds(forecast, p, bank) };
   fightSetMemo.set(key, v);
   return v;
 }
