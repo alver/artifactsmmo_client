@@ -236,6 +236,12 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   ahead, nothing bought (the emperor and the echoless bat: 90% and 79–87% with the res potions, no piece of the
   kit). The kit's order: the platelegs → the emperor's cloth and the raid's fabric → the cloak → the lab → the
   rings · the chat · 12-02 · tasks 078, 079
+- At the cap, first the level, then the bill: a listed piece whose craft level does not stand asks only its gate;
+  an event's drop at its spawn is the exception. The stock for a spawn is as large as its demand and is not drunk
+  in other fights (079's road: gearcrafting 40 six days later, 77 h of Second on the stocks) · the chat · 12-03 ·
+  tasks 079, 080
+- its_malefic is off stage 5's list until the kit passes the emperor without a potion: 24 shards at one in 50 are
+  about 30 spawns · the chat, Alex told · 12-03 · task 079
 
 ## The party and bosses
 - The party plays (it waited from 11-28): the fighters and a worker as its third — Fourth, which stays a worker
