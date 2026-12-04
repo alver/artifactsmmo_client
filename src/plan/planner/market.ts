@@ -24,7 +24,7 @@
 import { item, itemName, monster } from "../../catalog";
 import { atlas } from "../../catalog/atlas";
 import { fightXp } from "../xp";
-import { MARKET_DAY_GOLD, MARKET_FAIR, MARKET_MIN_TRADES, MARKET_PAYS, MARKET_PIECE_GOLD, TRAIN_HUNT } from "./config";
+import { MARKET_DAY_GOLD, MARKET_FAIR, MARKET_MIN_TRADES, MARKET_PAYS, MARKET_PIECE_GOLD, RAID_SOON_H, TRAIN_HUNT, WORTH_FLOOR } from "./config";
 import { GOLD_FLOOR } from "../events";
 import { bossWorld } from "./consumables";
 import { codeSec, stepSec } from "./cost";
@@ -35,6 +35,7 @@ import { CITY, admitted, nearestSpot, placeOf } from "./reach";
 import { roleOf } from "./roles";
 import { available } from "./stock";
 import { billOf, fleetSec } from "./supply";
+import type { Parent } from "./supply";
 import { SALMON, salmonStock } from "./train";
 import { stageBuy, stageOf } from "./stage";
 import type { Character } from "../../types/api";
@@ -42,7 +43,7 @@ import type { Gate, MarketOrder, MarketRef, Place, Work, World } from "./types";
 
 /** A need as rank() hands it over: its key (gear:, mat:, src:), the units it is short of, its parent's label and score;
  *  `cons`: a potion, a food or their ingredient (rule 1). */
-export interface MarketNeed { key: string; code: string; units: number; label: string; fit: number; any: number; cons?: boolean; via?: string[]; bought?: boolean; /** Task 082 (D): the raid's kit — rule 1 lifted. */ kit?: boolean; /** Task 084 (B): its parent's chain, hours. */ chain?: number }
+export interface MarketNeed { key: string; code: string; units: number; label: string; fit: number; any: number; cons?: boolean; via?: string[]; bought?: boolean; /** Task 082 (D): the raid's kit — rule 1 lifted. */ kit?: boolean; /** Task 084 (B): its parent's chain, hours. */ chain?: number; /** Task 086: the listed piece whose bill lacks this leaf alone (lastOf). */ last?: string }
 /** A need with a sell order and the market's verdict: `rule` 0 = buy, else the first rule that refuses (4 = wanted). */
 export interface Offer extends MarketNeed { order: MarketOrder; ask: number; gold: number; buyH: number; ownH: number; ref?: MarketRef | null; rule: 0 | 1 | 2 | 3 | 4; why: string; place?: Place }
 
@@ -55,6 +56,26 @@ const covers = (kept: Reserve[], over: boolean): string => over || !kept.length 
 /** Task 084 (A): a line's hours saved a gold — the purse serves the best first (no chain of ours: ∞, first). */
 export const worth = (o: { ownH: number; buyH: number; gold: number }): number => (!Number.isFinite(o.ownH) ? Infinity : (o.ownH - o.buyH) / Math.max(1, o.gold));
 const per1k = (o: { ownH: number; buyH: number; gold: number }): string => (Number.isFinite(worth(o)) ? `${(worth(o) * 1000).toFixed(2)} h a 1,000 gold` : "no source of ours");
+/** Task 086: a raid's kit key (`offer:kit:<raid>:…`) whose window is open or opens within RAID_SOON_H — dated, it goes first
+ *  (decide.ts rule `kit`) and the floor on worth does not judge its purchase. */
+export const kitSoon = (world: World, k: string): boolean => {
+  const r = k.startsWith("offer:kit:") ? world.raids?.[k.split(":")[2]] : undefined;
+  return !!r && ((r.status === "active" && (r.end ?? Infinity) > world.now) || r.next - world.now <= RAID_SOON_H * 3.6e6);
+};
+/** Task 086: the listed piece (a stage's `pieces`, or a raid piece of the kit: `offer:kit:<raid>:<piece>`) of `parents` whose
+ *  bill lacks nothing but `units` of `code` — with them in the bank, no leaf but its own craft, nothing out, no craft level short.
+ *  shortcut: the piece reads the whole bank, not what supplyNeeds leaves it after the better parents; upgrade if a last leaf is
+ *  bought while a better parent takes the piece's other materials. */
+export function lastOf(world: World, name: string, code: string, units: number, parents: Parent[]): string | undefined {
+  const listed = new Set(stageOf(world)?.pieces ?? []);
+  for (const p of parents) {
+    const [a, b, , c] = p.key.split(":"), piece = a === "gear" && listed.has(b) ? b : a === "offer" && b === "kit" && c && !["utility", "consumable"].includes(item(c)?.type ?? "") ? c : undefined;
+    if (!piece) continue;
+    const bill = billOf(world, name, p.demand, new Map([[code, available(code, world, name) + (world.bags?.[code] ?? 0) + units]]), false, fleetSec, false, false, !!p.made);
+    if ([...bill.leaves.keys()].every((k) => p.demand.some(([d]) => k === `mat:${d}`)) && !bill.out.length && !bill.gated.length) return piece; // a raid piece's own craft aside
+  }
+  return undefined;
+}
 const fmtH = (h: number): string => (!Number.isFinite(h) ? "∞" : h < 10 ? h.toFixed(1) : String(Math.round(h)));
 const g = (n: number): string => Math.round(n).toLocaleString("en-US");
 export const refText = (r: MarketRef): string => `${g(r.price)} (the median of ${r.n} ${r.from === "trades" ? `trade${r.n === 1 ? "" : "s"} of 7 days` : "lowest asks over 72 h"})`;
@@ -201,8 +222,15 @@ export function marketOffers(world: World, name: string, needs: MarketNeed[], ru
   // sort: a tie as seen); each takes the gold of the ones before it, a batch cut to what is left, else wanted
   let used = 0;
   const served: string[] = [];
+  // task 086: the floor on worth (hours a 1,000 gold) — a line with a chain of ours saving less is wanted, but the raid's kit
+  // within RAID_SOON_H and the last leaf a listed piece's bill lacks (no chain of ours: worth ∞, never under it)
+  const floor = stageOf(world)?.worthFloor ?? WORTH_FLOOR;
   for (const a of admitted.map((a, i) => ({ ...a, i })).sort((x, y) => worth(y.j0) - worth(x.j0) || x.i - y.i)) {
     const { n, base, units0, j0, sb, judge, at, hours } = a, ask = base.ask, mine = keptFor(kept, n.code), purse = free - sum(mine);
+    const spared = n.last ? `the last the ${itemName(n.last)}'s bill lacks` : n.via?.some((k) => kitSoon(world, k)) ? `the raid's kit, its window within ${RAID_SOON_H} h` : undefined;
+    const under = (j: Judged): boolean => worth(j) * 1000 < floor;
+    const low = (j: Judged): Offer => ({ ...base, ...j, rule: 4, why: `${at(j.units)} wanted (${fmtH(j.ownH - j.buyH)} h it would save): saves ${per1k(j)}, under the floor on worth (${floor})` });
+    if (!spared && under(j0)) { out.push(low(j0)); continue; }
     const caps: [number, number, string][] = [ // [units now, units with nothing served before it, why]
       ...(sb ? [] : [[Math.floor(piece / ask), Math.floor(piece / ask), `a purchase at most ${g(piece)}`] as [number, number, string]]),
       [Math.floor((left - used) / ask), Math.floor(left / ask), `${g(Math.max(0, left - used))} of today's ${g(day)} left`],
@@ -216,9 +244,10 @@ export function marketOffers(world: World, name: string, needs: MarketNeed[], ru
     }
     const j = units === units0 ? j0 : judge(units);
     if (!j.pays) { out.push({ ...base, ...j, rule: 2, why: `${at(units)}: ${hours(j)} — more than to make` }); continue; }
+    if (!spared && under(j)) { out.push(low(j)); continue; } // the batch cut: its trip a larger share
     used += j.gold;
     served.push(`${at(units)} (${per1k(j)})`);
-    out.push({ ...base, ...j, rule: 0, why: `${at(units)} (${sb ? `the stage's purchase, at most ${g(sb.max)} each` : `reference ${refText(base.ref!)}`}): ${hours(j)}` });
+    out.push({ ...base, ...j, rule: 0, why: `${at(units)} (${sb ? `the stage's purchase, at most ${g(sb.max)} each` : `reference ${refText(base.ref!)}`}): ${hours(j)}${spared && under(j) ? `; ${per1k(j)}, under the floor on worth (${floor}): ${spared}` : ""}` });
   }
   return out;
 }
@@ -254,12 +283,12 @@ const buyer = (world: World, names: string[]): Character | undefined =>
  *  no kit short. */
 export function kitBuy(world: World, names: string[]): { lines: string[]; refs: string[]; who?: string; offer?: Offer } | undefined {
   const needs: MarketNeed[] = [];
-  const add = (code: string, units: number, label: string): void => { if (units >= 1 && !needs.some((n) => n.code === code)) needs.push({ key: `kit:${code}`, code, units: Math.ceil(units - 1e-9), label, fit: 0, any: 0, kit: true }); };
+  const add = (code: string, units: number, label: string, raid: string, potion: string): void => { if (units >= 1 && !needs.some((n) => n.code === code)) needs.push({ key: `kit:${code}`, code, units: Math.ceil(units - 1e-9), label, fit: 0, any: 0, kit: true, via: [`offer:kit:${raid}:${potion}`] }); }; // task 086: via, the raid's date
   for (const raid of stageOf(world)?.party?.raids ?? []) for (const k of kitPotions(world, raid)) {
     const short = k.want - k.held.bank - k.held.bags - k.held.worn;
     if (!k.brewer || short < 1) continue;
-    add(k.code, short, `the raid's kit: ${itemName(k.code)} for the ${raid.replace(/_/g, " ")}`);
-    for (const l of billOf(world, k.brewer, [[k.code, short]]).leaves.values()) if (l.kind === "src") add(l.code, l.qty, `the raid's kit: ${itemName(l.code)} for ${itemName(k.code)}`);
+    add(k.code, short, `the raid's kit: ${itemName(k.code)} for the ${raid.replace(/_/g, " ")}`, raid, k.code);
+    for (const l of billOf(world, k.brewer, [[k.code, short]]).leaves.values()) if (l.kind === "src") add(l.code, l.qty, `the raid's kit: ${itemName(l.code)} for ${itemName(k.code)}`, raid, k.code);
   }
   if (!needs.length) return undefined;
   const who = buyer(world, names);

@@ -96,7 +96,10 @@ export function parseStages(text: string): { stages: Stage[]; unknown: string[];
       if (why) unknown.push(`${s.name}: buy${c ? `.${c}` : ""} (${why})`);
       else buy = { ...buy, [c]: { count: x.count as number, max: x.max as number, when: x.when as string } };
     }
-    return { name: s.name, fighters: s.fighters, ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(party ? { party } : {}), ...(buy ? { buy } : {}) };
+    // task 086: `worthFloor` — hours a 1,000 gold, from 0 up
+    const wf = s.worthFloor, worthFloor = typeof wf === "number" && wf >= 0 ? wf : undefined;
+    if (wf != null && worthFloor == null) unknown.push(`${s.name}: worthFloor (not hours a 1,000 gold from 0 up)`);
+    return { name: s.name, fighters: s.fighters, ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(party ? { party } : {}), ...(buy ? { buy } : {}), ...(worthFloor != null ? { worthFloor } : {}) };
   });
   let sell: Record<string, number> | undefined;
   if (raw.sell != null) {

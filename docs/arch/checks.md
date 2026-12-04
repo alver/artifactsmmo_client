@@ -173,7 +173,10 @@
 - `check-purse` — gold (`world-2026-12-04-1240.json`, a made-up exchange): two admitted lines and a purse that pays
   one — the better a gold bought whichever came first, the other wanted naming it; a coin material refused while a capped
   fighter's take covers its coins in time, bought with none on or waiting on it alone; 26,725 gold spends 21,725; a
-  cloak held keeps the rings' 40,000 by name, a wanted rune its gold; the others' fares paid from above 5,000.
+  cloak held keeps the rings' 40,000 by name, a wanted rune its gold; the others' fares paid from above 5,000. The floor
+  on worth: Jasper ×3 at 5,000 (0.15 h a 1,000 gold) and Cyclops Eye (0.29) wanted naming it, Lizard Skin bought; a piece
+  with no chain of ours bought; the jasper as the raid's kit bought 20 h before the window, wanted 60 h before; the last
+  leaf the Snakeskin Armor's bill lacks bought naming it (`lastOf`), not with the capes short too; `worthFloor` 0, all bought.
 - `check-merchant` — bought where gold is faster (`world-2026-11-29-0934.json`): the Gemstone Merchant up, its order
   buys the obsidian short within the budgets and nobody hunts the Imp; not up and buying faster, nobody hunts and the
   needs say "buy: Gemstone Merchant, not up", the demon's hour still counting its obsidian; buying slower or the day's

@@ -42,6 +42,9 @@ export const MARKET_MIN_TRADES = 3;
 /** Task 032, B.2: a purchase pays when its gold plus the trip is at most this share of its own chain's hours. Task 065 (A; Alex,
  *  11-29: bought when its gold is earned in the same time or faster): 1, the gold at the fleet's income (market.ts). */
 export const MARKET_PAYS = 1;
+/** Task 086 (Alex, 12-04): a line with a chain of ours is bought only where it saves at least this many hours a 1,000 gold — a
+ *  stage's `worthFloor` overrides it (0: off). */
+export const WORTH_FLOOR = 0.5;
 /** Task 032, B.3 (the service's, state/market.ts): the reference's windows — the trades of 7 days; with none, the lowest asks
  *  of 72 h once the code has been on sale for 24 h; a code's trades read at most once an hour. */
 export const MARKET_WINDOWS = { tradesMs: 7 * 86_400_000, asksMs: 72 * 3_600_000, onSaleMs: 24 * 3_600_000, readMs: 3_600_000 };

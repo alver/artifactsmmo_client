@@ -38,7 +38,7 @@
   brews, short of its window (`party.ts kitPotions`), and each leaf of its chain the fleet lacks for that shortfall
   (`supply.ts billOf`, the bank's first; today Greater Health, egg, glowstem, algae) is judged as any need's leaf
   (`MarketNeed.kit`: rule 1 lifted) under rules 2 to 4 — the potion against its whole chain's hours, the purse beside the
-  party's runes kept. The one of the most hours saved a gold is bought on the salmon's tick and pattern, after it (one purchase
+  party's runes kept, the floor on worth (below) only while the raid's window is more than `RAID_SOON_H` away. The one of the most hours saved a gold is bought on the salmon's tick and pattern, after it (one purchase
   at a time for both, the nearest free worker, a smaller order taken whole, the rest still wanted; its codes' references
   read ahead). What it banks closes the same shortfall; the hunt, the gather and the brew never wait for it, and a step in
   flight is not dropped. Else the wanted lines, a why each (codes with one why on one line: "Greater Health Potion ×419,
@@ -93,6 +93,18 @@
   takes the gold of the ones before it, so a line is not bought while a better one on sale would then fail the purse.
   One that no longer fits is wanted and names them: "Jasper Crystal ×3 at 5,000 wanted (7.7 h it would save, 0.51 h a
   1,000 gold): … ; the purse serves first Lizard Skin ×25 at 175 (6.29 h a 1,000 gold)".
+- The floor on worth (Alex, 12-04): a line with a chain of ours is bought only where it saves at least `WORTH_FLOOR` 0.5
+  hours a 1,000 gold (`config.ts`; a stage's `worthFloor` overrides it, 0 switches it off). Under it the line is wanted
+  and takes no gold of the purse: "Jasper Crystal ×3 at 5,000 wanted (2.3 h it would save): saves 0.15 h a 1,000 gold,
+  under the floor on worth (0.5)". A batch cut by the purse is judged again.
+- The floor does not judge a line with no chain of ours (worth ∞: a material or a piece nobody of ours makes, a stage's
+  `buy`, the salmon's stock); the raid's kit while its window is open or opens within `RAID_SOON_H` 36 h (`market.ts
+  kitSoon`: a leaf whose parent is `offer:kit:<raid>:…`, and `kitBuy`'s lines); a leaf that is the last one a listed
+  piece's bill lacks (`market.ts lastOf`: a stage's `pieces` or a raid piece of the kit — the parent's bill with the
+  leaf's units in the bank has no leaf but its own craft, nothing out, no craft level short; `MarketNeed.last`, from
+  `decide.ts rank`). Bought under it, the why says why: "…; 0.15 h a 1,000 gold, under the floor on worth (0.5): the
+  last the Snakeskin Armor's bill lacks". The runes and the merchants' order are not the exchange's; a spawn's stock is a
+  potion's (rule 1).
 - A batch larger than rule 4 allows is cut to the units that fit and judged on rule 2 again; a purchase is at most 100
   units (the exchange's most a buy).
 - Wanted: a need that passes rules 1–3 and fails only rule 4 is never bought; it is a `market` record `wanted` once a
@@ -162,8 +174,8 @@
 - It is bought by the buy step with rule 2 void ("— no source of ours"); refused, its wearer's why says the market's
   answer.
 - No market: no bought candidate; a piece bought already reaches the forward model as the bank's stock.
-- Checks: `check-market`, `check-boss`, `check-bought`, `check-cap`, `check-purse`; scenarios `market-buy`, `market-counter`, `market-bought-piece`
-  (`docs/arch/checks.md`).
+- Checks: `check-market`, `check-boss`, `check-bought`, `check-cap`, `check-purse`; scenarios `market-buy`, `market-counter`,
+  `market-bought-piece` (`docs/arch/checks.md`).
 
 ## Bought where gold is faster
 - A kill's drop or an event-only material that an event's merchant sells for gold (`supply.ts sellerOf`) is bought

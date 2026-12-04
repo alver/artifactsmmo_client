@@ -14,33 +14,43 @@
 //      Cloak banked — the rings' 40,000 named and kept (`reservesOf`), a Lizard Skin order refused by that reserve, the rings
 //      themselves bought beside it; the aura rune's second copy wanted — its gold named and kept as before; the others' fares paid
 //      from above 5,000 (5,000 of them in flight: 16,725 spendable).
-// On 3b09079 (083) A, B and C fail. node --import tsx scripts/check-purse.mts
+// Task 086: the floor on worth, 0.5 h a 1,000 gold (a stage's `worthFloor`), on the same World (no capped fighter's take, so the
+// coins are priced as any coin; income 1,440 an hour):
+//   D. Jasper Crystal ×3 at 5,000 (2.3 h saved, 0.15 h a 1,000 gold) wanted, the why naming the floor; Lizard Skin ×25 at 175 bought;
+//      Cyclops Eye ×75 at 68 (about 0.29) wanted; a piece with no chain of ours bought; the jasper as the raid's kit (the Snakeskin Armor's)
+//      bought with the window 20 h off, wanted 60 h off; the jasper the last leaf the Snakeskin Armor's bill lacks (`lastOf`) bought,
+//      the why naming the piece — not with the capes short too; `worthFloor` 0 on every stage — everything bought as on 084.
+// On 3b09079 (083) A, B and C fail; on 75e63ac (084) D. node --import tsx scripts/check-purse.mts
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
 import { loadCatalog } from "../src/catalog";
 import { loadAtlas } from "../src/catalog/atlas";
 import { DEFAULTS } from "../src/plan/planner/config";
-import { marketOffers } from "../src/plan/planner/market";
+import * as M from "../src/plan/planner/market";
 import * as P from "../src/plan/planner/party";
 import { available } from "../src/plan/planner/stock";
 import { chAt } from "../src/plan/planner/reach";
 import type { MarketNeed, Offer } from "../src/plan/planner/market";
+import type { Parent } from "../src/plan/planner/supply";
 import type { BankItem } from "../src/types/api";
 import type { MarketRef, Step, World } from "../src/plan/planner/types";
+const { marketOffers } = M;
+const lastOf = (M as Record<string, unknown>).lastOf as typeof M.lastOf | undefined; // 75e63ac has none
 setDataReader(async (name) => JSON.parse(await readFile(`public/data/${name}.json`, "utf8")));
 await loadCatalog();
 await loadAtlas();
 
 const fx = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-04-1240.json", "utf8")) as { world: World }).world;
 const trades = (price: number, n = 18): MarketRef => ({ price, n, from: "trades" });
-type O = { gold: number; bank?: Record<string, number>; off?: string[]; coins?: Record<string, number>; income?: number; piece?: number; current?: World["current"]; orders: [string, number, number][]; refs: Record<string, MarketRef> };
-/** The fixture with an exchange: `orders` [code, ask, units] of another account, `refs` by code; the bank's gold and codes as given. */
+type O = { gold: number; bank?: Record<string, number>; off?: string[]; coins?: Record<string, number>; income?: number; piece?: number; current?: World["current"]; orders: [string, number, number][]; refs: Record<string, MarketRef>; floor?: number };
+/** The fixture with an exchange: `orders` [code, ask, units] of another account, `refs` by code; the bank's gold and codes as given;
+ *  `floor` every stage's `worthFloor` (task 086). */
 const worldOf = (o: O): World => {
   const bank: BankItem[] = fx.bank.filter((b) => !(b.code in (o.bank ?? {})));
   for (const [code, quantity] of Object.entries(o.bank ?? {})) if (quantity > 0) bank.push({ code, quantity });
   const on = { ...DEFAULTS.on, ...fx.config.on, ...Object.fromEntries((o.off ?? []).map((n) => [n, false])) };
   return {
-    ...fx, bank, bankGold: o.gold, current: o.current ?? {}, blocked: {}, characters: fx.characters.map((c) => (c.name === "Fifth" ? chAt(c, 50) : c)),
+    ...fx, bank, bankGold: o.gold, ...(o.floor != null ? { stages: fx.stages!.map((s) => ({ ...s, worthFloor: o.floor })) } : {}), current: o.current ?? {}, blocked: {}, characters: fx.characters.map((c) => (c.name === "Fifth" ? chAt(c, 50) : c)),
     config: { ...DEFAULTS, ...fx.config, on, market: { day: 50_000, piece: o.piece ?? 20_000 } } as World["config"],
     merchants: { ...fx.merchants!, income: o.income ?? fx.merchants!.income, coins: o.coins ?? {} },
     market: { orders: o.orders.map(([code, price, quantity], i) => ({ id: `o${i}:${code}`, code, price, quantity, account: "someone" })), refs: o.refs, spent: 0, account: fx.characters[0].account },
@@ -71,11 +81,37 @@ const reservesOf = (w: World): P.Reserve[] => ((P as Record<string, unknown>).re
 {
   const at = (o: Partial<O>, need = JASPER): Offer | undefined => marketOffers(worldOf({ gold: 40_000, income: 1550, bank: { tasks_coin: 5 }, coins: { First: 30 }, ...EXCHANGE, ...o }), BUYER, [need])[0];
   // Fifth (at 50 here) off: First the one capped fighter on
-  const on = at({ off: ["Fifth"] }), off = at({ off: ["First", "Fifth"] }), alone = at({ off: ["Fifth"] }, { ...JASPER, chain: 0 });
+  // the crystal alone with the floor on worth off (task 086: under it, only the last leaf of a listed piece is bought — D.6)
+  const on = at({ off: ["Fifth"] }), off = at({ off: ["First", "Fifth"] }), alone = at({ off: ["Fifth"], floor: 0 }, { ...JASPER, chain: 0 });
   const ok = on?.rule === 2 && /the 24 coins short are First's task \(30 a day\), within the [\d.]+ h its other leaves take\) — more than to make/.test(on.why)
     && off?.rule === 0 && !/coins/.test(off.why) && alone?.rule === 0 && /the 24 coins short: First's task \(30 a day\), not within the 0\.0 h/.test(alone.why);
   cases.push(["B. Jasper ×3 at 5,000: refused while First at the cap is on and its take comes in time; no capped fighter — bought; the crystal alone — bought", ok,
     `First on: ${said(on)} · no capped fighter on: ${said(off)} · the crystal alone: ${said(alone)}`]);
+}
+// ── D. the floor on worth (task 086) ──
+{
+  const H = 3_600_000, CYCLOPS: MarketNeed = { key: "src:cyclops_eye", code: "cyclops_eye", units: 75, label: "weaponcrafting 35 → 36 (Greater Dreadful Staff)", fit: 0.1, any: 0.1, via: TRAIN, chain: 60 };
+  const PLATE: MarketNeed = { key: "gear:gold_platelegs", code: "gold_platelegs", units: 1, label: "a piece", fit: 1, any: 1, bought: true };
+  const RAID = { ...JASPER, key: "mat:jasper_crystal", via: ["offer:kit:enchanted_fairy:snakeskin_armor"], label: "the raid's kit: Snakeskin Armor ×1" };
+  const D0 = { gold: 60_000, income: 1440, bank: { tasks_coin: 5, snakeskin: 2, skeleton_bone: 5, full_moon_vampire_cape: 4 }, coins: {}, piece: 30_000,
+    orders: [...EXCHANGE.orders, ["cyclops_eye", 68, 75], ["gold_platelegs", 9_000, 1]] as [string, number, number][], refs: { ...EXCHANGE.refs, cyclops_eye: trades(68), gold_platelegs: trades(9_000, 5) } };
+  const wAt = (o: Partial<O> = {}, raidIn = 60): World => { const w = worldOf({ ...D0, ...o }); return { ...w, raids: { enchanted_fairy: { ...w.raids!.enchanted_fairy, status: "finished_success", next: w.now + raidIn * H } } }; };
+  const one = (w: World, n: MarketNeed): Offer | undefined => marketOffers(w, BUYER, [n])[0];
+  const w = wAt(), j = one(w, JASPER), s = one(w, SKIN), c = one(w, CYCLOPS), p = one(w, PLATE);
+  const floorWhy = (x?: Offer): boolean => x?.rule === 4 && /wanted \([\d.]+ h it would save\): saves 0\.\d+ h a 1,000 gold, under the floor on worth \(0\.5\)$/.test(x.why);
+  cases.push(["D.1 Jasper ×3 at 5,000 under 0.5 h a 1,000 gold: wanted, the why naming the floor on worth", floorWhy(j) && M.worth(j!) * 1000 < 0.5, said(j)]);
+  cases.push(["D.2 Lizard Skin ×25 at 175 over it: bought", s?.rule === 0 && M.worth(s) * 1000 >= 0.5, `${said(s)} (${(M.worth(s!) * 1000).toFixed(2)} h a 1,000 gold)`]);
+  cases.push(["D.3 Cyclops Eye under it: wanted", floorWhy(c), said(c)]);
+  cases.push(["D.4 a piece with no chain of ours: bought as before", p?.rule === 0, said(p)]);
+  const k20 = one(wAt({}, 20), RAID), k60 = one(w, RAID);
+  cases.push(["D.5 the jasper as the raid's kit: bought with the window 20 h off (the why says the floor is not asked), wanted 60 h off", k20?.rule === 0 && /under the floor on worth \(0\.5\): the raid's kit, its window within 36 h$/.test(k20.why) && floorWhy(k60), `20 h: ${said(k20)} · 60 h: ${said(k60)}`]);
+  const armour: Parent = { key: "offer:kit:enchanted_fairy:snakeskin_armor", label: "the raid's kit: Snakeskin Armor ×1", points: 0, fit: 0, any: 0, hours: 0, demand: [["snakeskin_armor", 1]], made: true };
+  const lastW = lastOf?.(w, BUYER, "jasper_crystal", 1, [armour]), capes = lastOf?.(wAt({ bank: { ...D0.bank, full_moon_vampire_cape: 0 } }), BUYER, "jasper_crystal", 1, [armour]);
+  const jl = one(w, { ...RAID, units: 1, last: lastW } as MarketNeed);
+  cases.push(["D.6 the jasper the last leaf the Snakeskin Armor's bill lacks: bought, the why naming the piece; not with the capes short", lastW === "snakeskin_armor" && capes === undefined && jl?.rule === 0 && /under the floor on worth \(0\.5\): the last the Snakeskin Armor's bill lacks$/.test(jl.why),
+    `lastOf ${lastW} · capes short ${capes} · ${said(jl)}`]);
+  const w0 = wAt({ floor: 0 }), all = [JASPER, SKIN, CYCLOPS, PLATE, RAID].map((n) => one(w0, n));
+  cases.push(["D.7 `worthFloor` 0 on every stage: everything bought as on 084", all.every((x) => x?.rule === 0), all.map((x) => `${x?.code} rule ${x?.rule}`).join(", ")]);
 }
 // ── C. the floor 5,000 and the reserves by name ──
 {

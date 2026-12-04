@@ -256,6 +256,7 @@ export interface Stage {
   achievements?: string[];             // the only achievements chased as objectives
   party?: { third?: string; raids?: string[]; runes?: Record<string, number>; raidPieces?: string[] }; // task 070: a worker that joins the fighters' party (stage.ts thirdOf); task 071: the raids the party attends; task 073: the runes the party holds (party.ts listedRunes); task 083: the wearables the raid's sets may ask beside `pieces` (stage.ts raidPieces)
   buy?: Record<string, { count: number; max: number; when: string }>; // task 079 (D): a piece bought on the exchange though the fleet's crafter makes it (gear.ts candidatesOf)
+  worthFloor?: number;                 // task 086: the hours a 1,000 gold a purchase with a chain of ours saves at least (market.ts; left out: WORTH_FLOOR, 0 off)
 }
 
 /** Task 032: a sell order of the last read. */
