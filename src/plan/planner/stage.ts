@@ -17,7 +17,8 @@
 //   party        task 070: `third` — a worker that is on joins the fighters' party (thirdOf; party.ts partyChoice); it stays a
 //                worker for everything else (its role, its lanes, stageOf's fighters). Task 071: `raids` — the raids the party
 //                attends every window while the stage is in force (party.ts raidChoice). Task 073: `runes` — the count of a
-//                rune the party holds while the stage is in force (party.ts listedRunes).
+//                rune the party holds while the stage is in force (party.ts listedRunes). Task 083: `raidPieces` — wearables
+//                the raid's sets may ask beside `pieces` (raidPieces below).
 // Pure.
 
 import { achievement, catalog, item } from "../../catalog";
@@ -79,7 +80,13 @@ export function parseStages(text: string): { stages: Stage[]; unknown: string[];
         }
         party = { ...party, runes };
       }
-      else unknown.push(`${s.name}: party${k ? `.${k}` : ""} (${k === "third" ? "not a name" : k === "raids" ? "not a list" : k === "runes" ? "not a map" : "not known"})`);
+      // task 083 (B): `party.raidPieces` — wearables the raid's sets may ask beside `pieces` (an unknown code, a tool, potion or rune named)
+      else if (k === "raidPieces" && Array.isArray(v)) party = { ...party, raidPieces: v.filter((c): c is string => {
+        const it = typeof c === "string" ? item(c) : undefined, why = !it ? "unknown" : !SLOTS_FOR_TYPE[it.type] || it.subtype === "tool" || it.type === "utility" || it.type === "rune" ? "not a piece" : undefined;
+        if (why) unknown.push(`${s.name}: party.raidPieces ${String(c)} (${why})`);
+        return !why;
+      }) };
+      else unknown.push(`${s.name}: party${k ? `.${k}` : ""} (${k === "third" ? "not a name" : k === "raids" || k === "raidPieces" ? "not a list" : k === "runes" ? "not a map" : "not known"})`);
     }
     // task 079 (D): `buy` — a wearable → { count, max, when }: a piece bought (count copies at most, max gold each) once `when` is held
     let buy: Stage["buy"];
@@ -129,6 +136,10 @@ export const usedPotions = (world: Pick<World, "potions">): string[] => world.po
  *  No fight alone takes one, whatever POTIONS says (reach.ts poolOf, consumables.ts potionSet, exec.ts fightSetFor); a party's
  *  solve does (party.ts setOf). The small ones (minor and plain health potions) are not on it: 031's rule. */
 export const partyPotions = (world: Pick<World, "potions">): Set<string> => new Set(usedPotions(world).filter((c) => item(c)?.type === "utility"));
+
+/** Task 083 (B): the current stage's `party.raidPieces` — made where the raid's kit plan wears them (party.ts kitPieces), kept by
+ *  the tidy (bank.ts), out of every pool but the raid's (decide.ts setPoolOut; party.ts stockOf puts them back). */
+export const raidPieces = (world: World): string[] => stageOf(world)?.party?.raidPieces ?? [];
 
 const memo = new WeakMap<World, Stage | null>();
 /** The current stage: the first whose `fighters` level some fighter has not reached, else the last; none without stages. */

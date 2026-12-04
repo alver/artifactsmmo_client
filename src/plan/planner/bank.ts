@@ -28,7 +28,7 @@ import { fightRec, nearestSpot, placeOf } from "./reach";
 import { crafterOf, fights, roleOf, rolesFor } from "./roles";
 import { available, poolBank, reserved } from "./stock";
 import { mayCraft, supplyNeeds } from "./supply";
-import { stageOf } from "./stage";
+import { raidPieces, stageOf } from "./stage";
 import { sourceFor, targetsOf } from "./targets";
 import { SALMON, salmonStock } from "./train";
 import { GEAR_SLOTS, slotCode } from "../../types/api";
@@ -75,10 +75,11 @@ export interface Verdict {
   added: string[];          // what comes back that the bank holds no stack of
 }
 
-/** Task 062 (B.5): the pieces the current stage and every later one list — the planning chat's word on what is worn. */
-function stagedPieces(world: World): Set<string> {
+/** Task 062 (B.5): the pieces the current stage and every later one list — the planning chat's word on what is worn. Task 083
+ *  (B): `raid` — their `party.raidPieces` instead. */
+function stagedPieces(world: World, raid = false): Set<string> {
   const ss = world.stages ?? [], cur = stageOf(world);
-  return new Set(ss.slice(cur ? ss.indexOf(cur) : ss.length).flatMap((s) => s.pieces ?? []));
+  return new Set(ss.slice(cur ? ss.indexOf(cur) : ss.length).flatMap((s) => (raid ? s.party?.raidPieces : s.pieces) ?? []));
 }
 
 const picksMemo = new Map<string, Map<string, string>>();
@@ -99,7 +100,8 @@ function solvePicks(world: World, name: string): Map<string, string> {
     if (src && typeof src !== "string" && src.work.kind === "kill" && !src.gates.some((g) => g.kind === "event") && !kills.has(src.work.monster)) kills.set(src.work.monster, `src:${s.code}`);
   }
   const gear = world.bank.filter((b) => isGear(b.code)).map((b) => `${b.code}:${Math.floor(b.quantity)}`).sort().join(",");
-  const k = `${on.map((c) => `${c.name}:${c.level}:${GEAR_SLOTS.map((g) => slotCode(c, g)).join("/")}`).join(";")}|${gear}|${[...kills.keys()].sort().join(",")}|${world.config.events ?? 1}`;
+  // task 083 (B): the raid's pieces are out of every pool (decide.ts setPoolOut): the solves read them
+  const k = `${on.map((c) => `${c.name}:${c.level}:${GEAR_SLOTS.map((g) => slotCode(c, g)).join("/")}`).join(";")}|${gear}|${[...kills.keys()].sort().join(",")}|${world.config.events ?? 1}|${raidPieces(world).join(",")}`;
   const hit = picksMemo.get(k);
   if (hit) return hit;
   const out = new Map<string, string>();
@@ -127,8 +129,8 @@ const verdictMemo = new WeakMap<World, Map<string, Verdict[]>>();
  * Settled point 3: every gear code in the bank, outdated or kept, with the clause that decided. Task 062: it goes when all
  * of: its level is at least TIDY_MARGIN below the lowest combat level of the fighters that are on (task 052; with no fighter
  * on, of everyone that is on); nobody wears it, no running step's `wear` names it; Alex does not keep it (KEPT); no recipe
- * uses it; no open objective's inputs, bill or gear piece asks for it; no stage from the current one on lists it; no solve
- * the planner makes today picks it (solvePicks); recycled, what comes back is held by the bank, or the codes that bring a
+ * uses it; no open objective's inputs, bill or gear piece asks for it; no stage from the current one on lists it (task 083: in
+ * `pieces` or `party.raidPieces`); no solve the planner makes today picks it (solvePicks); recycled, what comes back is held by the bank, or the codes that bring a
  * new one free more slots than they add, together. Whatever it is made of: recycled by somebody that is on, else sold to
  * the merchant that buys it, else no way out (`way`). A marked code (config.letGo) goes whatever the clauses say (the copies
  * a running step holds wait: tidyStep, soldKept). Memoised per World and name.
@@ -146,7 +148,7 @@ export function tidyVerdicts(world: World, name = ""): Verdict[] {
   const inputs = new Set(targetsOf(world, true).flatMap((t) => (t.achievement ? (t.inputs ?? []).map((i) => i.code) : [])));
   const bills = new Set(baseParents(world, name).flatMap((p) => p.demand.map(([c]) => c)));
   const pieces = gearPieces(world, name);
-  const staged = stagedPieces(world);
+  const staged = stagedPieces(world), raid = stagedPieces(world, true);
   const letGo = new Set(world.config.letGo ?? []);
   const out: Verdict[] = [];
   const pending: Verdict[] = [];
@@ -181,6 +183,7 @@ export function tidyVerdicts(world: World, name = ""): Verdict[] {
     else if (uses.length) kept(`an ingredient (${uses.map((u) => itemName(u.code)).slice(0, 3).join(", ")}${uses.length > 3 ? ", …" : ""})`);
     else if (inputs.has(b.code) || bills.has(b.code) || pieces.has(b.code)) kept("an open objective or bill asks for it");
     else if (staged.has(b.code)) kept("a stage lists it (stage.json pieces)");
+    else if (raid.has(b.code)) kept("the raid's pieces (stage.json party.raidPieces)");
     else pending.push(v);
   }
   // the solves only when something is left to ask about (the dearest clause)

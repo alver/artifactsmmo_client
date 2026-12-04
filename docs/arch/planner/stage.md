@@ -66,6 +66,11 @@
 - `party.runes`: the count of a rune the party holds while the stage is in force — short of it (worn, in the bags,
   banked) each copy is wanted and bought as a passing plan's rune is (`party.ts listedRunes`, `docs/arch/planner/party.md`,
   the party's runes); a listed rune is bought by this count alone, 070's rule stays for a rune no stage lists.
+- `party.raidPieces`: wearables the raid's sets may ask beside `pieces` (`stage.ts raidPieces`; left out: an unknown
+  code, a tool, a potion or a rune): one copy each is laid in for the raid's kit plan and made where it wears it
+  (`docs/arch/planner/needs.md`), kept by the tidy (`docs/arch/planner/bank.md`), out of every pool but the raid's — no
+  fight alone, no boss's party, no job's set wears it (`docs/arch/planner/party.md`). It opens nothing for a fight
+  alone.
 - `buy`: a piece bought on the exchange though the fleet's crafter makes it within the stage's number (`stage.ts
   stageBuy`, `gear.ts stageBuys`): up to `count` copies held in the fleet, at most `max` gold each, once a copy of `when`
   is banked or worn — `docs/arch/planner/money.md`.

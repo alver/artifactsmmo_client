@@ -93,11 +93,11 @@
 - A food the pool holds (a whole unit) costs nothing to eat; a fight eats the pool's food that heals its loss fastest
   where that beats resting in its own seconds (`consPrice`'s `food(lost, maxHp)`); food is told in
   `docs/arch/planner/food.md`.
-- A party's potions are taken by no fight alone (`docs/arch/planner/party.md`); a boss's party plan prices them as a fight
-  alone does (their chain, `party.ts potSec`) and its losses at their cost in play (`party.ts lossSec`: the way back and
-  the next entry's keys, no block); after its first kill a boss is the party's while each member's rate with those
-  potions paid beats its pick (`party.ts partyChoice`); the healing rune
-  is bought by the planner (`docs/arch/planner/money.md`).
+- A party's potions are taken by no fight alone, a raid's pieces by nothing but the raid (`docs/arch/planner/party.md`);
+  a boss's party plan prices them as a fight alone does (their chain, `party.ts potSec`) and its losses at their cost in
+  play (`party.ts lossSec`: the way back and the next entry's keys, no block); after its first kill a boss is the
+  party's while each member's rate with those potions paid beats its pick (`party.ts partyChoice`); the healing rune is
+  bought by the planner (`docs/arch/planner/money.md`).
 
 ## The solve cache
 - A planner's solve is keyed on everything `bestInSlot` reads (`reach.ts solveKey`): the monster, the base stats, the

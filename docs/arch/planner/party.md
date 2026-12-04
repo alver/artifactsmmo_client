@@ -2,13 +2,12 @@
 
 ## What it is
 - A boss fought by two or three of ours: the rules as read, the fight and its verdict, the sets, the party's pieces as
-  needs, the party's step, a worker as its third and its runes bought, the raid, its kit and its kept plan (tasks 039, 039b, 039c,
-  042, 070, 071, 072, 073, 075).
+  needs, the party's step, a worker as its third and its runes bought, the raid, its kit and its kept plan.
 - A boss's kill objective keeps its `group` gate (`targets.ts`); the party's step is decided apart from it
   (`party.ts partyChoice`), and the leader fights with `actions.ts fight` and its `participants`.
 
 ## The rules as read
-- Read from docs.artifactsmmo.com `concepts/stats_and_fights` and the King Slime group fights of the old log (task 039).
+- Read from docs.artifactsmmo.com `concepts/stats_and_fights` and the King Slime group fights of the old log.
 - Up to three of one account on the boss's tile, bosses only; the game answers 486 otherwise — a code `runLoop` also
   holds as "an action in progress".
 - Every actor's action is one turn of the 100; a fallen member's turn is no turn.
@@ -21,11 +20,10 @@
 - XP, gold and drops come "independently"; the answer holds one `result` for the party and per member `xp`, `gold`,
   `drops`, `final_hp` (`CharacterMultiFightResultSchema`), every member's character echoed, each in the fight's
   cooldown.
-- Unread: what a member that falls in a won fight loses and where it wakes, whether each member rolls the drops, and the
-  boss's first-turn poison or burn with several members; the `party` journal records settle them.
-- The readings taken meanwhile: a member that falls in a won fight wakes at (0, 0) as a beaten one does
-  (`party.ts kitSec`); a drop rolls once a win (the party's needs, the forward model); the boss's first-turn poison or
-  burn goes to the member it strikes first, and "lowest HP" is the HP now (`combat.ts simulateParty`).
+- Unread, read meanwhile until the `party` records settle them: a member that falls in a won fight wakes at (0, 0) as a
+  beaten one does (`party.ts kitSec`); a drop rolls once a win (the party's needs, the forward model); the boss's
+  first-turn poison or burn goes to the member it strikes first, and "lowest HP" is the HP now (`combat.ts
+  simulateParty`).
 
 ## The fight and its verdict
 - `combat.ts simulateParty` (`combat.ts PartyMember`: a fighter and its threat) plays those rules on `simulate`'s turn
@@ -136,14 +134,14 @@
 - A party whose plan wears a rune the fleet does not hold waits for it (the party's runes, below).
 - A waiting party is no step: the next boss is asked, and with none playing `partyChoice` answers the first waiting one
   with `waits`; the fighter's step then says "the party (<boss>: <members>) waits: 3 Priestess’ Hideout Key an entry,
-  2 held" or "…: 2 Healing Aura Rune: 50,000 gold; the bank frees 18,589".
+  2 held".
 - shortcut: a key none of the fleet holds leaves each member without a spot — no party and no why.
 - Its place in a fighter's order is rule `party` (`docs/arch/planner/order.md`).
 - Each member's share (`Step.party.members`), the deciding member's step's too (its toll once): its set's slots (`wear`),
   the potions its set drinks over the kills (`MARGIN` kept, a stack at most), the pool's best food its loss covers (half
   its bag at most, the stock at most) and its tile's toll.
 - An entry's kills are capped by what the plan really drinks: each potion's stock (less a listed raid's kept) over what all
-  its wearers drink a win, `MARGIN` kept, and a stack a wearer (task 072; a sliver drinker no longer halves the stock).
+  its wearers drink a win, `MARGIN` kept, and a stack a wearer.
 - Each member's rate in the why, its potions paid ("First 9763 (its pick 2775)", the third's "(the third)"), and its
   potions (`party.ts potsWhy`: "potions a win: First 9.0 Health Splash Potion (1,863 s at their chain)", or "no potion").
 - The step (`Step.party`: key, boss, leader — the plan's first member —, the average level, p, turns, the members)
@@ -163,7 +161,7 @@
 - `party.ts partyWants` (`Wanted`): the listed runes short of their count first, then the party that waits for runes now —
   the choice of the first fighter that is on whose party wants a rune no stage lists; once a World (a call made while it is
   being found answers none). Its `waits`: "the stage lists 2 Healing Aura Rune, 1 held: 1 Healing Aura Rune: 25,000 gold;
-  the raid's plan wears 1 Burn Rune: 30,000 gold; the bank frees 6,561"; with no listed rune short, the party's as before.
+  the bank frees 6,561"; with no listed rune short, the party's as before.
 - `party.ts partyGold`: their gold, kept aside as a due expansion's — the exchange's rule 4, the merchants' order and the
   healing rune do not spend it (`docs/arch/planner/money.md`).
 - `party.ts partyRune`: the first wanted, once the bank frees its gold; the second after it.
@@ -195,7 +193,7 @@
   the boss and its bag holds no key, it takes its next entry's key from the bank (the boss's static tile stands in while
   no route opens); none there: the step ends for all, no block. The leader's tally is the brake's (`exec.ts braking`):
   play not credibly above the floor ends it with the boss blocked for each member ("the brake vs Lich: forecast 99%, won 0
-  of 3"); the line "the party: lost a fight vs Lich (1 of 1; …) — back in, fight on".
+  of 3").
 - A member that ran dry ends it without the block; a full bag ends it without either.
 - A member that never comes is waited for; the planner's stall bound ends such a step.
 
@@ -222,19 +220,23 @@
   (`raidParty`, admitted) a window's worth — `RAID_STOCK` 33 fights × its units a fight, wearer by wearer — is out of a
   boss's party stock (`party.ts stockOf`: its pool, its kit pass's potions, its take's share); with none listed a potion
   is only priced.
+- The stage's raid pieces (`stage.ts raidPieces`) are out of every pool but the raid's (`stockOf`): a fight alone's, a
+  worn copy too (`reach.ts soloQty`), a boss's party's, a job's set (`decide.ts setPoolOut`), the executor's own fights
+  (every stage's list).
 
 ## The raid's kit
 - `party.ts raidKit(world, code)`: a listed, read raid's kit plan — raidParty's members on a bank that holds the stage's
-  listed runes to their count and, of each of the party's potions the fleet brews now (`stage.ts partyPotions` ∩ `kitOf`:
-  the stage's `potions`), a window's worth for every member (`RAID_STOCK` 33 fights each) where less is held; the bank's
-  other potions as they are; in what that holds, else with the merchants' runes. A World built for it is no source of
-  another and wants no rune (`kitWorlds`).
+  listed runes to their count and, of each of the party's potions the fleet brews now (`stage.ts partyPotions` ∩
+  `kitOf`: the stage's `potions`), a window's worth for every member (`RAID_STOCK` 33 fights each) where less is held,
+  one copy of each raid piece; the bank's other potions as they are; in what that holds, else with the merchants' runes.
+  A World built for it is no source of another and wants no rune (`kitWorlds`).
 - `party.ts kitPotions`: each potion that plan drinks — a window's worth (33 × its units a fight, wearer by wearer, as
   `raidKept`), what the fleet holds (the bank's, the bags' and the worn stacks) and its brewer (the highest alchemy that is
   on and meets its recipe; none: the fleet does not brew it).
+- `party.ts kitPieces`: each raid piece it wears, the fleet's copies, its maker; short, a need as a potion's.
 - Each potion with a brewer is the need of every worker that is on (`train.ts raidKitParents`, `docs/arch/planner/
-  needs.md`); one with none is no need and the raid's why names it short of its window (`party.ts kitWhy`: "its kit: …
-  8 held of 60 — brewed by nobody of ours").
+  needs.md`); one with none is no need and the raid's why names it short of its window (`party.ts kitWhy`: "its kit: … 8
+  held of 60 — brewed by nobody of ours"), and its pieces ("its pieces: Snakeskin Armor on First").
 - The raid's choice goes on in what is held (raidParty): its step waits for no open need; an entry's fights are capped by
   the stock and what rides (below). "No potion is a need" stays for a fight alone and for a boss.
 - The kit's potions and their chain's leaves are bought on the exchange where the rules admit it (`market.ts kitBuy`,
@@ -250,11 +252,11 @@
   proc, as in every fight (12-03's stacks, report 082).
 - The XP: the boss's formula with the party's damage in the boss's HP's place — `xp.ts fightXp(level, dmg, …)` at the
   average level; `xp.ts raidDamage` turns a member's XP back into the damage.
-- The held search (`partyPlan` against a raid boss): a striker's share is a 5,000-HP Pixie with no attack (`RAID_SHARE`: its
-  damage while standing); each of the 2^n parties' solo-solved sets gets a kit pass of its own: a weapon for a member whose
-  set has none (a tank keeps its weapon), the bank's potions and a potion off and, with `"runes"`, the merchants' runes; the
-  sets ranked on `RAID_SEARCH_N` 160 rolls of one stream, the answer rolled `WIN_N` times; every start's end is kept
-  (`PartyPlan.ends`).
+- The held search (`partyPlan` against a raid boss): a striker's share is a 5,000-HP Pixie with no attack (`RAID_SHARE`:
+  its damage while standing); each of the 2^n parties' solo-solved sets gets a kit pass of its own: a weapon for a
+  member whose set has none (a tank keeps its weapon), a held raid piece in a slot, the bank's potions and a potion off
+  and, with `"runes"`, the merchants' runes; the sets ranked on `RAID_SEARCH_N` 160 rolls of one stream, the answer
+  rolled `WIN_N` times; every start's end is kept (`PartyPlan.ends`).
 - The raid's plan in what is held (`party.ts raidParty`, one a World; `raidPlan`): the best by `raidBetter`, every
   candidate rolled on one stream at `WIN_N`, of the held search's ends, the kit plan (`raidKit`) worn from what is held
   (`party.ts holds`: own copies first, then the bank's less the others' reservations; a piece or rune where held, else

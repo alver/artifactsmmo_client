@@ -36,9 +36,10 @@ import { monstersTask } from "./tasks";
 import { STACK, poolFood } from "./consumables";
 import { available } from "./stock";
 import { WEAR_SLOTS } from "./decide";
-import { partyPotions, stageOf, thirdOf } from "./stage";
+import { partyPotions, raidPieces, stageOf, thirdOf } from "./stage";
 import { poolBank } from "./stock";
 import type { BisOptions } from "../bis";
+import { SLOTS_FOR_TYPE } from "../../types/api";
 import type { Character, GearSlot } from "../../types/api";
 import type { Monster } from "../../types/catalog";
 import type { KeptRaid, Place, Raid, Target, Toll, World } from "./types";
@@ -115,17 +116,20 @@ function dearest(world: World): number {
 }
 
 /** Task 045 (D): a member's pool — fightOptions' (a fight alone's) with the party's potions the stock holds back in; task 072
- *  (A): against a boss, the potions a listed raid keeps (raidKept) out where the stock left after them is none. */
-function partyQty(ch: Character, world: World, o: BisOptions, stock: Map<string, number>): Map<string, number> {
+ *  (A): against a boss, the potions a listed raid keeps (raidKept) out where the stock left after them is none. Task 083 (B):
+ *  against a raid boss, the stage's raid pieces the stock holds back in too. */
+function partyQty(ch: Character, world: World, o: BisOptions, stock: Map<string, number>, m: Monster): Map<string, number> {
   const qty = new Map(o.ownedQty);
-  for (const c of partyPotions(world)) { const it = item(c); if (it && (stock.get(c) ?? 0) > 0 && canEquip(ch, it)) qty.set(c, 1); }
+  for (const c of [...partyPotions(world), ...(m.type === "raid_boss" ? raidPieces(world) : [])]) { const it = item(c); if (it && (stock.get(c) ?? 0) > 0 && canEquip(ch, it)) qty.set(c, 1); }
   for (const c of [...qty.keys()]) if (item(c)?.type === "utility" && !((stock.get(c) ?? 0) > 0)) qty.delete(c);
   return qty;
 }
 /** Task 072 (A): a member's stock — its pool's (the bank less the others' reservations, its bag and worn set) less, against a
- *  boss, what a listed raid keeps (raidKept). */
+ *  boss, what a listed raid keeps (raidKept). Task 083 (B): against a raid boss, the bank's copies of the stage's raid pieces
+ *  back (every pool leaves them out: decide.ts setPoolOut). */
 function stockOf(ch: Character, world: World, m: Monster): Map<string, number> {
   const s = ownedQtyOf(ch, poolBank(world, ch.name)), kept = m.type === "raid_boss" ? undefined : raidKept(world);
+  if (m.type === "raid_boss") for (const c of raidPieces(world)) { const q = (s.get(c) ?? 0) + available(c, world, ch.name); if (q > 0) s.set(c, q); }
   if (!kept?.size) return s;
   const out = new Map(s);
   for (const [c, q] of kept) { const left = (out.get(c) ?? 0) - q; if (left > 0) out.set(c, left); else out.delete(c); }
@@ -156,7 +160,7 @@ function setOf(ch: Character, world: World, base: World, m: Monster, taken: Map<
   if (hit) return hit;
   const o = fightOptions(ch, world, m.code.split("/")[0]);
   // the pool caps a code at the copies one fighter wears; what the members before it took counts against the stock
-  const stock = stockOf(ch, world, m), qty = partyQty(ch, world, o, stock);
+  const stock = stockOf(ch, world, m), qty = partyQty(ch, world, o, stock, m);
   for (const [c, q] of taken) { if (!qty.has(c)) continue; const left = (stock.get(c) ?? 0) - q; if (left > 0) qty.set(c, Math.min(qty.get(c)!, left)); else qty.delete(c); }
   const r = bestInSlot(ch, m, { ...o, owned: new Set(qty.keys()), ownedQty: qty, extraCandidates: [...(o.extraCandidates ?? []), ...extra], wayBack: 0 })[0];
   const codes = r?.codes ?? [];
@@ -264,12 +268,17 @@ function kitPass(world: World, base: World, chars: Character[], m: Monster, slot
   const potions = [...new Set([...(mode === "kit" && !raid ? kit : []), ...base.bank.map((b) => b.code)])]
     .filter((c) => item(c)?.type === "utility" && item(c)!.effects?.some((e) => e.code !== "heal") && (mode === "kit" || stock.some((s) => (s.get(c) ?? 0) > 0))).sort();
   const weapons = chars.map((c, i) => (raid ? [...stock[i].keys()].filter((x) => item(x)?.type === "weapon" && item(x)!.subtype !== "tool" && canEquip(c, item(x)!)).sort() : []));
+  const pieces = raid ? raidPieces(base) : []; // task 083 (B): the stage's raid pieces, each in a slot of its type where a copy is held
   let now = rate(slots.map((s) => ({ ...s })));
   for (let pass = 0; pass < 4; pass++) {
     let moved = false;
     for (let i = 0; i < chars.length; i++) {
       const moves: Partial<Record<GearSlot, string | undefined>>[] = runes.map((rune) => ({ rune }));
       if (!now.slots[i].weapon) for (const w of weapons[i]) if (now.slots.filter((s, j) => j !== i && s.weapon === w).length < (stock[i].get(w) ?? 0)) moves.push({ weapon: w });
+      for (const c of pieces) for (const g of SLOTS_FOR_TYPE[item(c)?.type ?? ""] ?? []) {
+        const worn = now.slots.reduce((n, s, j) => n + Object.entries(s).filter(([k, v]) => v === c && !(j === i && k === g)).length, 0);
+        if (worn < (stock[i].get(c) ?? 0) && !(item(c)!.type === "artifact" && Object.values(now.slots[i]).includes(c))) moves.push({ [g]: c });
+      }
       for (const g of ["utility1", "utility2"] as const) {
         for (const s of potions) moves.push({ [g]: s });
         if (now.slots[i][g]) moves.push({ [g]: undefined });
@@ -321,7 +330,7 @@ export function partyPlan(world: World, names: string[], boss: Monster | string,
   // World every decision, solves a party again only when one of them moves
   const key = `${m.code}:${m.hp}#` + chars.map((c, i) => {
     const o = fightOptions(c, at, m.code), stock = stockOf(c, at, m);
-    return [c.name, c.level, Object.values(baseStats(c)).join(","), [...partyQty(c, at, o, stock).keys()].sort().map((k) => `${k}:${stock.get(k)}`).join(","), (o.extraCandidates ?? []).join(","), potionPrice(at, c.name).key, (o.fixed ?? []).join(","), o.minWin, extras[i].join(",")].join("|");
+    return [c.name, c.level, Object.values(baseStats(c)).join(","), [...partyQty(c, at, o, stock, m).keys()].sort().map((k) => `${k}:${stock.get(k)}`).join(","), (o.extraCandidates ?? []).join(","), potionPrice(at, c.name).key, (o.fixed ?? []).join(","), o.minWin, extras[i].join(",")].join("|");
   }).join("&") + (kit === true ? "#kit" : kit ? `#${kit}` : "")
     // task 072 (A): what a kit pass prices — the ways back, a loss, the fleet's brewing (potSec)
     + (kit || m.type === "raid_boss" ? `#${(m.type === "raid_boss" ? raidBack(at, chars, m) : chars.map((c) => wayBackSec(at, c.name, m.code))).join(",")}|${Math.round(m.type === "raid_boss" ? 0 : lossSec(at, chars, m, []))}|${Math.round(dearest(world))}|${kitOf(world).join(",")}` : "");
@@ -809,8 +818,8 @@ const kitMemo2 = new WeakMap<World, Map<string, { m: Monster; chs: Character[]; 
  * Task 073 (A, B): a listed, read raid's kit plan — its party (raidParty's members) on a bank that holds the stage's listed runes
  * to their count (`party.runes`, worn, in a bag or banked) and, of each of the party's potions the fleet brews now (stage.ts
  * partyPotions: the stage's `potions`; kitOf), a window's worth for every member (RAID_STOCK fights each) where less is held; the
- * bank's other potions as they are. In what that holds, else with the merchants' runes (as raidParty). Undefined: the raid not
- * read, fewer than two members, or a kit World itself.
+ * bank's other potions as they are. Task 083 (B): and one copy of each of the stage's raid pieces. In what that holds, else with
+ * the merchants' runes (as raidParty). Undefined: the raid not read, fewer than two members, or a kit World itself.
  */
 export function raidKit(world: World, code: string): { m: Monster; chs: Character[]; plan?: PartyPlan } | undefined {
   if (kitWorlds.has(world)) return undefined;
@@ -823,6 +832,7 @@ export function raidKit(world: World, code: string): { m: Monster; chs: Characte
     const lay = new Map<string, number>();
     for (const c of kitOf(world)) if (partyPotions(world).has(c)) lay.set(c, RAID_STOCK * rp.chs.length); // the stage's `potions` the fleet brews
     for (const [c, n] of Object.entries(stageOf(world)?.party?.runes ?? {})) { const h = heldOf(world, c); lay.set(c, n - h.bags - h.worn); }
+    for (const c of raidPieces(world)) { const h = heldOf(world, c); lay.set(c, 1 - h.bags - h.worn); } // task 083 (B): one copy, its wearer the plan's
     const bank = world.bank.filter((b) => !lay.has(b.code) || b.quantity >= lay.get(b.code)!);
     for (const [c, q] of lay) if (q > 0 && !bank.some((b) => b.code === c)) bank.push({ code: c, quantity: q });
     const kw: World = { ...world, bank, current: {} }; // task 082: the kit is for the next window — no running step's reservation in it
@@ -852,10 +862,26 @@ export function kitPotions(world: World, raid: string): KitPotion[] {
   byCode.set(raid, out);
   return out;
 }
-/** Task 073 (A): the raid's why — its kit's potions short of their window that the fleet does not brew (no need), "" when none. */
+/** Task 083 (B): the stage's raid pieces the kit plan (raidKit, admitted) wears — its copies, what the fleet holds and its maker
+ *  (the highest level of its craft that is on and meets its recipe, a tie by name; none: nobody of ours makes it). */
+export interface KitPiece { code: string; want: number; held: { bank: number; bags: number; worn: number }; maker?: string }
+export function kitPieces(world: World, raid: string): KitPiece[] {
+  const plan = raidKit(world, raid)?.plan, want = new Map<string, number>(), rp = raidPieces(world);
+  if (plan?.admitted) for (const x of plan.members) for (const c of Object.values(x.slots)) if (c && rp.includes(c)) want.set(c, (want.get(c) ?? 0) + 1);
+  return [...want].sort(([a], [b]) => (a < b ? -1 : 1)).map(([code, w]): KitPiece => {
+    const r = item(code)?.craft, lv = (c: Character): number => (r ? Number((c as unknown as Record<string, unknown>)[`${r.skill}_level`] ?? 0) : 0);
+    const maker = r && world.characters.filter((c) => isOn(c.name, world) && lv(c) >= r.level).sort((a, b) => lv(b) - lv(a) || (a.name < b.name ? -1 : 1))[0]?.name;
+    return { code, want: w, held: heldOf(world, code), ...(maker ? { maker } : {}) };
+  });
+}
+/** Task 073 (A): the raid's why — its kit's potions short of their window that the fleet does not brew (no need), "" when none.
+ *  Task 083 (B): and the stage's raid pieces — where its plan wears them, else the kit plan's short of their copies. */
 export function kitWhy(world: World, raid: string): string {
-  const not = kitPotions(world, raid).filter((k) => !k.brewer && sum(k.held) < k.want);
-  return not.length ? `; its kit: ${not.map((k) => `${itemName(k.code)} ${sum(k.held)} held of ${k.want}`).join(", ")} — brewed by nobody of ours` : "";
+  const not = kitPotions(world, raid).filter((k) => !k.brewer && sum(k.held) < k.want), rp = raidPieces(world);
+  const worn = (raidParty(world, raid)?.plan?.members ?? []).flatMap((x) => Object.values(x.slots).filter((c): c is string => !!c && rp.includes(c)).map((c) => `${itemName(c)} on ${x.name}`));
+  const short = kitPieces(world, raid).filter((k) => sum(k.held) < k.want).map((k) => `${itemName(k.code)} ${sum(k.held)} held of ${k.want} — ${k.maker ? `made by ${k.maker}` : "made by nobody of ours"}`);
+  return (not.length ? `; its kit: ${not.map((k) => `${itemName(k.code)} ${sum(k.held)} held of ${k.want}`).join(", ")} — brewed by nobody of ours` : "")
+    + (worn.length || short.length ? `; its pieces: ${[...worn, ...short].join(", ")}` : "");
 }
 
 /** Task 073 (B): the stage's listed runes (`party.runes`) short of their count — worn, in a bag or banked — each copy bought by

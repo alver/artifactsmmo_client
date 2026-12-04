@@ -19,7 +19,7 @@ import { PINNED_ARTIFACTS, jobGear, ownedQtyOf } from "../jobgear";
 import { consPrice, fedPlan, potionCands, sentSec } from "./consumables";
 import { available, poolBank } from "./stock";
 import { roleOfCh } from "./roles";
-import { partyPotions, stageOf } from "./stage";
+import { partyPotions, raidPieces, stageOf } from "./stage";
 import { heldOf } from "./party";
 import { GEAR_SLOTS, SLOTS_FOR_TYPE, slotCode } from "../../types/api";
 import type { BankItem, Character, GearSlot } from "../../types/api";
@@ -349,12 +349,13 @@ function poolOf(ch: Character, world: World): Pool {
 }
 
 const soloMemo = new WeakMap<Map<string, number>, Map<string, Map<string, number>>>();
-/** Task 045 (D): a fight alone's pool — the party's potions left out (stage.ts partyPotions; party.ts puts them back). Task 080
+/** Task 045 (D): a fight alone's pool — the party's potions left out (stage.ts partyPotions; party.ts puts them back); task 083
+ *  (B): the stage's raid pieces too, a worn copy as well (the bank's are out of every pool: decide.ts setPoolOut). Task 080
  *  (C): and an event's stock (World.stocks, the pass before's: no solve reads the demand) in every fight but its spawn's monster's,
  *  while the fleet holds no more than the stock — the alchemy training's product above it stays free. */
 const soloQty = (q: Map<string, number>, world: World, monster?: string): Map<string, number> => {
-  const kept = partyPotions(world), st = world.stocks;
-  const out = (c: string): boolean => kept.has(c) || (!!st?.[c] && !(monster && st[c].monsters.includes(monster)) && (({ bank, bags, worn }) => bank + bags + worn)(heldOf(world, c)) <= st[c].want);
+  const kept = partyPotions(world), st = world.stocks, raid = raidPieces(world);
+  const out = (c: string): boolean => kept.has(c) || raid.includes(c) || (!!st?.[c] && !(monster && st[c].monsters.includes(monster)) && (({ bank, bags, worn }) => bank + bags + worn)(heldOf(world, c)) <= st[c].want);
   const drop = [...q.keys()].filter(out);
   if (!drop.length) return q;
   let by = soloMemo.get(q);

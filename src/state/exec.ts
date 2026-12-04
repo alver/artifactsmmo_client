@@ -19,7 +19,7 @@ import { journal } from "../lib/journal";
 import { fightWinSeconds, jobGear, jobSetFromRecommendation, nextGearAction, ownedFightRec } from "../plan/jobgear";
 import { carriedFood, foodPlan, foodQuantity, gatherSourceFor } from "../plan/consumables";
 import { bankDetails, bankItems, characters, isOwned } from "./store";
-import { potionsNow } from "./stage";
+import { potionsNow, stagesNow } from "./stage";
 import { partyPotions } from "../plan/planner/stage";
 import { BankFullError, NoRouteError, bankQty, deposit, depositAll, isAt, moveTo, nearest, nearestBank, noSlotFor, reportNoSlot, step } from "./loopkit";
 import { slotCode, slotQuantity } from "../types/api";
@@ -323,7 +323,9 @@ export function fightSetFor(name: string, ch: Character, monster: string, take?:
     // task 045 (D): the party's potions stay in the bank — no fight alone takes them (plan/planner/stage.ts partyPotions); task
     // 080 (C): nor an event's stock at another monster while the bank holds no more than it (reach.ts soloQty counts the bags
     // and the worn stacks too)
-    const kept = partyPotions({ potions: potionsNow() });
+    // task 083 (B): nor a raid piece (stage.json party.raidPieces: the raid's plan alone wears it, plan/planner/decide.ts setPoolOut)
+    // shortcut: every stage's list (the executor knows no current stage); upgrade if a stage lists one the next stage does not
+    const kept = new Set([...partyPotions({ potions: potionsNow() }), ...(stagesNow() ?? []).flatMap((s) => s.party?.raidPieces ?? [])]);
     const out = (c: string): boolean => kept.has(c) || (!!stocks?.[c] && !stocks[c].monsters.includes(monster) && bankQty(c) <= stocks[c].want);
     const rec = ownedFightRec(ch, bank.filter((b) => !out(b.code)), monster, minWin);
     desired = rec && jobSetFromRecommendation(ch, bank, rec); // task 044: its bag and pearl from what the bank may give it too

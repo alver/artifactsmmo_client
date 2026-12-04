@@ -109,7 +109,8 @@
 - An owned character's fight outside a planned take — a train loop's hunt, an offering's, a task's — wears the best set
   of what it holds and the bank may give it (`ownedFightRec` on the bank less the running steps' reservations: `exec.ts
   freeQty`, the hook `setReservedOf` set from `stock.ts reserved` on the live World), never a brew set.
-- That solve leaves out the party's potions (`stage.ts partyPotions`; `docs/arch/planner/party.md`).
+- That solve leaves out the party's potions (`stage.ts partyPotions`) and every stage's `party.raidPieces`
+  (`docs/arch/planner/party.md`).
 - Its swap's utility stacks are capped at what it wears and holds plus what the bank may give (`stackCaps`); nothing is
   brewed, cooked or gathered (`queue.ts ctxOf`: an owned offering's and task's fights eat what is in hand and rest).
 - `queue.ts canBeat` for an owned character is that verdict: p at the floor and the monster not blocked for that set,

@@ -63,7 +63,7 @@ import { available, poolBank, setPoolOut } from "./stock";
 import { feedable, inStep, mayCraft, objectiveParents, recipeDemand, supplyNeeds } from "./supply";
 import { sourceFor, targetsOf } from "./targets";
 import { SALMON, WORKER_CRAFT, craftTarget, offeringParents, raidKitParents, raidWayParents, salmonStock, trainLanes, trainParents, trainPick, trainPlan } from "./train";
-import { stageBuy, stageCraft, stageOf, thirdOf } from "./stage";
+import { raidPieces, stageBuy, stageCraft, stageOf, thirdOf } from "./stage";
 import { BACKPACK, PEARL, kitOf, lacking } from "./wears";
 import { marketOffers } from "./market";
 import type { MarketNeed, Offer } from "./market";
@@ -266,8 +266,10 @@ setPoolOut((world, name) => {
   const role = roleOf(name, world);
   // task 065 (B): a banked copy handed to a fighter (World.hand) is out of the workers' and the other fighters' pools
   const banked = (h: { from?: string; to: string }): boolean => !h.from && h.to !== name;
+  // task 083 (B): the stage's raid pieces are out of every pool — the raid's solve puts them back (party.ts stockOf)
+  const raid = (): Map<string, number> => new Map(raidPieces(world).map((c) => [c, Infinity]));
   if (role === "fighter") {
-    const out = new Map<string, number>(), n = lacking(world, BACKPACK, "worker");
+    const out = raid(), n = lacking(world, BACKPACK, "worker");
     if (n) out.set(BACKPACK, n);
     for (const h of world.hand ?? []) if (banked(h)) out.set(h.code, (out.get(h.code) ?? 0) + 1);
     return out.size ? out : undefined;
@@ -275,7 +277,7 @@ setPoolOut((world, name) => {
   if (role !== "worker") return undefined;
   if (pickHold.has(world)) return pickHold.get(world);
   pickHold.set(world, null); // a pool asked while the sets are solved is the pool without them, and is not kept
-  const out = new Map<string, number>();
+  const out = raid();
   for (const h of world.hand ?? []) if (banked(h)) out.set(h.code, (out.get(h.code) ?? 0) + 1);
   const cap = atlas()?.xpNeeded.length ?? Infinity;
   const kills = targetsOf(world).flatMap((t) => (t.work.kind === "kill" ? [t.work.monster] : []));

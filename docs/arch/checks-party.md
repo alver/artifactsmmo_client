@@ -68,6 +68,13 @@ The checks of a boss fought by two or three of ours and of the raid (`docs/arch/
   boosts laid in (where the solve alone ends on other sets): the kept sets, "kept since …", the step wears them; a kept
   plan whose piece is gone: dropped, said once; a kept set one swap from the best, a little worse, stays (`RAID_KEEP`); no
   `party.runes`, one rune, a 90% floor: a candidate passes, no rune asked, `partyWants` none.
+- `check-raid-pieces` — `world-2026-12-04-1240.json` (the live World of 12:40 on 12-04, Fifth at 50: stage 5 in force),
+  the Air Res Potion listed: the kit plan's tank (First) takes it, its boost off; the Water Res Potion, worn by nobody;
+  `snakeskin_armor` on `party.raidPieces` — the kit plan wears one copy on First, every worker's need (made by Third,
+  "×1 … 0 held of 1"), its bill crafts it and buys the jasper, no fighter's, the why names it, banked closed; banked with
+  the window's stock and the plan kept — the raid's plan wears it on First, every pool leaves it out, no fight alone and
+  no boss's party (the lich) wears it, the tidy keeps it; the field left out — in every pool, no need, the tidy as before;
+  a bad code or a non-list reported; listed with nothing banked — a fight alone and the lich's plan as without.
 
 ## The party's tables
 - Both read a World snapshot (`--world`, the newest under `logs/world/`; `--snap` lays a live `/events` snapshot's

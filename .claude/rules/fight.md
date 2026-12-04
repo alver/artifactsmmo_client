@@ -20,7 +20,8 @@ paths:
 - An effect the docs leave ambiguous has its reading recorded in `src/sim/effects.ts` (`MODELED`) and pinned by
   `scripts/check-effects.mts`.
 - A party of one is `simulate()`'s fight to the unit (`check-party` case 1).
-- The party's potions are taken by no fight alone (`soloQty`, `partyQty`); an event's stock by no fight but its
+- The party's potions are taken by no fight alone (`soloQty`, `partyQty`); a raid piece (`party.raidPieces`) by no
+  pool but the raid's (`decide.ts setPoolOut`, `party.ts stockOf`); an event's stock by no fight but its
   spawn's while the fleet holds no more (`World.stocks`, the pass before's: no solve reads the demand).
 - A party's plan never takes the bank's potions as free: each at its chain (`party.ts potSec`), a loss at its cost.
 - Reference: `docs/arch/fight.md`, `docs/arch/planner/party.md`.

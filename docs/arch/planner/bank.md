@@ -17,7 +17,7 @@
   combat (task 052); anyone wears it; a running step's `wear` names it; Alex keeps it (`bank.ts KEPT`: the wolf ears,
   his word of 11-28).
 - Kept, then, when: a recipe uses it; an open objective's inputs, a bill or a gear piece asks for it; the current stage
-  or a later one lists it in `pieces` (`docs/arch/planner/stage.md`).
+  or a later one lists it in `pieces` (`docs/arch/planner/stage.md`), else in `party.raidPieces` ("the raid's pieces").
 - Kept, last, when a solve the planner makes today picks it (`solvePicks`, asked only when something is left): each
   character's XP pick, the monsters of the open kill objectives and `src:` kills (for characters up to ten levels below
   the monster), the events it can be a member of, every gathering lane's tool.

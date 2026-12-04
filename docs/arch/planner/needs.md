@@ -51,6 +51,10 @@
   splash potion one a proc, wearer by wearer) less the bank's, the bags' and the worn stacks. It is open whenever the stock
   is short of the whole: the next window can be the next evening, and a window drinks half of it. The forward model has no
   raids, so no such need.
+- So is each of the stage's raid pieces (`party.raidPieces`) the kit plan wears and the fleet does not hold (`party.ts
+  kitPieces`, key `offer:kit:<raid>:<piece>`), named for its maker (the highest level of its craft that is on and meets
+  its recipe; none: no need, the raid's why names it): "the raid's kit: Snakeskin Armor ×1 for the enchanted fairy, made
+  by Third — 0 held of 1, for the window of 12-05 21:00Z"; its chain is the same (a coin's purchase in it).
 - Its chain is a need's (`Parent.made`): the bank's materials, the gather (the glowstem, alchemy 40: the brewer's), a
   worker's kill for a drop — never a fighter's (the parent is the workers'), the cooking holder hunts nothing and one
   hunter a drop (`decide.ts outrun`: the worker that takes one in the fewest seconds, a tie by name; a slower one only once
