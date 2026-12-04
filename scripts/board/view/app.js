@@ -410,8 +410,270 @@ function viewCompare(p) {
   return html;
 }
 
+// =========================================================================================== 5. the roads (task 085b)
+// roads.js (build.mjs: logs/board/roads/roads.json, roads.mjs's tables) loads when this view is first opened. Every number
+// shown is a table's (the definitions: roads.mjs's header); the page only places, filters and sorts the rows.
+const SEASON0 = Date.UTC(2026, 9, 31); // roads.mjs's season day 1
+const RBANDS = ["20-25", "25-30", "30-35", "35-40", "40-45", "45-50"];
+const RVIEWS = [["race", "1. The race"], ["map", "2. The fleets' map"], ["band", "3. A band"], ["check", "4. A checkpoint"], ["styles", "5. The styles"], ["ours", "6. Ours"]];
+const SKC = { mining: 265, woodcutting: 130, fishing: 195, weaponcrafting: 335, gearcrafting: 50, jewelrycrafting: 290, cooking: 85, alchemy: 165 };
+const skColor = (s) => `hsl(${SKC[s]} 62% ${DARK ? 62 : 42}%)`;
+const KINDS = ["fight", "gather", "craft", "none"]; // roads.mjs's kinds of hours
+const KINDC = { fight: "hsl(0 62% 52%)", gather: "hsl(130 45% 40%)", craft: "hsl(215 65% 52%)", none: "var(--res)" };
+const KINDG = { fight: "#5a5a5e", gather: "#86868b", craft: "#ababaf", none: "#d0d0d4" }; // a thin third's bar is grey
+let roadsAsked = false, roadsFailed = false;
+const RT = {};
+function rt(name) {
+  if (!RT[name]) { const { cols, rows } = window.ROADS.tables[name]; RT[name] = rows.map((r) => Object.fromEntries(cols.map((c, i) => [c, r[i]]))); }
+  return RT[name];
+}
+const wrows = () => (RT._watch ??= new Map(rt("accounts").filter((r) => r.span === "watch").map((r) => [r.account, r])));
+const tOf = (iso) => (iso ? Date.parse(iso) : null);
+const readT = (id) => Date.parse(`${id.slice(0, 10)}T${id.slice(11, 13)}:${id.slice(13, 15)}:00Z`); // a read id: 2026-11-22/1923Z
+const sday = (t) => (t - SEASON0) / DAY + 1; // a time on the season's day axis
+const atAcc = (a, c, iso) => { const t = tOf(iso), i = t == null ? -1 : READS.findIndex((r) => r.t >= t); return href({ v: "acc", a, c, r: i >= 0 ? READS[i].id : null }); };
+const pickSel = (k, cur, opts) => `<select onchange="setp({${k}:this.value})">${opts.map((o) => { const [v, t] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}" ${String(v) === String(cur) ? "selected" : ""}>${esc(t)}</option>`; }).join("")}</select>`;
+const fmtV = (v) => (v == null || v === "" ? "" : typeof v === "number" ? (Number.isInteger(v) && Math.abs(v) >= 1000 ? n0(v) : String(v)) : String(v));
+const whoOf = (r) => `${r.account}/${r.character}`;
+const isoTxt = (iso) => (iso ? iso.replace("T", " ") : "");
+const ticks = (a, b, n) => { const st = 10 ** Math.floor(Math.log10((b - a) / n || 1)), k = [1, 2, 5, 10].find((f) => (b - a) / (st * f) <= n) * st, out = []; for (let v = Math.ceil(a / k) * k; v <= b + 1e-9; v += k) out.push(+v.toFixed(6)); return out; };
+/** The comparison's thirds' sizes (a band's styles rows: "cb at entry" is never empty) and its thin flag. */
+const thirdsOf = (st) => { const r = st.find((s) => s.feature === "cb at entry"); return r && { n: [r.n_fast, r.n_mid, r.n_slow], thin: r.thin ?? "" }; };
+/** A sortable table: cols [key, label, class, cell(r)?]; pinned rows stay on top, the rest sorted by the hash's s and d. */
+function sortTable(p, cols, rows, pinned, def, go) {
+  const s = cols.some((c) => c[0] === p.s) ? p.s : def[0], d = p.s === s ? (+p.d < 0 ? -1 : 1) : def[1];
+  const sorted = [...rows].sort((a, b) => { const x = a[s], y = b[s], nx = x == null || x === "", ny = y == null || y === ""; return nx !== ny ? (nx ? 1 : -1) : (nx ? 0 : (x < y ? -1 : x > y ? 1 : 0) * d) || (a.account < b.account ? -1 : a.account > b.account ? 1 : 0); });
+  const td = (r, [k, , cls, cell]) => (cell ? cell(r) : `<td class="${cls ?? ""}">${esc(fmtV(r[k]))}</td>`);
+  const tr = (r, cls) => `<tr class="${cls} ${r.me ? "me" : ""}" ${go && r.account && cls === "row" ? `data-go="${go(r)}"` : ""}>${cols.map((c) => td(r, c)).join("")}</tr>`;
+  return `<div class="scroll"><table><thead><tr>${cols.map(([k, t, cls]) => `<th class="${cls ?? ""}" data-go="${href({ ...p, s: k, d: k === s ? -d : 1 })}">${esc(t)}${k === s ? (d > 0 ? " ▲" : " ▼") : ""}</th>`).join("")}</tr></thead><tbody>${pinned.map((r) => tr(r, r.me ? "row" : "pin")).join("")}${sorted.map((r) => tr(r, "row")).join("")}</tbody></table></div>`;
+}
+function viewRoads(p) {
+  if (!window.ROADS) {
+    if (!roadsAsked) { roadsAsked = true; const s = document.createElement("script"); s.src = "roads.js"; s.onload = render; s.onerror = () => { roadsFailed = true; render(); }; document.head.append(s); }
+    return `<h2>Roads</h2><p class="note">${roadsFailed ? "No roads.js beside this page: <code>npm run board:view</code> makes it (derive, roads.mjs, then the build)." : "Loading roads.js…"}</p>`;
+  }
+  const rv = RVIEWS.some(([k]) => k === p.rv) ? p.rv : "race", R = window.ROADS;
+  let html = `<h2>Roads: ${RVIEWS.map(([k, t]) => `<a href="${href({ v: "roads", rv: k })}" style="margin-right:12px;font-weight:${k === rv ? 700 : 400}">${t}</a>`).join("")}</h2>`;
+  html += `<p class="note">roads.mjs's tables, ${R.reads} reads to ${R.newest}${R.interp ? "" : " (not interpolated)"}; the definitions are in its header. Hours are wall hours. Hollow = an open row, at its hours so far. Grey = thin (a third under 8 rows). <span class="me">${ME}</span> in orange. A click on a character or an account opens it at that time.</p>`;
+  return html + { race: roadRace, map: roadMap, band: roadBand, check: roadCheck, styles: roadStyles, ours: roadOurs }[rv](p);
+}
+
+// ---- 5.1 the race: a line a character, its level against the hours since it reached the start (levels.csv)
+const levelTip = (r) => `${whoOf(r)} — ${r.track} ${r.level}: ${r.wall_h} h${r.ends === "complete" ? "" : ` so far (${r.ends})`}, active ${r.active_h} h${r.hole_h ? `, in holes ${r.hole_h} h` : ""}\n${isoTxt(r.entered) || "before the first read"} → ${isoTxt(r.left) || "not yet"}\nwhere: ${r.where || "?"}\nweapon ${r.weapon ?? "—"} ${r.weapon_lv}; #${r.place} on the ladder, ${r.points} pts`;
+function roadRace(p) {
+  const tr = SKILLS.includes(p.tr) ? p.tr : "combat", lv = Math.max(20, Math.min(49, Math.round(+p.lv) || 30)), byDay = p.x === "day";
+  const sh = ["even", "fighters and workers"].includes(p.sh) ? p.sh : "", WR = wrows(), tcol = tr === "combat" ? "third_cb3" : "third_skill";
+  const by = new Map();
+  for (const r of rt("levels")) if (r.track === tr && r.level >= lv && (!sh || WR.get(r.account)?.shape === sh)) { const k = whoOf(r); (by.get(k) ?? by.set(k, []).get(k)).push(r); }
+  const roads = [];
+  let past = 0;
+  for (const rs of by.values()) {
+    rs.sort((a, b) => a.level - b.level);
+    if (!byDay && (rs[0].level !== lv || !rs[0].entered)) { past++; continue; }
+    const pts = rs.filter((r) => r.entered).map((r) => ({ t: tOf(r.entered), L: r.level, r })), last = rs.at(-1);
+    let end = null;
+    if (last.left) pts.push({ t: tOf(last.left), L: last.level + 1, r: last });
+    else if (last.entered) end = { t: tOf(last.entered) + last.wall_h * H, L: last.level, r: last };
+    if (pts.length) roads.push({ last, pts, end, me: last.me, fast: WR.get(last.account)?.[tcol] === 1 });
+  }
+  const third = tr === "combat" ? "top three's combat XP a day" : "skill XP a day";
+  let html = `<p>${pickSel("tr", tr, SKILLS)} from level <input type="number" min="20" max="49" value="${lv}" onchange="setp({lv:this.value})"> to 50, ${pickSel("x", byDay ? "day" : "h", [["h", "x: the hours since it reached the level"], ["day", "x: the season's day"]])} ${pickSel("sh", sh, [["", "every shape"], ["even", "even fleets"], ["fighters and workers", "fighters and workers"]])}</p>`;
+  html += `<p class="note">${roads.length} characters: ${roads.filter((r) => !r.end && r.pts.at(-1).L === 50).length} reached 50, ${roads.filter((r) => r.end).length} still on the road (a hollow dot at the level's hours so far).${byDay ? "" : ` ${past} more were already past ${lv} at their first read: the season's day shows them from their first level inside the reads.`} <span class="me">Ours bold</span>; <span style="color:var(--pick)">blue</span>: an account in the fastest third by ${third} (accounts.csv, the watch); grey: the rest. A level's dot: its hours, where it stood, its weapon; a click opens the account at that time.</p>`;
+  if (!roads.length) return html + "<p>No road.</p>";
+  const xv = (rd, t) => (byDay ? sday(t) : (t - rd.pts[0].t) / H), xs = roads.flatMap((rd) => [...rd.pts, ...(rd.end ? [rd.end] : [])].map((q) => xv(rd, q.t)));
+  const x0 = byDay ? Math.floor(Math.min(...xs)) : 0, x1 = Math.max(x0 + 1, ...xs), w = Math.min(W(), 1400), h = 490, m = { l: 34, r: 150, t: 20, b: 32 }, iw = w - m.l - m.r, ih = h - m.t - m.b;
+  const X = (v) => m.l + ((v - x0) / (x1 - x0)) * iw, Y = (L) => m.t + ih - ((L - lv) / (50 - lv || 1)) * ih;
+  let s = "";
+  for (const v of ticks(x0, x1, 12)) s += `<line class="grid" x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${m.t + ih}"/><text x="${X(v) - 6}" y="${m.t + ih + 13}" class="mute">${v}</text>`;
+  for (let L = lv; L <= 50; L++) if (L % 5 === 0 || L === lv || 50 - lv <= 10) s += `<line class="grid" x1="${m.l}" x2="${m.l + iw}" y1="${Y(L)}" y2="${Y(L)}"/><text x="${m.l - 20}" y="${Y(L) + 3}" class="mute">${L}</text>`;
+  s += `<text x="${m.l + iw / 2 - 90}" y="${h - 4}" class="mute">${byDay ? "the season's day (day 1 = 10-31)" : `hours since it reached ${tr} ${lv}`}</text><text x="0" y="10" class="mute">level</text>`;
+  roads.sort((a, b) => a.me - b.me || a.fast - b.fast);
+  for (const rd of roads) {
+    const col = rd.me ? "var(--me)" : rd.fast ? "var(--pick)" : "var(--mute)", sw = rd.me ? 2.6 : rd.fast ? 1.4 : 1, op = rd.me ? 1 : rd.fast ? 0.75 : 0.35;
+    const q = [...rd.pts, ...(rd.end ? [rd.end] : [])], who = whoOf(rd.last), go = (r) => atAcc(r.account, r.character, r.entered ?? r.left);
+    s += `<polyline fill="none" stroke="${col}" stroke-width="${sw}" stroke-opacity="${op}" points="${q.map((v) => `${X(xv(rd, v.t)).toFixed(1)},${Y(v.L).toFixed(1)}`).join(" ")}" ${tipAttr(`${who} (${WR.get(rd.last.account)?.shape ?? "?"})`)}/>`;
+    for (const v of rd.pts) s += `<circle cx="${X(xv(rd, v.t)).toFixed(1)}" cy="${Y(v.L).toFixed(1)}" r="${rd.me ? 3 : 2.2}" fill="${rd.me || rd.fast ? col : "transparent"}" fill-opacity="${op}" ${tipAttr(v.L > v.r.level ? `${who} reached ${tr} ${v.L} at ${isoTxt(v.r.left)}` : levelTip(v.r))} data-go="${go(v.r)}"/>`;
+    const e = rd.end ?? rd.pts.at(-1), ex = X(xv(rd, e.t)), ey = Y(e.L);
+    if (rd.end) s += `<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="3.6" fill="var(--bg)" stroke="${col}" stroke-width="1.5" ${tipAttr(levelTip(rd.end.r))} data-go="${go(rd.end.r)}"/>`;
+    if (rd.me) s += `<text x="${ex + 6}" y="${ey + 3}" font-weight="700" style="fill:var(--me)">${esc(rd.last.character)} ${rd.end ? `${e.L}, ${rd.end.r.wall_h} h so far` : e.L}</text>`;
+  }
+  return html + `<svg width="${w}" height="${h}">${s}</svg>`;
+}
+
+// ---- 5.2 the fleets' map: an account a row, its milestones and checkpoints on the season's days
+const msTip = (m) => `${m.account}: ${m.milestone} — ${m.time ? `day ${m.day}, ${isoTxt(m.time)}` : "before the first read, no date"} (${m.source})${m.number ? `, #${m.number} in its order` : ""}`;
+const ckTip = (c) => `${c.account}: ${c.checkpoint} — ${c.time ? `day ${c.day}, ${isoTxt(c.time)}` : "before the first read, no date"} (${c.source})`;
+const ckState = (c) => (c.read ? `at the read ${c.read}: combat ${[1, 2, 3, 4, 5].map((i) => c[`cb${i}`] ?? "-").join(" ")}; ${c.points} pts; ${c.shape}\nbest: ${AB.slice(1).map((a) => `${a} ${c[a]} ${c[`${a}_by`]}`).join(", ")}\nfighters' weapons: ${c.fighters_weapons}; their gear_gap ${c.fighters_gap}` : "(no state: before the account's first read)");
+function roadMap(p) {
+  const so = ["points", "d50", "pday"].includes(p.so) ? p.so : "points", mk = ["all", "combat", "skills", ...Object.keys(SKC)].includes(p.mk) ? p.mk : "combat", WR = wrows();
+  const ckOf = new Map(rt("checkpoints").map((r) => [`${r.account}|${r.checkpoint}`, r])), msBy = new Map();
+  for (const m of rt("milestones")) (msBy.get(m.account) ?? msBy.set(m.account, []).get(m.account)).push(m);
+  const d50 = (a) => { const r = ckOf.get(`${a}|top fighter 50`); return !r ? Infinity : r.time ? tOf(r.time) : -Infinity; };
+  const key = { points: (r) => -r.points, d50: (r) => d50(r.account), pday: (r) => -(r.points_day ?? -Infinity) }[so];
+  const accs = [...WR.values()].sort((a, b) => b.me - a.me || (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0) || (a.account < b.account ? -1 : 1));
+  let html = `<p>Sorted ${pickSel("so", so, [["points", "by points"], ["d50", "by the day of the top fighter's 50"], ["pday", "by points a day (the watch)"]])}, showing ${pickSel("mk", mk, [["combat", "combat and points"], ["skills", "every skill"], ...Object.keys(SKC).map((k) => [k, k]), ["all", "combat, points and skills"]])}</p>`;
+  html += `<p class="note">A row an account (milestones.csv, checkpoints.csv), ours pinned. A mark's height in its row is its level, 30 at the bottom to 50 at the top: ● the first character, ■ the third, ▲ the fifth to reach combat 35, 40, 45, 50; a dot a skill's best at 30 … 50 (${Object.keys(SKC).map((k) => `<span style="color:${skColor(k)}">${k}</span>`).join(", ")}); <span style="color:var(--pick)">|</span> the points passing 30, 40 … 80. The days before the watch (from ${tFmt(READS[0].t)}) are drawn narrower. Shaded: before the account's first read; a mark there is dated by an achievement and drawn lighter; a short dash at the left edge: before the first read, no date. Hover a ● or ■ for the fleet at that checkpoint; a click opens the account then.</p>`;
+  const w = Math.min(W(), 1500), LW = 130, ST = 16, RH = 30, top = 18, iw = w - LW - ST - 8, dMax = Math.ceil(sday(readT(window.ROADS.newest))), hh = top + accs.length * RH;
+  const dW = sday(READS[0].t), f = Math.min((dW - 1) / (dMax - 1), 0.2), perDay = ((1 - f) * iw) / (dMax - dW), step = Math.ceil(26 / perDay);
+  const X = (t) => { const d = sday(t); return LW + ST + (d <= dW ? ((d - 1) / (dW - 1)) * f : f + ((d - dW) / (dMax - dW)) * (1 - f)) * iw; }; // the days before the watch narrower
+  let s = `<line x1="${X(READS[0].t)}" x2="${X(READS[0].t)}" y1="${top - 14}" y2="${hh}" stroke="var(--fg)" stroke-dasharray="3 3"/><text x="${X(READS[0].t) + 3}" y="${top - 16}" class="mute">the watch</text>`;
+  for (let d = 1; d <= dMax; d++) { const x = X(SEASON0 + (d - 1) * DAY); s += `<line class="grid" x1="${x}" x2="${x}" y1="${top}" y2="${hh}"/>`; if (d === 1 || (d < dW ? d % 5 === 0 : d % step === 0)) s += `<text x="${x - 4}" y="${top - 4}" class="mute">${d === 1 ? "day 1" : d}</text>`; }
+  accs.forEach((A, i) => {
+    const y0 = top + i * RH, first = readT(A.from), Y = (L) => y0 + RH - 4 - ((L - 30) / 20) * (RH - 8);
+    s += `<rect x="${LW + ST}" y="${y0}" width="${Math.max(0, X(first) - LW - ST)}" height="${RH}" fill="var(--faint)"/><line class="grid" x1="0" x2="${w}" y1="${y0 + RH}" y2="${y0 + RH}"/>`;
+    s += `<text x="0" y="${y0 + RH / 2 + 4}" ${A.me ? 'font-weight="700" style="fill:var(--me)"' : ""} data-go="${href({ v: "acc", a: A.account })}" ${tipAttr(`${A.account}: ${A.points} pts (#${A.place}), ${A.points_day} a day over the watch; ${A.shape}, crafts ${A.crafts}; first read ${A.from}`)}>${esc(A.account)}</text>`;
+    const mark = (t, kind, y, tipS, col) => {
+      const light = t == null || t < first, a = `${tipAttr(tipS)} ${t != null ? `data-go="${atAcc(A.account, null, new Date(t).toISOString())}"` : ""} opacity="${light ? 0.4 : 1}"`;
+      if (t == null) return `<line x1="${LW + 2}" x2="${LW + ST - 3}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="2" ${a}/>`;
+      const x = X(t);
+      return kind === 1 ? `<circle cx="${x}" cy="${y}" r="3.6" fill="${col}" ${a}/>` : kind === 3 ? `<rect x="${x - 3}" y="${y - 3}" width="6" height="6" fill="${col}" ${a}/>`
+        : kind === 5 ? `<path d="M${x} ${y - 4}L${x + 4} ${y + 3}L${x - 4} ${y + 3}Z" fill="${col}" ${a}/>` : kind === "pts" ? `<line x1="${x}" x2="${x}" y1="${y0 + RH - 1}" y2="${y0 + RH - 9}" stroke="${col}" stroke-width="2" ${a}/>` : `<circle cx="${x}" cy="${y}" r="2.6" fill="${col}" ${a}/>`;
+    };
+    for (const m of msBy.get(A.account) ?? []) {
+      let mt = /^combat (\d+) #(\d)$/.exec(m.milestone);
+      if (mt) {
+        const L = +mt[1], k = +mt[2];
+        if (L < 35 || (mk !== "combat" && mk !== "all")) continue;
+        const c = k === 1 ? ckOf.get(`${A.account}|top fighter ${L}`) : k === 3 ? ckOf.get(`${A.account}|third fighter ${L}`) : null;
+        s += mark(tOf(m.time), k, Y(L), msTip(m) + (c ? `\n${ckState(c)}` : ""), "var(--fg)");
+      } else if ((mt = /^(\w+) (\d+)$/.exec(m.milestone)) && SKC[mt[1]] && (mk === "all" || mk === "skills" || mk === mt[1])) s += mark(tOf(m.time), "skill", Y(+mt[2]), msTip(m), skColor(mt[1]));
+    }
+    if (mk === "combat" || mk === "all") for (const P of [30, 40, 50, 60, 70, 80]) { const c = ckOf.get(`${A.account}|points ${P}`); if (c) s += mark(tOf(c.time), "pts", y0 + RH - 5, `${ckTip(c)}\n${ckState(c)}`, "var(--pick)"); }
+  });
+  html += `<svg width="${w}" height="${hh + 4}" style="margin-top:14px">${s}</svg>`;
+  // order.csv beside it
+  const ours = new Map(rt("milestones").filter((m) => m.me).map((m) => [m.milestone, m]));
+  const ord = rt("order").filter((o) => p.oa === "1" || !o.milestone.startsWith("achievement ")).map((o) => ({ ...o, ours_number: ours.get(o.milestone)?.number ?? null, ours_day: ours.get(o.milestone)?.day ?? null }));
+  html += `<h3>The order (order.csv): each milestone's median number in an account's order and its median day, all and the fastest third (by points ÷ season days); ours beside <label><input type="checkbox" ${p.oa === "1" ? "checked" : ""} onchange="setp({oa:this.checked?'1':''})"> with the achievements</label></h3>`;
+  html += sortTable(p, [["milestone", "milestone", "l"], ["accounts", "accounts"], ["before", "before"], ["median_number", "median #"], ["median_day", "median day"], ["fast_accounts", "fastest third"], ["fast_before", "before"], ["fast_median_number", "median #"], ["fast_median_day", "median day"], ["ours_number", "ours #", "me"], ["ours_day", "ours: day", "me"]], ord, [], ["median_day", 1], null);
+  return html;
+}
+
+// ---- 5.3 a band: every character's hours, the thirds, what the fast third had (bands.csv, styles.csv)
+function roadBand(p) {
+  const tr = SKILLS.includes(p.tr) ? p.tr : "combat", bd = RBANDS.includes(p.bd) ? p.bd : "35-40", all = rt("bands").filter((r) => r.track === tr);
+  const rows = all.filter((r) => r.band === bd), st = rt("styles").filter((r) => r.outcome === "band wall hours" && r.track === tr && r.band === bd), th = thirdsOf(st);
+  let html = `<p>${pickSel("tr", tr, SKILLS)} ${pickSel("bd", bd, RBANDS.map((b) => [b, `${b} (${all.filter((r) => r.band === b && r.ends === "complete").length} complete)`]))}</p>`;
+  if (!rows.length) return html + "<p>No character in this band.</p>";
+  // the dots: a lane by ends, stacked where they touch
+  const w = Math.min(W(), 1300), LW = 190, iw = w - LW - 20, xMax = Math.max(...rows.map((r) => r.wall_h), 1), X = (v) => LW + (v / xMax) * iw, R = 4, D = 2 * R + 1;
+  const lanes = [["complete", (r) => r.ends === "complete"], ["still inside (entered in the reads)", (r) => r.ends === "open-right"], ["in it at the first read (open-left, open-both)", (r) => r.ends === "open-left" || r.ends === "open-both"]];
+  let s = "", y = 18;
+  for (const v of ticks(0, xMax, 12)) s += `<text x="${X(v) - 6}" y="12" class="mute">${v} h</text>`;
+  const edges = [2, 3].map((k) => rows.filter((r) => r.ends === "complete" && r.third === k).map((r) => r.wall_h).sort((a, b) => a - b)[0]).filter((v) => v != null);
+  for (const [label, f] of lanes) {
+    const ds = rows.filter(f).sort((a, b) => a.wall_h - b.wall_h), lastX = [];
+    let n = 1;
+    const placed = ds.map((r) => { const x = X(r.wall_h); let k = lastX.findIndex((lx) => lx <= x - D); if (k < 0) k = lastX.length; lastX[k] = x; n = Math.max(n, k + 1); return { r, x, k }; });
+    const lh = Math.max(D, n * D) + 6;
+    s += `<text x="0" y="${y + 10}">${label}</text><text x="0" y="${y + 22}" class="mute">${ds.length} characters</text><line class="grid" x1="${LW}" x2="${LW + iw}" y1="${y + lh}" y2="${y + lh}"/>`;
+    for (const { r, x, k } of placed) {
+      const open = r.ends !== "complete", col = r.me ? "var(--me)" : "var(--pick)", cy = y + lh - 3 - R - k * D;
+      s += `<circle cx="${x.toFixed(1)}" cy="${cy}" r="${R}" fill="${open ? "var(--bg)" : col}" stroke="${col}" stroke-width="${r.me ? 2 : 1.2}" ${tipAttr(`${whoOf(r)}: ${r.wall_h} h${open ? ` so far (${r.ends})` : `, #${r.place} of ${r.of}`}${r.third ? `, third ${r.third}` : ""}\n${isoTxt(r.entered) || "before the first read"} → ${isoTxt(r.left) || "not yet"}; active ${r.active_h} h, in holes ${r.hole_h} h\nweapon ${r.weapon_in ?? "—"} ${r.weapon_in_lv} → ${r.weapon_out ?? "—"} ${r.weapon_out_lv}\nshares: fight ${r.sh_fight}, gather ${r.sh_gather}, craft ${r.sh_craft}, none ${r.sh_none}\n${r.places || ""}`)} data-go="${atAcc(r.account, r.character, r.entered ?? r.left)}"/>`;
+      if (r.me) s += `<text x="${x + 6}" y="${cy - 5}" font-weight="700" style="fill:var(--me)">${esc(r.character)}${open ? ` ${r.wall_h} h so far` : ""}</text>`;
+    }
+    y += lh + 10;
+  }
+  for (const e of edges) s += `<line x1="${X(e)}" x2="${X(e)}" y1="16" y2="${y - 6}" stroke="var(--fg)" stroke-dasharray="3 3"/>`;
+  if (edges.length === 2) ["fast", "mid", "slow"].forEach((t, i) => { const a = i ? edges[i - 1] : 0, b = edges[i] ?? xMax; s += `<text x="${(X(a) + X(b)) / 2 - 10}" y="${y + 4}" class="mute">${t}</text>`; });
+  html += `<p class="note">Every character's wall hours in ${tr} ${bd} (bands.csv): filled = complete, hollow = open (its hours so far; open-left and open-both started before the first read, so they are at least that). Dashed: the thirds' edges (the first complete row of the middle and the slow third). A click opens the account at its entry.</p><svg width="${w}" height="${y + 10}">${s}</svg>`;
+  if (!th) return html + `<p class="note">Under 3 complete rows: no thirds.</p>`;
+  // the time shares, a bar a third
+  const thinTxt = th.thin ? ` — thin (${th.thin}): fast ${th.n[0]}, middle ${th.n[1]}, slow ${th.n[2]} rows` : ` — fast ${th.n[0]}, middle ${th.n[1]}, slow ${th.n[2]} rows`;
+  html += `<h3 class="${th.thin ? "thin" : ""}">The thirds' hours by kind (styles.csv: the mean share of each row's hours)${esc(thinTxt)}</h3>`;
+  const BW = 520;
+  let b = "";
+  ["fast", "mid", "slow"].forEach((g, i) => {
+    const grey = th.thin.split(" ").includes(g);
+    let x = 70;
+    b += `<text x="0" y="${i * 22 + 13}" class="${grey ? "mute" : ""}">${g} (${th.n[i]})</text>`;
+    for (const k of KINDS) {
+      const v = st.find((r) => r.feature === `share ${k}`)?.[g] ?? 0, bw = v * BW;
+      b += `<rect x="${x}" y="${i * 22 + 2}" width="${Math.max(0, bw)}" height="15" fill="${grey ? KINDG[k] : KINDC[k]}" ${tipAttr(`${g} third: share ${k} ${v}${grey ? ` (thin: ${th.n[i]} rows)` : ""}`)}/>`;
+      if (bw > (k.length + String(v).length + 2) * 6) b += `<text x="${x + 3}" y="${i * 22 + 13}" style="fill:#fff;pointer-events:none">${k} ${v}</text>`;
+      x += bw;
+    }
+  });
+  const own = st.find((r) => r.feature === "share of its own track");
+  html += `<svg width="${BW + 80}" height="70">${b}</svg><p class="legend">${KINDS.map((k) => `<span><i style="background:${KINDC[k]}"></i>${k}</span>`).join("")}${own?.fast != null ? `<span>the share of its own track: fast ${own.fast}, middle ${own.mid}, slow ${own.slow}</span>` : ""}</p>`;
+  // the other features, the widest gaps first
+  const other = st.filter((r) => !r.feature.startsWith("share ")).sort((a, b) => (b.gap_sd == null) - (a.gap_sd == null) || Math.abs(b.gap_sd) - Math.abs(a.gap_sd) || (a.feature < b.feature ? -1 : 1));
+  html += `<h3 class="${th.thin ? "thin" : ""}">The other features, fast against slow (styles.csv; gap = (fast − slow) ÷ the standard deviation of all rows, a share's fast − slow; it ranks, it tests nothing)${th.thin ? esc(thinTxt) : ""}</h3>`;
+  html += `<div class="scroll" style="max-height:360px"><table class="${th.thin ? "thin" : ""}"><thead><tr><th class="l">feature</th><th>fast</th><th>middle</th><th>slow</th><th>rows fast / middle / slow</th><th>fast − slow</th><th>gap</th></tr></thead><tbody>${other.map((r) => `<tr><td class="l">${esc(r.feature)}${r.value != null ? ` = ${esc(r.value)}` : ""}</td><td>${fmtV(r.fast)}</td><td>${fmtV(r.mid)}</td><td>${fmtV(r.slow)}</td><td>${r.n_fast} / ${r.n_mid} / ${r.n_slow}${r.open_in_slow ? ` (${r.open_in_slow} open)` : ""}</td><td>${fmtV(r.fast_minus_slow)}</td><td>${fmtV(r.gap_sd)}</td></tr>`).join("")}</tbody></table></div>`;
+  // the ten fastest
+  const ten = rows.filter((r) => r.ends === "complete").sort((a, b) => a.place - b.place).slice(0, 10);
+  html += `<h3>The ten fastest (bands.csv): the weapon in and out, the places in the order first used with their hours</h3><table><thead><tr><th>#</th><th class="l">account/character</th><th>hours</th><th class="l">weapon in → out</th><th class="l">places</th></tr></thead><tbody>${ten.map((r) => `<tr class="row ${r.me ? "me" : ""}" data-go="${atAcc(r.account, r.character, r.entered)}"><td>${r.place}</td><td class="l">${esc(whoOf(r))}</td><td>${r.wall_h}</td><td class="l">${esc(`${r.weapon_in ?? "—"} ${r.weapon_in_lv} → ${r.weapon_out ?? "—"} ${r.weapon_out_lv}`)}</td><td class="l" style="white-space:normal">${esc(r.places || "")}</td></tr>`).join("")}</tbody></table>`;
+  return html;
+}
+
+// ---- 5.4 a checkpoint: the accounts that have it (checkpoints.csv), the board's median and best quarter (ours.csv)
+function roadCheck(p) {
+  const all = rt("checkpoints"), names = [...new Set(all.map((r) => r.checkpoint))], ck = names.includes(p.ck) ? p.ck : "top fighter 40";
+  const rows = all.filter((r) => r.checkpoint === ck), o = rt("ours").filter((r) => r.part === "checkpoint" && r.checkpoint === ck), me = rows.find((r) => r.me);
+  const stat = (k, label) => ({ account: label, ...Object.fromEntries(o.map((r) => [r.feature, r[k]])) });
+  const lvTd = (v, by) => (v == null ? "<td></td>" : `<td style="background:${lvBg(v)};color:${lvFg(v)}">${v}${by ? ` <small>${esc(by)}</small>` : ""}</td>`);
+  const cols = [["account", "account", "l"], ["day", "day"], ["time", "time (UTC)", "l", (r) => `<td class="l">${esc(isoTxt(r.time))}</td>`], ["source", "from", "l"],
+    ...[1, 2, 3, 4, 5].map((i) => [`cb${i}`, i === 1 ? "cb 1" : String(i), "", (r) => lvTd(r[`cb${i}`])]), ...AB.slice(1).map((a) => [a, a, "", (r) => lvTd(r[a], r[`${a}_by`])]),
+    ["points", "points"], ["fighters_gap", "fighters' gear_gap"], ["shape", "shape", "l"], ["fighters_weapons", "fighters' weapons", "l"]];
+  let html = `<p>${pickSel("ck", ck, names)}</p><p class="note">${rows.length} accounts have it; ${o[0]?.accounts ?? 0} of them dated (the median and the best quarter, ours.csv: the best quarter is the earliest day, else the highest). A level's cell: its level, with its holder for a skill; the state is the account's at the first read at or after the checkpoint (none for one dated before its first read). A click on a header sorts, on a row opens the account then.</p>`;
+  return html + sortTable(p, cols, rows.filter((r) => !r.me), [stat("board_median", "the board's median"), stat("best_quarter", "the best quarter"), ...(me ? [me] : [])], ["day", 1], (r) => atAcc(r.account, null, r.time));
+}
+
+// ---- 5.5 the styles: accounts.csv, the watch or a week, and a scatter of two of its columns
+function roadStyles(p) {
+  const acc = rt("accounts"), spans = [...new Set(acc.map((r) => r.span))], sp = spans.includes(p.sp) ? p.sp : "watch", rows = acc.filter((r) => r.span === sp);
+  const NUM = ["points", "points_gained", "points_day", "place", "cb3_xp_day", "skill_xp_day", ...AB.slice(1).map((a) => `${a}_xp_day`), "tasks_day", "favors_day", "events_day", "food_day", "raid_reads", "sh_fight", "sh_gather", "sh_craft", "sh_none", "hole_h", "fighters", "fighters_gap", "utility", "days"];
+  const sx = NUM.includes(p.sx) ? p.sx : "cb3_xp_day", sy = NUM.includes(p.sy) ? p.sy : "points_day";
+  const cols = [["account", "account", "l"], ["shape", "shape", "l"], ["fighters", "fighters"], ["crafts", "crafts", "l"], ["points", "pts"], ["place", "#"], ["points_gained", "pts gained"], ["points_day", "pts a day"], ["cb3_xp_day", "top 3's combat XP a day"], ["skill_xp_day", "skill XP a day"],
+    ...AB.slice(1).map((a) => [`${a}_xp_day`, a]), ["tasks_day", "tasks a day"], ["favors_day", "favors"], ["events_day", "event kills"], ["food_day", "food out"], ["raid_reads", "raid reads"], ["sh_fight", "fight"], ["sh_gather", "gather"], ["sh_craft", "craft"], ["sh_none", "none"], ["hole_h", "hole h"], ["fighters_gap", "fighters' gear_gap"], ["utility", "utility"], ["days", "days"], ["from", "from", "l"], ["to", "to", "l"]];
+  let html = `<p>${pickSel("sp", sp, spans)}</p><p class="note">accounts.csv, ${rows.length} accounts: the rates a day over the span's intervals; fight … none: the shares of the characters' hours by kind; crafts: who holds the three gear crafts. A click on a header sorts, on a row opens the account.</p>`;
+  html += sortTable(p, cols, rows.filter((r) => !r.me), rows.filter((r) => r.me), ["points", -1], (r) => href({ v: "acc", a: r.account }));
+  // the scatter
+  const pts = rows.filter((r) => r[sx] != null && r[sy] != null), w = Math.min(W(), 900), h = 420, m = { l: 60, r: 120, t: 10, b: 34 }, iw = w - m.l - m.r, ih = h - m.t - m.b;
+  html += `<h3>A dot an account: ${pickSel("sx", sx, NUM)} against ${pickSel("sy", sy, NUM)}</h3>`;
+  if (!pts.length) return html + "<p>No account has both.</p>";
+  const ext = (k) => { const v = pts.map((r) => r[k]), a = Math.min(...v), b = Math.max(...v); return a === b ? [a - 1, b + 1] : [a, b]; };
+  const [xa, xb] = ext(sx), [ya, yb] = ext(sy), X = (v) => m.l + ((v - xa) / (xb - xa)) * iw, Y = (v) => m.t + ih - ((v - ya) / (yb - ya)) * ih;
+  let s = "";
+  for (const v of ticks(xa, xb, 8)) s += `<line class="grid" x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${m.t + ih}"/><text x="${X(v) - 8}" y="${m.t + ih + 13}" class="mute">${fmtV(v)}</text>`;
+  for (const v of ticks(ya, yb, 6)) s += `<line class="grid" x1="${m.l}" x2="${m.l + iw}" y1="${Y(v)}" y2="${Y(v)}"/><text x="2" y="${Y(v) + 3}" class="mute">${fmtV(v)}</text>`;
+  s += `<text x="${m.l + iw / 2 - 40}" y="${h - 4}" class="mute">${sx}</text><text x="${m.l + 4}" y="${m.t + 8}" class="mute">${sy}</text>`;
+  for (const r of [...pts].sort((a, b) => a.me - b.me)) {
+    s += `<circle cx="${X(r[sx]).toFixed(1)}" cy="${Y(r[sy]).toFixed(1)}" r="${r.me ? 5 : 3.5}" fill="${r.me ? "var(--me)" : "var(--pick)"}" fill-opacity="${r.me ? 1 : 0.7}" ${tipAttr(`${r.account}: ${sx} ${fmtV(r[sx])}, ${sy} ${fmtV(r[sy])}\n${r.shape}, ${r.fighters} fighters, crafts ${r.crafts}`)} data-go="${href({ v: "acc", a: r.account })}"/>`;
+    if (r.me) s += `<text x="${X(r[sx]) + 7}" y="${Y(r[sy]) + 3}" font-weight="700" style="fill:var(--me)">${esc(r.account)}</text>`;
+  }
+  return html + `<svg width="${w}" height="${h}">${s}</svg>`;
+}
+
+// ---- 5.6 ours: ours.csv as roads.md prints it — a row a band, then the checkpoints
+function roadOurs(p) {
+  const o = rt("ours"), key = (r) => `${r.character} ${r.track} ${r.band}`, feats = new Map(), styl = rt("styles");
+  for (const r of o) if (r.part === "band") (feats.get(key(r)) ?? feats.set(key(r), []).get(key(r))).push(r);
+  const bg = ["", "var(--fast-bg)", "", "var(--slow-bg)"];
+  let html = `<h3>Its bands (bands.csv and ours.csv): the place coloured by third (<span style="background:var(--fast-bg)">fast</span>, middle, <span style="background:var(--slow-bg)">slow</span>); a click on a row shows its features beside the fast third's, on the character opens it at its entry</h3>`;
+  html += `<table><thead><tr><th class="l">character</th><th class="l">track</th><th class="l">band</th><th class="l">ends</th><th>wall h</th><th>place</th><th>the fast third's median h</th><th class="l">weapon in → out</th><th class="l">most used place</th></tr></thead><tbody>`;
+  for (const b of rt("bands").filter((r) => r.me)) {
+    const f = feats.get(key(b)) ?? [], th = thirdsOf(styl.filter((r) => r.outcome === "band wall hours" && r.track === b.track && r.band === b.band)), thin = th?.thin.split(" ").includes("fast");
+    html += `<tr class="row" data-go="${href({ ...p, ob: key(b) })}" style="${p.ob === key(b) ? "outline:1px solid var(--me)" : ""}"><td class="l me" data-go="${atAcc(b.account, b.character, b.entered ?? b.left)}">${esc(b.character)}</td><td class="l">${b.track}</td><td class="l">${b.band}</td><td class="l">${b.ends}</td><td>${b.wall_h}${b.ends === "complete" ? "" : " so far"}</td><td style="background:${bg[b.third ?? 0]}">${b.place ? `${b.place}/${b.of}` : b.third ? "slow so far" : ""}</td><td class="${thin ? "thin" : ""}">${fmtV(f[0]?.fast_median_h)}${thin ? ` (thin: ${th.n[0]} row${th.n[0] === 1 ? "" : "s"})` : ""}</td><td class="l">${esc(`${b.weapon_in ?? "-"} ${b.weapon_in_lv} → ${b.weapon_out ?? "-"} ${b.weapon_out_lv}`)}</td><td class="l">${esc(f.find((r) => r.feature === "most used place")?.ours ?? "")}</td></tr>`;
+  }
+  html += `</tbody></table>`;
+  const ob = rt("bands").find((r) => r.me && key(r) === p.ob);
+  if (ob) {
+    const th = thirdsOf(styl.filter((r) => r.outcome === "band wall hours" && r.track === ob.track && r.band === ob.band)), thin = th?.thin.split(" ").includes("fast");
+    html += `<h3>${esc(p.ob)}: ours against the fast third and every complete row (ours.csv)${thin ? ` — the fast third is thin: ${th.n[0]} rows` : ""}</h3><div class="scroll" style="max-height:380px"><table><thead><tr><th class="l">feature</th><th class="me">ours</th><th class="${thin ? "thin" : ""}">the fast third</th><th>every complete row</th></tr></thead><tbody>${(feats.get(p.ob) ?? []).map((r) => `<tr><td class="l">${esc(r.feature)}</td><td class="me">${esc(fmtV(r.ours))}</td><td class="${thin ? "thin" : ""}">${esc(fmtV(r.fast_third))}</td><td>${esc(fmtV(r.all_complete))}</td></tr>`).join("")}</tbody></table></div>`;
+  }
+  // the checkpoints
+  const cks = [...new Set(o.filter((r) => r.part === "checkpoint").map((r) => r.checkpoint))], F = ["day", "points", "cb1", "cb2", "cb3", "cb4", "cb5", "fighters_gap", ...AB.slice(1)];
+  html += `<h3>At each checkpoint: <span class="me">ours</span>, then the board's median · its best quarter (ours.csv; accounts = those dated)</h3><table><thead><tr><th class="l">checkpoint</th><th>accounts</th>${F.map((f) => `<th>${f.replace(/^cb(\d)$/, "cb $1").replace("fighters_gap", "fighters' gear_gap")}</th>`).join("")}</tr></thead><tbody>`;
+  for (const c of cks) {
+    const rs = o.filter((r) => r.part === "checkpoint" && r.checkpoint === c), g = (f) => rs.find((r) => r.feature === f);
+    html += `<tr class="row" data-go="${href({ v: "roads", rv: "check", ck: c })}"><td class="l">${esc(c)}</td><td>${rs[0].accounts}</td>${F.map((f) => { const r = g(f); return `<td><span class="me">${r?.ours ?? "—"}</span><br><small style="color:var(--mute)">${r?.board_median ?? "—"} · ${r?.best_quarter ?? "—"}</small></td>`; }).join("")}</tr>`;
+  }
+  return html + `</tbody></table>`;
+}
+
 // =========================================================================================== the frame
-const VIEWS = { everyone: ["Everyone", viewEveryone], acc: ["An account", viewAccount], level: ["A level", viewLevel], cmp: ["Two accounts", viewCompare] };
+const VIEWS = { everyone: ["Everyone", viewEveryone], acc: ["An account", viewAccount], level: ["A level", viewLevel], cmp: ["Two accounts", viewCompare], roads: ["Roads", viewRoads] };
 function render() {
   const p = P(), v = VIEWS[p.v] ? p.v : "everyone";
   document.getElementById("nav").innerHTML = Object.entries(VIEWS).map(([k, [t]]) => `<a href="${href({ v: k, ...(k === "acc" || k === "cmp" ? { a: p.a } : {}) })}" class="${k === v ? "on" : ""}">${t}</a>`).join("");

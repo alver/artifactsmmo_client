@@ -7,11 +7,11 @@ dependency, no token.
 | File | What it is |
 |---|---|
 | `watch.mjs` | One read, then exit. `node scripts/board/watch.mjs [--no-guard] [--dry]` (`--dry`: no request, nothing written — the pick from the newest read's saved ladder, printed) |
-| `run.vbs` | The scheduled task's wrapper: starts `watch.mjs` with its console hidden (no window on the screen) |
+| `run.vbs` | The scheduled task's wrapper: starts `watch.mjs` with its console hidden (no window on the screen), then the page's rebuild |
 | `register.ps1` | Registers, re-registers (`-NoGuard` for a one-off test) or removes (`-Remove`) the scheduled task |
 | `derive.mjs` | Task 034: the reads taken apart — one small file a read, the page's data, the planning chat's summary |
 | `verify.mjs` | Task 034: replays the derived files and compares them field by field with every raw read |
-| `view/` | Task 034: the page's sources (`index.html`, `app.js`) and `build.mjs`, which puts the page beside its data |
+| `view/` | Task 034: the page's sources (`index.html`, `app.js`) and `build.mjs`, which puts the page beside its data (085b: and the roads' rows) |
 | `roads.mjs` | Task 085: the derived reads as tables — every character's way up (`npm run board:roads`) |
 
 ## A read
@@ -102,8 +102,8 @@ remove; on Windows 10 it is part of the system. If it ever goes, the action can 
 "<project>\scripts\board\watch.mjs"` instead.
 
 ## The dataset and the page (task 034)
-`npm run board:view` = `node scripts/board/derive.mjs` then `node scripts/board/view/build.mjs`. Offline, no request; the raw
-reads are only read. Everything it writes is under `logs/` (gitignored):
+`npm run board:view` = `node scripts/board/derive.mjs`, then `node scripts/board/roads.mjs` (a failure there is printed and
+the build goes on), then `node scripts/board/view/build.mjs`. Offline, no request; the raw reads are only read. Everything it writes is under `logs/` (gitignored):
 - `logs/board/derived/reads/<day>-<HHMM>Z.json` — one file a whole read (every picked account's characters came back,
   `accounts === picked`, not stopped, 90 minutes after the read kept before; 024's reads of 11-22 and 11-23 first):
   what changed since the read before, codes through a dictionary (the format: `derive.mjs`'s header). A read already derived is
@@ -111,11 +111,22 @@ reads are only read. Everything it writes is under `logs/` (gitignored):
 - `logs/board/derived/data.js` — the page's data (the files in order and the catalog's names for their codes), a script.
 - `logs/board/derived/summary.json` — for the planning chat: a day a row for every account and character (levels, XP gained,
   hours by monster, the set worn longest, points), at most 1 MB (the oldest days are left out first; `from` says where it starts).
-- `logs/board/view/index.html` — the page: double-click it (Chrome, `file://`, no network). Four views: everyone, an account,
-  a level, two accounts side by side; the state is in the URL's `#…`.
+- `logs/board/view/index.html` — the page: double-click it (Chrome, `file://`, no network). Five views: everyone, an account,
+  a level, two accounts side by side, and the roads (task 085b); the state is in the URL's `#…`.
+- `logs/board/view/roads.js` — `logs/board/roads/roads.json` as a script, loaded when the Roads view is first opened (none
+  when `roads.mjs` never ran: the view says so). 2.8 MB on 123 reads, 8.2 MB on 085's synthetic season (1,100 reads).
 
-`run.vbs` starts the same two steps after each read without waiting for them, so a failure there changes neither the read nor
-its exit code.
+The Roads view draws `roads.mjs`'s rows and computes no number of its own: (1) the race — a line a character, its level from
+a start to 50 against the hours since the start or the season's day, ours bold, the accounts of the fastest third by the
+track's rate (accounts.csv's `third_cb3`, `third_skill`) blue, an open road ending hollow at its hours so far; (2) the fleets'
+map — an account a row on the season's days (the days before the watch drawn narrower), its combat and skill milestones at
+their level's height, its points checkpoints as ticks, and `order.csv` under it; (3) a band — every character's hours, the
+thirds' edges (`bands.csv`'s `third`), the thirds' time shares and the other features from `styles.csv`, the ten fastest;
+(4) a checkpoint — the accounts that have it, the board's median and best quarter (`ours.csv`) on top; (5) `accounts.csv`,
+the watch or a week, and a scatter of two of its columns; (6) ours, as `roads.md` prints it. Grey is thin.
+
+`run.vbs` starts the same three steps after each read without waiting for them (`derive && (roads & build)`), so a failure
+there changes neither the read nor its exit code, and a failed `roads.mjs` still leaves the page built.
 
 ## The roads (task 085)
 `npm run board:roads` = `node scripts/board/roads.mjs [--to <day>/<HHMM>Z] [--no-interp]`. Offline, plain Node, nothing of
@@ -128,13 +139,13 @@ and 80 accounts) and writes `logs/board/roads/` (gitignored): a CSV a table, `ro
 | Table | A row |
 |---|---|
 | `levels.csv` | a character, track and level walked from 20: entered, left, wall and active hours, XP an active hour, ends, `res_h`, `hole_h`, where it stood, the character and account at entry |
-| `bands.csv` | the same a band of five levels (20–25 … 45–50): its place among the complete rows, the places in the order first used, the weapon in and out, the share of hours by kind |
+| `bands.csv` | the same a band of five levels (20–25 … 45–50): its place among the complete rows and its third, the places in the order first used, the weapon in and out, the share of hours by kind |
 | `checkpoints.csv` | an account at the top fighter's 35/40/45/50, the third fighter's 40/45/50, the points' 30…80: time, season day, source, the fleet's state |
 | `milestones.csv` | an account and milestone (the 1st/3rd/5th character at combat 30…50, the best of each skill at 30…50, every achievement): time, source, its number in the account's order |
 | `order.csv` | a milestone: accounts, median number and season day, for all and the fastest third |
-| `accounts.csv` | an account for the whole watch and a season week: points, XP a day, hours by kind, tasks, favors, event kills, raid reads, food, its style |
+| `accounts.csv` | an account for the whole watch and a season week: points (and a day), XP a day, hours by kind, tasks, favors, event kills, raid reads, food, its style; on the watch row its third by each account outcome (`third_points`, `third_cb3`, `third_skill`) |
 | `styles.csv` | an outcome (a band's wall hours, points a day, the top three's combat XP a day, skill XP a day) and a feature: its median or share in the fast, middle and slow thirds |
-| `ours.csv` | this fleet's every band beside the fastest third, then its checkpoints beside the board's median and best quarter |
+| `ours.csv` | this fleet's every band beside the fastest third, then every checkpoint an account has: ours (empty where not yet) beside the board's median and best quarter |
 
 Definitions (the same as `roads.mjs`'s header):
 - **Tracks**: combat and the eight skills. A level comes from the total XP by derive's curve.

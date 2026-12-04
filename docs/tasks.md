@@ -104,4 +104,5 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | 083 | The raid's tank against the air: the table of kits; `party.raidPieces` (made one copy, kept, out of every pool but the raid's, tried in its kit pass) | 2026-12-04 | yes |
 | 084 | Gold: the floor 5,000, reserves by name; the purse served by hours a gold; a coin material at the cap; the raid kit's kills the capped fighters' | 2026-12-04 | yes |
 | 085 | The roads: `npm run board:roads` writes the board reads as tables (levels, bands, checkpoints, styles); the watch keeps every account once read (≤ 80) | 2026-12-04 | no |
+| 085b | The roads, seen: a fifth view on the board's page (the race, the fleets' map, a band, a checkpoint, the styles, ours); `run.vbs` remakes the tables | 2026-12-04 | no |
 | 086 | A floor on worth: a purchase with a chain of ours saving under 0.5 h a 1,000 gold (`worthFloor`) is wanted; spared: the raid's kit within 36 h, a listed piece's last leaf | 2026-12-04 | yes |

@@ -24,7 +24,7 @@
   tens of minutes.
 - `npm run atlas` — the offline fight sweep into `public/data/atlas.json`: about 6 min.
 - `npm run leaders` — the leaders' tables from `logs/leaders/`.
-- `npm run board:view` — the board watch's reads derived, and its page built into `logs/board/view/`.
+- `npm run board:view` — the board watch's reads derived, the roads' tables, and its page built into `logs/board/view/`.
 - `npm run board:roads` — the derived reads as tables (levels, bands, checkpoints, styles) into `logs/board/roads/`.
 - `npm run assets` — re-download the icons and map tiles into `public/assets/`.
 - The gate: `npm run typecheck`, `npm run check`, and for a UI change a build into a temp directory

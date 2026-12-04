@@ -40,7 +40,9 @@
 // - Thirds (styles.csv): a band's complete rows by wall hours (fast = fewest), the accounts by a watch rate (fast = most);
 //   index i of n is in third floor(3i/n). An open row whose hours so far pass the slowest third's edge counts in the slowest
 //   third. A third under 8 rows is `thin`. gap_sd = (fast − slow) ÷ the standard deviation of all rows (a share: fast − slow): it ranks,
-//   it tests nothing. order.csv's fastest third: by points ÷ season days at the account's last read.
+//   it tests nothing. order.csv's fastest third: by points ÷ season days at the account's last read. bands.csv's third and
+//   accounts.csv's third_points / third_cb3 / third_skill (watch rows) say which third a row is in (1 = fast). ours.csv's
+//   checkpoint rows: every checkpoint an account has, ours empty where this fleet has not reached it.
 // - `me` = 1 marks this fleet (alverus) in every table.
 import { readFileSync, readdirSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -212,7 +214,7 @@ for (const C of CHARS) {
       if (!z) continue;
       const e = state(C, z.ke), x = state(C, z.kx), seen = KINDS.reduce((s, k) => s + z.w.kinds[k], 0);
       BANDROWS.push({ account: A.name, character: C.name, me, track: SKILLS[T], band: `${lo}-${lo + 5}`, ends: z.ends, entered: iso(z.enter === BEFORE ? null : z.enter.t), left: iso(z.leave?.t),
-        wall_h: r2((z.s1 - z.s0) / H), active_h: r2(z.w.active), hole_h: r2(z.w.hole), res_h: r2(z.res), place: null, of: null, places: placesTxt(z.w.places, false),
+        wall_h: r2((z.s1 - z.s0) / H), active_h: r2(z.w.active), hole_h: r2(z.w.hole), res_h: r2(z.res), place: null, of: null, third: null, places: placesTxt(z.w.places, false),
         weapon_in: e.weapon, weapon_in_lv: e.wlv, weapon_out: x.weapon, weapon_out_lv: x.wlv,
         ...Object.fromEntries(KINDS.map((k) => [`sh_${k}`, seen > 0 ? r3(z.w.kinds[k] / seen) : null])),
         _e: e, _top: topPlace(z.w.places) });
@@ -333,7 +335,7 @@ for (const A of ACC.values()) {
     }
     const seen = KINDS.reduce((n, k) => n + kinds[k], 0);
     const kd = (i) => { let n = 0, d = 0; for (let j = ja; j <= jb; j++) if (A.kv[j] && A.kv[j - 1]) { n += A.kv[j][i] - A.kv[j - 1][i]; d += (A.t[j] - A.t[j - 1]) / DAY; } return d > 0 ? r1(n / d) : null; };
-    ACCROWS.push({ account: A.name, me, span, from: READS[A.rs[ja - 1]].id, to: READS[A.rs[jb]].id, days: r2(days), points_gained: A.p[jb][1] - A.p[ja - 1][1], points: A.p[jb][1], place: A.p[jb][0],
+    ACCROWS.push({ account: A.name, me, span, from: READS[A.rs[ja - 1]].id, to: READS[A.rs[jb]].id, days: r2(days), points_gained: A.p[jb][1] - A.p[ja - 1][1], points_day: r2((A.p[jb][1] - A.p[ja - 1][1]) / days), points: A.p[jb][1], place: A.p[jb][0],
       cb3_xp_day: Math.round(cb3 / Math.max(1, top3.length) / days), ...Object.fromEntries(AB.slice(1).map((a, i) => [`${a}_xp_day`, Math.round(xp[i + 1] / days)])),
       skill_xp_day: Math.round(xp.slice(1).reduce((a, b) => a + b, 0) / days),
       ...Object.fromEntries(KINDS.map((k) => [`sh_${k}`, seen > 0 ? r3(kinds[k] / seen) : null])), hole_h: r1(hole),
@@ -388,13 +390,14 @@ for (const T of SKILLS) for (const lo of BANDS) {
   done.forEach((b, i) => groups[third(i, done.length)].push(b));
   const edge = groups[2][0].wall_h, open = rows.filter((b) => OPEN_R(b.ends) && b.wall_h > edge);
   groups[2].push(...open);
+  groups.forEach((g, i) => { for (const b of g) b.third = i + 1; });
   BANDTHIRDS.set(`${T} ${lo}-${lo + 5}`, { groups, edge, fastMed: med(groups[0].map((b) => b.wall_h)) });
   styleRows("band wall hours", T, `${lo}-${lo + 5}`, groups, BAND_FEATURES, open.length);
 }
 const watchRows = [...WATCH.values()];
-for (const [outcome, key] of [["points a day", (r) => r.points_gained / r.days], ["top three's combat XP a day", (r) => r.cb3_xp_day], ["skill XP a day", (r) => r.skill_xp_day]]) {
+for (const [outcome, key, col] of [["points a day", (r) => r.points_gained / r.days, "third_points"], ["top three's combat XP a day", (r) => r.cb3_xp_day, "third_cb3"], ["skill XP a day", (r) => r.skill_xp_day, "third_skill"]]) {
   const s = watchRows.filter((r) => r.days > 0).sort((x, y) => key(y) - key(x) || (x.account < y.account ? -1 : 1)), groups = [[], [], []];
-  s.forEach((r, i) => groups[third(i, s.length)].push(r));
+  s.forEach((r, i) => { groups[third(i, s.length)].push(r); r[col] = third(i, s.length) + 1; }); // the page's tint (task 085b)
   styleRows(outcome, null, null, groups, ACC_FEATURES, 0);
 }
 
@@ -414,8 +417,8 @@ for (const b of BANDROWS.filter((b) => b.me)) {
   }
 }
 for (const [name] of CK) {
-  const rows = CHECKS.filter((r) => r.checkpoint === name), ours = rows.find((r) => r.me);
-  if (!ours) continue;
+  const rows = CHECKS.filter((r) => r.checkpoint === name), ours = rows.find((r) => r.me) ?? {}; // the board's median and best quarter even where ours has not reached it
+  if (!rows.length) continue;
   for (const [field, good] of [["day", -1], ["points", 1], ...[1, 2, 3, 4, 5].map((i) => [`cb${i}`, 1]), ...AB.slice(1).map((a) => [a, 1]), ["fighters_gap", -1]]) {
     const vs = rows.map((r) => r[field]).filter((x) => x != null);
     OURS.push({ part: "checkpoint", checkpoint: name, feature: field, ours: ours[field] ?? null, board_median: r1(med(vs)), best_quarter: r1(quant(vs, good > 0 ? 0.75 : 0.25)), accounts: vs.length });
