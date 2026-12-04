@@ -44,8 +44,8 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   again) · Alex, the chat · 11-23, 11-25 · d62, d64, d66, d78
 - Alchemy to 40: a lane while the stage names it, held by the highest alchemy (Third), brewed in bulk from the bank to
   the stage's number and not past it [`gathering.alchemy`] · Alex · 11-28 · 11-28 list, task 043
-- The workers' combat is not levelled for fights; it comes after the fighters' cap (stage 5) · Alex · 11-24, 11-28 ·
-  d71, plan § 3
+- The workers' combat is not levelled for fights: three are enough for the raid and the bosses. The third reaches
+  40 for the kit's weapon by its own hunts · Alex · 11-24, 11-28, 12-04 · d71, plan § 3
 - The workers' first job is the key skills — the stage's crafts and gathering numbers — not the fighters' pace ("we
   lose time and the fleet does not develop"): no worker hunts or gathers for the fighters' food, the fighters rest
   for what the kitchen lacks · Alex · 11-30 · tasks 060, 061
@@ -68,7 +68,8 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   Alex · 11-25, 11-27 · d74, d88, tasks 033b, 035
 - At the cap both rules end — a 50 loses no XP by any fight: a capped fighter is the fleet's hunter (the kit's and
   the trainings' kills and their tasks coins, the listed objectives' kills), an event's member for their drops, and
-  works its monsters task as the standing work, as the board's 50s do for their crafter. Of gathering it takes only
+  works its monsters task as the standing work, as the board's 50s do for their crafter; the raid kit's kills too
+  (task 084). Of gathering it takes only
   the gate's leaves, before its task (077's road: the gold of gearcrafting cost Fourth 83 h and the craft three
   days); never a lane's · the chat, Alex told · 12-02 · tasks 074, 077, 078
 - A fighter works tasks coins only on a task whose monster gives it XP · the chat · 11-27 · d88
@@ -118,10 +119,10 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   the pinned ones, then wisdom, then prospecting · the chat · 11-28 · task 044
 - A healing rune is bought and worn where it pays for a character's fights; the fleet's runes within 50,000 gold ·
   Alex · 11-23 · d56, d61
-- Mithril rings are not bought: where the mass of the board does not wear a thing, the fleet does not buy it · Alex ·
-  11-30 · 11-30 list, task 051
-- One pair of Mithril Rings may be bought (about 40,000 gold) once the Cultist Cloak is held: with the cloak a ring
-  opens the lab at 95.8%, and the lab's Dark Essence makes the others [`buy`] · Alex · 12-02 · tasks 078, 079
+- Where the mass of the board does not wear a thing, the fleet does not buy it. One pair of Mithril Rings may be
+  bought (about 40,000) once the Cultist Cloak is held: with it a ring opens the lab at 95.8% and the Dark Essence
+  makes the others. Not sooner for the raid: of 56 rings read on its tile 4 are mithril [`buy`] · Alex · 11-30,
+  12-02, 12-04 · tasks 051, 078, 079
 - Stage 5's pieces are the board's level-40 kit — a mithril sword or bloodblade, the mithril and cultist armour, two
   mithril rings, the cap's amulet — and stage 4's list (the tidy's margin is 40 at the cap). The rings are made at
   jewelrycrafting 40; a piece the fleet's crafter makes within the stage's number is made, not bought [`pieces`] ·
@@ -147,8 +148,10 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - The salmon is bought with a stock: 50 kept while the raid is listed and nobody of ours fishes 40, taken at the
   first read of the exchange that shows a sell order, beside the runes' reservation (the floor stays) · Alex, the
   chat · 12-02 · tasks 076, 077
-- The raid's kit stays the stage's `potions` (Greater Health) until 082's table of kits is read; the Enhanced
-  Health and the Air Res (96% and 99.5% against 84% and 97%) are judged on it · the chat · 12-04 · tasks 073, 082
+- The raid's kit is the stage's `potions` (Enhanced Health: about 795 fleet-hours a window); the tank's air res — the
+  potion and pieces off the list, as the board's tanks wear — is task 083's. A potion keeps 072's price (its chain in
+  the field, 2 to 4 times the bank's bill today). An entry is what the bags carry, about 9 fights; the Enchanted
+  Potions' stock stays at two windows of 6 until the windows of 12-05 and 12-06 are read · the chat · 12-04 · task 082
 - The kitchen is on: the cook cooks the raw the bank holds and the fishing lane brings; no gather or kill step for
   food alone [`KITCHEN`] · Alex, the chat · 11-25, 11-27, 11-30 · d74, d77, d81, d82, task 061
 - The kitchen cooks ahead only the filling foods (beef, shrimp, cheese, wolf meat, trout), not chicken or gudgeon; a
@@ -166,8 +169,9 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 ## Gold, the market and the bank
 - The planner spends gold, tasks coins and event currency by itself where that earns points sooner than work: a
   budget Alex may tighten, not approvals · the chat · 11-18 · d10
-- The bank keeps 20,000 gold that no purchase, fare or expansion touches, and 5 tasks coins · the chat · 11-18, 11-28
-  · d10, task 046
+- The bank keeps 5,000 gold and 5 tasks coins. What waits for gold (a rune, a stage's `buy`, a due expansion) is
+  reserved by name; the purse is served by hours saved a gold. No ban on coin materials: a coin is priced at its
+  earner (12-04: 25,000 went on 5 Jasper Crystals before the cap) · Alex · 12-04 · task 084
 - Nothing is bought for potions, food or their ingredients · Alex · 11-23 · d56, d83
 - The exceptions are the raid's, on the exchange: the Enchanted Potion's salmon (about 2 gold each; the potion is
   the way in) and the raid's kit, its potions and their ingredients · Alex · 12-02, 12-04 · tasks 072, 082
@@ -229,7 +233,9 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   off on purpose: making_a_nether_portal (290 fighter-hours in the road), palm_paradise, tasks_coins_fan as an
   objective (it is the fleet's filler; the capped fighters' tasks move its count), the counters (they move by
   themselves), life_lover and elementary_book until a boss is farmed for a drop at the cap, loktar_ogar, the
-  level-45, island and `use` ones [`achievements`] · the chat · 12-02 · task 074
+  level-45, island and `use` ones; since 12-04 the level-50 resources' (Alex: they wait for the kit and the lab — 2
+  of the board's 49 accounts hold a master_); the four master_ stay as far gates until 084 E [`achievements`] ·
+  the chat, Alex · 12-02, 12-04 · task 074
 - At a spawn a stage training's drop is the event's demand whenever a recipe of its lane takes it, and a training a
   listed piece waits on asks its whole road to the gate (391 Demon Horns for weaponcrafting 32 → 40): the members
   stay the hour. At the cap the members are the fighters; a worker only where none of them is free to come · the
@@ -278,7 +284,8 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   the cheaper wins · Alex, the chat · 11-27 · d86
 - The raid is attended (it was to come last, 11-28): the Enchanted Fairy, Tue, Thu, Sat and Sun at 21:00 UTC, every
   window, by the party — for the queen's 3 points, the coins (the Cultist Cloak: Rosenblood's door, the cultist
-  alchemist, level-40 armour) and the third's combat [`party.raids`] · Alex · 12-01, 12-02 · tasks 069, 071
+  alchemist, level-40 armour) and the third's combat; every fight is played, read again after 12-10
+  [`party.raids`] · Alex · 12-01, 12-02, 12-04 · tasks 069, 071
 - Not by the toll (5,000 gold a member an entry and again after a lost fight: about 30,000 a window): the raid
   waits for the Enchanted Potion as the way in; Third pays the toll once for the mushrooms. The toll's purse is 0
   unless Alex opens it [`raidGold`]; the raid is listed since 12-02 13:55 · Alex, the chat · 12-02 · task 072
