@@ -9,7 +9,8 @@
 //   4. A: the fishing holder at 40, or no raid listed — no stock, nothing bought;
 //   5. B: an ask over 1.25 × the median, 2 trades, or the bank's gold at the floor — the wanted line says which;
 //   6. A: the stock is no step's purchase (Third's decision buys no salmon) and no merchant's sale; the brew from the bank.
-//   7. (077, D) the second aura rune wanted: 25,000 banked buys the 50 beside the rune's reservation; 20,000 (the floor) does not.
+//   7. (077, D) the second aura rune wanted: 25,000 banked buys the 50 beside the rune's reservation; 5,000 (the floor, task 084)
+//      does not.
 // On 21c2871 (075) every case fails. node --import tsx scripts/check-salmon-stock.mts
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
@@ -66,10 +67,10 @@ const cases: [string, boolean, string][] = [];
   cases.push(["4. A: the fishing holder at 40, or no raid listed — nothing", "stockBuy" in M && a === undefined && b === undefined, `fishing 40: ${said(a)} · not listed: ${said(b)}`]);
 }
 {
-  const a = buy(worldOf({ orders: [order(100, 3)] })), b = buy(worldOf({ ref: trades(2, 2) })), c = buy(worldOf({ gold: 20_000 }));
+  const a = buy(worldOf({ orders: [order(100, 3)] })), b = buy(worldOf({ ref: trades(2, 2) })), c = buy(worldOf({ gold: 5_000 })); // task 084: the floor 5,000
   cases.push(["5. B: an ask over 1.25 × the median, 2 trades, the bank's gold at the floor — the wanted line says which", !a?.offer && /^Salmon ×50 wanted: ask 3 above 1\.25 × 2 \(the median of 5 trades/.test(a?.line ?? "") && !b?.offer && /^Salmon ×50 wanted: the ask 2 — 2 trades in 7 days, no price to hold the ask against/.test(b?.line ?? "")
-    && !c?.offer && /^Salmon ×50 wanted: the ask 2 — the bank's gold after it would not cover the floor/.test(c?.line ?? ""),
-    `ask 3: ${said(a)} · 2 trades: ${said(b)} · 20,000 gold: ${said(c)}`]);
+    && !c?.offer && /^Salmon ×50 wanted: the ask 2 — the bank's gold after it would go under the floor/.test(c?.line ?? ""),
+    `ask 3: ${said(a)} · 2 trades: ${said(b)} · 5,000 gold: ${said(c)}`]);
 }
 {
   const w = worldOf(), r = rank("Third", w), kept = B.soldKept(w, "salmon"), free = B.soldKept(worldOf({ raid: false }), "salmon");
@@ -82,9 +83,9 @@ const cases: [string, boolean, string][] = [];
   // task 077 (D): the second aura rune wanted (one held, the stage lists two) keeps its 25,000 aside from every purchase but the
   // stock's — 25,000 banked buys the 50 at 2; at the floor's gold the stock is still refused
   const runes = (gold: number): World => { const w = worldOf({ gold, bank: { healing_aura_rune: 1 } }); return { ...w, stages: w.stages!.map((s) => (s.party ? { ...s, party: { ...s.party, runes: { healing_aura_rune: 2 } } } : s)) }; };
-  const a = buy(runes(25_000)), b = buy(runes(20_000));
+  const a = buy(runes(25_000)), b = buy(runes(5_000));
   cases.push(["7. D: 25,000 banked, the second rune wanted — 50 bought beside its reservation; under the floor — refused", a?.offer?.rule === 0 && a.offer.units === 50 && !b?.offer && /the floor/.test(b?.line ?? ""),
-    `25,000: ${said(a)} · 20,000: ${said(b)}`]);
+    `25,000: ${said(a)} · 5,000: ${said(b)}`]);
 }
 
 let failed = 0;

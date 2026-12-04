@@ -21,6 +21,7 @@
 //      no gold, the way a `use`; no potion and the purse at 0 (config.raidGold's default) — the raid waits and says so; the purse
 //      at 15,000 — the fare as task 071 built it.
 // On 9aafc4b (071) every case fails. node --import tsx scripts/check-raid-way.mts
+import { GOLD_FLOOR } from "../src/plan/events";
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
 import { loadCatalog, monster } from "../src/catalog";
@@ -123,7 +124,7 @@ const FED = { ...FED0, ...Object.fromEntries([...partyPotions(worldOf())].map((c
 // ── 6. the fare ahead of a wanted rune ──
 {
   const rune = (w: World): string => { const r = P.partyRune(w); return r ? `${r.name} ${r.code}` : "none"; };
-  const gold = 20_000 + 27_000; // the floor and one rune with 2,000 to spare: not the rune and the fare
+  const gold = GOLD_FLOOR + 27_000; // the floor and one rune with 2,000 to spare: not the rune and the fare (task 084: the floor's number moved)
   // task 082: at an 85% floor (at 75% the trio passes with no rune)
   const open = worldOf({ raid: true, gold, bank: { cooked_bass: 3000 }, floor: 0.85 }), full = worldOf({ raid: true, gold, bank: { cooked_bass: 3000, [EP]: 13 }, floor: 0.85 });
   const want = P.partyWants(open);

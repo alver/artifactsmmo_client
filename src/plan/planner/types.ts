@@ -212,8 +212,9 @@ export interface World {  // everything decide() reads — a snapshot, so it run
   /** Task 049: what a purchase from an event's merchant is judged on (supply.ts billOf) — the fleet's gold an hour as the meter
    *  reads it (state/income.ts), each event's mean gap between visits in the journal (seconds; two visits at least) and the
    *  gold the market and these purchases took today; task 050 (C.2): each event's last visit (its spawn's created_at, ms). The
-   *  runtime's World only: the forward model has none (road.ts), so it buys nothing and hunts as before. */
-  merchants?: { income: number; gaps: Record<string, number>; spent: number; last?: Record<string, number> };
+   *  runtime's World only: the forward model has none (road.ts), so it buys nothing and hunts as before. Task 084 (B): `coins`, the
+   *  tasks coins each character's steps banked over the last 24 h (a capped fighter's take a day, market.ts capCoins). */
+  merchants?: { income: number; gaps: Record<string, number>; spent: number; last?: Record<string, number>; coins?: Record<string, number> };
   /** Task 049 (B.2): stage.json's `noCookAhead` — cooked foods the cook ahead does not make (consumables.ts stockCook). */
   noCookAhead?: string[];
   /** Task 065 (B): the copies of the stage's pieces a fighter's road asks that are that fighter's (gear.ts handOver, on the World
@@ -230,6 +231,9 @@ export interface World {  // everything decide() reads — a snapshot, so it run
    *  previous one), by potion — its count and the monsters whose spawn it is for; a fight alone at another monster leaves the
    *  potion out of its pool while the fleet holds no more (reach.ts soloQty). */
   stocks?: Record<string, { want: number; monsters: string[] }>;
+  /** Task 084 (D): the characters an interrupt holds now — a spawn's trip or a party (state/planner.ts worldOf, from the queues),
+   *  so a capped fighter there is not the hunter (decide.ts). The runtime's World only: the forward model has none (road.ts). */
+  away?: Record<string, string>;
 }
 /** Task 075 (B): an admitted raid plan kept in the planner's storage — each member's slots (its rune and potions with them), its
  *  p, its damage a won fight, when it was admitted (ms). */

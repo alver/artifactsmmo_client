@@ -17,6 +17,7 @@
 //      fixture's cheapest plan, the lich on two runes and one boost a win: the party's, each member's rate with it over its pick
 //      (no plan of no potion passes on the fixture: without splash and boost none is admitted, even at a 60% floor).
 // On 5cc8f79 (072) every case fails. node --import tsx scripts/check-raid-kit.mts
+import { GOLD_FLOOR } from "../src/plan/events";
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
 import { loadCatalog } from "../src/catalog";
@@ -93,8 +94,8 @@ const LAY = Object.fromEntries(P.kitPotions(worldOf({ raid: true, bank: { ...FED
 // ── 4. the party's runes listed ──
 {
   const wants = (w: World): P.Wanted | undefined => P.partyWants(w);
-  const one = worldOf({ raid: true, runes: { [AURA]: 2 }, bank: { ...FED, [AURA]: 1 }, gold: 20_000 + 40_000 });
-  const poor = worldOf({ raid: true, runes: { [AURA]: 2 }, bank: { ...FED, [AURA]: 1, [EP]: 0 }, gold: 20_000 + 27_000 }); // the rune, not the rune and the way in's fare
+  const one = worldOf({ raid: true, runes: { [AURA]: 2 }, bank: { ...FED, [AURA]: 1 }, gold: GOLD_FLOOR + 40_000 }); // task 084: the floor's number moved
+  const poor = worldOf({ raid: true, runes: { [AURA]: 2 }, bank: { ...FED, [AURA]: 1, [EP]: 0 }, gold: GOLD_FLOOR + 27_000 }); // the rune, not the rune and the way in's fare
   const two = worldOf({ raid: true, runes: { [AURA]: 2 }, bank: { ...FED, [AURA]: 2 } });
   const none = worldOf({ raid: true, bank: { ...FED, [AURA]: 0 }, gold: 200_000, floor: 0.85 }); // task 082: at 75% the trio passes with no rune
   const w1 = wants(one), b1 = P.partyRune(one), kit = fn<typeof P.raidKit>("raidKit", P)?.(one, "enchanted_fairy")?.plan;

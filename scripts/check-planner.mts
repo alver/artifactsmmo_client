@@ -30,7 +30,7 @@ import { actionSec, bagActions, fareSec, killWalk, levelHoursEstimate, levelOf, 
 import { bundleOf, bundleScore } from "../src/plan/planner/bundle";
 import { chainSec, consFree, consParents, consumableNeeds, fedNeed, fightTake, gearWorld, hungry, poolFood, poolFoods, reservable } from "../src/plan/planner/consumables";
 import { EXPAND_BELOW, TIDY_BELOW, backText, bankStuck, expansionOk, freeSlots, isGear, newCodes, tidyLeft, tidyStep, tidyVerdicts, usedSlots } from "../src/plan/planner/bank";
-import { SELL_FLOORS, merchantOrder } from "../src/plan/events";
+import { GOLD_FLOOR, SELL_FLOORS, merchantOrder } from "../src/plan/events";
 import { calendar, contentOf, eventDemand, eventMembers, eventOf, eventPlans, gapSec, possibleMembers, spawnOf, usableSec } from "../src/plan/planner/events";
 import type { Played } from "../src/plan/planner/forward";
 import { decide, met, rank } from "../src/plan/planner/decide";
@@ -1451,16 +1451,16 @@ const BANK_NOW = bankWorld();
   const vi = tidyVerdicts(at32).find((v) => v.code === "skeleton_armor");
   cases.push(["…a code a recipe uses — kept (skeleton armor, the fleet at combat 32)", !!vi && !vi.outdated && vi.why.startsWith("an ingredient")]);
   console.log(`  ingredient (the fleet at combat 32): skeleton_armor — ${vi?.why}`);
-  // settled point 5: nothing to tidy, 8 free, the next price 28,000 — an expansion is asked for; 70,000 or 40,000 gold: none
+  // settled point 5: nothing to tidy, 8 free, the next price 28,000 — an expansion is asked for; 70,000, or 28,000 over the floor less 1: none
   const outdated = new Set(tidyVerdicts(BANK_NOW).filter((v) => v.outdated).map((v) => v.code));
   const cleanBank = BANK_NOW.bank.filter((b) => !outdated.has(b.code));
   const clean = bankWorld({ bank: cleanBank, bankSlots: cleanBank.length + 8 });
   const cap60 = (w: World): World => ({ ...w, config: { ...w.config, expansionCap: 60_000 } }); // task 065 (E): the cap these cases were written against
-  const e1 = expansionOk(clean), e2 = expansionOk(cap60({ ...clean, nextExpansion: 70_000 })), e3 = expansionOk({ ...clean, bankGold: 40_000 });
+  const e1 = expansionOk(clean), e2 = expansionOk(cap60({ ...clean, nextExpansion: 70_000 })), e3 = expansionOk({ ...clean, bankGold: GOLD_FLOOR + 28_000 - 1 }); // task 084: the floor's number moved
   cases.push(["…nothing to tidy, 8 free, the next price 28,000 — an expansion is asked for", freeSlots(clean)! < EXPAND_BELOW && !tidyVerdicts(clean).some((v) => v.outdated) && e1.ok && e1.price === 28_000]);
   cases.push(["…the price 70,000 — none, with the why", !e2.ok && /above the cap of 60,000/.test(e2.why ?? "")]);
-  cases.push(["…gold at 40,000 — none (the floor)", !e3.ok && /under the floor/.test(e3.why ?? "")]);
-  console.log(`  nothing to tidy, 8 free: ${e1.ok ? `bought at ${e1.price}` : e1.why}; at 70,000: ${e2.why}; at 40,000 gold: ${e3.why}`);
+  cases.push(["…gold a coin short of the price over the floor — none (the floor)", !e3.ok && /under the floor/.test(e3.why ?? "")]);
+  console.log(`  nothing to tidy, 8 free: ${e1.ok ? `bought at ${e1.price}` : e1.why}; at 70,000: ${e2.why}; at ${GOLD_FLOOR + 28_000 - 1} gold: ${e3.why}`);
   // no slot free and nothing possible: a step that would bank a new code is no candidate
   const stuck = cap60(bankWorld({ bank: cleanBank, bankSlots: cleanBank.length, nextExpansion: 70_000 }));
   const open = bankWorld({ bank: cleanBank, bankSlots: undefined });
@@ -1476,7 +1476,7 @@ const BANK_NOW = bankWorld();
   cases.push(["task 015, settled point 6: the Timber Merchant sells no sap from today's bank (575)", !timber?.items.some((i) => i.kind === "sell")]);
   const fish = merchantOrder("fish_merchant", BX.bankItems, BX.gold, BANK_NOW.characters);
   cases.push(["…nor the Fish Merchant a shell (52)", !fish?.items.some((i) => i.kind === "sell" && i.code === "shell")]);
-  cases.push(["…and a sell floor is no planning floor: all 575 sap and 52 shells may be planned with", available("sap", BANK_NOW, "Third") === 575 && available("shell", BANK_NOW, "Third") === 52 && floor("gold") === 20_000]);
+  cases.push(["…and a sell floor is no planning floor: all 575 sap and 52 shells may be planned with", available("sap", BANK_NOW, "Third") === 575 && available("shell", BANK_NOW, "Third") === 52 && floor("gold") === GOLD_FLOOR]);
   console.log(`  the sell rule (settled point 6): Timber Merchant — ${timber?.text ?? "nothing to trade"} (before: sell ${575 - SELL_FLOORS.sap} Sap); Fish Merchant — ${fish?.text ?? "nothing to trade"} (before: sell ${Math.max(0, 52 - SELL_FLOORS.shell)} Shell)`);
   console.log(`  SELL_FLOORS by the rule: ${Object.keys(SELL_FLOORS).map((c) => `${c} ${itemUses(c).recipes.length ? `left (${itemUses(c).recipes.map((r) => r.code).join(", ")})` : "stays (no recipe uses it)"}`).join(" · ")}`);
 }
@@ -1572,8 +1572,8 @@ const BANK_NOW = bankWorld();
   // a fare inside and outside the budget (the isle: 1,000 each way, 2,000 a round trip, over GOLD_FLOOR)
   const palm = made("made_up_palm", 5, "gathering", "palm_wood", 50);
   const cutter = { level: 30, woodcutting_level: 50 };
-  const inW = { ...consWorld({}, [palm], ["First"], { First: cutter }), bankGold: 22_000 };
-  const outW = { ...inW, bankGold: 21_500 };
+  const inW = { ...consWorld({}, [palm], ["First"], { First: cutter }), bankGold: GOLD_FLOOR + 2_000 }; // task 084: the floor's number moved
+  const outW = { ...inW, bankGold: GOLD_FLOOR + 1_500 };
   const pin = decide("First", inW), pout = decide("First", outW);
   cases.push(["task 017: a fare inside the budget — the isle's step withdraws the round trip's 2,000 gold", pin.target === "ach:made_up_palm:0" && pin.withdraw?.gold === 2000 && pin.toll?.gold === 2000]);
   const wOut = waitingOf(outW).find((x) => x.achievement === "made_up_palm")?.waits;
@@ -1611,11 +1611,11 @@ const BANK_NOW = bankWorld();
   // task 023, section 1: the stranding — a tolled step's character ends at the bank its round trip starts from (forward.ts
   // advance, reach.ts homeBankOf), never behind the boat (report 021: four characters on Sandwhisper Isle from 12-24, 260 gold
   // over the floor against a 1,000-gold fare back)
-  const oneWay = { ...inW, bankGold: 23_000 }; // the round trip's 2,000 paid, 1,000 over GOLD_FLOOR: one way only
+  const oneWay = { ...inW, bankGold: GOLD_FLOOR + 3_000 }; // the round trip's 2,000 paid, 1,000 over GOLD_FLOOR: one way only
   const ps = decide("First", oneWay);
   const after = advance(wear({ ...oneWay, current: { First: ps } }, ps), ps);
   const home = placeOf(after.characters.find((c) => c.name === "First")!);
-  cases.push(["task 023: gold for one way only — the isle's step ends at the bank its trip starts from, a free route to the city", ps.target === "ach:made_up_palm:0" && !!ps.toll?.via.length && after.bankGold <= 21_000 && travel(home, CITY) != null]);
+  cases.push(["task 023: gold for one way only — the isle's step ends at the bank its trip starts from, a free route to the city", ps.target === "ach:made_up_palm:0" && !!ps.toll?.via.length && after.bankGold <= GOLD_FLOOR + 1_000 && travel(home, CITY) != null]);
   console.log(`  the stranding: ${ps.key} (toll ${ps.toll?.gold} gold) ends at (${home.x}, ${home.y}, ${home.layer}) with ${after.bankGold} gold in the bank; a free route to the city: ${travel(home, CITY) != null}`);
   // settled point 13: tidy-left-in-flight — during a character's last tidy step, once its copies left the bank, the others'
   // tidy steps are held back by it (bank.ts tidyStep, its second line): "something is left" must still hold
@@ -2040,7 +2040,7 @@ function bankTable(w: World, label: string): void {
   // settled point 5: the ladder
   const ladder: string[] = [];
   let price = w.nextExpansion!, slots = w.bankSlots!, spent = 0;
-  while (price <= w.config.expansionCap && w.bankGold - spent - price >= 20_000) { spent += price; slots += 20; ladder.push(`${price.toLocaleString("en-US")} → ${slots} slots`); price *= 2; }
+  while (price <= w.config.expansionCap && w.bankGold - spent - price >= GOLD_FLOOR) { spent += price; slots += 20; ladder.push(`${price.toLocaleString("en-US")} → ${slots} slots`); price *= 2; }
   console.log(`  the price ladder: the docs give no rule; logs/dev.log shows 7,000 and 14,000 gold withdrawn right before the two expansions of 11-13 (12:45:41, 12:45:57 UTC) and the next is ${w.nextExpansion?.toLocaleString("en-US")}: each price doubles (3,500 · 7,000 · 14,000 · 28,000 · 56,000 · 112,000 · …). Under the cap of ${w.config.expansionCap.toLocaleString("en-US")}: ${ladder.join(", ")} (${spent.toLocaleString("en-US")} gold); the next, ${price.toLocaleString("en-US")}, is above it`);
 }
 

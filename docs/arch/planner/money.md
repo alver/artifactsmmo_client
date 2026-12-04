@@ -27,7 +27,7 @@
 - Its purchase (`market.ts stockBuy`): the nearest worker by its walk to the exchange that is on and in no party, the
   salmon judged as a material with no chain of ours (`MarketNeed.bought`: rule 2 has nothing to compare with, the
   reference from 3 trades at least), rules 3 and 4 as any but beside the party's wanted runes (their gold is not kept
-  from the stock's purse: the floor, the fares and a due expansion are); a smaller order taken whole, the rest still
+  from the stock's purse: the floor, the fares and the other reserves are); a smaller order taken whole, the rest still
   wanted. In play
   `state/planner.ts salmonCheck` on the five-minute tick, with the last ten-minute read: the `merchant` interrupt of that
   worker [deposit-all, the `ge-buy`, deposit-all], one at a time (a `spend` `market` record as any purchase); the salmon's
@@ -38,12 +38,13 @@
   brews, short of its window (`party.ts kitPotions`), and each leaf of its chain the fleet lacks for that shortfall
   (`supply.ts billOf`, the bank's first; today Greater Health, egg, glowstem, algae) is judged as any need's leaf
   (`MarketNeed.kit`: rule 1 lifted) under rules 2 to 4 — the potion against its whole chain's hours, the purse beside the
-  party's runes kept. The one that saves the most hours is bought on the salmon's tick and pattern, after it (one purchase
+  party's runes kept. The one of the most hours saved a gold is bought on the salmon's tick and pattern, after it (one purchase
   at a time for both, the nearest free worker, a smaller order taken whole, the rest still wanted; its codes' references
   read ahead). What it banks closes the same shortfall; the hunt, the gather and the brew never wait for it, and a step in
   flight is not dropped. Else the wanted lines, a why each (codes with one why on one line: "Greater Health Potion ×419,
   Egg ×203 wanted: no sell order stands · Egg ×203 wanted: ask 20 above 1.25 × 15 (…)"), after the salmon's in
-  `marketState.stock`. No other potion's ingredient and no food moves: rule 1 holds for them.
+  `marketState.stock`. No other potion's ingredient and no food moves: rule 1 holds for them. A raid piece's leaves
+  (`offer:kit:<raid>:<piece>`, the Snakeskin Armor's Jasper Crystal) are no potion's: a decision judges them as any need's.
 - Rule 2, it pays where gold is faster (Alex, 11-29): the purchase's gold at the fleet's measured income
   (`World.merchants.income`, below; none, or 0: `config.goldPerHour`) plus the trip (bank → the exchange → bank,
   `cost.ts stepSec`) is at most `MARKET_PAYS` 1 × the hours the plan's own chain takes for the same units.
@@ -55,6 +56,13 @@
 - A kill of the own chain is priced only where someone of ours hunts it: a worker or a character with no role that is
   on and admitted, a fighter at the level cap admitted, or a fighter admitted that gets combat XP from it — for a
   training's need alone only with `TRAIN_HUNT`; else ∞, "no source of ours".
+- The tasks coins of the own chain at the cap (`market.ts capCoins`): while a fighter at the level cap is on, the coins
+  the chain lacks (the bank's above `COIN_FLOOR` taken first) cost nothing where the capped fighters' measured take a day
+  (`World.merchants.coins`, below) brings them within the hours the parent's other leaves take (`MarketNeed.chain`, the
+  parent's chain, less this code's own); else, or with no capped fighter on, they are priced as any coin. The why says
+  which: "15,000 gold is 9.7 h with the trip against 0.0 h to make (the 24 coins short are First's task (30 a day),
+  within the 117 h its other leaves take) — more than to make"; "… (the 24 coins short: First's task (30 a day), not
+  within the 0.0 h its other leaves take)". No ban: a bill waiting on the coin material alone buys it as any.
 - Rule 3, a fair price: the ask is at most `MARKET_FAIR` 1.25 × the code's reference; no reference, or none read yet:
   not bought.
 - The reference (`state/market.ts refOf`, `MARKET_WINDOWS`): the median unit price of the code's trades of 7 days
@@ -67,24 +75,37 @@
   7 days, no price to hold the ask against" (task 032c). With a chain of ours any reference serves.
 - Rule 4, the purse (`config.market`; `MARKET_DAY_GOLD` 50,000 a UTC day, `MARKET_PIECE_GOLD` 20,000 a purchase; two
   rows on the Roadmap's Priorities card): a purchase at most the piece's gold; the day's purchases, the others' in
-  flight counted, at most the day's gold; the bank's gold after it covers the floor, the fares, a due expansion and the
-  party's wanted runes (`party.ts partyGold`, the stage's listed runes short of their count among them: "…, the next
-  expansion and the party's runes (50,000)").
-- The bank's gold for rule 4 is `stock.ts available` of gold — the bank's gold less the others' reservations (their
-  fares among them) less `src/plan/events.ts GOLD_FLOOR` 20,000 — less the next expansion when it is due under
-  `config.expansionCap`, less the party's wanted runes.
+  flight counted, at most the day's gold; the bank's gold after it covers the floor and the reserves.
+- The floor (Alex, 12-04): `src/plan/events.ts GOLD_FLOOR` 5,000 gold and `COIN_FLOOR` 5 tasks coins. The bank's gold
+  for rule 4 is `stock.ts available` of gold — the bank's gold less the others' reservations (their fares among them)
+  less the floor — less the reserves.
+- The reserves (`party.ts reservesOf`): what waits for gold, by name — the next expansion when it is due under
+  `config.expansionCap`; the party's wanted runes (the stage's listed runes short of their count among them); a stage's
+  `buy` whose `when` is banked or worn, its copies short at its `max` each ("Mithril Ring ×2, 40,000: the stage's
+  purchase, a Cultist Cloak held"), not kept from its own purchase. Nothing else is kept behind the floor. Every gold
+  purchase keeps them: the exchange's, the healing rune's, the merchants' order (`reservedGold`); the salmon's stock all
+  but the runes.
+- A purchase the purse refuses names what refused it: "the bank's gold after it would not cover the reserve: Mithril
+  Ring ×2 (40,000: the stage's purchase, a Cultist Cloak held)", or under the floor, "… would go under the floor (5,000)
+  with the fares".
+- Served by worth (Alex, 12-04): the lines rules 1–3 admit at a decision are served by their hours saved a gold (`worth`:
+  own hours less the gold's, over the gold; no chain of ours first), the best first, whatever order they came in; each
+  takes the gold of the ones before it, so a line is not bought while a better one on sale would then fail the purse.
+  One that no longer fits is wanted and names them: "Jasper Crystal ×3 at 5,000 wanted (7.7 h it would save, 0.51 h a
+  1,000 gold): … ; the purse serves first Lizard Skin ×25 at 175 (6.29 h a 1,000 gold)".
 - A batch larger than rule 4 allows is cut to the units that fit and judged on rule 2 again; a purchase is at most 100
   units (the exchange's most a buy).
 - Wanted: a need that passes rules 1–3 and fails only rule 4 is never bought; it is a `market` record `wanted` once a
   code a UTC day and a row of the wanted list.
 - The day's gold (`state/market.ts spentToday`): today's `spend` records of the market and of a resource bought from a
   merchant for gold, so one budget holds both.
-- The synced `marketState` and the status's `market` show the day's gold of the budget, the purchases and the wanted
-  list; the Roadmap shows them as one line in the season strip.
+- The synced `marketState` and the status's `market` show the day's gold of the budget, the purchases, the wanted list
+  and the reserves (each: the name, the gold, why; from the last decision's World, a raw line when they change); the
+  Roadmap shows them as one line in the season strip ("· reserved: Mithril Ring ×2 40,000 (…)").
 
 ## The buy step
 - `buy:<code>`: `Work` `buy` with `order` and `ref`, `Step.as` `"supply"`, scored by its parent; the best offer the four
-  rules pass, by fit, then points per hour, then key.
+  rules pass, by hours saved a gold (rule 4's order), then fit, points per hour, key.
 - It is a worker's rule `market`, and a fighter's only while no worker is on (`docs/arch/planner/order.md`).
 - A leaf whose every parent is a piece bought itself is not bought: the piece is.
 - The others' steps count its units in flight (`decide.ts rank`'s `buying`), and `bestOrder` takes off an order the
@@ -141,7 +162,7 @@
 - It is bought by the buy step with rule 2 void ("— no source of ours"); refused, its wearer's why says the market's
   answer.
 - No market: no bought candidate; a piece bought already reaches the forward model as the bank's stock.
-- Checks: `check-market`, `check-boss`, `check-bought`, `check-cap`; scenarios `market-buy`, `market-counter`, `market-bought-piece`
+- Checks: `check-market`, `check-boss`, `check-bought`, `check-cap`, `check-purse`; scenarios `market-buy`, `market-counter`, `market-bought-piece`
   (`docs/arch/checks.md`).
 
 ## Bought where gold is faster
@@ -162,10 +183,11 @@
   merchant, as a piece waits for an event's drop: none of its leaves is opened, nobody hunts.
 - An event whose content drops such a material still counts it in its demand (`docs/arch/planner/events.md`).
 - The merchant's order buys the sum (`supply.ts npcBuys`; the order: `docs/arch/sync.md`), with the bank's gold less the
-  party's wanted runes (`state/eventorders.ts`).
+  reserves (`party.ts reservedGold`, `state/eventorders.ts`).
 - `World.merchants` is the runtime World's only (`state/income.ts incomeOf`): the income is the `end` and `int-end`
   records' gold in (`m.gin`) over the last 24 h ÷ 24; each event's mean gap between visits is (last − first) ÷
-  (visits − 1) of its `event` records' keys, two visits at least; and its last visit.
+  (visits − 1) of its `event` records' keys, two visits at least; and its last visit; `coins`, the tasks coins each
+  character's `end` and `int-end` records banked over the last 24 h (`m.dep.tasks_coin`).
 - `state/income.ts hydrateIncome` reads every journal day at boot (`journal.ts journalDays`); records written after it
   feed it as they come.
 - The forward model has no `World.merchants` (`road.ts`), so it hunts; the page's needs keep the live one.
@@ -275,7 +297,7 @@
 - It pays when the character's fight work — its XP pick, its running kill step — costs at least `RUNE_GAIN` 5% fewer
   expected seconds a win with it, or crosses the floor with it; with no XP pick, when the rune admits one.
 - The fleet's runes (worn, carried, banked: `runesHeld`) stay within `RUNE_GOLD` 50,000 at the vendor's catalog price
-  (`runeOffer`), and the bank's gold after it covers the floor, the fares, a due expansion and the party's wanted runes.
+  (`runeOffer`), and the bank's gold after it covers the floor, the fares and the reserves by name.
 - A party's runes (the aura rune) are bought by the party's rule, not this one (`docs/arch/planner/party.md`, "The
   party's runes"): the stage's listed count (`party.runes`), else where the party passes only with them, its gold kept
   aside until they are bought.

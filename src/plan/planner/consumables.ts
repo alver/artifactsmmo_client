@@ -27,8 +27,8 @@
 
 import { catalog, item, itemName, monster as monsterOf } from "../../catalog";
 import { partyPotions, stageOf } from "./stage";
-import { brewerOf, heldOf, partyGold } from "./party";
-import { SALMON, raidKitParents, raidWayParents, salmonStock } from "./train";
+import { brewerOf, heldOf, reservesOf } from "./party";
+import { SALMON, atCap, raidKitParents, raidWayParents, salmonStock } from "./train";
 import { atlas } from "../../catalog/atlas";
 import { canEquip, healSeconds } from "../bis";
 import { applyGear, baseStats } from "../../sim/stats";
@@ -329,7 +329,7 @@ export function stocksOf(world: World): World["stocks"] {
  *  (the bill takes the bank's and the bags' first). It opens under half of it and, a step on it in flight, stays open to the whole.
  *  Its score: the best of the demand it is for — a fitting item's points over its hours and the stock's making (G). */
 export function eventStockParents(world: World, name: string): Parent[] {
-  if (!isOn(name, world) || roleOf(name, world) !== "worker") return [];
+  if (!isOn(name, world) || !(roleOf(name, world) === "worker" || atCap(name, world))) return []; // task 084 (D): a capped fighter's kills too
   const by = new Map<string, EventStock[]>();
   for (const s of eventStocks(world)) by.set(s.code, [...(by.get(s.code) ?? []), s]);
   const out: Parent[] = [];
@@ -1075,9 +1075,10 @@ function judgeRune(world: World, name: string): RuneVerdict {
   if (!ch || !offer || !isOn(name, world) || ch.level < 20) return { pays: false, why: "—" };
   if (hasRune(ch)) return { pays: false, why: "holds one" };
   if ((runesHeld(world) + 1) * offer.price > RUNE_GOLD) return { pays: false, why: `the fleet holds ${runesHeld(world)}: another would pass ${RUNE_GOLD.toLocaleString("en-US")} gold` };
-  const due = (world.nextExpansion ?? Infinity) <= (world.config.expansionCap ?? 60_000) ? world.nextExpansion! : 0;
-  if (available("gold", world, name) - offer.price < due) return { pays: false, why: `the gold after it would not cover the floor, the fares and the next expansion` };
-  if (available("gold", world, name) - offer.price < due + partyGold(world)) return { pays: false, why: `the gold after it would not cover the floor, the fares, the next expansion and the party's runes` }; // task 070 (B)
+  // task 084 (C): the floor and the fares, then the reserves by name (an expansion due, the party's runes, a stage's buy)
+  if (available("gold", world, name) - offer.price < 0) return { pays: false, why: `the gold after it would go under the floor with the fares` };
+  const kept = reservesOf(world);
+  if (available("gold", world, name) - offer.price < kept.reduce((t, r) => t + r.gold, 0)) return { pays: false, why: `the gold after it would not cover the reserves: ${kept.map((r) => `${r.name} (${r.gold.toLocaleString("en-US")})`).join(", ")}` };
   const r1 = withRune(ch);
   const monsters = new Set<string>();
   const pick = pickMonster(ch, world, new Set());

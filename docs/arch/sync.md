@@ -93,8 +93,9 @@
 - Then the wishlist in order: one `lost_world_map` for each character that may wear it, one `backpack` for each worker
   that is on and may wear one, none for a fighter (task 044); counted against the copies the account holds (bank,
   bags, worn).
-- The budget is the bank's gold plus the sales less `GOLD_FLOOR` (20,000); the wishlist stops at the first wish it
-  cannot pay for whole.
+- The budget is the bank's gold plus the sales less `GOLD_FLOOR` (5,000) and the reserves by name (`party.ts
+  reservedGold`: a due expansion, the party's wanted runes, a stage's `buy` whose `when` is held); the wishlist stops at
+  the first wish it cannot pay for whole.
 - Under `MIN_SALE` (1,000) gold of sales and no purchase, no order — unless it sells an outdated or a marked code.
 - Nothing is hunted, gathered or made for the list; the golden egg's sale is a planner objective
   (`docs/arch/planner/needs.md`); the forward model plays no merchant's order.

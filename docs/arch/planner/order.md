@@ -76,8 +76,12 @@ XP pick, so the no-XP guard has nothing to guard. Its order:
 1. `first`, `market` (only while no worker is on), `party` (the raid, a listed boss's first kill), as above; an event
    that can still pay is the interrupt's, as for anyone. The wall, forging and a batch from the bank are not its rules.
 2. `kit` — "fighter, at the cap: the kit's kill: …": a `src:` kill leaf, and the tasks coins, of a listed piece
-   (`Candidate.staged`), of a tool (`tool`) or of the training a listed piece waits on (`gate`, rule `gate`'s leaves);
-   today's scoring. The coins rule 2 asks are its own leaf: they wait for nothing below.
+   (`Candidate.staged`), of a tool (`tool`), of the training a listed piece waits on (`gate`, rule `gate`'s leaves), of
+   the raid's kit and of a spawn's stock (`kit`: `train.ts raidKitParents` and `consumables.ts eventStockParents` are a
+   capped fighter's parents too, their kills alone its candidates — the chicken for the eggs); today's scoring, the
+   kit's unscored leaves by key. The coins rule 2 asks are its own leaf: they wait for nothing below.
+   - The kit is dated: a raid's leaf whose window is open or opens within `RAID_SOON_H` 36 h (`Candidate.kit` 2) goes
+     before every other leaf of the rule; further off it stands with them, after a scored one.
    - First the level: a listed piece whose craft level does not stand yet (its crafter under the recipe's level) is no
      parent of a capped fighter's decision — no kill, coin or gather of it is asked; only its gate (the training's
      leaves). Once the level stands its bill is asked. An event's drop of it at its spawn is the event's
@@ -167,11 +171,13 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
   fighter's pick with its road kills in its bonus — the drops come along), nor, with `TRAIN_HUNT` on, a training's kill
   a fighter that is on is admitted to; it wears, drinks and eats as any fight step.
 - The capped fighter is the hunter (task 077): a worker takes no kill leaf of a capped fighter's rules 2–4 (a listed
-  piece's, a tool's, a training's, a listed objective's) that a fighter at the cap that is on is admitted to and reaches,
-  whatever `TRAIN_HUNT` says, and no tasks coins while such a fighter is on; `train.ts supplierSec` prices such a kill at
-  that fighter's seconds. At an event's spawn it keeps the workers out only while it is free to come
-  (`docs/arch/planner/events.md`). The raid's kit's drops, the consumables' and the bags' kills stay the workers', as do the
-  cooking holder's rule and one hunter a drop, among the workers, for what no capped fighter takes.
+  piece's, a tool's, a training's, a listed objective's, the raid's kit's, a spawn's stock's) that a fighter at the cap
+  that is on, free (in no party: no party step running; on no spawn's trip: `World.away`, the runtime's queues) is
+  admitted to and reaches, whatever `TRAIN_HUNT` says, and no tasks coins while such a fighter is on; `train.ts
+  supplierSec` prices such a kill at that fighter's seconds. At an event's spawn it keeps the workers out only while it is
+  free to come (`docs/arch/planner/events.md`). The road's other consumables' and the bags' kills stay the workers', as do
+  the cooking holder's rule and one hunter a drop, among the workers, for what no capped fighter takes; so do the kit's
+  gathers (the glowstem, the algae, the nettle, the sunflower) and its brews.
 - The gate's gathers are the capped fighter's: a worker takes no gather or smelt leaf of a listed piece or of
   a gating training that the skill of a fighter at the cap that is on allows (`decide.ts capGather`); it goes back to its
   lane. At an event's spawn the capped fighters are the members (`docs/arch/planner/events.md`).

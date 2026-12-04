@@ -119,14 +119,14 @@ const NOPOTS = { greater_health_potion: 0, health_splash_potion: 0, health_boost
   const trades = (price: number): MarketRef => ({ price, n: 20, from: "trades" });
   const market = (w: World): World => ({ ...w, market: { orders: [{ id: "o0", code: "skeleton_bone", price: 10, quantity: 100, account: "TheCarriedOne" }], refs: { skeleton_bone: trades(10) }, spent: 0, account: "someone" } });
   const bone = (w: World) => ["Second", "Third", "Fourth"].map((n) => { const r = rank(n, w); return { n, step: r.step, o: r.market?.find((x) => x.code === "skeleton_bone") }; });
-  const short = market(worldOf({ achievements: ["lich_please"], bank: RUNE_BANK, floor: RUNE_FLOOR }));
+  const short = market(worldOf({ achievements: ["lich_please"], bank: RUNE_BANK, floor: RUNE_FLOOR, gold: fx.bankGold - 15_000 })); // task 084: the floor 5,000 — the bank short of a rune as it was at 20,000
   const want = P.partyWants(short)?.runes ?? [], gold = want.reduce((t, r) => t + r.price, 0), g = gold.toLocaleString("en-US");
   const all: Record<string, number> = { ...RUNE_BANK };
   for (const r of want) all[r.code] = (all[r.code] ?? 0) + 1;
-  const held = market(worldOf({ achievements: ["lich_please"], bank: all, floor: RUNE_FLOOR }));
+  const held = market(worldOf({ achievements: ["lich_please"], bank: all, floor: RUNE_FLOOR, gold: fx.bankGold - 15_000 }));
   const s = P.partyChoice(short, "First"), h = rank("First", held).step, xs = bone(short), ys = bone(held);
   const ok = !!s?.waits && want.length >= 1 && s.waits.endsWith(`: ${g} gold; the bank frees 18,589`) && !partyRune(short) && partyGold(short) === gold
-    && xs.every((x) => x.step.target !== "buy:skeleton_bone") && xs.some((x) => x.o?.rule === 4 && x.o.why.includes(`the party's runes (${g})`))
+    && xs.every((x) => x.step.target !== "buy:skeleton_bone") && xs.some((x) => x.o?.rule === 4 && x.o.why.includes(`would not cover the reserve: Healing Aura Rune ×2 (${g}: the party's plan wears it)`)) // task 084: the floor 5,000, the reserve by name
     && ys.some((y) => y.step.target === "buy:skeleton_bone") && partyGold(held) === 0 && h.reason?.rule === "party";
   cases.push(["6. the gold short: the party waits and says so, the Skeleton Bone on the exchange is wanted (the runes' gold kept aside); with the runes held the bone is bought and the party's step comes at once", ok,
     `${s?.waits ?? "no wait"}; kept ${partyGold(short)} · ${xs.map((x) => `${x.n}: ${x.step.target}${x.o ? ` (rule ${x.o.rule}: ${x.o.why})` : ""}`).join(" · ")} · held: ${ys.map((y) => `${y.n}: ${y.step.target}`).join(", ")}; ${said(h)}`]);

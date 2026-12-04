@@ -60,7 +60,7 @@ const stockOf = (w: World): Record<string, number> => Object.fromEntries((fn<(w:
 const w1 = worldOf(), emp = stockParents(w1, "Third").filter((p) => EMP.test(p.label));
 {
   const r = rank("Third", w1), brew = r.supply.filter((c) => emp.some((p) => c.step.parent === p.key));
-  const others = ["Second", "Fourth"].map((n) => stockParents(w1, n).filter((p) => EMP.test(p.label)).length), fighters = ["First", "Fifth"].map((n) => stockParents(w1, n).length);
+  const others = ["Second", "Fourth"].map((n) => stockParents(w1, n).filter((p) => EMP.test(p.label)).length), fighters = ["First", "Fifth"].map((n) => rank(n, w1).supply.filter((c) => emp.some((p) => c.step.parent === p.key) && c.step.work.kind !== "kill").length); // task 084 (D): a capped fighter's parent for its kills alone
   const offers = (r.market ?? []).filter((o) => emp.some((p) => o.via?.includes(p.key)) && o.rule === 0);
   if (debug) for (const c of brew) console.log(`  ${c.target.key} need ${c.need} gear ${c.gear} fit ${c.fit} — ${c.step.why}`);
   cases.push(["1. A: the emperor's demand open, a 50 admitted only with a brewed potion, none banked — the alchemy holder's need, rule `need`", emp.length > 0 && brew.length > 0 && brew.every((c) => c.need && c.gear) && others.every((n) => n === emp.length) && fighters.every((n) => n === 0) && !offers.length,

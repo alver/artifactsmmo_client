@@ -35,7 +35,8 @@
   achievements were read, with ↻ (`refreshAchievements`, at most once a minute).
 - Season, then: the fighters' and the gear crafts' (the crafter's) levels now → at the road's end; the bank's slots
   used, gold, the next expansion's price and why it is not bought (over the cap, under the gold floor, something left to
-  tidy: the synced `bankBuy`, `docs/arch/planner/bank.md`); the market's day (`docs/arch/planner/money.md`); each raid read
+  tidy: the synced `bankBuy`, `docs/arch/planner/bank.md`); the market's day and its reserves by name, gold and why
+  (`marketState.reserves`, `docs/arch/planner/money.md`); each raid read
   (the synced `raids`, `docs/arch/sync.md`): its next opening, or while one is open its end and the pool left; the service's run id,
   commit and start; the live events with the planner's verdict (`eventPlans`, `docs/arch/sync.md`).
 - **Stage** (`stageView`, `docs/arch/planner/stage.md`): the stage in force — the fighters against its end, its

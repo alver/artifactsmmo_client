@@ -44,7 +44,7 @@ await scenario(
     t.eq(bankBuy.value, "the next is not bought: above the cap of 60,000", "the Season card's bank line says why");
     setPlannerConfig({ expansionCap: 80_000 });
     await t.run({ minutes: 6 });
-    t.eq(bankBuy.value, "the next is not bought: the bank would keep 2,000 gold, under the floor of 20,000", "the cap written by the page changes the verdict: now the gold floor holds it");
+    t.eq(bankBuy.value, "the next is not bought: the bank would keep 2,000 gold, under the floor of 5,000", "the cap written by the page changes the verdict: now the gold floor holds it");
     t.eq(t.calls("bank/buy_expansion").length, 1, "still one bought");
   },
 );

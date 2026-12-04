@@ -98,7 +98,7 @@
 
 ## The expansion
 - `expansionOk`: the next expansion may be bought when its price is at most `config.expansionCap` (Priorities' "a bank
-  expansion may cost at most", one `setPlannerConfig`) and the bank keeps `GOLD_FLOOR` 20,000 gold after it
+  expansion may cost at most", one `setPlannerConfig`) and the bank keeps `GOLD_FLOOR` 5,000 gold after it
   (`src/plan/events.ts`).
 - `expansionLine`: the Season card's word on it (`state/planner.ts bankBuy`, in `SYNCED`, rebuilt with `bankView` and at
   once when the cap changes): "the next is not bought: <above the cap of …, the bank would keep … under the floor, or

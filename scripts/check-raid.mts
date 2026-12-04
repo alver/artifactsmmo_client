@@ -18,6 +18,7 @@
 //      with none), the plan needs one: outside the window the party wants it (partyWants) and its wearer buys it as soon as its
 //      gold is there (partyRune).
 // On 0bc19e0 (070) cases 1–5 and 7–9 fail; case 6 (as before) holds there too. node --import tsx scripts/check-raid.mts
+import { GOLD_FLOOR } from "../src/plan/events";
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
 import { loadCatalog, monster } from "../src/catalog";
@@ -140,13 +141,13 @@ const trio = (pc?.plan.members ?? []).map((x) => ({ fighter: applyGear(baseStats
 // ── 8. the gold short ──
 {
   const openRead = (spent = 0): Record<string, Raid> => read({ status: "active", start: NEXT, end: NEXT + 12 * H, left: 900_000, total: 1_200_000, spent });
-  const poor = rank("First", worldOf({ now: NEXT + H, read: openRead(), gold: 30_000 })).step;
+  const poor = rank("First", worldOf({ now: NEXT + H, read: openRead(), gold: GOLD_FLOOR + 10_000 })).step; // task 084: the floor's number moved
   const spent = rank("First", worldOf({ now: NEXT + H, read: openRead(20_000) })).step;
   // task 072 (C): with no Enchanted Potion for the entries the wait names them first
   const ok = !poor.party?.raid && /the raid \(Pixie: First, Fifth, Fourth\) waits: 3 Enchanted Potion an entry, 0 held; the raid's entry takes 15,000 gold; the bank frees 10,000/.test(poor.why)
     && !spent.party?.raid && /waits: 3 Enchanted Potion an entry, 0 held; the raid's entry takes 15,000 gold; the window's purse has 10,000 of 30,000 left/.test(spent.why);
   cases.push(["8. E: the gold short of an entry in the window — the bank's, then the window's purse: no raid, the why says so", ok,
-    `bank 30,000: ${said(poor)} — ${/the raid \(.*?(?=; (?!the)|$)/.exec(poor.why)?.[0] ?? poor.why.slice(0, 160)} · purse spent 20,000: ${said(spent)} — ${/the raid \(.*?(?=; (?!the)|$)/.exec(spent.why)?.[0] ?? spent.why.slice(0, 160)}`]);
+    `bank ${GOLD_FLOOR + 10_000}: ${said(poor)} — ${/the raid \(.*?(?=; (?!the)|$)/.exec(poor.why)?.[0] ?? poor.why.slice(0, 160)} · purse spent 20,000: ${said(spent)} — ${/the raid \(.*?(?=; (?!the)|$)/.exec(spent.why)?.[0] ?? spent.why.slice(0, 160)}`]);
 }
 // ── 9. no third; the rune ahead ──
 {

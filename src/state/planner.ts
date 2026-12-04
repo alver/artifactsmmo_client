@@ -21,7 +21,8 @@ import { achievements, achievementsError, bankDetails, bankItems, characterList,
 import { FLEET_SUPPLIES, OUTAGE_NOTE, dropItem, haltQueue, insertItem, offeringSkips, offeringsBanked, queues, resetQueue, runQueue } from "./queue";
 import { categoryLevel, offeringSlots, todayOfferings } from "./offerings";
 import { liveEvents } from "./events";
-import { marketOf, marketState, noteOffers, spentToday, stockWanted, wantRefs } from "./market";
+import { marketOf, marketState, noteOffers, noteReserves, spentToday, stockWanted, wantRefs } from "./market";
+import { reservesOf } from "../plan/planner/party";
 import { incomeOf } from "./income";
 import { cutNow, noCookAheadNow, potionsNow, sellNow, stageTick, stagesNow } from "./stage";
 import { raidSpent, raids, raidsOfWorld } from "./raids";
@@ -159,6 +160,7 @@ export function worldOf(now: number): World {
     ...((p) => (p ? { potions: p } : {}))(potionsNow()), // task 045 (D): the potions the fleet will use (stage.ts usedPotions)
     ...((o) => (o.length ? { offerings: o } : {}))(offeringAsks(config)), // task 045 (C.2): the alchemy offerings' potions
     merchants: { ...incomeOf(now), spent: spentToday(now) }, // task 049: the fleet's income, the merchants' visits, the day's purchases
+    ...((a) => (Object.keys(a).length ? { away: a } : {}))(awayOf()), // task 084 (D): who a spawn's trip or a party holds now
     ...((n) => (n ? { noCookAhead: n } : {}))(noCookAheadNow()), // task 049 (B.2): what the cook ahead does not make
     ...((r) => (r ? { raids: r } : {}))(raidsOfWorld()), // task 071 (A): the raids read, each with its window's spent purse
     ...(st.raidPlans ? { raidPlans: st.raidPlans } : {}), // task 075 (B): the raids' kept plans
@@ -178,6 +180,17 @@ function offeringAsks(config: PlannerConfig): NonNullable<World["offerings"]> {
     const lv = categoryLevel(ch, "alchemy");
     const r = s.status === "accepted" ? s.requirement : s.status === "open" ? st.offerings.filter((o) => o.category === "alchemy" && o.level_min <= lv).sort((a, b) => a.level_min - b.level_min)[0]?.requirement : undefined;
     if (r && (itemOf(r.code)?.craft?.level ?? 0) > lv) out.push({ name, code: r.code, quantity: r.quantity });
+  }
+  return out;
+}
+
+/** Task 084 (D): who an interrupt holds now — a spawn's trip (`pl:int:event:<key>:…`) or a party (a group interrupt, a party's
+ *  fight item), as eventorders.ts busyOf reads the queues. */
+function awayOf(): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [n, q] of Object.entries(queues.value)) {
+    const it = q?.items.find((x) => x.id.startsWith("pl:int:event:") || x.id.startsWith("pl:int:group:") || (x.kind === "fight" && !!x.party));
+    if (it) out[n] = it.id.startsWith("pl:int:event:") ? "an event" : "the party";
   }
   return out;
 }
@@ -269,7 +282,7 @@ function start(name: string): void {
   let offers: ReturnType<typeof rank>["market"]; // task 032: the market's verdicts of the decision taken
   let hand: Hand[] | undefined; // task 065 (B): read once a decision, at its first rank
   const decisionWorld = (): World => ({ ...worldOf(now), hand: (hand ??= handNow(now)) });
-  const choose = (): Step => { const w = decisionWorld(), r = rank(name, w); offers = r.market; keepStocks(stocksOf(w)); return r.step; };
+  const choose = (): Step => { const w = decisionWorld(), r = rank(name, w); offers = r.market; keepStocks(stocksOf(w)); noteReserves(reservesOf(w)); return r.step; }; // task 084 (C): the reserves on the page
   const hold = (keys: string[]): void => {
     const blocked = { ...planner.value.blocked };
     for (const k of keys) blocked[`${k}@${name}`] = { until: now + BRAKE_HOLD, why: "flapping" };

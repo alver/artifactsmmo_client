@@ -29,3 +29,7 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   the bat's stock their 48 kills, the emperor's cult_destroyer's one kill (not the training's 180 Malefic Cloth); the
   hearts banked and cult_destroyer done — no stock; the stock banked with the pass before's list — no stocked potion in
   First's pool or plan at any other non-event monster from level 25, each in its spawn's pool.
+- `check-cap-hands` — the raid kit's kills at the cap (`world-2026-12-04-1240.json`, First 50 on its task, the kit 3,012
+  chickens short): First takes the chickens (rule `kit`), no worker has them, Second its own lane; First in the party or on
+  a spawn's trip (`World.away`) — a worker hunts; the glowstem a worker's, none of First's; dated, on `check-cap`'s World
+  with the raid read — 20 h ahead the eggs before the gate's Rat Hide, 60 h ahead the gate's kill first.

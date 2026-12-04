@@ -41,7 +41,7 @@ The checks of a boss fought by two or three of ours and of the raid (`docs/arch/
   up; with Fourth in a party, Second); an order of 30 — 30 bought, then 20 still wanted, "Salmon ×20 wanted: no sell order
   stands"; 30 held — nothing, 20 — 30 wanted; the fishing holder at 40 or no raid listed — no stock; an ask of 3 or 2
   trades — the wanted line says which; no step buys it, no merchant sells it, the brew from 7 banked; the second aura
-  rune wanted (one held, two listed) — 25,000 banked buys the 50 beside its reservation, 20,000 (the floor) does not.
+  rune wanted (one held, two listed) — 25,000 banked buys the 50 beside its reservation, 5,000 (the floor) does not.
 - `check-raid-kit` — the same fixture (the first kills done, Fourth the third, the Enchanted Fairy listed and read where a
   case says so): Greater Health ×8, the kit's other potions laid in — the kit's need opens for the workers, the brewer
   Third's ("×425 … 8 held of 433 (a window of 33 fights)"), the eggs the fastest worker's hunt (not the cooking holder),

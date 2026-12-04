@@ -1,0 +1,106 @@
+// Task 084: gold — the purse served by worth (A), a coin material's price at the cap (B), the floor 5,000 and the reserves by name
+// (C) — on the live World of 12:40 UTC on 12-04 (scripts/fixtures/world-2026-12-04-1240.json: First 50, Fifth 49 here at 50 so
+// stage 5 and its `buy` are in force, the bank's 13 coins, the aura rune's second held, no Cultist Cloak, the next expansion over its
+// cap) with a made-up exchange, the day's purse and a purchase's cap Alex's (50,000 and 20,000) but where a case says so:
+//   A. two admitted lines and a purse that pays one (9,000 above the floor; First off, so the coins are priced as any coin):
+//      Lizard Skin ×25 at 175 for the Elderwood Staff's training and Jasper Crystal ×3 at 5,000 for the Greater Dreadful Staff's —
+//      the better a gold (the skin) is bought whichever was seen first, the crystal waits with the why naming it; alone, each is
+//      bought;
+//   B. the Jasper line ×3 at 5,000 (its parent's chain 130 h, the bank's coins at the floor): First at the cap on, its task's
+//      measured take 30 a day — refused, the coins are First's ("the 24 coins short are First's task …"); no capped fighter on —
+//      bought as any; First on and a bill waiting on the crystal alone (its chain its own) — bought, the why says the take is not
+//      within it;
+//   C. 26,725 gold, nothing reserved — 21,725 spendable (a piece at 21,725 bought, at 21,726 refused under the floor); a Cultist
+//      Cloak banked — the rings' 40,000 named and kept (`reservesOf`), a Lizard Skin order refused by that reserve, the rings
+//      themselves bought beside it; the aura rune's second copy wanted — its gold named and kept as before; the others' fares paid
+//      from above 5,000 (5,000 of them in flight: 16,725 spendable).
+// On 3b09079 (083) A, B and C fail. node --import tsx scripts/check-purse.mts
+import { readFile } from "node:fs/promises";
+import { setDataReader } from "../src/catalog/load";
+import { loadCatalog } from "../src/catalog";
+import { loadAtlas } from "../src/catalog/atlas";
+import { DEFAULTS } from "../src/plan/planner/config";
+import { marketOffers } from "../src/plan/planner/market";
+import * as P from "../src/plan/planner/party";
+import { available } from "../src/plan/planner/stock";
+import { chAt } from "../src/plan/planner/reach";
+import type { MarketNeed, Offer } from "../src/plan/planner/market";
+import type { BankItem } from "../src/types/api";
+import type { MarketRef, Step, World } from "../src/plan/planner/types";
+setDataReader(async (name) => JSON.parse(await readFile(`public/data/${name}.json`, "utf8")));
+await loadCatalog();
+await loadAtlas();
+
+const fx = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-04-1240.json", "utf8")) as { world: World }).world;
+const trades = (price: number, n = 18): MarketRef => ({ price, n, from: "trades" });
+type O = { gold: number; bank?: Record<string, number>; off?: string[]; coins?: Record<string, number>; income?: number; piece?: number; current?: World["current"]; orders: [string, number, number][]; refs: Record<string, MarketRef> };
+/** The fixture with an exchange: `orders` [code, ask, units] of another account, `refs` by code; the bank's gold and codes as given. */
+const worldOf = (o: O): World => {
+  const bank: BankItem[] = fx.bank.filter((b) => !(b.code in (o.bank ?? {})));
+  for (const [code, quantity] of Object.entries(o.bank ?? {})) if (quantity > 0) bank.push({ code, quantity });
+  const on = { ...DEFAULTS.on, ...fx.config.on, ...Object.fromEntries((o.off ?? []).map((n) => [n, false])) };
+  return {
+    ...fx, bank, bankGold: o.gold, current: o.current ?? {}, blocked: {}, characters: fx.characters.map((c) => (c.name === "Fifth" ? chAt(c, 50) : c)),
+    config: { ...DEFAULTS, ...fx.config, on, market: { day: 50_000, piece: o.piece ?? 20_000 } } as World["config"],
+    merchants: { ...fx.merchants!, income: o.income ?? fx.merchants!.income, coins: o.coins ?? {} },
+    market: { orders: o.orders.map(([code, price, quantity], i) => ({ id: `o${i}:${code}`, code, price, quantity, account: "someone" })), refs: o.refs, spent: 0, account: fx.characters[0].account },
+  };
+};
+const TRAIN = ["train:weaponcrafting"];
+const JASPER: MarketNeed = { key: "mat:jasper_crystal", code: "jasper_crystal", units: 3, label: "weaponcrafting 35 → 36 (Greater Dreadful Staff ×30)", fit: 0.2, any: 0.2, via: TRAIN, chain: 130 };
+const SKIN: MarketNeed = { key: "src:lizard_skin", code: "lizard_skin", units: 25, label: "weaponcrafting 35 → 36 (Elderwood Staff ×13)", fit: 0.1, any: 0.1, via: TRAIN, chain: 40 };
+const EXCHANGE = { orders: [["jasper_crystal", 5000, 3], ["lizard_skin", 175, 25]] as [string, number, number][], refs: { jasper_crystal: trades(5000), lizard_skin: trades(175) } };
+const of = (xs: Offer[], code: string): Offer | undefined => xs.find((x) => x.code === code);
+const said = (x?: Offer): string => (x ? `rule ${x.rule}: ${x.why}` : "no line");
+const cases: [string, boolean, string][] = [];
+const BUYER = "Fourth";
+const reservesOf = (w: World): P.Reserve[] => ((P as Record<string, unknown>).reservesOf as typeof P.reservesOf | undefined)?.(w) ?? []; // 3b09079 has none
+
+// ── A. the purse served by worth ──
+{
+  // income 3,000 an hour: a crystal's 5,000 gold (1.7 h) beats its 8 coins' chain (4 h) — both pass rule 2; 9,000 above the floor
+  // pays the skin's 4,375 or one crystal, not both
+  const w = worldOf({ gold: 14_000, off: ["First"], income: 3000, bank: { tasks_coin: 5 }, ...EXCHANGE });
+  const ab = marketOffers(w, BUYER, [JASPER, SKIN]), ba = marketOffers(w, BUYER, [SKIN, JASPER]);
+  const j1 = marketOffers(w, BUYER, [JASPER])[0], s1 = marketOffers(w, BUYER, [SKIN])[0];
+  const ok = [ab, ba].every((xs) => of(xs, "lizard_skin")?.rule === 0 && of(xs, "jasper_crystal")?.rule === 4 && /the purse serves first Lizard Skin ×25 at 175/.test(of(xs, "jasper_crystal")!.why)) && j1?.rule === 0 && s1?.rule === 0;
+  cases.push(["A. two admitted lines, a purse that pays one: the better a gold bought whichever came first, the other wanted naming it; alone, each bought", ok,
+    `crystal first: ${said(of(ab, "lizard_skin"))} | ${said(of(ab, "jasper_crystal"))} · skin first: crystal rule ${of(ba, "jasper_crystal")?.rule} · alone: crystal rule ${j1?.rule}, skin rule ${s1?.rule}`]);
+}
+// ── B. a coin material at the cap ──
+{
+  const at = (o: Partial<O>, need = JASPER): Offer | undefined => marketOffers(worldOf({ gold: 40_000, income: 1550, bank: { tasks_coin: 5 }, coins: { First: 30 }, ...EXCHANGE, ...o }), BUYER, [need])[0];
+  // Fifth (at 50 here) off: First the one capped fighter on
+  const on = at({ off: ["Fifth"] }), off = at({ off: ["First", "Fifth"] }), alone = at({ off: ["Fifth"] }, { ...JASPER, chain: 0 });
+  const ok = on?.rule === 2 && /the 24 coins short are First's task \(30 a day\), within the [\d.]+ h its other leaves take\) — more than to make/.test(on.why)
+    && off?.rule === 0 && !/coins/.test(off.why) && alone?.rule === 0 && /the 24 coins short: First's task \(30 a day\), not within the 0\.0 h/.test(alone.why);
+  cases.push(["B. Jasper ×3 at 5,000: refused while First at the cap is on and its take comes in time; no capped fighter — bought; the crystal alone — bought", ok,
+    `First on: ${said(on)} · no capped fighter on: ${said(off)} · the crystal alone: ${said(alone)}`]);
+}
+// ── C. the floor 5,000 and the reserves by name ──
+{
+  const piece = (ask: number): Offer | undefined => marketOffers(worldOf({ gold: 26_725, piece: 30_000, orders: [["gold_platelegs", ask, 1]], refs: { gold_platelegs: trades(ask, 5) } }), BUYER, [{ key: "gear:gold_platelegs", code: "gold_platelegs", units: 1, label: "a piece", fit: 1, any: 1, bought: true }])[0];
+  const w0 = worldOf({ gold: 26_725, ...EXCHANGE }), p0 = piece(21_725), p1 = piece(21_726);
+  const ok0 = !reservesOf(w0).length && available("gold", w0, BUYER) === 21_725 && p0?.rule === 0 && p1?.rule === 4 && /would go under the floor \(5,000\) with the fares/.test(p1.why);
+  cases.push(["C.1 26,725 gold, nothing reserved: 21,725 spendable", ok0, `reserves ${JSON.stringify(reservesOf(w0))} · at 21,725 ${said(p0)} · at 21,726 ${said(p1)}`]);
+  const cloak = { gold: 26_725, bank: { cultist_cloak: 1 }, orders: [...EXCHANGE.orders, ["mithril_ring", 20_000, 5]] as [string, number, number][], refs: EXCHANGE.refs };
+  const w1 = worldOf(cloak), r1 = reservesOf(w1), skin = marketOffers(w1, BUYER, [SKIN])[0];
+  const ring = marketOffers(w1, "First", [{ key: "gear:mithril_ring", code: "mithril_ring", units: 2, label: "the stage's rings", fit: 1, any: 1, bought: true }])[0];
+  const ok1 = r1.length === 1 && r1[0].gold === 40_000 && /^Mithril Ring ×2$/.test(r1[0].name) && skin?.rule === 4 && /would not cover the reserve: Mithril Ring ×2 \(40,000: the stage's purchase, a Cultist Cloak held\)/.test(skin.why) && !/floor/.test(skin.why) && ring?.rule === 0 && ring.units === 1;
+  cases.push(["C.2 a Cultist Cloak held: the rings' 40,000 named and kept, a Lizard Skin order refused by that reserve; the rings bought beside it", ok1,
+    `reserves ${r1.map((r) => `${r.name} ${r.gold} (${r.why})`).join("; ")} · skin ${said(skin)} · ring ${said(ring)} ×${ring?.units}`]);
+  const w2 = worldOf({ gold: 26_725, bank: { healing_aura_rune: 0 }, ...EXCHANGE }), r2 = reservesOf(w2), skin2 = marketOffers(w2, BUYER, [SKIN])[0];
+  const ok2 = r2.length === 1 && /^Healing Aura Rune ×1$/.test(r2[0].name) && skin2?.rule === 4 && /would not cover the reserve: Healing Aura Rune ×1 \([\d,]+: the party's rune: the stage lists 2\)/.test(skin2.why);
+  cases.push(["C.3 the aura rune's second copy wanted: its gold named and kept as before", ok2, `reserves ${r2.map((r) => `${r.name} ${r.gold}`).join("; ")} · skin ${said(skin2)}`]);
+  const fare = { Second: { key: "x@Second#1", target: "src:x", character: "Second", as: "supply", work: { kind: "gather", resource: "ash_tree", drop: "ash_wood" }, units: 1, hours: 1, score: 0, why: "", withdraw: { gold: 5000 } } as unknown as Step };
+  const w3 = worldOf({ gold: 26_725, current: fare, ...EXCHANGE });
+  const at3 = (ask: number): Offer | undefined => marketOffers(worldOf({ gold: 26_725, piece: 30_000, current: fare, orders: [["gold_platelegs", ask, 1]], refs: { gold_platelegs: trades(ask, 5) } }), BUYER, [{ key: "gear:gold_platelegs", code: "gold_platelegs", units: 1, label: "a piece", fit: 1, any: 1, bought: true }])[0];
+  const q0 = at3(16_725), q1 = at3(16_726);
+  cases.push(["C.4 the others' fares paid from above 5,000: 16,725 spendable with 5,000 in flight", available("gold", w3, BUYER) === 16_725 && q0?.rule === 0 && q1?.rule === 4 && /under the floor \(5,000\) with the fares/.test(q1.why),
+    `available ${available("gold", w3, BUYER)} · at 16,725 ${said(q0)} · at 16,726 ${said(q1)}`]);
+}
+
+let failed = 0;
+for (const [name, pass, s] of cases) { console.log(`${pass ? "ok  " : "FAIL"} ${name}: ${s}`); if (!pass) failed++; }
+console.log(failed ? `check-purse: ${failed} of ${cases.length} failed` : `check-purse: ${cases.length} cases ok`);
+process.exit(failed ? 1 : 0);

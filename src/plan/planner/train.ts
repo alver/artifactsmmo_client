@@ -247,9 +247,11 @@ export function salmonStock(world: World, open = false): { held: number; want: n
  *  be the next evening, and a window drinks half of it.
  *  Made by its recipe; nothing bought (decide.ts: a potion's need); no points — the worker's rule `fed` takes it as the way in's
  *  (its key `offer:kit:<raid>:<potion>`); the forward model has no raids. */
+/** Task 084 (D): a fighter at the level cap (the atlas's xpNeeded length) — the hunter of the kit's kills. */
+export const atCap = (name: string, world: World): boolean => roleOf(name, world) === "fighter" && (world.characters.find((c) => c.name === name)?.level ?? 0) >= (atlas()?.xpNeeded.length ?? Infinity);
 export function raidKitParents(world: World, name: string): Parent[] {
   const out: Parent[] = [];
-  if (!isOn(name, world) || roleOf(name, world) !== "worker") return out;
+  if (!isOn(name, world) || !(roleOf(name, world) === "worker" || atCap(name, world))) return out; // task 084 (D): a capped fighter's kills too
   for (const code of stageOf(world)?.party?.raids ?? []) {
     const raid = world.raids?.[code];
     if (!raid) continue;

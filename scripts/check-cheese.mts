@@ -17,6 +17,7 @@ import { catalog, loadCatalog } from "../src/catalog";
 import { loadAtlas } from "../src/catalog/atlas";
 import { rank } from "../src/plan/planner/decide";
 import { eventOf } from "../src/plan/planner/events";
+import { GOLD_FLOOR } from "../src/plan/events";
 import { needsOf } from "../src/plan/planner/needs";
 import { consumableNeeds } from "../src/plan/planner/consumables";
 import { setStageNeeds, setStageText, stageTick } from "../src/state/stage";
@@ -63,7 +64,7 @@ const cases: [string, boolean, string][] = [];
   setStageNeeds(needsOf(w), w.now);
   const card = (stageTick(w)?.pieces ?? []).map((p) => `${p.code}: ${p.waits}`).filter((x) => /Piece of Obsidian/.test(x));
   const when = new Date(LAST).toISOString().slice(5, 16).replace("T", " ");
-  const poor = worldOf({ gold: 20_000, merchants: { income: 100 } }), hp = hunts(poor);
+  const poor = worldOf({ gold: GOLD_FLOOR, merchants: { income: 100 } }), hp = hunts(poor); // task 084: the floor's number moved
   cases.push(["C. the Gemstone Merchant not up, the gold banked, a listed piece short of obsidian → nobody hunts the Imp, the card says buy, not up, its last visit and gap; little gold, a small income → hunted",
     !!eventOf("gemstone_merchant") && !h.length && short.length > 0 && short.every((s) => s.buy && !s.buy.up && s.buy.buyH === 0)
       && card.length > 0 && card.every((c) => c.includes(`buy: Gemstone Merchant (event), not up, last came ${when} UTC, every 30.2 h`)) && hp.length > 0,

@@ -148,6 +148,9 @@ export const FIGHT_BLOCK_MS = 24 * 3600_000;
 /** Task 072 (A): the fights of a raid's window whose potions are kept from the bosses' party pools (party.ts raidKept) and the
  *  kit's stock (party.ts kitPotions) — task 082 (B): the longer of the two windows read, 107 minutes on 12-01 at 193 s a fight. */
 export const RAID_STOCK = 33;
+/** Task 084 (D): the raid's kit is dated — its kill leaf goes before the level-40 kit's at the cap while its window opens within
+ *  these hours (or is open; decide.ts rule `kit`). */
+export const RAID_SOON_H = 36;
 /** Task 072 (B, C): a raid window's ways in — an entry and one way back for each of three members (the Enchanted Potion). */
 export const RAID_WAYS = 6;
 /** Task 076 (A, Alex 12-02): the salmon the bank keeps for the raid's way in while nobody fishes it (train.ts salmonStock). */

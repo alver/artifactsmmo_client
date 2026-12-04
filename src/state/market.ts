@@ -26,6 +26,7 @@ import { MARKET_WINDOWS } from "../plan/planner/config";
 import { item } from "../catalog";
 import { refText } from "../plan/planner/market";
 import type { Offer } from "../plan/planner/market";
+import type { Reserve } from "../plan/planner/party";
 import type { Market, MarketOrder, MarketRef } from "../plan/planner/types";
 import { account, characters } from "./store";
 
@@ -197,6 +198,8 @@ export interface MarketState {
   wanted: { code: string; ask: number; units: number; gold: number; saves: number; for: string; why: string }[];
   /** Task 076 (B): the salmon's stock wanted and why it is not bought now (state/planner.ts salmonCheck). */
   stock?: string;
+  /** Task 084 (C): the gold the purse leaves alone beside the floor, by name (party.ts reservesOf, the last decision's World). */
+  reserves?: Reserve[];
 }
 /** Task 032 (B.7): the day's gold spent, the purchases, the wanted list — the page's season strip and the status's `market`. */
 export const marketState = signal<MarketState>({ day: "", spent: 0, buys: [], wanted: [] });
@@ -217,6 +220,14 @@ export function noteOffers(name: string, offers: Offer[] | undefined): void {
   publish();
 }
 let stock: string | undefined;
+let reserves: Reserve[] = [];
+/** Task 084 (C): the reserves by name — on the page and in the status; a raw line each time they change. */
+export function noteReserves(list: Reserve[]): void {
+  if (JSON.stringify(list) === JSON.stringify(reserves)) return;
+  reserves = list;
+  devlog(`market: reserved — ${list.length ? list.map((r) => `${r.name} ${Math.round(r.gold).toLocaleString("en-US")} (${r.why})`).join("; ") : "nothing"}`);
+  publish();
+}
 /** Task 076 (B): the salmon's stock's wanted line (none: bought now, or held) — on the page, a raw line each time it changes. */
 export function stockWanted(line: string | undefined): void {
   if (line === stock) return;
@@ -236,5 +247,6 @@ function publish(): void {
     buys: b.filter((x) => x.what === "market").map((x) => ({ t: String(x.t), who: String(x.who), code: String(x.item), units: Number(x.units), price: Number(x.price), ...(x.ref != null ? { ref: Number(x.ref) } : {}), order: String(x.order) })),
     wanted: [...wanted.values()],
     ...(stock ? { stock } : {}),
+    ...(reserves.length ? { reserves } : {}),
   };
 }

@@ -18,7 +18,7 @@ import type { BankItem, Character } from "../types/api";
 export const SELL_FLOORS: Record<string, number> = { sap: 300, shell: 50, golden_shrimp: 0, golden_egg: 0 };
 
 /** Gold the vault keeps after a shopping trip (tolls, runes, the next merchant). */
-export const GOLD_FLOOR = 20_000;
+export const GOLD_FLOOR = 5_000; // task 084 (C, Alex 12-04): the floor; what waits for gold is reserved by name (party.ts reservesOf)
 /** Task 041 (A.2): no order is made for less gold of sales than this, unless it also buys. */
 export const MIN_SALE = 1_000;
 

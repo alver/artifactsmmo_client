@@ -19,7 +19,7 @@ import { eventMembers, eventOf, spawnOf } from "../src/plan/planner/events";
 import { needsOf } from "../src/plan/planner/needs";
 import { baseParents } from "../src/plan/planner/consumables";
 import * as supply from "../src/plan/planner/supply";
-import { merchantOrder } from "../src/plan/events";
+import { GOLD_FLOOR, merchantOrder } from "../src/plan/events";
 import type { ActiveEvent } from "../src/types/api";
 import type { Step, World } from "../src/plan/planner/types";
 setDataReader(async (name) => JSON.parse(await readFile(`public/data/${name}.json`, "utf8")));
@@ -57,7 +57,7 @@ const cases: [string, boolean, string][] = [];
   const item = o?.items.find((it) => it.kind === "buy" && it.code === "piece_of_obsidian");
   const qty = item?.kind === "buy" ? item.quantity : 0;
   const shorts = obsidian(w), short = shorts.reduce((s, x) => s + x.qty, 0);
-  const within = qty * 350 <= 25_000 && qty * 350 <= w.bankGold - 20_000 && shorts.every((x) => x.qty * 350 <= 10_000);
+  const within = qty * 350 <= 25_000 && qty * 350 <= w.bankGold - GOLD_FLOOR && shorts.every((x) => x.qty * 350 <= 10_000);
   const h = hunts(w);
   // the purchase banked (the gold paid): the bars and the pieces follow — nothing waits for the merchant, nobody hunts
   // task 062: a roomy bank — with the obsidian banked the tidy (the rare ingredients' pieces) would go first, and it is not this case
@@ -82,7 +82,7 @@ const cases: [string, boolean, string][] = [];
 
 // ── 3. buying slower → hunted; the day's budget spent → no buy, hunted ──
 {
-  const poor = worldOf({ up: true, gold: 20_000, merchants: { income: 100 } }), slow = worldOf(), spent = worldOf({ up: true, merchants: { spent: 25_000 } });
+  const poor = worldOf({ up: true, gold: GOLD_FLOOR, merchants: { income: 100 } }), slow = worldOf(), spent = worldOf({ up: true, merchants: { spent: 25_000 } });
   const [a, b, c] = [hunts(poor), hunts(slow), hunts(spent)];
   cases.push(["3. buying slower (a small income, the gold at its floor) → hunted; a 30 h wait, the gold banked → nobody hunts (task 050); the day's budget spent → no buy, hunted",
     a.length > 0 && !b.length && c.length > 0 && !buysOf(poor).length && !buysOf(spent).length,

@@ -55,17 +55,18 @@
   kitPieces`, key `offer:kit:<raid>:<piece>`), named for its maker (the highest level of its craft that is on and meets
   its recipe; none: no need, the raid's why names it): "the raid's kit: Snakeskin Armor ×1 for the enchanted fairy, made
   by Third — 0 held of 1, for the window of 12-05 21:00Z"; its chain is the same (a coin's purchase in it).
-- Its chain is a need's (`Parent.made`): the bank's materials, the gather (the glowstem, alchemy 40: the brewer's), a
-  worker's kill for a drop — never a fighter's (the parent is the workers'), the cooking holder hunts nothing and one
-  hunter a drop (`decide.ts outrun`: the worker that takes one in the fewest seconds, a tie by name; a slower one only once
+- Its chain is a need's (`Parent.made`): the bank's materials, the gather (the glowstem, alchemy 40: the brewer's), a kill
+  for a drop — a fighter at the cap's that is on and free (rule `kit`, its window within 36 h first; the parent is its too,
+  its kills alone: `docs/arch/planner/order.md`), else a worker's, never a fighter's below the cap; the cooking holder
+  hunts nothing and one hunter a drop (`decide.ts outrun`: the worker that takes one in the fewest seconds, a tie by name; a slower one only once
   its lanes stand at the stage's numbers) — and the brew, the brewer's (`supply.ts mayCraft`); a mushroom by the potion's
-  way. No step buys for it (its leaves are a potion's: `MarketNeed.cons`, rule 1); the exchange's purchases for the kit
-  are the five-minute tick's (`market.ts kitBuy`, `docs/arch/planner/money.md`): what they bank closes the same shortfall,
+  way. No step buys for its potions (their leaves are a potion's: `MarketNeed.cons`, rule 1; a raid piece's leaves are
+  judged as any need's); the exchange's purchases for the kit are the five-minute tick's (`market.ts kitBuy`, `docs/arch/planner/money.md`): what they bank closes the same shortfall,
   and the hunt, the gather and the brew never wait for them. Its leaves' why: "worker, the raid's kit: … for the raid's
   kit: Greater Health Potion ×419 for the enchanted fairy, brewed by Third — 14 held of 433 (a window of 33 fights), for
   the window of 12-03 21:00Z"; while it is open its recipe's inputs are no cook's (the eggs).
 - An event's stock (`consumables.ts eventStockParents`, key `stock:<potion>`), in the same shape: the potions a fighter at
-  the cap needs for an hour of an event's spawn, every worker's parent, never bought — but a need of the fighters' kit,
+  the cap needs for an hour of an event's spawn, every worker's parent (and a capped fighter's, for its kills), never bought — but a need of the fighters' kit,
   rule `need`'s first tier, scored by the demand it is for (`docs/arch/planner/events.md`, an event's fight has its stock).
 
 ## The combat road and its wall

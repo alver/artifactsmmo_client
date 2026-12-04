@@ -76,7 +76,7 @@ export function road(live: World, running: Record<string, Running | undefined>, 
   // applies no recycle, so a tidy step would come back forever) — and no bags: it banks at a step's end.
   // task 032: and no market — the forward model buys nothing; task 041: and no cut; task 045: and no offerings (not played);
   // task 049: and no merchants' purchases (no merchant comes in it: it hunts as before) — the page's needs keep them
-  const world: World = { ...live, bank: bankPlus(live.bank, new Map(Object.entries(live.bags ?? {}))), bags: undefined, bankSlots: undefined, nextExpansion: undefined, market: undefined, cut: undefined, sell: undefined, offerings: undefined, merchants: undefined, raids: undefined }; // task 071: and no raid
+  const world: World = { ...live, bank: bankPlus(live.bank, new Map(Object.entries(live.bags ?? {}))), bags: undefined, bankSlots: undefined, nextExpansion: undefined, market: undefined, cut: undefined, sell: undefined, offerings: undefined, merchants: undefined, raids: undefined, away: undefined }; // task 071: and no raid; 084: no interrupt holds anyone
   const names = world.characters.map((c) => c.name);
   const on = names.filter((name) => isOn(name, world)); // task 020: a character that is off is not played (forward), so it gets no next step
   emit({ k: "waiting", from: world.now, waiting: waitingOf(world) });

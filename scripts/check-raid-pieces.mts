@@ -6,7 +6,7 @@
 //      Air Res Potion and no boost; the Water Res Potion (the Pixie strikes air alone) is worn by nobody;
 //   2. B: a code on `party.raidPieces` is asked and made — the kit plan wears one copy, on its tank; the need opens for every
 //      worker, made by Third ("Snakeskin Armor ×1 … made by Third — 0 held of 1"), its bill crafts it and buys its jasper; no
-//      fighter's; the raid's why names it; banked, the need is closed;
+//      fighter makes it (task 084: a capped fighter's parent too, for its kills); the raid's why names it; banked, closed;
 //   3. B: worn by the raid's wearer only, kept by the tidy — banked, the window's stock laid in, the plan kept: the raid's plan wears
 //      it on First, no other member; every member's and worker's pool leaves it out, a fight alone (First wearing it too) and a
 //      boss's party (the lich) do not wear it; the tidy keeps it ("the raid's pieces");
@@ -69,7 +69,8 @@ const first4 = tidyVerdicts(worldOf({ bank: { [ARMOR]: 1 } })).find((x) => x.cod
 // ── 2. asked and made ──
 {
   const w = worldOf({ pieces: [ARMOR] }), kit = P.raidKit(w, RA)?.plan, ps = ["Second", "Third", "Fourth"].map((n) => Tr.raidKitParents(w, n).find((p) => p.key === KEY));
-  const fighters = ["First", "Fifth"].flatMap((n) => Tr.raidKitParents(w, n).filter((p) => p.key === KEY));
+  // task 084 (D): a capped fighter holds the kit's parents for their kills alone — no fighter makes the piece
+  const fighters = ["First", "Fifth"].filter((n) => { const r = rank(n, w); return [...r.supply, ...r.objectives].some((c) => c.step.work.kind === "craft" && c.step.work.code === ARMOR); });
   const bill = ps[1] ? billOf(w, "Third", ps[1].demand, undefined, false, undefined, true, false, true) : undefined, leaves = [...(bill?.leaves.values() ?? [])];
   const banked = worldOf({ pieces: [ARMOR], bank: { [ARMOR]: 1 } }), closed = ["Second", "Third", "Fourth"].flatMap((n) => Tr.raidKitParents(banked, n).filter((p) => p.key === KEY));
   const why = P.kitWhy(w, RA);

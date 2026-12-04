@@ -956,6 +956,28 @@ export function partyWants(world: World): Wanted | undefined {
 /** Task 070 (B): the gold the party's wanted runes keep aside — as a due expansion's: the exchange's and the merchants' purchases
  *  (market.ts purseOf, consumables.ts runePays, the merchants' order) do not spend it. */
 export const partyGold = (world: World): number => (partyWants(world)?.runes ?? []).reduce((t, r) => t + r.price, 0);
+/** Task 084 (C): a reserve — gold the purse leaves alone beside the floor, by name; `code` a stage's buy's (not kept from itself). */
+export interface Reserve { name: string; gold: number; why: string; code?: string }
+/** Task 084 (C, Alex 12-04: the floor is 5,000; what waits for gold is reserved by name): an expansion due under its cap, the
+ *  party's wanted runes (`runes` false: the salmon's stock, bought beside them — task 077, D), a stage's `buy` whose `when` is
+ *  banked or worn, its copies short at its `max` each (gear.ts stageBuys). Every gold purchase keeps them: the exchange's
+ *  (market.ts purseOf), the rune's (consumables.ts runePays), the merchants' order (state/eventorders.ts). */
+export function reservesOf(world: World, runes = true): Reserve[] {
+  const out: Reserve[] = [], cap = world.config.expansionCap ?? 60_000;
+  if ((world.nextExpansion ?? Infinity) <= cap) out.push({ name: "the next bank expansion", gold: world.nextExpansion!, why: `due under its cap of ${g(cap)}` });
+  const rs = runes ? partyWants(world)?.runes ?? [] : [];
+  for (const code of new Set(rs.map((r) => r.code))) {
+    const mine = rs.filter((r) => r.code === code), listed = stageOf(world)?.party?.runes?.[code];
+    out.push({ name: `${itemName(code)} ×${mine.length}`, gold: mine.reduce((t, r) => t + r.price, 0), why: listed != null ? `the party's rune: the stage lists ${listed}` : "the party's plan wears it" });
+  }
+  for (const [code, b] of Object.entries(stageOf(world)?.buy ?? {})) {
+    const when = heldOf(world, b.when), had = heldOf(world, code), short = b.count - had.bank - had.bags - had.worn;
+    if (when.bank + when.worn >= 1 && short >= 1) out.push({ name: `${itemName(code)} ×${short}`, gold: short * b.max, why: `the stage's purchase, a ${itemName(b.when)} held`, code });
+  }
+  return out;
+}
+/** Task 084 (C): the gold of the reserves, `except` a stage's buy's own. */
+export const reservedGold = (world: World, except?: string, runes = true): number => reservesOf(world, runes).reduce((t, r) => t + (r.code && r.code === except ? 0 : r.gold), 0);
 /** Task 070 (B): the rune bought now — the first wanted, once the bank frees its gold; the second after it. Task 072 (B): the
  *  gold of the brewer's trip for the raid's way in (wayFare) first. */
 export function partyRune(world: World): Rune | undefined {

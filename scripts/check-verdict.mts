@@ -23,6 +23,7 @@ import { simulate } from "../src/sim/combat";
 import { restSeconds } from "../src/sim/cost";
 import { fightSec } from "../src/plan/xp";
 import { killLog } from "../src/plan/planner/config";
+import { GOLD_FLOOR } from "../src/plan/events";
 import { GEAR_SLOTS } from "../src/types/api";
 import type { Character } from "../src/types/api";
 import type { GearRecommendation } from "../src/plan/types";
@@ -79,7 +80,7 @@ const f1 = (x: number | undefined): string => (x == null || !Number.isFinite(x) 
 
 // ── 3. a loss behind a toll ──────────────────────────────────────────────────
 if (R.wayBack && R.strands) {
-  const L50 = hero("Ann", 50), rich = worldOf([L50], {}, 200_000), poor = worldOf([L50], {}, 21_000);
+  const L50 = hero("Ann", 50), rich = worldOf([L50], {}, 200_000), poor = worldOf([L50], {}, GOLD_FLOOR + 1_000); // task 084: over the floor's number
   const b = R.wayBack(rich, "Ann", "sand_snake") as { sec: number; gold: number } | undefined;
   cases.push(["the sand snake's way back from (0, 0) takes the island boat: 1,000 gold", b?.gold === 1000, JSON.stringify(b)]);
   const fake: GearRecommendation = { slots: {} as GearRecommendation["slots"], codes: [], forecast: { win: true, turns: 20, hpRemaining: 300, hpLostPct: 0.5, timedOut: false, playerFirst: true, restSeconds: 50, hpRestored: 0, margin: 0.5, maxHp: 365, used: {} }, worst: undefined as never, p: 0.9, score: 0 };
@@ -88,7 +89,7 @@ if (R.wayBack && R.strands) {
   const noFare = ((0.9 * (fightSec(20) + restSeconds(65, 365)) + 0.1 * (fightSec(20) + restSeconds(364, 365) + b!.sec + fare)) / 0.9) * killLog(rich);
   cases.push(["…its fare is part of a loss's price (at config.goldPerHour)", Math.abs(withFare - noFare) < 1e-6, `${f1(withFare)} s against ${f1(noFare)} s by hand`]);
   cases.push(["…a fight whose losses' fares the budget pays is not stranded (200,000 gold)", !R.strands(L50, rich, "sand_snake", fake), ""]);
-  cases.push(["…and one whose budget cannot pay them is (21,000 gold: 1,000 over the floor)", R.strands(L50, poor, "sand_snake", fake), ""]);
+  cases.push(["…and one whose budget cannot pay them is (1,000 over the floor)", R.strands(L50, poor, "sand_snake", fake), ""]);
 } else cases.push(["a loss's way back and its fares (task 025)", false, "no reach.ts wayBack / strands"]);
 
 // ── 4. a potion at its chain's price ─────────────────────────────────────────
@@ -107,13 +108,13 @@ if (C.runePays) {
   const v = C.runePays(w, "Second") as { pays: boolean; why: string };
   const capped = worldOf([second], { ...bank, healing_rune: 5 }, 100_000);
   const vc = C.runePays(capped, "Second") as { pays: boolean; why: string };
-  const poor = worldOf([second], bank, 29_000);
+  const poor = worldOf([second], bank, GOLD_FLOOR + 9_000);
   const vp = C.runePays(poor, "Second") as { pays: boolean; why: string };
   const bought = C.runeBought(w, "Second") as World;
   const held = { ...w, characters: [{ ...second, rune_slot: "healing_rune" }] } as World;
   cases.push(["the rune pays for a fighter whose fight work gets at least 5% cheaper a win with it (or crosses the floor)", v.pays, v.why]);
   cases.push(["…not past 50,000 gold: the fleet holds five", !vc.pays, vc.why]);
-  cases.push(["…not below the gold floor (29,000 gold: 9,000 over the floor, a rune costs 10,000)", !vp.pays, vp.why]);
+  cases.push(["…not below the gold floor (9,000 over the floor, a rune costs 10,000)", !vp.pays, vp.why]);
   cases.push(["…not for a character that holds one", !C.runePays(held, "Second").pays, C.runePays(held, "Second").why]);
   cases.push(["the forward model's purchase: 10,000 gold, worn", bought.bankGold === 90_000 && bought.characters[0].rune_slot === "healing_rune", `${bought.bankGold}, ${bought.characters[0].rune_slot}`]);
 } else cases.push(["the healing rune is bought where it pays (task 025)", false, "no consumables.ts runePays"]);
