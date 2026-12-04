@@ -136,17 +136,19 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   Health): a party's step pays for its potions at their chain's seconds and wears one only where it cannot pass
   without it or where it saves more than it costs; a listed raid's window stock is kept from the bosses · the chat
   · 12-02 · tasks 071, 072
-- A raid fight's count, a potion a fight, rests on the board's reading: the first window's records settle it · the
-  chat · 12-02 · tasks 071, 072
-- The raid's fight potions are the brewer's need, to a window's stock (60 fights) — the one exception to "no potion
-  is a need": no raid plan passes without the tank's Greater Health. Their ingredients are hunted and gathered, not
-  bought (the eggs: a worker's chickens, half an hour; Alex's rule of 11-23 stands) · the chat · 12-02 · task 073
+- A raid's fight drinks one a proc too: the first window (12-03) drank 21 and 24 Greater Health and 13 and 17
+  Health Splash a fight against the plan's one, and the party left after 2 fights of about 17 · play · 12-04 ·
+  task 082
+- The raid's fight potions are the brewer's need — the one exception to "no potion is a need" — to a whole
+  window's stock (33 fights: 107 minutes on 12-01, 54 on 12-03); potions gone end an entry with no block. The
+  potions and their ingredients may be bought on the exchange under its rules, and the hunt does not wait for the
+  book (no egg, glowstem or Greater Health was on sale in the week to 12-04). A surplus may be sold there at a
+  good price (not built) · Alex · 12-04 · tasks 073, 082
 - The salmon is bought with a stock: 50 kept while the raid is listed and nobody of ours fishes 40, taken at the
   first read of the exchange that shows a sell order, beside the runes' reservation (the floor stays) · Alex, the
   chat · 12-02 · tasks 076, 077
-- The raid's kit stays the stage's `potions` (Greater Health) until the first window has settled the count; the
-  Enhanced Health and the Air Res (96% and 99.5% against 84% and 97%) are looked at after it · the chat · 12-02 ·
-  task 073
+- The raid's kit stays the stage's `potions` (Greater Health) until 082's table of kits is read; the Enhanced
+  Health and the Air Res (96% and 99.5% against 84% and 97%) are judged on it · the chat · 12-04 · tasks 073, 082
 - The kitchen is on: the cook cooks the raw the bank holds and the fishing lane brings; no gather or kill step for
   food alone [`KITCHEN`] · Alex, the chat · 11-25, 11-27, 11-30 · d74, d77, d81, d82, task 061
 - The kitchen cooks ahead only the filling foods (beef, shrimp, cheese, wolf meat, trout), not chicken or gudgeon; a
@@ -167,10 +169,10 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - The bank keeps 20,000 gold that no purchase, fare or expansion touches, and 5 tasks coins · the chat · 11-18, 11-28
   · d10, task 046
 - Nothing is bought for potions, food or their ingredients · Alex · 11-23 · d56, d83
-- The exception: the Enchanted Potion's salmon is bought on the exchange (about 2 gold each) — the potion is the
-  raid's way in · Alex · 12-02 · task 072
-- The exchange buys only a need's shortfall; nothing is sold there and no buy order is placed · Alex ("be careful with
-  prices"), the chat · 11-27 · d83
+- The exceptions are the raid's, on the exchange: the Enchanted Potion's salmon (about 2 gold each; the potion is
+  the way in) and the raid's kit, its potions and their ingredients · Alex · 12-02, 12-04 · tasks 072, 082
+- The exchange buys only a need's shortfall; no buy order is placed and nothing is sold there yet (the raid kit's
+  surplus may be, 12-04) · Alex ("be careful with prices"), the chat · 11-27 · d83
 - An exchange purchase pays when its gold at the fleet's measured income (2,207 an hour on 12-01) plus the trip is
   no more than its own chain's hours — Alex's rule of 11-29, one rule for the merchants and the exchange; the ask at
   most 1.25 × the 7 days' median; with no chain of ours, at least 3 trades; no reference, no purchase. The purse

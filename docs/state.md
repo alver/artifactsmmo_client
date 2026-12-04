@@ -55,55 +55,56 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - The code: `CLAUDE.md` (the rules and the map) and its reference `docs/arch/README.md`.
 - `docs/archive/rework-2026-11-30.md`: the old notes, not kept — a decision's text and reasons by its number.
 
-## Now (2026-12-03, 09:00 UTC)
-- `origin/rework`: 080 is live (`26752ca`, run `0fbc`, up since 08:50; run `vhz5` since 13:21 after
-  Alex's PC restart, 43 min down). Written: 081 (the service's console, opened at logon; no engine change).
-- **The outlook and the digest run again**: `node_modules` of the working tree was emptied on 12-02 about 22:30
-  UTC (079's scratch cleanup followed a worktree's junction); Alex restored it. The outlook: 530 s, **92 points
-  expected in 21 days**; the digest writes hourly again (08:05). The rule is in `CLAUDE.md`.
-- **080 as built**: at the cap a listed piece whose craft level does not stand asks only its gate (an event's drop
-  at its spawn excepted); among gates the craft more pieces wait on first; a spawn's stock is the size of its
-  demand and out of every other fight's pool.
-- **080's finding, and `stage.json` at 09:00**: a listed piece is asked only for a listed objective's fight. With
-  the potions cult_destroyer is done on the first day at the cap, and with its_malefic off (the chat, 07:30)
-  nothing asked the kit after it — no gear craft trained for 14 days in the road. **its_malefic is back on stage
-  5's list**; with it the same road has gearcrafting 40, both platelegs and a Mithril Shield on 12-08, the Cultist
-  Hat 12-09, jewelrycrafting 40 on 12-10, the Mithril Boots 12-16, the Bloodblade 12-17, weaponcrafting 39; the
-  emperor 253 kills, 11.4 Malefic Cloth; Second 43 h on the stocks; 88 points on 12-17.
-- **The cloak is in no road**: its Enchanted Fabric is the raid's coin and the forward model plays no raid. The
-  lab's door (079): cloak + the pair of rings 95.8% with the brewed potions, cloak + Bloodblade + platelegs 76–78%,
-  all three 100%. `buy` is in stage 5 (two Mithril Rings, 20,000 each at most, once a cloak is held); none is on
-  the exchange since 12-02 08:17.
-- **The fleet at 08:51**: First 48 (32 h to 50), Fifth 47 (50 h); Second 35 (woodcutting 44), Third 31 (fishing 34,
-  cooking 45, alchemy 46), Fourth 32. Crafts 32 / 36 / 37. Points 56. Gold 43.7k (+11.6k since 00:00), 33 slots
-  free. Nothing blocked, no error.
-- **The raid's kit for tonight** (the bank at 13:21): Enchanted Potions 12 (a window takes up to 6; 336 mushrooms
-  and 43 salmon banked), Greater Health 60, Health Splash 609, Health Boost 232, both aura runes (the second bought
-  09:30, 25,000; gold 22.4k at 15:00). The kept plan with them: p 100%, 11,155 damage a fight.
-- **The raid** (069, 075): the Enchanted Fairy, Tue Thu Sat Sun 21:00 UTC until its pool is empty; about 950 XP a
-  member a fight; a coin a 5,000 damage (25 a window; a fabric costs one); the queen's 3 points at 75 won fights.
+## Now (2026-12-04, 08:30 UTC)
+- `origin/rework`: 081 is live (`5f40c55`, run `ycdb`, up since 12-03 15:58 in the logon console). Written: 082 (a
+  raid fight drinks a potion a proc; a whole window's stock; the kit bought where sold), dated Sat 12-05 20:45 UTC.
+- **The first window (Thu 12-03 21:00 UTC), the experiment's answers:**
+  - The pull 20:53, three Enchanted Potions; 2 fights (21:00, 21:03; 193 s apart), both won at turn 100; the brake
+    at 21:06 (forecast 56%), `kill:pixie` blocked for each member to 12-04 21:06 UTC. No fight lost.
+  - **The potions: one a proc, not one a fight.** First drank 21 and 24 Greater Health (57 → 12), Fourth 13 and 17
+    Health Splash, Fifth 0 and 2; the plan said 1.0, 1.0 and 0.8. That ended our window.
+  - The simulator against play: p 100% → 2 of 2; damage 11,102 and 10,668 against 10,969; XP 1,041 / 1,002 a
+    fighter against 1,029, Fourth 1,198 / 1,153 against 1,185.
+  - The window: the pool was empty at 21:54 (54 min; 107 on 12-01) — 17 to 33 fights, not the step's 47.
+  - Got: 4 Enchanted Coins (21,770 damage; a fabric costs one, a cloak takes two: both cloaks' fabric is in hand),
+    the queen 2 of 75. Spent: 46 Greater Health, 32 Health Splash, 2 Health Boost, 3 Enchanted Potions.
+- **The kit's stock** (the bank, 12-04 00:00 UTC): Greater Health 14, Health Splash 577, Health Boost 230, Enchanted
+  Potions 9; glowstem 334, algae 876, no egg (a chicken's, 1 in 12); salmon 43, mushrooms 336. Nothing brews Greater
+  Health until 082: the need counts one a fight.
+- **The book for the kit** (`logs/market`, 11-28 → 12-04 08:03): no sell order for Greater Health, egg or glowstem
+  in the week; algae sold at 2–11 until 12-03 21:09; the bids: egg 20 (1,535 wanted), glowstem 10, algae 13.
+- **The fleet at 07:58**: First 49 (9k XP to 50) and Fifth 49 (41k), both today; Second 36 (weaponcrafting 35,
+  woodcutting 44), Third 32 (gearcrafting 37, fishing 36, cooking 46, alchemy 46), Fourth 34 (jewelrycrafting 39,
+  mining 42). Points 56; the outlook 99 in 21 days. Gold 20.0k — at the floor. 36 slots free of 170.
+- Carried: the cloak is in no road (the forward model plays no raid); `buy` in stage 5 (two Mithril Rings, 20,000
+  each at most, once a cloak is held); its_malefic stays on stage 5's list until the pieces are asked for
+  themselves (080).
+- **The raid** (069, 075): the Enchanted Fairy, Tue Thu Sat Sun 21:00 UTC until its pool is empty; a coin a 5,000
+  damage; the queen's 3 points at 75 won fights.
 - The kit's order (078 D): the platelegs → the emperor's cloth and the raid's fabric → the cloak → the lab → the
   rings. The points left at the cap: `tasks/074-stage-5-rehearsal.points.md`.
 
 ## Next
-- **Thu 12-03 21:00 UTC (the pull 20:45), the first window**: the experiment — the potions a raid fight, the
-  simulator's p against play, the coins a window.
-- **No planner task until the cap is played** (First about Sat 12-05 02:00 UTC, Fifth later that day) and the
-  window's numbers are in: five tasks in a day left the model's 14 days at 86–89.
-- **The first task after that, unless play says otherwise**: at the cap the stage's `pieces` are asked for
-  themselves, whatever the objectives (080's decision 1) — then its_malefic can leave the list again; with it the
-  raid's coins in the forward model (a road cannot make the cloak without them).
+- **082, now; a restart after it.** Then its table of kits decides the stage's `potions` (Enhanced Health, Air
+  Res — 073.2) and whether the tank's set changes.
+- **Sat 12-05 21:00 UTC (the pull 20:45) the second window, Sun 12-06 the third**: the whole window on the stock;
+  the slot's top-up on the tile is first tried there.
+- **The cap is played from today.** The first task after 082, unless play says otherwise: at the cap the stage's
+  `pieces` are asked for themselves, whatever the objectives (080's decision 1; its_malefic then leaves the
+  list), with the raid's coins in the forward model (a road cannot make the cloak without them).
 - Then, by what play shows: a boss farmed at the cap for the third's XP and a listed drop, `party.third` as a list
-  (074 D.3); buy orders on the exchange for the event drops and the rings (the engine only takes sell orders).
-- After the first window: Enhanced Health and Air Res in the raid's kit (073.2); a slot left empty (075.3); the
-  vendor's other runes. Then package 5 (the island, the layers, `use`) and the level-45 pieces.
+  (074 D.3; a raid fight gave Fourth about 1,170 XP in 193 s); buy orders on the exchange for the event drops and
+  the rings, and the raid kit's surplus sold there (the engine only takes sell orders).
+- After the windows: a slot left empty (075.3); the vendor's other runes; what 150 coins' Enchanted Rune is worth.
+  Then package 5 (the island, the layers, `use`) and the level-45 pieces.
 - Stage 5's old pieces that may leave the list (077 C): gold_sword, gold_shield, conjurer_skirt,
   greater_dreadful_staff, flying_boots, stormforged_armor, topaz_amulet, dreadful_shield — no slot is freed by it.
 - Left by the reports: 070 a pulled member's why; 063's half-bag threshold; 080.4 the executor counts the bank
   alone for a stocked potion. The rest: `docs/parked.md`.
 
 ## Waiting for an answer
-- Nothing is asked of Alex now. Told on 12-02 and 12-03, his to strike: at the cap the fighters hunt the crafts'
-  drops, go to the events, work tasks and take the gate's gathers; the kit of 40 comes before "everything at 50"
-  and takes about two weeks by the road; coin recipes are trained; the second aura rune (25,000).
-- 080's four decisions are the chat's: 1 — its_malefic back now, the rule later; 2, 3 and 4 stand as built.
+- Nothing is asked of Alex now. His word of 12-04: the raid is planned for the whole window; its potions and
+  their ingredients may be bought on the exchange; a surplus may be sold there at a good price.
+- Told on 12-02 and 12-03, his to strike: at the cap the fighters hunt the crafts' drops, go to the events, work
+  tasks and take the gate's gathers; the kit of 40 comes before "everything at 50" and takes about two weeks by
+  the road; coin recipes are trained; the second aura rune (25,000).
