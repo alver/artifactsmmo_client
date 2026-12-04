@@ -12,11 +12,11 @@
 //      listed: the raid's plan keeps a window of them (RAID_STOCK fights) and the boss's plan wears none;
 //   4. B: the raid listed, no potion — Third's need opens (the brewer: alchemy 45): its first trip by the Beastmaster's fare, the
 //      why names the raid, the stock held and the window; closes at 13, stays open at 8 while its step is in flight; none listed:
-//      no need; 8 held: the gatherer's trip goes by a potion;
+//      no need; 8 held: the gatherer's trip goes by a potion (task 082: the party's potions laid in, the kit's need closed);
 //   5. B: the salmon is no step's purchase (task 076: the stock's, check-salmon-stock) — the brewer's decision with an order
 //      and a reference of 5 trades at 2 buys none; the mushroom never bought; mushrooms and salmon banked: the brew;
-//   6. B: the trip's fare paid ahead of a wanted rune: the gold frees one rune but not the rune and the fare — none bought while the
-//      need's trip is by the fare, the rune once the stock is held;
+//   6. B: the trip's fare paid ahead of a wanted rune (an 85% floor, task 082: at 75% the trio needs none): the gold frees one rune
+//      but not the rune and the fare — none bought while the need's trip is by the fare, the rune once the stock is held;
 //   7. C: at the pull with 13 potions banked — each member's take an entry's potion and its ways back (1 to 3, the stock shared),
 //      no gold, the way a `use`; no potion and the purse at 0 (config.raidGold's default) — the raid waits and says so; the purse
 //      at 15,000 — the fare as task 071 built it.
@@ -29,6 +29,7 @@ import { CHUNK_SEC, DEFAULTS, MARGIN } from "../src/plan/planner/config";
 import { rank } from "../src/plan/planner/decide";
 import * as P from "../src/plan/planner/party";
 import * as Tr from "../src/plan/planner/train";
+import { partyPotions } from "../src/plan/planner/stage";
 import { partyRate } from "../src/sim/monte";
 import { applyGear, baseStats } from "../src/sim/stats";
 import type { BankItem } from "../src/types/api";
@@ -42,14 +43,14 @@ const config = { ...DEFAULTS, ...fx.config, on: { ...DEFAULTS.on, ...fx.config.o
 const NEXT = Date.parse("2026-12-03T21:00:00Z"), GHP = "greater_health_potion", EP = "enchanted_potion";
 const read: Record<string, Raid> = { enchanted_fairy: { code: "enchanted_fairy", monster: "pixie", next: NEXT, hours: 12, status: "finished_success" } };
 const done = new Set(["lich_please", "take_her_down"]);
-type O = { raid?: boolean; bank?: Record<string, number>; gold?: number; now?: number; current?: World["current"]; market?: World["market"]; raidGold?: number; bosses?: boolean };
+type O = { raid?: boolean; bank?: Record<string, number>; gold?: number; now?: number; current?: World["current"]; market?: World["market"]; raidGold?: number; bosses?: boolean; floor?: number };
 /** The fixture, the two first kills done, stage 4 naming Fourth the third and (`raid`) listing the Enchanted Fairy, read. */
 const worldOf = (o: O = {}): World => {
   const stages = fx.stages!.map((s): Stage => (s.name.startsWith("4") ? { ...s, achievements: [...s.achievements!, ...(o.bosses === false ? [] : ["lich_please", "take_her_down"])], party: { third: "Fourth", ...(o.raid ? { raids: ["enchanted_fairy"] } : {}) } } : s));
   const bank: BankItem[] = fx.bank.map((b) => ({ ...b, quantity: o.bank?.[b.code] ?? b.quantity })).filter((b) => b.quantity > 0);
   for (const [code, quantity] of Object.entries(o.bank ?? {})) if (quantity > 0 && !bank.some((b) => b.code === code)) bank.push({ code, quantity });
   const achievements = fx.achievements.map((a) => (done.has(a.code) ? { ...a, completed_at: "2026-12-02T10:30:00Z", objectives: a.objectives.map((x) => ({ ...x, progress: x.total })) } : a));
-  return { ...fx, now: o.now ?? fx.now, config: { ...config, ...(o.raidGold != null ? { raidGold: o.raidGold } : {}) }, stages, bank, achievements, bankGold: o.gold ?? fx.bankGold, current: o.current ?? {}, market: o.market, ...(o.raid ? { raids: read } : {}) };
+  return { ...fx, now: o.now ?? fx.now, config: { ...config, ...(o.raidGold != null ? { raidGold: o.raidGold } : {}), ...(o.floor ? { risk: { ...config.risk, minWin: o.floor } } : {}) }, stages, bank, achievements, bankGold: o.gold ?? fx.bankGold, current: o.current ?? {}, market: o.market, ...(o.raid ? { raids: read } : {}) };
 };
 const fn = <T,>(k: string, m: object = P): T | undefined => (m as Record<string, unknown>)[k] as T | undefined; // 9aafc4b has none
 const raidKept = (w: World): Map<string, number> => fn<(w: World) => Map<string, number>>("raidKept")?.(w) ?? new Map();
@@ -62,7 +63,9 @@ const trades = (price: number, n: number): MarketRef => ({ price, n, from: "trad
 const market = (ref: MarketRef): World["market"] => ({ orders: [{ id: "s0", code: "salmon", price: 2, quantity: 68, account: "Saw249" }, { id: "m0", code: "enchanted_mushroom", price: 50, quantity: 20, account: "Saw249" }], refs: { salmon: ref, enchanted_mushroom: trades(50, 9) }, spent: 0, account: "someone" });
 const cases: [string, boolean, string][] = [];
 /** B's worlds: the fighters' food cooked ahead (no cook step before the need) and two aura runes held (none wanted: the purse whole). */
-const FED = { cooked_bass: 3000, healing_aura_rune: 2 };
+const FED0 = { cooked_bass: 3000, healing_aura_rune: 2 };
+/** Task 082: and the party's potions laid in, 3,000 each (the raid's kit closed: this check's needs are the way in's). */
+const FED = { ...FED0, ...Object.fromEntries([...partyPotions(worldOf())].map((c) => [c, 3000])) };
 
 // ── 1. the priestess's step, two aura runes, Greater Health ×18 ──
 {
@@ -105,7 +108,7 @@ const FED = { cooked_bass: 3000, healing_aura_rune: 2 };
   const ok = p0.length === 1 && !others.length && s.target === "src:enchanted_mushroom" && s.toll?.gold === 5000 && s.withdraw?.gold === 5000 && /the raid's way in: Enchanted Potion for the enchanted fairy — 0 held of 13 \(two windows of 6 and the gatherer's next trip\), for the window of 12-03 21:00Z/.test(s.why)
     && shut.every((x) => !x.length) && fly.length === 1 && f8.target === "src:enchanted_mushroom" && f8.toll?.keys[EP] === 1 && !f8.toll.gold && f8.toll.via[0] === `use:${EP}`;
   cases.push(["4. B: the need opens with the raid listed, Third's (the brewer's) — the first trip by the fare, the why the raid, the stock held, the window; closed at 13, at 8 not in flight and with none listed; in flight at 8 the trip by a potion", ok,
-    `${said(s)} toll ${JSON.stringify(s.toll)} — ${s.why.slice(0, 260)} · others ${others.length} · 13 / 8 / not listed: ${shut.map((x) => x.length).join(" / ")} · in flight at 8: ${fly.length} — ${said(f8)} toll ${JSON.stringify(f8.toll)}`]);
+    `${said(s)} toll ${JSON.stringify(s.toll)} — ${s.why.slice(0, 260)} · others ${others.length} · 13 / 8 / not listed: ${shut.map((x) => x.length).join(" / ")} · in flight at 8: ${fly.length} — ${said(f8)} toll ${JSON.stringify(f8.toll)} — ${f8.why.slice(0, 200)}`]);
 }
 // ── 5. the salmon and the brew ──
 {
@@ -121,7 +124,8 @@ const FED = { cooked_bass: 3000, healing_aura_rune: 2 };
 {
   const rune = (w: World): string => { const r = P.partyRune(w); return r ? `${r.name} ${r.code}` : "none"; };
   const gold = 20_000 + 27_000; // the floor and one rune with 2,000 to spare: not the rune and the fare
-  const open = worldOf({ raid: true, gold, bank: { cooked_bass: 3000 } }), full = worldOf({ raid: true, gold, bank: { cooked_bass: 3000, [EP]: 13 } });
+  // task 082: at an 85% floor (at 75% the trio passes with no rune)
+  const open = worldOf({ raid: true, gold, bank: { cooked_bass: 3000 }, floor: 0.85 }), full = worldOf({ raid: true, gold, bank: { cooked_bass: 3000, [EP]: 13 }, floor: 0.85 });
   const want = P.partyWants(open);
   const ok = !!want?.runes?.length && rune(open) === "none" && rune(full) !== "none" && wayParents(open, "Third").length === 1;
   cases.push(["6. B: the brewer's fare paid ahead of a wanted rune — the gold frees a rune but not the rune and the fare: none bought while the need's trip is by the fare; the stock held, the rune", ok,

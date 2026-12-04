@@ -30,7 +30,7 @@ import { GOLD_FLOOR } from "../plan/events";
 import { raidEntry, raidFight, raidOut, raidSpent, raids, readRaid } from "./raids";
 import { cooldownLeft, titleCase } from "../lib/util";
 import { partyRate } from "../sim/monte";
-import { currentFighter } from "../sim/stats";
+import { SHORT_STACK, currentFighter } from "../sim/stats";
 import { CRAFT_TRAIN_SKILLS, bankDetails, bankItems, characters, isOwned, pendingRewards, pushLog, skillKey } from "./store";
 import { devlog } from "../lib/devlog";
 import { journal } from "../lib/journal";
@@ -196,9 +196,25 @@ function takeOf(name: string, it: QueueItem): Record<string, number> | undefined
 /** Task 017: a take's consumables (potions and food) — not a toll's gold, keys or carried item; task 072 (C): nor a teleport,
  *  the way in a toll takes as a key. */
 const eaten = (c: string): boolean => c !== "gold" && ["utility", "consumable"].includes(itemOf(c)?.type ?? "") && !itemOf(c)?.effects?.some((e) => e.code === "teleport");
+/** A potion's units in the utility slots. */
+const wornQty = (ch: Character, c: string): number => (["utility1", "utility2"] as const).reduce((t, g) => t + (slotCode(ch, g) === c ? slotQuantity(ch, g) : 0), 0);
 /** Task 014, settled point 5: a planned potion is all drunk, or the planned food all eaten. */
 function ranDry(ch: Character, take: Record<string, number>): boolean {
-  return Object.keys(take).filter(eaten).some((c) => invQty(ch, c) + (["utility1", "utility2"] as const).reduce((t, g) => t + (slotCode(ch, g) === c ? slotQuantity(ch, g) : 0), 0) === 0);
+  return Object.keys(take).filter(eaten).some((c) => invQty(ch, c) + wornQty(ch, c) === 0);
+}
+/** Task 082 (B): the party items whose top-up the game refused (the slot rides as it is). */
+const noTopUp = new Set<string>();
+/** Task 082 (B): a take's potion whose slot is under SHORT_STACK (it might not pay the next fight) or empty, with units in the bag:
+ *  the slot topped up from the bag, to a stack at most. */
+function topUp(ch: Character, take: Record<string, number> | undefined): { code: string; slot: GearSlot; quantity: number } | undefined {
+  for (const c of Object.keys(take ?? {})) {
+    const bag = invQty(ch, c);
+    if (bag < 1 || itemOf(c)?.type !== "utility") continue;
+    const slot = (["utility1", "utility2"] as const).find((g) => slotCode(ch, g) === c) ?? (["utility1", "utility2"] as const).find((g) => !slotCode(ch, g));
+    const have = slot && slotCode(ch, slot) === c ? slotQuantity(ch, slot) : 0;
+    if (slot && have < SHORT_STACK) return { code: c, slot, quantity: Math.min(bag, 100 - have) };
+  }
+  return undefined;
 }
 
 const offPlan = new Set<string>(); // the items whose planned set could not be worn (one raw line each)
@@ -638,8 +654,8 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
             }
             continue;
           }
-          if (itemOf(code)?.type === "utility") continue;
-          const short = Math.min(q, Math.floor(ch.inventory_max_items / 2)) - invQty(ch, code), banked = bankQty(code), bank = nearestBank(ch);
+          // task 082 (B): a potion's take past its slot's stack rides in the bag (runParty tops the slot up from it)
+          const short = itemOf(code)?.type === "utility" ? q - wornQty(ch, code) - invQty(ch, code) : Math.min(q, Math.floor(ch.inventory_max_items / 2)) - invQty(ch, code), banked = bankQty(code), bank = nearestBank(ch);
           if (short > 0 && banked > 0 && freeSpace(ch) > 0 && bank) {
             await runStep(name, ch, { kind: "withdraw", code, quantity: Math.min(short, banked, freeSpace(ch)), at: bank }, ctx);
             return false;
@@ -1666,7 +1682,21 @@ async function runParty(name: string, ch: Character, it: Extract<QueueItem, { ki
   }
   if (!isAt(ch, tile)) { ctx.note(`→ ${m.name} (the ${raid ? "raid" : "party"})`); await moveTo(name, tile); return false; }
   if (raid) { const e = entryFare.get(name); raidEntry(raid.code, raid.opens, name, e === -1 ? 0 : fare, e === -1 ? teleportsInto(tile)[0]?.code : undefined); } // an entry, once until it leaves the raid's tiles
-  const ready = (n: string): boolean => { const c = characters.value[n]; return !!c && isAt(c, tile) && c.hp >= c.max_hp && cooldownLeft(c, Date.now()) <= 0; };
+  // task 082 (B): between fights a slot that might not pay the next one is topped up from the bag (a take past a stack rides there);
+  // the game refusing it, the slot rides as it is and the gate ends the entry when it no longer pays (kitShort: no block)
+  const top = noTopUp.has(it.id) ? undefined : topUp(ch, it.take);
+  if (top) {
+    ctx.note(`top up ${itemName(top.code)} ×${top.quantity} from the bag`);
+    try {
+      await step(name, () => actions.equip(name, top.code, top.slot, top.quantity));
+    } catch (e) {
+      if (!(e instanceof ApiError)) throw e;
+      noTopUp.add(it.id);
+      log(name, `the game refused to top up ${itemName(top.code)} from the bag (${e.code}): the slot rides as it is`, "bad");
+    }
+    return false;
+  }
+  const ready = (n: string): boolean => { const c = characters.value[n], x = n === name ? it : partyItemOf(n, p.key); return !!c && isAt(c, tile) && c.hp >= c.max_hp && cooldownLeft(c, Date.now()) <= 0 && !(x && !noTopUp.has(x.id) && topUp(c, x.take)); };
   const waitFor = p.leader !== name ? p.leader : mates.find((n) => !ready(n));
   if (waitFor) {
     ctx.note(`the party: waiting for ${waitFor}${p.leader === name ? "" : ` to fight ${m.name}`}`);
@@ -1684,7 +1714,8 @@ async function runParty(name: string, ch: Character, it: Extract<QueueItem, { ki
   if (gate < minWinNow()) {
     // a member whose planned potions or food are gone ran dry: the step ends, no block (a solo item's rule, ranDry)
     const dry = p.members.find((n) => { const x = n === name ? it : partyItemOf(n, p.key), c = characters.value[n]; return !!x?.take && !!c && ranDry(c, x.take); });
-    return end(`forecast ${Math.round(gate * 100)}% at the gate, below the floor ${Math.round(minWinNow() * 100)}%${dry ? ` — ${dry} ran dry` : ""}`, !dry);
+    const kit = !dry && raid ? kitShort(p.members.map((n) => ({ c: characters.value[n]!, take: (n === name ? it : partyItemOf(n, p.key))?.take })), m) : undefined;
+    return end(`forecast ${Math.round(gate * 100)}% at the gate, below the floor ${Math.round(minWinNow() * 100)}%${dry ? ` — ${dry} ran dry` : kit ? ` — ${kit}` : ""}`, !dry && !kit);
   }
   ctx.note(`the ${raid ? "raid" : "party"} fights ${m.name} (${it.done + 1}${it.times > 0 ? `/${it.times}` : ""})`);
   // task 071 (D): each member's utility stacks before the fight (the `party` record's, beside the echo's after)
@@ -1734,6 +1765,27 @@ async function runParty(name: string, ch: Character, it: Extract<QueueItem, { ki
   return false;
 }
 
+/** Task 082 (C): a raid's gate under the floor where the same sets with their stacks whole pass — the potions that ride no longer
+ *  pay a fight: "the kit: 12 Greater Health Potion left, a fight drinks 22" (the first worn stack short of what a fight drinks in
+ *  that forecast); undefined where the sets fail with their stacks whole too (the brake's). */
+function kitShort(members: { c: Character; take?: Record<string, number> }[], m: Monster): string | undefined {
+  const whole = partyRate(members.map(({ c, take }) => ({ fighter: currentFighter(withStacks(c, take)), threat: (c as { threat?: number }).threat ?? 0 })), m);
+  if (whole.p < minWinNow()) return undefined;
+  for (const [i, { c }] of members.entries()) for (const [code, u] of Object.entries(whole.used[i])) {
+    const left = wornQty(c, code), bag = invQty(c, code); // the bag's are worn first unless the game refused the top-up
+    if (left < u) return `the kit: ${left} ${itemName(code)} left${bag ? ` (${bag} in the bag, not topped up)` : ""}, a fight drinks ${Math.round(u)}`;
+  }
+  return "the kit: its stacks run short";
+}
+/** Task 082 (C): a member with its take's potions worn whole — each worn stack at 100, an emptied slot given its potion back. */
+function withStacks(c: Character, take: Record<string, number> | undefined): Character {
+  const x = { ...c } as unknown as Record<string, unknown>;
+  for (const code of Object.keys(take ?? {}).filter((k) => itemOf(k)?.type === "utility")) {
+    const g = (["utility1", "utility2"] as const).find((s) => x[`${s}_slot`] === code) ?? (["utility1", "utility2"] as const).find((s) => !x[`${s}_slot`]);
+    if (g) Object.assign(x, { [`${g}_slot`]: code, [`${g}_slot_quantity`]: 100 });
+  }
+  return x as unknown as Character;
+}
 /** Task 025: the gate refused — the monster is blocked for this character (exec.ts blockFight) and the item ends. */
 function refusedFight(name: string, ch: Character, m: Monster): true {
   const why = gateWhy(ch, m);

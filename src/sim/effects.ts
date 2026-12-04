@@ -37,7 +37,9 @@ import { isCombatEffect } from "./types";
  *  - frenzy         : after a crit, +value dmg% on the next attack; EV mode =
  *                     crit chance × value from the 2nd attack on
  *  - enchanted_mirror: a hit taken deals value% back to the attacker, at most
- *                     once per 3 FIGHT turns; attacks only, not DoTs
+ *                     once per 3 of the bearer's OWN turns (the Pixie's raid
+ *                     fights of 12-03: fight turns 2, 14, 26…, report 082);
+ *                     attacks only, not DoTs
  *  - void_drain     : every 4 of the bearer's own turns, value% of the
  *                     opponent's CURRENT HP moves to the bearer
  *  - shell (task 042): below 40% HP, +value res on every element through the

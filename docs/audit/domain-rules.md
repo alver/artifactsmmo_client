@@ -328,7 +328,7 @@ arbiter. Only `christmas_magic` is unmodelled (no item or monster carries it).
 | `sun_shield` | every hit taken is cut by `value`% (in a solo fight every hit is "the turn's first") | guess (2026-11-17) |
 | `greed` | +`value` damage % per 10% of max HP lost, counted over all damage taken; healing does not undo it | guess (2026-11-17) |
 | `frenzy` | after a crit, +`value` damage % on the next attack | guess (2026-11-17) |
-| `enchanted_mirror` | a hit taken deals `value`% back, at most once per 3 fight turns; attacks only, not poison or burn | guess (2026-11-17) |
+| `enchanted_mirror` | a hit taken deals `value`% back, at most once per 3 of the bearer's own turns; attacks only, not poison or burn | play (the Pixie, 2026-12-03: fight turns 2, 14, 26…) |
 | `void_drain` | every 4 of the bearer's own turns, `value`% of the opponent's **current** HP moves to the bearer | guess (2026-11-17) |
 | `guard`, `healing_aura`, `splash_restore`, `vampiric_strike`, `shell` | need allies — no effect in a solo fight | docs |
 

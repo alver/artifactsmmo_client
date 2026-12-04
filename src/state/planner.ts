@@ -33,7 +33,7 @@ import { bankSec, minWinOf, placeOf, staticTiles } from "../plan/planner/reach";
 import { RUNE, runeOffer, runePays, runesHeld, stocksOf } from "../plan/planner/consumables";
 import { partyRune, partyWants, raidChoice, raidKeep } from "../plan/planner/party";
 import { roleOf } from "../plan/planner/roles";
-import { stockBuy } from "../plan/planner/market";
+import { kitBuy, stockBuy } from "../plan/planner/market";
 import { SALMON } from "../plan/planner/train";
 import { PEARL, pearlBuy } from "../plan/planner/wears";
 import { achievement as achievementOf, item as itemOf, itemName } from "../catalog";
@@ -860,22 +860,26 @@ function partyRuneCheck(): void {
 /** Task 076 (B): the salmon's stock (market.ts stockBuy) bought at the first read of the exchange that shows an order the rules
  *  admit: on the five-minute tick, the merchant interrupt of the nearest worker that is on and in no party [deposit-all, the
  *  purchase at the exchange, deposit-all], one at a time; else the wanted line that says why (state/market.ts stockWanted). Its
- *  reference is read ahead while the stock is wanted (at most once an hour). Wanted once under half, it stays so until whole. */
+ *  reference is read ahead while the stock is wanted (at most once an hour). Wanted once under half, it stays so until whole.
+ *  Task 082 (D): the raid's kit the same way (market.ts kitBuy: its potions and their chain's leaves), after the salmon; the
+ *  wanted lines of both on the page. */
 let stockOpen = false;
 function salmonCheck(): void {
-  if (owned().some((n) => queues.value[n]?.items.some((it) => it.id.startsWith("pl:int:merchant:salmon")))) return;
-  const s = stockBuy(worldOf(Date.now()), owned().filter((n) => !inParty(n)), stockOpen);
+  if (owned().some((n) => queues.value[n]?.items.some((it) => /^pl:int:merchant:(salmon|kit)/.test(it.id)))) return;
+  const world = worldOf(Date.now()), names = owned().filter((n) => !inParty(n));
+  const s = stockBuy(world, names, stockOpen), k = kitBuy(world, names);
   stockOpen = !!s?.want;
-  if (stockOpen) wantRefs([SALMON]);
-  stockWanted(s?.line);
-  const o = s?.offer;
-  if (!s?.who || !o) return;
-  plog(s.who, `buys for the salmon's stock — ${o.why}`);
-  interrupt(s.who, "merchant", [
+  wantRefs([...(stockOpen ? [SALMON] : []), ...(k?.refs ?? [])]);
+  stockWanted([s?.line, ...(k?.lines ?? [])].filter(Boolean).join(" · ") || undefined);
+  const buy = s?.who && s.offer ? { who: s.who, o: s.offer, what: "the salmon's stock", tag: `salmon${s.held}` } : k?.who && k.offer ? { who: k.who, o: k.offer, what: "the raid's kit", tag: `kit-${k.offer.code}${world.bank.reduce((t, b) => t + (b.code === k.offer!.code ? b.quantity : 0), 0)}` } : undefined;
+  if (!buy) return;
+  const { who, o } = buy;
+  plog(who, `buys for ${buy.what} — ${o.why}`);
+  interrupt(who, "merchant", [
     { kind: "deposit-all" },
-    { kind: "ge-buy", code: SALMON, quantity: o.units, order: o.order.id, price: o.ask, ...(o.ref ? { ref: o.ref.price } : {}) },
+    { kind: "ge-buy", code: o.code, quantity: o.units, order: o.order.id, price: o.ask, ...(o.ref ? { ref: o.ref.price } : {}) },
     { kind: "deposit-all" },
-  ], `salmon${s.held}`);
+  ], buy.tag);
 }
 
 /** Task 044 (B.1): a perfect pearl bought as a trade for an item is (a step's `mat:` trade: the tasks trader's crystals) — the

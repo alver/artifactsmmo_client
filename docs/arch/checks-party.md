@@ -21,20 +21,20 @@ The checks of a boss fought by two or three of ours and of the raid (`docs/arch/
   then worn; gold short: it waits, the exchange's purchase wanted; `party` parsed.
 - `check-raid` — `world-2026-12-02-0900.json` with one Healing Aura Rune banked, stage 4 naming Fourth the third and
   listing the Enchanted Fairy, a read of it assumed: against the Pixie a member standing at turn 100 wins and the damage
-  is the HP the boss lost, typed `boss` the same sets lose; a restore or splash potion one unit a raid fight, one a proc
-  against a boss; the XP on the damage (847 at 10,125 and an average of 43) and `xp.ts raidDamage` back; `party.raids`
+  is the HP the boss lost, typed `boss` the same sets lose; a restore or splash potion one unit a proc, a raid's fight as a
+  boss's; the XP on the damage (847 at 10,125 and an average of 43) and `xp.ts raidDamage` back; `party.raids`
   parsed, an unknown code left out; the queen's `group` and `raid` gates; not listed, not read or outside the pull: the
-  decision as without; at the pull the raid's step (First, Fifth, Fourth; its why; a potion a fight a slot; a fare a
+  decision as without; at the pull the raid's step (First, Fifth, Fourth; its why; its potions over the fights; a fare a
   member), an hour before none, open its pool; the bank's gold or the window's purse short of an entry: no raid, the why;
-  no third: no raid; without the rune: wanted outside the window, bought as soon as its gold is there.
+  no third: no raid; without the rune at an 85% floor: wanted outside the window, bought as soon as its gold is there.
 - `check-raid-way` — the same fixture, the two first kills done, stage 4 naming Fourth the third (and listing the Enchanted
   Fairy, read, where a case says so): two aura runes and Greater Health ×18 — the party's step (the lich: the priestess
   on her splash pays no member's pick) drinks no Greater Health, its potions a win priced in the why, each take its potions
   over the kills, the kills a chunk within the stack's cap; one aura rune — the priestess's plan wears its potions where the
   bare sets are under the floor; listed — the raid's window of potions kept from the
-  boss's pool; the brewer's need (Third): its first trip by the fare, the why, closed at 13, open at 8 in flight and by a
-  potion then, none unlisted; the salmon no step's purchase (the stock's), the mushroom never bought, the brew; the fare
-  ahead of a wanted rune; at the pull with 13 potions each take an entry's potion and its ways
+  boss's pool; the brewer's need (Third; the party's potions laid in): its first trip by the fare, the why, closed at 13,
+  open at 8 in flight and by a potion then, none unlisted; the salmon no step's purchase (the stock's), the mushroom never bought, the brew; the fare
+  ahead of a wanted rune (an 85% floor); at the pull with 13 potions each take an entry's potion and its ways
   back, no gold; none and the purse at 0: the raid waits and says so; the purse at 15,000: the fare.
 - `check-salmon-stock` — the same fixture, the Enchanted Fairy listed and read (Third fishing 31, no salmon banked), the
   salmon's reference 5 trades at 2: an order of 100 — 50 bought by the nearest worker in no party (Fourth, by the mine's way
@@ -43,16 +43,41 @@ The checks of a boss fought by two or three of ours and of the raid (`docs/arch/
   trades — the wanted line says which; no step buys it, no merchant sells it, the brew from 7 banked; the second aura
   rune wanted (one held, two listed) — 25,000 banked buys the 50 beside its reservation, 20,000 (the floor) does not.
 - `check-raid-kit` — the same fixture (the first kills done, Fourth the third, the Enchanted Fairy listed and read where a
-  case says so): Greater Health ×8 — the kit's need opens for the workers, the brewer Third's ("×52 … 8 held of 60"), the
-  eggs the fastest worker's hunt (not the cooking holder), eggs banked the brew with the bank's glowstem, no fighter's;
-  closed at 60 and unlisted, at 40 open only in flight; Third at alchemy 30 — no need, the raid's why names it;
-  `party.runes` 2 with one held — wanted, its gold kept, bought by the kit plan's wearer, the way in's fare first; two
-  held — none; no `runes` — 070's rule; a bad code or count reported and ignored; the pick test — the priestess on her
+  case says so): Greater Health ×8, the kit's other potions laid in — the kit's need opens for the workers, the brewer
+  Third's ("×425 … 8 held of 433 (a window of 33 fights)"), the eggs the fastest worker's hunt (not the cooking holder),
+  eggs banked the brew with the bank's glowstem, no fighter's; closed at the whole and unlisted, open one short of it;
+  Third at alchemy 30 — no need, the raid waits and its wait names it; `party.runes` 2 with one held — wanted, its gold
+  kept, bought by the kit plan's wearer, the way in's fare first; two held — none; no `runes` — 070's rule (85% floor); a bad code or count reported and ignored; the pick test — the priestess on her
   splash is not the party's, the lich on one boost a win is.
+- `check-raid-proc` — Thursday's trio (`raid-2026-12-03.json`: base stats, the kept plan's slots, play's stacks of the two
+  fights of 12-03) and the 09:00 fixture (the first kills done, Fourth the third, the Enchanted Fairy listed and read, open
+  where a case says so): the tank's restore one unit a proc in a raid's expected fight, as a boss's party fight counts; a
+  fight alone (31 vs the lich) and a boss's party fight (0) as before; Thursday's replay — each member's units a fight
+  within a quarter or one unit of play's (23.5 against 21 and 24, 12.9 against 13 and 17, 0.8 against 0 and 2); the raid's
+  why names the tank's units; Greater Health ×14, no egg — the need asks 33 × the plan's units less 14, the eggs hunted by
+  a worker, open one short of the whole; 400 of the dearest drinker's potion — its take past a stack, the fights capped by
+  the 400, a bag of 100: the cap and its why; 12 left in the window — the raid waits, "the kit: 12 Greater Health Potion
+  held, a fight drinks 13", each its own step; another take and three Enchanted Potions — back in by the potion; the
+  kit's purchase (`kitBuy`): an egg order at a fair ask bought by Fourth (100), the hunt 1,200 kills shorter; an ask over
+  1.25 × the median — the wanted line; no order — "no sell order stands"; Greater Health at 10 bought against its chain,
+  at 5,000 "more than to make"; bass still rule 1, never the kit's.
 - `check-raid-hold` — `world-2026-12-02-1519.json` (the live World of 15:19 on 12-02: one aura rune, Greater Health ×8,
   no Enchanted Potion), stage 4 naming Fourth the third and listing the Enchanted Fairy (read; open with 13 potions where a
-  case says so): two runes at an 80% floor — the held search under it (76%), the kit's sets held: the raid passes on the
+  case says so): two runes at a 90% floor — the held search under it (86.5%), the kit's sets held: the raid passes on the
   candidates, asks no rune, its why names where the plan came from; the plan kept and a second decision with the four
   boosts laid in (where the solve alone ends on other sets): the kept sets, "kept since …", the step wears them; a kept
   plan whose piece is gone: dropped, said once; a kept set one swap from the best, a little worse, stays (`RAID_KEEP`); no
-  `party.runes`, one rune: a candidate passes, no rune asked, `partyWants` none.
+  `party.runes`, one rune, a 90% floor: a candidate passes, no rune asked, `partyWants` none.
+
+## The party's tables
+- Both read a World snapshot (`--world`, the newest under `logs/world/`; `--snap` lays a live `/events` snapshot's
+  characters, bank and bags over it), write nothing, make no request; run with `node --import tsx
+  --experimental-webstorage --localstorage-file=<scratch>/p.db`.
+- `scripts/party.mts [--world] [--snap] [--boss a,b]`: each boss (the lich, the goblin priestess, rosenblood, the
+  duskworm) against the pair (First, Fifth) and the trio (with Second), now and all three at 35, 40 and 45 — p against
+  the floor, turns, the Cooked Trout a win, each set; then Second's lowest level for the trio where the pair fails.
+- `scripts/party-kit.mts --snap <events.json> [--world] [--boss a,b] [--levels 36,38]`: the lich, the priestess and
+  rosenblood against the trio now and at each level (36 to 46 by twos), with the kit: p, turns, each member's XP an hour
+  (the average level, its wisdom, over `partyCycle`) against its own pick alone, the previous row's sets where better,
+  the runes and potions a win; then what is missing (pieces at `gear.ts makeHours`, runes with their gold, potions with
+  their brewing hours) and the day each boss first pays, from the snapshot's last road; it reads `stage.json`.

@@ -21,6 +21,8 @@
   `false`) eats between fights and provisions when the hand runs dry; `take` and `wear` are a planner step's planned
   consumables, toll and set (`docs/arch/gear.md`); `party` is a boss fought together (`docs/arch/planner/party.md`);
   `ended` ends it. A lost fight is an outcome, the gate's refusal or the brake ends the item (`docs/arch/fight.md`).
+- A take's potion past a slot's 100 (a raid's): the reset wears 100 and carries the rest in the bag; the party's runner
+  tops the slot up from it on the tile between fights (`queue.ts topUp`, `docs/arch/planner/party.md`, what rides).
 - `gather` ×`times` (0 = forever): `gear` keeps the bank's gathering set for the resource's skill on; `take` is a toll.
 - `craft` ×`quantity` (0 = forever: a bagful from the bank, craft, deposit, until the bank cannot feed the recipe; it
   completes then). A finite order no bag + bank can feed fails at once, naming the missing ingredient.

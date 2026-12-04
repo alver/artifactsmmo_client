@@ -14,10 +14,11 @@
   units in flight; every supply leaf but the tasks coins, its shortfall in items.
 - Only a code with a sell order of another account is judged (`market.ts bestOrder`: the lowest ask, then the most
   units, then the id).
-- The market buys only for a need: nothing for stock but the salmon's (below); it sells nothing and places no buy order.
+- The market buys only for a need: nothing for stock but the salmon's and the raid's kit's (below); it sells nothing and
+  places no buy order.
 - Rule 1: never a potion, a food or their ingredient — a consumables parent's leaf, the leaf of an objective that makes
   one, a leaf of the raid's way in (`offer:raid:`), an item of type utility or consumable (task 032).
-- Its one exception (Alex, 12-02): the salmon of the raid's way in (the Enchanted Potion), bought to a stock (task 076):
+- Its first exception (Alex, 12-02): the salmon of the raid's way in (the Enchanted Potion), bought to a stock (task 076):
   while a listed raid the service has read is reached by an item brewed of salmon and nobody that is on fishes 40
   (`train.ts salmonStock`), the bank keeps `SALMON_STOCK` 50 — under half of it the difference is wanted, the potion's need
   open or not, and stays wanted until the stock is whole; fished from then on. No step buys it (`decide.ts` leaves the
@@ -33,6 +34,16 @@
   reference read ahead while the stock is wanted (at most once an hour). Else the stock's wanted line, "Salmon ×50 wanted:
   no sell order stands" or the refusing rule's why ("… ask 5 above 1.25 × 2 (…)", "… the ask 2 — the bank's gold after it
   would not cover …"), in the synced `marketState.stock` (the Roadmap's season strip) and a raw line each time it changes.
+- Its second (Alex, 12-04): the raid's kit (`market.ts kitBuy`, task 082) — each potion of a listed raid's kit the fleet
+  brews, short of its window (`party.ts kitPotions`), and each leaf of its chain the fleet lacks for that shortfall
+  (`supply.ts billOf`, the bank's first; today Greater Health, egg, glowstem, algae) is judged as any need's leaf
+  (`MarketNeed.kit`: rule 1 lifted) under rules 2 to 4 — the potion against its whole chain's hours, the purse beside the
+  party's runes kept. The one that saves the most hours is bought on the salmon's tick and pattern, after it (one purchase
+  at a time for both, the nearest free worker, a smaller order taken whole, the rest still wanted; its codes' references
+  read ahead). What it banks closes the same shortfall; the hunt, the gather and the brew never wait for it, and a step in
+  flight is not dropped. Else the wanted lines, a why each (codes with one why on one line: "Greater Health Potion ×419,
+  Egg ×203 wanted: no sell order stands · Egg ×203 wanted: ask 20 above 1.25 × 15 (…)"), after the salmon's in
+  `marketState.stock`. No other potion's ingredient and no food moves: rule 1 holds for them.
 - Rule 2, it pays where gold is faster (Alex, 11-29): the purchase's gold at the fleet's measured income
   (`World.merchants.income`, below; none, or 0: `config.goldPerHour`) plus the trip (bank → the exchange → bank,
   `cost.ts stepSec`) is at most `MARKET_PAYS` 1 × the hours the plan's own chain takes for the same units.

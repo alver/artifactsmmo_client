@@ -243,7 +243,8 @@ export function salmonStock(world: World, open = false): { held: number; want: n
  *  brews is the brewer's need (party.ts kitPotions: the highest alchemy that is on and meets its recipe), a parent of every worker
  *  that is on — the brew is the brewer's (supply.ts mayCraft), a drop a worker's kill (never a fighter's; the cooking holder's rule
  *  and one hunter a drop stand, decide.ts). Its stock: a window's worth (RAID_STOCK fights × its units a fight, wearer by wearer)
- *  less the bank's, the bags' and what is worn. It opens under half of it and, a step on it in flight, stays open to the whole.
+ *  less the bank's, the bags' and what is worn. Task 082 (B): open whenever the stock is short of the whole — the next window can
+ *  be the next evening, and a window drinks half of it.
  *  Made by its recipe; nothing bought (decide.ts: a potion's need); no points — the worker's rule `fed` takes it as the way in's
  *  (its key `offer:kit:<raid>:<potion>`); the forward model has no raids. */
 export function raidKitParents(world: World, name: string): Parent[] {
@@ -256,7 +257,7 @@ export function raidKitParents(world: World, name: string): Parent[] {
     for (const k of kitPotions(world, code)) {
       if (!k.brewer) continue; // the raid's why names it (party.ts kitWhy)
       const key = `offer:kit:${code}:${k.code}`, held = k.held.bank + k.held.bags + k.held.worn;
-      if (!(held < k.want / 2 || (Object.values(world.current).some((s) => s?.parent === key) && held < k.want))) continue;
+      if (held >= k.want) continue;
       out.push({ key, label: `the raid's kit: ${itemName(k.code)} ×${k.want - held} for the ${code.replace(/_/g, " ")}, brewed by ${k.brewer} — ${held} held of ${k.want} (a window of ${RAID_STOCK} fights), for the window ${open ? "open now" : `of ${new Date(at).toISOString().slice(5, 16).replace("T", " ")}Z`}`, points: 0, fit: 0, any: 0, hours: 0, demand: [[k.code, k.want - k.held.worn]], made: true });
     }
   }

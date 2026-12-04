@@ -586,7 +586,8 @@ export function nextGearAction(
   // other stock as the swap itself needs room for (see roomOf). Everything
   // else stays in the bag until the bag is full or a reset runs.
   const atBank = onBankTile(ch);
-  const utilityQty = (code: string): number => opts.utility?.[code] ?? UTILITY_STACK;
+  // task 082 (B): a slot holds a stack at most — a raid's take past it waits in the bag (the reset's stash keeps it: wantCount)
+  const utilityQty = (code: string): number => Math.min(opts.utility?.[code] ?? UTILITY_STACK, UTILITY_STACK);
   const junk = junkOf(inv, desired, opts);
   /** Room for `n` more units. In the field only junk gear earns the trip; null ⇒
    *  nothing to deposit — yield and let the caller's normal bank-off make room. */

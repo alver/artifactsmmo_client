@@ -30,8 +30,9 @@ const cases: [string, unknown, unknown][] = [
   ["sun shield halves every hit the bearer takes", hits(fighter(), mon({}, [{ code: "sun_shield", value: 50 }]))[0], 50],
   // the monster hits 100 a turn = 10% of the player's 1000 HP: greed +15% dmg per hit taken
   ["greed adds to dmg% per 10% of max HP lost", hits(fighter({}, [{ code: "greed", value: 15 }]), mon({ attack_fire: 100, initiative: 200 })).slice(0, 3).join(), "115,130,145"],
-  // the player hits 100 on odd fight turns; the mirror sends 50 back on turns 1 and 5 (≥ 3 turns apart; turn 9's hit kills it)
-  ["enchanted mirror reflects 50% once every 3 turns", run(fighter(), mon({ hp: 500 }, [{ code: "enchanted_mirror", value: 50 }])).hpRemaining, 1000 - 50 * 2],
+  // the player hits 100 on odd fight turns; the mirror sends 50 back on turn 1, then not before 3 more of the monster's own turns
+  // (2, 4, 6): on turn 7; turn 13's hit kills it — two reflections (read on fight turns, 1, 5 and 9: three; report 082)
+  ["enchanted mirror reflects 50% once every 3 of its bearer's own turns", run(fighter(), mon({ hp: 700 }, [{ code: "enchanted_mirror", value: 50 }])).hpRemaining, 1000 - 50 * 2],
   // the monster drains 10% of the player's CURRENT HP on its 4th and 8th turns (its heal stretches the fight): 1000 → 900 → 810
   ["void drain takes 10% of current HP every 4 own turns", run(fighter(), mon({ hp: 1000 }, [{ code: "void_drain", value: 10 }])).hpRemaining, 810],
   // EV: 50% crit = ×1.25; frenzy 20 adds 0.5·20 = +10 dmg% from the 2nd attack → round(110 × 1.25)

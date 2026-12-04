@@ -100,3 +100,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | 079 | The emperor's potions: an event's fight has its stock (brewed ahead, rule `need`); the hunter leaves a spawn it cannot attend; the digest's cap whys; a stage's `buy` | 2026-12-02 | yes |
 | 080 | First the level: at the cap a piece whose craft level does not stand asks only its gate; the stock the size of its demand, its spawn's alone; the node_modules rule | 2026-12-03 | yes |
 | 081 | The service's console: `scripts/service/console.mjs` runs the build and the supervisor, stays (Ctrl+C, Enter, Q); `register.ps1` its scheduled task at logon | 2026-12-03 | no |
+| 082 | A raid's potion a proc (the mirror on its bearer's turns); the kit 33 fights, open to the whole; a take past a stack rides in the bag; kit gone, no block; kit bought | 2026-12-04 | yes |

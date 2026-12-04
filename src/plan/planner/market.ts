@@ -28,19 +28,19 @@ import { MARKET_DAY_GOLD, MARKET_FAIR, MARKET_MIN_TRADES, MARKET_PAYS, MARKET_PI
 import { bossWorld } from "./consumables";
 import { stepSec } from "./cost";
 import { isOn } from "./gates";
-import { heldOf, partyGold } from "./party";
+import { heldOf, kitPotions, partyGold } from "./party";
 import { CITY, admitted, nearestSpot, placeOf } from "./reach";
 import { roleOf } from "./roles";
 import { available } from "./stock";
 import { billOf, fleetSec } from "./supply";
 import { SALMON, salmonStock } from "./train";
-import { stageBuy } from "./stage";
+import { stageBuy, stageOf } from "./stage";
 import type { Character } from "../../types/api";
 import type { Gate, MarketOrder, MarketRef, Place, Work, World } from "./types";
 
 /** A need as rank() hands it over: its key (gear:, mat:, src:), the units it is short of, its parent's label and score;
  *  `cons`: a potion, a food or their ingredient (rule 1). */
-export interface MarketNeed { key: string; code: string; units: number; label: string; fit: number; any: number; cons?: boolean; via?: string[]; bought?: boolean }
+export interface MarketNeed { key: string; code: string; units: number; label: string; fit: number; any: number; cons?: boolean; via?: string[]; bought?: boolean; /** Task 082 (D): the raid's kit — rule 1 lifted. */ kit?: boolean }
 /** A need with a sell order and the market's verdict: `rule` 0 = buy, else the first rule that refuses (4 = wanted). */
 export interface Offer extends MarketNeed { order: MarketOrder; ask: number; gold: number; buyH: number; ownH: number; ref?: MarketRef | null; rule: 0 | 1 | 2 | 3 | 4; why: string; place?: Place }
 
@@ -145,7 +145,7 @@ export function marketOffers(world: World, name: string, needs: MarketNeed[], ru
       return { units, gold, buyH, ownH, pays: buyH <= MARKET_PAYS * ownH };
     };
     const at = (units: number): string => `${itemName(n.code)} ×${units} at ${g(ask)}`;
-    if (n.cons || ["utility", "consumable"].includes(item(n.code)?.type ?? "")) {
+    if (!n.kit && (n.cons || ["utility", "consumable"].includes(item(n.code)?.type ?? ""))) {
       out.push({ ...base, ...judge(Math.min(n.units, order.quantity, 100)), rule: 1, why: `${itemName(n.code)}: a potion, food or their ingredient is never bought` });
       continue;
     }
@@ -184,9 +184,7 @@ export function marketOffers(world: World, name: string, needs: MarketNeed[], ru
 export function stockBuy(world: World, names: string[], open = false): { held: number; want: number; who?: string; offer?: Offer; line?: string } | undefined {
   const s = salmonStock(world, open);
   if (!s?.want) return s;
-  const who = world.characters.filter((c) => names.includes(c.name) && isOn(c.name, world) && roleOf(c.name, world) === "worker")
-    .map((c) => ({ c, sec: nearestSpot(placeOf(c), GE, GE, world)?.sec ?? Infinity })).filter((x) => Number.isFinite(x.sec))
-    .sort((a, b) => a.sec - b.sec || (a.c.name < b.c.name ? -1 : 1))[0]?.c; // the walk to the exchange from where it stands
+  const who = buyer(world, names);
   const wanted = (why: string) => ({ ...s, line: `${itemName(SALMON)} ×${s.want} wanted: ${why}` });
   if (!who) return wanted("no worker that is on is free");
   if (!world.market) return wanted("the exchange not read yet");
@@ -194,4 +192,41 @@ export function stockBuy(world: World, names: string[], open = false): { held: n
   const o = marketOffers(world, who.name, [{ key: "stock:salmon", code: SALMON, units: s.want, label: `the salmon's stock for the raid's way in (${s.held} held)`, fit: 0, any: 0, bought: true }], false)[0]; // 077 (D): beside the runes' gold
   // the refusing why without its head "Salmon ×N at A[ wanted (…)]: " — the line names the units already
   return o?.rule === 0 ? { ...s, who: who.name, offer: o } : wanted(o ? o.why.replace(/^.+? ×\d+ at [\d,]+(?: wanted \([^)]*\))?: /, `the ask ${g(o.ask)} — `) : "no sell order stands");
+}
+/** Task 076 (B): the buyer of a stock — the nearest of `names` (the runtime's: in no party) that is on and a worker, by its walk to
+ *  the exchange from where it stands. */
+const buyer = (world: World, names: string[]): Character | undefined =>
+  world.characters.filter((c) => names.includes(c.name) && isOn(c.name, world) && roleOf(c.name, world) === "worker")
+    .map((c) => ({ c, sec: nearestSpot(placeOf(c), GE, GE, world)?.sec ?? Infinity })).filter((x) => Number.isFinite(x.sec))
+    .sort((a, b) => a.sec - b.sec || (a.c.name < b.c.name ? -1 : 1))[0]?.c;
+
+/** Task 082 (D, Alex 12-04): the raid's kit bought where it is sold — rule 1 lifted for the kit alone: each potion of a listed
+ *  raid's kit the fleet brews, short of its window (party.ts kitPotions), and each leaf of its chain the fleet lacks for that
+ *  shortfall (billOf, the bank's first), judged by rules 2 to 4 as any need's leaf (`kit`; the potion against its whole chain's
+ *  hours); the one that saves the most hours bought by the nearest of `names` that is on and a worker (a smaller order taken whole,
+ *  the rest still wanted); else each one's wanted line, and `refs` the codes on sale whose reference is not read yet. Undefined:
+ *  no kit short. */
+export function kitBuy(world: World, names: string[]): { lines: string[]; refs: string[]; who?: string; offer?: Offer } | undefined {
+  const needs: MarketNeed[] = [];
+  const add = (code: string, units: number, label: string): void => { if (units >= 1 && !needs.some((n) => n.code === code)) needs.push({ key: `kit:${code}`, code, units: Math.ceil(units - 1e-9), label, fit: 0, any: 0, kit: true }); };
+  for (const raid of stageOf(world)?.party?.raids ?? []) for (const k of kitPotions(world, raid)) {
+    const short = k.want - k.held.bank - k.held.bags - k.held.worn;
+    if (!k.brewer || short < 1) continue;
+    add(k.code, short, `the raid's kit: ${itemName(k.code)} for the ${raid.replace(/_/g, " ")}`);
+    for (const l of billOf(world, k.brewer, [[k.code, short]]).leaves.values()) if (l.kind === "src") add(l.code, l.qty, `the raid's kit: ${itemName(l.code)} for ${itemName(k.code)}`);
+  }
+  if (!needs.length) return undefined;
+  const who = buyer(world, names);
+  // the wanted lines, the codes with one why on one line: "Greater Health Potion ×419, Egg ×203 wanted: no sell order stands"
+  const linesOf = (ws: [MarketNeed, string][]): string[] => { const by = new Map<string, string[]>(); for (const [n, why] of ws) by.set(why, [...(by.get(why) ?? []), `${itemName(n.code)} ×${n.units}`]); return [...by].map(([why, xs]) => `${xs.join(", ")} wanted: ${why}`); };
+  const all = (why: string) => ({ lines: linesOf(needs.map((n) => [n, why])), refs: [] });
+  if (!who) return all("no worker that is on is free");
+  if (!world.market) return all("the exchange not read yet");
+  if (!((world.config.market?.day ?? MARKET_DAY_GOLD) > 0)) return all("the market is off (its day at 0)");
+  const offers = marketOffers(world, who.name, needs), pass = offers.filter((o) => o.rule === 0).sort((a, b) => b.ownH - b.buyH - (a.ownH - a.buyH))[0];
+  const lines = linesOf(needs.filter((n) => n.code !== pass?.code).map((n) => {
+    const o = offers.find((x) => x.code === n.code);
+    return [n, o ? o.why.replace(/^.+? ×\d+ at [\d,]+(?: wanted \([^)]*\))?: /, `the ask ${g(o.ask)} — `) : "no sell order stands"];
+  }));
+  return { lines, refs: offers.filter((o) => o.rule === 3 && o.ref === undefined).map((o) => o.code), ...(pass ? { who: who.name, offer: pass } : {}) };
 }

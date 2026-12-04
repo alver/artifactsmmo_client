@@ -324,6 +324,16 @@
   the bank and stands on (−4, 10) before the opening, no transition; a loss — each uses its spare at (0, 0), back on the
   tile, the step goes on; a second loss with no spare and none banked: the step ends for all with the why, no block; six
   `spend` records `way`.
+- `raid-rides` — Thursday's trio (`raid-2026-12-03.json`) in the raid, First's take 400 Greater Health in a bag of 420:
+  its reset wears 100 and carries 300; forced wins drink 22 a fight; on the tile the slot is topped up from the bag each
+  time it falls under 50 (66 four times, then 36); after 18 fights the gate falls under the floor where the stacks whole
+  pass — the step ends for all, "the kit: 4 Greater Health Potion left, a fight drinks 24", no block.
+- `raid-refused` — as `raid-rides`, every `equip` of First's refused (491) after the first fight: the top-up refused once, said,
+  no pause; the slot rides as it is until it no longer pays, then the same end ("the kit: 0 … left (300 in the bag, not
+  topped up)"), no block.
+- `raid-brake` — the same trio with its potions in hand loses three raid fights (forced): each member back in by an
+  Enchanted Potion from the bank after the first two, the third is the brake's — the Pixie blocked for each member, the why
+  "the brake vs Pixie: forecast …, won 0 of 3", no "the kit:".
 - `salmon-stock` — the salmon's stock (the Enchanted Fairy listed, nobody fishing 40, none banked): no order — the page's
   line "Salmon ×50 wanted: no sell order stands", the reference read ahead once; an order of 100 at 2 laid between two
   reads — on the tick after the read that shows it, Pia's (a worker's, gathering) `merchant` interrupt: the exact gold

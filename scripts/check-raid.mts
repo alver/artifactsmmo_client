@@ -4,19 +4,19 @@
 // 66% without), stage 4 naming Fourth the third and listing the Enchanted Fairy, a read of it assumed (World.raids):
 //   1. C: against the Pixie (a raid boss) a member standing at turn 100 wins and the damage is what the party dealt; the same
 //      sets against the same boss typed `boss` lose at turn 100 (a boss's party fight returns what it returned);
-//   2. D: in a raid's fight a restore or splash potion is one unit a fight while it heals at every proc; against the boss, one a
-//      proc;
+//   2. D: in a raid's fight a restore or splash potion is one unit a proc, as against the boss (task 082: Thursday's stacks);
 //   3. C: the XP — the boss's formula on the party's damage (069's 847 at 10,125 and an average of 43), and the damage back
 //      from the XP within the XP's rounding;
 //   4. B: the file — `party.raids` kept, an unknown code named and left out;
 //   5. B: the queen's kill objective has the `group` and the `raid` gates; the raid gate is met only while the instance is open;
 //   6. B: no raid listed, not read, or outside its pull — First's decision as without the raid; the forward model plays none;
 //   7. B, C: the pull (5 minutes before the opening) — First's step is the raid's: First, Fifth and Fourth, its why (p, the damage
-//      and XP a fight, the fights an hour, "opens …: on its tile ahead"), each member's take a potion a fight a slot, the toll;
+//      and XP a fight, the fights an hour, "opens …: on its tile ahead"), each member's take its potions over the fights, the toll;
 //      an hour before: none; open: the step, its pool in the why;
 //   8. E: the gold short of an entry in the window (the bank, then the window's purse): no raid, the why says so;
-//   9. B: no third — the pair does not pass: no raid; without the aura rune the plan needs one: outside the window the party
-//      wants it (partyWants) and its wearer buys it as soon as its gold is there (partyRune).
+//   9. B: no third — the pair does not pass: no raid; without the aura rune, at an 85% floor (task 082: at 75% the trio passes
+//      with none), the plan needs one: outside the window the party wants it (partyWants) and its wearer buys it as soon as its
+//      gold is there (partyRune).
 // On 0bc19e0 (070) cases 1–5 and 7–9 fail; case 6 (as before) holds there too. node --import tsx scripts/check-raid.mts
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
@@ -45,14 +45,14 @@ const fx = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-02-0900.js
 const config = { ...DEFAULTS, ...fx.config, on: { ...DEFAULTS.on, ...fx.config.on }, raidGold: 30_000 } as World["config"];
 const NEXT = Date.parse("2026-12-03T21:00:00Z"), H = 3_600_000;
 const read = (o: Partial<Raid> = {}): Record<string, Raid> => ({ enchanted_fairy: { code: "enchanted_fairy", monster: "pixie", next: NEXT, hours: 12, status: "finished_success", ...o } });
-type O = { raids?: string[] | null; third?: string | null; read?: Record<string, Raid> | null; now?: number; bank?: Record<string, number>; gold?: number; achievements?: string[] };
+type O = { raids?: string[] | null; third?: string | null; read?: Record<string, Raid> | null; now?: number; bank?: Record<string, number>; gold?: number; achievements?: string[]; floor?: number };
 /** The fixture with stage 4 naming `third` (default Fourth) and listing `raids` (default the Enchanted Fairy), the raid read. */
 const worldOf = (o: O = {}): World => {
   const party = { ...(o.third === null ? {} : { third: o.third ?? "Fourth" }), ...(o.raids === null ? {} : { raids: o.raids ?? ["enchanted_fairy"] }) };
   const stages = fx.stages!.map((s): Stage => (s.name.startsWith("4") ? { ...s, achievements: [...s.achievements!, ...(o.achievements ?? [])], ...(Object.keys(party).length ? { party } : {}) } : s));
   const bank: BankItem[] = fx.bank.map((b) => ({ ...b, quantity: o.bank?.[b.code] ?? b.quantity })).filter((b) => b.quantity > 0);
   for (const [code, quantity] of Object.entries({ healing_aura_rune: 1, ...o.bank })) if (quantity > 0 && !bank.some((b) => b.code === code)) bank.push({ code, quantity });
-  return { ...fx, now: o.now ?? fx.now, config, stages, bank, bankGold: o.gold ?? fx.bankGold, current: {}, market: undefined, ...(o.read === null ? {} : { raids: o.read ?? read() }) };
+  return { ...fx, now: o.now ?? fx.now, config: o.floor ? { ...config, risk: { ...config.risk, minWin: o.floor } } : config, stages, bank, bankGold: o.gold ?? fx.bankGold, current: {}, market: undefined, ...(o.read === null ? {} : { raids: o.read ?? read() }) };
 };
 const road = (w: World): World => ({ ...w, bank: bankPlus(w.bank, new Map(Object.entries(w.bags ?? {}))), bags: undefined, bankSlots: undefined, nextExpansion: undefined, market: undefined, cut: undefined, sell: undefined, offerings: undefined, merchants: undefined, raids: undefined });
 const said = (s: Step): string => `${s.character}: [${s.reason?.role}/${s.reason?.rule}] ${s.target} ×${s.units}${s.party ? ` {${s.party.members.map((m) => m.name).join(",")}${s.party.raid ? ` raid ${s.party.raid.code}` : ""}}` : ""}`;
@@ -86,8 +86,8 @@ const trio = (pc?.plan.members ?? []).map((x) => ({ fighter: applyGear(baseStats
   const most = (m: Monster): number => { let s = 7, top = 0; for (let k = 0; k < 20 && trio.length; k++) for (const u of simulateParty(trio, m, { rng: () => ((s = (s * 16807) % 2147483647) / 2147483647) }).used) top = Math.max(top, ...Object.values(u)); return top; };
   const restores = (pc?.plan.members ?? []).flatMap((x) => x.codes).filter((c) => ["greater_health_potion", "health_splash_potion"].includes(c));
   const raid = most(pixie), boss = most(asBoss);
-  const ok = restores.length > 0 && raid === 1 && boss > 1;
-  cases.push(["2. D: in a raid's fight a restore or splash potion is one unit a fight; against a boss, one a proc", ok,
+  const ok = restores.length > 0 && raid === boss && raid > 1;
+  cases.push(["2. D: in a raid's fight a restore or splash potion is one unit a proc, as against a boss (task 082)", ok,
     `worn: ${restores.join(", ") || "none"} · the most units of one potion a member's fight takes, 20 rolled fights: raid ${raid}, as a boss ${boss}`]);
 }
 // ── 3. the XP ──
@@ -128,12 +128,13 @@ const trio = (pc?.plan.members ?? []).map((x) => ({ fighter: applyGear(baseStats
   const s = rank("First", pullW).step, early = rank("First", worldOf({ now: NEXT - H })).step;
   const open = rank("First", worldOf({ now: NEXT + H, read: read({ status: "active", start: NEXT, end: NEXT + 12 * H, left: 900_000, total: 1_200_000, next: NEXT + 2 * 24 * H }) })).step;
   const pm = pc?.plan.members ?? [];
-  const takeOk = !!s.party && s.party.members.every((m, i) => Object.entries(pm[i]?.use ?? {}).every(([c, u]) => u <= 1 && (m.withdraw[c] ?? 0) === Math.ceil(u * s.units * MARGIN) || (m.withdraw[c] ?? 0) === 100))
+  // task 082 (B): each member's take its potions over the fights (one a proc), past a stack in the bag
+  const takeOk = !!s.party && s.party.members.every((m, i) => Object.entries(pm[i]?.use ?? {}).every(([c, u]) => (m.withdraw[c] ?? 0) === Math.ceil(u * s.units * MARGIN)))
     && s.party.members.every((m) => m.withdraw.gold === 5000 && m.toll?.gold === 5000);
   const ok = s.reason?.rule === "party" && s.party?.raid?.code === "enchanted_fairy" && s.party.members.map((m) => m.name).join(",") === "First,Fifth,Fourth"
     && /the raid: enchanted fairy \(Pixie\) with Fifth and Fourth \(First leads; wins \d+% of fights \((the held search|the kit's sets|crossed)\), [\d,]+ damage a won fight, [\d.]+ fights an hour\), opens 21:00Z: on its tile ahead, \d+ fights now .*XP a fight at the party's level \d+: First \d+, Fifth \d+, Fourth \d+/.test(s.why)
     && takeOk && !early.party?.raid && open.party?.raid?.code === "enchanted_fairy" && /open until 09:00Z, 900,000 of 1,200,000 left/.test(open.why);
-  cases.push(["7. B: at the pull First's step is the raid's (First, Fifth, Fourth; its why; a potion a fight a slot; a fare a member); an hour before, none; open, the raid with its pool", ok,
+  cases.push(["7. B: at the pull First's step is the raid's (First, Fifth, Fourth; its why; its potions over the fights; a fare a member); an hour before, none; open, the raid with its pool", ok,
     `${said(s)} — ${s.why.slice(0, 330)} · takes ${s.party?.members.map((m) => `${m.name} ${JSON.stringify(m.withdraw)}`).join("; ")} · an hour before: ${said(early)} · open: ${said(open)} — ${open.why.slice(0, 200)}`]);
 }
 // ── 8. the gold short ──
@@ -150,7 +151,7 @@ const trio = (pc?.plan.members ?? []).map((x) => ({ fighter: applyGear(baseStats
 // ── 9. no third; the rune ahead ──
 {
   const pair = rank("First", worldOf({ now: NEXT - 5 * 60_000, third: null })).step;
-  const w = worldOf({ bank: { healing_aura_rune: 0 }, gold: 200_000 });
+  const w = worldOf({ bank: { healing_aura_rune: 0 }, gold: 200_000, floor: 0.85 }); // task 082: at 75% the trio passes with no rune
   const want = fn<(w: World) => P.PartyChoice | undefined>("partyWants")?.(w), buy = fn<(w: World) => P.Rune | undefined>("partyRune")?.(w);
   const ok = !pair.party?.raid && !!want?.raid && !!want.runes?.length && buy?.code === "healing_aura_rune" && buy.price === 25_000 && !rank("First", w).step.party?.raid;
   cases.push(["9. B: no third — the pair does not pass, no raid; without the aura rune banked the raid's plan wears one: wanted outside the window, bought as soon as its gold is there", ok,

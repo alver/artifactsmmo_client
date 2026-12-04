@@ -47,16 +47,19 @@
 - The raid's kit (`train.ts raidKitParents`, key `offer:kit:<raid>:<potion>`), in the same shape and rank: while a listed raid
   the service has read has a kit plan (`party.ts raidKit`, `docs/arch/planner/party.md`, the raid's kit), each potion it
   drinks that the fleet brews is a parent of every worker that is on, named for its brewer (`party.ts kitPotions`): a
-  window's worth (`RAID_STOCK` 60 fights × its units a fight, wearer by wearer) less the bank's, the bags' and the worn
-  stacks. It opens under half of it and, a step on it in flight (anyone's `Step.parent`), stays open to the whole. The
-  forward model has no raids, so no such need.
+  window's worth (`RAID_STOCK` 33 fights — the longer window read, 107 minutes at 193 s — × its units a fight, a restore or
+  splash potion one a proc, wearer by wearer) less the bank's, the bags' and the worn stacks. It is open whenever the stock
+  is short of the whole: the next window can be the next evening, and a window drinks half of it. The forward model has no
+  raids, so no such need.
 - Its chain is a need's (`Parent.made`): the bank's materials, the gather (the glowstem, alchemy 40: the brewer's), a
   worker's kill for a drop — never a fighter's (the parent is the workers'), the cooking holder hunts nothing and one
   hunter a drop (`decide.ts outrun`: the worker that takes one in the fewest seconds, a tie by name; a slower one only once
   its lanes stand at the stage's numbers) — and the brew, the brewer's (`supply.ts mayCraft`); a mushroom by the potion's
-  way. Nothing is bought for it (its leaves are a potion's: `MarketNeed.cons`, rule 1). Its leaves' why: "worker, the
-  raid's kit: … for the raid's kit: Greater Health Potion ×52 for the enchanted fairy, brewed by Third — 8 held of 60 (a
-  window of 60 fights), for the window of 12-03 21:00Z"; while it is open its recipe's inputs are no cook's (the eggs).
+  way. No step buys for it (its leaves are a potion's: `MarketNeed.cons`, rule 1); the exchange's purchases for the kit
+  are the five-minute tick's (`market.ts kitBuy`, `docs/arch/planner/money.md`): what they bank closes the same shortfall,
+  and the hunt, the gather and the brew never wait for them. Its leaves' why: "worker, the raid's kit: … for the raid's
+  kit: Greater Health Potion ×419 for the enchanted fairy, brewed by Third — 14 held of 433 (a window of 33 fights), for
+  the window of 12-03 21:00Z"; while it is open its recipe's inputs are no cook's (the eggs).
 - An event's stock (`consumables.ts eventStockParents`, key `stock:<potion>`), in the same shape: the potions a fighter at
   the cap needs for an hour of an event's spawn, every worker's parent, never bought — but a need of the fighters' kit,
   rule `need`'s first tier, scored by the demand it is for (`docs/arch/planner/events.md`, an event's fight has its stock).

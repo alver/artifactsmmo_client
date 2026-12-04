@@ -1,0 +1,172 @@
+{
+ "members": [
+  {
+   "name": "First",
+   "level": 49,
+   "inventory_max_items": 186,
+   "base": {
+    "hp": 360,
+    "attack_fire": 0,
+    "attack_earth": 0,
+    "attack_water": 0,
+    "attack_air": 0,
+    "dmg": 0,
+    "dmg_fire": 0,
+    "dmg_earth": 0,
+    "dmg_water": 0,
+    "dmg_air": 0,
+    "res_fire": 0,
+    "res_earth": 0,
+    "res_water": 0,
+    "res_air": 0,
+    "critical_strike": 0,
+    "haste": 0,
+    "initiative": 100,
+    "wisdom": 0,
+    "prospecting": 0
+   },
+   "slots": {
+    "weapon": "obsidian_battleaxe",
+    "rune": "healing_rune",
+    "shield": "goblin_guard_shield",
+    "helmet": "jester_hat",
+    "body_armor": "royal_skeleton_armor",
+    "leg_armor": "gold_platelegs",
+    "boots": "gold_boots",
+    "ring1": "royal_skeleton_ring",
+    "ring2": "royal_skeleton_ring",
+    "amulet": "greater_dreadful_amulet",
+    "artifact1": "novice_guide",
+    "artifact2": "lost_world_map",
+    "artifact3": "perfect_pearl",
+    "utility1": "greater_health_potion",
+    "utility2": "health_boost_potion",
+    "bag": "satchel"
+   }
+  },
+  {
+   "name": "Fifth",
+   "level": 48,
+   "inventory_max_items": 184,
+   "base": {
+    "hp": 355,
+    "attack_fire": 0,
+    "attack_earth": 0,
+    "attack_water": 0,
+    "attack_air": 0,
+    "dmg": 0,
+    "dmg_fire": 0,
+    "dmg_earth": 0,
+    "dmg_water": 0,
+    "dmg_air": 0,
+    "res_fire": 0,
+    "res_earth": 0,
+    "res_water": 0,
+    "res_air": 0,
+    "critical_strike": 0,
+    "haste": 0,
+    "initiative": 100,
+    "wisdom": 0,
+    "prospecting": 0
+   },
+   "slots": {
+    "weapon": "death_knight_sword",
+    "rune": "healing_aura_rune",
+    "shield": "goblin_guard_shield",
+    "helmet": "lich_crown",
+    "body_armor": "royal_skeleton_armor",
+    "leg_armor": "gold_platelegs",
+    "boots": "gold_boots",
+    "ring1": "emerald_ring",
+    "ring2": "emerald_ring",
+    "amulet": "lost_amulet",
+    "artifact1": "novice_guide",
+    "artifact2": "lost_world_map",
+    "artifact3": "altar_doll",
+    "utility1": "health_splash_potion",
+    "utility2": "greater_health_potion",
+    "bag": "satchel"
+   }
+  },
+  {
+   "name": "Fourth",
+   "level": 33,
+   "inventory_max_items": 174,
+   "base": {
+    "hp": 280,
+    "attack_fire": 0,
+    "attack_earth": 0,
+    "attack_water": 0,
+    "attack_air": 0,
+    "dmg": 0,
+    "dmg_fire": 0,
+    "dmg_earth": 0,
+    "dmg_water": 0,
+    "dmg_air": 0,
+    "res_fire": 0,
+    "res_earth": 0,
+    "res_water": 0,
+    "res_air": 0,
+    "critical_strike": 0,
+    "haste": 0,
+    "initiative": 100,
+    "wisdom": 0,
+    "prospecting": 0
+   },
+   "slots": {
+    "weapon": "obsidian_battleaxe",
+    "rune": "healing_aura_rune",
+    "shield": "slime_shield",
+    "helmet": "gold_helm",
+    "body_armor": "bandit_armor",
+    "leg_armor": "conjurer_skirt",
+    "boots": "old_boots",
+    "ring1": "gold_ring",
+    "ring2": "royal_skeleton_ring",
+    "amulet": "greater_dreadful_amulet",
+    "artifact1": "novice_guide",
+    "artifact2": "lost_world_map",
+    "artifact3": "altar_doll",
+    "utility2": "health_splash_potion",
+    "bag": "backpack"
+   }
+  }
+ ],
+ "play": {
+  "source": "logs/raw/2026-12-03/21.log (21:00:01 and 21:03:14), the party records' before/after",
+  "fights": [
+   {
+    "First": {
+     "greater_health_potion": 21,
+     "health_boost_potion": 1
+    },
+    "Fifth": {
+     "health_splash_potion": 0,
+     "greater_health_potion": 1
+    },
+    "Fourth": {
+     "health_splash_potion": 13
+    },
+    "dmg": 11102
+   },
+   {
+    "First": {
+     "greater_health_potion": 24,
+     "health_boost_potion": 1
+    },
+    "Fifth": {
+     "health_splash_potion": 2,
+     "greater_health_potion": 0
+    },
+    "Fourth": {
+     "health_splash_potion": 17
+    },
+    "dmg": 10668
+   }
+  ],
+  "gate": {
+   "greater_health_potion": 12,
+   "p": 0.56
+  }
+ }
+}

@@ -125,4 +125,4 @@ export function currentFighter(ch: Character): Fighter {
   return { stats, effects };
 }
 /** A stack this long never runs out: a side gets at most 50 turns of a fight's 100 (combat.ts MAX_TURNS). */
-const SHORT_STACK = 50;
+export const SHORT_STACK = 50;
