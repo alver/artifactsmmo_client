@@ -148,10 +148,11 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - The salmon is bought with a stock: 50 kept while the raid is listed and nobody of ours fishes 40, taken at the
   first read of the exchange that shows a sell order, beside the runes' reservation (the floor stays) · Alex, the
   chat · 12-02 · tasks 076, 077
-- The raid's kit is the stage's `potions` (Enhanced Health: about 795 fleet-hours a window); the tank's air res — the
-  potion and pieces off the list, as the board's tanks wear — is task 083's. A potion keeps 072's price (its chain in
-  the field, 2 to 4 times the bank's bill today). An entry is what the bags carry, about 9 fights; the Enchanted
-  Potions' stock stays at two windows of 6 until the windows of 12-05 and 12-06 are read · the chat · 12-04 · task 082
+- The raid's kit is the stage's `potions` (Enhanced Health: about 795 fleet-hours a window). The tank carries air res
+  as the board's do: an Air Res Potion and a Snakeskin Armor off the list [`party.raidPieces`] — 16 Greater Health a
+  fight for 23, a window laid in in 4.5 h for 6.0, 98.5%; the Protection Rune stays at 0. A potion keeps 072's price.
+  An entry is what the bags carry, about 9 fights; the Enchanted Potions' stock stays at two windows of 6 until the
+  windows of 12-05 and 12-06 are read · the chat · 12-04 · tasks 082, 083
 - The kitchen is on: the cook cooks the raw the bank holds and the fishing lane brings; no gather or kill step for
   food alone [`KITCHEN`] · Alex, the chat · 11-25, 11-27, 11-30 · d74, d77, d81, d82, task 061
 - The kitchen cooks ahead only the filling foods (beef, shrimp, cheese, wolf meat, trout), not chicken or gudgeon; a
