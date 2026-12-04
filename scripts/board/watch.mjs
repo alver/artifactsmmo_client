@@ -1,32 +1,36 @@
 // Task 026: the board watch — one raw read of the accounts around and above this one, then exit.
-//   node scripts/board/watch.mjs [--no-guard]
+//   node scripts/board/watch.mjs [--no-guard] [--dry]
 // Plain Node (built-in fetch, fs, zlib), nothing of src/, no dependency. Public GETs to the game API only: no token, no
 // Authorization header, `.env` never read. A read:
 //   1. GET /leaderboard/accounts?sort=achievements_points&size=100&page=N, every page the first answer names;
-//   2. the accounts to read: positions 1–50, every account within 10 positions of `alverus`, and `alverus`;
+//   2. the accounts to read: positions 1–50, every account within 10 positions of `alverus`, `alverus` (today's rule), and
+//      every account on logs/board/accounts.json — every account a whole read has held (seeded once from the whole reads'
+//      folders; after a read not stopped, its accounts whose characters came back). At most 80: above that the worst placed
+//      on today's ladder leave (never `alverus`, never one of today's first 50); an account off the ladder is the worst;
 //   3. each one's /accounts/{a}/characters (all of them first: the characters are one moment), then its
 //      /accounts/{a}/achievements?size=100&page=N, every page its first answer names.
-// One request at a time, ≥ 1.3 s from start to start, at most 150 a read, each given 30 s; a 429, a 5xx or no answer ends
+// One request at a time, ≥ 1.3 s from start to start, at most 200 a read, each given 30 s; a 429, a 5xx or no answer ends
 // the read (not retried), any other non-200 is noted and skipped; past 12 minutes no request is started.
 // Every 200 body is kept byte for byte, gzipped, in logs/board/<YYYY-MM-DD>/<HHMM>Z/ (the read's UTC start; report 024's
 // file names + .gz): leaderboard-<page>.json.gz, acc-<account>-characters.json.gz, acc-<account>-achievements-<page>.json.gz.
 // logs/board/reads.jsonl gets one line a run (README.md says what each field holds). A run within 90 minutes of a read's
 // start — reads.jsonl's starts and the read folders, so a read still running counts — writes a `skipped` line and stops;
 // --no-guard lifts that (the line says `guard: false`). Exit 0 = a whole read or a skip, 2 = a read that ended early,
-// 1 = a crash (its line carries `error`).
+// 1 = a crash (its line carries `error`). --dry: no request, nothing written — the pick from the newest read's saved ladder.
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { gzipSync } from "node:zlib";
+import { gunzipSync, gzipSync } from "node:zlib";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const HOME = join(ROOT, "logs/board");
 const READS = join(HOME, "reads.jsonl");
 const API = "https://api.artifactsmmo.com";
-const ME = "alverus", TOP = 50, NEAR = 10;
-const GAP_MS = 1300, CAP = 150, TIMEOUT_MS = 30_000, DEADLINE_MS = 12 * 60_000, GUARD_MS = 90 * 60_000;
+const LIST = join(HOME, "accounts.json");
+const ME = "alverus", TOP = 50, NEAR = 10, MAX = 80;
+const GAP_MS = 1300, CAP = 200, TIMEOUT_MS = 30_000, DEADLINE_MS = 12 * 60_000, GUARD_MS = 90 * 60_000;
 
-const guard = !process.argv.includes("--no-guard");
+const guard = !process.argv.includes("--no-guard"), dry = process.argv.includes("--dry");
 const t0 = new Date();
 const iso = (t) => new Date(t).toISOString();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -49,6 +53,44 @@ function lastStart() {
     }
   }
   return t;
+}
+
+/** The accounts on the list: its file, else (the first run) every account of a whole read's folder. */
+function listed() {
+  if (existsSync(LIST)) try { return JSON.parse(readFileSync(LIST, "utf8")); } catch { /* torn: seeded again, so no read is lost */ }
+  const s = new Set();
+  if (existsSync(READS)) for (const l of readFileSync(READS, "utf8").split("\n")) {
+    let r;
+    try { r = JSON.parse(l); } catch { continue; }
+    if (!r.dir || r.accounts !== r.picked || r.stopped || !existsSync(join(HOME, r.dir))) continue;
+    for (const f of readdirSync(join(HOME, r.dir))) { const m = f.match(/^acc-(.+)-characters\.json\.gz$/); if (m) s.add(decodeURIComponent(m[1])); }
+  }
+  return [...s].sort();
+}
+/** Today's rule and the list, by today's position (off the ladder last); above MAX the worst placed leave but ME and 1–50. */
+function pickFrom(ladder, list) {
+  const pos = new Map(ladder.map((r) => [r.account, r.position])), at = (a) => pos.get(a) ?? Infinity, me = pos.get(ME);
+  const rule = ladder.filter((r) => r.position <= TOP || (me != null && Math.abs(r.position - me) <= NEAR)).map((r) => r.account);
+  const all = [...new Set([...rule, ME, ...list])].sort((x, y) => at(x) - at(y) || (x < y ? -1 : 1));
+  for (let i = all.length - 1; all.length > MAX && i >= 0; i--) if (all[i] !== ME && !(at(all[i]) <= TOP)) all.splice(i, 1);
+  return { pick: all, rule: new Set([...rule, ME]) };
+}
+
+if (dry) {
+  const days = existsSync(HOME) ? readdirSync(HOME).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().reverse() : [];
+  const dir = days.flatMap((d) => readdirSync(join(HOME, d)).filter((h) => /^\d{4}Z$/.test(h)).sort().reverse().map((h) => join(HOME, d, h)))
+    .find((p) => readdirSync(p).some((f) => f.startsWith("leaderboard-")));
+  if (!dir) { console.log("dry: no read with a saved ladder"); process.exit(1); }
+  const ladder = readdirSync(dir).filter((f) => /^leaderboard-\d+\.json\.gz$/.test(f))
+    .flatMap((f) => JSON.parse(gunzipSync(readFileSync(join(dir, f)))).data ?? []);
+  const list = listed(), { pick, rule } = pickFrom(ladder, list), pos = new Map(ladder.map((r) => [r.account, r.position]));
+  const tag = (a) => `${a} ${pos.get(a) ?? "off the ladder"}`;
+  console.log(`dry: the ladder of ${dir.slice(HOME.length + 1)} (${ladder.length} accounts); the list ${existsSync(LIST) ? "file" : "seeded from the whole reads"}: ${list.length}`);
+  console.log(`today's rule, ${rule.size}: ${pick.filter((a) => rule.has(a)).map(tag).join(", ")}`);
+  console.log(`kept from the list, ${pick.length - rule.size}: ${pick.filter((a) => !rule.has(a)).map(tag).join(", ") || "none"}`);
+  console.log(`left the list (over ${MAX}): ${list.filter((a) => !pick.includes(a)).map(tag).join(", ") || "none"}`);
+  console.log(`picked ${pick.length}; requests at least ${Math.ceil(ladder.length / 100) + 2 * pick.length} of ${CAP}`);
+  process.exit(0);
 }
 
 function skip(reason, extra = {}) {
@@ -100,6 +142,7 @@ async function get(path, file) {
 const json = (b) => { try { return JSON.parse(b.toString("utf8")); } catch { return null; } };
 
 let code = 0, error = null, ladder = [], me = null, pick = [], read = 0;
+const missing = new Set(); // picked accounts whose characters did not come back
 try {
   let pages = 1;
   for (let p = 1; p <= pages && !stopped; p++) {
@@ -108,13 +151,9 @@ try {
     if (Array.isArray(j?.data)) ladder.push(...j.data);
   }
   me = ladder.find((r) => r.account === ME) ?? null;
-  pick = [...new Set([
-    ...ladder.filter((r) => r.position <= TOP || (me && Math.abs(r.position - me.position) <= NEAR))
-      .sort((x, y) => x.position - y.position).map((r) => r.account),
-    ME,
-  ])];
+  if (!stopped) pick = pickFrom(ladder, listed()).pick;
   if (!stopped) {
-    for (const a of pick) if (await get(`/accounts/${encodeURIComponent(a)}/characters`, `acc-${fileName(a)}-characters.json`)) read++;
+    for (const a of pick) if (await get(`/accounts/${encodeURIComponent(a)}/characters`, `acc-${fileName(a)}-characters.json`)) read++; else missing.add(a);
     for (const a of pick) {
       let pages = 1;
       for (let p = 1; p <= pages && !stopped; p++) {
@@ -124,6 +163,8 @@ try {
     }
   }
   if (stopped) code = 2;
+  // the list: this read's accounts that came back (an account that 404s leaves it, so the next read can be whole)
+  else writeFileSync(LIST, JSON.stringify(pick.filter((a) => !missing.has(a)).sort(), null, 1) + "\n");
 } catch (e) {
   error = String(e?.stack ?? e);
   code = 1;

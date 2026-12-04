@@ -1,4 +1,4 @@
-// Task 034: the board's reads taken apart and kept. Every whole read of logs/board/ (whole.mjs's rule: 50 accounts, not
+// Task 034: the board's reads taken apart and kept. Every whole read of logs/board/ (every picked account read, not
 // stopped, not under 90 minutes after the read kept before it) and 024's two reads of 11-22 and 11-23 become one small file a
 // read, logs/board/derived/reads/<day>-<HHMM>Z.json — what changed since the read before, codes through a dictionary — and
 // from those files the page's data (derived/data.js) and the planning chat's summary (derived/summary.json). Offline, no
@@ -51,7 +51,7 @@ const runs = readFileSync(join(BOARD, "reads.jsonl"), "utf8").split("\n").filter
 const READS = [];
 for (const [id, dir, src] of [["2026-11-22/1923Z", "docs/strategy/022/snapshot", "022"], ["2026-11-23/1222Z", "docs/strategy/024/snapshot/2026-11-23T1222Z", "024"]])
   if (existsSync(join(ROOT, dir))) READS.push({ id, t: Date.parse(`${id.slice(0, 10)}T${id.slice(11, 13)}:${id.slice(13, 15)}:00Z`), dir: join(ROOT, dir), src });
-for (const r of runs.filter((r) => r.dir && r.accounts === 50 && !r.stopped).sort((a, b) => (a.dir < b.dir ? -1 : 1)))
+for (const r of runs.filter((r) => r.dir && r.accounts === r.picked && !r.stopped).sort((a, b) => (a.dir < b.dir ? -1 : 1)))
   if (existsSync(join(BOARD, r.dir)) && (!READS.length || Date.parse(r.start) - READS.at(-1).t >= 90 * 60e3)) READS.push({ id: r.dir, t: Date.parse(r.start), dir: join(BOARD, r.dir), src: "board" });
 const fileOf = (id) => join(RD, `${id.replace("/", "-")}.json`);
 
