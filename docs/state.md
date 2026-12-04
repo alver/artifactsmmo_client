@@ -56,9 +56,8 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - The code: `CLAUDE.md` (the rules and the map) and its reference `docs/arch/README.md`.
 - `docs/archive/rework-2026-11-30.md`: the old notes, not kept — a decision's text and reasons by its number.
 
-## Now (2026-12-04, 12:50 UTC)
-- `origin/rework`: **082 is live** (`8062499`, run `nmt6`, up since 09:36 UTC). **Tasks 083 and 084 are written,
-  neither run**: 083 first (dated: Saturday's window), then 084.
+## Now (2026-12-04, 16:00 UTC)
+- `origin/rework`: **084 is live** (`75e63ac`). 085 (the roads, a second session): uncommitted. 086 is written.
 - **The fleet at 12:19**: First 50 (grand_master, 59 points), Fifth 49 (50 about 19:30 UTC — stage 5 then); Second 36
   (weaponcrafting 35, woodcutting 44), Third 32 (gearcrafting 37, fishing 37, cooking 46, alchemy 46), Fourth 34
   (jewelrycrafting 39, mining 42). Gold 31.2k; 26 slots free of 170; the five Amulets of the Grand Master are banked.
@@ -74,12 +73,10 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
   mithril_platelegs 27, mithril_ring 16 (7 bought them), mithril_sword 12, cultist_cloak 12, mithril_shield 10, the
   mithril helm, body and boots 6 to 7, cultist_hat 3. Held by them and not by us: diamond_in_the_sky 20 of 21,
   professional_fisherman 18, cult_destroyer 17, king_of_the_goblins 15, strange_miner 10; a master_ by 2 of 49.
-- **The board's raid**: _zero_ 18, 28 and 16 fights a window; br_lemes up to 22 at 42–45 in level-30 pieces; the tanks
-  carry air res (hunter2's 44 worn and the potion; ours 36, no potion).
 - **Lost under stage 4's list** ("nobody needs it"): the Strange Apparitions of 11-28 and 12-01 (the ore 1,003 of
   3,000 since 11-27), the emperor and the bat on 12-03, the Magic Apparition of 12-04.
 - **`stage.json`, 12:45 UTC**: the three event achievements on stage 4; cultist_hat off stage 5's pieces;
-  shining_secrets, adamantite_mastery and catch_and_cook off its list; the four master_ stay (084 E).
+  shining_secrets, adamantite_mastery and catch_and_cook off its list; the four master_ stay.
 - The skills' order (12-04): gearcrafting 40 → weaponcrafting 40 → fishing 40 (the salmon) → jewelrycrafting 40;
   alchemy and cooking by the raid's brews; mining and woodcutting by the mithril and the maple.
 - The kit's order (078 D): the platelegs → the emperor's cloth and the raid's fabric → the cloak → the lab → the
@@ -88,8 +85,10 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
   damage; the queen's 3 points at 75 won fights.
 
 ## Next
-- **083's report**: its lines for `potions` and `party.raidPieces` go into `stage.json` the same hour; a restart if it
-  built B. **Then 084**, and a restart.
+- **083** (its row 4): the tank's Air Res Potion and a Snakeskin Armor — First 16.3 Greater Health a fight for 23.0,
+  98.5%, a window laid in in 4.5 h for 6.0. **084**: the floor 5,000 and named reserves, the purse by worth, a capped
+  fighter's coins free, the raid kit's kills the capped fighters'. Its E: the master_ stay (93 points in 14 days
+  against 82); the workers keep about 300 fallback hours. **086** (the worth floor), a restart.
 - **Sat 12-05 21:00 UTC (the pull 20:45) the second window, Sun 12-06 the third, then 12-08 and 12-10.** To read: the
   fights a window, the Greater Health a fight, the top-up (`equip … quantity` on (−4, 10)), "the kit: …" with no
   `block`, the coins. **After 12-10 the raid is read with Alex**: every fight, or the 25 coins.
