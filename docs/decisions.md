@@ -106,6 +106,10 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   Elderwood Staff): every other weapon recipe of level 25–30 takes a tasks crystal or cure or obsidian. It stays
   though Second hunts the cyclops for the staff's eyes (about 35 h a level): the wall's shields are made, every
   skill goes to the cap and this is the longest lane · the chat · 12-01, 12-02 · tasks 063, 064, 066, `stage.json`
+- The crafts reach their gates one at a time: the fleet's free hands (the capped fighters' kills, the workers
+  outside their own lanes) feed one craft to 40, then the next — jewelrycrafting (23 runs), gearcrafting (52),
+  weaponcrafting (97); a lane's holder still crafts whatever the bank covers. The board trains on our recipes, a
+  stock crafted in one sitting; nothing else is copied [`gateOrder`] · Alex, the chat · 12-05 · task 087
 - Weapons are made as the fighters need them: a fighter must not stick on weak monsters for want of one · Alex ·
   11-24 · d68
 - A worker's needs: the fighters' weapons and armour before the rest [`GEAR_FIRST`] · the chat · 11-26 · d81
