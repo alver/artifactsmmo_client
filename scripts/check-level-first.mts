@@ -8,7 +8,8 @@
 //   3. (B) the Silent Night up at weaponcrafting 32 — its demand asks the Bloodblade's Bat Hearts and the spawn's stock for them
 //      is the 50s': the drop is taken whatever the level (on this World neither 50 passes the bat's full solve, potions or not —
 //      the brewed plan does —, so the members are not asked here);
-//   4. (C) the Bloodblade 4 Bat Hearts short — the Echoless Bat's stock is the hearts' kills (48 at one in 12), not a spawn's hour;
+//   4. (C) the Bloodblade 4 Bat Hearts short — the Echoless Bat's stock is the hearts' kills (48 at one in 12), not a spawn's hour
+//      (at most the plan's: task 087's Minor Health stack buys 16.7 kills a fighter);
 //      the emperor's, cult_destroyer's one kill (not the gearcrafting training's 180 Malefic Cloth, nor an hour);
 //   5. (C) the hearts banked and cult_destroyer done — no stock;
 //   6. (C) the stock banked and the pass before's list on the World — a stocked potion is in neither First's pool nor its plan at
@@ -88,8 +89,10 @@ const told = (ss: ReturnType<typeof stockAt>): string => ss.length ? `${ss.map((
 {
   const w = STOCK0, hearts = eventDemand(eventOf("silent_night")!, w).items.find((i) => i.key === "gear:bloodblade"), bat = stockAt(w, "silent_night"), emp = stockAt(w, "cult_of_darkness");
   const per = eventDemand(eventOf("cult_of_darkness")!, w).items;
-  cases.push(["4. C: 4 Bat Hearts short — the bat's stock is their 48 kills; the emperor's is cult_destroyer's one kill (no training's cloth, no hour)", hearts?.what === "4 Bat Heart" && Math.abs((bat[0]?.kills ?? 0) - hearts.actions) < 0.5 && emp.length > 0 && Math.abs(emp[0].kills - 1) < 0.01,
-    `${hearts ? `${hearts.what}: ${hearts.actions} kills` : "no hearts"} · the bat: ${told(bat)} · the emperor's demand: ${per.map((i) => `${i.what} (${i.actions})`).join(", ")} · the emperor: ${told(emp)}`]);
+  // task 087: at most the plan's hour, its stack's (the bat's plan of 087, Minor Health 5 a win, buys 16.7 kills a fighter)
+  const hour = ["First", "Fifth"].reduce((t, n) => t + (C.brewedPlan(w.characters.find((c) => c.name === n)!, w, "echoless_bat")?.kills ?? 0), 0);
+  cases.push(["4. C: 4 Bat Hearts short — the bat's stock is their 48 kills (at most the plan's hour); the emperor's is cult_destroyer's one kill (no training's cloth, no hour)", hearts?.what === "4 Bat Heart" && Math.abs((bat[0]?.kills ?? 0) - Math.min(hearts.actions, hour)) < 0.5 && emp.length > 0 && Math.abs(emp[0].kills - 1) < 0.01,
+    `${hearts ? `${hearts.what}: ${hearts.actions} kills` : "no hearts"} (the plan's hour ${hour.toFixed(1)}) · the bat: ${told(bat)} · the emperor's demand: ${per.map((i) => `${i.what} (${i.actions})`).join(", ")} · the emperor: ${told(emp)}`]);
 }
 {
   const ach = fx.achievements.map((a) => (a.code === "cult_destroyer" ? { ...a, completed_at: "2026-12-02T00:00:00Z", objectives: a.objectives.map((o) => ({ ...o, progress: o.total })) } : a));

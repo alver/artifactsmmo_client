@@ -175,8 +175,9 @@ function StageCard() {
             <span>fighters to <b>{v.fighters}</b>: {v.heroes.map((h) => `${mark(h.level >= v.fighters!)}${h.name} ${h.level}`).join(" · ")}</span>
           </div>
           <div class="season-facts small">
-            {v.skills.map((s) => <span key={s.skill}>{mark((s.level ?? 0) >= s.to)}{s.skill} <b>{s.level ?? "–"}</b> / {s.to} <span class="muted">({s.kind}, {s.holder ?? "no holder"})</span></span>)}
+            {v.skills.map((s) => <span key={s.skill}>{mark((s.level ?? 0) >= s.to)}{s.skill} <b>{s.level ?? "–"}</b> / {s.to} <span class="muted">({s.kind}, {s.holder ?? "no holder"})</span>{s.gate ? <> · <b>{s.skill} {s.gate}</b></> : null}</span>)}
           </div>
+          {v.events?.length ? <div class="small">{v.events.map((e) => <div key={e.event}>⚠ {e.line}</div>)}</div> : null}
           {v.pieces.length ? (
             <div class="small">
               <div class="muted">pieces{v.needsFrom ? `, asked as the road of ${when(Date.parse(v.needsFrom))} has them` : ""}:</div>

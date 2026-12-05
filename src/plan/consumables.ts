@@ -76,11 +76,11 @@ export function bestFood(ch: Character, bank: BankItem[], exclude?: string): Foo
   }
 }
 
-/** Best healing food already IN HAND — what healOnce should eat right now. */
-export function carriedFood(ch: Character, exclude?: string): FoodSpec | undefined {
+/** Best healing food already IN HAND — what healOnce should eat right now. Task 087 (B): `deficit` — the best one it covers. */
+export function carriedFood(ch: Character, exclude?: string, deficit = Infinity): FoodSpec | undefined {
   try {
     for (const { it, heal } of healingFoods(ch, exclude)) {
-      if (invQty(ch, it.code) > 0) return { code: it.code, heal };
+      if (invQty(ch, it.code) > 0 && heal <= deficit) return { code: it.code, heal };
     }
     return undefined;
   } catch {

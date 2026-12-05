@@ -121,7 +121,8 @@ wears and the expected seconds a win, a loss priced in; the core's `Step.fight`)
 - `flap`: the brake (`start`). Keys: `who`, `target`, `n` (starts in 10 min), `until`. The ceiling has no `target`; it has `targets` (how many were held) and `keys` (the recent starts). Task 017: `spin: true` — past the ceiling the last steps ended at once (every item skipped), and the next decision waits a minute (`until`).
 - `nostep`: no decision could be made. Keys: `who`, `why` (the exception); `until` when it waits for the bank (every
   step left ended `noslot`: the latest time of its next decision).
-- `defect`: a decision while a step item is queued. Keys: `who`, `what`.
+- `defect`: a decision while a step item is queued; or (task 087) an event's fight that waits with nobody asking, once a
+  UTC day an event (`who` empty, `what` "event <code>: the <monster> waits for: …"). Keys: `who`, `what`.
 - `stopped`: the heartbeat found an owned queue with items stopped, and started it. Keys: `who`, `head`.
 - Task 025: a fight block — `target` `kill:<monster>`, `who`, `until` (24 h), `why` (the brake's "forecast 75%, won 0 of 3",
   or the gate's refusal), `level` and `set` (the combat pieces worn, sorted: `bis.ts fightSig`). It holds until the 24 h

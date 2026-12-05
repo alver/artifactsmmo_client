@@ -266,8 +266,9 @@ function keepOf(it: QueueItem, ch: Character): string[] | undefined {
   // Carried between-fight food is working stock too — a loot bank-off or the
   // job-start gear reset must not stash the fighter's rations.
   if (it.kind === "fight" || it.kind === "task-loop" || it.kind === "offering" || (it.kind === "gear" && it.job?.kind === "fight") || (it.kind === "train" && (it.skill === "combat" || isOwned(ch.name)))) {
-    const food = foodInHand(ch)?.code;
-    if (food) return withToll([...(base ?? []), food]);
+    // task 087 (B): and every food in hand the item's take names (a spawn's take carries several)
+    const foods = [...new Set([foodInHand(ch)?.code, ...(it.kind === "fight" && it.take ? Object.keys(it.take).filter((c) => itemOf(c)?.type === "consumable" && invQty(ch, c) > 0) : [])].filter((c): c is string => !!c))];
+    if (foods.length) return withToll([...(base ?? []), ...foods]);
   }
   return withToll(base);
 }

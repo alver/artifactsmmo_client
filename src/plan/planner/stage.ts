@@ -99,7 +99,13 @@ export function parseStages(text: string): { stages: Stage[]; unknown: string[];
     // task 086: `worthFloor` — hours a 1,000 gold, from 0 up
     const wf = s.worthFloor, worthFloor = typeof wf === "number" && wf >= 0 ? wf : undefined;
     if (wf != null && worthFloor == null) unknown.push(`${s.name}: worthFloor (not hours a 1,000 gold from 0 up)`);
-    return { name: s.name, fighters: s.fighters, ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(party ? { party } : {}), ...(buy ? { buy } : {}), ...(worthFloor != null ? { worthFloor } : {}) };
+    // task 087 (C): `gateOrder` — gear crafts, each once (one that is no gear craft named and left out)
+    const gateOrder = s.gateOrder == null ? undefined : (Array.isArray(s.gateOrder) ? s.gateOrder : [s.gateOrder]).filter((c, j, a): c is string => {
+      const why = typeof c !== "string" || !GEAR_CRAFT.includes(c as Lane) ? "not a gear craft" : a.indexOf(c) !== j ? "twice" : undefined;
+      if (why) unknown.push(`${s.name}: gateOrder ${String(c)} (${why})`);
+      return !why;
+    });
+    return { name: s.name, fighters: s.fighters, ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(party ? { party } : {}), ...(buy ? { buy } : {}), ...(worthFloor != null ? { worthFloor } : {}), ...(gateOrder?.length ? { gateOrder } : {}) };
   });
   let sell: Record<string, number> | undefined;
   if (raw.sell != null) {
@@ -175,6 +181,15 @@ export function stageCraft(world: World, lane: Lane): number | undefined {
   if (lane === "alchemy") return stageOf(world)?.gathering?.alchemy;
   const c = stageOf(world)?.crafts;
   return c && GEAR_CRAFT.includes(lane) ? (c[lane] ?? 0) : undefined;
+}
+/** Task 087 (C): a gating craft's rank among the gates (decide.ts `Candidate.gate`: the higher goes first) — with the current
+ *  stage's `gateOrder`, its place on the list (the first highest; a craft off the list after them all); without it, `count`
+ *  (the asked pieces it holds back: task 080's rule). */
+export function gateRank(world: World, lane: string, count: number): number {
+  const o = stageOf(world)?.gateOrder;
+  if (!o) return count;
+  const i = o.indexOf(lane);
+  return i < 0 ? 1 : o.length - i + 1;
 }
 /** Task 079 (D): the current stage's `buy` entry of a piece — bought, though its crafter makes it (gear.ts candidatesOf). */
 export const stageBuy = (world: World, code: string): { count: number; max: number; when: string } | undefined => stageOf(world)?.buy?.[code];

@@ -86,9 +86,11 @@ export async function bankOff(name: string, keep0: string[] | undefined, note: S
   if (await moveTo(name, bank)) await depositAll(name, keep?.length ? new Set(keep) : undefined, gold);
 }
 
-/** One healing action: eat the given food when it covers the deficit, else rest. */
-export async function healOnce(name: string, ch: Character, food: FoodSpec | undefined, note: StepCtx["note"]): Promise<void> {
+/** One healing action: eat the given food when it covers the deficit, else rest. Task 087 (B): the given food too big for the
+ *  deficit, the best other food in hand that it covers (a spawn's take carries several). */
+export async function healOnce(name: string, ch: Character, food0: FoodSpec | undefined, note: StepCtx["note"]): Promise<void> {
   const deficit = ch.max_hp - ch.hp;
+  const food = food0 && deficit < food0.heal ? carriedFood(ch, foodExclude(ch), deficit) : food0;
   if (food && deficit >= food.heal) {
     const held = invQty(ch, food.code);
     if (held > 0) {

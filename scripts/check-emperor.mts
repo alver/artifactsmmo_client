@@ -15,10 +15,20 @@
 //   8. (D) a cloak banked, the ring on sale at 20,000 → the pair bought for First (the copies its need asks), and no third;
 //   9. (D) on sale at 20,001 → none; and the parser names a bad `buy` (an unknown code, no count) and keeps the good one.
 // Without `buy` the ring is never bought: check-cap's case 8.
+// Task 087 (A), on the live World of 12-05 11:19 UTC (scripts/fixtures/world-2026-12-05-1119.json: First and Fifth at 50, nothing
+// of the emperor's stock held, the raid's window 12-05 21:00 inside 36 h), nothing running:
+//  10. the emperor's plan passes over a potion whose chain has a leaf with no source of ours (the Enhanced Health Potion's Magic
+//      Sap: the Magic Apparition's tree), and the stock asked has a walkable chain (no leaf of one unit's bill an event's);
+//  11. the Cult of Darkness up, nothing held: no member, the stock asked — its why says what the fight waits for (N held of M);
+//  12. the raid's kit short inside 36 h (no Greater Health banked) and a spawn's stock both open on a shared leaf (the egg) —
+//      the capped fighters' first leaf a dated one, the stock still asked;
+//  13. half the stock held: the spawn up — a capped fighter is a member, for the kills its stack buys;
+//  14. never silent: every restore potion on the stage's `potions` (the party's) — no member possible, no stock asked: the
+//      emperor's line says what it waits for.
 // node --import tsx scripts/check-emperor.mts [debug]
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
-import { loadCatalog } from "../src/catalog";
+import { catalog, loadCatalog } from "../src/catalog";
 import { loadAtlas } from "../src/catalog/atlas";
 import { DEFAULTS } from "../src/plan/planner/config";
 import { rank } from "../src/plan/planner/decide";
@@ -26,6 +36,8 @@ import * as C from "../src/plan/planner/consumables";
 import { eventMembers, eventOf, spawnOf } from "../src/plan/planner/events";
 import { candidatesOf } from "../src/plan/planner/gear";
 import { parseStages } from "../src/plan/planner/stage";
+import { billOf, supplyNeeds } from "../src/plan/planner/supply";
+import { raidKitParents } from "../src/plan/planner/train";
 import type { Parent } from "../src/plan/planner/supply";
 import type { Character } from "../src/types/api";
 import type { Stage, Step, World } from "../src/plan/planner/types";
@@ -127,6 +139,52 @@ const ringBuy = (w: World): { bought: boolean; step: Step; units: number } => {
   const p = parseStages(text);
   cases.push(["9. D: on sale at 20,001 — none; the parser names a bad `buy` and keeps the good one", !a.units && JSON.stringify(p.stages[0].buy) === JSON.stringify({ mithril_ring: { count: 2, max: 20000, when: "cultist_cloak" } }) && p.unknown.length === 2,
     `First ${said(a.step)} · parsed ${JSON.stringify(p.stages[0].buy)}; ${p.unknown.join("; ")}`]);
+}
+
+// ── 087: the live World ──
+const live = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-05-1119.json", "utf8")) as { world: World }).world;
+const liveOf = (o: { bank?: Record<string, number>; off?: string[] } = {}): World => {
+  const want = o.bank ?? {}, bank = live.bank.filter((b) => !(b.code in want)).concat(Object.entries(want).filter(([, q]) => q > 0).map(([code, quantity]) => ({ code, quantity })));
+  const on = { ...DEFAULTS.on, ...live.config.on, ...Object.fromEntries((o.off ?? []).map((n) => [n, false])) };
+  return { ...live, bank, current: {}, market: undefined, config: { ...DEFAULTS, ...live.config, on } as World["config"] };
+};
+/** The leaves of one unit's bill on an empty bank with an event's gate (no source of ours but a spawn). */
+const eventLeaves = (w: World, code: string): string[] => [...billOf({ ...w, bank: [] }, "", [[code, 1]]).leaves.values()].filter((l) => l.gates.some((g) => g.kind === "event")).map((l) => l.code);
+const empOf = (w: World): Parent[] => stockParents(w, "Third").filter((p) => EMP.test(p.label));
+{
+  const w = liveOf(), plans = ["First", "Fifth"].map((n) => C.brewedPlan(w.characters.find((c) => c.name === n)!, w, "cultist_emperor"));
+  const named = plans.flatMap((p) => p?.use.map(([c]) => c) ?? []), bad = [...new Set(named)].filter((c) => eventLeaves(w, c).length);
+  const st = stockOf(w), walk = Object.keys(st).filter((c) => !eventLeaves(w, c).length);
+  cases.push(["10. 087 A: the live World — the plan passes over a potion with a sourceless leaf; the stock asked has a walkable chain", named.length > 0 && !bad.length && Object.keys(st).length > 0 && walk.length === Object.keys(st).length,
+    `the plans: ${plans.map((p, i) => `${["First", "Fifth"][i]} ${p ? `${p.use.map(([c, u]) => `${c} ${u.toFixed(1)} a win`).join(", ")}, ${p.kills.toFixed(1)} kills, p ${p.r.p.toFixed(2)}` : "none"}`).join(" · ")} · with a sourceless leaf: ${bad.map((c) => `${c} (${eventLeaves(w, c).join(", ")})`).join(", ") || "none"} · the stock ${JSON.stringify(st)}`]);
+}
+{
+  const w = liveOf(), p = up(w, "cult_of_darkness"), st = empOf(w);
+  cases.push(["11. 087 A: the Cult of Darkness up, nothing held — no member, the stock asked and its why says what the fight waits for", !p.members.length && st.length > 0 && st.every((x) => / — \d+ held of \d+/.test(x.label)),
+    `${st.map((x) => x.label.slice(0, 160)).join(" | ") || "no stock asked"} · ${p.line.slice(p.line.indexOf("members:"), p.line.indexOf("members:") + 160)}`]);
+}
+{
+  const w = liveOf({ bank: { greater_health_potion: 0 } });
+  const ps = [...raidKitParents(w, "Third"), ...stockParents(w, "Third")], kit = ps.filter((p) => p.key.startsWith("offer:kit:")), sp = ps.filter((p) => p.key.startsWith("stock:"));
+  const shared = supplyNeeds(w, "Third", ps, () => 0, true).filter((l) => l.via.some((k) => k.startsWith("offer:kit:")) && l.via.some((k) => k.startsWith("stock:")));
+  // the capped fighters' kit leaf is a dated one (`Candidate.kit` 2: a leaf of the raid's kit inside RAID_SOON_H, the shared egg)
+  const first = ["First", "Fifth"].map((n) => { const r = rank(n, w); return { s: r.step, kit: r.supply.find((c) => c.target.key === r.step.target)?.kit }; });
+  cases.push(["12. 087 A: the raid's kit short inside 36 h and a spawn's stock both open on a shared leaf — the kit's dated leaf first, the stock still asked", kit.length > 0 && sp.length > 0 && shared.length > 0 && first.every((x) => x.s.reason?.rule === "kit" && x.kit === 2),
+    `the kit: ${kit.map((p) => p.key).join(", ")} · the stocks: ${sp.map((p) => p.key).join(", ")} · shared: ${shared.map((l) => `${l.code} (${l.via.join(", ")})`).join("; ") || "none"} · ${first.map((x) => `${said(x.s)} (kit ${x.kit})`).join(" · ")}`]);
+}
+{
+  const w0 = liveOf(), half = Object.fromEntries(Object.entries(stockOf(w0)).map(([c, n]) => [c, Math.floor(n / 2)]));
+  const p = up(liveOf({ bank: half }), "cult_of_darkness"), m = p.members.filter((x) => ["First", "Fifth"].includes(x.name));
+  cases.push(["13. 087 A: half the stock held, the spawn up — a capped fighter is a member for the kills its stack buys", Object.keys(half).length > 0 && m.length > 0 && m.every((x) => (x.actions ?? 0) >= 5),
+    `held ${JSON.stringify(half)} · ${p.line.slice(p.line.indexOf("members:"), p.line.indexOf("members:") + 300)}`]);
+}
+{
+  // every restore potion on the stage's `potions` (the party's: no fight alone takes one) — the res potions alone admit nobody
+  const restore = [...catalog().items.values()].filter((it) => it.type === "utility" && (it.effects ?? []).some((e) => e.code === "restore")).map((it) => it.code);
+  const w = { ...liveOf(), potions: [...new Set([...(live.potions ?? []), ...restore])] }, waits = fn<(w: World) => { event: string; line: string }[]>("eventWaits", C)?.(w) ?? [], st = stockOf(w), p = up(w, "cult_of_darkness");
+  const emp = waits.find((x) => x.event === "cult_of_darkness");
+  cases.push(["14. 087 A: every restore potion the party's — no member, no stock: the emperor's line says what the fight waits for", !p.members.some((x) => ["First", "Fifth"].includes(x.name)) && !Object.keys(st).length && !!emp && /^the Cultist Emperor waits for: .+/.test(emp.line),
+    `${emp?.line ?? "no line"} · the stock ${JSON.stringify(st)} · ${p.line.slice(p.line.indexOf("members:"), p.line.indexOf("members:") + 120)}`]);
 }
 
 let failed = 0;

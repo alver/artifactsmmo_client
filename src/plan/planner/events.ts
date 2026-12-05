@@ -29,7 +29,7 @@ import { crafterOf, roleOf, rolesFor } from "./roles";
 import { stageCraft, stageOf } from "./stage";
 import { trainLanes, trainParents, trainRoad } from "./train";
 import { available, poolBank, reserved } from "./stock";
-import { STACK, brewedPlan, potionSet, takeOf, useOf, useOfSet } from "./consumables";
+import { STACK, brewedPlan, foodsTake, potionSet, takeOf, useOf, useOfSet } from "./consumables";
 
 /** Task 014: a member's potions are the event's reserve, made before the trip — free inside the hour. */
 const FREE_POTION = (): number => 0;
@@ -573,7 +573,11 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
     if (b.paid < sliver) { others.push({ name: x.ch.name, member: false, why: `its stacks buy ${f0(b.paid)} ${unit}` }); continue; }
     const set = setOf(content, x.ch, b.wm);
     const want = takeOf(b.perKill, b.n);
-    const take = want && capOn ? Object.fromEntries(Object.entries(want).map(([c, q]) => [c, Math.min(q, b.cap(c))]).filter(([, q]) => (q as number) > 0)) : want;
+    const take0 = want && capOn ? Object.fromEntries(Object.entries(want).map(([c, q]) => [c, Math.min(q, b.cap(c))]).filter(([, q]) => (q as number) > 0)) : want;
+    // task 087 (B): its food from every food the stock holds that a fight's loss covers, the best heal first, half the bag in all
+    const foods = content.type === "monster" && capOn ? foodsTake(b.wm, x.ch, content.code, b.n) : {};
+    const pots = take0 && Object.fromEntries(Object.entries(take0).filter(([c]) => !(Object.keys(foods).length && item(c)?.type === "consumable")));
+    const take = Object.keys(foods).length ? { ...pots, ...foods } : take0;
     const use = b.n * b.s;
     const capped = b.paid < b.time ? ` (its stacks buy ${f0(b.paid)}; the spawn's time ${f0(b.time)})` : "";
     members.push({ name: x.ch.name, member: true, why: `≈${f0(b.n)} ${unit} in ${Math.round(use / 60)} min${take && Object.keys(take).length ? ` with ${Object.entries(take).map(([c, q]) => `${q} ${itemName(c)}`).join(" and ")}` : ""}${capped}`, actions: b.n, use, set, perKill: b.perKill, take });

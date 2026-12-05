@@ -12,6 +12,7 @@ import { itemName } from "../catalog";
 import { parseStages, stageOf, thirdOff } from "../plan/planner/stage";
 import { levelOf } from "../plan/planner/cost";
 import { crafterOf, roleOfCh, rolesFor } from "../plan/planner/roles";
+import { gateInHand } from "../plan/planner/train";
 import { isDone } from "../plan/planner/targets";
 import { GEAR_SLOTS, slotCode } from "../types/api";
 import type { NeedRow } from "../plan/planner/needs";
@@ -57,7 +58,10 @@ export interface StageView {
   file: { at?: string; error?: string; unknown: string[] };
   name?: string; index?: number; of: number; fighters?: number;
   heroes: { name: string; level: number }[];
-  skills: { skill: string; kind: "craft" | "gathering"; holder?: string; level?: number; to: number }[];
+  /** Task 087 (C): `gate` — the gate in hand on the stage's gateOrder ("39 → 40: the gate in hand, 23 runs"). */
+  skills: { skill: string; kind: "craft" | "gathering"; holder?: string; level?: number; to: number; gate?: string }[];
+  /** Task 087 (A): an event's fight that waits with nobody asking (consumables.ts eventWaits). */
+  events?: { event: string; line: string }[];
   pieces: { code: string; worn: string[]; bank: number; asked: string[]; waits: string; hand?: string }[];
   /** Task 065 (C): the tools and bags the road asks (the outlook's needs), beside the pieces. */
   asks: { code: string; kind: "tool" | "bag"; for: string[]; waits: string }[];
@@ -84,15 +88,16 @@ const waitsOf = (n: NeedRow): string => [
 const handOf = (hand: Hand[], code: string): string | undefined =>
   hand.filter((h) => h.code === code).map((h) => (h.from ? `worn: ${h.from} — goes to ${h.to} at ${h.from}'s next reset` : `banked: ${h.to}'s`)).join("; ") || undefined;
 
-function viewOf(world: World, hand: Hand[]): StageView | null {
+function viewOf(world: World, hand: Hand[], waits: { event: string; line: string }[]): StageView | null {
   const f = stageFile.peek(), st = stageOf(world);
   if (!f.stages && !f.error) return null;
   const roles = rolesFor(world), byName = (n?: string) => world.characters.find((c) => c.name === n);
-  const skills: StageView["skills"] = [];
+  const skills: StageView["skills"] = [], inHand = gateInHand(world); // task 087 (C)
   for (const [kind, levels] of [["craft", st?.crafts], ["gathering", st?.gathering]] as const) for (const [skill, to] of Object.entries(levels ?? {})) {
     const holder = kind === "craft" ? crafterOf(skill, world) : world.characters.find((c) => roles[c.name]?.includes(skill as Lane))?.name;
     const h = byName(holder);
-    skills.push({ skill, kind, ...(holder ? { holder } : {}), ...(h ? { level: levelOf(h, skill as Lane) } : {}), to });
+    const g = kind === "craft" && inHand?.lane === skill ? `${inHand.level} → ${inHand.gate}: the gate in hand${inHand.runs != null ? `, ${inHand.runs} runs` : ""}` : undefined;
+    skills.push({ skill, kind, ...(holder ? { holder } : {}), ...(h ? { level: levelOf(h, skill as Lane) } : {}), to, ...(g ? { gate: g } : {}) });
   }
   return {
     file: { at: iso(f.at), ...(f.error ? { error: f.error } : {}), unknown: ((t) => (t ? [...f.unknown, t] : f.unknown))(thirdOff(world)) }, // task 070: a third that is no worker on
@@ -109,6 +114,7 @@ function viewOf(world: World, hand: Hand[]): StageView | null {
     }),
     asks: needs.rows.filter((r) => r.kind === "tool" || r.kind === "bag").map((r) => ({ code: r.code, kind: r.kind as "tool" | "bag", for: r.for, waits: waitsOf(r) })),
     ...(needs.from ? { needsFrom: iso(needs.from) } : {}),
+    ...(waits.length ? { events: waits } : {}),
     achievements: (st?.achievements ?? []).map((code) => {
       const a = world.achievements.find((x) => x.code === code);
       return { code, progress: a ? a.objectives.reduce((s, o) => s + Math.min(o.progress, o.total), 0) : 0, total: a ? a.objectives.reduce((s, o) => s + o.total, 0) : 0, done: !!a && isDone(a) };
@@ -119,8 +125,8 @@ function viewOf(world: World, hand: Hand[]): StageView | null {
 let shown = "", stageName: string | null = null;
 /** The status's `stage` and the card, from the World of the status; a `stage` journal record when the current stage changes
  *  (the first after a boot says the one in force). */
-export function stageTick(world: World, hand: Hand[] = []): StageView | null {
-  const v = viewOf(world, hand), s = JSON.stringify(v);
+export function stageTick(world: World, hand: Hand[] = [], waits: { event: string; line: string }[] = []): StageView | null {
+  const v = viewOf(world, hand, waits), s = JSON.stringify(v);
   if (s !== shown) { shown = s; stageView.value = v; }
   const name = v?.name ?? null;
   if (name !== stageName) {

@@ -41,7 +41,7 @@ import { CRAFT_SEC, fightXp, potionSec } from "../xp";
 import { CHUNK_SEC, HORIZON, KITCHEN, MARGIN, NEED_RATIO, POTIONS } from "./config";
 import { actionSec, killWalk, levelHoursEstimate, levelOf, perOf } from "./cost";
 import { achHours, bundleOf, bundleScore } from "./bundle";
-import { eventDemand, usableSec } from "./events";
+import { eventDemand, spawnOf, usableSec } from "./events";
 import type { DemandItem } from "./events";
 import { isOn, met } from "./gates";
 import { gearPieces, pieceParent } from "./gear";
@@ -263,7 +263,7 @@ export function potionSet(ch: Character, world: World, monster: string, fleet = 
  *  walks), a stack's at most. Undefined: not admitted with them either. */
 export function brewedPlan(ch: Character, world: World, monster: string, fleet = false): { r: GearRecommendation; use: [string, number][]; kills: number } | undefined {
   const kept = partyPotions(world), bare = emptyOf(world);
-  let cands = potionCands(ch).filter((c) => !kept.has(c) && !!brewerOf(world, c) && Number.isFinite(chainSec(bare, ch.name, c))), best: { r: GearRecommendation; use: [string, number][]; kills: number } | undefined;
+  let cands = potionCands(ch).filter((c) => !kept.has(c) && !!brewerOf(world, c) && Number.isFinite(chainSec(bare, ch.name, c)) && !sourceless(world, c)), best: { r: GearRecommendation; use: [string, number][]; kills: number } | undefined;
   for (;;) {
     const r = potionRec(ch, world, monster, cands, potionSec, fleet, "field");
     if (!admits(r, world)) return best;
@@ -274,6 +274,21 @@ export function brewedPlan(ch: Character, world: World, monster: string, fleet =
     if (!stack || stack[1] >= hour) return best;
     cands = cands.filter((c) => c !== stack[0]);
   }
+}
+const sourcelessMemo = new WeakMap<World, Map<string, string | undefined>>();
+/** Task 087 (A): the leaf of a potion's chain (its bill of one unit on the empty bank) that no source of ours gives now — an
+ *  event's node or drop (the Magic Sap of the Magic Apparition's tree), a node or a level nobody that is on meets (a level-50
+ *  resource not reached) — named; undefined: the fleet can walk the whole chain. Memoised per World. */
+export function sourceless(world: World, code: string): string | undefined {
+  let m = sourcelessMemo.get(world);
+  if (!m) sourcelessMemo.set(world, (m = new Map()));
+  if (m.has(code)) return m.get(code);
+  const b = billOf(emptyOf(world), "", [[code, 1]]);
+  const on = world.characters.filter((c) => isOn(c.name, world));
+  const leaf = [...b.leaves.values()].find((l) => l.gates.some((g) => g.kind === "event") || !on.some((c) => l.gates.every((g) => g.kind === "win" || met(g, c, world))));
+  const out = b.out[0] ?? (leaf && itemName(leaf.code));
+  m.set(code, out);
+  return out;
 }
 /** Task 079 (A): an event's fight's stock — a potion the bank keeps for a spawn's hour of the capped fighters. */
 export interface EventStock { event: string; monster: string; code: string; want: number; held: { bank: number; bags: number; worn: number }; brewer: string; fighters: string[]; kills: number; asks: DemandItem[] }
@@ -339,6 +354,45 @@ export function eventStockParents(world: World, name: string): Parent[] {
     const G = making(world, s.brewer, code, s.want - held)?.G ?? Infinity;
     const top = ss.flatMap((x) => x.asks).filter((i) => i.fits).map((i) => ({ points: i.points, fit: i.points / Math.max(0.01, i.hours + G) })).reduce((a, b) => (b.fit > a.fit ? b : a), { points: 0, fit: 0 });
     out.push({ key, label: `${itemName(code)} ×${s.want - held} for ${ss.map((x) => `the ${monsterOf(x.monster)?.name ?? x.monster}'s spawn (${x.event.replace(/_/g, " ")}: an hour of ${x.fighters.join(" and ")}, ~${Math.round(x.kills)} kills)`).join(" and ")}, brewed by ${s.brewer} — ${held} held of ${s.want}; for ${ss.flatMap((x) => x.asks.map((i) => `${i.what} for ${i.for}`)).join("; ")}`, points: top.points, fit: top.fit, any: top.fit, hours: G, demand: [[code, s.want - s.held.worn]], made: true });
+  }
+  return out;
+}
+const waitsMemo = new WeakMap<World, { event: string; monster: string; line: string }[]>();
+/** Task 087 (A): an event's fight nobody moves — a monster's spawn (no boss) whose open demand has a listed objective's or a listed
+ *  piece's item (eventStocks' asks) while a fighter at the cap is on, none of them admitted there with what the fleet holds now (the
+ *  spawn taken as up) and no stock asked for it (eventStockParents): what the fight waits for — the stock nobody asks ("Minor Health
+ *  Potion 0 of 200 — nobody asks it"), else the potions a plan would take that are none of ours to brew (the party's, a leaf with no
+ *  source of ours), else that no potion admits. The Stage card's line and a `defect` record (state/planner.ts). Memoised per World. */
+export function eventWaits(world: World): { event: string; monster: string; line: string }[] {
+  let out = waitsMemo.get(world);
+  if (out) return out;
+  waitsMemo.set(world, (out = []));
+  const cap = atlas()?.xpNeeded.length ?? Infinity;
+  const capped = world.characters.filter((c) => c.level >= cap && isOn(c.name, world) && roleOf(c.name, world) === "fighter");
+  if (!capped.length || !(world.config.events ?? 1)) return out;
+  const listed = new Set(stageOf(world)?.pieces ?? []), stocks = eventStocks(world);
+  const open = new Set(eventStockParents(world, capped[0].name).map((p) => p.key));
+  const kept = partyPotions(world), bare = emptyOf(world);
+  for (const ev of catalog().events.values()) {
+    const m = ev.content.type === "monster" ? monsterOf(ev.content.code) : undefined;
+    if (!m || m.type === "boss" || m.type === "raid_boss") continue;
+    if (!eventDemand(ev, world).items.some((i) => (i.key.startsWith("ach:") || (i.key.startsWith("gear:") && listed.has(i.key.slice(5)))) && i.actions > 0)) continue;
+    const sp = world.events.some((e) => e.code === ev.code && Date.parse(e.expiration) > world.now) ? undefined : spawnOf(ev, world.now), up = sp ? { ...world, events: [...world.events, sp] } : world;
+    if (capped.some((ch) => admitted(ch, up, m.code))) continue;
+    const mine = stocks.filter((s) => s.event === ev.code);
+    if (mine.some((s) => open.has(`stock:${s.code}`))) continue;
+    const who = capped.map((c) => c.name).join(" and ");
+    let what: string;
+    if (mine.length) what = `${mine.map((s) => `${itemName(s.code)} ${s.held.bank + s.held.bags + s.held.worn} of ${s.want}`).join(", ")} — nobody asks it`;
+    else {
+      // the plan with every potion a brewer of ours makes, the party's and the sourceless ones in: what it would drink and why not
+      const all = potionCands(capped[0]).filter((c) => item(c)?.craft?.skill === "alchemy");
+      const r = capped.map((ch) => potionRec(ch, world, m.code, all, potionSec, false, "field")).find((x) => admits(x, world));
+      const why = (c: string): string => kept.has(c) ? "the party's" : !brewerOf(world, c) ? "nobody that is on brews it" : sourceless(world, c) ? `${sourceless(world, c)}: no source of ours` : !Number.isFinite(chainSec(bare, capped[0].name, c)) ? "no chain of ours" : "ours";
+      const outs = (r ? perWin(r).map(([c]) => c).filter((c) => item(c)?.type === "utility") : []).map((c) => `${itemName(c)} (${why(c)})`);
+      what = outs.length ? `${outs.join(", ")} — no plan of ours admits ${who}` : `a potion that admits ${who} — none of ours does`;
+    }
+    out.push({ event: ev.code, monster: m.code, line: `the ${m.name} waits for: ${what}` });
   }
   return out;
 }
@@ -1022,6 +1076,24 @@ export function useOfSet(world: World, ch: Character, monster: string, codes: st
   const n = food && food.heal <= lostOf(forecast) ? foodPerWin(r, { code: food.it.code, hp: food.heal }) : 0;
   if (food && n > 0) out[food.it.code] = n;
   return Object.keys(out).length ? out : undefined;
+}
+/** Task 087 (B): a member's food at a spawn — of every food its stock World holds that a fight's loss covers once (the executor
+ *  eats a unit only under a deficit of its heal: exec.ts healOnce), the best heal first (a covered unit heals its whole value in one
+ *  use), each for the kills the ones before it leave, MARGIN kept, half the bag in all. None where no food beats resting (Price.food). */
+export function foodsTake(world: World, ch: Character, monster: string, kills: number): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (!cons(world) || consFree(world)) return out;
+  const r = fightRec(ch, world, monster), lost = r ? lostOf(r.forecast) : 0;
+  if (!r || !potionPrice(world, ch.name).food?.(lost, r.forecast.maxHp)) return out;
+  let room = Math.floor(ch.inventory_max_items / 2), left = kills;
+  for (const f of poolFoods(world, ch.name)) {
+    const u = f.hp <= lost ? foodPerWin(r, f) : 0;
+    if (!(u > 0) || room < 1 || left <= 1e-9) continue;
+    const q = Math.min(Math.floor(available(f.code, world, ch.name) + 1e-9), Math.ceil(u * left * MARGIN - 1e-9), room);
+    if (q < 1) continue;
+    out[f.code] = q; room -= q; left -= q / (u * MARGIN);
+  }
+  return out;
 }
 /** A member's consumables for `actions` kills (its per-kill use + MARGIN): what the trip's reset takes. */
 export const takeOf = (use: Record<string, number> | undefined, actions: number): Record<string, number> | undefined =>

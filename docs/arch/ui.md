@@ -40,7 +40,9 @@
   (the synced `raids`, `docs/arch/sync.md`): its next opening, or while one is open its end and the pool left; the service's run id,
   commit and start; the live events with the planner's verdict (`eventPlans`, `docs/arch/sync.md`).
 - **Stage** (`stageView`, `docs/arch/planner/stage.md`): the stage in force — the fighters against its end, its
-  crafts and gathering skills (holder, level against the number), its pieces (worn, in the bank, asked and what each
+  crafts and gathering skills (holder, level against the number; in bold the gate in hand on the stage's `gateOrder`:
+  "jewelrycrafting 39 → 40: the gate in hand, 33 runs"), an event's fight that waits ("⚠ the Cultist Emperor waits for:
+  …"), its pieces (worn, in the bank, asked and what each
   waits for, and in bold the handover: "worn: Fourth — goes to First at Fourth's next reset"), the tools and bags the
   road asks (for whom, what each waits for), its achievements; a `stage.json` that does not parse, or names unknown codes, says so.
 - **The heroes**: one `HeroCard` each, in the `.heroes` grid (cards at least 220 px wide, as many columns as fit).

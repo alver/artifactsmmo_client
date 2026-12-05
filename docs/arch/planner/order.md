@@ -89,6 +89,11 @@ XP pick, so the no-XP guard has nothing to guard. Its order:
    - Among the gates, the craft more listed pieces wait on first (`Candidate.gate`: the count of asked pieces its
      gating craft holds back): in rules 2, 3, 4 and 4b a gate's leaf whose craft holds back fewer than another gate
      that has a leaf here waits (a listed piece's, a tool's or an objective's leaf is not held back).
+   - With the stage's `gateOrder` (`docs/arch/planner/stage.md`) the list replaces the count (`stage.ts gateRank`: the
+     first on it the highest, a craft off it after them): the first craft on it still under its gate goes first. A craft
+     on the list is under its gate when a listed piece it makes waits on a level above its holder's, up to the stage's
+     number, asked or not (`train.ts stageGates`; its training carries the asked pieces' best score, `trainScore`); in rule
+     2 a later gate's leaf waits though it serves a listed objective too (rule 3 takes it).
 3. `objective` — "fighter, at the cap: a listed objective's kill: …": a kill or drop objective it is admitted to, and a
    kill leaf of a listed objective (`Candidate.obj`: an `ach:` parent); today's scoring.
 4. `train-kill` — "fighter, at the cap: a training's kill: …": the other trainings' kill leaves (`Candidate.train`), and
@@ -121,10 +126,15 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
 5. `gate` — "worker, <lane> <level> → <level> for the <piece>: …": no cook — the craft level an asked piece (made, not
    bought) waits on, up to the stage's number: the holder's train step whose batch the bank covers, else the
    training's leaves (any worker), else the holder's own train step; the why names every piece it gates
-   (`docs/arch/planner/needs.md`).
+   (`docs/arch/planner/needs.md`). With the stage's `gateOrder` the training's leaves are the first gate's: a later
+   gate's leaf waits while the first still under its gate has a leaf this worker can take (its own lane's too); a lane
+   holder's batch from the bank still goes first. The order moves the free hands only: the holders keep their train steps,
+   their gathering lanes and their dated work.
 6. `tool` — "worker, a tool: …": a lane holder's tool — its `gear:` craft first, else every leaf of its chain (a
    material, a purchase, its coins, a kill the worker is admitted to: `Candidate.tool`); today's scoring.
-7. `fed` — the day's alchemy offerings' leaf first ("worker, the day's offerings: …", `Candidate.offer`, by its key);
+7. `fed` — the day's alchemy offerings' leaf first ("worker, the day's offerings: …", `Candidate.offer`, by its key; the
+   raid's kit's the same way), then, for the brewer of a spawn's stock, its brew and plants ("worker, a spawn's stock: …",
+   `docs/arch/planner/events.md`: dated work, before its fishing lane);
    the cooking holder below the stage's fishing (`pick.ts noHunt`): its fishing to the stage's `gathering.fishing` on
    the node that gives it the most fishing XP an hour at its level (`pickNode`), a chunk a step, whatever the kitchen's
    stock holds ("worker, the fishing lane: …"; the fish is banked, the cook cooks it); else a listed piece or its leaf

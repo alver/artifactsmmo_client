@@ -20,7 +20,7 @@
 - Optional: `crafts` (gear craft → level), `gathering` (gathering skill, alchemy included → level), `pieces` (wearable
   codes), `achievements` (achievement codes), `party` (`{ "third": "<name>", "raids": ["<raid code>"], "runes": { "<rune
   code>": <count> } }`), `buy` (`{ "<wearable>": { "count": <copies>, "max": <gold>, "when": "<code held>" } }`),
-  `worthFloor` (hours a 1,000 gold).
+  `worthFloor` (hours a 1,000 gold), `gateOrder` (gear crafts).
 - Left out and named: in `crafts` a key that is no gear craft (`config.ts GEAR_CRAFT`), in `gathering` one that is no
   gathering skill, or a value that is no number; in `pieces` a code the catalog lacks or that is no wearable (a tool,
   an item with no slot); in `achievements` an unknown code; in `party` a key other than `third`, `raids` or `runes`
@@ -28,7 +28,8 @@
   ("party.raids <code> (not a raid)"), a `runes` that is no map, a rune code no merchant sells for gold ("party.runes
   <code> (no merchant sells it for gold)") or a count that is not a whole number from 0 up ("… (not a count)"); in `buy`
   a code that is no wearable, a `count` that is not a whole number from 1, a `max` that is no price, a `when` that is no
-  code ("<stage>: buy.<code> (…)"); a `worthFloor` that is no number from 0 up ("<stage>: worthFloor (…)").
+  code ("<stage>: buy.<code> (…)"); a `worthFloor` that is no number from 0 up ("<stage>: worthFloor (…)"); in
+  `gateOrder` a code that is no gear craft or one named twice ("<stage>: gateOrder <code> (…)").
 - A field a stage leaves out narrows nothing; a World without `stages` (the made-up worlds, the fixtures) decides as
   before.
 
@@ -77,6 +78,12 @@
   is banked or worn — `docs/arch/planner/money.md`.
 - `worthFloor`: the hours a 1,000 gold a purchase with a chain of ours saves at least while the stage is in force (left
   out: `config.ts WORTH_FLOOR` 0.5; 0: off) — the floor on worth, `docs/arch/planner/money.md`.
+- `gateOrder`: the crafts' gates in one order (`stage.ts gateRank`, `train.ts stageGates`): where several trainings stand
+  under a gate (a listed piece waits on a level of the craft above its holder's, up to the stage's number), the first on
+  the list still under its gate is served first — the capped fighters' rules `kit`, `train-kill` and `gate-gather`, the
+  workers' rule `gate`, the market at equal worth (`docs/arch/planner/order.md`, `docs/arch/planner/money.md`); a holder's
+  batch from the bank, its lane and its dated work stay as they are; an event's spawn changes nothing. Left out: the craft
+  more listed pieces wait on first (080's).
 - `gathering` narrows no gathering lane: a worker's free hours go to its own lane's best node (the fallback,
   `pick.ts pickNode`; a listed gathering objective is that node). Three readings:
 - `gathering.alchemy` makes alchemy a lane with a holder, brewed in bulk to the number and not past it
@@ -104,7 +111,10 @@
   (`stageView`, in `SYNCED`) and the status's `stage`. No file and no error: no card.
 - It holds the file's time, its error and what was left out; the current stage's name, its place in the list and its
   `fighters`; each fighter's level; each named craft and gathering skill with its holder, the holder's level and the
-  number.
+  number; with `gateOrder`, the gate in hand on its craft (`train.ts gateInHand`: "jewelrycrafting 39 → 40: the gate in
+  hand, 33 runs", the picker's recipe's runs to it).
+- An event's fight that waits with nobody asking (`docs/arch/planner/events.md`, never silent): "⚠ the Cultist Emperor
+  waits for: …", from the last decision (`stageTick`'s `waits`).
 - Each listed piece: who wears it, the bank's count, for whom the road asks it and what it waits for — from the
   outlook's newest needs (`setStageNeeds`): the craft level it waits on, each short material with its source (an event's
   drop names its event and who would go; a merchant's purchase names the seller, when it last came, its mean gap and the

@@ -14,21 +14,39 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   at 49 both the workers'.
 - `check-emperor` — the emperor's potions, on `check-cap`'s World (stage 5, its_malefic and cult_destroyer listed): the
   emperor's demand open and a 50 admitted only with a potion the fleet brews, none banked — the stock's parent
-  (`stock:<potion>`, "… for the Cultist Emperor's spawn"), its leaves rule `need`'s first tier, every worker's and no
-  fighter's, never bought; the stock banked — no need; a set worn that admits the emperor with no potion (the
+  (`stock:<potion>`, "… for the Cultist Emperor's spawn"), its leaves a need of the first tier, every worker's and no
+  fighter's (but a kill), never bought; the stock banked — no need; a set worn that admits the emperor with no potion (the
   Bloodblade, two Mithril Rings, the mithril helm, platebody and platelegs) — no stock; the Cult of Darkness up with
   the stock banked — both 50s its members for the spawn's time, not a stack's; the Portal up while both 50s are in the
   raid's step, or a listed raid opens before it ends — the workers are its members; one 50 free — no worker. Stage 5
   with `buy` `mithril_ring` (2, 20,000, `cultist_cloak`): no cloak — not bought; a cloak banked, on sale at 20,000 — the
   pair bought for First (Fifth no candidate), no third; at 20,001 — none; the parser names a bad `buy` and keeps the
-  good one.
+  good one. On the live World of 12-05 11:19 (`world-2026-12-05-1119.json`): the emperor's plan passes over a potion
+  whose chain has a leaf with no source of ours (the Enhanced Health Potion's Magic Sap) and the stock asked has a
+  walkable chain; the spawn up, nothing held — no member, the stock's why "… 0 held of 200"; the raid's kit short inside
+  36 h and a spawn's stock open on a shared egg — the 50s' leaf a dated one, the stock still asked; half the stock held —
+  a 50 goes for the kills its stack buys; every restore potion the party's — no member, no stock, and the emperor's
+  line says what it waits for ("the Cultist Emperor waits for: …").
+- `check-gate-order` — the crafts' gates in one order (`world-2026-12-05-1119.json`, the crafts at 36, 38, 39, the
+  market off, nothing running, the spawns' stocks banked): `gateOrder` parsed, a code that is no gear craft or one named
+  twice left out; the field left out — the five decisions as on 086 (pinned), no stage gate; with stage 5's list the
+  50s' `kit` leaf jewelrycrafting's (`train:jewelrycrafting`), the gate in hand jewelrycrafting 39 → 40; the 50s away —
+  Second's free hand (rule `gate`) jewelrycrafting's, no worker's a later gate's beside one, the cooking holder on its
+  fishing; Fourth at 40 — gearcrafting's; a batch of gold rings banked — Fourth's own train step; the raid's kit short
+  inside 36 h — the 50s' leaf the kit's dated one; the market at equal worth — the first gate's line served whole.
 - `check-level-first` — first the level, the stock's size and its spawn, on `check-cap`'s World (stage 5 without
   its_malefic; Third's gearcrafting 36, Second's weaponcrafting 32): no leaf of a 50's for a listed piece whose craft
   level does not stand (the Bloodblade's Bat Hearts), the gate's Gold Bars one; weaponcrafting 40 — the Bloodblade's
   bill asked; the Silent Night up — the Bloodblade's hearts in its demand, the spawn's stock the 50s'; 4 hearts short —
-  the bat's stock their 48 kills, the emperor's cult_destroyer's one kill (not the training's 180 Malefic Cloth); the
-  hearts banked and cult_destroyer done — no stock; the stock banked with the pass before's list — no stocked potion in
-  First's pool or plan at any other non-event monster from level 25, each in its spawn's pool.
+  the bat's stock their 48 kills (at most the plan's hour, its stack's), the emperor's cult_destroyer's one kill (not the
+  training's 180 Malefic Cloth); the hearts banked and cult_destroyer done — no stock; the stock banked with the pass
+  before's list — no stocked potion in First's pool or plan at any other non-event monster from level 25, each in its
+  spawn's pool.
+- `check-event-stock` (its 087 part) — a member's food at the Corrupted Ogre's spawn (`world-2026-12-05-1119.json`, a
+  fight losing 213 HP): wolf meat, beef and cheese banked — every food a fight's loss covers taken, the best heal first,
+  half a bag at most, no bass; no weapon in the pool (377 HP) and First's step underneath reserving 100 of 200 bass —
+  First's take bass, up to half its bag; no food — both go and rest; the executor eats the best food in hand a deficit
+  covers (`carriedFood`).
 - `check-cap-hands` — the raid kit's kills at the cap (`world-2026-12-04-1240.json`, First 50 on its task, the kit 3,012
   chickens short): First takes the chickens (rule `kit`), no worker has them, Second its own lane; First in the party or on
   a spawn's trip (`World.away`) — a worker hunts; the glowstem a worker's, none of First's; dated, on `check-cap`'s World

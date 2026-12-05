@@ -161,6 +161,38 @@ export function trainPick(lane: Lane, ch: Character, world: World, fixed?: strin
   return out;
 }
 
+const gatesMemo = new WeakMap<World, Map<Lane, { holder: string; level: number; gate: number; pieces: string[] }>>();
+/** Task 087 (C): the crafts the current stage's `gateOrder` lists that stand under a gate — a listed piece (`pieces`) the craft
+ *  makes waits on a level above its holder's, up to the stage's number (the gate: the lowest such level) — in the list's order.
+ *  Empty without a list. Memoised per World. */
+export function stageGates(world: World): Map<Lane, { holder: string; level: number; gate: number; pieces: string[] }> {
+  let out = gatesMemo.get(world);
+  if (out) return out;
+  gatesMemo.set(world, (out = new Map()));
+  const st = stageOf(world);
+  for (const lane of (st?.gateOrder ?? []) as Lane[]) {
+    const h = world.characters.find((c) => c.name === crafterOf(lane, world));
+    if (!h) continue;
+    const L = levelOf(h, lane), top = stageCraft(world, lane) ?? 0;
+    const ps = (st!.pieces ?? []).filter((c) => { const r = item(c)?.craft; return r?.skill === lane && r.level > L && r.level <= top; });
+    if (ps.length) out.set(lane, { holder: h.name, level: L, gate: Math.min(...ps.map((c) => item(c)!.craft!.level)), pieces: ps });
+  }
+  return out;
+}
+/** Task 087 (C): the gate in hand — the first of stageGates: its holder, level, the gate, and the runs of the picker's recipe to it
+ *  (its XP a run at the holder's level: shortcut, a recipe's XP a run moves little within ten levels). The Stage card's skills row
+ *  (state/stage.ts). */
+export function gateInHand(world: World): { lane: Lane; holder: string; level: number; gate: number; runs?: number } | undefined {
+  const [lane, g] = [...stageGates(world)][0] ?? [];
+  const h = lane && world.characters.find((c) => c.name === g!.holder);
+  if (!lane || !g || !h) return undefined;
+  const need = atlas()?.xpNeeded ?? [];
+  let xp = -(((h as unknown as Record<string, number>)[`${lane}_xp`]) ?? 0);
+  for (let l = g.level; l < g.gate; l++) xp += need[l] ?? 0;
+  const p = trainPick(lane, h, world);
+  return { lane, holder: g.holder, level: g.level, gate: g.gate, ...(p ? { runs: Math.ceil(Math.max(0, xp) / p.xp - 1e-9) } : {}) };
+}
+
 const takesMemo = new Map<Lane, Set<string>>();
 /** The direct materials of a lane's recipes (static per catalog). */
 const takes = (lane: Lane): Set<string> => {
@@ -311,9 +343,12 @@ function trainScore(lane: Lane, h: Character, world: World, calH: number, name: 
     const b = bundleOf(l, who, world);
     if (b && Number.isFinite(b.hGate)) take(bundleScore(b, b.hGate, calH));
   }
+  // task 087 (C): a craft the stage's gateOrder puts under a gate (stageGates) carries the best of the asked pieces' scores — the
+  // list is the stage's call, its listed piece asked or not
+  const gate = stageGates(world).has(lane);
   for (const [code, piece] of gearPieces(world, name)) {
     const r = piece.bought ? undefined : item(code)?.craft; // task 032c: a bought piece asks no craft level
-    if (r?.skill === lane && r.level > levelOf(h, lane)) take(piece.best);
+    if (gate || (r?.skill === lane && r.level > levelOf(h, lane))) take(piece.best);
   }
   return best;
 }

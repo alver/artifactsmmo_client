@@ -122,8 +122,11 @@
   won attempt what its loss takes, a lost one what waking at 1 HP takes, (1 − p) ÷ p lost attempts a win).
 - The planned food is at most half the character's bag, and its kills are capped by it as by a potion stack: "the bag
   caps it at N kills (…, B is half of M)".
-- An event member's food take is capped at half the bag too (`events.ts`), and a step's reset never puts more than
-  half the bag of a food into it, whatever the item says (`queue.ts`, the gear case).
+- An event member's food take is every food its stock holds that a fight's loss covers once, the best heal first, half
+  the bag in all (`foodsTake`, `docs/arch/planner/events.md`), and a step's reset never puts more than half the bag of a
+  food into it, whatever the item says (`queue.ts`, the gear case).
+- The executor eats the best food in hand whose heal the deficit covers (`plan/consumables.ts carriedFood` with the
+  deficit, `exec.ts healOnce`), else rests; a fight item keeps every food in hand its take names through a bank-off.
 - A set that changed carries its seconds (`fedPlan`'s, plus the walk) and the set (`Take.rec`): the step's `wear`.
 - The why: "with <the take> from the bank", or "rests (…)" with `restWhy`'s reason: "eating is not faster: <food> N s
   against M s of rest", "the bank's food heals more than a fight loses", "no food heals so little", "no food in the

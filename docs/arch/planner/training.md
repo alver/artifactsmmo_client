@@ -15,7 +15,8 @@
 - While the holder runs a train step, every other character supplies that step's recipe for what is left of the level
   after it (`trainPick`'s `fixed`); the runtime's World counts the step's runs left (`state/planner.ts`).
 - Its score is no new term (`trainScore`): the best of the fighters' combat bundles, the lane's own bundle and a gear
-  need whose piece asks the craft above the holder's level. None scores: no parent, and the worker's rule
+  need whose piece asks the craft above the holder's level; a craft the stage's `gateOrder` puts under a gate (a listed
+  piece waits on its level, asked or not: `stageGates`) carries the best asked piece's. None scores: no parent, and the worker's rule
   `craft-ahead` still trains it.
 - Its leaves are needs of the fighters' road on the weapons-and-armour side, never a fighter's road kill
   (`Candidate.road` leaves `train:` out); who takes them: `docs/arch/planner/order.md`.

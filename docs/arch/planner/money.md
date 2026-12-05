@@ -89,7 +89,8 @@
   Ring ×2 (40,000: the stage's purchase, a Cultist Cloak held)", or under the floor, "… would go under the floor (5,000)
   with the fares".
 - Served by worth (Alex, 12-04): the lines rules 1–3 admit at a decision are served by their hours saved a gold (`worth`:
-  own hours less the gold's, over the gold; no chain of ours first), the best first, whatever order they came in; each
+  own hours less the gold's, over the gold; no chain of ours first), the best first, whatever order they came in — at
+  equal worth, with the stage's `gateOrder`, the first gate's line first (`MarketNeed.gate`, decide.ts's rank); each
   takes the gold of the ones before it, so a line is not bought while a better one on sale would then fail the purse.
   One that no longer fits is wanted and names them: "Jasper Crystal ×3 at 5,000 wanted (7.7 h it would save, 0.51 h a
   1,000 gold): … ; the purse serves first Lizard Skin ×25 at 175 (6.29 h a 1,000 gold)".

@@ -76,8 +76,12 @@
   reset banks them first); its gear, the pool the members before it left (`stock.ts poolBank`).
 - The set (`setOf`): the fight solve's for a monster, the gather argmax for a node; a monster's trip wears it (`wear`
   on its items, `tripOf`).
-- Its take: what its set drinks and eats over its kills, `MARGIN` kept (`consumables.ts takeOf`), capped at the stock
-  it may take, a potion at one stack, the food at half its bag.
+- Its take: what its set drinks over its kills, `MARGIN` kept (`consumables.ts takeOf`), capped at the stock it may take,
+  a potion at one stack; its food every food the stock holds that a fight's loss covers once (the executor eats a unit
+  only under a deficit of its heal), the best heal first, each for the kills the ones before it leave, half the bag in all
+  (`consumables.ts foodsTake`; none where no food beats resting). A food its own step underneath reserved is its own
+  (`stock.ts reserved` leaves out the character's own step). The line names all of it ("with 16 Cooked Wolf Meat and 7
+  Cooked Beef and 2 Cheese"); nothing is cooked, fished or hunted for it: short of food it rests.
 - Its kills: the lesser of what the spawn's time gives and what its potions pay for at its forecast's use a kill,
   `MARGIN` kept (`paidKills`, as `consumables.ts fightTake`); short of food it goes and rests (task 048). A potion whose
   stack (or the stock it may take) ends its kills before the spawn's time is left out of its stock World, one at a
@@ -98,7 +102,10 @@
   training's item asks no stock (the gearcrafting training's 180 Malefic Cloth would be 3,600 kills) —, and for which a
   fighter at the cap that is on has a plan naming a utility potion.
 - The plan (`brewedPlan`): the planning-grade set of its pool (`reach.ts potionRec`) with the potions a brewer of ours
-  makes (`party.ts brewerOf`: the highest alchemy that is on and meets the recipe; the party's kept left out) as
+  makes (`party.ts brewerOf`: the highest alchemy that is on and meets the recipe; the party's kept left out — the stage's
+  `potions`, the raid's Greater Health, Health Splash and Air Res; a potion whose chain has a leaf with no source of ours
+  now left out too, `consumables.ts sourceless`: an event's node or drop, the Enhanced Health Potion's Magic Sap of the Magic
+  Apparition's tree, or a node or level nobody that is on meets) as
   candidates at their chain from the field (`xp.ts potionSec`, as the party's kit is priced) — under the floor with the
   gear alone it names what admits it; with the gear alone admitted, a potion only where it pays its brewing in the
   seconds a win. A spawn's hour is worn from one stack of each potion: a potion whose stack ends the kills before the
@@ -119,10 +126,23 @@
   lanes', a drop a worker's kill; never bought (`MarketNeed.cons`). Its demand the stock less the worn stacks; it opens
   under half of it and, a step on it in flight, stays open to the whole. A need of the fighters' kit — rule `need`'s
   first tier (`docs/arch/planner/order.md`); its score a fitting item's points over its hours and the stock's making.
-  The why: "worker, a need: supply: … for Air Res Potion ×162 for the Cultist Emperor's spawn (cult of darkness: an hour
-  of First and Fifth, ~120 kills), brewed by Third — 0 held of 162; for …".
+  The why: "worker, a need: supply: … for Minor Health Potion ×200 for the Cultist Emperor's spawn (cult of darkness: an
+  hour of First and Fifth, ~33 kills), brewed by Third — 0 held of 200; for …". The brewer brews it and gathers its plants
+  as dated work, right after the raid's kit and before its fishing lane (rule `fed`, "worker, a spawn's stock: …").
+- The raid's kit and a spawn's stock that share a leaf (the egg of the Greater Health and of the Health Potion) are both
+  served: the bank goes to the better-scoring parent first, the capped fighters' leaf is the kit's dated one (rule `kit`,
+  `Candidate.kit` 2), and the stock stays asked.
 - A set that admits the emperor alone and pays no potion asks no stock; a stock banked asks nothing. At the spawn the
-  members' take is the stock's (above: a potion whose stack ends the kills is left out).
+  members' take is the stock's (above: a potion whose stack ends the kills is left out); a capped fighter that wins at the
+  floor with the potions held is a member for the kills its stack buys — a stock short of its number shortens the hour
+  (half held: one 50 goes, "its stacks buy 16"), under `SLIVER` kills none.
+- Never silent (`consumables.ts eventWaits`, the decision's World): a monster's spawn whose open demand has a listed
+  objective's or a listed piece's item while a capped fighter is on, none of them admitted there with what the fleet
+  holds (the spawn taken as up) and no stock asked for it — its line says what the fight waits for: the stock nobody
+  asks ("Minor Health Potion 0 of 200 — nobody asks it"), else the potions a plan would take and why none is ours ("the
+  Cultist Emperor waits for: Earth Boost Potion (the party's), Enhanced Boost Potion (Magic Sap: no source of ours) — no
+  plan of ours admits First and Fifth"). The Stage card shows it, and a `defect` journal record says it once a UTC day an
+  event (`state/planner.ts keepWaits`), so the digest's Trouble has it.
 - Checks: `check-emperor`, `check-level-first` (`docs/arch/checks-cap.md`).
 
 ## A member stays until covered
