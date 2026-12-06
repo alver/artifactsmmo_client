@@ -56,60 +56,61 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - The code: `CLAUDE.md` (the rules and the map) and its reference `docs/arch/README.md`.
 - `docs/archive/rework-2026-11-30.md`: the old notes, not kept — a decision's text and reasons by its number.
 
-## Now (2026-12-05, 11:20 UTC)
-- `origin/rework`: **086 is live** (`d955b87`, `irxg`, up 16:43 UTC 12-04, no restart since). **087 is written**
-  (`tasks/087-emperor-food-gates.md`), not run.
-- **The fleet at 10:47**: First and Fifth 50 (Fifth since 12-04 19:38; stage 5), 60 points, 22nd; Second 36
-  (weaponcrafting 36, woodcutting 46), Third 32 (gearcrafting 38, fishing 39, cooking 47, alchemy 50), Fourth 35
-  (jewelrycrafting 39, mining 46). Gold 68.1k; 17 slots free of 170 (the next 224,000). The night: 3,358 fights, none
-  lost, no stall, one block (a gold bar order gone).
-- **Near**: king_of_the_goblins 145 of 150, professional_lumberjack 5,632 of 6,000, professional_miner 4,185,
-  crafted_with_honor 162 coins short. The outlook: 93 by 12-26 (96 at 02:45).
-- **The raid's kit** for 12-05 21:00 UTC: Greater Health about 790 of 794, Health Splash 1,367 of 1,366 or 1,549 (the
-  plan still flips; the nettle for the last 182 gathered at 09:36, not brewed at 10:12); nothing asked at 10:04.
-- **The emperor was not fought** (12-04 23:13 UTC): "gate: no admitted win" for all five for 43 minutes. Its stock
-  (Enhanced Health Potion ×200, 0 held) took the 50s' chickens and was never brewed; from 07:00 UTC 12-05 nothing
-  names it. cult_destroyer 0 of 1. 087 A.
-- **A member's food**: at the ogre's spawns First went with 16 Cooked Wolf Meat, then 2 Cheese, and rested 37% of the
-  hour, with Cooked Bass banked. 087 B.
-- **The crafts** (the board read 12-05, 132 reads): the steep lines of the Roads view are a stock crafted in one
-  sitting, on our recipes (ShadyBliss 31 → 40 on 222 Elderwood Staffs); a level-30 recipe pays 1,220 XP a run from 31
-  to 41, a level-40 one about 1,800, a level-45 one about 1,950. Our craft XP a day (85k) is the first six's (52k to
-  120k). To 40 we lack 23 runs (jewelry), 52 (gear), 97 (weapon); then 113 runs for 40 → 45 and 130 for 45 → 50, a
-  craft. The board's crafts at 40–44 stand there 5 to 12 days: the level-40 recipes ask drops of monsters of 35–45
-  (ours today: the hellhound and the orc "no source of ours"). 14 of the 21 accounts above us have one crafter.
-- **The first window (Thu 12-03)**: 2 fights, both won; First drank 21 and 24 Greater Health; 4 Enchanted Coins, the
-  queen 2 of 75.
-- **`stage.json`, 12-04 12:45 UTC**: the three event achievements on stage 4; cultist_hat off stage 5's pieces;
-  shining_secrets, adamantite_mastery and catch_and_cook off its list; the four master_ stay.
-- The kit's order (078 D): the platelegs → the emperor's cloth and the raid's fabric → the cloak → the lab → the
-  rings. The points left at the cap: `tasks/074-stage-5-rehearsal.points.md`.
+## Now (2026-12-06, 10:30 UTC)
+- `origin/rework`: **087 is live** (`40febf8`, `26z0`, up 12:36 UTC 12-05); no restart is due. **088 and 089 are
+  written, not run**: 088 first, each asks a restart — not inside a raid's window (12-06, 12-08, 12-10, 21:00 UTC;
+  the pull 20:45).
+- **The fleet at 09:10**: First and Fifth 50; 68 points (about 16th; the board's 08:02 read: 64, 21st);
+  Second 37 (weaponcrafting 36, woodcutting 47), Third 33 (gearcrafting 38 — the gate in hand, 63 runs; fishing 41,
+  cooking 47, alchemy 50), Fourth 36 (jewelrycrafting 40 since 06:25, mining 47). Gold 122k; 14 slots free of 170,
+  the next 224,000 (an expansion is due only under 10 free). The outlook: 95 by 12-27.
+- **weaponcrafting, read 12-06**: 32 → 36 on 12-02 → 12-04 on the Elderwood Staff and the Gold Sword (four Bandit
+  Camps, two Portals; 15–51k XP a day), then no camp for 49 h and no Portal since 12-03: the Greater Dreadful Staff,
+  a Jasper Crystal a run as the coins come (10k a day). No Lizard Skin or Demon Horn on sale: the others' buy orders
+  (157, 553) take them. The camp of 12-06 09:24: First and Fifth alone, ≈273 kills planned of 3,880 asked (388
+  skins to 40). The board: the same recipes, a stock in one sitting — 36 → 40 in a day (Shady3 277k, br1 241k,
+  four more at 136–148k); Donatien, Steavi and Myoto stand at 36 as we do.
+- **The raid, 12-05**: 9 fights, 9 won, 107,431 damage, the pool empty in 28 min; 21 coins, 3 bags; Greater Health
+  80, Splash 211, Air Res 9; the top-up and the potion's way in worked. The queen: 11 of 75 (about 12-19 at 9 a
+  window). 25 Enchanted Coins banked: the Beastmaster's Enchanted Fabric (1; the Cultist Cloak and Boots take 2
+  each) and Enchanted Rune (150: mirror 50, healing 5).
+- **The emperor**: no cult of darkness since the restart; Third's stock is brewed (Minor Health 226, Health 100;
+  the bat's Fire Res 56, Water Res 32). cult_destroyer waits for the spawn.
+- **The bank, read 12-06** (five days of the journal): nearly every code moves. Idle: forest_whip, emerald_amulet,
+  dreadful_amulet, small_antidote; with a small risk to the 10–20 offerings: feather, cowhide, mushroom,
+  green_cloth, iron_bar, spruce_plank, flying_wing. About 15 slots are stage 5's level 20–35 pieces the fighters
+  still fight in: they leave with the level-40 kit.
+- **Past 40 (087 D)**: gearcrafting 40 → 50 on the Mithril Platelegs at 8.4–13.6 h a level; jewelrycrafting: the
+  Gold Ring to 41, then only the Malefic Ring (1,700–2,200 h a level); weaponcrafting 41 → 50 on the Mithril Sword
+  at 435–553 h a level. **To check at the first level-40 crafts**: the model's 1,148 XP a level-40 run against the
+  board's 1,600–2,000, and the sword's hours.
+- The kit's order (078 D): the platelegs → the emperor's cloth, the raid's fabric → the cloak → the lab → the rings.
 - **The raid** (069, 075): the Enchanted Fairy, Tue Thu Sat Sun 21:00 UTC until its pool is empty; a coin a 5,000
-  damage; the queen's 3 points at 75 won fights.
+  damage, at most 25 a window.
 
 ## Next
-- **087** (Alex, 12-05: one task): A the emperor's spawn is fought — the stock's cause found, a capped fighter a
-  member at the floor or a stock asked, never silent; B a member's food from the bank's best; C `gateOrder`, the
-  fleet's free hands on one craft's gate at a time; D the road past 40, read. **After its report the chat adds to
-  stage 5: `"gateOrder": ["jewelrycrafting", "gearcrafting", "weaponcrafting"]`.** A restart then, not inside a window.
-- **Sat 12-05 21:00 UTC (the pull 20:45) the second window, Sun 12-06 the third, then 12-08 and 12-10.** To read: the
-  fights a window, the Greater Health a fight, the top-up (`equip … quantity` on (−4, 10)), "the kit: …" with no
-  `block`, the coins. **After 12-10 the raid is read with Alex**: every fight, or the 25 coins.
-- After 087 and the weekend's windows: at the cap the stage's `pieces` are asked for themselves (080's decision 1;
-  its_malefic then leaves the list), with the raid's coins in the forward model; D's table says whether a stock for
-  40 → 45 is laid in ahead.
-- Then: a boss farmed at the cap for the third's XP and a listed drop; `party.third` as a list (074 D.3); buy orders
-  on the exchange and the kit's surplus sold there — a Jasper Crystal sells at 5,000 (18 trades a week).
-- After the windows: `RAID_WAYS` and the members' bags (082.1); a slot left empty (075.3); the vendor's runes; the
-  Enchanted Rune. Then package 5 (the island, the layers, `use`), the 45 pieces.
+- **088** (the workers at a training's spawn) → restart → the next Bandit Camp's or Portal's line names workers
+  beside First and Fifth. **089** (buy orders; the raid's kit by its windows) → restart → the chat adds `bids` to
+  stage 5 from the report's line (`{"lizard_skin": {"max": 200}, "demon_horn": {"max": 700}}`) → the first bid.
+- **The windows 12-06, 12-08, 12-10.** To read: the fights a window, the coins. **After 12-10 the raid is read with
+  Alex**: every fight, the coins (the fabric, the rune at 150).
+- **Then**: at the cap the stage's `pieces` are asked for themselves (080's decision 1; its_malefic then leaves the
+  list), with the raid's coins in the forward model; 087's decision 1 (a bigger food at a spawn where that beats
+  resting); the two numbers to check above.
+- Then: the weaponcrafting road past 40; a boss farmed at the cap for the third's XP and a listed drop;
+  `party.third` as a list (074 D.3); the kit's surplus and the trained pieces sold on the exchange.
+- After the windows: `RAID_WAYS` and the members' bags (082.1); a slot left empty (075.3); the vendor's runes.
+  Then package 5 (the island, the layers, `use`), the 45 pieces.
 - Stage 5's old pieces that may leave the list (077 C): gold_sword, gold_shield, conjurer_skirt,
   greater_dreadful_staff, flying_boots, stormforged_armor, topaz_amulet, dreadful_shield.
-- Left by the reports: 070 a pulled member's why; 063's half-bag threshold; 080.4 the executor counts the bank alone
-  for a stocked potion. The rest: `docs/parked.md`.
+- Left by the reports: 070 a pulled member's why; 063's half-bag threshold; 080.4; a block of 6 h after an
+  unlucky drop (Second, the Cursed Wood, 12-06 00:15). The rest: `docs/parked.md`.
 
 ## Waiting for an answer
-- Nothing is asked of Alex now. His words of 12-04: the gold floor is 5,000 with named reserves; no hard ban on coin
-  materials; the rings stay after the cloak (no raid piece); three fighters are enough, not five; the level-50
-  resources wait; the raid — every fight, read again in a week. Of 12-05: the crafts go to 40 one at a time.
-- 082's decisions are the chat's: 1 — `RAID_WAYS` stays 6 until the weekend's windows are read; 2 — no plan without a
-  short potion is searched; 3 — `potSec` keeps 072's price; 4 — `potions`: now 083's question.
+- Nothing is asked of Alex now. His words of 12-06: the 75 gems are not spent on a spawn; the skins go before the
+  bank's expansion (he raised its cap himself); bids at most 200 a Lizard Skin and 700 a Demon Horn, inside the
+  day's purse; the bank's marks above are his to set. Of 12-04 and 12-05: the gold floor is 5,000 with named
+  reserves; no hard ban on coin materials; the rings stay after the cloak; three fighters are enough; the level-50
+  resources wait; the crafts go to 40 one at a time.
+- 082's decisions are the chat's: 1 — `RAID_WAYS` stays 6 until the windows are read; 2 — no plan without a short
+  potion is searched; 3 — `potSec` keeps 072's price.

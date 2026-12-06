@@ -70,8 +70,7 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   the trainings' kills and their tasks coins, the listed objectives' kills), an event's member for their drops, and
   works its monsters task as the standing work, as the board's 50s do for their crafter; the raid kit's kills too
   (task 084). Of gathering it takes only
-  the gate's leaves, before its task (077's road: the gold of gearcrafting cost Fourth 83 h and the craft three
-  days); never a lane's · the chat, Alex told · 12-02 · tasks 074, 077, 078
+  the gate's leaves, before its task; never a lane's · the chat, Alex told · 12-02 · tasks 074, 077, 078
 - A fighter works tasks coins only on a task whose monster gives it XP · the chat · 11-27 · d88
 - An owned fight is chosen and admitted on one set with the same stacks, its kills what its take pays for; nothing is
   brewed, cooked or gathered inside it · the chat · 11-23 · d35, d57, d58
@@ -97,19 +96,18 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   11-29, 11-30 · tasks 049, 054, 055
 - A craft is trained only to the stage's level; no craft past 31 before the fighters pass 40 [`crafts`] · the chat ·
   11-27 · d89, plan § 6
-- The crafts are not on the fighters' road to 50: of the board's 26 fighters at 46–49, 18 fight in a level-30 weapon
-  (two of hunter2's stand at 50 in the Obsidian Battleaxe), in armour of level 25–35; only gearcrafting 35 (the
+- The crafts are not on the fighters' road to 50: of the board's 26 fighters at 46–49, 18 fight in a level-30 weapon,
+  in armour of level 25–35; only gearcrafting 35 (the
   Dreadful Shield, the Jester Hat) is on it. No crafts' package: they rise in the background on the board's own
-  recipes — an event's drops for a training are taken by the workers, never by a fighter · Alex, the chat · 12-01 ·
-  tasks 064, 066
-- weaponcrafting is trained to 35 in stage 3 and 40 in stage 4 on the events' recipes (Gold Sword, Perfect Bow,
-  Elderwood Staff): every other weapon recipe of level 25–30 takes a tasks crystal or cure or obsidian. It stays
-  though Second hunts the cyclops for the staff's eyes (about 35 h a level): the wall's shields are made, every
-  skill goes to the cap and this is the longest lane · the chat · 12-01, 12-02 · tasks 063, 064, 066, `stage.json`
+  recipes · Alex, the chat · 12-01 · tasks 064, 066
+- weaponcrafting is trained on the events' recipes (Elderwood Staff, Gold Sword, Perfect Bow): every other weapon
+  recipe of level 25–35 takes a tasks crystal or cure or obsidian; between spawns it drips on a coin recipe. The
+  board does the same, a stock in one sitting (36 → 40 in a day) · the chat · 12-01, 12-06 · tasks 064, 066, 088
 - The crafts reach their gates one at a time: the fleet's free hands (the capped fighters' kills, the workers
-  outside their own lanes) feed one craft to 40, then the next — jewelrycrafting (23 runs), gearcrafting (52),
-  weaponcrafting (97); a lane's holder still crafts whatever the bank covers. The board trains on our recipes, a
-  stock crafted in one sitting; nothing else is copied [`gateOrder`] · Alex, the chat · 12-05 · task 087
+  outside their own lanes) feed one craft to 40, then the next; a lane's holder still crafts whatever the bank
+  covers. The order is gearcrafting, jewelrycrafting, weaponcrafting: the platelegs wait on gearcrafting and it
+  goes on to 50 on them at 8 to 14 h a level; jewelrycrafting stands at 40 since 12-06; weaponcrafting is the
+  longest [`gateOrder`] · Alex (one at a time), the chat (the order) · 12-05 · task 087
 - Weapons are made as the fighters need them: a fighter must not stick on weak monsters for want of one · Alex ·
   11-24 · d68
 - A worker's needs: the fighters' weapons and armour before the rest [`GEAR_FIRST`] · the chat · 11-26 · d81
@@ -147,12 +145,12 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - The raid's fight potions are the brewer's need — the one exception to "no potion is a need" — to a whole
   window's stock (33 fights: 107 minutes on 12-01, 54 on 12-03); potions gone end an entry with no block. The
   potions and their ingredients may be bought on the exchange under its rules, and the hunt does not wait for the
-  book (no egg, glowstem or Greater Health was on sale in the week to 12-04). A surplus may be sold there at a
+  book. A surplus may be sold there at a
   good price (not built) · Alex · 12-04 · tasks 073, 082
 - The salmon is bought with a stock: 50 kept while the raid is listed and nobody of ours fishes 40, taken at the
   first read of the exchange that shows a sell order, beside the runes' reservation (the floor stays) · Alex, the
   chat · 12-02 · tasks 076, 077
-- The raid's kit is the stage's `potions` (Enhanced Health: about 795 fleet-hours a window). The tank carries air res
+- The raid's kit is the stage's `potions`. The tank carries air res
   as the board's do: an Air Res Potion and a Snakeskin Armor off the list [`party.raidPieces`] — 16 Greater Health a
   fight for 23, a window laid in in 4.5 h for 6.0, 98.5%; the Protection Rune stays at 0. A potion keeps 072's price.
   An entry is what the bags carry, about 9 fights; the Enchanted Potions' stock stays at two windows of 6 until the
@@ -181,13 +179,13 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - Nothing is bought for potions, food or their ingredients · Alex · 11-23 · d56, d83
 - The exceptions are the raid's, on the exchange: the Enchanted Potion's salmon (about 2 gold each; the potion is
   the way in) and the raid's kit, its potions and their ingredients · Alex · 12-02, 12-04 · tasks 072, 082
-- The exchange buys only a need's shortfall; no buy order is placed and nothing is sold there yet (the raid kit's
-  surplus may be, 12-04) · Alex ("be careful with prices"), the chat · 11-27 · d83
-- An exchange purchase pays when its gold at the fleet's measured income (2,207 an hour on 12-01) plus the trip is
+- The exchange buys only a need's shortfall. A buy order only for a code `bids` lists, at most its price (Lizard
+  Skin 200, Demon Horn 700), inside the day's purse and before a due expansion; no Jasper Crystal is bought for a
+  training; nothing is sold there yet · Alex ("be careful with prices"), the chat · 11-27, 12-06 · d83, task 089
+- An exchange purchase pays when its gold at the fleet's measured income plus the trip is
   no more than its own chain's hours — Alex's rule of 11-29, one rule for the merchants and the exchange; the ask at
   most 1.25 × the 7 days' median; with no chain of ours, at least 3 trades; no reference, no purchase. The purse
-  spends only what the bank holds above the floor and an expansion due under the cap (none is due since 12-01: the
-  next is over it) · the chat · 11-27, 12-01 · d83, d87, task 065
+  spends only what the bank holds above the floor and the reserves · the chat · 11-27, 12-01 · d83, d87, task 065
 - A wearable on sale the fleet cannot make is a candidate, where the mass of the board wears it · Alex · 11-27, 11-30
   · d87, 11-30 list
 - The market's purse is Alex's; he raised it on 11-30: 50,000 a day, 20,000 a purchase in `logs/status.json` (the
@@ -198,7 +196,8 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - A merchant's trade paid in items is a chain like a craft, not spending · the chat · 11-19 · d25
 - Only the codes on the `sell` list are sold, to the merchants, down to the count kept; sap is not sold; diamonds,
   small pearls, strange ore and wolf ears are kept [`sell`, `cut`] · Alex · 11-28 · 11-28 list, task 041
-- The gems are not spent by the planner (no event opened for gems) · Alex · 11-18 · d15
+- The gems are not spent, by the planner or by hand: no event is opened for gems (75 held) · Alex · 11-18, 12-06 ·
+  d15
 - The bags of gold and of gems are opened at once, never sold or kept · Alex · 11-30 · 11-30 list, task 052
 - Keys and paid ways are open to the plan, fares from the bank's gold above the floor [`tolls`] · the chat · 11-21 ·
   d45
@@ -220,8 +219,8 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   materials (about 10k combat XP a fighter a day). A training's material is never marked · the chat · 12-01 · the
   catalog, the journal of 12-01
 - An expansion only under 10 free slots with nothing to tidy, at most the cap [`expansionCap`], the gold floor kept.
-  The expansion at 112,000 was bought on 12-01 (170 slots); the next, 224,000, is not. The cap is Alex's to set (the
-  page; 112,000 is the code's default since 065) · Alex · 11-20, 11-28, 12-01 · d39, d42, plan § 8, tasks 062, 063
+  112,000 was bought on 12-01 (170 slots); the next is 224,000 — Alex raised the cap himself on 12-06 (the page) ·
+  Alex · 11-20, 11-28, 12-01, 12-06 · d39, d42, plan § 8, tasks 062, 063
 - A full bank blocks nobody: what has no slot stays in the bag · the chat · 11-21 · d41
 
 ## Tasks, offerings and events
@@ -236,16 +235,16 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - A listed piece that needs an event-only drop waits for the event; its other materials are not hunted ahead · the
   chat · 11-29 · task 048
 - Stage 5's list is what the fleet takes in what it holds or in the kit (074 B), the lanes' far gates with it. Left
-  off on purpose: making_a_nether_portal (290 fighter-hours in the road), palm_paradise, tasks_coins_fan as an
+  off on purpose: making_a_nether_portal, palm_paradise, tasks_coins_fan as an
   objective (it is the fleet's filler; the capped fighters' tasks move its count), the counters (they move by
   themselves), life_lover and elementary_book until a boss is farmed for a drop at the cap, loktar_ogar, the level-45,
   island and `use` ones; since 12-04 the level-50 resources' (Alex: they wait for the kit and the lab — 2 of the
-  board's 49 accounts hold a master_); the four master_ stay listed: off the list the road ends 11 points lower in 14
-  days and the hours go to fallback gathers (084 E) [`achievements`] · the chat, Alex · 12-02, 12-04 · task 074
+  board's 49 accounts hold a master_); the four master_ stay listed (084 E: off the list the road ends 11
+  points lower) [`achievements`] · the chat, Alex · 12-02, 12-04 · task 074
 - At a spawn a stage training's drop is the event's demand whenever a recipe of its lane takes it, and a training a
   listed piece waits on asks its whole road to the gate (391 Demon Horns for weaponcrafting 32 → 40): the members
-  stay the hour. At the cap the members are the fighters; a worker only where none of them is free to come · the
-  chat · 12-02 · tasks 078, 079
+  stay the hour. At the cap the fighters go first and, where a training's or a listed piece's drop is still short,
+  the workers free to come beside them · the chat, Alex · 12-02, 12-06 · tasks 078, 079, 088
 - An event's monster that a capped fighter passes only with a potion gets a stock of it for a spawn's hour, brewed
   ahead, nothing bought (the emperor and the echoless bat: 90% and 79–87% with the res potions, no piece of the
   kit). The kit's order: the platelegs → the emperor's cloth and the raid's fabric → the cloak → the lab → the
@@ -257,7 +256,7 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - its_malefic stays on stage 5's list although its 24 shards are about 30 spawns: a listed piece is asked only for
   a listed objective's fight, and with it off nothing asked the kit once cult_destroyer was done (080's road: no
   gear craft trained for 14 days). It may leave when the stage's pieces are asked for themselves at the cap · the
-  chat (off at 07:30, back at 09:00), Alex told · 12-03 · tasks 079, 080
+  chat, Alex told · 12-03 · tasks 079, 080
 
 ## The party and bosses
 - The party plays (it waited from 11-28): the fighters and a worker as its third — Fourth, which stays a worker
@@ -289,8 +288,8 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - A boss a character wins alone at the floor is a source of its drops like any monster; the market stands beside it,
   the cheaper wins · Alex, the chat · 11-27 · d86
 - The raid is attended (it was to come last, 11-28): the Enchanted Fairy, Tue, Thu, Sat and Sun at 21:00 UTC, every
-  window, by the party — for the queen's 3 points, the coins (the Cultist Cloak: Rosenblood's door, the cultist
-  alchemist, level-40 armour) and the third's combat; every fight is played, read again after 12-10
+  window, by the party — for the queen's 3 points, the coins (the Enchanted Fabric at 1: the Cultist Cloak — Rosenblood's
+  door, the cultist alchemist, level-40 armour; the Enchanted Rune at 150) and the third's combat; every fight is played, read again after 12-10
   [`party.raids`] · Alex · 12-01, 12-02, 12-04 · tasks 069, 071
 - Not by the toll (5,000 gold a member an entry and again after a lost fight: about 30,000 a window): the raid
   waits for the Enchanted Potion as the way in; Third pays the toll once for the mushrooms. The toll's purse is 0

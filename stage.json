@@ -94,6 +94,7 @@
       "fighters": 50,
       "party": { "third": "Fourth", "raids": ["enchanted_fairy"], "runes": { "healing_aura_rune": 2, "burn_rune": 0, "lifesteal_rune": 0, "protection_rune": 0 }, "raidPieces": ["snakeskin_armor"] },
       "crafts": { "weaponcrafting": 50, "gearcrafting": 50, "jewelrycrafting": 50 },
+      "gateOrder": ["gearcrafting", "jewelrycrafting", "weaponcrafting"],
       "gathering": { "fishing": 50, "mining": 50, "woodcutting": 50, "alchemy": 50 },
       "pieces": [
         "mithril_sword", "bloodblade",
