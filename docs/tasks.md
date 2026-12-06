@@ -107,3 +107,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | 085b | The roads, seen: a fifth view on the board's page (the race, the fleets' map, a band, a checkpoint, the styles, ours); `run.vbs` remakes the tables | 2026-12-04 | no |
 | 086 | A floor on worth: a purchase with a chain of ours saving under 0.5 h a 1,000 gold (`worthFloor`) is wanted; spared: the raid's kit within 36 h, a listed piece's last leaf | 2026-12-04 | yes |
 | 087 | The emperor's plan skips a sourceless potion, its stock brewed first; never silent; a member's food every food covered; `gateOrder`: the crafts' gates one at a time | 2026-12-05 | yes |
+| 088 | At the cap the workers follow the 50s to a spawn for a training's or listed piece's drop; the raid's members and dated work stay; `check-cap-spawn` | 2026-12-06 | yes |

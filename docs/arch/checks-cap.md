@@ -10,7 +10,7 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   a level's last run asks a whole run (8 Gold Bars with 7 banked: the 8th smelted, by a capped fighter); the Mithril
   Ring, made within the stage's number, is no bought candidate on sale with 100,000 gold. The swords listed:
   crystals banked — the train step a coin recipe; none — its coins a capped fighter's leaf; horns banked — the event
-  recipe; the Portal up — the 50s its members, the horns to 40; the gate's gold — a 50's `gate-gather`, no worker's;
+  recipe; the Portal up — the 50s its first members, the workers after them, the horns to 40; the gate's gold — a 50's `gate-gather`, no worker's;
   at 49 both the workers'.
 - `check-emperor` — the emperor's potions, on `check-cap`'s World (stage 5, its_malefic and cult_destroyer listed): the
   emperor's demand open and a 50 admitted only with a potion the fleet brews, none banked — the stock's parent
@@ -18,7 +18,8 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   fighter's (but a kill), never bought; the stock banked — no need; a set worn that admits the emperor with no potion (the
   Bloodblade, two Mithril Rings, the mithril helm, platebody and platelegs) — no stock; the Cult of Darkness up with
   the stock banked — both 50s its members for the spawn's time, not a stack's; the Portal up while both 50s are in the
-  raid's step, or a listed raid opens before it ends — the workers are its members; one 50 free — no worker. Stage 5
+  raid's step, or a listed raid opens before it ends — the workers are its members, the raid's stay (with the raid due its
+  third too); one 50 free — it first, the workers after it (the horns a training's). Stage 5
   with `buy` `mithril_ring` (2, 20,000, `cultist_cloak`): no cloak — not bought; a cloak banked, on sale at 20,000 — the
   pair bought for First (Fifth no candidate), no third; at 20,001 — none; the parser names a bad `buy` and keeps the
   good one. On the live World of 12-05 11:19 (`world-2026-12-05-1119.json`): the emperor's plan passes over a potion
@@ -43,11 +44,17 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   before's list — no stocked potion in First's pool or plan at any other non-event monster from level 25, each in its
   spawn's pool.
 - `check-event-stock` (its 087 part) — a member's food at the Corrupted Ogre's spawn (`world-2026-12-05-1119.json`, a
-  fight losing 213 HP): wolf meat, beef and cheese banked — every food a fight's loss covers taken, the best heal first,
-  half a bag at most, no bass; no weapon in the pool (377 HP) and First's step underneath reserving 100 of 200 bass —
+  fight losing 213 HP): wolf meat, beef and cheese banked — the 50s take every food a fight's loss covers, the best heal
+  first, half a bag at most, no bass; no weapon in the pool (377 HP) and First's step underneath reserving 100 of 200 bass —
   First's take bass, up to half its bag; no food — both go and rest; the executor eats the best food in hand a deficit
   covers (`carriedFood`).
 - `check-cap-hands` — the raid kit's kills at the cap (`world-2026-12-04-1240.json`, First 50 on its task, the kit 3,012
   chickens short): First takes the chickens (rule `kit`), no worker has them, Second its own lane; First in the party or on
   a spawn's trip (`World.away`) — a worker hunts; the glowstem a worker's, none of First's; dated, on `check-cap`'s World
   with the raid read — 20 h ahead the eggs before the gate's Rat Hide, 60 h ahead the gate's kill first.
+- `check-cap-spawn` — the workers beside the 50s at a training's spawn (`world-2026-12-06-1027.json`, a Bandit Camp up):
+  the skins to weaponcrafting's gate (~3,700 kills) — First and Fifth first, then the three workers, the one with the most
+  kills first, each with its kills; 20 kills asked — the 50s alone, the workers "(the hunter)"; Third on the raid's kit's
+  step (no Greater Health banked) — it stays, "on the raid's kit (dated)", Second and Fourth go; the raid opening before
+  the spawn ends — the 50s and its third stay, Second and Third go; the Cult of Darkness — the members as on 087 (pinned);
+  below the cap (`world-2026-12-03-0000.json`), a camp and a Portal — every member as on 087 (pinned).

@@ -24,8 +24,8 @@
 //      the holder's train step is a coin recipe (one holding a cure, a crystal, a fabric or a piece made of one);
 //  10. (A) none banked, crafted_with_honor off the list → the training's coins are a capped fighter's leaf, no worker's;
 //  11. (A) an event's batch banked (20 Demon Horns, the Gold Sword's other materials) beside the coins → the event recipe;
-//  12. (B) the Portal (Demon) up → the capped fighters are its members and no worker; the demand is the road to the gate (the
-//      horns for weaponcrafting 32 → 40), not the level in hand;
+//  12. (B) the Portal (Demon) up → the capped fighters are its first members; the demand is the road to the gate (the horns for
+//      weaponcrafting 32 → 40), not the level in hand — a training's, so the workers follow them (task 088, check-cap-spawn);
 //  13. (C) the platelegs' gearcrafting 36 → 40 short of gold alone, nothing above (the kit's drops banked, no coin asked) → a
 //      capped fighter mines or smelts it (rule `gate-gather`), no worker has a gold leaf;
 //  14. at 49 as before: the Portal's members are workers, no fighter; the gold is a worker's leaf, no fighter gathers.
@@ -178,7 +178,8 @@ const portal = (w: World) => { const e = spawnOf(eventOf("portal_demon")!, w.now
   const p = portal(worldOf({ bank: NONE, stage: NO_HONOR })), m = p.members.map((x) => x.name);
   const road = p.demand.items.find((i) => i.key === "train:weaponcrafting" && / → 40 /.test(i.for));
   const level = Math.max(0, ...p.demand.items.filter((i) => i.key === "train:weaponcrafting" && i !== road).map((i) => i.actions));
-  cases.push(["12. B: the Portal up: the capped fighters are its members, no worker; the demand the road to the gate", m.length > 0 && m.every((n) => n === "First" || n === "Fifth") && !!road && road.actions > level && p.demand.actions >= road.actions,
+  const firstW = m.findIndex((n) => n !== "First" && n !== "Fifth");
+  cases.push(["12. B: the Portal up: the capped fighters its first members, the workers after them; the demand the road to the gate", m.indexOf("First") >= 0 && m.indexOf("Fifth") >= 0 && firstW === 2 && !!road && road.actions > level && p.demand.actions >= road.actions,
     p.line.slice(p.line.indexOf("demand:"), p.line.indexOf("demand:") + 420)]);
 }
 const GOLD_GATE = (s: Stage): Stage => ({ ...s, pieces: ["mithril_platelegs"], achievements: ["cult_destroyer"], crafts: { weaponcrafting: 32, gearcrafting: 40, jewelrycrafting: 37 } });

@@ -184,13 +184,13 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
   piece's, a tool's, a training's, a listed objective's, the raid's kit's, a spawn's stock's) that a fighter at the cap
   that is on, free (in no party: no party step running; on no spawn's trip: `World.away`, the runtime's queues) is
   admitted to and reaches, whatever `TRAIN_HUNT` says, and no tasks coins while such a fighter is on; `train.ts
-  supplierSec` prices such a kill at that fighter's seconds. At an event's spawn it keeps the workers out only while it is
-  free to come (`docs/arch/planner/events.md`). The road's other consumables' and the bags' kills stay the workers', as do
+  supplierSec` prices such a kill at that fighter's seconds. At an event's spawn it goes first while it is free to come,
+  and the workers follow it only for a training's or a listed piece's drop it leaves (`docs/arch/planner/events.md`). The road's other consumables' and the bags' kills stay the workers', as do
   the cooking holder's rule and one hunter a drop, among the workers, for what no capped fighter takes; so do the kit's
   gathers (the glowstem, the algae, the nettle, the sunflower) and its brews.
 - The gate's gathers are the capped fighter's: a worker takes no gather or smelt leaf of a listed piece or of
   a gating training that the skill of a fighter at the cap that is on allows (`decide.ts capGather`); it goes back to its
-  lane. At an event's spawn the capped fighters are the members (`docs/arch/planner/events.md`).
+  lane. At an event's spawn the capped fighters are the first members (`docs/arch/planner/events.md`).
 - One hunter a drop (task 048): a worker's kill for a listed piece's drop (`Candidate.staged`) is the worker's that
   makes the drop in the fewest seconds (`pick.ts dropSec`, its own `pickSource`; a tie to the name; the cooking holder
   below the stage's fishing aside); a slower one takes it only when each of its lanes stands at the stage's number.

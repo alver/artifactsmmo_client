@@ -55,11 +55,19 @@
 - A fighter below the cap is no member where every item that fits is a training's alone ("a fighter: the demand is a
   training's"): a training's drops are the workers' work; with an objective or a listed piece beside it the fighters go
   as below.
-- At the cap the fighters are the members (the hunter's rule, `docs/arch/planner/order.md`): of a monster's spawn a
-  fighter at the cap that is on is admitted to and reaches and is free to come, no worker is a member ("a worker: a
-  fighter at the cap is admitted (the hunter)"), whatever the demand; a capped fighter goes for a training's too. Free
-  to come: on this spawn's trip or on none, in no party's or raid's step (`Step.party`), and no raid the stage lists, read,
-  open or opening before the spawn ends (shortcut: its plan not asked). None free: the workers are members as below.
+- At the cap the fighters are the first members (the hunter's rule, `docs/arch/planner/order.md`): of a monster's spawn
+  a fighter at the cap that is on is admitted to and reaches and is free to come, the workers are chosen after the
+  fighters, and only where all the demand the fighters leave is a training's or a listed piece's drop (`DemandItem.train`,
+  `.piece`), for what that drop still asks: "members: Fifth (≈111 kills …), First (≈111 …), Third (≈134 …), Fourth (≈71
+  …), Second (≈112 …)". Where the fighters alone bring the demand, or an objective's item is left (the emperor's spawn
+  stays the fighters'), no worker is a member ("a worker: a fighter at the cap is admitted (the hunter)"). A capped
+  fighter goes for a training's too. Free to come: on this spawn's trip or on none, in no party's or raid's step
+  (`Step.party`), and no raid the stage lists, read, open or opening before the spawn ends (shortcut: its plan not
+  asked). None free: the workers are members as below.
+- At the cap these stay, and the line says why: one in a party's or the raid's step ("in the raid's step"); the listed
+  raid's members (the capped fighters, the stage's `party.third`) while it is open or opens before the spawn ends ("the
+  raid's member: enchanted_fairy opens at 21:00Z"); a worker on dated work, its step's parent a spawn's stock (`stock:`)
+  or the raid's kit inside `RAID_SOON_H` (`market.ts kitSoon`): "on the raid's kit (dated)".
 - A member meets the gate (an admitted win on its pool, a boss being nobody's; the node's skill level) and reaches the
   tile by a free route with `EVENT_MIN_SEC` 15 min of the spawn left after the walk (to a bank, then the tile) and the
   reset's bank moves (`STEP_BANK_SEC`).
@@ -69,6 +77,7 @@
   left.
 - A fighter goes also where the content gives it no XP: the no-XP guard is a fighter's step's (`decide.ts noXp`), not a
   trip's — an event's hour is its one exception.
+- Checks: `check-cap-spawn` (`docs/arch/checks-cap.md`).
 
 ## One stock for a member's take
 - A member's set, kills and take come from one stock (`events.ts stockWorld`): of a potion or a food, the bank less the

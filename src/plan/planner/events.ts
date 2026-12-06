@@ -26,7 +26,8 @@ import { atlas } from "../../catalog/atlas";
 import { gearPieces, pieceParent } from "./gear";
 import { CITY, bankSec, chAt, fightRec, openOf, placeOf, planRec, admitted, travel, winLevel, admits, winSecOf } from "./reach";
 import { crafterOf, roleOf, rolesFor } from "./roles";
-import { stageCraft, stageOf } from "./stage";
+import { stageCraft, stageOf, thirdOf } from "./stage";
+import { kitSoon } from "./market";
 import { trainLanes, trainParents, trainRoad } from "./train";
 import { available, poolBank, reserved } from "./stock";
 import { STACK, brewedPlan, foodsTake, potionSet, takeOf, useOf, useOfSet } from "./consumables";
@@ -178,6 +179,7 @@ export interface DemandItem {
   fits: boolean;      // settled point 4: it completes by the deadline
   train?: boolean;    // task 066 (A): a training's alone — its members are the workers
   gate?: boolean;     // task 079 (A): a gating training's (the craft level an asked piece waits on)
+  piece?: boolean;    // task 088: a listed piece's drop (stage.json `pieces`) — at the cap the workers go for it as for a training's
   spawns: number;     // the spawns it needs with everybody
 }
 export interface Demand { items: DemandItem[]; actions: number; score: number; expected: number }
@@ -302,9 +304,9 @@ function demandOf(ev: GameEvent, world: World, name: string): Demand {
     const cal = calendar(ev, actions, members());
     // task 048: every piece it is for; task 066 (A): and every training
     const more = s.via.filter((k) => k !== s.parent.key && /^(gear|train):/.test(k)).map((k) => (k.startsWith("gear:") ? itemName(k.slice(5)) : k.slice(6)));
-    const train = s.via.every((k) => k.startsWith("train:"));
+    const train = s.via.every((k) => k.startsWith("train:")), piece = s.via.some((k) => k.startsWith("gear:") && listed.has(k.slice(5)));
     // task 048: a listed piece is the stage's call; task 066 (A): a training under the stage's number too
-    out.items.push({ what: `${Math.ceil(items - 1e-9)} ${itemName(s.code)}`, for: `${s.parent.label}${more.length ? ` and ${more.join(", ")}` : ""}`, key: s.parent.key, actions, points: s.parent.points, hours: s.parent.hours, fits: s.parent.fit > 0 || listed.has(s.parent.key.slice(5)) || s.via.some((k) => k.startsWith("train:")), spawns: cal.spawns, ...(train ? { train } : {}) });
+    out.items.push({ what: `${Math.ceil(items - 1e-9)} ${itemName(s.code)}`, for: `${s.parent.label}${more.length ? ` and ${more.join(", ")}` : ""}`, key: s.parent.key, actions, points: s.parent.points, hours: s.parent.hours, fits: s.parent.fit > 0 || listed.has(s.parent.key.slice(5)) || s.via.some((k) => k.startsWith("train:")), spawns: cal.spawns, ...(train ? { train } : {}), ...(piece ? { piece } : {}) });
   }
   // task 066 (A): what a training under the stage's number is short of of this content's drop, on the recipe its picker takes
   // among those using it with the spawn up (train.ts trainRoad); task 078 (B): a gating training's to the gate, not the level in
@@ -481,12 +483,25 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
   const cap = atlas()?.xpNeeded.length ?? Infinity, capped = (c: Character): boolean => c.level >= cap && roleOf(c.name, world) === "fighter";
   // shortcut: a listed raid read, open or opening before the spawn ends, holds every capped fighter, its plan not asked; upgrade if
   // a raid stands unplayed in its window
-  const raidDue = (stageOf(world)?.party?.raids ?? []).some((r) => { const x = world.raids?.[r]; return !!x && (raidOpen(x, world.now) || (x.next > world.now && x.next < until)); });
+  const due = (stageOf(world)?.party?.raids ?? []).map((r) => world.raids?.[r]).find((x) => !!x && (raidOpen(x, world.now) || (x.next > world.now && x.next < until)));
+  const raidDue = !!due;
   const free = (c: Character): boolean => { const b = busy[c.name]; return (!b || b === key || (b.startsWith("done:") && b !== `done:${key}`)) && !world.current[c.name]?.party && !raidDue; };
   const hunter = content.type === "monster" && owned.some((c) => capped(c) && free(c) && admitted(c, world, content.code) && walkTo(c, at) != null);
+  // task 088: at the cap a member of a party's step, or of the listed raid due before the spawn ends (the 50s, the third), stays,
+  // and so does a worker on dated work (the raid's kit inside RAID_SOON_H, a spawn's stock)
+  const third = thirdOf(world), top = owned.some(capped);
+  const holdOf = (c: Character): string | undefined => {
+    const s = world.current[c.name];
+    if (s?.party) return `in ${s.party.raid ? "the raid's" : "a party's"} step`;
+    if (due && (capped(c) || c.name === third)) return `the raid's member: ${due.code} ${raidOpen(due, world.now) ? "is open" : `opens at ${fmtUntil(due.next)}Z`}`;
+    if (roleOf(c.name, world) !== "worker" || !s?.parent) return undefined;
+    return s.parent.startsWith("stock:") ? "on a spawn's stock (dated)" : kitSoon(world, s.parent) ? "on the raid's kit (dated)" : undefined;
+  };
 
   let left = d.actions;
   const rest: { ch: Character; sec: number }[] = []; // seconds of the spawn each candidate would work
+  const after: { ch: Character; sec: number }[] = []; // task 088: the workers under the hunter, chosen after the fighters
+  const HUNTER = "a worker: a fighter at the cap is admitted (the hunter)";
   const onTrip: Character[] = [];
   for (const ch of owned) {
     const b = busy[ch.name]?.startsWith("done:") && busy[ch.name] !== `done:${key}` ? undefined : busy[ch.name]; // done elsewhere: free here
@@ -495,8 +510,9 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
     if (b === "group") { others.push({ name: ch.name, member: false, why: "in a group fight" }); continue; }
     if (b === "offering") { others.push({ name: ch.name, member: false, why: "its offering first (after 22:00 UTC)" }); continue; }
     if (b) { others.push({ name: ch.name, member: false, why: `on the trip to ${b.split("@")[0]}` }); continue; }
+    const hold = top ? holdOf(ch) : undefined;
+    if (hold) { others.push({ name: ch.name, member: false, why: hold }); continue; }
     if (workers && roleOf(ch.name, world) === "fighter" && !capped(ch)) { others.push({ name: ch.name, member: false, why: "a fighter: the demand is a training's" }); continue; }
-    if (hunter && roleOf(ch.name, world) === "worker") { others.push({ name: ch.name, member: false, why: "a worker: a fighter at the cap is admitted (the hunter)" }); continue; }
     if (content.type === "monster" && ["boss", "raid_boss"].includes(monsterOf(content.code)?.type ?? "")) { others.push({ name: ch.name, member: false, why: "a boss: group work" }); continue; }
     if (content.type === "resource") {
       const r = resourceOf(content.code)!, lv = levelOf(ch, r.skill as Lane);
@@ -506,7 +522,7 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
     if (walk == null) { others.push({ name: ch.name, member: false, why: "no free route to the tile" }); continue; }
     const sec = (until - world.now) / 1000 - walk - STEP_BANK_SEC;
     if (sec < EVENT_MIN_SEC) { others.push({ name: ch.name, member: false, why: `too far: ${Math.max(0, Math.floor(sec / 60))} min would be left` }); continue; }
-    rest.push({ ch, sec });
+    (hunter && roleOf(ch.name, world) === "worker" ? after : rest).push({ ch, sec });
   }
   let w = world;
   const capOn = !!(world.config.tolls ?? 1);
@@ -535,56 +551,65 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
   type Pick = { i: number; n: number; s: number; time: number; paid: number; wm: World; perKill?: Record<string, number>; cap: (c: string) => number };
   const gate = new Map<string, string>();
   const sliver = world.config.sliver ?? SLIVER;
-  while (rest.length && left > 1e-9) {
-    let best: Pick | undefined;
-    rest.forEach((x, i) => {
-      // (c): the set, its kills and its take from one stock — what the take may draw after the reset
-      const wm0 = content.type === "monster" ? stockWorld(w, x.ch) : w;
-      // task 014, settled point 7: the trip's reset takes what the hour drinks and eats (its set's potions, its pool's food)
-      // task 017, settled point 13: what the trip plans is what the bank holds for it — the stock this member may take (the
-      // others' running steps and the members before it off), a potion one stack, the food at most half the bag (task 029; the
-      // reset's cap); the full moon trip of 01:12 UTC on 11-21 planned 100 + 100 potions and 72 trout of a bank that held 54, 0 and 9
-      // task 023 (c): its kills are what the spawn's time gives and its take pays for, the lesser (consumables.ts fightTake)
-      const on = (wm: World): Pick | undefined => {
-        const s = contentSec(content, x.ch, wm);
-        if (!Number.isFinite(s)) return undefined;
-        const perKill = content.type === "monster" ? useOf(wm, x.ch, content.code) : undefined;
-        const cap = (c: string): number => Math.floor(Math.min(available(c, wm, x.ch.name), item(c)?.type === "utility" ? STACK : x.ch.inventory_max_items / 2) + 1e-9);
-        const time = x.sec / s, paid = capOn ? paidKills(perKill, cap) : Infinity;
-        return { i, n: Math.min(time, paid), s, time, paid, wm, perKill, cap };
-      };
-      let p = on(wm0);
-      if (!p) return void gate.set(x.ch.name, members.length ? "gate: no admitted win on the pool the members before it left" : "gate: no admitted win");
-      gate.delete(x.ch.name);
-      // task 079 (A): a potion whose stack (or stock) ends its kills before the spawn's time is left out where the set still wins
-      // without it and kills more — the spawn's count is the stock's, not a stack's
-      for (let q = p; q.paid < q.time;) {
-        const c = Object.entries(q.perKill ?? {}).filter(([k]) => item(k)?.type === "utility").sort(([a, u], [b, v]) => q.cap(a) / u - q.cap(b) / v)[0]?.[0];
-        const r = c ? on({ ...q.wm, bank: q.wm.bank.filter((b) => b.code !== c) }) : undefined;
-        if (!r || (r.perKill?.[c!] ?? 0) > 0) break; // not admitted without it, or it is its own (worn): it stays
-        if (r.n > p.n + 1e-9) p = r;
-        q = r;
-      }
-      if (!best || p.n > best.n + 1e-9 || (Math.abs(p.n - best.n) <= 1e-9 && x.ch.name < rest[best.i].ch.name)) best = p;
-    });
-    if (!best) break;
-    const b = best as Pick;
-    const x = rest.splice(b.i, 1)[0];
-    if (b.paid < sliver) { others.push({ name: x.ch.name, member: false, why: `its stacks buy ${f0(b.paid)} ${unit}` }); continue; }
-    const set = setOf(content, x.ch, b.wm);
-    const want = takeOf(b.perKill, b.n);
-    const take0 = want && capOn ? Object.fromEntries(Object.entries(want).map(([c, q]) => [c, Math.min(q, b.cap(c))]).filter(([, q]) => (q as number) > 0)) : want;
-    // task 087 (B): its food from every food the stock holds that a fight's loss covers, the best heal first, half the bag in all
-    const foods = content.type === "monster" && capOn ? foodsTake(b.wm, x.ch, content.code, b.n) : {};
-    const pots = take0 && Object.fromEntries(Object.entries(take0).filter(([c]) => !(Object.keys(foods).length && item(c)?.type === "consumable")));
-    const take = Object.keys(foods).length ? { ...pots, ...foods } : take0;
-    const use = b.n * b.s;
-    const capped = b.paid < b.time ? ` (its stacks buy ${f0(b.paid)}; the spawn's time ${f0(b.time)})` : "";
-    members.push({ name: x.ch.name, member: true, why: `≈${f0(b.n)} ${unit} in ${Math.round(use / 60)} min${take && Object.keys(take).length ? ` with ${Object.entries(take).map(([c, q]) => `${q} ${itemName(c)}`).join(" and ")}` : ""}${capped}`, actions: b.n, use, set, perKill: b.perKill, take });
-    left -= b.n;
-    w = withSet(w, x.ch, set, take);
+  for (const pool of [rest, after]) {
+    if (pool === after && after.length) {
+      // task 088: the workers under the hunter come where all the fighters leave is a training's or a listed piece's drop (no
+      // objective's: the emperor's spawn stays the fighters'), while it exceeds what the members bring
+      const brought = d.actions - left, open = fit.filter((i) => i.actions > brought + 1e-9);
+      if (!open.length || !open.every((i) => i.train || i.piece)) { for (const x of after.splice(0)) others.push({ name: x.ch.name, member: false, why: HUNTER }); break; }
+      left = Math.max(...open.map((i) => i.actions)) - brought;
+    }
+    while (pool.length && left > 1e-9) {
+      let best: Pick | undefined;
+      pool.forEach((x, i) => {
+        // (c): the set, its kills and its take from one stock — what the take may draw after the reset
+        const wm0 = content.type === "monster" ? stockWorld(w, x.ch) : w;
+        // task 014, settled point 7: the trip's reset takes what the hour drinks and eats (its set's potions, its pool's food)
+        // task 017, settled point 13: what the trip plans is what the bank holds for it — the stock this member may take (the
+        // others' running steps and the members before it off), a potion one stack, the food at most half the bag (task 029; the
+        // reset's cap); the full moon trip of 01:12 UTC on 11-21 planned 100 + 100 potions and 72 trout of a bank that held 54, 0 and 9
+        // task 023 (c): its kills are what the spawn's time gives and its take pays for, the lesser (consumables.ts fightTake)
+        const on = (wm: World): Pick | undefined => {
+          const s = contentSec(content, x.ch, wm);
+          if (!Number.isFinite(s)) return undefined;
+          const perKill = content.type === "monster" ? useOf(wm, x.ch, content.code) : undefined;
+          const cap = (c: string): number => Math.floor(Math.min(available(c, wm, x.ch.name), item(c)?.type === "utility" ? STACK : x.ch.inventory_max_items / 2) + 1e-9);
+          const time = x.sec / s, paid = capOn ? paidKills(perKill, cap) : Infinity;
+          return { i, n: Math.min(time, paid), s, time, paid, wm, perKill, cap };
+        };
+        let p = on(wm0);
+        if (!p) return void gate.set(x.ch.name, members.length ? "gate: no admitted win on the pool the members before it left" : "gate: no admitted win");
+        gate.delete(x.ch.name);
+        // task 079 (A): a potion whose stack (or stock) ends its kills before the spawn's time is left out where the set still wins
+        // without it and kills more — the spawn's count is the stock's, not a stack's
+        for (let q = p; q.paid < q.time;) {
+          const c = Object.entries(q.perKill ?? {}).filter(([k]) => item(k)?.type === "utility").sort(([a, u], [b, v]) => q.cap(a) / u - q.cap(b) / v)[0]?.[0];
+          const r = c ? on({ ...q.wm, bank: q.wm.bank.filter((b) => b.code !== c) }) : undefined;
+          if (!r || (r.perKill?.[c!] ?? 0) > 0) break; // not admitted without it, or it is its own (worn): it stays
+          if (r.n > p.n + 1e-9) p = r;
+          q = r;
+        }
+        if (!best || p.n > best.n + 1e-9 || (Math.abs(p.n - best.n) <= 1e-9 && x.ch.name < pool[best.i].ch.name)) best = p;
+      });
+      if (!best) break;
+      const b = best as Pick;
+      const x = pool.splice(b.i, 1)[0];
+      if (b.paid < sliver) { others.push({ name: x.ch.name, member: false, why: `its stacks buy ${f0(b.paid)} ${unit}` }); continue; }
+      const set = setOf(content, x.ch, b.wm);
+      const want = takeOf(b.perKill, b.n);
+      const take0 = want && capOn ? Object.fromEntries(Object.entries(want).map(([c, q]) => [c, Math.min(q, b.cap(c))]).filter(([, q]) => (q as number) > 0)) : want;
+      // task 087 (B): its food from every food the stock holds that a fight's loss covers, the best heal first, half the bag in all
+      const foods = content.type === "monster" && capOn ? foodsTake(b.wm, x.ch, content.code, b.n) : {};
+      const pots = take0 && Object.fromEntries(Object.entries(take0).filter(([c]) => !(Object.keys(foods).length && item(c)?.type === "consumable")));
+      const take = Object.keys(foods).length ? { ...pots, ...foods } : take0;
+      const use = b.n * b.s;
+      const capped = b.paid < b.time ? ` (its stacks buy ${f0(b.paid)}; the spawn's time ${f0(b.time)})` : "";
+      members.push({ name: x.ch.name, member: true, why: `≈${f0(b.n)} ${unit} in ${Math.round(use / 60)} min${take && Object.keys(take).length ? ` with ${Object.entries(take).map(([c, q]) => `${q} ${itemName(c)}`).join(" and ")}` : ""}${capped}`, actions: b.n, use, set, perKill: b.perKill, take });
+      left -= b.n;
+      w = withSet(w, x.ch, set, take);
+    }
   }
-  for (const x of rest) others.push({ name: x.ch.name, member: false, why: gate.get(x.ch.name) ?? "not needed: the members bring the demand" });
+  for (const x of [...rest, ...after]) others.push({ name: x.ch.name, member: false, why: gate.get(x.ch.name) ?? "not needed: the members bring the demand" });
   const line = `${head} — demand: ${fit.map(what).join("; ")}${late.length ? `; ${late.join("; ")}` : ""} → ${f0(d.actions)} ${unit}; members: ${members.map((m) => `${m.name} (${m.why})`).join(", ") || "none"}${others.length ? `; not: ${others.map((o) => `${o.name} — ${o.why}`).join(", ")}` : ""}`;
   return { plan: { key, code: e.code, content, at, until, demand: d, members, others, line }, world: w };
 }

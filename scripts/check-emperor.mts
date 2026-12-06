@@ -9,8 +9,9 @@
 //      platelegs on each 50; on this World no single piece does, and the potions the plan names pay their brewing) → no stock;
 //   4. (A) the Cult of Darkness up with the stock banked → both 50s are members, each for the spawn's time (not its stacks');
 //   5. (B) the Portal up while both 50s are in the raid's step (a party step; and a listed raid that opens before the spawn ends)
-//      → the workers are its members, as before 077;
-//   6. (B) the Portal up and Fifth free (First in the raid's step) → no worker;
+//      → the workers are its members, as before 077, and the raid's members stay (the 50s; with the raid due its third too, 088);
+//   6. (B) the Portal up and Fifth free (First in the raid's step) → Fifth its first member; the demand a training's, the workers
+//      follow it (task 088: check-cap-spawn), First stays ("in a party's step");
 //   7. (D) `buy` mithril_ring (2, at most 20,000, when cultist_cloak), no cloak held → the ring is no bought candidate, no purchase;
 //   8. (D) a cloak banked, the ring on sale at 20,000 → the pair bought for First (the copies its need asks), and no third;
 //   9. (D) on sale at 20,001 → none; and the parser names a bad `buy` (an unknown code, no count) and keeps the good one.
@@ -102,12 +103,13 @@ const workersIn = (p: ReturnType<typeof up>): string[] => p.members.map((x) => x
   const a = up(worldOf({ current: inRaid("First", "Fifth") }), "portal_demon");
   const w0 = worldOf(), due = { ...w0, raids: { enchanted_fairy: { code: "enchanted_fairy", monster: "pixie", next: w0.now + 30 * 60_000, hours: 12, status: "finished_success" } } };
   const b = up(due, "portal_demon");
-  cases.push(["5. B: the Portal up while the 50s are in the raid's step (or a listed raid opens before it ends) — the workers are members", workersIn(a).length > 0 && workersIn(b).length > 0,
+  const held = (p: ReturnType<typeof up>, ns: string[]): boolean => ns.every((n) => !p.members.some((x) => x.name === n));
+  cases.push(["5. B: the Portal up while the 50s are in the raid's step (or a listed raid opens before it ends) — the workers are members, the raid's stay", workersIn(a).length > 0 && workersIn(b).length > 0 && held(a, ["First", "Fifth"]) && held(b, ["First", "Fifth", "Fourth"]),
     `in the step: ${a.line.slice(a.line.indexOf("members:"), a.line.indexOf("members:") + 260)} · the raid due: members ${b.members.map((x) => x.name).join(", ") || "none"}`]);
 }
 {
   const p = up(worldOf({ current: inRaid("First") }), "portal_demon");
-  cases.push(["6. B: the Portal up and Fifth free — no worker", p.members.some((x) => x.name === "Fifth") && !workersIn(p).length, p.line.slice(p.line.indexOf("members:"), p.line.indexOf("members:") + 300)]);
+  cases.push(["6. B: the Portal up and Fifth free — Fifth first, the workers after it, First stays", p.members[0]?.name === "Fifth" && workersIn(p).length > 0 && !p.members.some((x) => x.name === "First") && /in a party's step/.test(p.others.find((o) => o.name === "First")?.why ?? ""), p.line.slice(p.line.indexOf("members:"), p.line.indexOf("members:") + 300)]);
 }
 
 // ── D. a stage's `buy` ──
