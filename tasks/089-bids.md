@@ -1,14 +1,15 @@
-# 089 — Buy orders for the trainings' event drops; the raid's kit by the windows played
+# 089 — Buy orders for the trainings' event drops; the raid's kit by the windows played; a reserve holds only its own
 
-**After 088. Medium: the exchange's buy order as a planner's step (A), two small repairs of the raid's kit (B).
-Not dated; the raid's windows (12-06, 12-08, 12-10, 21:00 UTC) keep their party, take and pull.**
+**After 088. Medium: the exchange's buy order as a planner's step (A), two small repairs of the raid's kit (B),
+two of the gold's reserves (C — found by 088, its decision 1). Not dated; the raid's windows (12-06, 12-08, 12-10,
+21:00 UTC) keep their party, take and pull.**
 
 Read first: `docs/arch/planner/money.md` (the market's rules 1–4, the purse, the reserves, `buy:<code>`, `ge-buy`),
 `docs/game-actions.md` ("Grand Exchange — not implemented in this client", the pending items), `docs/api/openapi.json`
 (`grandexchange/create_buy_order`, `cancel`, `GET /my/grandexchange/orders`, `GET /my/pending_items`, their error
 codes), `docs/arch/planner/party.md` ("The raid's kit", `RAID_STOCK`), `docs/arch/runner.md`, `docs/arch/sync.md`,
 `tasks/086-worth-floor.report.md`, `tasks/082-raid-potions-a-proc.report.md` (B), `tasks/087-emperor-food-gates.report.md`
-(decision 4), `tasks/088-workers-at-a-spawn.report.md`, `logs/market/2026-12-04.jsonl` → `2026-12-06.jsonl` (the
+(decision 4), `tasks/088-workers-at-a-spawn.report.md` (decision 1), `logs/market/2026-12-04.jsonl` → `2026-12-06.jsonl` (the
 full reads: a code's `[ask, units, all units, orders, bid, units, all units, orders]`), the journal's `raid` and
 `party` records of 12-03 and 12-05.
 
@@ -28,6 +29,13 @@ full reads: a code's `[ask, units, all units, orders, bid, units, all units, ord
   in for `RAID_STOCK` 33 — Greater Health 789 held, 80 drunk. And at 01:10 UTC 12-06 the kit asked "Minor Health
   Potion ×534 for the enchanted fairy … 200 held of 734": the 200 are the emperor's spawn's stock (087 A); 087's
   decision 4 is the same flip with the Enhanced Health.
+- **The expansion's reserve** (088's decision 1; `logs/status.json` 11:55 UTC 12-06): the page set `expansionCap`
+  250,000 at 09:44 UTC; since then "the next bank expansion 224,000 — due under its cap of 250,000" with 15 slots
+  free and 124,179 gold, the bank's free gold −104,821. Every purchase is refused, and the raid's step is held
+  though its way in costs nothing: "the raid (Pixie: First, Fifth, Fourth) waits: the raid's entry takes 0 gold;
+  the bank frees -104,821" (`party.ts`: `entry > min(purse, free)`). The decision in force: an expansion only
+  under 10 free slots with nothing to tidy. The chat asked Alex to put the cap back to 112,000 before the window
+  of 12-06; whatever the live config reads, the proofs set the cap in a scratch config.
 
 ## Where this starts
 The top of `origin/rework`: 088's commit or later — name it. The working tree holds the planning chat's files.
@@ -73,6 +81,16 @@ The top of `origin/rework`: 088's commit or later — name it. The working tree 
 - The party, its sets, its take, the top-up and the pull are not changed: on the copy they read the same on 088's
   commit and on this task's, side by side.
 
+## C. A reserve holds only its own
+- **A way in that costs no gold never waits for gold**: a party's or a raid's step whose entry is 0 gold (the
+  potion's way in, a key held) is held neither by the purse nor by the bank's free gold, whatever they read. An
+  entry with a toll waits as today.
+- **The expansion's reserve stands only while the expansion would be bought but for the gold**: under 10 free
+  slots, nothing to tidy, the price at most the cap. Otherwise it reserves nothing and its line says so ("the
+  next bank expansion 224,000: not due — 15 slots free"). Found first, in the report: where "due" is read today.
+- When it does stand: A.5's bids go before it, and so does the raid's kit inside its dated hours; everything
+  else waits for it as today.
+
 ## Rules
 - **No request to the game from the task** — not a read of our orders, not a bid. The actions are built from
   `docs/api/openapi.json` and proved on the harness's fake (`scripts/harness/fake.mts` learns the buy order, the
@@ -81,8 +99,8 @@ The top of `origin/rework`: 088's commit or later — name it. The working tree 
 - The live World from a copy of `.ammo/storage.db` and its `-wal` made in `D:\Temp` (never opened in place;
   `ammo:v1:token` never printed, logged or copied further); the copy is deleted when the task ends.
 - `stage.json` is the planning chat's: not edited; a proof uses a scratch copy with `bids`.
-- The floor, the purse's numbers, 086's floor on worth and every reserve but the expansion's order stay as they
-  are. Nothing is sold on the exchange (not built here).
+- The floor, the purse's numbers, 086's floor on worth and every reserve but the expansion's (A.5, C) stay as
+  they are. The raid's party, sets, take and pull change in nothing but C's first line. Nothing is sold on the exchange (not built here).
 - Nothing heavy runs between 20:30 and 22:15 UTC on a raid's day.
 
 ## The proof
@@ -96,6 +114,10 @@ The top of `origin/rework`: 088's commit or later — name it. The working tree 
    - `check-raid-kit` (or the check that holds `RAID_STOCK`): the windows of 12-03 and 12-05 on record — a
      window of 14; none on record — 33; Minor Health ×200 banked as the emperor's stock — the kit's asks
      unchanged.
+   - `check-purse` and the party's check, C: `expansionCap` 250,000, 15 slots free, 124k gold — no reserve, the
+     market's lines as with the cap at 112,000, the raid's step taken; 8 free and nothing to tidy — the reserve
+     named, a fair purchase refused by it, a bid still placed, the raid's kit inside 36 h still bought, the raid's
+     step with a 0-gold entry still taken; an entry with a 5,000 toll and the free gold short — it waits.
 2. A scenario on the fake: bid → partial fill → claim → bank → re-bid → the need closes → cancel, the gold back;
    the journal's records of it.
 3. The live lines from a zero-call scratch service on the copy with the scratch `stage.json`: the market's lines
@@ -108,8 +130,9 @@ The top of `origin/rework`: 088's commit or later — name it. The working tree 
    event drops; the raid's kit by its windows` (this task with it).
 
 ## Report
-`tasks/089-bids.report.md`, **at most 45 lines**: Summary (A as built, each of its eight points in a line; the
-`stage.json` line; the live market lines; B's two causes and rules; the checks red and green; the gate's line;
+`tasks/089-bids.report.md`, **at most 50 lines**: Summary (A as built, each of its eight points in a line; the
+`stage.json` line; the live market lines; B's two causes and rules; C's two rules and where "due" was read; the
+checks red and green; the gate's line;
 **restart needed: yes — not inside a raid's window**) · Decisions for Alex · How Alex verifies (after the restart
 and the chat's `bids` line: a `bid:lizard_skin` step, the reserves' line with the locked gold, the first
 `filled` record) · Files.

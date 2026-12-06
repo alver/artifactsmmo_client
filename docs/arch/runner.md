@@ -67,13 +67,20 @@
 - Cancelling fetches the coin, walks and cancels in one call (`cancelTask`, every leg with `walkTo`): a no-win
   verdict exists only on the monster's tile, so returning between the legs walked straight back there.
 - `offering`: today's seasonal offerings (below).
-- `claim`: every pending reward claimed at the bank, then what it claimed (`got`) deposited; a reward that does not fit
+- `claim`: every pending reward claimed at the bank, then what it claimed (`got`) deposited — a bid's fill (source
+  `grand_exchange`) writes a `market` `filled` record and its `spend` (`bid`, the order's price); a reward that does not fit
   the bag is a 497 the full-bag path banks first.
 - `expand`: one bank expansion at the agreed `price`: a higher price at the bank skips it; the gold is withdrawn to the
   pocket, `buyExpansion`, then one read of `/my/bank`; `bought` as for `buy` (`docs/arch/planner/bank.md`).
 - `ge-buy`: one Grand Exchange purchase — exactly price × quantity withdrawn, the order read again by its id at the
   exchange and bought only at `price`; `bought` (the units) at the echo; `ended` is the market's answer, nothing bought
   (`docs/arch/planner/money.md`).
+- `ge-bid` (task 089): a buy order — exactly price × quantity withdrawn, ours taken back first at the exchange (`cancel`:
+  `cancelled` at the echo, a `market` `cancelled` record; 404, filled meanwhile, counts as taken back), the code's buy
+  orders read again (another's above `price` and under `max`: not placed, the decision prices anew), `create_buy_order`
+  (`placed`, the order's id, at the echo; a `market` `bid` record); `quantity` 0 is the cancel alone. Any game code ends it
+  `not placed` (a `market` record with the code; the code held 6 h: `docs/arch/planner/bids.md`); counted as one unit, so
+  it is no strike.
 
 ## Pause, skip, hold
 - A failure pauses the queue: the item stays at the head with its error, `running` drops to false, a `pause` record

@@ -102,6 +102,11 @@ export type QueueItem = { id: string; error?: string } & (
   // reference it was judged on. `bought` (the units) is set the moment the purchase succeeds, checked first, never twice;
   // `ended` — the market's answer (the order gone, another price, 404/434/435/436, the bank short of the gold): nothing bought.
   | { kind: "ge-buy"; code: string; quantity: number; order: string; price: number; ref?: number; bought?: number; ended?: string }
+  // Task 089 (A.6): a buy order, the planner's bid step — `cancel` (ours) taken back first at the exchange, then `quantity` (0: a
+  // cancel alone) placed at `price` (at most `max`): exactly price × quantity withdrawn at the bank, the code's buy orders read
+  // again at the exchange. `cancelled`, `placed` (the order's id) set the moment the game answers, checked first, never twice;
+  // `ended` — not placed (the exchange's refusal, another's bid above the price now, the bank short): nothing placed. `why` the step's.
+  | { kind: "ge-bid"; code: string; quantity: number; price: number; max: number; cancel?: string; why?: string; cancelled?: boolean; placed?: string; ended?: string }
 );
 
 export type QueueItemKind = QueueItem["kind"];
@@ -110,7 +115,7 @@ export type QueueItemKind = QueueItem["kind"];
 // typecheck (task 032c: `claim` and `expand` were missing, so a stored one was dropped at a restart).
 const KINDS: Record<QueueItemKind, true> = {
   fight: true, gather: true, craft: true, withdraw: true, "deposit-all": true, buy: true, sell: true, recycle: true, train: true, gear: true,
-  "task-loop": true, offering: true, "task-visit": true, claim: true, expand: true, "ge-buy": true, delete: true,
+  "task-loop": true, offering: true, "task-visit": true, claim: true, expand: true, "ge-buy": true, "ge-bid": true, delete: true,
 };
 export const QUEUE_KINDS = Object.keys(KINDS) as QueueItemKind[];
 
@@ -152,6 +157,7 @@ export function queueItemText(it: QueueItem): string {
     case "claim": return "Claim pending rewards";
     case "expand": return `Buy a bank expansion (${it.price.toLocaleString("en-US")} gold)`;
     case "ge-buy": return `Buy ${it.quantity}× ${itemName(it.code)} on the Grand Exchange at ${it.price.toLocaleString("en-US")}`;
+    case "ge-bid": return it.quantity ? `${it.cancel ? "Raise" : "Place"} a bid: ${it.quantity}× ${itemName(it.code)} at ${it.price.toLocaleString("en-US")} on the Grand Exchange` : `Take back the bid for ${itemName(it.code)} on the Grand Exchange`;
   }
 }
 
@@ -159,5 +165,5 @@ export const queueItemIcon: Record<QueueItemKind, string> = {
   "fight": "⚔", "gather": "⛏", "craft": "⚙",
   "withdraw": "🏦", "deposit-all": "📦", "buy": "🪙", "sell": "💰", "recycle": "♻", "delete": "🗑",
   "train": "🎓", "gear": "🧰",
-  "task-loop": "🔁", "task-visit": "📜", "offering": "🛐", "claim": "🎁", "expand": "🏦", "ge-buy": "🪙",
+  "task-loop": "🔁", "task-visit": "📜", "offering": "🛐", "claim": "🎁", "expand": "🏦", "ge-buy": "🪙", "ge-bid": "🪙",
 };

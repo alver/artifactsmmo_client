@@ -25,8 +25,8 @@
 import { catalog, item, itemName, resource as resourceOf } from "../../catalog";
 import { atlas } from "../../catalog/atlas";
 import { CRAFT_SEC, spentShare, trainRecycles } from "../xp";
-import { CHUNK_SEC, GEAR_CRAFT, RAID_STOCK, RAID_WAYS, SALMON_STOCK, TRAIN_HUNT } from "./config";
-import { kitPieces, kitPotions } from "./party";
+import { CHUNK_SEC, GEAR_CRAFT, RAID_WAYS, SALMON_STOCK, TRAIN_HUNT } from "./config";
+import { kitPieces, kitPotions, raidStock } from "./party";
 import { bossWorld } from "./consumables";
 import { alchemyStaged, stageCraft, stageOf, usedPotions } from "./stage";
 import { actionSec, levelOf, stepSec } from "./cost";
@@ -274,7 +274,7 @@ export function salmonStock(world: World, open = false): { held: number; want: n
  *  listed, the bank's potions and each potion the fleet brews now as if a window's worth were held), each potion of it the fleet
  *  brews is the brewer's need (party.ts kitPotions: the highest alchemy that is on and meets its recipe), a parent of every worker
  *  that is on — the brew is the brewer's (supply.ts mayCraft), a drop a worker's kill (never a fighter's; the cooking holder's rule
- *  and one hunter a drop stand, decide.ts). Its stock: a window's worth (RAID_STOCK fights × its units a fight, wearer by wearer)
+ *  and one hunter a drop stand, decide.ts). Its stock: a window's worth (party.ts raidStock's fights × its units a fight, wearer by wearer)
  *  less the bank's, the bags' and what is worn. Task 082 (B): open whenever the stock is short of the whole — the next window can
  *  be the next evening, and a window drinks half of it.
  *  Made by its recipe; nothing bought (decide.ts: a potion's need); no points — the worker's rule `fed` takes it as the way in's
@@ -292,7 +292,7 @@ export function raidKitParents(world: World, name: string): Parent[] {
       if (!k.brewer) continue; // the raid's why names it (party.ts kitWhy)
       const key = `offer:kit:${code}:${k.code}`, held = k.held.bank + k.held.bags + k.held.worn;
       if (held >= k.want) continue;
-      out.push({ key, label: `the raid's kit: ${itemName(k.code)} ×${k.want - held} for the ${code.replace(/_/g, " ")}, brewed by ${k.brewer} — ${held} held of ${k.want} (a window of ${RAID_STOCK} fights), for the window ${open ? "open now" : `of ${new Date(at).toISOString().slice(5, 16).replace("T", " ")}Z`}`, points: 0, fit: 0, any: 0, hours: 0, demand: [[k.code, k.want - k.held.worn]], made: true });
+      out.push({ key, label: `the raid's kit: ${itemName(k.code)} ×${k.want - held} for the ${code.replace(/_/g, " ")}, brewed by ${k.brewer} — ${held} held of ${k.want} (${raidStock(world, code).why}), for the window ${open ? "open now" : `of ${new Date(at).toISOString().slice(5, 16).replace("T", " ")}Z`}`, points: 0, fit: 0, any: 0, hours: 0, demand: [[k.code, k.want - k.held.worn]], made: true });
     }
     // task 083 (B): the stage's raid pieces the kit plan wears and the fleet lacks, made by their crafter
     for (const k of kitPieces(world, code)) {

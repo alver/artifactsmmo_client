@@ -20,7 +20,8 @@
 - Optional: `crafts` (gear craft → level), `gathering` (gathering skill, alchemy included → level), `pieces` (wearable
   codes), `achievements` (achievement codes), `party` (`{ "third": "<name>", "raids": ["<raid code>"], "runes": { "<rune
   code>": <count> } }`), `buy` (`{ "<wearable>": { "count": <copies>, "max": <gold>, "when": "<code held>" } }`),
-  `worthFloor` (hours a 1,000 gold), `gateOrder` (gear crafts).
+  `worthFloor` (hours a 1,000 gold), `gateOrder` (gear crafts), `bids` (`{ "<code>": { "max": <gold a unit> } }`: the codes
+  a buy order may be placed for, `docs/arch/planner/bids.md`).
 - Left out and named: in `crafts` a key that is no gear craft (`config.ts GEAR_CRAFT`), in `gathering` one that is no
   gathering skill, or a value that is no number; in `pieces` a code the catalog lacks or that is no wearable (a tool,
   an item with no slot); in `achievements` an unknown code; in `party` a key other than `third`, `raids` or `runes`
@@ -29,7 +30,8 @@
   <code> (no merchant sells it for gold)") or a count that is not a whole number from 0 up ("… (not a count)"); in `buy`
   a code that is no wearable, a `count` that is not a whole number from 1, a `max` that is no price, a `when` that is no
   code ("<stage>: buy.<code> (…)"); a `worthFloor` that is no number from 0 up ("<stage>: worthFloor (…)"); in
-  `gateOrder` a code that is no gear craft or one named twice ("<stage>: gateOrder <code> (…)").
+  `gateOrder` a code that is no gear craft or one named twice ("<stage>: gateOrder <code> (…)"); in `bids` a code the
+  catalog lacks or a `max` that is no whole number from 1 ("<stage>: bids.<code> (…)").
 - A field a stage leaves out narrows nothing; a World without `stages` (the made-up worlds, the fixtures) decides as
   before.
 

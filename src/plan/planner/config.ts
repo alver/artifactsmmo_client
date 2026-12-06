@@ -151,6 +151,14 @@ export const FIGHT_BLOCK_MS = 24 * 3600_000;
 /** Task 072 (A): the fights of a raid's window whose potions are kept from the bosses' party pools (party.ts raidKept) and the
  *  kit's stock (party.ts kitPotions) — task 082 (B): the longer of the two windows read, 107 minutes on 12-01 at 193 s a fight. */
 export const RAID_STOCK = 33;
+/** Task 089 (B): a window's worth is what the windows were — the most fights of the last three played × RAID_STOCK_X, at least
+ *  RAID_STOCK_MIN, at most RAID_STOCK (party.ts raidStock); no window on record: RAID_STOCK. */
+export const RAID_STOCK_X = 1.5;
+export const RAID_STOCK_MIN = 12;
+/** Task 089 (A): a bid is raised at most once in these hours; a code the exchange refused a bid for is not bid for again for
+ *  BID_HOLD_H (market.ts bidsOf). */
+export const BID_RAISE_H = 4;
+export const BID_HOLD_H = 6;
 /** Task 084 (D): the raid's kit is dated — its kill leaf goes before the level-40 kit's at the cap while its window opens within
  *  these hours (or is open; decide.ts rule `kit`). */
 export const RAID_SOON_H = 36;

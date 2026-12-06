@@ -14,8 +14,8 @@
   units in flight; every supply leaf but the tasks coins, its shortfall in items.
 - Only a code with a sell order of another account is judged (`market.ts bestOrder`: the lowest ask, then the most
   units, then the id).
-- The market buys only for a need: nothing for stock but the salmon's and the raid's kit's (below); it sells nothing and
-  places no buy order.
+- The market buys only for a need: nothing for stock but the salmon's and the raid's kit's (below); it sells nothing; a buy
+  order is placed only for a code the stage's `bids` lists ("A buy order", below).
 - Rule 1: never a potion, a food or their ingredient — a consumables parent's leaf, the leaf of an objective that makes
   one, a leaf of the raid's way in (`offer:raid:`), an item of type utility or consumable (task 032).
 - Its first exception (Alex, 12-02): the salmon of the raid's way in (the Enchanted Potion), bought to a stock (task 076):
@@ -79,10 +79,14 @@
 - The floor (Alex, 12-04): `src/plan/events.ts GOLD_FLOOR` 5,000 gold and `COIN_FLOOR` 5 tasks coins. The bank's gold
   for rule 4 is `stock.ts available` of gold — the bank's gold less the others' reservations (their fares among them)
   less the floor — less the reserves.
-- The reserves (`party.ts reservesOf`): what waits for gold, by name — the next expansion when it is due under
-  `config.expansionCap`; the party's wanted runes (the stage's listed runes short of their count among them); a stage's
+- The reserves (`party.ts reservesOf`): what waits for gold, by name — the next expansion while it would be bought but for
+  the gold (`bank.ts expansionDue`: under `EXPAND_BELOW` 10 free slots, nothing left to tidy, its price at most
+  `config.expansionCap`; else a line of 0 gold says why: "the next bank expansion 224,000: not due — 15 slots free"); a due
+  expansion's is not kept from the bids (below) nor from the raid's kit inside `RAID_SOON_H` (`market.ts keptFor`); the
+  party's wanted runes (the stage's listed runes short of their count among them); a stage's
   `buy` whose `when` is banked or worn, its copies short at its `max` each ("Mithril Ring ×2, 40,000: the stage's
-  purchase, a Cultist Cloak held"), not kept from its own purchase. Nothing else is kept behind the floor. Every gold
+  purchase, a Cultist Cloak held"), not kept from its own purchase; our bids' locked gold, named, of 0 gold (it is out of the bank
+  already): "bids: Lizard Skin ×100 at 158 — 15,800 locked". Nothing else is kept behind the floor. Every gold
   purchase keeps them: the exchange's, the healing rune's, the merchants' order (`reservedGold`); the salmon's stock all
   but the runes.
 - A purchase the purse refuses names what refused it: "the bank's gold after it would not cover the reserve: Mithril
@@ -113,8 +117,8 @@
 - The day's gold (`state/market.ts spentToday`): today's `spend` records of the market and of a resource bought from a
   merchant for gold, so one budget holds both.
 - The synced `marketState` and the status's `market` show the day's gold of the budget, the purchases, the wanted list
-  and the reserves (each: the name, the gold, why; from the last decision's World, a raw line when they change); the
-  Roadmap shows them as one line in the season strip ("· reserved: Mithril Ring ×2 40,000 (…)").
+  and the reserves (each: the name, the gold, why — one of 0 gold by its why alone; from the last decision's World, a raw
+  line when they change); the Roadmap shows them as one line in the season strip ("· reserved: Mithril Ring ×2 40,000 (…)").
 
 ## The buy step
 - `buy:<code>`: `Work` `buy` with `order` and `ref`, `Step.as` `"supply"`, scored by its parent; the best offer the four
@@ -138,6 +142,9 @@
   shopping list, read-only: `rank()`'s market verdicts of every character that is on, by code, the largest gain first,
   then what passes and what fails only the purse against the day's purse, on the newest `logs/world/` and
   `logs/market/`.
+
+## A buy order
+- A code the stage's `bids` lists is bid for on the exchange: `docs/arch/planner/bids.md`.
 
 ## The market beside a source
 - With a source of ours, rule 2 compares the purchase's gold with the chain's hours, and the cheaper way is taken.
@@ -289,7 +296,8 @@
 - Every unit spent is a `spend` record, from the echo (`src/lib/journal.ts spent`): `fare` and `key` (a transition's
   `cost`, with the tile), `coins` and `gold` (an NPC purchase), `expansion`, `way` (an item's teleport used as a way in,
   with the tile it was used on).
-- `market` is written by the `ge-buy` item when the purchase succeeds, with its reference and the order's id.
+- `market` is written by the `ge-buy` item when the purchase succeeds, with its reference and the order's id; by the claim of
+  a bid's fill, with `bid` (its gold counted in the day it was locked, not again).
 
 ## The sliver
 - A potion the bank holds (the others' running steps off) for less than a third of a kill step's chunk and fewer than

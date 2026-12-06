@@ -359,7 +359,7 @@ function dayFile(c: Ctx, D: Day, needs: NeedsView): string {
 
   // 7. the market
   parts.push("", "## The market");
-  const buys = D.of("spend").filter((s) => s.what === "market");
+  const buys = D.of("spend").filter((s) => s.what === "market" && !s.bid); // task 089: a bid's fill is in the bids' table
   const forOf = (key?: string): string => { const s = D.steps.find((x) => `pl:${x.key}` === key) ?? c.recs.find((x) => x.k === "step" && `pl:${x.key}` === key); return s?.parent ?? (s?.for ? `for ${s.for}` : key ?? ""); };
   parts.push(table(["code", "units", "price", "for"], buys.map((b) => row([b.item, b.units, b.price, forOf(b.for)]))));
   const purse = D.today ? st?.market?.budget?.day : D.w0?.w.config?.market?.day;
@@ -367,6 +367,14 @@ function dayFile(c: Ctx, D: Day, needs: NeedsView): string {
   parts.push(`gold on the exchange: ${g(sum(buys.map((b) => b.q ?? 0)))} of the day's purse ${purse != null ? g(purse) : "?"}${nb.length ? `; not bought ${nb.length}: ${nb.map((r) => `${r.code} (${r.why})`).join(", ")}` : ""}`);
   const wanted = [...D.of("market").filter((r) => r.what === "wanted"), ...(D.today ? st?.market?.wanted ?? [] : [])];
   const wmap = new Map(wanted.map((w: any) => [w.code, w]));
+  // task 089 (A.8): the bids — placed, filled, taken back, not placed (the day's records), what stands now (the status) and the gold it locks
+  const bm = D.of("market").filter((r) => ["bid", "filled", "cancelled", "not placed"].includes(r.what));
+  const standing: any[] = D.today ? st?.market?.bids ?? [] : [];
+  if (bm.length || standing.length) {
+    parts.push("bids:");
+    parts.push(table(["what", "code", "units", "price", "gold", "why"], bm.map((r) => row([r.what, r.code, r.units, r.price, r.gold != null ? g(r.gold) : "", r.why ?? r.status ?? ""]))));
+    if (standing.length) parts.push(`standing: ${standing.map((b) => `${b.code} ×${b.units} at ${b.price}`).join(", ")} — ${g(sum(standing.map((b) => b.gold)))} locked`);
+  }
   parts.push("most wanted (failed only the purse):");
   parts.push(table(["code", "units", "ask", "gold", "saves h", "for"], [...wmap.values()].sort((a: any, b: any) => (b.saves ?? 0) - (a.saves ?? 0))
     .map((w: any) => row([w.code, w.units, w.ask, g(w.gold ?? 0), w.saves != null ? Number(w.saves).toFixed(1) : "", w.for])), 5));

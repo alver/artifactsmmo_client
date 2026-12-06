@@ -2,7 +2,8 @@
 // live World of 12-05 11:19 UTC (scripts/fixtures/world-2026-12-05-1119.json: weaponcrafting 36 (Second), gearcrafting 38 (Third),
 // jewelrycrafting 39 (Fourth), First and Fifth at 50), the market off, nothing running, the spawns' stocks banked:
 //   1. the parser keeps the list and names a code that is no gear craft, or one named twice;
-//   2. the field left out: every decision as on 086 (pinned below: d955b87's five steps on this World), no stage gate, the
+//   2. the field left out: every decision as on 086 (pinned below: d955b87's five steps on this World, the kit's Enhanced Health ask
+//      gone with task 089), no stage gate, the
 //      rank among the gates the count of pieces (080's);
 //   3. with the list: First's and Fifth's `kit` leaf is jewelrycrafting's (its parent `train:jewelrycrafting`), the gate in hand
 //      jewelrycrafting 39 → 40;
@@ -54,7 +55,9 @@ const cases: [string, boolean, string][] = [];
   cases.push(["1. the parser keeps gateOrder, names a code that is no gear craft and one named twice", JSON.stringify(p.stages[0].gateOrder) === JSON.stringify(["jewelrycrafting", "gearcrafting"]) && p.unknown.length === 2, `${JSON.stringify(p.stages[0].gateOrder)}; ${p.unknown.join("; ")}`]);
 }
 // d955b87 (086) on worldOf({ order: false }): node --import tsx (086's worktree) D:\Temp\ammo-087\pin086.mts
-const PIN: [string, string, string][] = [["First", "src:egg", "kit"], ["Second", "ach:professional_lumberjack:0", "today"], ["Third", "src:glowstem_leaf", "fed"], ["Fourth", "ach:professional_miner:0", "today"], ["Fifth", "src:egg", "kit"]];
+// task 089 (B): d955b87's First and Fifth hunted eggs and Third gathered glowstem for "the raid's kit: Enhanced Health Potion ×539" —
+// a potion off the stage's `potions` the kit's asks no longer take (087's decision 4): their next kit work, the coins; Third's fishing
+const PIN: [string, string, string][] = [["First", "src:tasks_coin", "kit"], ["Second", "ach:professional_lumberjack:0", "today"], ["Third", "lvl:fishing:50", "fed"], ["Fourth", "ach:professional_miner:0", "today"], ["Fifth", "src:tasks_coin", "kit"]];
 {
   const w = worldOf({ order: false }), steps = PIN.map(([n]) => rank(n, w).step);
   const same = steps.every((s, i) => s.target === PIN[i][1] && s.reason?.rule === PIN[i][2]);

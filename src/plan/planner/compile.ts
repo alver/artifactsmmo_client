@@ -77,6 +77,11 @@ export function itemsOf(step: Step, ch: Character): QueueItem[] {
     }
     case "buy": {
       // task 032: a Grand Exchange purchase — the bag emptied, the purchase at the exchange, the goods and any gold banked
+      // task 089 (A.6): a bid — ours taken back (`cancel`), then placed at `price` (0: the cancel alone); the gold back banked
+      if (w.bid) {
+        out = [{ kind: "deposit-all" }, { kind: "ge-bid", code: w.code, quantity: w.price ? step.units : 0, price: w.price, max: w.max ?? w.price, ...(w.cancel ? { cancel: w.cancel } : {}), why: step.why.replace(/^.*?supply: /, "").slice(0, 300) }, { kind: "deposit-all" }];
+        break;
+      }
       if (w.order) {
         out = [{ kind: "deposit-all" }, { kind: "ge-buy", code: w.code, quantity: step.units, order: w.order, price: w.price, ...(w.ref != null ? { ref: w.ref } : {}) }, { kind: "deposit-all" }];
         break;

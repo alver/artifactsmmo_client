@@ -121,6 +121,25 @@ const LAY = Object.fromEntries(P.kitPotions(worldOf({ raid: true, bank: { ...FED
     `one rune: the plan ${plan ? `p ${(plan.p * 100).toFixed(1)}%, ${P.potsWhy(heavy, plan)}` : "none"}; the choice: ${pc ? `${pc.boss}${pc.waits ? ` waits ${pc.waits}` : ""}, ${pc.members.map((m) => `${m.name} ${Math.round(m.rate * 3600)} (pick ${Math.round(m.own * 3600)})`).join(", ")}` : "none"} · two runes: ${lc ? `${lc.boss} p ${(lc.plan.p * 100).toFixed(1)}%, ${P.potsWhy(light, lc.plan)}, ${lc.kills} kills, ${lc.members.map((m) => `${m.name} ${Math.round(m.rate * 3600)} (pick ${Math.round(m.own * 3600)})`).join(", ")}` : "none"}`]);
 }
 
+// ── 6. task 089 (B): a window's worth is what the windows were; a spawn's stock is not the kit's — on the live World of 10:27 UTC on
+// 12-06 (world-2026-12-06-1027.json: the raid listed and read, 790 Greater Health, 1,330 splash, 33 Air Res, 226 Minor Health and 100
+// Health Potion banked — off the stage's `potions` —, the emperor's stock 200 Minor Health in World.stocks) ──
+{
+  const f6 = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-06-1027.json", "utf8")) as { world: World }).world;
+  const w6 = (played?: number[], bank: Record<string, number> = {}): World => ({ ...f6, current: {}, blocked: {}, market: undefined, config: { ...DEFAULTS, ...f6.config, on: { ...DEFAULTS.on, ...f6.config.on } } as World["config"],
+    bank: [...f6.bank.filter((b) => !(b.code in bank)), ...Object.entries(bank).filter(([, q]) => q > 0).map(([code, quantity]) => ({ code, quantity }))],
+    raids: { enchanted_fairy: { ...f6.raids!.enchanted_fairy, ...(played ? { played } : {}) } } });
+  const asks = (w: World): string => P.kitPotions(w, "enchanted_fairy").map((k) => `${k.code} ${k.want}`).join(", ");
+  const label = (w: World): string => kitParents(w, "Second").map((p) => p.label.replace(/^.*\(a window/, "(a window").replace(/\), for.*$/, ")")).join(" | ");
+  const stock = ((P as Record<string, unknown>).raidStock as ((w: World, c: string) => { n: number; why: string }) | undefined);
+  const a = w6([2, 9], { greater_health_potion: 100 }), none = w6(undefined, { greater_health_potion: 100 }); // 100 held: the kit short either way
+  const n = (w: World): number => stock?.(w, "enchanted_fairy").n ?? 33;
+  cases.push(["6.1 B: the windows of 12-03 (2 fights) and 12-05 (9) on record (100 Greater Health held) — a window of 14, the kit's line says why; none on record — 33", n(a) === 14 && n(none) === 33 && /a window of 14 fights: 9 the most of the last two/.test(label(a)) && /a window of 33 fights/.test(label(none)),
+    `on record: ${asks(a)} · ${label(a) || "no kit need"} · none: ${asks(none)} · ${label(none) || "no kit need"}`]);
+  const m0 = w6(undefined, { minor_health_potion: 0, health_potion: 0 }), m1 = w6(undefined, { minor_health_potion: 200, health_potion: 100 });
+  cases.push(["6.2 B: Minor Health ×200 banked as the emperor's stock (and 100 Health Potions, off the list) — the kit's asks unchanged", asks(m0) === asks(m1) && !/(^|, )(minor_)?health_potion /.test(asks(m1)), `without: ${asks(m0)} · with: ${asks(m1)}`]);
+}
+
 let failed = 0;
 for (const [name, pass, s] of cases) { console.log(`${pass ? "ok  " : "FAIL"} ${name}: ${s}`); if (!pass) failed++; }
 console.log(failed ? `check-raid-kit: ${failed} of ${cases.length} failed` : `check-raid-kit: ${cases.length} cases ok`);

@@ -75,7 +75,8 @@
   workshop at its level, `xp.ts recycleReturn` units of the recipe's ingredients back.
 - The bank: item and gold deposits and withdrawals, 462 for a code with no stack and no free slot; `bank/buy_expansion`
   adds 20 slots for the character's gold, the next price doubled unless `ladder` gives it.
-- `equip`, `unequip`, `npc/buy`, `npc/sell`, `grandexchange/buy`; `use` heals with a food, opens a bag (its gold into
+- `equip`, `unequip`, `npc/buy`, `npc/sell`, `grandexchange/buy`, `create_buy_order` and `cancel` (`geFill` fills ours
+  into a pending item); `use` heals with a food, opens a bag (its gold into
   the pocket, gems not kept) and (task 072) takes a teleport to its map, the item consumed (a walk onto restricted tiles
   stays refused); any other consumable ends the scenario; `offering/accept` and `offering` from the
   scenario's list; `task/new`, `task/complete`, `task/cancel` (monsters tasks; a cancel takes a tasks coin);
@@ -265,6 +266,8 @@
 - `market-counter` — the order's price moved or the order gone at the counter: nothing bought, the gold banked again, a
   `market` record, the order not taken again before the next read.
 - `market-bought-piece` — a piece with no recipe on sale is bought by a worker and worn by the fighter's next step.
+- `market-bid`, `market-bid-refused` — a bid placed, partly filled, claimed, raised, taken back; a 433: one record, no
+  strike, the next bid 6 h later.
 - `coins-own-material` — tasks coins above `COIN_FLOOR` buy an objective's crystal (a `spend` record); with none above
   the floor the objective waits, "tasks coins: 0 of 8".
 

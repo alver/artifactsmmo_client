@@ -118,6 +118,8 @@ export const world = {
   ge: [] as { id: string; type: "sell" | "buy"; account: string; code: string; quantity: number; price: number; created_at: string }[],
   geReads: 0,
   geFail: 0,
+  /** Task 089: the ids of our buy orders (bid1, bid2, …). */
+  geSeq: 0,
   /** Task 032 (E): the game's clock less the engine's, ms — a cooldown's start, its expiration and the 499 check read it. */
   skew: 0,
   /** Task 032: each code's trades (GET /grandexchange/history/{code}, oldest first as the game answers; none: 404), the codes whose history was
@@ -585,6 +587,31 @@ const ACTIONS: Record<string, (d: Draft, body: never) => Done> = {
     return { seconds: 3, reason: "buy_ge", data: { order: { id: o.id, code: o.code, quantity: body.quantity, price: o.price, total_price: total } } };
   },
   "npc/sell": (d, body: ItemStack) => trade(d, body, "sell_price"),
+  // Task 089: a buy order — price × quantity locked from the pocket (492 short), 100 orders of the account at most (433), an
+  // untradeable code 437 (guess: a currency or a quest item), 422 a bad body; the units filled arrive as pending items (geFill).
+  // A cancel of ours: the open units' gold back to the pocket (404 none such, 438 another's). 3 s each (guess, as a trade).
+  "grandexchange/create_buy_order"(d, body: { code: string; quantity: number; price: number }) {
+    const it = catalog().items.get(body.code);
+    if (!it) throw new GameError(404, "Item not found.");
+    if (!(body.quantity >= 1) || !(body.price >= 1) || !Number.isInteger(body.quantity) || !Number.isInteger(body.price)) throw new GameError(422, "Invalid payload.");
+    if (it.type === "currency" || it.tradeable === false) throw new GameError(437, "This item cannot be sold.");
+    if (world.ge.filter((x) => x.account === "harness").length >= 100) throw new GameError(433, "You cannot create more than 100 orders at the same time.");
+    const total = body.quantity * body.price;
+    if (d.ch.gold < total) throw new GameError(492, "The character does not have enough gold.");
+    d.ch.gold -= total;
+    const o = { id: `bid${++world.geSeq}`, type: "buy" as const, account: "harness", code: body.code, quantity: body.quantity, price: body.price, created_at: new Date(Date.now() + world.skew).toISOString() };
+    world.ge.push(o);
+    return { seconds: 3, reason: "create_buy_order_ge", data: { order: { id: o.id, created_at: o.created_at, code: o.code, quantity: o.quantity, price: o.price, total_price: total } } };
+  },
+  "grandexchange/cancel"(d, body: { id: string }) {
+    const o = world.ge.find((x) => x.id === body.id);
+    if (!o) throw new GameError(404, "Order not found.");
+    if (o.account !== "harness") throw new GameError(438, "You cannot cancel an order that is not yours.");
+    world.ge.splice(world.ge.indexOf(o), 1);
+    if (o.type === "buy") d.ch.gold += o.quantity * o.price;
+    else { fits(d.ch, o.quantity); give(d.ch, o.code, o.quantity); }
+    return { seconds: 3, reason: "cancel_order_ge", data: { order: { id: o.id, code: o.code, quantity: o.quantity, price: o.price, total_price: o.quantity * o.price } } };
+  },
 
   // Consumables that heal (food), and (task 052) the bags of gold and gems. Codes and the reply shape are OpenAPI's.
   use(d, body: ItemStack) {
@@ -948,7 +975,9 @@ export async function fakeFetch(input: unknown, init: { method?: string; body?: 
     world.geReads++;
     if (world.geFail > 0) return world.geFail--, refuse(500, "injected fault 500");
     const size = Number(url.searchParams.get("size")) || 50, n = Number(url.searchParams.get("page")) || 1;
-    return reply({ data: world.ge.slice((n - 1) * size, n * size), total: world.ge.length, page: n, size, pages: Math.max(1, Math.ceil(world.ge.length / size)) });
+    const code = url.searchParams.get("code"), type = url.searchParams.get("type"); // task 089: a code's buy orders read again at the counter
+    const all = world.ge.filter((o) => (!code || o.code === code) && (!type || o.type === type));
+    return reply({ data: all.slice((n - 1) * size, n * size), total: all.length, page: n, size, pages: Math.max(1, Math.ceil(all.length / size)) });
   }
   // Task 032: one order by its id, and a code's trades — public data, counted with the market read
   const one = /^\/grandexchange\/orders\/([^/]+)$/.exec(url.pathname);
@@ -993,4 +1022,14 @@ export async function fakeFetch(input: unknown, init: { method?: string; body?: 
     call.code = e.code;
     return refuse(e.code, e.message);
   }
+}
+
+/** Task 089: another account sells `units` into our buy order `id` — its open units go down (the order gone at 0) and the units
+ *  wait as a pending item (source grand_exchange, `source_id` the order's id) for the claim. */
+export function geFill(id: string, units: number): void {
+  const o = world.ge.find((x) => x.id === id && x.type === "buy");
+  if (!o || units < 1 || units > o.quantity) return void fatal(`geFill: order ${id} holds ${o?.quantity ?? 0}, ${units} asked`);
+  o.quantity -= units;
+  if (!o.quantity) world.ge.splice(world.ge.indexOf(o), 1);
+  world.pending.push({ id: `fill-${id}-${world.pending.length + 1}`, account: "harness", source: "grand_exchange", source_id: id, description: `Grand Exchange: ${units} ${o.code}`, gold: 0, items: [{ code: o.code, quantity: units }], created_at: new Date(Date.now() + world.skew).toISOString(), claimed_at: null });
 }

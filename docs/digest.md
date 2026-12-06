@@ -44,8 +44,9 @@ one is "none".
    server errors, removed interrupts: the count and the five most frequent lines (numbers aside), the latest's text; a
    flap of the ceiling says how many targets it held, a spin "spinning".
 6. **Asked longest.** Below.
-7. **The market.** The exchange's purchases (`spend` `market`: code, units, price, the step's parent), the gold against
-   the day's purse, the refused orders, the five most wanted by hours saved.
+7. **The market.** The exchange's purchases (`spend` `market`: code, units, price, the step's parent; a bid's fill aside),
+   the gold against the day's purse, the refused orders; the bids (task 089: each `market` `bid`, `filled`, `cancelled`,
+   `not placed` of the day, what stands now and the gold it locks); the five most wanted by hours saved.
 
 A meter's record (`end`, `int-end`) belongs to the day its step began (an end with no step: its `wall` before it; an
 interrupt: its `s` before it). A step's rule is its record's `rule` (the status's `step.rule`); a record without one (before

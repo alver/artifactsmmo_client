@@ -65,8 +65,8 @@ import { sourceFor, targetsOf } from "./targets";
 import { SALMON, WORKER_CRAFT, craftTarget, offeringParents, raidKitParents, raidWayParents, salmonStock, stageGates, trainLanes, trainParents, trainPick, trainPlan } from "./train";
 import { gateRank, raidPieces, stageBuy, stageCraft, stageOf, thirdOf } from "./stage";
 import { BACKPACK, PEARL, kitOf, lacking } from "./wears";
-import { bestOrder, kitSoon, lastOf, marketOffers, worth } from "./market";
-import type { MarketNeed, Offer } from "./market";
+import { bestOrder, bidsOf, buyer, kitSoon, lastOf, marketOffers, worth } from "./market";
+import type { BidLine, MarketNeed, Offer } from "./market";
 import { GEAR_SLOTS, slotCode } from "../../types/api";
 import type { Parent } from "./supply";
 import type { Character, GearSlot } from "../../types/api";
@@ -98,14 +98,14 @@ const fmt = (h: number): string => (!Number.isFinite(h) ? "∞" : h < 10 ? h.toF
 
 /** Task 028 (A.1): each role's order of rules, as the page lists it (rank() below is the order itself). */
 export const ORDER: Record<"fighter" | "cap" | "worker" | "none", [Rule, string][]> = {
-  fighter: [["first", "an achievement on ⭐ first"], ["market", "a need bought on the Grand Exchange, with no worker on"], ["party", "a boss fought by the party"], ["wall", "at its wall: its wall piece's drops, also at 0 XP"], ["forging", "forging by need"], ["need-kill", "a kill a need of the road asks"], ["train-kill", "a kill a craft's training asks"], ["train", "its gear craft: a batch from the bank"], ["xp-pick", "the XP pick"], ["free", "no fight admitted: today's rule"]],
+  fighter: [["first", "an achievement on ⭐ first"], ["market", "a need bought on the Grand Exchange, then a bid for a listed code, with no worker on"], ["party", "a boss fought by the party"], ["wall", "at its wall: its wall piece's drops, also at 0 XP"], ["forging", "forging by need"], ["need-kill", "a kill a need of the road asks"], ["train-kill", "a kill a craft's training asks"], ["train", "its gear craft: a batch from the bank"], ["xp-pick", "the XP pick"], ["free", "no fight admitted: today's rule"]],
   // task 077 (A): a fighter at the level cap — a fighter's work only, the kit's kills first, its monsters task the standing work
-  cap: [["first", "an achievement on ⭐ first"], ["market", "a need bought on the Grand Exchange, with no worker on"], ["party", "the raid, a boss's first kill"], ["kit", "the kit's kills: the raid's kit and a spawn's stock (a window within 36 h first), a listed piece's, a tool's, the training a listed piece waits on, their coins"], ["objective", "a listed objective's kills"], ["train-kill", "the other trainings' kills, the coins"], ["gate-gather", "the gate's gathers: a listed piece's or a gating training's ore, wood, bars"], ["task", "its monsters task, the standing work"], ["free", "nothing of the above: today's rule"]],
+  cap: [["first", "an achievement on ⭐ first"], ["market", "a need bought on the Grand Exchange, then a bid for a listed code, with no worker on"], ["party", "the raid, a boss's first kill"], ["kit", "the kit's kills: the raid's kit and a spawn's stock (a window within 36 h first), a listed piece's, a tool's, the training a listed piece waits on, their coins"], ["objective", "a listed objective's kills"], ["train-kill", "the other trainings' kills, the coins"], ["gate-gather", "the gate's gathers: a listed piece's or a gating training's ore, wood, bars"], ["task", "its monsters task, the standing work"], ["free", "nothing of the above: today's rule"]],
   // task 030: GEAR_FIRST on — tier (1) in two halves, weapons and armour first
   // task 031 (KITCHEN): the stock's cook step before the rest of (1a); the road's food in (1a); the kitchen's levels in (3)
   // task 038: a stage piece before the craft's batch; task 061: no step for food alone but the cook's
   // task 046 (B.1; Alex: the simple tools that speed gathering first): a lane holder's tool after the cook step, before the food
-  worker: [["market", "a need bought on the Grand Exchange"], ...(KITCHEN ? [["cook", "the bank's raw food, while a fighter rests"]] as [Rule, string][] : []), ["gate", "the craft level an asked piece waits on: its batches, its materials"], ["tool", "a lane holder's tool: its craft and its chain"], ["fed", "a piece of the fighters' stage set (one the bank feeds: right after the cook), the cooking holder's fishing lane, a bag, the day's offerings"], ["train", "its gear craft or the stage's alchemy: a batch from the bank"], ...(GEAR_FIRST === "off" ? [["need", "a need of the fighters' road"]] as [Rule, string][]
+  worker: [["market", "a need bought on the Grand Exchange, then a bid for a listed code (the nearest free worker)"], ...(KITCHEN ? [["cook", "the bank's raw food, while a fighter rests"]] as [Rule, string][] : []), ["gate", "the craft level an asked piece waits on: its batches, its materials"], ["tool", "a lane holder's tool: its craft and its chain"], ["fed", "a piece of the fighters' stage set (one the bank feeds: right after the cook), the cooking holder's fishing lane, a bag, the day's offerings"], ["train", "its gear craft or the stage's alchemy: a batch from the bank"], ...(GEAR_FIRST === "off" ? [["need", "a need of the fighters' road"]] as [Rule, string][]
     : [["need", `weapons and armour for the fighters' road${KITCHEN ? ", its food" : ""}${GEAR_FIRST === "pick" ? ", the XP pick's consumables" : ""}`], ["need-cons", `the road's ${GEAR_FIRST === "pick" || KITCHEN ? "other " : ""}consumables`]] as [Rule, string][]), ["short", `an objective done within ${WORKER_SHORT_H} h`], ["craft-ahead", KITCHEN ? "its gear craft ahead of the fighters, the kitchen's next food tier" : "its gear craft ahead of the fighters"], ["today", "today's rule in its lanes"], ["fallback", "the fallback: gather in its lanes"]],
   none: [["first", "an achievement on ⭐ first"], ["today", "today's rule"], ["fallback", "the fallback: gather"]],
 };
@@ -319,7 +319,7 @@ function wearOf(w: Work, ch: Character, world: World): Record<string, string> | 
 /** Task 077 (A): `obj` — a leaf of an objective (an `ach:` parent): a capped fighter's rule `objective`. */
 export interface Candidate { target: Target; step: Step; fit: number; any: number; need?: boolean; out?: boolean; road?: boolean; train?: boolean; covered?: boolean; gear?: boolean; staged?: boolean; bag?: boolean; offer?: boolean; tool?: boolean; wall?: boolean; gate?: number; obj?: boolean; kit?: 1 | 2 } // gate: the listed pieces its gating craft holds back (task 080); kit: the raid's kit or a spawn's stock, 2 with a window within RAID_SOON_H (task 084)
 /** Task 032: `market` — every need with a sell order and the market's verdict (market.ts), with a market only. */
-export interface Ranking { step: Step; objectives: Candidate[]; levels: Candidate[]; supply: Candidate[]; fillers: Candidate[]; lanes: Lane[]; market?: Offer[] }
+export interface Ranking { step: Step; objectives: Candidate[]; levels: Candidate[]; supply: Candidate[]; fillers: Candidate[]; lanes: Lane[]; market?: Offer[]; /** Task 089 (A): the lines of the bids (market.ts bidsOf). */ bids?: BidLine[] }
 
 /** Every candidate this character has now, scored, and the step decide() returns. */
 export function rank(name: string, world: World, free = false): Ranking {
@@ -634,6 +634,8 @@ export function rank(name: string, world: World, free = false): Ranking {
     mneeds.push({ key: l.key, code: l.code, units, label: l.parent.label, fit: l.parent.fit, any: l.parent.any, chain: l.parent.hours, via: l.via, ...(l.via.some(consK) ? { cons: true } : {}), ...(last ? { last } : {}), ...(gate ? { gate } : {}) });
   }
   const offers = world.market ? marketOffers(world, name, mneeds) : [];
+  // task 089 (A): the bids of the stage's listed codes (market.ts bidsOf) — a step of the market rule, after a purchase
+  const bids = world.market ? bidsOf(world, name, mneeds) : [];
   /** Task 027g (A.1): the monsters the other fighters' XP picks fight now — each with a road need's src: kill monster in its
    *  bonus (by its own source), as its own decision has it — what comes along with a pick (its drops) stays a fighter's. */
   let picks: Map<string, string> | undefined; // fighter → the monster of its XP pick now
@@ -858,6 +860,19 @@ export function rank(name: string, world: World, free = false): Ranking {
     const s = stepOf(t, p, "supply", o.fit > 0 ? o.fit : o.any, `${o.why}; for ${o.label}`, { parent: o.key }, parts(`${itemName(o.code)} ×${o.units}`, o.label, [o.why]));
     return !stuck || !newCodes(s, world).length ? s : undefined;
   };
+  // task 089 (A.6): a bid — placed, raised or taken back — by the nearest worker that is on and in no party (a fighter only while no
+  // worker is on: its caller's), [deposit-all, the order at the exchange, deposit-all]
+  const bidStep = (): Step | undefined => {
+    const free = world.characters.filter((c) => !world.away?.[c.name] && !world.current[c.name]?.party).map((c) => c.name);
+    if (worker && buyer(world, free)?.name !== name) return undefined;
+    const b = bids.find((x) => x.act && !blocked(`bid:${x.code}`)), spot = b && nearestSpot(placeOf(ch), "grand_exchange", "grand_exchange", world);
+    if (!b || !spot) return undefined;
+    const place = b.act !== "cancel";
+    const t: Target = { key: `bid:${b.code}`, points: 0, work: { kind: "buy", code: b.code, npc: "grand_exchange", currency: "gold", price: place ? b.price : 0, max: b.max, bid: true, ...(b.cancel ? { cancel: b.cancel } : {}) }, left: b.units, gates: [], filler: false };
+    const p: Plan = { work: t.work, units: Math.max(1, b.units), hours: (stepSec(spot.place, placeOf(ch)) + 5) / 3600, place: spot.place, withdraw: place ? { gold: b.gold } : {} };
+    const s = stepOf(t, p, "supply", 0, place ? `${b.why}; for ${b.for}` : b.why, {}, parts(`${itemName(b.code)}: a bid`, b.for, [b.why]));
+    return !stuck || !newCodes(s, world).length ? s : undefined;
+  };
   const xpPick = (): Step | undefined => {
     // the combat level's candidate: the same pick — task 038: a fresh one (no slot, nothing to tidy: no new code), as every tier
     const c = levels.find((x) => x.target.key.startsWith("lvl:combat:") && fresh(x));
@@ -910,7 +925,7 @@ export function rank(name: string, world: World, free = false): Ranking {
     const mine = (c: Candidate): boolean => !turn || !shareOf(c) || shareOf(c) === turn;
     const trainC = trainAll.filter(mine), pool = all.filter(mine);
     const short = objectives.filter((c) => fresh(c) && achHours(c.target.achievement!, name, world) <= WORKER_SHORT_H);
-    const buy = buyStep(); // task 032: a need bought on the Grand Exchange, before all else
+    const buy = buyStep() ?? bidStep(); // task 032: a need bought on the Grand Exchange, before all else; 089 (A): then a bid
     // task 031 (B.3): the stock's cook step first; task 061: no gather or kill for the fighters' food — the cook cooks what the
     // bank and the fishing lane bring
     const cook = !kitchen ? undefined : cookStep();
@@ -978,7 +993,7 @@ export function rank(name: string, world: World, free = false): Ranking {
     const pays = (c: Candidate): boolean => !x || !noXp(ch, c.step.work);
     const first = pick(firsts.filter(pays));
     // task 032: a fighter buys only while no worker is on
-    const buy = world.characters.some((c) => isOn(c.name, world) && roleOf(c.name, world) === "worker") ? undefined : buyStep();
+    const buy = world.characters.some((c) => isOn(c.name, world) && roleOf(c.name, world) === "worker") ? undefined : buyStep() ?? bidStep(); // 089 (A): a bid too
     // task 039c (A.1, B): the party's step — its first kill as soon as the party passes (after ⭐ first), and after it the boss
     // in the XP pick's place while it is every member's pick (party.ts partyChoice); this step is this member's share
     const pc = partyChoice(world, name);
@@ -1106,7 +1121,7 @@ export function rank(name: string, world: World, free = false): Ranking {
   const worn = wear && step.work.kind === "kill" ? { ...wear, ...kitOf(ch, world) } : wear;
   // task 065 (B): its reset banks the pieces it hands over and takes none of a fighter's banked copies (one it wears and keeps stays)
   const off = [...new Set((world.hand ?? []).filter((h) => h.from === name || (!h.from && roleOf(name, world) === "worker" && !GEAR_SLOTS.some((g) => slotCode(ch, g) === h.code))).map((h) => h.code))];
-  return { step: { ...step, why, ...(worn ? { wear: worn } : {}), ...(fight ? { fight } : {}), ...(off.length ? { off } : {}), reason }, objectives, levels, supply, fillers, lanes, ...(offers.length ? { market: offers } : {}) };
+  return { step: { ...step, why, ...(worn ? { wear: worn } : {}), ...(fight ? { fight } : {}), ...(off.length ? { off } : {}), reason }, objectives, levels, supply, fillers, lanes, ...(offers.length ? { market: offers } : {}), ...(bids.length ? { bids } : {}) };
 }
 
 /** C.4: a gather chunk on the best node of the character's highest gathering skill — always possible. Task 009:

@@ -49,6 +49,10 @@
   and `gone`. A failed poll writes nothing. `npm run market` reads them (`docs/journal.md`, "The market").
 - The last read's sell orders are kept for the planner's World (`market.ts marketOf`); what the planner buys with them
   and the trades' reference reads: `docs/arch/planner/money.md`.
+- Its buy orders too (`World.market.buys`), ours by our account: no read of the account's own orders
+  (`GET /my/grandexchange/orders`) — the public book names every order's account. A bid of ours whose open units went
+  down at a read, not by a cancel of ours (`bidGone`), was filled: one pending-items read (`sync.ts rewardsRead`, at most
+  once a read) and the claim interrupt (`docs/arch/planner/bids.md`).
 - In the harness the market lines go to a Map; the fake answers the read from `world.ge` and counts it in
   `world.geReads`, not `reads`.
 - The leaders' daily read: `docs/arch/data.md`.

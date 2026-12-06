@@ -195,6 +195,8 @@ Keys: `who`, `skill` (`combat` for the character level), `lv` (the new level).
 - `via`: a transition's tile, or where a teleport was used (`<layer>:<x>,<y>`); `item`: what the coins or the gold bought.
 - Task 032: `market` — a Grand Exchange purchase (`src/state/queue.ts` `ge-buy`, written when the purchase succeeds): `code`
   `gold`, `q` the gold paid, `item`, `units`, `price` (a unit), `ref` (the reference it was judged on), `order` (the order's id).
+  Task 089: a bid's fill (the claim of its pending item) is one too, with `bid` true and no `ref`: its gold was counted in the
+  day's purse when the bid was placed, so the purse leaves it out.
 ```json
 {"t":"2026-01-15T12:01:28.300Z","run":"6aux","k":"spend","who":"Wil","what":"fare","code":"gold","q":1000,"for":"pl:src:palm_wood@Wil#1","via":"overworld:2,16"}
 {"t":"2026-01-15T12:00:58.350Z","run":"f0eu","k":"spend","who":"Cat","what":"coins","code":"tasks_coin","q":8,"for":"pl:mat:jasper_crystal@Cat#1","item":"jasper_crystal"}
@@ -211,15 +213,22 @@ Keys: `who`, `skill` (`combat` for the character level), `lv` (the new level).
 {"t":"2026-01-15T12:05:42.150Z","run":"kyo5","k":"sale","who":"Pia","npc":"nomadic_merchant","code":"golden_egg","q":5,"gold":5000,"for":"pl:int:merchant:nomadic_merchant@2026-01-15T11:30:00.000Z"}
 ```
 
-### `market`: the Grand Exchange said no (task 032; `src/state/market.ts noteOffers`, `src/state/queue.ts` `ge-buy`)
+### `market`: the Grand Exchange said no, and our bids (task 032, 089; `src/state/market.ts noteOffers`, `src/state/queue.ts` `ge-buy`, `ge-bid`, `claim`)
 - `what` `wanted`: a need that passes the market's rules 1–3 and fails only the purse (a purchase's cap, the day's gold, the
   bank's floor, fares and a due expansion) — once a code a UTC day: `who` (the deciding character), `code`, `ask`, `units`,
   `gold`, `saves` (the hours it would save), `for` (the parent's label), `why`, `order`;
 - `what` `not bought`: the counter read the order again and refused — gone (404), another price, 434/435/436 or the bank short
   of the gold: `who`, `code`, `order`, `price` (the planned one), `why`. Nothing was bought; the step's deposit-all brings the
   gold back.
+- Task 089, a bid (`docs/arch/planner/bids.md`): `what` `bid` — placed: `who`, `code`, `units`, `price`, `gold` (locked: it counts
+  in the day's purse), `order` (its id), `for` (the step), `why`; `filled` — its units claimed from a pending item: `who`,
+  `code`, `units`, `price`, `gold`, `order`, `pending` (the row's id); `cancelled` — taken back: `who`, `code`, `order`,
+  `units` (its open ones), `price`, `gold` (back), `same` (placed the same UTC day: the purse gets it back), `why` ("raised to
+  171", "… the need has closed …"); `not placed` — the exchange's refusal or another's bid above it now: `who`, `code`,
+  `units`, `price`, `status` (the game's code: the code is not bid for for 6 hours), `why`.
 ```json
 {"t":"2026-01-15T14:52:56.650Z","run":"qptd","k":"market","what":"not bought","who":"Pia","code":"copper_bar","order":"o1","price":5,"why":"the order asks 9 now, 5 was planned"}
+{"t":"2026-01-15T13:26:31.000Z","run":"t6v9","k":"market","what":"not placed","who":"Pia","code":"lizard_skin","units":8,"price":158,"status":433,"why":"the exchange answered 433 (You cannot create more than 100 orders at the same time.)"}
 ```
 
 ### `outlook`: a run of the outlook ended (task 019; `src/state/outlook.ts`)

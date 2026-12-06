@@ -64,7 +64,8 @@ const of = (xs: Offer[], code: string): Offer | undefined => xs.find((x) => x.co
 const said = (x?: Offer): string => (x ? `rule ${x.rule}: ${x.why}` : "no line");
 const cases: [string, boolean, string][] = [];
 const BUYER = "Fourth";
-const reservesOf = (w: World): P.Reserve[] => ((P as Record<string, unknown>).reservesOf as typeof P.reservesOf | undefined)?.(w) ?? []; // 3b09079 has none
+// task 089 (C): the reserves that hold gold (a line of 0 gold says why one does not: an expansion not due)
+const reservesOf = (w: World): P.Reserve[] => (((P as Record<string, unknown>).reservesOf as typeof P.reservesOf | undefined)?.(w) ?? []).filter((r) => r.gold > 0); // 3b09079 has none
 
 // ── A. the purse served by worth ──
 {
@@ -134,6 +135,37 @@ const reservesOf = (w: World): P.Reserve[] => ((P as Record<string, unknown>).re
   const q0 = at3(16_725), q1 = at3(16_726);
   cases.push(["C.4 the others' fares paid from above 5,000: 16,725 spendable with 5,000 in flight", available("gold", w3, BUYER) === 16_725 && q0?.rule === 0 && q1?.rule === 4 && /under the floor \(5,000\) with the fares/.test(q1.why),
     `available ${available("gold", w3, BUYER)} · at 16,725 ${said(q0)} · at 16,726 ${said(q1)}`]);
+}
+
+// ── E. task 089 (C): a reserve holds only its own — on the live World of 10:27 UTC on 12-06 (world-2026-12-06-1027.json: 124,179
+// gold, 15 slots free, the next expansion 224,000, 14 Enchanted Potions banked; the raid's window open in E.1–E3, its next opening
+// 10.5 h ahead in E.2's kit) ──
+{
+  const f6 = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-06-1027.json", "utf8")) as { world: World }).world;
+  const used6 = new Set(f6.bank.filter((b) => b.quantity > 0).map((b) => b.code)).size, now = f6.now, r = f6.raids!.enchanted_fairy;
+  const open = { enchanted_fairy: { ...r, status: "active", start: now - 600_000, end: now + 12 * 3600e3 - 600_000, left: 900_000, total: 1_200_000, next: now + 86_400_000 - 600_000, spent: 0 } };
+  type E = { cap: number; free?: number; potions?: number; raidGold?: number; open?: boolean; bids?: boolean };
+  const w6 = (o: E): World => ({
+    ...f6, current: {}, blocked: {}, bankSlots: o.free != null ? used6 + o.free : f6.bankSlots,
+    bank: o.potions != null ? f6.bank.map((b) => (b.code === "enchanted_potion" ? { ...b, quantity: o.potions! } : b)) : f6.bank,
+    stages: o.bids ? f6.stages!.map((s) => (s.name.startsWith("5") ? { ...s, bids: { lizard_skin: { max: 200 } } } : s)) : f6.stages,
+    config: { ...DEFAULTS, ...f6.config, on: { ...DEFAULTS.on, ...f6.config.on }, market: { day: 50_000, piece: 20_000 }, expansionCap: o.cap, raidGold: o.raidGold ?? 0 } as World["config"],
+    market: { orders: [{ id: "a1", code: "lizard_skin", price: 175, quantity: 25, account: "someone" }, { id: "a2", code: "egg", price: 15, quantity: 100, account: "someone" }], refs: { lizard_skin: trades(175), egg: trades(15) }, spent: 0, account: f6.characters[0].account, buys: [{ id: "b1", code: "lizard_skin", price: 157, quantity: 14, account: "someone" }] },
+    ...(o.open ? { raids: open as World["raids"] } : {}),
+  });
+  const SKIN6: MarketNeed = { key: "src:lizard_skin", code: "lizard_skin", units: 25, label: "weaponcrafting 36 → 37 (Elderwood Staff ×7)", fit: 0.1, any: 0.1, via: TRAIN, chain: 40 };
+  const EGG: MarketNeed = { key: "kit:egg", code: "egg", units: 100, label: "the raid's kit: Egg for Greater Health Potion", fit: 0, any: 0, kit: true, via: ["offer:kit:enchanted_fairy:greater_health_potion"] };
+  const lines = (w: World): string => JSON.stringify(marketOffers(w, BUYER, [SKIN6, JASPER]).map((x) => [x.code, x.rule, x.units, x.why]));
+  const raid = (w: World): string => { const c = P.raidChoice(w, "First"); return c ? `${c.members.map((m) => m.name).join(", ")}: ${c.kills} fights${c.waits ? `, waits: ${c.waits}` : ""}` : "no raid"; };
+  const a = w6({ cap: 250_000, open: true }), a0 = w6({ cap: 112_000, open: true }), zero = (((P as Record<string, unknown>).reservesOf as typeof P.reservesOf | undefined)?.(a) ?? []).find((x) => x.name === "the next bank expansion");
+  cases.push(["E.1 the cap 250,000, 15 slots free, 124,179 gold: no reserve (its line: not due), the market's lines as with the cap at 112,000, the raid's step taken", !reservesOf(a).length && !!zero?.why.includes("not due — 15 slots free") && lines(a) === lines(a0) && /First, Fifth, Fourth: \d+ fights$/.test(raid(a)),
+    `reserves ${JSON.stringify(reservesOf(a))} · its line ${zero?.why} · the lines ${lines(a) === lines(a0) ? "the same" : `${lines(a)} vs ${lines(a0)}`} · raid ${raid(a)}`]);
+  const b = w6({ cap: 250_000, free: 8, open: true, bids: true }), rb = reservesOf(b), sk = marketOffers(b, BUYER, [SKIN6])[0], bid = ((M as Record<string, unknown>).bidsOf as typeof M.bidsOf | undefined)?.(b, BUYER)?.find((l) => l.code === "lizard_skin");
+  const kitW = w6({ cap: 250_000, free: 8 }), egg = marketOffers(kitW, BUYER, [EGG])[0];
+  cases.push(["E.2 8 slots free, nothing to tidy: the reserve named; a fair purchase refused by it; a bid placed; the raid's kit inside 36 h bought; the raid's step (0-gold entry) taken", rb.length === 1 && rb[0].gold === 224_000 && sk?.rule === 4 && /the next bank expansion \(224,000: due/.test(sk.why) && bid?.act === "place" && egg?.rule === 0 && /First, Fifth, Fourth: \d+ fights$/.test(raid(b)),
+    `reserves ${rb.map((x) => `${x.name} ${x.gold} (${x.why})`).join("; ")} · skin ${said(sk)} · bid ${bid ? `${bid.act} ×${bid.units} at ${bid.price}` : "none"} · egg ${said(egg)} · raid ${raid(b)}`]);
+  const c = w6({ cap: 250_000, free: 8, open: true, potions: 0, raidGold: 15_000 });
+  cases.push(["E.3 no Enchanted Potion, the entry a 5,000 toll a member, the bank's free gold short: the raid waits", /waits: .*the raid's entry takes 15,000 gold; the bank frees -/.test(raid(c)), raid(c)]);
 }
 
 let failed = 0;

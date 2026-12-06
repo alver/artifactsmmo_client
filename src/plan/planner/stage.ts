@@ -105,7 +105,15 @@ export function parseStages(text: string): { stages: Stage[]; unknown: string[];
       if (why) unknown.push(`${s.name}: gateOrder ${String(c)} (${why})`);
       return !why;
     });
-    return { name: s.name, fighters: s.fighters, ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(party ? { party } : {}), ...(buy ? { buy } : {}), ...(worthFloor != null ? { worthFloor } : {}), ...(gateOrder?.length ? { gateOrder } : {}) };
+    // task 089 (A): `bids` — a code → { max }: a buy order may be placed for it, at most `max` gold a unit
+    let bids: Stage["bids"];
+    if (s.bids != null) for (const [c, v] of Object.entries(typeof s.bids === "object" && !Array.isArray(s.bids) ? (s.bids as Record<string, unknown>) : { "": s.bids })) {
+      const max = (v as { max?: unknown } | null)?.max;
+      const why = !item(c) ? "not a code" : typeof max !== "number" || !Number.isInteger(max) || max < 1 ? "not a price" : undefined;
+      if (why) unknown.push(`${s.name}: bids${c ? `.${c}` : ""} (${why})`);
+      else bids = { ...bids, [c]: { max: max as number } };
+    }
+    return { name: s.name, fighters: s.fighters, ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(party ? { party } : {}), ...(buy ? { buy } : {}), ...(worthFloor != null ? { worthFloor } : {}), ...(gateOrder?.length ? { gateOrder } : {}), ...(bids ? { bids } : {}) };
   });
   let sell: Record<string, number> | undefined;
   if (raw.sell != null) {

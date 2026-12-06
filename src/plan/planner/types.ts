@@ -19,7 +19,7 @@ export type Work =
   | { kind: "kill"; monster: string; drop?: string }   // units are kills, or items of `drop` (a combat_drop objective)
   | { kind: "gather"; resource: string; drop: string } // units are items of `drop`
   | { kind: "craft"; code: string; codes?: Record<string, number> } // task 041: a cut step's products and their counts (`code` the first)
-  | { kind: "buy"; code: string; npc: string; currency: string; price: number; order?: string; ref?: number } // task 032: `order` — a Grand Exchange sell order (npc "grand_exchange", gold), `ref` its reference
+  | { kind: "buy"; code: string; npc: string; currency: string; price: number; order?: string; ref?: number; bid?: true; cancel?: string; max?: number } // task 032: `order` — a Grand Exchange sell order (npc "grand_exchange", gold), `ref` its reference; task 089 (A): `bid` — a buy order placed at `price` (units the step's; 0: none, a cancel alone) at most the listed `max`, `cancel` our standing one taken back first
   | { kind: "sell"; code: string; npc: string }
   | { kind: "task" } | { kind: "favor" }
   | { kind: "recycle"; codes?: Record<string, number> } // the recycling objective; task 015: a tidy step's codes and copies
@@ -240,7 +240,7 @@ export interface World {  // everything decide() reads — a snapshot, so it run
 export interface KeptRaid { members: { name: string; slots: Partial<Record<GearSlot, string>> }[]; p: number; dmg: number; at: number }
 /** Task 071 (A): a raid as the service last read it (GET /raids/<code>): its boss, the next opening, the window's length, the
  *  instance (open or the last one: its status, start, end, the pool left of its total) and the gold this window's entries took. */
-export interface Raid { code: string; monster: string; next: number; hours: number; status?: string; start?: number; end?: number; left?: number; total?: number; spent?: number }
+export interface Raid { code: string; monster: string; next: number; hours: number; status?: string; start?: number; end?: number; left?: number; total?: number; spent?: number; /** Task 089 (B): the fights of our last played windows (the journal's `raid` `window` records), oldest first, three at most. */ played?: number[] }
 
 /** Task 065 (B): a copy of `code` that is fighter `to`'s: worn by worker `from`, else the bank's. */
 export interface Hand { code: string; to: string; from?: string }
@@ -258,10 +258,11 @@ export interface Stage {
   buy?: Record<string, { count: number; max: number; when: string }>; // task 079 (D): a piece bought on the exchange though the fleet's crafter makes it (gear.ts candidatesOf)
   worthFloor?: number;                 // task 086: the hours a 1,000 gold a purchase with a chain of ours saves at least (market.ts; left out: WORTH_FLOOR, 0 off)
   gateOrder?: string[];                // task 087 (C): gear crafts — the first still under its gate is served first (stage.ts gateRank)
+  bids?: Record<string, { max: number }>; // task 089 (A): the codes a buy order may be placed for, at most `max` gold a unit (market.ts bidsOf)
 }
 
 /** Task 032: a sell order of the last read. */
-export interface MarketOrder { id: string; code: string; price: number; quantity: number; account?: string | null }
+export interface MarketOrder { id: string; code: string; price: number; quantity: number; account?: string | null; /** Task 089: a buy order's creation (ms). */ at?: number }
 /** Task 032, B.3: a code's reference price — the median unit price of its trades of 7 days (`n` trades), else of its lowest asks
  *  over 72 h (`n` samples). */
 export interface MarketRef { price: number; n: number; from: "trades" | "asks" }
@@ -270,6 +271,8 @@ export interface Market {
   refs: Record<string, MarketRef | null>;  // by code: null = none (no trade, on sale under 24 h); missing = not read yet
   spent: number;                           // the gold the market took today (UTC), the purchases' spend records
   account?: string;                        // this account: its own orders are never bought (435)
+  buys?: MarketOrder[];                    // task 089 (A): the buy orders of the last read, ours (`account`) among them, with what we placed or took back since
+  hold?: Record<string, number>;           // task 089 (A.7): by code, until when no bid is placed (the exchange refused one)
 }
 
 /** An accepted offering's favor: × `xp` XP (and × `drop` drops) on its target for that character until `until` (ms). */

@@ -22,6 +22,7 @@ A task that changes behaviour replaces the statement here; what was measured or 
 - `planner/food.md` — consumables and food: priced, needed, cooked, split and taken by a fight step.
 - `planner/bank.md` — the bank's slots: the tidy, the cut, the expansion, a full bank, the bags of gold.
 - `planner/money.md` — gold: the market, the merchants, tolls and keys, the rune.
+- `planner/bids.md` — buy orders: the stage's `bids`, their count, price and purse, the step, the fills.
 - `planner/events.md` — how an event's spawn is judged, who goes and with what.
 - `planner/tasks.md` — tasks and tasks coins.
 - `planner/training.md` — how a craft is trained, alchemy included.

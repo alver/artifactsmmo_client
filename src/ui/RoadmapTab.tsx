@@ -18,7 +18,7 @@ import { bankBuy, configOf, planner, refreshAchievements, setPlannerConfig } fro
 import { outlook, refreshOutlook } from "../state/outlook";
 import { eventKey, liveEvents } from "../state/events";
 import { eventPlans } from "../state/eventorders";
-import { marketState } from "../state/market";
+import { marketState, reserveText } from "../state/market";
 import { raids } from "../state/raids";
 import { stageView } from "../state/stage";
 import { itemName } from "../catalog";
@@ -237,7 +237,9 @@ function Market() {
       {m.wanted.length ? <span title={m.wanted.map((w) => w.why).join("\n")}>{` · wanted: ${m.wanted.map((w) => `${itemName(w.code)} at ${g(w.ask)} (saves ${w.saves} h)`).join(", ")}`}</span> : ""}
       {m.stock ? ` · ${m.stock}` : ""}
       {/* task 084 (C): what the purse leaves alone beside the floor, by name */}
-      {m.reserves?.length ? ` · reserved: ${m.reserves.map((r) => `${r.name} ${g(r.gold)} (${r.why})`).join(", ")}` : ""}
+      {m.reserves?.length ? ` · reserved: ${m.reserves.map(reserveText).join(", ")}` : ""}
+      {/* task 089 (A.8): the bids — standing (the gold locked), the day's fills, the last decision's line a code in the tooltip */}
+      {m.bids?.length || m.bidLines?.length ? <span title={(m.bidLines ?? []).join("\n")}>{` · bids: ${m.bids?.length ? m.bids.map((b) => `${itemName(b.code)} ×${b.units} at ${g(b.price)}`).join(", ") + ` (${g(m.locked ?? 0)} locked)` : "none standing"}${m.filled?.length ? `; filled ${m.filled.map((f) => `${itemName(f.code)} ×${f.units}`).join(", ")}` : ""}`}</span> : ""}
     </span>
   );
 }

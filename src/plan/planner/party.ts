@@ -25,7 +25,8 @@ import { candidatesOf } from "./gear";
 import { MEMO_CAP, chAt, fightOptions, minWinOf, nearestSpot, placeOf, potionPrice, staticTiles, teleportsInto, wayBack, wayBackSec, withToll } from "./reach";
 import { healSeconds } from "../bis";
 import { fightSec, fightXp, wisdomOf } from "../xp";
-import { CHUNK_SEC, MARGIN, RAID_STOCK, STEP_BANK_SEC } from "./config";
+import { CHUNK_SEC, MARGIN, RAID_STOCK, RAID_STOCK_MIN, RAID_STOCK_X, STEP_BANK_SEC } from "./config";
+import { expansionDue } from "./bank";
 import { codeSec } from "./cost";
 import { isOn, met, raidOpen } from "./gates";
 import { roleOf } from "./roles";
@@ -135,16 +136,26 @@ function stockOf(ch: Character, world: World, m: Monster): Map<string, number> {
   for (const [c, q] of kept) { const left = (out.get(c) ?? 0) - q; if (left > 0) out.set(c, left); else out.delete(c); }
   return out;
 }
+/** Task 089 (B): a window's worth of a listed raid — the most fights of its last three played windows (World.raids' `played`, the
+ *  journal's `window` records) × RAID_STOCK_X, at least RAID_STOCK_MIN, at most RAID_STOCK; none on record: RAID_STOCK. `why` for
+ *  the kit's lines: "a window of 14 fights: 9 the most of the last three". */
+export function raidStock(world: World, code: string): { n: number; why: string } {
+  const played = (world.raids?.[code]?.played ?? []).slice(-3);
+  if (!played.length) return { n: RAID_STOCK, why: `a window of ${RAID_STOCK} fights` };
+  const most = Math.max(...played), n = Math.min(RAID_STOCK, Math.max(RAID_STOCK_MIN, Math.ceil(most * RAID_STOCK_X - 1e-9)));
+  return { n, why: `a window of ${n} fights: ${most} the most of the last ${played.length === 1 ? "one" : played.length === 2 ? "two" : "three"}` };
+}
 const keptMemo = new WeakMap<World, Map<string, number>>();
 /** Task 072 (A): the potions a listed raid keeps from the bosses' party pools — of each its plan wears (raidParty, admitted) a
- *  window's worth, RAID_STOCK fights × its units a fight, wearer by wearer. None while no raid is listed or read. */
+ *  window's worth, raidStock's fights × its units a fight, wearer by wearer. None while no raid is listed or read. */
 export function raidKept(world: World): Map<string, number> {
   let k = keptMemo.get(world);
   if (k) return k;
   keptMemo.set(world, (k = new Map()));
   for (const code of stageOf(world)?.party?.raids ?? []) {
     const rp = raidParty(world, code);
-    if (rp?.plan?.admitted) for (const x of rp.plan.members) for (const [c, u] of Object.entries(x.use)) if (u > 0) k.set(c, (k.get(c) ?? 0) + Math.ceil(RAID_STOCK * u - 1e-9));
+    const n = raidStock(world, code).n; // task 089 (B)
+    if (rp?.plan?.admitted) for (const x of rp.plan.members) for (const [c, u] of Object.entries(x.use)) if (u > 0) k.set(c, (k.get(c) ?? 0) + Math.ceil(n * u - 1e-9));
   }
   return k;
 }
@@ -541,7 +552,7 @@ export function partyChoice(world: World, name: string): PartyChoice | undefined
       if (!pick || xpOf(pc) > xpOf(pick)) pick = pc; // task 070: of the bosses every member's pick, the most XP an hour
       continue;
     }
-    const due = (world.nextExpansion ?? Infinity) <= (world.config.expansionCap ?? 60_000) ? world.nextExpansion! : 0;
+    const due = expansionDue(world).gold; // task 089 (C): only while the expansion would be bought but for the gold
     const free = available("gold", world, name) - due, gold = runes.reduce((t, r) => t + r.price, 0);
     const counts = new Map<string, number>();
     for (const r of runes) counts.set(r.code, (counts.get(r.code) ?? 0) + 1);
@@ -628,12 +639,13 @@ export function raidChoice(world: World, name: string): PartyChoice | undefined 
       return { name: c.name, wear, withdraw, toll: spots[i]!.toll, place: spots[i]!.place, xp: xps[i], rate: (plan.p * xps[i]) / cycle, own: 0 };
     });
     const pc: PartyChoice = { boss: m.code, plan, first: false, target: `raid:${code}`, kills, cycle, avg, members, raid: { code, opens, ends, open, ...(open ? { left: raid.left, total: raid.total } : {}), ...(rides ? { rides } : {}) } };
-    // E: an entry's gold — every member's fare — against the window's purse and the bank's gold after the floor
+    // E: an entry's gold — every member's fare — against the window's purse and the bank's gold after the floor; task 089 (C): an
+    // entry of 0 gold (the potion's way in) waits for no gold, whatever the purse and the bank read
     const entry = spots.reduce((t, sp) => t + (sp!.toll?.gold ?? 0), 0), cap = world.config.raidGold ?? 0, purse = cap - (raid.spent ?? 0);
-    const due = (world.nextExpansion ?? Infinity) <= (world.config.expansionCap ?? 60_000) ? world.nextExpansion! : 0;
+    const due = expansionDue(world).gold; // task 089 (C): only while the expansion would be bought but for the gold
     const free = available("gold", world, name) - due;
     const noWay = way && !byItem ? `${chs.length} ${itemName(way)} an entry, ${held} held` : undefined; // task 072 (C)
-    const fareShort = fares?.some((sp) => !sp) ? `the fare's way is closed (the bank frees ${g(free)})` : entry > Math.min(purse, free) ? `the raid's entry takes ${g(entry)} gold; ${purse < entry ? `the window's purse has ${g(purse)} of ${g(cap)} left` : `the bank frees ${g(free)}`}` : undefined;
+    const fareShort = fares?.some((sp) => !sp) ? `the fare's way is closed (the bank frees ${g(free)})` : entry > 0 && entry > Math.min(purse, free) ? `the raid's entry takes ${g(entry)} gold; ${purse < entry ? `the window's purse has ${g(purse)} of ${g(cap)} left` : `the bank frees ${g(free)}`}` : undefined;
     const short = (open || pull) && fareShort ? (noWay && cap <= 0 ? noWay : [noWay, fareShort].filter(Boolean).join("; ")) : undefined;
     // task 082 (C): a stock that pays no fight — each member to its own steps, the fighter's why names the kit short
     const dryWhy = kills < 1 ? `${dry ?? rides ?? "the kit rides no fight"}${kitWhy(world, code)}` : undefined;
@@ -817,33 +829,40 @@ const kitMemo2 = new WeakMap<World, Map<string, { m: Monster; chs: Character[]; 
 /**
  * Task 073 (A, B): a listed, read raid's kit plan — its party (raidParty's members) on a bank that holds the stage's listed runes
  * to their count (`party.runes`, worn, in a bag or banked) and, of each of the party's potions the fleet brews now (stage.ts
- * partyPotions: the stage's `potions`; kitOf), a window's worth for every member (RAID_STOCK fights each) where less is held; the
+ * partyPotions: the stage's `potions`; kitOf), a window's worth for every member (raidStock's fights each) where less is held; the
  * bank's other potions as they are. Task 083 (B): and one copy of each of the stage's raid pieces. In what that holds, else with
  * the merchants' runes (as raidParty). Undefined: the raid not read, fewer than two members, or a kit World itself.
  */
-export function raidKit(world: World, code: string): { m: Monster; chs: Character[]; plan?: PartyPlan } | undefined {
+export function raidKit(world: World, code: string, asks = false): { m: Monster; chs: Character[]; plan?: PartyPlan } | undefined {
   if (kitWorlds.has(world)) return undefined;
   let byCode = kitMemo2.get(world);
   if (!byCode) kitMemo2.set(world, (byCode = new Map()));
-  if (byCode.has(code)) return byCode.get(code) ?? undefined;
+  const key = `${code}|${asks}`;
+  if (byCode.has(key)) return byCode.get(key) ?? undefined;
   const rp = raidMembers(world, code); // task 075: the members alone (the raid's plan takes the kit plan as a candidate)
   let out: { m: Monster; chs: Character[]; plan?: PartyPlan } | undefined;
   if (rp) {
     const lay = new Map<string, number>();
-    for (const c of kitOf(world)) if (partyPotions(world).has(c)) lay.set(c, RAID_STOCK * rp.chs.length); // the stage's `potions` the fleet brews
+    // task 089 (B): the kit's asks (`asks`) lay in a window of the windows played; the raid's own plan keeps RAID_STOCK's candidate
+    for (const c of kitOf(world)) if (partyPotions(world).has(c)) lay.set(c, (asks ? raidStock(world, code).n : RAID_STOCK) * rp.chs.length); // the stage's `potions` the fleet brews
     for (const [c, n] of Object.entries(stageOf(world)?.party?.runes ?? {})) { const h = heldOf(world, c); lay.set(c, n - h.bags - h.worn); }
     for (const c of raidPieces(world)) { const h = heldOf(world, c); lay.set(c, 1 - h.bags - h.worn); } // task 083 (B): one copy, its wearer the plan's
-    const bank = world.bank.filter((b) => !lay.has(b.code) || b.quantity >= lay.get(b.code)!);
+    // task 089 (B): for the kit's asks a spawn's stock (World.stocks: the potions held for a dated spawn) and a potion off the stage's
+    // `potions` are out of the kit plan's pool — banking them never changes what the kit asks; the raid's own plan's candidate
+    // (raidParty) keeps the pool as it was, so the party, its sets and its take do not move
+    const listed = partyPotions(world), stocked = asks ? world.stocks ?? {} : {};
+    const bank = world.bank.filter((b) => (!lay.has(b.code) || b.quantity >= lay.get(b.code)!) && !(asks && item(b.code)?.type === "utility" && !listed.has(b.code)))
+      .map((b) => (stocked[b.code] && lay.has(b.code) ? { ...b, quantity: Math.max(lay.get(b.code)!, b.quantity - stocked[b.code].want) } : b));
     for (const [c, q] of lay) if (q > 0 && !bank.some((b) => b.code === c)) bank.push({ code: c, quantity: q });
     const kw: World = { ...world, bank, current: {} }; // task 082: the kit is for the next window — no running step's reservation in it
     kitWorlds.add(kw);
     const names = rp.chs.map((c) => c.name), held = partyPlan(kw, names, rp.m);
     out = { m: rp.m, chs: rp.chs, plan: held?.admitted ? held : partyPlan(kw, names, rp.m, {}, "runes") };
   }
-  byCode.set(code, out ?? null);
+  byCode.set(key, out ?? null);
   return out;
 }
-/** Task 073 (A): the potions of a listed raid's kit plan (raidKit, admitted) — each with a window's worth (RAID_STOCK fights × its
+/** Task 073 (A): the potions of a listed raid's kit plan (raidKit, admitted) — each with a window's worth (raidStock's fights × its
  *  units a fight, wearer by wearer: raidKept's count), what the fleet holds and its brewer (the highest alchemy that is on and meets
  *  its recipe, a tie by name; none: the fleet does not brew it). */
 export interface KitPotion { code: string; want: number; held: { bank: number; bags: number; worn: number }; brewer?: string }
@@ -853,8 +872,9 @@ export function kitPotions(world: World, raid: string): KitPotion[] {
   if (!byCode) kitPotMemo.set(world, (byCode = new Map()));
   const had = byCode.get(raid);
   if (had) return had;
-  const plan = raidKit(world, raid)?.plan, want = new Map<string, number>();
-  if (plan?.admitted) for (const x of plan.members) for (const [c, u] of Object.entries(x.use)) if (u > 0) want.set(c, (want.get(c) ?? 0) + Math.ceil(RAID_STOCK * u - 1e-9));
+  const plan = raidKit(world, raid, true)?.plan, want = new Map<string, number>(); // task 089 (B): the asks' kit plan
+  const n = raidStock(world, raid).n; // task 089 (B)
+  if (plan?.admitted) for (const x of plan.members) for (const [c, u] of Object.entries(x.use)) if (u > 0) want.set(c, (want.get(c) ?? 0) + Math.ceil(n * u - 1e-9));
   const out = [...want].sort(([a], [b]) => (a < b ? -1 : 1)).map(([code, w]): KitPotion => {
     const brewer = brewerOf(world, code);
     return { code, want: w, held: heldOf(world, code), ...(brewer ? { brewer } : {}) };
@@ -866,7 +886,7 @@ export function kitPotions(world: World, raid: string): KitPotion[] {
  *  (the highest level of its craft that is on and meets its recipe, a tie by name; none: nobody of ours makes it). */
 export interface KitPiece { code: string; want: number; held: { bank: number; bags: number; worn: number }; maker?: string }
 export function kitPieces(world: World, raid: string): KitPiece[] {
-  const plan = raidKit(world, raid)?.plan, want = new Map<string, number>(), rp = raidPieces(world);
+  const plan = raidKit(world, raid, true)?.plan, want = new Map<string, number>(), rp = raidPieces(world); // task 089 (B): the asks' kit plan
   if (plan?.admitted) for (const x of plan.members) for (const c of Object.values(x.slots)) if (c && rp.includes(c)) want.set(c, (want.get(c) ?? 0) + 1);
   return [...want].sort(([a], [b]) => (a < b ? -1 : 1)).map(([code, w]): KitPiece => {
     const r = item(code)?.craft, lv = (c: Character): number => (r ? Number((c as unknown as Record<string, unknown>)[`${r.skill}_level`] ?? 0) : 0);
@@ -943,7 +963,7 @@ export function partyWants(world: World): Wanted | undefined {
   let out: Wanted | undefined;
   if (runes.length && !listed.length) out = { ...pc!, runes, free: pc!.free ?? 0, waits: pc!.waits ?? "" };
   else if (runes.length) {
-    const due = (world.nextExpansion ?? Infinity) <= (world.config.expansionCap ?? 60_000) ? world.nextExpansion! : 0;
+    const due = expansionDue(world).gold; // task 089 (C): only while the expansion would be bought but for the gold
     const free = available("gold", world, runes[0].name) - due;
     const said = (rs: Rune[]): string => { const n = new Map<string, number>(); for (const r of rs) n.set(r.code, (n.get(r.code) ?? 0) + 1); return [...n].map(([c, k]) => `${k} ${itemName(c)}`).join(", ") + `: ${g(rs.reduce((t, r) => t + r.price, 0))} gold`; };
     const lines = [...new Set(listed.map((r) => r.code))].map((c) => `the stage lists ${codes[c]} ${itemName(c)}, ${codes[c] - listed.filter((r) => r.code === c).length} held: ${said(listed.filter((r) => r.code === c))}`);
@@ -957,14 +977,15 @@ export function partyWants(world: World): Wanted | undefined {
  *  (market.ts purseOf, consumables.ts runePays, the merchants' order) do not spend it. */
 export const partyGold = (world: World): number => (partyWants(world)?.runes ?? []).reduce((t, r) => t + r.price, 0);
 /** Task 084 (C): a reserve — gold the purse leaves alone beside the floor, by name; `code` a stage's buy's (not kept from itself). */
-export interface Reserve { name: string; gold: number; why: string; code?: string }
+export interface Reserve { name: string; gold: number; why: string; code?: string; /** Task 089 (C): the expansion's — the bids and the raid's kit inside its dated hours go before it. */ expansion?: true }
 /** Task 084 (C, Alex 12-04: the floor is 5,000; what waits for gold is reserved by name): an expansion due under its cap, the
  *  party's wanted runes (`runes` false: the salmon's stock, bought beside them — task 077, D), a stage's `buy` whose `when` is
  *  banked or worn, its copies short at its `max` each (gear.ts stageBuys). Every gold purchase keeps them: the exchange's
  *  (market.ts purseOf), the rune's (consumables.ts runePays), the merchants' order (state/eventorders.ts). */
 export function reservesOf(world: World, runes = true): Reserve[] {
-  const out: Reserve[] = [], cap = world.config.expansionCap ?? 60_000;
-  if ((world.nextExpansion ?? Infinity) <= cap) out.push({ name: "the next bank expansion", gold: world.nextExpansion!, why: `due under its cap of ${g(cap)}` });
+  const out: Reserve[] = [], due = expansionDue(world);
+  // task 089 (C): the expansion reserves its price only while it would be bought but for the gold; else a line of 0 gold says why
+  if (world.nextExpansion != null && world.bankSlots != null) out.push(due.gold ? { name: "the next bank expansion", gold: due.gold, why: due.why, expansion: true } : { name: "the next bank expansion", gold: 0, why: `the next bank expansion ${g(world.nextExpansion)}: ${due.why}`, expansion: true });
   const rs = runes ? partyWants(world)?.runes ?? [] : [];
   for (const code of new Set(rs.map((r) => r.code))) {
     const mine = rs.filter((r) => r.code === code), listed = stageOf(world)?.party?.runes?.[code];
@@ -974,6 +995,9 @@ export function reservesOf(world: World, runes = true): Reserve[] {
     const when = heldOf(world, b.when), had = heldOf(world, code), short = b.count - had.bank - had.bags - had.worn;
     if (when.bank + when.worn >= 1 && short >= 1) out.push({ name: `${itemName(code)} ×${short}`, gold: short * b.max, why: `the stage's purchase, a ${itemName(b.when)} held`, code });
   }
+  // task 089 (A.5): our bids' gold is out of the bank already, locked on the exchange — named, of 0 gold here
+  const m = world.market, bids = (m?.buys ?? []).filter((o) => m!.account && o.account === m!.account);
+  if (bids.length) out.push({ name: "bids", gold: 0, why: `bids: ${bids.map((o) => `${itemName(o.code)} ×${o.quantity} at ${g(o.price)}`).join(", ")} — ${g(bids.reduce((t, o) => t + o.quantity * o.price, 0))} locked` });
   return out;
 }
 /** Task 084 (C): the gold of the reserves, `except` a stage's buy's own. */

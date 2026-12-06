@@ -5,15 +5,15 @@
   and runs each in its own Node process:
   `node --import tsx --experimental-webstorage --localstorage-file=<scratch>/<name>.db`, so the engine's module state
   and storage are fresh for each and no check sees `.ammo/storage.db`.
-- The scratch directory is `ammo-check-*` in the OS temp dir, named to the child in `AMMO_CHECK_DB`, removed at the end.
-- Four run at a time (`check.mts PARALLEL`); the results print in listing order.
-- A real-time backstop kills a check still running (a livelock ends on a scenario's virtual limits first): 300 s each,
-  900 s for `check-planner` in the plain run, 4,500 s for a named check (`check.mts TIMEOUT_MS`, `timeoutOf`).
-- `npm run check -- <name>` runs the check or scenario named `<name>` or `check-<name>` with its whole output
-  (`AMMO_CHECK_VERBOSE` is "1"); an unknown name lists the known ones and exits 1.
+- The scratch directory is `ammo-check-*` in the OS temp dir (`AMMO_CHECK_DB`), removed at the end.
+- Four at a time (`check.mts PARALLEL`); the results print in listing order.
+- A real-time backstop kills a check still running: 300 s each, 900 s for `check-planner` in the plain run, 4,500 s for a
+  named check (`check.mts TIMEOUT_MS`, `timeoutOf`).
+- `npm run check -- <name>` runs `<name>` or `check-<name>` with its whole output (`AMMO_CHECK_VERBOSE` "1"); an unknown
+  name lists the known ones and exits 1.
 - A check's verdict is its last line, printed beside its name: `ok` (exit 0), `known` (exit 3: a scenario marked `known`
   failed as it should), `FAIL` (any other exit; in the plain run its output follows, indented).
-- The run ends with `N checks: a ok, b known defects reproduced, c failed — s` and exits 1 when anything failed.
+- The run ends with `N checks: a ok, b known defects reproduced, c failed — s`; anything failed: exit 1.
 - The harness, the fake game and every scenario: `docs/arch/scenarios.md`.
 
 ## `check-planner`
@@ -178,6 +178,8 @@
   on worth: Jasper ×3 at 5,000 (0.15 h a 1,000 gold) and Cyclops Eye (0.29) wanted naming it, Lizard Skin bought; a piece
   with no chain of ours bought; the jasper as the raid's kit bought 20 h before the window, wanted 60 h before; the last
   leaf the Snakeskin Armor's bill lacks bought naming it (`lastOf`), not with the capes short too; `worthFloor` 0, all bought.
+  E (12-06 10:27): an expansion reserved only while due; a 0-gold entry not held, a toll waits.
+- `check-bids` — the buy orders (`world-2026-12-06-1027.json`; its cases: `docs/arch/planner/bids.md`).
 - `check-merchant` — bought where gold is faster (`world-2026-11-29-0934.json`): the Gemstone Merchant up, its order
   buys the obsidian short within the budgets and nobody hunts the Imp; not up and buying faster, nobody hunts and the
   needs say "buy: Gemstone Merchant, not up", the demon's hour still counting its obsidian; buying slower or the day's
@@ -186,9 +188,8 @@
 - `check-offering` — `queue.ts canObtainOffering` with `offeringBank`: a craft offering never takes its product from the
   bank but a potion; a gather above the skill only from the bank; `queue.ts offeringPick` falls back to the next lower
   bracket and has none below the lowest.
-- `check-onepage` — the page's data: every step's why on the whys' Worlds (`whys.mts whysOf`: `world-2026-11-25.json`
-  played forward, the decisions on `world-2026-11-24.json`, `check-seconds`' made-up World, the 11-21 fixture with no
-  open achievement) equals `whys-050.json` to the letter, its rule the one its head names; an XP pick, a worker's need
+- `check-onepage` — the page's data: every step's why on the whys' Worlds (`whys.mts whysOf`: the 11-25 fixture played
+  forward, the 11-24's decisions, `check-seconds`' World, the 11-21's) equals `whys-050.json` to the letter, its rule the one its head names; an XP pick, a worker's need
   and a craft-ahead step carry rule, goal and limits; the road's lines carry levels and gear made, two cold runs (a
   child with `AMMO_ONEPAGE_ROAD`) the same lines; the needs line on made-up Worlds; the 24-hour signal adds up and
   survives a restart.

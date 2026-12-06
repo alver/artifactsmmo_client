@@ -38,7 +38,7 @@ import { BankFullError, NoRouteError, bankQty, deposit, depositAll, fareInto, is
 import { teleportsInto } from "../plan/planner/reach";
 import { bankOff, blockFight, brakeWhy, braking, healOnce, craftableTimes, desiredForJob, fightBlocked, fightRound, fightSetFor, foodInHand, freeQty, freeSpace, gateP, gearSwapStep, goToMaster, invCount, invQty, minWinNow, provisionPotions, recoverFirst, runStep, stackCaps, otherCargo } from "./exec";
 import { categoryLevel, loadOfferings, offeringMayTake, offeringSlots, todayOfferings } from "./offerings";
-import { dropOrder, soldFrom } from "./market";
+import { bidGone, bidOf, bidPlaced, bidsFor, dropOrder, setBook, soldFrom } from "./market";
 import type { FightTally, StepCtx } from "./exec";
 import type { QueueItem } from "../plan/queue";
 import type { AcquisitionStep, GearJob } from "../plan/types";
@@ -388,6 +388,77 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
       }
       return false;
     }
+    case "ge-bid": {
+      // Task 089 (A.6, A.7): a buy order — ours taken back first (`cancel`), then placed (`quantity` at `price`; 0: the cancel alone).
+      // Done once placed, taken back alone, or ended; the step's deposit-all banks the gold that came back. Refused or failing: a
+      // `market` record `not placed` with the game's code, no strike, the code not bid for again for BID_HOLD_H (state/market.ts).
+      if (it.placed || it.ended || (it.quantity < 1 && (it.cancelled || !it.cancel))) return true;
+      const end = (why: string, status?: number): true => {
+        patchItem(name, it.id, { ended: why });
+        log(name, `market: a bid for ${itemName(it.code)} not placed — ${why}`, "info");
+        journal("market", { what: "not placed", who: name, code: it.code, units: it.quantity, price: it.price, ...(status != null ? { status } : {}), why });
+        return true;
+      };
+      const total = it.price * it.quantity;
+      if (it.quantity > 0 && ch.gold < total) { // exactly price × quantity from the bank (the step's first deposit-all emptied the pocket)
+        const bank = nearestBank(ch);
+        if (!bank) return skipItem(name, it, "no bank on the map");
+        if (!isAt(ch, bank)) { ctx.note("→ bank (gold for a bid)"); await moveTo(name, bank); return false; }
+        if ((bankDetails.value?.gold ?? 0) < total - ch.gold) return end(`the bank holds ${bankDetails.value?.gold ?? 0} gold of the ${total - ch.gold} it needs`);
+        ctx.note("withdraw gold for a bid");
+        await step(name, () => actions.withdrawGold(name, total - ch.gold));
+        return false;
+      }
+      const ge = nearest("grand_exchange", "grand_exchange", ch);
+      if (!ge) return skipItem(name, it, "no Grand Exchange on the map");
+      if (!isAt(ch, ge)) { ctx.note("→ Grand Exchange"); await moveTo(name, ge); return false; }
+      if (it.cancel && !it.cancelled) {
+        const kept = bidOf(it.cancel);
+        ctx.note(`take back the bid for ${itemName(it.code)}`);
+        try {
+          await step(name, async () => {
+            const r = (await actions.geCancel(name, it.cancel!)) as { order?: { quantity?: number; price?: number; total_price?: number } };
+            patchItem(name, it.id, { cancelled: true }); // before the cooldown: a restart inside it must not cancel again
+            bidGone(it.cancel!);
+            const units = r.order?.quantity ?? kept?.quantity ?? 0, price = r.order?.price ?? kept?.price ?? 0, gold = r.order?.total_price ?? units * price;
+            const same = kept?.at != null && new Date(kept.at).toISOString().slice(0, 10) === new Date().toISOString().slice(0, 10);
+            journal("market", { what: "cancelled", who: name, code: it.code, order: it.cancel, units, price, gold, ...(same ? { same: true } : {}), why: it.quantity ? `raised to ${it.price}` : it.why ?? "the need has closed" });
+            log(name, `market: took back the bid for ${units}× ${itemName(it.code)} at ${price.toLocaleString("en-US")} gold`, "ok");
+          });
+        } catch (e) {
+          if (!(e instanceof ApiError)) throw e;
+          if (e.code === 404) { patchItem(name, it.id, { cancelled: true }); bidGone(it.cancel); return false; } // gone already: filled
+          return end(`the exchange answered ${e.code} to the cancel (${e.message})`, e.code);
+        }
+        return false;
+      }
+      // the code's buy orders read again: another's bid above ours now (under the max) — not placed, the decision prices anew
+      try {
+        const book = await api<Array<{ id: string; code: string; price: number; quantity: number; account?: string | null; created_at?: string }>>(`/grandexchange/orders?code=${it.code}&type=buy&size=100`);
+        setBook(it.code, book);
+        const best = Math.max(0, ...book.filter((o) => o.code === it.code && !bidOf(o.id)).map((o) => o.price));
+        if (best > it.price && it.price < it.max) { patchItem(name, it.id, { ended: `another's bid at ${best} now` }); log(name, `market: a bid for ${itemName(it.code)} not placed — another's bid at ${best} now, ${it.price} planned`, "info"); return true; }
+      } catch (e) {
+        if (!(e instanceof ApiError)) throw e;
+        return end(`the book's read answered ${e.code} (${e.message})`, e.code);
+      }
+      ctx.note(`bid ${it.quantity} ${itemName(it.code)} at ${it.price}`);
+      try {
+        await step(name, async () => {
+          const r = (await actions.geBid(name, it.code, it.quantity, it.price)) as { order?: { id?: string; quantity?: number; price?: number; total_price?: number; created_at?: string } };
+          const id = r.order?.id ?? "?";
+          patchItem(name, it.id, { placed: id }); // before the cooldown: a restart inside it must not place again
+          bidPlaced({ id, code: it.code, price: it.price, quantity: it.quantity, at: Date.parse(r.order?.created_at ?? "") || Date.now() });
+          journal("market", { what: "bid", who: name, code: it.code, units: it.quantity, price: it.price, gold: r.order?.total_price ?? total, order: id, for: it.id.slice(0, it.id.lastIndexOf(":")), ...(it.why ? { why: it.why } : {}) });
+          devlog(`market: ${name} placed a bid — ${it.quantity} ${it.code} at ${it.price} (order ${id}), ${total} gold locked`);
+          log(name, `market: a bid — ${it.quantity}× ${itemName(it.code)} at ${it.price.toLocaleString("en-US")} gold`, "ok");
+        });
+      } catch (e) {
+        if (!(e instanceof ApiError)) throw e;
+        return end(`the exchange answered ${e.code} (${e.message})`, e.code);
+      }
+      return false;
+    }
     case "sell": {
       const left = it.quantity - it.done;
       if (left <= 0) return true;
@@ -682,6 +753,14 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
         const what = row.items.map((x) => `${x.quantity}× ${x.code}${itemOf(x.code)?.subtype === "bag" ? ` (${(itemOf(x.code)?.effects ?? []).map((e) => `${e.code} ${e.value} each`).join(", ")})` : ""}`);
         devlog(`claim ${name}: ${row.description} — ${[...what, ...(row.gold ? [`${row.gold} gold`] : [])].join(", ") || "nothing"}`);
         journal("ach", { claim: row.description, who: name, items: Object.fromEntries(row.items.map((x) => [x.code, x.quantity])), gold: row.gold || undefined });
+        // task 089 (A.6, A.8): a bid's fill — the units the order filled, at its price: a `filled` record and its `spend` (the gold was
+        // locked, so counted in the day it was placed: `bid` keeps it out of the day's purse again)
+        if (row.source === "grand_exchange") for (const x of row.items) {
+          const o = bidOf(row.source_id) ?? bidsFor(x.code)[0], gold = o ? o.price * x.quantity : undefined;
+          journal("market", { what: "filled", who: name, code: x.code, units: x.quantity, ...(o ? { price: o.price, gold, order: o.id } : {}), pending: row.id });
+          if (o) journal("spend", { who: name, what: "market", code: "gold", q: gold, item: x.code, units: x.quantity, price: o.price, order: o.id, bid: true });
+          devlog(`market: ${name} claimed a fill — ${x.quantity} ${x.code}${o ? ` at ${o.price} (order ${o.id})` : ""}`);
+        }
         log(name, `claimed ${row.description}`, "ok");
         return false;
       }

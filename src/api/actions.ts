@@ -79,6 +79,10 @@ export const npcBuy = (name: string, code: string, quantity = 1) => act(name, "n
 export const npcSell = (name: string, code: string, quantity = 1) => act(name, "npc/sell", { code, quantity });
 // Task 032: buy `quantity` (at most 100) of a Grand Exchange sell order at its price (GEBuyOrderSchema { id, quantity }).
 export const geBuy = (name: string, id: string, quantity: number) => act(name, "grandexchange/buy", { id, quantity });
+// Task 089: a buy order (GEBuyOrderCreationSchema { code, quantity, price }) — price × quantity locked from the pocket, the units
+// filled arrive as pending items; and one of ours taken back (GECancelOrderSchema { id }) — a buy order's gold to the pocket.
+export const geBid = (name: string, code: string, quantity: number, price: number) => act(name, "grandexchange/create_buy_order", { code, quantity, price });
+export const geCancel = (name: string, id: string) => act(name, "grandexchange/cancel", { id });
 
 // Bank gold + expansion. Body field names verified against the openapi
 // (DepositWithdrawGoldSchema = { quantity }). The gold ops echo the new bank

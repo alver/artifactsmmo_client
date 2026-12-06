@@ -22,15 +22,15 @@ import { ApiError, getAllPages } from "../api/client";
 import { RUN, devlog } from "../lib/devlog";
 import { journal, journalDay, marketDay, onRecord, writeMarket } from "../lib/journal";
 import type { Rec } from "../lib/journal";
-import { MARKET_WINDOWS } from "../plan/planner/config";
+import { BID_HOLD_H, MARKET_WINDOWS } from "../plan/planner/config";
 import { item } from "../catalog";
 import { refText } from "../plan/planner/market";
-import type { Offer } from "../plan/planner/market";
+import type { BidLine, Offer } from "../plan/planner/market";
 import type { Reserve } from "../plan/planner/party";
 import type { Market, MarketOrder, MarketRef } from "../plan/planner/types";
 import { account, characters } from "./store";
 
-export interface Order { id: string; type: "sell" | "buy"; code: string; quantity: number; price: number; account?: string | null }
+export interface Order { id: string; type: "sell" | "buy"; code: string; quantity: number; price: number; account?: string | null; created_at?: string }
 export type Row = [ask: number | null, atAsk: number, onSale: number, sells: number, bid: number | null, atBid: number, wanted: number, buys: number];
 
 export const MARKET_MS = 10 * 60_000;
@@ -78,6 +78,7 @@ async function poll(): Promise<void> {
     writeMarket(l.rec);
     last = l.last;
     sells = orders.filter((o) => o.type === "sell").map(({ id, code, price, quantity, account: a }) => ({ id, code, price, quantity, account: a }));
+    keepBuys(orders.filter((o) => o.type === "buy"));
   } catch {
     /* a failed poll writes nothing; the next one retries */
   }
@@ -85,7 +86,8 @@ async function poll(): Promise<void> {
 }
 
 /** The market poll: one read at once (a whole line at boot), then every 10 (or 20) minutes. Server only, started once. */
-export function startMarket(): void {
+export function startMarket(onFill?: () => void): void {
+  if (onFill) fillRead = onFill; // task 089 (A.6): a bid filled — the pending items read, the claim interrupt claims them
   if (timer) return;
   timer = setTimeout(() => void poll(), 0);
 }
@@ -93,6 +95,7 @@ export function startMarket(): void {
 // ── task 032: the market as a source of a need ──────────────────────────────
 
 let sells: MarketOrder[] | undefined; // the last read's sell orders; none before the first read: no market in the World
+let book: MarketOrder[] = []; // task 089 (A): the last read's buy orders, ours among them, with what we placed or took back since
 const refs = new Map<string, { ref?: MarketRef | null; at: number }>(); // by code: the reference and when it was read
 
 /** The Grand Exchange as the runtime's World carries it (undefined before the first read). */
@@ -100,10 +103,69 @@ export function marketOf(now: number): Market | undefined {
   if (!sells) return undefined;
   const r: Record<string, MarketRef | null> = {};
   for (const [code, x] of refs) if (x.ref !== undefined) r[code] = x.ref;
-  return { orders: sells, refs: r, spent: spentToday(now), account: account.value?.username ?? Object.values(characters.value)[0]?.account };
+  const hold = holdOf(now);
+  return { orders: sells, refs: r, spent: spentToday(now), account: accountOf(), buys: book, ...(Object.keys(hold).length ? { hold } : {}) };
 }
-/** The gold the day's purchases took (the market's and, task 049, a merchant's materials): the day's budget's use. */
-export const spentToday = (now: number): number => today(now).reduce((s, b) => s + (Number(b.q) || 0), 0);
+const accountOf = (): string | undefined => account.value?.username ?? Object.values(characters.value)[0]?.account;
+
+// ── task 089 (A): our buy orders ─────────────────────────────────────────────
+// Read with the market's poll — the public book carries every order's account, so ours need no read of the account
+// (GET /my/grandexchange/orders): one fewer request on the scarce budget. A bid of ours whose open units went down or that left
+// the book, not by a cancel of ours, was filled: the pending items are read once (sync.ts, at most once a poll) and claimed by the
+// claim interrupt, which banks them (state/queue.ts claim: the `filled` record).
+const toOrder = (o: Order): MarketOrder => ({ id: o.id, code: o.code, price: o.price, quantity: o.quantity, account: o.account, ...(o.created_at ? { at: Date.parse(o.created_at) } : {}) });
+let fillRead: () => void = () => {}; // sync.ts's pending-items read and the claim (startMarket; no import cycle)
+const taken = new Set<string>(); // our bids taken back since the last read
+function keepBuys(orders: Order[]): void {
+  const me = accountOf(), before = book.filter((o) => me && o.account === me), now = orders.map(toOrder);
+  const filled = before.filter((o) => !taken.has(o.id) && (now.find((x) => x.id === o.id)?.quantity ?? 0) < o.quantity);
+  book = now;
+  taken.clear();
+  if (filled.length) {
+    devlog(`market: bid filled — ${filled.map((o) => `${o.code} ${o.quantity - (now.find((x) => x.id === o.id)?.quantity ?? 0)} of ${o.quantity} at ${o.price}`).join(", ")}; the pending items read`);
+    fillRead();
+  }
+}
+/** One of ours by its id (the last read's, or placed since). */
+export const bidOf = (id: string): MarketOrder | undefined => book.find((o) => o.id === id && o.account === accountOf());
+/** Ours of a code (a fill's pending item names its order by `source_id`; else the code's). */
+export const bidsFor = (code: string): MarketOrder[] => book.filter((o) => o.code === code && o.account === accountOf());
+/** A bid placed: in the book at once, ours (no decision bids again before the next read). */
+export const bidPlaced = (o: Omit<MarketOrder, "account">): void => void (book = [...book.filter((x) => x.id !== o.id), { ...o, account: accountOf() }]);
+/** One of ours taken back: out of the book at once (not a fill at the next read). */
+export const bidGone = (id: string): void => { taken.add(id); book = book.filter((o) => o.id !== id); };
+/** A code's buy orders as the bid step read them again at the exchange. */
+export const setBook = (code: string, orders: Pick<Order, "id" | "code" | "price" | "quantity" | "account" | "created_at">[]): void =>
+  void (book = [...book.filter((o) => o.code !== code || bidPlacedSince(o)), ...orders.filter((o) => o.code === code).map((o) => toOrder({ ...o, type: "buy" }))].filter((o, i, a) => a.findIndex((x) => x.id === o.id) === i));
+const bidPlacedSince = (o: MarketOrder): boolean => o.account === accountOf() && o.at != null && Date.now() - o.at < MARKET_MS;
+/** A.7: the codes the exchange refused a bid for within BID_HOLD_H — the journal's `market` `not placed` records with a game's
+ *  code (a restart keeps them), until when. */
+function holdOf(now: number): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const r of bidRecs(now)) {
+    if (r.what !== "not placed") continue;
+    const until = Date.parse(String(r.t)) + BID_HOLD_H * 3.6e6;
+    if (until > now) out[String(r.code)] = Math.max(out[String(r.code)] ?? 0, until);
+  }
+  return out;
+}
+// the bids' `market` records of yesterday and today: read from the journal once a day, then as they are written
+let bidDay = "";
+const bidKept: Rec[] = [];
+const isBidRec = (r: Rec): boolean => r.k === "market" && ["bid", "filled", "cancelled", "not placed"].includes(String(r.what));
+function bidRecs(now: number): Rec[] {
+  const day = dayOf(now);
+  if (bidDay !== day) {
+    bidDay = day;
+    bidKept.splice(0, bidKept.length, ...[dayOf(now - 86_400_000), day].flatMap((d) => journalDay(d).filter(isBidRec)));
+  }
+  return bidKept;
+}
+onRecord((r) => { if (bidDay && isBidRec(r)) bidKept.push(r); });
+/** The gold the day's purchases took (the market's and, task 049, a merchant's materials): the day's budget's use — task 089
+ *  (A.4): and the gold our bids locked today, less what a same-day cancel gave back (a fill's `spend` record is not counted again). */
+export const spentToday = (now: number): number => today(now).reduce((s, b) => s + (Number(b.q) || 0), 0) + lockedToday(now);
+const lockedToday = (now: number): number => bidRecs(now).reduce((s, r) => s + (String(r.t).slice(0, 10) !== dayOf(now) ? 0 : r.what === "bid" ? Number(r.gold) || 0 : r.what === "cancelled" && r.same ? -(Number(r.gold) || 0) : 0), 0);
 /** An order the counter found gone or at another price: no decision takes it again before the next read. */
 export const dropOrder = (id: string): void => void (sells = sells?.filter((o) => o.id !== id));
 /** Task 032c: an order bought from holds what the counter read less what was bought — the next decision does not take the
@@ -176,7 +238,7 @@ async function readRefs(): Promise<void> {
 // so the day's budget holds both
 let spentDay = "";
 const buys: Rec[] = [];
-const isBuy = (r: Rec): boolean => r.k === "spend" && (r.what === "market" || (r.what === "gold" && item(String(r.item))?.type === "resource"));
+const isBuy = (r: Rec): boolean => r.k === "spend" && !r.bid && (r.what === "market" || (r.what === "gold" && item(String(r.item))?.type === "resource"));
 function today(now: number): Rec[] {
   const day = dayOf(now);
   if (spentDay !== day) {
@@ -200,6 +262,11 @@ export interface MarketState {
   stock?: string;
   /** Task 084 (C): the gold the purse leaves alone beside the floor, by name (party.ts reservesOf, the last decision's World). */
   reserves?: Reserve[];
+  /** Task 089 (A.8): our bids standing (the book as kept), the gold they lock, the day's fills, and the last decision's line a code. */
+  bids?: { code: string; units: number; price: number; gold: number; order: string; at?: string }[];
+  locked?: number;
+  filled?: { t: string; code: string; units: number; gold: number }[];
+  bidLines?: string[];
 }
 /** Task 032 (B.7): the day's gold spent, the purchases, the wanted list — the page's season strip and the status's `market`. */
 export const marketState = signal<MarketState>({ day: "", spent: 0, buys: [], wanted: [] });
@@ -221,11 +288,24 @@ export function noteOffers(name: string, offers: Offer[] | undefined): void {
 }
 let stock: string | undefined;
 let reserves: Reserve[] = [];
+let bidLines: string[] = [];
+/** Task 089 (A.5, C): a reserve as the line says it — one of 0 gold (an expansion not due, our bids' locked gold) by its why alone. */
+export const reserveText = (r: Reserve): string => (r.gold ? `${r.name} ${Math.round(r.gold).toLocaleString("en-US")} (${r.why})` : r.why);
+/** Task 089 (A.8): a decision's bid lines (decide.ts rank's `bids`) — the references they lack are read, a raw line when they change. */
+export function noteBids(lines: BidLine[] | undefined): void {
+  if (!lines) return;
+  wantRefs(lines.filter((l) => l.ref).map((l) => l.code));
+  const next = lines.map((l) => l.why);
+  if (JSON.stringify(next) === JSON.stringify(bidLines)) return;
+  bidLines = next;
+  for (const l of next) devlog(`market: ${l}`);
+  publish();
+}
 /** Task 084 (C): the reserves by name — on the page and in the status; a raw line each time they change. */
 export function noteReserves(list: Reserve[]): void {
   if (JSON.stringify(list) === JSON.stringify(reserves)) return;
   reserves = list;
-  devlog(`market: reserved — ${list.length ? list.map((r) => `${r.name} ${Math.round(r.gold).toLocaleString("en-US")} (${r.why})`).join("; ") : "nothing"}`);
+  devlog(`market: reserved — ${list.length ? list.map(reserveText).join("; ") : "nothing"}`);
   publish();
 }
 /** Task 076 (B): the salmon's stock's wanted line (none: bought now, or held) — on the page, a raw line each time it changes. */
@@ -248,5 +328,14 @@ function publish(): void {
     wanted: [...wanted.values()],
     ...(stock ? { stock } : {}),
     ...(reserves.length ? { reserves } : {}),
+    ...(() => {
+      const me = accountOf(), ours = book.filter((o) => me && o.account === me);
+      const filled = bidRecs(now).filter((r) => r.what === "filled" && String(r.t).slice(0, 10) === dayOf(now)).map((r) => ({ t: String(r.t), code: String(r.code), units: Number(r.units) || 0, gold: Number(r.gold) || 0 }));
+      return {
+        ...(ours.length ? { bids: ours.map((o) => ({ code: o.code, units: o.quantity, price: o.price, gold: o.quantity * o.price, order: o.id, ...(o.at ? { at: new Date(o.at).toISOString() } : {}) })), locked: ours.reduce((t, o) => t + o.quantity * o.price, 0) } : {}),
+        ...(filled.length ? { filled } : {}),
+        ...(bidLines.length ? { bidLines } : {}),
+      };
+    })(),
   };
 }

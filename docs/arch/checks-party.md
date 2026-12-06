@@ -48,7 +48,9 @@ The checks of a boss fought by two or three of ours and of the raid (`docs/arch/
   eggs banked the brew with the bank's glowstem, no fighter's; closed at the whole and unlisted, open one short of it;
   Third at alchemy 30 — no need, the raid waits and its wait names it; `party.runes` 2 with one held — wanted, its gold
   kept, bought by the kit plan's wearer, the way in's fare first; two held — none; no `runes` — 070's rule (85% floor); a bad code or count reported and ignored; the pick test — the priestess on her
-  splash is not the party's, the lich on one boost a win is.
+  splash is not the party's, the lich on one boost a win is. On `world-2026-12-06-1027.json` (task 089): the windows of
+  12-03 and 12-05 on record — a window of 14, the line says why; none — 33; 200 Minor Health and 100 Health Potions
+  banked (the emperor's stock, off the `potions`) — the kit's asks unchanged.
 - `check-raid-proc` — Thursday's trio (`raid-2026-12-03.json`: base stats, the kept plan's slots, play's stacks of the two
   fights of 12-03) and the 09:00 fixture (the first kills done, Fourth the third, the Enchanted Fairy listed and read, open
   where a case says so): the tank's restore one unit a proc in a raid's expected fight, as a boss's party fight counts; a

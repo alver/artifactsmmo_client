@@ -8,8 +8,7 @@
 
 ## The rules as read
 - Read from docs.artifactsmmo.com `concepts/stats_and_fights` and the King Slime group fights of the old log.
-- Up to three of one account on the boss's tile, bosses only; the game answers 486 otherwise — a code `runLoop` also
-  holds as "an action in progress".
+- Up to three of one account on the boss's tile, bosses only (486 otherwise, held by `runLoop` as an action in progress).
 - Every actor's action is one turn of the 100; a fallen member's turn is no turn.
 - The highest initiative acts first, a tie to the higher HP, then by chance.
 - The boss strikes one member a turn: the highest threat 90% of the time, the lowest HP 10%, ties to the lowest HP; a
@@ -17,9 +16,8 @@
 - The boss's effects count its own turns (its barrier comes back at its 5th, 10th, 15th turn).
 - XP goes by the party's average level rounded down: each member's base and level penalty at that level, its own wisdom
   on top — ×0.7 at an average 6–10 above the boss, nothing past 10 (`xp.ts fightXp` at the average).
-- XP, gold and drops come "independently"; the answer holds one `result` for the party and per member `xp`, `gold`,
-  `drops`, `final_hp` (`CharacterMultiFightResultSchema`), every member's character echoed, each in the fight's
-  cooldown.
+- XP, gold and drops come "independently"; the answer: one `result`, per member `xp`, `gold`, `drops`, `final_hp`, every
+  member's character echoed in the fight's cooldown.
 - Unread, read meanwhile until the `party` records settle them: a member that falls in a won fight wakes at (0, 0) as a
   beaten one does (`party.ts kitSec`); a drop rolls once a win (the party's needs, the forward model); the boss's
   first-turn poison or burn goes to the member it strikes first, and "lowest HP" is the HP now (`combat.ts
@@ -170,7 +168,7 @@
   wears it from the bank. A raw line "the party's runes wanted — …" each time the wanted runes or their gold change.
 - The forward model buys it before a decision, whoever decides (play's interrupt goes ahead of its wearer's step): the
   bank pays, the rune is banked.
-- Only a rune the passing plan wears is bought; no tool and no bag.
+- Only a rune the passing plan wears is bought.
 
 ## The runtime
 - The deciding member's step is written as any step; every other member is pulled (`planner.ts joinParty`): its running
@@ -204,10 +202,7 @@
   average level; a party attends no event.
 
 ## The fake
-- `scripts/harness/fake.mts` answers a fight with `participants`: a boss only (486), at most two more (422), every
-  member on the leader's tile (598) and off cooldown (499); a raid's on its tile (`docs/arch/scenarios.md`).
-- The outcome is the leader's forced fight or `simulateParty` rolled; won, each member gets its own drops and gold;
-  lost, all wake at (0, 0) with 1 HP; every member is in the fight's cooldown and echoed.
+- `scripts/harness/fake.mts` answers a fight with `participants` (its rules and outcome: `docs/arch/scenarios.md`).
 
 ## The party's potions are kept
 - The fight potions of the list the fleet will use (`stage.ts partyPotions`: `stage.json`'s `potions`, else
@@ -217,7 +212,7 @@
   loop's hunt, an offering's, a task's).
 - The party's solve puts the bank's back (`party.ts partyQty`, part of its memo key).
 - The raid's are kept from the bosses (`party.ts raidKept`): while a raid is listed and read, of each potion its plan wears
-  (`raidParty`, admitted) a window's worth — `RAID_STOCK` 33 fights × its units a fight, wearer by wearer — is out of a
+  (`raidParty`, admitted) a window's worth — `raidStock`'s fights × its units a fight, wearer by wearer — is out of a
   boss's party stock (`party.ts stockOf`: its pool, its kit pass's potions, its take's share); with none listed a potion
   is only priced.
 - The stage's raid pieces (`stage.ts raidPieces`) are out of every pool but the raid's (`stockOf`): a fight alone's, a
@@ -225,12 +220,15 @@
   (every stage's list).
 
 ## The raid's kit
-- `party.ts raidKit(world, code)`: a listed, read raid's kit plan — raidParty's members on a bank that holds the stage's
-  listed runes to their count and, of each of the party's potions the fleet brews now (`stage.ts partyPotions` ∩
-  `kitOf`: the stage's `potions`), a window's worth for every member (`RAID_STOCK` 33 fights each) where less is held,
-  one copy of each raid piece; the bank's other potions as they are; in what that holds, else with the merchants' runes.
-  A World built for it is no source of another and wants no rune (`kitWorlds`).
-- `party.ts kitPotions`: each potion that plan drinks — a window's worth (33 × its units a fight, wearer by wearer, as
+- A window's worth (`party.ts raidStock`): the most fights of the raid's last three played windows (`Raid.played`, the
+  journal's `window` records) × 1.5, at least 12, at most `RAID_STOCK` 33; none on record: 33. Nothing held is thrown away.
+- `party.ts raidKit(world, code, asks)`: a listed, read raid's kit plan — raidParty's members on a bank that holds the
+  stage's listed runes to their count, of each potion of the party the fleet brews now (`partyPotions` ∩ `kitOf`) a window's
+  worth for every member where less is held (33 fights in the raid's own plan's candidate, `raidStock`'s in the asks'), a
+  copy of each raid piece and the bank's other potions — in the asks' (`kitPotions`, `kitPieces`) none off the `potions` and
+  no spawn's stock (`World.stocks`): banking them never changes what the kit asks; in what that holds, else with the
+  merchants' runes. A World built for it is no source of another and wants no rune (`kitWorlds`).
+- `party.ts kitPotions`: each potion that plan drinks — a window's worth (its units a fight, wearer by wearer, as
   `raidKept`), what the fleet holds (the bank's, the bags' and the worn stacks) and its brewer (the highest alchemy that is
   on and meets its recipe; none: the fleet does not brew it).
 - `party.ts kitPieces`: each raid piece it wears, the fleet's copies, its maker; short, a need as a potion's.
@@ -299,8 +297,9 @@
   potions a fight with their seconds, each member's XP a fight. Rule `party`, ahead of everything a fighter does.
 - It waits (`waits`, the fighter's why "the raid (Pixie: …) waits: …") for a rune its plan wears that the fleet does not
   hold — at any time, so `partyWants` asks the raid first and the rune is bought ahead as the party's runes are — and, in
-  the window, for an entry's gold where no potion pays it: the members' fares against the window's purse
-  (`config.raidGold`, 0 by default, less `Raid.spent`) and the bank's gold after the floor and a due expansion. With the
+  the window, for an entry's gold where no potion pays it (an entry of 0 gold waits for no gold): the members' fares against
+  the window's purse (`config.raidGold`, 0 by default, less `Raid.spent`) and the bank's gold after the floor and a due
+  expansion. With the
   purse at 0: "the raid (Pixie: …) waits: 3 Enchanted Potion an entry, 0 held".
 - The pull (`state/planner.ts raidPull`, the five-minute tick): a listed raid open or due and no member on its step — the
   first of its fighters has its running step dropped (an `end` record `dropped`, "the raid's pull") and decides again; the

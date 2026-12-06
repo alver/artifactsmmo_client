@@ -36,8 +36,8 @@
 ## A fighter's order
 The why starts "fighter"; the rule's id is `ORDER`'s and the step's `Step.reason.rule`.
 1. `first` — "fighter, first: …": an achievement on `config.first` in reach, by today's scoring.
-2. `market` — "fighter, the market: …": the market's best purchase (`docs/arch/planner/money.md`), only while no
-   worker is on.
+2. `market` — "fighter, the market: …": the market's best purchase (`docs/arch/planner/money.md`), then a bid for a code
+   the stage's `bids` lists (`docs/arch/planner/bids.md`), only while no worker is on.
 3. `party` — "fighter, the party's first kill: …": a boss a listed achievement asks, as soon as the party passes
    (`party.ts partyChoice`, `docs/arch/planner/party.md`); not ahead of `first` or `market`. A party that waits (its
    keys, its runes' gold) is no step: the step taken says "; the party (<boss>: <members>) waits: …".
@@ -112,7 +112,8 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
 - The stage's third (`stage.json` `party.third`) takes the party's step only when a fighter member's decision pulls it
   (`docs/arch/planner/party.md`): its own decision has no party rule, and after the party's step it decides by this
   order again.
-1. `market` — "worker, the market: …": the market's best purchase (`docs/arch/planner/money.md`).
+1. `market` — "worker, the market: …": the market's best purchase (`docs/arch/planner/money.md`), then a bid for a code
+   the stage's `bids` lists — the nearest worker that is on and in no party (`docs/arch/planner/bids.md`).
 2. `cook` — "worker, the stock first: supply: …" (`KITCHEN` on): `consumables.ts stockCook`'s food behind a fighter —
    a fighter's running fight step rests or takes too little food, and the bank's raw makes a food it eats that this
    worker may cook; the most healing first, a chunk of crafts (`docs/arch/planner/food.md`).

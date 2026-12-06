@@ -77,7 +77,7 @@ export async function boot(): Promise<void> {
     resumeQueue(); // re-launch queues saved from a previous session
     resumePlanner({ loadAchievements, loadPendingRewards }); // the planner's characters: re-attach, take over, or decide after its first read
     watchEvents(); // events already up get their orders; then poll for new ones
-    startMarket(); // task 017: the second standing poll, the Grand Exchange's orders into logs/market/ (market.ts)
+    startMarket(() => void rewardsRead()); // task 017: the second standing poll, the Grand Exchange's orders into logs/market/ (market.ts); task 089: a bid filled, the pending items read
     startRaids(raidCodes, rewardsRead); // task 071 (A): the raids the stages list (raids.ts)
   }
 }
@@ -221,7 +221,7 @@ export async function login(): Promise<void> {
     resumeQueue();
     resumePlanner({ loadAchievements, loadPendingRewards });
     watchEvents();
-    startMarket();
+    startMarket(() => void rewardsRead());
     startRaids(raidCodes, rewardsRead);
   }
 }

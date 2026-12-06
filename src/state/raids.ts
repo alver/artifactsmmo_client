@@ -14,7 +14,8 @@
 import { signal } from "@preact/signals";
 import { publicGet } from "../api/client";
 import { devlog } from "../lib/devlog";
-import { journal } from "../lib/journal";
+import { journal, journalDay, journalDays, onRecord } from "../lib/journal";
+import type { Rec } from "../lib/journal";
 import { IS_SERVER } from "../lib/remote";
 import { pendingRewards } from "./store";
 import type { Raid } from "../plan/planner/types";
@@ -81,7 +82,25 @@ export const raidSpent = (code: string, start: number | undefined): number => (s
 export function raidsOfWorld(): Record<string, Raid> | undefined {
   const rs = Object.values(raids.peek());
   if (!rs.length) return undefined;
-  return Object.fromEntries(rs.map(({ name: _n, weekdays: _w, rewards: _r, ended: _e, distributed: _d, at: _a, ...r }) => [r.code, { ...r, spent: raidSpent(r.code, r.start) }]));
+  return Object.fromEntries(rs.map(({ name: _n, weekdays: _w, rewards: _r, ended: _e, distributed: _d, at: _a, ...r }) => [r.code, { ...r, spent: raidSpent(r.code, r.start), ...(playedOf(r.code).length ? { played: playedOf(r.code) } : {}) }]));
+}
+
+/** Task 089 (B): our played windows by code — the journal's `raid` `window` records (every day read once, then as they are
+ *  written): `start` → its fights. The World's `played`: the last three, oldest first. */
+let played: Map<string, Map<string, number>> | undefined;
+const takeWindow = (r: Rec): void => {
+  if (r.k !== "raid" || r.what !== "window" || typeof r.code !== "string") return;
+  let m = played!.get(r.code);
+  if (!m) played!.set(r.code, (m = new Map()));
+  m.set(String(r.start), Number(r.fights) || 0);
+};
+function playedOf(code: string): number[] {
+  if (!played) {
+    played = new Map();
+    for (const d of journalDays()) for (const r of journalDay(d)) takeWindow(r);
+    onRecord(takeWindow);
+  }
+  return [...(played.get(code) ?? [])].sort(([a], [b]) => (a < b ? -1 : 1)).slice(-3).map(([, n]) => n);
 }
 
 // ── the read ──

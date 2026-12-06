@@ -21,6 +21,7 @@ import { GATHER_LANES, GEAR_CRAFT } from "./config";
 import { levelOf, perOf, stepSec } from "./cost";
 import { baseParents } from "./consumables";
 import { possibleMembers } from "./events";
+import { bidsOf, buyer } from "./market";
 import { isOn } from "./gates";
 import { gearPieces } from "./gear";
 import { monsterName, pickMonster } from "./pick";
@@ -430,13 +431,34 @@ export function cutStep(world: World, name: string): Step | undefined {
   };
 }
 
-/** Settled point 5: whether the next expansion may be bought — at most config.expansionCap, the bank keeping GOLD_FLOOR. */
+/** Settled point 5: whether the next expansion may be bought — at most config.expansionCap, the bank keeping GOLD_FLOOR. Task 089
+ *  (A.5, Alex 12-06: the skins first): from what the bids placed now leave (market.ts bidsOf, by the nearest free worker). */
 export function expansionOk(world: World): { ok: boolean; price: number; why?: string } {
   const price = world.nextExpansion ?? Infinity;
   const cap = world.config.expansionCap ?? 60_000;
   if (!(price <= cap)) return { ok: false, price, why: `above the cap of ${cap.toLocaleString("en-US")}` };
-  if (world.bankGold - price < GOLD_FLOOR) return { ok: false, price, why: `the bank would keep ${(world.bankGold - price).toLocaleString("en-US")} gold, under the floor of ${GOLD_FLOOR.toLocaleString("en-US")}` };
+  const by = buyer(world, world.characters.filter((c) => !world.away?.[c.name] && !world.current[c.name]?.party).map((c) => c.name)) ?? world.characters.find((c) => isOn(c.name, world));
+  const bids = by ? bidsOf(world, by.name).reduce((t, b) => t + (b.act === "place" || b.act === "raise" ? b.gold : 0), 0) : 0;
+  const left = world.bankGold - bids - price, after = bids ? ` after the bids' ${bids.toLocaleString("en-US")}` : "";
+  if (left < GOLD_FLOOR) return { ok: false, price, why: `the bank would keep ${left.toLocaleString("en-US")} gold${after}, under the floor of ${GOLD_FLOOR.toLocaleString("en-US")}` };
   return { ok: true, price };
+}
+
+const dueMemo = new WeakMap<World, { gold: number; why: string }>();
+/** Task 089 (C): the expansion's reserve stands only while the expansion would be bought but for the gold — under EXPAND_BELOW
+ *  free slots, nothing left to tidy, its price at most the cap: `gold` its price, else 0 and `why` it is not due. Memoised per
+ *  World (tidyLeft asks every character's tidy step). */
+export function expansionDue(world: World): { gold: number; why: string } {
+  let d = dueMemo.get(world);
+  if (d) return d;
+  const price = world.nextExpansion, cap = world.config.expansionCap ?? 60_000, free = freeSlots(world);
+  d = price == null || free == null ? { gold: 0, why: "no bank read" }
+    : !(price <= cap) ? { gold: 0, why: `not due — above its cap of ${cap.toLocaleString("en-US")}` }
+    : free >= EXPAND_BELOW ? { gold: 0, why: `not due — ${free} slots free` }
+    : tidyLeft(world) ? { gold: 0, why: "not due — something is left to tidy" }
+    : { gold: price, why: `due: ${free} slots free, nothing to tidy, under its cap of ${cap.toLocaleString("en-US")}` };
+  dueMemo.set(world, d);
+  return d;
 }
 
 /** Task 063 (F): the Season card's word on the next expansion — why it is not bought (over the cap, under the gold floor,
