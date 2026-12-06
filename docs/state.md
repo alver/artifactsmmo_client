@@ -56,26 +56,28 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - The code: `CLAUDE.md` (the rules and the map) and its reference `docs/arch/README.md`.
 - `docs/archive/rework-2026-11-30.md`: the old notes, not kept — a decision's text and reasons by its number.
 
-## Now (2026-12-06, 12:00 UTC)
-- `origin/rework`: **088 is done, the service still runs 087** (`40febf8`, `26z0`, up 12:36 UTC 12-05): a restart
-  is due — not inside a raid's window (12-06, 12-08, 12-10, 21:00 UTC; the pull 20:45). **089 runs in Claude
-  Code since 12:00 UTC** (one restart after it serves both). **090 is written, not run.**
-- **The cap**: `expansionCap` 250,000 (the page, 09:44 → 11:58 UTC 12-06) made the 224,000 expansion's reserve
-  due at 15 free slots: every purchase refused, the raid's step held. Alex put it at 120,000; 089 C mends both.
+## Now (2026-12-06, 14:05 UTC)
+- `origin/rework`: **088 and 089 are done, the service still runs 087** (`40febf8`, `26z0`, up 12:36 UTC 12-05):
+  one restart is due for both — not inside a raid's window (12-06, 12-08, 12-10, 21:00 UTC; the pull 20:45).
+  `stage.json` carries stage 5's `bids` since 14:05 (Lizard Skin 200, Demon Horn 700). **090 is written, not run.**
+- **089 as built**: a bid one above another's, at most the listed price, 100 units and 20,000 an order, 50,000
+  locked; the first lines on the copy — Lizard Skin ×100 at 158, Demon Horn ×36 at 554 (461 skins, 176 horns to
+  40). The raid's kit asks a window of 14 fights. An expansion is due only under 10 free slots with nothing to
+  tidy; a 0-gold entry never waits. `expansionCap` reads 120,000 (Alex, 11:58 UTC). Once weaponcrafting stands at
+  40 the bids move to gearcrafting (089's decision 3).
+- **12:27 UTC**: the cult of darkness — cult_destroyer (+2: 70 points), a Malefic Cloth; First is blocked at the
+  emperor for a day (65% at the gate).
 - **Rest** (the journal, 12-05): First rested 7.2 h and Fifth 7.9 h of the day — a rest after nearly every fight,
   the food in hand too big for the loss; the bank holds 2,953 raw fish and meat. Task 090.
 - **088's 7-day road** (087 | 088): weaponcrafting 40 never | 12-11; 83 | 87 points; gearcrafting 40 12 h later;
-  the second Mithril Platelegs 12-08 | 12-12; the workers 6–12 h a day at spawns in the first days. The camp
-  of 12-06: 232 kills, 17 skins.
-- **The fleet at 09:10**: First and Fifth 50; 68 points (about 16th; the board's 08:02 read: 64, 21st);
-  Second 37 (weaponcrafting 36, woodcutting 47), Third 33 (gearcrafting 38 — the gate in hand, 63 runs; fishing 41,
-  cooking 47, alchemy 50), Fourth 36 (jewelrycrafting 40 since 06:25, mining 47). Gold 122k; 14 slots free of 170,
-  the next 224,000. The outlook: 95 by 12-27.
+  the second Mithril Platelegs 12-08 | 12-12; the workers 6–12 h a day at spawns in the first days.
+- **The fleet, 14:00**: First and Fifth 50; Second 37 (weaponcrafting 36), Third 33 (gearcrafting 38, 63 runs to
+  the gate), Fourth 36 (jewelrycrafting 40). Gold 127k; 11 slots free of 170, the next 224,000. The outlook at
+  05:31: 95 by 12-27.
 - **weaponcrafting, read 12-06**: 32 → 36 on 12-02 → 12-04 on the Elderwood Staff and the Gold Sword (four Bandit
-  Camps, two Portals; 15–51k XP a day), then no camp for 49 h and no Portal since 12-03: the Greater Dreadful Staff,
-  a Jasper Crystal a run as the coins come (10k a day). No Lizard Skin or Demon Horn on sale: the others' buy orders
-  (157, 553) take them. To 40: 388 skins, 3,880 kills. The board: the same recipes, a stock in one sitting —
-  36 → 40 in a day (Shady3 277k, br1 241k).
+  Camps, two Portals), then no camp for 49 h and no Portal since 12-03: the Greater Dreadful Staff, a Jasper
+  Crystal a run as the coins come (10k XP a day). The board: the same recipes, a stock in one sitting — 36 → 40
+  in a day (Shady3 277k, br1 241k).
 - **The raid, 12-05**: 9 fights, 9 won, 107,431 damage, the pool empty in 28 min; 21 coins, 3 bags; Greater Health
   80 drunk. The queen: 11 of 75 (about 12-19 at 9 a window). 25 Enchanted Coins banked: the Beastmaster's
   Enchanted Fabric (1; the Cultist Cloak and Boots take 2 each) and Enchanted Rune (150).
@@ -89,9 +91,8 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - The kit's order (078 D): the platelegs → the emperor's cloth, the raid's fabric → the cloak → the lab → the rings.
 
 ## Next
-- **088's restart** → the next Bandit Camp's or Portal's line names workers beside First and Fifth. **089** (buy
-  orders; the raid's kit by its windows; the reserves) → restart → the chat adds `bids` to stage 5 from the
-  report's line (`{"lizard_skin": {"max": 200}, "demon_horn": {"max": 700}}`) → the first bid.
+- **The restart** → to read: a `bid:lizard_skin` step and its `market` `bid` record, the first `filled`; the next
+  Bandit Camp's or Portal's line naming workers beside First and Fifth.
 - **090** (a fight on the HP in hand; the kitchen cooks the bank's raw to the burn — B waits for Alex's yes).
 - **The windows 12-06, 12-08, 12-10.** To read: the fights a window, the coins. **After 12-10 the raid is read with
   Alex**: every fight, the coins (the fabric, the rune at 150).

@@ -158,15 +158,14 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - The kitchen is on: the cook cooks the raw the bank holds and the fishing lane brings; no gather or kill step for
   food alone [`KITCHEN`] · Alex, the chat · 11-25, 11-27, 11-30 · d74, d77, d81, d82, task 061
 - The kitchen cooks ahead only the filling foods (beef, shrimp, cheese, wolf meat, trout), not chicken or gudgeon; a
-  road names those two only when no other food can be had [`noCookAhead`] · Alex · 11-29 · 11-29 list, tasks 049, 052
-- The cook runs ahead while the bank's cooked food is under the fighters' burn of 3 h, the most healing raw first ·
-  the chat · 11-29 · tasks 048, 050
+  road names those two only when no other food can be had [`noCookAhead`] · Alex · 11-29 · tasks 049, 052
+- The cook runs ahead while the bank's cooked food is under a day of the fighters' burn, the rest counted (3 h
+  before task 090), the most healing raw first · the chat, Alex · 11-29, 12-06 · tasks 048, 050
 - A worker takes cooked food only from the stock over the fighters' burn; under it a worker's kill goes with none ·
   Alex · 11-29 · task 048
 - No food is held back for an achievement or an event: the fighters eat what the bank holds when eating beats
   resting · the chat · 11-25 · d74
-- Weak food is worth nothing to keep (cooked gudgeon 75 HP, chicken 80, fried eggs 120: a bagful is a third of a
-  bagful of trout). The cooked leftovers are eaten; the raw chicken and gudgeon no merchant buys are Alex's to mark
+- Weak food is worth nothing to keep (cooked gudgeon 75 HP, chicken 80, fried eggs 120). The cooked leftovers are eaten; the raw chicken and gudgeon no merchant buys are Alex's to mark
   · Alex · 12-01 · the catalog (`npc_items.json`)
 
 ## Gold, the market and the bank
