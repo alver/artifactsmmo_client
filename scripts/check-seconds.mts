@@ -65,8 +65,10 @@ const workerAdmitted = (w: World, m: string): boolean => WORKERS.some((n) => adm
   // (a) and (b): the drops of the road's monsters no worker is admitted to in the bank, but the wolf's — the wolf and the
   // skeleton within 25% of Second's pick (the vampire; task 038: the Pig), the slimes Fourth's
   // task 038: and 20 Cooked Trout — a fighter's kill is priced with the food it is sent with: with none Second's plain pick is
-  // the Wolf itself (a road kill), with 60 and more the Pig beyond 25% of the Wolf; with 20 the Pig, the Wolf within 25%
-  const wa = worldOf([LEVEL], UNARMED, { cowhide: 1000, pig_skin: 1000, green_cloth: 1000, snake_hide: 1000, flying_wing: 1000, skeleton_bone: 1000, skeleton_skull: 1000, cooked_trout: 20 });
+  // the Wolf itself (a road kill), with 60 and more the Pig beyond 25% of the Wolf; with 20 the Pig, the Wolf within 25%; task 090
+  // (a fight on the HP in hand eats its loss's share of a unit): the Wolf the plain pick up to 120, with 200 the Pig (0.740 XP/s), the
+  // Wolf within 25%
+  const wa = worldOf([LEVEL], UNARMED, { cowhide: 1000, pig_skin: 1000, green_cloth: 1000, snake_hide: 1000, flying_wing: 1000, skeleton_bone: 1000, skeleton_skull: 1000, cooked_trout: 200 });
   const second = ch(wa, "Second"), plain = pickMonster(second, wa, new Set());
   const ra = rank("Second", wa), sa = ra.step;
   const roadKills = new Set(ra.supply.filter((c) => c.road && c.step.work.kind === "kill").map((c) => monsterOf(c.step)!));
@@ -116,17 +118,18 @@ const workerAdmitted = (w: World, m: string): boolean => WORKERS.some((n) => adm
   const cook = third.supply.find((c) => c.target.key.startsWith("mat:") && item(c.target.key.slice(4))?.subtype === "food" && !!c.need && !!c.road);
   const makes = cook ? feedable(cook.target.key.slice(4), noCooked, "Third") * (item(cook.target.key.slice(4))?.craft?.quantity ?? 1) : 0;
   cases.push(["…raw food in the bank, none cooked → the cook's first-tier candidate cooks what the raw makes (a chunk of it)", !!cook && cook.step.units >= Math.min(makes, 1000), `Third's candidate: ${cook ? `${said(cook.step)}, ${cook.step.units} of the ${makes} the raw makes` : "none"}; its step ${third.step.key}`]);
-  // (d) 100 raw trout, no other raw food, none cooked — every food parent opens no field step (no gather or kill for food
-  // alone: none for anyone); without its mark a food parent's bill short of raw would fish for it
+  // (d) 1,000 raw trout (task 090: a hundred make no need now, eaten as the loss's share of a unit), no other raw food, none cooked —
+  // every food parent opens no field step (no gather or kill for food alone: none for anyone); without its mark a food parent's
+  // bill short of raw would fish for it
   const ingr = new Set([...catalog().items.values()].flatMap((it) => (it.craft?.skill === "cooking" ? [it.code, ...it.craft.items.map((g) => g.code)] : [])));
-  const low: World = { ...base0, bank: [...base0.bank.filter((b) => !ingr.has(b.code)), { code: "trout", quantity: 100 }] };
+  const low: World = { ...base0, bank: [...base0.bank.filter((b) => !ingr.has(b.code)), { code: "trout", quantity: 1000 }] };
   const isFoodParent = (p: Parent): boolean => item(p.key.split(":")[1])?.type === "consumable";
   const fieldFood = (w: World): string[] => ALL.flatMap((n) => rank(n, w).supply.filter((c) => c.target.key.startsWith("src:") && /^cons:/.test(c.step.parent ?? "") && item((c.step.parent ?? "").split(":")[1])?.type === "consumable").map((c) => `${n} ${c.target.key} for ${c.step.parent}`));
   const off = consParents(low, "Third").filter(isFoodParent);
-  const ask = (p: Parent, noField?: boolean): Parent => ({ ...p, demand: [[p.demand[0][0], 1000]], noField });
+  const ask = (p: Parent, noField?: boolean): Parent => ({ ...p, demand: [[p.demand[0][0], 3000]], noField }); // over what the raw makes
   const src = (p: Parent): string[] => supplyNeeds(low, "Third", [p], () => 0).filter((x) => x.kind === "src").map((x) => x.key);
   const ff = fieldFood(low);
-  cases.push(["…no gather or kill step for food (the mark closes the field)", off.length > 0 && off.every((p) => p.noField) && !src(ask(off[0], true)).length && !ff.length && src(ask(off[0])).length > 0, `${off.map((p) => `${p.key} noField ${!!p.noField}`).join(", ") || "no food parent"}, field steps for food: ${ff.join("; ") || "none"}; 1,000 asked without the mark: ${off[0] ? src(ask(off[0])).join(", ") : "—"}`]);
+  cases.push(["…no gather or kill step for food (the mark closes the field)", off.length > 0 && off.every((p) => p.noField) && !src(ask(off[0], true)).length && !ff.length && src(ask(off[0])).length > 0, `${off.map((p) => `${p.key} noField ${!!p.noField}`).join(", ") || "no food parent"}, field steps for food: ${ff.join("; ") || "none"}; 3,000 asked without the mark: ${off[0] ? src(ask(off[0])).join(", ") : "—"}`]);
   // (e) resting is faster: First at 3,000 max HP, the bank's only food Cooked Gudgeon (75 HP, 2.5% of it: one `use` of 4.5 s
   // saves 3 s of rest) — the fight of the 11-21 fixture whose loss covers a unit and stays under 135 HP rests, and says why
   const big = worldOf([], { First: { max_hp: 3000, hp: 3000 } }, { cooked_gudgeon: 500 });

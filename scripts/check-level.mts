@@ -61,13 +61,13 @@ const LEVEL = made("made_up_level", 5, "combat_level", "", 30); // a combat gate
   const r = rank("First", w), obj = r.objectives.find((c) => c.target.key === "ach:made_up_kill:0");
   const pick = pickMonster(first, w, new Set(["highwayman"]));
   cases.push(["a fighter with a ranked kill objective and an admitted XP fight → the XP pick", !!obj && obj.any > 0 && !!pick && pick.monster !== "highwayman" && monsterOf(r.step) === pick.monster && r.step.why.startsWith("fighter: the XP pick"), `objective ranked ${obj ? obj.any.toPrecision(3) : "no"}; pick ${pick?.monster}; First: ${said(r.step)}`]);
-  // (b) the objective's monster within 25% of the pick's rate (the pig against the skeleton) → that monster, as the XP pick —
-  // task 038: with 100 Cooked Trout (a fighter's kill is priced with the food it is sent with: with none the pig is the plain
-  // pick itself, with 200 the skeleton beyond the band)
-  const wp = worldOf([LEVEL, made("made_up_pigs", 10, "combat_kill", "pig", 200)], {}, withBank({ cooked_trout: 100 }));
-  const p0 = pickMonster(first, wp, new Set()), pb = pickMonster(first, wp, new Set(["pig"]));
+  // (b) the objective's monster within 25% of the pick's rate (the skeleton against the pig) → that monster, as the XP pick —
+  // task 038: with 100 Cooked Trout (a fighter's kill is priced with the food it is sent with); task 090: a fight on the HP in hand
+  // eats its loss's share of a unit — the pig is the plain pick at any trout count (0.758 XP/s with 100), the skeleton 0.667
+  const wp = worldOf([LEVEL, made("made_up_skeletons", 10, "combat_kill", "skeleton", 200)], {}, withBank({ cooked_trout: 100 }));
+  const p0 = pickMonster(first, wp, new Set()), pb = pickMonster(first, wp, new Set(["skeleton"]));
   const sp = step(wp, "First");
-  cases.push(["…the objective's monster within 25% of the pick's rate → that monster", !!p0 && p0.monster !== "pig" && pb?.monster === "pig" && monsterOf(sp) === "pig" && sp.why.startsWith("fighter: the XP pick"), `pick ${p0?.monster} ${p0 ? (p0.xp / p0.sec).toFixed(3) : ""} XP/s, with the ×1.25 ${pb?.monster}; First: ${said(sp)}`]);
+  cases.push(["…the objective's monster within 25% of the pick's rate → that monster", !!p0 && p0.monster !== "skeleton" && pb?.monster === "skeleton" && monsterOf(sp) === "skeleton" && sp.why.startsWith("fighter: the XP pick"), `pick ${p0?.monster} ${p0 ? (p0.xp / p0.sec).toFixed(3) : ""} XP/s, with the ×1.25 ${pb?.monster}; First: ${said(sp)}`]);
   // (c) a config.first achievement → first
   const wf = worldOf([LEVEL, made("made_up_kill", 10, "combat_kill", "highwayman", 200)], {}, undefined, { first: ["made_up_kill"] });
   const sf = step(wf, "First");

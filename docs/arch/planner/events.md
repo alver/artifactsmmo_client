@@ -87,8 +87,10 @@
   on its items, `tripOf`).
 - Its take: what its set drinks over its kills, `MARGIN` kept (`consumables.ts takeOf`), capped at the stock it may take,
   a potion at one stack; its food every food the stock holds that a fight's loss covers once (the executor eats a unit
-  only under a deficit of its heal), the best heal first, each for the kills the ones before it leave, half the bag in all
-  (`consumables.ts foodsTake`; none where no food beats resting). A food its own step underneath reserved is its own
+  only under a deficit of its heal; a fight on the HP in hand every food, its loss's share of a unit a kill), the best
+  heal first, each for the kills the ones before it leave, half the bag in all, a worker's only from the cooked food over
+  the fighters' burn of 3 h (`consumables.ts foodsTake`, `fedOver`; none where no food beats resting; the food of a take
+  is `foodsTake`'s alone). A food its own step underneath reserved is its own
   (`stock.ts reserved` leaves out the character's own step). The line names all of it ("with 16 Cooked Wolf Meat and 7
   Cooked Beef and 2 Cheese"); nothing is cooked, fished or hunted for it: short of food it rests.
 - Its kills: the lesser of what the spawn's time gives and what its potions pay for at its forecast's use a kill,

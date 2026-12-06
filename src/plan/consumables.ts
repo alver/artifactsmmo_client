@@ -88,6 +88,18 @@ export function carriedFood(ch: Character, exclude?: string, deficit = Infinity)
   }
 }
 
+/** Task 090 (A): what one `use` eats — of the foods in hand the deficit covers, the one that heals the most in it (every unit the
+ *  deficit takes, at most the units held: the best heal a second, a `use` being one action whatever its units); a tie to the bigger
+ *  unit. Undefined: the deficit is under every unit in hand. */
+export function biteOf(ch: Character, deficit: number, exclude?: string): (FoodSpec & { n: number }) | undefined {
+  let best: (FoodSpec & { n: number }) | undefined;
+  for (const { it, heal } of healingFoods(ch, exclude)) {
+    const n = heal > 0 ? Math.min(Math.floor(deficit / heal), invQty(ch, it.code)) : 0;
+    if (n > 0 && (!best || n * heal > best.n * best.heal)) best = { code: it.code, heal, n };
+  }
+  return best;
+}
+
 /**
  * The surest resource tile that drops `code` at the character's current skill
  * (lowest drop `rate` = most frequent, then lowest resource level).

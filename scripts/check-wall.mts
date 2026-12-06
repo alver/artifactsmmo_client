@@ -6,10 +6,12 @@
 //      of every other need of its road; with the Gemstone Merchant up its order buys the axe's obsidian, nobody hunts it, and the
 //      fighters keep their XP picks;
 //   2. (B) two walls in a row: the wall at 46 (the Goblin Wolfrider) is a need too, and the road's line names both walls;
-//   3. (C) First at 45, its wall's piece waiting: it hunts the piece's drop (the Imp's obsidian, at 0 XP), the workers do not;
+//   3. (C) First at 45, its wall's piece waiting: it works the piece's leaf (rule `wall`; task 090: the wall's set at the new
+//      price, its Stormforged Armor's coins at its task — was the Imp's obsidian at 0 XP), the workers hunt nothing for it;
 //   4. a stage with no pieces: no wall is solved;
 //   5. First's wall set made and banked, First still at 42: the wall at 45 asks nothing (what it holds opens it — the road's
-//      capped solve may still leave the banked axe out), the wall at 46 is still asked.
+//      capped solve may still leave the banked axe out), the wall at 46 is still asked (task 090: the wall's sets banked as it asks
+//      them, at most three rounds — the search's least sets, at the new price a second set pays its G: the Ancient Jean).
 // On be54218 cases 1–3 and 5 fail. node --import tsx scripts/check-wall.mts
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
@@ -78,8 +80,8 @@ const cases: [string, boolean, string][] = [];
 {
   const w = worldOf({ levels: { First: 45 } });
   const s = decide("First", w), h = hunts(w, WORKERS);
-  cases.push(["3. (C) First at its wall (45), the axe waiting: First hunts the Imp's obsidian (at 0 XP), the workers do not",
-    s.reason?.rule === "wall" && s.target === "src:piece_of_obsidian" && s.work.kind === "kill" && s.work.monster === "imp" && /^fighter, at its wall \(45\)/.test(s.why) && !h.length,
+  cases.push(["3. (C) First at its wall (45), its piece waiting: First works the piece's leaf, the workers do not",
+    s.reason?.rule === "wall" && s.target.startsWith("src:") && /^fighter, at its wall \(45\)/.test(s.why) && !h.length,
     `First: ${said(s)} — ${s.why.slice(0, 240)}; the workers' hunts: ${h.join(", ") || "none"}`]);
 }
 
@@ -93,7 +95,8 @@ const cases: [string, boolean, string][] = [];
 // ── 5. the set made, the fighter still below the wall: nothing asked there, the next wall still is ──
 {
   const w0 = worldOf(), set = roadNeeds(w0, "First").find((n) => n.work.startsWith("the wall at 45:"))?.pieces ?? new Map<string, number>();
-  const w = { ...w0, bank: bankPlus(w0.bank, set) };
+  let w = { ...w0, bank: bankPlus(w0.bank, set) };
+  for (let i = 0; i < 2; i++) { const more = roadNeeds(w, "First").find((n) => n.work.startsWith("the wall at 45:"))?.pieces; if (!more?.size) break; for (const [c, q] of more) set.set(c, (set.get(c) ?? 0) + q); w = { ...w, bank: bankPlus(w.bank, more) }; }
   const ws = roadNeeds(w, "First").filter((n) => n.work.startsWith("the wall at"));
   const line = rank("First", w).levels.find((c) => c.target.key.startsWith("lvl:combat:"))?.step.why ?? "";
   cases.push(["5. First's wall-45 set banked, First at 42: the wall at 45 asks nothing, the wall at 46 still does",

@@ -11,7 +11,7 @@ import { simulate } from "../../sim/combat";
 import { winRate } from "../../sim/monte";
 import { FREE, route, travelSec } from "../route";
 import type { May } from "../route";
-import { MIN_WIN, bestInSlot, bisPools, canEquip, fightSig, killSeconds, lossSeconds, ownedPools, winSeconds } from "../bis";
+import { MIN_WIN, bestInSlot, bisPools, canEquip, fightSig, killSeconds, lossSeconds, onHp, ownedPools, winSeconds } from "../bis";
 import type { BisOptions, Food } from "../bis";
 import { RAID_WAYS, killLog } from "./config";
 import { potionPriceOf, potionSec, wisdomOf } from "../xp";
@@ -468,8 +468,9 @@ export function chAt(ch: Character, level: number): Character {
 }
 
 /** Task 015, settled point 7: `food` — the food eaten in a fight that loses `lost` HP (consumables.ts poolFood: the best of
- *  the pool the loss covers at least once); undefined: the fighter rests. */
-export interface Price { key: string; price: (code: string) => number; covered: string[]; tag: string; food?: (lost: number, maxHp?: number) => Food | undefined }
+ *  the pool the loss covers at least once); undefined: the fighter rests. Task 090 (A): `part` — a fight fought on the HP in hand
+ *  (bis.ts onHp), which eats any food of the pool. */
+export interface Price { key: string; price: (code: string) => number; covered: string[]; tag: string; food?: (lost: number, maxHp?: number, part?: boolean) => Food | undefined }
 const FIELD: Price = { key: "field", price: potionSec, covered: [], tag: "field" };
 const scaledMemo = new Map<string, (code: string) => number>();
 const priceMemo = new WeakMap<World, Map<string, Price>>();
@@ -541,9 +542,10 @@ export const wayBackSec = (world: World, name: string, monster: string): number 
 /** Task 025, settled point 2: the price of a kill — its expected seconds a win, (p × a won attempt + (1 − p) × a lost one)
  *  ÷ p, at the character's price of a potion (and its food, task 014), × the log factor of the World's config (config.ts
  *  killLog); a lost attempt walks back from WAKE (wayBackSec) and rests from 1 HP. The walks to the bank are left out. */
-export function winSecOf(r: GearRecommendation, world: World, name: string, monster: string, price = potionPrice(world, name).price, food: ((lost: number, maxHp?: number) => Food | undefined) | undefined = potionPrice(world, name).food): number {
-  const f = r.forecast, fd = food?.(f.maxHp - f.hpRemaining, f.maxHp);
-  return winSeconds(killSeconds(f, price, fd), lossSeconds(f, price, wayBackSec(world, name, monster), food?.(f.maxHp - 1, f.maxHp)), r.p) * killLog(world);
+export function winSecOf(r: GearRecommendation, world: World, name: string, monster: string, price = potionPrice(world, name).price, food: Price["food"] = potionPrice(world, name).food): number {
+  // task 090 (A): a fight fought on the HP in hand heals its loss by its share of a unit (bis.ts healSeconds' `part`)
+  const f = r.forecast, part = onHp(r.p, monsterOf(monster), f.used), fd = food?.(f.maxHp - f.hpRemaining, f.maxHp, part);
+  return winSeconds(killSeconds(f, price, fd, part), lossSeconds(f, price, wayBackSec(world, name, monster), food?.(f.maxHp - 1, f.maxHp, part), part), r.p) * killLog(world);
 }
 /** Task 025: the verdict on a kill step's set — the codes it wears (its `wear` and the potions of its take): p and the
  *  expected seconds a win of exactly that set, and the fares its losses' way back takes. */

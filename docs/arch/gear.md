@@ -49,8 +49,8 @@
   re-filled from the bank on the tick after it drains. A map that does not name the utility slots leaves them alone.
 - The bag is swapped only at the bank, the junk stowed first, and only when the load survives the capacity shrink of
   taking the worn bag off.
-- 483 at an unequip ("not enough HP to unequip"): the character heals a step (food in hand, else rest) and the next
-  tick retries; a fighter under a quarter of its HP heals before any swap (`exec.ts recoverFirst`).
+- 483 at an unequip ("not enough HP to unequip"): the character heals a step (a unit in hand the deficit covers, else
+  rest) and the next tick retries; a fighter under a quarter of its HP heals before any swap (`exec.ts recoverFirst`).
 - A withdrawal answered 404 or 478 (another character took the stock) drops the codes from the local `bankItems` and
   re-plans next tick.
 - A gear swap is not a bank-off: outside a reset it deposits only junk gear (replaced, or wanted by no slot — at the
@@ -120,10 +120,12 @@
   train loop's and the task's fights wear the verdict's set.
 
 ## Food for a character the planner does not own
-- The fight, task-loop and offering items keep it fed (`food: false` on a fight item opts out): a hurt fighter eats the
-  best food in hand (`exec.ts healOnce`: every unit the deficit takes in one `use`, else a rest), and with none in hand
-  `provisionFood` sources more — the bank's best stocked food, else cook the best recipe the stock can feed, else
-  gather the raw materials and cook them (`consumables.ts foodPlan`).
+- The fight, task-loop and offering items keep it fed (`food: false` on a fight item opts out): a hurt fighter with no
+  food in hand first sources more (`provisionFood`: the bank's best stocked food, else cook the best recipe the stock can
+  feed, else gather the raw materials and cook them, `consumables.ts foodPlan`); it eats where the deficit covers a unit
+  in hand (`exec.ts healOnce`: every unit it takes in one `use`, of the food that heals the most in it,
+  `plan/consumables.ts biteOf`), else fights on the HP in hand where the next fight allows it (`exec.ts fightsOn`,
+  `docs/arch/fight.md`), else rests.
 - Gathering for food happens only when it beats resting (`gatherPays`): the rest the run's heal saves (`restSeconds` at
   its 500-HP default, 5 HP/s) is at least 1.25 × its gather time; it passes from bass (fishing 30) up.
 - A food that is another recipe's ingredient is never eaten or picked (`healingFoods`): an apple makes apple pie,

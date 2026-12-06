@@ -1,0 +1,787 @@
+[
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#1",
+  "why": "fighter: the XP pick: combat 25 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 219 h to the gate at the pace before it); Spider at 1.52 XP/s, 27 now (0.2 h) with 73 Cooked Trout from the bank; the bag caps it at 27 kills (2.23 Cooked Trout a kill, 74 is half of 148); task: cancels 222 of 386 gudgeon (items) for a coin, then takes a monsters task at the master first; wins 100% of fights, 31 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:astralyte_crystal@Second#1",
+  "why": "worker, a tool: supply: Astralyte Crystal: 2.0 short for Steel Fishing Rod for Third (fishing 20 → 50 and 3 gathering objectives (tool: 99.8 h saved)) (+1 pts, chain ~653 h); 2 made now (0.0 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "gear:steel_boots@Third#1",
+  "why": "worker, a piece first (the bank holds its materials): supply: gear: Steel Boots ×1 for Fifth (closing_the_gate (demon)) — the best: Fifth, closing_the_gate (demon): H0 469 h, with it 296 h + 12 h to make; +4 pts behind it; 1 now"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:red_cloth@Fourth#1",
+  "why": "worker, a tool: supply: Red Cloth: 8.0 actions short for Gold Axe for Second (woodcutting 35 → 50 and 3 gathering objectives (tool: 167.5 h saved)) (+1 pts, chain ~537 h); Death Knight: 68 combat XP a kill, 4% of the lane's best; 1 kills now (0.5 h) with 12 Minor Health Potion from the bank; rests (the bank's cooked food is the fighters': 237k HP against their 303k over 3 h); wins 98% of fights, 1884 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@Fifth#1",
+  "why": "fighter: the XP pick: combat 25 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 208 h to the gate at the pace before it); Spider at 1.73 XP/s, 38 now (0.3 h) with 74 Cooked Trout from the bank; the bag caps it at 38 kills (1.6 Cooked Trout a kill, 74 is half of 148); task: cancels 0 of 120 spruce_wood (items) for a coin, then takes a monsters task at the master first; wins 100% of fights, 27 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "gear:satchel@Third#1",
+  "why": "worker, a piece first (the bank holds its materials): supply: gear: Satchel ×5 for First (a bag), Second (a bag), Third (a bag), Fourth (a bag), Fifth (a bag) — the best: First, a bag: H0 0.0 h, with it 0.0 h + 0.0 h to make; +0 pts behind it; 1 now"
+ },
+ {
+  "w": "11-25 road",
+  "key": "gear:steel_fishing_rod@Second#1",
+  "why": "worker, a tool: supply: gear: Steel Fishing Rod ×1 for Third (fishing 20 → 50 and 3 gathering objectives (tool: 99.8 h saved)) — the best: Third, fishing 20 → 50 and 3 gathering objectives (tool: 99.8 h saved): H0 699 h, with it 599 h + 0.0 h to make; +1 pts behind it; 1 now"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:cooked_trout@Third#1",
+  "why": "worker, the stock first: supply: the kitchen: Cooked Trout ×1080 from the bank's raw — the fighters' burn of a day 2586k HP, 220k cooked; 1080 made now (1.7 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:dead_wood_plank@Second#1",
+  "why": "worker, a tool: supply: Dead Wood Plank: 2.0 short for Gold Axe for Second (woodcutting 35 → 50 and 3 gathering objectives (tool: 167.5 h saved)) (+1 pts, chain ~538 h); 2 made now (0.0 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:ruby@Second#1",
+  "why": "worker, a tool: supply: Ruby: 1.0 short for Gold Axe for Second (woodcutting 35 → 50 and 3 gathering objectives (tool: 167.5 h saved)) (+1 pts, chain ~537 h); 1 made now (0.0 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:weaponcrafting:30@Second#1",
+  "why": "worker, a batch from the bank: level: weaponcrafting 20 → 30 for the fighters' next tier (+3 pts behind it): Battlestaff ×1 (596 XP a run), a batch from the bank, 1 now (0.0 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:astralyte_crystal@Second#1",
+  "why": "worker, a tool: supply: Astralyte Crystal: 2.0 short for Steel Pickaxe for Fourth (mining 35 → 50 and 2 gathering objectives (tool: 84.0 h saved)) (+1 pts, chain ~566 h); 2 made now (0.0 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "gear:steel_pickaxe@Second#1",
+  "why": "worker, a tool: supply: gear: Steel Pickaxe ×1 for Fourth (mining 35 → 50 and 2 gathering objectives (tool: 84.0 h saved)) — the best: Fourth, mining 35 → 50 and 2 gathering objectives (tool: 84.0 h saved): H0 588 h, with it 504 h + 0.0 h to make; +1 pts behind it; 1 now"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:ash_wood@Second#1",
+  "why": "worker, a need: supply: Ash Wood: 164 actions short for weaponcrafting 21 → 22 (Battlestaff ×15) (+3 pts, chain ~4.4 h); Ash Tree: 0 woodcutting XP a gather; 164 gathers now (1.2 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#2",
+  "why": "fighter: the XP pick: combat 25 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 261 h to the gate at the pace before it); Spider at 1.52 XP/s, 27 now (0.2 h) with 73 Cooked Trout from the bank; the bag caps it at 27 kills (2.23 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 31 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#1",
+  "why": "fighter: the XP pick: combat 25 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 349 h to the gate at the pace before it); Spider at 1.73 XP/s, 38 now (0.3 h) with 74 Cooked Trout from the bank; the bag caps it at 38 kills (1.6 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 27 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#3",
+  "why": "fighter: the XP pick: combat 25 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 261 h to the gate at the pace before it); Spider at 1.52 XP/s, 27 now (0.2 h) with 73 Cooked Trout from the bank; the bag caps it at 27 kills (2.23 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 31 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:blue_slimeball@Fourth#1",
+  "why": "worker, a need: supply: Blue Slimeball: 489 actions short for weaponcrafting 21 → 22 (Battlestaff ×15) (+3 pts, chain ~4.4 h); Blue Slime: 0 combat XP a kill; 489 kills now (1.2 h); rests (the bank's cooked food is the fighters': 179k HP against their 323k over 3 h); wins 100% of fights, 9 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#2",
+  "why": "fighter: the XP pick: combat 26 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 347 h to the gate at the pace before it); Vampire at 1.42 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.02 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#4",
+  "why": "fighter: the XP pick: combat 25 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 261 h to the gate at the pace before it); Spider at 1.52 XP/s, 27 now (0.2 h) with 73 Cooked Trout from the bank; the bag caps it at 27 kills (2.23 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 31 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#3",
+  "why": "fighter: the XP pick: combat 26 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 347 h to the gate at the pace before it); Vampire at 1.42 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.02 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#5",
+  "why": "fighter: the XP pick: combat 25 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 261 h to the gate at the pace before it); Spider at 1.47 XP/s, 27 now (0.2 h) with 73 Cooked Trout from the bank; the bag caps it at 27 kills (2.23 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 31 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#6",
+  "why": "fighter: the XP pick: combat 26 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 258 h to the gate at the pace before it); Rat at 1.15 XP/s, 26 now (0.4 h) with 73 Cooked Trout from the bank; the bag caps it at 26 kills (2.31 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 53 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#4",
+  "why": "fighter: the XP pick: combat 26 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 347 h to the gate at the pace before it); Vampire at 1.42 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.02 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:hardwood_plank@Second#1",
+  "why": "worker, a need: supply: Hardwood Plank: 33 short for weaponcrafting 21 → 22 (Battlestaff ×15) (+3 pts, chain ~4.3 h); 33 made now (0.2 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#7",
+  "why": "fighter: the XP pick: combat 26 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 266 h to the gate at the pace before it); Rat at 1.08 XP/s, 26 now (0.4 h) with 73 Cooked Trout from the bank; the bag caps it at 26 kills (2.31 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 53 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:cowhide@Second#1",
+  "why": "worker, a need: supply: Cowhide: 1152 actions short for gearcrafting 25 → 26 (Hard Leather Boots ×18) (+3 pts, chain ~5.5 h); Cow: 0 combat XP a kill; 313 kills now (1.5 h); rests (the bank's cooked food is the fighters': 82k HP against their 234k over 3 h); wins 100% of fights, 17 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#5",
+  "why": "fighter: the XP pick: combat 26 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 355 h to the gate at the pace before it); Vampire at 1.22 XP/s, 30 now (0.4 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.02 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:cooked_trout@Third#2",
+  "why": "worker, the stock first: supply: the kitchen: Cooked Trout ×1080 from the bank's raw — the fighters' burn of a day 1875k HP, 311k cooked; 1080 made now (1.7 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:snakeskin@Fourth#1",
+  "why": "worker, a need: supply: Snakeskin: 30 short for gearcrafting 25 → 26 (Snakeskin Boots ×20) (+3 pts, chain ~4.1 h); 9 made now (0.0 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:cowhide@Fourth#1",
+  "why": "worker, a need: supply: Cowhide: 135 actions short for jewelrycrafting 23 → 24 (Steel Ring ×12) (+3 pts, chain ~5.5 h); Cow: 0 combat XP a kill; 135 kills now (0.5 h) with 13 Cooked Trout from the bank; wins 100% of fights, 14 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#8",
+  "why": "fighter: the XP pick: combat 26 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 258 h to the gate at the pace before it); Rat at 1.15 XP/s, 26 now (0.4 h) with 73 Cooked Trout from the bank; the bag caps it at 26 kills (2.31 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 53 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#6",
+  "why": "fighter: the XP pick: combat 26 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 347 h to the gate at the pace before it); Vampire at 1.42 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.02 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#7",
+  "why": "fighter: the XP pick: combat 26 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 347 h to the gate at the pace before it); Vampire at 1.42 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.02 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:cowhide@Fourth#2",
+  "why": "worker, a need: supply: Cowhide: 704 actions short for gearcrafting 25 → 26 (Hard Leather Boots ×18) (+3 pts, chain ~3.8 h); Cow: 0 combat XP a kill; 369 kills now (1.5 h) with 34 Cooked Trout from the bank; wins 100% of fights, 14 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#9",
+  "why": "fighter: the XP pick: combat 26 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 258 h to the gate at the pace before it); Rat at 1.15 XP/s, 26 now (0.4 h) with 73 Cooked Trout from the bank; the bag caps it at 26 kills (2.31 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 53 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#8",
+  "why": "fighter: the XP pick: combat 26 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 347 h to the gate at the pace before it); Vampire at 1.42 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.02 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#10",
+  "why": "fighter: the XP pick: combat 26 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 258 h to the gate at the pace before it); Rat at 1.15 XP/s, 26 now (0.4 h) with 73 Cooked Trout from the bank; the bag caps it at 26 kills (2.31 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 53 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#9",
+  "why": "fighter: the XP pick: combat 26 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 347 h to the gate at the pace before it); Vampire at 1.42 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.02 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:cowhide@Second#2",
+  "why": "worker, a need: supply: Cowhide: 335 actions short for gearcrafting 25 → 26 (Hard Leather Boots ×18) (+3 pts, chain ~3.3 h); Cow: 0 combat XP a kill; 313 kills now (1.5 h); rests (the bank's cooked food is the fighters': 203k HP against their 234k over 3 h); wins 100% of fights, 17 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#11",
+  "why": "fighter: the XP pick: combat 26 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 258 h to the gate at the pace before it); Rat at 1.15 XP/s, 26 now (0.4 h) with 73 Cooked Trout from the bank; the bag caps it at 26 kills (2.31 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 53 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "gear:satchel@Third#1",
+  "why": "worker, a piece first (the bank holds its materials): supply: gear: Satchel ×4 for Second (a bag), Third (a bag), Fourth (a bag), Fifth (a bag) — the best: Second, a bag: H0 0.0 h, with it 0.0 h + 0.0 h to make; +0 pts behind it; 4 now"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#10",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 344 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "gear:lizard_skin_legs_armor@Third#1",
+  "why": "worker, a piece first (the bank holds its materials): supply: gear: Lizard Skin Legs Armor ×1 for First (closing_the_gate (demon)) — the best: First, closing_the_gate (demon): H0 ∞ h, with it 296 h + 20 h to make; +4 pts behind it; 1 now"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:cooked_trout@Third#1",
+  "why": "worker, the stock first: supply: the kitchen: Cooked Trout ×1080 from the bank's raw — the fighters' burn of a day 2062k HP, 418k cooked; 1080 made now (1.7 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#12",
+  "why": "fighter: the XP pick: combat 26 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 237 h to the gate at the pace before it); Vampire at 1.29 XP/s, 26 now (0.3 h) with 72 Cooked Trout from the bank; the bag caps it at 26 kills (2.28 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 43 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#11",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 344 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#13",
+  "why": "fighter: the XP pick: combat 26 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 237 h to the gate at the pace before it); Vampire at 1.29 XP/s, 26 now (0.3 h) with 72 Cooked Trout from the bank; the bag caps it at 26 kills (2.28 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 43 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:hard_leather@Fourth#1",
+  "why": "worker, a need: supply: Hard Leather: 63 short for gearcrafting 25 → 26 (Hard Leather Boots ×17) (+3 pts, chain ~1.5 h); 36 made now (0.0 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:hard_leather@Fourth#2",
+  "why": "worker, a need: supply: Hard Leather: 68 short for gearcrafting 25 → 26 (Hard Leather Armor ×17) (+3 pts, chain ~4.1 h); 9 made now (0.0 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:cowhide@Fourth#1",
+  "why": "worker, a need: supply: Cowhide: 630 actions short for gearcrafting 25 → 26 (Hard Leather Armor ×17) (+3 pts, chain ~3.5 h); Cow: 0 combat XP a kill; 369 kills now (1.5 h) with 34 Cooked Trout from the bank; wins 100% of fights, 14 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#12",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 344 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#14",
+  "why": "fighter: the XP pick: combat 26 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 237 h to the gate at the pace before it); Vampire at 1.29 XP/s, 26 now (0.3 h) with 72 Cooked Trout from the bank; the bag caps it at 26 kills (2.28 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 43 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#13",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 344 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#15",
+  "why": "fighter: the XP pick: combat 26 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 237 h to the gate at the pace before it); Vampire at 1.29 XP/s, 26 now (0.3 h) with 72 Cooked Trout from the bank; the bag caps it at 26 kills (2.28 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 43 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:dead_wood_plank@Second#1",
+  "why": "worker, a tool: supply: Dead Wood Plank: 5.0 short for Lizard Skin Armor for First (closing_the_gate (demon)) (+4 pts, chain ~581 h); 5 made now (0.1 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#14",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 344 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:hard_leather@Second#1",
+  "why": "worker, a need: supply: Hard Leather: 59 short for gearcrafting 25 → 26 (Hard Leather Armor ×17) (+3 pts, chain ~2.2 h); 19 made now (0.0 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:36@First#16",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 233 h to the gate at the pace before it); Vampire at 1.27 XP/s, 26 now (0.3 h) with 72 Cooked Trout from the bank; the bag caps it at 26 kills (2.28 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 43 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:cowhide@Second#1",
+  "why": "worker, a need: supply: Cowhide: 261 actions short for gearcrafting 25 → 26 (Hard Leather Armor ×17) (+3 pts, chain ~2.3 h); Cow: 0 combat XP a kill; 261 kills now (1.1 h) with 27 Cooked Trout from the bank; wins 100% of fights, 14 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#15",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 344 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "gear:lizard_skin_armor@Third#1",
+  "why": "worker, a piece first (the bank holds its materials): supply: gear: Lizard Skin Armor ×1 for First (combat 27 → 37 (of 50)) — the best: First, combat 27 → 37 (of 50): H0 ∞ h, with it 66 h + 12 h to make; +3 pts behind it; 1 now"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:cooked_trout@Third#1",
+  "why": "worker, the stock first: supply: the kitchen: Cooked Trout ×1080 from the bank's raw — the fighters' burn of a day 2033k HP, 511k cooked; 1080 made now (1.7 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@First#1",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 344 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#16",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 344 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@First#2",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 344 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:iron_ore@Fourth#1",
+  "why": "worker, a need: supply: Iron Ore: 450 actions short for jewelrycrafting 23 → 24 (Steel Ring ×12) (+4 pts, chain ~4.3 h); Iron Rocks: 0 mining XP a gather; 176 gathers now (1.5 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#17",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 344 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@First#3",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 344 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:iron_ore@Second#1",
+  "why": "worker, a need: supply: Iron Ore: 274 actions short for jewelrycrafting 23 → 24 (Steel Ring ×12) (+4 pts, chain ~4.3 h); Iron Rocks: 0 mining XP a gather; 176 gathers now (1.5 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#18",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 344 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@First#4",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 344 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@First#5",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 344 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#19",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 344 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@First#6",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 344 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#20",
+  "why": "fighter: the XP pick: combat 28 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 342 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "gear:snakeskin_armor@Third#1",
+  "why": "worker, a piece first (the bank holds its materials): supply: gear: Snakeskin Armor ×1 for Fifth (cultist_purifier (cultist_acolyte)) — the best: Fifth, cultist_purifier (cultist_acolyte): H0 ∞ h, with it 486 h + 78 h to make; +4 pts behind it; 1 now"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:cooked_trout@Third#1",
+  "why": "worker, the stock first: supply: the kitchen: Cooked Trout ×84 from the bank's raw — the fighters' burn of a day 2031k HP, 604k cooked; 84 made now (0.1 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:cooked_wolf_meat@Third#1",
+  "why": "worker, the stock first: supply: the kitchen: Cooked Wolf Meat ×203 from the bank's raw — the fighters' burn of a day 2031k HP, 623k cooked; 203 made now (0.3 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:iron_ore@Fourth#2",
+  "why": "worker, a need: supply: Iron Ore: 128 actions short for gearcrafting 25 → 26 (Hard Leather Armor ×15) (+3 pts, chain ~0.2 h); Iron Rocks: 0 mining XP a gather; 128 gathers now (1.1 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@First#7",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 283 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#21",
+  "why": "fighter: the XP pick: combat 28 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 278 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:cheese@Third#1",
+  "why": "worker, the stock first: supply: the kitchen: Cheese ×1010 from the bank's raw — the fighters' burn of a day 2031k HP, 636k cooked; 1010 made now (0.8 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@First#8",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 283 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#22",
+  "why": "fighter: the XP pick: combat 28 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 278 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:dead_wood_plank@Second#1",
+  "why": "worker, a tool: supply: Dead Wood Plank: 7.0 short for Golden Gloves for Third (alchemy 37 → 50 and 2 gathering objectives (tool: 84.9 h saved)) (+1 pts, chain ~538 h); 7 made now (0.1 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:steel_bar@Second#1",
+  "why": "worker, a need: supply: Steel Bar: 160 short for jewelrycrafting 23 → 24 (Steel Ring ×12) (+4 pts, chain ~3.3 h); 117 made now (0.4 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@First#9",
+  "why": "fighter: the XP pick: combat 27 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 283 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#23",
+  "why": "fighter: the XP pick: combat 28 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 278 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:skeleton_bone@Second#1",
+  "why": "worker, a need: supply: Skeleton Bone: 232 actions short for jewelrycrafting 23 → 24 (Steel Ring ×12) (+4 pts, chain ~3.1 h); Skeleton: 29 combat XP a kill, 72% of the lane's best; 72 kills now (0.7 h) with 75 Cooked Trout from the bank; the bag caps it at 72 kills (0.87 Cooked Trout a kill, 75 is half of 150); wins 100% of fights, 34 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@First#10",
+  "why": "fighter: the XP pick: combat 28 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 278 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#24",
+  "why": "fighter: the XP pick: combat 28 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 278 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:cooked_beef@Third#1",
+  "why": "worker, the stock first: supply: the kitchen: Cooked Beef ×1059 from the bank's raw — the fighters' burn of a day 2029k HP, 688k cooked; 1059 made now (1.6 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:hard_leather@Fourth#1",
+  "why": "worker, a need: supply: Hard Leather: 27 short for gearcrafting 25 → 26 (Hard Leather Armor ×15) (+3 pts, chain ~0.1 h); 27 made now (0.0 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:steel_bar@Fourth#1",
+  "why": "worker, a need: supply: Steel Bar: 42 short for weaponcrafting 21 → 22 (Battlestaff ×15) (+3 pts, chain ~1.7 h); 42 made now (0.2 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:skeleton_bone@Fourth#1",
+  "why": "worker, a need: supply: Skeleton Bone: 160 actions short for jewelrycrafting 23 → 24 (Steel Ring ×12) (+3 pts, chain ~3.1 h); Skeleton: 29 combat XP a kill, 58% of the lane's best; 61 kills now (0.6 h) with 2 Minor Health Potion and 72 Cooked Trout from the bank; the bag caps it at 61 kills (0.98 Cooked Trout a kill, 73 is half of 146); wins 100% of fights, 34 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@First#11",
+  "why": "fighter: the XP pick: combat 28 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 278 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#25",
+  "why": "fighter: the XP pick: combat 28 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 278 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:skeleton_bone@Second#2",
+  "why": "worker, a need: supply: Skeleton Bone: 99 actions short for jewelrycrafting 23 → 24 (Steel Ring ×12) (+3 pts, chain ~2.5 h); Skeleton: 29 combat XP a kill, 72% of the lane's best; 72 kills now (0.7 h) with 75 Cooked Trout from the bank; the bag caps it at 72 kills (0.87 Cooked Trout a kill, 75 is half of 150); wins 100% of fights, 34 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@First#12",
+  "why": "fighter: the XP pick: combat 28 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 278 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#26",
+  "why": "fighter: the XP pick: combat 28 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 278 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:skeleton_bone@Fourth#2",
+  "why": "worker, a need: supply: Skeleton Bone: 387 actions short for jewelrycrafting 23 → 24 (Steel Ring ×12) (+3 pts, chain ~1.9 h); Skeleton: 29 combat XP a kill, 58% of the lane's best; 61 kills now (0.6 h) with 72 Cooked Trout from the bank; the bag caps it at 61 kills (0.98 Cooked Trout a kill, 73 is half of 146); wins 100% of fights, 34 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@First#13",
+  "why": "fighter: the XP pick: combat 28 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 278 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#27",
+  "why": "fighter: the XP pick: combat 28 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 278 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:weaponcrafting:30@Second#1",
+  "why": "worker, a batch from the bank: level: weaponcrafting 21 → 30 for the fighters' next tier (+3 pts behind it): Skull Staff ×6 (554 XP a run), a batch from the bank, 6 now (0.1 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@First#14",
+  "why": "fighter: the XP pick: combat 28 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 278 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:skeleton_bone@Second#1",
+  "why": "worker, a need: supply: Skeleton Bone: 120 actions short for jewelrycrafting 23 → 24 (Steel Ring ×12) (+3 pts, chain ~3.1 h); Skeleton: 29 combat XP a kill, 72% of the lane's best; 72 kills now (0.7 h) with 75 Cooked Trout from the bank; the bag caps it at 72 kills (0.87 Cooked Trout a kill, 75 is half of 150); wins 100% of fights, 34 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#28",
+  "why": "fighter: the XP pick: combat 28 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 278 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:skeleton_bone@Fourth#3",
+  "why": "worker, a need: supply: Skeleton Bone: 48 actions short for jewelrycrafting 23 → 24 (Steel Ring ×12) (+3 pts, chain ~2.1 h); Skeleton: 29 combat XP a kill, 58% of the lane's best; 48 kills now (0.5 h) with 57 Cooked Trout from the bank; wins 100% of fights, 34 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@First#15",
+  "why": "fighter: the XP pick: combat 28 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 278 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#29",
+  "why": "fighter: the XP pick: combat 28 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 278 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:cooked_shrimp@Third#1",
+  "why": "worker, the stock first: supply: the kitchen: Cooked Shrimp ×1080 from the bank's raw — the fighters' burn of a day 2029k HP, 640k cooked; 1080 made now (1.7 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@First#16",
+  "why": "fighter: the XP pick: combat 28 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 278 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:skeleton_bone@Fourth#4",
+  "why": "worker, a need: supply: Skeleton Bone: 256 actions short for jewelrycrafting 23 → 24 (Steel Ring ×12) (+3 pts, chain ~1.6 h); Skeleton: 29 combat XP a kill, 58% of the lane's best; 61 kills now (0.6 h) with 72 Cooked Trout from the bank; the bag caps it at 61 kills (0.98 Cooked Trout a kill, 73 is half of 146); wins 100% of fights, 34 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:weaponcrafting:30@Second#1",
+  "why": "worker, a batch from the bank: level: weaponcrafting 21 → 30 for the fighters' next tier (+3 pts behind it): Skull Staff ×7 (554 XP a run), a batch from the bank, 7 now (0.1 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#30",
+  "why": "fighter: the XP pick: combat 29 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 276 h to the gate at the pace before it); Vampire at 1.37 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:emerald@Second#1",
+  "why": "worker, a tool: supply: Emerald: 1.0 short for Golden Gloves for Third (alchemy 37 → 50 and 2 gathering objectives (tool: 84.9 h saved)) (+1 pts, chain ~538 h); 1 made now (0.0 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:skeleton_bone@Second#1",
+  "why": "worker, a need: supply: Skeleton Bone: 118 actions short for jewelrycrafting 23 → 24 (Steel Ring ×12) (+3 pts, chain ~2.6 h); Skeleton: 29 combat XP a kill, 72% of the lane's best; 72 kills now (0.7 h) with 75 Cooked Trout from the bank; the bag caps it at 72 kills (0.86 Cooked Trout a kill, 75 is half of 150); wins 100% of fights, 34 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@First#17",
+  "why": "fighter: the XP pick: combat 28 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 278 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#31",
+  "why": "fighter: the XP pick: combat 29 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 276 h to the gate at the pace before it); Vampire at 1.37 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:skeleton_bone@Fourth#5",
+  "why": "worker, a need: supply: Skeleton Bone: 118 actions short for jewelrycrafting 23 → 24 (Steel Ring ×12) (+3 pts, chain ~2.1 h); Skeleton: 29 combat XP a kill, 58% of the lane's best; 61 kills now (0.6 h) with 72 Cooked Trout from the bank; the bag caps it at 61 kills (0.98 Cooked Trout a kill, 73 is half of 146); wins 100% of fights, 34 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@First#18",
+  "why": "fighter: the XP pick: combat 28 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 278 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#32",
+  "why": "fighter: the XP pick: combat 29 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 276 h to the gate at the pace before it); Vampire at 1.37 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:weaponcrafting:30@Second#1",
+  "why": "worker, a batch from the bank: level: weaponcrafting 21 → 30 for the fighters' next tier (+3 pts behind it): Steel Battleaxe ×3 (568 XP a run), a batch from the bank, 3 now (0.0 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:hardwood_plank@Second#1",
+  "why": "worker, a need: supply: Hardwood Plank: 2.0 short for weaponcrafting 22 → 23 (Battlestaff ×17) (+3 pts, chain ~2.1 h); 2 made now (0.0 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@First#19",
+  "why": "fighter: the XP pick: combat 28 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 278 h to the gate at the pace before it); Vampire at 1.40 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:steel_bar@Second#1",
+  "why": "worker, a need: supply: Steel Bar: 54 short for weaponcrafting 22 → 23 (Battlestaff ×17) (+3 pts, chain ~2.1 h); 1 made now (0.0 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:blue_slimeball@Second#1",
+  "why": "worker, a need: supply: Blue Slimeball: 80 actions short for weaponcrafting 22 → 23 (Battlestaff ×17) (+3 pts, chain ~2.1 h); Blue Slime: 0 combat XP a kill; 80 kills now (0.1 h) with 6 Cooked Trout from the bank; wins 100% of fights, 6 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#33",
+  "why": "fighter: the XP pick: combat 29 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 276 h to the gate at the pace before it); Vampire at 1.37 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:iron_ore@Second#1",
+  "why": "worker, a need: supply: Iron Ore: 159 actions short for weaponcrafting 22 → 23 (Battlestaff ×17) (+3 pts, chain ~1.9 h); Iron Rocks: 0 mining XP a gather; 159 gathers now (1.4 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:iron_ore@Fourth#1",
+  "why": "worker, a tool: supply: Iron Ore: 78 actions short for weaponcrafting 22 → 23 (Skull Staff ×18) (+3 pts, chain ~2.8 h); Iron Rocks: 0 mining XP a gather; 78 gathers now (0.7 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@First#20",
+  "why": "fighter: the XP pick: combat 29 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 276 h to the gate at the pace before it); Vampire at 1.37 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#34",
+  "why": "fighter: the XP pick: combat 29 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 276 h to the gate at the pace before it); Vampire at 1.37 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "gear:piggy_pants@Third#1",
+  "why": "worker, a piece first (the bank holds its materials): supply: gear: Piggy Pants ×1 for Fifth (the_reaper (death_knight)) — the best: Fifth, the_reaper (death_knight): H0 ∞ h, with it 2.9 h + 121 h to make; +3 pts behind it; 1 now"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:cooked_shrimp@Third#1",
+  "why": "worker, the stock first: supply: the kitchen: Cooked Shrimp ×640 from the bank's raw — the fighters' burn of a day 2029k HP, 627k cooked; 640 made now (1.0 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@First#21",
+  "why": "fighter: the XP pick: combat 29 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 276 h to the gate at the pace before it); Vampire at 1.37 XP/s, 30 now (0.3 h) with 73 Cooked Trout from the bank; the bag caps it at 30 kills (2.01 Cooked Trout a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#35",
+  "why": "fighter: the XP pick: combat 29 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 276 h to the gate at the pace before it); Vampire at 1.37 XP/s, 20 now (0.2 h) with 73 Cooked Beef from the bank; the bag caps it at 20 kills (3.01 Cooked Beef a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "mat:steel_bar@Fourth#1",
+  "why": "worker, a tool: supply: Steel Bar: 73 short for weaponcrafting 22 → 23 (Skull Staff ×18) (+3 pts, chain ~2.8 h); 26 made now (0.1 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@First#22",
+  "why": "fighter: the XP pick: combat 29 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 276 h to the gate at the pace before it); Vampire at 1.37 XP/s, 20 now (0.2 h) with 73 Cooked Beef from the bank; the bag caps it at 20 kills (3.01 Cooked Beef a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "lvl:combat:39@Fifth#36",
+  "why": "fighter: the XP pick: combat 29 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 276 h to the gate at the pace before it); Vampire at 1.37 XP/s, 20 now (0.2 h) with 73 Cooked Beef from the bank; the bag caps it at 20 kills (3.01 Cooked Beef a kill, 74 is half of 148); wins 100% of fights, 39 s a win"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:tasks_coin@Fourth#1",
+  "why": "worker, a tool: supply: coins: 39 short for Emerald Amulet for Fifth (the_reaper (death_knight)) (+3 pts, chain ~120 h); cancels task 0 of 131 cooked_shrimp (items) for a coin (a fighter's items task), takes a monsters task at the master (0.0 h)"
+ },
+ {
+  "w": "11-25 road",
+  "key": "src:tasks_coin@Fourth#2",
+  "why": "worker, a tool: supply: coins: 40 short for Emerald Amulet for Fifth (the_reaper (death_knight)) (+3 pts, chain ~116 h); task: 0 of 225 Blue Slime, 225 kills now, turned in at the master (0.4 h) with 24 Cooked Beef from the bank; wins 100% of fights, 6 s a win"
+ },
+ {
+  "w": "11-24",
+  "key": "mat:astralyte_crystal@First#1",
+  "why": "supply: Astralyte Crystal: 12 short for Steel Pickaxe for First (mining 33 → 50 and 2 gathering objectives (tool: 86.7 h saved)) (+5 pts, chain ~1068 h); 11 made now (0.0 h)"
+ },
+ {
+  "w": "11-24",
+  "key": "mat:astralyte_crystal@Second#1",
+  "why": "supply: Astralyte Crystal: 12 short for Steel Pickaxe for First (mining 33 → 50 and 2 gathering objectives (tool: 86.7 h saved)) (+5 pts, chain ~1068 h); 11 made now (0.0 h)"
+ },
+ {
+  "w": "11-24",
+  "key": "mat:astralyte_crystal@Third#1",
+  "why": "supply: Astralyte Crystal: 12 short for Steel Pickaxe for First (mining 33 → 50 and 2 gathering objectives (tool: 86.7 h saved)) (+5 pts, chain ~1068 h); 11 made now (0.0 h)"
+ },
+ {
+  "w": "11-24",
+  "key": "mat:astralyte_crystal@Fourth#1",
+  "why": "supply: Astralyte Crystal: 12 short for Steel Pickaxe for First (mining 33 → 50 and 2 gathering objectives (tool: 86.7 h saved)) (+5 pts, chain ~1068 h); 11 made now (0.0 h)"
+ },
+ {
+  "w": "11-24",
+  "key": "mat:astralyte_crystal@Fifth#1",
+  "why": "supply: Astralyte Crystal: 12 short for Steel Pickaxe for First (mining 33 → 50 and 2 gathering objectives (tool: 86.7 h saved)) (+5 pts, chain ~1068 h); 11 made now (0.0 h)"
+ },
+ {
+  "w": "11-21 unarmed",
+  "key": "src:golden_egg@First#1",
+  "why": "fighter, no fight admitted: supply: Golden Egg: 2000 actions short for turning_treasures_to_gold (+2 pts, chain ~5.1 h); Chicken: 0 combat XP a kill; 119 kills now (1.5 h); rests (no food in the bank, nor raw food to cook); wins 100% of fights, 45 s a win"
+ },
+ {
+  "w": "11-21 unarmed",
+  "key": "src:pig_skin@Second#1",
+  "why": "fighter, a need's kill: supply: Pig Skin: 152 actions short for Steel Gloves for Third (alchemy 34 → 50 and 3 gathering objectives (tool: 212.9 h saved)) (+1 pts, chain ~518 h); Pig: 26 combat XP a kill, 97% of the lane's best; 82 kills now (1.5 h); rests (no food in the bank, nor raw food to cook); wins 100% of fights, 65 s a win"
+ },
+ {
+  "w": "11-21 unarmed",
+  "key": "src:coal@Third#1",
+  "why": "worker, a tool: supply: Coal: 714 actions short for Steel Gloves for Third (alchemy 34 → 50 and 3 gathering objectives (tool: 212.9 h saved)) (+1 pts, chain ~518 h); Coal Rocks: 20 mining XP a gather; 178 gathers now (1.5 h)"
+ },
+ {
+  "w": "11-21 unarmed",
+  "key": "src:coal@Fourth#1",
+  "why": "worker, a tool: supply: Coal: 714 actions short for Steel Gloves for Third (alchemy 34 → 50 and 3 gathering objectives (tool: 212.9 h saved)) (+1 pts, chain ~518 h); Coal Rocks: 19 mining XP a gather, the lane's best; 178 gathers now (1.5 h)"
+ },
+ {
+  "w": "11-21 unarmed",
+  "key": "src:golden_egg@Fifth#1",
+  "why": "fighter, no fight admitted: supply: Golden Egg: 2000 actions short for turning_treasures_to_gold (+2 pts, chain ~5.1 h); Chicken: 0 combat XP a kill; 119 kills now (1.5 h); rests (no food in the bank, nor raw food to cook); wins 100% of fights, 45 s a win"
+ },
+ {
+  "w": "11-21 no achievement",
+  "key": "lvl:combat:24@First#1",
+  "why": "fighter: the XP pick: combat 23: Pig at 0.58 XP/s, 80 now (1.5 h) with 2 Minor Health Potion from the bank; rests (no food in the bank; raw for Cooked Trout waits for the cook); task: cancels 222 of 386 gudgeon (items) for a coin, then takes a monsters task at the master first; wins 100% of fights, 67 s a win"
+ },
+ {
+  "w": "11-21 no achievement",
+  "key": "lvl:weaponcrafting:30@Second#1",
+  "why": "worker, craft to 30: weaponcrafting 20 → 30: Battlestaff ×3 (596 XP a run), a batch from the bank, 3 now (0.0 h)"
+ },
+ {
+  "w": "11-21 no achievement",
+  "key": "mat:cooked_trout@Third#1",
+  "why": "worker, the stock first: supply: the kitchen: Cooked Trout ×420 from the bank's raw — the fighters' burn of a day 1135k HP, 0k cooked; 420 made now (0.6 h)"
+ },
+ {
+  "w": "11-21 no achievement",
+  "key": "lvl:jewelrycrafting:30@Fourth#1",
+  "why": "worker, craft to 30: jewelrycrafting 20 → 30: Air & Water Amulet ×10 (195 XP a run), a batch from the bank, 10 now (0.1 h)"
+ },
+ {
+  "w": "11-21 no achievement",
+  "key": "lvl:combat:24@Fifth#1",
+  "why": "fighter: the XP pick: combat 23: Pig at 0.58 XP/s, 80 now (1.5 h) with 2 Minor Health Potion from the bank; rests (no food in the bank; raw for Cooked Trout waits for the cook); task: cancels 0 of 120 spruce_wood (items) for a coin, then takes a monsters task at the master first; wins 100% of fights, 67 s a win"
+ }
+]

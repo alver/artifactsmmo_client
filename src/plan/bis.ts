@@ -109,11 +109,22 @@ export interface Food { code: string; hp: number }
  *  takes in one action, then rests what is left under one unit. */
 export const USE_SEC = 4.5;
 /** Task 014: the healing term — eating when a food is in the plan: one `use` of the units the HP missing takes (whole
- *  units, as healOnce eats them), each at `price`, then rest for what is left under one unit; rest by the docs otherwise. */
-export function healSeconds(lost: number, maxHp: number, price: (code: string) => number, food?: Food): number {
+ *  units, as healOnce eats them), each at `price`, then rest for what is left under one unit; rest by the docs otherwise.
+ *  Task 090 (A): `part` — a fight fought on the HP in hand (onHp): the deficit is eaten in whole units as it grows, never rested —
+ *  the loss's share of a unit at its price, and of a `use` (one a fight at most: a deficit over a unit is eaten in one). */
+export function healSeconds(lost: number, maxHp: number, price: (code: string) => number, food?: Food, part = false): number {
+  if (part && food && food.hp > 0) return lost > 0 ? Math.min(1, lost / food.hp) * USE_SEC + (lost / food.hp) * price(food.code) : 0;
   const n = food && food.hp > 0 ? Math.floor(lost / food.hp) : 0;
   return n > 0 ? USE_SEC + n * price(food!.code) + restSeconds(lost - n * food!.hp, maxHp) : restSeconds(lost, maxHp);
 }
+/** Task 090 (A): a fight is fought on the HP in hand — no heal before it while its chance there is within ON_HP_SLACK of its
+ *  chance at full HP and at the floor (exec.ts fightsOn) — when its chance at full HP is ON_HP_P or more, it is no boss's and its
+ *  set drinks no potion (`used`: a take counts a full-HP fight's, and a restore fires sooner from less); else it is entered at full
+ *  HP. The planner prices its healing so (healSeconds' `part`). */
+export const ON_HP_P = 0.9;
+export const ON_HP_SLACK = 0.01;
+export const onHp = (p: number, m: { type?: string } | undefined, used?: Record<string, number>): boolean =>
+  p >= ON_HP_P && !!m && m.type !== "boss" && m.type !== "raid_boss" && !Object.values(used ?? {}).some((q) => q > 0);
 
 /** Task 025: the combat pieces of a set — what a fight block names (no tool, no wisdom-only artifact, no bag): its set
  *  changes when one of them does. The core (reach.ts braked) and the executor (exec.ts blockFight) sign a set alike. */
@@ -128,8 +139,8 @@ export const MIN_WIN = 0.75;
 export const WAKE_HP = 1;
 /** Task 025, settled point 2: a lost attempt's seconds — the fight, the potions it drank (drunk is drunk) and the
  *  recovery from WAKE_HP (rest, or eating `food`), plus the way back from where it wakes (`wayBack`). No XP, no drop. */
-export function lossSeconds(f: Pick<FightForecast, "turns" | "maxHp" | "used">, price: (code: string) => number = potionSec, wayBack = 0, food?: Food): number {
-  let s = fightSec(f.turns) + healSeconds(f.maxHp - WAKE_HP, f.maxHp, price, food) + wayBack;
+export function lossSeconds(f: Pick<FightForecast, "turns" | "maxHp" | "used">, price: (code: string) => number = potionSec, wayBack = 0, food?: Food, part = false): number {
+  let s = fightSec(f.turns) + healSeconds(f.maxHp - WAKE_HP, f.maxHp, price, food, part) + wayBack;
   for (const code in f.used) if (f.used[code] > 0) s += f.used[code] * price(code);
   return s;
 }
@@ -147,8 +158,8 @@ export function winP(fighter: Fighter, m: Monster, pessimisticWin?: boolean, n?:
 /** Wall-clock per kill: the fight's cooldown, the healing back from the HP missing at its end (rest: 1 s per 1% of max
  *  HP, task 012; task 014: eating when `food` is given), and each potion it drinks (FightForecast.used) at `price` —
  *  default what making another takes in the field (xp.ts potionSec); the stock counted where the caller says so. */
-export function killSeconds(f: Pick<FightForecast, "turns" | "maxHp" | "hpRemaining" | "used">, price: (code: string) => number = potionSec, food?: Food): number {
-  let s = fightSec(f.turns) + healSeconds(f.maxHp - f.hpRemaining, f.maxHp, price, food);
+export function killSeconds(f: Pick<FightForecast, "turns" | "maxHp" | "hpRemaining" | "used">, price: (code: string) => number = potionSec, food?: Food, part = false): number {
+  let s = fightSec(f.turns) + healSeconds(f.maxHp - f.hpRemaining, f.maxHp, price, food, part);
   for (const code in f.used) if (f.used[code] > 0) s += f.used[code] * price(code);
   return s;
 }

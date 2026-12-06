@@ -129,7 +129,9 @@ if (C.runePays) {
   const tk = big ? (C.fightTake(w, cook, big, 20, 1, 1) as { withdraw?: Record<string, number> } | undefined) : undefined;
   cases.push([`a fight that loses ${big ? lostOf(big) : "?"} HP of 290 (${big}): the step takes cooked trout (225 HP, its chain 44 s) where resting the 225 takes ${restSeconds(225, 290)} s`, !!tk?.withdraw?.cooked_trout, JSON.stringify(tk?.withdraw ?? {})]);
   const tks = small ? (C.fightTake(w, cook, small, 20, 1, 1) as { withdraw?: Record<string, number> } | undefined) : undefined;
-  cases.push([`a fight that loses ${small ? lostOf(small) : "?"} HP (${small}): no food — the loss covers no trout`, !!small && !tks?.withdraw?.cooked_trout, JSON.stringify(tks?.withdraw ?? {})]);
+  // task 090 (A): fought on the HP in hand (p 1), the loss is eaten by its share of a trout — 20 kills' loss in units, MARGIN kept
+  const want = small ? Math.ceil(((20 * lostOf(small)) / 225) * 1.2 - 1e-9) : -1;
+  cases.push([`a fight that loses ${small ? lostOf(small) : "?"} HP (${small}): on the HP in hand its share of a trout — ${want} for 20 kills`, !!small && tks?.withdraw?.cooked_trout === want, JSON.stringify(tks?.withdraw ?? {})]);
 }
 
 let bad = 0;

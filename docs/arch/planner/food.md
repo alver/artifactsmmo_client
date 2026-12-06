@@ -52,12 +52,16 @@
 - `chainSec`: the bill (`supply.ts billOf`) of `UNITS` 100 units ÷ 100 — the stock first, then the field by the
   quickest character that is on with its tools, the crafts and a step's fixed seconds — a level road left out; ∞ when
   nobody that is on may make it. It also prices a need's potion set (on an empty bank) and a need's food.
-- Healing is eating where the pool holds a food: `bis.ts healSeconds` — one `use` of `USE_SEC` 4.5 s for the whole
-  units the HP missing takes, each at its price, then rest for what is left; rest by the docs otherwise
-  (`sim/cost.ts restSeconds`).
-- The food a fight eats (`Price.food(lost, maxHp)`): of the pool's foods the loss covers once (`poolFoods`, best heal
-  first), the one that heals it fastest, only where that beats resting; else it rests. Without `maxHp`, and in the
-  free row, `poolFood`: the best-healing food the loss covers.
+- Healing is eating where the pool holds a food: `bis.ts healSeconds`. A fight fought on the HP in hand (`bis.ts onHp`:
+  its p at `ON_HP_P` 0.9 or more, no boss, no potion drunk; `docs/arch/fight.md`) heals its loss by its share of a unit — the
+  loss ÷ the heal units at their price and as much of a `USE_SEC` 4.5 s `use` (one at most: a deficit over a unit is eaten in
+  one), no rest (`healSeconds`' `part`: the deficit is eaten in whole units as it grows). Any other fight: one `use` for the whole units the HP missing takes, each at its price, then rest for what is
+  left. Rest by the docs where no food is in the pool (`sim/cost.ts restSeconds`).
+- The food a fight eats (`Price.food(lost, maxHp, part)`): of the pool's foods (`poolFoods`, best heal first) — every
+  one on the HP in hand (`part`), else those the loss covers once — the one that heals it fastest, only where that beats
+  resting; else it rests. Without `maxHp`, and in the free row, `poolFood`: the best-healing food the loss covers (on
+  the HP in hand the pool's best).
+- `consumables.ts partOf(r, monster)` is `onHp` of a set's p and its monster: every food rule below reads it.
 - The solver ranks sets resting; the food is priced where a kill is priced (`reach.ts winSecOf`, `fightSecOf`).
 - A kill's log factor is `KILL_LOG` 1 with `config.consumables` 1, `KILL_LOG_013` 0.88 with 0 (`config.ts killLog`).
 
@@ -71,8 +75,9 @@
 - H1's set is `potionSet`: `reach.ts potionRec`, the pool's gear with every potion the character may drink as a
   candidate at `chainSec` on an empty bank (the stock left out: its making is G), only up to `POTION_REACH` 3 levels
   above the character, a party's potions left out (`stage.ts partyPotions`), kept only when admitted.
-- A need's food (`foodFor`) is the cheapest a HP by `chainSec` that the loss covers once, never one made of an open
-  parent's own material (`parentMats`: the parents' demand and the open objectives' inputs).
+- A need's food (`foodFor`) is the cheapest a HP by `chainSec` that the loss covers once (on the HP in hand any, its
+  share of a unit a kill), never one made of an open parent's own material (`parentMats`: the parents' demand and the
+  open objectives' inputs).
 - (a) Each fighter's road to its next combat gate (a fighter or a character with no role: `roles.ts fights`), judged
   on its next ten levels; H0 the levels on the pool without potions, a walled level at the pace of the last level
   priced, so a walled road scores a finite number. Scored by its combat bundle (`bundle.ts bundleScore`).
@@ -119,14 +124,18 @@
   the gear alone (`gearWorld`); so do a set whose potions cover no kill and a set the solve could not get admitted on
   the whole pool (the search is a heuristic). The gear alone must be admitted with no potion, else no candidate.
 - Its food: the one `fedPlan` sends it with (below), when its share holds a unit; the units a win eats (`foodPerWin`: a
-  won attempt what its loss takes, a lost one what waking at 1 HP takes, (1 − p) ÷ p lost attempts a win).
+  won attempt what its loss takes, a lost one what waking at 1 HP takes, (1 − p) ÷ p lost attempts a win — whole units,
+  or on the HP in hand the loss ÷ the heal: the take is the fights' whole loss in units).
 - The planned food is at most half the character's bag, and its kills are capped by it as by a potion stack: "the bag
   caps it at N kills (…, B is half of M)".
-- An event member's food take is every food its stock holds that a fight's loss covers once, the best heal first, half
-  the bag in all (`foodsTake`, `docs/arch/planner/events.md`), and a step's reset never puts more than half the bag of a
-  food into it, whatever the item says (`queue.ts`, the gear case).
-- The executor eats the best food in hand whose heal the deficit covers (`plan/consumables.ts carriedFood` with the
-  deficit, `exec.ts healOnce`), else rests; a fight item keeps every food in hand its take names through a bank-off.
+- An event member's food take is every food its stock holds that a fight's loss covers once (on the HP in hand every
+  food), the best heal first, half the bag in all, a worker's only from the cooked food over the fighters' burn
+  (`foodsTake`, `docs/arch/planner/events.md`), and a step's reset never puts more than half the bag of a food into it,
+  whatever the item says (`queue.ts`, the gear case).
+- The executor eats where the deficit covers a unit in hand — every unit it takes, of the food that heals the most in one
+  `use` (`plan/consumables.ts biteOf`, `exec.ts healOnce`) — and between fights rests only where the next fight is not
+  fought on the HP in hand (`exec.ts fightsOn`, `docs/arch/fight.md`); a fight item keeps every food in hand its take
+  names through a bank-off.
 - A set that changed carries its seconds (`fedPlan`'s, plus the walk) and the set (`Take.rec`): the step's `wear`.
 - The why: "with <the take> from the bank", or "rests (…)" with `restWhy`'s reason: "eating is not faster: <food> N s
   against M s of rest", "the bank's food heals more than a fight loses", "no food heals so little", "no food in the
@@ -138,20 +147,24 @@
 ## The kitchen
 - `cookable`: a cook that is on may make the food at the recipe's level now (`supply.ts mayCraft`).
 - `hungry`: the foods the fighters' running kill steps lack — a fighter's kill step whose fight, on the set it wears,
-  loses HP a food heals faster than resting, while its take holds no food or less than its kills eat (a win's units ×
-  kills × `MARGIN`, at most half the bag), and its share of the bank's food it would eat does not cover that in HP;
-  each such food, the most healing first, with its fighters.
+  loses HP a food heals faster than resting (one its loss covers; on the HP in hand any), while its take holds no food
+  or less than its kills eat (a win's units × kills × `MARGIN`, at most half the bag), and its share of the bank's food
+  it would eat does not cover that in HP; each such food, the most healing first, with its fighters.
 - The cook step (`stockCook`): first a food a hungry fighter would eat; then, ahead, while the bank's cooked food in HP
-  (`Fed.cooked`) is under the fighters' burn of the kitchen's horizon (`Fed.total`), each food a fight of theirs eats
-  (`Fed.eat`), the most healing first.
+  (`Fed.cooked`) is under the fighters' burn of a day (`Fed.day`: `COOK_AHEAD_SEC` 24 h; Alex, 12-06), each food a
+  fight of theirs eats (`Fed.eat`), the most healing first.
 - The cook ahead leaves out a food `stage.json`'s `noCookAhead` names (its raw stays in the bank); behind a hungry
   fighter it still counts.
-- A food is cooked when the bank's raw feeds a run, the worker may cook it and it is made of no open parent's own
-  material; a food whose cook is blocked for the worker (`mat:<food>`) is passed over and the next one cooked (task
-  050).
+- A food is cooked when the bank's raw feeds a run and the worker may cook it; a raw an open parent asks keeps that count
+  (`parentMats` by code: a parent's demand, the raid's ways' and kit's potions' inputs, the salmon's stock; an open
+  objective's own input all of it) and only the raw over it is cooked; a food whose cook is blocked for the worker
+  (`mat:<food>`) is passed over and the next one cooked (task 050).
 - The step: target `mat:<food>`, a craft from the bank's raw, a chunk (`CHUNK_SEC` of crafts at `xp.ts CRAFT_SEC`) or
-  what the bank feeds, no parent, score 0; its why "<food> ×n from the bank's raw for <fighters>: <the ahead clause,
-  or 'their fight steps rest or take too little food'>"; rule `cook`.
+  what the bank feeds, no parent, score 0; rule `cook`. Its why behind a fighter: "<food> ×n from the bank's raw for
+  <fighters>: their fight steps rest or take too little food"; ahead: "the kitchen: <food> ×n from the bank's raw — the
+  fighters' burn of a day 472k HP, 15k cooked".
+- The cook ahead waits behind the worker's dated work — the day's offerings, the raid's kit and way in, a spawn's stock
+  (`docs/arch/planner/order.md`).
 - With no slot free in the bank, a cook whose bag is half full or more of a fish the bank holds no stack of cooks it
   from the bag first, into a food the bank holds (`bank.ts bagStep`, rule `bag`, `docs/arch/planner/bank.md`).
 - The food tiers (`foodTiers`): the levels where a fish and its cooked food open together, from the catalog (trout
@@ -159,14 +172,19 @@
 - `nextFoodTier`: the first tier above the lower of the holder's fishing and cooking — the kitchen's level target.
 
 ## The fighters fight fed
-- The fighters' burn (`fedNeed`, memoised per World; `KITCHEN` on, consumables 1, the fighters that are on below the
-  level cap): each fighter's burn at its pick as it would be fed — `pickMonster` on the World with every food all
-  fighters eat plentiful (task 038).
+- The fighters' burn (`fedNeed`, memoised per World; `KITCHEN` on, consumables 1, every fighter that is on, at the cap
+  too): what each fighter heals, by food and by rest together — the journal's 24 h where the World carries it
+  (`World.merchants.heal`, `state/income.ts`: the `end` and `int-end` records' rest seconds at 1% of its max HP a second
+  and the units they ate × their heal), else the model's: below the cap its pick as it would be fed (`pickMonster` on the
+  World with every food all fighters eat plentiful, task 038), at the cap its running kill step's; an idle capped
+  fighter none.
 - `burnOf`: the HP a win loses (the fight's loss and, (1 − p) ÷ p times, waking at 1 HP) over the seconds a win fed
-  (the most healing food the loss covers, eaten free); a fighter's burn (`Fed.burn`) is that rate over `HORIZON`
-  chunks, `Fed.total` their sum. `Fed.cooked`: the HP the bank holds cooked of the foods a fight of theirs eats.
-- It times the cook ahead (`Fed.cooked` against `Fed.total`, above) and a worker's food cap (`fedOver`, below); it asks
-  for no food from the field (task 061).
+  (the most healing food the loss covers, on the HP in hand the best of all, eaten free); a fighter's burn (`Fed.burn`)
+  is that rate over `HORIZON` chunks (3 h), `Fed.total` their sum, `Fed.day` the sum over `COOK_AHEAD_SEC`.
+  `Fed.cooked`: the HP the bank holds cooked of the foods a fight of theirs eats (on the HP in hand, or with the
+  journal's burn, every food they all may eat).
+- It times the cook ahead (`Fed.cooked` against `Fed.day`, above) and a worker's food cap (`fedOver`: against
+  `Fed.total`, below); it asks for no food from the field (task 061).
 - The split (`foodShare`): a step's share of a food is the stock it may plan with plus what the others' running steps
   took of it, × its HP lost a second fed ÷ everyone's (the running kill steps' on the sets they wear — a worker's hunt
   is one more mouth — and an idle fighter's at its pick), at most the stock; nobody else burning, the stock. A fighter
@@ -174,8 +192,8 @@
 - A worker's share of a cooked food is at most what the bank holds over the fighters' burn (`fedOver`: `Fed.cooked` −
   `Fed.total`): under it a worker's kill step is sent with none and priced resting (task 048).
 - The pick sees the food (`fedPlan`, `reach.ts fightSecOf`): a kill's seconds over a chunk — of the pool's foods the
-  loss covers once and that heal faster than resting, the one that leaves the least rest; its share feeds share ÷ n
-  kills at the fed seconds, the rest of the chunk rests.
+  loss covers once (on the HP in hand every one) and that heal faster than resting, the one that leaves the least rest;
+  its share feeds share ÷ n kills at the fed seconds, the rest of the chunk rests.
 - The fight step takes that food (`fightTake`), and its verdict's seconds count the rest past its take (`sentSec`,
   `reach.ts verdictOf` with `sent`).
 - A kill of a character with a role is priced by the model, not the monster's measured mean (`cost.ts measuredFor`,
@@ -198,5 +216,5 @@
   prices like every solve.
 
 ## Checks
-- `check-kitchen`, `check-fed`, `check-fed-first`, `check-cheese`, `check-demon`, scenario `food-level-eats` and the `consumables-*`
-  scenarios (`docs/arch/checks.md`).
+- `check-kitchen`, `check-fed`, `check-fed-first`, `check-cheese`, `check-demon`, `check-on-hp`, scenarios `food-level-eats`,
+  `fight-on-hp` and the `consumables-*` scenarios (`docs/arch/checks.md`).

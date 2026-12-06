@@ -32,7 +32,7 @@ await scenario(
     const chicken = took("cooked_chicken");
     t.ok(chicken.length === 2 && chicken[0] === 10 && chicken[1] >= 1 && chicken[1] <= 10, `the first reset withdrew 10 chicken, the second topped what was left up to 10: ${chicken}`);
     t.eq(t.calls("fight", "Ann").length, 16, "both steps fought their 8 fights");
-    const ate = t.calls("use", "Ann").length;
+    const ate = t.calls("use", "Ann").reduce((n, c) => n + ((c.body as { quantity?: number }).quantity ?? 1), 0); // units: a use eats every unit the deficit takes (task 090)
     t.ok(ate >= 15, `a chicken eaten after (nearly) every fight: ${ate}`);
     t.eq([t.bank("small_health_potion"), t.bank("cooked_chicken")], [100 - 48, 60 - ate], "the last reset banked what was left: 52 potions and every chicken not eaten");
     t.eq([t.inv("Ann", "small_health_potion"), t.inv("Ann", "cooked_chicken")], [0, 0], "nothing left in the bag");

@@ -71,8 +71,9 @@ const arts = (m: Partial<Record<string, string>> | undefined): string => ["artif
 {
   const mats = { cowhide: 25, jasper_crystal: 5 };
   const a = walk("Third", { bank: mats }, (s) => s.target === "gear:satchel" || !["market", "cook", "fed"].includes(s.reason?.rule ?? ""));
-  cases.push(["2. the materials in the bank → Third crafts satchels (rule fed, \"worker, a bag\") before its batches and needs",
-    a.step.target === "gear:satchel" && a.step.reason?.rule === "fed" && a.step.why.startsWith("worker, a bag") && a.step.work.kind === "craft", `${said(a.seen)}; ${a.step.why.slice(0, 160)}`]);
+  // task 090: the cook ahead due (a day of the fighters' burn), so rule `fed`'s "a piece first" takes any piece the bank feeds
+  cases.push(["2. the materials in the bank → Third crafts satchels (rule fed, \"worker, a bag\" or \"a piece first\") before its batches and needs",
+    a.step.target === "gear:satchel" && a.step.reason?.rule === "fed" && /^worker, (a bag|a piece first)/.test(a.step.why) && a.step.work.kind === "craft", `${said(a.seen)}; ${a.step.why.slice(0, 160)}`]);
   const b = walk("Fourth", {}, (s) => s.parent === "gear:satchel" || !["market", "cook", "fed", "tidy"].includes(s.reason?.rule ?? ""));
   cases.push(["…no cowhide or jasper in the bank → a worker's step gets them for the satchel (rule fed)",
     b.step.parent === "gear:satchel" && b.step.reason?.rule === "fed", `${said(b.seen)}; ${b.step.why.slice(0, 160)}`]);

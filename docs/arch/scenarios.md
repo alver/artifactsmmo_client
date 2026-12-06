@@ -234,6 +234,8 @@
   the executor's solve.
 - `fight-brake` — losses as forecast run on; far fewer wins than forecast end the step and block the monster for that
   character, the why naming forecast and won; no pause.
+- `fight-on-hp` — 93 HP lost a fight: with bass it eats one at a 300 deficit, never rests; no food, it rests once its p
+  at the HP in hand drops; a set at 79.7% rests after each fight.
 - `loss-fight-step` — a fight step and an event trip lose two fights in a row and go on; a `loss` record each.
 - `loss-offering` — an offering's fights lost twice go on, and the offering is completed.
 - `loss-train-hunt` — a train loop's hunt lost twice goes on.
@@ -319,7 +321,7 @@
   brake's — the step ends for all, the boss blocked for each member, the why "the brake vs Lich: forecast …, won 0 of 3".
 - `raid-window` — the raid's step: each member pays the 5,000 toll and stands on (−4, 10); no fight before the opening;
   a win, a loss (every member fetches its fare and walks in again), wins until the pool is empty, then the window's end
-  ends it for all, no block; each `party` record with its damage from the XP and the potion stacks before and after; the
+  ends it for all, no block; each `party` record with its damage and the potion stacks before and after; the
   rewards read after the end, claimed once the party is over (8 coins, a bag of gold opened); the window's `raid` record.
 - `raid-purse` — the window's purse (20,000) cannot pay the way back in after a loss: the step ends for all, the why,
   no fare fetched, no block.
@@ -332,12 +334,11 @@
   time it falls under 50 (66 four times, then 36); after 18 fights the gate falls under the floor where the stacks whole
   pass — the step ends for all, "the kit: 4 Greater Health Potion left, a fight drinks 24", no block.
 - `raid-refused` — as `raid-rides`, every `equip` of First's refused (491) after the first fight: the top-up refused once, said,
-  no pause; the slot rides as it is until it no longer pays, then the same end ("the kit: 0 … left (300 in the bag, not
-  topped up)"), no block.
+  no pause; the slot rides as it is until it no longer pays, then the same end ("the kit: 0 … left"), no block.
 - `raid-brake` — the same trio with its potions in hand loses three raid fights (forced): each member back in by an
-  Enchanted Potion from the bank after the first two, the third is the brake's — the Pixie blocked for each member, the why
-  "the brake vs Pixie: forecast …, won 0 of 3", no "the kit:".
+  Enchanted Potion from the bank after the first two, the third is the brake's — the Pixie blocked for each member
+  ("the brake vs Pixie: …"), no "the kit:".
 - `salmon-stock` — the salmon's stock (the Enchanted Fairy listed, nobody fishing 40, none banked): no order — the page's
-  line "Salmon ×50 wanted: no sell order stands", the reference read ahead once; an order of 100 at 2 laid between two
-  reads — on the tick after the read that shows it, Pia's (a worker's, gathering) `merchant` interrupt: the exact gold
-  withdrawn, 50 bought by the order's id, a `spend` `market` record, 50 banked, the line gone; her gather step runs on.
+  line "Salmon ×50 wanted: no sell order stands"; an order of 100 at 2 laid between two reads — on the tick after the
+  read that shows it, Pia's (a gathering worker's) `merchant` interrupt: the exact gold withdrawn, 50 bought by the
+  order's id, a `spend` `market` record, 50 banked, the line gone; her gather step runs on.

@@ -1,5 +1,6 @@
 // Task 027g, B (Alex: nothing is kept in the bank for a later fight — whoever fights eats): a fighter's level step with food
-// in the bank eats between fights and does not rest the loss (only what is left under one unit). Pia (owned, a fighter, combat 15, iron gear) has only its XP pick to
+// in the bank eats between fights (task 090: once the deficit covers a unit) and does not rest the loss (only what is left under one
+// unit). Pia (owned, a fighter, combat 15, iron gear) has only its XP pick to
 // do (a combat gate open); the bank holds 400 cooked chicken (80 HP). On 2d1dfa8 a held food cost its chain (chicken about
 // 85 s a unit) and a fight ate only where that beat resting: the level step took none and rested between fights.
 import { achievement, planLines, scenario } from "../harness/index.mts";
@@ -15,7 +16,8 @@ await scenario(
     limits: { actions: 800, minutes: 240 },
   },
   async (t) => {
-    await t.run({ until: () => t.calls("fight", "Pia").length >= 20 });
+    // task 090: a level step's first chunk is longer now (its eating priced as the loss's share of a unit): to its first end
+    await t.run({ until: () => t.journal().some((j) => j.k === "end" && j.who === "Pia" && String(j.key).startsWith("lvl:combat:")) });
     await t.run({ minutes: 1 });
     const step = planLines(t, "Pia").find((l) => l.startsWith("lvl:combat:"));
     t.ok(!!step && /fighter: the XP pick/.test(step) && /Cooked Chicken from the bank/.test(step) && !step.includes("rests ("), `the level step takes chicken and plans eating: ${step}`);
@@ -24,7 +26,8 @@ await scenario(
     const ends = t.journal().filter((j) => j.k === "end" && j.who === "Pia" && String(j.key).startsWith("lvl:combat:")) as unknown as { m: { by: Record<string, number>; n: Record<string, number> } }[];
     const fights = ends.reduce((s, e) => s + (e.m.n.fight ?? 0), 0), uses = ends.reduce((s, e) => s + (e.m.n.use ?? 0), 0), rest = ends.reduce((s, e) => s + (e.m.by.rest ?? 0), 0);
     const unit = Math.max(3, Math.ceil((100 * 80) / t.world.chars.get("Pia")!.max_hp));
-    t.ok(fights > 0 && uses >= fights - ends.length, `it eats between fights (the last of a step needs none): ${uses} uses in ${fights} fights of ${ends.length} steps`);
+    // task 090 (A): a unit is eaten once the deficit covers one (on the HP in hand until then): fewer uses than fights, never none
+    t.ok(fights > 0 && uses >= fights / 3, `it eats between fights, a chicken once the deficit covers one: ${uses} uses in ${fights} fights of ${ends.length} steps`);
     t.ok(fights > 0 && rest / fights <= unit, `it does not rest the loss: ${(rest / Math.max(1, fights)).toFixed(1)} s of rest a fight, at most ${unit} s (one chicken's 80 HP)`);
   },
 );

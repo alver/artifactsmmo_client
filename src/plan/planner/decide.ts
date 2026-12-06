@@ -830,9 +830,10 @@ export function rank(name: string, world: World, free = false): Ranking {
     const t: Target = { key, points: 0, work: { kind: "craft", code: c.code }, left: n, gates: [], filler: false };
     const p: Plan = { work: t.work, units: n, hours: (c.runs * CRAFT_SEC + stepSec(spot.place, placeOf(ch), craftTrips(c.code, c.runs, world, ch))) / 3600, place: spot.place, withdraw: Object.fromEntries(recipeDemand(c.code, c.runs)) };
     // no parent: it serves the fighters' running steps, not a need's demand (a chunk, whatever the horizon)
-    // task 048 (C.2): ahead — the bank's cooked food under the fighters' burn — or behind, a fight step sent short
+    // task 048 (C.2): ahead — the bank's cooked food under the fighters' burn — or behind, a fight step sent short; task 090 (B): ahead,
+    // "the kitchen: <food> ×n from the bank's raw — the fighters' burn of a day …"
     const why = c.ahead ?? "their fight steps rest or take too little food";
-    const s = stepOf(t, p, "supply", 0, `${itemName(c.code)} ×${n} from the bank's raw for ${c.for.join(", ")}: ${why}; ${n} made now (${fmt(p.hours)} h)`, {},
+    const s = stepOf(t, p, "supply", 0, c.ahead ? `the kitchen: ${itemName(c.code)} ×${n} from the bank's raw — ${c.ahead}; ${n} made now (${fmt(p.hours)} h)` : `${itemName(c.code)} ×${n} from the bank's raw for ${c.for.join(", ")}: ${why}; ${n} made now (${fmt(p.hours)} h)`, {},
       parts(`${itemName(c.code)} ×${n}`, c.for.join(", "), [`the bank's raw food first: ${why}`, `${n} made now (${fmt(p.hours)} h)`]));
     return !stuck || !newCodes(s, world).length ? { ...s, why: `worker, the stock first: supply: ${s.why}` } : undefined;
   };
@@ -927,8 +928,13 @@ export function rank(name: string, world: World, free = false): Ranking {
     const short = objectives.filter((c) => fresh(c) && achHours(c.target.achievement!, name, world) <= WORKER_SHORT_H);
     const buy = buyStep() ?? bidStep(); // task 032: a need bought on the Grand Exchange, before all else; 089 (A): then a bid
     // task 031 (B.3): the stock's cook step first; task 061: no gather or kill for the fighters' food — the cook cooks what the
-    // bank and the fishing lane bring
-    const cook = !kitchen ? undefined : cookStep();
+    // bank and the fishing lane bring; task 090 (B): the cook ahead (a day of the fighters' burn) after the worker's dated work — the
+    // day's offerings, the raid's kit and way in, a spawn's stock (offerC below, as the order has it with no cook)
+    // task 045 (C.2): the day's alchemy offerings (the alchemy holder's) first of them — no score, by its key: the round is today's
+    const offerOnly = (c: Candidate): boolean => !!c.offer && !(c.any > 0);
+    const brewer = eventStocks(world).some((x) => x.brewer === name);
+    const dated = all.some(offerOnly) || (brewer && all.some((c) => c.kit && !c.offer && !(c.step.work.kind === "kill")));
+    const cook0 = !kitchen ? undefined : cookStep(), held = !!cook0 && cookAhead && dated, cook = held ? undefined : cook0;
     const byKey = (a: Candidate, b: Candidate): number => (a.target.key < b.target.key ? -1 : 1);
     // task 054 (B): the craft level an asked piece waits on ranks as the piece — after the kitchen's stock rule, before the other
     // trainings and gathering targets: the holder's batch from the bank, else the training's materials (any worker that can),
@@ -936,7 +942,7 @@ export function rank(name: string, world: World, free = false): Ranking {
     // task 087 (C): with the stage's gateOrder a later gate's leaf waits while the first still under its gate has one here
     const gateL0 = pool.filter((c) => c.gate), gateTopW = stage?.gateOrder ? Math.max(0, ...gateL0.map((c) => c.gate!)) : 0;
     const gateT = trainC.filter((c) => gated.has(c.target.key.split(":")[1] as Lane)), gateL = gateL0.filter((c) => c.gate! >= gateTopW);
-    const gc = cook ? undefined : pick2(gateT.filter((c) => c.covered)) ?? pick2(gateL) ?? pick2(gateT);
+    const gc = cook || held ? undefined : pick2(gateT.filter((c) => c.covered)) ?? pick2(gateL) ?? pick2(gateT);
     const gl = gc && (gc.target.key.startsWith("lvl:") ? gc.target.key.split(":")[1] as Lane : [...gated.keys()].find((l) => gc.step.parent === `train:${l}`) ?? [...gated.keys()][0]);
     const gw = gl && gated.get(gl);
     const gfor = gw && [...gw.all].sort((a, b) => b.n.fit - a.n.fit || b.n.any - a.n.any || (a.code < b.code ? -1 : 1)).map((x) => `the ${itemName(x.code)}: ${gateWhy(x.n)}`).join("; ");
@@ -944,7 +950,7 @@ export function rank(name: string, world: World, free = false): Ranking {
     // task 049 (B.1): a piece of its craft whose materials are banked (a gear: craft the bank feeds) before the cook ahead — it is
     // minutes; today's scoring among them, a piece with no score by its key; task 055 (B): a listed piece the bank feeds, right
     // after the cook — a made piece waits for nothing
-    const pieceC = all.filter((c) => c.target.key.startsWith("gear:") && c.step.work.kind === "craft" && (c.staged || (cook && cookAhead)));
+    const pieceC = all.filter((c) => c.target.key.startsWith("gear:") && c.step.work.kind === "craft" && (c.staged || (cook0 && cookAhead)));
     const cookFirst = cook && !cookAhead ? cook : undefined; // the cook behind a resting fighter goes before such a piece
     const pc = top(pieceC, "fit") ?? top(pieceC, "any") ?? pieceC.sort((a, b) => (a.target.key < b.target.key ? -1 : 1))[0];
     const piece = pc && { ...pc.step, why: `worker, a piece first (the bank holds its materials): ${pc.step.as}: ${pc.step.why}` };
@@ -952,18 +958,15 @@ export function rank(name: string, world: World, free = false): Ranking {
     // (a bag's leaf another parent scores stays in that parent's tier)
     const bagOnly = (c: Candidate): boolean => !!c.bag && !(c.any > 0);
     const stagedOnly = (c: Candidate): boolean => !!c.staged && !(c.any > 0);
-    // task 045 (C.2): the day's alchemy offerings (the alchemy holder's) first of them — no score, by its key: the round is today's
-    const offerOnly = (c: Candidate): boolean => !!c.offer && !(c.any > 0);
     // task 046 (B.1, B.2): a lane holder's tool — its craft and every leaf of its chain — after the cook step, before the
     // stage's pieces; a tool whose bill the bank covers is crafted first (the weaponcrafter's next step), today's scoring else
     const toolC = all.filter((c) => c.tool), made = toolC.filter((c) => c.target.key.startsWith("gear:"));
-    const tool = cook || gate ? undefined : tier(made, "a tool") ?? tier(toolC, "a tool");
+    const tool = cook || held || gate ? undefined : tier(made, "a tool") ?? tier(toolC, "a tool");
     // task 048 (B.3): the cooking holder's pieces are its craft's from banked materials (a craft step: the bank feeds it), and
     // below the stage's fishing its fishing lane goes before them (task 061, B)
     const fedC = all.filter((c) => (c.staged && (!cookHold || c.step.work.kind === "craft")) || bagOnly(c));
     // task 087 (A): a spawn's stock is dated as the raid's kit — its brewer brews it and gathers its plants after the kit, before its
     // fishing lane (rule `need` never came under the cooking holder's fishing: the stocks of 12-04/05 were never brewed)
-    const brewer = eventStocks(world).some((x) => x.brewer === name);
     const stockC = !brewer || cook || gate || tool || all.some(offerOnly) ? undefined : pick2(all.filter((c) => c.kit && !c.offer && !(c.step.work.kind === "kill")));
     const offerC = all.filter(offerOnly).sort(byKey)[0] ?? stockC;
     const fish = cook || gate || tool || offerC || (turn && turn !== "fishing") ? undefined : fished;

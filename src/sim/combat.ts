@@ -408,6 +408,7 @@ function playerSide(player: Fighter, pessimistic?: boolean, boss = false): Comba
     pRes, pessimistic ? 0 : Math.max(0, Math.min(1, st.critical_strike / 100)), st.initiative,
   );
   P.boss = boss;
+  if (player.hp != null && player.hp < st.hp) P.hp = Math.max(1, P.maxHp - (st.hp - player.hp)); // task 090 (A): the HP in hand
   applyEffects(P, player.effects);
   return P;
 }

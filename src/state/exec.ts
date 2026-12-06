@@ -14,10 +14,10 @@ import { item, itemName, monster as monsterOf, npc as npcOf } from "../catalog";
 import { currentFighter, equippedCodes, fighterForGear } from "../sim/stats";
 import { simulate } from "../sim/combat";
 import { winRate } from "../sim/monte";
-import { MIN_WIN, fightSig } from "../plan/bis";
+import { MIN_WIN, ON_HP_SLACK, fightSig, onHp } from "../plan/bis";
 import { journal } from "../lib/journal";
 import { fightWinSeconds, jobGear, jobSetFromRecommendation, nextGearAction, ownedFightRec } from "../plan/jobgear";
-import { carriedFood, foodPlan, foodQuantity, gatherSourceFor } from "../plan/consumables";
+import { biteOf, carriedFood, foodPlan, foodQuantity, gatherSourceFor } from "../plan/consumables";
 import { bankDetails, bankItems, characters, isOwned } from "./store";
 import { potionsNow, stagesNow } from "./stage";
 import { partyPotions } from "../plan/planner/stage";
@@ -86,19 +86,15 @@ export async function bankOff(name: string, keep0: string[] | undefined, note: S
   if (await moveTo(name, bank)) await depositAll(name, keep?.length ? new Set(keep) : undefined, gold);
 }
 
-/** One healing action: eat the given food when it covers the deficit, else rest. Task 087 (B): the given food too big for the
- *  deficit, the best other food in hand that it covers (a spawn's take carries several). */
+/** One healing action: with food in hand (`food0`), eat — every unit the deficit takes in one `use`, of the food in hand that heals
+ *  the most in it (task 090 (A): plan/consumables.ts biteOf, the best heal a second; task 087 (B): a spawn's take carries several);
+ *  the deficit under every unit, or no food: rest. */
 export async function healOnce(name: string, ch: Character, food0: FoodSpec | undefined, note: StepCtx["note"]): Promise<void> {
-  const deficit = ch.max_hp - ch.hp;
-  const food = food0 && deficit < food0.heal ? carriedFood(ch, foodExclude(ch), deficit) : food0;
-  if (food && deficit >= food.heal) {
-    const held = invQty(ch, food.code);
-    if (held > 0) {
-      const n = Math.max(1, Math.min(Math.floor(deficit / food.heal), held));
-      note(`eat ${itemName(food.code)}`);
-      await step(name, () => actions.use(name, food.code, n));
-      return;
-    }
+  const bite = food0 && biteOf(ch, ch.max_hp - ch.hp, foodExclude(ch));
+  if (bite) {
+    note(`eat ${itemName(bite.code)}`);
+    await step(name, () => actions.use(name, bite.code, bite.n));
+    return;
   }
   note("healing");
   await step(name, () => actions.rest(name));
@@ -584,10 +580,19 @@ export const minWinNow = (): number => minWin;
 /** The gate's p: the rolled win rate (sim/monte.ts winRate) of the character as the API gives it — its stats, its worn set
  *  and stacks — against the monster; 0 when the expected fight is no win. The planner's solve folds the same set on the same
  *  base stats (scripts/check-stats.mts), so the same fight gives it the same number (the seed is the fight). */
-export function gateP(ch: Character, m: Monster): number {
-  const f = currentFighter(ch);
+export function gateP(ch: Character, m: Monster, atHp = false): number {
+  const f = atHp && ch.hp < ch.max_hp ? { ...currentFighter(ch), hp: ch.hp } : currentFighter(ch); // task 090 (A): entered at the HP in hand
   const ev = simulate(f, m);
   return ev.win && !ev.timedOut ? winRate(f, m) : 0;
+}
+/** Task 090 (A): the next fight is fought on the HP in hand — no boss, its chance at full HP at least ON_HP_P, and at the HP in
+ *  hand (the gate's own solve, entered there) not under it by more than ON_HP_SLACK, never under the floor; a set that drinks a
+ *  potion at full HP is entered there (onHp), and one that would drink there what it does not at full HP too. */
+export function fightsOn(ch: Character, m: Monster): boolean {
+  const f0 = currentFighter(ch), e0 = simulate(f0, m), full = e0.win && !e0.timedOut ? winRate(f0, m) : 0;
+  if (!onHp(full, m, e0.used)) return false;
+  const f = { ...f0, hp: ch.hp }, e = simulate(f, m), p = e.win && !e.timedOut ? winRate(f, m) : 0;
+  return p >= minWin && full - p <= ON_HP_SLACK + 1e-9 && Object.entries(e.used).every(([c, q]) => q <= (e0.used[c] ?? 0));
 }
 /** One item's fights against its monster, for the brake: the fights, the losses and the forecast's p summed; `missed` once
  *  its `miss` record is written (task 052). */
@@ -666,13 +671,14 @@ export async function fightRound(
   if (ch.hp < ch.max_hp) {
     const food = foodInHand(ch);
     if (!food && ctx.food && (await provisionFood(name, ch, m, ctx)) === "acted") return "acted";
-    await healOnce(name, ch, food, ctx.note);
-    return "acted";
+    // task 090 (A): a deficit a unit in hand covers is eaten; under every unit the fight is fought on the HP in hand where its
+    // chance there holds (fightsOn), else it rests
+    if (biteOf(ch, ch.max_hp - ch.hp, foodExclude(ch)) || !fightsOn(ch, m)) { await healOnce(name, ch, food, ctx.note); return "acted"; }
   }
   if (invCount(ch) >= ch.inventory_max_items) { await bankOff(name, ctx.keep, ctx.note, ctx.gold); return "acted"; }
   // Task 025: the gate before the walk — a beaten character wakes at (0, 0), and the log of 11-20 to 11-22 walked back eight
-  // times to a fight the gate then refused. The worn set's p at the floor (gateP), not "a win".
-  const p = gateP(ch, m);
+  // times to a fight the gate then refused. The worn set's p at the floor (gateP), not "a win"; task 090 (A): at the HP in hand.
+  const p = gateP(ch, m, true);
   if (p < minWin) return "no-win";
   if (!isAt(ch, tile)) { ctx.note("→ monster"); await moveTo(name, tile); return "acted"; }
 

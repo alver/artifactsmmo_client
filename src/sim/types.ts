@@ -33,6 +33,8 @@ export interface EffectEntry {
 export interface Fighter {
   stats: EffectiveStats;
   effects: EffectEntry[];
+  /** Task 090 (A): the HP it enters the fight with, under `stats.hp` (its maximum); unset: full (combat.ts playerSide). */
+  hp?: number;
 }
 
 export const STAT_KEYS: (keyof EffectiveStats)[] = [

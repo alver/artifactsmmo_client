@@ -27,7 +27,9 @@ await scenario(
     t.world.achievements = [chickens, { ...achievement("made_up_lizards", 3, ["combat_kill", "bandit_lizard", 200, 200]), completed_at: new Date().toISOString() }];
     await refreshAchievements();
     await t.run({ minutes: 3 });
-    const left = NAMES.filter((n) => trip(n).some((it) => it.kind === "fight" || it.kind === "gear"));
+    // the trip's reset and fight gone; its way back (a reset to the step's set) may still run — task 090: a fighter that fought on its
+    // HP in hand heals before its swap (exec.ts recoverFirst)
+    const left = NAMES.filter((n) => trip(n).some((it) => it.kind === "fight" || (it.kind === "gear" && it.job?.kind === "fight" && it.job.monster === "bandit_lizard")));
     t.eq(left, [], "no member's trip fights on once its demand is covered");
     t.ok(eventLines(t).some((l) => l.includes("its demand is covered, the trips end")), `the line: ${eventLines(t).at(-1)}`);
     t.ok(t.world.events.some((e) => Date.parse(e.expiration) > Date.now()), "the camp is still up");

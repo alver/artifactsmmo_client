@@ -207,7 +207,9 @@
 - `World.merchants` is the runtime World's only (`state/income.ts incomeOf`): the income is the `end` and `int-end`
   records' gold in (`m.gin`) over the last 24 h ÷ 24; each event's mean gap between visits is (last − first) ÷
   (visits − 1) of its `event` records' keys, two visits at least; and its last visit; `coins`, the tasks coins each
-  character's `end` and `int-end` records banked over the last 24 h (`m.dep.tasks_coin`).
+  character's `end` and `int-end` records banked over the last 24 h (`m.dep.tasks_coin`); `heal`, what each healed over
+  them — its rest's seconds (`m.by.rest`) and the units it ate (`m.used`): the fighters' burn
+  (`docs/arch/planner/food.md`).
 - `state/income.ts hydrateIncome` reads every journal day at boot (`journal.ts journalDays`); records written after it
   feed it as they come.
 - The forward model has no `World.merchants` (`road.ts`), so it hunts; the page's needs keep the live one.

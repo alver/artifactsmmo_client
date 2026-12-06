@@ -127,7 +127,7 @@ const INV = [
   "11 the roles are the same as at the start (task 027: until a character's role changes — Second at weaponcrafting 30)",
   "12 no piece in two sets, no stock another reserved",
   "13 no step over 2 chunks but a train level, a task, one item of a drop or one kill",
-  "14 a supply step has an open parent, its crafter on (task 031: the stock's cook step, a fighter that still rests — task 048: or the cooked food under the fighters' burn; task 038: the kitchen's ask; task 044: a bag)",
+  "14 a supply step has an open parent, its crafter on (task 031: the stock's cook step, a fighter that still rests — task 048: or the cooked food under the fighters' burn, task 090: of a day; task 038: the kitchen's ask; task 044: a bag)",
   "15 bank stock never below zero or a floor",
   "16 a piece made is worn by its fighter within a day",
   "17 a craft, trade or gear step costs its fixed seconds",
@@ -304,7 +304,7 @@ function verify(w: World, step: Step, run: Run): void {
     const par = step.parent ?? "";
     const forCh = w.characters.find((c) => c.name === (step.for ?? step.character))!;
     const open =
-      step.reason?.rule === "cook" ? hungry(w).some((f) => f.code === step.target.slice(4)) || (fedNeed(w)?.cooked ?? Infinity) < (fedNeed(w)?.total ?? 0) // task 031 (B.3): the stock first — a fighter still rests; task 048 (C.2): or the cooked food is under the fighters' burn
+      step.reason?.rule === "cook" ? hungry(w).some((f) => f.code === step.target.slice(4)) || (fedNeed(w)?.cooked ?? Infinity) < (fedNeed(w)?.day ?? 0) // task 031 (B.3): the stock first — a fighter still rests; task 048 (C.2): or the cooked food is under the fighters' burn (task 090: of a day)
       : par.startsWith("lvl:") ? levelOf(forCh, par.split(":")[1] as Lane) < Number(par.split(":")[2])
       : par.startsWith("gear:") ? gearNeeds(w, ch.name).needs.some((n) => n.offered && n.pieces.has(par.slice(5)))
       : par.startsWith("bag:") ? gearNeeds(w, ch.name).needs.some((n) => n.offered && n.key === par) // task 044 (A.2): a bag for its character

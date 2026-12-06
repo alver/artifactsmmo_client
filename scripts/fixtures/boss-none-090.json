@@ -1,0 +1,32 @@
+[
+ {
+  "who": "First",
+  "target": "lvl:combat:36",
+  "units": 22,
+  "why": "fighter: the XP pick: combat 29 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 193 h to the gate at the pace before it); Vampire at 1.16 XP/s, 22 now (0.3 h) with 75 Cooked Trout from the bank; the bag caps it at 22 kills (2.84 Cooked Trout a kill, 78 is half of 156); wins 94% of fights, 46 s a win"
+ },
+ {
+  "who": "Second",
+  "target": "mat:astralyte_crystal",
+  "units": 4,
+  "why": "worker, a tool: supply: Astralyte Crystal: 6.0 short for Steel Axe for Second (woodcutting 35 → 50 and 3 gathering objectives (tool: 83.2 h saved)) (+1 pts, chain ~560 h); 4 made now (0.0 h)"
+ },
+ {
+  "who": "Third",
+  "target": "mat:cooked_trout",
+  "units": 1080,
+  "why": "worker, the stock first: supply: the kitchen: Cooked Trout ×1080 from the bank's raw — the fighters' burn of a day 2222k HP, 139k cooked; 1080 made now (1.7 h)"
+ },
+ {
+  "who": "Fourth",
+  "target": "src:iron_ore",
+  "units": 190,
+  "why": "worker, a tool: supply: Iron Ore: 833 actions short for Steel Axe for Second (woodcutting 35 → 50 and 3 gathering objectives (tool: 83.2 h saved)) (+1 pts, chain ~560 h); Iron Rocks: 0 mining XP a gather; 190 gathers now (1.5 h)"
+ },
+ {
+  "who": "Fifth",
+  "target": "lvl:combat:36",
+  "units": 22,
+  "why": "fighter: the XP pick: combat 30 → 50: +3 pts behind it (grand_master), its road ends at 36 (no XP source there; 189 h to the gate at the pace before it); Rat at 1.04 XP/s, 22 now (0.3 h) with 77 Cooked Trout from the bank; the bag caps it at 22 kills (2.88 Cooked Trout a kill, 79 is half of 158); wins 100% of fights, 55 s a win"
+ }
+]

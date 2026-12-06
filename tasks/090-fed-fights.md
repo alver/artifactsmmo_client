@@ -1,7 +1,7 @@
-# 090 — A fight is fought on the HP in hand; the kitchen cooks the raw it holds to the fighters' burn
+# 090 — A fight is fought on the HP in hand; the cook ahead counts the rest and a day
 
-**After 089. Medium: the executor's heal between fights and its price in the solves (A), the kitchen's cook step
-(B). Not dated; the raid's and a party's fights are not touched.**
+**After 089. Medium: the executor's heal between fights and its price in the solves (A), the cook ahead's burn
+and horizon (B). Not dated; the raid's and a party's fights are not touched.**
 
 Read first: `docs/arch/planner/food.md` ("No step for food alone", "The price": `healSeconds`, `Price.food`; the
 cook: `stockCook`, `fedNeed`, `fedOver`, `nextFoodTier`), `docs/arch/gear.md` ("Food for a character the planner
@@ -31,9 +31,14 @@ does not own", `exec.ts healOnce`, `recoverFirst`), `docs/arch/fight.md` (the ex
 - **The sum**: the two capped fighters' rest of 12-05 is about 272k HP — some 700 units of rat meat or salmon:
   under an hour of Third's cooking and under an hour of eating, for 15 fighter-hours of rest. Every kill of the
   kit, of a task's coins, of a spawn and of the gold's fights is in those hours.
-- **Alex**: nothing is fished or hunted for food (11-30, task 061 — it holds here); no cooked food kept for a
-  later fight (11-25) — B changes that for the raw the bank already holds: **his yes is asked in the planning
-  chat; without it B is left out and the report says so.**
+- **The decisions in force** (`docs/decisions.md`): nothing is fished or hunted for food (Alex, 11-30, task 061);
+  the cook runs ahead while the bank's cooked food is under the fighters' burn of 3 h, the most healing raw
+  first (11-29, tasks 048, 050); a worker takes cooked food only from the stock over that burn (Alex, 11-29).
+  B keeps all three and widens the second. **Alex, 12-06: yes** to the kitchen cooking the raw the bank holds for
+  a day of the fighters' burn.
+- **What B costs**: about an hour of Third once and under an hour a day after (700 units at 4.5 s) off its
+  fishing; the bass and the rat meat pay no cooking XP at cooking 47 (the journal's cook steps), the salmon does;
+  two more codes in a bank with 11 slots free (Cooked Rat Meat, Cooked Salmon) while their raw lasts.
 
 ## Where this starts
 The top of `origin/rework`: 089's commit or later — name it. The working tree holds the planning chat's files.
@@ -44,8 +49,8 @@ The top of `origin/rework`: 089's commit or later — name it. The working tree 
 - 12-05 replayed from the journal for First and Fifth: the fights by monster, the HP lost a fight (from the rests
   and the units), the rest by monster; what the day would have been under A with the food then in hand, and with
   food for all of it.
-- Why 1,892 Bass, 817 Raw Rat Meat and 244 Salmon stand raw: the rule that cooked the 470 bass on 12-05 04:46
-  and the one that stopped there.
+- Why 1,892 Bass, 817 Raw Rat Meat and 244 Salmon stand raw: what the fighters' burn of 3 h read on 12-05 and
+  12-06, the cook step that made the 470 bass at 04:46 on 12-05 and what stopped it there.
 
 ## A. A fight is fought on the HP in hand
 - **Between fights nothing heals while the next fight is still the planned one**: its win chance at the HP in
@@ -62,15 +67,18 @@ The top of `origin/rework`: 089's commit or later — name it. The working tree 
 - Not here: a party's and a raid's fights (their potions, their own gate), a boss, a fight whose planned chance
   is under 90% (it is entered at full HP as today).
 
-## B. The kitchen cooks the raw it holds (Alex's yes asked)
-- A cook step for the kitchen's holder (rule as `stockCook`'s today): while the bank's cooked food is under the
-  fleet's burn of the next 24 hours (the last day's HP healed by rest and food together, from the journal's
-  records the World already carries, else the model's), the raw the bank holds is cooked — the best heal a unit
-  first, a batch at a time — up to that burn, no further.
-- Nothing is fished, hunted or bought for it (061 holds); a raw that is another recipe's ingredient in a listed
-  need (the Enchanted Potion's salmon, the raid's kit) keeps its count; the cook's own lane and its dated work (the
-  raid's kit, a spawn's stock) go first.
-- The why names it: "the kitchen: Cooked Salmon ×120 from the bank's raw — the fleet's burn of a day 272k HP,
+## B. The cook ahead counts the rest and a day
+- **The burn is what the fighters heal, not what they ate**: the HP a fighter-hour heals by food and by rest
+  together (the journal's records the World carries, else the model's) — so the cook runs ahead for what A will
+  eat, and not for the little the old rule ate.
+- **The cook runs ahead to a day of it** (24 h for today's 3): while the bank's cooked food is under the fighters'
+  burn of 24 hours, the raw the bank holds is cooked — the most healing first, a batch at a time (`noCookAhead`
+  as today). A worker's take, a spawn's member's too, comes from the stock over the fighters' burn of 3 h, as
+  today.
+- Nothing is fished, hunted or bought for it (061 holds); a raw that a listed need takes (the salmon of the raid's
+  way in and of the Enchanted Potion, a spawn's stock) keeps that count; the cook's dated work goes first (the
+  raid's kit, a spawn's stock), its fishing lane after the cook as today's order has it.
+- The why names it: "the kitchen: Cooked Salmon ×120 from the bank's raw — the fighters' burn of a day 272k HP,
   94k cooked".
 
 ## Rules
@@ -91,9 +99,9 @@ The top of `origin/rework`: 089's commit or later — name it. The working tree 
      party's fight — as today; the step's last fight — no heal after it.
    - A's price: `check-food` (or the check that holds `healSeconds`) — the seconds a win of that fight with the
      bass in the pool are the fight plus 93 ÷ 300 × 4.5 s; with an empty pool, the rest as today.
-   - B: the copy's bank (the raw above), the burn of 12-05 — a cook step for Third up to the burn, the best heal
-     first; the bank's cooked food over the burn — no step; the salmon the Enchanted Potion's stock keeps — not
-     cooked; Third on the raid's kit — the kit first.
+   - B: the copy's bank (the raw above), the burn of 12-05 read with its rest — a cook step for Third up to the
+     day's burn, the most healing first; the cooked food over it — no step; the salmon a listed need keeps — not
+     cooked; Third on the raid's kit — the kit first; a worker's take at a spawn from the stock over the 3 h.
 2. The camp of 12-06 replayed on the fake with the food of that hour and with Cooked Salmon in the take: First's
    and Fifth's kills in the hour, beside the 93 and 139 played.
 3. The live plan lines from a zero-call scratch service on the copy: each character's step and why; a Bandit
@@ -105,11 +113,11 @@ The top of `origin/rework`: 089's commit or later — name it. The working tree 
    `docs/arch/gear.md`, `docs/arch/fight.md`, `docs/arch/planner/events.md`, `docs/arch/planner/order.md`,
    `docs/arch/checks.md`; `check-docs` green.
 6. Commits, staged by path, pushed to `origin/rework`: `Rework notes`, then `090: a fight on the HP in hand; the
-   kitchen cooks the raw it holds` (this task with it).
+   cook ahead counts the rest and a day` (this task with it).
 
 ## Report
 `tasks/090-fed-fights.report.md`, **at most 45 lines**: Summary (the three findings; A as built and its gate; B
-as built, or left out; 12-05 and the camp replayed; the live lines; the 7-day roads side by side; the checks red
+as built; 12-05 and the camp replayed; the live lines; the 7-day roads side by side; the checks red
 and green; the gate's line; **restart needed: yes — not inside a raid's window**) · Decisions for Alex · How Alex
 verifies (after the restart: a fighter's `end` record with rests far under its fights; the kitchen's why; the
 next spawn's kills) · Files.

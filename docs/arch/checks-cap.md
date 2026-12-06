@@ -44,10 +44,10 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   before's list — no stocked potion in First's pool or plan at any other non-event monster from level 25, each in its
   spawn's pool.
 - `check-event-stock` (its 087 part) — a member's food at the Corrupted Ogre's spawn (`world-2026-12-05-1119.json`, a
-  fight losing 213 HP): wolf meat, beef and cheese banked — the 50s take every food a fight's loss covers, the best heal
-  first, half a bag at most, no bass; no weapon in the pool (377 HP) and First's step underneath reserving 100 of 200 bass —
-  First's take bass, up to half its bag; no food — both go and rest; the executor eats the best food in hand a deficit
-  covers (`carriedFood`).
+  fight losing 213 HP): wolf meat, beef, cheese and bass banked — the 50s take every food, the bass first (a fight on the HP in
+  hand), half a bag at most; no weapon in the pool (377 HP) and First's step underneath reserving 100 of 200 bass —
+  First's take bass, up to half its bag; no food banked — First rests, Fifth takes its own bag's bass; the executor's food a
+  deficit covers (`carriedFood`).
 - `check-cap-hands` — the raid kit's kills at the cap (`world-2026-12-04-1240.json`, First 50 on its task, the kit 3,012
   chickens short): First takes the chickens (rule `kit`), no worker has them, Second its own lane; First in the party or on
   a spawn's trip (`World.away`) — a worker hunts; the glowstem a worker's, none of First's; dated, on `check-cap`'s World
@@ -58,3 +58,10 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   step (no Greater Health banked) — it stays, "on the raid's kit (dated)", Second and Fourth go; the raid opening before
   the spawn ends — the 50s and its third stay, Second and Third go; the Cult of Darkness — the members as on 087 (pinned);
   below the cap (`world-2026-12-03-0000.json`), a camp and a Portal — every member as on 087 (pinned).
+- `check-on-hp` — a fight on the HP in hand and the kitchen at the cap (`world-2026-12-06-1503.json`, the journal's 24 h of
+  rest and eating on its `merchants.heal`): First at the bandit lizard with Cooked Bass in the pool — a win is the fight plus
+  the loss ÷ 300 × 4.5 s, the take the fights' whole loss in units; no food — the rest; planned at 85% — whole units, then
+  rest; the burn is the journal's (rest at 1% of max HP a second, units × heal) over 3 h and a day; Third (nothing running,
+  no dated work) cooks the bank's raw to the day's burn, the most healing first ("the kitchen: Maple Syrup ×288 …"), none
+  over it; the salmon the raid's way in keeps (50) stays raw; the raid's kit before the cook; a spawn member's food: a
+  worker's only over the fighters' 3 h burn; no journal — a capped fighter's running kill step is the model's burn.

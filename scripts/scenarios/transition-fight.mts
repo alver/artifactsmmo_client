@@ -1,7 +1,7 @@
 // Task 006: a monster that lives only behind a free transition — rats, in the
 // Abandoned House (interior (−3, 12) and (−2, 12), through Forest (−3, 12)).
-// A fighter at the bank with a nearly full bag: walk, transition, fight, rest,
-// fight, the bag fills, out to the bank, deposit, back in, finish.
+// A fighter at the bank with a nearly full bag: walk, transition, fight, fight, rest
+// (task 090: on the HP in hand until its chance drops), the bag fills, out to the bank, deposit, back in, finish.
 import { scenario } from "../harness/index.mts";
 
 const gold = { weapon_slot: "gold_sword", shield_slot: "gold_shield", helmet_slot: "gold_helm", body_armor_slot: "gold_platebody", leg_armor_slot: "gold_platelegs", boots_slot: "gold_boots" };
@@ -24,8 +24,8 @@ await scenario(
     const out = ["transition", "move (7,13)", "bank/deposit/item"];
     t.eq(
       t.calls().map((c) => (c.action === "move" ? `move (${(c.body as { x: number }).x},${(c.body as { y: number }).y})` : (c.note ?? c.action))),
-      [...into, "win", "rest", "win", "rest", ...out, ...into, "win", "rest", "win", ...out],
-      "walk, transition, fight with a rest in between — out the same way, and back",
+      [...into, "win", "win", "rest", ...out, ...into, "win", "win", ...out],
+      "walk, transition, two fights on the HP in hand and a rest (task 090) — out the same way, and back",
     );
     t.eq(t.calls("transition").length, 4, "two transitions per round trip, two round trips");
     t.eq([t.bank("raw_rat_meat"), t.bank("copper_ore")], [4, 8], "the bank holds the loot");

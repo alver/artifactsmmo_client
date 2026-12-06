@@ -65,6 +65,7 @@ export function fightKey(player: Fighter, monster: Monster): string {
   for (const s of FIGHT_STATS) k += "," + st[s];
   const eff = player.effects.map((e) => `${e.code}:${e.value}:${e.potion ?? ""}${e.qty != null ? `#${e.qty}` : ""}`); // task 027: a short stack is another fight
   if (eff.length) k += "|" + eff.sort().join(";");
+  if (player.hp != null && player.hp < st.hp) k += `@${player.hp}`; // task 090 (A): entered under full HP is another fight
   return k;
 }
 /** FNV-1a of a string: the seed of a fight's rolls. */

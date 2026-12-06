@@ -18,7 +18,8 @@
 //   9. B.2: the live ask (272, reference 319) on a running Skull Amulet step — bought, "no source of ours" (rule 2 has no own
 //      hours: nobody of ours hunts the drop);
 //  10. task 037: a listed piece is a need when it pays for itself (G ≤ H0 − H1), however little it saves; not when its chain
-//      costs more. On fd7499e (NEED_RATIO 0.85 for every piece) case 10 fails, 1–9 hold.
+//      costs more (task 090: on the bank without food — eaten as the loss's share of a unit, an HP piece saves next to nothing).
+//      On fd7499e (NEED_RATIO 0.85 for every piece) case 10 fails, 1–9 hold.
 // On cc1a3a9 (035), with this check's own imports copied in (plan/planner/stage.ts, state/stage.ts), cases 1, 2, 3, 5, 6, 8 and
 // 9 fail (the World's stages are not read — case 6's quiet world needs them; the training is priced at the fighters' kill, rule
 // 2 against their hours); 4 and 7 hold (the stage module itself; a stage that narrows nothing). node --import tsx scripts/check-stage.mts
@@ -172,8 +173,11 @@ const cases: [string, boolean, string][] = [];
   // (the Demon's calendar, 29 h) is the solve's pick there and costs more than it saves — no need
   const A1 = ["ecologist", "the_reaper", "expert_lumberjack", "cabinet_maker", "expert_fisherman", "professional_fisherman", "professional_lumberjack", "professional_miner", "master_fisherman", "master_lumberjack", "master_miner"];
   const asks = (w: World, code: string) => gearNeeds(w, "").needs.filter((n) => n.pieces.has(code));
-  const ws = worldOf({ stages: stage({ pieces: ["slime_shield"], achievements: A1 }) }), wg = worldOf({ stages: stage({ pieces: ["gold_shield"], achievements: A1 }) });
-  const s = asks(ws, "slime_shield"), g = asks(wg, "gold_shield"), none = asks(worldOf(), "slime_shield");
+  // task 090: no food in the bank — a fight on the HP in hand eats its loss's share of a unit, so with food a piece that saves HP
+  // saves next to nothing; resting, the shield's minutes are as before
+  const nf = (w: World): World => ({ ...w, bank: w.bank.filter((b) => item(b.code)?.subtype !== "food") });
+  const ws = nf(worldOf({ stages: stage({ pieces: ["slime_shield"], achievements: A1 }) })), wg = nf(worldOf({ stages: stage({ pieces: ["gold_shield"], achievements: A1 }) }));
+  const s = asks(ws, "slime_shield"), g = asks(wg, "gold_shield"), none = asks(nf(worldOf()), "slime_shield");
   const fifth = wg.characters.find((c) => c.name === "Fifth")!, pick = piecesFor(fifth, wg, "death_knight");
   const f = (n: { for: string; work: string; G: number; H0: number; H1: number }): string => `${n.for} ${n.work}: G ${(n.G * 60).toFixed(1)} min, saves ${((n.H0 - n.H1) * 60).toFixed(1)} min of ${n.H0.toFixed(2)} h (${((1 - n.H1 / n.H0) * 100).toFixed(1)}%)`;
   cases.push(["10. task 037: a listed piece that pays for itself is a need though it saves under 15% (none with no stage); one whose chain costs more than it saves is none",

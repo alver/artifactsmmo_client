@@ -146,6 +146,9 @@ export const GATHER_LOG = 1.05; // 30.6 s against the formula's 30–39 s
 /** Task 014, settled point 3: consumables are made for the next HORIZON chunks of a work, plus MARGIN (a fifth). */
 export const HORIZON = 2;
 export const MARGIN = 1.2;
+/** Task 090 (B, Alex 12-06): the cook runs ahead while the bank's cooked food is under the fighters' burn of this (a day; the
+ *  burn of HORIZON chunks still caps a worker's food, consumables.ts fedOver). */
+export const COOK_AHEAD_SEC = 86_400;
 /** Task 025: a fight block's hours (state/planner.ts writes it; task 072, A: a party's loss is priced with it, party.ts). */
 export const FIGHT_BLOCK_MS = 24 * 3600_000;
 /** Task 072 (A): the fights of a raid's window whose potions are kept from the bosses' party pools (party.ts raidKept) and the

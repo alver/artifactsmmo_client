@@ -83,7 +83,7 @@
   purchase (rule `market`); two fighters and two orders of one, a copy each, a unit in flight not bought twice; an ask
   over 1.25 × the reference, under `MARKET_MIN_TRADES` trades or a reference from asks only buys nothing, the why says
   which; a piece with a chain in reach is no bought candidate; no market: every decision equals `bought-none-048.json`.
-- `check-cap`, `check-emperor`, `check-gate-order`, `check-cap-spawn` — a fighter at the cap, its gates, its spawns:
+- `check-cap`, `check-emperor`, `check-gate-order`, `check-cap-spawn`, `check-on-hp` — the cap, gates, spawns, food:
   `docs/arch/checks-cap.md`.
 - `check-carries` — on `world-2026-11-28-1404.json`: a craft of three bagfuls is priced with three round trips bank ↔
   workshop, a bagful with one; the day's alchemy offerings others cannot brew are the alchemy holder's brew step (rule
@@ -189,7 +189,7 @@
   bank but a potion; a gather above the skill only from the bank; `queue.ts offeringPick` falls back to the next lower
   bracket and has none below the lowest.
 - `check-onepage` — the page's data: every step's why on the whys' Worlds (`whys.mts whysOf`: the 11-25 fixture played
-  forward, the 11-24's decisions, `check-seconds`' World, the 11-21's) equals `whys-050.json` to the letter, its rule the one its head names; an XP pick, a worker's need
+  forward, the 11-24's decisions, `check-seconds`' World, the 11-21's) equals `whys-090.json` to the letter, its rule the one its head names; an XP pick, a worker's need
   and a craft-ahead step carry rule, goal and limits; the road's lines carry levels and gear made, two cold runs (a
   child with `AMMO_ONEPAGE_ROAD`) the same lines; the needs line on made-up Worlds; the 24-hour signal adds up and
   survives a restart.
@@ -267,10 +267,9 @@
   model's `runeBought`); food taken where eating beats resting (`consumables.ts fightTake`).
 - `check-wall` — the wall ahead (`world-2026-11-30-1008.json`): each fighter's wall at 45 a need now, ahead of its
   road's other needs, its obsidian bought by the merchant's order, not hunted; the wall at 46 too, both in the road's
-  line; a fighter at its wall hunts its piece's drop at 0 XP, the workers not; no `pieces`, no wall; a banked set asks
-  no more.
+  line; a fighter at its wall works its piece's leaf, the workers not; no `pieces`, no wall; its banked sets ask no more.
 - `check-wears` — what the fleet wears (`world-2026-11-28-1404.json`): a satchel is a need of each character that is on
-  with no bag beyond the bank's; the gearcrafter crafts it from banked materials (rule `fed`, "worker, a bag"), else a
+  with no bag beyond the bank's; the gearcrafter crafts it from banked materials (rule `fed`, a bag or a piece first), else a
   worker gathers them; the bag worn in every set; the Nomadic Merchant's order a backpack per worker, none for a
   fighter; 20 small pearls banked buy a perfect pearl, a fighter's first; a fighter's kill step wears the pearl in the
   doll's slot, a gather keeps the doll; a worker's pool leaves the pearl while a fighter lacks one; small pearls kept

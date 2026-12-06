@@ -213,8 +213,9 @@ export interface World {  // everything decide() reads — a snapshot, so it run
    *  reads it (state/income.ts), each event's mean gap between visits in the journal (seconds; two visits at least) and the
    *  gold the market and these purchases took today; task 050 (C.2): each event's last visit (its spawn's created_at, ms). The
    *  runtime's World only: the forward model has none (road.ts), so it buys nothing and hunts as before. Task 084 (B): `coins`, the
-   *  tasks coins each character's steps banked over the last 24 h (a capped fighter's take a day, market.ts capCoins). */
-  merchants?: { income: number; gaps: Record<string, number>; spent: number; last?: Record<string, number>; coins?: Record<string, number> };
+   *  tasks coins each character's steps banked over the last 24 h (a capped fighter's take a day, market.ts capCoins); task 090
+   *  (B): `heal`, the fighters' burn as the journal read it (consumables.ts judgeFed). */
+  merchants?: { income: number; gaps: Record<string, number>; spent: number; last?: Record<string, number>; coins?: Record<string, number>; /** Task 090 (B): what each character healed over the 24 h (state/income.ts): its rest's seconds, the units it ate by code. */ heal?: Record<string, { rest: number; used: Record<string, number> }> };
   /** Task 049 (B.2): stage.json's `noCookAhead` — cooked foods the cook ahead does not make (consumables.ts stockCook). */
   noCookAhead?: string[];
   /** Task 065 (B): the copies of the stage's pieces a fighter's road asks that are that fighter's (gear.ts handOver, on the World

@@ -29,7 +29,7 @@ await scenario(
     await t.run({ until: () => !queues.value.Ann?.items.length });
     const cap = Math.floor(t.world.chars.get("Ann")!.inventory_max_items / 2);
     const took = t.calls("bank/withdraw/item", "Ann").flatMap((c) => (c.body as { code: string; quantity: number }[]).filter((x) => x.code === "cooked_chicken").map((x) => x.quantity));
-    const ate = t.calls("use", "Ann").length;
+    const ate = t.calls("use", "Ann").reduce((n, c) => n + ((c.body as { quantity?: number }).quantity ?? 1), 0); // units: a use eats every unit the deficit takes (task 090)
     t.eq(took[0], cap, `the first reset took half the bag (${cap}), not 300`);
     t.ok(took.length === 2 && took[1] <= cap && took[1] >= 1, `the second topped it up to the half: ${took}`);
     t.eq(t.calls("fight", "Ann").length, 20, "both steps fought their ten");

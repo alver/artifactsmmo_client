@@ -598,10 +598,11 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
       const set = setOf(content, x.ch, b.wm);
       const want = takeOf(b.perKill, b.n);
       const take0 = want && capOn ? Object.fromEntries(Object.entries(want).map(([c, q]) => [c, Math.min(q, b.cap(c))]).filter(([, q]) => (q as number) > 0)) : want;
-      // task 087 (B): its food from every food the stock holds that a fight's loss covers, the best heal first, half the bag in all
-      const foods = content.type === "monster" && capOn ? foodsTake(b.wm, x.ch, content.code, b.n) : {};
-      const pots = take0 && Object.fromEntries(Object.entries(take0).filter(([c]) => !(Object.keys(foods).length && item(c)?.type === "consumable")));
-      const take = Object.keys(foods).length ? { ...pots, ...foods } : take0;
+      // task 087 (B): its food from every food the stock holds that a fight's loss covers, the best heal first, half the bag in all;
+      // task 090 (B): foodsTake's alone (a worker's capped at the stock over the fighters' burn: none under it)
+      const fed = content.type === "monster" && capOn, foods = fed ? foodsTake(b.wm, x.ch, content.code, b.n) : {};
+      const pots = take0 && Object.fromEntries(Object.entries(take0).filter(([c]) => !(fed && item(c)?.type === "consumable")));
+      const take = fed ? { ...pots, ...foods } : take0;
       const use = b.n * b.s;
       const capped = b.paid < b.time ? ` (its stacks buy ${f0(b.paid)}; the spawn's time ${f0(b.time)})` : "";
       members.push({ name: x.ch.name, member: true, why: `≈${f0(b.n)} ${unit} in ${Math.round(use / 60)} min${take && Object.keys(take).length ? ` with ${Object.entries(take).map(([c, q]) => `${q} ${itemName(c)}`).join(" and ")}` : ""}${capped}`, actions: b.n, use, set, perKill: b.perKill, take });

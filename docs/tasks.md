@@ -109,3 +109,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | 087 | The emperor's plan skips a sourceless potion, its stock brewed first; never silent; a member's food every food covered; `gateOrder`: the crafts' gates one at a time | 2026-12-05 | yes |
 | 088 | At the cap the workers follow the 50s to a spawn for a training's or listed piece's drop; the raid's members and dated work stay; `check-cap-spawn` | 2026-12-06 | yes |
 | 089 | Buy orders for the stage's `bids` (count to the gate, price, purse, raise, cancel, fills claimed); the raid's kit by its windows played; a reserve holds only its own | 2026-12-06 | yes |
+| 090 | A fight on the HP in hand: a unit eaten once the deficit covers it, a rest only where the chance falls; the cook ahead to a day of the journal's burn, the 50s counted | 2026-12-06 | yes |

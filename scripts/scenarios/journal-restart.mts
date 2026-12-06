@@ -25,13 +25,13 @@ await scenario(
     }
     const c = t.carried as Carry;
     await t.run({ until: () => t.journal("end").length > 0 });
+    const fights = t.calls("fight", "Pia").length - c.fights; // the calls when the step ended (task 090: the next step fights on at once)
     await t.run({ minutes: 1 });
     const recs = t.journal();
     t.eq([recs[0]?.k, recs[0]?.chars?.Pia?.step], ["boot", c.key], "the second run's journal starts with its boot, naming the step re-attached");
     t.ok(recs[0].run !== c.run && recs.every((r) => r.run === recs[0].run), `a new run id, on every record of this run (${c.run} → ${recs[0].run})`);
     const end = t.journal("end")[0];
     t.ok(end.key === c.key && end.how === "done" && end.partial === true, `its end is marked partial: ${JSON.stringify({ ...end, m: undefined })}`);
-    const fights = t.calls("fight", "Pia").length - c.fights;
     t.ok(end.m.n.fight >= fights - 1 && end.m.n.fight <= fights && end.m.n.fight < 40, `its meter has the fights since the boot only: ${end.m.n.fight} (${fights} calls since the restart)`);
     t.eq(end.units, 40, "the step's units are its whole 40 (the queue's counter survived)");
   },

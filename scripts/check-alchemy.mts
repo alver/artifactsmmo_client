@@ -23,11 +23,13 @@
 //      after its G (the Cultist Acolyte with the staff, the helmet, the Flying Boots and an Emerald Ring); task 055: alchemy-none-055.json —
 //      054's but for Third on the fixture's stages, which crafts the Flying Boots the bank feeds first (a piece first), not the topaz;
 //      task 062: alchemy-none-062.json — 055's but for the tidy (a rare ingredient keeps no piece): Second's takes the Wooden Staff,
-//      Mushmush Bow and Mushstaff, Third's the Adventurer Pants;
+//      Mushmush Bow and Mushstaff, Third's the Adventurer Pants; task 090 (`--record <out.json>`): alchemy-none-090.json — 062's but
+//      for the fighters' obsidian hunt's kills, shortfall and piece (a fight on the HP in hand eats its loss's share of a unit:
+//      36 kills a chunk, not 62; the wall's piece the Emerald Ring);
 //   6. A: Second is a worker (weaponcrafting and woodcutting; Fourth mining only); under the stage's weaponcrafting (31) with a
 //      batch in the bank its step is the worker's batch — rule `train`, no `bank` flag (it may source), as before 039b.
 // On 09d425d cases 1, 2, 3, 5 (its Second a fighter) and 6 fail. npm run check -- check-alchemy
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
 import { loadCatalog, item } from "../src/catalog";
 import { loadAtlas } from "../src/catalog/atlas";
@@ -118,12 +120,12 @@ const said = (ss: Step[]): string => ss.map((s) => `${s.reason?.rule} ${s.target
 
 // ── 5. a World with no stage, or a stage that names no alchemy: 09d425d's decisions ──
 {
-  const rec = JSON.parse(await readFile("scripts/fixtures/alchemy-none-062.json", "utf8")) as { w: string; name: string; key: string; rule?: string; why: string }[];
-  const diff = rec.filter((x) => {
-    const s = decide(x.name, { ...worldOf({ stages: x.w === "no stages" ? null : fx.stages }), bankSlots: fx.bankSlots }); // the record's bank as it was
-    return s.key !== x.key || s.why !== x.why || s.reason?.rule !== x.rule;
-  });
-  cases.push(["5. no stages, and stages that name no alchemy → the five decisions of 09d425d (Second a worker there too)", rec.length === 10 && !diff.length,
+  const rec = JSON.parse(await readFile("scripts/fixtures/alchemy-none-090.json", "utf8")) as { w: string; name: string; key: string; rule?: string; why: string }[];
+  const now = rec.map((x) => { const s = decide(x.name, { ...worldOf({ stages: x.w === "no stages" ? null : fx.stages }), bankSlots: fx.bankSlots }); return { w: x.w, name: x.name, key: s.key, rule: s.reason?.rule, why: s.why }; }); // the record's bank as it was
+  const out = process.argv.indexOf("--record"); // task 090: `--record <out.json>` writes this tree's ten decisions
+  if (out > 0) await writeFile(process.argv[out + 1], JSON.stringify(now, null, 1));
+  const diff = rec.filter((x, i) => now[i].key !== x.key || now[i].why !== x.why || now[i].rule !== x.rule);
+  cases.push(["5. no stages, and stages that name no alchemy → the five decisions of 090's tree (Second a worker there too)", rec.length === 10 && !diff.length,
     diff.length ? `differ: ${diff.map((x) => `${x.w} ${x.name}`).join(", ")}` : `${rec.length} decisions the same`]);
 }
 

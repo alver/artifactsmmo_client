@@ -120,10 +120,11 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
 3. `fed` — "worker, a piece first (the bank holds its materials): …": a `gear:` craft of its craft that the bank feeds,
    of a piece on the stage's `pieces` — or of any piece while the cook (4) would run ahead; today's scoring, a piece
    with no score by its key.
-4. `cook` — "worker, the stock first: supply: …": the cook ahead — while the bank's cooked food, in HP, is under the
-   fighters' burn of the kitchen's horizon (`consumables.ts fedNeed`), the raw of every food a fight of theirs eats,
-   the most healing first, not a food `stage.json`'s `noCookAhead` names; a food whose `mat:` cook is blocked is passed
-   over for the next.
+4. `cook` — "worker, the stock first: supply: the kitchen: …": the cook ahead — while the bank's cooked food, in HP, is
+   under the fighters' burn of a day (`consumables.ts fedNeed`, `Fed.day`), the raw of every food a fight of theirs
+   eats, the most healing first, not a food `stage.json`'s `noCookAhead` names; a food whose `mat:` cook is blocked is
+   passed over for the next. With dated work of its own (the day's offerings, the raid's kit or way in, a spawn's stock:
+   rule 7's), that goes first, and the gate (5) and the tool (6) wait behind it as behind the cook.
 5. `gate` — "worker, <lane> <level> → <level> for the <piece>: …": no cook — the craft level an asked piece (made, not
    bought) waits on, up to the stage's number: the holder's train step whose batch the bank covers, else the
    training's leaves (any worker), else the holder's own train step; the why names every piece it gates

@@ -33,7 +33,8 @@
 - A kill costs its expected seconds a win (`bis.ts winSeconds`): (p × a won attempt + (1 − p) × a lost one) ÷ p, ∞ at p
   0; the planner multiplies it by `config.ts killLog` (`reach.ts winSecOf`; `docs/arch/planner/prices.md`).
 - A won attempt (`bis.ts killSeconds`): the fight's cooldown (2 s a turn), the healing back from the HP missing at its
-  end (`bis.ts healSeconds`: eating where a food is given, else rest) and every potion it drank at its price.
+  end (`bis.ts healSeconds`: eating where a food is given — on the HP in hand its share of a unit, below —, else rest)
+  and every potion it drank at its price.
 - A lost attempt (`bis.ts lossSeconds`): the fight, the potions it drank, the healing from `bis.ts WAKE_HP` (1 HP) and
   the way back.
 - A beaten character wakes at (0, 0) on the overworld with 1 HP, whatever layer it fought on, and loses nothing else
@@ -53,10 +54,24 @@
   (`consumables.ts perWin`, `consumables.ts foodPerWin`) and pays the fares and keys its expected losses ask
   (`forward.ts advance`).
 
+## The HP a fight is entered with
+- Between two fights of a solo item (`exec.ts fightRound`: a planner's fight step, a trip's, a task's, a train hunt's, an
+  offering's) a deficit a unit in hand covers is eaten (`docs/arch/planner/food.md`); under every unit nothing heals while
+  the next fight is fought on the HP in hand (`exec.ts fightsOn`): no boss, no potion drunk (a take counts a full-HP fight's;
+  a restore fires sooner from less), its p at full HP at least `bis.ts ON_HP_P` 0.9, and its p at the HP in hand — the gate's own roll, the fighter entered there (`Fighter.hp`, `combat.ts
+  playerSide`, part of `monte.ts fightKey`) — not under it by more than `ON_HP_SLACK` 0.01, at the floor, and drinking
+  nothing there either. Else it rests.
+- A fight under 90%, a boss's or one that drinks a potion is entered at full HP; a party's and a raid's are `queue.ts runParty`'s (full HP).
+- A step's last fight leaves the character as it is: the item ends before its next round; a bank visit, a craft or a
+  gather never waits for HP (a fighter under a quarter of its HP heals before a gear swap, below).
+- The planner prices it so: a fight on the HP in hand heals its loss by its share of a unit (`bis.ts healSeconds`' `part`,
+  `reach.ts winSecOf`).
+
 ## A loss in play
 - In the executor a lost fight is an outcome, not a fault (`exec.ts fightRound`): a `loss` record is written and the
   item goes on — it heals at (0, 0), walks back and fights.
-- The gate stands before the walk: the worn set's p (`exec.ts gateP`) under the floor ends the round `no-win`.
+- The gate stands before the walk: the worn set's p at the HP in hand (`exec.ts gateP`) under the floor ends the round
+  `no-win`; its p is the brake's forecast of that fight.
 - A fighter under a quarter of its HP heals before any gear swap (`exec.ts recoverFirst`): at 1 HP the game refuses to
   unequip (483 "not enough HP to unequip").
 - The brake (`exec.ts braking`) is play against the forecast that is not credibly above the floor.
