@@ -56,47 +56,47 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - The code: `CLAUDE.md` (the rules and the map) and its reference `docs/arch/README.md`.
 - `docs/archive/rework-2026-11-30.md`: the old notes, not kept — a decision's text and reasons by its number.
 
-## Now (2026-12-06, 10:30 UTC)
-- `origin/rework`: **087 is live** (`40febf8`, `26z0`, up 12:36 UTC 12-05); no restart is due. **088 and 089 are
-  written, not run**: 088 first, each asks a restart — not inside a raid's window (12-06, 12-08, 12-10, 21:00 UTC;
-  the pull 20:45).
+## Now (2026-12-06, 12:00 UTC)
+- `origin/rework`: **088 is done, the service still runs 087** (`40febf8`, `26z0`, up 12:36 UTC 12-05): a restart
+  is due — not inside a raid's window (12-06, 12-08, 12-10, 21:00 UTC; the pull 20:45). **089 runs in Claude
+  Code since 12:00 UTC** (one restart after it serves both). **090 is written, not run.**
+- **The cap**: `expansionCap` 250,000 (the page, 09:44 → 11:58 UTC 12-06) made the 224,000 expansion's reserve
+  due at 15 free slots: every purchase refused, the raid's step held. Alex put it at 120,000; 089 C mends both.
+- **Rest** (the journal, 12-05): First rested 7.2 h and Fifth 7.9 h of the day — a rest after nearly every fight,
+  the food in hand too big for the loss; the bank holds 2,953 raw fish and meat. Task 090.
+- **088's 7-day road** (087 | 088): weaponcrafting 40 never | 12-11; 83 | 87 points; gearcrafting 40 12 h later;
+  the second Mithril Platelegs 12-08 | 12-12; the workers 6–12 h a day at spawns in the first days. The camp
+  of 12-06: 232 kills, 17 skins.
 - **The fleet at 09:10**: First and Fifth 50; 68 points (about 16th; the board's 08:02 read: 64, 21st);
   Second 37 (weaponcrafting 36, woodcutting 47), Third 33 (gearcrafting 38 — the gate in hand, 63 runs; fishing 41,
   cooking 47, alchemy 50), Fourth 36 (jewelrycrafting 40 since 06:25, mining 47). Gold 122k; 14 slots free of 170,
-  the next 224,000 (an expansion is due only under 10 free). The outlook: 95 by 12-27.
+  the next 224,000. The outlook: 95 by 12-27.
 - **weaponcrafting, read 12-06**: 32 → 36 on 12-02 → 12-04 on the Elderwood Staff and the Gold Sword (four Bandit
   Camps, two Portals; 15–51k XP a day), then no camp for 49 h and no Portal since 12-03: the Greater Dreadful Staff,
   a Jasper Crystal a run as the coins come (10k a day). No Lizard Skin or Demon Horn on sale: the others' buy orders
-  (157, 553) take them. The camp of 12-06 09:24: First and Fifth alone, ≈273 kills planned of 3,880 asked (388
-  skins to 40). The board: the same recipes, a stock in one sitting — 36 → 40 in a day (Shady3 277k, br1 241k,
-  four more at 136–148k); Donatien, Steavi and Myoto stand at 36 as we do.
+  (157, 553) take them. To 40: 388 skins, 3,880 kills. The board: the same recipes, a stock in one sitting —
+  36 → 40 in a day (Shady3 277k, br1 241k).
 - **The raid, 12-05**: 9 fights, 9 won, 107,431 damage, the pool empty in 28 min; 21 coins, 3 bags; Greater Health
-  80, Splash 211, Air Res 9; the top-up and the potion's way in worked. The queen: 11 of 75 (about 12-19 at 9 a
-  window). 25 Enchanted Coins banked: the Beastmaster's Enchanted Fabric (1; the Cultist Cloak and Boots take 2
-  each) and Enchanted Rune (150: mirror 50, healing 5).
-- **The emperor**: no cult of darkness since the restart; Third's stock is brewed (Minor Health 226, Health 100;
-  the bat's Fire Res 56, Water Res 32). cult_destroyer waits for the spawn.
-- **The bank, read 12-06** (five days of the journal): nearly every code moves. Idle: forest_whip, emerald_amulet,
-  dreadful_amulet, small_antidote; with a small risk to the 10–20 offerings: feather, cowhide, mushroom,
-  green_cloth, iron_bar, spruce_plank, flying_wing. About 15 slots are stage 5's level 20–35 pieces the fighters
-  still fight in: they leave with the level-40 kit.
+  80 drunk. The queen: 11 of 75 (about 12-19 at 9 a window). 25 Enchanted Coins banked: the Beastmaster's
+  Enchanted Fabric (1; the Cultist Cloak and Boots take 2 each) and Enchanted Rune (150).
+- **The bank, read 12-06**: nearly every code moves. Idle five days: forest_whip, emerald_amulet,
+  dreadful_amulet, small_antidote; at a small risk to the 10–20 offerings: feather, cowhide, mushroom,
+  green_cloth, iron_bar, spruce_plank, flying_wing.
 - **Past 40 (087 D)**: gearcrafting 40 → 50 on the Mithril Platelegs at 8.4–13.6 h a level; jewelrycrafting: the
   Gold Ring to 41, then only the Malefic Ring (1,700–2,200 h a level); weaponcrafting 41 → 50 on the Mithril Sword
   at 435–553 h a level. **To check at the first level-40 crafts**: the model's 1,148 XP a level-40 run against the
   board's 1,600–2,000, and the sword's hours.
 - The kit's order (078 D): the platelegs → the emperor's cloth, the raid's fabric → the cloak → the lab → the rings.
-- **The raid** (069, 075): the Enchanted Fairy, Tue Thu Sat Sun 21:00 UTC until its pool is empty; a coin a 5,000
-  damage, at most 25 a window.
 
 ## Next
-- **088** (the workers at a training's spawn) → restart → the next Bandit Camp's or Portal's line names workers
-  beside First and Fifth. **089** (buy orders; the raid's kit by its windows) → restart → the chat adds `bids` to
-  stage 5 from the report's line (`{"lizard_skin": {"max": 200}, "demon_horn": {"max": 700}}`) → the first bid.
+- **088's restart** → the next Bandit Camp's or Portal's line names workers beside First and Fifth. **089** (buy
+  orders; the raid's kit by its windows; the reserves) → restart → the chat adds `bids` to stage 5 from the
+  report's line (`{"lizard_skin": {"max": 200}, "demon_horn": {"max": 700}}`) → the first bid.
+- **090** (a fight on the HP in hand; the kitchen cooks the bank's raw to the burn — B waits for Alex's yes).
 - **The windows 12-06, 12-08, 12-10.** To read: the fights a window, the coins. **After 12-10 the raid is read with
   Alex**: every fight, the coins (the fabric, the rune at 150).
 - **Then**: at the cap the stage's `pieces` are asked for themselves (080's decision 1; its_malefic then leaves the
-  list), with the raid's coins in the forward model; 087's decision 1 (a bigger food at a spawn where that beats
-  resting); the two numbers to check above.
+  list), with the raid's coins in the forward model; the two numbers to check above.
 - Then: the weaponcrafting road past 40; a boss farmed at the cap for the third's XP and a listed drop;
   `party.third` as a list (074 D.3); the kit's surplus and the trained pieces sold on the exchange.
 - After the windows: `RAID_WAYS` and the members' bags (082.1); a slot left empty (075.3); the vendor's runes.
