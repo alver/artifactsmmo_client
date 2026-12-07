@@ -179,7 +179,8 @@
   or the level is reached.
 - It ends — never a pause — where an ingredient the bank lacks is one the crafter cannot get itself: its skip line ends
   "— the fleet supplies it" (`FLEET_SUPPLIES`), and the planner writes no block for such an end. With `bank` it takes its
-  batch from the bank only and never gathers or hunts.
+  batch from the bank only and never gathers or hunts; a code in its `fleet` (a capped fighter's kill, the planner's) it
+  takes from the bank only, else it ends the same way ("…: none in the bank, and the hunter's — the fleet supplies it").
 - A batch is half a bag of direct materials (`batchRuns`); a one-deep sub-craft is staged through the free half a
   bagful at a time, so a batch's raw ore never has to fit at once.
 - `sourceOne` fills a short ingredient: the bank → a gather → a hunt → a one-deep sub-craft.
@@ -189,8 +190,12 @@
   cooked or gathered), eaten where the deficit covers a unit; any other train loop's fights rest.
 - An owned character's hunt never takes more than the bag holds beside its batch (`StepCtx.room` from `trainRoom`: a
   third each, to the potion stacks and the food, of the bag less the batch's direct materials and a set's 12 pieces).
-- Before a craft the weapon slot takes the best `<skill>_crafting` tool (`craftGear`); it alternates with the gathering
-  tool in the bag, since `trainKeep` holds spare tools.
+- Before a batch's craft, where the loop has hunted or gathered in another set, it wears the craft's set (`craftSet`:
+  `desiredForJob`'s craft job, wisdom and the cut) when the XP the set's wisdom adds to the batch (`xp.ts craftXp` × the
+  wisdom gained ÷ 1000 × its runs) pays the swap's seconds — the detour by the bank and `STEP_BANK_SEC` — at the level's
+  XP an hour (the item's `xph`, the planner's); else, and without `xph`, the weapon slot alone takes the best
+  `<skill>_crafting` tool (`craftGear`; it alternates with the gathering tool in the bag, since `trainKeep` holds spare
+  tools). The differ equips last, so a swap begun is worn whole: no bounce. The recycle wears whatever is on.
 - After a craft the product is recycled, or banked when it is not to be recycled; then the loop repeats.
 - An item without `code` (the harness's) picks with `trainRecipe`: the best XP per fleet-second among the recipes the
   crafter can feed — `xp.ts craftXp` (tier base by item level, a √ingredients multiplier, zero more than 10 levels

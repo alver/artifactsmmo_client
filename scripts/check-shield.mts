@@ -14,6 +14,7 @@
 //      its leaf first: Third crafts their Skeleton Pants), both by rule `gate`, their why naming the
 //      shield; the fighters keep their XP picks — with the bank's cooked food over the fighters' burn; on the road's World
 //      (under it) the kitchen's stock rule stays first (Third cooks) and Second's step is the gate (task 061: no food first);
+//      task 091 (B): the training's fewer runs in Third's craft set leave Second no leaf — its tool's coins, now and on the road;
 //   6. (B) a stage whose gearcrafting stops below the pieces' level gates nothing: no rule `gate`.
 // On de0767e cases 1–5 fail. node --import tsx scripts/check-shield.mts
 import { readFile } from "node:fs/promises";
@@ -93,8 +94,11 @@ const cases: [string, boolean, string][] = [];
   const turns = [0, 1, 2].map((k) => steps({ ...over, now: (slot + k) * CHUNK_SEC * 1000 + 60_000 }));
   const s = turns.find((x) => x.Third.reason?.rule === "gate") ?? turns[0], r = steps(roadOf(base));
   const gate = (x: Step): boolean => x.reason?.rule === "gate" && /^worker, gearcrafting 31 → 35 for .*Dreadful Shield/.test(x.why);
-  cases.push(["5. (B) over the burn Second and Third by rule `gate` (Third trains gearcrafting in its turn), the why naming the shield; the fighters' XP picks; on the road's World (under it) Third cooks first, Second by rule `gate`",
-    gate(s.Second) && gate(s.Third) && ((s.Third.work.kind === "train" && s.Third.work.lane === "gearcrafting") || s.Third.parent === "train:gearcrafting") && FIGHTERS.every((f) => s[f].reason?.rule === "xp-pick") && r.Third.reason?.rule === "cook" && gate(r.Second),
+  // task 091 (B): in Third's craft set (its wisdom) the training takes fewer runs and the bank's Ash Planks cover them — no leaf is
+  // left for Second (on 090: Ash Plank ×7, rule `gate`), which goes to its tool's coins (rule `tool`), now and on the road
+  const tool = (x: Step): boolean => x.reason?.rule === "tool";
+  cases.push(["5. (B) over the burn Third by rule `gate` (it trains gearcrafting in its turn), the why naming the shield, Second at its tool (091: no leaf left); the fighters' XP picks; on the road's World (under it) Third cooks first",
+    tool(s.Second) && gate(s.Third) && ((s.Third.work.kind === "train" && s.Third.work.lane === "gearcrafting") || s.Third.parent === "train:gearcrafting") && FIGHTERS.every((f) => s[f].reason?.rule === "xp-pick") && r.Third.reason?.rule === "cook" && tool(r.Second),
     `now: ${ALL.map((n) => `${n} ${said(s[n])}`).join(", ")} | road: ${ALL.map((n) => `${n} ${said(r[n])}`).join(", ")} | ${s.Third.why.slice(0, 200)}`]);
 }
 

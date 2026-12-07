@@ -33,7 +33,7 @@ import { actionSec, levelOf, stepSec } from "./cost";
 import { bundleOf, bundleScore } from "./bundle";
 import { gearPieces } from "./gear";
 import { isOn, met } from "./gates";
-import { admitted, nearestSpot, placeOf, staticTiles, teleportsInto } from "./reach";
+import { admitted, craftWisdom, nearestSpot, placeOf, staticTiles, teleportsInto } from "./reach";
 import { crafterOf, roleOf, rolesFor } from "./roles";
 import { available } from "./stock";
 import { billOf, fleetSec } from "./supply";
@@ -122,10 +122,11 @@ export function trainPick(lane: Lane, ch: Character, world: World, fixed?: strin
   const left = Math.max(1, (atlas()?.xpNeeded[L] ?? 0) - (((ch as unknown as Record<string, number>)[`${lane}_xp`]) ?? 0));
   type C = TrainPick & { n: number; rate: number };
   const cands: C[] = [];
+  const W = craftWisdom(ch, world, lane); // task 091 (B): a run's XP in the craft's set
   for (const it of catalog().items.values()) {
     const r = it.craft;
     if (!r || r.skill !== lane || r.level > L || (fixed && it.code !== fixed) || (only && !r.items.some((g) => g.code === only))) continue;
-    const xp = craftXpOf(it.code, L);
+    const xp = craftXpOf(it.code, L, W);
     // the loop recycles its product where the game does: of common stuff, or (task 078, A) holding a coin's material — a cure,
     // a crystal, a fabric, its coins the capped fighters' tasks' (xp.ts trainRecycles); a product of other rare stuff (a gem
     // alone) is no training. Task 043: a potion is banked, never recycled — the training's product is the party's stock
@@ -209,8 +210,9 @@ export function trainRoad(lane: Lane, h: Character, world: World, to: number, dr
   if (!p || !g) return undefined;
   const need = atlas()?.xpNeeded ?? [];
   let runs = p.runs;
+  const W = craftWisdom(h, world, lane);
   for (let l = p.L + 1; l < to; l++) {
-    const xp = craftXpOf(p.code, l);
+    const xp = craftXpOf(p.code, l, W);
     if (!(xp > 0)) break; // outleveled by 10: no XP past it
     runs += Math.ceil((need[l] ?? 0) / xp - 1e-9);
   }
@@ -281,6 +283,20 @@ export function salmonStock(world: World, open = false): { held: number; want: n
  *  (its key `offer:kit:<raid>:<potion>`); the forward model has no raids. */
 /** Task 084 (D): a fighter at the level cap (the atlas's xpNeeded length) — the hunter of the kit's kills. */
 export const atCap = (name: string, world: World): boolean => roleOf(name, world) === "fighter" && (world.characters.find((c) => c.name === name)?.level ?? 0) >= (atlas()?.xpNeeded.length ?? Infinity);
+const huntersMemo = new WeakMap<World, Map<string, Character[]>>();
+/** Task 077 (A), 084 (D), 091 (A): the hunters of a kill — the fighters at the cap that are on, free (in no party step, on no
+ *  spawn's trip: World.away), admitted to it and reaching it. A worker takes no kill leaf of a capped fighter's rules they are
+ *  admitted to (decide.ts), and a train step sources none (trainPlan). Memoised per World. */
+export function capHunters(world: World, monster: string): Character[] {
+  let m = huntersMemo.get(world);
+  if (!m) huntersMemo.set(world, (m = new Map()));
+  let out = m.get(monster);
+  if (!out) {
+    const cap = atlas()?.xpNeeded.length ?? Infinity;
+    m.set(monster, (out = world.characters.filter((c) => c.level >= cap && isOn(c.name, world) && roleOf(c.name, world) === "fighter" && !world.current[c.name]?.party && !world.away?.[c.name] && admitted(c, world, monster) && !!nearestSpot(placeOf(c), "monster", monster, world, c.name))));
+  }
+  return out;
+}
 export function raidKitParents(world: World, name: string): Parent[] {
   const out: Parent[] = [];
   if (!isOn(name, world) || !(roleOf(name, world) === "worker" || atCap(name, world))) return out; // task 084 (D): a capped fighter's kills too
@@ -368,22 +384,41 @@ export function trainPlan(lane: Lane, ch: Character, world: World): TrainPlan | 
   const r = item(p.code)!.craft!;
   const covered = p.covered >= Math.min(p.batch, p.runs); // a batch, or every run the level still takes
   let runs = covered ? Math.min(p.runs, p.covered) : p.runs, own = 0;
+  // task 091 (A): a kill a capped fighter is the hunter of (capHunters: on, free, admitted, reaching) is never sourced inside the
+  // step — the drop stays the training's kill leaf, the hunter's; a direct material of such a drop (or one craft above it) counts
+  // the bank's units alone. No hunter: the crafter sources it itself, as before
+  const hunted = new Map<string, string>(); // code → its hunter
+  let free = Math.min(p.covered, p.runs);
   if (!covered) {
     // the level's shortfall at the crafter's own seconds (the bank free), an average a sourced run
     const b = billOf(world, ch.name, p.demand, new Map(), true, ownSec(ch));
     if (b.out.length || !Number.isFinite(b.hours)) return undefined;
-    const free = Math.min(p.covered, p.runs), per = (b.hours * 3600) / Math.max(1, p.runs - free);
+    // the why names the quickest of them (then by name)
+    for (const l of b.leaves.values()) {
+      if (l.kind !== "src" || l.work.kind !== "kill") continue;
+      const h = capHunters(world, l.work.monster).map((c) => ({ c, s: actionSec(l.work, c, world) })).sort((x, y) => x.s - y.s || (x.c.name < y.c.name ? -1 : 1))[0];
+      if (h) hunted.set(l.code, h.c.name);
+    }
+    const theirs = (code: string): boolean => hunted.has(code) || !!item(code)?.craft?.items.some((g) => hunted.has(g.code));
+    const cap = Math.min(p.runs, ...r.items.filter((g) => theirs(g.code)).map((g) => Math.floor(available(g.code, world, ch.name) / g.quantity + 1e-9)));
+    // the sourced runs' seconds without the hunter's kills (their drops come from the bank)
+    const mine = hunted.size ? billOf(world, ch.name, p.demand.filter(([c]) => !theirs(c)), new Map(), true, ownSec(ch)) : b;
+    const per = (mine.hours * 3600) / Math.max(1, p.runs - free);
     // task 078 (A): a trade (the Tasks Trader's cure) and its coins are never sourced inside the loop — the fleet's: the runs the
     // bank covers alone
     const fleet = [...b.leaves.values()].some((l) => l.key === "src:tasks_coin" || l.work.kind === "buy");
-    runs = fleet ? free : Math.min(p.runs, Math.max(1, free + Math.floor(CHUNK_SEC / Math.max(per + runSec(p.code), 1e-6))));
+    runs = fleet ? free : Math.min(cap, Math.max(1, free + Math.floor(CHUNK_SEC / Math.max(per + runSec(p.code), 1e-6))));
+    free = Math.min(free, runs);
     own = ((runs - free) * per) / 3600;
   }
   const trips = Math.ceil(runs / p.batch);
   const hours = own + (runs * runSec(p.code) + stepSec(spot.place, here, trips)) / 3600;
   const withdraw = Object.fromEntries(r.items.map((g): [string, number] => [g.code, Math.min(Math.floor(available(g.code, world, ch.name) + 1e-9), g.quantity * runs)]).filter(([, q]) => q > 0));
+  const by = [...new Set(hunted.values())].join(", ");
+  const how = covered ? ", a batch from the bank" : runs > free ? ", the bank's part free, the rest sourced itself" : ", the bank's part";
   return {
-    work: { kind: "train", lane, code: p.code, runs }, units: runs, hours, place: spot.place, withdraw, covered,
-    what: `${itemName(p.code)} ×${runs} (${p.xp} XP a run)${covered ? ", a batch from the bank" : ", the bank's part free, the rest sourced itself"}`,
+    // task 091 (A): `fleet` — the codes the loop never sources (the hunter's); B: `xph` — the level's XP an hour (the swap's price)
+    work: { kind: "train", lane, code: p.code, runs, ...(hunted.size ? { fleet: [...hunted.keys()].sort() } : {}), xph: Math.round((p.runs * p.xp) / Math.max(p.hours, 1e-9)) }, units: runs, hours, place: spot.place, withdraw, covered,
+    what: `${itemName(p.code)} ×${runs} (${p.xp} XP a run)${how}${hunted.size ? `; ${[...hunted.keys()].sort().map(itemName).join(", ")}: the hunter's (${by})` : ""}`,
   };
 }

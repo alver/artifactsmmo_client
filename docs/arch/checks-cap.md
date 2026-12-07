@@ -28,6 +28,11 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   36 h and a spawn's stock open on a shared egg — the 50s' leaf a dated one, the stock still asked; half the stock held —
   a 50 goes for the kills its stack buys; every restore potion the party's — no member, no stock, and the emperor's
   line says what it waits for ("the Cultist Emperor waits for: …").
+- `check-hunter` — a training's kill the hunter's (`world-2026-12-07-1006.json`, the eyes at 5): the train step the run the
+  bank covers, no hunt in it, First's step the eyes; the 50s in a party — the crafter hunts; gearcrafting's kill open — the
+  eyes wait; its gold ore alone — the eyes first, then the ore.
+- `check-craft-xp` — a craft's XP by the set worn: the journal's runs of 12-06/07 within 2% of `craftXpOf` at their sets'
+  wisdom; on `world-2026-12-07-1006.json` the craft set's wisdom from the pool, the runs to weaponcrafting 39 and 40.
 - `check-gate-order` — the crafts' gates in one order (`world-2026-12-05-1119.json`, the crafts at 36, 38, 39, the
   market off, nothing running, the spawns' stocks banked): `gateOrder` parsed, a code that is no gear craft or one named
   twice left out; the field left out — the five decisions as on 086 (pinned), no stage gate; with stage 5's list the

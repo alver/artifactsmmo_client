@@ -31,6 +31,9 @@
   place, at the party's average level (report 069: within 0.1% of the board's); `xp.ts raidDamage` turns it back.
 - Its wisdom is that of the set the fight is planned with (`reach.ts setWisdom`: the solved set plus a worn pinned
   artifact); the forward model counts the worn set's `wisdom`.
+- A craft's XP (`planner/xp.ts craftXpOf`): the docs' formula × (1 + 0.1% a point of wisdom) of the craft's set
+  (`reach.ts craftWisdom`: jobGear's craft set on the pool, the worn pinned artifacts); the forward model counts the same
+  (`docs/arch/planner/training.md`). The far road (`craftTrain` × `config.craftK`) is not re-fitted to it.
 - An active offering favor multiplies its target's XP in `pick.ts pickMonster`, `pickNode` and `pickSource`
   (`World.favors`, from today's offerings cache); the forward model drops the favors.
 

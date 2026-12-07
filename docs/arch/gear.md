@@ -35,6 +35,9 @@
   the cut. A slot that scores nothing is stripped, so combat gear goes back to the bank.
 - The weapon slot of a gather or a craft takes the tool with the largest `<skill>_gathering` or `<skill>_crafting` cut;
   ties go to the higher item level, then the worn one, then the code — never map order.
+- A craft's set: a planner's craft or train step starts in it (its reset's job is the craft); a run's XP counts its
+  wisdom (`reach.ts craftWisdom`, `docs/arch/planner/training.md`); the train loop wears it again after a hunt or a
+  gather where the XP pays the swap (`queue.ts craftSet`, `docs/arch/runner.md`).
 - The artifacts of every set are `artifactsFor`'s and the bag `bestBag`'s (below).
 
 ## The differ (`nextGearAction`)

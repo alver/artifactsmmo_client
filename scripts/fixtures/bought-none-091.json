@@ -1,0 +1,66 @@
+{
+ "w26": [
+  {
+   "who": "First",
+   "target": "lvl:combat:39",
+   "units": 29,
+   "why": "fighter: the XP pick: combat 29 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 324 h to the gate at the pace before it); Rat at 1.07 XP/s, 29 now (0.4 h) with 76 Cooked Trout from the bank; the bag caps it at 29 kills (2.18 Cooked Trout a kill, 78 is half of 156); wins 100% of fights, 55 s a win"
+  },
+  {
+   "who": "Second",
+   "target": "mat:astralyte_crystal",
+   "units": 4,
+   "why": "worker, a tool: supply: Astralyte Crystal: 4.0 short for Steel Fishing Rod for Third (fishing 22 → 50 and 3 gathering objectives (tool: 98.4 h saved)) (+1 pts, chain ~645 h); 4 made now (0.0 h)"
+  },
+  {
+   "who": "Third",
+   "target": "mat:cooked_trout",
+   "units": 1080,
+   "why": "worker, the stock first: supply: the kitchen: Cooked Trout ×1080 from the bank's raw — the fighters' burn of a day 1816k HP, 139k cooked; 1080 made now (1.7 h)"
+  },
+  {
+   "who": "Fourth",
+   "target": "src:iron_ore",
+   "units": 190,
+   "why": "worker, a tool: supply: Iron Ore: 377 actions short for Steel Fishing Rod for Third (fishing 22 → 50 and 3 gathering objectives (tool: 98.4 h saved)) (+1 pts, chain ~645 h); Iron Rocks: 0 mining XP a gather; 190 gathers now (1.5 h)"
+  },
+  {
+   "who": "Fifth",
+   "target": "lvl:combat:39",
+   "units": 30,
+   "why": "fighter: the XP pick: combat 30 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 260 h to the gate at the pace before it); Rat at 1.05 XP/s, 30 now (0.5 h) with 79 Cooked Trout from the bank; the bag caps it at 30 kills (2.17 Cooked Trout a kill, 79 is half of 158); wins 100% of fights, 55 s a win"
+  }
+ ],
+ "w27": [
+  {
+   "who": "First",
+   "target": "lvl:combat:39",
+   "units": 54,
+   "why": "fighter: the XP pick: combat 31 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 455 h to the gate at the pace before it); Vampire at 0.36 XP/s, 54 now (1.5 h); rests (no food in the bank; raw for Cooked Rat Meat waits for the cook); wins 100% of fights, 100 s a win"
+  },
+  {
+   "who": "Second",
+   "target": "mat:astralyte_crystal",
+   "units": 3,
+   "why": "worker, a tool: supply: Astralyte Crystal: 4.0 short for Steel Pickaxe for Fourth (mining 36 → 50 and 2 gathering objectives (tool: 82.0 h saved)) (+1 pts, chain ~554 h); 3 made now (0.0 h)"
+  },
+  {
+   "who": "Third",
+   "target": "mat:cooked_rat_meat",
+   "units": 424,
+   "why": "worker, the stock first: supply: Cooked Rat Meat ×424 from the bank's raw for First, Fifth: their fight steps rest or take too little food; 424 made now (0.7 h)"
+  },
+  {
+   "who": "Fourth",
+   "target": "mat:astralyte_crystal",
+   "units": 3,
+   "why": "worker, a tool: supply: Astralyte Crystal: 4.0 short for Steel Pickaxe for Fourth (mining 36 → 50 and 2 gathering objectives (tool: 82.0 h saved)) (+1 pts, chain ~554 h); 3 made now (0.0 h)"
+  },
+  {
+   "who": "Fifth",
+   "target": "lvl:combat:39",
+   "units": 56,
+   "why": "fighter: the XP pick: combat 31 → 50: +3 pts behind it (grand_master), its road ends at 39 (no XP source there; 453 h to the gate at the pace before it); Vampire at 0.37 XP/s, 56 now (1.5 h); rests (no food in the bank; raw for Cooked Rat Meat waits for the cook); wins 100% of fights, 97 s a win"
+  }
+ ]
+}

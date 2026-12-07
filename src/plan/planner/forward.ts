@@ -29,7 +29,7 @@ import { isOn } from "./gates";
 import { calendar, eventStep, eventWork, materialCal, possibleMembers, sharesOf, stretch } from "./events";
 import { consFree, consumed, potionSet, runeBought, runePays, stocksOf } from "./consumables";
 import { partyRune } from "./party";
-import { fareShort, fightRec, homeBankOf, winLevel } from "./reach";
+import { craftWisdom, fareShort, fightRec, homeBankOf, winLevel } from "./reach";
 import { available } from "./stock";
 import { billOf, huntStop, saleWait } from "./supply";
 import { isDone, targetsOf, unhandledOf } from "./targets";
@@ -198,7 +198,7 @@ export function advance(world: World, step: Step): World {
     if (r) {
       const runs = step.units / Math.max(1, r.quantity);
       for (const g of r.items) put(g.code, -g.quantity * runs);
-      gain(r.skill as Lane, runs * craftXpOf(w.code, levelOf(ch, r.skill as Lane)));
+      gain(r.skill as Lane, runs * craftXpOf(w.code, levelOf(ch, r.skill as Lane), craftWisdom(ch, world, r.skill))); // task 091 (B): in the craft's set
     }
   }
   if (w.kind === "buy") { add(`npc_buy:${w.code}`, step.units); put(w.code, step.units); put(w.currency, -w.price * step.units); }
@@ -214,7 +214,7 @@ export function advance(world: World, step: Step): World {
       add(`crafting:${w.code}`, w.runs);
       if (back) add("recycling:", w.runs);
       else put(w.code, w.runs * Math.max(1, r.quantity)); // task 043: a product not recycled (alchemy's potions) is banked, as in play
-      gain(w.lane, w.runs * craftXpOf(w.code, levelOf(ch, w.lane)));
+      gain(w.lane, w.runs * craftXpOf(w.code, levelOf(ch, w.lane), craftWisdom(ch, world, w.lane)));
     }
   }
   if (step.visit?.at === "end") visit();

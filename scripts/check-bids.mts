@@ -4,9 +4,10 @@
 // another's bids: skins 157 ×14, horns 553 ×10); the day's purse 50,000 and a purchase's 20,000:
 //   1. a bid for Lizard Skins at 158, 100 units (the exchange's most an order, 15,800 under the 20,000), the horns' bid at 554 beside it,
 //      the gold of both inside the 50,000; the nearest free worker's step `bid:lizard_skin`, rule `market`;
-//   2. (Second at 39, 20 runs: 80 skins, 19 banked; Third at its gearcrafting gate) a fair ask standing (30 at 170, the reference 175) — bought first, the bid 31 for 61;
+//   2. (Second at 39, 20 runs: 80 skins, 19 banked; Third at its gearcrafting number) a fair ask standing (30 at 170, the reference 175) — bought first, the bid 31 for 61;
 //   3. another's bid at 199 — ours at 200; 4. ours standing at 158, another's at 205 — it stays, "above the listed 200";
-//   5. the need closed (500 skins banked) — ours taken back; 6. no `bids` — no bid line, every character's step as on 088;
+//   5. the need closed (500 skins banked) — ours taken back; 6. no `bids` — no bid line, every character's step as on 088 but
+//      First's and Fifth's (task 091, A: the kill first);
 //   7. an expansion due under its cap (250,000, 8 slots free, nothing to tidy) and the gold short of both — the bids placed, the
 //      expansion not bought and its line says the bids'; 8. a 433 within 6 h (market.hold) — no bid for the code, the why says until when;
 //   9. a fill of 40 into ours (61 open: 40 banked, 21 left) — raised 5 h after it was placed, the next bid's count 21, 40 less.
@@ -38,7 +39,7 @@ const used = new Set(fx.bank.filter((b) => b.quantity > 0).map((b) => b.code)).s
 const worldOf = (o: O = {}): World => {
   const bank: BankItem[] = fx.bank.filter((b) => !(b.code in (o.bank ?? {})));
   for (const [code, quantity] of Object.entries(o.bank ?? {})) if (quantity > 0) bank.push({ code, quantity });
-  const characters = fx.characters.map((c) => (c.name === "Second" && o.second ? { ...c, weaponcrafting_level: o.second.level, weaponcrafting_xp: o.second.xp } : c.name === "Third" && o.second ? { ...c, gearcrafting_level: 40, gearcrafting_xp: 0 } : c));
+  const characters = fx.characters.map((c) => (c.name === "Second" && o.second ? { ...c, weaponcrafting_level: o.second.level, weaponcrafting_xp: o.second.xp } : c.name === "Third" && o.second ? { ...c, gearcrafting_level: 50, gearcrafting_xp: 0 } : c)); // task 091: at its number (at its gate, 40, its training to 50 takes the skins: its craft set's 445 wisdom against Second's 395)
   return {
     ...fx, bank, characters, bankGold: o.gold ?? fx.bankGold, current: {}, blocked: {}, bankSlots: o.slots ?? fx.bankSlots,
     stages: fx.stages!.map((s) => (s.name.startsWith("5") && o.bids !== false ? { ...s, bids: BIDS } : s)),
@@ -52,7 +53,12 @@ const who = (w: World): string => ((M as Record<string, unknown>).buyer as typeo
 const line = (ls: M.BidLine[], code: string): M.BidLine | undefined => ls.find((l) => l.code === code);
 const said = (l?: M.BidLine): string => (l ? `${l.act ?? "-"} ×${l.units} at ${l.price}: ${l.why}` : "no line");
 const cases: [string, boolean, string][] = [];
-const SMALL = { level: 39, xp: 34_700 - 17_300 }; // 20 Elderwood runs to 40: 80 skins
+// task 091 (C), case 14: 2ce7bb0's steps on the 12-07 World with no plank line and no plank on sale, and the ones this tree moves by A or B
+// (2ce7bb0 on this World: D:/Temp/ammo-091/red-check-bids.txt). Fourth's moves by B: in the craft sets' wisdom (Third's 445, Second's
+// 395) the skins serve gearcrafting's training, whose need the 218 banked close — no bid for them, its mining instead
+const PINS_090: Record<string, string> = { First: "src:cyclops_eye [kit]", Second: "lvl:weaponcrafting:50 [gate]", Third: "lvl:fishing:50 [fed]", Fourth: "bid:lizard_skin [market]", Fifth: "src:cyclops_eye [kit]" };
+const MOVED_091: Record<string, string> = { Fourth: "lvl:mining:50 [today]" };
+const SMALL = { level: 39, xp: 34_700 - 24_200 }; // 20 Elderwood runs to 40: 80 skins (task 091 (B): 1,211 XP a run in its craft set's 395 wisdom, 870 on 089's 17,300)
 const OURS = (q: number, price = 158, ago = 5): MarketOrder => ({ id: "ours", code: SKIN, price, quantity: q, account: ME, at: fx.now - ago * H });
 
 { // 1. the live World: skins 100 at 158, the horns beside them, inside the 50,000
@@ -76,7 +82,10 @@ const OURS = (q: number, price = 158, ago = 5): MarketOrder => ({ id: "ours", co
   cases.push(["5. the need closed (500 banked): ours taken back", a?.act === "cancel" && a.cancel === "ours" && a.why.includes("the need has closed"), said(a)]);
 }
 { // 6. no `bids`: no line, the steps as on 088 (each character's target and rule on 1ea6eb3, this fixture and book)
-  const AS_088: Record<string, string> = { First: "mat:gold_bar [gate-gather]", Second: "ach:cursed_wood_blessed_victory:0 [today]", Third: "lvl:fishing:50 [fed]", Fourth: "lvl:mining:50 [today]", Fifth: "mat:gold_bar [gate-gather]" }; // 1ea6eb3, its whys word for word the same (D:/Temp/ammo-089/steps-08*.txt)
+  // 1ea6eb3, its whys word for word the same (D:/Temp/ammo-089/steps-08*.txt); task 091 (A): a gather no longer holds a kill back —
+  // First and Fifth hunt the Imp's obsidian for weaponcrafting's Obsidian Battleaxe (its pick in the craft set's wisdom) before
+  // gearcrafting's gold bars (D:/Temp/ammo-091)
+  const AS_088: Record<string, string> = { First: "src:piece_of_obsidian [kit]", Second: "ach:cursed_wood_blessed_victory:0 [today]", Third: "lvl:fishing:50 [fed]", Fourth: "lvl:mining:50 [today]", Fifth: "src:piece_of_obsidian [kit]" };
   const w = worldOf({ bids: false }), got = Object.fromEntries(w.characters.map((c) => { const s = rank(c.name, w).step; return [c.name, `${s.target} [${s.reason?.rule}]`]; }));
   cases.push(["6. no `bids`: no bid line, every step as on 088", !bidsOf(w, "Second").length && JSON.stringify(got) === JSON.stringify(AS_088), JSON.stringify(got)]);
 }
@@ -93,6 +102,68 @@ const OURS = (q: number, price = 158, ago = 5): MarketOrder => ({ id: "ours", co
   const before = worldOf({ second: SMALL, buys: [{ ...BOOK[0], price: 170 }, BOOK[1], OURS(61)] }), after = worldOf({ second: SMALL, bank: { [SKIN]: 59 }, buys: [{ ...BOOK[0], price: 170 }, BOOK[1], OURS(21)] });
   const a = line(bidsOf(before, who(before)), SKIN), b = line(bidsOf(after, who(after)), SKIN);
   cases.push(["9. a fill of 40 (59 banked, 21 open): raised at 171, the next bid's count 21 — 40 less than before", a?.act === "raise" && a.units === 61 && b?.act === "raise" && b.units === 21 && b.price === 171 && b.cancel === "ours", `before: ${said(a)} · after: ${said(b)}`]);
+}
+
+// Task 091 (C): an intermediate on sale and the plank's bid, on the live World of 12-07 10:06 (scripts/fixtures/world-2026-12-07-1006.json,
+// the book of 12-07 00:12 cut to the trainings' materials: Dead Wood Plank's ask 51 ×56 and ×24, 54, 78, 100 …, its reference 54 of 9
+// trades; nothing running; the fleet's income 1,107 gold an hour; a Dead Wood gather 23 s of Second's). The horns not banked, so the
+// Elderwood Staff stays weaponcrafting's recipe without wood; stage 5's `bids` with the plank's line `{ max: 60 }`:
+//   10. no Dead Wood and no plank banked: the planks are judged as a market need beside the wood — at 51 they save 0.4 h a 1,000
+//       gold, under the floor on worth (0.5): wanted; under a stage's floor of 0.3 they are bought (Second's step) and, that purchase
+//       in flight, the wood's leaf is 560 actions shorter (no wood cut for planks on their way);
+//   11. 950 Dead Wood banked: the 95 planks it makes are made (no market line for them), the rest judged;
+//   12. the asks gone: a bid at the reference 54 (at most 60) — under the floor of 0.3; not placed at 0.5, the why says the floor;
+//   13. skins and planks both listed (they are one recipe's): the skins' count as with the skins alone;
+//   14. no plank line and no plank on sale: every step and bid line as on 2ce7bb0 but the ones A and B move (pinned below).
+// On 2ce7bb0 (090) 10–13 fail (the planks are judged with the bank's wood free, the count takes no raw, a recipe's codes share runs).
+{
+  const fy = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-07-1006.json", "utf8")) as { world: World }).world;
+  const PLANK = "dead_wood_plank", WOOD = "dead_wood";
+  type Q = { bank?: Record<string, number>; floor?: number; plank?: boolean; asks?: boolean; skins?: boolean; current?: World["current"]; gc50?: boolean };
+  const at = (q: Q = {}): World => {
+    const want = { [HORN]: 0, ...q.bank };
+    const bank = fy.bank.filter((b) => !(b.code in want)).concat(Object.entries(want).filter(([, n]) => n > 0).map(([code, quantity]) => ({ code, quantity })));
+    const stages = fy.stages!.map((st) => (st.name.startsWith("5") ? { ...st, bids: { ...(q.skins === false ? {} : { [SKIN]: { max: 200 } }), [HORN]: { max: 700 }, ...(q.plank === false ? {} : { [PLANK]: { max: 60 } }) }, ...(q.floor != null ? { worthFloor: q.floor } : {}) } : st));
+    const characters = fy.characters.map((c) => (q.gc50 && c.name === "Third" ? { ...c, gearcrafting_level: 50, gearcrafting_xp: 0 } : c));
+    return { ...fy, bank, stages, characters, current: q.current ?? {}, config: { ...DEFAULTS, ...fy.config, on: { ...DEFAULTS.on, ...fy.config.on } } as World["config"], market: { ...fy.market!, orders: fy.market!.orders.filter((o) => q.asks !== false || o.code !== PLANK) } };
+  };
+  const plankLine = (w: World): string => rank("Second", w).market?.find((o) => o.code === PLANK)?.why ?? "no line";
+  const woodShort = (w: World): number => rank("Second", w).supply.filter((c) => c.target.key === `src:${WOOD}`).reduce((t, c) => t + c.target.left, 0);
+  { // 10
+    const none = { [WOOD]: 0, [PLANK]: 0 };
+    const a = at({ bank: none }), b = at({ bank: none, floor: 0.3 }), s = rank("Second", b).step;
+    const flying: World["current"] = { Third: { key: "buy:dead_wood_plank@Third#1", target: `buy:${PLANK}`, character: "Third", as: "supply", work: { kind: "buy", code: PLANK, npc: "grand_exchange", currency: "gold", price: 51, order: "x" }, units: 56, hours: 0.1, score: 0, why: "bought" } };
+    const w0 = woodShort(at({ bank: none, floor: 0.3 })), w1 = woodShort(at({ bank: none, floor: 0.3, current: flying }));
+    cases.push(["10. no wood: the planks judged beside it — at the floor 0.5 wanted; under 0.3 bought at 51, and in flight the wood's leaf 560 actions shorter",
+      /Dead Wood Plank ×\d+ at 51 wanted .*under the floor on worth \(0\.5\)/.test(plankLine(a)) && s.target === `buy:${PLANK}` && (s.work as { price?: number }).price === 51 && w0 - w1 >= 559,
+      `${plankLine(a)} · ${s.target}: ${s.why.slice(0, 160)} · wood's leaf ${w0} → ${w1} actions with 56 planks in flight`]);
+  }
+  { // 11: the level here takes 56 planks — 950 Dead Wood makes them all; 300 makes 30, the other 26 bought
+    const all = rank("Second", at({ bank: { [WOOD]: 950, [PLANK]: 0 }, floor: 0.3 })), part = rank("Second", at({ bank: { [WOOD]: 300, [PLANK]: 0 }, floor: 0.3 }));
+    const short = all.supply.find((c) => c.target.key === `mat:${PLANK}`)?.target.left ?? 0, line = part.market?.find((o) => o.code === PLANK);
+    cases.push(["11. Dead Wood banked: the planks it makes are made, only the rest judged and bought (950: none; 300: 26 of 56)",
+      short === 56 && !all.market?.some((o) => o.code === PLANK) && all.step.target === `mat:${PLANK}` && line?.units === 26 && line.rule === 0 && part.step.target === `buy:${PLANK}`,
+      `950: the planks short ${short}, Second ${all.step.target}, ${all.market?.find((o) => o.code === PLANK)?.why ?? "no market line"} · 300: ${line?.why ?? "no line"}; Second ${part.step.target}`]);
+  }
+  { // 12
+    const lo = bidsOf(at({ asks: false, floor: 0.3 }), "Second").find((l) => l.code === PLANK), hi = bidsOf(at({ asks: false }), "Second").find((l) => l.code === PLANK);
+    cases.push(["12. the asks gone: a bid at the reference 54, at most 60 (floor 0.3); at 0.5 not placed, the floor said",
+      lo?.act === "place" && lo.price === 54 && !hi?.act && !!hi?.why.includes("under the floor on worth (0.5)"), `${said(lo)} · ${said(hi)}`]);
+  }
+  { // 13
+    // Third at its gearcrafting number, 40 skins banked (two batches' worth: the Elderwood Staff is weaponcrafting's pick), no plank
+    // and no wood: the skins and the planks are the one recipe's
+    const q = { floor: 0.3, gc50: true, bank: { [SKIN]: 40, [PLANK]: 0, [WOOD]: 0 } };
+    const both = bidsOf(at(q), "Second").find((l) => l.code === SKIN), alone = bidsOf(at({ ...q, plank: false }), "Second").find((l) => l.code === SKIN);
+    const n = (l?: M.BidLine): string => l?.why.match(/(\d+) (runs to the gate|wanted|held of the \d+)/)?.[0] ?? said(l);
+    cases.push(["13. skins and planks both listed: the skins' count as with the skins alone", !!both?.act && !!alone && /Elderwood/.test(both.for) && both.for === alone.for && both.units === alone.units && both.why === alone.why, `both: ${said(both)} [${both?.for}] · alone: ${said(alone)} [${alone?.for}] (${n(both)} | ${n(alone)})`]);
+  }
+  { // 14
+    const w = at({ plank: false, asks: false }), got = Object.fromEntries(w.characters.map((c) => { const st = rank(c.name, w).step; return [c.name, `${st.target} [${st.reason?.rule}]`]; }));
+    const PIN_090: Record<string, string> = PINS_090;
+    const moved = Object.keys(PIN_090).filter((n) => got[n] !== PIN_090[n]);
+    cases.push(["14. no plank line, no plank on sale: every step as on 2ce7bb0 but A's and B's", moved.every((n) => MOVED_091[n] === got[n]), `${JSON.stringify(got)}; moved from 2ce7bb0: ${moved.map((n) => `${n} ${PIN_090[n]} → ${got[n]}`).join(", ") || "none"}`]);
+  }
 }
 
 let bad = 0;

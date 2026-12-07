@@ -31,7 +31,7 @@ import { codeSec, levelOf, stepSec } from "./cost";
 import { isOn } from "./gates";
 import { heldOf, kitPotions, reservesOf } from "./party";
 import type { Reserve } from "./party";
-import { CITY, admitted, nearestSpot, placeOf } from "./reach";
+import { CITY, admitted, craftWisdom, nearestSpot, placeOf } from "./reach";
 import { crafterOf, roleOf } from "./roles";
 import { available } from "./stock";
 import { billOf, fleetSec } from "./supply";
@@ -39,12 +39,28 @@ import type { Parent } from "./supply";
 import { SALMON, craftTarget, salmonStock, stageGates, trainLanes, trainPick } from "./train";
 import { craftXpOf } from "./xp";
 import { stageBuy, stageOf } from "./stage";
+import { sourceFor } from "./targets";
 import type { Character } from "../../types/api";
 import type { Gate, Lane, MarketOrder, MarketRef, Place, Work, World } from "./types";
 
 /** A need as rank() hands it over: its key (gear:, mat:, src:), the units it is short of, its parent's label and score;
  *  `cons`: a potion, a food or their ingredient (rule 1). */
-export interface MarketNeed { key: string; code: string; units: number; label: string; fit: number; any: number; cons?: boolean; via?: string[]; bought?: boolean; /** Task 082 (D): the raid's kit — rule 1 lifted. */ kit?: boolean; /** Task 084 (B): its parent's chain, hours. */ chain?: number; /** Task 086: the listed piece whose bill lacks this leaf alone (lastOf). */ last?: string; /** Task 087 (C): with the stage's gateOrder, its gate's rank (decide.ts `Candidate.gate`): at equal worth the higher first. */ gate?: number }
+export interface MarketNeed { key: string; code: string; units: number; label: string; fit: number; any: number; cons?: boolean; via?: string[]; bought?: boolean; /** Task 082 (D): the raid's kit — rule 1 lifted. */ kit?: boolean; /** Task 084 (B): its parent's chain, hours. */ chain?: number; /** Task 086: the listed piece whose bill lacks this leaf alone (lastOf). */ last?: string; /** Task 087 (C): with the stage's gateOrder, its gate's rank (decide.ts `Candidate.gate`): at equal worth the higher first. */ gate?: number; /** Task 091 (C): an intermediate's raw codes (rawOf) — its own chain is their gather and its craft: the bank's raw makes the units it covers, which are not judged. */ raw?: string[] }
+
+/** Task 091 (C): an intermediate — a material one craft above a gather (a plank, a bar: a woodcutting or mining recipe whose every
+ *  material is a gather); its raw codes, else undefined. */
+export function rawOf(code: string): string[] | undefined {
+  const r = item(code)?.craft;
+  if (!r || (r.skill !== "mining" && r.skill !== "woodcutting")) return undefined;
+  const raw = r.items.map((g) => g.code);
+  return raw.every((c) => { const s = sourceFor(c); return typeof s !== "string" && s.work.kind === "gather"; }) ? raw : undefined;
+}
+/** Task 091 (C): the units of an intermediate the bank's raw makes now (the bank `name` may plan with), 0 for any other code. */
+export function rawCovers(world: World, name: string, code: string): number {
+  const r = item(code)?.craft;
+  if (!r || !rawOf(code)) return 0;
+  return Math.min(...r.items.map((g) => Math.floor((available(g.code, world, name) + (world.bags?.[g.code] ?? 0)) / g.quantity + 1e-9))) * Math.max(1, r.quantity);
+}
 /** A need with a sell order and the market's verdict: `rule` 0 = buy, else the first rule that refuses (4 = wanted). */
 export interface Offer extends MarketNeed { order: MarketOrder; ask: number; gold: number; buyH: number; ownH: number; ref?: MarketRef | null; rule: 0 | 1 | 2 | 3 | 4; why: string; place?: Place }
 
@@ -99,12 +115,13 @@ const huntedSec = (train: boolean) => (w: Work, gates: Gate[], world: World): nu
 /** Hours the plan's own chain takes for `units` of a code from here: billOf as it prices today, the code itself opened (not
  *  taken from the bank), a level road left out; ∞ when it cannot be had or a road is all it lacks. Task 036 (B.2): `train` — a
  *  need of a craft's training alone (its kills are hunted as huntedSec says). */
-export function ownHours(world: World, name: string, code: string, units: number, train = false): number {
-  return ownOf(world, name, code, units, train).hours;
+export function ownHours(world: World, name: string, code: string, units: number, train = false, raw?: string[]): number {
+  return ownOf(world, name, code, units, train, raw).hours;
 }
-/** ownHours with the tasks coins its chain lacks (task 084, B): their count and their hours in it. */
-function ownOf(world: World, name: string, code: string, units: number, train: boolean): { hours: number; coins: number; coinH: number } {
-  const b = billOf(world, name, [[code, units]], new Map([[code, 0]]), true, huntedSec(train), false); // the own chain: no market in it
+/** ownHours with the tasks coins its chain lacks (task 084, B): their count and their hours in it. Task 091 (C): `raw` — an
+ *  intermediate's raw codes, opened too: the units judged are those the bank's raw does not make, so their chain is the gather. */
+function ownOf(world: World, name: string, code: string, units: number, train: boolean, raw?: string[]): { hours: number; coins: number; coinH: number } {
+  const b = billOf(world, name, [[code, units]], new Map([[code, 0], ...(raw ?? []).map((c): [string, number] => [c, 0])]), true, huntedSec(train), false); // the own chain: no market in it
   if (b.out.length) return { hours: Infinity, coins: 0, coinH: 0 };
   const h = b.hours - b.gated.reduce((s, x) => s + x.hours, 0), coins = b.leaves.get("src:tasks_coin")?.qty ?? 0;
   return { hours: Number.isFinite(h) ? h : Infinity, coins, coinH: (coins * codeSec("tasks_coin", world.characters[0], world)) / 3600 };
@@ -195,7 +212,7 @@ export function marketOffers(world: World, name: string, needs: MarketNeed[], ru
     const judge = (units: number): Judged => {
       const gold = ask * units, buyH = gold / gph + trip;
       if (n.bought) return { units, gold, buyH, ownH: Infinity, pays: true }; // 032c: never made
-      const own = ownOf(world, name, n.code, units, !!n.via?.length && n.via.every((k) => k.startsWith("train:")));
+      const own = ownOf(world, name, n.code, units, !!n.via?.length && n.via.every((k) => k.startsWith("train:")), n.raw);
       // task 084 (B): the coins the chain lacks are the capped fighters' where they come in time — the chain without them
       const cc = capCoins(world, own.coins, (n.chain ?? 0) - own.hours), ownH = cc?.free ? own.hours - own.coinH : own.hours;
       return { units, gold, buyH, ownH, pays: buyH <= MARKET_PAYS * ownH, ...(cc ? { coins: cc.why } : {}) };
@@ -352,7 +369,7 @@ export function bidsOf(world: World, name: string, needs: MarketNeed[] = []): Bi
       const p = trainPick(lane, h, world, undefined, code), pp = p ? item(p.code)?.craft?.items.find((g) => g.code === code)?.quantity ?? 0 : 0;
       let best: { recipe: string; per: number; xp: number; rate: number } | undefined = p && pp > 0 && p.xp > 0 ? { recipe: p.code, per: pp, xp: p.xp, rate: Infinity } : undefined;
       if (!best) for (const it of catalog().items.values()) {
-        const r = it.craft, per = r?.skill === lane && r.level <= L ? r.items.find((g) => g.code === code)?.quantity ?? 0 : 0, xp = per ? craftXpOf(it.code, L) : 0;
+        const r = it.craft, per = r?.skill === lane && r.level <= L ? r.items.find((g) => g.code === code)?.quantity ?? 0 : 0, xp = per ? craftXpOf(it.code, L, craftWisdom(h, world, lane)) : 0;
         if (!r || !(xp > 0) || (!trainRecycles(it.code) && lane !== "alchemy")) continue;
         const b = billOf(world, h.name, r.items.map((g): [string, number] => [g.code, g.quantity]), new Map([[code, per]]));
         const rate = b.out.length ? 0 : xp / Math.max(1e-9, b.hours + CRAFT_SEC / 3600);
@@ -374,22 +391,34 @@ export function bidsOf(world: World, name: string, needs: MarketNeed[] = []): Bi
   const floor = stageOf(world)?.worthFloor ?? WORTH_FLOOR;
   let locked = ours.reduce((t, o) => t + o.quantity * o.price, 0), used = 0, usedDay = 0;
   const out: BidLine[] = [];
+  // task 091 (C): a run is counted once across recipes, but a recipe's own codes (its skins and its planks) each count all of its
+  // runs — from the lane's XP left when its first code was counted (`atFirst`); the lane's XP goes down by the most runs any of a
+  // recipe's codes covers (`most`)
+  const atFirst = new Map<string, number>(), most = new Map<string, number>();
   for (const code of Object.keys(listed).sort((a, b) => run$(a) - run$(b) || (a < b ? -1 : 1))) {
     const max = listed[code].max, u = useOf.get(code);
     const own = ours.filter((o) => o.code === code).sort((a, b) => b.price - a.price)[0];
     const pieceUnits = needs.filter((n) => n.code === code && n.via?.some((k) => k.startsWith("gear:") && pieces.has(k.slice(5))) && !n.via.some((k) => k.startsWith("train:"))).reduce((t, n) => Math.max(t, n.units), 0);
-    const runs = u ? Math.ceil((xpLeft.get(u.lane) ?? 0) / u.xp - 1e-9) : 0;
+    if (u && !atFirst.has(u.recipe)) atFirst.set(u.recipe, xpLeft.get(u.lane) ?? 0);
+    const runs = u ? Math.ceil((atFirst.get(u.recipe) ?? 0) / u.xp - 1e-9) : 0;
     const forOf = u ? `${u.lane} ${u.L} → ${u.gate} (${itemName(u.recipe)}: ${runs} runs to the gate)` : pieceUnits ? "a listed piece's bill" : "no training under its gate takes it";
     const line = (x: Omit<BidLine, "code" | "max" | "for">): BidLine => ({ code, max, for: forOf, ...x });
-    const covered = (units: number): void => { if (u) xpLeft.set(u.lane, Math.max(0, (xpLeft.get(u.lane) ?? 0) - (units / u.per) * u.xp)); };
-    const held = heldOf(world, code), have = held.bank + held.bags;
+    const covered = (units: number): void => {
+      if (!u) return;
+      const was = most.get(u.recipe) ?? 0, now = Math.max(was, units / u.per);
+      most.set(u.recipe, now);
+      xpLeft.set(u.lane, Math.max(0, (xpLeft.get(u.lane) ?? 0) - (now - was) * u.xp));
+    };
+    // task 091 (C): an intermediate (a plank) — the units the bank's raw makes (its Dead Wood ÷ 10) are held too
+    const raw = rawOf(code), rawHave = raw ? rawCovers(world, name, code) : 0;
+    const held = heldOf(world, code), have = held.bank + held.bags + rawHave;
     const flying = Object.entries(world.current).reduce((t, [n, x]) => t + (n !== name && x?.target === `buy:${code}` ? x.units : 0), 0);
     const want0 = runs * (u?.per ?? 0) + pieceUnits - have - flying;
     // a fair ask is bought first (the buy step): its units are in flight to this count; one that covers the whole, no bid
-    const o = want0 >= 1 ? marketOffers(world, name, [{ key: `bid:${code}`, code, units: Math.ceil(want0 - 1e-9), label: forOf, fit: 0, any: 0, via: u ? [`train:${u.lane}`] : [] }])[0] : undefined;
+    const o = want0 >= 1 ? marketOffers(world, name, [{ key: `bid:${code}`, code, units: Math.ceil(want0 - 1e-9), label: forOf, fit: 0, any: 0, via: u ? [`train:${u.lane}`] : [], ...(raw ? { raw } : {}) }])[0] : undefined;
     const fair = o?.rule === 0 ? o.units : 0, want = Math.ceil(want0 - fair - 1e-9);
     if (fair && want < 1) { covered(have + flying + fair); out.push(line({ units: own?.quantity ?? 0, price: own?.price ?? 0, gold: 0, why: `${itemName(code)}: a fair ask covers the ${Math.ceil(want0 - 1e-9)} wanted — bought first (${o!.why})${own ? `; ours ×${own.quantity} at ${g(own.price)} stands` : ""}` })); continue; }
-    if (want < 1) { covered(have + flying); out.push(line({ ...(own ? { act: "cancel", cancel: own.id } : {}), units: own?.quantity ?? 0, price: own?.price ?? 0, gold: 0, why: `${itemName(code)}: the need has closed — ${have} held${flying ? `, ${flying} in flight` : ""}${u ? ` of the ${runs * u.per} the runs to the gate take` : ""}` })); continue; }
+    if (want < 1) { covered(have + flying); out.push(line({ ...(own ? { act: "cancel", cancel: own.id } : {}), units: own?.quantity ?? 0, price: own?.price ?? 0, gold: 0, why: `${itemName(code)}: the need has closed — ${have} held${rawHave ? ` (${rawHave} of them the bank's raw makes)` : ""}${flying ? `, ${flying} in flight` : ""}${u ? ` of the ${runs * u.per} the runs to the gate take` : ""}` })); continue; }
     const others = (m.buys ?? []).filter((b) => b.code === code && b.quantity > 0 && !mine(b)), best = others.length ? Math.max(...others.map((b) => b.price)) : undefined, ref = m.refs[code];
     const price = best != null ? Math.min(best + 1, max) : ref ? Math.min(Math.round(ref.price), max) : undefined;
     const priced = best != null ? (best + 1 > max ? `another's bid ${g(best)}, above the listed ${g(max)}: at the listed ${g(max)}` : `one above another's ${g(best)}, at most ${g(max)}`) : ref ? `the 7 days' ${refText(ref)}${ref.price > max ? `, above the listed ${g(max)}` : ""}` : "";
@@ -419,7 +448,7 @@ export function bidsOf(world: World, name: string, needs: MarketNeed[] = []): Bi
     const units = Math.min(want, ...caps.map(([k]) => k)), at = (n: number): string => `${itemName(code)} ×${n} at ${g(price)}`;
     if (units < 1) { if (own) { out.push(stands(`raised it would not fit: ${caps.find(([k]) => k < 1)![1]}`)); continue; } covered(have + flying + fair); out.push(line({ units: 0, price, gold: 0, why: `${at(want)} wanted: ${caps.find(([k]) => k < 1)![1]}` })); continue; }
     // judged as a purchase at that price: rule 2 and the floor on worth (a bid "wanted, not bought" is not placed)
-    const gold = units * price, buyH = gold / gph + trip, ownH = ownHours(world, name, code, units, !!u && !pieceUnits), j = { ownH, buyH, gold };
+    const gold = units * price, buyH = gold / gph + trip, ownH = ownHours(world, name, code, units, !!u && !pieceUnits, raw), j = { ownH, buyH, gold };
     const hours = `${g(gold)} gold is ${fmtH(buyH)} h with the trip ${Number.isFinite(ownH) ? `against ${fmtH(ownH)} h to make` : "— no source of ours"}`;
     const refused = !(buyH <= MARKET_PAYS * ownH) ? `${hours} — more than to make` : worth(j) * 1000 < floor ? `saves ${per1k(j)}, under the floor on worth (${floor})` : undefined;
     if (refused) { if (own) { out.push(stands(`raised: ${refused}`)); continue; } covered(have + flying + fair); out.push(line({ units: 0, price, gold: 0, why: `${at(units)} not placed (${fmtH(ownH - buyH)} h it would save): ${refused}` })); continue; }

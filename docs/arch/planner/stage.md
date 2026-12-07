@@ -21,7 +21,7 @@
   codes), `achievements` (achievement codes), `party` (`{ "third": "<name>", "raids": ["<raid code>"], "runes": { "<rune
   code>": <count> } }`), `buy` (`{ "<wearable>": { "count": <copies>, "max": <gold>, "when": "<code held>" } }`),
   `worthFloor` (hours a 1,000 gold), `gateOrder` (gear crafts), `bids` (`{ "<code>": { "max": <gold a unit> } }`: the codes
-  a buy order may be placed for, `docs/arch/planner/bids.md`).
+  a buy order may be placed for — an event's drop or an intermediate, a plank —, `docs/arch/planner/bids.md`).
 - Left out and named: in `crafts` a key that is no gear craft (`config.ts GEAR_CRAFT`), in `gathering` one that is no
   gathering skill, or a value that is no number; in `pieces` a code the catalog lacks or that is no wearable (a tool,
   an item with no slot); in `achievements` an unknown code; in `party` a key other than `third`, `raids` or `runes`

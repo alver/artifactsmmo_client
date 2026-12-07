@@ -46,10 +46,15 @@
   visit the bank covers a batch and the event recipe, covered, goes first (rule `train` or `gate`).
 - Its rate: the level's XP over its hours — the bill (`supply.ts billOf` priced by `train.ts supplierSec`) and the runs
   (`CRAFT_SEC` the craft and as much the recycle; the craft alone for a banked product).
+- A run's XP is `xp.ts craftXpOf` × (1 + 0.1% a point of wisdom) of the set the holder crafts in — `reach.ts craftWisdom`,
+  jobGear's craft set on its pool with its worn pinned artifacts (the journal's runs of 12-06/07 fit it to 0.2%): in the
+  picker's rate and runs, the training parent's bill, `bidsOf`'s count, `trainRoad` (an event's demand), the train step and
+  the forward model's train and craft steps. The why's "(1213 XP a run)" is that XP.
 - `supplierSec`: a field action at the seconds of whoever supplies it under this task — a kill at the quickest fighter
   at the level cap that is on, admitted and reaching it (it is the hunter, `docs/arch/planner/order.md`), else at the
   quickest such worker (a fighter with `TRAIN_HUNT`), a gather at its lane's holder; the bank's stock is free. Tasks
-  coins at a task's seconds (`docs/arch/planner/tasks.md`).
+  coins at a task's seconds (`docs/arch/planner/tasks.md`). The hunters a train step leaves a kill to: `train.ts
+  capHunters` (at the cap, on, free — in no party step, on no spawn's trip —, admitted, reaching; the quickest first).
 - A kill none of them makes has no fleet price: the bill takes the drop's fair ask inside the purse
   (`market.ts marketQuote`), else the recipe is no candidate. A World whose characters hold no role prices by
   `supply.ts fleetSec`.
@@ -67,6 +72,14 @@
   next decision once a run is covered.
 - None when the crafter cannot source a shortfall itself: that is the fleet's work. A trade (the Tasks Trader's cure)
   and its coins are never sourced inside the loop: with such a shortfall the step is the runs the bank covers.
+- A kill a capped fighter is the hunter of (`capHunters`) is never sourced inside the step: a direct material that is
+  such a drop, or one craft above one, counts the bank's units alone, so the runs are those the bank covers and those
+  whose shortfall is the crafter's own gather or sub-craft; the drop stays the training's kill leaf (the capped
+  fighter's rule `kit` where a listed piece waits on the level, `train-kill` otherwise). The step's work carries those
+  codes (`fleet`: the loop never sources them) and its why says "…; Cyclops Eye: the hunter's (First)". With no such
+  fighter (none on, all in a party or on a trip, none admitted) the crafter sources the kill itself.
+- The step's work carries the level's XP an hour (`xph`, the picker's rate): the loop's craft set pays at it
+  (`docs/arch/runner.md`).
 - A train step that ends with no unit because its material went between the decision and the craft (the train item's
   "— the fleet supplies it") writes no block and no strike; such a block standing at boot is dropped
   (`state/planner.ts dropCraftStalls`, a raw line each).

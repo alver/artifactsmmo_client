@@ -18,7 +18,8 @@
 //      a fight alone): 045's tree's, scripts/fixtures/boss-none-045.json — the same targets, hours moved; task 046 (tools first,
 //      COIN_FLOOR 5): 046's tree's, scripts/fixtures/boss-none-046.json — Second buys the Steel Axe's crystals, Fourth's iron a tool's;
 //      task 090 (a fight on the HP in hand eats its loss's share of a unit; the cook ahead to a day): boss-none-090.json — the XP picks'
-//      hours and kills moved (Fifth's Spider → Rat), Third's cook the kitchen's trout ahead, not Fifth's gudgeon.
+//      hours and kills moved (Fifth's Spider → Rat), Third's cook the kitchen's trout ahead, not Fifth's gudgeon; task 091 (a craft's
+//      XP in its set: the trainings take fewer runs): boss-none-091.json — Fourth's iron for the Steel Axe 314 actions short, not 833.
 // On 032's tree (163d6c3) cases 1–3 fail: a boss is no source (`a boss (group fight)`).
 //   node --import tsx scripts/check-boss.mts [--record <tree> <out.json>]
 import { readFile, writeFile } from "node:fs/promises";
@@ -115,10 +116,10 @@ const cases: [string, boolean, string][] = [];
 
 // ── 4. nobody admitted, no market: 032's decisions ──
 {
-  const gold = JSON.parse(await readFile("scripts/fixtures/boss-none-090.json", "utf8")) as ReturnType<typeof stepsOf>;
+  const gold = JSON.parse(await readFile("scripts/fixtures/boss-none-091.json", "utf8")) as ReturnType<typeof stepsOf>;
   const now = stepsOf(NONE);
   const moved = now.filter((s, i) => JSON.stringify(s) !== JSON.stringify(gold[i]));
-  cases.push(["4. nobody admitted alone, no market → every decision is 090's tree's", !moved.length && now.length === gold.length, moved.map((s) => `${s.who}: ${s.target} — ${s.why.slice(0, 100)}`).join(" | ") || `${now.length} decisions equal`]);
+  cases.push(["4. nobody admitted alone, no market → every decision is 091's tree's", !moved.length && now.length === gold.length, moved.map((s) => `${s.who}: ${s.target} — ${s.why.slice(0, 100)}`).join(" | ") || `${now.length} decisions equal`]);
 }
 
 let bad = 0;

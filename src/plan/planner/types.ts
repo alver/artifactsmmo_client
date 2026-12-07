@@ -26,7 +26,7 @@ export type Work =
   | { kind: "use"; code: string }
   | { kind: "delete"; codes: Record<string, number> } // task 063: a marked code with no way out, its banked copies deleted
   | { kind: "level"; lane: Lane; to: number }
-  | { kind: "train"; lane: Lane; code?: string; runs?: number; bank?: true }; // a workshop skill through the `train` item: one level, or (task 029) `runs` of the recipe `code` the picker named (train.ts); task 039b: `bank` — a fighter's batch, from the bank only
+  | { kind: "train"; lane: Lane; code?: string; runs?: number; bank?: true; fleet?: string[]; xph?: number }; // a workshop skill through the `train` item: one level, or (task 029) `runs` of the recipe `code` the picker named (train.ts); task 039b: `bank` — a fighter's batch, from the bank only; task 091: `fleet` — codes the loop never sources (a capped fighter's kill), `xph` — the level's XP an hour (the craft set's swap pays at it)
 
 /** A material of a craft or the currency of a buy: `per` units for one unit of the target, and where more comes from. */
 export interface Input {

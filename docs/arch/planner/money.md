@@ -11,14 +11,16 @@
   World with no `world.market` decides as if there were no market.
 - `config.market`'s day at 0: nothing is bought (`market.ts marketOffers` and `marketQuote` answer nothing).
 - The needs judged (`decide.ts rank` → `market.ts marketOffers`): a gear piece of the plan, one copy a wearer, less the
-  units in flight; every supply leaf but the tasks coins, its shortfall in items.
+  units in flight; every supply leaf but the tasks coins, its shortfall in items; an intermediate (a plank, a bar: `market.ts
+  rawOf`) for the units its stock and the bank's raw do not make (`rawCovers`), its own chain their gather and craft;
+  bought or in flight they close the raw's leaf (`decide.ts srcInFlight`).
 - Only a code with a sell order of another account is judged (`market.ts bestOrder`: the lowest ask, then the most
   units, then the id).
 - The market buys only for a need: nothing for stock but the salmon's and the raid's kit's (below); it sells nothing; a buy
   order is placed only for a code the stage's `bids` lists ("A buy order", below).
 - Rule 1: never a potion, a food or their ingredient — a consumables parent's leaf, the leaf of an objective that makes
-  one, a leaf of the raid's way in (`offer:raid:`), an item of type utility or consumable (task 032).
-- Its first exception (Alex, 12-02): the salmon of the raid's way in (the Enchanted Potion), bought to a stock (task 076):
+  one, a leaf of the raid's way in (`offer:raid:`), an item of type utility or consumable.
+- Its first exception (Alex, 12-02): the salmon of the raid's way in (the Enchanted Potion), bought to a stock:
   while a listed raid the service has read is reached by an item brewed of salmon and nobody that is on fishes 40
   (`train.ts salmonStock`), the bank keeps `SALMON_STOCK` 50 — under half of it the difference is wanted, the potion's need
   open or not, and stays wanted until the stock is whole; fished from then on. No step buys it (`decide.ts` leaves the
@@ -42,8 +44,7 @@
   at a time for both, the nearest free worker, a smaller order taken whole, the rest still wanted; its codes' references
   read ahead). What it banks closes the same shortfall; the hunt, the gather and the brew never wait for it, and a step in
   flight is not dropped. Else the wanted lines, a why each (codes with one why on one line: "Greater Health Potion ×419,
-  Egg ×203 wanted: no sell order stands · Egg ×203 wanted: ask 20 above 1.25 × 15 (…)"), after the salmon's in
-  `marketState.stock`. No other potion's ingredient and no food moves: rule 1 holds for them. A raid piece's leaves
+  Egg ×203 wanted: no sell order stands"), after the salmon's in `marketState.stock`. No other potion's ingredient and no food moves: rule 1 holds for them. A raid piece's leaves
   (`offer:kit:<raid>:<piece>`, the Snakeskin Armor's Jasper Crystal) are no potion's: a decision judges them as any need's.
 - Rule 2, it pays where gold is faster (Alex, 11-29): the purchase's gold at the fleet's measured income
   (`World.merchants.income`, below; none, or 0: `config.goldPerHour`) plus the trip (bank → the exchange → bank,
@@ -61,8 +62,8 @@
   (`World.merchants.coins`, below) brings them within the hours the parent's other leaves take (`MarketNeed.chain`, the
   parent's chain, less this code's own); else, or with no capped fighter on, they are priced as any coin. The why says
   which: "15,000 gold is 9.7 h with the trip against 0.0 h to make (the 24 coins short are First's task (30 a day),
-  within the 117 h its other leaves take) — more than to make"; "… (the 24 coins short: First's task (30 a day), not
-  within the 0.0 h its other leaves take)". No ban: a bill waiting on the coin material alone buys it as any.
+  within the 117 h its other leaves take) — more than to make". No ban: a bill waiting on the coin material alone buys it
+  as any.
 - Rule 3, a fair price: the ask is at most `MARKET_FAIR` 1.25 × the code's reference; no reference, or none read yet:
   not bought.
 - The reference (`state/market.ts refOf`, `MARKET_WINDOWS`): the median unit price of the code's trades of 7 days
@@ -72,7 +73,7 @@
   at a time, at most once an hour a code; a failed read waits its hour too.
 - With no chain of ours to compare with (a material with no source of ours, a bought piece) the reference holds an ask
   only as the median of at least `MARKET_MIN_TRADES` 3 trades of 7 days; one from asks or fewer trades: "n trades in
-  7 days, no price to hold the ask against" (task 032c). With a chain of ours any reference serves.
+  7 days, no price to hold the ask against". With a chain of ours any reference serves.
 - Rule 4, the purse (`config.market`; `MARKET_DAY_GOLD` 50,000 a UTC day, `MARKET_PIECE_GOLD` 20,000 a purchase; two
   rows on the Roadmap's Priorities card): a purchase at most the piece's gold; the day's purchases, the others' in
   flight counted, at most the day's gold; the bank's gold after it covers the floor and the reserves.
@@ -126,18 +127,18 @@
 - It is a worker's rule `market`, and a fighter's only while no worker is on (`docs/arch/planner/order.md`).
 - A leaf whose every parent is a piece bought itself is not bought: the piece is.
 - The others' steps count its units in flight (`decide.ts rank`'s `buying`), and `bestOrder` takes off an order the
-  units the others' purchases in flight take from it (task 032c).
+  units the others' purchases in flight take from it.
 - It compiles to [deposit-all, `ge-buy`, deposit-all] (`compile.ts`).
 - `ge-buy` (`state/queue.ts`) withdraws exactly price × quantity from the bank, walks to the exchange, reads the order
   again by its id (`GET /grandexchange/orders/{id}`) and buys (`actions.geBuy`) only at the planned code and price, at
-  most what the order still holds and the bag takes (task 032).
+  most what the order still holds and the bag takes.
 - Not bought — 404, 434, 435, 436, another price, the bank short of the gold, no room in the bag: the item ends
   (`ended`), a `market` record `not bought`, the order dropped until the next read (`dropOrder`); the need stays and the
   step ends empty.
 - A purchase is recorded on the item (`bought`) before its cooldown and is a `spend` record (what `market`: the gold,
   `item`, `units`, `price`, `ref`, `order`).
 - A purchase leaves the kept order with what the counter read less what was bought (`state/market.ts soldFrom`): the
-  next decision does not take those units again before the next read (task 032c).
+  next decision does not take those units again before the next read.
 - `scripts/market-list.mts [--world <file>] [--market <file>] [--orders <file>] [--refs <file>] [--json]` prints the
   shopping list, read-only: `rank()`'s market verdicts of every character that is on, by code, the largest gain first,
   then what passes and what fails only the purse against the day's purse, on the newest `logs/world/` and

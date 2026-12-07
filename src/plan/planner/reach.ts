@@ -320,6 +320,7 @@ export function setCaches(on: boolean): void {
   solveMemo.clear();
   backMemo.clear();
   cutMemo.clear();
+  wisMemo.clear();
   spotMemo.clear();
   tollMemo.clear();
 }
@@ -727,6 +728,18 @@ export function gatherCut(ch: Character, world: World, skill: string): number {
   for (const code of Object.values(set)) cut += toolCut(code, skill);
   cut = Math.min(0.9, Math.max(0, cut));
   return caching ? remember(cutMemo, k, cut) : cut;
+}
+const wisMemo = new Map<string, number>();
+/** Task 091 (B): the wisdom of the set a craft of `skill` is made in — jobgear.ts jobGear's craft set on the pool (wisdom and the
+ *  cut), with the worn pinned artifacts: what a run's XP counts (xp.ts craftXpOf). Keyed as gatherCut. */
+export function craftWisdom(ch: Character, world: World, skill: string): number {
+  const k = `${poolOf(ch, world).sig}|${wornOf(ch)}|${skill}`;
+  const c = caching ? wisMemo.get(k) : undefined;
+  if (c != null) return c;
+  const codes = Object.values(jobGear(ch, poolBank(world, ch.name), { kind: "craft", skill }) ?? {}).filter((x): x is string => !!x);
+  for (const g of GEAR_SLOTS) { const x = slotCode(ch, g); if (x && PINNED_ARTIFACTS.has(x) && !codes.includes(x)) codes.push(x); }
+  const w = wisdomOf(codes);
+  return caching ? remember(wisMemo, k, w) : w;
 }
 /** The cooldown share one item takes off a gather of `skill` (its negative `<skill>_gathering` effect). */
 export const toolCut = (code: string | undefined, skill: string): number => {

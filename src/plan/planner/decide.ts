@@ -62,10 +62,10 @@ import { cancelOf, coinsInFlight, monstersTask, startVisit, taskText, visitSec }
 import { available, poolBank, setPoolOut } from "./stock";
 import { feedable, inStep, mayCraft, objectiveParents, recipeDemand, supplyNeeds } from "./supply";
 import { sourceFor, targetsOf } from "./targets";
-import { SALMON, WORKER_CRAFT, craftTarget, offeringParents, raidKitParents, raidWayParents, salmonStock, stageGates, trainLanes, trainParents, trainPick, trainPlan } from "./train";
+import { SALMON, WORKER_CRAFT, capHunters, craftTarget, offeringParents, raidKitParents, raidWayParents, salmonStock, stageGates, trainLanes, trainParents, trainPick, trainPlan } from "./train";
 import { gateRank, raidPieces, stageBuy, stageCraft, stageOf, thirdOf } from "./stage";
 import { BACKPACK, PEARL, kitOf, lacking } from "./wears";
-import { bestOrder, bidsOf, buyer, kitSoon, lastOf, marketOffers, worth } from "./market";
+import { bestOrder, bidsOf, buyer, kitSoon, lastOf, marketOffers, rawCovers, rawOf, worth } from "./market";
 import type { BidLine, MarketNeed, Offer } from "./market";
 import { GEAR_SLOTS, slotCode } from "../../types/api";
 import type { Parent } from "./supply";
@@ -348,7 +348,8 @@ export function rank(name: string, world: World, free = false): Ranking {
   const trainHunt = cfg.trainHunt ?? TRAIN_HUNT;
   const kitchen = kitchenOn(world); // task 031, B
   // task 084 (D): `top` — a capped fighter that is free to come (in no party, on no spawn's trip: World.away) is the hunter
-  const fighterHunts = (monster: string, top = false): boolean => world.characters.some((c) => isOn(c.name, world) && roleOf(c.name, world) === "fighter" && (!top || (c.level >= cap && !world.current[c.name]?.party && !world.away?.[c.name])) && admitted(c, world, monster) && !!nearestSpot(placeOf(c), "monster", monster, world, c.name));
+  // (task 091: train.ts capHunters, which a train step reads too)
+  const fighterHunts = (monster: string, top = false): boolean => top ? capHunters(world, monster).length > 0 : world.characters.some((c) => isOn(c.name, world) && roleOf(c.name, world) === "fighter" && admitted(c, world, monster) && !!nearestSpot(placeOf(c), "monster", monster, world, c.name));
   /** Task 077 (A): a fighter at the cap that is on is the hunter — of the kills its rules take (the kit's, an objective's, a
    *  training's) and of the coins; a worker takes none of them. */
   const cappedOn = world.characters.some((c) => c.level >= cap && isOn(c.name, world) && roleOf(c.name, world) === "fighter");
@@ -395,7 +396,9 @@ export function rank(name: string, world: World, free = false): Ranking {
     if (key === "src:tasks_coin") return coinsInFlight(others); // task 027d: the coins of the tasks the others turn in
     const st = key.startsWith("src:") ? sourceFor(key.slice(4)) : undefined;
     if (!st || typeof st === "string") return inFlight(key) + buying(key.slice(4));
-    return others.reduce((t, s) => t + (s.target === key && s.as !== "level" && s.as !== "fallback" ? (s.units / perOf(s.work)) * perOf(st.work) : 0), 0) + buying(key.slice(4)) * perOf(st.work);
+    // task 091 (C): an intermediate the others buy (a plank) closes its raw's leaf for as many — no wood cut for planks on their way
+    const viaBuy = others.reduce((t, s) => { const c = s.target.startsWith("buy:") ? s.target.slice(4) : "", r = rawOf(c) ? item(c)?.craft : undefined, g = r?.items.find((x) => x.code === key.slice(4)); return t + (g ? (s.units * g.quantity) / Math.max(1, r!.quantity) : 0); }, 0);
+    return others.reduce((t, s) => t + (s.target === key && s.as !== "level" && s.as !== "fallback" ? (s.units / perOf(s.work)) * perOf(st.work) : 0), 0) + (buying(key.slice(4)) + viaBuy) * perOf(st.work);
   };
   const objMonsters = targets.flatMap((t) => (t.work.kind === "kill" ? [t.work.monster] : []));
   // task 027g (A.1): a road need's src: kill monster joins it too (the supply loop, before rule 3's pick)
@@ -627,11 +630,15 @@ export function rank(name: string, world: World, free = false): Ranking {
   // task 076 (B): the salmon of the raid's way in is the stock's to buy (market.ts stockBuy, the five-minute tick), never a step's
   const stocked = !!salmonStock(world);
   if (world.market) for (const l of leaves) if (l.code !== "tasks_coin" && !(stocked && l.code === SALMON)) {
-    const units = Math.ceil((l.kind === "src" ? l.short / perOf(l.work) : l.short) - 1e-9);
+    // task 091 (C): an intermediate (a plank, a bar) is judged beside its raw leaf — for the units neither its stock nor the bank's
+    // raw covers (those are made), its own chain the gather and the craft
+    const raw = l.kind === "mat" ? rawOf(l.code) : undefined;
+    const units = Math.ceil((l.kind === "src" ? l.short / perOf(l.work) : l.short) - 1e-9) - (raw ? rawCovers(world, name, l.code) : 0);
+    if (units < 1) continue;
     // task 086: the listed piece whose bill lacks this leaf alone — the floor on worth does not judge it (a code on sale only)
     const last = bestOrder(world, l.code, name) ? lastOf(world, name, l.code, units, parents.filter((p) => l.via.includes(p.key))) : undefined;
     const gate = stageOf(world)?.gateOrder ? flags(l.via).gate : undefined; // task 087 (C): at equal worth the first gate's line first
-    mneeds.push({ key: l.key, code: l.code, units, label: l.parent.label, fit: l.parent.fit, any: l.parent.any, chain: l.parent.hours, via: l.via, ...(l.via.some(consK) ? { cons: true } : {}), ...(last ? { last } : {}), ...(gate ? { gate } : {}) });
+    mneeds.push({ key: l.key, code: l.code, units, label: l.parent.label, fit: l.parent.fit, any: l.parent.any, chain: l.parent.hours, via: l.via, ...(l.via.some(consK) ? { cons: true } : {}), ...(last ? { last } : {}), ...(gate ? { gate } : {}), ...(raw ? { raw } : {}) });
   }
   const offers = world.market ? marketOffers(world, name, mneeds) : [];
   // task 089 (A): the bids of the stage's listed codes (market.ts bidsOf) — a step of the market rule, after a purchase
@@ -1035,16 +1042,20 @@ export function rank(name: string, world: World, free = false): Ranking {
     // XP pick, so nothing for the no-XP guard to guard. The coins rule 2 asks are rule 2's own leaf: they wait for nothing below
     const leafKill = (c: Candidate): boolean => c.target.key.startsWith("src:") && (c.step.work.kind === "kill" || c.target.key === "src:tasks_coin");
     // task 080 (B): among the gates, the craft more listed pieces wait on first — a leaf of a gate that holds back fewer waits
+    // task 091 (A): a gather never holds a kill back — a later gate's kill waits only behind an earlier gate's kill (`killTop`); the
+    // gathers and smelts (rule 4b) wait behind every leaf of the gate ahead (`gateTop`)
     const gateTop = capped ? Math.max(0, ...all.filter((c) => leafKill(c) || c.step.work.kind === "gather" || (c.target.key.startsWith("mat:") && c.step.work.kind === "craft")).map((c) => c.gate ?? 0)) : 0;
-    const capAll = all.filter((c) => !c.gate || c.gate >= gateTop || c.staged || c.tool || c.obj);
+    const killTop = capped ? Math.max(0, ...all.filter(leafKill).map((c) => c.gate ?? 0)) : 0;
+    const ahead0 = (top: number) => (c: Candidate): boolean => !c.gate || c.gate >= top || !!c.staged || !!c.tool || !!c.obj;
+    const capAll = all.filter(ahead0(gateTop)), capKill = all.filter(ahead0(killTop));
     // task 084 (D): the raid's kit and a spawn's stock stand with the kit (no score: by key); a raid's within RAID_SOON_H goes first
     // task 087 (C): with the stage's gateOrder a later gate's leaf waits in the kit's rule though an objective's too (rule 3 takes it)
     const ordered = !!stageOf(world)?.gateOrder;
-    const kitAll = capAll.filter((c) => leafKill(c) && (!!c.staged || !!c.tool || !!c.gate || !!c.kit) && !(ordered && c.gate && c.gate < gateTop && !c.staged && !c.tool));
+    const kitAll = capKill.filter((c) => leafKill(c) && (!!c.staged || !!c.tool || !!c.gate || !!c.kit) && !(ordered && c.gate && c.gate < killTop && !c.staged && !c.tool));
     const byKey = (pool: Candidate[]): Candidate | undefined => pick(pool) ?? [...pool].sort((a, b) => (a.target.key < b.target.key ? -1 : 1))[0];
     const kitK = capped ? byKey(kitAll.filter((c) => c.kit === 2)) ?? pick(kitAll) ?? byKey(kitAll.filter((c) => !!c.kit)) : undefined;
-    const objK = capped && !kitK ? pick(capAll.filter((c) => c.step.work.kind === "kill" && (c.target.key.startsWith("ach:") || (leafKill(c) && !!c.obj)))) : undefined;
-    const trainK = capped && !kitK && !objK ? pick(capAll.filter((c) => leafKill(c) && (!!c.train || c.target.key === "src:tasks_coin"))) : undefined;
+    const objK = capped && !kitK ? pick(capKill.filter((c) => c.step.work.kind === "kill" && (c.target.key.startsWith("ach:") || (leafKill(c) && !!c.obj)))) : undefined;
+    const trainK = capped && !kitK && !objK ? pick(capKill.filter((c) => leafKill(c) && (!!c.train || c.target.key === "src:tasks_coin"))) : undefined;
     // task 078 (C): (4b) the gate's gathers — a gather or smelt leaf of a listed piece or of a gating training its skill allows
     const gateK = capped && !kitK && !objK && !trainK ? pick(capAll.filter((c) => (!!c.staged || !!c.gate) && (c.step.work.kind === "gather" || (c.target.key.startsWith("mat:") && c.step.work.kind === "craft")))) : undefined;
     const task = capped && !kitK && !objK && !trainK && !gateK ? coinCand(0, undefined, { key: "src:tasks_coin", points: 0, work: { kind: "task" }, left: 1, gates: [], filler: false }, [])?.step : undefined;

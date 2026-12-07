@@ -11,7 +11,8 @@
 //   5. a Cult of Darkness spawn: the members as on 087 (pinned: 40febf8 on this World);
 //   6. a World below the cap (scripts/fixtures/world-2026-12-03-0000.json: First 47, Fifth 46), a Bandit Camp and a Portal up:
 //      every member as on 087 (pinned; task 090, a fight on the HP in hand eating its loss's share of a unit: Second's camp kills
-//      77 → 154, the Portal's Third 100 → 110 and its second member Fourth (110) for Second (64)).
+//      77 → 154, the Portal's Third 100 → 110 and its second member Fourth (110) for Second (64); task 091, a craft's XP in its set:
+//      the smaller demand needs no Fourth).
 // On 40febf8 (087) cases 1, 3 and 4 fail; 2, 5 and 6 hold.
 // node --import tsx scripts/check-cap-spawn.mts [debug]
 import { readFile } from "node:fs/promises";
@@ -76,14 +77,16 @@ const cases: [string, boolean, string][] = [];
 }
 // pinned: 40febf8 (087) on these Worlds — the members in order, their kills rounded
 const PIN_EMP = "Fifth 16, First 13";
-const PIN_LOW: Record<string, string> = { bandit_camp: "Second 154, Third 151, Fourth 68", portal_demon: "Third 110, Fourth 110" }; // task 090's
+// task 091 (B): the demand counts the trainings' runs in their craft sets' wisdom (×1.3–1.45 fewer): two members bring it, Fourth
+// is "not needed" (090: Second 154, Third 151, Fourth 68 · Third 110, Fourth 110)
+const PIN_LOW: Record<string, string> = { bandit_camp: "Second 154, Third 151", portal_demon: "Third 110" };
 {
   const p = up(worldOf(live), "cult_of_darkness");
   cases.push(["5. a Cult of Darkness spawn: the members as on 087", kills(p) === PIN_EMP, `${kills(p) || "none"} (087: ${PIN_EMP}) · ${tail(p).slice(0, 300)}`]);
 }
 {
   const ps = Object.keys(PIN_LOW).map((c) => [c, up(worldOf(low), c)] as const);
-  cases.push(["6. below the cap (12-03): every member as on 090", ps.every(([c, p]) => kills(p) === PIN_LOW[c]), ps.map(([c, p]) => `${c}: ${kills(p) || "none"} (090: ${PIN_LOW[c] || "none"})`).join(" · ")]);
+  cases.push(["6. below the cap (12-03): every member as on 091", ps.every(([c, p]) => kills(p) === PIN_LOW[c]), ps.map(([c, p]) => `${c}: ${kills(p) || "none"} (091: ${PIN_LOW[c] || "none"})`).join(" · ")]);
   if (debug) for (const [, p] of ps) console.log(p.line);
 }
 

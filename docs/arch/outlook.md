@@ -35,7 +35,7 @@
 
 ## The forward model
 - `forward.ts forward` plays `decide` and `forward.ts advance` to a time, by the estimates: it wears sets, banks drops
-  and crafts, and makes gear; each decision's events' stocks (`consumables.ts stocksOf`) are the next World's `stocks`
+  and crafts (a run's XP in the craft set's wisdom, `docs/arch/planner/training.md`), and makes gear; each decision's events' stocks (`consumables.ts stocksOf`) are the next World's `stocks`
   (`docs/arch/planner/events.md`).
 - The road's World has the bags banked and no bank slots (no tidy step, no expansion), no market, no cut, no offerings
   and no merchants' purchases; the page's needs keep the live merchants.

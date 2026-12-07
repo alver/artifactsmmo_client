@@ -1,6 +1,8 @@
 // Task 028 (D.1): the data of the one page.
 //   A.1 the reason in parts — every step's why on the fixture Worlds is 046's to the letter (scripts/whys.mts against
-//       scripts/fixtures/whys-090.json — task 090: a fight on the HP in hand eats its loss's share of a unit, the cook ahead to a day
+//       scripts/fixtures/whys-091.json — task 091: a craft's XP in the set it is made in (the 11-25 road's Battlestaff 838 XP a run, not
+//       596: the trainings take fewer runs, the workers' leaves move with them; 174 whys in its 12 h); a training's kill the hunter's;
+//       090 held whys-090.json — task 090: a fight on the HP in hand eats its loss's share of a unit, the cook ahead to a day
 //       of the burn (the 11-25 road's kills faster from its first steps, 157 whys in its 12 h; Third's cook "the kitchen: …"); 061 held
 //       whys-061.json — task 061: no hunt for food (11-21: Fifth's free pass takes no trout for the kitchen's ask); 050 held whys-050.json — task 050: a cook of cheese walks a trip for every 95 milk of a bag of 191 (its products fit), so its hours; 049 held whys-049.json — task 049: a piece whose materials are banked before the cook ahead (the 11-25 road: Third makes its pieces first, the fighters level sooner); 048 held whys-048.json — task 048: a worker's kill at its own seconds (the 11-25 road parts at Third's Death Knight share, 5% → 4%), the cook ahead (11-21: Third cooks the bank's milk first), a listed piece no work asks; 046 held whys-046.json — task 046: a lane holder's tool first (rule `tool`), COIN_FLOOR 5; 045 held whys-045.json — a craft's walks once a bagful, the party's potions out of a fight alone; 044 held whys-044.json — a satchel for each character with no bag, the altar doll's gather cut counted
 //       (the pin overlay had dropped it); 038 held whys-038.json — a fighter's kill priced with the food it is sent with, the fighters' food
@@ -60,9 +62,9 @@ const runs = Promise.all([cold(), cold()]);
 // ── A.1 ──
 const steps: { w: string; step: any }[] = [];
 const whys = await whysOf(".", 12, (w, step) => steps.push({ w, step }));
-const gold = JSON.parse(await readFile("scripts/fixtures/whys-090.json", "utf8")) as typeof whys;
+const gold = JSON.parse(await readFile("scripts/fixtures/whys-091.json", "utf8")) as typeof whys;
 const differ = whys.map((x, i) => (JSON.stringify(x) === JSON.stringify(gold[i]) ? -1 : i)).filter((i) => i >= 0);
-ok("A.1 every why is 090's to the letter", whys.length === gold.length && !differ.length, `${whys.length} whys, ${gold.length} recorded; differ: ${differ.slice(0, 3).map((i) => `${whys[i]?.key}: ${whys[i]?.why.slice(0, 80)}`).join(" | ")}`);
+ok("A.1 every why is 091's to the letter", whys.length === gold.length && !differ.length, `${whys.length} whys, ${gold.length} recorded; differ: ${differ.slice(0, 3).map((i) => `${whys[i]?.key}: ${whys[i]?.why.slice(0, 80)}`).join(" | ")}`);
 const HEAD: [RegExp, string][] = [[/^fighter: the XP pick/, "xp-pick"], [/^fighter, first/, "first"], [/^fighter, forging/, "forging"], [/^fighter, a need's kill/, "need-kill"], [/^fighter, a training's kill/, "train-kill"], [/^fighter, (no fight admitted|at the level cap)/, "free"],
   [/^worker, a batch from the bank/, "train"], [/^worker, the stock first/, "cook"], [/^worker, a piece of the stage's set/, "fed"], [/^worker, the fishing lane/, "fed"], [/^worker, a bag/, "fed"], [/^worker, the day's offerings/, "fed"], [/^worker, a piece first/, "fed"], [/^worker, the kitchen to/, "craft-ahead"], [/^worker, a tool/, "tool"], [/^worker, a need \(consumables\)/, "need-cons"], [/^worker, a need/, "need"], [/^worker, done within/, "short"], [/^worker, craft to/, "craft-ahead"], [/^worker: fallback/, "fallback"], [/^worker: /, "today"], [/^tidy:/, "tidy"], [/^fallback/, "fallback"]];
 const wrong = steps.filter(({ step }) => {

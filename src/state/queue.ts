@@ -25,7 +25,7 @@ import { catalog, item as itemOf, itemName, monster as monsterOf, resource as re
 import { npcForSell } from "../plan/acquire";
 import { RESET_UTILITY_STRIP, ownedFightForecast, stripAllMap, withOff } from "../plan/jobgear";
 import { QUEUE_KINDS, queueItemText } from "../plan/queue";
-import { CRAFT_SEC, FIGHT_SEC, autoRecyclable, craftXp, gatherSec, raidDamage, recycleReturn, trainRecycles } from "../plan/xp";
+import { CRAFT_SEC, FIGHT_SEC, autoRecyclable, craftXp, gatherSec, raidDamage, recycleReturn, trainRecycles, wisdomOf } from "../plan/xp";
 import { GOLD_FLOOR } from "../plan/events";
 import { raidEntry, raidFight, raidOut, raidSpent, raids, readRaid } from "./raids";
 import { cooldownLeft, titleCase } from "../lib/util";
@@ -42,7 +42,8 @@ import { bidGone, bidOf, bidPlaced, bidsFor, dropOrder, setBook, soldFrom } from
 import type { FightTally, StepCtx } from "./exec";
 import type { QueueItem } from "../plan/queue";
 import type { AcquisitionStep, GearJob } from "../plan/types";
-import { FREE, route } from "../plan/route";
+import { FREE, route, travelSec } from "../plan/route";
+import { STEP_BANK_SEC } from "../plan/planner/config";
 import type { Place } from "../plan/route";
 import { GEAR_SLOTS, slotCode, slotQuantity } from "../types/api";
 import type { BankDetails, BankItem, Character, CharacterOfferings, GearSlot, OfferingFavor, SeasonalOffering } from "../types/api";
@@ -910,6 +911,25 @@ async function craftGear(name: string, ch: Character, it: Extract<QueueItem, { k
   return !!tool && itemOf(tool)?.subtype === "tool" && (await gearSwapStep(name, ch, { weapon: tool }, ctx)) === "acted";
 }
 
+/** Task 091 (B): before a batch's craft, the craft's set (jobGear's: wisdom and the cut) where the loop has hunted or gathered in
+ *  another — when the XP its wisdom adds to the batch (xp.ts craftXp × the wisdom gained ÷ 1000, the runs of the batch) pays the
+ *  swap's seconds (the detour by the bank and its moves, STEP_BANK_SEC) at the level's XP an hour (the planner's `xph`); else
+ *  nothing (the tool alone, craftGear). The swap's equip comes last in the differ, so a swap begun goes on to the set and what
+ *  it took out is worn — never a bounce. The recycle wears whatever is on. True ⇒ tick spent. */
+async function craftSet(name: string, ch: Character, it: Extract<QueueItem, { kind: "train" }>, recipe: CraftRecipe, runs: number, ctx: StepCtx): Promise<boolean> {
+  if (!it.gear || !it.xph) return false;
+  const desired = desiredForJob(name, ch, { kind: "craft", skill: recipe.skill });
+  if (!desired) return false;
+  const want = wisdomOf(Object.values(desired).filter((c): c is string => !!c)), worn = wisdomOf(GEAR_SLOTS.map((g) => slotCode(ch, g)).filter((c): c is string => !!c));
+  if (want <= worn) return false;
+  const gain = (runs * craftXp(recipe.level, skillLevel(ch, recipe.skill), recipe.items.reduce((t, g) => t + g.quantity, 0)) * (want - worn)) / 1000;
+  const here = placeOf(ch), bank = nearestBank(ch), shop = nearest("workshop", recipe.skill, ch);
+  const leg = (a: Place, b: Place): number => { const l = route(a, b, FREE); return l ? travelSec(l) : Infinity; };
+  const sec = bank && shop ? leg(here, bank) + leg(bank, shop) - leg(here, shop) + STEP_BANK_SEC : Infinity;
+  if (!(gain * 3600 >= sec * it.xph)) return false;
+  return (await gearSwapStep(name, ch, desired, ctx)) === "acted";
+}
+
 /** Before a drop fight: wear the set of the one verdict vs the monster (exec.ts fightSetFor; task 023: for an owned
  *  character no brew set, its stacks capped at what the bank may give it). True ⇒ tick spent. */
 async function fightGear(name: string, ch: Character, it: Extract<QueueItem, { kind: "train" }>, monster: string, ctx: StepCtx): Promise<boolean> {
@@ -1133,6 +1153,7 @@ async function runTrainCraft(name: string, ch: Character, it: Extract<QueueItem,
   if (can >= runs || (can > 0 && freeSpace(ch) === 0)) {
     const t = nearest("workshop", recipe.skill, ch);
     if (!t) throw new Error(`no ${recipe.skill} workshop on the map`);
+    if (await craftSet(name, ch, it, recipe, can, ctx)) return false; // task 091 (B): the craft's set where it pays
     if (await craftGear(name, ch, it, recipe.skill, ctx)) return false;
     ctx.note(`train ${titleCase(it.skill)}: craft ${itemName(code)} ×${can} (+${xp} xp each)`);
     // task 047b: the runs at the echo — lost, a batch from the bank could come up short at the step's end
@@ -1149,7 +1170,8 @@ async function runTrainCraft(name: string, ch: Character, it: Extract<QueueItem,
   }
   const shorts = recipe.items.filter((g) => invQty(ch, g.code) < g.quantity * runs);
   // task 039b (A.2): a fighter's batch comes from the bank only — it never gathers or hunts for it
-  const own = shorts.find((g) => bankQty(g.code) > 0 || (!it.bank && unitSec([ch], g.code) < Infinity));
+  // task 091 (A): a code the planner named the fleet's (`fleet`: a capped fighter's kill) is never sourced here — the bank's or none
+  const own = shorts.find((g) => bankQty(g.code) > 0 || (!it.bank && !it.fleet?.includes(g.code) && unitSec([ch], g.code) < Infinity));
   if (!own && by.length > 1) {
     ctx.note(`train ${titleCase(it.skill)}: waiting for ${itemName(shorts[0].code)} from helpers`);
     for (let i = 0; i < 15 && !stopFlags.has(name); i++) await sleep(1000);
@@ -1185,6 +1207,8 @@ async function sourceOne(
     await runStep(name, ch, { kind: "withdraw", code, quantity: Math.min(need, banked, freeSpace(ch)), at: bank }, ctx);
     return false;
   }
+  // task 091 (A): a code the planner named the fleet's (a capped fighter's kill) is never sourced inside the loop
+  if (it.fleet?.includes(code)) return skipItem(name, it, `${itemName(code)}: none in the bank, and the hunter's — ${FLEET_SUPPLIES}`);
   const src = fieldSource(ch, code);
   if (src?.how === "gather") {
     const tile = nearest("resource", src.res.code, ch);

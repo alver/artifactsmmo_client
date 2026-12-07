@@ -88,7 +88,10 @@ XP pick, so the no-XP guard has nothing to guard. Its order:
      (`docs/arch/planner/events.md`: the demand counts it whatever the level, and the spawn's stock with it).
    - Among the gates, the craft more listed pieces wait on first (`Candidate.gate`: the count of asked pieces its
      gating craft holds back): in rules 2, 3, 4 and 4b a gate's leaf whose craft holds back fewer than another gate
-     that has a leaf here waits (a listed piece's, a tool's or an objective's leaf is not held back).
+     that has a leaf here waits (a listed piece's, a tool's or an objective's leaf is not held back). A gather never
+     holds a kill back: in rules 2–4 a later gate's kill waits only behind an earlier gate's kill (`killTop`), never
+     behind its gather or smelt; rule 4b's gathers wait behind every leaf of the gate ahead (`gateTop`). With only
+     gathers open at the gate ahead, the hunter hunts for the next gate first, then gathers.
    - With the stage's `gateOrder` (`docs/arch/planner/stage.md`) the list replaces the count (`stage.ts gateRank`: the
      first on it the highest, a craft off it after them): the first craft on it still under its gate goes first. A craft
      on the list is under its gate when a listed piece it makes waits on a level above its holder's, up to the stage's
@@ -185,8 +188,9 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
 - The capped fighter is the hunter (task 077): a worker takes no kill leaf of a capped fighter's rules 2–4 (a listed
   piece's, a tool's, a training's, a listed objective's, the raid's kit's, a spawn's stock's) that a fighter at the cap
   that is on, free (in no party: no party step running; on no spawn's trip: `World.away`, the runtime's queues) is
-  admitted to and reaches, whatever `TRAIN_HUNT` says, and no tasks coins while such a fighter is on; `train.ts
-  supplierSec` prices such a kill at that fighter's seconds. At an event's spawn it goes first while it is free to come,
+  admitted to and reaches, whatever `TRAIN_HUNT` says, and no tasks coins while such a fighter is on (`train.ts
+  capHunters`); `train.ts supplierSec` prices such a kill at that fighter's seconds, and a train step sources none of it
+  inside its loop (`docs/arch/planner/training.md`). At an event's spawn it goes first while it is free to come,
   and the workers follow it only for a training's or a listed piece's drop it leaves (`docs/arch/planner/events.md`). The road's other consumables' and the bags' kills stay the workers', as do
   the cooking holder's rule and one hunter a drop, among the workers, for what no capped fighter takes; so do the kit's
   gathers (the glowstem, the algae, the nettle, the sunflower) and its brews.

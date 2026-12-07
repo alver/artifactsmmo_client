@@ -61,7 +61,7 @@
 - Pinned roles: `ROLES_038` (Second a worker with weaponcrafting and woodcutting) in `check-boss`, `check-bought`,
   `check-fed`, `check-fighters`, `check-market`, `check-stage`, `check-train`; `ROLES_039B` (Second a fighter holding
   weaponcrafting: a rule kept unused) in `check-party-step` and `check-third`.
-- Old defaults patched in (task 065): `market` 25,000/10,000 (`check-market`), `expansionCap` 60,000 (`check-planner`,
+- Old defaults patched in: `market` 25,000/10,000 (`check-market`), `expansionCap` 60,000 (`check-planner`,
   `bank-expand`).
 
 ## Every check
@@ -83,7 +83,7 @@
   purchase (rule `market`); two fighters and two orders of one, a copy each, a unit in flight not bought twice; an ask
   over 1.25 × the reference, under `MARKET_MIN_TRADES` trades or a reference from asks only buys nothing, the why says
   which; a piece with a chain in reach is no bought candidate; no market: every decision equals `bought-none-048.json`.
-- `check-cap`, `check-emperor`, `check-gate-order`, `check-cap-spawn`, `check-on-hp` — the cap, gates, spawns, food:
+- `check-cap`, `check-emperor`, `check-gate-order`, `check-cap-spawn`, `check-on-hp`, `check-hunter`, `check-craft-xp`:
   `docs/arch/checks-cap.md`.
 - `check-carries` — on `world-2026-11-28-1404.json`: a craft of three bagfuls is priced with three round trips bank ↔
   workshop, a bagful with one; the day's alchemy offerings others cannot brew are the alchemy holder's brew step (rule
@@ -179,7 +179,7 @@
   with no chain of ours bought; the jasper as the raid's kit bought 20 h before the window, wanted 60 h before; the last
   leaf the Snakeskin Armor's bill lacks bought naming it (`lastOf`), not with the capes short too; `worthFloor` 0, all bought.
   E (12-06 10:27): an expansion reserved only while due; a 0-gold entry not held, a toll waits.
-- `check-bids` — the buy orders (`world-2026-12-06-1027.json`; its cases: `docs/arch/planner/bids.md`).
+- `check-bids` — the buy orders (its fixtures and cases: `docs/arch/planner/bids.md`).
 - `check-merchant` — bought where gold is faster (`world-2026-11-29-0934.json`): the Gemstone Merchant up, its order
   buys the obsidian short within the budgets and nobody hunts the Imp; not up and buying faster, nobody hunts and the
   needs say "buy: Gemstone Merchant, not up", the demon's hour still counting its obsidian; buying slower or the day's

@@ -119,9 +119,12 @@ const NOPOTS = { greater_health_potion: 0, health_splash_potion: 0, health_boost
   const trades = (price: number): MarketRef => ({ price, n: 20, from: "trades" });
   const market = (w: World): World => ({ ...w, market: { orders: [{ id: "o0", code: "skeleton_bone", price: 10, quantity: 100, account: "TheCarriedOne" }], refs: { skeleton_bone: trades(10) }, spent: 0, account: "someone" } });
   const bone = (w: World) => ["Second", "Third", "Fourth"].map((n) => { const r = rank(n, w); return { n, step: r.step, o: r.market?.find((x) => x.code === "skeleton_bone") }; });
-  const short = market(worldOf({ achievements: ["lich_please"], bank: RUNE_BANK, floor: RUNE_FLOOR, gold: fx.bankGold - 15_000 })); // task 084: the floor 5,000 — the bank short of a rune as it was at 20,000
+  // task 091 (B): the trainings' fewer runs (a craft's XP in its set) leave the bank's Skeleton Bones enough — none banked here, so
+  // the bone is a need as on 090
+  const BONE = { skeleton_bone: 0 };
+  const short = market(worldOf({ achievements: ["lich_please"], bank: { ...RUNE_BANK, ...BONE }, floor: RUNE_FLOOR, gold: fx.bankGold - 15_000 })); // task 084: the floor 5,000 — the bank short of a rune as it was at 20,000
   const want = P.partyWants(short)?.runes ?? [], gold = want.reduce((t, r) => t + r.price, 0), g = gold.toLocaleString("en-US");
-  const all: Record<string, number> = { ...RUNE_BANK };
+  const all: Record<string, number> = { ...RUNE_BANK, ...BONE };
   for (const r of want) all[r.code] = (all[r.code] ?? 0) + 1;
   const held = market(worldOf({ achievements: ["lich_please"], bank: all, floor: RUNE_FLOOR, gold: fx.bankGold - 15_000 }));
   const s = P.partyChoice(short, "First"), h = rank("First", held).step, xs = bone(short), ys = bone(held);

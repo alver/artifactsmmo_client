@@ -16,8 +16,14 @@ trainings' event drops, "be careful with prices".
   units, the others' purchases in flight (`buy:<code>`) and a fair ask's units: a sell order rules 1–4 pass is bought first by
   the buy step, and one that covers the whole count places no bid. A listed piece's leaf of the code (a decision's
   `MarketNeed` with a listed `gear:` parent) adds its units.
-- shortcut (`bidsOf`): a code serves one training — the one where its max buys the most XP (12-06: weaponcrafting's Elderwood
-  Staff and Gold Sword over gearcrafting's Lizard Boots and Gold Helm by a hair).
+- An intermediate may be listed (`"dead_wood_plank": { "max": 60 }`): its count is less the units the bank's raw makes too
+  (`market.ts rawCovers`: its Dead Wood ÷ 10), and its own chain, for rule 2 and the floor, is their gather and craft
+  (`rawOf`, as a decision judges it: `docs/arch/planner/money.md`).
+- "Each run counted once" holds between recipes (the skin's Elderwood Staff against the horn's Gold Sword); a recipe's own
+  codes (its skins and its planks) each count all its runs — from the lane's XP left when its first code was counted — and
+  the lane's XP left for the other recipes goes down by the most runs any of them covers.
+- shortcut (`bidsOf`): a code serves one training — the one where its max buys the most XP, its holder's craft set counted
+  (12-07: gearcrafting's, Third's 445 wisdom against Second's 395).
 - The price: one above the best bid of another account, at most `max`; no other bid, the code's reference (the 7 days'
   median: read as rule 3's, `wantRefs`), at most `max`; none read yet: no bid ("no other bid and no reference read yet").
   Judged as a purchase at that price: rule 2 against the own chain (a training's), the floor on worth; refused, "… not
@@ -42,7 +48,7 @@ trainings' event drops, "be careful with prices".
 - Seen: `market` records `bid`, `filled`, `cancelled`, `not placed`, a fill's `spend` (`docs/journal.md`); `marketState.bids`
   (standing: code, units, price, gold, order), `locked`, `filled`, `bidLines` (the last decision's line a code); the Roadmap's
   season strip ("· bids: Lizard Skin ×100 at 158 (15,800 locked)", the lines in its tooltip); the digest's market part.
-- `check-bids` (`world-2026-12-06-1027.json`, stage 5's `bids` skins ≤ 200 and horns ≤ 700, the book of 12-05 12:36): 100
+- `check-bids` (`world-2026-12-06-1027.json`; C's plank cases on `world-2026-12-07-1006.json`; stage 5's `bids` skins ≤ 200 and horns ≤ 700, the book of 12-05 12:36): 100
   skins at 158 and the horns' 36 at 554 inside the 50,000, the nearest free worker's step; a fair ask of 30 bought first,
   the bid 31 for 61; another's at 199, ours 200; ours at 158 under another's 205 stands; the need closed, taken back; no
   `bids`, every step as on 088; an expansion due and the gold short of both, the bids placed and the expansion not; a 433

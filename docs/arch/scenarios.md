@@ -77,7 +77,7 @@
   adds 20 slots for the character's gold, the next price doubled unless `ladder` gives it.
 - `equip`, `unequip`, `npc/buy`, `npc/sell`, `grandexchange/buy`, `create_buy_order` and `cancel` (`geFill` fills ours
   into a pending item); `use` heals with a food, opens a bag (its gold into
-  the pocket, gems not kept) and (task 072) takes a teleport to its map, the item consumed (a walk onto restricted tiles
+  the pocket, gems not kept) and takes a teleport to its map, the item consumed (a walk onto restricted tiles
   stays refused); any other consumable ends the scenario; `offering/accept` and `offering` from the
   scenario's list; `task/new`, `task/complete`, `task/cancel` (monsters tasks; a cancel takes a tasks coin);
   `claim_item/{id}`.
@@ -97,8 +97,8 @@
 - Public reads: the exchange's orders from `world.ge`, an order by its id, a code's trades from `world.geHistory` (404
   when none); the leaders' read asked without a token, byte for byte from report 024's snapshot under
   `docs/strategy/024/snapshot/`; `/raids/{code}` without a token from `world.raid` (counted in `world.raidReads`).
-- Not modelled: XP and levels (a level is what the scenario set), task trades and exchange, give; the achievements are
-  what the scenario wrote and nothing the fake does moves them; the altar has no favor effects, XP reward or rotation.
+- Not modelled: XP and levels (as the scenario set them), task trades and exchange, give; the achievements are what the
+  scenario wrote, nothing the fake does moves them; the altar has no favor effects, XP reward or rotation.
 
 ## The scenarios
 - 114 scenarios, a family a section below, one line each; `potions: true` in a line: the scenario sets that switch.
@@ -120,13 +120,13 @@
 - `craft-from-bank` — a craft ×3 from the bank: withdraw, walk to the workshop, craft.
 - `fight-and-rest` — fights with `food: false` rest between; a forced loss walks back from (0, 0), heals, carries on.
 - `food-from-bank` — fights with food on: the hurt fighter fetches cooked food, eats where a wound is worth a portion,
-  rests the rest; nothing withdrawn goes back.
+  rests the rest; nothing goes back.
 - `shop-and-reset` — a purchase from the pocket, a sale to an event merchant, a full bank reset into the mining set.
 - `reset-stashes` — a `gear` item with `reset` banks the bag but `keep` and the set, the pocket's gold and every worn
-  slot the set does not want.
-- `swap-keeps-loot` — a tool swap on the bank tile leaves the carried ore in the bag; the bag is banked only when full.
+  slot the set leaves.
+- `swap-keeps-loot` — a tool swap on the bank tile leaves the carried ore in the bag; banked only when full.
 - `swap-makes-room` — a full bag at the bank: the swap banks exactly the room it needs, and completes.
-- `buy-head-changes` — a buy whose head changed in flight does not buy twice: the purchase is recorded on the item.
+- `buy-head-changes` — a buy whose head changed in flight buys once: the purchase is recorded on the item.
 - `buy-with-bank-gold` — the gold comes from the bank, one `npc/buy`, a `spend` record.
 - `buy-with-item-currency` — an offer priced in an item (wool for cloth) is bought once.
 - `task-visit` — the `task-visit` item: an items task cancelled with a coin from the bank and a monsters task taken; a
@@ -284,14 +284,15 @@
   skipped, the next item runs; never a pause (`expect598`).
 
 ## Scenarios: training
-- `train-from-bank` — the train item crafts its recipe's runs from the bank, recycles, never hunts, ends at its runs.
-- `train-bank-only` — a train item with `bank` and a drop missing ends without hunting.
-- `train-fleet-wait` — a train step whose materials went ends with no unit and no block or strike; a block of that kind
-  standing at boot is dropped.
-- `train-hunt-eats` — a train item short of a drop hunts it and eats the bank's food in the room its batch leaves.
-- `train-hunt-verdict` — the hunt wears the set its verdict judged, not a brew set, and fights.
-- `train-gear-loop` — the hunt's set withdrawn into a nearly full bag is worn, never banked again.
-- `train-bag-room` — the hunt takes no more than the bag holds beside its batch (`queue.ts trainRoom`).
+- `train-from-bank` — the train item crafts its runs from the bank, recycles, no hunt, ends at them.
+- `train-bank-only` — a train item with `bank`, a drop missing, ends without a hunt.
+- `train-fleet-wait` — a train step whose materials went ends with no unit, no block, no strike; such a block standing at
+  boot is dropped.
+- `train-hunt-eats` — a train item short of a drop hunts it, eats the bank's food in the room its batch leaves.
+- `train-hunt-verdict` — the hunt wears the set its verdict judged, no brew set, and fights.
+- `train-gear-loop` — the hunt's set withdrawn into a nearly full bag is worn, not banked again.
+- `train-bag-room` — the hunt takes no more than the bag holds beside its batch (`trainRoom`).
+- `train-craft-set` — after a hunt the craft set worn before a batch of 5, not before a last single run.
 
 ## Scenarios: the journal, the files, the boot
 - `journal-step` — a gather step and a kill step: a `step` and an `end` record each, the meter's groups summing to the
