@@ -31,7 +31,7 @@
 //   "one for two" / "one for three" = one character holds two / three, "spread" = any other case.
 // - Checkpoints and milestones before an account's first read: dated by an achievement where one does (novice, adept,
 //   grand_master = combat 10, 25, 50 for the first character; points by the achievements' completions, whose points sum to
-//   the ladder's), else `before` (no time, no number, no state). The season's day 1 is 2026-10-31 (docs/parked.md).
+//   the ladder's), else `before` (no time, no number, no state). The season's day 1: scripts/board/season.mjs.
 //   A milestone's number: its rank by time among the account's timed milestones (a `before` one is not counted).
 // - Rates a day (accounts.csv): over the account's intervals that end in the span (holes included), by wall days. Counters:
 //   task:, favor:, combat_kill: of event monsters (they stop at their objective's total). Food out: cooked food stacks
@@ -48,13 +48,14 @@ import { readFileSync, readdirSync, writeFileSync, existsSync, mkdirSync } from 
 import { execFileSync } from "node:child_process";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { SEASON0, seasonDates } from "./season.mjs";
 
 const T0 = Date.now();
 const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = join(HERE, "../..");
 const BOARD = join(ROOT, "logs/board"), RD = join(BOARD, "derived/reads"), OUT = join(BOARD, "roads");
 const argv = process.argv.slice(2), TO = argv.includes("--to") ? argv[argv.indexOf("--to") + 1] : null, INTERP = !argv.includes("--no-interp");
 if (TO != null && !/^\d{4}-\d{2}-\d{2}\/\d{4}Z$/.test(TO)) { console.error("--to <YYYY-MM-DD>/<HHMM>Z"); process.exit(1); }
-const ME = "alverus", H = 3.6e6, DAY = 864e5, MAX_H = 6, SEASON0 = Date.UTC(2026, 9, 31), THIN = 8;
+const ME = "alverus", H = 3.6e6, DAY = 864e5, MAX_H = 6, THIN = 8;
 const SKILLS = ["combat", "mining", "woodcutting", "fishing", "weaponcrafting", "gearcrafting", "jewelrycrafting", "cooking", "alchemy"];
 const AB = ["cb", "mi", "wo", "fi", "wc", "gc", "jc", "co", "al"];
 const KIND = ["fight", "gather", "gather", "gather", "craft", "craft", "craft", "craft", "craft"], KINDS = ["fight", "gather", "craft", "none"];
@@ -447,7 +448,7 @@ writeFileSync(join(OUT, "roads.json"), js);
 const md = [];
 const tbl = (head, rows) => { md.push(`| ${head.join(" | ")} |`, `|${head.map(() => "---").join("|")}|`, ...rows.map((r) => `| ${r.map((x) => (x == null ? "" : String(x).replace(/\|/g, "/"))).join(" | ")} |`), ""); };
 md.push(`# The roads — ${READS.length} reads to ${NEWEST.id}, ${ACC.size} accounts, ${CHARS.length} characters (${INTERP ? "interpolated" : "first read at or above"})`, "",
-  "Made by `node scripts/board/roads.mjs` (definitions in its header). Hours are wall hours. inside = open-right, entered in the reads and still in the band at its last read (n, median hours so far); all along = open-both, in the band from before the first read to the last.", "");
+  "Made by `node scripts/board/roads.mjs` (definitions in its header). Hours are wall hours. inside = open-right, entered in the reads and still in the band at its last read (n, median hours so far); all along = open-both, in the band from before the first read to the last. The season's " + seasonDates(join(BOARD, "reads.jsonl")) + ".", "");
 md.push("## C.1 A track and band a row", "");
 const c1 = [];
 for (const T of SKILLS) for (const lo of BANDS) {

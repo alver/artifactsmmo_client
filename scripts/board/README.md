@@ -14,21 +14,28 @@ dependency, no token.
 | `view/` | Task 034: the page's sources (`index.html`, `app.js`) and `build.mjs`, which puts the page beside its data (085b: and the roads' rows) |
 | `roads.mjs` | Task 085: the derived reads as tables — every character's way up (`npm run board:roads`) |
 | `counters.mjs` | Task 092: the members' counters as tables — kills, gathers, crafts, actions (`npm run board:counters`) |
+| `season.mjs` | Task 092b: the season's day 1 (2026-10-31, the planning chat's) for the roads and the counters, and the newest read's `season` |
 
 ## A read
+0. Task 092b: `GET /` — the server's status: the online count, the season (number, name, `start_date`).
 1. `GET /leaderboard/accounts?sort=achievements_points&size=100&page=N`, every page the first answer names (the whole
    ladder: 448 accounts on 5 pages on 2026-11-24).
 2. The accounts to read: today's rule (positions 1–50, every account within 10 positions of `alverus`, and `alverus`)
    and every account on `logs/board/accounts.json` (task 085: an account once read stays read, so its road does not break
    when it slips). At most 80: above that the worst placed on today's ladder leave the list (an account off the ladder is
    the worst; never `alverus`, never one of today's first 50).
-3. Each one's `GET /accounts/{a}/characters` — all of them first, so the characters are one moment — then (task 092)
-   `GET /characters/{name}/stats` for every character of every picked account the ladder marks `member` (the names from
-   this read's characters bodies), then `GET /accounts/{a}/achievements?size=100&page=N`, every page its first answer names.
+3. Each one's `GET /accounts/{a}/characters` — all of them first, so the characters are one moment — then (task 092b)
+   `GET /characters/active?size=100&page=N` (every online character's account, map and x/y), every page, at most 10;
+   then (task 092) `GET /characters/{name}/stats` for every character of every picked account the ladder marks `member`
+   (092b: an account off today's ladder takes `member` from its newest kept card, this day's first; with none, no
+   counters), the names from this read's characters bodies; then `GET /accounts/{a}/achievements?size=100&page=N`, every
+   page its first answer names; then (task 092b) `GET /leaderboard/characters?sort=combat&size=100&page=N`, every page,
+   at most 10 (1,000 characters: levels and XP of the nine tracks, gold, `member`).
 4. Task 092: `GET /accounts/{a}` (the card: `member`, `status`, `badges`, `skins`) for every picked account no read of the
-   same UTC day holds a card of (so all of them in the day's first read); `GET /raids?size=100`, every page, when no read
-   of the day holds it; then every raid's `GET /raids/{code}/leaderboard?size=100&page=N` up to 3 pages, in every read
-   (the codes from this read's raids, else the day's newest).
+   same UTC day holds a card of (so all of them in the day's first read); `GET /seasonal_offerings` (092b) and
+   `GET /raids?size=100`, every page, when no read of the day holds them; then every raid's
+   `GET /raids/{code}/leaderboard?size=100&page=N` up to 3 pages, in every read (the codes from this read's raids, else
+   the day's newest).
 
 The counters (a character's lifetime kills, gathers, crafts and actions this season) answer only while the account has an
 active subscription: a non-member's character answers 404 `Character stats not found.` The probe of 12-07 asked one
@@ -40,20 +47,25 @@ Public GETs to `https://api.artifactsmmo.com` only: no `Authorization` header, `
 path down together). One request at a time, at least 1.3 s from start to start, at most 400 a read, 30 s each; a 429,
 a 5xx or no answer ends the read (not retried); any other non-200 (a member's 404 included) is noted in the line and
 skipped; after 15 minutes no request is started. 57 accounts, 23 of them members with 115 characters: 295 requests in
-6 min 25 s in the day's first read (12-07 12:00, the cards and the raids), about 237 and 5¼ minutes in the others.
+6 min 25 s in the day's first read (12-07 12:00, the cards and the raids), about 237 and 5¼ minutes in the others; since
+task 092b 253 in 5 min 37 s (12-07 14:00, the offerings included), about 311 in the day's first.
 
 ## On disk (`logs/`, gitignored)
 - `logs/board/<YYYY-MM-DD>/<HHMM>Z/` — the read's UTC start. Every 200 body byte for byte, gzipped:
   `leaderboard-<page>.json.gz`, `acc-<account>-characters.json.gz`, `acc-<account>-achievements-<page>.json.gz`, and
   (task 092) `acc-<account>-char-<name>-stats.json.gz`, `acc-<account>-card.json.gz`, `raids-<page>.json.gz`,
-  `raid-<code>-leaderboard-<page>.json.gz` (report 024's file names + `.gz`; `zcat`, or `zlib.gunzipSync` in Node, gives the API's bytes back). A read that got
+  `raid-<code>-leaderboard-<page>.json.gz`, (task 092b) `status.json.gz`, `active-<page>.json.gz`,
+  `characters-ladder-<page>.json.gz`, `offerings.json.gz` (report 024's file names + `.gz`; `zcat`, or `zlib.gunzipSync` in Node, gives the API's bytes back). A read that got
   no 200 leaves no folder.
 - `logs/board/reads.jsonl` — one line a run:
   - a read: `start`, `end` (ISO), `skipped: null`, `guard` (false under `--no-guard`), `dir`, `requests`, `files`,
     `raw` and `gz` (bytes of the 200 bodies before and after gzip), `ladder` (accounts on the board), `picked`
     (accounts chosen), `accounts` (accounts whose characters came back), `members` (picked accounts the ladder marks
-    `member`), `stats`, `cards`, `raids` (bodies kept of each: counters, cards, raids' and their ladders' pages), `me`
-    (`alverus`'s `position`, `points`),
+    `member`), `stats`, `cards`, `raids`, `active`, `ladderChars`, `offerings` (bodies kept of each: counters, cards,
+    raids' and their ladders' pages, the online list's and the characters' ladder's pages, the offerings), `season`
+    (`GET /`'s `number`, `name`, `start_date`, else null), `online` (its `characters_online`), `seasonChanged: true` (only
+    on a read whose `season` differs from the newest line's before it; nothing acts on it), `me` (`alverus`'s `position`,
+    `points`),
     `first` (the first non-200 status, 0 = no answer, else null), `stopped` (why it ended early, else null), `non200`
     (`path`, `status`, `at`, `error`), `error` (only after a crash);
   - nothing done: `start`, `end`, `skipped` (the reason), `last` (the start of the read it found).
@@ -70,7 +82,9 @@ skipped; after 15 minutes no request is started. 57 accounts, 23 of them members
 About 490 KB a read gzipped (2.46 MB raw; 620 KB on disk with 4 KB clusters), 12 reads a day: about 7.5 MB a day on
 disk, about 0.75 GB for 100 days (report 026). Since task 092 (12-07 12:00, measured): 701 KB a read gzipped (3.09 MB
 raw), 1.46 MB on disk in the day's first read (115 counters bodies 471 KB, 57 cards 233 KB), about 1.22 MB in the
-others: about 1.2 GB from 12-07 to the season's end (2027-02-24), 953 reads.
+others. Since task 092b (12-07 14:00, measured): 1.31 MB on disk in a later read (the status, 4 online and 10 ladder
+pages, the offerings: 88 KB), about 1.55 MB in the day's first: about 1.26 GB from 12-07 16:00 to the season's end
+(2027-02-24), 952 reads.
 
 ## The schedule
 The task `ArtifactsMMO board watch`, for the current user: every 2 hours from the next even UTC hour (written as local
@@ -188,7 +202,8 @@ Definitions (the same as `roads.mjs`'s header):
   8 of the top; else "even". A gear craft's holder leads the account's next character by 5+ levels: "one each", "one for
   two", "one for three", else "spread".
 - **Before the first read**: a checkpoint or milestone is dated by an achievement where one does (points by the
-  achievements' completions), else `before` (no time, no number, no state). Season day 1 = 2026-10-31.
+  achievements' completions), else `before` (no time, no number, no state). Season day 1 = 2026-10-31 (`season.mjs`;
+  `roads.md` prints it beside the server's `start_date`).
 - **Thirds**: a band's complete rows by wall hours, the accounts by a watch rate; an open row whose hours so far pass the
   slowest third's edge counts in the slowest third; a third under 8 rows is `thin`. `gap_sd` = (fast − slow) ÷ the
   standard deviation of all rows (a share: fast − slow) ranks the features; it tests nothing.
@@ -199,8 +214,10 @@ Definitions (the same as `roads.mjs`'s header):
 folder that holds counters apart once into `logs/board/counters/reads/<day>-<HHMM>Z.json` (a character's counters changed
 since its read before; a file already there is not opened again in the raw read), then reads the characters' XP from
 derive's files and the catalog in `public/data/`, and writes `logs/board/counters/` (gitignored): a CSV a table,
-`counters.json` (`tables.<name> = { cols, rows }`) and `counters.md` (who answers, the crafts at 45+, the pace; at most
-60 KB). No clock but the newest read's: two runs give the same bytes. Definitions: its header.
+`counters.json` (`tables.<name> = { cols, rows }`: the totals, the crafts and the rates; the days and the intervals only
+in their CSVs — 1.6 MB on 092's synthetic season of 1,000 reads, 93 MB with them) and `counters.md` (who answers, the
+crafts at 45+, the pace; at most 60 KB; its header prints day 1 and the server's `start_date`). No clock but the newest
+read's: two runs give the same bytes. Definitions: its header.
 
 | Table | A row |
 |---|---|
