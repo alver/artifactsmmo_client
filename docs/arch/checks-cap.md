@@ -40,8 +40,17 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   Second's free hand (rule `gate`) jewelrycrafting's, no worker's a later gate's beside one, the cooking holder on its
   fishing; Fourth at 40 — gearcrafting's; a batch of gold rings banked — Fourth's own train step; the raid's kit short
   inside 36 h — the 50s' leaf the kit's dated one; the market at equal worth — the first gate's line served whole.
+- `check-lab` — the hellhound's collars for the Cultist Cloak (`world-2026-12-07-1325.json`: Third's gearcrafting 39, the
+  cloak's bill held but 4 collars, no potion of the plan banked; the World's stocks of two passes): gearcrafting 40 with the
+  platelegs banked — the leaf, no stock (Fifth 83% on the gear alone); as the copy — Small Health ×100 asked of Third for
+  Fifth, the 50s' why says what the kill waits for; that stock banked — Fifth's kit step at the hellhound, First's not; the
+  collars and hair banked — nothing; no plan for the hellhound — no source of ours, the steps as on 75e5e51; its pieces held
+  — no stock, no training's leaf in any stock's asks; gearcrafting 39 (B) — with only gathers open Fifth's kill one gate
+  ahead, with the gate's eyes open the eyes first, nothing but kills of the cloak, nothing ahead of weaponcrafting's pieces;
+  (D) the cloak's line on the Stage card's row, none with the stock or the collars banked, none for a piece no set takes.
 - `check-level-first` — first the level, the stock's size and its spawn, on `check-cap`'s World (stage 5 without
-  its_malefic; Third's gearcrafting 36, Second's weaponcrafting 32): no leaf of a 50's for a listed piece whose craft
+  its_malefic and, task 093, without the Mithril Sword — the orc's stock plan sources it and the emperor's set takes it over
+  the Bloodblade; Third's gearcrafting 36, Second's weaponcrafting 32): no leaf of a 50's for a listed piece whose craft
   level does not stand (the Bloodblade's Bat Hearts), the gate's Gold Bars one; weaponcrafting 40 — the Bloodblade's
   bill asked; the Silent Night up — the Bloodblade's hearts in its demand, the spawn's stock the 50s'; 4 hearts short —
   the bat's stock their 48 kills (at most the plan's hour, its stack's), the emperor's cult_destroyer's one kill (not the

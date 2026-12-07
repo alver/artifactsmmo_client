@@ -48,7 +48,9 @@ const worldOf = (o: O = {}): World => {
   return toolsMade({ ...fx, characters, bank, stages, current: {}, blocked: {}, bankGold: 100_000, config: { ...DEFAULTS, ...fx.config, on: { ...DEFAULTS.on, ...fx.config.on } } as World["config"] });
 };
 const cases: [string, boolean, string][] = [];
-const NO_MAL = (s: Stage): Stage => ({ ...s, achievements: (s.achievements ?? []).filter((a) => a !== "its_malefic") });
+// task 093 (A): the orc's brewed plan makes the Mithril Sword's bill sourced, and the emperor's set takes it over the Bloodblade (5.9 h
+// to make against 14.4): the sword off the list, the Bloodblade stays the set these cases read
+const NO_MAL = (s: Stage): Stage => ({ ...s, achievements: (s.achievements ?? []).filter((a) => a !== "its_malefic"), pieces: (s.pieces ?? []).filter((p) => p !== "mithril_sword") });
 const listed = new Set(fx.stages!.find((s) => s.name.startsWith("5"))!.pieces ?? []);
 /** A listed piece whose craft level does not stand on `w` (its crafter's level under the recipe's). */
 const notYet = (w: World, code: string): boolean => {

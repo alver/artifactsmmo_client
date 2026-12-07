@@ -49,20 +49,20 @@ import { actionSec, bagActions, craftTrips, craftsPerLevel, fareShare, hoursToLe
 import { achHours, bundleOf, bundleScore } from "./bundle";
 import { bagStep, bankStuck, cutStep, deleteStep, newCodes, tidyStep } from "./bank";
 import { isOn, met } from "./gates";
-import { consFree, consParents, consumableNeeds, eventStockParents, eventStocks, fightTake, gearWorld, kitchenOn, nextFoodTier, stockCook } from "./consumables";
+import { consFree, consParents, consumableNeeds, eventStockParents, eventStocks, fightTake, gearWorld, kitchenOn, nextFoodTier, stockCook, stockPlans } from "./consumables";
 import type { Take } from "./consumables";
 import { candidatesOf, gearNeeds, gearPieces, pieceParent, wallText, wallsOf } from "./gear";
 import type { Need } from "./gear";
 import { atlas } from "../../catalog/atlas";
 import { dropSec, monsterName, noHunt, pickMonster, pickNode, pickRecipe, pickSource } from "./pick";
-import { kitWhy, partyChoice, potsWhy } from "./party";
+import { heldOf, kitWhy, partyChoice, potsWhy } from "./party";
 import { admitted, fightRec, nearestSpot, placeOf, withToll, verdictOf } from "./reach";
 import { crafterOf, fights, roleOf, rolesFor } from "./roles";
 import { cancelOf, coinsInFlight, monstersTask, startVisit, taskText, visitSec } from "./tasks";
 import { available, poolBank, setPoolOut } from "./stock";
 import { feedable, inStep, mayCraft, objectiveParents, recipeDemand, supplyNeeds } from "./supply";
 import { sourceFor, targetsOf } from "./targets";
-import { SALMON, WORKER_CRAFT, capHunters, craftTarget, offeringParents, raidKitParents, raidWayParents, salmonStock, stageGates, trainLanes, trainParents, trainPick, trainPlan } from "./train";
+import { SALMON, WORKER_CRAFT, capHunters, craftTarget, offeringParents, oneGateAhead, raidKitParents, raidWayParents, salmonStock, stageGates, trainLanes, trainParents, trainPick, trainPlan } from "./train";
 import { gateRank, raidPieces, stageBuy, stageCraft, stageOf, thirdOf } from "./stage";
 import { BACKPACK, PEARL, kitOf, lacking } from "./wears";
 import { bestOrder, bidsOf, buyer, kitSoon, lastOf, marketOffers, rawCovers, rawOf, worth } from "./market";
@@ -100,7 +100,7 @@ const fmt = (h: number): string => (!Number.isFinite(h) ? "∞" : h < 10 ? h.toF
 export const ORDER: Record<"fighter" | "cap" | "worker" | "none", [Rule, string][]> = {
   fighter: [["first", "an achievement on ⭐ first"], ["market", "a need bought on the Grand Exchange, then a bid for a listed code, with no worker on"], ["party", "a boss fought by the party"], ["wall", "at its wall: its wall piece's drops, also at 0 XP"], ["forging", "forging by need"], ["need-kill", "a kill a need of the road asks"], ["train-kill", "a kill a craft's training asks"], ["train", "its gear craft: a batch from the bank"], ["xp-pick", "the XP pick"], ["free", "no fight admitted: today's rule"]],
   // task 077 (A): a fighter at the level cap — a fighter's work only, the kit's kills first, its monsters task the standing work
-  cap: [["first", "an achievement on ⭐ first"], ["market", "a need bought on the Grand Exchange, then a bid for a listed code, with no worker on"], ["party", "the raid, a boss's first kill"], ["kit", "the kit's kills: the raid's kit and a spawn's stock (a window within 36 h first), a listed piece's, a tool's, the training a listed piece waits on, their coins"], ["objective", "a listed objective's kills"], ["train-kill", "the other trainings' kills, the coins"], ["gate-gather", "the gate's gathers: a listed piece's or a gating training's ore, wood, bars"], ["task", "its monsters task, the standing work"], ["free", "nothing of the above: today's rule"]],
+  cap: [["first", "an achievement on ⭐ first"], ["market", "a need bought on the Grand Exchange, then a bid for a listed code, with no worker on"], ["party", "the raid, a boss's first kill"], ["kit", "the kit's kills: the raid's kit and a spawn's stock (a window within 36 h first), a listed piece's, a tool's, the training a listed piece waits on, their coins"], ["objective", "a listed objective's kills"], ["train-kill", "the other trainings' kills, the coins"], ["ahead", "a kill one gate ahead: a listed piece's whose craft level is the gate in hand"], ["gate-gather", "the gate's gathers: a listed piece's or a gating training's ore, wood, bars"], ["task", "its monsters task, the standing work"], ["free", "nothing of the above: today's rule"]],
   // task 030: GEAR_FIRST on — tier (1) in two halves, weapons and armour first
   // task 031 (KITCHEN): the stock's cook step before the rest of (1a); the road's food in (1a); the kitchen's levels in (3)
   // task 038: a stage piece before the craft's batch; task 061: no step for food alone but the cook's
@@ -317,7 +317,7 @@ function wearOf(w: Work, ch: Character, world: World): Record<string, string> | 
 /** Task 045 (C.2): `offer` — a leaf of the day's alchemy offerings (train.ts offeringParents): no points, the holder's beside the food. */
 /** Task 054 (B): `gate` — a leaf of a craft's training whose level an asked piece waits on (a worker's rule `gate`). */
 /** Task 077 (A): `obj` — a leaf of an objective (an `ach:` parent): a capped fighter's rule `objective`. */
-export interface Candidate { target: Target; step: Step; fit: number; any: number; need?: boolean; out?: boolean; road?: boolean; train?: boolean; covered?: boolean; gear?: boolean; staged?: boolean; bag?: boolean; offer?: boolean; tool?: boolean; wall?: boolean; gate?: number; obj?: boolean; kit?: 1 | 2 } // gate: the listed pieces its gating craft holds back (task 080); kit: the raid's kit or a spawn's stock, 2 with a window within RAID_SOON_H (task 084)
+export interface Candidate { target: Target; step: Step; fit: number; any: number; need?: boolean; out?: boolean; road?: boolean; train?: boolean; covered?: boolean; gear?: boolean; staged?: boolean; bag?: boolean; offer?: boolean; tool?: boolean; wall?: boolean; gate?: number; obj?: boolean; kit?: 1 | 2; ahead?: boolean; stocked?: boolean } // gate: the listed pieces its gating craft holds back (task 080); kit: the raid's kit or a spawn's stock, 2 with a window within RAID_SOON_H (task 084)
 /** Task 032: `market` — every need with a sell order and the market's verdict (market.ts), with a market only. */
 export interface Ranking { step: Step; objectives: Candidate[]; levels: Candidate[]; supply: Candidate[]; fillers: Candidate[]; lanes: Lane[]; market?: Offer[]; /** Task 089 (A): the lines of the bids (market.ts bidsOf). */ bids?: BidLine[] }
 
@@ -568,6 +568,7 @@ export function rank(name: string, world: World, free = false): Ranking {
   }
   const gateKeys = new Set([...gated.keys()].map((l) => `train:${l}`));
   const mneeds: MarketNeed[] = []; // task 032: the needs the market may serve — a piece one copy a wearer, a leaf's shortfall
+  const aheadP: Parent[] = []; // task 093 (B): a capped fighter's listed pieces one gate ahead — their kill leaves alone (rule `ahead`)
   for (const [code, piece] of gearPieces(world, name)) {
     const { copies, works, best: n } = piece;
     // task 063 (D.3): a copy in a bag (the bank had no slot for it) is on its way, not made a second time
@@ -576,7 +577,12 @@ export function rank(name: string, world: World, free = false): Ranking {
     // task 080 (B): at the cap a listed piece whose craft level does not stand yet asks nothing of this fighter but its gate (the
     // training's leaves); its kills, coins and gathers once the level stands. An event's drop of it at its spawn is events.ts's
     const r0 = piece.bought ? undefined : item(code)?.craft, h0 = r0 && world.characters.find((c) => c.name === crafterOf(r0.skill as Lane, world));
-    if (capped && r0 && listed.has(code) && (!h0 || levelOf(h0, r0.skill as Lane) < r0.level)) continue;
+    if (capped && r0 && listed.has(code) && (!h0 || levelOf(h0, r0.skill as Lane) < r0.level)) {
+      // task 093 (B): its only craft level short the gate in hand — its kill leaves wait for nothing but gathers and the task
+      const g = h0 && oneGateAhead(world, code), par = g ? pieceParent(code, piece, qty, world, name) : undefined;
+      if (par && !par.gated?.some((x) => x.lane !== r0.skill)) aheadP.push({ ...par, label: `${par.label} (${g})` });
+      continue;
+    }
     const par0 = pieceParent(code, piece, qty, world, name), par = wallKeys.has(par0.key) ? { ...par0, buys: false } : par0; // task 053 (C)
     parents.push(par);
     // task 079 (D): a stage's bought piece, every copy the need asks (the pair of rings is one fighter's)
@@ -604,6 +610,12 @@ export function rank(name: string, world: World, free = false): Ranking {
     const pt = parts(`${itemName(code)} ×${qty}`, [...works.keys()].join(", "), [`the best: ${n.for}, ${n.work}: H0 ${fmt(n.H0)} h, with it ${fmt(n.H1)} h + ${fmt(n.G)} h to make`, `+${n.points} pts behind it`, `${runs} now`]);
     supply.push({ target: t, step: stepOf(t, p, "supply", n.fit * boost(key), `gear: ${why}; ${runs} now`, { parent: n.key, for: n.for }, pt), fit: n.fit * boost(key), any: n.any * boost(key), ...(needs.has(par.key) ? { need: true } : {}), ...(gearSide.has(par.key) ? { gear: true } : {}), ...(staged([key]) ? { staged: true } : {}), ...(bagged([key]) ? { bag: true } : {}), ...(tool ? { tool: true } : {}) });
   }
+  // task 093: a stage's `buy` whose `when` is met is bought for the fighters at the cap whatever gear by need asks — its copies short of
+  // its count (Alex, 12-07: two Mithril Platelegs, the collars hunted while the gate is worked); the market judges it as a bought piece
+  for (const [code, b] of cappedOn ? Object.entries(stageOf(world)?.buy ?? {}) : []) {
+    const when = heldOf(world, b.when), had = heldOf(world, code), short = b.count - had.bank - had.bags - had.worn - buying(code);
+    if (when.bank + when.worn >= 1 && short >= 1 && !mneeds.some((n) => n.code === code && n.bought)) mneeds.push({ key: `stage:${code}`, code, units: short, label: `the stage's purchase: ${itemName(code)} ×${b.count}, ${itemName(b.when)} held`, fit: 0, any: 0, bought: true });
+  }
   // task 014, settled point 3: potions and food by need, parents of supply with the score of the work they are for
   for (const p of consParents(world, name)) {
     parents.push(p);
@@ -622,6 +634,8 @@ export function rank(name: string, world: World, free = false): Ranking {
   // hunted, gathered or bought ahead of the drop (the drop is the event's work: events.ts counts the piece)
   // task 049: and a piece or objective that buys a material from an event's merchant waits for it (supplyNeeds' `buys`)
   const leaves = supplyNeeds(world, name, parents.filter((p) => !p.waits?.length), srcInFlight, true);
+  // task 093 (B): the pieces one gate ahead on a bank of their own — their kills alone: no craft, coin, purchase or gather of them
+  const aheadLeaves = new Set(aheadP.length ? supplyNeeds(world, name, aheadP.filter((p) => !p.waits?.length), srcInFlight).filter((s) => s.kind === "src" && s.code !== "tasks_coin") : []);
   // task 032: a leaf's shortfall in items (a src: leaf's is actions); the leaf of a consumables parent or of an objective that
   // makes a potion or a food is their ingredient (rule 1)
   const consumable = (code: string): boolean => ["utility", "consumable"].includes(item(code)?.type ?? "");
@@ -657,7 +671,8 @@ export function rank(name: string, world: World, free = false): Ranking {
   // task 030 (A, `pick`): the consumables of a fighter's XP pick of today rank with the weapons and armour (tier (1a))
   const gearFirst = cfg.gearFirst ?? GEAR_FIRST;
   if (worker && gearFirst === "pick") for (const n of consumableNeeds(world, name)) if (road.has(n.key) && picksNow().get(n.for[0]) === n.monster) gearSide.add(n.key);
-  for (const s of leaves) {
+  for (const s of [...leaves, ...aheadLeaves]) {
+    const ah = aheadLeaves.has(s);
     // task 013, settled point 1: an event-only material is the event interrupt's work, never a step
     if (blocked(s.key) || s.gates.some((g) => g.kind === "event")) continue;
     // task 078 (C): the gate's leaf — a listed piece's or a gating training's gather or smelt: a capped fighter's whose skill
@@ -673,7 +688,7 @@ export function rank(name: string, world: World, free = false): Ranking {
       if (c) supply.push(c);
       continue;
     }
-    let p: (Plan & { wear?: Record<string, string> }) | undefined, node = "", note = "";
+    let p: (Plan & { wear?: Record<string, string> }) | undefined, node = "", note = "", stocked = false;
     const tr = s.via.some((k) => k.startsWith("train:")); // task 029: a leaf of a craft's training
     if (s.kind === "src") {
       // task 012, settled point 7: the node (or monster) is this character's — the least net seconds an item
@@ -687,6 +702,11 @@ export function rank(name: string, world: World, free = false): Ranking {
       // task 077 (A): and a kill of a capped fighter's rules (a listed piece's, a tool's, a training's, an objective's) is its own
       const fl = flags(s.via), capK = tr || !!fl.staged || !!fl.tool || !!fl.obj || !!fl.kit; // task 084 (D): the kit's and a spawn's stock's
       if (fighter ? src.work.kind !== "kill" && !(capped && gateLeaf && capGather(src.work, ch)) : worker && src.work.kind === "kill" && (along(src.work.monster) || (trainHunt && tr && fighterHunts(src.work.monster)) || (capK && fighterHunts(src.work.monster, true)))) continue;
+      if (ah && src.work.kind !== "kill") continue; // task 093 (B)
+      // task 093 (A): one hunter a drop at a stock's monster — the plan's hunter, while it is free (on, in no party, on no trip)
+      const sm = capped && src.work.kind === "kill" ? src.work.monster : undefined, sp = sm ? stockPlans(world).get(sm) : undefined;
+      if (sp && sp.hunter !== name && isOn(sp.hunter, world) && !world.current[sp.hunter]?.party && !world.away?.[sp.hunter]) continue;
+      stocked = !!sp && sp.hunter === name && !ah; // its stock brewed for it: the kill goes first in rule `kit`
       if (worker && gateLeaf && src.work.kind === "gather" && capGather(src.work)) continue; // task 078 (C)
       // task 048 (B.3): the cooking holder hunts nothing; (B.2): a listed piece's drop is the fastest worker's kill
       // task 073 (A): and the raid's kit's drop (the eggs) is one hunter's as a listed piece's
@@ -720,7 +740,7 @@ export function rank(name: string, world: World, free = false): Ranking {
     const why = `${itemName(s.code)}: ${fmt(s.short)} ${s.kind === "src" ? "actions" : ""} short for ${par.label} (+${par.points} pts, chain ~${fmt(par.hours)} h)${node}; ${p.units} ${unit} now (${fmt(p.hours)} h)${note}`;
     // task 013, settled point 9: the answer is prefixed once, where the chosen step's why is made ("supply: supply:")
     const pt = parts(`${itemName(s.code)}: ${fmt(s.short)}${s.kind === "src" ? " actions" : ""} short`, par.label, [`+${par.points} pts, chain ~${fmt(par.hours)} h`, node.slice(2), `${p.units} ${unit} now (${fmt(p.hours)} h)`], note);
-    supply.push({ target: t, step: stepOf(t, p, "supply", par.fit * boost(s.key), why.replace("  ", " "), { parent: par.key }, pt), fit: par.fit * boost(s.key), any: par.any * boost(s.key), ...flags(s.via), ...(outside(p.work) ? { out: true } : {}), ...(tr ? { train: true } : {}) });
+    supply.push({ target: t, step: stepOf(t, p, "supply", par.fit * boost(s.key), why.replace("  ", " "), { parent: par.key }, pt), fit: par.fit * boost(s.key), any: par.any * boost(s.key), ...(ah ? { ahead: true } : flags(s.via)), ...(stocked ? { stocked: true } : {}), ...(outside(p.work) ? { out: true } : {}), ...(tr ? { train: true } : {}) });
   }
   // Task 012, settled point 8: a craft of a parent's chain gated at a level nobody that may craft it has — the level is
   // a candidate for this lane's role holders, carrying the parent's score (as a crafter's missing level for gear).
@@ -979,7 +999,7 @@ export function rank(name: string, world: World, free = false): Ranking {
     const fish = cook || gate || tool || offerC || (turn && turn !== "fishing") ? undefined : fished;
     // task 048 (A.4): a listed piece no work asks (gear.ts (f): no points) after the scored ones, by its key, as a bag's
     const fc = cook || gate || tool || fish ? undefined : offerC ?? top(fedC, "fit") ?? top(fedC, "any") ?? fedC.filter((c) => bagOnly(c) || stagedOnly(c)).sort(byKey)[0];
-    const feed = fish ?? (fc && { ...fc.step, why: `worker, ${bagOnly(fc) ? "a bag" : fc === stockC ? "a spawn's stock" : offerOnly(fc) ? (fc.step.parent?.startsWith("offer:raid:") ? "the raid's way in" : fc.step.parent?.startsWith("offer:kit:") ? "the raid's kit" : "the day's offerings") : "a piece of the stage's set"}: ${fc.step.as}: ${fc.step.why}` });
+    const feed = fish ?? (fc && { ...fc.step, why: `worker, ${bagOnly(fc) ? "a bag" : fc === stockC ? (eventStocks(world).some((x) => !x.event && fc.step.parent === `stock:${x.code}`) ? "a kill's stock" : "a spawn's stock") : offerOnly(fc) ? (fc.step.parent?.startsWith("offer:raid:") ? "the raid's way in" : fc.step.parent?.startsWith("offer:kit:") ? "the raid's kit" : "the day's offerings") : "a piece of the stage's set"}: ${fc.step.as}: ${fc.step.why}` });
     const batch = cook || gate || tool || feed ? undefined : tier(trainC.filter((c) => c.covered), "a batch from the bank");
     // task 030 (A): GEAR_FIRST on — (1a) weapons and armour, its own train step last; (1b) the rest only when (1a) has none
     const needC = pool.filter((c) => c.need), off = gearFirst === "off";
@@ -1053,13 +1073,15 @@ export function rank(name: string, world: World, free = false): Ranking {
     const ordered = !!stageOf(world)?.gateOrder;
     const kitAll = capKill.filter((c) => leafKill(c) && (!!c.staged || !!c.tool || !!c.gate || !!c.kit) && !(ordered && c.gate && c.gate < killTop && !c.staged && !c.tool));
     const byKey = (pool: Candidate[]): Candidate | undefined => pick(pool) ?? [...pool].sort((a, b) => (a.target.key < b.target.key ? -1 : 1))[0];
-    const kitK = capped ? byKey(kitAll.filter((c) => c.kit === 2)) ?? pick(kitAll) ?? byKey(kitAll.filter((c) => !!c.kit)) : undefined;
+    const kitK = capped ? byKey(kitAll.filter((c) => c.kit === 2)) ?? byKey(kitAll.filter((c) => c.stocked)) ?? pick(kitAll) ?? byKey(kitAll.filter((c) => !!c.kit)) : undefined;
     const objK = capped && !kitK ? pick(capKill.filter((c) => c.step.work.kind === "kill" && (c.target.key.startsWith("ach:") || (leafKill(c) && !!c.obj)))) : undefined;
     const trainK = capped && !kitK && !objK ? pick(capKill.filter((c) => leafKill(c) && (!!c.train || c.target.key === "src:tasks_coin"))) : undefined;
     // task 078 (C): (4b) the gate's gathers — a gather or smelt leaf of a listed piece or of a gating training its skill allows
-    const gateK = capped && !kitK && !objK && !trainK ? pick(capAll.filter((c) => (!!c.staged || !!c.gate) && (c.step.work.kind === "gather" || (c.target.key.startsWith("mat:") && c.step.work.kind === "craft")))) : undefined;
-    const task = capped && !kitK && !objK && !trainK && !gateK ? coinCand(0, undefined, { key: "src:tasks_coin", points: 0, work: { kind: "task" }, left: 1, gates: [], filler: false }, [])?.step : undefined;
-    const c = capped ? first ?? kitK ?? objK ?? trainK ?? gateK : first ?? wallC ?? forge ?? kill;
+    // task 093 (B): (4a) a kill one gate ahead — a listed piece's whose craft level is the gate in hand: only gathers and the task wait
+    const aheadK = capped && !kitK && !objK && !trainK ? byKey(all.filter((c) => c.ahead && leafKill(c))) : undefined;
+    const gateK = capped && !kitK && !objK && !trainK && !aheadK ? pick(capAll.filter((c) => (!!c.staged || !!c.gate) && (c.step.work.kind === "gather" || (c.target.key.startsWith("mat:") && c.step.work.kind === "craft")))) : undefined;
+    const task = capped && !kitK && !objK && !trainK && !aheadK && !gateK ? coinCand(0, undefined, { key: "src:tasks_coin", points: 0, work: { kind: "task" }, left: 1, gates: [], filler: false }, [])?.step : undefined;
+    const c = capped ? first ?? kitK ?? objK ?? trainK ?? aheadK ?? gateK : first ?? wallC ?? forge ?? kill;
     // task 039b (A.2): its gear craft's training, a batch the bank covers — after forging and a need's kill, before the pick
     const batch = c || buy || capped ? undefined : pick(trainCands().filter((t) => t.covered && t.step.work.kind === "train"));
     // task 039c: the first kill, else in the pick's place; task 071 (B): a raid's window ahead of everything
@@ -1071,10 +1093,10 @@ export function rank(name: string, world: World, free = false): Ranking {
     }
     step = party ? { ...ps!, why: `${fw}${ps!.why}` }
       : c && c === first ? { ...c.step, why: `${fw}first: ${c.step.as}: ${c.step.why}` } : buy ? { ...buy, why: `${fw}the market: ${buy.as}: ${buy.why}` }
-      : c ? { ...c.step, why: `${fw}${c === kitK ? "the kit's kill" : c === objK ? "a listed objective's kill" : c === trainK ? "a training's kill" : c === gateK ? "the gate's gather" : c === wallC ? `at its wall (${atWall!.level})` : c === forge ? "forging" : trainKill ? "a training's kill" : "a need's kill"}: ${c.step.as}: ${c.step.why}` }
+      : c ? { ...c.step, why: `${fw}${c === kitK ? "the kit's kill" : c === objK ? "a listed objective's kill" : c === trainK ? "a training's kill" : c === aheadK ? "a kill one gate ahead" : c === gateK ? "the gate's gather" : c === wallC ? `at its wall (${atWall!.level})` : c === forge ? "forging" : trainKill ? "a training's kill" : "a need's kill"}: ${c.step.as}: ${c.step.why}` }
       : batch ? { ...batch.step, work: { ...batch.step.work, bank: true } as Work, why: `fighter, a batch from the bank: ${batch.step.as}: ${batch.step.why}` }
       : task ? { ...task, why: `${fw}its task: ${task.as}: ${task.why}` } : { ...x!, why: `fighter: ${x!.why}` };
-    rule = party ? "party" : c && c === first ? "first" : buy ? "market" : c ? (c === kitK ? "kit" : c === objK ? "objective" : c === trainK ? "train-kill" : c === gateK ? "gate-gather" : c === wallC ? "wall" : c === forge ? "forging" : trainKill ? "train-kill" : "need-kill") : batch ? "train" : task ? "task" : "xp-pick";
+    rule = party ? "party" : c && c === first ? "first" : buy ? "market" : c ? (c === kitK ? "kit" : c === objK ? "objective" : c === trainK ? "train-kill" : c === aheadK ? "ahead" : c === gateK ? "gate-gather" : c === wallC ? "wall" : c === forge ? "forging" : trainKill ? "train-kill" : "need-kill") : batch ? "train" : task ? "task" : "xp-pick";
     if (pc?.waits) waits = `the ${pc.raid ? "raid" : "party"} (${monsterName(pc.boss)}: ${pc.members.map((m) => m.name).join(", ")}) waits: ${pc.waits}`; // task 070
   } else { step = today(); rule = todayRule(); }
   const because: string[] = [], limits: string[] = []; // task 028: the clauses added below, beside the why's
@@ -1104,6 +1126,15 @@ export function rank(name: string, world: World, free = false): Ranking {
       step = { ...step, why: `${step.why}; ${said}` };
       limits.push(said);
     }
+  }
+  // task 093 (A): a capped fighter's kill that waits for a monster's stock (none admitted there with what the fleet holds) says so
+  if (capped && fighter) {
+    const by = new Map<string, string[]>(), fors = new Map<string, string>();
+    for (const s of eventStocks(world)) if (!s.event && !capHunters(world, s.monster).length) {
+      by.set(s.monster, [...(by.get(s.monster) ?? []), `${itemName(s.code)} ${s.held.bank + s.held.bags + s.held.worn} of ${s.want}, brewed by ${s.brewer}`]);
+      fors.set(s.monster, s.asks.map((i) => `${i.what} for the ${i.for.split(" for ")[0]}`).join(", "));
+    }
+    for (const [m, xs] of by) { const said = `the ${monsterName(m)}'s kill waits for ${xs.join(" and ")} (${fors.get(m)})`; step = { ...step, why: `${step.why}; ${said}` }; limits.push(said); }
   }
   // task 027e (C.2): a candidate dropped for its score (0 or NaN: no tier takes it) is said — in the why, so in the journal
   const dropped = [...objectives, ...levels, ...supply, ...fillers].filter((c) => !(c.any > 0) && !c.bag && !c.offer && !c.staged); // task 044: a bag's is taken by its key (045: an offering's; 048: a listed piece no work asks)

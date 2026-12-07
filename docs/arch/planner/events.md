@@ -156,6 +156,30 @@
   event (`state/planner.ts keepWaits`), so the digest's Trouble has it.
 - Checks: `check-emperor`, `check-level-first` (`docs/arch/checks-cap.md`).
 
+## A monster always up has its stock too
+- `consumables.ts stockMonsters` (memoised per World): the monsters, no boss and no event's, that are the static source
+  (`targets.ts sourceFor`) of a material in a listed piece's or a listed objective's (`ach:` craft) recipe tree — the
+  hellhound (its collar for the Cultist Cloak, its hair for the Mithril Shield and Boots), the orc, the bat.
+- `consumables.ts stockPlans` (memoised per World; re-entered from a solve's price, nothing): of them, each one no fighter at
+  the cap that is on wins on the gear alone (no potion banked, worn or in a bag) while one does with `brewedPlan`, a potion
+  an event's monster's stock holds (`World.stocks`, the pass before's) left out — so the stock never takes a spawn's (the
+  emperor's Minor Health stays the emperor's). The hunter: the fighter whose plan pays the fewest potion and win seconds a
+  kill (`xp.ts potionSec`), the pass before's hunter kept while it still has a plan (`World.stocks.hunters`: the fighters
+  swap the bank's pieces).
+- Such a kill is a source of ours: `supply.ts fleetSec` prices it at the hunter's plan (its seconds and walk) where nobody is
+  admitted, `market.ts huntedSec` counts it (not for a training's chain alone) — the piece stays a need, its leaf waits.
+- Its stock (`eventStocks`, `event` ""): the kills the open leaves of a listed piece or objective still take there (their
+  largest: a kill serves every leaf; a listed piece's only once its craft level stands or is the gate in hand,
+  `levelNear`; a training's none) × the hunter's units a win, `MARGIN` kept, a stack at most; the drop banked, none.
+  `stocksOf` carries it as a spawn's (its monster), so no other fight takes it; its parent, `stock:<potion>`, is
+  `eventStockParents`' ("Small Health Potion ×100 for the Hellhound's kills (Fifth, ~8 kills a stack), brewed by Third — 0
+  held of 100; for 4 Hellhound Collar for …"), the brewer's dated work ("worker, a kill's stock: …").
+- The kill, its stock held: rule `kit` of the hunter alone, before the other leaves of the rule; while none of ours is
+  admitted there, the capped fighters' why says it ("the Hellhound's kill waits for Small Health Potion 0 of 100, brewed by
+  Third (4 Hellhound Collar for the Cultist Cloak, …)"); `docs/arch/planner/order.md`.
+- A set that admits it on the gear alone (the Mithril Platelegs: Fifth 83%) asks no stock.
+- Checks: `check-lab`; scenario `lab-collars` (`docs/arch/checks-cap.md`, `docs/arch/scenarios.md`).
+
 ## A member stays until covered
 - A member stays until the event ends or its demand is covered.
 - A spawn nobody needs any more ends its members' trips (`eventorders.ts ownedEvents`): the reset and the fight go,

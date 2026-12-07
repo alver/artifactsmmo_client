@@ -81,10 +81,12 @@ XP pick, so the no-XP guard has nothing to guard. Its order:
    capped fighter's parents too, their kills alone its candidates — the chicken for the eggs); today's scoring, the
    kit's unscored leaves by key. The coins rule 2 asks are its own leaf: they wait for nothing below.
    - The kit is dated: a raid's leaf whose window is open or opens within `RAID_SOON_H` 36 h (`Candidate.kit` 2) goes
-     before every other leaf of the rule; further off it stands with them, after a scored one.
+     before every other leaf of the rule; further off it stands with them, after a scored one. Next, a kill at a monster
+     whose stock was brewed for this fighter (`Candidate.stocked`: the hunter of `consumables.ts stockPlans`,
+     `docs/arch/planner/events.md`): the stock does not wait in the bank.
    - First the level: a listed piece whose craft level does not stand yet (its crafter under the recipe's level) is no
      parent of a capped fighter's decision — no kill, coin or gather of it is asked; only its gate (the training's
-     leaves). Once the level stands its bill is asked. An event's drop of it at its spawn is the event's
+     leaves) and, one gate ahead, its kills (rule 4a). Once the level stands its bill is asked. An event's drop of it at its spawn is the event's
      (`docs/arch/planner/events.md`: the demand counts it whatever the level, and the spawn's stock with it).
    - Among the gates, the craft more listed pieces wait on first (`Candidate.gate`: the count of asked pieces its
      gating craft holds back): in rules 2, 3, 4 and 4b a gate's leaf whose craft holds back fewer than another gate
@@ -101,6 +103,12 @@ XP pick, so the no-XP guard has nothing to guard. Its order:
    kill leaf of a listed objective (`Candidate.obj`: an `ach:` parent); today's scoring.
 4. `train-kill` — "fighter, at the cap: a training's kill: …": the other trainings' kill leaves (`Candidate.train`), and
    the coins any other bill lacks.
+4a. `ahead` — "fighter, at the cap: a kill one gate ahead: …": a listed piece whose only craft level short is the gate in
+   hand (`train.ts oneGateAhead`: its lane the stage's first gate, its level the gate's; no other level of its chain short)
+   offers its `src:` kill leaves — on a bank of their own, no craft, coin, purchase or gather of it — below rules 2–4: no
+   kill of a gate, a training or an objective waits for it, only the gathers and the task ("… Hellhound Collar: 24 actions
+   short for Cultist Cloak for Fifth (…) (gearcrafting 39 → 40 in hand) …"). Its monster's stock is asked with it
+   (`docs/arch/planner/events.md`).
 4b. `gate-gather` — "fighter, at the cap: the gate's gather: …": a gather or a smelt (a bar, a plank: mining or
    woodcutting) leaf of a listed piece (`staged`) or of the training a listed piece waits on (`gate`) that its own
    skill allows; today's scoring. Never a lane's gather, an objective's, a cook's, fishing or a filler.
@@ -197,6 +205,8 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
 - The gate's gathers are the capped fighter's: a worker takes no gather or smelt leaf of a listed piece or of
   a gating training that the skill of a fighter at the cap that is on allows (`decide.ts capGather`); it goes back to its
   lane. At an event's spawn the capped fighters are the first members (`docs/arch/planner/events.md`).
+- One hunter at a stock's monster (task 093): a capped fighter takes no kill leaf at a monster of `consumables.ts
+  stockPlans` whose hunter is another that is on, in no party and on no trip — the stock is brewed for the hunter.
 - One hunter a drop (task 048): a worker's kill for a listed piece's drop (`Candidate.staged`) is the worker's that
   makes the drop in the fewest seconds (`pick.ts dropSec`, its own `pickSource`; a tie to the name; the cooking holder
   below the stage's fishing aside); a slower one takes it only when each of its lanes stands at the stage's number.

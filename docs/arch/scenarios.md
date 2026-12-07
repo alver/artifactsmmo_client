@@ -101,22 +101,21 @@
   scenario wrote, nothing the fake does moves them; the altar has no favor effects, XP reward or rotation.
 
 ## The scenarios
-- 114 scenarios, a family a section below, one line each; `potions: true` in a line: the scenario sets that switch.
+- 115 scenarios, a family a section below, one line each; `potions: true` in a line: the scenario sets that switch.
 
 ## Scenarios: the runner's answers
-- `transient-faults` — a transport failure, 499, 497 and 461, each injected once, are ridden out; injection reaches
-  every layer.
+- `transient-faults` — a transport failure, 499, 497 and 461, each once, ridden out; injection reaches every layer.
 - `486-after-500` — a server 500 then 486 on the retry: the 486 is held like the 500 and the queue goes on.
-- `486-keeps-coming` — a 486 that keeps coming is retried 6 times, 5 s apart, then pauses with the code in the error.
-- `598-is-an-answer` — one 598 runs the item again to pick its tile anew, a second in a row skips it; never a pause.
-- `cooldown-skew` — the game's clock ahead of or behind the engine's: as many actions an hour as with none, no 499.
-- `no-route` — a target behind a keyed transition (the lich) and a place pinned there: the item is skipped with a text
-  that says so, no move toward it is sent, the next item runs.
+- `486-keeps-coming` — a 486 that keeps coming is retried 6 times 5 s apart, then pauses, the code in the error.
+- `598-is-an-answer` — one 598 reruns the item on a tile picked anew, a second in a row skips it; never a pause.
+- `cooldown-skew` — the game's clock off the engine's: as many actions an hour as with none, no 499.
+- `no-route` — a target behind a keyed transition (the lich) and a place pinned there: the item skipped and said, no move
+  sent, the next item runs.
 - `old-queue-item` — a stored item with x, y and no layer runs on the overworld; a character underground walks out
   first.
 
 ## Scenarios: the queue's items
-- `gather-and-bank` — a gather ×25 with a 10-item bag banks off every fifth gather; a deposit-all banks the last bagful.
+- `gather-and-bank` — a gather ×25 with a 10-item bag banks off every fifth; a deposit-all the last bagful.
 - `craft-from-bank` — a craft ×3 from the bank: withdraw, walk to the workshop, craft.
 - `fight-and-rest` — fights with `food: false` rest between; a forced loss walks back from (0, 0), heals, carries on.
 - `food-from-bank` — fights with food on: the hurt fighter fetches cooked food, eats where a wound is worth a portion,
@@ -255,9 +254,10 @@
 - `event-late-offering` — after 22:00 UTC a character with its offering open is no member; another goes (`late.mts`).
 - `event-take-pays` — a member's kills are what its take pays for; members are added until the demand is met, a share
   under `SLIVER` is none.
-- `event-trip-takes-plan` — a trip's plan stays inside the stock; its reset withdraws what it planned, wears its set.
+- `event-trip-takes-plan` — a trip's plan stays inside the stock; its reset takes what it planned, wears its set.
 - `event-covered` — the demand covered mid-trip: the next poll ends the trips, the way back kept.
-- `merchant-order` — a merchant while a character the planner does not own works: no trip, nothing sold or bought.
+- `lab-collars` — the hellhound's stock brewed, its hunter's 24 kills, the 4th collar ends it.
+- `merchant-order` — a merchant while an unowned character works: no trip, nothing sold or bought.
 - `merchant-keeps-sap` — with no `sell` list, nothing a recipe uses is sold: no trip.
 
 ## Scenarios: the market and coins

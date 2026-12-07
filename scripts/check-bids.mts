@@ -14,13 +14,15 @@
 // On 1ea6eb3 (088) every case but 6 fails: there is no bid. npm run check -- check-bids
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
-import { loadCatalog } from "../src/catalog";
+import { catalog, item as catalogItem, loadCatalog } from "../src/catalog";
 import { loadAtlas } from "../src/catalog/atlas";
 import { DEFAULTS } from "../src/plan/planner/config";
 import * as M from "../src/plan/planner/market";
 import * as B from "../src/plan/planner/bank";
 import * as P from "../src/plan/planner/party";
+import * as C from "../src/plan/planner/consumables";
 import { rank } from "../src/plan/planner/decide";
+import { parseStages } from "../src/plan/planner/stage";
 import type { BankItem } from "../src/types/api";
 import type { MarketOrder, MarketRef, World } from "../src/plan/planner/types";
 setDataReader(async (name) => JSON.parse(await readFile(`public/data/${name}.json`, "utf8")));
@@ -58,6 +60,9 @@ const cases: [string, boolean, string][] = [];
 // 395) the skins serve gearcrafting's training, whose need the 218 banked close — no bid for them, its mining instead
 const PINS_090: Record<string, string> = { First: "src:cyclops_eye [kit]", Second: "lvl:weaponcrafting:50 [gate]", Third: "lvl:fishing:50 [fed]", Fourth: "bid:lizard_skin [market]", Fifth: "src:cyclops_eye [kit]" };
 const MOVED_091: Record<string, string> = { Fourth: "lvl:mining:50 [today]" };
+// task 093 (A): the hellhound's stock asked on that World (the cloak one gate ahead: gearcrafting 38 → 40 in hand) — Third brews it as
+// dated work, Fourth as a need of the fighters' kit
+const MOVED_093: Record<string, string> = { Third: "mat:small_health_potion [fed]", Fourth: "mat:small_health_potion [need]" };
 const SMALL = { level: 39, xp: 34_700 - 24_200 }; // 20 Elderwood runs to 40: 80 skins (task 091 (B): 1,211 XP a run in its craft set's 395 wisdom, 870 on 089's 17,300)
 const OURS = (q: number, price = 158, ago = 5): MarketOrder => ({ id: "ours", code: SKIN, price, quantity: q, account: ME, at: fx.now - ago * H });
 
@@ -162,7 +167,69 @@ const OURS = (q: number, price = 158, ago = 5): MarketOrder => ({ id: "ours", co
     const w = at({ plank: false, asks: false }), got = Object.fromEntries(w.characters.map((c) => { const st = rank(c.name, w).step; return [c.name, `${st.target} [${st.reason?.rule}]`]; }));
     const PIN_090: Record<string, string> = PINS_090;
     const moved = Object.keys(PIN_090).filter((n) => got[n] !== PIN_090[n]);
-    cases.push(["14. no plank line, no plank on sale: every step as on 2ce7bb0 but A's and B's", moved.every((n) => MOVED_091[n] === got[n]), `${JSON.stringify(got)}; moved from 2ce7bb0: ${moved.map((n) => `${n} ${PIN_090[n]} → ${got[n]}`).join(", ") || "none"}`]);
+    cases.push(["14. no plank line, no plank on sale: every step as on 2ce7bb0 but 091's A and B and 093's A", moved.every((n) => (MOVED_093[n] ?? MOVED_091[n]) === got[n]), `${JSON.stringify(got)}; moved from 2ce7bb0: ${moved.map((n) => `${n} ${PIN_090[n]} → ${got[n]}`).join(", ") || "none"}`]);
+  }
+}
+
+// Task 093 (C): a bid for a code nobody trades, on the live World of 12-07 13:25 (scripts/fixtures/world-2026-12-07-1325.json: the book
+// of 12-07 00:12 cut; at 12:39 too no ask and no bid of a Hellhound Collar; stage 5's bids with the chat's line to come,
+// { hellhound_collar: { max: 1500, count: 4 } }), the
+// World's stocks of two passes, Second deciding (the nearest free worker); the cloak's leaf as a decision hands it over (a MarketNeed of
+// 4 collars, the listed gear: parent):
+//   17. A's plan standing (Fifth's Small Health Potion at the hellhound): no bid at the stage's most; ours standing ×4 at 1,500 →
+//       taken back, "the Hellhound is hunted";
+//   18. no hellhound_collar in bids: every step as on 75e5e51 (pinned) with the stage's platelegs `buy` left out; with it, the three
+//       workers' step the platelegs' purchase (×2 at 4,500, the stage's: task 093's found first);
+//   15. A's plan taken out (the potions' recipes and the bank's potions out: no hunter, no stock's plan), the reference read and none →
+//       a bid ×4 at 1,500, "(no trade of 7 days, no ask: the stage's most) … — no source of ours"; unread → none yet;
+//   16. another's bid at 19 → ours ×4 at 20, never ×100 (the count holds the jewelrycrafting training's 1,600-odd runs out); 2 held → ×2;
+//   19. ours ×4 at 1,500 and a reference read later (20, 12 trades) → lowered to 20 once 4 h have passed, standing before;
+//   20. the parser: a `count` that is no whole number from 1 is left out and named, the line kept.
+// On 75e5e51 14–20 fail (D:/Temp/ammo-093/red-check-bids.txt): no bid at the most, no count, ours stands, no stage purchase, A's moves.
+{
+  const fz = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-07-1325.json", "utf8")) as { world: World }).world;
+  const COLLAR = "hellhound_collar", NEED: M.MarketNeed = { key: `src:${COLLAR}`, code: COLLAR, units: 4, label: "Cultist Cloak for Fifth (its_malefic (cultist_emperor))", fit: 0.17, any: 0.17, via: ["gear:cultist_cloak"] };
+  type Q = { bids?: boolean; ref?: MarketRef | null; buys?: MarketOrder[]; nopots?: boolean; held?: number; legs?: boolean };
+  const at = (q: Q = {}): World => {
+    const stages = fz.stages!.map((st) => (!st.name.startsWith("5") ? st : { ...st, ...(q.legs === false ? { buy: Object.fromEntries(Object.entries(st.buy ?? {}).filter(([c]) => c !== "mithril_platelegs")) } : {}), bids: { ...Object.fromEntries(Object.entries(st.bids ?? {}).filter(([c]) => c !== COLLAR)), ...(q.bids === false ? {} : { [COLLAR]: { max: 1500, count: 4 } }) } }));
+    const bank = [...(q.nopots ? fz.bank.filter((b) => catalogItem(b.code)?.type !== "utility") : fz.bank), ...(q.held ? [{ code: COLLAR, quantity: q.held }] : [])];
+    const refs = { ...fz.market!.refs, ...(q.ref !== undefined ? { [COLLAR]: q.ref } : {}) } as Record<string, MarketRef>;
+    let w: World = { ...fz, bank, stages, current: {}, blocked: {}, events: [], stocks: undefined, config: { ...DEFAULTS, ...fz.config, on: { ...DEFAULTS.on, ...fz.config.on }, market: { day: 50_000, piece: 20_000 } } as World["config"], market: { ...fz.market!, refs, buys: q.buys ?? [] } };
+    for (let i = 0; i < 2; i++) w = { ...w, stocks: C.stocksOf(w) };
+    return w;
+  };
+  const ours = (price: number, ago: number, q = 4): MarketOrder => ({ id: "ours-c", code: COLLAR, price, quantity: q, account: fz.market!.account ?? "me", at: fz.now - ago * H });
+  const c = (w: World, units = 4): M.BidLine | undefined => line(M.bidsOf(w, "Second", [{ ...NEED, units }]), COLLAR);
+  { // 17
+    const a = c(at({ ref: null })), b = c(at({ ref: null, buys: [ours(1500, 2)] }));
+    cases.push(["17. A's plan standing: no bid at the stage's most; ours ×4 at 1,500 taken back — the Hellhound is hunted", !a?.act && a?.price !== 1500 && b?.act === "cancel" && b.cancel === "ours-c" && /taken back: the Hellhound is hunted/.test(b.why), `${said(a)} · ${said(b)}`]);
+  }
+  { // 18: 75e5e51's steps on this World with the collar off the bids (D:/Temp/ammo-093/red-check-bids.txt)
+    const PINS_START: Record<string, string> = { First: "src:cyclops_eye [kit]", Second: "buy:red_cloth [market]", Third: "buy:red_cloth [market]", Fourth: "buy:red_cloth [market]", Fifth: "src:cyclops_eye [kit]" };
+    const steps = (w: World): Record<string, string> => Object.fromEntries(w.characters.map((x) => { const s = rank(x.name, w).step; return [x.name, `${s.target} [${s.reason?.rule}]`]; }));
+    const w = at({ bids: false, legs: false }), got = steps(w), legs = steps(at({ bids: false }));
+    const bought = ["Second", "Third", "Fourth"].every((n) => legs[n] === "buy:mithril_platelegs [market]") && legs.First === PINS_START.First && legs.Fifth === PINS_START.Fifth;
+    cases.push(["18. no hellhound_collar in bids: every step as on 75e5e51 (the platelegs' buy out); with it, the workers' purchase", !bidsOf(w, "Second").some((l) => l.code === COLLAR) && Object.entries(PINS_START).every(([n, s]) => got[n] === s) && bought, `${JSON.stringify(got)} · with the buy: ${JSON.stringify(legs)}`]);
+  }
+  // A's plan taken out: every potion's recipe (for the rest of this process) and the bank's potions
+  for (const it of catalog().items.values()) if (it.type === "utility") delete (it as { craft?: unknown }).craft;
+  { // 15
+    const a = c(at({ ref: null, nopots: true })), b = c(at({ nopots: true }));
+    cases.push(["15. A's plan out, no ask, no other bid, the reference read and none: a bid ×4 at 1,500 — no source of ours; unread, none yet", a?.act === "place" && a.units === 4 && a.price === 1500 && /no trade of 7 days, no ask: the stage's most/.test(a.why) && /— no source of ours/.test(a.why) && !b?.act && !!b?.ref,
+      `${said(a)} · unread: ${said(b)}`]);
+  }
+  { // 16
+    const x19: MarketOrder = { id: "x19", code: COLLAR, price: 19, quantity: 4, account: "someone" };
+    const a = c(at({ ref: null, nopots: true, buys: [x19] })), b = c(at({ ref: null, nopots: true, buys: [x19], held: 2 }), 2), d = c(at({ ref: null, nopots: true, held: 2 }), 2);
+    cases.push(["16. another's bid at 19: ours ×4 at 20, never ×100; 2 held: ×2 (at 20; with no price, at 1,500)", a?.act === "place" && a.price === 20 && a.units === 4 && b?.act === "place" && b.units === 2 && b.price === 20 && d?.act === "place" && d.units === 2 && d.price === 1500, `${said(a)} · 2 held: ${said(b)} · ${said(d)}`]);
+  }
+  { // 19
+    const ref: MarketRef = { price: 20, n: 12, from: "trades" }, a = c(at({ ref, nopots: true, buys: [ours(1500, 5)] })), b = c(at({ ref, nopots: true, buys: [ours(1500, 2)] }));
+    cases.push(["19. ours ×4 at 1,500, a reference of 20 read later: lowered to 20 (×4) after 4 h, standing before", a?.act === "raise" && a.price === 20 && a.units === 4 && a.cancel === "ours-c" && /lowered from 1,500/.test(a.why) && !b?.act && /lowered at most once in 4 h/.test(b?.why ?? ""), `${said(a)} · 2 h after: ${said(b)}`]);
+  }
+  { // 20
+    const p = parseStages(JSON.stringify({ stages: [{ name: "s", fighters: 50, bids: { [COLLAR]: { max: 1500, count: 2.5 }, [SKIN]: { max: 200, count: 0 } } }] }));
+    cases.push(["20. the parser: a count that is no whole number from 1 left out and named, the line kept", p.stages[0].bids?.[COLLAR]?.max === 1500 && p.stages[0].bids?.[COLLAR]?.count == null && p.unknown.includes(`s: bids.${COLLAR}.count (not a count)`) && p.unknown.includes(`s: bids.${SKIN}.count (not a count)`), `${JSON.stringify(p.stages[0].bids)} · ${p.unknown.join("; ")}`]);
   }
 }
 

@@ -103,7 +103,7 @@ export interface PartyStep {
  *  the XP pick · the free pass; a worker's need · short · craft ahead · today · fallback; anyone's tidy. Task 029: a fighter's
  *  training's kill (`train-kill`), a worker's batch from the bank (`train`). Task 077: a capped fighter's kit's kill, a listed
  *  objective's kill, its task (`kit`, `objective`, `task`). */
-export type Rule = "first" | "party" | "forging" | "need-kill" | "train-kill" | "xp-pick" | "free" | "train" | "need" | "need-cons" | "short" | "craft-ahead" | "today" | "fallback" | "tidy" | "cook" | "market" | "fed" | "cut" | "tool" | "wall" | "gate" | "bag" | "kit" | "objective" | "gate-gather" | "task";
+export type Rule = "first" | "party" | "forging" | "need-kill" | "train-kill" | "xp-pick" | "free" | "train" | "need" | "need-cons" | "short" | "craft-ahead" | "today" | "fallback" | "tidy" | "cook" | "market" | "fed" | "cut" | "tool" | "wall" | "gate" | "bag" | "kit" | "objective" | "ahead" | "gate-gather" | "task";
 /** Task 028 (A.1): a step's reason in parts. */
 export interface Reason {
   role?: "fighter" | "worker";
@@ -231,7 +231,7 @@ export interface World {  // everything decide() reads — a snapshot, so it run
   /** Task 080 (C): the events' stocks of the pass before (consumables.ts stocksOf: the runtime's last decision, the forward model's
    *  previous one), by potion — its count and the monsters whose spawn it is for; a fight alone at another monster leaves the
    *  potion out of its pool while the fleet holds no more (reach.ts soloQty). */
-  stocks?: Record<string, { want: number; monsters: string[] }>;
+  stocks?: Record<string, { want: number; monsters: string[]; /** Task 093 (A): a monster's stock — its hunter (one hunter stays one). */ hunters?: Record<string, string> }>;
   /** Task 084 (D): the characters an interrupt holds now — a spawn's trip or a party (state/planner.ts worldOf, from the queues),
    *  so a capped fighter there is not the hunter (decide.ts). The runtime's World only: the forward model has none (road.ts). */
   away?: Record<string, string>;
@@ -259,7 +259,7 @@ export interface Stage {
   buy?: Record<string, { count: number; max: number; when: string }>; // task 079 (D): a piece bought on the exchange though the fleet's crafter makes it (gear.ts candidatesOf)
   worthFloor?: number;                 // task 086: the hours a 1,000 gold a purchase with a chain of ours saves at least (market.ts; left out: WORTH_FLOOR, 0 off)
   gateOrder?: string[];                // task 087 (C): gear crafts — the first still under its gate is served first (stage.ts gateRank)
-  bids?: Record<string, { max: number }>; // task 089 (A): the codes a buy order may be placed for, at most `max` gold a unit (market.ts bidsOf)
+  bids?: Record<string, { max: number; count?: number }>; // task 089 (A): the codes a buy order may be placed for, at most `max` gold a unit (market.ts bidsOf); task 093 (C): `count`, the most units held and bid for together
 }
 
 /** Task 032: a sell order of the last read. */

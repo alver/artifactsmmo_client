@@ -56,7 +56,8 @@
   ∞ when it cannot be had.
 - A kill of the own chain is priced only where someone of ours hunts it: a worker or a character with no role that is
   on and admitted, a fighter at the level cap admitted, or a fighter admitted that gets combat XP from it — for a
-  training's need alone only with `TRAIN_HUNT`; else ∞, "no source of ours".
+  training's need alone only with `TRAIN_HUNT`; or a monster's stock plan (not for a training's alone); else ∞, "no source
+  of ours".
 - The tasks coins of the own chain at the cap (`market.ts capCoins`): while a fighter at the level cap is on, the coins
   the chain lacks (the bank's above `COIN_FLOOR` taken first) cost nothing where the capped fighters' measured take a day
   (`World.merchants.coins`, below) brings them within the hours the parent's other leaves take (`MarketNeed.chain`, the
@@ -82,11 +83,10 @@
   less the floor — less the reserves.
 - The reserves (`party.ts reservesOf`): what waits for gold, by name — the next expansion while it would be bought but for
   the gold (`bank.ts expansionDue`: under `EXPAND_BELOW` 10 free slots, nothing left to tidy, its price at most
-  `config.expansionCap`; else a line of 0 gold says why: "the next bank expansion 224,000: not due — 15 slots free"); a due
+  `config.expansionCap`; else a line of 0 gold says why: "… not due — 15 slots free"); a due
   expansion's is not kept from the bids (below) nor from the raid's kit inside `RAID_SOON_H` (`market.ts keptFor`); the
   party's wanted runes (the stage's listed runes short of their count among them); a stage's
-  `buy` whose `when` is banked or worn, its copies short at its `max` each ("Mithril Ring ×2, 40,000: the stage's
-  purchase, a Cultist Cloak held"), not kept from its own purchase; our bids' locked gold, named, of 0 gold (it is out of the bank
+  `buy` whose `when` is banked or worn, its copies short at its `max` each, not kept from its own purchase; our bids' locked gold, named, of 0 gold (it is out of the bank
   already): "bids: Lizard Skin ×100 at 158 — 15,800 locked". Nothing else is kept behind the floor. Every gold
   purchase keeps them: the exchange's, the healing rune's, the merchants' order (`reservedGold`); the salmon's stock all
   but the runes.
@@ -155,7 +155,8 @@
   takes one unit today; a reference unread yet counts as fair there, the purchase itself waits for it.
 - Its purchase skips rule 2 ("— no source of ours").
 - Refused (an ask above `MARKET_FAIR` × the reference, a thin reference, too few on sale at a fair price, the purse):
-  the material is out with the market's answer — the piece is no need and no leaf waits.
+  the material is out with the market's answer — the piece is no need and no leaf waits; a code the stage's `bids` lists
+  is had by a bid at its `max` instead (`marketQuote`, "…; a bid, 4 at the stage's 1,500"): the leaf waits for the bid.
 - The fighter's why says that answer once a material, with the pieces it stops ("market, no source of ours: … (for …)").
 - `billOf(…, market = false)` is the own chain alone (`ownHours`).
 - Without a market (the forward model) a material with no source of ours stays ∞.
@@ -167,13 +168,13 @@
 - "Cannot make" is that, and never a piece whose crafter makes it within the stage's number (its recipe's level at or
   under `stage.ts stageCraft` of its skill): its bill out or infinite (a drop nobody of ours sources yet, the Mithril
   Ring's Dark Essence) rejects it with the bill's why, it is not bought (Alex, 11-30: the rings are made).
-- The one exception, a stage's `buy` (`docs/arch/planner/stage.md`; Alex, 12-02: the pair of Mithril Rings once a
-  Cultist Cloak is held): the piece is a bought candidate (`gear.ts stageBuys`) while a copy of its `when` is banked or
+- The one exception, a stage's `buy` (Alex, 12-02: the pair of Mithril Rings once a Cultist Cloak is held): the piece is a bought candidate (`gear.ts stageBuys`) while a copy of its `when` is banked or
   worn and the fleet holds (banked, in a bag or worn) fewer copies than its `count` — one fighter's, the one holding a
-  copy, else the first fighter that is on. No reference is asked: an ask above its `max` is refused ("ask 20,001 above
-  the stage's 20,000"), its `max` is the piece's budget a copy; the day's purse, the floor, a due expansion and the
-  runes' gold are kept as for any purchase. Its need asks every copy it lacks at once, up to the count ("Mithril Ring ×2
-  at 20,000 (the stage's purchase, at most 20,000 each)").
+  copy, else the first fighter that is on. No reference is asked: an ask above its `max` is refused, its `max` is the
+  piece's budget a copy; the day's purse, the floor, a due expansion and the
+  runes' gold are kept as for any purchase. Its need asks every copy it lacks at once, up to the count.
+- Whatever gear by need asks (Alex, 12-07: the platelegs bought so the collars are hunted at the gate): `when` met and a
+  fighter at the cap on, its copies short of `count` are a need of their own (`stage:<code>`), bought.
 - Never a tool, a utility, a bag, a rune or an artifact; with a stage's `pieces`, only a listed one.
 - At most `BOUGHT_PER_SLOT` 2 a slot beside `PER_SLOT`'s 3 made ones: the highest level, then the lowest ask; the
   rest rejected "beyond the 2 bought candidates a slot"; one below the window only for a slot with nothing inside it.

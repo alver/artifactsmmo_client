@@ -188,9 +188,9 @@ const unitOf = (c: Content, w: Work): string =>
   w.kind === "kill" && !w.drop ? `${monsterOf(c.code)?.name ?? c.code} kills` : itemName(w.kind === "kill" || w.kind === "gather" ? w.drop ?? "" : "");
 
 const matMemo = new WeakMap<World, Map<string, ReturnType<typeof supplyNeeds>>>();
-/** The open parents' event-only materials short (rank()'s parents: the objective parents, the gear pieces; the stage's trainings
- *  are trainRoads'). */
-function materialNeeds(world: World, name: string): ReturnType<typeof supplyNeeds> {
+/** The open parents' leaves (rank()'s parents: the objective parents, the gear pieces; the stage's trainings are trainRoads') —
+ *  task 093 (A): a monster's stock reads them too (consumables.ts eventStocks). Memoised per World and name. */
+export function openLeaves(world: World, name: string): ReturnType<typeof supplyNeeds> {
   let byName = matMemo.get(world);
   if (!byName) matMemo.set(world, (byName = new Map()));
   let out = byName.get(name);
@@ -202,12 +202,15 @@ function materialNeeds(world: World, name: string): ReturnType<typeof supplyNeed
       const qty = [...p.copies.values()].reduce((s, x) => s + x, 0) - others.reduce((t, s) => t + (s.target === `gear:${code}` ? s.units : 0), 0) - (world.bags?.[code] ?? 0); // task 063 (D.3)
       if (qty > 0) parents.push(pieceParent(code, p, qty, world, name));
     }
-    // task 048 (A.1): and every material a listed piece is short of — an event's content may drop it too (the demon's obsidian)
-    const listed = new Set(stageOf(world)?.pieces ?? []);
-    out = supplyNeeds(world, name, parents, () => 0).filter((s) => s.kind === "src" && (s.gates.some((g) => g.kind === "event") || s.via.some((k) => k.startsWith("gear:") && listed.has(k.slice(5)))));
-    byName.set(name, out);
+    byName.set(name, (out = supplyNeeds(world, name, parents, () => 0)));
   }
   return out;
+}
+/** The open parents' event-only materials short — task 048 (A.1): and every material a listed piece is short of (an event's
+ *  content may drop it too: the demon's obsidian). */
+function materialNeeds(world: World, name: string): ReturnType<typeof supplyNeeds> {
+  const listed = new Set(stageOf(world)?.pieces ?? []);
+  return openLeaves(world, name).filter((s) => s.kind === "src" && (s.gates.some((g) => g.kind === "event") || s.via.some((k) => k.startsWith("gear:") && listed.has(k.slice(5)))));
 }
 
 interface TrainRoad { lane: Lane; h: Character; L: number; to: number; gate?: string; points: number; hours: number }

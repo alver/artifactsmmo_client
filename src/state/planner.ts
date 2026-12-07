@@ -31,7 +31,7 @@ import { noSlotFor, setNoSlotHook } from "./loopkit";
 import { DEFAULTS, FIGHT_BLOCK_MS } from "../plan/planner/config";
 import { EXPAND_BELOW, TIDY_BELOW, bankFates, expansionLine, expansionOk, freeSlots, tidyLeft, tidyVerdicts, usedSlots, type Fate } from "../plan/planner/bank";
 import { bankSec, minWinOf, placeOf, staticTiles } from "../plan/planner/reach";
-import { RUNE, eventWaits, runeOffer, runePays, runesHeld, stocksOf } from "../plan/planner/consumables";
+import { RUNE, eventWaits, pieceWaits, runeOffer, runePays, runesHeld, stocksOf } from "../plan/planner/consumables";
 import { partyRune, partyWants, raidChoice, raidKeep } from "../plan/planner/party";
 import { roleOf } from "../plan/planner/roles";
 import { kitBuy, stockBuy } from "../plan/planner/market";
@@ -144,6 +144,19 @@ function keepWaits(ws: { event: string; monster: string; line: string }[]): void
     waitsSaid.add(`${day}|${w.event}`);
     journal("defect", { who: "", what: `event ${w.event}: ${w.line}` });
     plog("event", `defect: ${w.event} — ${w.line}`);
+  }
+}
+/** Task 093 (D): the last decision's listed pieces that wait on a kill nobody of ours is admitted to (consumables.ts pieceWaits) —
+ *  the Stage card's rows, and a `defect` record for each, one a UTC day a piece. */
+let lastPieceWaits: { piece: string; line: string }[] = [];
+const piecesSaid = new Set<string>();
+function keepPieceWaits(ws: { piece: string; line: string }[]): void {
+  lastPieceWaits = ws;
+  const day = new Date().toISOString().slice(0, 10);
+  for (const w of ws) if (!piecesSaid.has(`${day}|${w.piece}`)) {
+    piecesSaid.add(`${day}|${w.piece}`);
+    journal("defect", { who: "", what: `piece ${w.piece}: ${w.line}` });
+    plog("stage", `defect: ${w.piece} — ${w.line}`);
   }
 }
 /** The snapshot decide() reads. `now` is the only clock the core sees. */
@@ -295,7 +308,7 @@ function start(name: string): void {
   let offers: ReturnType<typeof rank>["market"]; // task 032: the market's verdicts of the decision taken
   let hand: Hand[] | undefined; // task 065 (B): read once a decision, at its first rank
   const decisionWorld = (): World => ({ ...worldOf(now), hand: (hand ??= handNow(now)) });
-  const choose = (): Step => { const w = decisionWorld(), r = rank(name, w); offers = r.market; noteBids(r.bids); keepStocks(stocksOf(w)); keepWaits(eventWaits(w)); noteReserves(reservesOf(w)); return r.step; }; // task 084 (C): the reserves on the page; 087 (A): the waits
+  const choose = (): Step => { const w = decisionWorld(), r = rank(name, w); offers = r.market; noteBids(r.bids); keepStocks(stocksOf(w)); keepWaits(eventWaits(w)); keepPieceWaits(pieceWaits(w)); noteReserves(reservesOf(w)); return r.step; }; // task 084 (C): the reserves on the page; 087 (A): the waits; 093 (D): a piece's
   const hold = (keys: string[]): void => {
     const blocked = { ...planner.value.blocked };
     for (const k of keys) blocked[`${k}@${name}`] = { until: now + BRAKE_HOLD, why: "flapping" };
@@ -463,7 +476,7 @@ function statusOf(): void {
   const now = Date.now(), st = planner.value, d = bankDetails.value, info = runInfo();
   const done = achievements.value?.filter(isDone);
   const codes = new Set(bankItems.value.map((b) => b.code)).size;
-  const stage = stageTick(worldOf(now), lastHand, lastWaits); // task 036: the Stage card, and a stage record when the current stage changes
+  const stage = stageTick(worldOf(now), lastHand, lastWaits, lastPieceWaits); // task 036: the Stage card, and a stage record when the current stage changes
   writeStatus({
     t: iso(now), run: RUN, commit: info.commit, branch: info.branch, dev: info.dev, up: info.up,
     points: done ? done.reduce((s, a) => s + a.points, 0) : null,

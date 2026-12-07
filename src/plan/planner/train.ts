@@ -194,6 +194,13 @@ export function gateInHand(world: World): { lane: Lane; holder: string; level: n
   return { lane, holder: g.holder, level: g.level, gate: g.gate, ...(p ? { runs: Math.ceil(Math.max(0, xp) / p.xp - 1e-9) } : {}) };
 }
 
+/** Task 093 (B): a piece one gate ahead — its craft level is the gate in hand (stageGates' first: its lane, at the gate's level),
+ *  its holder under it: "gearcrafting 39 → 40 in hand"; else undefined. */
+export function oneGateAhead(world: World, code: string): string | undefined {
+  const r = item(code)?.craft, [lane, g] = [...stageGates(world)][0] ?? [];
+  return r && lane && g && r.skill === lane && r.level === g.gate && g.level < g.gate ? `${lane} ${g.level} → ${g.gate} in hand` : undefined;
+}
+
 const takesMemo = new Map<Lane, Set<string>>();
 /** The direct materials of a lane's recipes (static per catalog). */
 const takes = (lane: Lane): Set<string> => {

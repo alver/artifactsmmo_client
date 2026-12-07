@@ -20,7 +20,7 @@
 - Optional: `crafts` (gear craft → level), `gathering` (gathering skill, alchemy included → level), `pieces` (wearable
   codes), `achievements` (achievement codes), `party` (`{ "third": "<name>", "raids": ["<raid code>"], "runes": { "<rune
   code>": <count> } }`), `buy` (`{ "<wearable>": { "count": <copies>, "max": <gold>, "when": "<code held>" } }`),
-  `worthFloor` (hours a 1,000 gold), `gateOrder` (gear crafts), `bids` (`{ "<code>": { "max": <gold a unit> } }`: the codes
+  `worthFloor` (hours a 1,000 gold), `gateOrder` (gear crafts), `bids` (`{ "<code>": { "max": <gold a unit>, "count": <units> } }`: the codes
   a buy order may be placed for — an event's drop or an intermediate, a plank —, `docs/arch/planner/bids.md`).
 - Left out and named: in `crafts` a key that is no gear craft (`config.ts GEAR_CRAFT`), in `gathering` one that is no
   gathering skill, or a value that is no number; in `pieces` a code the catalog lacks or that is no wearable (a tool,
@@ -31,7 +31,8 @@
   a code that is no wearable, a `count` that is not a whole number from 1, a `max` that is no price, a `when` that is no
   code ("<stage>: buy.<code> (…)"); a `worthFloor` that is no number from 0 up ("<stage>: worthFloor (…)"); in
   `gateOrder` a code that is no gear craft or one named twice ("<stage>: gateOrder <code> (…)"); in `bids` a code the
-  catalog lacks or a `max` that is no whole number from 1 ("<stage>: bids.<code> (…)").
+  catalog lacks or a `max` that is no whole number from 1 ("<stage>: bids.<code> (…)"); a `count` that is no whole number from 1
+  is left out alone ("<stage>: bids.<code>.count (not a count)"), the line kept.
 - A field a stage leaves out narrows nothing; a World without `stages` (the made-up worlds, the fixtures) decides as
   before.
 
@@ -77,7 +78,7 @@
   alone.
 - `buy`: a piece bought on the exchange though the fleet's crafter makes it within the stage's number (`stage.ts
   stageBuy`, `gear.ts stageBuys`): up to `count` copies held in the fleet, at most `max` gold each, once a copy of `when`
-  is banked or worn — `docs/arch/planner/money.md`.
+  is banked or worn — and, while a fighter at the cap is on, bought whatever gear by need asks (`docs/arch/planner/money.md`).
 - `worthFloor`: the hours a 1,000 gold a purchase with a chain of ours saves at least while the stage is in force (left
   out: `config.ts WORTH_FLOOR` 0.5; 0: off) — the floor on worth, `docs/arch/planner/money.md`.
 - `gateOrder`: the crafts' gates in one order (`stage.ts gateRank`, `train.ts stageGates`): where several trainings stand
@@ -121,7 +122,11 @@
   outlook's newest needs (`setStageNeeds`): the craft level it waits on, each short material with its source (an event's
   drop names its event and who would go; a merchant's purchase names the seller, when it last came, its mean gap and the
   hours to buy against the hours to hunt), else "nothing: it can be made now"; a piece the needs do not hold, "not asked
-  by the road".
+  by the road". A piece asked by a wearer (or asked once a material no source of ours gives is banked) that waits on a kill
+  nobody that is on is admitted to says so in their place, from the last decision (`consumables.ts pieceWaits`): "waits
+  for: Hellhound Collar 0 of 4 — the Hellhound: First 0%, Fifth 0% on the gear held; admits: Mithril Sword (Fifth),
+  Mithril Platelegs (Fifth), Small Health Potion (Fifth: 0 of 100, brewed by Third); none on sale; our bid ×4 at 1,500";
+  and a `defect` record once a UTC day a piece (`state/planner.ts keepPieceWaits`), so the digest's Trouble has it.
 - The handover of the last decision (`World.hand`, `docs/arch/planner/needs.md`), on the piece's row: "worn: Fourth — goes
   to First at Fourth's next reset", "banked: First's" (`stageTick(world, hand)`).
 - The tools and bags the road asks (the outlook's needs of kind `tool` and `bag`, `asks`): for whom, what each waits for.

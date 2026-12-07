@@ -34,7 +34,7 @@ import { crafterOf, roleOf } from "./roles";
 import { available } from "./stock";
 import { eventOf, gapSec, materialCal } from "./events";
 import { marketQuote } from "./market";
-import { bossWorld } from "./consumables";
+import { bossWorld, stockPlans } from "./consumables";
 import { hunterSec } from "./pick";
 import { placeGates, sourceFor, targetsOf } from "./targets";
 import type { Gate, Lane, Target, Work, World } from "./types";
@@ -133,6 +133,9 @@ export function fleetSec(work: Work, gates: Gate[], world: World): number {
       const r = planRec(c, w, work.monster);
       if (admits(r, w)) { s = fightSecOf(r!, w, c.name, work.monster) + killWalk(c, w, work.monster); break; }
     }
+    // task 093 (A): nobody admitted with what the fleet holds — a stock's plan (a capped fighter with the potions the fleet brews) is a
+    // source of ours, at its potion and win seconds a kill
+    if (!Number.isFinite(s) && work.kind === "kill") s = stockPlans(world).get(work.monster)?.sec ?? s;
     m.set(k, s);
   }
   return s;

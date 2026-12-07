@@ -113,3 +113,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | 091 | A training's kill the hunter's in the train step, no gather ahead of a kill; a craft's XP by its set's wisdom, worn where it pays; a plank judged beside its wood | 2026-12-07 | yes |
 | 092 | The board watch keeps a member's counters, the cards and the raids' ladders (cap 400, 25 min); `board:counters`: totals, days, crafts, rates, intervals | 2026-12-07 | no |
 | 092b | The board watch keeps the server's status, who is online and where, the characters' ladder, the offerings; a member off the ladder by its card; day 1 in `season.mjs` | 2026-12-07 | no |
+| 093 | A monster's stock and one hunter (the hellhound's collars); a kill one gate ahead; a bid at the most with `count`; a stage `buy` bought; a listed piece's wait said | 2026-12-07 | yes |

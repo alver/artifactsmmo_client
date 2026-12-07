@@ -83,7 +83,7 @@
   purchase (rule `market`); two fighters and two orders of one, a copy each, a unit in flight not bought twice; an ask
   over 1.25 × the reference, under `MARKET_MIN_TRADES` trades or a reference from asks only buys nothing, the why says
   which; a piece with a chain in reach is no bought candidate; no market: every decision equals `bought-none-048.json`.
-- `check-cap`, `check-emperor`, `check-gate-order`, `check-cap-spawn`, `check-on-hp`, `check-hunter`, `check-craft-xp`:
+- `check-cap`, `check-emperor`, `check-gate-order`, `check-cap-spawn`, `check-on-hp`, `check-hunter`, `check-craft-xp`, `check-lab`:
   `docs/arch/checks-cap.md`.
 - `check-carries` — on `world-2026-11-28-1404.json`: a craft of three bagfuls is priced with three round trips bank ↔
   workshop, a bagful with one; the day's alchemy offerings others cannot brew are the alchemy holder's brew step (rule

@@ -26,7 +26,12 @@
   member; it is never a step: the event interrupt does that work (`docs/arch/planner/events.md`).
 - A boss's drop is a kill like any other: its source is a win of one character alone (`targets.ts sourceFor`), fought
   as a step would fight it (`consumables.ts bossWorld`).
-- A material with no source of ours is priced by the market, else out with the market's answer; a kill's drop or an
+- A kill nobody of ours is admitted to with what the fleet holds is a source of ours where a monster's stock plan stands (a
+  fighter at the cap with the potions the fleet brews: `docs/arch/planner/events.md`) — so a set that asks such a piece
+  (the Cultist Cloak's collars at the hellhound) is no longer rejected: with A, the emperor's need picks its fastest set
+  among more pieces (on 12-07 the sword, the shield and the cloak beside the platelegs).
+- A material with no source of ours is priced by the market (a code the stage's `bids` lists, by a bid at its `max`),
+  else out with the market's answer; a kill's drop or an
   event's material an event's merchant sells is bought where that is as fast (`Bill.buys`), a purchase a copy of a
   piece inside the market's piece budget (`Parent.copies`, `supply.ts buysOf`) — `docs/arch/planner/money.md`.
 - The day's alchemy offerings (`train.ts offeringParents`, key `offer:alchemy`) are the alchemy holder's parent: their
