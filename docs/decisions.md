@@ -179,8 +179,9 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - The exceptions are the raid's, on the exchange: the Enchanted Potion's salmon (about 2 gold each; the potion is
   the way in) and the raid's kit, its potions and their ingredients · Alex · 12-02, 12-04 · tasks 072, 082
 - The exchange buys only a need's shortfall. A buy order only for a code `bids` lists, at most its price (Lizard
-  Skin 200, Demon Horn 700), inside the day's purse and before a due expansion; no Jasper Crystal is bought for a
-  training; nothing is sold there yet · Alex ("be careful with prices"), the chat · 11-27, 12-06 · d83, task 089
+  Skin 200, Demon Horn 700, Dead Wood Plank 60), inside the day's purse and before a due expansion; no Jasper
+  Crystal is bought for a training; nothing is sold there yet · Alex ("be careful with prices"), the chat · 11-27,
+  12-06, 12-07 · d83, tasks 089, 091
 - An exchange purchase pays when its gold at the fleet's measured income plus the trip is
   no more than its own chain's hours — Alex's rule of 11-29, one rule for the merchants and the exchange; the ask at
   most 1.25 × the 7 days' median; with no chain of ours, at least 3 trades; no reference, no purchase. The purse
@@ -218,7 +219,7 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   materials (about 10k combat XP a fighter a day). A training's material is never marked · the chat · 12-01 · the
   catalog, the journal of 12-01
 - An expansion only under 10 free slots with nothing to tidy, at most the cap [`expansionCap`], the gold floor kept.
-  112,000 was bought on 12-01 (170 slots); the next is 224,000 — Alex raised the cap himself on 12-06 (the page) ·
+  112,000 was bought on 12-01; the next is 224,000; the cap is Alex's, set on the page ·
   Alex · 11-20, 11-28, 12-01, 12-06 · d39, d42, plan § 8, tasks 062, 063
 - A full bank blocks nobody: what has no slot stays in the bag · the chat · 11-21 · d41
 
