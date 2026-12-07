@@ -13,6 +13,7 @@ dependency, no token.
 | `verify.mjs` | Task 034: replays the derived files and compares them field by field with every raw read |
 | `view/` | Task 034: the page's sources (`index.html`, `app.js`) and `build.mjs`, which puts the page beside its data (085b: and the roads' rows) |
 | `roads.mjs` | Task 085: the derived reads as tables — every character's way up (`npm run board:roads`) |
+| `counters.mjs` | Task 092: the members' counters as tables — kills, gathers, crafts, actions (`npm run board:counters`) |
 
 ## A read
 1. `GET /leaderboard/accounts?sort=achievements_points&size=100&page=N`, every page the first answer names (the whole
@@ -21,24 +22,38 @@ dependency, no token.
    and every account on `logs/board/accounts.json` (task 085: an account once read stays read, so its road does not break
    when it slips). At most 80: above that the worst placed on today's ladder leave the list (an account off the ladder is
    the worst; never `alverus`, never one of today's first 50).
-3. Each one's `GET /accounts/{a}/characters` — all of them first, so the characters are one moment — then
-   `GET /accounts/{a}/achievements?size=100&page=N`, every page its first answer names.
+3. Each one's `GET /accounts/{a}/characters` — all of them first, so the characters are one moment — then (task 092)
+   `GET /characters/{name}/stats` for every character of every picked account the ladder marks `member` (the names from
+   this read's characters bodies), then `GET /accounts/{a}/achievements?size=100&page=N`, every page its first answer names.
+4. Task 092: `GET /accounts/{a}` (the card: `member`, `status`, `badges`, `skins`) for every picked account no read of the
+   same UTC day holds a card of (so all of them in the day's first read); `GET /raids?size=100`, every page, when no read
+   of the day holds it; then every raid's `GET /raids/{code}/leaderboard?size=100&page=N` up to 3 pages, in every read
+   (the codes from this read's raids, else the day's newest).
+
+The counters (a character's lifetime kills, gathers, crafts and actions this season) answer only while the account has an
+active subscription: a non-member's character answers 404 `Character stats not found.` The probe of 12-07 asked one
+character of each of the 57 picked accounts: the ladder's `member` predicted the 200s and the 404s, 57 of 57. The card's
+`status` does not: a member can be `standard`, a non-member `founder`.
 
 Public GETs to `https://api.artifactsmmo.com` only: no `Authorization` header, `.env` is never read. All of it is the
-`data` bucket (200 a minute, 2,000 an hour per IP). One request at a time, at least 1.3 s from start to start, at most
-200 a read, 30 s each; a 429, a 5xx or no answer ends the read (not retried); any other non-200 is noted in the line
-and skipped; after 12 minutes no request is started. About 105 requests and 2¼ minutes for 50 accounts; 80 accounts
-take about 166 requests and 3½ minutes.
+`data` bucket (200 a minute, 2,000 an hour per IP; the counters too: the answer's `x-ratelimit-*` headers count every
+path down together). One request at a time, at least 1.3 s from start to start, at most 400 a read, 30 s each; a 429,
+a 5xx or no answer ends the read (not retried); any other non-200 (a member's 404 included) is noted in the line and
+skipped; after 15 minutes no request is started. 57 accounts, 23 of them members with 115 characters: 295 requests in
+6 min 25 s in the day's first read (12-07 12:00, the cards and the raids), about 237 and 5¼ minutes in the others.
 
 ## On disk (`logs/`, gitignored)
 - `logs/board/<YYYY-MM-DD>/<HHMM>Z/` — the read's UTC start. Every 200 body byte for byte, gzipped:
-  `leaderboard-<page>.json.gz`, `acc-<account>-characters.json.gz`, `acc-<account>-achievements-<page>.json.gz`
-  (report 024's file names + `.gz`; `zcat`, or `zlib.gunzipSync` in Node, gives the API's bytes back). A read that got
+  `leaderboard-<page>.json.gz`, `acc-<account>-characters.json.gz`, `acc-<account>-achievements-<page>.json.gz`, and
+  (task 092) `acc-<account>-char-<name>-stats.json.gz`, `acc-<account>-card.json.gz`, `raids-<page>.json.gz`,
+  `raid-<code>-leaderboard-<page>.json.gz` (report 024's file names + `.gz`; `zcat`, or `zlib.gunzipSync` in Node, gives the API's bytes back). A read that got
   no 200 leaves no folder.
 - `logs/board/reads.jsonl` — one line a run:
   - a read: `start`, `end` (ISO), `skipped: null`, `guard` (false under `--no-guard`), `dir`, `requests`, `files`,
     `raw` and `gz` (bytes of the 200 bodies before and after gzip), `ladder` (accounts on the board), `picked`
-    (accounts chosen), `accounts` (accounts whose characters came back), `me` (`alverus`'s `position`, `points`),
+    (accounts chosen), `accounts` (accounts whose characters came back), `members` (picked accounts the ladder marks
+    `member`), `stats`, `cards`, `raids` (bodies kept of each: counters, cards, raids' and their ladders' pages), `me`
+    (`alverus`'s `position`, `points`),
     `first` (the first non-200 status, 0 = no answer, else null), `stopped` (why it ended early, else null), `non200`
     (`path`, `status`, `at`, `error`), `error` (only after a crash);
   - nothing done: `start`, `end`, `skipped` (the reason), `last` (the start of the read it found).
@@ -49,16 +64,18 @@ take about 166 requests and 3½ minutes.
 - **The guard**: a run that finds a read started less than 90 minutes ago — the newest `start` of a read line, or the
   newest read folder (made before the first request, so a read still running counts) — writes a `skipped` line and
   exits. A manual run, a missed start caught up or two triggers never double the data. `--no-guard` lifts it.
-- Exit code: 0 a whole read or a skip, 2 a read that ended early (429 / 5xx / no answer / cap / 12 minutes), 1 a crash.
+- Exit code: 0 a whole read or a skip, 2 a read that ended early (429 / 5xx / no answer / cap / 15 minutes), 1 a crash.
   The scheduler shows it as the task's last result.
 
 About 490 KB a read gzipped (2.46 MB raw; 620 KB on disk with 4 KB clusters), 12 reads a day: about 7.5 MB a day on
-disk, about 0.75 GB for 100 days (report 026).
+disk, about 0.75 GB for 100 days (report 026). Since task 092 (12-07 12:00, measured): 701 KB a read gzipped (3.09 MB
+raw), 1.46 MB on disk in the day's first read (115 counters bodies 471 KB, 57 cards 233 KB), about 1.22 MB in the
+others: about 1.2 GB from 12-07 to the season's end (2027-02-24), 953 reads.
 
 ## The schedule
 The task `ArtifactsMMO board watch`, for the current user: every 2 hours from the next even UTC hour (written as local
 time with its UTC offset, so it stays on even UTC hours through a daylight-saving change), indefinitely; run as soon
-as possible after a missed start; starts and keeps running on battery; stopped after 15 minutes; a second instance is
+as possible after a missed start; starts and keeps running on battery; stopped after 25 minutes; a second instance is
 not started while one runs. Its action: `C:\WINDOWS\System32\wscript.exe //B //NoLogo
 "<project>\scripts\board\run.vbs" "<node.exe>"`, working directory the project root, node.exe's full path resolved at
 registration. **It runs only while the user is logged on** (Interactive, not elevated; a locked screen is fine, a
@@ -91,7 +108,7 @@ $action = New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\wscript.exe
   -Argument '//B //NoLogo "<project>\scripts\board\run.vbs" "<node.exe>"' -WorkingDirectory '<project>'
 $trigger = New-ScheduledTaskTrigger -Once -At <the next even UTC hour, local> -RepetitionInterval (New-TimeSpan -Hours 2)
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
-  -ExecutionTimeLimit (New-TimeSpan -Minutes 15) -MultipleInstances IgnoreNew
+  -ExecutionTimeLimit (New-TimeSpan -Minutes 25) -MultipleInstances IgnoreNew
 $principal = New-ScheduledTaskPrincipal -UserId <DOMAIN\user> -LogonType Interactive -RunLevel Limited
 Register-ScheduledTask -TaskName 'ArtifactsMMO board watch' -Description '…' -Action $action -Trigger $trigger `
   -Settings $settings -Principal $principal -Force
@@ -125,8 +142,9 @@ thirds' edges (`bands.csv`'s `third`), the thirds' time shares and the other fea
 (4) a checkpoint — the accounts that have it, the board's median and best quarter (`ours.csv`) on top; (5) `accounts.csv`,
 the watch or a week, and a scatter of two of its columns; (6) ours, as `roads.md` prints it. Grey is thin.
 
-`run.vbs` starts the same three steps after each read without waiting for them (`derive && (roads & build)`), so a failure
-there changes neither the read nor its exit code, and a failed `roads.mjs` still leaves the page built.
+`run.vbs` starts the same steps after each read without waiting for them (`derive && (roads & counters & build)`), so a
+failure there changes neither the read nor its exit code, and a failed `roads.mjs` or `counters.mjs` still leaves the page
+built.
 
 ## The roads (task 085)
 `npm run board:roads` = `node scripts/board/roads.mjs [--to <day>/<HHMM>Z] [--no-interp]`. Offline, plain Node, nothing of
@@ -175,3 +193,19 @@ Definitions (the same as `roads.mjs`'s header):
   slowest third's edge counts in the slowest third; a third under 8 rows is `thin`. `gap_sd` = (fast − slow) ÷ the
   standard deviation of all rows (a share: fast − slow) ranks the features; it tests nothing.
 - **This fleet** (`alverus`) is `me = 1` in every table.
+
+## The counters (task 092)
+`npm run board:counters` = `node scripts/board/counters.mjs`. Offline, plain Node, nothing of `src/`. It takes every read
+folder that holds counters apart once into `logs/board/counters/reads/<day>-<HHMM>Z.json` (a character's counters changed
+since its read before; a file already there is not opened again in the raw read), then reads the characters' XP from
+derive's files and the catalog in `public/data/`, and writes `logs/board/counters/` (gitignored): a CSV a table,
+`counters.json` (`tables.<name> = { cols, rows }`) and `counters.md` (who answers, the crafts at 45+, the pace; at most
+60 KB). No clock but the newest read's: two runs give the same bytes. Definitions: its header.
+
+| Table | A row |
+|---|---|
+| `totals.csv` | a character and code (kind monster, resource, item, action, deaths): the newest count, the catalog's level and skill, the first read that held it |
+| `days.csv` | a character, UTC day and code: the day's gain (a counter that falls counts again from 0, `reset` = 1) |
+| `crafts.csv` | a character, craft skill and decade of the item's level (`refine` for mining and woodcutting): items made, recipes, the top three and the top's share; its level in the skill |
+| `rates.csv` | a character: season days, seconds an action, a day: fights, gathers, crafting actions, items made, recycles, uses, rests, moves, bank actions, tasks done and cancelled, offerings, exchange buys and sells, items given and received, raid fights, deaths; rests a fight, items a crafting action |
+| `intervals.csv` | a character and two consecutive reads with its counters: hours, XP gained in the nine tracks (derive's, where both reads are derived), fights, gathers, crafts, deaths, and the gains by code |

@@ -4,7 +4,7 @@
 #   ... register.ps1 -NoGuard   the same task with --no-guard: every run reads. For a one-off test only - register
 #                               again without it right after.
 # Every 2 hours from the next even UTC hour (given as local time with its offset); run as soon as possible after a
-# missed start; starts and keeps running on battery; stopped after 15 minutes; a second instance is not started while
+# missed start; starts and keeps running on battery; stopped after 25 minutes; a second instance is not started while
 # one runs. Runs as the logged-on user (Interactive: only while that user is logged on), not elevated. The action is
 # wscript.exe running run.vbs (no window), the working directory the project root, node.exe's full path resolved now -
 # so re-register after node moves (a new node version in another folder).
@@ -30,7 +30,7 @@ if ($NoGuard) { $arg += ' --no-guard' }
 $action = New-ScheduledTaskAction -Execute $wscript -Argument $arg -WorkingDirectory $root
 $trigger = New-ScheduledTaskTrigger -Once -At $at -RepetitionInterval (New-TimeSpan -Hours 2)
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
-  -ExecutionTimeLimit (New-TimeSpan -Minutes 15) -MultipleInstances IgnoreNew
+  -ExecutionTimeLimit (New-TimeSpan -Minutes 25) -MultipleInstances IgnoreNew
 $principal = New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) `
   -LogonType Interactive -RunLevel Limited
 $description = 'Task 026: a public read of the ArtifactsMMO leaderboard and its leading accounts every 2 hours ' +

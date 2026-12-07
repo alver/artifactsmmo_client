@@ -26,6 +26,7 @@
 - `npm run leaders` — the leaders' tables from `logs/leaders/`.
 - `npm run board:view` — the board watch's reads derived, the roads' tables, and its page built into `logs/board/view/`.
 - `npm run board:roads` — the derived reads as tables (levels, bands, checkpoints, styles) into `logs/board/roads/`.
+- `npm run board:counters` — the members' counters (kills, gathers, crafts, actions) as tables into `logs/board/counters/`.
 - `npm run assets` — re-download the icons and map tiles into `public/assets/`.
 - The gate: `npm run typecheck`, `npm run check`, and for a UI change a build into a temp directory
   (`npm run build -- --outDir <temp>`), never into `dist/`.

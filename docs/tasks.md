@@ -111,3 +111,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | 089 | Buy orders for the stage's `bids` (count to the gate, price, purse, raise, cancel, fills claimed); the raid's kit by its windows played; a reserve holds only its own | 2026-12-06 | yes |
 | 090 | A fight on the HP in hand: a unit eaten once the deficit covers it, a rest only where the chance falls; the cook ahead to a day of the journal's burn, the 50s counted | 2026-12-06 | yes |
 | 091 | A training's kill the hunter's in the train step, no gather ahead of a kill; a craft's XP by its set's wisdom, worn where it pays; a plank judged beside its wood | 2026-12-07 | yes |
+| 092 | The board watch keeps a member's counters, the cards and the raids' ladders (cap 400, 25 min); `board:counters`: totals, days, crafts, rates, intervals | 2026-12-07 | no |
