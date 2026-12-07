@@ -118,8 +118,9 @@
         "master_fisherman", "master_lumberjack", "master_miner", "master_alchemist",
         "grand_master"
       ],
-      "buy": { "mithril_ring": { "count": 2, "max": 20000, "when": "cultist_cloak" } },
-      "bids": { "lizard_skin": { "max": 200 }, "demon_horn": { "max": 700 }, "dead_wood_plank": { "max": 60 } }
+      "buy": { "mithril_ring": { "count": 2, "max": 20000, "when": "cultist_cloak" }, "mithril_platelegs": { "count": 2, "max": 5000, "when": "amulet_of_the_grand_master" } },
+      "bids": { "lizard_skin": { "max": 200 }, "demon_horn": { "max": 700 }, "dead_wood_plank": { "max": 60 } },
+      "worthFloor": 0.3
     }
   ]
 }

@@ -172,16 +172,16 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - The planner spends gold, tasks coins and event currency by itself where that earns points sooner than work: a
   budget Alex may tighten, not approvals · the chat · 11-18 · d10
 - The bank keeps 5,000 gold and 5 tasks coins. What waits for gold (a rune, a stage's `buy`, a due expansion) is
-  reserved by name; the purse is served by hours saved a gold, none under 0.5 h a 1,000 (task 086). No ban on coin
-  materials: a coin is priced at its earner (12-04: 25,000 went on 5 Jasper Crystals before the cap) · Alex · 12-04 ·
-  tasks 084, 086
+  reserved by name; the purse is served by hours saved a gold, none under 0.5 h a 1,000 — 0.3 in stage 5, for the
+  planks [`worthFloor`]. No ban on coin materials: a coin is priced at its earner · Alex · 12-04, 12-07 · tasks
+  084, 086, 091
 - Nothing is bought for potions, food or their ingredients · Alex · 11-23 · d56, d83
 - The exceptions are the raid's, on the exchange: the Enchanted Potion's salmon (about 2 gold each; the potion is
   the way in) and the raid's kit, its potions and their ingredients · Alex · 12-02, 12-04 · tasks 072, 082
 - The exchange buys only a need's shortfall. A buy order only for a code `bids` lists, at most its price (Lizard
-  Skin 200, Demon Horn 700, Dead Wood Plank 60), inside the day's purse and before a due expansion; no Jasper
-  Crystal is bought for a training; nothing is sold there yet · Alex ("be careful with prices"), the chat · 11-27,
-  12-06, 12-07 · d83, tasks 089, 091
+  Skin 200, Demon Horn 700, Dead Wood Plank 60, Hellhound Collar 1,500), inside the day's purse and before a due
+  expansion; no Jasper Crystal is bought for a training; nothing is sold there yet · Alex ("be careful with
+  prices"), the chat · 11-27, 12-06, 12-07 · d83, tasks 089, 091
 - An exchange purchase pays when its gold at the fleet's measured income plus the trip is
   no more than its own chain's hours — Alex's rule of 11-29, one rule for the merchants and the exchange; the ask at
   most 1.25 × the 7 days' median; with no chain of ours, at least 3 trades; no reference, no purchase. The purse
@@ -246,9 +246,9 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   stay the hour. At the cap the fighters go first and, where a training's or a listed piece's drop is still short,
   the workers free to come beside them · the chat, Alex · 12-02, 12-06 · tasks 078, 079, 088
 - An event's monster that a capped fighter passes only with a potion gets a stock of it for a spawn's hour, brewed
-  ahead, nothing bought (the emperor and the echoless bat: 90% and 79–87% with the res potions, no piece of the
-  kit). The kit's order: the platelegs → the emperor's cloth and the raid's fabric → the cloak → the lab → the
-  rings · the chat · 12-02 · tasks 078, 079
+  ahead, nothing bought (the emperor, the echoless bat). The kit's order: the platelegs (two bought, at most 5,000
+  each: Alex, 12-07) → the hellhound's collars (a bid too) → the cloak → the lab → the rings · the chat ·
+  12-02, 12-07 · tasks 078, 079, 093
 - At the cap, first the level, then the bill: a listed piece whose craft level does not stand asks only its gate;
   an event's drop at its spawn is the exception. The stock for a spawn is as large as its demand and is not drunk
   in other fights (079's road: gearcrafting 40 six days later, 77 h of Second on the stocks) · the chat · 12-03 ·

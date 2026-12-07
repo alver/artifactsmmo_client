@@ -57,38 +57,41 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - `docs/archive/rework-2026-11-30.md`: the old notes, not kept — a decision's text and reasons by its number.
 
 ## Now (2026-12-07, 09:10 UTC)
-- `origin/rework`: **090 is live** (`2ce7bb0`, `6sot`, up 17:11 UTC 12-06, no restart since). **091 is done: its
-  restart is asked of Alex** (12-07 11:50). The raid's windows: 12-08, 12-10, 21:00 UTC (the pull 20:45).
+- `origin/rework`: **091 is live** (`75e5e51`, `znhj`, up 12:38 UTC 12-07, Alex's restart). The
+  raid's windows: 12-08, 12-10, 21:00 UTC (the pull 20:45).
 - **The fleet, 09:00**: 70 points (the outlook: 99 by 12-27); First and Fifth 50; Second 38 (weaponcrafting 38,
   woodcutting 48); Third 33 (gearcrafting 38, 50 runs to the gate; cooking 50, alchemy 50, fishing 44); Fourth 37
   (jewelrycrafting 41, mining 49). Gold 87k; 12 slots free of 170 (5 at 00:00), the next 224,000.
-- **090 read**, 16 h each side of the restart: First's rests 2.5 h → 0.6 h, Fifth's 1.5 h → 0.6 h. The kitchen:
-  4.0 h in the first 7 h, none in the 8.5 h since: `COOK_AHEAD_SEC` stays.
 - **The raid, 12-06**: 8 fights, 8 won, 90,136 damage, the pool empty in 23 min (12-05: 9 in 28 min); 18 coins
   (25 banked before), 3 bags; Greater Health 36, Air Res 8, splash 318; three potions in, no toll. The queen: 19
   of 75 (about 12-20 at 8 a window). The coins: the Beastmaster's Enchanted Fabric (1; the Cultist Cloak and Boots
   take 2 each) and Enchanted Rune (150).
-- **The bids are done**: about 330 Lizard Skins (157) and 36 Demon Horns (553) in a day, about 66k gold; the
-  horns' need has closed, 18 skins are left to the ask. Once weaponcrafting is 40 the bids move to gearcrafting.
-  `expansionCap` 120,000; an expansion is due only under 10 free slots.
+- **The bids**: 330 Lizard Skins (157), 36 Demon Horns (553), 66k gold; both needs closed. `expansionCap`
+  120,000; an expansion only under 10 free slots.
 - **A craft's XP** = the docs' figure × (1 + wisdom ÷ 1000) (091); the craft set reads 305–445 wisdom.
-- **A member's counters are public** (`/characters/{name}/stats`: 23 of the 57 accounts read, not alverus).
-  uaprsf/frtCraft's 40 → 50: mithril_ring 199, mithril_axe 126, mithril_shield 112 — not "Past 40"'s pieces.
-- Blocked: First at the emperor (65% at the gate), daily; Second's Cursed Plank (47 of 50, no Cursed Wood, 6 h a
-  try; the outlook's date for it slips every day).
+- **The board's crafts 40 → 50** (`logs/board/counters/counters.md`, the members' counters, 23 of 57 accounts):
+  weaponcrafting on mithril_pickaxe, mithril_axe, mithril_gloves; jewelrycrafting on mithril_ring; gearcrafting on
+  mithril_platelegs (6 of 7) — mithril bars and common drops, no coins. uaprsf: 17–19 s an action, the median 25.
+- Blocked: First at the emperor (65% against 75%; its cloth is held, the floor stays); Second's Cursed Plank (47
+  of 50, no Cursed Wood, 6 h a try).
 - **The bank's idle codes** (five days unmoved): forest_whip, emerald_amulet, dreadful_amulet, small_antidote.
 - **Past 40 (087 D)**: gearcrafting 40 → 50 on the Mithril Platelegs at 8.4–13.6 h a level; jewelrycrafting: the
   Gold Ring to 41, then only the Malefic Ring (1,700–2,200 h a level); weaponcrafting 41 → 50 on the Mithril Sword
   at 435–553 h a level (the model's XP, see above). **To check at the first level-40 crafts**: the sword's hours.
-- The kit's order (078 D): the platelegs → the emperor's cloth, the raid's fabric → the cloak → the lab → the rings.
+- **The cloak's bill** (12-07): all held (7 Malefic Cloth, 2 fabric) but 4 Hellhound Collars — the hellhound, 1 in
+  6: nobody of ours admitted, none ever on sale — and gearcrafting 40. The cloak carried is the lab's door. The
+  order: the platelegs → the collars → the cloak → the lab → the rings.
 
 ## Next
-- **091 is done** (report read 12-07; `"dead_wood_plank": { "max": 60 }` is in stage 5's `bids`). After the restart:
-  Second's train step with no fight and a run over 1,150 XP; a 50's step for the eyes. Its decisions: 1 — the floor on
-  worth (0.5) refuses the planks (0.42 at the ask): it stays while the bank covers the level, Alex's call when the
-  need opens; 2 — the skins serve gearcrafting: taken; 3 — the far road past 40: with 092's report; 4 — parked.
-- **092 is in work** (a second session; Alex: a must): the watch's code is in and read by the chat (sound); its
-  report waits for the 12:00 UTC read of 12-07. No restart. Its report re-reads the road past 40.
+- **091 is done** (`dead_wood_plank` ≤ 60 in stage 5's `bids`; `worthFloor` 0.3 since 12:50 UTC, Alex). To see
+  after the restart: Second's train step with no fight and a run over 1,150 XP; a 50's step for the eyes.
+- **092 is done** (committed): the watch keeps the members' counters, the cards, the raids (`board:counters`).
+  Day 1 stays 10-31 (the server says 10-24). **092b is done** (committed, pushed): a read also keeps
+  the online list, the characters' ladder, the server's status, the offerings.
+- **093 is written** (`tasks/093-lab-door.md`; a restart after it): the hellhound's stock and hunter, a kill one
+  gate ahead, a bid with no price, a listed piece never silently out; read-only the alchemist's table and the far
+  road on Dark Essence. `stage.json`: `buy` two Mithril Platelegs ≤ 5,000 (reserved, not bought: 093 finds
+  why); the collar's `bids` line (≤ 1,500, `count` 4) goes in after 093.
 - **The windows 12-08, 12-10.** To read: the fights a window, the coins. **After 12-10 the raid is read with
   Alex**: every fight, the coins (the fabric, the rune at 150).
 - **Then**: at the cap the stage's `pieces` are asked for themselves (080's decision 1; its_malefic then leaves the
@@ -104,7 +107,8 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
   The rest: `docs/parked.md`.
 
 ## Waiting for an answer
-- Nothing is asked of Alex now. 12-07: yes to 091 and to a buy order for Dead Wood Planks, at most 60. Of 12-06:
+- Nothing is asked. 12-07: two Mithril Platelegs; a bid for 4 Hellhound Collars at most 1,500; yes to 091
+  and to a buy order for Dead Wood Planks, at most 60. Of 12-06:
   the 75 gems are not spent on a spawn; the skins go before the bank's expansion; bids at most 200 a Lizard Skin
   and 700 a Demon Horn, inside the day's purse; the bank's marks above are his to set. Of 12-04 and 12-05: the
   gold floor is 5,000 with named reserves; no hard ban on coin materials; the rings stay after the cloak; three
