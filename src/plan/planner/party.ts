@@ -22,13 +22,13 @@ import { restSeconds } from "../../sim/cost";
 import { potionSec } from "../xp";
 import { ownedQtyOf } from "../jobgear";
 import { candidatesOf } from "./gear";
-import { MEMO_CAP, chAt, fightOptions, minWinOf, nearestSpot, placeOf, potionPrice, staticTiles, teleportsInto, wayBack, wayBackSec, withToll } from "./reach";
+import { MEMO_CAP, chAt, fightOptions, mayOf, minWinOf, nearestSpot, placeOf, potionPrice, staticTiles, teleportsInto, travel, wayBack, wayBackSec, withToll } from "./reach";
 import { healSeconds } from "../bis";
 import { fightSec, fightXp, wisdomOf } from "../xp";
 import { CHUNK_SEC, MARGIN, RAID_STOCK, RAID_STOCK_MIN, RAID_STOCK_X, STEP_BANK_SEC } from "./config";
 import { expansionDue } from "./bank";
 import { codeSec } from "./cost";
-import { isOn, met, raidOpen } from "./gates";
+import { achWaits, isOn, met, raidOpen } from "./gates";
 import { roleOf } from "./roles";
 import { isDone, targetsOf } from "./targets";
 import { pickMonster } from "./pick";
@@ -488,6 +488,19 @@ export interface Rune { name: string; code: string; npc: string; price: number }
  * A listed achievement's boss whose kill is done is asked too, after the open ones: B.2 alone (every member's pick, no bonus).
  * shortcut: a key none of the fleet holds leaves a member no spot — no party and no why, as before 070; upgrade if it matters.
  */
+/** Task 094 (B): the listed bosses whose room waits for an achievement the account has not done — no party, no rune and no potion
+ *  is asked for them (their members meet no such gate) — where that alone keeps `name` out (its other gates met: the door's cloak
+ *  held), its why says so: "the party (Rosenblood) waits for clean_the_lab (0 of 100)". */
+export function partyGated(world: World, name: string): string[] {
+  const out = new Map<string, string>(), ch = world.characters.find((c) => c.name === name);
+  if (ch && stageOf(world)?.achievements) for (const t of targetsOf(world)) if (t.work.kind === "kill" && t.achievement && !t.filler && t.gates.some((g) => g.kind === "group")) {
+    const g = t.gates.find((x) => x.kind === "achievement" && !met(x, ch, world));
+    // the room itself is no place while the achievement is short (reach.ts nearestSpot): its layer gate is judged by the route
+    const way = (): boolean => staticTiles("monster", (t.work as { monster: string }).monster).some((m) => travel(placeOf(ch), { x: m.x, y: m.y, layer: m.layer }, mayOf(world, name)) != null);
+    if (g?.kind === "achievement" && t.gates.every((x) => x.kind === "group" || x.kind === "achievement" || (x.kind === "layer" ? way() : met(x, ch, world)))) out.set(t.work.monster, `the party (${monsterOf(t.work.monster)?.name ?? t.work.monster}) ${achWaits(g.code, world)}`);
+  }
+  return [...out.values()];
+}
 export function partyChoice(world: World, name: string): PartyChoice | undefined {
   const rc = raidChoice(world, name); // task 071 (B): a listed raid's window first, whatever the members' picks say
   if (rc && !rc.waits) return rc;

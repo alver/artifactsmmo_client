@@ -109,8 +109,8 @@
 
 ## The party's step
 - `party.ts partyChoice(world, name)`, only with a stage's `achievements`: for a boss a listed achievement asks, the
-  smallest party of the fighters that are on and the stage's third (`stage.ts thirdOf`), that meet its other gates, are
-  not blocked for it (`kill:<boss>@<name>`), reach its tile (its transition's key: one a character each entry) and are
+  smallest party of the fighters that are on and the stage's third (`stage.ts thirdOf`), that meet its other gates (a
+  room behind an achievement not done: none, `partyGated`), are not blocked (`kill:<boss>@<name>`), reach its tile and are
   admitted in what they hold (`smallestParty(…, false, "held")`: no piece to make, the bank's potions priced) — none, the
   smallest admitted with the merchants' runes (`smallestParty(…, "runes")`) — with `name` among them.
 - The third (`stage.json` `party.third`, `docs/arch/planner/stage.md`) is a worker that is on; here it is a member like

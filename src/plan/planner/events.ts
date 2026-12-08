@@ -24,7 +24,7 @@ import { WEAR_SLOTS } from "./decide";
 import { isOn, raidOpen } from "./gates";
 import { atlas } from "../../catalog/atlas";
 import { gearPieces, pieceParent } from "./gear";
-import { CITY, bankSec, chAt, fightRec, openOf, placeOf, planRec, admitted, travel, winLevel, admits, winSecOf } from "./reach";
+import { CITY, bankSec, chAt, fightRec, homed, openOf, placeOf, planRec, admitted, travel, waySec, winLevel, admits, winSecOf } from "./reach";
 import { crafterOf, roleOf, rolesFor } from "./roles";
 import { stageCraft, stageOf, thirdOf } from "./stage";
 import { kitSoon } from "./market";
@@ -368,7 +368,7 @@ function nearestBank(p: Place): { place: Place; sec: number } | undefined {
 function walkTo(ch: Character, tile: Place): number | undefined {
   const b = nearestBank(placeOf(ch));
   const leg = b && travel(b.place, tile);
-  return b && leg != null ? b.sec + leg : undefined;
+  return b && leg != null ? waySec(ch) + b.sec + leg : undefined; // task 094 (A): the way back it still walks (reach.ts homed)
 }
 
 /** The set a member's trip wears (decide.ts wearOf's slots): the fight solve's, or the gather argmax. */
@@ -458,6 +458,7 @@ export function eventMembers(e: ActiveEvent, world: World, busy: Record<string, 
 export type Trips = Record<string, { wear?: Record<string, string>; take?: Record<string, number>; reset?: boolean }>;
 /** eventMembers, and the World with its members' sets and takes booked (eventPlans hands it to the next spawn). */
 function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, demand: Demand | undefined, trips: Trips): { plan: EventPlan; world: World } {
+  world = homed(world); // task 094 (A): a character behind a fare with the way back in its pocket is judged from its bank (walkTo)
   const key = `${e.code}@${e.created_at}`;
   const ev = eventOf(e.code);
   const cc = e.map.interactions?.content;

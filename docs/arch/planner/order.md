@@ -27,6 +27,17 @@
 - A target with an event gate is never a step (`docs/arch/planner/events.md`); with no bank slot free and nothing to
   tidy, a step that would bring a new code is no candidate (`docs/arch/planner/bank.md`).
 - Today's rule (how a tier picks: fit, then points per hour) is told in `docs/arch/planner/core.md`.
+- A character behind a paid way decides as at its bank (`reach.ts homed`, the first line of `rank`): it stands where no
+  free route leads to a bank (the island), the way back's fares in its pocket or reserved by the step it runs or just
+  ended (`reach.ts backOf`, `Step.toll`) — the World of its decision, and of the others' view of it, has it at the bank
+  its reset goes to (`homeBankOf`), so no rule's candidate is dropped for where it stands: a craft, a purchase, a piece
+  the bank feeds, a cook, a bid. Its step's hours carry the walk back (`waySec`; a tolled step's round trip holds it);
+  the fare is its pocket's, paid once by the reset whatever step follows, so no candidate is priced for it. With no
+  better candidate it gathers there as before. Without the way back (an empty pocket, a key): no candidate from there.
+- A place behind an achievement waits for it: a tile whose access asks `achievement_unlocked` of an achievement the
+  account has not done is no place (`reach.ts nearestSpot` passes it over: no kill, party, need, kit or stock there),
+  and its targets carry the achievement's gate whether or not a free route reaches the tile (`targets.ts placeGates`).
+  Done by the achievements' read, it opens at the next decision. The island's bank is never a reset's either way.
 - A fighter's candidates: no gathering, supply-gather or filler step; an objective only a kill; its supply leaves are
   `src:` kills; a level is combat, or its own gear craft where a need asks it; a `gear:` craft only of
   its own craft and of a piece a fighter needs or a tool.
@@ -40,7 +51,9 @@ The why starts "fighter"; the rule's id is `ORDER`'s and the step's `Step.reason
    the stage's `bids` lists (`docs/arch/planner/bids.md`), only while no worker is on.
 3. `party` — "fighter, the party's first kill: …": a boss a listed achievement asks, as soon as the party passes
    (`party.ts partyChoice`, `docs/arch/planner/party.md`); not ahead of `first` or `market`. A party that waits (its
-   keys, its runes' gold) is no step: the step taken says "; the party (<boss>: <members>) waits: …".
+   keys, its runes' gold) is no step: the step taken says "; the party (<boss>: <members>) waits: …"; a boss whose room
+   waits for an achievement has no party, and where that alone keeps the fighter out (its other gates met: the door's
+   cloak held) the step says "; the party (Rosenblood) waits for clean_the_lab (0 of 100)" (`party.ts partyGated`).
 4. `wall` — "fighter, at its wall (<level>): …": at its wall (`gear.ts wallsOf`: a wall at its own level, its pieces not
    made), its wall pieces' drops, also at 0 XP; in its own decision those pieces' materials do not wait for a merchant
    (`docs/arch/planner/needs.md`).
@@ -164,7 +177,8 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
 10. `need-cons` — "worker, a need (consumables): …": only when `need` has none (not with `off`) — the other needs of
     the road, its consumables.
 11. `short` — "worker, done within 6 h: …": an objective whose achievement completes within `WORKER_SHORT_H` 6 h of
-    its work (`bundle.ts achHours`), any lane, never a kill.
+    its work (`bundle.ts achHours`), any lane, never a kill — or whose one craft or purchase the bank feeds whole now
+    and ends it (`wholeNow`: the two Diamonds of the banked stones, which `achHours` prices from the field).
 12. `craft-ahead` — "worker, craft to <N>: …" / "worker, the kitchen to <T>: …": its gear craft (or the stage's
     alchemy) to `train.ts craftTarget` (`docs/arch/planner/training.md`); with `KITCHEN` and its cooking lane, beside it
     its fishing and cooking to the next food tier (`consumables.ts nextFoodTier`); the lane whose level candidate scores

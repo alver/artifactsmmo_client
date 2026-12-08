@@ -70,7 +70,9 @@
   or the raid's kit inside `RAID_SOON_H` (`market.ts kitSoon`): "on the raid's kit (dated)".
 - A member meets the gate (an admitted win on its pool, a boss being nobody's; the node's skill level) and reaches the
   tile by a free route with `EVENT_MIN_SEC` 15 min of the spawn left after the walk (to a bank, then the tile) and the
-  reset's bank moves (`STEP_BANK_SEC`).
+  reset's bank moves (`STEP_BANK_SEC`). A character behind a fare with the way back in its pocket is judged from the
+  bank its reset goes to, its walk the way back's too (`reach.ts homed`, `waySec`), never "no free route to the tile";
+  a spawn behind a fare stays out of reach.
 - Chosen one at a time, the one that brings the most actions first (a tie by name), each on the pool the members
   before it left, while the demand left exceeds what the members bring.
 - Two spawns at once: the better-scoring demand first (`eventPlans`), the second spawn's members on what the first's

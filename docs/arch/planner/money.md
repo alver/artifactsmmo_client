@@ -238,8 +238,8 @@
   fares, the keys, the carried item, the seconds, the transitions' tiles).
 - Its step is at most one bag and two chunks (`decide.ts chunk`, `cost.ts bagActions`), so one fare pays one trip.
 - It withdraws and so reserves the toll (`reach.ts withToll`) and carries it in `Step.toll`.
-- A fare's gold is hours at `config.goldPerHour` (`cost.ts fareSec`) in `walkPerAction`, so in every score and chain;
-  the step's own hours leave it out (`fareShare`).
+- A fare's gold is hours at `config.goldPerHour` (`cost.ts fareSec`) in every score and chain — the estimate's
+  `walkPerAction`, a measured mean's `tollFare`; the step's own hours leave it out (`fareShare`).
 - The reset is never skipped: the walk out carries the bag; the island's conditional bank is never a reset's.
 - `itemsOf`: a fight item's `take` holds the toll too (`gold`, the keys, the carried item); a gather item's `take` is
   the toll.
@@ -247,10 +247,9 @@
   carried items ride `keep`; `bankOff` and `depositAll` leave the fares in the pocket.
 - The forward model pays the fares, consumes the keys and earns its kills' mean gold; its expected losses pay the way
   back's fares.
-- A tolled step's character ends at the bank its round trip starts from (`forward.ts advance`, `reach.ts homeBankOf`),
-  as in play: it is never left behind a paid transition (task 023).
-- Checks: scenarios `transition-key`, `transition-toll`, `transition-carried`, `transition-no-way-back`,
-  `transition-refused` (`docs/arch/checks.md`).
+- In play a tolled step ends at its place, where its character decides as at its reset's bank (`reach.ts homed`,
+  `docs/arch/planner/order.md`); the forward model puts it there (`forward.ts advance`).
+- Checks: the `transition-*` scenarios, `island-piece`, `check-island` (`docs/arch/checks.md`).
 - An item's way in (task 072): a spot on restricted tiles that an item's `teleport` reaches (`reach.ts teleportsInto`: the
   Enchanted Potion lands on (−5, 9), inside the Enchanted Forest) is reached by it where the stock pays the trip
   (`reach.ts wayIn`: the bank's, the others' reservations off, and the bag's, less the party's next window, `RAID_WAYS`

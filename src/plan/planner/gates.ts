@@ -22,6 +22,13 @@ export function met(g: Gate, ch: Character, world: World): boolean {
   }
 }
 
+/** Task 094 (B): what a gate on an achievement waits for, as the waiting list and the party's line say it — "waits for
+ *  clean_the_lab (0 of 100)". */
+export function achWaits(code: string, world: World): string {
+  const os = world.achievements.find((a) => a.code === code)?.objectives ?? [];
+  return `waits for ${code} (${os.reduce((s, o) => s + Math.min(o.progress, o.total), 0)} of ${os.reduce((s, o) => s + o.total, 0)})`;
+}
+
 /** Task 071 (A): a raid's instance is open — the read says it is active, its pool not empty, its end not passed. */
 export const raidOpen = (r: Raid, now: number): boolean => r.status === "active" && (r.left ?? 1) > 0 && now < (r.end ?? Infinity);
 

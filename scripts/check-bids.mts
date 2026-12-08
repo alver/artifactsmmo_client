@@ -90,7 +90,7 @@ const OURS = (q: number, price = 158, ago = 5): MarketOrder => ({ id: "ours", co
   // 1ea6eb3, its whys word for word the same (D:/Temp/ammo-089/steps-08*.txt); task 091 (A): a gather no longer holds a kill back —
   // First and Fifth hunt the Imp's obsidian for weaponcrafting's Obsidian Battleaxe (its pick in the craft set's wisdom) before
   // gearcrafting's gold bars (D:/Temp/ammo-091)
-  const AS_088: Record<string, string> = { First: "src:piece_of_obsidian [kit]", Second: "ach:cursed_wood_blessed_victory:0 [today]", Third: "lvl:fishing:50 [fed]", Fourth: "lvl:mining:50 [today]", Fifth: "src:piece_of_obsidian [kit]" };
+  const AS_088: Record<string, string> = { First: "src:piece_of_obsidian [kit]", Second: "ach:cursed_wood_blessed_victory:0 [today]", Third: "lvl:fishing:50 [fed]", Fourth: "ach:diamond_in_the_sky:0 [short]", Fifth: "src:piece_of_obsidian [kit]" }; // task 094 (A): Fourth's two Diamonds of the banked stones (rule `short`) ahead of 088's lvl:mining:50 [today]
   const w = worldOf({ bids: false }), got = Object.fromEntries(w.characters.map((c) => { const s = rank(c.name, w).step; return [c.name, `${s.target} [${s.reason?.rule}]`]; }));
   cases.push(["6. no `bids`: no bid line, every step as on 088", !bidsOf(w, "Second").length && JSON.stringify(got) === JSON.stringify(AS_088), JSON.stringify(got)]);
 }

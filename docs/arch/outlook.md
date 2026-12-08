@@ -10,14 +10,19 @@
 
 ## The road
 - The steps in flight are part of the start (`road.ts leftOf`: the units less the units done, the hours pro rata), given
-  to `forward.ts forward` as its `seed`, so such a character's step ends first.
+  to `forward.ts forward` as its `seed`, so such a character's step ends first, at its estimate.
+- A character starts where it stands; behind a paid way it decides as at its bank, as in play (`reach.ts homed`), and a
+  tolled step's character is put at the bank its round trip starts from — where play's next reset takes it.
 - The World is made the forward model's (below); a character that is off is not played: no decision, no step, its gear
   stays on it.
 - It emits `waiting` and `needs` first, `next` once it is whole, a `day` line a simulated UTC day as the road passes
   it, and `done` last (`road.ts RoadLine`).
-- `waiting`: `forward.ts waitingOf` of the start World.
+- `waiting`: `forward.ts waitingOf` of the start World — a gate on an achievement first ("waits for clean_the_lab (0 of
+  100)"), then the fare, the layer and the rest; with no gate, "in reach" where somebody that is on does its work by the
+  deadline, else "does not fit".
 - `needs`: `needs.ts needsOf` on the start World — every open need of the fighters' road (gear work (a), the road's
-  consumables) and every tool, the ones nobody works on first.
+  consumables), every listed piece a work asks for a wearer (the fighters at the cap have no road of levels) and every
+  tool, the ones nobody works on first.
 - A need's row: what, for whom, what it gives (H0, H1, G and the points as the why says them), the craft level it waits
   for (skill, crafter, its level against the one asked), who works on it now.
 - Its materials short: on the bank shared from the best parent down in `supply.ts supplyNeeds`' order, each with its

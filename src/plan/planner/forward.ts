@@ -25,7 +25,8 @@ import { GEAR_SLOTS, slotCode } from "../../types/api";
 import { fightXp, spentShare, trainRecycles } from "../xp";
 import { craftsPerLevel, hoursToLevel, levelOf, perOf } from "./cost";
 import { decide, met } from "./decide";
-import { isOn } from "./gates";
+import { achWaits, isOn } from "./gates";
+import { achHours } from "./bundle";
 import { calendar, eventStep, eventWork, materialCal, possibleMembers, sharesOf, stretch } from "./events";
 import { consFree, consumed, potionSet, runeBought, runePays, stocksOf } from "./consumables";
 import { partyRune } from "./party";
@@ -439,8 +440,13 @@ export function waitingOf(world: World): { achievement: string; points: number; 
     // task 017, settled points 4 and 11: a fare the gold budget cannot pay, coins the bank is short of
     const fare = has("layer") ? gs.map((g) => (g.kind === "layer" ? fareShort(world, g.type, g.code) : undefined)).find((s) => s != null && s > 0) : undefined;
     const coins = ts.flatMap((t) => (t.work.kind === "craft" || t.work.kind === "buy" ? billOf(world, "", (t.inputs ?? []).map((i): [string, number] => [i.code, i.per * t.left]), undefined, false).out : [])).find((o) => o.startsWith("tasks coins:"));
+    // task 094 (B): a place behind an achievement the account has not done waits for it, whatever else stands in the way
+    const ach = gs.find((g) => g.kind === "achievement");
+    // task 094 (A): no gate stands — it does not fit only where nobody that is on does its work by the deadline, else it is in reach
+    const fits = (): boolean => world.characters.some((c) => isOn(c.name, world) && achHours(a.code, c.name, world) <= calH);
     const waits =
-      fare != null ? `gold: ${Math.ceil(fare)} short for the fare`
+      ach?.kind === "achievement" ? achWaits(ach.code, world)
+      : fare != null ? `gold: ${Math.ceil(fare)} short for the fare`
       : has("layer") ? "another layer" : has("event") && evStuck(ts) ? "an event" : has("raid") ? "a raid" : has("group") ? "a group"
       : coins ? coins
       : ts.some((t) => t.work.kind === "use") ? "use" : ts.every((t) => t.work.kind === "favor") ? "offerings"
@@ -450,7 +456,7 @@ export function waitingOf(world: World): { achievement: string; points: number; 
       : combatGear ? "gear (no admitted win within ten levels)"
       : noRoad ? "a level with no XP source on the way"
       : gs.some((g) => g.kind === "level" && g.level > top(g.lane)) || has("win") ? "a level"
-      : ts.some((t) => t.filler) ? "filler not reached" : "does not fit";
+      : ts.some((t) => t.filler) ? "filler not reached" : fits() ? "in reach" : "does not fit";
     out.push({ achievement: a.code, points: a.points, waits, ...(sale && waits === sale.waits ? { why: sale.why } : {}) });
   }
   return out;

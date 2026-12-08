@@ -115,7 +115,9 @@
 - The runner's `loopkit.ts mayFor(ch)` opens `FREE` plus every transition whose conditions the character meets now:
   an achievement of the account, the key in its bag, the carried item in its bag or worn, the fare in its pocket —
   twice the fare where the way back is paid too, so nobody is stranded (task 017).
-- The planner's `reach.ts mayOf` opens what the plan can meet (`docs/arch/planner/money.md`).
+- The planner's `reach.ts mayOf` opens what the plan can meet (`docs/arch/planner/money.md`); from behind a fare the
+  reset walks back on the pocket's fare whatever its step is, and the planner decides there as at that bank
+  (`reach.ts homed`, `docs/arch/planner/order.md`).
 - `nearest(type, code, character)` considers only tiles with a route, ranked by travel time; live event tiles count,
   on their own layer. `nearestBank` never picks a conditional (achievement-gated) bank.
 - `moveTo(name, place)` walks one leg a call and returns true once there, so a route is interruptible between legs;

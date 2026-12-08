@@ -114,3 +114,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | 092 | The board watch keeps a member's counters, the cards and the raids' ladders (cap 400, 25 min); `board:counters`: totals, days, crafts, rates, intervals | 2026-12-07 | no |
 | 092b | The board watch keeps the server's status, who is online and where, the characters' ladder, the offerings; a member off the ladder by its card; day 1 in `season.mjs` | 2026-12-07 | no |
 | 093 | A monster's stock and one hunter (the hellhound's collars); a kill one gate ahead; a bid at the most with `count`; a stage `buy` bought; a listed piece's wait said | 2026-12-07 | yes |
+| 094 | A worker behind a paid way decides as at its bank; a fared bag's hours; a place behind an achievement waits for it; the needs ask listed pieces; the Diamonds by `short` | 2026-12-08 | yes |

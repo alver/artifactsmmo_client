@@ -6,7 +6,7 @@
 import { atlasMonster } from "../../catalog/atlas";
 import { catalog, item, monster as monsterOf } from "../../catalog";
 import { gatherSec } from "../xp";
-import { CITY, staticTiles, travel } from "./reach";
+import { CITY, accessAsks, staticTiles, travel } from "./reach";
 import { GUESS_KILL } from "./config";
 import { tradeOf } from "./supply";
 import type { AccountAchievement, AchievementObjectiveProgress } from "../../types/api";
@@ -30,7 +30,9 @@ export function placeGates(type: string, code: string): Gate[] | string {
     return free ? [{ kind: "event", code: ev.code }] : [{ kind: "event", code: ev.code }, { kind: "layer", type, code }];
   }
   const free = tiles.filter((t) => travel(CITY, { x: t.x, y: t.y, layer: t.layer }) != null);
-  if (!free.length) return [{ kind: "layer", type, code }];
+  // task 094 (B): the achievement every tile's access asks stands whether or not a free route reaches the tile (Rosenblood's room
+  // behind the lab's door opens on clean_the_lab)
+  if (!free.length) return [{ kind: "layer", type, code }, ...(tiles.every((t) => accessAsks(t).length) ? accessAsks(tiles[0]).map((a): Gate => ({ kind: "achievement", code: a })) : [])];
   const open = free.find((t) => t.access?.type !== "conditional");
   if (open) return [];
   return ((free[0].access.conditions ?? []) as { code: string; operator: string }[])

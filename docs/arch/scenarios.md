@@ -141,13 +141,14 @@
 ## Scenarios: transitions and tolls
 - `transition-gather` — gold rocks behind a free transition: two transitions a round trip, never a 598.
 - `transition-fight` — rats in an interior: fight, rest, the bag full, out to the bank and back in.
-- `transition-key` — lava fish behind a keyed transition: the reset takes the key (the gather item's `take`), it rides
+- `transition-key` — lava fish behind a keyed transition: the reset takes the key, it rides
   `keep`, the transition consumes it, the free way back is walked, the catch banked.
-- `transition-toll` — the isle's fares: the reset withdraws them and keeps them through its gold sweep, the bank-off and
-  the closing deposit-all walk out paying; each fare a `spend` record.
-- `transition-carried` — a `has_item` transition: the cloak rides `keep` through the fights (no swap banks it), lets the
-  fighter in, is kept, and the closing deposit-all banks it.
-- `transition-no-way-back` — a character on the isle with no fare: each item ends with one line, never a pause.
+- `transition-toll` — the isle's fares: the reset withdraws and keeps them, the bank-off and the closing deposit-all
+  walk out paying; each fare a `spend` record.
+- `transition-carried` — a `has_item` transition: the cloak rides `keep` through the fights, lets the fighter in, and
+  the closing deposit-all banks it.
+- `transition-no-way-back` — on the isle with no fare: each item ends with one line, never a pause.
+- `island-piece` — on the isle, a piece's material banked: the next step sails home once and makes it.
 - `transition-refused` — a fare at the gold floor: no step behind the boat, nothing spent, work elsewhere.
 
 ## Scenarios: the bank

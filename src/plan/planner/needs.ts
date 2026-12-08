@@ -12,6 +12,7 @@ import { gearNeeds } from "./gear";
 import { admitted } from "./reach";
 import { crafterOf, roleOf } from "./roles";
 import { eventOf, wouldGo } from "./events";
+import { stageOf } from "./stage";
 import { billOf, buysOf, mayCraft } from "./supply";
 import type { Buy, Leaf } from "./supply";
 import type { Lane, World } from "./types";
@@ -88,11 +89,14 @@ export function needsOf(world: World): NeedRow[] {
       short, out: bill.out, workers,
     });
   };
+  const listed = new Set(stageOf(world)?.pieces ?? []);
   for (const n of gearNeeds(world).needs) {
     if (!n.offered) continue; // the crafter is not on: no parent of supply (gear.ts gearPieces)
     for (const [code, k] of n.pieces) {
       const tool = item(code)?.subtype === "tool", bag = item(code)?.type === "bag"; // task 065 (C): a bag (gear.ts (e)) too
-      if (!tool && !bag && !n.key.startsWith("lvl:combat:")) continue; // a kill objective's piece (work (b)) is not the road's
+      // a kill objective's piece (work (b)) is not the road's — task 094 (A): but one on the stage's list is (the fighters at the
+      // cap have no road of levels: their listed pieces are the road's needs)
+      if (!tool && !bag && !n.key.startsWith("lvl:combat:") && !listed.has(code)) continue;
       row(`gear:${code}`, code, tool ? "tool" : bag ? "bag" : "gear", k, [n.for], n.work, `H0 ${fmt(n.H0)} h, with it ${fmt(n.H1)} h + ${fmt(n.G)} h to make; +${n.points} pts behind it`);
     }
   }

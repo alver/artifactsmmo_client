@@ -55,8 +55,8 @@ import { candidatesOf, gearNeeds, gearPieces, pieceParent, wallText, wallsOf } f
 import type { Need } from "./gear";
 import { atlas } from "../../catalog/atlas";
 import { dropSec, monsterName, noHunt, pickMonster, pickNode, pickRecipe, pickSource } from "./pick";
-import { heldOf, kitWhy, partyChoice, potsWhy } from "./party";
-import { admitted, fightRec, nearestSpot, placeOf, withToll, verdictOf } from "./reach";
+import { heldOf, kitWhy, partyChoice, partyGated, potsWhy } from "./party";
+import { admitted, fightRec, homed, nearestSpot, placeOf, waySec, withToll, verdictOf } from "./reach";
 import { crafterOf, fights, roleOf, rolesFor } from "./roles";
 import { cancelOf, coinsInFlight, monstersTask, startVisit, taskText, visitSec } from "./tasks";
 import { available, poolBank, setPoolOut } from "./stock";
@@ -322,7 +322,8 @@ export interface Candidate { target: Target; step: Step; fit: number; any: numbe
 export interface Ranking { step: Step; objectives: Candidate[]; levels: Candidate[]; supply: Candidate[]; fillers: Candidate[]; lanes: Lane[]; market?: Offer[]; /** Task 089 (A): the lines of the bids (market.ts bidsOf). */ bids?: BidLine[] }
 
 /** Every candidate this character has now, scored, and the step decide() returns. */
-export function rank(name: string, world: World, free = false): Ranking {
+export function rank(name: string, live: World, free = false): Ranking {
+  const world = homed(live); // task 094 (A): a character behind a paid way, the way back paid, decides as at the bank its reset goes to
   const ch = world.characters.find((c) => c.name === name);
   if (!ch) throw new Error(`no character ${name}`);
   const cfg = world.config;
@@ -952,7 +953,10 @@ export function rank(name: string, world: World, free = false): Ranking {
     const turn = shared.map((_, i) => shared[(at + i) % shared.length]).find(has);
     const mine = (c: Candidate): boolean => !turn || !shareOf(c) || shareOf(c) === turn;
     const trainC = trainAll.filter(mine), pool = all.filter(mine);
-    const short = objectives.filter((c) => fresh(c) && achHours(c.target.achievement!, name, world) <= WORKER_SHORT_H);
+    // task 094 (A): or one whose step the bank feeds whole and that ends its achievement now (the two Diamonds of the banked stones:
+    // achHours prices every stone from the field, 522 h for two crafts of a minute)
+    const wholeNow = (c: Candidate): boolean => (c.step.work.kind === "craft" || c.step.work.kind === "buy") && !c.step.sources?.length && c.step.units >= c.target.left - inFlight(c.target.key) && targets.filter((t) => t.achievement === c.target.achievement).length === 1;
+    const short = objectives.filter((c) => fresh(c) && (achHours(c.target.achievement!, name, world) <= WORKER_SHORT_H || wholeNow(c)));
     const buy = buyStep() ?? bidStep(); // task 032: a need bought on the Grand Exchange, before all else; 089 (A): then a bid
     // task 031 (B.3): the stock's cook step first; task 061: no gather or kill for the fighters' food — the cook cooks what the
     // bank and the fishing lane bring; task 090 (B): the cook ahead (a day of the fighters' burn) after the worker's dated work — the
@@ -1098,6 +1102,8 @@ export function rank(name: string, world: World, free = false): Ranking {
       : task ? { ...task, why: `${fw}its task: ${task.as}: ${task.why}` } : { ...x!, why: `fighter: ${x!.why}` };
     rule = party ? "party" : c && c === first ? "first" : buy ? "market" : c ? (c === kitK ? "kit" : c === objK ? "objective" : c === trainK ? "train-kill" : c === aheadK ? "ahead" : c === gateK ? "gate-gather" : c === wallC ? "wall" : c === forge ? "forging" : trainKill ? "train-kill" : "need-kill") : batch ? "train" : task ? "task" : "xp-pick";
     if (pc?.waits) waits = `the ${pc.raid ? "raid" : "party"} (${monsterName(pc.boss)}: ${pc.members.map((m) => m.name).join(", ")}) waits: ${pc.waits}`; // task 070
+    const shut = partyGated(world, name); // task 094 (B): a listed boss behind an achievement not done
+    if (shut.length) waits = [...(waits ? [waits] : []), ...shut].join("; ");
   } else { step = today(); rule = todayRule(); }
   const because: string[] = [], limits: string[] = []; // task 028: the clauses added below, beside the why's
   if (waits) { step = { ...step, why: `${step.why}; ${waits}` }; limits.push(waits); }
@@ -1166,7 +1172,10 @@ export function rank(name: string, world: World, free = false): Ranking {
   const worn = wear && step.work.kind === "kill" ? { ...wear, ...kitOf(ch, world) } : wear;
   // task 065 (B): its reset banks the pieces it hands over and takes none of a fighter's banked copies (one it wears and keeps stays)
   const off = [...new Set((world.hand ?? []).filter((h) => h.from === name || (!h.from && roleOf(name, world) === "worker" && !GEAR_SLOTS.some((g) => slotCode(ch, g) === h.code))).map((h) => h.code))];
-  return { step: { ...step, why, ...(worn ? { wear: worn } : {}), ...(fight ? { fight } : {}), ...(off.length ? { off } : {}), reason }, objectives, levels, supply, fillers, lanes, ...(offers.length ? { market: offers } : {}), ...(bids.length ? { bids } : {}) };
+  // task 094 (A): from behind a paid way the step's reset walks back first — its seconds in the step's hours (a tolled step's round
+  // trip holds them); the fare is its pocket's, paid once whatever step follows: no candidate is priced for it
+  const way = step.toll?.gold ? 0 : waySec(ch) / 3600;
+  return { step: { ...step, ...(way ? { hours: step.hours + way } : {}), why, ...(worn ? { wear: worn } : {}), ...(fight ? { fight } : {}), ...(off.length ? { off } : {}), reason }, objectives, levels, supply, fillers, lanes, ...(offers.length ? { market: offers } : {}), ...(bids.length ? { bids } : {}) };
 }
 
 /** C.4: a gather chunk on the best node of the character's highest gathering skill — always possible. Task 009:

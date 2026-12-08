@@ -48,6 +48,15 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   — no stock, no training's leaf in any stock's asks; gearcrafting 39 (B) — with only gathers open Fifth's kill one gate
   ahead, with the gate's eyes open the eyes first, nothing but kills of the cloak, nothing ahead of weaponcrafting's pieces;
   (D) the cloak's line on the Stage card's row, none with the stock or the collars banked, none for a piece no set takes.
+- `check-island` — a worker behind a paid way, a place behind an achievement, the solve with a piece worn
+  (`world-2026-12-08-0949.json`: Second and Fourth on the island, 1,000 gold in each pocket, the bank full): (A) with a
+  slot free Fourth's rings and Second's crystals as at the bank, the walk back in the hours and no toll; no slot free,
+  the island's bag (2,000 gold, 1.6 h, never 0); no pocket, no craft from there; the road's first steps are the
+  decisions', the Diamonds crafted by rule `short` and counted, a step in flight ended at its estimate; a spawn on free
+  tiles never "no free route"; the waiting list "in reach"; the needs and the Stage card's rows ask the sword and the
+  rings; (B) a cloak banked and `blood_of_the_cursed` listed: no party, rune, stock or place at Rosenblood, "waits for
+  clean_the_lab (0 of 100)" in the why and on the waiting list, the party once it is done; the island's bank no reset's;
+  (C) 093's World, the platelegs banked against worn (`forward.ts wear`): one set, 83%.
 - `check-level-first` — first the level, the stock's size and its spawn, on `check-cap`'s World (stage 5 without
   its_malefic and, task 093, without the Mithril Sword — the orc's stock plan sources it and the emperor's set takes it over
   the Bloodblade; Third's gearcrafting 36, Second's weaponcrafting 32): no leaf of a 50's for a listed piece whose craft

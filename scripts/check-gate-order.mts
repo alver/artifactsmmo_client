@@ -57,7 +57,9 @@ const cases: [string, boolean, string][] = [];
 // d955b87 (086) on worldOf({ order: false }): node --import tsx (086's worktree) D:\Temp\ammo-087\pin086.mts
 // task 089 (B): d955b87's First and Fifth hunted eggs and Third gathered glowstem for "the raid's kit: Enhanced Health Potion ×539" —
 // a potion off the stage's `potions` the kit's asks no longer take (087's decision 4): their next kit work, the coins; Third's fishing
-const PIN: [string, string, string][] = [["First", "src:tasks_coin", "kit"], ["Second", "ach:professional_lumberjack:0", "today"], ["Third", "lvl:fishing:50", "fed"], ["Fourth", "ach:professional_miner:0", "today"], ["Fifth", "src:tasks_coin", "kit"]];
+// task 094 (A): Fourth's is the two Diamonds of the banked stones (rule `short`, the bank feeds them whole), ahead of 086's
+// Professional Miner (`today`)
+const PIN: [string, string, string][] = [["First", "src:tasks_coin", "kit"], ["Second", "ach:professional_lumberjack:0", "today"], ["Third", "lvl:fishing:50", "fed"], ["Fourth", "ach:diamond_in_the_sky:0", "short"], ["Fifth", "src:tasks_coin", "kit"]];
 {
   const w = worldOf({ order: false }), steps = PIN.map(([n]) => rank(n, w).step);
   const same = steps.every((s, i) => s.target === PIN[i][1] && s.reason?.rule === PIN[i][2]);

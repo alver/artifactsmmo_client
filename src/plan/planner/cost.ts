@@ -72,6 +72,12 @@ export function fareShare(ch: Character, w: Work, gold: number, world: World): n
   const drops = w.kind === "kill" ? monsterOf(w.monster)?.drops : w.kind === "gather" ? resourceOf(w.resource)?.drops : undefined;
   return drops ? fareSec(gold, world) / Math.max(1, ch.inventory_max_items / Math.max(0.01, itemsPerAction(drops))) : 0;
 }
+/** Task 094 (A): the fare's share of one action at the spot this character does the work on (0: no fare on its round trip). */
+function tollFare(w: Work, ch: Character, world: World): number {
+  const [type, code] = w.kind === "kill" ? ["monster", w.monster] : w.kind === "gather" ? ["resource", w.resource] : ["", ""];
+  const gold = type ? (nearestSpot(placeOf(ch), type, code, world, ch.name) ?? nearestSpot(CITY, type, code, world))?.toll?.gold : 0;
+  return gold ? fareShare(ch, w, gold, world) : 0;
+}
 /** Task 017, settled point 3: the actions one bag carries of a kill or gather work (its every drop by its odds). */
 export function bagActions(ch: Character, w: Work): number {
   const drops = w.kind === "kill" ? monsterOf(w.monster)?.drops : w.kind === "gather" ? resourceOf(w.resource)?.drops : undefined;
@@ -122,7 +128,9 @@ export const killWalk = (ch: Character, world: World, monster: string): number =
 /** Seconds one kill or one gather takes (measured, else the estimate). Infinity = not a work of actions. */
 export function actionSec(w: Work, ch: Character, world: World): number {
   const m = measuredFor(world, ch, w);
-  if (m != null) return m;
+  // task 094 (A): a measured mean is running seconds — behind a fare its price is added as the estimate's is (walkPerAction), so
+  // every score has it and a step's time (decide.ts chunk takes the fare's share off) is the mean itself, never 0 hours
+  if (m != null) return m + tollFare(w, ch, world);
   if (w.kind === "kill") {
     const mon = monsterOf(w.monster);
     if (!mon) return Infinity;

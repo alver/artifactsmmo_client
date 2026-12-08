@@ -144,17 +144,24 @@ export function nearestSpot(from: Place, type: string, code: string, world: Worl
   const ways = fare || !name ? [] : wayIn(world, name, type);
   // task 020: what it reads — the transitions open (may), where from, the content and its live event tiles — is its key
   const live = eventTiles(type, code, world);
-  const k = `${mayKeys.get(may) ?? "?"}|${pkey(from)}|${type}:${code}|${live.map((e) => `${pkey({ x: e.tile.x, y: e.tile.y, layer: e.tile.layer })}<${e.until}:${e.event}`).join(";")}|${ways.join(",")}`;
+  const shut = shutTiles(type, code, world); // task 094 (B): in the key — the achievements' read opens them
+  const k = `${mayKeys.get(may) ?? "?"}|${pkey(from)}|${type}:${code}|${live.map((e) => `${pkey({ x: e.tile.x, y: e.tile.y, layer: e.tile.layer })}<${e.until}:${e.event}`).join(";")}|${ways.join(",")}|${shut.map((t) => t.map_id).join(",")}`;
   const hit = caching ? spotMemo.get(k) : undefined;
   if (hit !== undefined) return hit ?? undefined;
-  const r = spotOf(from, type, code, live, may, ways);
+  const r = spotOf(from, type, code, live, may, ways, shut);
   if (caching) remember(spotMemo, k, r ?? null);
   return r;
 }
-function spotOf(from: Place, type: string, code: string, live: Live[], may: May, ways: string[] = []): Spot | undefined {
+/** Task 094 (B): the achievements a tile's access asks (`achievement_unlocked`: the Tasks Trader, Rosenblood's room, the island's bank). */
+export const accessAsks = (t: GameMap): string[] =>
+  t.access?.type === "conditional" ? ((t.access.conditions ?? []) as { code: string; operator: string }[]).filter((c) => c.operator === "achievement_unlocked").map((c) => c.code) : [];
+/** Task 094 (B): the static tiles of a content whose access asks an achievement the account has not done — no place: nothing is
+ *  killed, gathered, bought or made there until the achievements' read says it is done. */
+const shutTiles = (type: string, code: string, world: World): GameMap[] => staticTiles(type, code).filter((t) => accessAsks(t).some((a) => !done(world, a)));
+function spotOf(from: Place, type: string, code: string, live: Live[], may: May, ways: string[] = [], shut: GameMap[] = []): Spot | undefined {
   let best: Spot | undefined;
   const consider = (t: GameMap, until?: number, event?: string): void => {
-    if (t.access?.type === "blocked") return;
+    if (t.access?.type === "blocked" || shut.includes(t)) return;
     const place = { x: t.x, y: t.y, layer: t.layer };
     const tp = t.access?.type === "restricted" ? teleportsInto(place).find((x) => ways.includes(x.code)) : undefined;
     if (tp) { // task 072 (C): the item's way — a `use` from anywhere, the walk on the restricted tiles; out by the free transition
@@ -237,6 +244,49 @@ mayKeys.set(ALL_OPEN, "all");
 export const homeBankOf = (p: Place): Place | undefined => nearestBankOf(p, ALL_OPEN).place;
 /** Seconds from a place to the nearest bank it reaches by a free route (or through `may`). */
 export const bankSec = (p: Place, may: May = FREE): number => nearestBankOf(p, may).sec;
+
+// ── task 094 (A): a character behind a paid way decides as at its bank ────────
+/**
+ * The way back of a character that stands where no free route leads to a bank (the island, behind its boat): the bank its reset
+ * goes to (homeBankOf) and the walk's seconds through the fares alone — where its pocket holds them (the runner's `mayFor` opens
+ * the way with them), or the step it runs or just ended reserved the round trip (`Step.toll`). Undefined: it stands on free
+ * tiles, or it cannot pay the way back (a key, an achievement, an empty pocket: as before, no candidate from there).
+ */
+export function backOf(ch: Character, world: World): { bank: Place; sec: number } | undefined {
+  const here = placeOf(ch);
+  if (Number.isFinite(bankSec(here))) return undefined;
+  const bank = homeBankOf(here), legs = bank && route(here, bank, GOLD_OPEN);
+  if (!bank || !legs) return undefined;
+  let fare = 0;
+  for (const l of legs) if (l.kind === "transition") for (const c of l.to.conditions ?? []) if (c.code === "gold") fare += c.value;
+  return fare <= Math.max(ch.gold ?? 0, world.current[ch.name]?.toll?.gold ?? 0) ? { bank, sec: travelSec(legs) } : undefined;
+}
+const homedMemo = new WeakMap<World, World>(), wayMemo = new WeakMap<Character, number>();
+/**
+ * Task 094 (A): the World a decision reads — every character behind a paid way with the way back paid (backOf) stands at the bank
+ * its reset goes to: its reset walks there before anything else, whatever step follows, so no rule's candidate is dropped for
+ * where it stands (a craft's workshop, a purchase, a spawn on free tiles, the others' view of it). The same World when nobody
+ * stands so; one per World. The walk it still owes is `waySec`.
+ */
+export function homed(world: World): World {
+  let w = homedMemo.get(world);
+  if (!w) {
+    let moved = false;
+    const characters = world.characters.map((c) => {
+      const b = backOf(c, world);
+      if (!b) return c;
+      moved = true;
+      const at = { ...c, x: b.bank.x, y: b.bank.y, layer: b.bank.layer } as Character;
+      wayMemo.set(at, b.sec);
+      return at;
+    });
+    homedMemo.set(world, (w = moved ? { ...world, characters } : world));
+    homedMemo.set(w, w);
+  }
+  return w;
+}
+/** Task 094 (A): the seconds of the way back a character of a `homed` World still walks (0: it stands where the World has it). */
+export const waySec = (ch: Character): number => wayMemo.get(ch) ?? 0;
 
 const tollMemo = new Map<string, Toll | null>();
 /**

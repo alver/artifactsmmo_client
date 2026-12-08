@@ -122,7 +122,7 @@
   outlook's newest needs (`setStageNeeds`): the craft level it waits on, each short material with its source (an event's
   drop names its event and who would go; a merchant's purchase names the seller, when it last came, its mean gap and the
   hours to buy against the hours to hunt), else "nothing: it can be made now"; a piece the needs do not hold, "not asked
-  by the road". A piece asked by a wearer (or asked once a material no source of ours gives is banked) that waits on a kill
+  by the road". The needs hold every listed piece a work asks for a wearer (`docs/arch/planner/needs.md`). A piece asked by a wearer (or asked once a material no source of ours gives is banked) that waits on a kill
   nobody that is on is admitted to says so in their place, from the last decision (`consumables.ts pieceWaits`): "waits
   for: Hellhound Collar 0 of 4 — the Hellhound: First 0%, Fifth 0% on the gear held; admits: Mithril Sword (Fifth),
   Mithril Platelegs (Fifth), Small Health Potion (Fifth: 0 of 100, brewed by Third); none on sale; our bid ×4 at 1,500";

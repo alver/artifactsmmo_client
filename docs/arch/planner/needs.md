@@ -123,6 +123,9 @@
 - (g) The walls ahead of a fighter (The walls ahead, below).
 - (a), (b), (d) and (g) are the fighters' only (`roles.ts fights`: a fighter, or a character with no role) — a worker
   has no combat road; so are the consumable needs' (a) and (b) (`docs/arch/planner/food.md`).
+- No work asks a piece, a potion or a stock for a place behind an achievement the account has not done
+  (`docs/arch/planner/order.md`: Rosenblood's room until `clean_the_lab`). The page's needs (`needs.ts needsOf`) hold the
+  road's gear (a), every listed piece a work asks for a wearer, the tools and the bags.
 
 ## Candidates (`gear.ts candidatesOf`)
 - A wearable with a recipe the character can equip now (`bis.ts canEquip`) — no rune, artifact, utility or bag — whose

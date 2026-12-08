@@ -129,7 +129,9 @@
 - The memos that outlive a World are keyed on what they read: the gathering cut, `reach.ts nearestSpot` and the toll
   (`reach.ts tollOf`); `supply.ts gateRoad` keeps a crafting lane's road for good and a gathering lane's per World.
 - The planner's solves do not read what is worn (`worn: false` in `reach.ts fightOptions`, `reach.ts planRec`,
-  `reach.ts potionRec`), so one pool gives one answer whatever is worn (task 021).
+  `reach.ts potionRec`), so one pool gives one answer whatever is worn (task 021): a piece worn and the same piece
+  banked give one set and one p (`check-island` 13). The base stats are the character's totals less its worn gear
+  (`stats.ts baseStats`): a World made by hand moves a piece as `forward.ts wear` does, never by its slot alone.
 - The worn pinned artifacts are the exception: `fightOptions` passes them as `BisOptions.fixed`, the first artifact
   slots of every set and part of the key, so the step's verdict is the solve's (task 027g).
 - The executor's solves (`jobgear.ts`) read what is worn: of two equal sets they keep the worn pieces, so an equal piece
