@@ -116,7 +116,18 @@ export function parseStages(text: string): { stages: Stage[]; unknown: string[];
       if (why) unknown.push(`${s.name}: bids${c ? `.${c}` : ""} (${why})`);
       else bids = { ...bids, [c]: { max: max as number, ...(n ? { count: n } : {}) } };
     }
-    return { name: s.name, fighters: s.fighters, ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(party ? { party } : {}), ...(buy ? { buy } : {}), ...(worthFloor != null ? { worthFloor } : {}), ...(gateOrder?.length ? { gateOrder } : {}), ...(bids ? { bids } : {}) };
+    // task 095 (D): `train` — a gear craft → the recipes it trains on (a key that is no gear craft, a code that is no recipe of it named)
+    let train: Stage["train"];
+    if (s.train != null) for (const [k, v] of Object.entries(typeof s.train === "object" && !Array.isArray(s.train) ? (s.train as Record<string, unknown>) : { "": s.train })) {
+      if (!GEAR_CRAFT.includes(k as Lane) || !Array.isArray(v)) { unknown.push(`${s.name}: train${k ? `.${k}` : ""} (${GEAR_CRAFT.includes(k as Lane) ? "not a list" : "not a gear craft"})`); continue; }
+      const list = v.filter((c): c is string => {
+        const why = typeof c !== "string" || !item(c) ? "not a code" : item(c)!.craft?.skill !== k ? `no ${k} recipe` : undefined;
+        if (why) unknown.push(`${s.name}: train.${k} ${String(c)} (${why})`);
+        return !why;
+      });
+      if (list.length) train = { ...train, [k]: list };
+    }
+    return { name: s.name, fighters: s.fighters, ...(train ? { train } : {}), ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(party ? { party } : {}), ...(buy ? { buy } : {}), ...(worthFloor != null ? { worthFloor } : {}), ...(gateOrder?.length ? { gateOrder } : {}), ...(bids ? { bids } : {}) };
   });
   let sell: Record<string, number> | undefined;
   if (raw.sell != null) {
@@ -192,6 +203,12 @@ export function stageCraft(world: World, lane: Lane): number | undefined {
   if (lane === "alchemy") return stageOf(world)?.gathering?.alchemy;
   const c = stageOf(world)?.crafts;
   return c && GEAR_CRAFT.includes(lane) ? (c[lane] ?? 0) : undefined;
+}
+/** Task 095 (D): the recipes the current stage's `train` names for a craft, in force from the level the first of them is craftable
+ *  at (`L`: the holder's) — the picker's only candidates (train.ts trainPick); undefined: today's picker. */
+export function stageTrain(world: World, lane: Lane, L: number): string[] | undefined {
+  const list = stageOf(world)?.train?.[lane];
+  return list && L >= Math.min(...list.map((c) => item(c)?.craft?.level ?? Infinity)) ? list : undefined;
 }
 /** Task 087 (C): a gating craft's rank among the gates (decide.ts `Candidate.gate`: the higher goes first) — with the current
  *  stage's `gateOrder`, its place on the list (the first highest; a craft off the list after them all); without it, `count`

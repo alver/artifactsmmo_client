@@ -41,7 +41,8 @@
   nothing writes it now.
 - `withdraw`: done when the bag holds the quantity, or when a full bag holds nothing else; no stock left in the bank
   pauses it.
-- `deposit-all`: done when nothing the bank has a slot for is left in the bag and the pocket is empty.
+- `deposit-all`: done when nothing the bank has a slot for is left in the bag and the pocket is empty (but the way back's
+  fare behind a fare, below).
 - `buy` (an NPC): self-funds from the bank's gold; done only once `bought` is on the item — set the moment `npc/buy`
   succeeds and checked first on every tick, so the tick that withdraws the gold is not the purchase, and a discarded
   tick or a restart never buys twice. One call buys the whole quantity.
@@ -119,7 +120,11 @@
   reset walks back on the pocket's fare whatever its step is, and the planner decides there as at that bank
   (`reach.ts homed`, `docs/arch/planner/order.md`).
 - `nearest(type, code, character)` considers only tiles with a route, ranked by travel time; live event tiles count,
-  on their own layer. `nearestBank` never picks a conditional (achievement-gated) bank.
+  on their own layer. `nearestBank` picks a conditional (achievement-gated) bank only once the account's achievement is
+  done (`access.ts tileGate`: the island's, `secure_the_island`) — then whoever stands on its side banks there.
+- Behind a fare no deposit sweeps the way back's fare from the pocket (`loopkit.ts wayBackFare`: the gold fares to the
+  nearest bank no achievement gates, 0 on free tiles — `depositAll`, the reset's gold, the `deposit-all` and `claim` items):
+  at the island's bank nobody is stranded.
 - `moveTo(name, place)` walks one leg a call and returns true once there, so a route is interruptible between legs;
   callers re-derive the target every tick and check a full bag before walking toward work, so a bank trip of several
   legs never turns back.
@@ -198,7 +203,9 @@
   XP an hour (the item's `xph`, the planner's); else, and without `xph`, the weapon slot alone takes the best
   `<skill>_crafting` tool (`craftGear`; it alternates with the gathering tool in the bag, since `trainKeep` holds spare
   tools). The differ equips last, so a swap begun is worn whole: no bounce. The recycle wears whatever is on.
-- After a craft the product is recycled, or banked when it is not to be recycled; then the loop repeats.
+- After a craft the product is recycled, or banked when it is not to be recycled; then the loop repeats. A recipe the
+  stage's `train` names (the item's `listed`) is recycled wherever the game recycles it, less a tool's copy kept for its
+  lane's holder (`keep`, `trainSpare`: `docs/arch/planner/training.md`).
 - An item without `code` (the harness's) picks with `trainRecipe`: the best XP per fleet-second among the recipes the
   crafter can feed — `xp.ts craftXp` (tier base by item level, a √ingredients multiplier, zero more than 10 levels
   above the item) over `CRAFT_SEC` plus the materials' field seconds (a gather, a one-deep smelt of gathers, or a drop

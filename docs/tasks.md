@@ -115,4 +115,5 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | 092b | The board watch keeps the server's status, who is online and where, the characters' ladder, the offerings; a member off the ladder by its card; day 1 in `season.mjs` | 2026-12-07 | no |
 | 093 | A monster's stock and one hunter (the hellhound's collars); a kill one gate ahead; a bid at the most with `count`; a stage `buy` bought; a listed piece's wait said | 2026-12-07 | yes |
 | 094 | A worker behind a paid way decides as at its bank; a fared bag's hours; a place behind an achievement waits for it; the needs ask listed pieces; the Diamonds by `short` | 2026-12-08 | yes |
+| 095 | A stage's `train` recipes and their parent; an event behind a fare has members; the island's bank once secured; a bank expansion outside the day's gold | 2026-12-08 | yes |
 | 096 | A day's gold: `config.goldDay`, one ceiling on every channel's gold in a UTC day, the raid outside it; the fallback, a filler and the standing task pay no fare | 2026-12-08 | yes |

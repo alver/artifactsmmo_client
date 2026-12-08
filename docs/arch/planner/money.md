@@ -240,7 +240,8 @@
 - It withdraws and so reserves the toll (`reach.ts withToll`) and carries it in `Step.toll`.
 - A fare's gold is hours at `config.goldPerHour` (`cost.ts fareSec`) in every score and chain — the estimate's
   `walkPerAction`, a measured mean's `tollFare`; the step's own hours leave it out (`fareShare`).
-- The reset is never skipped: the walk out carries the bag; the island's conditional bank is never a reset's.
+- The reset is never skipped: the walk out carries the bag; the island's bank is a reset's only for who stands there, once
+  open (`docs/arch/planner/order.md`).
 - `itemsOf`: a fight item's `take` holds the toll too (`gold`, the keys, the carried item); a gather item's `take` is
   the toll.
 - The reset withdraws the fares (`queue.ts` gear case; `jobgear.ts` leaves `opts.gold` in the pocket); keys and
@@ -282,7 +283,7 @@
   (`consumables.ts bossWorld`, in `supply.ts fleetSec` and `pick.ts pickSource`).
 - Nobody admitted: no source of ours — the market's (above).
 - A drop's source is fought alone; a raid boss stays out (`killGates`).
-- Events keep `eventMembers`' free routes.
+- An event's trip takes a fare only for a listed objective's item (`docs/arch/planner/events.md`).
 
 ## Tasks coins as a trade
 - A material the Tasks Trader sells is a `mat:` buy step (`supply.ts tradeOf` with coins, `coinsOn`): an objective's

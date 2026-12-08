@@ -12,7 +12,8 @@
 - The steps in flight are part of the start (`road.ts leftOf`: the units less the units done, the hours pro rata), given
   to `forward.ts forward` as its `seed`, so such a character's step ends first, at its estimate.
 - A character starts where it stands; behind a paid way it decides as at its bank, as in play (`reach.ts homed`), and a
-  tolled step's character is put at the bank its round trip starts from — where play's next reset takes it.
+  tolled step's character is put at the bank its round trip starts from — where play's next reset takes it; with a bank
+  behind an achievement open on the step's side (the island's) it stays there, the way back's fare in its pocket.
 - It spends by `config.goldDay`, a UTC day at a time: the day's sum starts from the World's (`spentDay`) and takes each
   step's fares at its end and a rune's price (`docs/arch/planner/gold.md`).
 - The World is made the forward model's (below); a character that is off is not played: no decision, no step, its gear

@@ -4,7 +4,7 @@
 - A runner scenario (`scripts/scenarios/<name>.mts`) boots the real engine through `boot()` against a fake game behind
   `fetch` on a virtual clock, runs queues to the end and asserts on the world, the action trace and the queue.
 - It calls `index.mts scenario` with a `ScenarioDef` and a body; `scripts/check.mts` runs it as any check
-  (`docs/arch/checks.md`): `npm run check -- <name>` prints its whole trace, queues, dev log and journal.
+  (`docs/arch/checks.md`): by name it prints its trace, queues, dev log and journal.
 - `guard.mts`, imported first, refuses to run (exit 2) on any storage but the runner's scratch file (`AMMO_CHECK_DB`, in
   an `ammo-check-*` directory of the OS temp dir) and on one that is not empty unless a restart's: importing the engine
   writes to whatever storage the process was given.
@@ -13,7 +13,7 @@
   missing file is a harness error, never the live API; only the atlas may be absent); the token `harness`; the world
   seeded, `setup()`, the planner's patch; then `boot()` — a failed boot sync is a harness error.
 - `ScenarioDef` (it extends `fake.mts WorldInit`): `known` (an audit reference: the scenario reproduces a recorded
-  defect and must fail; no scenario carries one now), `bounces`, `expect598`, `limits` (default 500 actions and 180
+  defect and must fail; none carries one now), `bounces`, `expect598`, `limits` (default 500 actions and 180
   virtual minutes; passing either fails), `planner` (the planner's config patch, `setPlannerConfig` before boot),
   `setup`.
 - The handle `t`: `world` (the fake's truth and its fault injection), `boot` (1, or 2 after a restart), `carried`,
@@ -149,8 +149,8 @@
   the closing deposit-all banks it.
 - `transition-no-way-back` — on the isle with no fare: each item ends with a line, no pause.
 - `island-piece` — on the isle, a piece's material banked: the next step sails home once and makes it.
-- `transition-refused` — a fare at the gold floor: no step behind the boat, nothing spent, work elsewhere.
-- `gold-day`, `gold-day-rune`: `docs/arch/planner/gold.md`.
+- `transition-refused` — a fare at the gold floor: no step behind the boat, nothing spent.
+- `gold-day`, `gold-day-rune`: `docs/arch/planner/gold.md`; `island-secured`: `docs/arch/checks-cap.md`.
 
 ## Scenarios: the bank
 - `bank-full-deposit` — a 462: the held code goes in a second deposit, the new one stays in the bag, the next resets do

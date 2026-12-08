@@ -41,7 +41,7 @@ import { CRAFT_SEC, fightXp, potionSec } from "../xp";
 import { CHUNK_SEC, COOK_AHEAD_SEC, HORIZON, KITCHEN, MARGIN, NEED_RATIO, POTIONS, SALMON_STOCK } from "./config";
 import { actionSec, killWalk, levelHoursEstimate, levelOf, perOf } from "./cost";
 import { achHours, bundleOf, bundleScore } from "./bundle";
-import { eventDemand, openLeaves, spawnOf, usableSec } from "./events";
+import { eventDemand, fareTiles, openLeaves, spawnOf, tripWin, usableSec } from "./events";
 import type { DemandItem } from "./events";
 import { isOn, met } from "./gates";
 import { gearPieces, pieceParent } from "./gear";
@@ -467,7 +467,8 @@ export function eventWaits(world: World): { event: string; monster: string; line
     if (!m || m.type === "boss" || m.type === "raid_boss") continue;
     if (!eventDemand(ev, world).items.some((i) => (i.key.startsWith("ach:") || (i.key.startsWith("gear:") && listed.has(i.key.slice(5)))) && i.actions > 0)) continue;
     const sp = world.events.some((e) => e.code === ev.code && Date.parse(e.expiration) > world.now) ? undefined : spawnOf(ev, world.now), up = sp ? { ...world, events: [...world.events, sp] } : world;
-    if (capped.some((ch) => admitted(ch, up, m.code))) continue;
+    // task 095 (E2): behind a fare the trip's verdict (events.ts tripWin: no fare kept for a bag of losses)
+    if (capped.some((ch) => (fareTiles(ev).length ? tripWin(ch, up, m.code) : admitted(ch, up, m.code)))) continue;
     const mine = stocks.filter((s) => s.event === ev.code);
     if (mine.some((s) => open.has(`stock:${s.code}`))) continue;
     const who = capped.map((c) => c.name).join(" and ");

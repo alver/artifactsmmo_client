@@ -99,8 +99,8 @@
 ## The expansion
 - `expansionOk`: the next expansion may be bought when its price is at most `config.expansionCap` (Priorities' "a bank
   expansion may cost at most", one `setPlannerConfig`) and the bank keeps `GOLD_FLOOR` 5,000 gold after it
-  (`src/plan/events.ts`), and the day's gold holds its price (`docs/arch/planner/gold.md`: "the day's gold: … spent";
-  one priced above the whole ceiling is not due and reserves nothing).
+  (`src/plan/events.ts`). It stands outside the day's gold (`docs/arch/planner/gold.md`): bound by its cap and the floor
+  alone, due and reserving by name whatever the ceiling.
 - `expansionLine`: the Season card's word on it (`state/planner.ts bankBuy`, in `SYNCED`, rebuilt with `bankView` and at
   once when the cap changes): "the next is not bought: <above the cap of …, the bank would keep … under the floor, or
   something is left to tidy>", else when it is bought.

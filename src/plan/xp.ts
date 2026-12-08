@@ -62,16 +62,17 @@ const coinMade = (code: string, depth = 0): boolean =>
   [...catalog().npcs.values()].some((n) => (n.items ?? []).some((o) => o.code === code && o.currency === "tasks_coin" && o.buy_price != null))
   || (depth < 3 && !!item(code)?.craft?.items.some((g) => coinMade(g.code, depth + 1)));
 /** Task 078 (A): a training's product is recycled where the game recycles it — of common stuff (autoRecyclable), or holding a
- *  coin's material: autoRecyclable's guard is for gear the fleet keeps, not for a run's product. */
-export const trainRecycles = (code: string): boolean => {
+ *  coin's material: autoRecyclable's guard is for gear the fleet keeps, not for a run's product. Task 095 (D): `listed` — a
+ *  recipe the stage's `train` names is recycled wherever the game recycles it. */
+export const trainRecycles = (code: string, listed = false): boolean => {
   const it = item(code);
-  return autoRecyclable(code) || (!!it?.recyclable && !!it.craft && it.craft.items.some((g) => coinMade(g.code)));
+  return autoRecyclable(code) || (!!it?.recyclable && !!it.craft && (listed || it.craft.items.some((g) => coinMade(g.code))));
 };
 /** Task 078 (A): the share of a material a training run spends — recycling's expected return off a common one; a rare one (a
  *  coin's cure or crystal, a gem) counted as spent, as is everything of a product the training banks. */
-export const spentShare = (product: string, material: string): number => {
+export const spentShare = (product: string, material: string, listed = false): number => {
   const r = item(product)?.craft;
-  if (!r || !trainRecycles(product) || rare(material)) return 1;
+  if (!r || !trainRecycles(product, listed) || rare(material)) return 1;
   const n = r.items.reduce((s, g) => s + g.quantity, 0);
   return 1 - recycleReturn(n) / n;
 };

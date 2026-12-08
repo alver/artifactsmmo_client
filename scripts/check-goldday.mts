@@ -8,10 +8,11 @@
 //   3. the sum 20,000: no gold step at all — nothing bought, no fare — and the free work is the step a bank at its floor gives;
 //   4. goldDay 0, the day's sum whatever it is: every character's step and line as with no sum at all;
 //   5. the count (lib/goldday.ts): a bid's lock the day it is locked, a same-day cancel gives it back, its fill is not counted
-//      again; a fare, a purchase, a merchant's (a rune), an expansion count; the raid's entries and kit are apart;
+//      again; a fare, a purchase, a merchant's (a rune) count; the raid's entries and kit and an expansion (095 F) are apart;
 //   6. a bid: 100 skins at 158 with 10,000 left are 63; with nothing left the line names the day;
-//   7. an expansion under its cap: refused by the day's gold, saying so, bought with room in the day; one the ceiling never pays
-//      reserves nothing; a healing rune that does not pay names no day (one that pays: scenario gold-day-rune);
+//   7. task 095 (F): an expansion stands outside the day's gold — the ceiling reached and the cap 224,000: bought with 229,000
+//      banked, the day's own sum unmoved; with 100,000 it is due and reserves by name; the cap 120,000: "not due — above its cap";
+//      a healing rune that does not pay names no day (one that pays: scenario gold-day-rune);
 //   8. the raid at its pull with the ceiling reached — its party, sets, take, way in and kit's purchases read as with goldDay 0,
 //      by the potion and (the potions gone, raidGold 60,000) by the fare; a kit's purchase is bought where a plain one waits;
 //   9. what the ceiling leaves: the others' gold in flight counted, a raid's step and purchase not; a way back held on the island
@@ -61,7 +62,7 @@ const GPH = 1_000_000;
 const HOME = { x: 4, y: 1, layer: "overworld" }, ROCKS = { x: -5, y: 18, layer: "underground" }, CAP = 20_000;
 const DAY = new Date(fx.now).toISOString().slice(0, 10);
 type At = { x: number; y: number; layer: string; empty?: boolean; gold?: number };
-type O = { cap?: number; spent?: number; gold?: number; at?: Record<string, At>; masters?: boolean; bank?: Record<string, number>; now?: number; raidGold?: number; current?: World["current"]; slots?: number; next?: number; norune?: boolean; market?: World["market"]; gph?: number };
+type O = { cap?: number; spent?: number; gold?: number; at?: Record<string, At>; masters?: boolean; bank?: Record<string, number>; now?: number; raidGold?: number; current?: World["current"]; slots?: number; next?: number; xcap?: number; norune?: boolean; market?: World["market"]; gph?: number };
 /** The fixture, nothing running, the workers at the city's bank with empty bags (unless `at`): `cap` config.goldDay and `spent` the
  *  day's sum; `masters` false: the four master_ off stage 5's list; the stocks of two passes. */
 const worldOf = (o: O = {}): World => {
@@ -72,7 +73,7 @@ const worldOf = (o: O = {}): World => {
   const now = o.now ?? fx.now;
   let w: World = { ...fx, now, characters, bank, bankGold: o.gold ?? fx.bankGold, current: o.current ?? {}, blocked: {}, events: [], stocks: undefined, ...(o.slots ? { bankSlots: o.slots } : {}), ...(o.next ? { nextExpansion: o.next } : {}), ...(o.market ? { market: o.market } : {}),
     stages: fx.stages!.map((s) => (s.name.startsWith("5") && o.masters === false ? { ...s, achievements: s.achievements!.filter((a) => !a.startsWith("master_")) } : s)),
-    config: { ...DEFAULTS, ...fx.config, on: { ...DEFAULTS.on, ...fx.config.on }, ...(o.cap != null ? { goldDay: o.cap } : {}), ...(o.raidGold != null ? { raidGold: o.raidGold } : {}), ...(o.gph ? { goldPerHour: o.gph } : {}) } as World["config"],
+    config: { ...DEFAULTS, ...fx.config, on: { ...DEFAULTS.on, ...fx.config.on }, ...(o.cap != null ? { goldDay: o.cap } : {}), ...(o.raidGold != null ? { raidGold: o.raidGold } : {}), ...(o.gph ? { goldPerHour: o.gph } : {}), ...(o.xcap ? { expansionCap: o.xcap } : {}) } as World["config"],
     ...(o.spent != null ? { spentDay: { day: new Date(now).toISOString().slice(0, 10), gold: o.spent } } : {}) } as World;
   for (let i = 0; i < 2; i++) w = { ...w, stocks: C.stocksOf(w) };
   return w;
@@ -108,7 +109,7 @@ built("4. A: goldDay 0 — every step and line as with no sum at all", () => {
   const sa = names.map((n) => rank(n, a).step), sb = names.map((n) => rank(n, b).step);
   return [sa.every((s, i) => s.key === sb[i].key && s.why === sb[i].why && s.hours === sb[i].hours && JSON.stringify(s.withdraw) === JSON.stringify(sb[i].withdraw)) && (!refused || refused(sb[3], b) === undefined), sa.map(said).join(" · ")];
 });
-built("5. A: the count — a bid's lock its day, a same-day cancel back, a fill not again; a fare, a purchase, a rune, an expansion; the raid's apart", () => {
+built("5. A: the count — a bid's lock its day, a same-day cancel back, a fill not again; a fare, a purchase, a rune; the raid's and an expansion's apart", () => {
   const sp = (what: string, q: number, x: Record<string, unknown> = {}) => ({ k: "spend", what, code: "gold", q, ...x });
   const recs = [
     sp("fare", 1000, { for: "pl:ach:master_miner:0@Fourth#1" }), sp("fare", 1000, { for: "pl:fallback:mining@Fourth#1" }),
@@ -118,8 +119,8 @@ built("5. A: the count — a bid's lock its day, a same-day cancel back, a fill 
     sp("fare", 5000, { for: "pl:raid:enchanted_fairy@First#1" }), sp("market", 300, { for: "pl:int:merchant:kit-egg12" }), sp("market", 100, { for: "pl:int:merchant:salmon0" }), sp("market", 900, { for: "pl:buy:jasper_crystal@Fourth#1", raid: true }),
   ];
   const d = G!.goldOfDay(recs), text = G!.goldLine(CAP, d);
-  return [d.own === 2000 + 4375 + 25_000 + 7000 + 6000 && d.raid === 6300 && d.by.fare === 2000 && d.by.market === 10_375 && d.by.gold === 25_000 && d.by.expansion === 7000
-    && text === "the day's gold: 44,375 of 20,000 — fares 2,000, the exchange 10,375, merchants 25,000, bank expansions 7,000; the raid 6,300", `${JSON.stringify(d)}\n     ${text}`];
+  return [d.own === 2000 + 4375 + 25_000 + 6000 && d.raid === 6300 && d.by.fare === 2000 && d.by.market === 10_375 && d.by.gold === 25_000 && d.expansion === 7000 && d.by.expansion == null
+    && text === "the day's gold: 37,375 of 20,000 — fares 2,000, the exchange 10,375, merchants 25,000; the raid 6,300; an expansion 7,000", `${JSON.stringify(d)}\n     ${text}`];
 });
 built("6. A: a bid — 100 skins at 158 are 63 with 10,000 left; nothing left, the line names the day", () => {
   const b6 = JSON.parse(readBids) as { world: World }, f = b6.world, ME = f.characters[0].account ?? "me";
@@ -131,14 +132,17 @@ built("6. A: a bid — 100 skins at 158 are 63 with 10,000 left; nothing left, t
   const a = of(w()), b = of(w(10_000)), c = of(w(20_000)), t = (l?: M.BidLine): string => (l ? `${l.act ?? "-"} ×${l.units} at ${l.price}: ${l.why.slice(0, 110)}` : "no line");
   return [a?.act === "place" && a.units === 100 && b?.act === "place" && b.units === 63 && b.price === 158 && !c?.act && /the day's gold: 20,000 of 20,000 spent/.test(c?.why ?? ""), `no ceiling: ${t(a)}\n     10,000 left: ${t(b)}\n     none left: ${t(c)}`];
 });
-built("7. A: an expansion under its cap — refused by the day's gold, saying so, bought with room in the day; a rune that does not pay names no day", () => {
-  const e = (spent: number) => B.expansionOk(worldOf({ cap: CAP, spent, gold: 200_000, slots: 200, next: 14_000 }));
-  const big = B.expansionDue(worldOf({ cap: CAP, spent: 0, gold: 200_000, next: 60_000 }));
+built("7. A, 095 F: an expansion stands outside the day's gold — bought with the ceiling reached, due and reserving by name short of gold, not due above its cap; a rune that does not pay names no day", () => {
+  // the fixture's bank: 170 of 170 slots, nothing left to tidy, the next expansion 224,000
+  const x = (gold: number, xcap: number): World => worldOf({ cap: CAP, spent: CAP, gold, xcap });
+  const rich = x(229_000, 224_000), poor = x(100_000, 224_000), low = x(229_000, 120_000);
+  const e0 = B.expansionOk(rich), e1 = B.expansionOk(poor), d1 = B.expansionDue(poor), res = P.reservesOf(poor).find((r) => r.gold === 224_000), e2 = B.expansionOk(low), d2 = B.expansionDue(low);
+  const sp = (what: string, q: number) => ({ k: "spend", what, code: "gold", q }), before = G!.goldOfDay([sp("fare", 2000)]), after = G!.goldOfDay([sp("fare", 2000), sp("expansion", 224_000)]);
   const price = C.runeOffer()!.price, r = (cap: number, spent: number) => C.runePays(worldOf({ cap, spent, gold: 200_000, norune: true }), "Third");
-  const e0 = e(0), e1 = e(10_000), r0 = r(0, 0), r1 = r(price + 5000, 0), r2 = r(price + 5000, 6000);
-  return [e0.ok && !e1.ok && /^the day's gold: 10,000 of 20,000 spent$/.test(e1.why ?? "") && big.gold === 0 && /above a day's gold of 20,000/.test(big.why)
-    && [r0, r1, r2].every((r) => !r.pays && !/day's gold/.test(r.why)) && r0.why === r2.why,
-    `expansion 14,000: nothing spent ${e0.ok ? "bought" : e0.why} · 10,000 spent: ${e1.why} · one of 60,000: ${big.why}\n     rune ${price}: no ceiling ${r0.pays ? "pays" : r0.why.slice(0, 60)} · room ${r1.pays ? "pays" : r1.why.slice(0, 60)} · 6,000 spent: ${r2.why}`];
+  const eok = e0.ok && !e1.ok && /under the floor/.test(e1.why ?? "") && d1.gold === 224_000 && /^due: /.test(d1.why) && !!res && !e2.ok && /above the cap of 120,000/.test(e2.why ?? "") && d2.gold === 0 && /^not due — above its cap of 120,000$/.test(d2.why) && after.own === before.own && after.expansion === 224_000;
+  const r0 = r(0, 0), r1 = r(price + 5000, 0), r2 = r(price + 5000, 6000);
+  return [eok && [r0, r1, r2].every((r) => !r.pays && !/day's gold/.test(r.why)) && r0.why === r2.why,
+    `the day's 20,000 spent, the cap 224,000: 229,000 banked — ${e0.ok ? "bought" : e0.why}; 100,000 — ${e1.why}; ${d1.why}; reserved: ${res?.name ?? "nothing"} · the cap 120,000: ${d2.why}\n     the day's own sum with it bought: ${before.own} → ${after.own}, an expansion ${after.expansion}\n     rune ${price}: no ceiling ${r0.pays ? "pays" : r0.why.slice(0, 60)} · room ${r1.pays ? "pays" : r1.why.slice(0, 60)} · 6,000 spent: ${r2.why}`];
 });
 built("8. A: the raid at its pull, the ceiling reached — party, sets, take, way in and the kit's purchases as with goldDay 0", () => {
   const pull = fx.raids!.enchanted_fairy.next - 5 * 60_000, names = fx.characters.map((c) => c.name);

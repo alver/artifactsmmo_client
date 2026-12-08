@@ -15,7 +15,8 @@ import { cooldownLeft } from "../lib/util";
 import { devlog } from "../lib/devlog";
 import { journal } from "../lib/journal";
 import { FREE, route, travelSec } from "../plan/route";
-import { teleportsInto } from "../plan/planner/reach";
+import { bankSec, fareWay, homeBankOf, teleportsInto } from "../plan/planner/reach";
+import { tileGate } from "./access";
 import type { May, Place } from "../plan/route";
 import { GEAR_SLOTS, slotCode } from "../types/api";
 import type { BankDetails, BankItem, Character } from "../types/api";
@@ -195,8 +196,19 @@ export function missingText(type: string, code: string, who: Character): string 
 
 /** Nearest bank, never an achievement-gated one (season 9: the Sandwhisper Isle bank — also only
  *  reachable by boat). */
+/** Task 095 (E3): but one whose achievement the account has done is a bank (the island's, once secure_the_island is) for whoever
+ *  stands on its side: a free route leads there — never a fare paid to bank. */
 export const nearestBank = (who: Character): GameMap | undefined =>
-  nearest("bank", null, who, (m) => m.access?.type !== "conditional");
+  nearest("bank", null, who, (m) => m.access?.type !== "conditional" || (tileGate(m)?.met === true && !!route(placeOf(who), { x: m.x, y: m.y, layer: m.layer }, FREE)));
+/** Task 095 (E3): the fare of the way back from where the character stands — the gold fares to the nearest bank no achievement
+ *  gates, 0 where a free route leads to one. No deposit sweeps it from the pocket (depositAll, the reset): nobody is stranded
+ *  at the island's bank. */
+export function wayBackFare(who: Character): number {
+  const here = placeOf(who);
+  if (Number.isFinite(bankSec(here))) return 0;
+  const home = homeBankOf(here);
+  return (home && fareWay(here, home)?.gold) ?? 0;
+}
 
 export const isInventoryFull = (e: unknown): boolean =>
   e instanceof ApiError && (e.code === 497 || /inventor/i.test(e.message));
@@ -336,7 +348,8 @@ export async function depositAll(name: string, except?: Set<string>, keepGold = 
     .filter((s) => s.code && s.quantity > 0 && !except?.has(s.code))
     .map((s) => ({ code: s.code, quantity: s.quantity }));
   await deposit(name, items); // with nothing to bank still: the bank's bags (task 052)
-  // task 017, settled point 6: the sweep leaves a trip's fares in the pocket
-  const gold = (characters.value[name]?.gold ?? 0) - keepGold;
+  // task 017, settled point 6: the sweep leaves a trip's fares in the pocket; task 095 (E3): and the way back's from behind a fare
+  const cur = characters.value[name];
+  const gold = (cur?.gold ?? 0) - Math.max(keepGold, cur ? wayBackFare(cur) : 0);
   if (gold > 0) await step(name, () => actions.depositGold(name, gold));
 }

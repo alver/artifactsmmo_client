@@ -30,7 +30,7 @@ import { achHours } from "./bundle";
 import { calendar, eventStep, eventWork, materialCal, possibleMembers, sharesOf, stretch } from "./events";
 import { consFree, consumed, potionSet, runeBought, runePays, stocksOf } from "./consumables";
 import { partyRune } from "./party";
-import { craftWisdom, fareShort, fightRec, homeBankOf, winLevel } from "./reach";
+import { bankSec, bankSecOf, craftWisdom, fareShort, fareWay, fightRec, homeBankOf, placeOf, winLevel } from "./reach";
 import { available, dayLine, unbound, withSpent } from "./stock";
 import { billOf, huntStop, saleWait } from "./supply";
 import { isDone, targetsOf, unhandledOf } from "./targets";
@@ -212,10 +212,11 @@ export function advance(world: World, step: Step): World {
     const r = item(w.code)?.craft;
     if (r) {
       // task 078 (A): a rare material of a recycled product (a coin's cure or crystal) counted as spent (xp.ts spentShare)
-      const back = trainRecycles(w.code);
-      for (const g of r.items) put(g.code, -Math.min(g.quantity * w.runs * spentShare(w.code, g.code), available(g.code, world, ch.name)));
+      // task 095 (D): a listed recipe is recycled where the game recycles it; a tool's copy for its lane's holder is banked whole
+      const back = trainRecycles(w.code, w.listed), kept = Math.min(w.keep ?? 0, w.runs);
+      for (const g of r.items) put(g.code, -Math.min(g.quantity * ((w.runs - kept) * spentShare(w.code, g.code, w.listed) + kept), available(g.code, world, ch.name)));
       add(`crafting:${w.code}`, w.runs);
-      if (back) add("recycling:", w.runs);
+      if (back) { add("recycling:", w.runs - kept); if (kept) put(w.code, kept); }
       else put(w.code, w.runs * Math.max(1, r.quantity)); // task 043: a product not recycled (alchemy's potions) is banked, as in play
       gain(w.lane, w.runs * craftXpOf(w.code, levelOf(ch, w.lane), craftWisdom(ch, world, w.lane)));
     }
@@ -246,7 +247,13 @@ export function advance(world: World, step: Step): World {
   }
   ch.hp = ch.max_hp;
   // task 023 (022's P0s): a tolled step's last item walks back to a bank on the home side, as in play — never stranded
-  const at = step.place && step.toll?.via.length ? homeBankOf(step.place) ?? step.place : step.place;
+  // task 095 (E3): with a bank behind an achievement open on the step's side (the island's) it stays there, the way back's fare in
+  // its pocket — counted when it sails home (below), not at the trip in
+  const home = step.place && step.toll?.via.length ? homeBankOf(step.place) : undefined;
+  const stays = !!home && tolls && !Number.isFinite(bankSec(step.place!)) && Number.isFinite(bankSecOf(step.place!, world));
+  const at = home && !stays ? home : step.place;
+  if (stays) { const back = Math.min(step.toll!.gold, fareWay(step.place!, home!)?.gold ?? 0); ch.gold = back; fares -= back; }
+  else if (tolls && at && (ch.gold ?? 0) > 0 && !step.toll?.via.length && Number.isFinite(bankSec(at)) && !Number.isFinite(bankSec(placeOf(ch as Character))) && Number.isFinite(bankSecOf(placeOf(ch as Character), world))) { fares += ch.gold; ch.gold = 0; } // it sailed home on the pocket's fare
   if (at) Object.assign(ch, { x: at.x, y: at.y, layer: at.layer });
 
   const characters = world.characters.map((c, i) => (i === idx ? (ch as Character) : c));
@@ -295,7 +302,7 @@ function sales(w: World, due: Map<string, number>, t: number): World {
 }
 
 /** Task 013: an event the character attended while the step ran — its share of the time, the actions and hours it took. */
-export interface Attended { code: string; share: number; actions: number; hours: number; perKill?: Record<string, number> }
+export interface Attended { code: string; share: number; actions: number; hours: number; perKill?: Record<string, number>; fare?: number }
 export interface Played { at: number; step: Step; events?: Attended[] }
 export interface Forward { world: World; played: Played[]; steps: number; completed: { code: string; points: number; at: number }[] }
 
@@ -344,7 +351,7 @@ export function forward(world: World, until: number, onDecide?: (w: World, step:
       w = advance(prev, at ? { ...pending[name]!, hours: at.hours } : pending[name]!);
       onEnd?.(w, pending[name]!, prev);
       for (const e of at?.events ?? []) {
-        const s = eventStep(name, e.code, e.actions, e.perKill);
+        const s = eventStep(name, e.code, e.actions, e.perKill, e.fare);
         if (!s) continue;
         prev = { ...w, current: { ...pending } };
         w = advance(prev, s);
@@ -413,7 +420,7 @@ export function waitingOf(world: World): { achievement: string; points: number; 
    *  — an event objective's at its content, an event-only material's (a direct input or a leaf of a crafted one). */
   const evStuck = (ts: Target[]): boolean => !(world.config.events ?? 1) || ts.some((t) => {
     const w = eventWork(t);
-    if (w && !(calendar(w.ev, w.actions, possibleMembers(w.ev, world)).hours <= calH)) return true;
+    if (w && !(calendar(w.ev, w.actions, possibleMembers(w.ev, world, true), true).hours <= calH)) return true; // task 095 (E2): by its paid way too
     return (t.inputs ?? []).some((i) => {
       const leaves = i.source.kind === "craft" ? [...billOf(world, "", [[i.code, i.per * t.left]], undefined, false).leaves.values()] : [{ code: i.code, qty: i.per * t.left, gates: i.gates }];
       return leaves.some((l) => l.gates.some(isEv) && !(materialCal(l.code, l.qty, world).hours <= calH));

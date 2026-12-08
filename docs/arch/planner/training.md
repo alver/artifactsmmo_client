@@ -17,7 +17,10 @@
 - Its score is no new term (`trainScore`): the best of the fighters' combat bundles, the lane's own bundle and a gear
   need whose piece asks the craft above the holder's level; a craft the stage's `gateOrder` puts under a gate (a listed
   piece waits on its level, asked or not: `stageGates`) carries the best asked piece's. None scores: no parent, and the worker's rule
-  `craft-ahead` still trains it.
+  `craft-ahead` still trains it — on what the bank happens to cover alone (past the gates no piece waits on a level).
+- A craft the stage's `train` names (below) with no score above stands on a floor (`LISTED_SCORE` × `stage.ts gateRank`): its
+  parent ranks under every scored need, the stage's `gateOrder` first among such trainings — its kills the capped fighters'
+  rule `train-kill`, its gathers, bars and planks the workers' rule `need`.
 - Its leaves are needs of the fighters' road on the weapons-and-armour side, never a fighter's road kill
   (`Candidate.road` leaves `train:` out); who takes them: `docs/arch/planner/order.md`.
 - A craft level an asked piece waits on ranks as that piece: `docs/arch/planner/needs.md` (the gating craft).
@@ -31,6 +34,17 @@
   Tasks Trader's cure, crystal or fabric, or a piece made of one: the Skull Wand, the Dreadful Staff, the Greater Dreadful
   Staff, the gold tools) where the game recycles the product (the catalog's `recyclable`); a recipe whose only rare
   ingredient is a gem is none. Alchemy's products are banked instead.
+- The stage's `train` (`stage.ts stageTrain`, `docs/arch/planner/stage.md`): while it names the craft, from the level the
+  first listed recipe is craftable at, the candidates are the list's alone, whatever `trainRecycles` says of them — the
+  picker's own order among them (the cover, then the rate). A craft the field leaves out, or a holder below every listed
+  recipe's level: the candidates above.
+- A listed recipe's product is recycled wherever the game recycles it (`trainRecycles(code, listed)`), a rare ingredient
+  counted as spent; a listed tool's first copy is kept for its lane's holder while the fleet holds none (`TrainPick.keep`,
+  on the work and the item: the loop recycles only past it, the next reset banks it).
+- None of the list can be made now (a bill out or with no price: the Dark Essence behind the cloak): the pick is the first
+  such recipe of the list, with what it waits for (`TrainPick.waits`) — never a recipe off the list. Its materials stay the
+  parent's leaves; no train step without a batch the bank covers; not for `only` (an event's demand, a bid).
+- A listed training buys only what the stage's `bids` lists: its other leaves are no need of the market (`decide.ts`).
 - A run spends its materials less recycling's expected return (`xp.ts spentShare`): a common one `recycleReturn` ÷ the
   materials back; a rare one (the coin's cure or crystal, a gem) counted as spent. Such a run costs its coins whole: the
   Skull Wand and the Dreadful Staff 8 (a Jasper Crystal), the gold tools 16 (two Magical Cures); the bank gets back what
@@ -86,8 +100,9 @@
 - It is `planLevel`'s gear-craft branch, also for the level a needed piece asks; it compiles to [reset, a `train` item
   with `code` and `runs`] (`compile.ts itemsOf`).
 - The forward model's train step takes the batch from the bank, less the share recycling returns (`spentShare`), and
-  gives its runs' XP, crafts and recycles; a product it does not recycle is banked, as in play.
-- The train loop recycles the product `trainRecycles` names, else banks it (`state/queue.ts runTrainCraft`).
+  gives its runs' XP, crafts and recycles; a product it does not recycle (a kept tool's copy too) is banked, as in play.
+- The train loop recycles the product `trainRecycles` names (a listed recipe's: the item's `listed`, less its `keep`), else
+  banks it (`state/queue.ts runTrainCraft`, `trainSpare`).
 - The far road (`cost.ts hoursToLevel` past the next level, a bill's gated roads) is the atlas's `craftTrain` ×
   `config.craftK`, `config.craftAbove40` a level from 40; a measured `level:<lane>:<L>` replaces it.
 

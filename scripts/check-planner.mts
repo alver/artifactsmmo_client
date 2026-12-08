@@ -1611,12 +1611,20 @@ const BANK_NOW = bankWorld();
   // task 023, section 1: the stranding — a tolled step's character ends at the bank its round trip starts from (forward.ts
   // advance, reach.ts homeBankOf), never behind the boat (report 021: four characters on Sandwhisper Isle from 12-24, 260 gold
   // over the floor against a 1,000-gold fare back)
-  const oneWay = { ...inW, bankGold: GOLD_FLOOR + 3_000 }; // the round trip's 2,000 paid, 1,000 over GOLD_FLOOR: one way only
+  // task 095 (E3): with secure_the_island not done (the island's bank shut) — done, the step stays on the island (below)
+  const shut = (w: World): World => ({ ...w, achievements: w.achievements.map((a) => (a.code === "secure_the_island" ? { ...a, completed_at: null, objectives: a.objectives.map((o) => ({ ...o, progress: 0 })) } : a)), config: { ...w.config, weight: { ...w.config.weight, secure_the_island: 0 } } });
+  const oneWay = shut({ ...inW, bankGold: GOLD_FLOOR + 3_000 }); // the round trip's 2,000 paid, 1,000 over GOLD_FLOOR: one way only
   const ps = decide("First", oneWay);
   const after = advance(wear({ ...oneWay, current: { First: ps } }, ps), ps);
   const home = placeOf(after.characters.find((c) => c.name === "First")!);
   cases.push(["task 023: gold for one way only — the isle's step ends at the bank its trip starts from, a free route to the city", ps.target === "ach:made_up_palm:0" && !!ps.toll?.via.length && after.bankGold <= GOLD_FLOOR + 1_000 && travel(home, CITY) != null]);
   console.log(`  the stranding: ${ps.key} (toll ${ps.toll?.gold} gold) ends at (${home.x}, ${home.y}, ${home.layer}) with ${after.bankGold} gold in the bank; a free route to the city: ${travel(home, CITY) != null}`);
+  // task 095 (E3): secure_the_island done — the island's bank is a bank for who stands there: the step ends on the island, the way
+  // back's fare in its pocket (nobody stranded)
+  const open = { ...inW, bankGold: GOLD_FLOOR + 3_000 }, po = decide("First", open), stayed = advance(wear({ ...open, current: { First: po } }, po), po);
+  const isl = stayed.characters.find((c) => c.name === "First")!;
+  cases.push(["task 095 (E3): the island's bank open — the isle's step ends on the island with the way back in its pocket", po.toll?.gold === 2000 && travel(placeOf(isl), CITY) == null && isl.gold === 1000 && stayed.bankGold === open.bankGold - 2000]);
+  console.log(`  the island's bank open: ends at (${isl.x}, ${isl.y}) with ${isl.gold} gold in its pocket, ${stayed.bankGold} in the bank`);
   // settled point 13: tidy-left-in-flight — during a character's last tidy step, once its copies left the bank, the others'
   // tidy steps are held back by it (bank.ts tidyStep, its second line): "something is left" must still hold
   const t3 = tidyStep(BANK_NOW, "Third");

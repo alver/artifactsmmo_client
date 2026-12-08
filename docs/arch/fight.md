@@ -23,7 +23,8 @@
 - `admitted` asks the full solve (`reach.ts fightRec`) only when the planning-grade one (`reach.ts planRec`) wins in
   expectation.
 - `strands`: a monster with no way back strands; a way back with fares or keys strands when the gold budget or the stock
-  (`stock.ts available`) cannot pay the losses a bag of kills is expected to ask.
+  (`stock.ts available`) cannot pay the losses a bag of kills is expected to ask. An event's trip behind a fare keeps none
+  (`admitted(…, trip)`, `docs/arch/planner/events.md`: a loss ends the trip).
 - Every path that decides a fight reads it: the XP pick, kill objectives, `src:` kills, gear's drop sources, event
   members, `reach.ts winLevel`, the bundles' win gates.
 - The executor's gate admits at the same floor (`state/planner.ts` gives it to `exec.ts setMinWin`); `queue.ts canBeat`

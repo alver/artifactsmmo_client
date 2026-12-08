@@ -16,12 +16,12 @@ The purse, the floor and the reserves by name are `docs/arch/planner/money.md`'s
 ## The ceiling
 - `config.goldDay` (Priorities, "a day's gold"; 0, the default: no ceiling — nothing below reads anything): the most
   gold the fleet spends by its own decisions in one UTC day, every channel together — a fare, an exchange purchase, a
-  bid's lock, a merchant's purchase, a rune, a stage's `buy`, a bank expansion.
+  bid's lock, a merchant's purchase, a rune, a stage's `buy`. The raid and a bank expansion stand outside (below).
 - It is one more bound: the floor, the reserves by name, `market`, `expansionCap`, `worthFloor` and `raidGold` stand as
   they are, the tightest wins.
 - The day's sum (`src/lib/goldday.ts goldOfDay`, one function for the runtime and the digest): the day's `spend` records
-  of gold (a bid's fill aside) plus the bids' locks less their same-day cancels, by kind (`fare`, `market`, `gold`,
-  `expansion`); the raid's records apart — a fare of the party's raid step (`pl:raid:…`), the merchant interrupt's
+  of gold (a bid's fill aside) plus the bids' locks less their same-day cancels, by kind (`fare`, `market`, `gold`);
+  an expansion's apart (`DayGold.expansion`); the raid's records apart — a fare of the party's raid step (`pl:raid:…`), the merchant interrupt's
   salmon and kit (`pl:int:merchant:salmon…`, `…kit…`), a decision's purchase marked `raid`.
 - In play `state/market.ts dayGold` reads the day's journal once and adds the records as they are written: a restart
   loses nothing, 00:00 UTC starts from none. `state/planner.ts worldOf` gives the fleet's sum to the World as
@@ -36,8 +36,7 @@ The purse, the floor and the reserves by name are `docs/arch/planner/money.md`'s
 - A channel with its own purse reads the budget with the ceiling lifted (`stock.ts unbound`) and takes `dayLeft` as a
   bound of its own, so the refusal names what refused: the exchange's rule 4 and a bid's lock (`market.ts purseOf`'s
   `gold`: a batch is cut to what is left), a no-source material's quote (`askQuote`), the rune (`consumables.ts
-  runePays`, judged last: a rune that does not pay names no day), the expansion (`bank.ts expansionOk`; one priced above
-  the whole ceiling is not due and reserves nothing, `expansionDue`), the merchants' order (`events.ts merchantOrder`'s
+  runePays`, judged last: a rune that does not pay names no day), the merchants' order (`events.ts merchantOrder`'s
   `spend`).
 - A step in flight ends as it is. A character behind a paid way keeps its way back: the fare is in its pocket, counted
   when the trip was taken, and no candidate is priced for it.
@@ -51,34 +50,41 @@ The purse, the floor and the reserves by name are `docs/arch/planner/money.md`'s
 - A rune the raid's plan wears is bought inside the ceiling (`raidChoice`'s `free`), as is the brewer's trip for the way
   in's ingredients where it goes by the fare.
 
+## A bank expansion stands outside
+- `bank.ts expansionOk` and `expansionDue` read no ceiling (Alex, 12-08): an expansion is bound by `config.expansionCap` and
+  the floor alone, due and reserving by name as any reserve (`docs/arch/planner/bank.md`, `docs/arch/planner/money.md`).
+- Its gold is counted and shown apart and takes nothing from what is left of the day.
+
 ## Never silent
 - Reached, the fleet does what costs no gold, by the order that stands.
 - A refusal says "the day's gold: 19,400 of 20,000 spent" (`stock.ts dayLine`: the sum as that decision counts it — spent, in flight, held): a
-  purchase's and a bid's wanted line, the rune's and the expansion's why, a leaf out of reach behind a fare the bank
+  purchase's and a bid's wanted line, the rune's why, an event's fare ("the fare 2,000: the day's gold: … spent"), a leaf out of reach behind a fare the bank
   pays (`gates.ts outOfReach`), the waiting list (`forward.ts waitingOf`).
 - The step taken names the one refused (`decide.ts refused`, the runtime's alone — a second decision with the ceiling
   lifted, only while the ceiling is what binds the character's gold): "…; the day's gold: 19,000 of 20,000 spent — not
   taken: ach:master_miner:0 (2,000 gold)".
-- One `goldday` record a UTC day, the first time a candidate is refused — a decision's, a rune that pays, an expansion
+- One `goldday` record a UTC day, the first time a candidate is refused — a decision's, a rune that pays
   (`state/market.ts dayRefused`: the ceiling, the sum, the first candidate; the day's journal is asked, so a restart
   writes no second one) — and a raw line.
 
 ## The forward model
 - It spends by the same ceiling, a UTC day at a time (`stock.ts withSpent`): a step's fares and its expected losses' are
-  added to `spentDay` at its end, a rune's price when it is bought; a raid's step adds nothing.
+  added to `spentDay` at its end (an event's trips' with the event's work; with the island's bank open the way in at the
+  step's end, the way back when it sails home), a rune's price when it is bought; a raid's step adds nothing.
 
 ## Shown
-- The status's `gold.day`: `cap`, `spent`, `left` (null with no ceiling), `by` (the sum by kind), `raid`.
+- The status's `gold.day`: `cap`, `spent`, `left` (null with no ceiling), `by` (the sum by kind), `raid`, `expansion`.
 - The synced `marketState.gold` and the Roadmap's line before the market's (`goldday.ts goldLine`): "the day's gold:
-  19,400 of 20,000 — fares 12,000, the exchange 7,400; the raid 1,200".
+  19,400 of 20,000 — fares 12,000, the exchange 7,400; the raid 1,200; an expansion 224,000".
 - The digest's fleet part, the same line (`docs/digest.md`).
 
 ## Checks
 - `check-goldday` (`world-2026-12-08-0949.json`; the bid on `world-2026-12-06-1027.json`): the sum 19,000 of 20,000 —
   the island's bag is no candidate and the line names it, a 500 purchase is bought, a batch cut to the 1,000 left, a
   1,500 piece wanted; the sum 20,000 — no gold step, the free work a bank at its floor gives; `goldDay` 0 — every step
-  and line as with no sum; the count (a lock, a same-day cancel, a fill, a rune, an expansion, the raid's apart); a bid
-  of 63 skins in 10,000; the expansion; the raid at its pull, by the potion and by the fare, as with no ceiling; what
+  and line as with no sum; the count (a lock, a same-day cancel, a fill, a rune; the raid's and an expansion's apart); a bid
+  of 63 skins in 10,000; the expansion with the ceiling reached (bought with 229,000 banked, due and reserving with
+  100,000, not due above its cap); the raid at its pull, by the potion and by the fare, as with no ceiling; what
   is left with gold in flight and a way back held; the runtime's sum after a restart and at 00:00 UTC; the fallback's
   node, the steps with the four master_ off the list, a worker on the island and a capped fighter's standing task behind
   a fare (`docs/arch/planner/order.md`).

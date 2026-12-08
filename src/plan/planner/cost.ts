@@ -9,7 +9,7 @@ import { catalog, item, monster as monsterOf, resource as resourceOf } from "../
 import { CRAFT_SEC, autoRecyclable, fightXp, gatherSec } from "../xp";
 import { COINS_PER_TASK, GATHER_LANES, GATHER_LOG, GEAR_CRAFT, STEP_BANK_SEC, TASK_SEC, killLog } from "./config";
 import { craftXpOf } from "./xp";
-import { CITY, bankSec, chAt, fightRec, fightSecOf, firstWin, gatherCut, nearestSpot, openOf, placeOf, planRec, setWisdom } from "./reach";
+import { CITY, bankSec, bankSecOf, chAt, fightRec, fightSecOf, firstWin, gatherCut, nearestSpot, openOf, placeOf, planRec, setWisdom } from "./reach";
 import { hasNode, pickMonster, pickRecipe } from "./pick";
 import { crafterOf, roleOf, rolesFor } from "./roles";
 import { atlasKillSec, perUnit, sourceFor } from "./targets";
@@ -62,7 +62,7 @@ function walkPerAction(ch: Character, world: World, type: string, code: string, 
   if (!spot) return 0;
   const perBag = Math.max(1, ch.inventory_max_items / Math.max(0.01, itemsPerAction(drops)));
   if (spot.toll) return (spot.toll.sec + fareSec(spot.toll.gold, world)) / perBag;
-  const bank = bankSec(spot.place);
+  const bank = bankSecOf(spot.place, world); // task 095 (E3): an open bank behind an achievement on the spot's side too
   return Number.isFinite(bank) ? (2 * bank) / perBag : 0;
 }
 /** Task 017, settled point 5: a fare's gold as seconds at config.goldPerHour. */

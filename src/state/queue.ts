@@ -34,7 +34,7 @@ import { SHORT_STACK, currentFighter } from "../sim/stats";
 import { CRAFT_TRAIN_SKILLS, bankDetails, bankItems, characters, isOwned, pendingRewards, pushLog, skillKey } from "./store";
 import { devlog } from "../lib/devlog";
 import { journal } from "../lib/journal";
-import { BankFullError, NoRouteError, bankQty, deposit, depositAll, fareInto, isAt, isInventoryFull, missingText, moveTo, nearest, nearestBank, noSlotFor, placeOf, sleep, step, teleportFor, walkTo } from "./loopkit";
+import { BankFullError, NoRouteError, bankQty, deposit, depositAll, fareInto, isAt, isInventoryFull, missingText, moveTo, nearest, nearestBank, noSlotFor, placeOf, sleep, step, teleportFor, walkTo, wayBackFare } from "./loopkit";
 import { teleportsInto } from "../plan/planner/reach";
 import { bankOff, blockFight, brakeWhy, braking, healOnce, craftableTimes, desiredForJob, fightBlocked, fightRound, fightSetFor, foodInHand, freeQty, freeSpace, gateP, gearSwapStep, goToMaster, invCount, invQty, minWinNow, provisionPotions, recoverFirst, runStep, stackCaps, otherCargo } from "./exec";
 import { categoryLevel, loadOfferings, offeringMayTake, offeringSlots, todayOfferings } from "./offerings";
@@ -647,7 +647,7 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
       const lv = skillLevel(who, it.skill);
       if (it.levels && it.from == null) { patchItem(name, it.id, { from: lv }); return false; }
       // task 029: the planner's runs are made — the last batch's products recycled first (runTrainCraft's first move)
-      if (it.runs && (it.done ?? 0) >= it.runs) return !(it.code && invQty(ch, it.code) > 0) || runTrainCraft(name, ch, it, ctx);
+      if (it.runs && (it.done ?? 0) >= it.runs) return !(trainSpare(ch, it) > 0) || runTrainCraft(name, ch, it, ctx);
       const target = it.levels ? (it.from ?? lv) + it.levels : it.toLevel;
       if (target > 0 && lv >= target) return true;
       return runTrainCraft(name, ch, it, ctx);
@@ -690,7 +690,7 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
     case "deposit-all": {
       // done: nothing in the bag the bank has a slot for (task 015, settled point 1: the rest stays) and pockets empty
       const codes = (ch.inventory ?? []).filter((s) => s.code && s.quantity > 0).map((s) => s.code);
-      if (noSlotFor(codes).length === codes.length && ch.gold === 0) return true;
+      if (noSlotFor(codes).length === codes.length && ch.gold <= wayBackFare(ch)) return true; // task 095 (E3): the way back's fare stays
       const bank = nearestBank(ch);
       if (!bank) return skipItem(name, it, "no bank on the map");
       ctx.note("→ bank (deposit)");
@@ -742,7 +742,7 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
     case "claim": {
       // A reward that does not fit the bag answers 497: runLoop's full-bag path banks the bag, then this goes on.
       const row = pendingRewards.value[0];
-      const got = (it.got ?? []).filter((c) => (c === "gold" ? ch.gold : invQty(ch, c)) > 0);
+      const got = (it.got ?? []).filter((c) => (c === "gold" ? ch.gold - wayBackFare(ch) : invQty(ch, c)) > 0); // task 095 (E3): the way back's fare stays
       if (!row && !got.length) return true;
       const bank = nearestBank(ch);
       if (!bank) return skipItem(name, it, "no bank on the map");
@@ -768,7 +768,7 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
       const items = got.filter((c) => c !== "gold").map((code) => ({ code, quantity: invQty(ch, code) }));
       ctx.note("deposit what was claimed");
       // task 015: a code the bank has no slot for stays in the bag, and the claim no longer waits for it
-      const left = items.length ? await deposit(name, items) : (await step(name, () => actions.depositGold(name, ch.gold)), []);
+      const left = items.length ? await deposit(name, items) : (await step(name, () => actions.depositGold(name, ch.gold - wayBackFare(ch))), []);
       if (left.length) patchItem(name, it.id, { got: (it.got ?? []).filter((c) => !left.includes(c)) });
       return false;
     }
@@ -1117,6 +1117,11 @@ function trainKeep(ch: Character, it: Extract<QueueItem, { kind: "train" }>): st
   ];
 }
 
+/** Task 095 (D): the products in the bag a train loop recycles (or banks off) — all but a listed tool's copy for its lane's holder
+ *  (`keep`, less what the bank holds): that one stays in the bag for the next reset to bank. */
+const trainSpare = (ch: Character, it: Extract<QueueItem, { kind: "train" }>): number =>
+  it.code ? invQty(ch, it.code) - Math.max(0, (it.keep ?? 0) - bankQty(it.code)) : 0;
+
 /** Task 063 (D2): the train item's end when its material is the fleet's to supply — the planner writes no block for it. */
 export const FLEET_SUPPLIES = "the fleet supplies it";
 
@@ -1136,9 +1141,10 @@ async function runTrainCraft(name: string, ch: Character, it: Extract<QueueItem,
   // 1. Product in hand → recycle it (materials come back), else bank it (not
   //    recyclable, or made of something rare — recycling would mostly lose it).
   //    Task 078 (A): a run's product holding a coin's material is recycled too (xp.ts trainRecycles).
-  const made = invQty(ch, code);
+  //    Task 095 (D): a recipe the stage's `train` names is recycled wherever the game recycles it (`listed`); a tool's first copy kept.
+  const made = it.code ? trainSpare(ch, it) : invQty(ch, code);
   if (made > 0) {
-    if (!trainRecycles(code)) { await bankOff(name, ctx.keep, ctx.note); return false; }
+    if (!trainRecycles(code, !!it.listed)) { await bankOff(name, ctx.keep, ctx.note); return false; }
     const t = nearest("workshop", recipe.skill, ch);
     if (!t) throw new Error(`no ${recipe.skill} workshop on the map`);
     if (!isAt(ch, t)) { ctx.note("→ workshop"); await moveTo(name, t); return false; }

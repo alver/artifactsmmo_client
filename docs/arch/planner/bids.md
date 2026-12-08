@@ -11,7 +11,7 @@ trainings' event drops, "be careful with prices".
 - The need (`market.ts bidsOf`): a stage training under its gate (`train.ts stageGates`' gate, else its craft number) whose
   recipe at the holder's level takes the code — the training's own picker's among those that take it (`trainPick` `only`, its
   event taken as up), else the recipe a run of which it would make were the code bought (the most XP an hour of the run's
-  other materials). Its count: the runs left to the gate, each counted once across the listed codes, the cheaper gold a run
+  other materials); with the stage's `train` naming the lane, none off its list (`stage.ts stageTrain`). Its count: the runs left to the gate, each counted once across the listed codes, the cheaper gold a run
   (units × max) first — what one code's held units and bid cover leaves its XP to the next; less the bank's and the bags'
   units, the others' purchases in flight (`buy:<code>`) and a fair ask's units: a sell order rules 1–4 pass is bought first by
   the buy step, and one that covers the whole count places no bid. A listed piece's leaf of the code (a decision's

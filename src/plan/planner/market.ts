@@ -38,7 +38,7 @@ import { billOf, fleetSec } from "./supply";
 import type { Parent } from "./supply";
 import { SALMON, craftTarget, salmonStock, stageGates, trainLanes, trainPick } from "./train";
 import { craftXpOf } from "./xp";
-import { stageBuy, stageOf } from "./stage";
+import { stageBuy, stageOf, stageTrain } from "./stage";
 import { sourceFor } from "./targets";
 import type { Character } from "../../types/api";
 import type { Gate, Lane, MarketOrder, MarketRef, Place, Work, World } from "./types";
@@ -380,9 +380,11 @@ export function bidsOf(world: World, name: string, needs: MarketNeed[] = []): Bi
     for (const code of Object.keys(listed)) {
       const p = trainPick(lane, h, world, undefined, code), pp = p ? item(p.code)?.craft?.items.find((g) => g.code === code)?.quantity ?? 0 : 0;
       let best: { recipe: string; per: number; xp: number; rate: number } | undefined = p && pp > 0 && p.xp > 0 ? { recipe: p.code, per: pp, xp: p.xp, rate: Infinity } : undefined;
+      // task 095 (D): with the stage's `train` no bid is counted for a recipe off the list
+      const list = stageTrain(world, lane, L);
       if (!best) for (const it of catalog().items.values()) {
         const r = it.craft, per = r?.skill === lane && r.level <= L ? r.items.find((g) => g.code === code)?.quantity ?? 0 : 0, xp = per ? craftXpOf(it.code, L, craftWisdom(h, world, lane)) : 0;
-        if (!r || !(xp > 0) || (!trainRecycles(it.code) && lane !== "alchemy")) continue;
+        if (!r || !(xp > 0) || (list ? !list.includes(it.code) : !trainRecycles(it.code) && lane !== "alchemy")) continue;
         const b = billOf(world, h.name, r.items.map((g): [string, number] => [g.code, g.quantity]), new Map([[code, per]]));
         const rate = b.out.length ? 0 : xp / Math.max(1e-9, b.hours + CRAFT_SEC / 3600);
         if (rate > 0 && (!best || rate > best.rate || (rate === best.rate && it.code < best.recipe))) best = { recipe: it.code, per, xp, rate };

@@ -12,7 +12,7 @@ import { itemName } from "../catalog";
 import { parseStages, stageOf, thirdOff } from "../plan/planner/stage";
 import { levelOf } from "../plan/planner/cost";
 import { crafterOf, roleOfCh, rolesFor } from "../plan/planner/roles";
-import { gateInHand } from "../plan/planner/train";
+import { gateInHand, trainLine } from "../plan/planner/train";
 import { isDone } from "../plan/planner/targets";
 import { GEAR_SLOTS, slotCode } from "../types/api";
 import type { NeedRow } from "../plan/planner/needs";
@@ -96,7 +96,8 @@ function viewOf(world: World, hand: Hand[], waits: { event: string; line: string
   for (const [kind, levels] of [["craft", st?.crafts], ["gathering", st?.gathering]] as const) for (const [skill, to] of Object.entries(levels ?? {})) {
     const holder = kind === "craft" ? crafterOf(skill, world) : world.characters.find((c) => roles[c.name]?.includes(skill as Lane))?.name;
     const h = byName(holder);
-    const g = kind === "craft" && inHand?.lane === skill ? `${inHand.level} → ${inHand.gate}: the gate in hand${inHand.runs != null ? `, ${inHand.runs} runs` : ""}` : undefined;
+    // task 095 (D): and the stage's training recipe of the craft, or what it waits for (train.ts trainLine)
+    const g = kind !== "craft" ? undefined : [inHand?.lane === skill ? `${inHand.level} → ${inHand.gate}: the gate in hand${inHand.runs != null ? `, ${inHand.runs} runs` : ""}` : "", trainLine(world, skill as Lane) ?? ""].filter(Boolean).join("; ") || undefined;
     skills.push({ skill, kind, ...(holder ? { holder } : {}), ...(h ? { level: levelOf(h, skill as Lane) } : {}), to, ...(g ? { gate: g } : {}) });
   }
   return {

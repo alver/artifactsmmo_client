@@ -41,6 +41,13 @@
 ## Who can ever be a member
 - `possibleMembers` (memoised per World): every character that is on, with a free route from the city to one of the
   event's tiles (an event behind a toll or a key carries a layer gate: `targets.ts placeGates`).
+- An event behind a fare (`events.ts fareTiles`: no free route to any tile, gold fares alone open one — the island's boat) has
+  members by its paid way where a listed objective's item asks them (`possibleMembers(…, fare)`: an `ach:` item of the
+  demand, an achievement's bundle, the waiting list): the item's layer gate is that fare, its calendar the paid walk's
+  (`usableSec(ev, fare)`). A training's or a piece's drop there asks nobody.
+- Behind a fare the verdict is the trip's (`events.ts tripWin`, `reach.ts admitted(…, trip)`: no fare kept for losses —
+  `strands` budgets a bag of kills): a lost fight wakes on the mainland with the way back's fare alone, the runner sails only
+  with both, so the trip ends there.
 - A node: its skill's level met, or the lane's role held.
 - A monster that is no boss: admitted now or within ten levels (`reach.ts winLevel`), judged on the fleet's gear
   (`reach.ts openOf`), and with its potion set at its level now (`consumables.ts potionSet`) where the gear alone is not
@@ -71,15 +78,22 @@
 - A member meets the gate (an admitted win on its pool, a boss being nobody's; the node's skill level) and reaches the
   tile by a free route with `EVENT_MIN_SEC` 15 min of the spawn left after the walk (to a bank, then the tile) and the
   reset's bank moves (`STEP_BANK_SEC`). A character behind a fare with the way back in its pocket is judged from the
-  bank its reset goes to, its walk the way back's too (`reach.ts homed`, `waySec`), never "no free route to the tile";
-  a spawn behind a fare stays out of reach.
+  bank its reset goes to, its walk the way back's too (`reach.ts homed`, `waySec`), never "no free route to the tile".
+- A spawn behind a fare (`events.ts wayTo`): where the demand that fits holds a listed objective's item (`ach:`), a member
+  comes by the route a tolled step takes (`reach.ts mayOf`: both fares inside the gold budget and what is left of the day's
+  gold, the members before it counted); its trip's take holds the round trip's toll (`gold`, the reset withdraws it, the way
+  back's half stays in the pocket) and its line names it ("… ≈5 kills in 7 min with …; the fare 2,000"). Its seconds a kill
+  carry no fare, its kills are those before the first loss in expectation. Short of gold: "the fare 2,000: the gold budget
+  (1,000) does not cover it", "the fare 2,000: the day's gold: … spent". No such item: "no free route to the tile".
+- A character that stands on the tile's side with that side's bank open (the island's, `reach.ts stayOf`) comes by its
+  free route.
 - Chosen one at a time, the one that brings the most actions first (a tie by name), each on the pool the members
   before it left, while the demand left exceeds what the members bring.
 - Two spawns at once: the better-scoring demand first (`eventPlans`), the second spawn's members on what the first's
   left.
 - A fighter goes also where the content gives it no XP: the no-XP guard is a fighter's step's (`decide.ts noXp`), not a
   trip's — an event's hour is its one exception.
-- Checks: `check-cap-spawn` (`docs/arch/checks-cap.md`).
+- Checks: `check-cap-spawn`, `check-island-bank`; scenario `island-secured` (`docs/arch/checks-cap.md`).
 
 ## One stock for a member's take
 - A member's set, kills and take come from one stock (`events.ts stockWorld`): of a potion or a food, the bank less the
@@ -203,7 +217,8 @@
 - It attends events by expectation (`sharesOf`, `stretch`): per event with open demand, a spawn assumed live now
   (`spawnOf`) and the member rule on that World with nobody busy.
 - A member gives the share `use` ÷ the mean gap of its time; `use` is its kills × its seconds a kill, so the capped
-  kills.
+  kills; a spawn behind a fare is assumed up at its tile too (`spawnOf`), and its share carries its fares (`Share.fare`,
+  `eventStep`'s toll: paid, and counted in the day's gold, with the event's work).
 - The step under it takes that much longer while the demand lasts, and the event's work is applied after it as a kill
   or gather step's (`eventStep`, `Played.events`): what it drinks and eats leaves the bank with it.
 - A party step attends no event.

@@ -37,7 +37,14 @@
 - A place behind an achievement waits for it: a tile whose access asks `achievement_unlocked` of an achievement the
   account has not done is no place (`reach.ts nearestSpot` passes it over: no kill, party, need, kit or stock there),
   and its targets carry the achievement's gate whether or not a free route reaches the tile (`targets.ts placeGates`).
-  Done by the achievements' read, it opens at the next decision. The island's bank is never a reset's either way.
+  Done by the achievements' read, it opens at the next decision.
+- A bank behind an achievement that is done (the island's, `secure_the_island`: `reach.ts openBanks`) is a bank for who
+  stands on its side, never a reset's from the mainland. From there (`reach.ts stayOf`, the character's real place under
+  `homed`) that side's kills and gathers are reached by its free route — no toll, no bag's fare, a step of the usual
+  chunks, the fallback's node among them; the runner banks at it and no deposit sweeps the way back's fare from the pocket
+  (`docs/arch/runner.md`). A step on the other side is decided as at the mainland's bank, as above: the pocket pays the way
+  back once. From the mainland a step there withdraws both fares (the way in, the way back for the pocket). So a fare is
+  paid when the work changes sides, never a bag.
 - A fighter's candidates: no gathering, supply-gather or filler step; an objective only a kill; its supply leaves are
   `src:` kills; a level is combat, or its own gear craft where a need asks it; a `gear:` craft only of
   its own craft and of a piece a fighter needs or a tool.

@@ -21,7 +21,8 @@
   codes), `achievements` (achievement codes), `party` (`{ "third": "<name>", "raids": ["<raid code>"], "runes": { "<rune
   code>": <count> } }`), `buy` (`{ "<wearable>": { "count": <copies>, "max": <gold>, "when": "<code held>" } }`),
   `worthFloor` (hours a 1,000 gold), `gateOrder` (gear crafts), `bids` (`{ "<code>": { "max": <gold a unit>, "count": <units> } }`: the codes
-  a buy order may be placed for — an event's drop or an intermediate, a plank —, `docs/arch/planner/bids.md`).
+  a buy order may be placed for — an event's drop or an intermediate, a plank —, `docs/arch/planner/bids.md`), `train`
+  (`{ "<gear craft>": ["<recipe code>", …] }`: the only recipes the craft trains on).
 - Left out and named: in `crafts` a key that is no gear craft (`config.ts GEAR_CRAFT`), in `gathering` one that is no
   gathering skill, or a value that is no number; in `pieces` a code the catalog lacks or that is no wearable (a tool,
   an item with no slot); in `achievements` an unknown code; in `party` a key other than `third`, `raids` or `runes`
@@ -32,7 +33,9 @@
   code ("<stage>: buy.<code> (…)"); a `worthFloor` that is no number from 0 up ("<stage>: worthFloor (…)"); in
   `gateOrder` a code that is no gear craft or one named twice ("<stage>: gateOrder <code> (…)"); in `bids` a code the
   catalog lacks or a `max` that is no whole number from 1 ("<stage>: bids.<code> (…)"); a `count` that is no whole number from 1
-  is left out alone ("<stage>: bids.<code>.count (not a count)"), the line kept.
+  is left out alone ("<stage>: bids.<code>.count (not a count)"), the line kept; in `train` a key that is no gear craft or
+  no list ("<stage>: train.<key> (…)"), a code the catalog lacks or that is no recipe of that craft ("<stage>:
+  train.<craft> <code> (no <craft> recipe)").
 - A field a stage leaves out narrows nothing; a World without `stages` (the made-up worlds, the fixtures) decides as
   before.
 
@@ -87,6 +90,10 @@
   workers' rule `gate`, the market at equal worth (`docs/arch/planner/order.md`, `docs/arch/planner/money.md`); a holder's
   batch from the bank, its lane and its dated work stay as they are; an event's spawn changes nothing. Left out: the craft
   more listed pieces wait on first (080's).
+- `train`: while the stage is in force a named craft trains on its listed recipes only, from the level the first of them is
+  craftable at, and its training is asked on the stage's word (`stage.ts stageTrain`, `docs/arch/planner/training.md`): the
+  picker, the training parent, the train step, the bids' count, an event's demand and the forward model follow; nothing is
+  bought for it that `bids` does not list.
 - `gathering` narrows no gathering lane: a worker's free hours go to its own lane's best node (the fallback,
   `pick.ts pickNode`; a listed gathering objective is that node). Three readings:
 - `gathering.alchemy` makes alchemy a lane with a holder, brewed in bulk to the number and not past it
@@ -115,7 +122,9 @@
 - It holds the file's time, its error and what was left out; the current stage's name, its place in the list and its
   `fighters`; each fighter's level; each named craft and gathering skill with its holder, the holder's level and the
   number; with `gateOrder`, the gate in hand on its craft (`train.ts gateInHand`: "jewelrycrafting 39 → 40: the gate in
-  hand, 33 runs", the picker's recipe's runs to it).
+  hand, 33 runs", the picker's recipe's runs to it); with `train`, the craft's recipe or what it waits for (`train.ts
+  trainLine`: "gearcrafting 40 → 41: Mithril Platelegs ×14 (1607 XP a run)", "weaponcrafting 40 → 41: Mithril Pickaxe —
+  Mithril Bar 7 of 8; Dark Essence 0 of 3: the Cultist Alchemist, another layer").
 - An event's fight that waits with nobody asking (`docs/arch/planner/events.md`, never silent): "⚠ the Cultist Emperor
   waits for: …", from the last decision (`stageTick`'s `waits`).
 - Each listed piece: who wears it, the bank's count, for whom the road asks it and what it waits for — from the

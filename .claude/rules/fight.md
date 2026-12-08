@@ -10,7 +10,7 @@ paths:
 - A fight's p is seeded by what the fight is (`fightKey`): the same fight gives the same p in every process. The
   planner's solve and the executor's gate read that one number.
 - Admitted is one test (`reach.ts admits`): p at the floor `config.risk.minWin`, no timeout, the way back's fares
-  paid, no brake. Every path that decides a fight reads it.
+  paid (an event's trip behind a fare keeps none: `admitted(…, trip)`), no brake. Every path that decides a fight reads it.
 - The objective is the expected seconds a win at the floor, never HP remaining (`check-planner` keeps both traps).
 - The solve cache serves only an equal key: everything `bestInSlot` reads is in `solveKey`. A new input of a solve
   goes into the key, or the same World stops giving the same road.

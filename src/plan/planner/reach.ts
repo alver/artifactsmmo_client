@@ -145,10 +145,13 @@ export function nearestSpot(from: Place, type: string, code: string, world: Worl
   // task 020: what it reads — the transitions open (may), where from, the content and its live event tiles — is its key
   const live = eventTiles(type, code, world);
   const shut = shutTiles(type, code, world); // task 094 (B): in the key — the achievements' read opens them
-  const k = `${mayKeys.get(may) ?? "?"}|${pkey(from)}|${type}:${code}|${live.map((e) => `${pkey({ x: e.tile.x, y: e.tile.y, layer: e.tile.layer })}<${e.until}:${e.event}`).join(";")}|${ways.join(",")}|${shut.map((t) => t.map_id).join(",")}`;
+  // task 095 (E3): a character on the side of an open bank behind an achievement (the island, its bank open) reaches that side's
+  // tiles by its free route, from where it stands — no toll: its bags are banked there, the fare is paid when the work changes sides
+  const stay = name ? stayOf(world, name) : undefined;
+  const k = `${mayKeys.get(may) ?? "?"}|${pkey(from)}|${type}:${code}|${live.map((e) => `${pkey({ x: e.tile.x, y: e.tile.y, layer: e.tile.layer })}<${e.until}:${e.event}`).join(";")}|${ways.join(",")}|${shut.map((t) => t.map_id).join(",")}${stay ? `|${pkey(stay.at)}` : ""}`;
   const hit = caching ? spotMemo.get(k) : undefined;
   if (hit !== undefined) return hit ?? undefined;
-  const r = spotOf(from, type, code, live, may, ways, shut);
+  const r = (stay && spotOf(stay.at, type, code, live, FREE, [], shut)) || spotOf(from, type, code, live, may, ways, shut);
   if (caching) remember(spotMemo, k, r ?? null);
   return r;
 }
@@ -261,7 +264,7 @@ export function backOf(ch: Character, world: World): { bank: Place; sec: number;
   for (const l of legs) if (l.kind === "transition") for (const c of l.to.conditions ?? []) if (c.code === "gold") fare += c.value;
   return fare <= Math.max(ch.gold ?? 0, world.current[ch.name]?.toll?.gold ?? 0) ? { bank, sec: travelSec(legs), fare } : undefined;
 }
-const homedMemo = new WeakMap<World, World>(), wayMemo = new WeakMap<Character, number>();
+const homedMemo = new WeakMap<World, World>(), wayMemo = new WeakMap<Character, number>(), realMemo = new WeakMap<Character, Place>();
 /**
  * Task 094 (A): the World a decision reads — every character behind a paid way with the way back paid (backOf) stands at the bank
  * its reset goes to: its reset walks there before anything else, whatever step follows, so no rule's candidate is dropped for
@@ -280,6 +283,7 @@ export function homed(world: World): World {
       wayHeld[c.name] = b.fare;
       const at = { ...c, x: b.bank.x, y: b.bank.y, layer: b.bank.layer } as Character;
       wayMemo.set(at, b.sec);
+      realMemo.set(at, placeOf(c));
       return at;
     });
     homedMemo.set(world, (w = moved ? { ...world, characters, wayHeld } : world));
@@ -289,6 +293,28 @@ export function homed(world: World): World {
 }
 /** Task 094 (A): the seconds of the way back a character of a `homed` World still walks (0: it stands where the World has it). */
 export const waySec = (ch: Character): number => wayMemo.get(ch) ?? 0;
+
+// ── task 095 (E3): a bank behind an achievement, once done, is a bank for whoever stands on its side ─────────────
+const openBankMemo = new WeakMap<World, Place[]>();
+/** The banks whose access asks only achievements the account has done (the island's, once secure_the_island is): no reset from
+ *  the mainland goes there, but a character that stands on their side banks there (state/loopkit.ts nearestBank). */
+export function openBanks(world: World): Place[] {
+  let b = openBankMemo.get(world);
+  if (!b) openBankMemo.set(world, (b = catalog().maps.filter((t) => t.interactions?.content?.type === "bank" && t.access?.type === "conditional" && accessAsks(t).length === (t.access.conditions ?? []).length && accessAsks(t).every((a) => done(world, a))).map((t) => ({ x: t.x, y: t.y, layer: t.layer }))));
+  return b;
+}
+/** Where a character really stands (a `homed` World has it at its mainland bank) when a free route joins that place and an open
+ *  bank behind an achievement — the island with its bank open: its place, that bank and the walk between. Undefined: none. */
+export function stayOf(world: World, name: string): { at: Place; bank: Place; sec: number } | undefined {
+  const open = openBanks(world);
+  if (!open.length) return undefined;
+  const ch = world.characters.find((c) => c.name === name), at = ch && (realMemo.get(ch) ?? placeOf(ch));
+  let best: { at: Place; bank: Place; sec: number } | undefined;
+  if (at) for (const bank of open) { const sec = travel(at, bank); if (sec != null && (!best || sec < best.sec)) best = { at, bank, sec }; }
+  return best;
+}
+/** Seconds from a place to the nearest bank by a free route, an open bank behind an achievement among them. */
+export const bankSecOf = (p: Place, world: World): number => Math.min(bankSec(p), ...openBanks(world).map((b) => travel(p, b) ?? Infinity));
 
 const tollMemo = new Map<string, Toll | null>();
 /**
@@ -323,6 +349,15 @@ function tollThrough(place: Place, may: May): Toll | undefined {
 }
 const GOLD_OPEN: May = (t) => FREE(t) || (t.conditions ?? []).every((c) => c.operator === "cost" && c.code === "gold");
 mayKeys.set(GOLD_OPEN, "gold");
+/** Task 095 (E2): the way from `from` to `to` through gold fares alone (the island's boat) — its seconds and its fares; undefined:
+ *  no such way (a key, a carried item, an achievement stands before it). */
+export function fareWay(from: Place, to: Place): { sec: number; gold: number } | undefined {
+  const legs = route(from, to, GOLD_OPEN);
+  if (!legs) return undefined;
+  let gold = 0;
+  for (const l of legs) if (l.kind === "transition") for (const c of l.to.conditions ?? []) if (c.code === "gold") gold += c.value;
+  return { sec: travelSec(legs), gold };
+}
 /** Task 017, settled point 4: how much gold the budget lacks for the cheapest round trip (from the city bank) to a tile
  *  carrying the content through free and paid transitions only; undefined: none that fares alone open (or tolls off). */
 export function fareShort(world: World, type: string, code: string): number | undefined {
@@ -595,10 +630,10 @@ export const wayBackSec = (world: World, name: string, monster: string): number 
 /** Task 025, settled point 2: the price of a kill — its expected seconds a win, (p × a won attempt + (1 − p) × a lost one)
  *  ÷ p, at the character's price of a potion (and its food, task 014), × the log factor of the World's config (config.ts
  *  killLog); a lost attempt walks back from WAKE (wayBackSec) and rests from 1 HP. The walks to the bank are left out. */
-export function winSecOf(r: GearRecommendation, world: World, name: string, monster: string, price = potionPrice(world, name).price, food: Price["food"] = potionPrice(world, name).food): number {
+export function winSecOf(r: GearRecommendation, world: World, name: string, monster: string, price = potionPrice(world, name).price, food: Price["food"] = potionPrice(world, name).food, back = wayBackSec(world, name, monster)): number {
   // task 090 (A): a fight fought on the HP in hand heals its loss by its share of a unit (bis.ts healSeconds' `part`)
   const f = r.forecast, part = onHp(r.p, monsterOf(monster), f.used), fd = food?.(f.maxHp - f.hpRemaining, f.maxHp, part);
-  return winSeconds(killSeconds(f, price, fd, part), lossSeconds(f, price, wayBackSec(world, name, monster), food?.(f.maxHp - 1, f.maxHp, part), part), r.p) * killLog(world);
+  return winSeconds(killSeconds(f, price, fd, part), lossSeconds(f, price, back, food?.(f.maxHp - 1, f.maxHp, part), part), r.p) * killLog(world);
 }
 /** Task 025: the verdict on a kill step's set — the codes it wears (its `wear` and the potions of its take): p and the
  *  expected seconds a win of exactly that set, and the fares its losses' way back takes. */
@@ -684,10 +719,11 @@ function bagActions(ch: Character, monster: string): number {
  *  shortcut: a set the capped search finds losing is taken not to win with the wider one; upgrade if that ever flips —
  *  task 021 counted it: of 1,160 fights (the Worlds of 11-20, 11-21, 11-22 and the wall World of report 021, every character
  *  at its own level × every monster) none the 3/3 solve loses in expectation and the 6/6 one is admitted */
-export function admitted(ch: Character, world: World, monster: string): boolean {
+export function admitted(ch: Character, world: World, monster: string, trip = false): boolean {
   if (!planRec(ch, world, monster)?.forecast.win) return false;
   const r = fightRec(ch, world, monster);
-  return admits(r, world) && !strands(ch, world, monster, r!) && !braked(ch, world, monster, r);
+  // task 095 (E2): `trip` — an event's trip behind a fare keeps no fare for losses (events.ts: a loss ends it, nobody is stranded)
+  return admits(r, world) && (trip || !strands(ch, world, monster, r!)) && !braked(ch, world, monster, r);
 }
 
 /**

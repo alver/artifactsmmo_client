@@ -1,0 +1,239 @@
+{
+ "as it is": {
+  "First": {
+   "key": "src:tasks_coin@First#1",
+   "rule": "task",
+   "hours": 0.0114,
+   "units": 3,
+   "toll": 0,
+   "gold": 0,
+   "why": "fighter, at the cap: its task: supply: its monsters task, the standing work; task: 275 of 278 Blue Slime, 3 kills now, turned in at the master (0.0 h); wins 100% of fights, 5 s a win",
+   "market": [],
+   "bids": [
+    "Hellhound Collar: the need has closed — 44 held of the stage's count 4"
+   ]
+  },
+  "Second": {
+   "key": "tidy:spruce_fishing_rod@Second#1",
+   "rule": "tidy",
+   "hours": 0.0269,
+   "units": 7,
+   "toll": 0,
+   "gold": 0,
+   "why": "tidy: Spruce Fishing Rod ×5 (marked) and Perfect Bow ×2 (marked) recycled: frees 2 bank slots (0 → 2 free of 170), 11 Spruce Plank, 3 Iron Bar, 1 Jasper Crystal, 3 Gold bar, 1 Spider Leg, 1 Demon Horn, 2 Ogre Eye, 1 Red Cloth back",
+   "market": [],
+   "bids": []
+  },
+  "Third": {
+   "key": "lvl:fishing:50@Third#1",
+   "rule": "fed",
+   "hours": 1.5025,
+   "units": 209,
+   "toll": 0,
+   "gold": 0,
+   "why": "worker, the fishing lane: fishing 46 → 50 (the stage's), the fish banked for the cook: Salmon at 4868 XP/h, 209 now (1.5 h)",
+   "market": [],
+   "bids": [
+    "Hellhound Collar: the need has closed — 44 held of the stage's count 4"
+   ]
+  },
+  "Fourth": {
+   "key": "fallback:mining@Fourth#1",
+   "rule": "fallback",
+   "hours": 1.5021,
+   "units": 204,
+   "toll": 0,
+   "gold": 0,
+   "why": "worker: fallback (nothing else is open to Fourth): Mithril Ore at mining 50, 204 now",
+   "market": [],
+   "bids": [
+    "Hellhound Collar: the need has closed — 44 held of the stage's count 4"
+   ]
+  },
+  "Fifth": {
+   "key": "src:tasks_coin@Fifth#1",
+   "rule": "task",
+   "hours": 0.5065,
+   "units": 36,
+   "toll": 0,
+   "gold": 0,
+   "why": "fighter, at the cap: its task: supply: its monsters task, the standing work; task: 24 of 199 Goblin Wolfrider, 36 kills now (0.5 h) with 106 Cooked Salmon from the bank; the bag caps it at 36 kills (2.43 Cooked Salmon a kill, 106 is half of 213); wins 100% of fights, 51 s a win",
+   "market": [],
+   "bids": [
+    "Hellhound Collar: the need has closed — 44 held of the stage's count 4"
+   ]
+  },
+  "events": {
+   "bandit_camp": "event bandit_camp at (4, 5) until 16:06Z — nobody needs it: no open objective kills or gathers its content, no open parent is short of its drops",
+   "corrupted_ogre": "event corrupted_ogre at (8, -4) until 16:06Z — nobody needs it: no open objective kills or gathers its content, no open parent is short of its drops",
+   "corrupted_owlbear": "event corrupted_owlbear at (10, 2) until 16:06Z — nobody needs it: no open objective kills or gathers its content, no open parent is short of its drops",
+   "corrupted_portal": "event corrupted_portal at (-1, 11) until 16:06Z — nobody needs it: no open objective kills or gathers its content, no open parent is short of its drops",
+   "cult_of_darkness": "event cult_of_darkness at (-1, 12) until 16:06Z — demand: 21 Malefic Shard for its_malefic (1050 kills) → 1050 kills; members: Fifth (≈98 kills in 56 min with 2 Cooked Hellhound Meat and 74 Maple Syrup and 30 Cooked Rat Meat), First (≈49 kills in 57 min with 66 Earth Res Potion and 77 Cooked Rat Meat and 29 Cooked Salmon); not: Second — a worker: a fighter at the cap is admitted (the hunter), Third — a worker: a fighter at the cap is admitted (the hunter), Fourth — a worker: a fighter at the cap is admitted (the hunter)",
+   "full_moon": "event full_moon at (10, 6) until 16:06Z — nobody needs it: no open objective kills or gathers its content, no open parent is short of its drops",
+   "magic_apparition": "event magic_apparition at (-4, 14) until 16:06Z — demand: 425 Magic Sap for magic_harvester (4250 gathers); 2393 Magic Wood for magic_lumberjack (2393 gathers) → 4250 gathers; members: Second (≈137 gathers in 56 min); not: First — gate: woodcutting 24 < 35, Third — gate: woodcutting 20 < 35, Fourth — gate: woodcutting 28 < 35, Fifth — gate: woodcutting 19 < 35",
+   "portal_demon": "event portal_demon at (-1, 5) until 16:06Z — nobody needs it: no open objective kills or gathers its content, no open parent is short of its drops",
+   "portal_efreet_sultan": "event portal_efreet_sultan at (-4, 6) until 16:06Z — nobody needs it: no open objective kills or gathers its content, no open parent is short of its drops",
+   "silent_night": "event silent_night at (-2, 4) until 16:06Z — nobody needs it: no open objective kills or gathers its content, no open parent is short of its drops",
+   "small_becomes_great": "event small_becomes_great at (6, 4) until 16:06Z — nobody needs it: no open objective kills or gathers its content, no open parent is short of its drops",
+   "strange_apparition": "event strange_apparition at (-4, 12) until 16:06Z — demand: 1288 Strange Ore for strange_miner (1288 gathers) → 1288 gathers; members: Fourth (≈135 gathers in 56 min), First (≈77 gathers in 56 min), Fifth (≈76 gathers in 56 min); not: Second — gate: mining 25 < 35, Third — gate: mining 27 < 35"
+  }
+ },
+ "a slot free": {
+  "First": {
+   "key": "src:tasks_coin@First#1",
+   "rule": "task",
+   "hours": 0.0114,
+   "units": 3,
+   "toll": 0,
+   "gold": 0,
+   "why": "fighter, at the cap: its task: supply: its monsters task, the standing work; task: 275 of 278 Blue Slime, 3 kills now, turned in at the master (0.0 h); wins 100% of fights, 5 s a win",
+   "market": [],
+   "bids": [
+    "Hellhound Collar: the need has closed — 44 held of the stage's count 4"
+   ]
+  },
+  "Second": {
+   "key": "tidy:spruce_fishing_rod@Second#1",
+   "rule": "tidy",
+   "hours": 0.0269,
+   "units": 7,
+   "toll": 0,
+   "gold": 0,
+   "why": "tidy: Spruce Fishing Rod ×5 (marked) and Perfect Bow ×2 (marked) recycled: frees 2 bank slots (10 → 12 free of 180), 11 Spruce Plank, 3 Iron Bar, 1 Jasper Crystal, 3 Gold bar, 1 Spider Leg, 1 Demon Horn, 2 Ogre Eye, 1 Red Cloth back",
+   "market": [],
+   "bids": []
+  },
+  "Third": {
+   "key": "lvl:fishing:50@Third#1",
+   "rule": "fed",
+   "hours": 1.5025,
+   "units": 209,
+   "toll": 0,
+   "gold": 0,
+   "why": "worker, the fishing lane: fishing 46 → 50 (the stage's), the fish banked for the cook: Salmon at 4868 XP/h, 209 now (1.5 h)",
+   "market": [],
+   "bids": [
+    "Hellhound Collar: the need has closed — 44 held of the stage's count 4"
+   ]
+  },
+  "Fourth": {
+   "key": "fallback:mining@Fourth#1",
+   "rule": "fallback",
+   "hours": 1.5021,
+   "units": 204,
+   "toll": 0,
+   "gold": 0,
+   "why": "worker: fallback (nothing else is open to Fourth): Mithril Ore at mining 50, 204 now",
+   "market": [],
+   "bids": [
+    "Hellhound Collar: the need has closed — 44 held of the stage's count 4"
+   ]
+  },
+  "Fifth": {
+   "key": "src:tasks_coin@Fifth#1",
+   "rule": "task",
+   "hours": 0.5065,
+   "units": 36,
+   "toll": 0,
+   "gold": 0,
+   "why": "fighter, at the cap: its task: supply: its monsters task, the standing work; task: 24 of 199 Goblin Wolfrider, 36 kills now (0.5 h) with 106 Cooked Salmon from the bank; the bag caps it at 36 kills (2.43 Cooked Salmon a kill, 106 is half of 213); wins 100% of fights, 51 s a win",
+   "market": [],
+   "bids": [
+    "Hellhound Collar: the need has closed — 44 held of the stage's count 4"
+   ]
+  },
+  "events": {
+   "bandit_camp": "event bandit_camp at (4, 5) until 16:06Z — nobody needs it: no open objective kills or gathers its content, no open parent is short of its drops",
+   "corrupted_ogre": "event corrupted_ogre at (8, -4) until 16:06Z — nobody needs it: no open objective kills or gathers its content, no open parent is short of its drops",
+   "corrupted_owlbear": "event corrupted_owlbear at (10, 2) until 16:06Z — nobody needs it: no open objective kills or gathers its content, no open parent is short of its drops",
+   "corrupted_portal": "event corrupted_portal at (-1, 11) until 16:06Z — nobody needs it: no open objective kills or gathers its content, no open parent is short of its drops",
+   "cult_of_darkness": "event cult_of_darkness at (-1, 12) until 16:06Z — demand: 21 Malefic Shard for its_malefic (1050 kills) → 1050 kills; members: Fifth (≈98 kills in 56 min with 2 Cooked Hellhound Meat and 74 Maple Syrup and 30 Cooked Rat Meat), First (≈49 kills in 57 min with 66 Earth Res Potion and 77 Cooked Rat Meat and 29 Cooked Salmon); not: Second — a worker: a fighter at the cap is admitted (the hunter), Third — a worker: a fighter at the cap is admitted (the hunter), Fourth — a worker: a fighter at the cap is admitted (the hunter)",
+   "full_moon": "event full_moon at (10, 6) until 16:06Z — nobody needs it: no open objective kills or gathers its content, no open parent is short of its drops",
+   "magic_apparition": "event magic_apparition at (-4, 14) until 16:06Z — demand: 425 Magic Sap for magic_harvester (4250 gathers); 2393 Magic Wood for magic_lumberjack (2393 gathers) → 4250 gathers; members: Second (≈137 gathers in 56 min); not: First — gate: woodcutting 24 < 35, Third — gate: woodcutting 20 < 35, Fourth — gate: woodcutting 28 < 35, Fifth — gate: woodcutting 19 < 35",
+   "portal_demon": "event portal_demon at (-1, 5) until 16:06Z — nobody needs it: no open objective kills or gathers its content, no open parent is short of its drops",
+   "portal_efreet_sultan": "event portal_efreet_sultan at (-4, 6) until 16:06Z — nobody needs it: no open objective kills or gathers its content, no open parent is short of its drops",
+   "silent_night": "event silent_night at (-2, 4) until 16:06Z — nobody needs it: no open objective kills or gathers its content, no open parent is short of its drops",
+   "small_becomes_great": "event small_becomes_great at (6, 4) until 16:06Z — nobody needs it: no open objective kills or gathers its content, no open parent is short of its drops",
+   "strange_apparition": "event strange_apparition at (-4, 12) until 16:06Z — demand: 1288 Strange Ore for strange_miner (1288 gathers) → 1288 gathers; members: Fourth (≈135 gathers in 56 min), First (≈77 gathers in 56 min), Fifth (≈76 gathers in 56 min); not: Second — gate: mining 25 < 35, Third — gate: mining 27 < 35"
+  }
+ },
+ "a day's gold of 20,000": {
+  "First": {
+   "key": "src:tasks_coin@First#1",
+   "rule": "task",
+   "hours": 0.0114,
+   "units": 3,
+   "toll": 0,
+   "gold": 0,
+   "why": "fighter, at the cap: its task: supply: its monsters task, the standing work; task: 275 of 278 Blue Slime, 3 kills now, turned in at the master (0.0 h); wins 100% of fights, 5 s a win",
+   "market": [],
+   "bids": [
+    "Hellhound Collar: the need has closed — 44 held of the stage's count 4"
+   ]
+  },
+  "Second": {
+   "key": "tidy:spruce_fishing_rod@Second#1",
+   "rule": "tidy",
+   "hours": 0.0269,
+   "units": 7,
+   "toll": 0,
+   "gold": 0,
+   "why": "tidy: Spruce Fishing Rod ×5 (marked) and Perfect Bow ×2 (marked) recycled: frees 2 bank slots (10 → 12 free of 180), 11 Spruce Plank, 3 Iron Bar, 1 Jasper Crystal, 3 Gold bar, 1 Spider Leg, 1 Demon Horn, 2 Ogre Eye, 1 Red Cloth back",
+   "market": [],
+   "bids": []
+  },
+  "Third": {
+   "key": "lvl:fishing:50@Third#1",
+   "rule": "fed",
+   "hours": 1.5025,
+   "units": 209,
+   "toll": 0,
+   "gold": 0,
+   "why": "worker, the fishing lane: fishing 46 → 50 (the stage's), the fish banked for the cook: Salmon at 4868 XP/h, 209 now (1.5 h)",
+   "market": [],
+   "bids": [
+    "Hellhound Collar: the need has closed — 44 held of the stage's count 4"
+   ]
+  },
+  "Fourth": {
+   "key": "fallback:mining@Fourth#1",
+   "rule": "fallback",
+   "hours": 1.5021,
+   "units": 204,
+   "toll": 0,
+   "gold": 0,
+   "why": "worker: fallback (nothing else is open to Fourth): Mithril Ore at mining 50, 204 now",
+   "market": [],
+   "bids": [
+    "Hellhound Collar: the need has closed — 44 held of the stage's count 4"
+   ]
+  },
+  "Fifth": {
+   "key": "src:tasks_coin@Fifth#1",
+   "rule": "task",
+   "hours": 0.5065,
+   "units": 36,
+   "toll": 0,
+   "gold": 0,
+   "why": "fighter, at the cap: its task: supply: its monsters task, the standing work; task: 24 of 199 Goblin Wolfrider, 36 kills now (0.5 h) with 106 Cooked Salmon from the bank; the bag caps it at 36 kills (2.43 Cooked Salmon a kill, 106 is half of 213); wins 100% of fights, 51 s a win",
+   "market": [],
+   "bids": [
+    "Hellhound Collar: the need has closed — 44 held of the stage's count 4"
+   ]
+  },
+  "events": {
+   "bandit_camp": "event bandit_camp at (4, 5) until 16:06Z — nobody needs it: no open objective kills or gathers its content, no open parent is short of its drops",
+   "corrupted_ogre": "event corrupted_ogre at (8, -4) until 16:06Z — nobody needs it: no open objective kills or gathers its content, no open parent is short of its drops",
+   "corrupted_owlbear": "event corrupted_owlbear at (10, 2) until 16:06Z — nobody needs it: no open objective kills or gathers its content, no open parent is short of its drops",
+   "corrupted_portal": "event corrupted_portal at (-1, 11) until 16:06Z — nobody needs it: no open objective kills or gathers its content, no open parent is short of its drops",
+   "cult_of_darkness": "event cult_of_darkness at (-1, 12) until 16:06Z — demand: 21 Malefic Shard for its_malefic (1050 kills) → 1050 kills; members: Fifth (≈98 kills in 56 min with 2 Cooked Hellhound Meat and 74 Maple Syrup and 30 Cooked Rat Meat), First (≈49 kills in 57 min with 66 Earth Res Potion and 77 Cooked Rat Meat and 29 Cooked Salmon); not: Second — a worker: a fighter at the cap is admitted (the hunter), Third — a worker: a fighter at the cap is admitted (the hunter), Fourth — a worker: a fighter at the cap is admitted (the hunter)",
+   "full_moon": "event full_moon at (10, 6) until 16:06Z — nobody needs it: no open objective kills or gathers its content, no open parent is short of its drops",
+   "magic_apparition": "event magic_apparition at (-4, 14) until 16:06Z — demand: 425 Magic Sap for magic_harvester (4250 gathers); 2393 Magic Wood for magic_lumberjack (2393 gathers) → 4250 gathers; members: Second (≈137 gathers in 56 min); not: First — gate: woodcutting 24 < 35, Third — gate: woodcutting 20 < 35, Fourth — gate: woodcutting 28 < 35, Fifth — gate: woodcutting 19 < 35",
+   "portal_demon": "event portal_demon at (-1, 5) until 16:06Z — nobody needs it: no open objective kills or gathers its content, no open parent is short of its drops",
+   "portal_efreet_sultan": "event portal_efreet_sultan at (-4, 6) until 16:06Z — nobody needs it: no open objective kills or gathers its content, no open parent is short of its drops",
+   "silent_night": "event silent_night at (-2, 4) until 16:06Z — nobody needs it: no open objective kills or gathers its content, no open parent is short of its drops",
+   "small_becomes_great": "event small_becomes_great at (6, 4) until 16:06Z — nobody needs it: no open objective kills or gathers its content, no open parent is short of its drops",
+   "strange_apparition": "event strange_apparition at (-4, 12) until 16:06Z — demand: 1288 Strange Ore for strange_miner (1288 gathers) → 1288 gathers; members: Fourth (≈135 gathers in 56 min), First (≈77 gathers in 56 min), Fifth (≈76 gathers in 56 min); not: Second — gate: mining 25 < 35, Third — gate: mining 27 < 35"
+  }
+ }
+}

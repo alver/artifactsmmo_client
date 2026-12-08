@@ -26,7 +26,7 @@ export type Work =
   | { kind: "use"; code: string }
   | { kind: "delete"; codes: Record<string, number> } // task 063: a marked code with no way out, its banked copies deleted
   | { kind: "level"; lane: Lane; to: number }
-  | { kind: "train"; lane: Lane; code?: string; runs?: number; bank?: true; fleet?: string[]; xph?: number }; // a workshop skill through the `train` item: one level, or (task 029) `runs` of the recipe `code` the picker named (train.ts); task 039b: `bank` — a fighter's batch, from the bank only; task 091: `fleet` — codes the loop never sources (a capped fighter's kill), `xph` — the level's XP an hour (the craft set's swap pays at it)
+  | { kind: "train"; lane: Lane; code?: string; runs?: number; bank?: true; fleet?: string[]; xph?: number; listed?: true; keep?: number }; // a workshop skill through the `train` item: one level, or (task 029) `runs` of the recipe `code` the picker named (train.ts); task 039b: `bank` — a fighter's batch, from the bank only; task 091: `fleet` — codes the loop never sources (a capped fighter's kill), `xph` — the level's XP an hour (the craft set's swap pays at it); task 095 (D): `listed` — a recipe the stage's `train` names (recycled where the game recycles it), `keep` — the copies of a tool the fleet holds before any is recycled (one for its lane's holder)
 
 /** A material of a craft or the currency of a buy: `per` units for one unit of the target, and where more comes from. */
 export interface Input {
@@ -265,6 +265,7 @@ export interface Stage {
   buy?: Record<string, { count: number; max: number; when: string }>; // task 079 (D): a piece bought on the exchange though the fleet's crafter makes it (gear.ts candidatesOf)
   worthFloor?: number;                 // task 086: the hours a 1,000 gold a purchase with a chain of ours saves at least (market.ts; left out: WORTH_FLOOR, 0 off)
   gateOrder?: string[];                // task 087 (C): gear crafts — the first still under its gate is served first (stage.ts gateRank)
+  train?: Record<string, string[]>;    // task 095 (D): a gear craft → the only recipes it trains on, from the level the first of them is craftable at (train.ts trainPick)
   bids?: Record<string, { max: number; count?: number }>; // task 089 (A): the codes a buy order may be placed for, at most `max` gold a unit (market.ts bidsOf); task 093 (C): `count`, the most units held and bid for together
 }
 

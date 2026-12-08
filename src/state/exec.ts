@@ -21,7 +21,7 @@ import { biteOf, carriedFood, foodPlan, foodQuantity, gatherSourceFor } from "..
 import { bankDetails, bankItems, characters, isOwned } from "./store";
 import { potionsNow, stagesNow } from "./stage";
 import { partyPotions } from "../plan/planner/stage";
-import { BankFullError, NoRouteError, bankQty, deposit, depositAll, isAt, moveTo, nearest, nearestBank, noSlotFor, reportNoSlot, step } from "./loopkit";
+import { BankFullError, NoRouteError, bankQty, deposit, depositAll, isAt, moveTo, nearest, nearestBank, noSlotFor, reportNoSlot, step, wayBackFare } from "./loopkit";
 import { slotCode, slotQuantity } from "../types/api";
 import type { AcquisitionStep, FoodSpec, GearJob } from "../plan/types";
 import type { Place } from "../plan/route";
@@ -180,7 +180,7 @@ export async function gearSwapStep(
   // task 015, settled point 1: a code the bank has no slot for stays in the bag — never a deposit the bank refuses
   const extra = [...brewKeep(ch, desired), ...(ctx.food ? foodKeep(ch) : []), ...noSlotFor((ch.inventory ?? []).filter((s) => s.code && s.quantity > 0 && !ctx.keep?.includes(s.code)).map((s) => s.code))];
   const keep = extra.length ? [...new Set([...(ctx.keep ?? []), ...extra])] : ctx.keep;
-  const act = nextGearAction(ch, bankItems.value, desired, { keep, junk: opts?.junk, reset: opts?.reset, utility: opts?.utility, gold: opts?.gold });
+  const act = nextGearAction(ch, bankItems.value, desired, { keep, junk: opts?.junk, reset: opts?.reset, utility: opts?.utility, gold: Math.max(opts?.gold ?? 0, wayBackFare(ch)) || undefined }); // task 095 (E3): a reset behind a fare leaves the way back's in the pocket
   if (!act) { toWear.delete(name); return "done"; }
 
   const toBank = async (): Promise<boolean> => {

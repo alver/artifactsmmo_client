@@ -22,18 +22,19 @@
 // potions); its parent is the holder's alone (its plants are the holder's to gather). decide.ts planLevel gathers instead only
 // where a node beats the brewing.
 
-import { catalog, item, itemName, resource as resourceOf } from "../../catalog";
+import { catalog, item, itemName, monster as monsterOf, resource as resourceOf } from "../../catalog";
+import { GEAR_SLOTS, slotCode } from "../../types/api";
 import { atlas } from "../../catalog/atlas";
 import { CRAFT_SEC, spentShare, trainRecycles } from "../xp";
-import { CHUNK_SEC, GEAR_CRAFT, RAID_WAYS, SALMON_STOCK, TRAIN_HUNT } from "./config";
+import { CHUNK_SEC, GATHER_LANES, GEAR_CRAFT, RAID_WAYS, SALMON_STOCK, TRAIN_HUNT } from "./config";
 import { kitPieces, kitPotions, raidStock } from "./party";
 import { bossWorld } from "./consumables";
-import { alchemyStaged, stageCraft, stageOf, usedPotions } from "./stage";
+import { alchemyStaged, gateRank, stageCraft, stageOf, stageTrain, usedPotions } from "./stage";
 import { actionSec, levelOf, stepSec } from "./cost";
 import { bundleOf, bundleScore } from "./bundle";
 import { gearPieces } from "./gear";
 import { isOn, met } from "./gates";
-import { admitted, craftWisdom, nearestSpot, placeOf, staticTiles, teleportsInto } from "./reach";
+import { admitted, craftWisdom, nearestSpot, placeOf, staticTiles, teleportsInto, toolCut } from "./reach";
 import { crafterOf, roleOf, rolesFor } from "./roles";
 import { available } from "./stock";
 import { billOf, fleetSec } from "./supply";
@@ -45,8 +46,10 @@ import type { Gate, Lane, Place, Work, World } from "./types";
 
 /** Task 027 (decision 66): the least level a worker's gear craft is led to ahead of the fighters. */
 export const WORKER_CRAFT = 30;
+/** Task 095 (D): the score of a training the stage's `train` names when nothing else scores it — under every need with points. */
+const LISTED_SCORE = 1e-6;
 /** One run of a training: the craft and the recycle (one action each, the log's ~5 s); a banked product (a potion) the craft. */
-const runSec = (code: string): number => (trainRecycles(code) ? 2 : 1) * CRAFT_SEC;
+const runSec = (code: string, listed = false): number => (trainRecycles(code, listed) ? 2 : 1) * CRAFT_SEC;
 /** Task 043 (B.1): the lanes trained to a number — the gear crafts, and alchemy where the stage names it. */
 export const trainLanes = (world: World): Lane[] => (alchemyStaged(world) ? [...GEAR_CRAFT, "alchemy"] : GEAR_CRAFT);
 
@@ -107,6 +110,9 @@ export interface TrainPick {
   demand: [string, number][]; // the level's materials, recycling's return off
   hours: number;              // the level at the suppliers' seconds, the bank free, with its runs
   gated: Gated[];
+  listed?: true;              // task 095 (D): a recipe the stage's `train` names — recycled where the game recycles it
+  waits?: string;             // task 095 (D): none of the list can be made now — the first's, and what it waits for
+  keep?: number;              // task 095 (D): a tool's copies the fleet holds before any is recycled (one for its lane's holder)
 }
 
 const pickMemo = new WeakMap<World, Map<string, TrainPick | null>>();
@@ -123,31 +129,43 @@ export function trainPick(lane: Lane, ch: Character, world: World, fixed?: strin
   type C = TrainPick & { n: number; rate: number };
   const cands: C[] = [];
   const W = craftWisdom(ch, world, lane); // task 091 (B): a run's XP in the craft's set
+  // task 095 (D): the stage's `train` names the recipes — its candidates are the list's, whatever trainRecycles says of them
+  const list = stageTrain(world, lane, L), listed = !!list;
+  let first: C | undefined; // the first of the list that cannot be made now (its bill out or with no price)
   for (const it of catalog().items.values()) {
     const r = it.craft;
-    if (!r || r.skill !== lane || r.level > L || (fixed && it.code !== fixed) || (only && !r.items.some((g) => g.code === only))) continue;
+    if (!r || r.skill !== lane || r.level > L || (fixed && it.code !== fixed) || (only && !r.items.some((g) => g.code === only)) || (list && !list.includes(it.code))) continue;
     const xp = craftXpOf(it.code, L, W);
     // the loop recycles its product where the game does: of common stuff, or (task 078, A) holding a coin's material — a cure,
     // a crystal, a fabric, its coins the capped fighters' tasks' (xp.ts trainRecycles); a product of other rare stuff (a gem
     // alone) is no training. Task 043: a potion is banked, never recycled — the training's product is the party's stock
-    const recycled = trainRecycles(it.code);
-    if (!(xp > 0) || (!recycled && lane !== "alchemy")) continue;
+    const recycled = trainRecycles(it.code, listed);
+    if (!(xp > 0) || (!recycled && lane !== "alchemy" && !listed)) continue;
     const n = r.items.reduce((s, g) => s + g.quantity, 0);
     const runs = Math.ceil(left / xp - 1e-9);
+    // task 095 (D): a listed tool — a copy for its lane's holder first: one is banked before any is recycled while the fleet holds none
+    const toolLane = listed && it.subtype === "tool" ? GATHER_LANES.find((l) => toolCut(it.code, l) > 0) : undefined;
+    const keep = toolLane && !world.bank.some((b) => b.code === it.code && b.quantity > 0) && !(world.bags?.[it.code] ?? 0) && !world.characters.some((c) => (rolesFor(world)[c.name] ?? []).includes(toolLane) && GEAR_SLOTS.some((g) => slotCode(c, g) === it.code)) ? 1 : 0;
     // recycling hands back a share of the materials (random units: by expectation); a rare one (the coin's) counted as spent
     // task 077 (B): at least one run's — the return comes after the craft (the last run of a level asked 7 of the 8 bars it takes:
     // no train step, no leaf, 13 days in 074's road)
-    const demand = r.items.map((g): [string, number] => [g.code, Math.max(g.quantity, Math.ceil(g.quantity * runs * spentShare(it.code, g.code) - 1e-9))]);
+    const demand = r.items.map((g): [string, number] => [g.code, Math.max(g.quantity, Math.ceil(g.quantity * runs * spentShare(it.code, g.code, listed) - 1e-9)) + keep * g.quantity]);
     const bill = billOf(world, ch.name, demand, new Map(), true, supplierSec);
-    if (bill.out.length || !Number.isFinite(bill.hours)) continue;
-    const hours = bill.hours + (runs * runSec(it.code)) / 3600;
+    const hours = bill.hours + (runs * runSec(it.code, listed)) / 3600;
     const covered = Math.min(...r.items.map((g) => Math.floor(available(g.code, world, ch.name) / g.quantity + 1e-9)));
     const batch = Math.max(1, Math.floor(ch.inventory_max_items / 2 / Math.max(1, n)));
+    const mark = { ...(listed ? { listed: true as const } : {}), ...(keep ? { keep } : {}) };
+    if (bill.out.length || !Number.isFinite(bill.hours)) {
+      // task 095 (D): none of the list can be made now — the first's materials stay the training's leaves; no recipe off the list
+      if (list && !only && (!first || list.indexOf(it.code) < list.indexOf(first.code))) first = { lane, code: it.code, L, xp, runs, batch, covered, demand, hours, gated: bill.gated, ...mark, waits: waitsOf(r, bill.out, ch, world), n, rate: 0 };
+      continue;
+    }
     // task 063 (D1): a material that is an event's drop is to be had only while its event is up or the bank covers the batch
     // (the Gold Sword's Demon Horn) — else the recipe is no candidate and the picker takes its next
     if (r.items.some((g) => { const s = sourceFor(g.code); return g.code !== only && typeof s !== "string" && s.gates.some((x) => x.kind === "event" && !met(x, ch, world)) && available(g.code, world, ch.name) < g.quantity * Math.min(batch, runs) - 1e-9; })) continue;
-    cands.push({ lane, code: it.code, L, xp, runs, batch, covered, demand, hours, gated: bill.gated, n, rate: (runs * xp) / Math.max(hours, 1e-9) });
+    cands.push({ lane, code: it.code, L, xp, runs, batch, covered, demand, hours, gated: bill.gated, ...mark, n, rate: (runs * xp) / Math.max(hours, 1e-9) });
   }
+  if (!cands.length && first) cands.push(first);
   const cov = (x: C): boolean => x.covered >= Math.min(x.batch, x.runs);
   const better = (c: C, b: C | undefined): boolean => !b ? true
     : cov(c) !== cov(b) ? cov(c)
@@ -160,6 +178,17 @@ export function trainPick(lane: Lane, ch: Character, world: World, fixed?: strin
   const out = best ? (({ n, rate, ...p }) => p)(best) : undefined;
   memo.set(key, out ?? null);
   return out;
+}
+
+/** Task 095 (D): what a listed recipe that cannot be made now waits for — each direct material a run lacks in the bank with its
+ *  source and what stands before it: "Dark Essence 0 of 3: the Cultist Alchemist, another layer". */
+function waitsOf(r: { items: { code: string; quantity: number }[] }, out: string[], ch: Character, world: World): string {
+  const short = r.items.filter((g) => available(g.code, world, ch.name) < g.quantity - 1e-9).map((g) => {
+    const s = sourceFor(g.code), why = out.find((o) => o.startsWith(`${itemName(g.code)}: `))?.slice(itemName(g.code).length + 2);
+    const from = typeof s === "string" ? "" : s.work.kind === "kill" ? `the ${monsterOf(s.work.monster)?.name ?? s.work.monster}` : s.work.kind === "gather" ? `the ${resourceOf(s.work.resource)?.name ?? s.work.resource}` : "";
+    return `${itemName(g.code)} ${Math.floor(available(g.code, world, ch.name))} of ${g.quantity}${from || why ? `: ${[from, why].filter(Boolean).join(", ")}` : ""}`;
+  });
+  return short.join("; ") || out.join("; ") || "no price for its materials";
 }
 
 const gatesMemo = new WeakMap<World, Map<Lane, { holder: string; level: number; gate: number; pieces: string[] }>>();
@@ -194,6 +223,16 @@ export function gateInHand(world: World): { lane: Lane; holder: string; level: n
   return { lane, holder: g.holder, level: g.level, gate: g.gate, ...(p ? { runs: Math.ceil(Math.max(0, xp) / p.xp - 1e-9) } : {}) };
 }
 
+/** Task 095 (D): the Stage card's craft row where the stage's `train` names the craft's recipes — "40 → 41: Mithril Platelegs ×8
+ *  (1658 XP a run)", or, none of the list to be made now, "40 → 41: Mithril Pickaxe — Dark Essence 0 of 3: the Cultist Alchemist,
+ *  another layer". Undefined: no list in force, no holder on, or the craft at its number. */
+export function trainLine(world: World, lane: Lane): string | undefined {
+  const h = world.characters.find((c) => c.name === crafterOf(lane, world));
+  if (!h || !isOn(h.name, world) || !stageTrain(world, lane, levelOf(h, lane)) || levelOf(h, lane) >= craftTarget(world, lane)) return undefined;
+  const p = trainPick(lane, h, world);
+  return p ? `${p.L} → ${p.L + 1}: ${itemName(p.code)}${p.waits ? ` — ${p.waits}` : ` ×${p.runs} (${p.xp} XP a run)`}` : `${levelOf(h, lane)} → ${levelOf(h, lane) + 1}: none of the stage's recipes gives XP`;
+}
+
 /** Task 093 (B): a piece one gate ahead — its craft level is the gate in hand (stageGates' first: its lane, at the gate's level),
  *  its holder under it: "gearcrafting 39 → 40 in hand"; else undefined. */
 export function oneGateAhead(world: World, code: string): string | undefined {
@@ -223,7 +262,7 @@ export function trainRoad(lane: Lane, h: Character, world: World, to: number, dr
     if (!(xp > 0)) break; // outleveled by 10: no XP past it
     runs += Math.ceil((need[l] ?? 0) / xp - 1e-9);
   }
-  return { code: p.code, runs, qty: Math.max(0, Math.ceil(g.quantity * runs * spentShare(p.code, drop) - available(drop, world, h.name) - 1e-9)) };
+  return { code: p.code, runs, qty: Math.max(0, Math.ceil(g.quantity * runs * spentShare(p.code, drop, p.listed) - available(drop, world, h.name) - 1e-9)) };
 }
 
 /** Task 045 (C.2): the day's alchemy offerings the others cannot brew themselves (World.offerings) — a need of the alchemy
@@ -373,6 +412,9 @@ function trainScore(lane: Lane, h: Character, world: World, calH: number, name: 
     const r = piece.bought ? undefined : item(code)?.craft; // task 032c: a bought piece asks no craft level
     if (gate || (r?.skill === lane && r.level > levelOf(h, lane))) take(piece.best);
   }
+  // task 095 (D): a craft the stage's `train` names is trained on the stage's word — with no score above (past the gates no piece
+  // waits on its level) its parent stands on a floor under every scored need, the stage's gateOrder first among such trainings
+  if (!(best.any > 0) && stageTrain(world, lane, levelOf(h, lane))) { const s = LISTED_SCORE * gateRank(world, lane, 1); best = { points: 0, fit: s, any: s }; }
   return best;
 }
 
@@ -414,18 +456,18 @@ export function trainPlan(lane: Lane, ch: Character, world: World): TrainPlan | 
     // task 078 (A): a trade (the Tasks Trader's cure) and its coins are never sourced inside the loop — the fleet's: the runs the
     // bank covers alone
     const fleet = [...b.leaves.values()].some((l) => l.key === "src:tasks_coin" || l.work.kind === "buy");
-    runs = fleet ? free : Math.min(cap, Math.max(1, free + Math.floor(CHUNK_SEC / Math.max(per + runSec(p.code), 1e-6))));
+    runs = fleet ? free : Math.min(cap, Math.max(1, free + Math.floor(CHUNK_SEC / Math.max(per + runSec(p.code, p.listed), 1e-6))));
     free = Math.min(free, runs);
     own = ((runs - free) * per) / 3600;
   }
   const trips = Math.ceil(runs / p.batch);
-  const hours = own + (runs * runSec(p.code) + stepSec(spot.place, here, trips)) / 3600;
+  const hours = own + (runs * runSec(p.code, p.listed) + stepSec(spot.place, here, trips)) / 3600;
   const withdraw = Object.fromEntries(r.items.map((g): [string, number] => [g.code, Math.min(Math.floor(available(g.code, world, ch.name) + 1e-9), g.quantity * runs)]).filter(([, q]) => q > 0));
   const by = [...new Set(hunted.values())].join(", ");
   const how = covered ? ", a batch from the bank" : runs > free ? ", the bank's part free, the rest sourced itself" : ", the bank's part";
   return {
     // task 091 (A): `fleet` — the codes the loop never sources (the hunter's); B: `xph` — the level's XP an hour (the swap's price)
-    work: { kind: "train", lane, code: p.code, runs, ...(hunted.size ? { fleet: [...hunted.keys()].sort() } : {}), xph: Math.round((p.runs * p.xp) / Math.max(p.hours, 1e-9)) }, units: runs, hours, place: spot.place, withdraw, covered,
+    work: { kind: "train", lane, code: p.code, runs, ...(hunted.size ? { fleet: [...hunted.keys()].sort() } : {}), xph: Math.round((p.runs * p.xp) / Math.max(p.hours, 1e-9)), ...(p.listed ? { listed: true } : {}), ...(p.keep ? { keep: p.keep } : {}) }, units: runs, hours, place: spot.place, withdraw, covered,
     what: `${itemName(p.code)} ×${runs} (${p.xp} XP a run)${how}${hunted.size ? `; ${[...hunted.keys()].sort().map(itemName).join(", ")}: the hunter's (${by})` : ""}`,
   };
 }

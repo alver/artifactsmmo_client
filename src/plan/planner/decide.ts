@@ -56,7 +56,7 @@ import type { Need } from "./gear";
 import { atlas } from "../../catalog/atlas";
 import { dropSec, monsterName, noHunt, pickMonster, pickNode, pickRecipe, pickSource } from "./pick";
 import { heldOf, kitWhy, partyChoice, partyGated, potsWhy } from "./party";
-import { admitted, fightRec, homed, nearestSpot, placeOf, waySec, withToll, verdictOf } from "./reach";
+import { admitted, fightRec, homed, nearestSpot, placeOf, stayOf, travel, waySec, withToll, verdictOf } from "./reach";
 import { crafterOf, fights, roleOf, rolesFor } from "./roles";
 import { cancelOf, coinsInFlight, monstersTask, startVisit, taskText, visitSec } from "./tasks";
 import { available, dayLeft, dayLine, poolBank, setPoolOut, unbound } from "./stock";
@@ -648,7 +648,10 @@ export function rank(name: string, live: World, free = false): Ranking {
   const consK = (k: string): boolean => k.startsWith("cons:") || k.startsWith("offer:raid:") || (k.startsWith("offer:kit:") && consumable(k.split(":")[3] ?? "")) || k.startsWith("stock:") || targets.some((t) => t.key === k && (t.work.kind === "craft" || t.work.kind === "buy") && consumable(t.work.code));
   // task 076 (B): the salmon of the raid's way in is the stock's to buy (market.ts stockBuy, the five-minute tick), never a step's
   const stocked = !!salmonStock(world);
+  // task 095 (D): a training the stage's `train` names buys only what the stage's `bids` lists — its other leaves are hunted, gathered and made
+  const trainList = stageOf(world)?.train, bidCodes = stageOf(world)?.bids;
   if (world.market) for (const l of leaves) if (l.code !== "tasks_coin" && !(stocked && l.code === SALMON)) {
+    if (trainList && !bidCodes?.[l.code] && l.via.every((k) => k.startsWith("train:") && !!trainList[k.slice(6)])) continue;
     // task 091 (C): an intermediate (a plank, a bar) is judged beside its raw leaf — for the units neither its stock nor the bank's
     // raw covers (those are made), its own chain the gather and the craft
     const raw = l.kind === "mat" ? rawOf(l.code) : undefined;
@@ -1178,7 +1181,9 @@ export function rank(name: string, live: World, free = false): Ranking {
   const off = [...new Set((world.hand ?? []).filter((h) => h.from === name || (!h.from && roleOf(name, world) === "worker" && !GEAR_SLOTS.some((g) => slotCode(ch, g) === h.code))).map((h) => h.code))];
   // task 094 (A): from behind a paid way the step's reset walks back first — its seconds in the step's hours (a tolled step's round
   // trip holds them); the fare is its pocket's, paid once whatever step follows: no candidate is priced for it
-  const way = step.toll?.gold ? 0 : waySec(ch) / 3600;
+  // task 095 (E3): none where the step stays on its side (the island's bank open: its reset is there)
+  const stay = stayOf(world, name), stays = !!stay && !!step.place && travel(stay.at, step.place) != null;
+  const way = step.toll?.gold || stays ? 0 : waySec(ch) / 3600;
   return { step: { ...step, ...(way ? { hours: step.hours + way } : {}), why, ...(worn ? { wear: worn } : {}), ...(fight ? { fight } : {}), ...(off.length ? { off } : {}), reason }, objectives, levels, supply, fillers, lanes, ...(offers.length ? { market: offers } : {}), ...(bids.length ? { bids } : {}) };
 }
 

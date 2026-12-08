@@ -5,10 +5,10 @@
   and runs each in its own Node process:
   `node --import tsx --experimental-webstorage --localstorage-file=<scratch>/<name>.db`, so the engine's module state
   and storage are fresh for each and no check sees `.ammo/storage.db`.
-- The scratch directory is `ammo-check-*` in the OS temp dir (`AMMO_CHECK_DB`), removed at the end.
-- Four at a time (`check.mts PARALLEL`); the results print in listing order.
+- The scratch directory is `ammo-check-*` in the temp dir (`AMMO_CHECK_DB`), removed at the end.
+- Four at a time (`check.mts PARALLEL`), printed in listing order.
 - A real-time backstop kills a check still running: 300 s each, 900 s for `check-planner` in the plain run, 4,500 s for a
-  named check (`check.mts TIMEOUT_MS`, `timeoutOf`).
+  named check (`check.mts timeoutOf`).
 - `npm run check -- <name>` runs `<name>` or `check-<name>` with its whole output (`AMMO_CHECK_VERBOSE` "1"); an unknown
   name lists the known, exit 1.
 - A check's verdict is its last line, printed beside its name: `ok` (exit 0), `known` (exit 3: a scenario marked `known`
@@ -83,8 +83,8 @@
   purchase (rule `market`); two fighters and two orders of one, a copy each, a unit in flight not bought twice; an ask
   over 1.25 × the reference, under `MARKET_MIN_TRADES` trades or a reference from asks only buys nothing, the why says
   which; a piece with a chain in reach is no bought candidate; no market: every decision equals `bought-none-048.json`.
-- `check-cap`, `-emperor`, `-gate-order`, `-cap-spawn`, `-on-hp`, `-hunter`, `-craft-xp`, `-lab`, `check-island`:
-  `docs/arch/checks-cap.md`.
+- `check-cap`, `-emperor`, `-gate-order`, `-cap-spawn`, `-on-hp`, `-hunter`, `-craft-xp`, `-lab`, `-train-list`,
+  `check-island`, `-island-bank`: `docs/arch/checks-cap.md`.
 - `check-goldday`: `docs/arch/planner/gold.md`.
 - `check-carries` — on `world-2026-11-28-1404.json`: a craft of three bagfuls is priced with three round trips bank ↔
   workshop, a bagful with one; the day's alchemy offerings others cannot brew are the alchemy holder's brew step (rule

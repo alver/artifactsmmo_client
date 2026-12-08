@@ -88,3 +88,25 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   no dated work) cooks the bank's raw to the day's burn, the most healing first ("the kitchen: Maple Syrup ×288 …"), none
   over it; the salmon the raid's way in keeps (50) stays raw; the raid's kit before the cook; a spawn member's food: a
   worker's only over the fighters' 3 h burn; no journal — a capped fighter's running kill step is the model's burn.
+- `check-train-list` — a stage names a craft's training recipes (`world-2026-12-08-1507.json`: gearcrafting 40, weaponcrafting
+  40, jewelrycrafting 41, no Dark Essence, 7 Mithril Bars; `docs/arch/planner/training.md`): the stage as it stands — every
+  character's step and why, the market's offers, the bids' and every event's line on three Worlds as recorded on bab16f3
+  (`whys-095.json`, `--record`); `train.gearcrafting` the Mithril Platelegs — the pick listed, the training's parent (none
+  without the list), the 50s' `train-kill`, Fourth's bars, the holder's batch from the bank, a bid's count for a code they
+  take and none for a gearcrafting recipe off the list; the Mithril Pickaxe and Axe listed with no Dark Essence — the
+  first's pick and what it waits for, no train step, its bars asked, no staff, the Stage card's row; a craft the field
+  leaves out and a holder below the list — today's picker; a listed training's tooth at a fair ask bought only with `bids`
+  naming it; a listed recipe recycled where the game does, a rare ingredient spent, a tool's first copy kept; the parser's
+  left-out codes.
+- `check-island-bank` — the island (the same World at 12-09 07:00 UTC; `docs/arch/planner/events.md`,
+  `docs/arch/planner/order.md`): a spawn of Attacking The Island — not listed, "nobody needs it"; `secure_the_island` listed,
+  nobody of ours wins the Sea Marauder: "does not fit", the fight's line says what it waits for; won (a scratch `potions`
+  without the Greater Health, Minor Health banked) — Fifth and First by the paid way, 2,000 gold in each take and "; the fare
+  2,000" in each line, the stock asked; the gold or the day's gold short — no member and why; one fare left — one member;
+  the forward model's share with its fares. The four master_ listed, the workers on the island: not done — the bag's round
+  trip (2,000); done — Fourth's Adamantite step with no toll and no gold, its bank (−2, 19), the achievement's hours down;
+  from the mainland both fares once; a mainland step from the island on the pocket's fare; the fallback from the island
+  its node; the forward model leaves the character there with the way back in its pocket.
+- Scenario `island-secured` — on the fake: First's trips to the Sea Marauder's half-hour spawns (the fare in the fight item's
+  take, a fare each way, 50 kills over two spawns), Jo's palm bags a round trip each until the achievement is read done;
+  then its bags are banked at the island's bank, the way back's fare kept in its pocket through every deposit, no fare paid.

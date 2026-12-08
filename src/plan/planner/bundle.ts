@@ -156,7 +156,7 @@ function eventPart(code: string, lane: Lane, level: number, c: Ctx, world: World
   for (const t of c.byAch.get(code) ?? []) {
     const w = eventWork(t);
     if (!w) { if (t.work.kind !== "level") own += hoursOf(t, c.ch, world); continue; }
-    const k = calendar(w.ev, w.actions, membersAt(w.ev, lane, level, world));
+    const k = calendar(w.ev, w.actions, membersAt(w.ev, lane, level, world), true); // task 095 (E2): an event behind a fare by its paid way
     if (!Number.isFinite(k.hours)) return undefined;
     h += k.charH;
     if (k.hours >= cal) { cal = k.hours; note = { code, event: w.ev.name, spawns: k.spawns, days: k.hours / 24, members: k.members }; }

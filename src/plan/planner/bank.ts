@@ -27,7 +27,7 @@ import { gearPieces } from "./gear";
 import { monsterName, pickMonster } from "./pick";
 import { fightRec, nearestSpot, placeOf } from "./reach";
 import { crafterOf, fights, roleOf, rolesFor } from "./roles";
-import { available, dayLeft, dayLine, poolBank, reserved } from "./stock";
+import { available, poolBank, reserved } from "./stock";
 import { mayCraft, supplyNeeds } from "./supply";
 import { raidPieces, stageOf } from "./stage";
 import { sourceFor, targetsOf } from "./targets";
@@ -432,12 +432,12 @@ export function cutStep(world: World, name: string): Step | undefined {
 }
 
 /** Settled point 5: whether the next expansion may be bought — at most config.expansionCap, the bank keeping GOLD_FLOOR. Task 089
- *  (A.5, Alex 12-06: the skins first): from what the bids placed now leave (market.ts bidsOf, by the nearest free worker). */
+ *  (A.5, Alex 12-06: the skins first): from what the bids placed now leave (market.ts bidsOf, by the nearest free worker). Task 095
+ *  (F; Alex, 12-08): it stands outside the day's gold, as the raid does — bound by its cap and the floor alone. */
 export function expansionOk(world: World): { ok: boolean; price: number; why?: string } {
   const price = world.nextExpansion ?? Infinity;
   const cap = world.config.expansionCap ?? 60_000;
   if (!(price <= cap)) return { ok: false, price, why: `above the cap of ${cap.toLocaleString("en-US")}` };
-  if (price > dayLeft(world)) return { ok: false, price, why: dayLine(world) }; // task 096 (A): an expansion counts in the day's gold
   const by = buyer(world, world.characters.filter((c) => !world.away?.[c.name] && !world.current[c.name]?.party).map((c) => c.name)) ?? world.characters.find((c) => isOn(c.name, world));
   const bids = by ? bidsOf(world, by.name).reduce((t, b) => t + (b.act === "place" || b.act === "raise" ? b.gold : 0), 0) : 0;
   const left = world.bankGold - bids - price, after = bids ? ` after the bids' ${bids.toLocaleString("en-US")}` : "";
@@ -455,8 +455,6 @@ export function expansionDue(world: World): { gold: number; why: string } {
   const price = world.nextExpansion, cap = world.config.expansionCap ?? 60_000, free = freeSlots(world);
   d = price == null || free == null ? { gold: 0, why: "no bank read" }
     : !(price <= cap) ? { gold: 0, why: `not due — above its cap of ${cap.toLocaleString("en-US")}` }
-    // task 096 (A): one the day's ceiling never pays reserves nothing (it would keep its price from every purchase for good)
-    : world.config.goldDay && price > world.config.goldDay ? { gold: 0, why: `not due — above a day's gold of ${world.config.goldDay.toLocaleString("en-US")}` }
     : free >= EXPAND_BELOW ? { gold: 0, why: `not due — ${free} slots free` }
     : tidyLeft(world) ? { gold: 0, why: "not due — something is left to tidy" }
     : { gold: price, why: `due: ${free} slots free, nothing to tidy, under its cap of ${cap.toLocaleString("en-US")}` };
