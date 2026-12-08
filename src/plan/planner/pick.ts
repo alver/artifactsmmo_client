@@ -54,7 +54,7 @@ export interface NodePick { resource: string; drop: string; xp: number; sec: num
 /**
  * The node to level a gathering skill on: XP per hour (docs formula) over the gather's cost, among nodes of
  * the skill that exist now (static or a live event's) and that the character reaches. `any` = also nodes that
- * give no XP (the fallback chunk: the highest such node).
+ * give no XP (the fallback chunk: the highest such node no fare stands before).
  */
 export function pickNode(skill: string, level: number, ch: Character, world: World, any = false): NodePick | undefined {
   let best: NodePick | undefined;
@@ -63,7 +63,7 @@ export function pickNode(skill: string, level: number, ch: Character, world: Wor
     const xp = gatherXp(r.level, level) * favorXp(world, ch.name, "resource", r.code);
     if (xp <= 0 && !any) continue;
     const spot = nearestSpot(placeOf(ch), "resource", r.code, world, ch.name);
-    if (!spot) continue;
+    if (!spot || (any && spot.toll?.gold)) continue; // task 096 (B): the fallback pays no fare — a paid way is taken for what asks it
     const sec = actionSec({ kind: "gather", resource: r.code, drop: "" }, ch, world);
     const xph = (xp / sec) * 3600 + (any ? r.level / 1000 : 0); // the fallback: XP first, then the highest node
     const drop = [...r.drops].sort((a, b) => a.rate - b.rate)[0]?.code ?? r.code;

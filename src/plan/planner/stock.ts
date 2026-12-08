@@ -45,8 +45,52 @@ export function reserved(world: World, except?: string): Map<string, number> {
  *  settled point 4: "gold" is the bank's gold — the gold budget. */
 export function available(code: string, world: World, forName: string): number {
   const bank = code === "gold" ? world.bankGold : world.bank.reduce((t, b) => t + (b.code === code ? b.quantity : 0), 0);
-  return Math.max(0, bank - (reserved(world, forName).get(code) ?? 0) - floor(code));
+  const free = Math.max(0, bank - (reserved(world, forName).get(code) ?? 0) - floor(code));
+  return code === "gold" ? Math.min(free, dayLeft(world, forName)) : free; // task 096 (A): never more than the day's ceiling leaves
 }
+
+// ── task 096 (A): a day's gold ───────────────────────────────────────────────
+export const dayOf = (t: number): string => new Date(t).toISOString().slice(0, 10);
+const lifted = new WeakMap<World, World>();
+/** The World the raid's rules read: the day's ceiling lifted — the raid stands outside it (its way in, its kit's purchases).
+ *  The same World where no ceiling stands. */
+export function unbound(world: World): World {
+  if (!(world.config.goldDay ?? 0)) return world;
+  let w = lifted.get(world);
+  if (!w) lifted.set(world, (w = { ...world, config: { ...world.config, goldDay: 0 } }));
+  return w;
+}
+const lefts = new WeakMap<World, Map<string, number>>();
+/** What the day's ceiling (config.goldDay; 0: none — Infinity) leaves `forName`'s decision: the ceiling less the day's sum
+ *  (World.spentDay), less the gold the others' steps in flight still take from the bank (a raid's aside), less the way-back
+ *  fares the pockets behind a paid way hold (World.wayHeld: withdrawn when the trip was taken — a tolled step in flight there
+ *  has paid its way in, so its toll is not counted twice). */
+export function dayLeft(world: World, forName = ""): number {
+  const cap = world.config.goldDay ?? 0;
+  return cap ? Math.max(0, cap - dayTaken(world, forName)) : Infinity;
+}
+/** The day's sum as `forName`'s decision counts it: spent, in flight and held (dayLeft). */
+function dayTaken(world: World, forName: string): number {
+  let byName = lefts.get(world);
+  if (!byName) lefts.set(world, (byName = new Map()));
+  let out = byName.get(forName);
+  if (out == null) {
+    out = world.spentDay?.day === dayOf(world.now) ? world.spentDay.gold : 0;
+    for (const [n, s] of Object.entries(world.current)) if (s && n !== forName && !s.party?.raid && !(s.work.kind === "buy" && s.work.raid)) out += Math.max(0, (s.withdraw?.gold ?? 0) - (world.wayHeld?.[n] != null ? s.toll?.gold ?? 0 : 0));
+    for (const q of Object.values(world.wayHeld ?? {})) out += q;
+    byName.set(forName, out);
+  }
+  return out;
+}
+/** "the day's gold: 19,400 of 20,000 spent" — what a candidate the ceiling refuses says (the sum as counted: it may stand over the
+ *  ceiling — set in the middle of a day, or with a way back paid). */
+export function dayLine(world: World, forName = ""): string {
+  const cap = world.config.goldDay ?? 0;
+  return `the day's gold: ${Math.round(dayTaken(world, forName)).toLocaleString("en-US")} of ${cap.toLocaleString("en-US")} spent`;
+}
+/** The World with `gold` more in the day's sum at `t` — the forward model's count (play's is the journal's). */
+export const withSpent = (world: World, gold: number, t = world.now): World =>
+  !(world.config.goldDay ?? 0) || !(gold > 0) ? world : { ...world, spentDay: { day: dayOf(t), gold: (world.spentDay?.day === dayOf(t) ? world.spentDay.gold : 0) + gold } };
 
 /** Task 033 (A.3): what is out of a character's pool beside the others' reservations — a worker's: the pieces the fighters'
  *  sets for their XP picks hold (decide.ts sets it); null while those sets are being solved (such a pool is not kept). */

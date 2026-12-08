@@ -15,8 +15,8 @@
 - A candidate's score is its points × fit ÷ hours; it fits when its points fit the deadline (`fit` > 0); a step taken
   by points per hour says "(nothing fits the deadline: points per hour)" in its why.
 - The target the character was on last gets +10%; ties go to the target key.
-- The fallback (`decide.ts fallback`): a gather chunk on the best node of the highest gathering skill — a worker's in
-  its own gathering lanes, never alchemy the stage trains — passing over a blocked `fallback:<skill>`; all blocked, the
+- The fallback (`decide.ts fallback`): a gather chunk on the best node of the highest gathering skill that no fare
+  stands before (`pick.ts pickNode`'s `any`) — a worker's in its own gathering lanes, never alchemy the stage trains — passing over a blocked `fallback:<skill>`; all blocked, the
   one whose block ends first; no node at all is an error (the runtime's `no step — …`).
 - A step's key is `<target>@<character>#<n>`, n counting the consecutive chunks of one target.
 - `compile.ts itemsOf(step, ch)` compiles a step into at most four queue items, ids `pl:<step.key>:<i>`.
@@ -155,6 +155,7 @@ Every switch and default of the planner. `config.ts` is `src/plan/planner/config
 | `market` | `config.ts` | `{ day: 50000, piece: 20000 }` | the market's purse (`docs/arch/planner/money.md`) |
 | `expansionCap` | `config.ts` | `112000` | the most one bank expansion may cost (Priorities; `docs/arch/planner/bank.md`) |
 | `raidGold` | `config.ts` | `0` | the most one raid window's fares may take (Priorities; 0: none by the fare, `docs/arch/planner/money.md`) |
+| `goldDay` | `config.ts` | `0` | the most gold the fleet's own decisions spend in a UTC day (Priorities; 0: no ceiling, `docs/arch/planner/gold.md`) |
 | `letGo` | `config.ts` | `[]` | codes Alex lets go (the Bank tab's 🗑): recycled, sold, or deleted with no way out |
 | `goldPerHour` | `config.ts` | `300` | gold's price in hours: a fare, a purchase |
 | `offeringsPerDay` | `config.ts` | `10` | the forward model's offerings a day, fleet-wide |
@@ -174,8 +175,8 @@ Every switch and default of the planner. `config.ts` is `src/plan/planner/config
 | `HORIZON_DAYS` | `outlook.ts` | `21` | the days the outlook plays; 0: to the deadline (`docs/arch/outlook.md`) |
 | `LEADERS` | `.env` | unset | `off`: no daily leaders' read (`docs/arch/data.md`) |
 
-- The page writes `on` (🧭), `first`, `exclude`, `weight`, `risk`, `market`, `expansionCap` and `letGo`; no other key is
-  on it.
+- The page writes `on` (🧭), `first`, `exclude`, `weight`, `risk`, `market`, `expansionCap`, `raidGold`, `goldDay` and
+  `letGo`; no other key is on it.
 - `trainHunt`, `gearFirst`, `potions` and `kitchen` are for the roads and the checks only; the roles stay
   `DEFAULTS.roles`', so a road with the other `kitchen` passes its roles in its patch.
 - `potionK`, `potionStock`, `consumables`, `events`, `tolls` and `sliver` are for the replay's rows only

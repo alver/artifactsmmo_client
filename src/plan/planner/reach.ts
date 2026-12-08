@@ -252,14 +252,14 @@ export const bankSec = (p: Place, may: May = FREE): number => nearestBankOf(p, m
  * the way with them), or the step it runs or just ended reserved the round trip (`Step.toll`). Undefined: it stands on free
  * tiles, or it cannot pay the way back (a key, an achievement, an empty pocket: as before, no candidate from there).
  */
-export function backOf(ch: Character, world: World): { bank: Place; sec: number } | undefined {
+export function backOf(ch: Character, world: World): { bank: Place; sec: number; fare: number } | undefined {
   const here = placeOf(ch);
   if (Number.isFinite(bankSec(here))) return undefined;
   const bank = homeBankOf(here), legs = bank && route(here, bank, GOLD_OPEN);
   if (!bank || !legs) return undefined;
   let fare = 0;
   for (const l of legs) if (l.kind === "transition") for (const c of l.to.conditions ?? []) if (c.code === "gold") fare += c.value;
-  return fare <= Math.max(ch.gold ?? 0, world.current[ch.name]?.toll?.gold ?? 0) ? { bank, sec: travelSec(legs) } : undefined;
+  return fare <= Math.max(ch.gold ?? 0, world.current[ch.name]?.toll?.gold ?? 0) ? { bank, sec: travelSec(legs), fare } : undefined;
 }
 const homedMemo = new WeakMap<World, World>(), wayMemo = new WeakMap<Character, number>();
 /**
@@ -272,15 +272,17 @@ export function homed(world: World): World {
   let w = homedMemo.get(world);
   if (!w) {
     let moved = false;
+    const wayHeld: Record<string, number> = {}; // task 096 (A): the way-back fares the pockets hold — in the day's sum (stock.ts dayLeft)
     const characters = world.characters.map((c) => {
       const b = backOf(c, world);
       if (!b) return c;
       moved = true;
+      wayHeld[c.name] = b.fare;
       const at = { ...c, x: b.bank.x, y: b.bank.y, layer: b.bank.layer } as Character;
       wayMemo.set(at, b.sec);
       return at;
     });
-    homedMemo.set(world, (w = moved ? { ...world, characters } : world));
+    homedMemo.set(world, (w = moved ? { ...world, characters, wayHeld } : world));
     homedMemo.set(w, w);
   }
   return w;

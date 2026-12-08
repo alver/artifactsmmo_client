@@ -83,7 +83,7 @@ export function itemsOf(step: Step, ch: Character): QueueItem[] {
         break;
       }
       if (w.order) {
-        out = [{ kind: "deposit-all" }, { kind: "ge-buy", code: w.code, quantity: step.units, order: w.order, price: w.price, ...(w.ref != null ? { ref: w.ref } : {}) }, { kind: "deposit-all" }];
+        out = [{ kind: "deposit-all" }, { kind: "ge-buy", code: w.code, quantity: step.units, order: w.order, price: w.price, ...(w.ref != null ? { ref: w.ref } : {}), ...(w.raid ? { raid: true as const } : {}) }, { kind: "deposit-all" }];
         break;
       }
       if (supply) { // a trade for a material: withdraw the currency, buy, bank what was bought

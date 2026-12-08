@@ -32,7 +32,9 @@ one is "none".
    that held them (a record each, or the raw log's answers); the pauses and the server errors.
 2. **The fleet.** Points from the day's World (`logs/world/<day>.json`) to the next day's (today: the status); the
    achievements. The bank's gold the same way, in (fights' gold less bags opened in them, merchants' purchases, bags,
-   achievements) and out (the exchange, merchants, expansions, fares), and what the records do not split. The bank's
+   achievements) and out (the exchange, merchants, expansions, fares), and what the records do not split. Then the day's
+   gold against its ceiling (`src/lib/goldday.ts`: "the day's gold: N of M — fares a, the exchange b, merchants c; the raid
+   d"; M today from the status, else the day's World's `config.goldDay`; "(no ceiling)" at 0). The bank's
    slots, the next expansion, the stage and its change.
 3. **Each hero.** Role and lanes; combat's and each lane's level start → end (the Worlds; today the status). XP by skill
    (the meter; the offerings' part named apart, ", of it offerings N", from their `int-end` meters); a fighter's combat XP an hour of fight+rest+eat and of the day's hours, a worker's lane XP an hour of the

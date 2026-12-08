@@ -19,6 +19,7 @@ import { outlook, refreshOutlook } from "../state/outlook";
 import { eventKey, liveEvents } from "../state/events";
 import { eventPlans } from "../state/eventorders";
 import { marketState, reserveText } from "../state/market";
+import { goldLine } from "../lib/goldday";
 import { raids } from "../state/raids";
 import { stageView } from "../state/stage";
 import { itemName } from "../catalog";
@@ -232,6 +233,8 @@ function Market() {
   const g = (n: number): string => Math.round(n).toLocaleString("en-US");
   return (
     <span>
+      {/* task 096 (A): the day's gold of every channel against its ceiling (config.goldDay), the raid's apart */}
+      {m.gold ? `${goldLine(configOf(planner.value.config).goldDay ?? 0, m.gold)} · ` : ""}
       market: {purse.day ? `${g(m.spent)} of ${g(purse.day)} gold today` : "off"}
       {m.buys.length ? ` · bought ${m.buys.map((b) => `${itemName(b.code)} ×${b.units} at ${g(b.price)}`).join(", ")}` : ""}
       {m.wanted.length ? <span title={m.wanted.map((w) => w.why).join("\n")}>{` · wanted: ${m.wanted.map((w) => `${itemName(w.code)} at ${g(w.ask)} (saves ${w.saves} h)`).join(", ")}`}</span> : ""}
@@ -391,8 +394,10 @@ function Priorities() {
       {/* task 025, settled point 2: the floor a fight is admitted at — its rolled win rate (Alex: 0.75) */}
       <div class="prio-row">⚔ fights admitted at a win rate of at least <select value={String(floor)} onChange={(e) => void setPlannerConfig({ risk: { minWin: Number((e.target as HTMLSelectElement).value) } })}>{[0.5, 0.6, 0.7, 0.75, 0.8, 0.9, 0.95, 0.98, 0.99].map((v) => <option key={v} value={String(v)}>{Math.round(v * 100)}%</option>)}</select></div>
       {/* task 032: the market's purse — the gold a UTC day (0: nothing is bought) and the most a purchase may cost */}
-      <div class="prio-row">🪙 the market spends at most <select value={String(purse.day)} onChange={(e) => void setPlannerConfig({ market: { ...purse, day: Number((e.target as HTMLSelectElement).value) } })}>{opts([0, 10_000, 25_000, 50_000], purse.day).map((v) => <option key={v} value={String(v)}>{v ? v.toLocaleString("en-US") : "nothing (off)"}</option>)}</select> gold a day</div>
+      <div class="prio-row">🪙 the market spends at most <select value={String(purse.day)} onChange={(e) => void setPlannerConfig({ market: { ...purse, day: Number((e.target as HTMLSelectElement).value) } })}>{opts([0, 10_000, 20_000, 25_000, 50_000], purse.day).map((v) => <option key={v} value={String(v)}>{v ? v.toLocaleString("en-US") : "nothing (off)"}</option>)}</select> gold a day</div>
       <div class="prio-row">🪙 one purchase at most <select value={String(purse.piece)} onChange={(e) => void setPlannerConfig({ market: { ...purse, piece: Number((e.target as HTMLSelectElement).value) } })}>{opts([2_000, 5_000, 10_000, 20_000], purse.piece).map((v) => <option key={v} value={String(v)}>{v.toLocaleString("en-US")}</option>)}</select> gold</div>
+      {/* task 096 (A): a day's gold — the most the fleet's own decisions spend in a UTC day, every channel together (0: no ceiling) */}
+      <div class="prio-row">💰 a day's gold: the fleet spends at most <select value={String(cfg.goldDay ?? 0)} onChange={(e) => void setPlannerConfig({ goldDay: Number((e.target as HTMLSelectElement).value) })}>{opts([0, 10_000, 20_000, 30_000, 50_000, 100_000], cfg.goldDay ?? 0).map((v) => <option key={v} value={String(v)}>{v ? v.toLocaleString("en-US") : "no ceiling"}</option>)}</select> gold a day (fares, the exchange, merchants, runes, expansions; the raid aside)</div>
       {/* task 063 (F): the most one bank expansion may cost (config.expansionCap) — the Season card's bank line says why the next waits */}
       <div class="prio-row">🏦 a bank expansion may cost at most <select value={String(cfg.expansionCap)} onChange={(e) => void setPlannerConfig({ expansionCap: Number((e.target as HTMLSelectElement).value) })}>{opts([30_000, 60_000, 120_000, 250_000, 500_000], cfg.expansionCap).map((v) => <option key={v} value={String(v)}>{v.toLocaleString("en-US")}</option>)}</select> gold</div>
       {/* task 071 (E): the most gold one raid window's entries may take (config.raidGold; 5,000 a member an entry) */}

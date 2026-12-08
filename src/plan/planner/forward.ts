@@ -31,7 +31,7 @@ import { calendar, eventStep, eventWork, materialCal, possibleMembers, sharesOf,
 import { consFree, consumed, potionSet, runeBought, runePays, stocksOf } from "./consumables";
 import { partyRune } from "./party";
 import { craftWisdom, fareShort, fightRec, homeBankOf, winLevel } from "./reach";
-import { available } from "./stock";
+import { available, dayLine, unbound, withSpent } from "./stock";
 import { billOf, huntStop, saleWait } from "./supply";
 import { isDone, targetsOf, unhandledOf } from "./targets";
 import { playVisit } from "./tasks";
@@ -150,6 +150,7 @@ export function advance(world: World, step: Step): World {
   // round trip pays its fares and consumes its keys. Tasks' gold, sales and expansions are left out.
   const tolls = !!(world.config.tolls ?? 1);
   let gold = tolls ? -(step.toll?.gold ?? 0) : 0;
+  let fares = step.party?.raid ? 0 : -gold; // task 096 (A): the day's sum — the fares this step pays (a raid's aside)
   if (tolls) for (const [k, q] of Object.entries(step.toll?.keys ?? {})) put(k, -q);
   // task 025, settled point 2: the forward model throws no dice — a kill step's expected losses, (1 − p) ÷ p a win, walk
   // back through the fares and keys of the way back (step.fight.back); their seconds and potions are in the step's price
@@ -157,6 +158,7 @@ export function advance(world: World, step: Step): World {
   if (back && step.fight!.p > 0) {
     const losses = (step.as === "supply" ? step.units : step.units * perOf(step.work)) * ((1 - step.fight!.p) / step.fight!.p);
     gold -= losses * back.gold;
+    if (!step.party?.raid) fares += losses * back.gold;
     for (const [k, q] of Object.entries(back.keys)) put(k, -losses * q);
   }
   // task 027d: a visit to the tasks master (tasks.ts playVisit) — a finished task turned in (its coins banked, `task:`
@@ -252,7 +254,7 @@ export function advance(world: World, step: Step): World {
   // task 027: the kills of a sale's hunt (supply.ts huntStop)
   const sold = step.target.startsWith("src:") && w.kind === "kill" ? step.target.slice(4) : "";
   const hunted = sold && targetsOf(world).some((t) => t.work.kind === "sell" && t.work.code === sold) ? { ...world.hunted, [sold]: (world.hunted?.[sold] ?? 0) + step.units } : world.hunted;
-  return { ...world, characters, achievements, bank: bankPlus(world.bank, delta), clock: { ...world.clock, [ch.name]: end }, ...(gold ? { bankGold: world.bankGold + gold } : {}), ...(hunted ? { hunted } : {}), ...(drawn !== (world.drawn ?? 0) ? { drawn } : {}) };
+  return withSpent({ ...world, characters, achievements, bank: bankPlus(world.bank, delta), clock: { ...world.clock, [ch.name]: end }, ...(gold ? { bankGold: world.bankGold + gold } : {}), ...(hunted ? { hunted } : {}), ...(drawn !== (world.drawn ?? 0) ? { drawn } : {}) }, fares, end);
 }
 
 /** The achievements with `prog` ("<objective type>:<target>" → units) added; a combat_level objective by the top level. */
@@ -359,11 +361,11 @@ export function forward(world: World, until: number, onDecide?: (w: World, step:
     w = { ...w, now: t, current, clock: { ...w.clock, [name]: t } };
     // task 025, settled point 5: the planner buys a healing rune where it pays (consumables.ts runePays) — in play the
     // merchant interrupt's buy and equip (state/planner.ts runeCheck)
-    if (runePays(w, name).pays) w = runeBought(w, name);
+    if (runePays(w, name).pays) { const was = w.bankGold; w = runeBought(w, name); w = withSpent(w, was - w.bankGold); }
     // task 070 (B): the party's rune, bought once the bank frees its gold and banked — play's merchant interrupt goes ahead of its
     // wearer's step at once, so here at whoever's decision; one a decision, the second after it
     const pr = partyRune(w);
-    if (pr) w = { ...w, bankGold: w.bankGold - pr.price, bank: bankPlus(w.bank, new Map([[pr.code, 1]])) };
+    if (pr) w = withSpent({ ...w, bankGold: w.bankGold - pr.price, bank: bankPlus(w.bank, new Map([[pr.code, 1]])) }, pr.price);
     const step = decide(name, w);
     onDecide?.(w, step);
     const st = step.party ? { hours: step.hours, events: [] } : stretch(step.hours, sharesOf(name, w)); // a party attends no event
@@ -446,7 +448,8 @@ export function waitingOf(world: World): { achievement: string; points: number; 
     const fits = (): boolean => world.characters.some((c) => isOn(c.name, world) && achHours(a.code, c.name, world) <= calH);
     const waits =
       ach?.kind === "achievement" ? achWaits(ach.code, world)
-      : fare != null ? `gold: ${Math.ceil(fare)} short for the fare`
+      // task 096 (A): the bank pays it and the day's ceiling does not — the waiting list says so
+      : fare != null ? (has("layer") && world.config.goldDay && !gs.some((g) => g.kind === "layer" && (fareShort(unbound(world), g.type, g.code) ?? 0) > 0) ? dayLine(world) : `gold: ${Math.ceil(fare)} short for the fare`)
       : has("layer") ? "another layer" : has("event") && evStuck(ts) ? "an event" : has("raid") ? "a raid" : has("group") ? "a group"
       : coins ? coins
       : ts.some((t) => t.work.kind === "use") ? "use" : ts.every((t) => t.work.kind === "favor") ? "offerings"

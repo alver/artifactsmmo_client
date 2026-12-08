@@ -65,7 +65,7 @@ export interface EventOrder {
  * wishlist, each cut to the gold left. Task 062 (C, D): `go` — the codes that leave the bank whole (bank.ts letGoSales: outdated
  * gear nobody recycles, the marked codes), each kept at 0; MIN_SALE holds none of them back.
  */
-export function merchantOrder(npc: string, bank: BankItem[], bankGold: number, fleet: Character[], sell?: Record<string, number>, keep: (code: string) => boolean = () => false, bag = Infinity, workers: Character[] = [], buys: { code: string; qty: number; price: number }[] = [], go: string[] = []): Omit<EventOrder, "character"> | undefined {
+export function merchantOrder(npc: string, bank: BankItem[], bankGold: number, fleet: Character[], sell?: Record<string, number>, keep: (code: string) => boolean = () => false, bag = Infinity, workers: Character[] = [], buys: { code: string; qty: number; price: number }[] = [], go: string[] = [], spend = Infinity): Omit<EventOrder, "character"> | undefined {
   const shop = npcOf(npc)?.items ?? [];
   const items: QueueItemInput[] = [];
   const text: string[] = [];
@@ -85,7 +85,7 @@ export function merchantOrder(npc: string, bank: BankItem[], bankGold: number, f
     items.push({ kind: "sell", code: l.code, quantity: qty, done: 0, npc, partial: true });
     text.push(`sell ${qty} ${itemName(l.code)}`);
   }
-  budget += sales;
+  budget = Math.min(budget + sales, spend); // task 096 (A): `spend` — the most its purchases take (what the day's ceiling leaves)
   for (const b of buys) {
     const n = Math.min(b.qty, Math.floor(Math.max(0, budget) / b.price));
     if (n < 1) continue;

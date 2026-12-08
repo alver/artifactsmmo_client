@@ -295,12 +295,9 @@
 - `config.tolls` 0 spends no coins (`coinsOn`).
 - Checks: scenario `coins-own-material` (`docs/arch/checks.md`).
 
-## What is spent
-- Every unit spent is a `spend` record, from the echo (`src/lib/journal.ts spent`): `fare` and `key` (a transition's
-  `cost`, with the tile), `coins` and `gold` (an NPC purchase), `expansion`, `way` (an item's teleport used as a way in,
-  with the tile it was used on).
-- `market` is written by the `ge-buy` item when the purchase succeeds, with its reference and the order's id; by the claim of
-  a bid's fill, with `bid` (its gold counted in the day it was locked, not again).
+## What is spent, and a day's gold
+- The `spend` records and `config.goldDay`, one ceiling on the gold of every channel in a UTC day (a fare, a purchase, a
+  bid, a rune, an expansion; the raid outside): `docs/arch/planner/gold.md`. The gold budget is never more than it leaves.
 
 ## The sliver
 - A potion the bank holds (the others' running steps off) for less than a third of a kill step's chunk and fewer than

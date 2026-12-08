@@ -59,7 +59,7 @@ import { heldOf, kitWhy, partyChoice, partyGated, potsWhy } from "./party";
 import { admitted, fightRec, homed, nearestSpot, placeOf, waySec, withToll, verdictOf } from "./reach";
 import { crafterOf, fights, roleOf, rolesFor } from "./roles";
 import { cancelOf, coinsInFlight, monstersTask, startVisit, taskText, visitSec } from "./tasks";
-import { available, poolBank, setPoolOut } from "./stock";
+import { available, dayLeft, dayLine, poolBank, setPoolOut, unbound } from "./stock";
 import { feedable, inStep, mayCraft, objectiveParents, recipeDemand, supplyNeeds } from "./supply";
 import { sourceFor, targetsOf } from "./targets";
 import { SALMON, WORKER_CRAFT, capHunters, craftTarget, offeringParents, oneGateAhead, raidKitParents, raidWayParents, salmonStock, stageGates, trainLanes, trainParents, trainPick, trainPlan } from "./train";
@@ -454,7 +454,11 @@ export function rank(name: string, live: World, free = false): Ranking {
     const cand = (p: Plan & { wear?: Record<string, string> }, why: string, pt: Parts, visit?: Step["visit"]): Candidate =>
       ({ target: t, step: stepOf(t, p, "supply", fit, why, { ...(par ? { parent: par.key } : {}), ...(visit ? { visit } : {}) }, pt), fit, any, ...flags(via) });
     const goal = par ? `tasks coins: ${fmt(short)} short` : "its monsters task", chain = par ? `+${par.points} pts, chain ~${fmt(par.hours)} h` : "the coins, banked at each turn-in";
-    const cancel = cancelOf(ch, world);
+    // task 096 (B): the standing task pays no fare — one whose monster is behind a fare is cancelled for a bank coin, as one it is
+    // not admitted to (no coin: no candidate, below)
+    const held = par ? undefined : monstersTask(ch);
+    const fared = !!held && world.bank.some((b) => b.code === "tasks_coin" && b.quantity >= 1) && !!nearestSpot(placeOf(ch), "monster", held, world, name)?.toll?.gold;
+    const cancel = cancelOf(ch, world) ?? (fared ? `${monsterName(held!)} is behind a fare, which the standing task does not pay` : undefined);
     const tk = cancel ? undefined : monstersTask(ch);
     if (!tk) {
       const v = cancel ? { cancel: ch.task } : startVisit(ch, world);
@@ -467,7 +471,7 @@ export function rank(name: string, live: World, free = false): Ranking {
     const spot = nearestSpot(placeOf(ch), "monster", tk, world, name);
     const plan = (n: number) => { const c = spot && chunk(w, actionSec(w, ch, world), n, world, spot, ch); return c && fightPlan(c, 1, fit, any, n); };
     let f = plan(left);
-    if (!f || !spot) return undefined;
+    if (!f || !spot || (!par && spot.toll?.gold)) return undefined; // task 096 (B): the standing task pays no fare — only coins a bill asks
     let end = f.units >= left, sec = end ? visitSec({ ...ch, ...spot.place } as Character, world) : 0;
     // the walk to the master stays inside the step's two chunks (a tolled spot's bagful is two): short of it, the task's end
     // is the next step's
@@ -494,7 +498,7 @@ export function rank(name: string, live: World, free = false): Ranking {
     const fit = h <= calH ? 1 : 0;
     const any = (pts(t.achievement, t.points) / Math.max(h, 0.01)) * boost(t.key);
     const p = fightPlan(p0, t.work.kind === "kill" ? perOf(t.work) : 1, any * fit, any, left);
-    if (!p) continue;
+    if (!p || (t.filler && p.toll?.gold)) continue; // task 096 (B): a filler pays no fare
     const what = p.work.kind === "train" ? "recycled" : unitWord(t.work);
     const why = `${achievementOf(t.achievement)?.name ?? t.achievement}: ${left} ${what} left, +${t.points} pts in ~${fmt(h)} h; ${p.units} now (${fmt(p.hours)} h)${p.note}`;
     const pt = parts(`${achievementOf(t.achievement)?.name ?? t.achievement}: ${left} ${what} left`, undefined, [`+${t.points} pts in ~${fmt(h)} h`, `${p.units} now (${fmt(p.hours)} h)`], p.note);
@@ -884,7 +888,7 @@ export function rank(name: string, live: World, free = false): Ranking {
     // task 084 (A): the best hours saved a gold first (the purse served them in that order), then the parent's score
     const o = offers.filter((x) => x.rule === 0 && x.place && !blocked(`buy:${x.code}`) && !(x.via?.length && x.via.every((k) => pieces.has(k)))).sort((a, b) => worth(b) - worth(a) || (b.gate ?? 0) - (a.gate ?? 0) || b.fit - a.fit || b.any - a.any || (a.key < b.key ? -1 : 1))[0];
     if (!o) return undefined;
-    const t: Target = { key: `buy:${o.code}`, points: 0, work: { kind: "buy", code: o.code, npc: "grand_exchange", currency: "gold", price: o.ask, order: o.order.id, ...(o.ref ? { ref: o.ref.price } : {}) }, left: o.units, gates: [], filler: false };
+    const t: Target = { key: `buy:${o.code}`, points: 0, work: { kind: "buy", code: o.code, npc: "grand_exchange", currency: "gold", price: o.ask, order: o.order.id, ...(o.ref ? { ref: o.ref.price } : {}), ...(o.raid ? { raid: true as const } : {}) }, left: o.units, gates: [], filler: false };
     const p: Plan = { work: t.work, units: o.units, hours: (stepSec(o.place, placeOf(ch)) + 5) / 3600, place: o.place, withdraw: { gold: o.gold } };
     const s = stepOf(t, p, "supply", o.fit > 0 ? o.fit : o.any, `${o.why}; for ${o.label}`, { parent: o.key }, parts(`${itemName(o.code)} ×${o.units}`, o.label, [o.why]));
     return !stuck || !newCodes(s, world).length ? s : undefined;
@@ -1228,6 +1232,21 @@ const unitWord = (w: Work): string =>
 
 /** Task 063 (C): nothing is left to a character but steps that ended `noslot` — it waits (state/planner.ts start). */
 export class BankWait extends Error {}
+
+/**
+ * Task 096 (A): never silent — the step this character would take with the day's ceiling lifted, where it is another one and
+ * takes gold: "the day's gold: 19,400 of 20,000 spent — not taken: ach:master_miner:0 (2,000 gold)", for the line of the step
+ * taken and the day's `goldday` record. Undefined: no ceiling, or it is not what binds this character's gold, or it changes
+ * nothing. A second decision — the runtime's alone (the forward model does not ask).
+ */
+export function refused(step: Step, live: World): string | undefined {
+  const free = unbound(live), world = homed(live), name = step.character;
+  if (free === live || !(dayLeft(world, name) < available("gold", free, name))) return undefined;
+  let s: Step;
+  try { s = rank(name, free).step; } catch { return undefined; } // a wait with the ceiling lifted names nothing
+  const gold = s.withdraw?.gold ?? 0;
+  return s.target !== step.target && gold > 0 ? `${dayLine(world, name)} — not taken: ${s.target} (${gold.toLocaleString("en-US")} gold)` : undefined;
+}
 
 /** The next step for one free character. The same World gives the same Step. */
 export const decide = (name: string, world: World): Step => rank(name, world).step;

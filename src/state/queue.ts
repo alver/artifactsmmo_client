@@ -379,7 +379,7 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
           patchItem(name, it.id, { bought: q }); // before the cooldown: a restart inside it must not buy again
           soldFrom(it.order, o.quantity - q);
           const paid = (r as { order?: { total_price?: number } }).order?.total_price ?? q * it.price;
-          journal("spend", { who: name, what: "market", code: "gold", q: paid, for: it.id.slice(0, it.id.lastIndexOf(":")), item: it.code, units: q, price: it.price, ...(it.ref != null ? { ref: it.ref } : {}), order: it.order });
+          journal("spend", { who: name, what: "market", code: "gold", q: paid, for: it.id.slice(0, it.id.lastIndexOf(":")), item: it.code, units: q, price: it.price, ...(it.ref != null ? { ref: it.ref } : {}), order: it.order, ...(it.raid ? { raid: true } : {}) });
           devlog(`market: ${name} bought ${q} ${it.code} at ${it.price} (order ${it.order}${it.ref != null ? `, reference ${it.ref}` : ""}) for ${paid} gold`);
           log(name, `market: bought ${q}× ${itemName(it.code)} at ${it.price.toLocaleString("en-US")} gold`, "ok");
         });

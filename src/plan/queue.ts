@@ -101,7 +101,7 @@ export type QueueItem = { id: string; error?: string } & (
   // the order read again by its id at the exchange and bought only at `price` (fewer units: what it holds); `ref` is the
   // reference it was judged on. `bought` (the units) is set the moment the purchase succeeds, checked first, never twice;
   // `ended` — the market's answer (the order gone, another price, 404/434/435/436, the bank short of the gold): nothing bought.
-  | { kind: "ge-buy"; code: string; quantity: number; order: string; price: number; ref?: number; bought?: number; ended?: string }
+  | { kind: "ge-buy"; code: string; quantity: number; order: string; price: number; ref?: number; bought?: number; ended?: string; /** Task 096 (A): the raid's purchase — its `spend` record says so (outside the day's ceiling). */ raid?: true }
   // Task 089 (A.6): a buy order, the planner's bid step — `cancel` (ours) taken back first at the exchange, then `quantity` (0: a
   // cancel alone) placed at `price` (at most `max`): exactly price × quantity withdrawn at the bank, the code's buy orders read
   // again at the exchange. `cancelled`, `placed` (the order's id) set the moment the game answers, checked first, never twice;

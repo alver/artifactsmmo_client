@@ -22,6 +22,8 @@ import { ApiError, getAllPages } from "../api/client";
 import { RUN, devlog } from "../lib/devlog";
 import { journal, journalDay, marketDay, onRecord, writeMarket } from "../lib/journal";
 import type { Rec } from "../lib/journal";
+import { goldOfDay, goldRec } from "../lib/goldday";
+import type { DayGold } from "../lib/goldday";
 import { BID_HOLD_H, MARKET_WINDOWS } from "../plan/planner/config";
 import { item } from "../catalog";
 import { refText } from "../plan/planner/market";
@@ -254,8 +256,37 @@ onRecord((r) => {
   }
 });
 
+// task 096 (A): the day's gold — today's records the ceiling counts (lib/goldday.ts), read from the day's journal once, then as
+// they are written: a restart in the middle of the day loses nothing, and 00:00 UTC starts from none
+let goldDay = "";
+const golds: Rec[] = [];
+/** Task 096 (A): the day's gold — the fleet's own sum (what config.goldDay bounds) by kind, and the raid's apart. */
+export function dayGold(now: number): DayGold & { day: string } {
+  const day = dayOf(now);
+  if (goldDay !== day) {
+    goldDay = day;
+    golds.splice(0, golds.length, ...journalDay(day).filter(goldRec));
+  }
+  return { day, ...goldOfDay(golds) };
+}
+onRecord((r) => { if (goldRec(r) && String(r.t).slice(0, 10) === goldDay) { golds.push(r); publish(); } });
+let refusedDay = "";
+/** Task 096 (A): the ceiling refused a candidate — never silent: one `goldday` record a UTC day, the first time (the time, the
+ *  first candidate refused; the day's journal is asked once, so a restart writes no second one), and a raw line. */
+export function dayRefused(cap: number, first: string): void {
+  const now = Date.now(), day = dayOf(now);
+  if (refusedDay === day) return;
+  refusedDay = day;
+  if (journalDay(day).some((r) => r.k === "goldday")) return;
+  const d = dayGold(now);
+  devlog(`gold: the day's ceiling (${cap.toLocaleString("en-US")}) refused its first candidate — ${first}`);
+  journal("goldday", { cap, spent: d.own, raid: d.raid, by: d.by, first });
+}
+
 export interface MarketState {
   day: string; spent: number;
+  /** Task 096 (A): the day's gold of every channel (dayGold) — the Roadmap's line beside the market's, the status's `gold.day`. */
+  gold?: DayGold;
   buys: { t: string; who: string; code: string; units: number; price: number; ref?: number; order: string }[];
   wanted: { code: string; ask: number; units: number; gold: number; saves: number; for: string; why: string }[];
   /** Task 076 (B): the salmon's stock wanted and why it is not bought now (state/planner.ts salmonCheck). */
@@ -322,8 +353,9 @@ function publish(): void {
     const w = { code: o.code, ask: o.ask, units: o.units, gold: o.gold, saves: Math.round((o.ownH - o.buyH) * 10) / 10, for: o.label, why: o.why };
     if (o.rule === 4 && !(wanted.get(o.code)?.saves! >= w.saves)) wanted.set(o.code, w);
   }
+  const { day: _d, ...gold } = dayGold(now);
   marketState.value = {
-    day: spentDay, spent: b.reduce((s, x) => s + (Number(x.q) || 0), 0),
+    day: spentDay, spent: b.reduce((s, x) => s + (Number(x.q) || 0), 0), gold,
     buys: b.filter((x) => x.what === "market").map((x) => ({ t: String(x.t), who: String(x.who), code: String(x.item), units: Number(x.units), price: Number(x.price), ...(x.ref != null ? { ref: Number(x.ref) } : {}), order: String(x.order) })),
     wanted: [...wanted.values()],
     ...(stock ? { stock } : {}),

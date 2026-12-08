@@ -21,7 +21,7 @@ import { setReservedOf } from "./exec";
 import { interrupt, planner, worldOf } from "./planner";
 import { sellNow } from "./stage";
 import { letGoSales, soldKept } from "../plan/planner/bank";
-import { reserved } from "../plan/planner/stock";
+import { dayLeft, reserved } from "../plan/planner/stock";
 import { pearlKept } from "../plan/planner/wears";
 import { isOn } from "../plan/planner/gates";
 import { roleOf } from "../plan/planner/roles";
@@ -90,7 +90,7 @@ function orderFor(e: ActiveEvent, all: Character[]): EventOrder | "none" | undef
     // task 062 (C, D): and the outdated gear nobody recycles and the marked codes, whole (bank.ts letGoSales)
     // task 070 (B): the party's wanted runes keep their gold aside — the merchant's purchases do not spend it; task 084 (C): every
     // reserve by name (an expansion due, a stage's buy) too
-    const o = merchantOrder(c.code, bankItems.value, (bankDetails.value?.gold ?? 0) - reservedGold(w), Object.values(characters.value), sellNow(), keep, near?.inventory_max_items, workers, npcBuys(w, baseParents(w, ""), c.code), letGoSales(w));
+    const o = merchantOrder(c.code, bankItems.value, (bankDetails.value?.gold ?? 0) - reservedGold(w), Object.values(characters.value), sellNow(), keep, near?.inventory_max_items, workers, npcBuys(w, baseParents(w, ""), c.code), letGoSales(w), dayLeft(w));
     if (!o) return "none";
     return near ? { ...o, character: near.name } : undefined;
   }

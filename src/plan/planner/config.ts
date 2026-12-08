@@ -110,6 +110,9 @@ export const DEFAULTS: PlannerConfig = {
   // Task 071 (E): the most gold one raid window's entries may take (5,000 a member an entry, again after a lost fight), the
   // bank's floor kept (the Priorities card's row).
   raidGold: 0, // task 072 (C): no entry paid by the fare unless Alex opens the purse (Priorities)
+  // Task 096 (A, Alex 12-08): the most gold the fleet spends by its own decisions in one UTC day, all channels together (a
+  // fare, the exchange, a bid's lock, a merchant, a rune, a stage's buy, an expansion); 0: no ceiling. The raid stands outside.
+  goldDay: 0,
 };
 
 /** Task 017, settled point 11: the tasks coins the bank keeps (a task's cancel fee needs one). Task 046 (C): 5 — a cancel a

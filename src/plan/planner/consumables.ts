@@ -48,7 +48,7 @@ import { gearPieces, pieceParent } from "./gear";
 import { pickMonster } from "./pick";
 import { fightRec, nearestSpot, placeOf, planRec, potionPrice, potionRec, admitted, setWisdom, admits, minWinOf, winSecOf } from "./reach";
 import { crafterOf, fights, roleOf } from "./roles";
-import { available } from "./stock";
+import { available, dayLeft, dayLine, unbound } from "./stock";
 import { billOf, feedable, mayCraft, objectiveParents, recipeDemand, supplyNeeds } from "./supply";
 import { bestOrder } from "./market";
 import type { Gated, Parent } from "./supply";
@@ -1304,6 +1304,8 @@ export function runePays(world: World, name: string): RuneVerdict {
   let v = m.get(name);
   if (v) return v;
   v = judgeRune(world, name);
+  // task 096 (A): a rune that pays counts in the day's gold — refused there, it says so (judged last: one that does not pay names no day)
+  if (v.pays && dayLeft(world, name) < (runeOffer()?.price ?? 0)) v = { pays: false, why: dayLine(world, name) };
   m.set(name, v);
   return v;
 }
@@ -1314,9 +1316,10 @@ function judgeRune(world: World, name: string): RuneVerdict {
   if (hasRune(ch)) return { pays: false, why: "holds one" };
   if ((runesHeld(world) + 1) * offer.price > RUNE_GOLD) return { pays: false, why: `the fleet holds ${runesHeld(world)}: another would pass ${RUNE_GOLD.toLocaleString("en-US")} gold` };
   // task 084 (C): the floor and the fares, then the reserves by name (an expansion due, the party's runes, a stage's buy)
-  if (available("gold", world, name) - offer.price < 0) return { pays: false, why: `the gold after it would go under the floor with the fares` };
+  const free = available("gold", unbound(world), name); // task 096 (A): the day's ceiling is runePays's, said by its own line
+  if (free - offer.price < 0) return { pays: false, why: `the gold after it would go under the floor with the fares` };
   const kept = reservesOf(world);
-  if (available("gold", world, name) - offer.price < kept.reduce((t, r) => t + r.gold, 0)) return { pays: false, why: `the gold after it would not cover the reserves: ${kept.map((r) => `${r.name} (${r.gold.toLocaleString("en-US")})`).join(", ")}` };
+  if (free - offer.price < kept.reduce((t, r) => t + r.gold, 0)) return { pays: false, why: `the gold after it would not cover the reserves: ${kept.map((r) => `${r.name} (${r.gold.toLocaleString("en-US")})`).join(", ")}` };
   const r1 = withRune(ch);
   const monsters = new Set<string>();
   const pick = pickMonster(ch, world, new Set());

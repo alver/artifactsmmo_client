@@ -12,6 +12,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { GROUPS, dayOf, journalFiles, pairEnds, readJournal, sumMeters } from "./journal-read.mts";
 import type { Rec } from "./journal-read.mts";
+import { goldLine, goldOfDay } from "../src/lib/goldday.ts";
 
 export const BUDGET_DAY = 12_000;
 export const BUDGET_DAYS = 10_000;
@@ -261,6 +262,8 @@ function dayFile(c: Ctx, D: Day, needs: NeedsView): string {
   const io = (xs: [string, number][]): string => xs.filter(([, n]) => n).map(([s, n]) => `${s} ${g(n)}`).join(", ") || "0";
   const net = sum(ins.map(([, n]) => n)) - sum(outs.map(([, n]) => n));
   parts.push(`gold in the bank ${gold0 != null ? g(gold0) : "?"} → ${fe.gold != null ? g(fe.gold) : "?"}; in: ${io(ins)}; out: ${io(outs)}`);
+  // task 096 (A): the day's gold against its ceiling (the status's today, else the day's World's config), the raid's apart
+  parts.push(goldLine((D.today ? st?.gold?.day?.cap : undefined) ?? D.w1?.w.config?.goldDay ?? D.w0?.w.config?.goldDay ?? 0, goldOfDay(D.recs)));
   if (gold0 != null && fe.gold != null) parts.push(`not split by the records (tasks, the characters' purses, meters lost at a restart): ${g(fe.gold - gold0 - net)}`);
   const bk = D.today && st?.bank ? { used: st.bank.codes, slots: st.bank.slots, free: st.bank.free, next: st.bank.next } : bankOf(D.w1) ?? D.of("bank").filter((b) => b.free != null).pop();
   parts.push(bk ? `bank: ${bk.used} codes of ${bk.slots} slots, ${bk.free} free; the next expansion ${g(bk.next)}` : "bank: ?");

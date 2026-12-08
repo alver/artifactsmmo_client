@@ -21,7 +21,7 @@ import { achievements, achievementsError, bankDetails, bankItems, characterList,
 import { FLEET_SUPPLIES, OUTAGE_NOTE, dropItem, haltQueue, insertItem, offeringSkips, offeringsBanked, queues, resetQueue, runQueue } from "./queue";
 import { categoryLevel, offeringSlots, todayOfferings } from "./offerings";
 import { liveEvents } from "./events";
-import { marketOf, marketState, noteBids, noteOffers, noteReserves, spentToday, stockWanted, wantRefs } from "./market";
+import { dayGold, dayRefused, marketOf, marketState, noteBids, noteOffers, noteReserves, spentToday, stockWanted, wantRefs } from "./market";
 import { reservesOf } from "../plan/planner/party";
 import { incomeOf } from "./income";
 import { cutNow, noCookAheadNow, potionsNow, sellNow, stageTick, stagesNow } from "./stage";
@@ -30,7 +30,7 @@ import { aboveFloor, invCount, minWinNow, setFightBlocks, setMinWin, setStocks }
 import { noSlotFor, setNoSlotHook } from "./loopkit";
 import { DEFAULTS, FIGHT_BLOCK_MS } from "../plan/planner/config";
 import { EXPAND_BELOW, TIDY_BELOW, bankFates, expansionLine, expansionOk, freeSlots, tidyLeft, tidyVerdicts, usedSlots, type Fate } from "../plan/planner/bank";
-import { bankSec, minWinOf, placeOf, staticTiles } from "../plan/planner/reach";
+import { bankSec, homed, minWinOf, placeOf, staticTiles } from "../plan/planner/reach";
 import { RUNE, eventWaits, pieceWaits, runeOffer, runePays, runesHeld, stocksOf } from "../plan/planner/consumables";
 import { partyRune, partyWants, raidChoice, raidKeep } from "../plan/planner/party";
 import { roleOf } from "../plan/planner/roles";
@@ -39,7 +39,7 @@ import { SALMON } from "../plan/planner/train";
 import { PEARL, pearlBuy } from "../plan/planner/wears";
 import { achievement as achievementOf, item as itemOf, itemName } from "../catalog";
 import { callSec, costKey, levelHoursEstimate, levelOf, perOf, sample, unitSec } from "../plan/planner/cost";
-import { BankWait, rank } from "../plan/planner/decide";
+import { BankWait, rank, refused } from "../plan/planner/decide";
 import { itemsOf } from "../plan/planner/compile";
 import { handOver } from "../plan/planner/gear";
 import { stepText } from "../plan/planner/road";
@@ -170,7 +170,7 @@ export function worldOf(now: number): World {
   const left = (r: Running): Step => (r.step.target.startsWith("ach:") ? { ...r.step, units: Math.max(0, r.step.units - r.units / perOf(r.step.work)) }
     : r.step.work.kind === "train" && r.step.work.runs ? { ...r.step, units: Math.max(0, r.step.units - r.units) } : r.step);
   for (const [n, r] of Object.entries(st.current)) if (config.on[n] && r) current[n] = left(r);
-  return {
+  const w: World = {
     now, characters: characterList(), bank: bankItems.value, bankGold: bankDetails.value?.gold ?? 0,
     // task 063 (C): a `noslot` end's block holds while the bank's codes and the character's bag are what they were
     achievements: achievements.value ?? NONE, events: liveEvents(), current, costs: st.costs, config,
@@ -192,6 +192,10 @@ export function worldOf(now: number): World {
     ...(st.raidPlans ? { raidPlans: st.raidPlans } : {}), // task 075 (B): the raids' kept plans
     ...(lastStocks ? { stocks: lastStocks } : {}), // task 080 (C)
   };
+  // task 096 (A): the day's gold the ceiling bounds — the journal's sum (the raid's apart) and the way-back fares the pockets hold
+  if (!config.goldDay) return w;
+  const held = homed(w).wayHeld;
+  return { ...w, spentDay: { day: dayGold(now).day, gold: dayGold(now).own }, ...(held ? { wayHeld: held } : {}) };
 }
 
 /** Task 045 (C.2): today's alchemy offerings an owned character cannot brew itself (its alchemy under the recipe's level): the
@@ -308,7 +312,13 @@ function start(name: string): void {
   let offers: ReturnType<typeof rank>["market"]; // task 032: the market's verdicts of the decision taken
   let hand: Hand[] | undefined; // task 065 (B): read once a decision, at its first rank
   const decisionWorld = (): World => ({ ...worldOf(now), hand: (hand ??= handNow(now)) });
-  const choose = (): Step => { const w = decisionWorld(), r = rank(name, w); offers = r.market; noteBids(r.bids); keepStocks(stocksOf(w)); keepWaits(eventWaits(w)); keepPieceWaits(pieceWaits(w)); noteReserves(reservesOf(w)); return r.step; }; // task 084 (C): the reserves on the page; 087 (A): the waits; 093 (D): a piece's
+  const choose = (): Step => {
+    const w = decisionWorld(), r = rank(name, w); offers = r.market; noteBids(r.bids); keepStocks(stocksOf(w)); keepWaits(eventWaits(w)); keepPieceWaits(pieceWaits(w)); noteReserves(reservesOf(w));
+    // task 096 (A): never silent — the step the day's ceiling refused is named in the line of the one taken, and once a day in the journal
+    const no = refused(r.step, w);
+    if (no) dayRefused(w.config.goldDay ?? 0, `${name}: ${no}`);
+    return no ? { ...r.step, why: `${r.step.why}; ${no}` } : r.step;
+  }; // task 084 (C): the reserves on the page; 087 (A): the waits; 093 (D): a piece's
   const hold = (keys: string[]): void => {
     const blocked = { ...planner.value.blocked };
     for (const k of keys) blocked[`${k}@${name}`] = { until: now + BRAKE_HOLD, why: "flapping" };
@@ -495,6 +505,8 @@ function statusOf(): void {
     blocked: Object.entries(st.blocked).filter(([, b]) => b.until > now).map(([k, b]) => ({ k, until: iso(b.until), why: b.why })),
     events: liveEvents().map((e) => ({ code: e.code, at: [e.map.x, e.map.y, e.map.layer], until: e.expiration })),
     market: { ...marketState.value, budget: configOf(st.config).market }, // task 032 (B.7)
+    // task 096 (A): the day's gold — the ceiling (0: none), the sum, what is left, the sum by kind, the raid's apart
+    gold: { day: ((cap, d) => ({ cap, spent: d.own, left: cap ? Math.max(0, cap - d.own) : null, by: d.by, raid: d.raid }))(configOf(st.config).goldDay ?? 0, dayGold(now)) },
     raids: Object.values(raids.value).map((r) => ({ code: r.code, next: iso(r.next), status: r.status ?? null, start: r.start != null ? iso(r.start) : null, end: r.end != null ? iso(r.ended ?? r.end) : null, left: r.left ?? null, total: r.total ?? null, spent: raidSpent(r.code, r.start) })), // task 071 (A)
     ...(stage ? { stage } : {}),
     last: lastRecords(),
@@ -860,6 +872,7 @@ function runeCheck(): void {
   if (!offer) return;
   for (const name of names) {
     const v = runePays(world, name);
+    if (!v.pays && v.why.startsWith("the day's gold")) dayRefused(world.config.goldDay ?? 0, `${name}: a healing rune (${fmtG(offer.price)} gold) — ${v.why}`); // task 096 (A)
     if (!v.pays) continue;
     const tile = staticTiles("npc", offer.npc)[0];
     plog(name, `buys a healing rune for ${fmtG(offer.price)} gold — ${v.why}`);
@@ -1014,6 +1027,7 @@ function bankCheck(): void {
     interrupt(who, "bank", [{ kind: "expand", price: e.price }], `expand${bankDetails.value.expansions}`);
     return;
   }
+  if (e.why?.startsWith("the day's gold")) dayRefused(world.config.goldDay ?? 0, `a bank expansion (${fmtG(e.price)} gold) — ${e.why}`); // task 096 (A)
   const day = new Date().toISOString().slice(0, 10);
   bankLine(`no-buy:${day}`, 24 * 3_600_000, `${free} of ${slots} slots free and nothing left to tidy; the next expansion costs ${fmtG(e.price)} gold: not bought (${e.why})`,
     { what: "no-buy", price: e.price, why: e.why, ...bankNums(world) }, true);

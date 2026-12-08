@@ -19,7 +19,7 @@ export type Work =
   | { kind: "kill"; monster: string; drop?: string }   // units are kills, or items of `drop` (a combat_drop objective)
   | { kind: "gather"; resource: string; drop: string } // units are items of `drop`
   | { kind: "craft"; code: string; codes?: Record<string, number> } // task 041: a cut step's products and their counts (`code` the first)
-  | { kind: "buy"; code: string; npc: string; currency: string; price: number; order?: string; ref?: number; bid?: true; cancel?: string; max?: number } // task 032: `order` — a Grand Exchange sell order (npc "grand_exchange", gold), `ref` its reference; task 089 (A): `bid` — a buy order placed at `price` (units the step's; 0: none, a cancel alone) at most the listed `max`, `cancel` our standing one taken back first
+  | { kind: "buy"; code: string; npc: string; currency: string; price: number; order?: string; ref?: number; bid?: true; cancel?: string; max?: number; /** Task 096 (A): the raid's purchase (its kit, its way in's stock) — outside the day's ceiling, its `spend` record says so. */ raid?: true } // task 032: `order` — a Grand Exchange sell order (npc "grand_exchange", gold), `ref` its reference; task 089 (A): `bid` — a buy order placed at `price` (units the step's; 0: none, a cancel alone) at most the listed `max`, `cancel` our standing one taken back first
   | { kind: "sell"; code: string; npc: string }
   | { kind: "task" } | { kind: "favor" }
   | { kind: "recycle"; codes?: Record<string, number> } // the recycling objective; task 015: a tidy step's codes and copies
@@ -157,6 +157,7 @@ export interface PlannerConfig {
   kitchen?: boolean;                      // task 031: overrides config.ts KITCHEN (the roads and the checks only; the roles are DEFAULTS.roles')
   market?: { day: number; piece: number }; // task 032: the market's purse — the gold a UTC day (0: nothing is bought), the most a purchase costs
   raidGold?: number;                      // task 071 (E): the most gold one raid window's entries may take (the bank's floor kept)
+  goldDay?: number;                       // task 096 (A): the most gold the fleet's own decisions spend in a UTC day, every channel together (0: no ceiling; the raid stands outside)
   letGo?: string[];                       // task 062: codes Alex lets go by hand (the Bank tab): recycled or sold whatever the tidy says
 }
 
@@ -165,6 +166,11 @@ export type Costs = Record<string, { sec: number; n: number; at: number }>;
 export interface World {  // everything decide() reads — a snapshot, so it runs in a check script
   now: number;
   characters: Character[]; bank: BankItem[]; bankGold: number;
+  /** Task 096 (A): the gold the fleet's own decisions spent on the UTC `day` (the journal's `spend` records and the bids' locks, the
+   *  raid's apart; the forward model's own count) — what config.goldDay bounds (stock.ts dayLeft). Another day's counts as none. */
+  spentDay?: { day: string; gold: number };
+  /** Task 096 (A): by name, the way-back fare a character behind a paid way holds in its pocket (reach.ts homed): spent already. */
+  wayHeld?: Record<string, number>;
   achievements: AccountAchievement[]; events: ActiveEvent[];
   /** What the others are on. For the deciding character: the step it just finished (its +10%). */
   current: Record<string, Step | undefined>;

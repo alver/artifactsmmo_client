@@ -283,15 +283,13 @@
   the stock — the bank's (`available`) and the members' bags — pays every member's entry; else the fare
   (`nearestSpot(…, true)`).
 - By the potion each member's take holds its entry's potion and its ways back — the window's expected losses at p
-  (`round(fights × (1 − p))`), one at least, three at most, the stock shared round by round — and no gold; the toll is
-  the potion (`via` "use:enchanted_potion").
+  (`round(fights × (1 − p))`), one to three, the stock shared round by round — and no gold; the toll is the potion (`via` "use:enchanted_potion").
 - It plays while the instance is open and from the pull — `PULL_SEC` 10 minutes, the reset's bank moves and the slowest
   member's way (by the potion: the `use` and the walk from (−5, 9)) before the opening — whatever the members' picks
-  say and whether the queen's count is done or not.
+  say, the queen's count done or not.
 - Its step: the window's fights at the cycle (to its end), never more than the stock pays (`MARGIN` kept) and what rides:
-  a slot holds 100, the rest of a member's share rides in its bag beside its food and ways in, a unit of room kept — where
-  that binds the why says "the bags carry 9 fights (First: 100 worn + 159 in a bag of 186)". A stock that pays no fight is a
-  wait, each member to its own steps: "the raid (Pixie: …) waits: the kit: 12 Greater Health Potion held, a fight drinks
+  a slot holds 100, the rest of a member's share rides in its bag beside its food and ways in, a unit of room kept — where that binds: "the bags carry 9 fights (First: 100 worn + 159 in a bag of 186)". A stock that pays no fight is a
+  wait, each to its own steps: "the raid (Pixie: …) waits: the kit: 12 Greater Health Potion held, a fight drinks
   22" and `kitWhy`'s line. The why: the window
   ("opens 21:00Z: on its tile ahead", or "open until …, N of M left"), p, the damage a won fight, the fights an hour, its
   potions a fight with their seconds, each member's XP a fight. Rule `party`, ahead of everything a fighter does.
@@ -299,8 +297,8 @@
   hold — at any time, so `partyWants` asks the raid first and the rune is bought ahead as the party's runes are — and, in
   the window, for an entry's gold where no potion pays it (an entry of 0 gold waits for no gold): the members' fares against
   the window's purse (`config.raidGold`, 0 by default, less `Raid.spent`) and the bank's gold after the floor and a due
-  expansion. With the
-  purse at 0: "the raid (Pixie: …) waits: 3 Enchanted Potion an entry, 0 held".
+  expansion. With the purse at 0: "the raid (Pixie: …) waits: 3 Enchanted Potion an entry, 0 held".
+- The raid reads no day's ceiling: `docs/arch/planner/gold.md`.
 - The pull (`state/planner.ts raidPull`, the five-minute tick): a listed raid open or due and no member on its step — the
   first of its fighters has its running step dropped (an `end` record `dropped`, "the raid's pull") and decides again; the
   raid's step pulls the others (`joinParty`).

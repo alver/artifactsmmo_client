@@ -197,6 +197,13 @@ Keys: `who`, `skill` (`combat` for the character level), `lv` (the new level).
   `gold`, `q` the gold paid, `item`, `units`, `price` (a unit), `ref` (the reference it was judged on), `order` (the order's id).
   Task 089: a bid's fill (the claim of its pending item) is one too, with `bid` true and no `ref`: its gold was counted in the
   day's purse when the bid was placed, so the purse leaves it out.
+  Task 096: `raid` true on a purchase of the raid's kit decided by a step — outside the day's ceiling, counted apart
+  (`src/lib/goldday.ts`).
+
+### `goldday`: the day's ceiling refused its first candidate (task 096; `src/state/market.ts dayRefused`)
+Once a UTC day, the first time `config.goldDay` refuses a candidate (a decision's step, a rune that pays, an expansion):
+`cap`, `spent` (the fleet's sum then), `raid` (the raid's, apart), `by` (the sum by kind), `first` (who and what:
+"Fourth: the day's gold: 19,000 of 20,000 spent — not taken: ach:master_miner:0 (2,000 gold)").
 ```json
 {"t":"2026-01-15T12:01:28.300Z","run":"6aux","k":"spend","who":"Wil","what":"fare","code":"gold","q":1000,"for":"pl:src:palm_wood@Wil#1","via":"overworld:2,16"}
 {"t":"2026-01-15T12:00:58.350Z","run":"f0eu","k":"spend","who":"Cat","what":"coins","code":"tasks_coin","q":8,"for":"pl:mat:jasper_crystal@Cat#1","item":"jasper_crystal"}
@@ -400,6 +407,9 @@ Written by `planner.ts statusNow`:
 - `market` (task 032): `day` (UTC), `spent` (the gold the day's purchases took), `budget` (`config.market`: `day`, `piece`),
   `buys` (the day's purchases: `t`, `who`, `code`, `units`, `price`, `ref`, `order`), `wanted` (`code`, `ask`, `units`, `gold`,
   `saves`, `for`, `why`);
+- `gold` (task 096): `day` — `cap` (`config.goldDay`; 0: no ceiling), `spent` (the day's gold of the fleet's own decisions,
+  every channel), `left` (null with no ceiling), `by` (the sum by kind: `fare`, `market`, `gold`, `expansion`), `raid` (the
+  raid's, apart);
 - `raids` (task 071): each raid read — `code`, `next`, `status`, `start`, `end`, `left`, `total`, `spent` (this window's entries);
 - `stage` (task 036): the Stage card's object (`state/stage.ts StageView`, `docs/arch/planner/stage.md`) — its `pieces` (`code`,
   `worn`, `bank`, `asked`, `waits`, task 065: `hand`, the handover's words) and (task 065) `asks`, the tools and bags the road

@@ -35,7 +35,7 @@ import { pickMonster } from "./pick";
 import { raidWayParents } from "./train";
 import { monstersTask } from "./tasks";
 import { STACK, poolFood } from "./consumables";
-import { available } from "./stock";
+import { available, dayLeft, unbound } from "./stock";
 import { WEAR_SLOTS } from "./decide";
 import { partyPotions, raidPieces, stageOf, thirdOf } from "./stage";
 import { poolBank } from "./stock";
@@ -598,7 +598,10 @@ export const PULL_SEC = 600;
  * losses at p, one to three, the stock shared), no gold; else the fare as above, and with the purse short the wait names the
  * potions ("3 Enchanted Potion an entry, N held").
  */
-export function raidChoice(world: World, name: string): PartyChoice | undefined {
+export function raidChoice(live: World, name: string): PartyChoice | undefined {
+  // task 096 (A): the raid stands outside the day's ceiling — its plan, its way in, its fights' seconds and its entry's gold read
+  // the World with it lifted (a rune its plan wears is bought inside it: `free` below)
+  const world = unbound(live);
   for (const code of stageOf(world)?.party?.raids ?? []) {
     const rp = raidParty(world, code);
     if (!rp || !rp.chs.some((c) => c.name === name)) continue;
@@ -667,7 +670,7 @@ export function raidChoice(world: World, name: string): PartyChoice | undefined 
     for (const r of runes) counts.set(r.code, (counts.get(r.code) ?? 0) + 1);
     const gold = runes.reduce((t, r) => t + r.price, 0);
     const waits = [...(runes.length ? [`${[...counts].map(([c, n]) => `${n} ${itemName(c)}`).join(", ")}: ${g(gold)} gold; the bank frees ${g(free)}${free >= runes[0].price ? ` (${runes[0].name} buys one now)` : ""}`] : []), ...(short ? [short] : []), ...(dryWhy ? [dryWhy] : [])].join("; ");
-    return { ...pc, ...(runes.length ? { runes, free } : {}), waits };
+    return { ...pc, ...(runes.length ? { runes, free: Math.min(free, dayLeft(live, name)) } : {}), waits };
   }
   return undefined;
 }
@@ -696,7 +699,8 @@ const raidMemo = new WeakMap<World, Map<string, RaidParty | null>>();
  * second; one that can no longer be worn is `dropped` (raidKeep says it once). The answer is rolled WIN_N times seeded by the
  * fight, as the runner's gate rolls it. Under the floor, the merchants' runes (partyPlan "runes", 070's rule).
  */
-function raidParty(world: World, code: string): RaidParty | undefined {
+function raidParty(live: World, code: string): RaidParty | undefined {
+  const world = unbound(live); // task 096 (A): the raid's plan reads no day's ceiling (a potion's price is quoted through the purse)
   let byCode = raidMemo.get(world);
   if (!byCode) raidMemo.set(world, (byCode = new Map()));
   if (byCode.has(code)) return byCode.get(code) ?? undefined;
@@ -846,8 +850,9 @@ const kitMemo2 = new WeakMap<World, Map<string, { m: Monster; chs: Character[]; 
  * bank's other potions as they are. Task 083 (B): and one copy of each of the stage's raid pieces. In what that holds, else with
  * the merchants' runes (as raidParty). Undefined: the raid not read, fewer than two members, or a kit World itself.
  */
-export function raidKit(world: World, code: string, asks = false): { m: Monster; chs: Character[]; plan?: PartyPlan } | undefined {
-  if (kitWorlds.has(world)) return undefined;
+export function raidKit(live: World, code: string, asks = false): { m: Monster; chs: Character[]; plan?: PartyPlan } | undefined {
+  if (kitWorlds.has(live)) return undefined;
+  const world = unbound(live); // task 096 (A): the kit's plan too
   let byCode = kitMemo2.get(world);
   if (!byCode) kitMemo2.set(world, (byCode = new Map()));
   const key = `${code}|${asks}`;

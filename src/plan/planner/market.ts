@@ -33,7 +33,7 @@ import { heldOf, kitPotions, reservesOf } from "./party";
 import type { Reserve } from "./party";
 import { CITY, admitted, craftWisdom, nearestSpot, placeOf } from "./reach";
 import { crafterOf, roleOf } from "./roles";
-import { available } from "./stock";
+import { available, dayLeft, dayLine, unbound } from "./stock";
 import { billOf, fleetSec } from "./supply";
 import type { Parent } from "./supply";
 import { SALMON, craftTarget, salmonStock, stageGates, trainLanes, trainPick } from "./train";
@@ -62,7 +62,9 @@ export function rawCovers(world: World, name: string, code: string): number {
   return Math.min(...r.items.map((g) => Math.floor((available(g.code, world, name) + (world.bags?.[g.code] ?? 0)) / g.quantity + 1e-9))) * Math.max(1, r.quantity);
 }
 /** A need with a sell order and the market's verdict: `rule` 0 = buy, else the first rule that refuses (4 = wanted). */
-export interface Offer extends MarketNeed { order: MarketOrder; ask: number; gold: number; buyH: number; ownH: number; ref?: MarketRef | null; rule: 0 | 1 | 2 | 3 | 4; why: string; place?: Place }
+export interface Offer extends MarketNeed { order: MarketOrder; ask: number; gold: number; buyH: number; ownH: number; ref?: MarketRef | null; rule: 0 | 1 | 2 | 3 | 4; why: string; place?: Place; /** Task 096 (A): the raid's — outside the day's ceiling. */ raid?: true }
+/** Task 096 (A): the raid's purchases — its kit (a potion, its leaves, a raid piece's leaf) and its way in's stock (the salmon). */
+const raidNeed = (n: MarketNeed): boolean => !!n.kit || n.key === "stock:salmon" || !!n.via?.some((k) => k.startsWith("offer:kit:") || k.startsWith("offer:raid:"));
 
 /** The GE's single tile (the bank beside it: the trip, bank → exchange → bank, is about a minute with the bank's moves). */
 const GE = "grand_exchange";
@@ -156,11 +158,12 @@ export function bestOrder(world: World, code: string, name = ""): MarketOrder | 
  *  spent) and the bank's gold after the floor, the fares, a due expansion and (task 070, B) the party's wanted runes — task
  *  077 (D): not for the salmon's stock (`keep` false), bought beside them. */
 // task 084 (C): `free` the bank's gold above the floor (the others' reservations, their fares, off), `kept` the reserves by name
-function purseOf(world: World, name: string, keep = true, max?: number): { day: number; piece: number; left: number; free: number; kept: Reserve[] } {
+// task 096 (A): `gold` what the day's ceiling leaves (config.goldDay; `free` is read with it lifted, so each bound says its own why)
+function purseOf(world: World, name: string, keep = true, max?: number): { day: number; piece: number; left: number; free: number; kept: Reserve[]; gold: number } {
   const m = world.market!, cfg = world.config;
   const day = cfg.market?.day ?? MARKET_DAY_GOLD, piece = max ?? cfg.market?.piece ?? MARKET_PIECE_GOLD; // task 079 (D): a stage's buy, its max
   const flying = Object.entries(world.current).reduce((s, [n, x]) => s + (n !== name && x?.target.startsWith("buy:") ? x.withdraw?.gold ?? 0 : 0), 0);
-  return { day, piece, left: day - m.spent - flying, free: available("gold", world, name), kept: reservesOf(world, keep).filter((r) => r.gold > 0) };
+  return { day, piece, left: day - m.spent - flying, free: available("gold", unbound(world), name), kept: reservesOf(world, keep).filter((r) => r.gold > 0), gold: dayLeft(world, name) };
 }
 /** Task 084 (C): the reserves a purchase of `code` keeps — all but a stage's buy's own; task 089 (C): the raid's kit inside its
  *  dated hours (`kit`) goes before a due expansion. */
@@ -194,7 +197,7 @@ function askQuote(world: World, name: string, code: string, q: number): { hours?
   for (const o of fair) { const k = Math.min(n - got, o.quantity); gold += k * o.price; got += k; if (got >= n) break; }
   if (got < n) return no(`only ${got} of ${n} on sale at a fair price`);
   const p = purseOf(world, name, true, sb?.max), kept = keptFor(p.kept, code);
-  if (low.price > Math.min(p.piece, p.left, p.free - sum(kept))) return no(`${itemName(code)} at ${g(low.price)}: ${low.price > p.piece ? `a purchase at most ${g(p.piece)}` : low.price > p.left ? `${g(Math.max(0, p.left))} of today's ${g(p.day)} left` : covers(kept, low.price > p.free)}`);
+  if (low.price > Math.min(p.piece, p.left, p.free - sum(kept), p.gold)) return no(`${itemName(code)} at ${g(low.price)}: ${low.price > p.piece ? `a purchase at most ${g(p.piece)}` : low.price > p.left ? `${g(Math.max(0, p.left))} of today's ${g(p.day)} left` : low.price > p.free - sum(kept) ? covers(kept, low.price > p.free) : dayLine(world, name)}`);
   const spot = nearestSpot(CITY, GE, GE, world);
   return { hours: gold / world.config.goldPerHour + (spot ? stepSec(spot.place) / 3600 : 0), why: `no source of ours: bought, ${n} for ${g(gold)}` };
 }
@@ -207,7 +210,7 @@ export function marketOffers(world: World, name: string, needs: MarketNeed[], ru
   if (!m || !ch || !((cfg.market?.day ?? MARKET_DAY_GOLD) > 0)) return [];
   const spot = nearestSpot(placeOf(ch), GE, GE, world);
   const trip = spot ? stepSec(spot.place) / 3600 : Infinity;
-  const { day, piece, left, free, kept } = purseOf(world, name, runes);
+  const { day, piece, left, free, kept, gold: dayGold } = purseOf(world, name, runes);
   const gph = world.merchants?.income || cfg.goldPerHour; // task 065 (A): the gold at the fleet's income
   const out: Offer[] = [];
   type Judged = { units: number; gold: number; buyH: number; ownH: number; pays: boolean; coins?: string };
@@ -262,6 +265,7 @@ export function marketOffers(world: World, name: string, needs: MarketNeed[], ru
       ...(sb ? [] : [[Math.floor(piece / ask), Math.floor(piece / ask), `a purchase at most ${g(piece)}`] as [number, number, string]]),
       [Math.floor((left - used) / ask), Math.floor(left / ask), `${g(Math.max(0, left - used))} of today's ${g(day)} left`],
       [Math.floor((purse - used) / ask), Math.floor(purse / ask), covers(mine, ask > free - used)],
+      ...(raidNeed(n) ? [] : [[Math.floor((dayGold - used) / ask), Math.floor(dayGold / ask), dayLine(world, name)] as [number, number, string]]), // task 096 (A)
     ];
     const units = Math.min(units0, ...caps.map(([k]) => k));
     if (units < 1) {
@@ -274,7 +278,7 @@ export function marketOffers(world: World, name: string, needs: MarketNeed[], ru
     if (!spared && under(j)) { out.push(low(j)); continue; } // the batch cut: its trip a larger share
     used += j.gold;
     served.push(`${at(units)} (${per1k(j)})`);
-    out.push({ ...base, ...j, rule: 0, why: `${at(units)} (${sb ? `the stage's purchase, at most ${g(sb.max)} each` : `reference ${refText(base.ref!)}`}): ${hours(j)}${spared && under(j) ? `; ${per1k(j)}, under the floor on worth (${floor}): ${spared}` : ""}` });
+    out.push({ ...base, ...j, rule: 0, ...(raidNeed(n) ? { raid: true as const } : {}), why: `${at(units)} (${sb ? `the stage's purchase, at most ${g(sb.max)} each` : `reference ${refText(base.ref!)}`}): ${hours(j)}${spared && under(j) ? `; ${per1k(j)}, under the floor on worth (${floor}): ${spared}` : ""}` });
   }
   return out;
 }
@@ -394,7 +398,7 @@ export function bidsOf(world: World, name: string, needs: MarketNeed[] = []): Bi
   const useOf = new Map<string, Use>();
   for (const u of uses) if (!useOf.has(u.code)) useOf.set(u.code, u);
   const run$ = (code: string): number => { const u = useOf.get(code); return u ? u.per * listed[code].max : Infinity; };
-  const { day, piece, left, free, kept } = purseOf(world, name), purse = free - sum(kept.filter((r) => !r.expansion)); // A.5
+  const { day, piece, left, free, kept, gold: dayGold } = purseOf(world, name), purse = free - sum(kept.filter((r) => !r.expansion)); // A.5
   const gph = world.merchants?.income || cfg.goldPerHour, spot = nearestSpot(placeOf(ch), GE, GE, world), trip = spot ? stepSec(spot.place) / 3600 : Infinity;
   const floor = stageOf(world)?.worthFloor ?? WORTH_FLOOR;
   let locked = ours.reduce((t, o) => t + o.quantity * o.price, 0), used = 0, usedDay = 0;
@@ -470,6 +474,7 @@ export function bidsOf(world: World, name: string, needs: MarketNeed[] = []): Bi
       [Math.floor((day - locked + back) / price), `${g(Math.max(0, locked - back))} locked in bids of the ${g(day)}`],
       [Math.floor((left - usedDay + backDay) / price), `${g(Math.max(0, left - usedDay + backDay))} of today's ${g(day)} left`],
       [Math.floor((purse - used + back) / price), covers(kept.filter((r) => !r.expansion), price > free - used + back)],
+      [Math.floor((dayGold - usedDay + backDay) / price), dayLine(world, name)], // task 096 (A): a lock counts the day it is locked
     ];
     const units = Math.min(wantB, ...caps.map(([k]) => k)), at = (n: number): string => `${itemName(code)} ×${n} at ${g(price)}`;
     if (units < 1) { if (own) { out.push(stands(`${lower ? "lowered" : "raised"} it would not fit: ${caps.find(([k]) => k < 1)![1]}`)); continue; } covered(have + flying + fair); out.push(line({ units: 0, price, gold: 0, why: `${at(wantB)} wanted: ${caps.find(([k]) => k < 1)![1]}` })); continue; }

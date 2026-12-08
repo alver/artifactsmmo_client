@@ -44,7 +44,8 @@ trainings' event drops, "be careful with prices".
   `config.market.piece`; the gold locked in all our bids at most `config.market.day`; the day's (`market.spent`: a bid's gold
   counts the day it is locked, a same-day cancel gives it back); the bank's gold after the floor, the fares and the reserves
   but a due expansion's — the expansion is bought from what the bids leave (`bank.ts expansionOk` keeps the gold of the bids
-  placed now: "… after the bids' 35,744 …").
+  placed now: "… after the bids' 35,744 …"); and what the day's gold leaves (`docs/arch/planner/gold.md`): a lock counts
+  the day it is locked, the units are cut to it, "… wanted: the day's gold: 20,000 of 20,000 spent".
 - Refused by the exchange (any game code: 433, 437, 492, 598, …): a `market` record `not placed` with it, no strike; the code
   is not bid for for `BID_HOLD_H` 6 hours (`market.hold`, from the journal's records: a restart keeps it). A code with another's
   bid step in flight waits for it.

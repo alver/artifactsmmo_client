@@ -13,6 +13,8 @@
   to `forward.ts forward` as its `seed`, so such a character's step ends first, at its estimate.
 - A character starts where it stands; behind a paid way it decides as at its bank, as in play (`reach.ts homed`), and a
   tolled step's character is put at the bank its round trip starts from — where play's next reset takes it.
+- It spends by `config.goldDay`, a UTC day at a time: the day's sum starts from the World's (`spentDay`) and takes each
+  step's fares at its end and a rune's price (`docs/arch/planner/gold.md`).
 - The World is made the forward model's (below); a character that is off is not played: no decision, no step, its gear
   stays on it.
 - It emits `waiting` and `needs` first, `next` once it is whole, a `day` line a simulated UTC day as the road passes

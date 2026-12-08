@@ -186,6 +186,11 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
 13. `today` — "worker: …": today's rule over its candidates inside its lanes (a work of no lane — a task, a trade —
     included; a kill or drop objective's needs and an event's rank here); `first` when an ⭐ achievement is what it
     takes; `fallback`: a gather in its own gathering lanes.
+- No fare for filler: a paid way is taken for what asks it — an objective, a need, a training, a stock. The fallback's
+  node is one no fare stands before (the maples, not the island's palms: `pick.ts pickNode`); a filler achievement's step
+  behind a fare is no candidate; a capped fighter's standing task (rule 5) whose monster is behind a fare is cancelled
+  for a bank coin as one it is not admitted to ("… is behind a fare, which the standing task does not pay"; no coin: no
+  candidate) — the coins a bill asks still take the fare. A worker on the island, its way back held, takes its fallback as at its bank.
 - No step for food alone (task 061): no worker and no fighter takes a kill or a gather for the fighters' food, in any
   rule — a food's parent opens no field leaf (`docs/arch/planner/food.md`); the cook steps (rules 2, 4, and the road's
   food need in 9) cook what the bank holds.

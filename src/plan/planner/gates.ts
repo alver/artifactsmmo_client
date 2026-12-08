@@ -4,6 +4,7 @@ import { monster as monsterOf } from "../../catalog";
 import { nearestSpot, placeOf, admitted } from "./reach";
 import { levelOf } from "./cost";
 import { isDone } from "./targets";
+import { dayLine, unbound } from "./stock";
 import type { Character } from "../../types/api";
 import type { Gate, Raid, World } from "./types";
 
@@ -48,7 +49,8 @@ export function outOfReach(gates: Gate[], world: World): string | undefined {
     if (g.kind === "group") return "a boss (group fight)";
     if (g.kind === "raid") return "a raid (the party's)";
     // task 017: another layer is out of reach only while no character that is on may open the way there
-    if (g.kind === "layer" && !world.characters.some((c) => isOn(c.name, world) && met(g, c, world))) return "another layer";
+    // task 096 (A): the way there is a fare the bank pays and the day's ceiling does not — said so
+    if (g.kind === "layer" && !world.characters.some((c) => isOn(c.name, world) && met(g, c, world))) return unbound(world) !== world && world.characters.some((c) => isOn(c.name, world) && met(g, c, unbound(world))) ? dayLine(world) : "another layer";
     if (g.kind === "achievement" && !world.achievements.some((a) => a.code === g.code && isDone(a))) return `the achievement ${g.code}`;
   }
   return undefined;

@@ -136,6 +136,8 @@
   `account`, `activeEvents`, `pendingRewards`, `offerings`, `achievements`, the activity `log`; and the tab's own
   (`selectedCharacter`, `panelTarget`, `route`). Components read the signals and re-render.
 - The 4 Hz `now` clock in `store.ts` drives the cooldown countdowns.
+- The status's `gold.day` and the synced `marketState.gold` are the day's gold of every channel against `config.goldDay`
+  (`state/market.ts dayGold`, from the day's journal: `docs/arch/planner/gold.md`); the digest counts the same records.
 - The runners' signals live in their modules (`queues`, `planner`, `outlook`, `last24`, `eventPlans`, `marketState`,
   `stageView`), each persisting its own key (`docs/arch/service.md`).
 - `src/state/persist.ts` mirrors the durable signals of `store.ts` (the characters, the bank, the account, the log, the

@@ -24,4 +24,6 @@ paths:
   the checks only.
 - The outlook's child imports nothing of `src/state/`, opens no storage, writes no file, makes no request; nothing in
   play waits for it.
+- A rule that spends gold reads the budget through `stock.ts available("gold")` or `dayLeft` (`config.goldDay`), and
+  its echo is a `spend` record; only the raid's own reads go through `unbound` (`docs/arch/planner/gold.md`).
 - Reference: `docs/arch/planner/core.md` and the files beside it (`docs/arch/README.md`).

@@ -10,9 +10,9 @@
 - A real-time backstop kills a check still running: 300 s each, 900 s for `check-planner` in the plain run, 4,500 s for a
   named check (`check.mts TIMEOUT_MS`, `timeoutOf`).
 - `npm run check -- <name>` runs `<name>` or `check-<name>` with its whole output (`AMMO_CHECK_VERBOSE` "1"); an unknown
-  name lists the known ones and exits 1.
+  name lists the known, exit 1.
 - A check's verdict is its last line, printed beside its name: `ok` (exit 0), `known` (exit 3: a scenario marked `known`
-  failed as it should), `FAIL` (any other exit; in the plain run its output follows, indented).
+  failed as it should), `FAIL` (any other exit; in the plain run its output follows).
 - The run ends with `N checks: a ok, b known defects reproduced, c failed — s`; anything failed: exit 1.
 - The harness, the fake game and every scenario: `docs/arch/scenarios.md`.
 
@@ -85,6 +85,7 @@
   which; a piece with a chain in reach is no bought candidate; no market: every decision equals `bought-none-048.json`.
 - `check-cap`, `-emperor`, `-gate-order`, `-cap-spawn`, `-on-hp`, `-hunter`, `-craft-xp`, `-lab`, `check-island`:
   `docs/arch/checks-cap.md`.
+- `check-goldday`: `docs/arch/planner/gold.md`.
 - `check-carries` — on `world-2026-11-28-1404.json`: a craft of three bagfuls is priced with three round trips bank ↔
   workshop, a bagful with one; the day's alchemy offerings others cannot brew are the alchemy holder's brew step (rule
   `fed`), before the tier's scored candidates, none when banked, none for another character; a fighter's XP pick takes
