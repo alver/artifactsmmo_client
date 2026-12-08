@@ -298,7 +298,7 @@
 
 ## What is spent, and a day's gold
 - The `spend` records and `config.goldDay`, one ceiling on the gold of every channel in a UTC day (a fare, a purchase, a
-  bid, a rune, an expansion; the raid outside): `docs/arch/planner/gold.md`. The gold budget is never more than it leaves.
+  bid, a rune; the raid and a bank expansion outside): `docs/arch/planner/gold.md`. The gold budget is never more than it leaves.
 
 ## The sliver
 - A potion the bank holds (the others' running steps off) for less than a third of a kill step's chunk and fewer than

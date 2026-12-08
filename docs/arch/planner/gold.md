@@ -53,7 +53,7 @@ The purse, the floor and the reserves by name are `docs/arch/planner/money.md`'s
 ## A bank expansion stands outside
 - `bank.ts expansionOk` and `expansionDue` read no ceiling (Alex, 12-08): an expansion is bound by `config.expansionCap` and
   the floor alone, due and reserving by name as any reserve (`docs/arch/planner/bank.md`, `docs/arch/planner/money.md`).
-- Its gold is counted and shown apart and takes nothing from what is left of the day.
+- Its gold is counted and shown apart, takes nothing from what is left of the day and writes no `goldday` record.
 
 ## Never silent
 - Reached, the fleet does what costs no gold, by the order that stands.
@@ -83,11 +83,15 @@ The purse, the floor and the reserves by name are `docs/arch/planner/money.md`'s
   the island's bag is no candidate and the line names it, a 500 purchase is bought, a batch cut to the 1,000 left, a
   1,500 piece wanted; the sum 20,000 — no gold step, the free work a bank at its floor gives; `goldDay` 0 — every step
   and line as with no sum; the count (a lock, a same-day cancel, a fill, a rune; the raid's and an expansion's apart); a bid
-  of 63 skins in 10,000; the expansion with the ceiling reached (bought with 229,000 banked, due and reserving with
-  100,000, not due above its cap); the raid at its pull, by the potion and by the fare, as with no ceiling; what
+  of 63 skins in 10,000; the expansion at 30,000 a day and a cap of 250,000 (bought with 229,000 banked and the ceiling reached, the
+  day's sum and what is left unmoved; with 100,000 due and reserved by name, a purchase and a rune behind it, the raid's
+  kit and a bid not; not due above its cap; `goldDay` 0 the same); the raid at its pull, by the potion and by the fare, as with no ceiling; what
   is left with gold in flight and a way back held; the runtime's sum after a restart and at 00:00 UTC; the fallback's
   node, the steps with the four master_ off the list, a worker on the island and a capped fighter's standing task behind
   a fare (`docs/arch/planner/order.md`).
 - Scenarios `gold-day` (one island trip fits the day's 3,000, the next is refused and said, the fallback goes on, the
   first decision after 00:00 UTC sails again) and `gold-day-rune` (a rune that pays, above the ceiling: not bought,
-  one `goldday` record).
+  one `goldday` record); `bank-expand` runs under a day's gold of 10,000: its 28,000 expansion is bought, no `goldday`
+  record, nothing in the day's own sum.
+- `check-goldday` 15: a stage's purchase on sale with the expansion under its cap — the due question does not ask itself
+  (`bank.ts dueKept`), with the ceiling lifted too; everyone has a step.

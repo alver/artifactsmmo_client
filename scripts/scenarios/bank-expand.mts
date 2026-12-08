@@ -4,8 +4,10 @@
 // price, the slots before and after and the next price. Then the bank fills to 7 free again (another account action) with
 // the next price at 70,000, above the cap of 60,000: nothing is bought, one `plan: bank` line says so with the price. Task 063
 // (F): the Season card's line (`bankBuy`) says why; the page writes a cap of 80,000 (Priorities' one setPlannerConfig) and the
-// verdict moves to the gold floor (72,000 in the bank, 2,000 left after it).
+// verdict moves to the gold floor (72,000 in the bank, 2,000 left after it). Task 097: a day's gold of 10,000 stands over it all — the
+// expansion is outside it (28,000 bought, no `goldday` record, nothing of the day's sum).
 import { scenario } from "../harness/index.mts";
+import { goldOfDay } from "../../src/lib/goldday";
 import { bankDetails } from "../../src/state/store";
 import { bankBuy, setPlannerConfig } from "../../src/state/planner";
 
@@ -13,7 +15,7 @@ const FILL = ["birch_wood", "coal", "iron_ore", "spruce_wood", "sunflower", "net
 
 await scenario(
   {
-    planner: { on: { Pia: true }, expansionCap: 60_000 }, // task 065 (E): the cap this scenario was written against (DEFAULTS: 112,000)
+    planner: { on: { Pia: true }, expansionCap: 60_000, goldDay: 10_000 }, // task 065 (E): the cap this scenario was written against (DEFAULTS: 112,000)
     characters: [{ name: "Pia", level: 5, x: 4, y: 1, bag: { copper_ore: 5 } }], // on the bank
     bank: { copper_ore: 50, ash_wood: 5, copper_bar: 5, ash_plank: 5, green_slimeball: 5, yellow_slimeball: 5, blue_slimeball: 5, red_slimeball: 5, gold_ore: 5, iron_bar: 5 },
     slots: 18, // 10 codes: 8 free
@@ -46,5 +48,6 @@ await scenario(
     await t.run({ minutes: 6 });
     t.eq(bankBuy.value, "the next is not bought: the bank would keep 2,000 gold, under the floor of 5,000", "the cap written by the page changes the verdict: now the gold floor holds it");
     t.eq(t.calls("bank/buy_expansion").length, 1, "still one bought");
+    t.eq([t.journal("goldday").length, goldOfDay(t.journal("spend")).own, goldOfDay(t.journal("spend")).expansion], [0, 0, 28_000], "task 097: outside the day's gold — no `goldday` record, the day's own sum 0, the expansion's 28,000 apart");
   },
 );

@@ -74,7 +74,7 @@
 - Then **Priorities**: the floor ("fights admitted at a win rate of at least", 50–99%, `config.risk.minWin`), the
   market's purse (`config.market`: the gold a day, the most a purchase), "a bank expansion may cost at most"
   (`config.expansionCap`, one `setPlannerConfig`), "a day's gold: the fleet spends at most" (`config.goldDay`, "no
-  ceiling" at 0; `docs/arch/planner/gold.md`), "a raid window's entries take at most" (`config.raidGold`), then what
+  ceiling" at 0, "the raid and a bank expansion aside"; `docs/arch/planner/gold.md`), "a raid window's entries take at most" (`config.raidGold`), then what
   the patch holds, each with ✕. The season strip's market line starts with the day's gold of every channel
   (`marketState.gold`: "the day's gold: 19,400 of 20,000 — fares …, the exchange …; the raid …").
 - Folded, **📊 The fleet's skills**: a characters × skills grid of levels with their XP bars.

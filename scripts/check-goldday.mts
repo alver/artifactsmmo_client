@@ -10,15 +10,20 @@
 //   5. the count (lib/goldday.ts): a bid's lock the day it is locked, a same-day cancel gives it back, its fill is not counted
 //      again; a fare, a purchase, a merchant's (a rune) count; the raid's entries and kit and an expansion (095 F) are apart;
 //   6. a bid: 100 skins at 158 with 10,000 left are 63; with nothing left the line names the day;
-//   7. task 095 (F): an expansion stands outside the day's gold — the ceiling reached and the cap 224,000: bought with 229,000
-//      banked, the day's own sum unmoved; with 100,000 it is due and reserves by name; the cap 120,000: "not due — above its cap";
-//      a healing rune that does not pay names no day (one that pays: scenario gold-day-rune);
+//   7. tasks 095 (F), 097: an expansion stands outside the day's gold — goldDay 30,000, the cap 250,000, no slot free, nothing to
+//      tidy: with 229,000 banked and the ceiling reached it is bought now (the `expand` item: scenario bank-expand), the day's own
+//      sum and what is left of the day unmoved; with 100,000 it is due and reserves by name — an exchange purchase and a rune wait
+//      behind it, the raid's kit and a bid do not; the cap 120,000: "not due — above its cap", nothing reserved; goldDay 0: the
+//      same verdicts and lines; a healing rune that does not pay names no day (one that pays: scenario gold-day-rune);
 //   8. the raid at its pull with the ceiling reached — its party, sets, take, way in and kit's purchases read as with goldDay 0,
 //      by the potion and (the potions gone, raidGold 60,000) by the fare; a kit's purchase is bought where a plain one waits;
 //   9. what the ceiling leaves: the others' gold in flight counted, a raid's step and purchase not; a way back held on the island
 //      counted once (its tolled step in flight not twice);
 //  10. the runtime's sum (state/market.ts dayGold) from the day's journal after a restart in the middle of the day, a record
 //      written after it added, and none at 00:00 UTC; another day's sum bounds nothing (stock.ts dayLeft).
+//  15. task 097: the due question does not ask itself — a stage's purchase on sale (a Cultist Cloak banked, two Mithril Rings
+//      asked at 15,000) with the expansion under its cap: a verdict asks the needs, a need its quote, the quote the reserves, the
+//      reserves whether the expansion is due; it is due, with the ceiling lifted too (the raid's reads), and everyone has a step;
 // B. the fallback pays no fare — with gold priced at next to nothing (goldPerHour 1,000,000: at 300 the fare's hours alone keep the
 //    fallback off the island on this World since 094; the rule must not lean on a price) —
 //  11. Second's fallback node (woodcutting 50) is the maples, not the island's palms; the palms for an objective are a candidate
@@ -122,27 +127,54 @@ built("5. A: the count — a bid's lock its day, a same-day cancel back, a fill 
   return [d.own === 2000 + 4375 + 25_000 + 6000 && d.raid === 6300 && d.by.fare === 2000 && d.by.market === 10_375 && d.by.gold === 25_000 && d.expansion === 7000 && d.by.expansion == null
     && text === "the day's gold: 37,375 of 20,000 — fares 2,000, the exchange 10,375, merchants 25,000; the raid 6,300; an expansion 7,000", `${JSON.stringify(d)}\n     ${text}`];
 });
+/** The bids' World (12-06): a skin listed at 200 at most, a rival's bid at 157; `spent` the day's sum under `cap`. */
+const bidsWorld = (spent?: number, cap = CAP, more: Partial<World> = {}, cfg: Partial<World["config"]> = {}): World => {
+  const f = (JSON.parse(readBids) as { world: World }).world;
+  return { ...f, current: {}, blocked: {}, stages: f.stages!.map((s) => (s.name.startsWith("5") ? { ...s, bids: { lizard_skin: { max: 200 } } } : s)),
+    config: { ...DEFAULTS, ...f.config, on: { ...DEFAULTS.on, ...f.config.on }, market: { day: 50_000, piece: 20_000 }, ...(spent != null ? { goldDay: cap } : {}), ...cfg } as World["config"],
+    market: { orders: [], refs: {}, spent: 0, account: f.characters[0].account ?? "me", buys: [{ id: "b1", code: "lizard_skin", price: 157, quantity: 14, account: "someone" }] as MarketOrder[] },
+    ...(spent != null ? { spentDay: { day: new Date(f.now).toISOString().slice(0, 10), gold: spent } } : {}), ...more };
+};
+const skinBid = (x: World): M.BidLine | undefined => M.bidsOf(x, M.buyer(x, x.characters.map((c) => c.name))!.name).find((l) => l.code === "lizard_skin");
+const bidSaid = (l?: M.BidLine): string => (l ? `${l.act ?? "-"} ×${l.units} at ${l.price}: ${l.why.slice(0, 110)}` : "no line");
 built("6. A: a bid — 100 skins at 158 are 63 with 10,000 left; nothing left, the line names the day", () => {
-  const b6 = JSON.parse(readBids) as { world: World }, f = b6.world, ME = f.characters[0].account ?? "me";
-  const book: MarketOrder[] = [{ id: "b1", code: "lizard_skin", price: 157, quantity: 14, account: "someone" }];
-  const w = (spent?: number): World => ({ ...f, current: {}, blocked: {}, stages: f.stages!.map((s) => (s.name.startsWith("5") ? { ...s, bids: { lizard_skin: { max: 200 } } } : s)),
-    config: { ...DEFAULTS, ...f.config, on: { ...DEFAULTS.on, ...f.config.on }, market: { day: 50_000, piece: 20_000 }, ...(spent != null ? { goldDay: CAP } : {}) } as World["config"],
-    market: { orders: [], refs: {}, spent: 0, account: ME, buys: book }, ...(spent != null ? { spentDay: { day: new Date(f.now).toISOString().slice(0, 10), gold: spent } } : {}) });
-  const who = M.buyer(w(), f.characters.map((c) => c.name))!.name, of = (x: World) => M.bidsOf(x, who).find((l) => l.code === "lizard_skin");
-  const a = of(w()), b = of(w(10_000)), c = of(w(20_000)), t = (l?: M.BidLine): string => (l ? `${l.act ?? "-"} ×${l.units} at ${l.price}: ${l.why.slice(0, 110)}` : "no line");
+  const w = bidsWorld, of = skinBid, t = bidSaid;
+  const a = of(w()), b = of(w(10_000)), c = of(w(20_000));
   return [a?.act === "place" && a.units === 100 && b?.act === "place" && b.units === 63 && b.price === 158 && !c?.act && /the day's gold: 20,000 of 20,000 spent/.test(c?.why ?? ""), `no ceiling: ${t(a)}\n     10,000 left: ${t(b)}\n     none left: ${t(c)}`];
 });
-built("7. A, 095 F: an expansion stands outside the day's gold — bought with the ceiling reached, due and reserving by name short of gold, not due above its cap; a rune that does not pay names no day", () => {
+built("7. A, 097: an expansion stands outside the day's gold (30,000 a day, the cap 250,000) — bought with the ceiling reached; short of gold due, its reserve named, a purchase and a rune behind it, the kit and a bid not; above its cap not due; goldDay 0 the same; a rune that does not pay names no day", () => {
   // the fixture's bank: 170 of 170 slots, nothing left to tidy, the next expansion 224,000
-  const x = (gold: number, xcap: number): World => worldOf({ cap: CAP, spent: CAP, gold, xcap });
-  const rich = x(229_000, 224_000), poor = x(100_000, 224_000), low = x(229_000, 120_000);
-  const e0 = B.expansionOk(rich), e1 = B.expansionOk(poor), d1 = B.expansionDue(poor), res = P.reservesOf(poor).find((r) => r.gold === 224_000), e2 = B.expansionOk(low), d2 = B.expansionDue(low);
+  const DAY7 = 30_000, XCAP = 250_000, mk = exchange([["lizard_skin", 20, 25]]), KIT: MarketNeed = { ...SKIN, key: "kit:lizard_skin", kit: true, via: ["offer:kit:enchanted_fairy:snakeskin_armor"] };
+  const x = (gold: number, xcap: number, spent: number, cap = DAY7): World => worldOf({ cap, spent, gold, xcap, market: mk, norune: true });
+  const exp = (w: World) => ({ ok: B.expansionOk(w), due: B.expansionDue(w), line: B.expansionLine(w), kept: P.reservesOf(w).filter((r) => r.expansion) });
+  const all = (w: World) => JSON.stringify([exp(w), offer(w), offer(w, KIT), C.runePays(w, "Third")]);
+  // 229,000 banked, the day's 30,000 spent: bought now; the others' sum and what is left of the day as before it
+  const rich = x(229_000, XCAP, DAY7), e0 = exp(rich);
   const sp = (what: string, q: number) => ({ k: "spend", what, code: "gold", q }), before = G!.goldOfDay([sp("fare", 2000)]), after = G!.goldOfDay([sp("fare", 2000), sp("expansion", 224_000)]);
+  const left = (d: { own: number }) => dayLeft!(x(5000, XCAP, d.own));
+  const bought = e0.ok.ok && e0.line === "the next is bought now" && dayLeft!(rich) === 0 && after.own === before.own && after.expansion === 224_000 && left(after) === left(before) && left(after) === DAY7 - 2000;
+  // 100,000 banked, nothing spent: due, reserved by name; an exchange purchase and a rune wait behind it, the raid's kit and a bid do not
+  const poor = x(100_000, XCAP, 0), e1 = exp(poor), buy = offer(poor), kit = offer(poor, KIT), rune = C.runePays(poor, "Third");
+  const f6 = bidsWorld(), bw = bidsWorld(0, DAY7, { bankGold: 100_000, bankSlots: B.usedSlots(f6) + 8, nextExpansion: 224_000 }, { expansionCap: XCAP }), bid = skinBid(bw), bdue = B.expansionDue(bw);
+  const behind = /would not cover the reserves: the next bank expansion \(224,000/;
+  const due = !e1.ok.ok && /under the floor/.test(e1.ok.why ?? "") && e1.due.gold === 224_000 && /^due: /.test(e1.due.why) && e1.kept[0]?.name === "the next bank expansion" && e1.kept[0].gold === 224_000
+    && buy?.rule === 4 && behind.test(buy.why) && !rune.pays && behind.test(rune.why) && kit?.rule === 0 && kit.raid === true && bdue.gold === 224_000 && bid?.act === "place" && bid.units === 100;
+  // the cap 120,000: not due, nothing reserved — the purchase is bought
+  const low = x(100_000, 120_000, 0), e2 = exp(low), buy2 = offer(low);
+  const capped = !e2.ok.ok && /above the cap of 120,000/.test(e2.ok.why ?? "") && e2.due.gold === 0 && /^not due — above its cap of 120,000$/.test(e2.due.why) && e2.kept.every((r) => r.gold === 0) && buy2?.rule === 0;
+  // goldDay 0: every verdict and line of the expansion's as under the ceiling with room
+  const same = all(x(100_000, XCAP, 0, 0)) === all(poor) && all(x(100_000, 120_000, 0, 0)) === all(low) && JSON.stringify(exp(x(229_000, XCAP, 0, 0))) === JSON.stringify(e0);
   const price = C.runeOffer()!.price, r = (cap: number, spent: number) => C.runePays(worldOf({ cap, spent, gold: 200_000, norune: true }), "Third");
-  const eok = e0.ok && !e1.ok && /under the floor/.test(e1.why ?? "") && d1.gold === 224_000 && /^due: /.test(d1.why) && !!res && !e2.ok && /above the cap of 120,000/.test(e2.why ?? "") && d2.gold === 0 && /^not due — above its cap of 120,000$/.test(d2.why) && after.own === before.own && after.expansion === 224_000;
   const r0 = r(0, 0), r1 = r(price + 5000, 0), r2 = r(price + 5000, 6000);
-  return [eok && [r0, r1, r2].every((r) => !r.pays && !/day's gold/.test(r.why)) && r0.why === r2.why,
-    `the day's 20,000 spent, the cap 224,000: 229,000 banked — ${e0.ok ? "bought" : e0.why}; 100,000 — ${e1.why}; ${d1.why}; reserved: ${res?.name ?? "nothing"} · the cap 120,000: ${d2.why}\n     the day's own sum with it bought: ${before.own} → ${after.own}, an expansion ${after.expansion}\n     rune ${price}: no ceiling ${r0.pays ? "pays" : r0.why.slice(0, 60)} · room ${r1.pays ? "pays" : r1.why.slice(0, 60)} · 6,000 spent: ${r2.why}`];
+  return [bought && due && capped && same && [r0, r1, r2].every((r) => !r.pays && !/day's gold/.test(r.why)) && r0.why === r2.why,
+    `229,000 banked, the day's 30,000 spent: ${e0.ok.ok ? "may be bought" : e0.ok.why} — "${e0.line}"; the day's own sum with it bought ${before.own} → ${after.own}, an expansion ${after.expansion}, left of the day ${left(before)} → ${left(after)}
+     100,000 banked: ${e1.ok.why}; ${e1.due.why}; reserved: ${e1.kept.map((k) => `${k.name} ${k.gold}`).join(", ") || "nothing"}
+       a purchase: ${line(buy)}
+       a rune: ${rune.pays ? "pays" : rune.why.slice(0, 110)}
+       the raid's kit: ${line(kit).slice(0, 60)} · a bid (the bids' World, the expansion due ${bdue.gold}): ${bidSaid(bid)}
+     the cap 120,000: ${e2.due.why}; reserved: ${e2.kept.map((k) => k.gold).join(", ")}; the purchase: rule ${buy2?.rule}
+     goldDay 0: ${same ? "the same verdicts and lines" : "DIFFERS"}
+     rune ${price}: no ceiling ${r0.pays ? "pays" : r0.why.slice(0, 60)} · room ${r1.pays ? "pays" : r1.why.slice(0, 60)} · 6,000 spent: ${r2.why}`];
 });
 built("8. A: the raid at its pull, the ceiling reached — party, sets, take, way in and the kit's purchases as with goldDay 0", () => {
   const pull = fx.raids!.enchanted_fairy.next - 5 * 60_000, names = fx.characters.map((c) => c.name);
@@ -187,6 +219,12 @@ built("9. A: what the ceiling leaves — the others' gold in flight, not a raid'
     } finally { Date.now = real; }
   });
 }
+built("15. A, 097: the due question does not ask itself — a stage's purchase on sale, the expansion under its cap: due, the ceiling lifted too, and everyone has a step", () => {
+  const w = worldOf({ cap: 30_000, spent: 0, gold: 100_000, xcap: 250_000, slots: 180, bank: { cultist_cloak: 1 }, market: exchange([["mithril_ring", 15_000, 2]]) });
+  const kept = P.reservesOf(w).filter((r) => r.gold > 0).map((r) => `${r.name} ${r.gold}`), d = B.expansionDue(w), u = B.expansionDue(S.unbound(w)), steps = fx.characters.map((c) => rank(c.name, w).step);
+  return [d.gold === 224_000 && u.gold === 224_000 && kept.some((k) => k.startsWith("Mithril Ring")) && steps.length === 5 && steps.every((x) => !x.withdraw?.gold), `${d.why}; the ceiling lifted: ${u.why}; reserved: ${kept.join(", ")}
+     ${steps.map(said).join(" · ")}`];
+});
 
 // ── B ──
 built("11. B: Second's fallback node is no paid one (the maples, not the palms); the palms for an objective keep their 2,000", () => {

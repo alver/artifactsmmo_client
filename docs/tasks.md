@@ -117,3 +117,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | 094 | A worker behind a paid way decides as at its bank; a fared bag's hours; a place behind an achievement waits for it; the needs ask listed pieces; the Diamonds by `short` | 2026-12-08 | yes |
 | 095 | A stage's `train` recipes and their parent; an event behind a fare has members; the island's bank once secured; a bank expansion outside the day's gold | 2026-12-08 | yes |
 | 096 | A day's gold: `config.goldDay`, one ceiling on every channel's gold in a UTC day, the raid outside it; the fallback, a filler and the standing task pay no fare | 2026-12-08 | yes |
+| 097 | The expansion's due question no longer asks itself (a stack overflow with the cap at or above the price); the Priorities row's words; 095's F was already in | 2026-12-08 | yes |

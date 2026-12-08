@@ -193,6 +193,8 @@ export interface World {  // everything decide() reads — a snapshot, so it run
    *  only. A slot is a code, whatever the quantity (bank.ts freeSlots). The forward model has none: no tidy, no purchase. */
   bankSlots?: number;
   nextExpansion?: number;
+  /** Task 097: set by bank.ts expansionDue alone, on the copy its tidy question is asked on — there the expansion is due by definition. */
+  dueKept?: true;
   /** Task 027: the kills done for a sale's item, by code (the golden egg's chickens); the hunt stops at supply.ts huntStop.
    *  The runtime's PlannerState.hunted; the forward model counts its own. */
   hunted?: Record<string, number>;

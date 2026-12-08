@@ -101,6 +101,9 @@
   expansion may cost at most", one `setPlannerConfig`) and the bank keeps `GOLD_FLOOR` 5,000 gold after it
   (`src/plan/events.ts`). It stands outside the day's gold (`docs/arch/planner/gold.md`): bound by its cap and the floor
   alone, due and reserving by name whatever the ceiling.
+- `expansionDue` (the reserve, `docs/arch/planner/money.md`) asks "nothing left to tidy" on a copy of the World where the
+  expansion is due by definition (`World.dueKept`, its price kept aside): a verdict asks the needs, a need its quote, the
+  quote the reserves, the reserves whether the expansion is due — on the World itself the question would ask itself.
 - `expansionLine`: the Season card's word on it (`state/planner.ts bankBuy`, in `SYNCED`, rebuilt with `bankView` and at
   once when the cap changes): "the next is not bought: <above the cap of …, the bank would keep … under the floor, or
   something is left to tidy>", else when it is bought.

@@ -446,9 +446,18 @@ export function expansionOk(world: World): { ok: boolean; price: number; why?: s
 }
 
 const dueMemo = new WeakMap<World, { gold: number; why: string }>();
+const keptMemo = new WeakMap<World, World>();
+/** Task 097: the World the due question asks its tidy part on — the expansion's price kept aside by definition (`dueKept`), so
+ *  the question never asks itself (a verdict asks the needs, a need its quote, the quote the reserves, the reserves whether the
+ *  expansion is due). One per World: its memos are its own. */
+const dueKept = (world: World): World => {
+  let w = keptMemo.get(world);
+  if (!w) keptMemo.set(world, (w = { ...world, dueKept: true }));
+  return w;
+};
 /** Task 089 (C): the expansion's reserve stands only while the expansion would be bought but for the gold — under EXPAND_BELOW
- *  free slots, nothing left to tidy, its price at most the cap: `gold` its price, else 0 and `why` it is not due. Memoised per
- *  World (tidyLeft asks every character's tidy step). */
+ *  free slots, nothing left to tidy (asked with its price kept aside: dueKept), its price at most the cap: `gold` its price,
+ *  else 0 and `why` it is not due. Memoised per World (tidyLeft asks every character's tidy step). */
 export function expansionDue(world: World): { gold: number; why: string } {
   let d = dueMemo.get(world);
   if (d) return d;
@@ -456,7 +465,7 @@ export function expansionDue(world: World): { gold: number; why: string } {
   d = price == null || free == null ? { gold: 0, why: "no bank read" }
     : !(price <= cap) ? { gold: 0, why: `not due — above its cap of ${cap.toLocaleString("en-US")}` }
     : free >= EXPAND_BELOW ? { gold: 0, why: `not due — ${free} slots free` }
-    : tidyLeft(world) ? { gold: 0, why: "not due — something is left to tidy" }
+    : !world.dueKept && tidyLeft(dueKept(world)) ? { gold: 0, why: "not due — something is left to tidy" }
     : { gold: price, why: `due: ${free} slots free, nothing to tidy, under its cap of ${cap.toLocaleString("en-US")}` };
   dueMemo.set(world, d);
   return d;
