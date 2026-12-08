@@ -174,7 +174,7 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - The bank keeps 5,000 gold and 5 tasks coins. What waits for gold (a rune, a stage's `buy`, a due expansion) is
   reserved by name; the purse is served by hours saved a gold, none under 0.5 h a 1,000 [`worthFloor`]. No ban on coin materials: a coin is priced at its earner · Alex · 12-04, 12-07 · tasks
   084, 086, 091
-- Alex away 12-10 → 12-14: a day's gold 20,000, the raid apart [`goldDay`]; the purse 20,000 a day · Alex · 12-08 ·
+- Alex away 12-10 → 12-14: a day's gold 30,000, the raid apart [`goldDay`]; the purse 25,000 a day · Alex · 12-08 ·
   task 096
 - Nothing is bought for potions, food or their ingredients · Alex · 11-23 · d56, d83
 - The exceptions are the raid's, on the exchange: the Enchanted Potion's salmon (about 2 gold each; the potion is
@@ -220,8 +220,8 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   materials (about 10k combat XP a fighter a day). A training's material is never marked · the chat · 12-01 · the
   catalog, the journal of 12-01
 - An expansion only under 10 free slots with nothing to tidy, at most the cap [`expansionCap`], the gold floor kept.
-  112,000 was bought on 12-01; the next is 224,000; the cap is Alex's, set on the page ·
-  Alex · 11-20, 11-28, 12-01, 12-06 · d39, d42, plan § 8, tasks 062, 063
+  The next, 224,000, is bought while Alex is away (190 slots), outside the day's gold (097); the cap is his ·
+  Alex · 11-20, 12-01, 12-08 · d39, d42, plan § 8, tasks 062, 063
 - A full bank blocks nobody: what has no slot stays in the bag · the chat · 11-21 · d41
 
 ## Tasks, offerings and events
