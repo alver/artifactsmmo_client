@@ -172,16 +172,17 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - The planner spends gold, tasks coins and event currency by itself where that earns points sooner than work: a
   budget Alex may tighten, not approvals · the chat · 11-18 · d10
 - The bank keeps 5,000 gold and 5 tasks coins. What waits for gold (a rune, a stage's `buy`, a due expansion) is
-  reserved by name; the purse is served by hours saved a gold, none under 0.5 h a 1,000 — 0.3 in stage 5, for the
-  planks [`worthFloor`]. No ban on coin materials: a coin is priced at its earner · Alex · 12-04, 12-07 · tasks
+  reserved by name; the purse is served by hours saved a gold, none under 0.5 h a 1,000 [`worthFloor`]. No ban on coin materials: a coin is priced at its earner · Alex · 12-04, 12-07 · tasks
   084, 086, 091
+- Alex away 12-10 → 12-14: a day's gold 20,000, the raid apart [`goldDay`]; the purse 20,000 a day · Alex · 12-08 ·
+  task 096
 - Nothing is bought for potions, food or their ingredients · Alex · 11-23 · d56, d83
 - The exceptions are the raid's, on the exchange: the Enchanted Potion's salmon (about 2 gold each; the potion is
   the way in) and the raid's kit, its potions and their ingredients · Alex · 12-02, 12-04 · tasks 072, 082
-- The exchange buys only a need's shortfall. A buy order only for a code `bids` lists, at most its price (Lizard
-  Skin 200, Demon Horn 700, Dead Wood Plank 60, Hellhound Collar 1,500), inside the day's purse and before a due
+- The exchange buys only a need's shortfall. A buy order only for a code `bids` lists, at most its price (Hellhound
+  Collar 1,500 ×4; no skins, horns or planks past 40: Alex, 12-08), inside the day's purse and before a due
   expansion; no Jasper Crystal is bought for a training; nothing is sold there yet · Alex ("be careful with
-  prices"), the chat · 11-27, 12-06, 12-07 · d83, tasks 089, 091
+  prices"), the chat · 11-27, 12-06, 12-08 · d83, tasks 089, 091
 - An exchange purchase pays when its gold at the fleet's measured income plus the trip is
   no more than its own chain's hours — Alex's rule of 11-29, one rule for the merchants and the exchange; the ask at
   most 1.25 × the 7 days' median; with no chain of ours, at least 3 trades; no reference, no purchase. The purse
@@ -234,13 +235,13 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   the chat · 11-20, 11-29 · d33, task 048
 - A listed piece that needs an event-only drop waits for the event; its other materials are not hunted ahead · the
   chat · 11-29 · task 048
-- Stage 5's list is what the fleet takes in what it holds or in the kit (074 B), the lanes' far gates with it. Left
+- Stage 5's list is what the fleet takes in what it holds or in the kit (074 B). Left
   off on purpose: making_a_nether_portal, palm_paradise, tasks_coins_fan as an
-  objective (it is the fleet's filler; the capped fighters' tasks move its count), the counters (they move by
+  objective (it is the fleet's filler), the counters (they move by
   themselves), life_lover and elementary_book until a boss is farmed for a drop at the cap, loktar_ogar, the level-45,
-  island and `use` ones; since 12-04 the level-50 resources' (Alex: they wait for the kit and the lab — 2 of the
-  board's 49 accounts hold a master_); the four master_ stay listed (084 E: off the list the road ends 11
-  points lower) [`achievements`] · the chat, Alex · 12-02, 12-04 · task 074
+  island and `use` ones; since 12-04 the level-50 resources' (Alex: they wait for the kit and the lab); since 12-08
+  the four master_, until the island's bank is open (2,000 gold of fares a bag) [`achievements`] · the chat, Alex ·
+  12-02, 12-08 · tasks 074, 094
 - At a spawn a stage training's drop is the event's demand whenever a recipe of its lane takes it, and a training a
   listed piece waits on asks its whole road to the gate (391 Demon Horns for weaponcrafting 32 → 40): the members
   stay the hour. At the cap the fighters go first and, where a training's or a listed piece's drop is still short,
