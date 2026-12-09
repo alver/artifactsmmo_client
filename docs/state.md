@@ -69,7 +69,7 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
   expansion at most 250,000. The four master_, the skins' and horns' bids, `blood_of_the_cursed` and
   `secure_the_island` are off stage 5 until he is back.
 - **The bank** (162 of 170 codes, 11:21): Alex, 12-09 — what the road needs nowhere and is had again in minutes
-  is destroyed, no stock for the offerings. The chat named 17 codes for his marks (099's file); marked, they are
+  is destroyed, no stock for the offerings. The chat named the codes (101's file); dropped, they are
   deleted at once and the expansion to 190 (224,000; 129k banked, 45,000 a day in) is no longer due: its reserve
   drops, the gold stays. Unmarked, it is bought about 12-11/12-12. One Mithril Ring was bought 12-09 01:36 (Fifth
   wears it); the second may follow (Alex allowed the pair).
@@ -105,9 +105,9 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 
 ## Waiting for an answer
 - Nothing is asked. 12-09 (Alex): 098 run, the service restarted; the second ring is left to be bought.
-- **099 and 100 are written, not run**, a restart each: 099 — a marked code whose buyer pays under 10 gold a unit
-  is deleted; 100 — sell orders on the exchange for the stage's `offers` (the bars); the chat adds that line
-  after 100's report. After 12-14: a mark's rules.
+- **100 is live** (`d9ccbcb`, restarted 12-09 14:39 UTC; stage 5's `offers`: the three bars). **101 is written,
+  not run**: the stage's `drop` list replaces Alex's marks (12-09: he is out of that loop), the Bank tab only
+  informs; a restart, then the chat writes `drop`. 099: superseded.
 - 12-08 (Alex): the skins' and horns' bids off; the master_ off until the island's bank; the bank to 190; a
   day's gold 30,000; no daily watch from the chat. 12-07: the ring `buy` stays; no planks are bought. Earlier
   ones: `docs/decisions.md`.

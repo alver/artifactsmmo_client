@@ -165,7 +165,7 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   Alex · 11-29 · task 048
 - No food is held back for an achievement or an event: the fighters eat what the bank holds when eating beats
   resting · the chat · 11-25 · d74
-- Weak food is worth nothing to keep (cooked gudgeon 75 HP, chicken 80, fried eggs 120). The cooked leftovers are eaten; the raw chicken and gudgeon no merchant buys are Alex's to mark
+- Weak food is worth nothing to keep (cooked gudgeon 75 HP, chicken 80, fried eggs 120). The cooked leftovers are eaten; the raw chicken and gudgeon no merchant buys are dropped
   · Alex · 12-01 · the catalog (`npc_items.json`)
 
 ## Gold, the market and the bank
@@ -212,13 +212,12 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   wears, no recipe uses as a component and no stage lists goes, whatever it is made of: recycled, or sold where it
   cannot be; a piece needed again is made again · Alex, the chat · 11-21, 11-28, 12-01 · d39, d41, tasks 041, 052,
   062
-- A code Alex marks on the Bank tab leaves the bank — recycled or sold — whatever the tidy says [`letGo`] · Alex ·
-  12-01 · task 062
-- A marked code with no way out (nobody may recycle it, no merchant buys it) is deleted; so is one whose buyer pays
-  next to nothing — destroyed, not carried by the bagful. Only under Alex's mark: the planner deletes nothing by
-  itself · Alex · 12-01, 12-09 · tasks 063, 099
-- No stock is kept for the offerings: what the road needs nowhere and a hero gets again in minutes is marked, an
-  offering takes its item from the field. A training's material is never marked · Alex · 12-09 · task 099
+- What leaves the bank is the chat's to list in `stage.json`; the page only informs: `drop` — destroyed (gear
+  recycled where somebody may), never sold, kept while a need asks it; `sell` — the merchants; `offers` — the
+  exchange. The planner destroys nothing off `drop`. Alex's marks [`letGo`] end with task 101; until it runs a
+  mark recycles, sells or deletes · Alex · 12-01, 12-09 · tasks 062, 063, 101
+- No stock is kept for the offerings: what the road needs nowhere and a hero gets again in minutes is dropped, an
+  offering takes its item from the field · Alex · 12-09 · task 101
 - An expansion only under 10 free slots with nothing to tidy, at most the cap [`expansionCap`], the gold floor kept.
   The next, 224,000, is bought while Alex is away (190 slots), outside the day's gold (097); the cap is his ·
   Alex · 11-20, 12-01, 12-08 · d39, d42, plan § 8, tasks 062, 063
@@ -300,8 +299,8 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   069
 
 ## The page and play by hand
-- Nothing is done by hand on the page: the fleet is steered through the planning chat; the one thing Alex sets by
-  hand is the bank's marks (what may be recycled or sold) · Alex · 11-25, 12-01 · d76, 11-25 list, task 062
+- Nothing is done by hand on the page: the fleet is steered through the planning chat; the bank's marks, the last
+  thing set by hand, end with task 101 · Alex · 11-25, 12-09 · d76, 11-25 list, task 101
 - The planner is the only writer of the queues; the hive, pins, helpers, 🔁, the queue editor and the Roadmap's
   suggestions are deleted for good · Alex · 11-18 · d3, d15
 - A planner defect is answered by a fix, or by `git revert` and a restart, never by handing a character back · Alex ·
