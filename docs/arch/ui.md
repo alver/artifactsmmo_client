@@ -37,7 +37,8 @@
   used, gold, the next expansion's price and why it is not bought (over the cap, under the gold floor, something left to
   tidy: the synced `bankBuy`, `docs/arch/planner/bank.md`); the market's day and its reserves by name, gold and why
   (`marketState.reserves`, `docs/arch/planner/money.md`; one of 0 gold by its why); our bids standing, the gold they lock,
-  the day's fills, the bid lines in the tooltip (`marketState.bids`, `docs/arch/planner/bids.md`); each raid read
+  the day's fills, the bid lines in the tooltip (`marketState.bids`, `docs/arch/planner/bids.md`); our offers standing
+  ("· offers: Iron Bar ×50 at 241"), the day's sales' gold, the offer lines in the tooltip (`marketState.offers`); each raid read
   (the synced `raids`, `docs/arch/sync.md`): its next opening, or while one is open its end and the pool left; the service's run id,
   commit and start; the live events with the planner's verdict (`eventPlans`, `docs/arch/sync.md`).
 - **Stage** (`stageView`, `docs/arch/planner/stage.md`): the stage in force — the fighters against its end, its

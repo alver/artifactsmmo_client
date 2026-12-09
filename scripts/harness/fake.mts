@@ -603,6 +603,35 @@ const ACTIONS: Record<string, (d: Draft, body: never) => Done> = {
     world.ge.push(o);
     return { seconds: 3, reason: "create_buy_order_ge", data: { order: { id: o.id, created_at: o.created_at, code: o.code, quantity: o.quantity, price: o.price, total_price: total } } };
   },
+  // Task 100: a sell order — the units out of the bag (478 short), on the exchange's tile (598), 100 orders of the account at most (433),
+  // at most 100 units and a price of 1 to 1,000,000,000 (422), an untradeable code 437; a sale arrives as a pending item with its gold
+  // (geSold). A fill of another's buy order — the units out of the bag, the gold into the pocket at once (404 none such, 435 ours, 434
+  // more than it holds). 3 s each (guess, as a trade).
+  "grandexchange/create_sell_order"(d, body: { code: string; quantity: number; price: number }) {
+    standingOn(d.ch, "grand_exchange", "Grand Exchange");
+    const it = catalog().items.get(body.code);
+    if (!it) throw new GameError(404, "Item not found.");
+    if (!Number.isInteger(body.quantity) || !Number.isInteger(body.price) || body.quantity < 1 || body.quantity > 100 || body.price < 1 || body.price > 1e9) throw new GameError(422, "Invalid payload.");
+    if (it.type === "currency" || it.tradeable === false) throw new GameError(437, "This item cannot be sold.");
+    if (world.ge.filter((x) => x.account === "harness").length >= 100) throw new GameError(433, "You cannot create more than 100 orders at the same time.");
+    take(d.ch, body.code, body.quantity);
+    const o = { id: `offer${++world.geSeq}`, type: "sell" as const, account: "harness", code: body.code, quantity: body.quantity, price: body.price, created_at: new Date(Date.now() + world.skew).toISOString() };
+    world.ge.push(o);
+    return { seconds: 3, reason: "create_sell_order_ge", data: { order: { id: o.id, created_at: o.created_at, code: o.code, quantity: o.quantity, price: o.price, total_price: o.quantity * o.price } } };
+  },
+  "grandexchange/fill"(d, body: { id: string; quantity: number }) {
+    standingOn(d.ch, "grand_exchange", "Grand Exchange");
+    const o = world.ge.find((x) => x.id === body.id && x.type === "buy");
+    if (!o) throw new GameError(404, "Buy order not found.");
+    if (o.account === "harness") throw new GameError(435, "You cannot trade with yourself.");
+    if (!Number.isInteger(body.quantity) || body.quantity < 1 || body.quantity > 100) throw new GameError(422, "Invalid payload.");
+    if (body.quantity > o.quantity) throw new GameError(434, "This offer does not contain that many items.");
+    take(d.ch, o.code, body.quantity);
+    d.ch.gold += o.price * body.quantity;
+    o.quantity -= body.quantity;
+    if (!o.quantity) world.ge.splice(world.ge.indexOf(o), 1);
+    return { seconds: 3, reason: "fill_ge", data: { order: { id: o.id, code: o.code, quantity: body.quantity, price: o.price, total_price: o.price * body.quantity } } };
+  },
   "grandexchange/cancel"(d, body: { id: string }) {
     const o = world.ge.find((x) => x.id === body.id);
     if (!o) throw new GameError(404, "Order not found.");
@@ -1032,4 +1061,14 @@ export function geFill(id: string, units: number): void {
   o.quantity -= units;
   if (!o.quantity) world.ge.splice(world.ge.indexOf(o), 1);
   world.pending.push({ id: `fill-${id}-${world.pending.length + 1}`, account: "harness", source: "grand_exchange", source_id: id, description: `Grand Exchange: ${units} ${o.code}`, gold: 0, items: [{ code: o.code, quantity: units }], created_at: new Date(Date.now() + world.skew).toISOString(), claimed_at: null });
+}
+
+/** Task 100: another account buys `units` from our sell order `id` — its open units go down (the order gone at 0) and the gold waits as a
+ *  pending item (guess: source grand_exchange, `source_id` the order's id, `gold` units × price, no item) for the claim. */
+export function geSold(id: string, units: number): void {
+  const o = world.ge.find((x) => x.id === id && x.type === "sell" && x.account === "harness");
+  if (!o || units < 1 || units > o.quantity) return void fatal(`geSold: order ${id} holds ${o?.quantity ?? 0}, ${units} asked`);
+  o.quantity -= units;
+  if (!o.quantity) world.ge.splice(world.ge.indexOf(o), 1);
+  world.pending.push({ id: `sold-${id}-${world.pending.length + 1}`, account: "harness", source: "grand_exchange", source_id: id, description: `Grand Exchange: ${units} ${o.code} sold`, gold: units * o.price, items: [], created_at: new Date(Date.now() + world.skew).toISOString(), claimed_at: null });
 }

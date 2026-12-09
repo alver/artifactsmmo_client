@@ -94,6 +94,10 @@ export function itemsOf(step: Step, ch: Character): QueueItem[] {
       out = sources.length && tail.length < 4 ? [reset(step.sources![0].work), ...tail] : tail;
       break;
     }
+    case "sell": // task 100: an offer — the units withdrawn, sold at the exchange (into buy orders, then a sell order), the gold banked
+      if (w.npc !== "grand_exchange") throw new Error(`a ${w.kind} step has no queue items`);
+      out = [{ kind: "deposit-all" }, { kind: "ge-sell", code: w.code, quantity: step.units, min: w.min ?? 1, price: w.price ?? 0, ...(w.ref != null ? { ref: w.ref } : {}), done: 0, why: step.why.replace(/^.*?supply: /, "").slice(0, 300) }, { kind: "deposit-all" }];
+      break;
     case "task": // task 027d: a supply step of a task is its visit alone (src:tasks_coin with no task to work)
       out = [...visit("start"), ...(supply ? [] : [{ kind: "task-loop", master: "monsters", times: step.units, done: 0, gear: true } as const])];
       break;

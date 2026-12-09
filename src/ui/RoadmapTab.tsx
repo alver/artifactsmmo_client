@@ -243,6 +243,8 @@ function Market() {
       {m.reserves?.length ? ` · reserved: ${m.reserves.map(reserveText).join(", ")}` : ""}
       {/* task 089 (A.8): the bids — standing (the gold locked), the day's fills, the last decision's line a code in the tooltip */}
       {m.bids?.length || m.bidLines?.length ? <span title={(m.bidLines ?? []).join("\n")}>{` · bids: ${m.bids?.length ? m.bids.map((b) => `${itemName(b.code)} ×${b.units} at ${g(b.price)}`).join(", ") + ` (${g(m.locked ?? 0)} locked)` : "none standing"}${m.filled?.length ? `; filled ${m.filled.map((f) => `${itemName(f.code)} ×${f.units}`).join(", ")}` : ""}`}</span> : ""}
+      {/* task 100: the offers — ours standing, the day's sales, the last decision's line a code in the tooltip */}
+      {m.offers?.length || m.offerLines?.length ? <span title={(m.offerLines ?? []).join("\n")}>{` · offers: ${m.offers?.length ? m.offers.map((o) => `${itemName(o.code)} ×${o.units} at ${g(o.price)}`).join(", ") : "none standing"}${m.sold?.length ? `; sold ${g(m.sold.reduce((t, s) => t + s.gold, 0))} gold today` : ""}`}</span> : ""}
     </span>
   );
 }

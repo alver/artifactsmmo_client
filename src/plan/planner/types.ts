@@ -20,7 +20,7 @@ export type Work =
   | { kind: "gather"; resource: string; drop: string } // units are items of `drop`
   | { kind: "craft"; code: string; codes?: Record<string, number> } // task 041: a cut step's products and their counts (`code` the first)
   | { kind: "buy"; code: string; npc: string; currency: string; price: number; order?: string; ref?: number; bid?: true; cancel?: string; max?: number; /** Task 096 (A): the raid's purchase (its kit, its way in's stock) — outside the day's ceiling, its `spend` record says so. */ raid?: true } // task 032: `order` — a Grand Exchange sell order (npc "grand_exchange", gold), `ref` its reference; task 089 (A): `bid` — a buy order placed at `price` (units the step's; 0: none, a cancel alone) at most the listed `max`, `cancel` our standing one taken back first
-  | { kind: "sell"; code: string; npc: string }
+  | { kind: "sell"; code: string; npc: string; /** Task 100: npc "grand_exchange" — an offer: never under `min`, a sell order at `price` (0: fills only), priced anew at the exchange against `ref`. */ min?: number; price?: number; ref?: number }
   | { kind: "task" } | { kind: "favor" }
   | { kind: "recycle"; codes?: Record<string, number> } // the recycling objective; task 015: a tidy step's codes and copies
   | { kind: "use"; code: string }
@@ -268,6 +268,7 @@ export interface Stage {
   worthFloor?: number;                 // task 086: the hours a 1,000 gold a purchase with a chain of ours saves at least (market.ts; left out: WORTH_FLOOR, 0 off)
   gateOrder?: string[];                // task 087 (C): gear crafts — the first still under its gate is served first (stage.ts gateRank)
   train?: Record<string, string[]>;    // task 095 (D): a gear craft → the only recipes it trains on, from the level the first of them is craftable at (train.ts trainPick)
+  offers?: Record<string, { min: number; keep?: number }>; // task 100: the codes sold on the exchange, never under `min` gold a unit, `keep` units left in the bank (market.ts offersOf)
   bids?: Record<string, { max: number; count?: number }>; // task 089 (A): the codes a buy order may be placed for, at most `max` gold a unit (market.ts bidsOf); task 093 (C): `count`, the most units held and bid for together
 }
 
@@ -283,6 +284,8 @@ export interface Market {
   account?: string;                        // this account: its own orders are never bought (435)
   buys?: MarketOrder[];                    // task 089 (A): the buy orders of the last read, ours (`account`) among them, with what we placed or took back since
   hold?: Record<string, number>;           // task 089 (A.7): by code, until when no bid is placed (the exchange refused one)
+  sellHold?: Record<string, number>;       // task 100: by code, until when nothing is offered (the exchange refused an offer)
+  offeredAt?: number;                      // task 100: the last offer step's last `market` record (one an hour)
 }
 
 /** An accepted offering's favor: × `xp` XP (and × `drop` drops) on its target for that character until `until` (ms). */

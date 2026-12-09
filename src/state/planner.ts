@@ -21,7 +21,7 @@ import { achievements, achievementsError, bankDetails, bankItems, characterList,
 import { FLEET_SUPPLIES, OUTAGE_NOTE, dropItem, haltQueue, insertItem, offeringSkips, offeringsBanked, queues, resetQueue, runQueue } from "./queue";
 import { categoryLevel, offeringSlots, todayOfferings } from "./offerings";
 import { liveEvents } from "./events";
-import { dayGold, dayRefused, marketOf, marketState, noteBids, noteOffers, noteReserves, spentToday, stockWanted, wantRefs } from "./market";
+import { dayGold, dayRefused, marketOf, marketState, noteBids, noteOfferLines, noteOffers, noteReserves, spentToday, stockWanted, wantRefs } from "./market";
 import { reservesOf } from "../plan/planner/party";
 import { incomeOf } from "./income";
 import { cutNow, noCookAheadNow, potionsNow, sellNow, stageTick, stagesNow } from "./stage";
@@ -313,7 +313,7 @@ function start(name: string): void {
   let hand: Hand[] | undefined; // task 065 (B): read once a decision, at its first rank
   const decisionWorld = (): World => ({ ...worldOf(now), hand: (hand ??= handNow(now)) });
   const choose = (): Step => {
-    const w = decisionWorld(), r = rank(name, w); offers = r.market; noteBids(r.bids); keepStocks(stocksOf(w)); keepWaits(eventWaits(w)); keepPieceWaits(pieceWaits(w)); noteReserves(reservesOf(w));
+    const w = decisionWorld(), r = rank(name, w); offers = r.market; noteBids(r.bids); noteOfferLines(r.sales); keepStocks(stocksOf(w)); keepWaits(eventWaits(w)); keepPieceWaits(pieceWaits(w)); noteReserves(reservesOf(w));
     // task 096 (A): never silent — the step the day's ceiling refused is named in the line of the one taken, and once a day in the journal
     const no = refused(r.step, w);
     if (no) dayRefused(w.config.goldDay ?? 0, `${name}: ${no}`);
@@ -551,7 +551,7 @@ function measure(r: Running, ch: Character): { counter: number; units: number } 
   const mine = stepItems(ch.name, r.step.key);
   const w = r.step.work;
   let counter = (r.n - mine.length) * 1e6; // a finished item is progress
-  for (const it of mine) counter += ("done" in it ? it.done ?? 0 : 0) + ((it.kind === "buy" || it.kind === "ge-buy") && it.bought ? 1 : 0) + (it.kind === "ge-bid" && (it.placed || it.cancelled || it.ended) ? 1 : 0);
+  for (const it of mine) counter += ("done" in it ? it.done ?? 0 : 0) + ((it.kind === "buy" || it.kind === "ge-buy") && it.bought ? 1 : 0) + (it.kind === "ge-bid" && (it.placed || it.cancelled || it.ended) ? 1 : 0) + (it.kind === "ge-sell" && (it.placed || it.ended) ? 1 : 0);
   // A train step: every XP of the character, not only the lane's — sourcing a batch's materials gathers or hunts first.
   if (w.kind === "train") for (const [k, v] of Object.entries(ch)) if (k.endsWith("xp") && !k.endsWith("max_xp") && typeof v === "number") counter += v;
   // the step's last item that counts: a supply step ends in a deposit-all, which has none (task 009); task 027d: a visit to
@@ -574,6 +574,7 @@ function measure(r: Running, ch: Character): { counter: number; units: number } 
     : last.kind === "buy" ? (last.bought ? last.quantity : 0)
     : last.kind === "ge-buy" ? last.bought ?? 0 // task 032
     : last.kind === "ge-bid" ? (last.placed ? last.quantity : last.cancelled || last.ended ? 1 : 0) // task 089 (A.7): not placed is no strike — the code's hold is the market's
+    : last.kind === "ge-sell" ? last.done || (last.ended ? 1 : 0) // task 100: not offered is no strike — the code's hold is the market's
     : "done" in last ? last.done ?? 0 : 0;
   return { counter, units: Math.max(r.units, units) };
 }

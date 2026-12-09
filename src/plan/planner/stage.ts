@@ -116,6 +116,15 @@ export function parseStages(text: string): { stages: Stage[]; unknown: string[];
       if (why) unknown.push(`${s.name}: bids${c ? `.${c}` : ""} (${why})`);
       else bids = { ...bids, [c]: { max: max as number, ...(n ? { count: n } : {}) } };
     }
+    // task 100: `offers` — a code → { min, keep? }: sold on the exchange, never under `min` gold a unit, `keep` units left in the bank
+    // (a line with an unknown code, a `min` that is no whole number from 1 or a `keep` that is no whole number from 0 named and left out)
+    let offers: Stage["offers"];
+    if (s.offers != null) for (const [c, v] of Object.entries(typeof s.offers === "object" && !Array.isArray(s.offers) ? (s.offers as Record<string, unknown>) : { "": s.offers })) {
+      const { min, keep } = (v ?? {}) as { min?: unknown; keep?: unknown };
+      const why = !item(c) ? "not a code" : typeof min !== "number" || !Number.isInteger(min) || min < 1 ? "not a price" : keep != null && (typeof keep !== "number" || !Number.isInteger(keep) || keep < 0) ? "`keep` not a count" : undefined;
+      if (why) unknown.push(`${s.name}: offers${c ? `.${c}` : ""} (${why})`);
+      else offers = { ...offers, [c]: { min: min as number, ...(keep ? { keep: keep as number } : {}) } };
+    }
     // task 095 (D): `train` — a gear craft → the recipes it trains on (a key that is no gear craft, a code that is no recipe of it named)
     let train: Stage["train"];
     if (s.train != null) for (const [k, v] of Object.entries(typeof s.train === "object" && !Array.isArray(s.train) ? (s.train as Record<string, unknown>) : { "": s.train })) {
@@ -127,7 +136,7 @@ export function parseStages(text: string): { stages: Stage[]; unknown: string[];
       });
       if (list.length) train = { ...train, [k]: list };
     }
-    return { name: s.name, fighters: s.fighters, ...(train ? { train } : {}), ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(party ? { party } : {}), ...(buy ? { buy } : {}), ...(worthFloor != null ? { worthFloor } : {}), ...(gateOrder?.length ? { gateOrder } : {}), ...(bids ? { bids } : {}) };
+    return { name: s.name, fighters: s.fighters, ...(train ? { train } : {}), ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(party ? { party } : {}), ...(buy ? { buy } : {}), ...(worthFloor != null ? { worthFloor } : {}), ...(gateOrder?.length ? { gateOrder } : {}), ...(bids ? { bids } : {}), ...(offers ? { offers } : {}) };
   });
   let sell: Record<string, number> | undefined;
   if (raw.sell != null) {

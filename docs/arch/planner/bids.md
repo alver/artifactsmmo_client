@@ -1,8 +1,8 @@
-# The planner: buy orders on the Grand Exchange
+# The planner: buy and sell orders on the Grand Exchange
 
 The market's rules, the purse and the reserves are `docs/arch/planner/money.md`'s; the poll that reads the book,
-`docs/arch/sync.md`; the `ge-bid` item and the claim of a fill, `docs/arch/runner.md`. Alex, 12-06: buy orders for the
-trainings' event drops, "be careful with prices".
+`docs/arch/sync.md`; the `ge-bid` and `ge-sell` items and the claim of a fill or a sale, `docs/arch/runner.md`. Alex, 12-06: buy
+orders for the trainings' event drops, "be careful with prices"; 12-09: the bars the fleet will not use sold ("An offer").
 
 ## A bid
 - Only a code the current stage's `bids` lists (`{ "lizard_skin": { "max": 200 } }`), at most its `max` a unit; left out, no
@@ -69,3 +69,35 @@ trainings' event drops, "be careful with prices".
 - Scenarios `market-bid` (placed, a partial fill claimed and banked, raised after 4 h, taken back when the need closed) and
   `market-bid-refused` (a 433: one `not placed` record, no strike, the next bid 6 h later).
 
+## An offer
+- Only a code the current stage's `offers` lists (`{ "iron_bar": { "min": 200, "keep": 10 } }`), never under its `min` a unit;
+  left out, nothing is sold on the exchange. `market.ts offersOf`, a line a listed code.
+- What is sold: the code's banked units free to the planner (`stock.ts available`: never what a running step holds) less `keep`.
+  None while a need of the decision asks the code — its leaves' shortfall and what its bills take from the bank (`supplyNeeds`'
+  virtual bank, `decide.ts` `asked`): "Gold bar: not offered — a need asks 128".
+- Into a buy order first: another account's at `min` or more, the highest first, at most its open units (never ours: 435). The
+  rest in one sell order a code, placed while none of ours stands for it: at most 100 units, at `offerPrice` — the lower of one
+  under another's lowest ask and the reference (the 7 days' median, read as rule 3's: `wantRefs`), never under `min`. No reference
+  read yet: no order ("no ask and no reference read yet", or "another's ask 242, no reference read yet"); the reference read and
+  none with no ask: "nobody trades it".
+- A standing order is left alone: never re-priced, never taken back. At most `OFFERS_MAX` 10 of ours stand; one offer step at a time
+  in the fleet (another's `offer:` in flight: "… — waits: another's offer step in flight"), at most one in `OFFER_EVERY_H` (the last
+  offer step's start or record, `market.offeredAt`: a step that failed before the exchange counts too).
+- Refused (any game code, the bank short, no price at the exchange): a `market` record `not offered` with it, no strike; the code is
+  not offered for `BID_HOLD_H` 6 hours (`market.sellHold`, from the journal's records).
+- The step `offer:<code>`: rule `market` after a purchase and a bid, by the bids' buyer (`market.ts buyer`; a fighter only while no
+  worker is on); `Work` `sell` at npc `grand_exchange` with `min`, `price` (0: fills only) and `ref`, the units reserved as its
+  `withdraw`; compiled to [deposit-all, `ge-sell`, deposit-all]. A fill's gold comes to the pocket and is banked by the deposit.
+- Ours are the poll's sell orders with our account; one placed is kept at once (`sellPlaced`). Ours with fewer open units at a
+  read, or gone, was sold: a `market` `sold` record (code, units, price, gold) and one pending-items read; the claim interrupt claims
+  a sale's gold and banks it (the game's spec does not say where a sold order's gold lands: the pending item is the guess).
+- A sale's gold is no income (`state/income.ts`: the meter's `gin` leaves out `grandexchange/fill` and the claim of a sold order's
+  gold, `journal.ts notIncome`); the day's gold (`docs/arch/planner/gold.md`) counts no sale.
+- Seen: `market` records `offer`, `filled into`, `sold`, `not offered` (`docs/journal.md`); `marketState.offers` (ours standing),
+  `sold` (the day's), `offerLines`; the Roadmap's season strip ("· offers: Iron Bar ×50 at 241", the lines in its tooltip); the
+  digest's market part.
+- `check-offers` (`world-2026-12-09-1345.json`, the three bars' lines `{ min: 200 / 180 / 150 }`, the references 249, 199, 13): Iron
+  ×50 at 241, Steel ×29 at 199, Gold ×37 at 150, the nearest free worker's step; a buy order at 210 ×30 — 30 into it, 20 offered;
+  ours standing, ten of ours; a need asking the code, `keep`; no `offers` — every step as on e3ee883; bad lines; a 6 h hold; one an
+  hour. Scenarios `market-offer` (placed, partly sold, claimed and banked, sold out), `market-offer-fill` (two buy orders, the
+  highest first, no order of ours) and `market-offer-refused` (a 433: one `not offered` record, no strike, offered 6 h later).

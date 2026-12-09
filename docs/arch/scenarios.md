@@ -270,8 +270,8 @@
 - `market-counter` — the order's price moved or the order gone at the counter: nothing bought, the gold banked again, a
   `market` record, the order not taken again before the next read.
 - `market-bought-piece` — a piece with no recipe on sale is bought by a worker and worn by the fighter's next step.
-- `market-bid`, `market-bid-refused` — a bid placed, partly filled, claimed, raised, taken back; a 433: one record, no
-  strike, the next bid 6 h later.
+- `market-bid`, `market-bid-refused`, `market-offer`, `market-offer-fill`, `market-offer-refused` — bids and offers
+  (`docs/arch/planner/bids.md`).
 - `coins-own-material` — tasks coins above `COIN_FLOOR` buy an objective's crystal (a `spend` record); with none above
   the floor the objective waits, "tasks coins: 0 of 8".
 

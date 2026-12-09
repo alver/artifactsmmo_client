@@ -27,7 +27,7 @@ import type { DayGold } from "../lib/goldday";
 import { BID_HOLD_H, MARKET_WINDOWS } from "../plan/planner/config";
 import { item } from "../catalog";
 import { refText } from "../plan/planner/market";
-import type { BidLine, Offer } from "../plan/planner/market";
+import type { BidLine, Offer, OfferLine } from "../plan/planner/market";
 import type { Reserve } from "../plan/planner/party";
 import type { Market, MarketOrder, MarketRef } from "../plan/planner/types";
 import { account, characters } from "./store";
@@ -73,13 +73,14 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 async function poll(): Promise<void> {
   let wait = MARKET_MS;
   try {
+    const t0 = Date.now();
     const orders = await getAllPages<Order>("/grandexchange/orders");
     const pages = Math.max(1, Math.ceil(orders.length / PAGE));
     if (pages > MARKET_PAGES) wait = MARKET_SLOW_MS;
     const l = marketLine(orders, Date.now(), pages, last);
     writeMarket(l.rec);
     last = l.last;
-    sells = orders.filter((o) => o.type === "sell").map(({ id, code, price, quantity, account: a }) => ({ id, code, price, quantity, account: a }));
+    keepSells(orders.filter((o) => o.type === "sell").map(({ id, code, price, quantity, account: a }) => ({ id, code, price, quantity, account: a })), t0);
     keepBuys(orders.filter((o) => o.type === "buy"));
   } catch {
     /* a failed poll writes nothing; the next one retries */
@@ -105,8 +106,8 @@ export function marketOf(now: number): Market | undefined {
   if (!sells) return undefined;
   const r: Record<string, MarketRef | null> = {};
   for (const [code, x] of refs) if (x.ref !== undefined) r[code] = x.ref;
-  const hold = holdOf(now);
-  return { orders: sells, refs: r, spent: spentToday(now), account: accountOf(), buys: book, ...(Object.keys(hold).length ? { hold } : {}) };
+  const hold = holdOf(now, "not placed"), sellHold = holdOf(now, "not offered"), offeredAt = Math.max(-Infinity, ...bidRecs(now).filter(offerRec).map((r) => Date.parse(String(r.t))));
+  return { orders: sells, refs: r, spent: spentToday(now), account: accountOf(), buys: book, ...(Object.keys(hold).length ? { hold } : {}), ...(Object.keys(sellHold).length ? { sellHold } : {}), ...(Number.isFinite(offeredAt) ? { offeredAt } : {}) };
 }
 const accountOf = (): string | undefined => account.value?.username ?? Object.values(characters.value)[0]?.account;
 
@@ -140,12 +141,33 @@ export const bidGone = (id: string): void => { taken.add(id); book = book.filter
 export const setBook = (code: string, orders: Pick<Order, "id" | "code" | "price" | "quantity" | "account" | "created_at">[]): void =>
   void (book = [...book.filter((o) => o.code !== code || bidPlacedSince(o)), ...orders.filter((o) => o.code === code).map((o) => toOrder({ ...o, type: "buy" }))].filter((o, i, a) => a.findIndex((x) => x.id === o.id) === i));
 const bidPlacedSince = (o: MarketOrder): boolean => o.account === accountOf() && o.at != null && Date.now() - o.at < MARKET_MS;
+// ── task 100: our sell orders ────────────────────────────────────────────────
+// Read with the market's poll, as our bids are. One of ours with fewer open units at a read, or gone (we never take one back), was
+// sold: a `market` `sold` record and the pending items read once — the claim interrupt claims a sale's gold and banks it. One placed
+// while the read was on its way is kept as placed: neither read as sold nor forgotten (no second order for its code).
+const placedAt = new Map<string, number>(); // ours placed since a read began, by id: when (the local clock)
+function keepSells(now: MarketOrder[], t0: number): void {
+  const me = accountOf(), late = (o: MarketOrder): boolean => (placedAt.get(o.id) ?? -Infinity) >= t0;
+  const before = (sells ?? []).filter((o) => me && o.account === me && !late(o));
+  sells = [...now, ...(sells ?? []).filter((o) => late(o) && !now.some((x) => x.id === o.id))];
+  for (const [id, at] of placedAt) if (at < t0) placedAt.delete(id);
+  const sold = before.map((o) => ({ o, units: o.quantity - (now.find((x) => x.id === o.id)?.quantity ?? 0) })).filter((x) => x.units > 0);
+  for (const { o, units } of sold) journal("market", { what: "sold", code: o.code, units, price: o.price, gold: units * o.price, order: o.id, left: o.quantity - units });
+  if (!sold.length) return;
+  devlog(`market: sold — ${sold.map(({ o, units }) => `${o.code} ${units} of ${o.quantity} at ${o.price}`).join(", ")}; the pending items read`);
+  publish();
+  fillRead();
+}
+/** Task 100: an account is ours. */
+export const isOurs = (a?: string | null): boolean => !!a && a === accountOf();
+/** Task 100: a sell order placed: in the World's book at once, ours (no decision offers the code again before the next read). */
+export const sellPlaced = (o: Omit<MarketOrder, "account">): void => { sells = [...(sells ?? []).filter((x) => x.id !== o.id), { ...o, account: accountOf() }]; placedAt.set(o.id, Date.now()); publish(); };
 /** A.7: the codes the exchange refused a bid for within BID_HOLD_H — the journal's `market` `not placed` records with a game's
- *  code (a restart keeps them), until when. */
-function holdOf(now: number): Record<string, number> {
+ *  code (a restart keeps them), until when; task 100: an offer's, its `not offered` records. */
+function holdOf(now: number, what: "not placed" | "not offered"): Record<string, number> {
   const out: Record<string, number> = {};
   for (const r of bidRecs(now)) {
-    if (r.what !== "not placed") continue;
+    if (r.what !== what) continue;
     const until = Date.parse(String(r.t)) + BID_HOLD_H * 3.6e6;
     if (until > now) out[String(r.code)] = Math.max(out[String(r.code)] ?? 0, until);
   }
@@ -154,7 +176,11 @@ function holdOf(now: number): Record<string, number> {
 // the bids' `market` records of yesterday and today: read from the journal once a day, then as they are written
 let bidDay = "";
 const bidKept: Rec[] = [];
-const isBidRec = (r: Rec): boolean => r.k === "market" && ["bid", "filled", "cancelled", "not placed"].includes(String(r.what));
+// task 100: and the offers' (`offer`, `filled into`, `sold`, `not offered`), and an offer step's start: the last of them spaces the next
+// offer step (OFFER_EVERY_H) — a step that failed before the exchange too
+const OFFER_STEP = ["offer", "filled into", "not offered"];
+const offerRec = (r: Rec): boolean => (r.k === "market" && OFFER_STEP.includes(String(r.what))) || (r.k === "step" && String(r.target).startsWith("offer:"));
+const isBidRec = (r: Rec): boolean => (r.k === "market" && ["bid", "filled", "cancelled", "not placed", "sold"].includes(String(r.what))) || offerRec(r);
 function bidRecs(now: number): Rec[] {
   const day = dayOf(now);
   if (bidDay !== day) {
@@ -298,6 +324,11 @@ export interface MarketState {
   locked?: number;
   filled?: { t: string; code: string; units: number; gold: number }[];
   bidLines?: string[];
+  /** Task 100: our sell orders standing (the book as kept), the day's sales (sold and filled into: units, gold), and the last decision's
+   *  line a code. */
+  offers?: { code: string; units: number; price: number; gold: number; order: string }[];
+  sold?: { t: string; code: string; units: number; gold: number }[];
+  offerLines?: string[];
 }
 /** Task 032 (B.7): the day's gold spent, the purchases, the wanted list — the page's season strip and the status's `market`. */
 export const marketState = signal<MarketState>({ day: "", spent: 0, buys: [], wanted: [] });
@@ -320,6 +351,17 @@ export function noteOffers(name: string, offers: Offer[] | undefined): void {
 let stock: string | undefined;
 let reserves: Reserve[] = [];
 let bidLines: string[] = [];
+let offerLines: string[] = [];
+/** Task 100: a decision's offer lines (decide.ts rank's `sales`) — the references they lack are read, a raw line when they change. */
+export function noteOfferLines(lines: OfferLine[] | undefined): void {
+  if (!lines) return;
+  wantRefs(lines.filter((l) => l.read).map((l) => l.code));
+  const next = lines.map((l) => l.why);
+  if (JSON.stringify(next) === JSON.stringify(offerLines)) return;
+  offerLines = next;
+  for (const l of next) devlog(`market: ${l}`);
+  publish();
+}
 /** Task 089 (A.5, C): a reserve as the line says it — one of 0 gold (an expansion not due, our bids' locked gold) by its why alone. */
 export const reserveText = (r: Reserve): string => (r.gold ? `${r.name} ${Math.round(r.gold).toLocaleString("en-US")} (${r.why})` : r.why);
 /** Task 089 (A.8): a decision's bid lines (decide.ts rank's `bids`) — the references they lack are read, a raw line when they change. */
@@ -367,6 +409,11 @@ function publish(): void {
         ...(ours.length ? { bids: ours.map((o) => ({ code: o.code, units: o.quantity, price: o.price, gold: o.quantity * o.price, order: o.id, ...(o.at ? { at: new Date(o.at).toISOString() } : {}) })), locked: ours.reduce((t, o) => t + o.quantity * o.price, 0) } : {}),
         ...(filled.length ? { filled } : {}),
         ...(bidLines.length ? { bidLines } : {}),
+        ...(() => { // task 100
+          const mine = (sells ?? []).filter((o) => me && o.account === me);
+          const sold = bidRecs(now).filter((r) => (r.what === "sold" || r.what === "filled into") && String(r.t).slice(0, 10) === dayOf(now)).map((r) => ({ t: String(r.t), code: String(r.code), units: Number(r.units) || 0, gold: Number(r.gold) || 0 }));
+          return { ...(mine.length ? { offers: mine.map((o) => ({ code: o.code, units: o.quantity, price: o.price, gold: o.quantity * o.price, order: o.id })) } : {}), ...(sold.length ? { sold } : {}), ...(offerLines.length ? { offerLines } : {}) };
+        })(),
       };
     })(),
   };

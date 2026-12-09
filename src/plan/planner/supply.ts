@@ -409,9 +409,9 @@ export interface SupplyNeed { key: string; kind: "src" | "mat"; code: string; sh
 /** The short codes of every parent, the bank shared in turn from the best-scoring parent down; `inFlight` = what
  *  the others' current steps of the same key are making (actions for src, products for mat). Task 049: `buys` (a decision's) —
  *  a parent that buys a material from an event's merchant (billOf's `buys`, a piece or an objective) waits for it: none of its
- *  leaves; the event's demand (events.ts) opens them all, so the demon's hour still counts its obsidian first. */
-export function supplyNeeds(world: World, name: string, parents: Parent[], inFlight: (key: string) => number, buys = false): SupplyNeed[] {
-  const vb = new Map<string, number>();
+ *  leaves; the event's demand (events.ts) opens them all, so the demon's hour still counts its obsidian first. Task 100: `vb` the virtual
+ *  bank, left as the bills leave it (what they take from the bank: decide.ts, an offer's `asked`). */
+export function supplyNeeds(world: World, name: string, parents: Parent[], inFlight: (key: string) => number, buys = false, vb = new Map<string, number>()): SupplyNeed[] {
   const out = new Map<string, SupplyNeed>();
   for (const p of [...parents].sort((a, b) => Number(!!b.reserve) - Number(!!a.reserve) || b.fit - a.fit || b.any - a.any || (a.key < b.key ? -1 : 1))) {
     const bill = billOf(world, name, p.demand, vb, false, fleetSec, true, buys && buysOf(p), !!p.made);

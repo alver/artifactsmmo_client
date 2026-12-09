@@ -111,17 +111,18 @@ left); the runner treats both as "bank changed — replan", never as a queue-pau
 On the NPC's tile. NPCs each have a fixed catalog (`/npcs/items`); some trade in currency items
 rather than gold. Not everything is purchasable (`441`) or sellable (`442`).
 
-## Grand Exchange — three of five implemented
+## Grand Exchange — all five implemented
 
 Player-to-player market; all actions require standing on the Grand Exchange tile. The client buys from a sell order
-(`geBuy`, task 032), places a buy order and takes one of its own back (`geBid`, `geCancel`, task 089); it sells nothing.
+(`geBuy`, task 032), places a buy order and takes one of its own back (`geBid`, `geCancel`, task 089), and sells a code the
+stage's `offers` lists into another's buy order or in a sell order of its own (`geFill`, `geSell`, task 100).
 
 | Action | Body | What it does |
 |---|---|---|
 | `grandexchange/buy` | `{ id, quantity }` | Buy from an existing sell order by order id (`geBuy`). |
-| `grandexchange/create_sell_order` | `{ code, quantity, price }` | List items for sale. |
+| `grandexchange/create_sell_order` | `{ code, quantity, price }` | List items for sale: at most 100 units, a price of 1 to 1,000,000,000 (`433` 100 orders open, `437` unsellable, `478` short); the spec names no tax and not where a sale's gold lands — read here as a pending item with `gold` (source `grand_exchange`) (`geSell`). |
 | `grandexchange/create_buy_order` | `{ code, quantity, price }` | Post a buy order; gold (price × qty) is locked up front from the pocket (`492` short, `433` 100 orders open, `437` untradeable); filled items arrive via **pending items** (source `grand_exchange`) (`geBid`). |
-| `grandexchange/fill` | `{ id, quantity }` | Sell into someone's buy order; gold is immediate, the buyer gets the items as pending items. |
+| `grandexchange/fill` | `{ id, quantity }` | Sell into someone's buy order (at most 100 a call); gold is immediate, the buyer gets the items as pending items (`434` more than it holds, `435` ours, `436` another's transaction) (`geFill`). |
 | `grandexchange/cancel` | `{ id }` | Cancel own order; items return to inventory / gold refunds to the pocket (`404` gone, `438` not ours) (`geCancel`). |
 
 Limits: max 100 open orders (`433`), no trading with yourself (`435`), some items are untradeable
@@ -183,9 +184,8 @@ GE buy orders, event rewards — listed by `GET /my/pending_items`) into this ch
 
 ## Client coverage summary
 
-Implemented (27 of 32): all movement, combat, skill, inventory, bank, NPC, task and claim
-actions, and three Grand Exchange actions (buy, create a buy order, cancel). **Not implemented (5):** the
-exchange's sell order and fill, `change_skin`, and the two `give/*` transfers (wrappers + UI removed — inter-character exchange goes via the bank). Partially
+Implemented (29 of 32): all movement, combat, skill, inventory, bank, NPC, task and claim
+actions, and the five Grand Exchange actions. **Not implemented (3):** `change_skin`, and the two `give/*` transfers (wrappers + UI removed — inter-character exchange goes via the bank). Partially
 implemented: `fight` lacks the `participants` option (multi-character boss fights). The queue's
 item vocabulary
 (move / fight / gather / craft / withdraw / gear / task items — see `src/plan/queue.ts`) composes

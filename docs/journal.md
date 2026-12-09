@@ -221,7 +221,7 @@ Once a UTC day, the first time `config.goldDay` refuses a candidate (a decision'
 {"t":"2026-01-15T12:05:42.150Z","run":"kyo5","k":"sale","who":"Pia","npc":"nomadic_merchant","code":"golden_egg","q":5,"gold":5000,"for":"pl:int:merchant:nomadic_merchant@2026-01-15T11:30:00.000Z"}
 ```
 
-### `market`: the Grand Exchange said no, and our bids (task 032, 089; `src/state/market.ts noteOffers`, `src/state/queue.ts` `ge-buy`, `ge-bid`, `claim`)
+### `market`: the Grand Exchange said no, our bids and our offers (task 032, 089, 100; `src/state/market.ts noteOffers`, `src/state/queue.ts` `ge-buy`, `ge-bid`, `ge-sell`, `claim`)
 - `what` `wanted`: a need that passes the market's rules 1–3 and fails only the purse (a purchase's cap, the day's gold, the
   bank's floor, fares and a due expansion) — once a code a UTC day: `who` (the deciding character), `code`, `ask`, `units`,
   `gold`, `saves` (the hours it would save), `for` (the parent's label), `why`, `order`;
@@ -234,6 +234,12 @@ Once a UTC day, the first time `config.goldDay` refuses a candidate (a decision'
   `units` (its open ones), `price`, `gold` (back), `same` (placed the same UTC day: the purse gets it back), `why` ("raised to
   171", "… the need has closed …"); `not placed` — the exchange's refusal or another's bid above it now: `who`, `code`,
   `units`, `price`, `status` (the game's code: the code is not bid for for 6 hours), `why`.
+- Task 100, an offer (`docs/arch/planner/bids.md`, "An offer"): `what` `offer` — a sell order placed: `who`, `code`, `units`,
+  `price`, `gold` (units × price), `order` (its id), `for` (the step), `why`; `filled into` — sold into another's buy order: `who`,
+  `code`, `units`, `price`, `gold` (to the pocket at once), `order` (the buy order's id); `sold` — ours seen at a market read with
+  fewer open units or gone: `code`, `units`, `price`, `gold`, `order`, `left` (its open units now); `not offered` — the exchange's
+  refusal, the bank short or no price at the exchange: `who`, `code`, `units` (the step's not sold), `min`, `status` (the game's
+  code: the code is not offered for 6 hours), `why`. An offer step's `step` record and these space the next by an hour.
 ```json
 {"t":"2026-01-15T14:52:56.650Z","run":"qptd","k":"market","what":"not bought","who":"Pia","code":"copper_bar","order":"o1","price":5,"why":"the order asks 9 now, 5 was planned"}
 {"t":"2026-01-15T13:26:31.000Z","run":"t6v9","k":"market","what":"not placed","who":"Pia","code":"lizard_skin","units":8,"price":158,"status":433,"why":"the exchange answered 433 (You cannot create more than 100 orders at the same time.)"}
@@ -387,7 +393,8 @@ the one place every action's echo passes. It counts for every character; only th
   - `used`: `use`, which is food.
   - `drunk`: the worn utility stacks before a fight less after it. The echo's `characters[]` carries the stacks.
   - `dep`, `wd`: deposited and withdrawn by code, `gold` for gold.
-  - `gin`, `gout`: the character's own gold in and out. Bank gold moves are `dep` and `wd`.
+  - `gin`, `gout`: the character's own gold in and out. Bank gold moves are `dep` and `wd`; a sale on the exchange (a fill of a
+    buy order, the claim of a sold order's gold: task 100) is no `gin` — the measured income leaves it out.
 - **Refused actions are not counted.** An action the game refuses (an error) has no echo: the meter counts nothing for
   it, and its time is `wait`.
 - **A restart.** The meter is in memory, so a restart loses what was metered. A step or interrupt re-attached at boot

@@ -378,6 +378,9 @@ function dayFile(c: Ctx, D: Day, needs: NeedsView): string {
     parts.push(table(["what", "code", "units", "price", "gold", "why"], bm.map((r) => row([r.what, r.code, r.units, r.price, r.gold != null ? g(r.gold) : "", r.why ?? r.status ?? ""]))));
     if (standing.length) parts.push(`standing: ${standing.map((b) => `${b.code} ×${b.units} at ${b.price}`).join(", ")} — ${g(sum(standing.map((b) => b.gold)))} locked`);
   }
+  // task 100: the offers — placed, sold into buy orders, sold, not offered (the day's records), ours standing now (the status)
+  const om = D.of("market").filter((r) => ["offer", "filled into", "sold", "not offered"].includes(r.what)), offered: any[] = D.today ? st?.market?.offers ?? [] : [];
+  if (om.length || offered.length) parts.push(`offers: ${om.map((r) => `${r.what} ${r.code} ×${r.units}${r.price ? ` at ${r.price}` : ""}${r.status ? ` (${r.status})` : ""}`).join(", ") || "none today"} — ${g(sum(om.filter((r) => r.what === "sold" || r.what === "filled into").map((r) => r.gold ?? 0)))} gold in${offered.length ? `; standing: ${offered.map((o) => `${o.code} ×${o.units} at ${o.price}`).join(", ")}` : ""}`);
   parts.push("most wanted (failed only the purse):");
   parts.push(table(["code", "units", "ask", "gold", "saves h", "for"], [...wmap.values()].sort((a: any, b: any) => (b.saves ?? 0) - (a.saves ?? 0))
     .map((w: any) => row([w.code, w.units, w.ask, g(w.gold ?? 0), w.saves != null ? Number(w.saves).toFixed(1) : "", w.for])), 5));

@@ -249,6 +249,11 @@ export function meterStart(name: string): string {
   return key;
 }
 
+/** Task 100: the exchange's sales are no income (state/income.ts: a one-off must not raise what a purchase may cost) — a fill of a buy
+ *  order, and the claim of a sold order's gold (its `claim_item/<id>` named by the claim before it is sent). */
+const sales = new Set<string>(["grandexchange/fill"]);
+export const notIncome = (action: string): void => void sales.add(action);
+
 const SKILLS = ["mining", "woodcutting", "fishing", "weaponcrafting", "gearcrafting", "jewelrycrafting", "cooking", "alchemy"];
 const num = (c: Character, k: string): number => (c as unknown as Record<string, number>)[k] ?? 0;
 
@@ -283,7 +288,7 @@ export function meterEcho(name: string, key: string, action: string, body: unkno
   if (action === "bank/withdraw/gold") addTo(m, "wd", "gold", (body as { quantity: number }).quantity);
   spent(name, key, action, data, prev);
   if (!prev || !after) return;
-  if (!action.startsWith("bank/") || action === "bank/buy_expansion") {
+  if ((!action.startsWith("bank/") || action === "bank/buy_expansion") && !sales.has(action)) {
     const d = after.gold - prev.gold;
     if (d > 0) m.gin = (m.gin ?? 0) + d;
     if (d < 0) m.gout = (m.gout ?? 0) - d;

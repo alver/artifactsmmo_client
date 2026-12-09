@@ -33,12 +33,13 @@ import { partyRate } from "../sim/monte";
 import { SHORT_STACK, currentFighter } from "../sim/stats";
 import { CRAFT_TRAIN_SKILLS, bankDetails, bankItems, characters, isOwned, pendingRewards, pushLog, skillKey } from "./store";
 import { devlog } from "../lib/devlog";
-import { journal } from "../lib/journal";
+import { journal, notIncome } from "../lib/journal";
 import { BankFullError, NoRouteError, bankQty, deposit, depositAll, fareInto, isAt, isInventoryFull, missingText, moveTo, nearest, nearestBank, noSlotFor, placeOf, sleep, step, teleportFor, walkTo, wayBackFare } from "./loopkit";
 import { teleportsInto } from "../plan/planner/reach";
 import { bankOff, blockFight, brakeWhy, braking, healOnce, craftableTimes, desiredForJob, fightBlocked, fightRound, fightSetFor, foodInHand, freeQty, freeSpace, gateP, gearSwapStep, goToMaster, invCount, invQty, minWinNow, provisionPotions, recoverFirst, runStep, stackCaps, otherCargo } from "./exec";
 import { categoryLevel, loadOfferings, offeringMayTake, offeringSlots, todayOfferings } from "./offerings";
-import { bidGone, bidOf, bidPlaced, bidsFor, dropOrder, setBook, soldFrom } from "./market";
+import { bidGone, bidOf, bidPlaced, bidsFor, dropOrder, isOurs, sellPlaced, setBook, soldFrom } from "./market";
+import { offerPrice } from "../plan/planner/market";
 import type { FightTally, StepCtx } from "./exec";
 import type { QueueItem } from "../plan/queue";
 import type { AcquisitionStep, GearJob } from "../plan/types";
@@ -460,6 +461,77 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
       }
       return false;
     }
+    case "ge-sell": {
+      // Task 100: an offer — the units withdrawn at the bank; at the exchange the code's orders read again: another's buy order at `min`
+      // or more filled (the highest first, at most its units and 100 a call: the gold in the pocket at once, the step's deposit-all
+      // banks it), else one sell order at the price priced anew from that read. Refused or failing: a `market` record `not offered` with
+      // the game's code, no strike, the code not offered again for BID_HOLD_H (state/market.ts); the rest banked by the deposit-all.
+      const left = it.quantity - it.done;
+      if (it.placed || it.ended || left < 1) return true;
+      const end = (why: string, status?: number): true => {
+        patchItem(name, it.id, { ended: why });
+        log(name, `market: ${itemName(it.code)} not offered — ${why}`, "info");
+        journal("market", { what: "not offered", who: name, code: it.code, units: left, min: it.min, ...(status != null ? { status } : {}), why });
+        return true;
+      };
+      const held = invQty(ch, it.code);
+      if (held < left && bankQty(it.code) > 0 && freeSpace(ch) > 0) {
+        const bank = nearestBank(ch);
+        if (!bank) return skipItem(name, it, "no bank on the map");
+        ctx.note(`withdraw ${itemName(it.code)} to offer`);
+        await runStep(name, ch, { kind: "withdraw", code: it.code, quantity: Math.min(left - held, bankQty(it.code), freeSpace(ch)), at: bank }, ctx);
+        return false;
+      }
+      const units = Math.min(left, held);
+      if (units < 1) return end(`the bank holds no ${itemName(it.code)}`);
+      const ge = nearest("grand_exchange", "grand_exchange", ch);
+      if (!ge) return skipItem(name, it, "no Grand Exchange on the map");
+      if (!isAt(ch, ge)) { ctx.note("→ Grand Exchange"); await moveTo(name, ge); return false; }
+      let book: Array<{ id: string; type: "sell" | "buy"; code: string; price: number; quantity: number; account?: string | null }>;
+      try {
+        book = await api<typeof book>(`/grandexchange/orders?code=${it.code}&size=100`);
+      } catch (e) {
+        if (!(e instanceof ApiError)) throw e;
+        return end(`the book's read answered ${e.code} (${e.message})`, e.code);
+      }
+      const mine = book.filter((o) => o.code === it.code && isOurs(o.account));
+      const into = book.filter((o) => o.type === "buy" && o.code === it.code && o.price >= it.min && o.quantity > 0 && !mine.includes(o)).sort((a, b) => b.price - a.price || (a.id < b.id ? -1 : 1))[0];
+      try {
+        if (into) {
+          const q = Math.min(units, into.quantity, 100);
+          ctx.note(`sell ${q} ${itemName(it.code)} into a buy order at ${into.price}`);
+          await step(name, async () => {
+            const r = (await actions.geFill(name, into.id, q)) as { order?: { total_price?: number } };
+            patchItem(name, it.id, { done: it.done + q }); // before the cooldown: a restart inside it must not sell again
+            const gold = r.order?.total_price ?? q * into.price;
+            journal("market", { what: "filled into", who: name, code: it.code, units: q, price: into.price, gold, order: into.id });
+            devlog(`market: ${name} sold ${q} ${it.code} into a buy order at ${into.price} (order ${into.id}) for ${gold} gold`);
+            log(name, `market: sold ${q}× ${itemName(it.code)} into a buy order at ${into.price.toLocaleString("en-US")} gold`, "ok");
+          });
+          return false;
+        }
+        // fills only: the rest banked — none sold at all, the buy order gone since the read: a record (the hold), never a loop
+        if (!it.price) { if (!it.done) return end(`no buy order at ${it.min} or more now`); patchItem(name, it.id, { ended: "no buy order at the min now; no sell order planned" }); return true; }
+        if (mine.some((o) => o.type === "sell")) return end("one of ours stands for it already");
+        const ask = Math.min(...book.filter((o) => o.type === "sell" && o.code === it.code && o.quantity > 0 && !mine.includes(o)).map((o) => o.price));
+        const price = offerPrice(Number.isFinite(ask) ? ask : undefined, it.ref, it.min);
+        if (price == null) return end("no ask and no reference");
+        ctx.note(`offer ${units} ${itemName(it.code)} at ${price}`);
+        await step(name, async () => {
+          const r = (await actions.geSell(name, it.code, units, price)) as { order?: { id?: string; total_price?: number } };
+          const id = r.order?.id ?? "?";
+          patchItem(name, it.id, { placed: id, done: it.done + units }); // before the cooldown: a restart inside it must not offer again
+          sellPlaced({ id, code: it.code, price, quantity: units });
+          journal("market", { what: "offer", who: name, code: it.code, units, price, gold: units * price, order: id, for: it.id.slice(0, it.id.lastIndexOf(":")), ...(it.why ? { why: it.why } : {}) });
+          devlog(`market: ${name} offered ${units} ${it.code} at ${price} (order ${id})`);
+          log(name, `market: offered ${itemName(it.code)} ×${units} at ${price.toLocaleString("en-US")}`, "ok");
+        });
+      } catch (e) {
+        if (!(e instanceof ApiError)) throw e;
+        return end(`the exchange answered ${e.code} (${e.message})`, e.code);
+      }
+      return false;
+    }
     case "sell": {
       const left = it.quantity - it.done;
       if (left <= 0) return true;
@@ -752,6 +824,7 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
       if (!isAt(ch, bank)) { ctx.note("→ bank to claim rewards"); await moveTo(name, bank); return false; }
       if (row) {
         ctx.note(`claim: ${row.description}`);
+        if (row.source === "grand_exchange" && row.gold) notIncome(`claim_item/${row.id}`); // task 100: a sold order's gold is no income
         await step(name, () => actions.claimItem(name, row.id));
         patchItem(name, it.id, { got: [...new Set([...(it.got ?? []), ...row.items.map((x) => x.code), ...(row.gold ? ["gold"] : [])])] });
         const what = row.items.map((x) => `${x.quantity}× ${x.code}${itemOf(x.code)?.subtype === "bag" ? ` (${(itemOf(x.code)?.effects ?? []).map((e) => `${e.code} ${e.value} each`).join(", ")})` : ""}`);

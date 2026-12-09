@@ -24,7 +24,7 @@
 import { catalog, item, itemName, monster } from "../../catalog";
 import { atlas } from "../../catalog/atlas";
 import { CRAFT_SEC, fightXp, trainRecycles } from "../xp";
-import { BID_RAISE_H, MARKET_DAY_GOLD, MARKET_FAIR, MARKET_MIN_TRADES, MARKET_PAYS, MARKET_PIECE_GOLD, RAID_SOON_H, TRAIN_HUNT, WORTH_FLOOR } from "./config";
+import { BID_RAISE_H, MARKET_DAY_GOLD, OFFERS_MAX, OFFER_EVERY_H, MARKET_FAIR, MARKET_MIN_TRADES, MARKET_PAYS, MARKET_PIECE_GOLD, RAID_SOON_H, TRAIN_HUNT, WORTH_FLOOR } from "./config";
 import { GOLD_FLOOR } from "../events";
 import { bossWorld, stockPlans } from "./consumables";
 import { codeSec, levelOf, stepSec } from "./cost";
@@ -488,6 +488,74 @@ export function bidsOf(world: World, name: string, needs: MarketNeed[] = []): Bi
     covered(have + flying + fair + units);
     locked += gold - back; used += gold - back; usedDay += gold - backDay;
     out.push(line({ act: own ? "raise" : "place", units, price, gold, ...(own ? { cancel: own.id } : {}), why: `${own ? `${itemName(code)} ${lower ? "lowered" : "raised"} from ${g(own.price)}: ` : ""}a bid, ${at(units)} (${priced}${fair ? `; ${fair} bought first at the ask` : ""}${units < wantB ? `; ${wantB} wanted` : ""}): ${hours}` }));
+  }
+  return out;
+}
+
+/** Task 100: a sell order's price — the lower of one under another's lowest ask and the reference, never under `min`; undefined: neither
+ *  is read (the runner's ge-sell prices anew with it from the book read at the exchange). */
+export const offerPrice = (ask: number | undefined, ref: number | undefined, min: number): number | undefined => {
+  const p = Math.min(ask != null ? ask - 1 : Infinity, ref != null ? Math.round(ref) : Infinity);
+  return Number.isFinite(p) ? Math.max(min, p) : undefined;
+};
+/** Task 100: what the offer of a listed code (the stage's `offers`) does now — `act`: an offer step of `units`, `fill` of them sold into
+ *  others' buy orders at `min` or more (the highest first), the rest in one sell order at `price` (0: none); none: `why` says why not.
+ *  `ref`: the reference the step prices anew with; `read`: none read yet (the caller asks for it). */
+export interface OfferLine { code: string; act?: true; units: number; fill: number; price: number; min: number; ref?: number; why: string; read?: boolean }
+/**
+ * Task 100 (Alex 12-09: "sell the bars today"; the exchange's 100 orders an account are few, so only named codes): the offers of the
+ * stage's listed codes, by the deciding character `name`. What is sold: the banked units free to the planner (stock.ts available: never
+ * what a running step holds) less the line's `keep`; none while a need of the decision asks the code (`asked`: code → units, the decision's
+ * leaves and what its bills take from the bank). Into another account's buy order at `min` or more first (never ours: 435), the highest
+ * first; else one sell order a code while none of ours stands for it: at most 100 units, at the lower of one under another's lowest ask and
+ * the reference (the 7 days' median), never under `min`; no ask and no reference read yet, or a reference read and none with no ask: no
+ * order. A standing order is left alone (never re-priced, never taken back); at most OFFERS_MAX of ours stand; one offer step at a time in
+ * the fleet, at most one in OFFER_EVERY_H; a code the exchange refused an offer for (market.sellHold) waits BID_HOLD_H.
+ */
+export function offersOf(world: World, name: string, asked: Map<string, number> = new Map()): OfferLine[] {
+  const listed = stageOf(world)?.offers ?? {}, m = world.market;
+  if (!m || !Object.keys(listed).length) return [];
+  const mine = (o: MarketOrder): boolean => !!m.account && o.account === m.account;
+  const ours = m.orders.filter(mine);
+  let standing = ours.length;
+  const busy = Object.entries(world.current).some(([n, x]) => n !== name && x?.target.startsWith("offer:")), next = (m.offeredAt ?? -Infinity) + OFFER_EVERY_H * 3.6e6;
+  const out: OfferLine[] = [];
+  for (const [code, { min, keep = 0 }] of Object.entries(listed)) {
+    const N = itemName(code), line = (x: Partial<OfferLine> & { why: string }): void => void out.push({ code, units: 0, fill: 0, price: 0, min, ...x });
+    const own = ours.find((o) => o.code === code), stands = own ? `; ours ×${own.quantity} at ${g(own.price)} stands` : "";
+    if ((asked.get(code) ?? 0) > 0) { line({ why: `${N}: not offered — a need asks ${g(Math.ceil(asked.get(code)! - 1e-9))}${stands}` }); continue; }
+    const banked = available(code, world, name), free = Math.floor(banked - keep + 1e-9);
+    if (free < 1) { line({ why: `${N}: none to offer — ${g(banked)} free in the bank${keep ? `, ${g(keep)} kept` : ""}${stands}` }); continue; }
+    if ((m.sellHold?.[code] ?? 0) > world.now) { line({ why: `${N} ×${free}: the exchange refused an offer; none until ${hhmm(m.sellHold![code])}${stands}` }); continue; }
+    // into others' buy orders at `min` or more, the highest first
+    let fill = 0;
+    const into: string[] = [];
+    for (const b of (m.buys ?? []).filter((x) => x.code === code && x.quantity > 0 && x.price >= min && !mine(x)).sort((a, b) => b.price - a.price || (a.id < b.id ? -1 : 1))) {
+      if (fill >= free) break;
+      const k = Math.min(free - fill, b.quantity);
+      fill += k;
+      into.push(`${k} into another's buy order at ${g(b.price)}`);
+    }
+    // the rest in one sell order: none while ours stands for the code or OFFERS_MAX of ours stand
+    const rest = free - fill, ask = bestOrder(world, code, name)?.price, ref = m.refs[code];
+    let units = 0, price = 0, sold = "";
+    if (rest < 1) { /* all sold into buy orders */ } else if (own) sold = `ours ×${own.quantity} at ${g(own.price)} stands — no second order`;
+    else if (standing >= OFFERS_MAX) sold = `${standing} of ours stand, ${OFFERS_MAX} at most`;
+    else if (ref === undefined) sold = ask != null ? `another's ask ${g(ask)}, no reference read yet` : "no ask and no reference read yet";
+    else if (ref === null && ask == null) sold = "nobody trades it — no trade of 7 days, no ask";
+    else {
+      price = offerPrice(ask, ref?.price, min)!;
+      units = Math.min(rest, 100); // the exchange's 100 an order
+      const byAsk = ask != null && (!ref || ask - 1 <= Math.round(ref.price));
+      const by = byAsk ? `one under another's ask ${g(ask!)}` : `the 7 days' ${refText(ref!)}${ask != null ? `, under another's ask ${g(ask)}` : ""}`;
+      sold = `${g(units)} at ${g(price)} (${price > Math.min(ask != null ? ask - 1 : Infinity, ref ? Math.round(ref.price) : Infinity) ? `${by}: under the listed min, at ${g(min)}` : `${by}, at least ${g(min)}`})`;
+    }
+    const total = fill + units, head = `${N} ×${total || free}`;
+    if (total < 1) { line({ why: `${N} ×${free}: not offered — ${sold}`, ...(ref === undefined ? { read: true } : {}) }); continue; }
+    const what = [...into, ...(units ? [`an offer, ${sold}`] : [])].join("; ") + (units || !sold ? "" : `; ${sold}`);
+    const wait = busy ? "another's offer step in flight" : world.now < next ? `one offer step in ${OFFER_EVERY_H} h — the next at ${hhmm(next)}` : undefined;
+    if (units) standing++;
+    line({ ...(wait ? {} : { act: true as const }), units: total, fill, price, ...(ref ? { ref: ref.price } : {}), why: `${head}: ${what}${wait ? ` — waits: ${wait}` : ""}${rest > units && units ? `; ${rest - units} left for the next` : ""}` });
   }
   return out;
 }

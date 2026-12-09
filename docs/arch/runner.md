@@ -76,8 +76,9 @@
   verdict exists only on the monster's tile, so returning between the legs walked straight back there.
 - `offering`: today's seasonal offerings (below).
 - `claim`: every pending reward claimed at the bank, then what it claimed (`got`) deposited — a bid's fill (source
-  `grand_exchange`) writes a `market` `filled` record and its `spend` (`bid`, the order's price); a reward that does not fit
-  the bag is a 497 the full-bag path banks first.
+  `grand_exchange`) writes a `market` `filled` record and its `spend` (`bid`, the order's price); a sold order's gold (the same
+  source, `gold` and no item) is claimed as no income (`journal.ts notIncome`) and banked; a reward that does not fit the bag
+  is a 497 the full-bag path banks first.
 - `expand`: one bank expansion at the agreed `price`: a higher price at the bank skips it; the gold is withdrawn to the
   pocket, `buyExpansion`, then one read of `/my/bank`; `bought` as for `buy` (`docs/arch/planner/bank.md`).
 - `ge-buy`: one Grand Exchange purchase — exactly price × quantity withdrawn, the order read again by its id at the
@@ -89,6 +90,13 @@
   (`placed`, the order's id, at the echo; a `market` `bid` record); `quantity` 0 is the cancel alone. Any game code ends it
   `not placed` (a `market` record with the code; the code held 6 h: `docs/arch/planner/bids.md`); counted as one unit, so
   it is no strike.
+- `ge-sell` (task 100): an offer — the units withdrawn at the bank (what it holds, what the bag takes), the code's orders read
+  again at the exchange: another's buy order at `min` or more filled, the highest first, at most its units and 100 a call
+  (`grandexchange/fill`: the gold to the pocket at once; `done` at the echo, a `market` `filled into` record), the book read
+  again after each; else, `price` above 0, one sell order at `market.ts offerPrice` from that read (`create_sell_order`:
+  `placed` and `done` at the echo, `sellPlaced`, a `market` `offer` record). Any game code, the bank short, no price or (fills
+  only, nothing sold) no buy order left ends it `not offered` (a `market` record with the code; the code held 6 h); counted as one unit, so it is no strike. The step's
+  deposit-all banks the fill's gold and any unsold unit (a refused order's units: a bounce the harness expects).
 
 ## Pause, skip, hold
 - A failure pauses the queue: the item stays at the head with its error, `running` drops to false, a `pause` record

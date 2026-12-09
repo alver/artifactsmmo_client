@@ -83,6 +83,10 @@ export const geBuy = (name: string, id: string, quantity: number) => act(name, "
 // filled arrive as pending items; and one of ours taken back (GECancelOrderSchema { id }) — a buy order's gold to the pocket.
 export const geBid = (name: string, code: string, quantity: number, price: number) => act(name, "grandexchange/create_buy_order", { code, quantity, price });
 export const geCancel = (name: string, id: string) => act(name, "grandexchange/cancel", { id });
+// Task 100: a sell order (GEOrderCreationSchema { code, quantity ≤ 100, price }) — the units leave the bag; a sale's gold waits as a
+// pending item; and a fill of another's buy order (GEFillBuyOrderSchema { id, quantity ≤ 100 }) — the gold to the pocket at once.
+export const geSell = (name: string, code: string, quantity: number, price: number) => act(name, "grandexchange/create_sell_order", { code, quantity, price });
+export const geFill = (name: string, id: string, quantity: number) => act(name, "grandexchange/fill", { id, quantity });
 
 // Bank gold + expansion. Body field names verified against the openapi
 // (DepositWithdrawGoldSchema = { quantity }). The gold ops echo the new bank

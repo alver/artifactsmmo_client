@@ -16,8 +16,8 @@
   bought or in flight they close the raw's leaf (`decide.ts srcInFlight`).
 - Only a code with a sell order of another account is judged (`market.ts bestOrder`: the lowest ask, then the most
   units, then the id).
-- The market buys only for a need: nothing for stock but the salmon's and the raid's kit's (below); it sells nothing; a buy
-  order is placed only for a code the stage's `bids` lists ("A buy order", below).
+- The market buys only for a need: nothing for stock but the salmon's and the raid's kit's (below); it sells only a code the
+  stage's `offers` lists (`docs/arch/planner/bids.md`); a buy order is placed only for one its `bids` lists (below).
 - Rule 1: never a potion, a food or their ingredient — a consumables parent's leaf, the leaf of an objective that makes
   one, a leaf of the raid's way in (`offer:raid:`), an item of type utility or consumable.
 - Its first exception (Alex, 12-02): the salmon of the raid's way in (the Enchanted Potion), bought to a stock:

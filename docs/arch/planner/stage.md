@@ -21,7 +21,9 @@
   codes), `achievements` (achievement codes), `party` (`{ "third": "<name>", "raids": ["<raid code>"], "runes": { "<rune
   code>": <count> } }`), `buy` (`{ "<wearable>": { "count": <copies>, "max": <gold>, "when": "<code held>" } }`),
   `worthFloor` (hours a 1,000 gold), `gateOrder` (gear crafts), `bids` (`{ "<code>": { "max": <gold a unit>, "count": <units> } }`: the codes
-  a buy order may be placed for — an event's drop or an intermediate, a plank —, `docs/arch/planner/bids.md`), `train`
+  a buy order may be placed for — an event's drop or an intermediate, a plank —, `docs/arch/planner/bids.md`), `offers`
+  (`{ "<code>": { "min": <gold a unit>, "keep": <units> } }`: the only codes sold on the exchange, never under `min`, `keep`
+  units left in the bank; left out, nothing is sold there: "An offer" in `docs/arch/planner/bids.md`), `train`
   (`{ "<gear craft>": ["<recipe code>", …] }`: the only recipes the craft trains on).
 - Left out and named: in `crafts` a key that is no gear craft (`config.ts GEAR_CRAFT`), in `gathering` one that is no
   gathering skill, or a value that is no number; in `pieces` a code the catalog lacks or that is no wearable (a tool,
@@ -33,7 +35,9 @@
   code ("<stage>: buy.<code> (…)"); a `worthFloor` that is no number from 0 up ("<stage>: worthFloor (…)"); in
   `gateOrder` a code that is no gear craft or one named twice ("<stage>: gateOrder <code> (…)"); in `bids` a code the
   catalog lacks or a `max` that is no whole number from 1 ("<stage>: bids.<code> (…)"); a `count` that is no whole number from 1
-  is left out alone ("<stage>: bids.<code>.count (not a count)"), the line kept; in `train` a key that is no gear craft or
+  is left out alone ("<stage>: bids.<code>.count (not a count)"), the line kept; in `offers` a code the catalog lacks, a `min`
+  that is no whole number from 1 or a `keep` that is no whole number from 0 ("<stage>: offers.<code> (…)": the line left out,
+  the others kept); in `train` a key that is no gear craft or
   no list ("<stage>: train.<key> (…)"), a code the catalog lacks or that is no recipe of that craft ("<stage>:
   train.<craft> <code> (no <craft> recipe)").
 - A field a stage leaves out narrows nothing; a World without `stages` (the made-up worlds, the fixtures) decides as

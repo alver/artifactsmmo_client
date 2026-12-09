@@ -165,6 +165,10 @@ export const RAID_STOCK_MIN = 12;
  *  BID_HOLD_H (market.ts bidsOf). */
 export const BID_RAISE_H = 4;
 export const BID_HOLD_H = 6;
+/** Task 100: at most this many sell orders of ours stand; one offer step at a time in the fleet, at most one in OFFER_EVERY_H (market.ts
+ *  offersOf). A refused offer holds its code BID_HOLD_H. */
+export const OFFERS_MAX = 10;
+export const OFFER_EVERY_H = 1;
 /** Task 084 (D): the raid's kit is dated — its kill leaf goes before the level-40 kit's at the cap while its window opens within
  *  these hours (or is open; decide.ts rule `kit`). */
 export const RAID_SOON_H = 36;
