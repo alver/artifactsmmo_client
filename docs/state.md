@@ -56,21 +56,23 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - The code: `CLAUDE.md` (the rules and the map) and its reference `docs/arch/README.md`.
 - `docs/archive/rework-2026-11-30.md`: the old notes, not kept — a decision's text and reasons by its number.
 
-## Now (2026-12-09, 09:00 UTC)
-- `origin/rework`: **097 is live** (`23dcbac`; up 18:05 UTC 12-08, no restart since, no error). 78 points
+## Now (2026-12-09, 11:00 UTC)
+- `origin/rework`: **098 is live** (`e3ee883`; up 10:20 UTC 12-09, no error, the five running). 78 points
   (`clean_the_lab` +3, 12-09 00:19). The raid's next window: 12-10, 21:00 UTC (the pull 20:45).
 - **The raid of 12-08 was lost: 0 fights.** Fourth's raid set holds the Obsidian Battleaxe (`inventory_space` −25):
   the take was sized for a bag of 207, the bag in the set is 182; the withdrawal filled it and `runParty` ended the
   party on "bag is full" at 20:52, every step "ended empty", the raid blocked to 00:00. 12-06 passed by 4 units.
-  **Task 098** (written 12-09) repairs it; without it 12-10 is a coin toss (11 fights planned breaks, 10 passes).
+  **098 repaired it**: a bag is counted in the plan's set, a take leaves a unit free and the way in goes first, an
+  end keeps its reason ("ended empty: <reason>"). Today's kept plan gives the splash to First ("in a bag of 213").
 - **Alex is away 12-10 → 12-14** (the computer on, nobody watching): the fleet plays quietly. Priorities as he set
   them 12-08: a day's gold 30,000 (`goldDay`; the raid and an expansion apart), the market 25,000 a day, an
   expansion at most 250,000. The four master_, the skins' and horns' bids, `blood_of_the_cursed` and
   `secure_the_island` are off stage 5 until he is back.
-- **The bank goes to 190**: 120k gold of 229k (224,000 and the floor), some 45,000 a day in: about 12-11/12-12.
-  The reserve stands only while the expansion is due (under 10 slots free, nothing to tidy): at 10 free it drops —
-  so one Mithril Ring was bought 12-09 01:36 (15,000; Fifth wears it), the second may follow the same way. Left so
-  (Alex allowed the pair). The bank was 170 of 170 at 03:15 for 25 min and cleared itself; 160 of 170 at 08:50.
+- **The bank** (162 of 170 codes, 11:21): Alex, 12-09 — what the road needs nowhere and is had again in minutes
+  is destroyed, no stock for the offerings. The chat named 17 codes for his marks (099's file); marked, they are
+  deleted at once and the expansion to 190 (224,000; 129k banked, 45,000 a day in) is no longer due: its reserve
+  drops, the gold stays. Unmarked, it is bought about 12-11/12-12. One Mithril Ring was bought 12-09 01:36 (Fifth
+  wears it); the second may follow (Alex allowed the pair).
 - **`train` (since 12-08 18:10)**: gearcrafting 40 → 43 in the night (Mithril Platelegs; past 43 the Bandit Camp's
   Lizard Eyes — the 50s went to the camp of 08:23 — and Vampire Teeth, Demoniac Dust). Weaponcrafting 40 → 41: 9
   runs in 15 h, Second on the fallback (maple) meanwhile — the 50s' hours went to tasks' coins, the events and
@@ -88,7 +90,6 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
   leaves it: a retry can drink a teleport a try).
 
 ## Next
-- **12-09**: 098 in Claude Code, then the restart (Alex; before 12-10 20:30 UTC). The chat reads its report.
 - **12-14, Alex back**: the four days are read (the digest's days, the day's gold, the raids of 12-10 and after:
   the fights a window, the coins — the fabric, the rune at 150; the expansion; weaponcrafting's pace); the island
   (Greater Health for the Sea Marauder, or the kit brewed deeper), the four master_ with it; `blood_of_the_cursed`.
@@ -103,8 +104,10 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - Left by the reports: 070 a pulled member's why; 063's half-bag threshold; 080.4. The rest: `docs/parked.md`.
 
 ## Waiting for an answer
-- 12-09, asked: 098 run today and the service restarted after it? The second ring: left to be bought (the
-  default) or held behind the expansion?
+- Nothing is asked. 12-09 (Alex): 098 run, the service restarted; the second ring is left to be bought.
+- **099 and 100 are written, not run**, a restart each: 099 — a marked code whose buyer pays under 10 gold a unit
+  is deleted; 100 — sell orders on the exchange for the stage's `offers` (the bars); the chat adds that line
+  after 100's report. After 12-14: a mark's rules.
 - 12-08 (Alex): the skins' and horns' bids off; the master_ off until the island's bank; the bank to 190; a
   day's gold 30,000; no daily watch from the chat. 12-07: the ring `buy` stays; no planks are bought. Earlier
   ones: `docs/decisions.md`.

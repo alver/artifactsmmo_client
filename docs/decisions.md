@@ -181,7 +181,8 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   the way in) and the raid's kit, its potions and their ingredients · Alex · 12-02, 12-04 · tasks 072, 082
 - The exchange buys only a need's shortfall. A buy order only for a code `bids` lists, at most its price (Hellhound
   Collar 1,500 ×4; no skins, horns or planks past 40: Alex, 12-08), inside the day's purse and before a due
-  expansion; no Jasper Crystal is bought for a training; nothing is sold there yet · Alex ("be careful with
+  expansion; no Jasper Crystal is bought for a training. Sold there: only a code `offers` lists, never under its
+  price (12-09; task 100) · Alex ("be careful with
   prices"), the chat · 11-27, 12-06, 12-08 · d83, tasks 089, 091
 - An exchange purchase pays when its gold at the fleet's measured income plus the trip is
   no more than its own chain's hours — Alex's rule of 11-29, one rule for the merchants and the exchange; the ask at
@@ -213,12 +214,11 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   062
 - A code Alex marks on the Bank tab leaves the bank — recycled or sold — whatever the tidy says [`letGo`] · Alex ·
   12-01 · task 062
-- A marked code with no way out (nobody may recycle it, no merchant buys it) is deleted. Only under Alex's mark: the
-  planner deletes nothing by itself · Alex · 12-01 · task 063
-- What a mark is safe on: a material's own level says nothing; what counts is the highest recipe it reaches (the
-  crafts go to 50) and the offerings, whose 10–20 bracket is paid from the bank's low drops and level 10–20 craft
-  materials (about 10k combat XP a fighter a day). A training's material is never marked · the chat · 12-01 · the
-  catalog, the journal of 12-01
+- A marked code with no way out (nobody may recycle it, no merchant buys it) is deleted; so is one whose buyer pays
+  next to nothing — destroyed, not carried by the bagful. Only under Alex's mark: the planner deletes nothing by
+  itself · Alex · 12-01, 12-09 · tasks 063, 099
+- No stock is kept for the offerings: what the road needs nowhere and a hero gets again in minutes is marked, an
+  offering takes its item from the field. A training's material is never marked · Alex · 12-09 · task 099
 - An expansion only under 10 free slots with nothing to tidy, at most the cap [`expansionCap`], the gold floor kept.
   The next, 224,000, is bought while Alex is away (190 slots), outside the day's gold (097); the cap is his ·
   Alex · 11-20, 12-01, 12-08 · d39, d42, plan § 8, tasks 062, 063
