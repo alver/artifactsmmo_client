@@ -7,7 +7,18 @@ The checks of a boss fought by two or three of ours and of the raid (`docs/arch/
   to the unit (expected and rolled); every actor's action is one turn; the boss strikes the highest threat (equal threat
   the lowest HP; rolled, a tenth on the lowest HP); a fallen member is passed over; a pair wins where one loses;
   `party.ts partyPlan` on `world-2026-11-28-0946.json` admits First and Fifth where First alone is not, no piece in both
-  sets; `party.ts lowestThird` gives Second's lowest level for the trio.
+  sets; `party.ts lowestThird` gives Second's lowest level for the trio. The bag in the plan's set (`party.ts bagIn`),
+  on the raid's pull of 12-08 20:50 rebuilt on `world-2026-12-08-1507.json` (Fourth in his mining set, a bag of 207; the
+  plan kept at 20:25 pinned from the journal's `step` records): his raid set holds the Obsidian Battleaxe (−25) — what
+  rides fits a bag of 182 less the room kept, 10 fights (11 in a bag of 207 before), "in a bag of 182"; no obsidian
+  piece to be had — every number as before; Fourth already in the set (182 as he stands) — not cut twice.
+- `raid-bag` (a scenario) — 12-08's take on the mock service: Thursday's trio, Fourth with a pickaxe and a bag of 207,
+  his raid set the axe, his take 302 Health Splash, 1 Greater Health and 2 Enchanted Potions (202 and the ways in into a
+  bag of 182): the reset takes the two Enchanted Potions first, then 179 splash (a unit of room kept); he walks in by
+  his potion with room in the bag and the party fights; no end on a full bag.
+- `raid-reason` (a scenario) — the planner on for three members re-attached at boot to the raid's step, no way in and
+  the purse at 0: the party ends for all with its reason; each member's `end` record and block say "ended empty: the
+  raid's purse is spent: …", the third strike's block for everyone too.
 - `check-party-kit` — the kit (`world-2026-11-28-1404.json`): the aura heals the others, not its caster; a splash potion
   heals the member that lost the most, under half its HP, one a proc; shell against a boss only; the kit admits the lich
   trio its pool does not, with the aura rune (a healing rune there loses); `POTIONS` off: no kit potion alone.

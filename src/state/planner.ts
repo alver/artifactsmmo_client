@@ -673,6 +673,12 @@ function skipReason(name: string, since: number): string {
   return e ? `: ${e.text.slice("skipped: ".length)}` : "";
 }
 
+/** Task 098 (C): the reason runParty ended this character's party with since `since` (queue.ts: its end line, one a member). */
+function partyEnd(name: string, since: number): string | undefined {
+  const e = activity.value.find((x) => x.character === name && x.ts >= since && /^the party vs .+? ends: /.test(x.text));
+  return e?.text.replace(/^the party vs .+? ends: /, "");
+}
+
 /** The step is over — its items are gone, or `block` says why it fails: block or sample it, read the
  *  achievements after an objective's or a filler's step, then decide again for this character only. */
 async function next(name: string, block?: string): Promise<void> {
@@ -694,8 +700,9 @@ async function next(name: string, block?: string): Promise<void> {
       const brake = brakedSteps.get(name);
       brakedSteps.delete(name);
       const empty = !block && !noSlot && !brake && r.units === 0;
-      if (empty) block = `ended empty${skipReason(name, r.startedAt)}`;
-      endRecord(name, r, noSlot ? "noslot" : brake && !block ? "braked" : empty ? "empty" : block ? "blocked" : "done", block ?? brake);
+      const ended = partyEnd(name, r.startedAt); // task 098 (C): a party's reason is kept — the record's why, an empty end's block
+      if (empty) block = `ended empty${skipReason(name, r.startedAt)}${ended ? `: ${ended}` : ""}`;
+      endRecord(name, r, noSlot ? "noslot" : brake && !block ? "braked" : empty ? "empty" : block ? "blocked" : "done", block ?? brake ?? ended);
       // task 063 (D2): a training whose material went between the decision and the craft waits for the fleet — no block, no strike
       if (empty && r.step.work.kind === "train" && block!.includes(FLEET_SUPPLIES)) {
         plog(name, `${r.step.key} ended with no unit${skipReason(name, r.startedAt)}; not blocked`);

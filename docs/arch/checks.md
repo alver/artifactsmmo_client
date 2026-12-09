@@ -197,8 +197,8 @@
 - `check-outlook-child` — the one check that starts the real child (`src/server/outlook-run.ts`): on `check-road`'s
   world, six hours, it prints `waiting`, `next`, `done`, exits 0, the lines this process gives; killed halfway it is
   gone, no file left; stdin closed early: exit 2, no line.
-- The party's and the raid's checks (`check-party`, `check-party-kit`, `check-party-step`, `check-party-third`,
-  `check-raid`, `check-raid-way`, `check-raid-kit`, `check-raid-proc`, `check-salmon-stock`): `docs/arch/checks-party.md`.
+- The party's and the raid's checks (`check-party*`, `check-raid*`, `check-salmon-stock`) and the scenarios of a
+  party's bag and of its end's reason (`raid-bag`, `raid-reason`): `docs/arch/checks-party.md`.
 - `check-queue-kinds` — a stored queue with `claim`, `expand`, `ge-buy` and `deposit-all` items keeps every one when
   `queue.ts` loads it from storage.
 - `check-recycle` — `xp.ts autoRecyclable` on the catalog: copper ring, iron sword, steel ring, hard leather armor yes;

@@ -137,7 +137,7 @@
 - Its place in a fighter's order is rule `party` (`docs/arch/planner/order.md`).
 - Each member's share (`Step.party.members`), the deciding member's step's too (its toll once): its set's slots (`wear`),
   the potions its set drinks over the kills (`MARGIN` kept, a stack at most), the pool's best food its loss covers (half
-  its bag at most, the stock at most) and its tile's toll.
+  its bag in that set, the stock at most) and its tile's toll.
 - An entry's kills are capped by what the plan really drinks: each potion's stock (less a listed raid's kept) over what all
   its wearers drink a win, `MARGIN` kept, and a stack a wearer.
 - Each member's rate in the why, its potions paid ("First 9763 (its pick 2775)", the third's "(the third)"), and its
@@ -186,13 +186,13 @@
 - A win counts on every member's item; each fight is a `party` journal record (`docs/journal.md`): the forecast, the
   turns it took, each member's xp, gold, drops, final HP, cooldown and where it stands after.
 - A member gone (its item off its queue: off, no key, paused), a member not on the tile after a won fight or the gate
-  below the floor end the party for all (each item `ended`) and block the boss for each member as a fight alone's.
+  below the floor end the party for all (each item `ended`, its why kept) and block the boss for each member as a fight alone's.
 - A lost fight is an outcome, as a raid's: every member wakes at (0, 0) and goes in again — where no free route leads to
   the boss and its bag holds no key, it takes its next entry's key from the bank (the boss's static tile stands in while
   no route opens); none there: the step ends for all, no block. The leader's tally is the brake's (`exec.ts braking`):
   play not credibly above the floor ends it with the boss blocked for each member ("the brake vs Lich: forecast 99%, won 0
   of 3").
-- A member that ran dry ends it without the block; a full bag ends it without either.
+- A member that ran dry ends it with no block; a full bag with neither.
 - A member that never comes is waited for; the planner's stall bound ends such a step.
 
 ## The forward model
@@ -288,16 +288,15 @@
   member's way (by the potion: the `use` and the walk from (−5, 9)) before the opening — whatever the members' picks
   say, the queen's count done or not.
 - Its step: the window's fights at the cycle (to its end), never more than the stock pays (`MARGIN` kept) and what rides:
-  a slot holds 100, the rest of a member's share rides in its bag beside its food and ways in, a unit of room kept — where that binds: "the bags carry 9 fights (First: 100 worn + 159 in a bag of 186)". A stock that pays no fight is a
-  wait, each to its own steps: "the raid (Pixie: …) waits: the kit: 12 Greater Health Potion held, a fight drinks
-  22" and `kitWhy`'s line. The why: the window
+  a slot holds 100, the rest of a member's share rides in its bag in the plan's set (`party.ts bagIn`: obsidian −25) beside its food and ways in, a unit of room kept: "the bags carry 10 fights (Fourth: 102 worn + 175 in a bag of 182)". A stock that pays no fight is a
+  wait, each to its own steps: "… waits: the kit: 12 Greater Health Potion held, a fight drinks 22" and `kitWhy`'s line. The why: the window
   ("opens 21:00Z: on its tile ahead", or "open until …, N of M left"), p, the damage a won fight, the fights an hour, its
   potions a fight with their seconds, each member's XP a fight. Rule `party`, ahead of everything a fighter does.
 - It waits (`waits`, the fighter's why "the raid (Pixie: …) waits: …") for a rune its plan wears that the fleet does not
   hold — at any time, so `partyWants` asks the raid first and the rune is bought ahead as the party's runes are — and, in
   the window, for an entry's gold where no potion pays it (an entry of 0 gold waits for no gold): the members' fares against
   the window's purse (`config.raidGold`, 0 by default, less `Raid.spent`) and the bank's gold after the floor and a due
-  expansion. With the purse at 0: "the raid (Pixie: …) waits: 3 Enchanted Potion an entry, 0 held".
+  expansion. With the purse at 0: "… waits: 3 Enchanted Potion an entry, 0 held".
 - The raid reads no day's ceiling: `docs/arch/planner/gold.md`.
 - The pull (`state/planner.ts raidPull`, the five-minute tick): a listed raid open or due and no member on its step — the
   first of its fighters has its running step dropped (an `end` record `dropped`, "the raid's pull") and decides again; the

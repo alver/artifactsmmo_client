@@ -714,7 +714,10 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
         // task 014, settled point 4: an owned step's reset puts exactly its planned potions on (utility, above) and its
         // planned food into the bag — task 015, settled point 7: never more than a third of the bag, whatever the item says
         // (task 029, B.3: half)
-        for (const [code, q] of Object.entries(take ?? {})) {
+        // task 098 (B): the toll first — what the member cannot fight without: its way in and back (a teleport), its key, a carried
+        // item — then the potions and the food; a withdrawal keeps a unit of room, so a bag short of the plan costs the last
+        // potions and never fills (a full bag fights nothing)
+        for (const [code, q] of Object.entries(take ?? {}).sort((a, b) => +eaten(a[0]) - +eaten(b[0]))) {
           if (code === "gold") {
             // task 017, settled point 6: the trip's fares into the pocket (the swap above left them there); a bank that
             // cannot pay them is no pause — the field item finds no route and ends with one line
@@ -729,8 +732,8 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
           }
           // task 082 (B): a potion's take past its slot's stack rides in the bag (runParty tops the slot up from it)
           const short = itemOf(code)?.type === "utility" ? q - wornQty(ch, code) - invQty(ch, code) : Math.min(q, Math.floor(ch.inventory_max_items / 2)) - invQty(ch, code), banked = bankQty(code), bank = nearestBank(ch);
-          if (short > 0 && banked > 0 && freeSpace(ch) > 0 && bank) {
-            await runStep(name, ch, { kind: "withdraw", code, quantity: Math.min(short, banked, freeSpace(ch)), at: bank }, ctx);
+          if (short > 0 && banked > 0 && freeSpace(ch) > 1 && bank) {
+            await runStep(name, ch, { kind: "withdraw", code, quantity: Math.min(short, banked, freeSpace(ch) - 1), at: bank }, ctx);
             return false;
           }
         }
@@ -1733,7 +1736,7 @@ async function runParty(name: string, ch: Character, it: Extract<QueueItem, { ki
       const c = characters.value[n];
       if (block && c) blockFight(n, c, m.code, why);
     }
-    log(name, `the party vs ${m.name} ends: ${why}`, block ? "bad" : "info");
+    for (const n of p.members) log(n, `the party vs ${m.name} ends: ${why}`, block ? "bad" : "info"); // task 098 (C): each member's line — its end record's why
     return true;
   };
   const gone = mates.find((n) => !partyItemOf(n, p.key));

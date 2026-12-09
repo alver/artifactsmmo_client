@@ -9,6 +9,16 @@
 //   5. the solver's party on the World of 09:46 on 11-28 against a made-up lich of 4,000 HP: First alone not admitted, First
 //      and Fifth admitted, each in a set of the bank's, no piece in both that the pair holds once; at 5,500 HP the lowest level
 //      of Second that admits the trio is 30 (at its own 29, p 0.02).
+// Task 098 (A): a member's bag is counted in the set its plan gives it — the raid's pull of 12-08 20:50:48 UTC rebuilt on the World
+// of 15:07 that day (scripts/fixtures/world-2026-12-08-1507.json: Fourth in his mining set, a bag of 207; the kit's stock as
+// banked), the plan kept at 20:25 pinned from the journal's `step` records (each member's `wear` and potions; the pieces made
+// after 15:07 banked):
+//   6. Fourth's raid set holds the Obsidian Battleaxe (inventory_space −25): the bag is 182 — what rides in it (the potions past
+//      a stack, the food) is at most 182 less the room kept (a unit, four ways in and back), the fights are the most that bag
+//      carries (10, not 11) and the why reads "in a bag of 182";
+//   7. the same World, no obsidian piece to be had (the kept plan gives way to one that cuts no bag): every number as on 23dcbac;
+//   8. Fourth already in his raid set when the step is decided (a bag of 182 as he stands): the bag is not cut twice — 6's numbers.
+// On 23dcbac (097) 6 fails: "11 fights (Fourth: 102 worn + 202 in a bag of 207)".
 // On 8d8d9ec none exists. node --import tsx scripts/check-party.mts
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
@@ -20,7 +30,12 @@ import type { Fighter } from "../src/sim/types";
 import { zeroStats } from "../src/sim/types";
 import type { Monster } from "../src/types/catalog";
 import type { World } from "../src/plan/planner/types";
-import { DEFAULTS } from "../src/plan/planner/config";
+import { DEFAULTS, MARGIN } from "../src/plan/planner/config";
+import { item } from "../src/catalog";
+import { rank } from "../src/plan/planner/decide";
+import * as RP from "../src/plan/planner/party";
+import { applyGear, baseStats, equippedCodes } from "../src/sim/stats";
+import type { Character } from "../src/types/api";
 setDataReader(async (name) => JSON.parse(await readFile(`public/data/${name}.json`, "utf8")));
 await loadCatalog();
 await loadAtlas();
@@ -106,6 +121,53 @@ if (!C.simulateParty || !M.partyRate) {
     const said = `First alone p ${one?.p.toFixed(2)}; First + Fifth p ${two?.p.toFixed(2)} (${two?.members.map((x) => `${x.name}: ${x.codes.length} pieces`).join(", ")}); a piece in both sets held once: ${dup.join(", ") || "none"}; at 5,500 HP Second's lowest level for a trio: ${third ?? "none"} (30)`;
     ok("5. the solver's party", !!one && !!two && !one.admitted && two.admitted && two.members.every((x) => x.codes.length > 0) && !dup.length && third === 30, said);
   }
+}
+
+// ── 6.–8. task 098 (A): the bag in the plan's set — the raid's pull of 12-08 ──
+/** 7's numbers on 23dcbac: the fights, each member's take, the bag's line. */
+const PLAIN = '10 [{"health_splash_potion":139,"enchanted_potion":2},{"greater_health_potion":10,"air_res_potion":12,"maple_syrup":13,"enchanted_potion":2},{"health_splash_potion":276,"greater_health_potion":1,"enchanted_potion":2}] the bags carry 10 fights (Fourth: 101 worn + 176 in a bag of 207)';
+{
+  const fx = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-08-1507.json", "utf8")) as { world: World }).world;
+  type Slots = Record<string, string>;
+  // the journal's `step` records of 20:50:48 (`wear`, and `wd`'s potions in the utility slots)
+  const SETS: Record<string, Slots> = {
+    First: { weapon: "bloodblade", rune: "healing_aura_rune", shield: "mithril_shield", helmet: "jester_hat", body_armor: "cultist_cloak", leg_armor: "mithril_platelegs", boots: "cultist_boots", ring1: "emerald_ring", ring2: "emerald_ring", amulet: "amulet_of_the_grand_master", utility1: "health_splash_potion" },
+    Fifth: { weapon: "mithril_sword", rune: "healing_rune", shield: "goblin_guard_shield", helmet: "obsidian_helmet", body_armor: "snakeskin_armor", leg_armor: "gold_platelegs", boots: "gold_boots", ring1: "royal_skeleton_ring", ring2: "royal_skeleton_ring", amulet: "greater_dreadful_amulet", utility1: "air_res_potion", utility2: "greater_health_potion" },
+    Fourth: { weapon: "obsidian_battleaxe", rune: "healing_aura_rune", shield: "goblin_guard_shield", helmet: "gold_helm", body_armor: "royal_skeleton_armor", leg_armor: "gold_platelegs", boots: "flying_boots", ring1: "ring_of_the_adept", ring2: "royal_skeleton_ring", amulet: "masterful_necklace", utility1: "health_splash_potion", utility2: "greater_health_potion" },
+  };
+  const MADE = { bloodblade: 1, cultist_cloak: 1, royal_skeleton_ring: 3, emerald_ring: 2 }; // made or banked between 15:07 and the pull
+  const space = (c?: string): number => (item(c ?? "")?.effects ?? []).reduce((t, e) => t + (e.code === "inventory_space" ? e.value : 0), 0);
+  /** A character as the game shows it after wearing `set`: its totals and its bag move by the pieces' effects. */
+  const dress = (c: Character, set: Slots): Character => {
+    const worn = { ...c, ...Object.fromEntries(Object.entries(set).filter(([g]) => !g.startsWith("utility")).map(([g, code]) => [`${g}_slot`, code])) } as Character;
+    const { hp, ...stats } = applyGear(baseStats(c), equippedCodes(worn)).stats, bag = (x: Character): number => equippedCodes(x).reduce((t, code) => t + space(code), 0);
+    return { ...worn, ...stats, max_hp: hp, hp, inventory_max_items: c.inventory_max_items - bag(c) + bag(worn) };
+  };
+  const pull = (o: { plain?: boolean; worn?: boolean } = {}): World => {
+    const bank = [...fx.bank.map((b) => ({ ...b, quantity: o.plain && space(b.code) < 0 ? 0 : b.quantity + (MADE[b.code as keyof typeof MADE] ?? 0) })), ...Object.entries(MADE).filter(([c]) => !fx.bank.some((b) => b.code === c)).map(([code, quantity]) => ({ code, quantity }))].filter((b) => b.quantity > 0);
+    // 8: Fourth as he stands in his raid set — the game's `inventory_max_items` counts the axe already
+    const characters = fx.characters.map((c) => (o.worn && c.name === "Fourth" ? dress(c, SETS.Fourth) : c));
+    return { ...fx, now: Date.parse("2026-12-08T20:50:48Z"), current: {}, blocked: {}, bank, characters, config: { ...DEFAULTS, ...fx.config, on: { ...DEFAULTS.on, ...fx.config.on } } as World["config"],
+      raidPlans: { enchanted_fairy: { members: ["First", "Fifth", "Fourth"].map((name) => ({ name, slots: SETS[name] })), p: 1, dmg: 13_105, at: Date.parse("2026-12-08T20:25:00Z") } } };
+  };
+  /** A member's take that rides in its bag: each potion past its slot's stack, and the food (the ways in and back apart). */
+  const rides = (wd: Record<string, number>): number => Object.entries(wd).reduce((t, [c, q]) => t + (item(c)?.type === "utility" ? Math.max(0, q - 100) : c === "enchanted_potion" ? 0 : q), 0);
+  const read = (w: World) => {
+    const pc = RP.raidChoice(w, "First"), i = pc?.members.findIndex((x) => x.name === "Fourth") ?? -1, me = pc?.members[i], x = pc?.plan.members[i], s = rank("First", w).step;
+    const next = x ? Object.values(x.use).reduce((t, u) => t + (u > 0 ? Math.max(0, Math.ceil(u * ((pc?.kills ?? 0) + 1) * MARGIN) - 100) : 0), 0) : NaN; // a fight more in the bag
+    const line = /the bags carry [^)]*\)/.exec(s.why)?.[0] ?? "no bag line";
+    return { pc, me, x, s, next, line, said: `${pc ? `${pc.kills} fights; Fourth wears ${x?.slots.weapon}, takes ${JSON.stringify(me?.withdraw)} (${me ? rides(me.withdraw) : "—"} in the bag, a fight more ${next})` : "no raid"} · ${s.reason?.rule}: ${line}` };
+  };
+  const a = read(pull());
+  const BAG = 207 + space("obsidian_battleaxe"), ROOM = 1 + 4;
+  ok("6. 12-08's pull: Fourth's raid set holds the Obsidian Battleaxe — what rides fits a bag of 182 less the room kept, the fights are what it carries, the line says 182",
+    BAG === 182 && a.x?.slots.weapon === "obsidian_battleaxe" && !!a.me && rides(a.me.withdraw) <= BAG - ROOM && a.next > BAG - ROOM && a.pc!.kills === 10 && a.s.reason?.rule === "party" && /in a bag of 182\)/.test(a.line), a.said);
+  const b = read(pull({ plain: true }));
+  ok("7. no obsidian piece to be had: every number as on 23dcbac",
+    !!b.pc && !b.pc.plan.members.some((m) => Object.values(m.slots).some((c) => space(c) < 0)) && `${b.pc!.kills} ${JSON.stringify(b.pc!.members.map((m) => m.withdraw))} ${b.line}` === PLAIN, `${b.said} · all: ${b.pc!.kills} ${JSON.stringify(b.pc!.members.map((m) => m.withdraw))}`);
+  const c = read(pull({ worn: true }));
+  ok("8. Fourth already in his raid set (a bag of 182 as he stands): not cut twice — 6's fights, take and line",
+    c.x?.slots.weapon === "obsidian_battleaxe" && c.pc!.kills === a.pc!.kills && JSON.stringify(c.me?.withdraw) === JSON.stringify(a.me?.withdraw) && /in a bag of 182\)/.test(c.line), c.said);
 }
 
 let failed = 0;

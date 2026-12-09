@@ -83,9 +83,10 @@ wears and the expected seconds a win, a loss priced in; the core's `Step.fight`)
 - `ran`: the step's running seconds, the planner's own measure. Only the time when one of its items was the head and the queue ran counts, without an outage hold;
 - `plan`: the planned seconds;
 - `how`, one of:
-  - `done`;
+  - `done` (with `why` where its party ended with a reason: "the raid's window is over (…)");
   - `blocked`, with `why`: a paused item, or "stalled";
-  - `empty`, with `why`: it ended with no unit, and is blocked as such — but a train step whose `why` ends "— the fleet
+  - `empty`, with `why`: it ended with no unit, and is blocked as such ("ended empty", then the skip's line and the
+    reason its party ended with: "ended empty: Fourth's bag is full") — but a train step whose `why` ends "— the fleet
     supplies it" (its material went), which is not;
   - `noslot`: it ended with no unit because the bank had no slot: not blocked, no candidate for its character for 10 min
     or until the bank or its bag changes;

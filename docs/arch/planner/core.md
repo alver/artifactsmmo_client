@@ -88,7 +88,7 @@
 - A level step's level run whole (begun at an observed level-up) is one sample in hours (`level:<lane>:<L>`).
 - Achievements reads are at most `READS_AN_HOUR` (6) an hour, the forced ones aside (the boot's; the Roadmap's ↻,
   once a minute).
-- Blocks: a paused step item, a stall, or a step that ended with no unit (why "ended empty", with the skip's line)
+- Blocks: a paused step item, a stall, or a step that ended with no unit (why "ended empty", with the skip's line and a party's end's reason)
   blocks `<target>@<name>` for `BLOCK_MS` (6 h); the third block in a row of a target (`strikes`) blocks it for every
   owned character until the next UTC day or a level-up of a lane in its gates; a step that ends unblocked clears its
   target's strikes.

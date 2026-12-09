@@ -40,7 +40,7 @@ import { WEAR_SLOTS } from "./decide";
 import { partyPotions, raidPieces, stageOf, thirdOf } from "./stage";
 import { poolBank } from "./stock";
 import type { BisOptions } from "../bis";
-import { SLOTS_FOR_TYPE } from "../../types/api";
+import { SLOTS_FOR_TYPE, slotCode } from "../../types/api";
 import type { Character, GearSlot } from "../../types/api";
 import type { Monster } from "../../types/catalog";
 import type { KeptRaid, Place, Raid, Target, Toll, World } from "./types";
@@ -549,7 +549,7 @@ export function partyChoice(world: World, name: string): PartyChoice | undefined
     const members = chs.map((c, i) => {
       const x = plan.members[i], f = poolFood(world, c.name, x.lost);
       const potions = Object.fromEntries(Object.entries(x.use).filter(([, u]) => u > 0).map(([code, u]) => [code, Math.min(STACK, pool(code, c.name), Math.ceil(u * kills * MARGIN))]));
-      const food = f && x.lost > 0 ? Math.min(Math.ceil((kills * x.lost) / f.hp), Math.floor(c.inventory_max_items / 2), Math.floor(available(f.code, world, c.name))) : 0;
+      const food = f && x.lost > 0 ? Math.min(Math.ceil((kills * x.lost) / f.hp), Math.floor(bagIn(c, x.slots) / 2), Math.floor(available(f.code, world, c.name))) : 0;
       const wear = Object.fromEntries(Object.entries(x.slots).filter(([g, code]) => !!code && WEAR_SLOTS.includes(g as GearSlot))) as Record<string, string>;
       return { name: c.name, wear, withdraw: withToll({ ...potions, ...(food > 0 ? { [f!.code]: food } : {}) }, spots[i]!.toll) ?? {}, toll: spots[i]!.toll, place: spots[i]!.place, xp: xps[i], rate: rates[i], own: own[i] };
     });
@@ -578,6 +578,14 @@ export function partyChoice(world: World, name: string): PartyChoice | undefined
   return pick ?? waiting ?? rc;
 }
 const g = (n: number): string => Math.round(n).toLocaleString("en-US");
+
+/** Task 098 (A): a member's bag in the set a plan gives it — its `inventory_max_items` as it stands, less the `inventory_space` of
+ *  the pieces it wears now in the slots the plan fills, plus the plan's there (an obsidian piece −25, a mesh one −10). A slot the
+ *  plan leaves alone (its bag, its artifacts) counts as worn; a member already in the set reads its bag as it stands. */
+export function bagIn(c: Character, slots: Partial<Record<GearSlot, string>>): number {
+  const space = (code?: string): number => (item(code ?? "")?.effects ?? []).reduce((t, e) => t + (e.code === "inventory_space" ? e.value : 0), 0);
+  return c.inventory_max_items + WEAR_SLOTS.reduce((t, g) => t + (slots[g] ? space(slots[g]) - space(slotCode(c, g)) : 0), 0);
+}
 
 /** Task 071 (B): the pull's margin — the members stand on the raid's tile this long before the opening, at least. */
 export const PULL_SEC = 600;
@@ -633,14 +641,16 @@ export function raidChoice(live: World, name: string): PartyChoice | undefined {
       if (k < 1) dry ??= `the kit: ${g(available(c, world, chs[i].name))} ${itemName(c)} held, a fight drinks ${Math.round(drunk(c))}`;
       kills = Math.min(kills, k);
     }
-    // what rides: past a stack each potion in the bag, beside the food and the ways in and back, one unit of room kept
-    const foodOf = (i: number, k: number): number => { const x = plan.members[i], f = poolFood(world, chs[i].name, x.lost); return f && x.lost > 0 ? Math.min(Math.ceil((k * x.lost) / f.hp), Math.floor(chs[i].inventory_max_items / 2), Math.floor(available(f.code, world, chs[i].name))) : 0; };
+    // what rides: past a stack each potion in the bag, beside the food and the ways in and back, one unit of room kept — task 098
+    // (A): the bag of the set the plan gives the member (bagIn), not of the one it stands in
+    const bags = chs.map((c, i) => bagIn(c, plan.members[i].slots));
+    const foodOf = (i: number, k: number): number => { const x = plan.members[i], f = poolFood(world, chs[i].name, x.lost); return f && x.lost > 0 ? Math.min(Math.ceil((k * x.lost) / f.hp), Math.floor(bags[i] / 2), Math.floor(available(f.code, world, chs[i].name))) : 0; };
     const bagOf = (i: number, k: number): number => Object.values(plan.members[i].use).reduce((t, u) => t + (u > 0 ? Math.max(0, Math.ceil(u * k * MARGIN) - STACK) : 0), 0);
     let rides: string | undefined;
     for (const [i, c] of chs.entries()) {
       let k = kills;
-      while (k > 0 && bagOf(i, k) + foodOf(i, k) > c.inventory_max_items - 1 - (byItem ? 4 : 0)) k--;
-      if (k < kills) rides = `the bags carry ${(kills = k)} fights (${c.name}: ${Object.values(plan.members[i].use).reduce((t, u) => t + (u > 0 ? Math.min(STACK, Math.ceil(u * k * MARGIN)) : 0), 0)} worn + ${bagOf(i, k)} in a bag of ${c.inventory_max_items})`;
+      while (k > 0 && bagOf(i, k) + foodOf(i, k) > bags[i] - 1 - (byItem ? 4 : 0)) k--;
+      if (k < kills) rides = `the bags carry ${(kills = k)} fights (${c.name}: ${Object.values(plan.members[i].use).reduce((t, u) => t + (u > 0 ? Math.min(STACK, Math.ceil(u * k * MARGIN)) : 0), 0)} worn + ${bagOf(i, k)} in a bag of ${bags[i]})`;
     }
     // task 072 (C): each member's ways back — the window's expected losses at p, one at least, three at most — the stock shared
     const spare = Math.min(3, Math.max(1, Math.round(kills * (1 - plan.p)))), spares = chs.map(() => 0);
