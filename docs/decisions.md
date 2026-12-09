@@ -100,9 +100,9 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   in armour of level 25–35; only gearcrafting 35 (the
   Dreadful Shield, the Jester Hat) is on it. No crafts' package: they rise in the background on the board's own
   recipes · Alex, the chat · 12-01 · tasks 064, 066
-- weaponcrafting is trained on the events' recipes (Elderwood Staff, Gold Sword, Perfect Bow): every other weapon
-  recipe of level 25–35 takes a tasks crystal or cure or obsidian; between spawns it drips on a coin recipe. The
-  board does the same, a stock in one sitting (36 → 40 in a day) · the chat · 12-01, 12-06 · tasks 064, 066, 088
+- Past 40 a craft trains on what the stage's `train` names, nothing bought: gearcrafting the Mithril Platelegs,
+  weaponcrafting the Mithril Pickaxe and Axe (Dark Essence: the capped fighters' alchemist kills); jewelrycrafting
+  is the picker's (the ring's bat hearts: 121–175 h a level) [`train`] · the chat · 12-08 · task 095
 - The crafts reach their gates one at a time: the fleet's free hands (the capped fighters' kills, the workers
   outside their own lanes) feed one craft to 40, then the next; a lane's holder still crafts whatever the bank
   covers. The order is gearcrafting, jewelrycrafting, weaponcrafting: the platelegs wait on gearcrafting and it

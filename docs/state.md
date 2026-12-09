@@ -56,49 +56,46 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - The code: `CLAUDE.md` (the rules and the map) and its reference `docs/arch/README.md`.
 - `docs/archive/rework-2026-11-30.md`: the old notes, not kept — a decision's text and reasons by its number.
 
-## Now (2026-12-08, 15:00 UTC)
-- `origin/rework`: **096 is live** (`bab16f3`, with 094; up 14:52 UTC 12-08). The raid's windows: 12-08, 12-10,
-  21:00 UTC: the plan 100%, the kit held, 41 coins. 74 points (`diamond_in_the_sky` +3 at 094's restart). 095 runs
-  next (amended 15:10: with the stage as it stands it changes no step).
-- **Alex is away 12-10 → 12-14** (the computer on, nobody watching): the fleet plays quietly — the four master_
-  are off stage 5's list until the island's bank is open, the skins' and horns' bids are off; Priorities as he
-  set them 12-08 15:30: a day's gold 30,000 (`goldDay`), the market 25,000 a day, an expansion at most 250,000.
-  095's switches (`train`, `secure_the_island`) are the chat's: `train` on after its report, the island's event
-  only on a convincing table. The bank goes to 190 (224,000): 097 takes the expansion out of the day's gold;
-  due, its reserve holds every other purchase but the raid's kit until it is bought (about 12-12).
-- **The fleet, 10:50**: 71 points; First and Fifth 50, on their tasks; Second 39 (weaponcrafting 40, woodcutting
-  50); Third 34 (gearcrafting 40 since 00:13, now on the Mithril Platelegs; cooking 50, alchemy 50, fishing 46);
-  Fourth 37 (jewelrycrafting 41, mining 50). Gold 32k (77.7k at 00:00: the purse 49,907 on skins and horns by
-  01:20, the island's fares 2,000 a bag). The next expansion 224,000, `expansionCap` 120,000.
-- **The bank is full** (167–170 codes of 170 since 09:06): with no slot free no step that brings a new code is a
-  candidate — the rings, the sword's crystals, the cloak's 2 Enchanted Fabric, the cloak, the Diamonds wait.
-  Nothing is left to tidy: slots come from Alex's marks (18 codes named to him 12-08), `sell`, or the cap.
-- **094's findings** (its report): a worker on the island had the island's bag alone (now it decides as at its
-  bank); a measured gather behind a fare was 0 hours; a place behind an achievement not done is no place
-  (Rosenblood). Not repaired: a kill step's hours carry the potions' chain (First's hellhound 1,398 s a win
-  against 128 run; ≈ 30 lines, the next repairs task).
-- **The island**: its bank at (−2, 19) opens on `secure_the_island` (3 points: 50 Sea Marauders, the event
-  Attacking The Island; level 45, 2,900 HP, fire 190 + air 190). The code takes no conditional bank and an event
-  behind a fare has no members (095). 094's road: about 190,000 gold of fares in 7 days for the master_.
-- **The board's crafts 40 → 50** (`logs/board/counters/counters.md`, 23 of 57 accounts): weaponcrafting on
-  mithril_pickaxe, mithril_axe, mithril_gloves; jewelrycrafting on mithril_ring; gearcrafting on mithril_platelegs
-  (6 of 7) — no coins; 3 Dark Essence a pickaxe, axe or ring (093 F: 18–28 h of a 50 a level; 087 D: the
-  platelegs 8.4–13.6 h).
-- **The lab** (093): the alchemist: the cloak alone 0%, with the pair of rings 81–88% (the `buy`: two Mithril
-  Rings, at most 20,000 each, once the cloak is held). Rosenblood's room opens on `clean_the_lab`.
+## Now (2026-12-09, 09:00 UTC)
+- `origin/rework`: **097 is live** (`23dcbac`; up 18:05 UTC 12-08, no restart since, no error). 78 points
+  (`clean_the_lab` +3, 12-09 00:19). The raid's next window: 12-10, 21:00 UTC (the pull 20:45).
+- **The raid of 12-08 was lost: 0 fights.** Fourth's raid set holds the Obsidian Battleaxe (`inventory_space` −25):
+  the take was sized for a bag of 207, the bag in the set is 182; the withdrawal filled it and `runParty` ended the
+  party on "bag is full" at 20:52, every step "ended empty", the raid blocked to 00:00. 12-06 passed by 4 units.
+  **Task 098** (written 12-09) repairs it; without it 12-10 is a coin toss (11 fights planned breaks, 10 passes).
+- **Alex is away 12-10 → 12-14** (the computer on, nobody watching): the fleet plays quietly. Priorities as he set
+  them 12-08: a day's gold 30,000 (`goldDay`; the raid and an expansion apart), the market 25,000 a day, an
+  expansion at most 250,000. The four master_, the skins' and horns' bids, `blood_of_the_cursed` and
+  `secure_the_island` are off stage 5 until he is back.
+- **The bank goes to 190**: 120k gold of 229k (224,000 and the floor), some 45,000 a day in: about 12-11/12-12.
+  The reserve stands only while the expansion is due (under 10 slots free, nothing to tidy): at 10 free it drops —
+  so one Mithril Ring was bought 12-09 01:36 (15,000; Fifth wears it), the second may follow the same way. Left so
+  (Alex allowed the pair). The bank was 170 of 170 at 03:15 for 25 min and cleared itself; 160 of 170 at 08:50.
+- **`train` (since 12-08 18:10)**: gearcrafting 40 → 43 in the night (Mithril Platelegs; past 43 the Bandit Camp's
+  Lizard Eyes — the 50s went to the camp of 08:23 — and Vampire Teeth, Demoniac Dust). Weaponcrafting 40 → 41: 9
+  runs in 15 h, Second on the fallback (maple) meanwhile — the 50s' hours went to tasks' coins, the events and
+  gearcrafting's kills; 095's "50 in six days" looks short. Jewelrycrafting 41, no XP (the picker's). Fishing 49.
+- **The fleet, 08:50**: First and Fifth 50 (both in the Cultist Cloak, Mithril Platelegs, Mithril Shield); Second 39
+  (weaponcrafting 41, woodcutting 50); Third 34 (gearcrafting 43, cooking 50, alchemy 50, fishing 49); Fourth 37
+  (jewelrycrafting 41, mining 50).
+- **The lab is clean**; Rosenblood's room is open (`blood_of_the_cursed` waits for Alex). The emperor's event of
+  12-09 05:11: First and Fifth 148 fights, 3 Malefic Shards (`its_malefic` asks 20).
+- **The island** (095): its bank at (−2, 19) opens on `secure_the_island` (3 points: 50 Sea Marauders). Nobody wins
+  it by the rules that stand: 97% only with the raid's Greater Health (≈ 710 of 758 banked), every 40s piece made:
+  56%. With the bank open the two master_ cost 20,000 gold of fares, not 106,000.
+- Not repaired, named: a kill step's hours carry the potions' chain (094); `bidsOf` counts runs past the ten-level
+  cut (095); the expansion's reserve drops at 10 free slots (above); a raid step ended empty is blocked 6 h (098
+  leaves it: a retry can drink a teleport a try).
 
 ## Next
-- 096's word: with the master_ off nothing listed pays a fare (4,000 in 7 days: two bags in flight); the quiet
-  days cost no points in its road (80 both). `blood_of_the_cursed` stays off the list until Alex is back.
-- **097 (written 12-08; after 095, one restart for both)**: a bank expansion outside the day's gold.
-- **095 (running 12-08 15:05)**: D — a stage's `train`, the gearcrafting table; E — the Sea Marauder's table, an event
-  behind a fare, the island's bank. After its report the chat writes `train` (the board's recipes unless the table
-  says otherwise); `secure_the_island` and the four master_ come back with the island's bank.
-- **12-14, Alex back**: the four days are read (the digest's days, the day's gold, the raid 12-10 and after: the
-  fights a window, the coins — the fabric, the rune at 150); the expansion (224,000) against the gold saved.
-- **Then**: a kill step's hours without the potions' chain; at the cap the stage's `pieces` asked for themselves
-  (080's decision 1), the raid's coins in the forward model; a boss farmed at the cap; `party.third` as a list
-  (074 D.3); the kit's surplus and the trained pieces sold on the exchange.
+- **12-09**: 098 in Claude Code, then the restart (Alex; before 12-10 20:30 UTC). The chat reads its report.
+- **12-14, Alex back**: the four days are read (the digest's days, the day's gold, the raids of 12-10 and after:
+  the fights a window, the coins — the fabric, the rune at 150; the expansion; weaponcrafting's pace); the island
+  (Greater Health for the Sea Marauder, or the kit brewed deeper), the four master_ with it; `blood_of_the_cursed`.
+- **Then, a repairs task**: `bidsOf`'s count before a skin or a horn goes back on `bids`; a kill step's hours
+  without the potions' chain; the expansion's reserve once due. After it: at the cap the stage's `pieces` asked for
+  themselves (080's decision 1), the raid's coins in the forward model; a boss farmed at the cap; `party.third` as
+  a list (074 D.3); the kit's surplus and the trained pieces sold on the exchange.
 - After the windows: `RAID_WAYS` and the members' bags (082.1); a slot left empty (075.3); the vendor's runes.
   Then package 5 (the layers, `use`), the 45 pieces.
 - Stage 5's old pieces that may leave the list (077 C): gold_sword, gold_shield, conjurer_skirt,
@@ -106,9 +103,10 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - Left by the reports: 070 a pulled member's why; 063's half-bag threshold; 080.4. The rest: `docs/parked.md`.
 
 ## Waiting for an answer
-- From Alex before 12-10: the restart for 094 (and after 096, 095); the bank's marks; Priorities — the purse
-  20,000, then "A day's gold" 20,000. No daily watch from the chat (his word).
-- 12-08 (Alex): the skins' and horns' bids off; the master_ off until the island's bank; `secure_the_island` after
-  095's count. 12-07: the ring `buy` stays; no planks are bought. Earlier ones: `docs/decisions.md`.
+- 12-09, asked: 098 run today and the service restarted after it? The second ring: left to be bought (the
+  default) or held behind the expansion?
+- 12-08 (Alex): the skins' and horns' bids off; the master_ off until the island's bank; the bank to 190; a
+  day's gold 30,000; no daily watch from the chat. 12-07: the ring `buy` stays; no planks are bought. Earlier
+  ones: `docs/decisions.md`.
 - 082's decisions are the chat's: 1 — `RAID_WAYS` stays 6 until the windows are read; 2 — no plan without a short
   potion is searched; 3 — `potSec` keeps 072's price.
