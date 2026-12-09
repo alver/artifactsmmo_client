@@ -150,7 +150,7 @@
 - `transition-no-way-back` — on the isle with no fare: each item ends with a line, no pause.
 - `island-piece` — on the isle, a piece's material banked: the next step sails home once and makes it.
 - `transition-refused` — a fare at the gold floor: no step behind the boat, nothing spent.
-- `gold-day`, `gold-day-rune`: `docs/arch/planner/gold.md`; `island-secured`: `docs/arch/checks-cap.md`.
+- `gold-day`, `gold-day-rune`: `planner/gold.md`; `island-secured`: `docs/arch/checks-cap.md`.
 
 ## Scenarios: the bank
 - `bank-full-deposit` — a 462: the held code goes in a second deposit, the new one stays in the bag, the next resets do
@@ -166,8 +166,8 @@
   room beside them takes, the pieces stay aboard.
 - `bank-noslot-once` — a bag full of a code the full bank has no slot for: each fallback starts once in ten minutes, one
   line and one `noslot` end each, then a wait; no flap, brake, block or strike; tried again past ten minutes.
-- `bank-delete` — a marked code with no buyer and no recipe: the delete step withdraws and deletes a bagful at a time
-  until the bank holds none, a `delete` record each.
+- `bank-delete`, `bank-drop` — a marked code with no buyer and no recipe; the stage's `drop` (`planner/bank.md`): a bagful
+  deleted at a time until the bank holds none, a `delete` record each.
 - `bank-full-stuck` — no slot, nothing to tidy, no expansion: a step bringing a new code is no candidate, the character
   works with what the bank holds, a `plan: bank` line within the hour.
 - `bag-opened` — a carried bag of gold is opened before the deposit, the bank's bags taken and opened on the same visit,
@@ -271,7 +271,7 @@
   `market` record, the order not taken again before the next read.
 - `market-bought-piece` — a piece with no recipe on sale is bought by a worker and worn by the fighter's next step.
 - `market-bid`, `market-bid-refused`, `market-offer`, `market-offer-fill`, `market-offer-refused` — bids and offers
-  (`docs/arch/planner/bids.md`).
+  (`planner/bids.md`).
 - `coins-own-material` — tasks coins above `COIN_FLOOR` buy an objective's crystal (a `spend` record); with none above
   the floor the objective waits, "tasks coins: 0 of 8".
 

@@ -89,7 +89,8 @@
 - Sell, with no list: the codes of `src/plan/events.ts SELL_FLOORS` above their floors, but never a code any recipe
   uses.
 - Sell, list or not: every banked copy of the outdated gear nobody that is on may recycle and of Alex's marked codes
-  (`bank.ts letGoSales`, `docs/arch/planner/bank.md`), as a listed code kept at 0.
+  (`bank.ts letGoSales`, `docs/arch/planner/bank.md`; no mark is read with the stage's `drop`), as a listed code kept at 0.
+  A code of the stage's `drop` is never sold: it is destroyed (`soldKept`).
 - Kept from a sale: a gear code a running step's `wear` names or a solve of today picks (`bank.ts soldKept`, the
   tidy's own test), a marked code only while a running step holds banked copies, and the small pearls while
   a perfect pearl is wanted and they are not marked (`wears.ts pearlKept`).

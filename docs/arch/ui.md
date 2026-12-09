@@ -14,8 +14,7 @@
   character's live queue note (a click shows its card), then the `log` feed. "Hide ›" folds it to a thin edge strip,
   remembered in the browser's `localStorage` (`ammo:v1:ui:activityHidden`).
 - The controls left in the tab: a hero's 🧭 switch, the knobs of the open achievements, the priorities (the fight
-  floor, the market's purse), the Bank tab's marks, the ↻ of the achievements, the road and the pending rewards, Refresh
-  and Sign out — each
+  floor, the market's purse), the ↻ of the achievements, the road and the pending rewards, Refresh and Sign out — each
   one call of `setPlannerConfig`, `refreshAchievements`, `refreshOutlook`, `loadAchievements`, `loadPendingRewards`,
   `reconcile` or `logout`.
 - Nothing reads the 4 Hz clock but `Cooldown.tsx CooldownRing` and `EventsPanel.tsx EventTimer`.
@@ -91,18 +90,16 @@
   the stock sells for.
 - Each tile says what the planner does with its code, from the synced `bankView` (`bank.ts bankFates`,
   `docs/arch/planner/bank.md`; nothing of it computed in the tab): "goes: recycled by …", "goes: sold to … at its next
-  visit", "goes: deleted" (a marked code with no way out), "kept: …" (the full clause in its title), "no way out"; and a
-  🗑 toggle, Alex's mark (`config.letGo`, one `setPlannerConfig` with the whole new list; marking asks for a confirm,
-  which for a code with no way out says every banked copy will be deleted for good).
-- A "show" filter (all, goes — deleted ones too —, kept, marked, used by no recipe); above it the marks, each with ✕, a code the bank no
-  longer holds too.
+  visit", "goes: deleted" (a marked code with no way out), "kept: …" (the full clause in its title), "no way out"; with the
+  stage's `drop`, the list that decides stays on the tile ("goes: destroyed (drop)", "kept: a need asks 128 (on drop)", "… (sell)",
+  "… (offers)"). The tab only informs: what leaves the bank is the stage's lists; it writes no mark.
+- A "show" filter (all, goes — deleted ones too —, kept, used by no recipe).
 - **Items** and **Monsters** (`TableTabs.tsx`) use `src/ui/DataTable.tsx`, the one table component: CSS-grid tracks a
   column, sortable headers, a search box, a toolbar slot, a `detail` line a row, an optional `pageSize` with "show
   more".
 - **Items** is the whole catalog in one table: the bank's and the fleet's stock, the recipe with the bank's stock of
   each ingredient, how many can be made, the best crafter by level, NPC buy offers and the best sell offer with its
-  reachability; filtered by source (craftable, NPCs sell, NPCs buy, in the bank), type and craft skill. A 🗑 column
-  is the Bank tab's mark, the same `toggleMark` (`config.letGo`), for any code, banked or not.
+  reachability; filtered by source (craftable, NPCs sell, NPCs buy, in the bank), type and craft skill.
 - **Monsters**: each character's `simulate()` verdict on its current gear (memoised per characters echo); 🏦 Best
   runs the set solve on the character's and the bank's pieces (`bestInSlot`) for that one monster, on demand.
 - `WhereCell` (`TableTabs.tsx`): a static tile (a click focuses it on the Map tab), else ⚡ a live event's

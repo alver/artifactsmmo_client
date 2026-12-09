@@ -28,33 +28,51 @@
   than they add, together.
 - `outdated` is "it goes and has a way out".
 
+## The stage's drop
+- `stage.json`'s `drop` (`World.drop`, the runtime's World only; `stage.ts dropOf`, the current stage's `offers` left out;
+  `docs/arch/planner/stage.md`): the planning chat's list of what leaves the bank for good. The page only informs.
+- A code on it goes whatever the tidy's clauses say, at any number of free slots, and what reaches the bank under it later goes
+  too: a gear code recycled by somebody that is on (the tidy step, "Elderwood Staff ×15 (drop) recycled"), else destroyed; any other
+  code destroyed (the delete step). Never sold, never waiting for a buyer, whatever a merchant pays (`soldKept`, `letGoSales`).
+- Kept while somebody wears it (the worn copies stay), a running step holds it (`stock.ts reserved`), or a need of the decision asks
+  it: `decide.ts rank`'s `asked`, an offer's test (`docs/arch/planner/bids.md`) — its leaves' shortfall and what its bills take from
+  the bank (Fourth's jewelrycrafting at 32 asks 128 Gold Bars). The need gone, it goes.
+- With such a code banked free to the character, `rank` decides the tidy, the delete and the cut after the needs, in that order; its
+  Ranking carries `asked` (the Bank tab's fate, `state/planner.ts dropAsked`: the most any character's last decision asks).
+- Nothing keeps a step from bringing a code on it (a fallback's gather, a kill's drop): it goes at the next tidy.
+
 ## Alex's mark
-- `config.letGo`: item codes, gear or not; the Bank tab writes the whole list (`setPlannerConfig`).
+- `config.letGo`: item codes, gear or not; the Bank tab wrote it until task 101, the page no longer does. With a `drop` field in the
+  stage file, an empty one too, it is not read (`bank.ts letGoOf`): a raw line at boot and at each read of the stage
+  ("config.letGo: 34 codes not read — the stage's drop decides"); the stored config is not edited. With no `drop` field:
 - A marked gear code goes whatever the clauses say (its why "marked"), at any number of free slots: recycled by
   somebody that is on, else sold; the worn copies stay, the banked ones go — once no running step holds one (its
   `withdraw`, a `wear` its character does not own yet: `stock.ts reserved`), which the tidy (every copy free to it) and
   the merchants (`soldKept`) wait for.
 - A marked code that is no gear is sold whole to its merchant.
 - A marked code with no way out — nobody that is on recycles it, no merchant buys it — is deleted (the delete step,
-  below); one with a buyer waits for its buyer, one somebody recycles is recycled. The planner deletes nothing unmarked.
-- The mark stays until Alex takes it off: what reaches the bank under that code later goes too. Nothing is made, hunted
-  or gathered for a sale.
+  below); one with a buyer waits for its buyer, one somebody recycles is recycled. The planner deletes nothing but a
+  marked code or one of the stage's `drop`.
+- The marks stay as stored: what reaches the bank under a marked code later goes too. Nothing is made, hunted or gathered
+  for a sale.
 
 ## The Bank tab's verdicts
 - `bankFates`: every bank code's fate — "goes: recycled by <who>", "goes: [n] sold to <merchant> at its next visit" (a
   marked code, an outdated piece with no recycler, a code of the sell list above its count), "goes: deleted" (a marked
   code with no way out), "kept: <clause>" (a material: the recipes that use it, up to which level), "no way out" (an
-  unmarked piece); with the count of recipes that use it and their highest level, and `noWay` when a mark would delete it
-  (nobody that is on recycles it, no merchant buys it: the 🗑 confirm says so).
+  unmarked piece); with the count of recipes that use it and their highest level.
+- With the stage's `drop` it names the list that decides: "goes: destroyed (drop)", "goes: recycled by Second (drop)", "kept: a
+  need asks 128 (on drop)", "goes: 2 sold to Gemstone Merchant at its next visit (sell)", "offered on the exchange from 200
+  (offers)" (a code of the current stage's `offers`); with no `drop` field the texts are as before.
 - `state/planner.ts bankView` (in `SYNCED`) holds it, rebuilt on the planner's minute (`bankViewNow`, about one
   decision's cost) and at once when a mark changes; sent only when it changed.
 
 ## The tidy step
-- `tidyStep`: while fewer than `TIDY_BELOW` 40 slots are free (task 041), or while a marked code may be recycled, a step
+- `tidyStep`: while fewer than `TIDY_BELOW` 40 slots are free (task 041), or while a marked or dropped code may be recycled, a step
   that goes before any other of every rank (`decide.ts rank`, rule `tidy`, goal "free bank slots"); none while another
   character's tidy step runs.
 - Its codes: the ones that go by recycling this character may recycle at the recipe's level (at 40 free or more only the
-  marked ones), every copy of them free to it, not blocked for it (`tidy:<code>`); a fighter only pieces of a gear craft
+  marked and dropped ones), every copy of them free to it, not blocked for it (`tidy:<code>`); a fighter only pieces of a gear craft
   it holds; by level, the codes of the `sell` list last (`World.sell`, the runtime's World only: with slots enough they
   wait for their buyer); of one workshop, at most three.
 - Target `tidy:<code>`, `Step.as` `"tidy"`, every copy reserved (`withdraw`), its hours the walk and `xp.ts CRAFT_SEC`
@@ -66,14 +84,17 @@
 
 ## The delete step
 - `deleteStep`: the marked codes with no way out (a gear code's verdict `way` "none"; any other code with no
-  `npcForSell` buyer), every banked copy free to the character (`stock.ts available`: never what a running step holds;
+  `npcForSell` buyer) — with the stage's `drop` its codes instead, whatever a merchant pays (a gear code nobody that is on
+  recycles, any other code), not one a need of the decision asks —, every banked copy free to the character (`stock.ts available`: never what a running step holds;
   a worn copy is no banked one), up to three codes, the most copies first, not blocked for it (`delete:<code>`).
 - A step of the tidy's rank (`decide.ts rank`, rule `tidy`, right after the tidy step) and `as` "tidy": one at a time
   with the tidy's, and "something is left to tidy" while it runs; at any number of free slots; none in the forward model.
 - Target `delete:<code>`, work `delete` with the codes and copies, the copies reserved (`withdraw`), its hours the walk
-  to the bank and a `delete` call a bagful (`DELETE_SEC` 3 s whatever the quantity: the 18 calls of 12-01); its why "tidy: <Code> ×n deleted (marked; no recycler, no buyer): frees …".
+  to the bank and a `delete` call a bagful (`DELETE_SEC` 3 s whatever the quantity: the 18 calls of 12-01); its why "tidy: <Code> ×n deleted (marked; no recycler, no buyer): frees …",
+  with the drop "tidy: Copper Ore ×5526 (drop) and Highwayman Dagger ×3 (drop; nobody recycles it) deleted: frees …".
 - Compiled to a `delete` item a code (`docs/arch/runner.md`): at the bank a bagful withdrawn and deleted, again until
-  the bank holds none; a `delete` record each call. A mark taken off drops the code's `delete` items at once.
+  the bank holds none; a `delete` record each call. A mark taken off, or a code off the stage's `drop` at a read of the stage, drops
+  the code's `delete` items at once (`state/planner.ts dropDeletes`).
 
 ## A bagful worked where it is
 - `bagStep`: with no slot free, a code of the character's bag the bank holds no stack of, at least half the bag (the
@@ -162,9 +183,9 @@
 ## What is sold
 - The merchants' order — what is sold, kept and bought — is told in `docs/arch/sync.md`; `soldKept` keeps a gear
   code of the sell list by the tidy's own tests (a running step's `wear`, a solve of today: `solvePicks`), a marked code
-  only while a running step holds banked copies of it (`stock.ts reserved`).
+  only while a running step holds banked copies of it (`stock.ts reserved`), a code of the stage's `drop` always.
 - `letGoSales`: the codes the merchants sell whole — the outdated gear with no recycler and the marked codes but the
-  gear somebody recycles.
+  gear somebody recycles (no drop code: its way is never a sale).
 - Every buyer for gold in today's catalog is an event's merchant (the Nomadic, Fish, Gemstone, Timber and Herbal
   Merchants): no standing buyer, so a sale waits for the merchants' order.
 - What a step may plan with holds back `GOLD_FLOOR` of gold and `COIN_FLOOR` of tasks coins, nothing else: no
@@ -189,5 +210,11 @@
 
 ## Checks
 - `check-gold`, `check-tidy`, `check-full-bank`; scenarios `bank-tidy`, `bank-expand`, `bank-full-craft`, `bank-noslot-once`,
-  `bank-delete`, `bank-full-deposit`, `bank-full-stuck`, `bank-not-owned`,
+  `bank-delete`, `bank-drop`, `bank-full-deposit`, `bank-full-stuck`, `bank-not-owned`,
   `bank-462-read`, `bag-opened`, `planner-claims`, `planner-merchant`, `merchant-keeps-sap` (`docs/arch/checks.md`).
+- `check-drop` (`world-2026-12-09-1345.json`, a scratch `drop`): Copper Ore deleted, not sold; Cowhide and the Highwayman Dagger
+  destroyed, the Elderwood Staff recycled by Second; Gold Bar kept while Fourth's jewelrycrafting at 32 asks 128, destroyed without;
+  the worn and the held copies stay; a code also on `sell` or the stage's `offers`, an unknown code named and left out; an empty
+  `drop` leaves the marked Wool alone; no `drop` field: every step and fate as on d9ccbcb. Scenario `bank-drop`: Copper Ore ×5,526,
+  Cowhide ×215 and two Elderwood Staffs gone — one recycle, a `delete` record a call, nothing sold with the Gemstone Merchant up,
+  three slots more; the marked Wool stays, the line says the marks are not read.

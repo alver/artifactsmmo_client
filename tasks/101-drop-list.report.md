@@ -1,0 +1,20 @@
+# 101 — The stage's `drop` list replaces Alex's marks: report
+
+## Summary
+**Start**: `origin/rework` at d9ccbcb (100); the chat's files committed as `Rework notes`. **As built**: a top-level `drop` in `stage.json` → `World.drop` (left out and named: an unknown code, a code `sell` lists — "drop shell (also on sell)"; a code the current stage's `offers` lists, on the Stage card). A code on it leaves by the mark's paths at any number of free slots: gear recycled by somebody that is on, else destroyed; any other code destroyed; never sold (`soldKept`, `letGoSales`). Kept while a need of the decision asks it (100's `asked`: with such a code banked, `rank` decides the tidy, the delete and the cut after the needs). With the field, even empty, `config.letGo` is not read; a code off the list drops its delete items. The Bank tab: no 🗑, confirm, marks row or "marked" filter, no 🗑 column on Items; `noWay` gone; the fates name the list.
+**Checks**: `check-drop` red on d9ccbcb, 1 of 7 (only "no `drop` field: as before"; `D:\Temp\ammo-101\red-check-drop.txt`), green 7 of 7. Scenario `bank-drop` green; on d9ccbcb the marked Copper Ore is sold to the Gemstone Merchant (193 for 193 gold), the marked Wool is deleted, the hides and staffs stay.
+**Live lines** (copy of 15:05 UTC: 163 codes of 170, 137,236 gold; zero-call service; the scratch stage is the working tree's plus a `drop` of 32 codes, the record's 21 and the 11 non-gear marks): nothing left out; "config.letGo: 34 codes not read — the stage's drop decides"; First's first step "tidy: Copper Ore ×5526 (drop) and Coal ×4069 (drop) and Flying Wing ×756 (drop) deleted: frees 3 bank slots (7 → 10 free of 170)"; the refused steps then take all 21 banked codes of the list, three at a time. No need asks any of them: all 21 "goes: destroyed (drop)", so 7 → 28 free. The other tiles name their list: "goes: 2 sold to Gemstone Merchant at its next visit (sell)" (ruby, emerald, topaz), "offered on the exchange from 200 (offers)" (the three bars). The page (`/verify`, :5413 and again on :5414 before the commit): 163 tiles, no 🗑 on Bank or Items, no page error. With the stage as it stands: the first decisions word for word and the 18 distinct steps as on d9ccbcb.
+**Gate**: `npm run typecheck` clean; `npm run check` 220 checks, 220 ok (562 s; none killed by the backstop); a UI build into `D:\Temp\ammo-101\dist`; `check-docs` green (`checks.md`, `scenarios.md` at their budget: the detail is in `bank.md`).
+**Restart needed: yes — not inside the raid's window (20:30–22:15 UTC on 12-10); nothing is dropped by the list until the chat writes it, the marks work until then.**
+
+## Decisions for Alex
+None is needed. What was read and found:
+1. **"Every fate as before" with no `drop` field.** I read this as every text too. So "(sell)" and "(offers)" appear only once the field is in.
+2. **Found, not touched: a delete's "frees" can count a slot that stays used.** Example: "Cowhide ×115 … frees 2 bank slots" while a running step holds 100. The marks have the same flaw.
+3. **Found: a step can still bring a code on the list.** A fallback's gather or a kill's drop can bring one. It goes at the next tidy. In the scenario, a worker at mining 1 gathered Copper Ore. The fleet's workers gather at level-50 nodes.
+
+## How Alex verifies
+After the restart and the chat's list: the Bank tab shows no 🗑, and "goes: destroyed (drop)" on the listed codes. The raw log shows "config.letGo: 34 codes not read — the stage's drop decides". Within the hour, the activity log has "Delete … for good" lines (`delete` records), and the bank's codes are down by about twenty (163 → about 142).
+
+## Files
+`src/plan/planner/{bank,decide,stage,types,road}.ts`, `src/state/{planner,stage}.ts`, `src/ui/TableTabs.tsx`; `scripts/check-drop.mts`, `scripts/scenarios/bank-drop.mts` (new), `scripts/check-full-bank.mts`; `docs/arch/planner/{bank,stage,core}.md`, `docs/arch/{sync,ui,runner,checks,scenarios}.md`, `docs/tasks.md`; this report. Scratch `D:\Temp\ammo-101` (`mkworld.mts`, `svc.sh`, `cmp.mjs`, `droplines.mjs`, `page.mjs`, `stage-drop.json`, red/green outputs); the storage copy deleted.

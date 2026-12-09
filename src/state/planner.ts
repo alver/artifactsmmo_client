@@ -13,7 +13,7 @@
 // is one synchronous run, so a continuation after the await finds either the loop alive and running or gone, and
 // runQueue launches a new one. (3) The 5-minute tick starts any owned queue that holds items and stands stopped.
 
-import { batch, effect, signal } from "@preact/signals";
+import { batch, effect, signal, untracked } from "@preact/signals";
 import { IS_SERVER, expose, rpc } from "../lib/remote";
 import { RUN, devlog } from "../lib/devlog";
 import { journal, lastRecords, meterCut, meterWork, runInfo, setMeterKey, writeStatus, writeWorld } from "../lib/journal";
@@ -24,7 +24,7 @@ import { liveEvents } from "./events";
 import { dayGold, dayRefused, marketOf, marketState, noteBids, noteOfferLines, noteOffers, noteReserves, spentToday, stockWanted, wantRefs } from "./market";
 import { reservesOf } from "../plan/planner/party";
 import { incomeOf } from "./income";
-import { cutNow, noCookAheadNow, potionsNow, sellNow, stageTick, stagesNow } from "./stage";
+import { cutNow, dropNow, noCookAheadNow, potionsNow, sellNow, stageFile, stageTick, stagesNow } from "./stage";
 import { raidSpent, raids, raidsOfWorld } from "./raids";
 import { aboveFloor, invCount, minWinNow, setFightBlocks, setMinWin, setStocks } from "./exec";
 import { noSlotFor, setNoSlotHook } from "./loopkit";
@@ -183,6 +183,7 @@ export function worldOf(now: number): World {
     ...((s) => (s ? { stages: s } : {}))(stagesNow()), // task 036: the plan's stages (stage.json, state/stage.ts)
     ...((c) => (c ? { cut: c } : {}))(cutNow()), // task 041: what the bank's stones are cut into (bank.ts cutStep)
     ...((s) => (s ? { sell: s } : {}))(sellNow()), // task 062: the sell list, which the tidy takes last (bank.ts tidyStep)
+    ...((d) => (d ? { drop: d } : {}))(dropNow()), // task 101: the codes destroyed (bank.ts); with it the marks are not read
     ...((p) => (p ? { potions: p } : {}))(potionsNow()), // task 045 (D): the potions the fleet will use (stage.ts usedPotions)
     ...((o) => (o.length ? { offerings: o } : {}))(offeringAsks(config)), // task 045 (C.2): the alchemy offerings' potions
     merchants: { ...incomeOf(now), spent: spentToday(now) }, // task 049: the fleet's income, the merchants' visits, the day's purchases
@@ -313,7 +314,7 @@ function start(name: string): void {
   let hand: Hand[] | undefined; // task 065 (B): read once a decision, at its first rank
   const decisionWorld = (): World => ({ ...worldOf(now), hand: (hand ??= handNow(now)) });
   const choose = (): Step => {
-    const w = decisionWorld(), r = rank(name, w); offers = r.market; noteBids(r.bids); noteOfferLines(r.sales); keepStocks(stocksOf(w)); keepWaits(eventWaits(w)); keepPieceWaits(pieceWaits(w)); noteReserves(reservesOf(w));
+    const w = decisionWorld(), r = rank(name, w); offers = r.market; noteBids(r.bids); noteDropAsks(name, r.asked); noteOfferLines(r.sales); keepStocks(stocksOf(w)); keepWaits(eventWaits(w)); keepPieceWaits(pieceWaits(w)); noteReserves(reservesOf(w));
     // task 096 (A): never silent — the step the day's ceiling refused is named in the line of the one taken, and once a day in the journal
     const no = refused(r.step, w);
     if (no) dayRefused(w.config.goldDay ?? 0, `${name}: ${no}`);
@@ -532,12 +533,41 @@ function minute(): void {
   bankViewNow();
   snapshotDue();
 }
+/** Task 101: the drop codes a need of each character's last decision asks (decide.ts rank's `asked`) — the Bank tab's "kept: a need
+ *  asks …"; the most any decision asks. */
+const dropAsks = new Map<string, Record<string, number>>();
+function noteDropAsks(name: string, asked: Record<string, number> | undefined): void {
+  if (asked) dropAsks.set(name, asked);
+  else dropAsks.delete(name);
+}
+function dropAsked(): Map<string, number> {
+  const m = new Map<string, number>();
+  for (const a of dropAsks.values()) for (const [c, n] of Object.entries(a)) m.set(c, Math.max(m.get(c) ?? 0, n));
+  return m;
+}
+/** Task 063 (E), 101: a `delete` item of a code no longer to delete — off the stage's drop, or with no drop field unmarked — is dropped
+ *  at once. */
+function dropDeletes(): void {
+  const keep = new Set(dropNow() ?? configOf(planner.peek().config).letGo ?? []);
+  for (const n of owned()) for (const it of queues.peek()[n]?.items ?? []) if (it.kind === "delete" && !keep.has(it.code)) dropItem(n, it.id);
+}
+// Task 101: with the stage's drop Alex's marks are not read — a line at boot and at each read of the stage; a code off the list (or
+// the field gone: a code unmarked) stops its deletion at once
+if (IS_SERVER) effect(() => {
+  const f = stageFile.value;
+  if (f.at == null) return; // not read yet: a restart's delete item of a drop code waits for the list
+  untracked(() => {
+    const marks = configOf(planner.peek().config).letGo ?? [];
+    if (f.drop && marks.length) devlog(`config.letGo: ${marks.length} code${marks.length === 1 ? "" : "s"} not read — the stage's drop decides`);
+    dropDeletes();
+  });
+});
 /** Task 062 (D): the Bank tab's verdicts (bank.ts bankFates: about a decision's cost), every minute and when a mark changes;
  *  sent only when they changed. */
 function bankViewNow(): void {
   try {
     const world = worldOf(Date.now());
-    const fates = bankFates(world);
+    const fates = bankFates(world, dropAsked());
     if (JSON.stringify(fates) !== JSON.stringify(bankView.peek())) bankView.value = fates;
     const line = bankDetails.value ? expansionLine(world) : "";
     if (line !== bankBuy.peek()) bankBuy.value = line;
@@ -1249,7 +1279,7 @@ export function setPlannerConfig(patch: Partial<PlannerConfig>): void {
   journal("config", { patch });
   if (patch.letGo || patch.expansionCap != null) bankViewNow(); // task 062: the Bank tab's verdicts follow a mark at once (063: the cap's line too)
   // task 063 (E): a mark taken off stops the deletion of that code at once
-  if (patch.letGo) for (const n of owned()) for (const it of queues.value[n]?.items ?? []) if (it.kind === "delete" && !patch.letGo.includes(it.code)) dropItem(n, it.id);
+  if (patch.letGo) dropDeletes();
   const on = configOf(planner.value.config).on;
   for (const name of Object.keys(characters.value)) {
     if (!!on[name] === !!was[name]) continue;

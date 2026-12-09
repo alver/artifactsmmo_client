@@ -11,6 +11,8 @@
 //     candidate (bankStuck, newCodes; decide.ts).
 //   - Task 063: with no slot free, a bagful the bank refuses is crafted where it is into a product the bank holds (bagStep);
 //     a marked code with no way out is deleted (deleteStep) — only under Alex's mark.
+//   - Task 101: stage.json's `drop` replaces the marks (World.drop, stage.ts dropOf): a code on it is destroyed, a gear code recycled
+//     where somebody that is on may; never sold; kept while a need of the decision asks it (decide.ts rank's `asked`).
 
 import { catalog, item, itemName, itemUses, monster as monsterOf, npc as npcOf, resource as resourceOf } from "../../catalog";
 import { npcForSell } from "../acquire";
@@ -29,7 +31,7 @@ import { fightRec, nearestSpot, placeOf } from "./reach";
 import { crafterOf, fights, roleOf, rolesFor } from "./roles";
 import { available, poolBank, reserved } from "./stock";
 import { mayCraft, supplyNeeds } from "./supply";
-import { raidPieces, stageOf } from "./stage";
+import { dropOf, raidPieces, stageOf } from "./stage";
 import { sourceFor, targetsOf } from "./targets";
 import { SALMON, salmonStock } from "./train";
 import { GEAR_SLOTS, slotCode } from "../../types/api";
@@ -56,6 +58,9 @@ export const usedSlots = (world: World): number => new Set(world.bank.filter((b)
 /** Free slots; undefined where the World has no slots (the forward model). */
 export const freeSlots = (world: World): number | undefined => (world.bankSlots == null ? undefined : world.bankSlots - usedSlots(world));
 
+/** Task 101: Alex's marks (config.letGo) — none once the stage carries a `drop` field, an empty one too. */
+export const letGoOf = (world: World): string[] => (world.drop ? [] : world.config.letGo ?? []);
+
 /** Task 062: gear the tidy keeps by Alex's word whatever its level (docs/decisions.md, 11-28); his mark lets it go. */
 const KEPT: Record<string, string> = { wolf_ears: "Alex keeps it (11-28: a wisdom piece)" };
 
@@ -70,6 +75,7 @@ export interface Verdict {
   why: string;              // "outdated", "marked", or the clause that keeps it
   way?: "recycle" | "sell" | "none"; // task 062: how it goes — recycled (`by`), sold (`buyer`), or no way out
   marked?: boolean;         // task 062: on config.letGo
+  drop?: boolean;           // task 101: on the stage's drop (dropOf)
   by?: string;              // who recycles it: the lane's crafter first (supply.ts mayCraft)
   buyer?: string;           // task 062: the merchant that buys it for gold (acquire.ts npcForSell)
   back: [string, number][]; // the units expected back for every copy (xp.ts recycleReturn, spread by the recipe)
@@ -150,7 +156,7 @@ export function tidyVerdicts(world: World, name = ""): Verdict[] {
   const bills = new Set(baseParents(world, name).flatMap((p) => p.demand.map(([c]) => c)));
   const pieces = gearPieces(world, name);
   const staged = stagedPieces(world), raid = stagedPieces(world, true);
-  const letGo = new Set(world.config.letGo ?? []);
+  const letGo = new Set(letGoOf(world)), drop = dropOf(world);
   const out: Verdict[] = [];
   const pending: Verdict[] = [];
   const marked: Verdict[] = [];
@@ -161,7 +167,7 @@ export function tidyVerdicts(world: World, name = ""): Verdict[] {
     const v: Verdict = {
       code: b.code, level: it.level, type: it.type, bank: Math.floor(b.quantity), outdated: false, why: "", back: [], added: [],
       worn: world.characters.filter((c) => GEAR_SLOTS.some((g) => slotCode(c, g) === b.code)).map((c) => c.name),
-      ...(letGo.has(b.code) ? { marked: true } : {}), buyer: npcForSell(b.code)?.code,
+      ...(letGo.has(b.code) ? { marked: true } : {}), ...(drop?.has(b.code) ? { drop: true } : {}), buyer: npcForSell(b.code)?.code,
     };
     const kept = (why: string): void => void out.push({ ...v, why });
     // task 062 (C): no recipe, not recyclable or nobody on to recycle it — it goes all the same, by sale
@@ -176,7 +182,8 @@ export function tidyVerdicts(world: World, name = ""): Verdict[] {
     const uses = itemUses(b.code).recipes;
     // task 062 (D): a mark lets every banked copy go whatever the clauses say; the copies a running step holds (its `withdraw`,
     // a `wear` its character does not own yet: stock.ts reserved) wait for its end — the tidy takes a code whose copies are free
-    if (v.marked) marked.push(v);
+    // task 101: a code of the stage's drop likewise
+    if (v.marked || v.drop) marked.push(v);
     else if (it.level > minCombat - TIDY_MARGIN) kept(`the level margin (level ${it.level}; the lowest fighter's combat level is ${minCombat})`);
     else if (v.worn.length) kept(`worn (${v.worn.join(", ")})`);
     else if (step) kept(`a running step wears it (${step.key})`);
@@ -205,7 +212,8 @@ export function tidyVerdicts(world: World, name = ""): Verdict[] {
     if (v.by && v.added.length && !net) out.push({ ...v, why: `what comes back needs a new slot (${v.added.map(itemName).join(", ")})` });
     else out.push(goes(v, "outdated"));
   }
-  for (const v of marked) out.push(goes(v, "marked"));
+  // task 101: a drop code is recycled by somebody that is on, else destroyed (deleteStep) — never sold
+  for (const v of marked) out.push(v.drop ? { ...v, why: v.by ? "drop" : "drop; nobody recycles it", way: v.by ? "recycle" : "none", outdated: !!v.by } : goes(v, "marked"));
   out.sort((a, b) => a.level - b.level || (a.code < b.code ? -1 : 1));
   byName.set(name, out);
   return out;
@@ -220,7 +228,8 @@ export const backText = (back: [string, number][]): string => back.map(([c, q]) 
  * withdrawal. Undefined while TIDY_BELOW or more slots are free, while another character's tidy step runs, or when it may
  * recycle nothing (task 027b: a fighter only the pieces of the gear craft it holds).
  */
-export function tidyStep(world: World, name: string): Step | undefined {
+// Task 101: `asked` — the units a need of the decision asks of a drop code (decide.ts): such a code is kept.
+export function tidyStep(world: World, name: string, asked?: Map<string, number>): Step | undefined {
   const free = freeSlots(world);
   if (free == null) return undefined;
   if (Object.entries(world.current).some(([n, s]) => n !== name && s?.as === "tidy")) return undefined;
@@ -230,7 +239,7 @@ export function tidyStep(world: World, name: string): Step | undefined {
   const sell = world.sell ?? {};
   const mine = tidyVerdicts(world, name).filter((v) => {
     // task 062 (D): a marked code at any number of free slots, the others under TIDY_BELOW
-    if (v.way !== "recycle" || (free >= TIDY_BELOW && !v.marked)) return false;
+    if (v.way !== "recycle" || (free >= TIDY_BELOW && !v.marked && !v.drop) || (v.drop && (asked?.get(v.code) ?? 0) > 0)) return false;
     const r = item(v.code)!.craft!;
     // task 027b: a fighter recycles only pieces of the gear craft it holds
     return mayCraft(r.skill as Lane, r.level, name, world) && (roleOf(name, world) !== "fighter" || GEAR_CRAFT.includes(r.skill as Lane)) && available(v.code, world, name) >= v.bank && !blocked(`tidy:${v.code}`);
@@ -245,7 +254,7 @@ export function tidyStep(world: World, name: string): Step | undefined {
   const target = `tidy:${codes[0].code}`;
   const n = last?.target === target ? Number(last.key.split("#").pop()) + 1 : 1;
   const slots = world.bankSlots!;
-  const why = `${codes.map((v) => `${itemName(v.code)} ×${v.bank}${v.marked ? " (marked)" : ""}`).join(" and ")} recycled: frees ${codes.length} bank slot${codes.length > 1 ? "s" : ""} (${free} → ${free + codes.length} free of ${slots}), ${codes.map((v) => backText(v.back)).join(", ")} back`;
+  const why = `${codes.map((v) => `${itemName(v.code)} ×${v.bank}${v.marked ? " (marked)" : v.drop ? " (drop)" : ""}`).join(" and ")} recycled: frees ${codes.length} bank slot${codes.length > 1 ? "s" : ""} (${free} → ${free + codes.length} free of ${slots}), ${codes.map((v) => backText(v.back)).join(", ")} back`;
   return {
     key: `${target}@${name}#${n}`, target, character: name, as: "tidy",
     work: { kind: "recycle", codes: Object.fromEntries(codes.map((v) => [v.code, v.bank])) },
@@ -260,17 +269,19 @@ export function tidyStep(world: World, name: string): Step | undefined {
  * (stock.ts available: never what a running step holds; a worn copy is no banked one), deleted with the game's `delete` a bagful
  * at a time (queue.ts "delete"); up to three codes, the most copies first. A step of the tidy's rank (decide.ts) and `as` "tidy",
  * so one at a time with the tidy's and "something is left to tidy" while it runs. Nothing unmarked is ever deleted. Undefined
- * where the World has no slots (the forward model).
+ * where the World has no slots (the forward model). Task 101: with the stage's `drop` its codes instead (dropOf), whatever a merchant
+ * pays — a gear code nobody that is on recycles, any other code —, but a code a need of the decision asks (`asked`, decide.ts).
  */
-export function deleteStep(world: World, name: string): Step | undefined {
-  if (freeSlots(world) == null || !world.config.letGo?.length) return undefined;
+export function deleteStep(world: World, name: string, asked?: Map<string, number>): Step | undefined {
+  const drop = dropOf(world), list = drop ? [...drop] : letGoOf(world);
+  if (freeSlots(world) == null || !list.length) return undefined;
   if (Object.entries(world.current).some(([n, s]) => n !== name && s?.as === "tidy")) return undefined;
   const ch = world.characters.find((c) => c.name === name);
   if (!ch) return undefined;
   const vs = new Map(tidyVerdicts(world, name).map((v) => [v.code, v]));
   const blocked = (code: string): boolean => (world.blocked[`delete:${code}@${name}`]?.until ?? 0) > world.now;
-  const codes = world.config.letGo
-    .filter((c) => (isGear(c) ? vs.get(c)?.way === "none" : !npcForSell(c)) && !blocked(c))
+  const codes = list
+    .filter((c) => (isGear(c) ? vs.get(c)?.way === "none" : !!drop || !npcForSell(c)) && !blocked(c) && !((asked?.get(c) ?? 0) > 0))
     .map((c): [string, number] => [c, Math.floor(available(c, world, name) + 1e-9)])
     .filter(([, n]) => n > 0)
     .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
@@ -285,7 +296,7 @@ export function deleteStep(world: World, name: string): Step | undefined {
     key: `${target}@${name}#${n}`, target, character: name, as: "tidy",
     work: { kind: "delete", codes: Object.fromEntries(codes) },
     units: copies, hours: (stepSec(undefined, placeOf(ch), bagfuls) + bagfuls * DELETE_SEC) / 3600, score: 0,
-    why: `tidy: ${codes.map(([c, q]) => `${itemName(c)} ×${q}`).join(" and ")} deleted (marked; no recycler, no buyer): frees ${codes.length} bank slot${codes.length > 1 ? "s" : ""} (${free} → ${free + codes.length} free of ${world.bankSlots})`,
+    why: `tidy: ${drop ? `${codes.map(([c, q]) => `${itemName(c)} ×${q} (${isGear(c) ? "drop; nobody recycles it" : "drop"})`).join(" and ")} deleted` : `${codes.map(([c, q]) => `${itemName(c)} ×${q}`).join(" and ")} deleted (marked; no recycler, no buyer)`}: frees ${codes.length} bank slot${codes.length > 1 ? "s" : ""} (${free} → ${free + codes.length} free of ${world.bankSlots})`,
     withdraw: Object.fromEntries(codes),
   };
 }
@@ -340,10 +351,12 @@ export const tidyLeft = (world: World): boolean =>
 
 /** Task 041 (A.3): why the merchants keep a gear code of the sell list — a running step's `wear` names it, or a solve of today
  *  picks it (the tidy's own test: solvePicks); undefined: it may be sold. Task 062 (D): a marked code, gear or not, only
- *  while a running step holds banked copies of it (its `withdraw`, a `wear` its character does not own yet: stock.ts reserved). */
+ *  while a running step holds banked copies of it (its `withdraw`, a `wear` its character does not own yet: stock.ts reserved).
+ *  Task 101: a code of the stage's drop is never sold — it is destroyed. */
 export function soldKept(world: World, code: string): string | undefined {
+  if (dropOf(world)?.has(code)) return "the stage's drop: destroyed, never sold";
   if (code === SALMON && salmonStock(world)) return "the salmon's stock for the raid's way in"; // task 076 (A)
-  if (world.config.letGo?.includes(code)) return (reserved(world).get(code) ?? 0) > 0 ? "a running step holds it" : undefined;
+  if (letGoOf(world).includes(code)) return (reserved(world).get(code) ?? 0) > 0 ? "a running step holds it" : undefined;
   if (!isGear(code)) return undefined;
   const step = Object.values(world.current).find((s) => s && Object.values(s.wear ?? {}).includes(code));
   if (step) return `a running step wears it (${step.key})`;
@@ -356,17 +369,18 @@ export function soldKept(world: World, code: string): string | undefined {
 export function letGoSales(world: World): string[] {
   const vs = tidyVerdicts(world);
   const recycled = new Set(vs.filter((v) => v.way === "recycle").map((v) => v.code));
-  return [...new Set([...vs.filter((v) => v.way === "sell").map((v) => v.code), ...(world.config.letGo ?? []).filter((c) => !recycled.has(c))])];
+  return [...new Set([...vs.filter((v) => v.way === "sell").map((v) => v.code), ...letGoOf(world).filter((c) => !recycled.has(c))])]; // task 101: a drop code's way is never "sell"
 }
 
 /** Task 062 (D): a bank code's fate as the Bank tab says it (state/planner.ts bankView): `text` "goes: recycled by …",
  *  "goes: sold to … at its next visit", "kept: <clause>" or "no way out"; `uses` the recipes that use it, `top` their highest
- *  level. */
-/** Task 063 (E): `noWay` — marked, it would be deleted (nobody that is on recycles it, no merchant buys it): the 🗑 confirm says so. */
-export interface Fate { go: "recycle" | "sell" | "kept" | "none" | "delete"; text: string; uses: number; top: number; noWay?: true }
-export function bankFates(world: World): Record<string, Fate> {
+ *  level. Task 101: with the stage's `drop` the text names the list that decides — "goes: destroyed (drop)", "goes: recycled by
+ *  Second (drop)", "kept: a need asks 128 (on drop)" (`asked`: decide.ts rank's, the last decisions'), "goes: 12 sold to … (sell)",
+ *  "offered on the exchange from 200 (offers)". */
+export interface Fate { go: "recycle" | "sell" | "kept" | "none" | "delete"; text: string; uses: number; top: number }
+export function bankFates(world: World, asked?: Map<string, number>): Record<string, Fate> {
   const vs = new Map(tidyVerdicts(world).map((v) => [v.code, v]));
-  const letGo = new Set(world.config.letGo ?? []);
+  const letGo = new Set(letGoOf(world)), drop = dropOf(world), offers = drop ? stageOf(world)?.offers ?? {} : {};
   // shortcut: every gold buyer of today's catalog is an event's merchant (the merchants' order); a standing one would sell now
   const sold = (code: string, n?: number): string | undefined => {
     const b = npcForSell(code);
@@ -377,13 +391,14 @@ export function bankFates(world: World): Record<string, Fate> {
     if (b.quantity <= 1e-9) continue;
     const rs = itemUses(b.code).recipes;
     const f = { uses: rs.length, top: Math.max(0, ...rs.map((r) => item(r.code)?.craft?.level ?? 0)) };
-    const v = vs.get(b.code), keep = world.sell?.[b.code];
-    const noWay = v ? !v.by && !v.buyer : !npcForSell(b.code);
-    const text = (go: Fate["go"], t: string): Fate => ({ go, text: t, ...f, ...(noWay ? { noWay: true as const } : {}) });
+    const v = vs.get(b.code), keep = world.sell?.[b.code], ask = asked?.get(b.code) ?? 0, offer = offers[b.code];
+    const text = (go: Fate["go"], t: string): Fate => ({ go, text: t, ...f });
+    if (drop?.has(b.code)) out[b.code] = ask > 0 ? text("kept", `kept: a need asks ${Math.ceil(ask - 1e-9).toLocaleString("en-US")} (on drop)`) : v?.way === "recycle" ? text("recycle", `goes: recycled by ${v.by} (drop)`) : text("delete", "goes: destroyed (drop)");
     // task 063 (E): a marked code with no way out is deleted (deleteStep); an unmarked one is only named
-    if (v) out[b.code] = v.way === "recycle" ? text("recycle", `goes: recycled by ${v.by}`) : v.way === "sell" ? text("sell", sold(b.code)!) : v.way === "none" ? (v.marked ? text("delete", "goes: deleted") : text("none", "no way out")) : text("kept", `kept: ${v.why}`);
+    else if (v) out[b.code] = v.way === "recycle" ? text("recycle", `goes: recycled by ${v.by}`) : v.way === "sell" ? text("sell", sold(b.code)!) : v.way === "none" ? (v.marked ? text("delete", "goes: deleted") : text("none", "no way out")) : text("kept", `kept: ${v.why}`);
     else if (letGo.has(b.code)) out[b.code] = sold(b.code) ? text("sell", sold(b.code)!) : text("delete", "goes: deleted");
-    else if (keep != null && b.quantity > keep && sold(b.code)) out[b.code] = text("sell", sold(b.code, Math.floor(b.quantity - keep))!);
+    else if (offer) out[b.code] = text("sell", `offered on the exchange from ${offer.min.toLocaleString("en-US")}${offer.keep ? `, ${offer.keep} kept` : ""} (offers)`);
+    else if (keep != null && b.quantity > keep && sold(b.code)) out[b.code] = text("sell", `${sold(b.code, Math.floor(b.quantity - keep))!}${drop ? " (sell)" : ""}`);
     else out[b.code] = text("kept", `kept: ${rs.length ? `used by ${rs.length} recipe${rs.length === 1 ? "" : "s"} up to level ${f.top}` : "used by no recipe"}`);
   }
   return out;

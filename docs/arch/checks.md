@@ -85,7 +85,7 @@
   which; a piece with a chain in reach is no bought candidate; no market: every decision equals `bought-none-048.json`.
 - `check-cap`, `-emperor`, `-gate-order`, `-cap-spawn`, `-on-hp`, `-hunter`, `-craft-xp`, `-lab`, `-train-list`,
   `check-island`, `-island-bank`: `docs/arch/checks-cap.md`.
-- `check-goldday`: `docs/arch/planner/gold.md`.
+- `check-goldday`: `planner/gold.md`.
 - `check-carries` — on `world-2026-11-28-1404.json`: a craft of three bagfuls is priced with three round trips bank ↔
   workshop, a bagful with one; the day's alchemy offerings others cannot brew are the alchemy holder's brew step (rule
   `fed`), before the tier's scored candidates, none when banked, none for another character; a fighter's XP pick takes
@@ -180,7 +180,7 @@
   with no chain of ours bought; the jasper as the raid's kit bought 20 h before the window, wanted 60 h before; the last
   leaf the Snakeskin Armor's bill lacks bought naming it (`lastOf`), not with the capes short too; `worthFloor` 0, all bought.
   E (12-06 10:27): an expansion reserved only while due; a 0-gold entry not held, a toll waits.
-- `check-bids`, `check-offers` — the buy and sell orders (fixtures and cases: `docs/arch/planner/bids.md`).
+- `check-bids`, `check-offers` — the buy and sell orders (fixtures and cases: `planner/bids.md`).
 - `check-merchant` — bought where gold is faster (`world-2026-11-29-0934.json`): the Gemstone Merchant up, its order
   buys the obsidian short within the budgets and nobody hunts the Imp; not up and buying faster, nobody hunts and the
   needs say "buy: Gemstone Merchant, not up", the demon's hour still counting its obsidian; buying slower or the day's
@@ -247,10 +247,10 @@
   and a need's kill is that batch from the bank only (`bank`), never sourced; the party's needs — the trio passes with
   the stage's pieces, the pieces its members lack asked cheapest chain first, none off the list, nothing when no party
   passes.
-- `check-tidy`, `check-full-bank` — `world-2026-12-01-0940.json`. The clean-up: a rare ingredient, a stage's piece,
-  no recipe, the sell list; a mark on a material, a worn piece, a held one; `MIN_SALE`. A full bank: the cook's trout
-  cooked in its bag; no Gold Sword without its event or horns, no train step without a banked run; a bag's piece not
-  made twice; the mark deletes a code with no way out, not a worn copy.
+- `check-tidy`, `check-full-bank`, `check-drop` — `world-2026-12-01-0940.json`. The clean-up: a rare ingredient, a stage's
+  piece, no recipe, the sell list; a mark on a material, a worn piece, a held one; `MIN_SALE`. A full bank: trout cooked in
+  the cook's bag; no Gold Sword without its event or horns, no train step without a banked run; a bag's piece not made
+  twice; the mark deletes a code with no way out, not a worn copy. `drop`: `planner/bank.md`.
 - `check-tools` — gathering tools by need (`world-2026-11-21.json`, `world-2026-11-24.json`,
   `world-2026-11-28-2107.json`): the tool that saves the most after its cost, crafted by the weaponcrafter (rule
   `tool`); none dearer than it saves, none for a fighter, one copy a lane; the holder's next gather wears it; a worker
@@ -296,7 +296,7 @@
 - `scripts/journal.mts`, `scripts/market.mts`, `scripts/outlook.mts` (`npm run journal`, `market`, `outlook`; their
   arguments in `CLAUDE.md`): `docs/arch/service.md`, `docs/arch/sync.md`, `docs/arch/outlook.md`; `journal.mts` also
   takes `--dir <dir>`.
-- `scripts/market-list.mts`: the shopping list (`docs/arch/planner/money.md`).
-- `scripts/party.mts` and `scripts/party-kit.mts`: the party tables (`docs/arch/planner/party.md`).
+- `scripts/market-list.mts`: the shopping list (`planner/money.md`).
+- `scripts/party.mts` and `scripts/party-kit.mts`: the party tables (`planner/party.md`).
 - `docs/strategy/025/tools/forecast.mts`: every solo fight the logs hold, rebuilt and put to the simulator — the
   forecast against play (task 025).

@@ -96,10 +96,9 @@ const show = (s?: Step): string => (s ? `${s.key} (${s.as}) — ${s.why.slice(0,
     `${show(s)}; Third meanwhile: ${show(one)}`]);
   const ring = rank("Second", W({ letGo: ["ring_of_the_adept"] })).step;
   const items = ring.work.kind === "delete" ? itemsOf(ring, ch(w, "Second")) : [];
-  const unmarked = B.bankFates(W());
-  cases.push(["5b. E: the Ring of the Adept marked (no recycler, no buyer) — its 5 banked copies deleted, Third's worn one stays; its tile and Raw Chicken's warn before the mark",
-    ring.work.kind === "delete" && ring.units === 5 && items.length === 1 && items[0].kind === "delete" && items[0].quantity === 5 && B.bankFates(W({ letGo: ["ring_of_the_adept"] })).ring_of_the_adept?.text === "goes: deleted"
-      && !!unmarked.ring_of_the_adept?.noWay && !!unmarked.raw_chicken?.noWay && !unmarked.gudgeon?.noWay && !unmarked.wisdom_amulet?.noWay,
+  // task 101: the 🗑's confirm and its warning (bankFates' noWay) are gone with the mark
+  cases.push(["5b. E: the Ring of the Adept marked (no recycler, no buyer) — its 5 banked copies deleted, Third's worn one stays",
+    ring.work.kind === "delete" && ring.units === 5 && items.length === 1 && items[0].kind === "delete" && items[0].quantity === 5 && B.bankFates(W({ letGo: ["ring_of_the_adept"] })).ring_of_the_adept?.text === "goes: deleted",
     `${show(ring)}; items ${JSON.stringify(items.map((it) => [it.kind, "quantity" in it ? it.quantity : 0]))}`]);
   const fish = rank("Second", W({ letGo: ["gudgeon"] })).step, amulet = rank("Fourth", W({ letGo: ["wisdom_amulet"] })).step;
   cases.push(["5c. E: a marked code with a buyer (Gudgeon) or a recycler (the Wisdom Amulet) is not deleted",

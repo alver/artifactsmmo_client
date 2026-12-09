@@ -120,3 +120,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | 097 | The expansion's due question no longer asks itself (a stack overflow with the cap at or above the price); the Priorities row's words; 095's F was already in | 2026-12-08 | yes |
 | 098 | A party's bag is counted in the set its plan gives it; a reset's take never fills the bag, the way in first; a party's end keeps its reason | 2026-12-09 | yes |
 | 100 | Sell orders for the codes the stage's `offers` lists: into another's buy order at its `min` first, else one order at the lower of one under the ask and the reference | 2026-12-09 | yes |
+| 101 | The stage's `drop` list replaces Alex's marks: destroyed (gear recycled where somebody may), never sold, kept while a need asks it; the Bank tab only informs | 2026-12-09 | yes |

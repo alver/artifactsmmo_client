@@ -58,7 +58,8 @@
 - `recycle`: at the workshop that crafts the code, pulling bank stock as `sell` does.
 - `delete` ×`quantity`: the bag's copies deleted with the game's `delete` (`actions.deleteItem`; counted at the echo, a
   `delete` record each), then the next bagful withdrawn; done when `quantity` are gone or the bank holds none. Only the
-  planner's delete step writes it, for a code Alex marked (`docs/arch/planner/bank.md`); the mark taken off drops it.
+  planner's delete step writes it, for a code of the stage's `drop` or one Alex marked (`docs/arch/planner/bank.md`); off the
+  list, or the mark taken off, drops it.
 - `train`: a crafting level (below).
 - `gear`: `desired` (a frozen slot map), `job` (a live spec solved at run time), `wear` (a planner step's set),
   `reset` (a full bank reset first), `keep`; done when the worn set matches what is to be had (`docs/arch/gear.md`).

@@ -31,9 +31,10 @@ import type { Lane, Stage, World } from "./types";
 /** The stages of a file's text, the codes the catalog does not know (or that cannot be what their field asks) left out and
  *  named. Throws where the text is no stage list (the caller keeps the last good one). Task 041: and the top-level `sell`
  *  (a code → the count the bank keeps; one no merchant buys for gold is left out) and `cut` (products of one material).
- *  Task 045 (D): and `potions` (the potions the fleet will use, usedPotions; one that is no potion left out). */
-export function parseStages(text: string): { stages: Stage[]; unknown: string[]; sell?: Record<string, number>; cut?: string[]; potions?: string[]; noCookAhead?: string[] } {
-  const raw = JSON.parse(text) as { stages?: unknown; sell?: Record<string, unknown>; cut?: unknown; potions?: unknown; noCookAhead?: unknown };
+ *  Task 045 (D): and `potions` (the potions the fleet will use, usedPotions; one that is no potion left out). Task 101: and `drop`
+ *  (the codes destroyed: dropOf; one the catalog lacks or that stands on `sell` left out). */
+export function parseStages(text: string): { stages: Stage[]; unknown: string[]; sell?: Record<string, number>; cut?: string[]; potions?: string[]; noCookAhead?: string[]; drop?: string[] } {
+  const raw = JSON.parse(text) as { stages?: unknown; sell?: Record<string, unknown>; cut?: unknown; potions?: unknown; noCookAhead?: unknown; drop?: unknown };
   if (!Array.isArray(raw?.stages) || !raw.stages.length) throw new Error("no `stages` list");
   const unknown: string[] = [];
   const stages = raw.stages.map((s: Record<string, unknown>, i: number): Stage => {
@@ -164,7 +165,12 @@ export function parseStages(text: string): { stages: Stage[]; unknown: string[];
     if (why) unknown.push(`noCookAhead ${String(c)} (${why})`);
     return !why;
   });
-  return { stages, unknown, ...(sell ? { sell } : {}), ...(cut ? { cut } : {}), ...(potions ? { potions } : {}), ...(noCookAhead ? { noCookAhead } : {}) };
+  const drop = raw.drop == null ? undefined : (Array.isArray(raw.drop) ? raw.drop : []).filter((c): c is string => {
+    const why = typeof c !== "string" ? "not a code" : !item(c) ? "unknown" : raw.sell != null && c in raw.sell ? "also on sell" : undefined;
+    if (why) unknown.push(`drop ${String(c)} (${why})`);
+    return !why;
+  });
+  return { stages, unknown, ...(sell ? { sell } : {}), ...(cut ? { cut } : {}), ...(potions ? { potions } : {}), ...(noCookAhead ? { noCookAhead } : {}), ...(drop ? { drop } : {}) };
 }
 
 /** Task 043 (B.3)'s nine, as task 043 named them — a party's kit (042: the splash potion, the element boosts), the greater health
@@ -200,6 +206,11 @@ export function thirdOf(world: World): string | undefined {
   const n = stageOf(world)?.party?.third, ch = world.characters.find((c) => c.name === n);
   return ch && world.config.on[ch.name] && roleOfCh(ch, world.config) === "worker" ? ch.name : undefined;
 }
+/** Task 101: the stage's `drop` less the current stage's `offers` (dropOff names those); undefined where the World has no `drop`
+ *  field — Alex's marks (config.letGo) decide then. */
+export const dropOf = (world: World): Set<string> | undefined => world.drop && new Set(world.drop.filter((c) => !stageOf(world)?.offers?.[c]));
+/** Task 101: the codes of the stage's `drop` the current stage's `offers` lists too — left out, the Stage card's lines. */
+export const dropOff = (world: World): string[] => (world.drop ?? []).filter((c) => stageOf(world)?.offers?.[c]).map((c) => `drop ${c} (also on ${stageOf(world)!.name}'s offers)`);
 /** Task 070 (A): the stage's third when it is no worker that is on — the Stage card's line (undefined: none named, or it is one). */
 export function thirdOff(world: World): string | undefined {
   const st = stageOf(world), n = st?.party?.third;

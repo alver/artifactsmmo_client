@@ -63,7 +63,7 @@ import { available, dayLeft, dayLine, poolBank, setPoolOut, unbound } from "./st
 import { feedable, inStep, mayCraft, objectiveParents, recipeDemand, supplyNeeds } from "./supply";
 import { sourceFor, targetsOf } from "./targets";
 import { SALMON, WORKER_CRAFT, capHunters, craftTarget, offeringParents, oneGateAhead, raidKitParents, raidWayParents, salmonStock, stageGates, trainLanes, trainParents, trainPick, trainPlan } from "./train";
-import { gateRank, raidPieces, stageBuy, stageCraft, stageOf, thirdOf } from "./stage";
+import { dropOf, gateRank, raidPieces, stageBuy, stageCraft, stageOf, thirdOf } from "./stage";
 import { BACKPACK, PEARL, kitOf, lacking } from "./wears";
 import { bestOrder, bidsOf, buyer, kitSoon, lastOf, marketOffers, offersOf, rawCovers, rawOf, worth } from "./market";
 import type { BidLine, MarketNeed, Offer, OfferLine } from "./market";
@@ -319,7 +319,7 @@ function wearOf(w: Work, ch: Character, world: World): Record<string, string> | 
 /** Task 077 (A): `obj` — a leaf of an objective (an `ach:` parent): a capped fighter's rule `objective`. */
 export interface Candidate { target: Target; step: Step; fit: number; any: number; need?: boolean; out?: boolean; road?: boolean; train?: boolean; covered?: boolean; gear?: boolean; staged?: boolean; bag?: boolean; offer?: boolean; tool?: boolean; wall?: boolean; gate?: number; obj?: boolean; kit?: 1 | 2; ahead?: boolean; stocked?: boolean } // gate: the listed pieces its gating craft holds back (task 080); kit: the raid's kit or a spawn's stock, 2 with a window within RAID_SOON_H (task 084)
 /** Task 032: `market` — every need with a sell order and the market's verdict (market.ts), with a market only. */
-export interface Ranking { step: Step; objectives: Candidate[]; levels: Candidate[]; supply: Candidate[]; fillers: Candidate[]; lanes: Lane[]; market?: Offer[]; /** Task 089 (A): the lines of the bids (market.ts bidsOf). */ bids?: BidLine[]; /** Task 100: the offers' lines (market.ts offersOf). */ sales?: OfferLine[] }
+export interface Ranking { step: Step; objectives: Candidate[]; levels: Candidate[]; supply: Candidate[]; fillers: Candidate[]; lanes: Lane[]; market?: Offer[]; /** Task 089 (A): the lines of the bids (market.ts bidsOf). */ bids?: BidLine[]; /** Task 100: the offers' lines (market.ts offersOf). */ sales?: OfferLine[]; /** Task 101: the units a need of this decision asks of a code of the stage's drop (the Bank tab's fate). */ asked?: Record<string, number> }
 
 /** Every candidate this character has now, scored, and the step decide() returns. */
 export function rank(name: string, live: World, free = false): Ranking {
@@ -379,11 +379,16 @@ export function rank(name: string, live: World, free = false): Ranking {
   if (bagS) return { step: { ...bagS, reason: { ...(realRole ? { role: realRole } : {}), rule: "bag", goal: "the bag free again", because: [bagS.why.replace(/^bag: /, "")], limits: [] } }, objectives: [], levels: [], supply: [], fillers: [], lanes };
   // Task 015, settled point 4: while fewer than TIDY_BELOW bank slots are free, a tidy step goes before any other (task
   // 027: not a fighter's — bank.ts tidyStep); task 063 (E): a marked code with no way out deleted, of the same rank (deleteStep)
-  const tidy = tidyStep(world, name) ?? deleteStep(world, name);
-  if (tidy) return { step: { ...tidy, reason: { ...(realRole ? { role: realRole } : {}), rule: "tidy", goal: "free bank slots", because: [tidy.why.replace(/^tidy: /, "")], limits: [] } }, objectives: [], levels: [], supply: [], fillers: [], lanes };
+  const tidied = (t: Step, asked?: Record<string, number>): Ranking => ({ step: { ...t, reason: { ...(realRole ? { role: realRole } : {}), rule: "tidy", goal: "free bank slots", because: [t.why.replace(/^tidy: /, "")], limits: [] } }, objectives: [], levels: [], supply: [], fillers: [], lanes, ...(asked ? { asked } : {}) });
+  const cutR = (c: Step, asked?: Record<string, number>): Ranking => ({ step: { ...c, reason: { ...(realRole ? { role: realRole } : {}), rule: "cut", goal: "the bank's stones cut", because: [c.why.replace(/^cut: /, "")], limits: [] } }, objectives: [], levels: [], supply: [], fillers: [], lanes, ...(asked ? { asked } : {}) });
+  // Task 101: a code of the stage's drop is kept while a need of this decision asks it (`asked`, below) — with one this character
+  // could take, the tidy, the delete and the cut wait for the needs, in the same order
+  const dropping = [...(dropOf(world) ?? [])].filter((c) => available(c, world, name) >= 1);
+  const tidy = dropping.length ? undefined : tidyStep(world, name) ?? deleteStep(world, name);
+  if (tidy) return tidied(tidy);
   // Task 041 (B): the cut, right after the tidy — the bank's stones made the listed products (bank.ts cutStep)
-  const cut = cutStep(world, name);
-  if (cut) return { step: { ...cut, reason: { ...(realRole ? { role: realRole } : {}), rule: "cut", goal: "the bank's stones cut", because: [cut.why.replace(/^cut: /, "")], limits: [] } }, objectives: [], levels: [], supply: [], fillers: [], lanes };
+  const cut = dropping.length ? undefined : cutStep(world, name);
+  if (cut) return cutR(cut);
   const targets = targetsOf(world);
   const calH = Math.max(0, (Date.parse(cfg.deadline) - world.now) / 3.6e6);
   const last = world.current[name];
@@ -667,7 +672,17 @@ export function rank(name: string, live: World, free = false): Ranking {
   const bids = world.market ? bidsOf(world, name, mneeds) : [];
   // task 100: the offers of the stage's listed codes (market.ts offersOf) — none of a code the decision's needs ask: their leaves' shortfall
   // and what their bills take from the bank (the virtual bank as supplyNeeds left it)
-  const asked = new Map(Object.keys(stageOf(world)?.offers ?? {}).map((c): [string, number] => [c, leaves.filter((l) => l.code === c).reduce((t, l) => t + l.short, 0) + (vbank.has(c) ? Math.max(0, available(c, world, name) + (world.bags?.[c] ?? 0) - vbank.get(c)!) : 0)]));
+  const askedOf = (c: string): number => leaves.filter((l) => l.code === c).reduce((t, l) => t + l.short, 0) + (vbank.has(c) ? Math.max(0, available(c, world, name) + (world.bags?.[c] ?? 0) - vbank.get(c)!) : 0);
+  const asked = new Map(Object.keys(stageOf(world)?.offers ?? {}).map((c): [string, number] => [c, askedOf(c)]));
+  // task 101: the drop codes this decision's needs ask (the same test) — kept; the tidy, the delete and the cut now, as above
+  const dropAsked = new Map(dropping.map((c): [string, number] => [c, askedOf(c)]));
+  const dropAsks = ((a) => (a.length ? Object.fromEntries(a) : undefined))([...dropAsked].filter(([, n]) => n > 0));
+  if (dropping.length) {
+    const t = tidyStep(world, name, dropAsked) ?? deleteStep(world, name, dropAsked);
+    if (t) return tidied(t, dropAsks);
+    const c = cutStep(world, name);
+    if (c) return cutR(c, dropAsks);
+  }
   const sales = world.market ? offersOf(world, name, asked) : [];
   /** Task 027g (A.1): the monsters the other fighters' XP picks fight now — each with a road need's src: kill monster in its
    *  bonus (by its own source), as its own decision has it — what comes along with a pick (its drops) stays a fighter's. */
@@ -1200,7 +1215,7 @@ export function rank(name: string, live: World, free = false): Ranking {
   // task 095 (E3): none where the step stays on its side (the island's bank open: its reset is there)
   const stay = stayOf(world, name), stays = !!stay && !!step.place && travel(stay.at, step.place) != null;
   const way = step.toll?.gold || stays ? 0 : waySec(ch) / 3600;
-  return { step: { ...step, ...(way ? { hours: step.hours + way } : {}), why, ...(worn ? { wear: worn } : {}), ...(fight ? { fight } : {}), ...(off.length ? { off } : {}), reason }, objectives, levels, supply, fillers, lanes, ...(offers.length ? { market: offers } : {}), ...(bids.length ? { bids } : {}), ...(sales.length ? { sales } : {}) };
+  return { step: { ...step, ...(way ? { hours: step.hours + way } : {}), why, ...(worn ? { wear: worn } : {}), ...(fight ? { fight } : {}), ...(off.length ? { off } : {}), reason }, objectives, levels, supply, fillers, lanes, ...(offers.length ? { market: offers } : {}), ...(bids.length ? { bids } : {}), ...(sales.length ? { sales } : {}), ...(dropAsks ? { asked: dropAsks } : {}) };
 }
 
 /** C.4: a gather chunk on the best node of the character's highest gathering skill — always possible. Task 009:

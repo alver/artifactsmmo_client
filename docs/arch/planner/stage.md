@@ -8,10 +8,10 @@
 - `state/stage.ts setStageText` parses it with `stage.ts parseStages`: no file, no stages — every target as before; a
   file that does not parse keeps the last good one (raw line `stage: stage.json does not parse (…)`); a code left out
   is named (`stage: stage.json read — …; left out: …`), on the Stage card and in the status.
-- `planner.ts worldOf` puts `stages`, `cut`, `potions` and `noCookAhead` into the runtime's World, so the next decision
-  uses them; `sell` goes to the merchants' order (`state/stage.ts sellNow`, read by `eventorders.ts`).
+- `planner.ts worldOf` puts `stages`, `cut`, `sell`, `drop`, `potions` and `noCookAhead` into the runtime's World, so the next
+  decision uses them; `sell` goes to the merchants' order too (`state/stage.ts sellNow`, read by `eventorders.ts`).
 - The forward model keeps `stages`, `potions` and `noCookAhead` (a road moves from stage to stage as its fighters level)
-  and has no `cut` (`road.ts`); a new file reruns the outlook as a config change does (`state/outlook.ts`).
+  and has no `cut`, `sell` or `drop` (`road.ts`); a new file reruns the outlook as a config change does (`state/outlook.ts`).
 - A top-level field the parser does not name (`about`, `aboutGold`, …) is not read.
 
 ## A stage's fields
@@ -116,6 +116,11 @@
   `docs/arch/planner/bank.md`); left out: a code not made of one material. The runtime's World only.
 - `noCookAhead` (cooked foods): the cook ahead does not make them, their raw stays (`consumables.ts stockCook`,
   `docs/arch/planner/food.md`); left out: a code no cooking recipe makes.
+- `drop` (item codes): what leaves the bank for good — destroyed, a gear code recycled where somebody that is on may; never sold;
+  kept while a need of the decision asks it (`docs/arch/planner/bank.md`, "The stage's drop"). With the field, an empty list
+  too, Alex's marks (`config.letGo`) are not read. Left out and named: an unknown code ("drop <code> (unknown)"), a code `sell`
+  lists too ("drop <code> (also on sell)"); a code the current stage's `offers` lists is left out while that stage is in force,
+  named on the Stage card ("drop <code> (also on <stage>'s offers)", `stage.ts dropOff`). The runtime's World only.
 - `potions` (potion codes): the potions the fleet will use (`stage.ts usedPotions`) — the alchemy lane's preference
   (`docs/arch/planner/training.md`) and, of them the fight potions (`stage.ts partyPotions`), the party's stock no fight
   alone takes (`docs/arch/planner/party.md`); with none, `USED`'s nine; left out: a code that is no potion.

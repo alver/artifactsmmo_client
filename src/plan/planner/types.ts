@@ -158,7 +158,7 @@ export interface PlannerConfig {
   market?: { day: number; piece: number }; // task 032: the market's purse — the gold a UTC day (0: nothing is bought), the most a purchase costs
   raidGold?: number;                      // task 071 (E): the most gold one raid window's entries may take (the bank's floor kept)
   goldDay?: number;                       // task 096 (A): the most gold the fleet's own decisions spend in a UTC day, every channel together (0: no ceiling; the raid stands outside)
-  letGo?: string[];                       // task 062: codes Alex lets go by hand (the Bank tab): recycled or sold whatever the tidy says
+  letGo?: string[];                       // task 062: codes Alex let go (the Bank tab's 🗑 until task 101): recycled or sold whatever the tidy says; not read with the stage's drop
 }
 
 export type Costs = Record<string, { sec: number; n: number; at: number }>;
@@ -212,6 +212,9 @@ export interface World {  // everything decide() reads — a snapshot, so it run
   /** Task 062: stage.json's `sell` (code → the count the bank keeps) — the tidy takes these codes last (bank.ts tidyStep). The
    *  runtime's World only; the forward model has none (road.ts). */
   sell?: Record<string, number>;
+  /** Task 101: stage.json's `drop` — the codes destroyed, a gear code recycled where somebody that is on may (bank.ts); with it, even
+   *  empty, Alex's marks (config.letGo) are not read. The runtime's World only; the forward model has none (road.ts). */
+  drop?: string[];
   /** Task 045 (C.2): today's alchemy offerings an owned character cannot brew itself (state/planner.ts offeringAsks) — a need
    *  of the alchemy holder (train.ts offeringParents). The runtime's World only: the forward model has none (road.ts). */
   offerings?: { name: string; code: string; quantity: number }[];

@@ -33,8 +33,8 @@
   replaces its default whole.
 - `planner.ts worldOf(now)` builds the World `decide()` reads: the characters, the bank and its slots, the achievements,
   the live events, the others' steps in flight (a running `ach:` step and a named recipe's train step only for what is
-  left), costs, blocks, the config, the favors, the bags, the market, the stage file's `stages`, `cut`, `potions` and
-  `noCookAhead`, the day's alchemy offerings, the merchants. `now` is the only clock the core sees.
+  left), costs, blocks, the config, the favors, the bags, the market, the stage file's `stages`, `cut`, `sell`, `drop`,
+  `potions` and `noCookAhead`, the day's alchemy offerings, the merchants. `now` is the only clock the core sees.
 
 ## Who is on
 - `config.on` names the characters the planner plays (its default in the switches below); `setPlannerConfig(patch)`
@@ -156,7 +156,7 @@ Every switch and default of the planner. `config.ts` is `src/plan/planner/config
 | `expansionCap` | `config.ts` | `112000` | the most one bank expansion may cost (Priorities; `docs/arch/planner/bank.md`) |
 | `raidGold` | `config.ts` | `0` | the most one raid window's fares may take (Priorities; 0: none by the fare, `docs/arch/planner/money.md`) |
 | `goldDay` | `config.ts` | `0` | the most gold the fleet's own decisions spend in a UTC day (Priorities; 0: no ceiling, `docs/arch/planner/gold.md`) |
-| `letGo` | `config.ts` | `[]` | codes Alex lets go (the Bank tab's 🗑): recycled, sold, or deleted with no way out |
+| `letGo` | `config.ts` | `[]` | codes Alex let go (the Bank tab's 🗑 until task 101): recycled, sold, or deleted with no way out; not read with the stage's `drop` |
 | `goldPerHour` | `config.ts` | `300` | gold's price in hours: a fare, a purchase |
 | `offeringsPerDay` | `config.ts` | `10` | the forward model's offerings a day, fleet-wide |
 | `offeringMin` | `config.ts` | `20` | minutes one offering takes (the forward model, a favor's price) |
@@ -175,8 +175,8 @@ Every switch and default of the planner. `config.ts` is `src/plan/planner/config
 | `HORIZON_DAYS` | `outlook.ts` | `21` | the days the outlook plays; 0: to the deadline (`docs/arch/outlook.md`) |
 | `LEADERS` | `.env` | unset | `off`: no daily leaders' read (`docs/arch/data.md`) |
 
-- The page writes `on` (🧭), `first`, `exclude`, `weight`, `risk`, `market`, `expansionCap`, `raidGold`, `goldDay` and
-  `letGo`; no other key is on it.
+- The page writes `on` (🧭), `first`, `exclude`, `weight`, `risk`, `market`, `expansionCap`, `raidGold` and `goldDay`; no
+  other key is on it.
 - `trainHunt`, `gearFirst`, `potions` and `kitchen` are for the roads and the checks only; the roles stay
   `DEFAULTS.roles`', so a road with the other `kitchen` passes its roles in its patch.
 - `potionK`, `potionStock`, `consumables`, `events`, `tolls` and `sliver` are for the replay's rows only
