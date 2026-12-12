@@ -42,7 +42,10 @@
   counted as spent; a listed tool's first copy is kept for its lane's holder while the fleet holds none (`TrainPick.keep`,
   on the work and the item: the loop recycles only past it, the next reset banks it).
 - None of the list can be made now (a bill out or with no price: the Dark Essence behind the cloak): the pick is the first
-  such recipe of the list, with what it waits for (`TrainPick.waits`) — never a recipe off the list. Its materials stay the
+  such recipe of the list, with what it waits for (`TrainPick.waits`) — never a recipe off the list. A listed recipe whose
+  event's drop is short of a batch is no candidate (below) and gives no pick; the Stage card's row says what it waits for
+  (`train.ts trainLine`): "48 → 49: Mithril Platelegs (1604 XP a run) — Lizard Eye 1 of 10 for a batch: the Bandit Camp's
+  drop, waits for its spawn". Its materials stay the
   parent's leaves; no train step without a batch the bank covers; not for `only` (an event's demand, a bid).
 - A listed training buys only what the stage's `bids` lists: its other leaves are no need of the market (`decide.ts`).
 - A run spends its materials less recycling's expected return (`xp.ts spentShare`): a common one `recycleReturn` ÷ the

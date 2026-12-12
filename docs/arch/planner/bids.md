@@ -52,8 +52,8 @@ orders for the trainings' event drops, "be careful with prices"; 12-09: the bars
 - Refused by the exchange (any game code: 433, 437, 492, 598, …): a `market` record `not placed` with it, no strike; the code
   is not bid for for `BID_HOLD_H` 6 hours (`market.hold`, from the journal's records: a restart keeps it). A code with another's
   bid step in flight waits for it.
-- The step `bid:<code>`: rule `market` after a purchase — the nearest worker by its walk to the exchange that is on and in no
-  party (`market.ts buyer`; `World.away`, a party's step), a fighter only while no worker is on; `Work` `buy` with `bid`,
+- The step `bid:<code>`: rule `market` after a purchase — the nearest worker by its walk to the exchange that is on, in no
+  party and not on the island with its bank open (`market.ts buyer`; `World.away`, a party's step), a fighter only while no worker is on; `Work` `buy` with `bid`,
   `price` (0: a cancel alone), `max`, `cancel` (ours taken back first); compiled to [deposit-all, `ge-bid`, deposit-all].
 - Our bids are the poll's buy orders with our account (`state/market.ts`, no read of the account's own orders); what we place
   or take back is kept at once (`bidPlaced`, `bidGone`). A bid whose open units went down at the next read, not by a cancel

@@ -31,7 +31,7 @@ import { codeSec, levelOf, stepSec } from "./cost";
 import { isOn } from "./gates";
 import { heldOf, kitPotions, reservesOf } from "./party";
 import type { Reserve } from "./party";
-import { CITY, admitted, craftWisdom, nearestSpot, placeOf } from "./reach";
+import { CITY, admitted, craftWisdom, nearestSpot, placeOf, stayOf } from "./reach";
 import { crafterOf, roleOf } from "./roles";
 import { available, dayLeft, dayLine, unbound } from "./stock";
 import { billOf, fleetSec } from "./supply";
@@ -300,9 +300,9 @@ export function stockBuy(world: World, names: string[], open = false): { held: n
   return o?.rule === 0 ? { ...s, who: who.name, offer: o } : wanted(o ? o.why.replace(/^.+? ×\d+ at [\d,]+(?: wanted \([^)]*\))?: /, `the ask ${g(o.ask)} — `) : "no sell order stands");
 }
 /** Task 076 (B): the buyer of a stock — the nearest of `names` (the runtime's: in no party) that is on and a worker, by its walk to
- *  the exchange from where it stands. */
+ *  the exchange from where it stands. Task 104 (C): not one on the island with its bank open (stayOf): it works there in runs. */
 export const buyer = (world: World, names: string[]): Character | undefined =>
-  world.characters.filter((c) => names.includes(c.name) && isOn(c.name, world) && roleOf(c.name, world) === "worker")
+  world.characters.filter((c) => names.includes(c.name) && isOn(c.name, world) && roleOf(c.name, world) === "worker" && !stayOf(world, c.name))
     .map((c) => ({ c, sec: nearestSpot(placeOf(c), GE, GE, world)?.sec ?? Infinity })).filter((x) => Number.isFinite(x.sec))
     .sort((a, b) => a.sec - b.sec || (a.c.name < b.c.name ? -1 : 1))[0]?.c;
 

@@ -152,6 +152,9 @@ export const MARGIN = 1.2;
 /** Task 090 (B, Alex 12-06): the cook runs ahead while the bank's cooked food is under the fighters' burn of this (a day; the
  *  burn of HORIZON chunks still caps a worker's food, consumables.ts fedOver). */
 export const COOK_AHEAD_SEC = 86_400;
+/** Task 104 (C): a worker that stays on the island (decide.ts, rule `isle`) sails home to cook while the bank's cooked food is under
+ *  this share of the fighters' burn of a day (`Fed.day`). */
+export const COOK_HOME = 0.5;
 /** Task 025: a fight block's hours (state/planner.ts writes it; task 072, A: a party's loss is priced with it, party.ts). */
 export const FIGHT_BLOCK_MS = 24 * 3600_000;
 /** Task 072 (A): the fights of a raid's window whose potions are kept from the bosses' party pools (party.ts raidKept) and the

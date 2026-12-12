@@ -230,7 +230,25 @@ export function trainLine(world: World, lane: Lane): string | undefined {
   const h = world.characters.find((c) => c.name === crafterOf(lane, world));
   if (!h || !isOn(h.name, world) || !stageTrain(world, lane, levelOf(h, lane)) || levelOf(h, lane) >= craftTarget(world, lane)) return undefined;
   const p = trainPick(lane, h, world);
-  return p ? `${p.L} → ${p.L + 1}: ${itemName(p.code)}${p.waits ? ` — ${p.waits}` : ` ×${p.runs} (${p.xp} XP a run)`}` : `${levelOf(h, lane)} → ${levelOf(h, lane) + 1}: none of the stage's recipes gives XP`;
+  return p ? `${p.L} → ${p.L + 1}: ${itemName(p.code)}${p.waits ? ` — ${p.waits}` : ` ×${p.runs} (${p.xp} XP a run)`}` : `${levelOf(h, lane)} → ${levelOf(h, lane) + 1}: ${eventWait(lane, h, world) ?? "none of the stage's recipes gives XP"}`;
+}
+/** Task 104 (A.1): a listed recipe that gives XP but is no candidate for an event's drop short of a batch (trainPick, task 063 D1: the
+ *  Mithril Platelegs' Lizard Eye, the Bandit Camp's) — "Mithril Platelegs (1604 XP a run) — Lizard Eye 1 of 10 for a batch: the
+ *  Bandit Camp's drop, waits for its spawn"; undefined: none such. */
+function eventWait(lane: Lane, h: Character, world: World): string | undefined {
+  const L = levelOf(h, lane), W = craftWisdom(h, world, lane);
+  const left = Math.max(1, (atlas()?.xpNeeded[L] ?? 0) - (((h as unknown as Record<string, number>)[`${lane}_xp`]) ?? 0));
+  for (const code of stageTrain(world, lane, L) ?? []) {
+    const r = item(code)?.craft, xp = craftXpOf(code, L, W);
+    if (!r || r.level > L || !(xp > 0)) continue;
+    const runs = Math.min(Math.max(1, Math.floor(h.inventory_max_items / 2 / Math.max(1, r.items.reduce((t, g) => t + g.quantity, 0)))), Math.ceil(left / xp - 1e-9));
+    for (const g of r.items) {
+      const s = sourceFor(g.code), ev = typeof s === "string" ? undefined : s.gates.find((x) => x.kind === "event" && !met(x, h, world));
+      const have = Math.floor(available(g.code, world, h.name) + 1e-9);
+      if (ev?.kind === "event" && have < g.quantity * runs) return `${itemName(code)} (${xp} XP a run) — ${itemName(g.code)} ${have} of ${g.quantity * runs} for a batch: the ${catalog().events.get(ev.code)?.name ?? ev.code}'s drop, waits for its spawn`;
+    }
+  }
+  return undefined;
 }
 
 /** Task 093 (B): a piece one gate ahead — its craft level is the gate in hand (stageGates' first: its lane, at the gate's level),

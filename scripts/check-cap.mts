@@ -29,7 +29,14 @@
 //  13. (C) the platelegs' gearcrafting 36 → 40 short of gold alone, nothing above (the kit's drops banked, no coin asked) → a
 //      capped fighter mines or smelts it (rule `gate-gather`), no worker has a gold leaf;
 //  14. at 49 as before: the Portal's members are workers, no fighter; the gold is a worker's leaf, no fighter gathers.
-// On 7d6d959 (076) cases 1–4, 7 and 8 fail, 5 and 6 hold; on 3e16867 (077) cases 9, 10, 12 and 13 fail.
+// Task 104 (B): a capped fighter gathers for a listed training before its task — on the live World of 12-12 22:40 UTC
+// (scripts/fixtures/world-2026-12-12-2240.json: First mining 39, Fifth 41; Second weaponcrafting 45 on the stage's Mithril Pickaxe and
+// Axe, Fourth (mining 50) on its Mithril Ore, 205 ore and 42 Dark Essence banked; the steps in flight as copied):
+//  15. Fifth: no kill of rules 1–4a open — a training's gather (rule `train-gather`): the banked ore smelted into Mithril Bars; with no
+//      ore banked the Mithril Ore ("… Mithril Ore: N actions short for weaponcrafting 45 → 46 …"); a training's kill open (no Dark
+//      Essence banked) — the kill (rule `train-kill`), as before; First (mining 39) its task, as before; weaponcrafting 50 — its task;
+//      the workers' steps as on 5df7f45.
+// On 7d6d959 (076) cases 1–4, 7 and 8 fail, 5 and 6 hold; on 3e16867 (077) cases 9, 10, 12 and 13 fail; on 5df7f45 case 15.
 // node --import tsx scripts/check-cap.mts [debug]
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
@@ -197,6 +204,31 @@ const gold = (r: Ranking): boolean => all(r).some((c) => c.target.key === "src:g
   const g = worldOf({ level: 49, bank: goldBank, stage: GOLD_GATE }), fs = ["First", "Fifth"].map((n) => rank(n, g)), ws = ["Second", "Third", "Fourth"].filter((n) => gold(rank(n, g)));
   cases.push(["14. at 49 as before: the Portal's members workers, no fighter; the gold a worker's leaf, no fighter gathers", m.length > 0 && !m.includes("First") && !m.includes("Fifth") && ws.length > 0 && fs.every((x) => x.step.work.kind !== "gather" && !x.step.target.startsWith("mat:")),
     `Portal: ${m.join(", ") || "none"} · workers with a gold leaf: ${ws.join(", ") || "none"} · First ${said(fs[0])}`]);
+}
+
+{
+  // task 104 (B): the live copy of 12-12 22:40, its steps in flight; the workers' steps as recorded on 5df7f45
+  const f104 = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-12-2240.json", "utf8")) as { world: World }).world;
+  const at = (o: { bank?: Record<string, number>; skill?: Record<string, Record<string, number>> } = {}): World => {
+    const bank = f104.bank.filter((b) => !(b.code in (o.bank ?? {})));
+    for (const [code, quantity] of Object.entries(o.bank ?? {})) if (quantity > 0) bank.push({ code, quantity });
+    const characters = f104.characters.map((c) => ({ ...c, ...Object.fromEntries(Object.entries(o.skill?.[c.name] ?? {}).map(([k, v]) => [`${k}_level`, v])) }) as Character);
+    return { ...f104, bank, characters, config: { ...DEFAULTS, ...f104.config, on: { ...DEFAULTS.on, ...f104.config.on } } as World["config"] };
+  };
+  const tg = /^fighter, at the cap: a training's gather: supply: Mithril (Bar: \d+ short|Ore: \d+ actions short) for weaponcrafting 45 → 46 /;
+  const w = at(), fifth = rank("Fifth", w), bare = rank("Fifth", at({ bank: { mithril_ore: 0 } })), kill = rank("Fifth", at({ bank: { dark_essence: 0 } }));
+  const first = rank("First", w), done = rank("Fifth", at({ skill: { Second: { weaponcrafting: 50 } } }));
+  const WORKERS: Record<string, string> = {
+    Second: "[fallback] fallback:woodcutting — worker: fallback (nothing else is open to Second): Maple Wood at woodcutting 50, 256 now",
+    Third: "[cook] mat:cooked_salmon — worker, the stock first: supply: the kitchen: Cooked Salmon ×213 from the bank's raw — the fighters' burn of a day 1778k HP, 279k cooked; 213 made now (0.3 h)",
+    Fourth: "[need] src:mithril_ore — worker, a need: supply: Mithril Ore: 805 actions short for weaponcrafting 45 → 46 (Mithril Axe ×16) (+0 pts, chain ~5.2 h); Mithril Rocks: 34 mining XP a gather, the lane's best; 249 gathers now (1.5 h)",
+  };
+  const moved = Object.entries(WORKERS).filter(([n, x]) => { const r = rank(n, w).step; return `[${r.reason?.rule}] ${r.target} — ${r.why}` !== x; }).map(([n]) => n);
+  for (const [n, r] of [["Fifth", fifth], ["Fifth, no ore", bare], ["Fifth, no essence", kill], ["First", first], ["Fifth, weaponcrafting 50", done]] as const) show(n, r);
+  cases.push(["15. B: a capped fighter's gather for a listed training before its task; a training's kill first; no skill, no training: its task", fifth.step.reason?.rule === "train-gather" && tg.test(fifth.step.why) && fifth.step.target === "mat:mithril_bar"
+    && bare.step.reason?.rule === "train-gather" && bare.step.target === "src:mithril_ore" && bare.step.work.kind === "gather" && tg.test(bare.step.why)
+    && kill.step.reason?.rule === "train-kill" && kill.step.work.kind === "kill" && first.step.reason?.rule === "task" && done.step.reason?.rule === "task" && !moved.length,
+    `Fifth ${said(fifth)} · no ore: ${said(bare)} · no essence: ${said(kill)} · First ${said(first)} · weaponcrafting 50: ${said(done)} · workers moved: ${moved.join(", ") || "none"}`]);
 }
 
 let failed = 0;

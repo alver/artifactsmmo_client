@@ -87,7 +87,9 @@
   carry no fare, its kills are those before the first loss in expectation. Short of gold: "the fare 2,000: the gold budget
   (1,000) does not cover it", "the fare 2,000: the day's gold: … spent". No such item: "no free route to the tile".
 - A character that stands on the tile's side with that side's bank open (the island's, `reach.ts stayOf`) comes by its
-  free route.
+  free route. A worker there on a listed objective's gather stays bag after bag (`docs/arch/planner/order.md`, rule
+  `isle`) and sails home for a spawn's stock it brews as for the rest of its dated work; an event's trip interrupts it as any
+  step.
 - Against a monster the stage's `alone` names (`docs/arch/planner/stage.md`: the Sea Marauder's Greater Health), its
   potions are in a member's pool and take on the bank's above what the listed raids' next window keeps (`party.ts
   aloneKept`: `kitPotions`' want, out of its stock World); the take names them ("62 Greater Health Potion (the stage's word

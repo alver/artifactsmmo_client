@@ -11,7 +11,9 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   Ring, made within the stage's number, is no bought candidate on sale with 100,000 gold. The swords listed:
   crystals banked — the train step a coin recipe; none — its coins a capped fighter's leaf; horns banked — the event
   recipe; the Portal up — the 50s its first members, the workers after them, the horns to 40; the gate's gold — a 50's `gate-gather`, no worker's;
-  at 49 both the workers'.
+  at 49 both the workers'. The live copy of 12-12 22:40 (`world-2026-12-12-2240.json`, weaponcrafting 45 on the listed
+  Mithril Pickaxe and Axe): Fifth (mining 41) a training's gather (`train-gather`) — the banked ore smelted, none banked the
+  Mithril Ore; a training's kill open — the kill; First (mining 39) and weaponcrafting 50 — the task; the workers as on 5df7f45.
 - `check-emperor` — the emperor's potions, on `check-cap`'s World (stage 5, its_malefic and cult_destroyer listed): the
   emperor's demand open and a 50 admitted only with a potion the fleet brews, none banked — the stock's parent
   (`stock:<potion>`, "… for the Cultist Emperor's spawn"), its leaves a need of the first tier, every worker's and no
@@ -56,7 +58,10 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   tiles never "no free route"; the waiting list "in reach"; the needs and the Stage card's rows ask the sword and the
   rings; (B) a cloak banked and `blood_of_the_cursed` listed: no party, rune, stock or place at Rosenblood, "waits for
   clean_the_lab (0 of 100)" in the why and on the waiting list, the party once it is done; the island's bank no reset's;
-  (C) 093's World, the platelegs banked against worn (`forward.ts wear`): one set, 83%.
+  (C) 093's World, the platelegs banked against worn (`forward.ts wear`): one set, 83%; (D) the island in runs (the live
+  copy of 12-12 22:40, Master Fisherman listed, Third at the island's bank, 1,000 gold in its pocket): the cooked stock between
+  half and the day — the next bag there, no toll (rule `isle`); under `COOK_HOME` — it sails to cook; an offering due — it
+  sails; the bank shut — the cook ahead, the bag a round trip; from the mainland — both fares once.
 - `check-level-first` — first the level, the stock's size and its spawn, on `check-cap`'s World (stage 5 without
   its_malefic and, task 093, without the Mithril Sword — the orc's stock plan sources it and the emperor's set takes it over
   the Bloodblade; Third's gearcrafting 36, Second's weaponcrafting 32): no leaf of a 50's for a listed piece whose craft
@@ -97,7 +102,8 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   first's pick and what it waits for, no train step, its bars asked, no staff, the Stage card's row; a craft the field
   leaves out and a holder below the list — today's picker; a listed training's tooth at a fair ask bought only with `bids`
   naming it; a listed recipe recycled where the game does, a rare ingredient spent, a tool's first copy kept; the parser's
-  left-out codes.
+  left-out codes. The live copy of 12-12 22:40: the platelegs give XP at 48 (1,604 a run), no pick with one Lizard Eye, the
+  Stage card's row names the Bandit Camp's drop; 10 eyes banked, the platelegs.
 - `check-island-bank` — the island (the same World at 12-09 07:00 UTC; `docs/arch/planner/events.md`,
   `docs/arch/planner/order.md`): a spawn of Attacking The Island — not listed, "nobody needs it"; `secure_the_island` listed,
   nobody of ours wins the Sea Marauder: "does not fit", the fight's line says what it waits for; won (a scratch `potions`
@@ -107,6 +113,12 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   trip (2,000); done — Fourth's Adamantite step with no toll and no gold, its bank (−2, 19), the achievement's hours down;
   from the mainland both fares once; a mainland step from the island on the pocket's fare; the fallback from the island
   its node; the forward model leaves the character there with the way back in its pocket.
+- Scenario `cap-gather` — on the fake: First (50, mining 41) mines the Mithril Ore a listed training's run asks (Second's
+  Mithril Axe; the kept first copy's too) by rule `train-gather`, banks it, smelts the bars, then takes its task; Second
+  crafts the axe from the bank.
+- Scenario `island-runs` — on the fake: `secure_the_island` done, the journal's burn of a day 400k, 300k cooked; Third
+  sails out once (the way in paid, the way back in its pocket), banks three bags at the island's bank by rule `isle` and
+  sails home once to cook when Master Fisherman is read done: two fares in all.
 - Scenario `island-secured` — on the fake: First's trips to the Sea Marauder's half-hour spawns (the fare in the fight item's
   take, a fare each way, 50 kills over two spawns), Jo's palm bags a round trip each until the achievement is read done;
   then its bags are banked at the island's bank, the way back's fare kept in its pocket through every deposit, no fare paid.

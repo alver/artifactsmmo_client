@@ -23,7 +23,18 @@
 // C. 13. the solve with a piece worn: 093's World, the pair of Mithril Platelegs banked against worn by both fighters (put on as the
 //      forward model wears a set: the stats follow the gear) — one set, one p (83%) for Fifth. Green on the start's commit too:
 //      093's "worn: 0%" World had the slot renamed on a character whose totals did not carry the piece.
-// On 819d3f9 cases 1–4 and 6–10 fail (D:/Temp/ammo-094/red-check-island.txt). npm run check -- check-island
+// D. task 104 (C): the island in runs — on the live World of 12-12 22:40 UTC (scripts/fixtures/world-2026-12-12-2240.json), the
+//    Master Fisherman listed, Third (fishing and alchemy 50) at the island's bank (−2, 19) after a bag, 1,000 gold in its pocket:
+//  14. secure_the_island done, the cooked stock between half and the whole of the fighters' burn of a day (3,000 Cooked Salmon): its
+//      next bag is taken on the island with no fare between (rule `isle`, no toll, the place there), the why "stays on the island: …";
+//  15. the cooked stock under COOK_HOME (the bank's own, 303k of 1,778k): it sails — the cook, "sails home: the cooked stock 303k under
+//      889k", the way back the pocket's one fare;
+//  16. an alchemy offering due: it sails — the day's offerings (rule `fed`);
+//  17. the bank not open: as on the start's commit — the cook ahead (rule `cook`), and with the cooked stock above the day the bag a
+//      round trip (2,000 gold);
+//  18. on the mainland with the bank open: the objective's step takes both fares once (the way in, the way back for the pocket).
+// On 819d3f9 cases 1–4 and 6–10 fail (D:/Temp/ammo-094/red-check-island.txt); on 5df7f45 cases 14 and 15 (D:/Temp/ammo-104/red-check-island.txt).
+// npm run check -- check-island
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
 import { catalog, loadCatalog } from "../src/catalog";
@@ -149,6 +160,34 @@ const listing = (s: Stage): Stage => ({ ...s, achievements: [...(s.achievements 
   const a = rec(base), b = rec(worn), set = (r: typeof a): string => [...(r?.codes ?? [])].sort().join(",");
   cases.push(["13. C: the platelegs banked against worn — one set, one p", !!a && !!b && set(a) === set(b) && a.p === b.p && Math.abs(a.p - 0.833) < 0.01 && worn.characters.find((c) => c.name === "Fifth")!.leg_armor_slot === "mithril_platelegs",
     `banked ${a ? `${(a.p * 100).toFixed(1)}%` : "none"} · worn ${b ? `${(b.p * 100).toFixed(1)}%` : "none"} · ${set(a) === set(b) ? "the same set" : `sets differ: ${set(a)} | ${set(b)}`}`]);
+}
+
+// ── D (task 104, C) ──
+{
+  const f104 = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-12-2240.json", "utf8")) as { world: World }).world;
+  const MASTERS = ["master_fisherman"], BANK = { x: -2, y: 19, layer: "overworld" };
+  const isleOf = (o: { cooked?: number; shut?: boolean; at?: { x: number; y: number; layer: string }; offer?: boolean } = {}): World => {
+    const characters = f104.characters.map((c) => (c.name === "Third" ? ({ ...c, ...(o.at ?? BANK), gold: 1000 } as Character) : c));
+    const bank = f104.bank.filter((b) => !(o.cooked != null && b.code === "cooked_salmon"));
+    if (o.cooked) bank.push({ code: "cooked_salmon", quantity: o.cooked });
+    const achievements = f104.achievements.map((a) => (a.code === "secure_the_island" && !o.shut ? { ...a, completed_at: new Date(f104.now).toISOString(), objectives: a.objectives.map((x) => ({ ...x, progress: x.total })) } : a));
+    let w: World = { ...f104, characters, bank, achievements, current: {}, blocked: {}, events: [], stocks: undefined, ...(o.offer ? { offerings: [{ code: "health_potion", quantity: 20, name: "Fourth" }] } : {}),
+      stages: f104.stages!.map((s) => (s.name.startsWith("5") ? { ...s, achievements: [...(s.achievements ?? []), ...MASTERS] } : s)), config: { ...DEFAULTS, ...f104.config, on: { ...DEFAULTS.on, ...f104.config.on } } as World["config"] };
+    for (let i = 0; i < 2; i++) w = { ...w, stocks: C.stocksOf(w) };
+    return w;
+  };
+  const third = (w: World) => rank("Third", w).step, isle = (p?: { x: number; y: number }): boolean => !!p && p.x < 0 && p.y >= 17;
+  const show = (s: { reason?: { rule?: string }; target: string; toll?: { gold?: number }; why: string }): string => `[${s.reason?.rule}] ${s.target} toll ${s.toll?.gold ?? 0}: ${s.why.slice(0, 230)}`;
+  const a = third(isleOf({ cooked: 3000 }));
+  cases.push(["14. D: the island's bank open, a listed objective's gather there, the cooked stock over half the day: the next bag on the island, no fare", a.reason?.rule === "isle" && !a.toll && isle(a.place) && a.work.kind === "gather" && /^worker, on the island: .*; stays on the island: \d+k of \d+k HP cooked, the next offering \d\d:\d\dZ$/.test(a.why), show(a)]);
+  const b = third(isleOf());
+  cases.push(["15. D: the cooked stock under COOK_HOME: it sails home to cook, the pocket's one fare", b.reason?.rule === "cook" && !b.toll && !isle(b.place) && /; sails home: the cooked stock \d+k under \d+k$/.test(b.why), show(b)]);
+  const c = third(isleOf({ cooked: 3000, offer: true }));
+  cases.push(["16. D: an offering due: it sails", c.reason?.rule === "fed" && /^worker, the day's offerings: /.test(c.why) && !isle(c.place), show(c)]);
+  const d = third(isleOf({ cooked: 3000, shut: true })), e = third(isleOf({ cooked: 6000, shut: true }));
+  cases.push(["17. D: the bank not open: as before — the cook ahead; above the day, the bag a round trip", d.reason?.rule === "cook" && !/sails home/.test(d.why) && e.reason?.rule === "today" && e.toll?.gold === 2000 && isle(e.place), `${show(d)} · ${show(e)}`]);
+  const m = third(isleOf({ cooked: 6000, at: HOME }));
+  cases.push(["18. D: from the mainland, the bank open: the way in and the way back once", m.reason?.rule === "today" && m.toll?.gold === 2000 && isle(m.place), show(m)]);
 }
 
 let failed = 0;

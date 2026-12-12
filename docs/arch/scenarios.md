@@ -148,9 +148,9 @@
 - `transition-carried` — a `has_item` transition: the cloak rides `keep` through the fights, lets the fighter in, and
   the closing deposit-all banks it.
 - `transition-no-way-back` — on the isle with no fare: each item ends with a line, no pause.
-- `island-piece` — on the isle, a piece's material banked: the next step sails home once and makes it.
+- `island-piece` — on the isle, a piece's material banked: it sails home once and makes it.
 - `transition-refused` — a fare at the gold floor: no step behind the boat, nothing spent.
-- `gold-day`, `gold-day-rune`: `planner/gold.md`; `island-secured`, `island-alone`: `checks-cap.md`.
+- `gold-day`, `-rune`: `planner/gold.md`; `island-secured`, `-alone`, `-runs`, `cap-gather`: `checks-cap.md`.
 
 ## Scenarios: the bank
 - `bank-full-deposit` — a 462: the held code goes in a second deposit, the new one stays in the bag, the next resets do

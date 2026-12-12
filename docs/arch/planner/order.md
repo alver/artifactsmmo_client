@@ -91,8 +91,8 @@ The why starts "fighter"; the rule's id is `ORDER`'s and the step's `Step.reason
 ## A fighter at the cap
 A fighter whose combat level is the cap (the atlas's `xpNeeded` length, 50), in whichever stage is in force: the why
 starts "fighter, at the cap"; the step's `Reason.cap` is set and the page lists `ORDER.cap`. It stays a fighter — a
-fighter's candidates only: no gather, no smelt or craft but the gate's (rule 4b), no worker's leaf, no filler; it has no
-XP pick, so the no-XP guard has nothing to guard. Its order:
+fighter's candidates only: no gather, no smelt or craft but the gate's and a listed training's (rules 4b, 4c), no worker's
+leaf, no filler; it has no XP pick, so the no-XP guard has nothing to guard. Its order:
 1. `first`, `market` (only while no worker is on), `party` (the raid, a listed boss's first kill), as above; an event
    that can still pay is the interrupt's, as for anyone. The wall, forging and a batch from the bank are not its rules.
 2. `kit` — "fighter, at the cap: the kit's kill: …": a `src:` kill leaf, and the tasks coins, of a listed piece
@@ -132,6 +132,12 @@ XP pick, so the no-XP guard has nothing to guard. Its order:
 4b. `gate-gather` — "fighter, at the cap: the gate's gather: …": a gather or a smelt (a bar, a plank: mining or
    woodcutting) leaf of a listed piece (`staged`) or of the training a listed piece waits on (`gate`) that its own
    skill allows; today's scoring. Never a lane's gather, an objective's, a cook's, fishing or a filler.
+4c. `train-gather` — "fighter, at the cap: a training's gather: …": a gather or a smelt (mining, woodcutting) leaf of a
+   training the stage's `train` names that its own skill allows ("… Mithril Ore: 761 actions short for weaponcrafting 45 → 46
+   …"), still short after its lane holder's step in flight (the leaf's short counts the others' steps); no gate's leaf (rule
+   4b's), none behind a fare; today's scoring. The holder keeps its own leaf (the workers' guard below reads the gate's
+   alone): the two gather the same need, the bank counts both. It levels no skill for it (mining 39 at the Mithril Rocks of
+   40: no candidate). Never fishing, a cook's, a lane's fallback.
 5. `task` — "fighter, at the cap: its task: …": its monsters task, the standing work — the held task's kills a chunk at a
    time, turned in, the next taken (`docs/arch/planner/tasks.md`; its cancel rule holds), with no parent short.
 - Nothing of these (no task it can work or take): the free pass, "fighter, at the level cap: …".
@@ -140,6 +146,14 @@ XP pick, so the no-XP guard has nothing to guard. Its order:
 
 ## A worker's order
 The why starts "worker"; the rules are applied in this order (`decide.ts rank`, the worker's branch).
+0. `isle` — "worker, on the island: …; stays on the island: 1389k of 1778k HP cooked, the next offering 00:00Z": on the
+   island with its bank open (`reach.ts stayOf`), a gather of a listed objective (the stage's `achievements`) whose tile its
+   free route reaches there — it stays bag after bag, banking at the island's bank, ahead of every rule below. It sails home
+   for dated work (the day's offerings, the raid's kit and way in, a spawn's stock: rule 4's `dated`) or a cook while the
+   bank's cooked food is under `config.ts COOK_HOME` (half) of the fighters' burn of a day (`Fed.day`; the cook's why ends
+   "; sails home: the cooked stock 303k under 889k"); at home the cook ahead (rule 4) cooks to the day before it sails out. With
+   the island's bank shut, or no such objective: the order below as it was. Such a worker is no buyer of the market's bids
+   and offers (`market.ts buyer`).
 - The stage's third (`stage.json` `party.third`) takes the party's step only when a fighter member's decision pulls it
   (`docs/arch/planner/party.md`): its own decision has no party rule, and after the party's step it decides by this
   order again.
@@ -231,7 +245,7 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
   gathers (the glowstem, the algae, the nettle, the sunflower) and its brews.
 - The gate's gathers are the capped fighter's: a worker takes no gather or smelt leaf of a listed piece or of
   a gating training that the skill of a fighter at the cap that is on allows (`decide.ts capGather`); it goes back to its
-  lane. At an event's spawn the capped fighters are the first members (`docs/arch/planner/events.md`).
+  lane. A listed training's gather (rule 4c) is no gate's: its lane holder keeps it beside the capped fighter. At an event's spawn the capped fighters are the first members (`docs/arch/planner/events.md`).
 - One hunter at a stock's monster (task 093): a capped fighter takes no kill leaf at a monster of `consumables.ts
   stockPlans` whose hunter is another that is on, in no party and on no trip — the stock is brewed for the hunter.
 - One hunter a drop (task 048): a worker's kill for a listed piece's drop (`Candidate.staged`) is the worker's that

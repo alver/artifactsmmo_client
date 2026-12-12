@@ -18,7 +18,14 @@
 //   7. a listed recipe is recycled where the game recycles it (xp.ts trainRecycles, spentShare: a rare ingredient counted as
 //      spent), a tool's first copy kept for its lane's holder (`keep` 1 with none held, 0 with one banked);
 //   8. the parser: a key that is no gear craft, a code that is no recipe of the craft, a code the catalog lacks — left out, named.
-// On bab16f3 cases 1–8 fail or cannot run (D:/Temp/ammo-095/red-check-train-list.txt). npm run check -- check-train-list
+//   9. task 104 (A.1), on the live World of 12-12 22:40 UTC (scripts/fixtures/world-2026-12-12-2240.json: Third gearcrafting 48, its
+//      craft set 415 wisdom; 1 Lizard Eye banked): a platelegs run gives XP at 48 (xp.ts craftXpOf, the docs' rule: none only past ten
+//      levels; the journal's runs paid 1,575 at 46 and 1,572–1,607 at 47); the picker takes no recipe (the eye, the Bandit Camp's drop,
+//      short of a batch: task 063's D1) and the Stage card's row says so — "48 → 49: Mithril Platelegs (1604 XP a run) — Lizard Eye 1
+//      of 10 for a batch: the Bandit Camp's drop, waits for its spawn", not "none of the stage's recipes gives XP"; 10 eyes banked: the
+//      platelegs again.
+// On bab16f3 cases 1–8 fail or cannot run (D:/Temp/ammo-095/red-check-train-list.txt); on 5df7f45 case 9.
+// npm run check -- check-train-list
 import { readFile, writeFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
 import { catalog, loadCatalog } from "../src/catalog";
@@ -166,6 +173,17 @@ const LEGS = { gearcrafting: ["mithril_platelegs"] };
   const want = ["s: train.gearcrafting mithril_pickaxe (no gearcrafting recipe)", "s: train.gearcrafting nope (not a code)", "s: train.cooking (not a gear craft)", "s: train.weaponcrafting (not a list)"];
   cases.push(["8. the parser: a bad key, a recipe of another craft, an unknown code — left out and named", JSON.stringify(st.train) === JSON.stringify({ gearcrafting: ["mithril_platelegs"] }) && want.every((x) => r.unknown.includes(x)),
     `train ${JSON.stringify(st.train)} · left out: ${r.unknown.join("; ") || "nothing"}`]);
+}
+
+{
+  const f104 = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-12-2240.json", "utf8")) as { world: World }).world;
+  const at = (eyes?: number): World => ({ ...f104, bank: eyes == null ? f104.bank : [...f104.bank.filter((b) => b.code !== "lizard_eye"), { code: "lizard_eye", quantity: eyes }], current: {}, config: { ...DEFAULTS, ...f104.config, on: { ...DEFAULTS.on, ...f104.config.on } } as World["config"] });
+  const w = at(), third = ch(w, "Third"), W = (await import("../src/plan/planner/reach")).craftWisdom(third, w, "gearcrafting");
+  const xp = (await import("../src/plan/planner/xp")).craftXpOf("mithril_platelegs", 48, W), line = T.trainLine(w, "gearcrafting"), p = T.trainPick("gearcrafting", third, w);
+  const p10 = T.trainPick("gearcrafting", ch(at(10), "Third"), at(10));
+  cases.push(["9. A.1: the platelegs give XP at 48; with the eye short the card names the Bandit Camp's drop, not \"no XP\"; 10 eyes banked: the platelegs", third.gearcrafting_level === 48 && xp > 1500 && !p
+    && line === `48 → 49: Mithril Platelegs (${xp} XP a run) — Lizard Eye 1 of 10 for a batch: the Bandit Camp's drop, waits for its spawn` && p10?.code === "mithril_platelegs" && p10.xp === xp,
+    `craftXpOf at 48, wisdom ${W}: ${xp} · the pick ${p?.code ?? "none"} · the line "${line}" · 10 eyes: ${p10 ? `${p10.code} ×${p10.runs} (${p10.xp} XP a run)` : "none"}`]);
 }
 
 let failed = 0;

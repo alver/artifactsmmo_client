@@ -166,6 +166,9 @@
   fighters' burn of a day 472k HP, 15k cooked".
 - The cook ahead waits behind the worker's dated work — the day's offerings, the raid's kit and way in, a spawn's stock
   (`docs/arch/planner/order.md`).
+- From the island (the worker's rule `isle`, its bank open) the cook ahead calls the cook home only while the bank's cooked
+  food is under `COOK_HOME` (0.5) of `Fed.day` — its why ends "; sails home: the cooked stock 303k under 889k"; above it the
+  cook stays on the island bag after bag. At home it cooks to the day (the cook ahead as above) before it sails out again.
 - With no slot free in the bank, a cook whose bag is half full or more of a fish the bank holds no stack of cooks it
   from the bag first, into a food the bank holds (`bank.ts bagStep`, rule `bag`, `docs/arch/planner/bank.md`).
 - The food tiers (`foodTiers`): the levels where a fish and its cooked food open together, from the catalog (trout
