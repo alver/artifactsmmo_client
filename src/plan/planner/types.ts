@@ -20,7 +20,7 @@ export type Work =
   | { kind: "gather"; resource: string; drop: string } // units are items of `drop`
   | { kind: "craft"; code: string; codes?: Record<string, number> } // task 041: a cut step's products and their counts (`code` the first)
   | { kind: "buy"; code: string; npc: string; currency: string; price: number; order?: string; ref?: number; bid?: true; cancel?: string; max?: number; /** Task 096 (A): the raid's purchase (its kit, its way in's stock) — outside the day's ceiling, its `spend` record says so. */ raid?: true } // task 032: `order` — a Grand Exchange sell order (npc "grand_exchange", gold), `ref` its reference; task 089 (A): `bid` — a buy order placed at `price` (units the step's; 0: none, a cancel alone) at most the listed `max`, `cancel` our standing one taken back first
-  | { kind: "sell"; code: string; npc: string; /** Task 100: npc "grand_exchange" — an offer: never under `min`, a sell order at `price` (0: fills only), priced anew at the exchange against `ref`. */ min?: number; price?: number; ref?: number }
+  | { kind: "sell"; code: string; npc: string; /** Task 100: npc "grand_exchange" — an offer: never under `min`, a sell order at `price` (0: fills only), priced anew at the exchange against `ref`. */ min?: number; price?: number; ref?: number; /** Task 102 (D): a stale order of ours taken back first (its id) and the code offered under `under` (ours' price). */ cancel?: string; under?: number }
   | { kind: "task" } | { kind: "favor" }
   | { kind: "recycle"; codes?: Record<string, number> } // the recycling objective; task 015: a tidy step's codes and copies
   | { kind: "use"; code: string }
@@ -215,6 +215,9 @@ export interface World {  // everything decide() reads — a snapshot, so it run
   /** Task 101: stage.json's `drop` — the codes destroyed, a gear code recycled where somebody that is on may (bank.ts); with it, even
    *  empty, Alex's marks (config.letGo) are not read. The runtime's World only; the forward model has none (road.ts). */
   drop?: string[];
+  /** Task 102 (C): stage.json's `bank.slots` — while the bank has fewer, the next expansion is due (stage.ts bankAsk, bank.ts
+   *  expansionDue). The runtime's World only; the forward model has none (road.ts). */
+  bankTo?: number;
   /** Task 045 (C.2): today's alchemy offerings an owned character cannot brew itself (state/planner.ts offeringAsks) — a need
    *  of the alchemy holder (train.ts offeringParents). The runtime's World only: the forward model has none (road.ts). */
   offerings?: { name: string; code: string; quantity: number }[];
@@ -276,10 +279,10 @@ export interface Stage {
 }
 
 /** Task 032: a sell order of the last read. */
-export interface MarketOrder { id: string; code: string; price: number; quantity: number; account?: string | null; /** Task 089: a buy order's creation (ms). */ at?: number }
+export interface MarketOrder { id: string; code: string; price: number; quantity: number; account?: string | null; /** Task 089: a buy order's creation (ms); task 102: and a sell order's. */ at?: number }
 /** Task 032, B.3: a code's reference price — the median unit price of its trades of 7 days (`n` trades), else of its lowest asks
  *  over 72 h (`n` samples). */
-export interface MarketRef { price: number; n: number; from: "trades" | "asks" }
+export interface MarketRef { price: number; n: number; from: "trades" | "asks"; /** Task 102 (D): the trades' lowest and highest unit price. */ lo?: number; hi?: number }
 export interface Market {
   orders: MarketOrder[];                   // the sell orders of the last read
   refs: Record<string, MarketRef | null>;  // by code: null = none (no trade, on sale under 24 h); missing = not read yet
@@ -289,6 +292,7 @@ export interface Market {
   hold?: Record<string, number>;           // task 089 (A.7): by code, until when no bid is placed (the exchange refused one)
   sellHold?: Record<string, number>;       // task 100: by code, until when nothing is offered (the exchange refused an offer)
   offeredAt?: number;                      // task 100: the last offer step's last `market` record (one an hour)
+  soldAt?: Record<string, number>;         // task 102 (D): by our sell order's id, its last `sold` record (the journal's three days)
 }
 
 /** An accepted offering's favor: × `xp` XP (and × `drop` drops) on its target for that character until `until` (ms). */

@@ -38,8 +38,8 @@ import { BankFullError, NoRouteError, bankQty, deposit, depositAll, fareInto, is
 import { teleportsInto } from "../plan/planner/reach";
 import { bankOff, blockFight, brakeWhy, braking, healOnce, craftableTimes, desiredForJob, fightBlocked, fightRound, fightSetFor, foodInHand, freeQty, freeSpace, gateP, gearSwapStep, goToMaster, invCount, invQty, minWinNow, provisionPotions, recoverFirst, runStep, stackCaps, otherCargo } from "./exec";
 import { categoryLevel, loadOfferings, offeringMayTake, offeringSlots, todayOfferings } from "./offerings";
-import { bidGone, bidOf, bidPlaced, bidsFor, dropOrder, isOurs, sellPlaced, setBook, soldFrom } from "./market";
-import { offerPrice } from "../plan/planner/market";
+import { bidGone, bidOf, bidPlaced, bidsFor, dropOrder, isOurs, sellGone, sellOf, sellPlaced, setBook, soldFrom } from "./market";
+import { offerPrice, stepDown } from "../plan/planner/market";
 import type { FightTally, StepCtx } from "./exec";
 import type { QueueItem } from "../plan/queue";
 import type { AcquisitionStep, GearJob } from "../plan/types";
@@ -467,13 +467,38 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
       // banks it), else one sell order at the price priced anew from that read. Refused or failing: a `market` record `not offered` with
       // the game's code, no strike, the code not offered again for BID_HOLD_H (state/market.ts); the rest banked by the deposit-all.
       const left = it.quantity - it.done;
-      if (it.placed || it.ended || left < 1) return true;
+      if (it.placed || it.ended || (left < 1 && (it.cancelled || !it.cancel))) return true;
       const end = (why: string, status?: number): true => {
         patchItem(name, it.id, { ended: why });
         log(name, `market: ${itemName(it.code)} not offered — ${why}`, "info");
         journal("market", { what: "not offered", who: name, code: it.code, units: left, min: it.min, ...(status != null ? { status } : {}), why });
         return true;
       };
+      // task 102 (D): a stale order of ours taken back — its units come back to the bag (the next deposit-all banks them); gone already:
+      // sold out since the read, the next order offers what the bank holds
+      if (it.cancel && !it.cancelled) {
+        const ge = nearest("grand_exchange", "grand_exchange", ch);
+        if (!ge) return skipItem(name, it, "no Grand Exchange on the map");
+        if (!isAt(ch, ge)) { ctx.note("→ Grand Exchange"); await moveTo(name, ge); return false; }
+        const kept = sellOf(it.cancel);
+        ctx.note(`take back the offer of ${itemName(it.code)}`);
+        try {
+          await step(name, async () => {
+            const r = (await actions.geCancel(name, it.cancel!)) as { order?: { quantity?: number; price?: number } };
+            patchItem(name, it.id, { cancelled: true }); // before the cooldown: a restart inside it must not take back again
+            sellGone(it.cancel!);
+            const units = r.order?.quantity ?? kept?.quantity ?? 0, price = r.order?.price ?? kept?.price ?? 0;
+            if (kept && kept.quantity > units) journal("market", { what: "sold", code: it.code, units: kept.quantity - units, price: kept.price, gold: (kept.quantity - units) * kept.price, order: it.cancel, left: units });
+            journal("market", { what: "taken back", who: name, code: it.code, units, price, order: it.cancel, ...(it.why ? { why: it.why } : {}) });
+            log(name, `market: took back the offer of ${units}× ${itemName(it.code)} at ${price.toLocaleString("en-US")} gold`, "ok");
+          });
+        } catch (e) {
+          if (!(e instanceof ApiError)) throw e;
+          if (e.code === 404) { patchItem(name, it.id, { cancelled: true }); sellGone(it.cancel); return false; } // gone already: sold out
+          return end(`the exchange answered ${e.code} to the take-back (${e.message})`, e.code);
+        }
+        return false;
+      }
       const held = invQty(ch, it.code);
       if (held < left && bankQty(it.code) > 0 && freeSpace(ch) > 0) {
         const bank = nearestBank(ch);
@@ -514,14 +539,15 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
         if (!it.price) { if (!it.done) return end(`no buy order at ${it.min} or more now`); patchItem(name, it.id, { ended: "no buy order at the min now; no sell order planned" }); return true; }
         if (mine.some((o) => o.type === "sell")) return end("one of ours stands for it already");
         const ask = Math.min(...book.filter((o) => o.type === "sell" && o.code === it.code && o.quantity > 0 && !mine.includes(o)).map((o) => o.price));
-        const price = offerPrice(Number.isFinite(ask) ? ask : undefined, it.ref, it.min);
+        // task 102 (D): a stale order's next one goes under ours (stepDown); at its min, at the min
+        const p = offerPrice(Number.isFinite(ask) ? ask : undefined, it.ref, it.min), price = it.under != null ? stepDown(p, it.under, it.min) ?? Math.max(it.min, it.under) : p;
         if (price == null) return end("no ask and no reference");
         ctx.note(`offer ${units} ${itemName(it.code)} at ${price}`);
         await step(name, async () => {
-          const r = (await actions.geSell(name, it.code, units, price)) as { order?: { id?: string; total_price?: number } };
+          const r = (await actions.geSell(name, it.code, units, price)) as { order?: { id?: string; total_price?: number; created_at?: string } };
           const id = r.order?.id ?? "?";
           patchItem(name, it.id, { placed: id, done: it.done + units }); // before the cooldown: a restart inside it must not offer again
-          sellPlaced({ id, code: it.code, price, quantity: units });
+          sellPlaced({ id, code: it.code, price, quantity: units, at: Date.parse(r.order?.created_at ?? "") || Date.now() }); // task 102: its age
           journal("market", { what: "offer", who: name, code: it.code, units, price, gold: units * price, order: id, for: it.id.slice(0, it.id.lastIndexOf(":")), ...(it.why ? { why: it.why } : {}) });
           devlog(`market: ${name} offered ${units} ${it.code} at ${price} (order ${id})`);
           log(name, `market: offered ${itemName(it.code)} ×${units} at ${price.toLocaleString("en-US")}`, "ok");

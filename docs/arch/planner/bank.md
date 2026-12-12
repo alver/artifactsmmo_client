@@ -34,9 +34,13 @@
 - A code on it goes whatever the tidy's clauses say, at any number of free slots, and what reaches the bank under it later goes
   too: a gear code recycled by somebody that is on (the tidy step, "Elderwood Staff ×15 (drop) recycled"), else destroyed; any other
   code destroyed (the delete step). Never sold, never waiting for a buyer, whatever a merchant pays (`soldKept`, `letGoSales`).
-- Kept while somebody wears it (the worn copies stay), a running step holds it (`stock.ts reserved`), or a need of the decision asks
-  it: `decide.ts rank`'s `asked`, an offer's test (`docs/arch/planner/bids.md`) — its leaves' shortfall and what its bills take from
-  the bank (Fourth's jewelrycrafting at 32 asks 128 Gold Bars). The need gone, it goes.
+- Kept while somebody wears it (the worn copies stay), a running step holds it (`stock.ts reserved`), or a need asks it — a leaf, at any
+  depth, of a need of any character's decision: `decide.ts rank`'s `asked`, an offer's test (`docs/arch/planner/bids.md`) — its leaves'
+  shortfall and what its bills take from the bank (Fourth's jewelrycrafting at 32 asks 128 Gold Bars) —, with the needs the deciding
+  character's decision does not carry: the raid's way in (the brewer's), the offerings (the alchemy holder's), the kit and a spawn's stock
+  (a worker's, a capped fighter's), their bills on the bank as its own; and the way in's leaves to the deadline (`train.ts wayAhead`:
+  the Enchanted Mushroom a trip behind its fare gathers, `docs/arch/planner/party.md`). The banked copies count toward the need first:
+  no trip while they cover it. The need gone, it goes.
 - With such a code banked free to the character, `rank` decides the tidy, the delete and the cut after the needs, in that order; its
   Ranking carries `asked` (the Bank tab's fate, `state/planner.ts dropAsked`: the most any character's last decision asks).
 - Nothing keeps a step from bringing a code on it (a fallback's gather, a kill's drop): it goes at the next tidy.
@@ -118,6 +122,11 @@
 - The forward model has no `World.cut` (`road.ts`), so it does not cut.
 
 ## The expansion
+- The stage's `bank` (`{ "slots": 190 }`, `World.bankTo`, the runtime's World only; `stage.ts bankAsk`, `docs/arch/planner/stage.md`): while
+  the bank has fewer slots, the next expansion is due at any number of free slots and whatever is left to tidy — bound as below by its
+  cap and the floor, reserved by name while the gold is short, outside the day's gold, one `expand` item on a character in no party;
+  its why "due: the stage asks 190 slots (170 now), under its cap of 250,000", the Season card's "the next is bought now — due: the
+  stage asks 190 slots (170 now)". At the number or past it, or with no field: as below (`EXPAND_BELOW`).
 - `expansionOk`: the next expansion may be bought when its price is at most `config.expansionCap` (Priorities' "a bank
   expansion may cost at most", one `setPlannerConfig`) and the bank keeps `GOLD_FLOOR` 5,000 gold after it
   (`src/plan/events.ts`). It stands outside the day's gold (`docs/arch/planner/gold.md`): bound by its cap and the floor
@@ -130,7 +139,8 @@
   something is left to tidy>", else when it is bought.
 - `bankCheck` runs at boot (once the first achievements read is done), on the planner's five-minute heartbeat and at
   once when a deposit met no slot; nothing with nobody on or before the bank's details are known.
-- Below `EXPAND_BELOW` 10 free slots, with no `expand` item queued and nothing left to tidy (`tidyLeft`): when
+- Below `EXPAND_BELOW` 10 free slots (or the stage asking more slots: at any number, whatever is left to tidy), with no `expand` item
+  queued and nothing left to tidy (`tidyLeft`): when
   `expansionOk`, the `bank` interrupt on the owned character not in a party with the shortest walk to a bank (then by
   name), one `expand` item at the agreed price.
 - Otherwise a line a day says why it is not bought; with no slot free at all, a line an hour says what is stuck.
@@ -197,7 +207,8 @@
 - `plan: bank — <used> of <slots> slots used (<free> free), the next expansion …, bank gold …; tidy below …, buy below
   … (cap …)` with the outdated codes when under `TIDY_BELOW` — once, at boot.
 - `plan: bank — <name> could not bank <codes>: no slot (…) — kept in the bag` — at most an hour a character and codes.
-- `plan: bank — <free> of <slots> slots free and nothing left to tidy: <name> buys an expansion for <price> gold (…)`.
+- `plan: bank — <free> of <slots> slots free and nothing left to tidy: <name> buys an expansion for <price> gold (…)`; with the stage's
+  `bank`, `plan: bank — the stage asks 190 slots (170 now): <name> buys …` (the `not bought` line likewise).
 - `plan: bank — <name> bought a bank expansion for <price> gold: slots a → b, the next costs c` (the activity log
   too).
 - `plan: bank — … the next expansion costs <price> gold: not bought (<why>)` — once a UTC day (the activity log too).
@@ -218,3 +229,6 @@
   `drop` leaves the marked Wool alone; no `drop` field: every step and fate as on d9ccbcb. Scenario `bank-drop`: Copper Ore ×5,526,
   Cowhide ×215 and two Elderwood Staffs gone — one recycle, a `delete` record a call, nothing sold with the Gemstone Merchant up,
   three slots more; the marked Wool stays, the line says the marks are not read.
+- `check-drop` 8–9 (`world-2026-12-12-1918.json`): 4 Enchanted Mushrooms on a scratch `drop`, 6 potions held — none of the five
+  deletes them, "kept: a need asks 108 (on drop)", Third goes for salmon; 222 held: they go. None banked: one trip of 108 behind the
+  5,000 fare. `check-goldday` 16: the stage's `bank`. Scenario `bank-expand-stage`: bought at 26 of 50 free with `bank` 70, none without.

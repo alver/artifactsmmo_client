@@ -82,7 +82,7 @@
   for rule 4 is `stock.ts available` of gold — the bank's gold less the others' reservations (their fares among them)
   less the floor — less the reserves.
 - The reserves (`party.ts reservesOf`): what waits for gold, by name — the next expansion while it would be bought but for
-  the gold (`bank.ts expansionDue`: under `EXPAND_BELOW` 10 free slots, nothing left to tidy, its price at most
+  the gold (`bank.ts expansionDue`: under `EXPAND_BELOW` 10 free slots, nothing left to tidy, or the stage's `bank` asking more slots, its price at most
   `config.expansionCap`; else a line of 0 gold says why: "… not due — 15 slots free"); a due
   expansion's is not kept from the bids (below) nor from the raid's kit inside `RAID_SOON_H` (`market.ts keptFor`); the
   party's wanted runes (the stage's listed runes short of their count among them); a stage's

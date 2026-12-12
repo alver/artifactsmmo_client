@@ -80,7 +80,7 @@ async function poll(): Promise<void> {
     const l = marketLine(orders, Date.now(), pages, last);
     writeMarket(l.rec);
     last = l.last;
-    keepSells(orders.filter((o) => o.type === "sell").map(({ id, code, price, quantity, account: a }) => ({ id, code, price, quantity, account: a })), t0);
+    keepSells(orders.filter((o) => o.type === "sell").map(toOrder), t0); // task 102 (D): with its creation (its age)
     keepBuys(orders.filter((o) => o.type === "buy"));
   } catch {
     /* a failed poll writes nothing; the next one retries */
@@ -107,7 +107,10 @@ export function marketOf(now: number): Market | undefined {
   const r: Record<string, MarketRef | null> = {};
   for (const [code, x] of refs) if (x.ref !== undefined) r[code] = x.ref;
   const hold = holdOf(now, "not placed"), sellHold = holdOf(now, "not offered"), offeredAt = Math.max(-Infinity, ...bidRecs(now).filter(offerRec).map((r) => Date.parse(String(r.t))));
-  return { orders: sells, refs: r, spent: spentToday(now), account: accountOf(), buys: book, ...(Object.keys(hold).length ? { hold } : {}), ...(Object.keys(sellHold).length ? { sellHold } : {}), ...(Number.isFinite(offeredAt) ? { offeredAt } : {}) };
+  // task 102 (D): by our sell order, its last sale (the `sold` records of the journal's three days)
+  const soldAt: Record<string, number> = {};
+  for (const x of bidRecs(now)) if (x.what === "sold" && typeof x.order === "string") soldAt[x.order] = Math.max(soldAt[x.order] ?? 0, Date.parse(String(x.t)));
+  return { orders: sells, refs: r, spent: spentToday(now), account: accountOf(), buys: book, ...(Object.keys(hold).length ? { hold } : {}), ...(Object.keys(sellHold).length ? { sellHold } : {}), ...(Number.isFinite(offeredAt) ? { offeredAt } : {}), ...(Object.keys(soldAt).length ? { soldAt } : {}) };
 }
 const accountOf = (): string | undefined => account.value?.username ?? Object.values(characters.value)[0]?.account;
 
@@ -158,6 +161,10 @@ function keepSells(now: MarketOrder[], t0: number): void {
   publish();
   fillRead();
 }
+/** Task 102 (D): one of ours by its id (the last read's, or placed since). */
+export const sellOf = (id: string): MarketOrder | undefined => sells?.find((o) => o.id === id && o.account === accountOf());
+/** Task 102 (D): one of ours taken back — out of the World's book at once, so the next read does not take it for sold. */
+export const sellGone = (id: string): void => { sells = sells?.filter((o) => o.id !== id); publish(); };
 /** Task 100: an account is ours. */
 export const isOurs = (a?: string | null): boolean => !!a && a === accountOf();
 /** Task 100: a sell order placed: in the World's book at once, ours (no decision offers the code again before the next read). */
@@ -173,7 +180,8 @@ function holdOf(now: number, what: "not placed" | "not offered"): Record<string,
   }
   return out;
 }
-// the bids' `market` records of yesterday and today: read from the journal once a day, then as they are written
+// the bids' `market` records of the day before yesterday, yesterday and today (task 102: a sale's 48 h): read from the journal once a day,
+// then as they are written
 let bidDay = "";
 const bidKept: Rec[] = [];
 // task 100: and the offers' (`offer`, `filled into`, `sold`, `not offered`), and an offer step's start: the last of them spaces the next
@@ -185,7 +193,7 @@ function bidRecs(now: number): Rec[] {
   const day = dayOf(now);
   if (bidDay !== day) {
     bidDay = day;
-    bidKept.splice(0, bidKept.length, ...[dayOf(now - 86_400_000), day].flatMap((d) => journalDay(d).filter(isBidRec)));
+    bidKept.splice(0, bidKept.length, ...[dayOf(now - 2 * 86_400_000), dayOf(now - 86_400_000), day].flatMap((d) => journalDay(d).filter(isBidRec)));
   }
   return bidKept;
 }
@@ -232,7 +240,7 @@ async function refOf(code: string, now: number): Promise<MarketRef | null> {
     if (!(e instanceof ApiError && e.code === 404)) throw e; // 404: no history
   }
   const prices = trades.filter((t) => Date.parse(t.sold_at) >= now - MARKET_WINDOWS.tradesMs).map((t) => t.price);
-  if (prices.length) return { price: median(prices), n: prices.length, from: "trades" };
+  if (prices.length) return { price: median(prices), n: prices.length, from: "trades", lo: Math.min(...prices), hi: Math.max(...prices) }; // task 102: the range
   const asks = asksOf(code, now);
   return asks.length && asks[0].t <= now - MARKET_WINDOWS.onSaleMs && sells?.some((o) => o.code === code) ? { price: median(asks.map((a) => a.ask)), n: asks.length, from: "asks" } : null;
 }

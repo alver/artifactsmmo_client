@@ -12,6 +12,11 @@
 //      expansion not bought and its line says the bids'; 8. a 433 within 6 h (market.hold) — no bid for the code, the why says until when;
 //   9. a fill of 40 into ours (61 open: 40 banked, 21 left) — raised 5 h after it was placed, the next bid's count 21, 40 less.
 // On 1ea6eb3 (088) every case but 6 fails: there is no bid. npm run check -- check-bids
+// Task 102 (E), on the live World of 15:07 UTC on 12-08 (world-2026-12-08-1507.json, 095's: Third gearcrafting 40, Second weaponcrafting
+// 40, both to 50 on stage 5) with a scratch `bids` of one code — demon_horn ≤ 700 (the Gold Mask's), lizard_skin ≤ 200 with gearcrafting at its
+// number (the Elderwood Staff's: else the shortcut gives the skins to gearcrafting's Mithril Shield):
+//  21. the Elderwood Staff and the Gold Mask (level 30) give no XP from 41: their runs are those of level 40 alone (on c747652, 374 and 252
+//      to 50); a holder at 41: neither counted; stage 5's `bids` as they stand on the live World of 12-12 (the collar): its line as on c747652.
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
 import { catalog, item as catalogItem, loadCatalog } from "../src/catalog";
@@ -231,6 +236,26 @@ const OURS = (q: number, price = 158, ago = 5): MarketOrder => ({ id: "ours", co
     const p = parseStages(JSON.stringify({ stages: [{ name: "s", fighters: 50, bids: { [COLLAR]: { max: 1500, count: 2.5 }, [SKIN]: { max: 200, count: 0 } } }] }));
     cases.push(["20. the parser: a count that is no whole number from 1 left out and named, the line kept", p.stages[0].bids?.[COLLAR]?.max === 1500 && p.stages[0].bids?.[COLLAR]?.count == null && p.unknown.includes(`s: bids.${COLLAR}.count (not a count)`) && p.unknown.includes(`s: bids.${SKIN}.count (not a count)`), `${JSON.stringify(p.stages[0].bids)} · ${p.unknown.join("; ")}`]);
   }
+}
+
+{ // 21 (task 102, E)
+  const fe = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-08-1507.json", "utf8")) as { world: World }).world;
+  const at = (lv: number | undefined, bids: Record<string, { max: number }>, gear50 = false, f = fe): World => ({
+    ...f, blocked: {}, characters: f.characters.map((c) => (c.name === "Second" && lv ? { ...c, weaponcrafting_level: lv, weaponcrafting_xp: 0 } : c.name === "Third" ? (gear50 ? { ...c, gearcrafting_level: 50, gearcrafting_xp: 0 } : lv ? { ...c, gearcrafting_level: lv, gearcrafting_xp: 0 } : c) : c)),
+    stages: f.stages!.map((s) => (s.name.startsWith("5") ? { ...s, bids } : s)), config: { ...DEFAULTS, ...f.config, on: { ...DEFAULTS.on, ...f.config.on } } as World["config"],
+  } as World);
+  const runsOf = (l?: M.BidLine): number | undefined => (l ? Number(/(\d+) runs to the gate/.exec(l.for)?.[1] ?? NaN) : undefined);
+  const need = (await import("../src/catalog/atlas")).atlas()!.xpNeeded, { craftXpOf } = await import("../src/plan/planner/xp"), { craftWisdom } = await import("../src/plan/planner/reach");
+  const ws = at(undefined, { [SKIN]: { max: 200 } }, true), w = at(undefined, { [HORN]: { max: 700 } }), s = line(M.bidsOf(ws, "Second"), SKIN), h = line(M.bidsOf(w, "Second"), HORN);
+  const h40 = (who: string, lane: "weaponcrafting" | "gearcrafting", recipe: string): number => { const c = w.characters.find((x) => x.name === who)! as unknown as Record<string, number>; return Math.ceil((need[40] - c[`${lane}_xp`]) / craftXpOf(recipe, 40, craftWisdom(w.characters.find((x) => x.name === who)!, w, lane)) - 1e-9); };
+  const staff = h40("Second", "weaponcrafting", "elderwood_staff"), mask = h40("Third", "gearcrafting", "gold_mask");
+  const s41 = line(M.bidsOf(at(41, { [SKIN]: { max: 200 } }, true), "Second"), SKIN), h41 = line(M.bidsOf(at(41, { [HORN]: { max: 700 } }), "Second"), HORN);
+  const lv = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-12-1918.json", "utf8")) as { world: World }).world, wl = { ...lv, blocked: {}, config: { ...DEFAULTS, ...lv.config, on: { ...DEFAULTS.on, ...lv.config.on } } } as World;
+  const collar = M.bidsOf(wl, M.buyer(wl, wl.characters.map((c) => c.name))!.name).map((l) => `${l.code} ${l.act ?? "-"} ×${l.units}: ${l.why}`).join(" | ");
+  const COLLAR_START = "hellhound_collar - ×0: Hellhound Collar: the need has closed — 73 held of the stage's count 4"; // c747652's
+  cases.push(["21. (E) the Elderwood Staff and the Gold Mask give no XP from 41: their runs are level 40's alone; at 41 none counted; stage 5's bids as they stand: as on c747652",
+    /Elderwood Staff/.test(s?.for ?? "") && runsOf(s) === staff && /Gold Mask/.test(h?.for ?? "") && runsOf(h) === mask && !/Elderwood Staff|Gold Mask/.test(`${s41?.for} ${h41?.for}`) && collar === COLLAR_START,
+    `40: ${s?.for} (level 40: ${staff}) · ${h?.for} (level 40: ${mask}) · at 41: ${s41?.for} · ${h41?.for} · the live lists: ${collar}`]);
 }
 
 let bad = 0;

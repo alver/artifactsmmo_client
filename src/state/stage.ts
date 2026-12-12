@@ -9,7 +9,7 @@ import { signal } from "@preact/signals";
 import { devlog } from "../lib/devlog";
 import { journal } from "../lib/journal";
 import { itemName } from "../catalog";
-import { dropOff, parseStages, stageOf, thirdOff } from "../plan/planner/stage";
+import { bankOff, dropOff, parseStages, stageOf, thirdOff } from "../plan/planner/stage";
 import { levelOf } from "../plan/planner/cost";
 import { crafterOf, roleOfCh, rolesFor } from "../plan/planner/roles";
 import { gateInHand, trainLine } from "../plan/planner/train";
@@ -19,7 +19,7 @@ import type { NeedRow } from "../plan/planner/needs";
 import type { Hand, Lane, Stage, World } from "../plan/planner/types";
 
 /** Task 041: `sell` and `cut`, the file's top level (task 045: and `potions`, World.potions) — the merchants' sell list (eventorders.ts) and the cut (planner.ts worldOf). Task 101: and `drop` (World.drop). */
-export interface StageFile { stages?: Stage[]; sell?: Record<string, number>; cut?: string[]; potions?: string[]; noCookAhead?: string[]; drop?: string[]; at?: number; error?: string; unknown: string[] }
+export interface StageFile { stages?: Stage[]; sell?: Record<string, number>; cut?: string[]; potions?: string[]; noCookAhead?: string[]; drop?: string[]; bank?: { slots: number }; at?: number; error?: string; unknown: string[] }
 /** The file as last read (server-only; not synced: the card carries what the page needs). */
 export const stageFile = signal<StageFile>({ unknown: [] });
 
@@ -31,9 +31,9 @@ export function setStageText(text: string | null, at = Date.now()): void {
     return;
   }
   try {
-    const { stages, unknown, sell, cut, potions, noCookAhead, drop } = parseStages(text);
-    stageFile.value = { stages, unknown, at, ...(sell ? { sell } : {}), ...(cut ? { cut } : {}), ...(potions ? { potions } : {}), ...(noCookAhead ? { noCookAhead } : {}), ...(drop ? { drop } : {}) };
-    devlog(`stage: stage.json read — ${stages.length} stages${sell ? `, sell ${Object.keys(sell).length} codes` : ""}${cut ? `, cut ${cut.length}` : ""}${potions ? `, potions ${potions.length}` : ""}${noCookAhead ? `, noCookAhead ${noCookAhead.length}` : ""}${drop ? `, drop ${drop.length} codes` : ""}${unknown.length ? `; left out: ${unknown.join(", ")}` : ""}`);
+    const { stages, unknown, sell, cut, potions, noCookAhead, drop, bank } = parseStages(text);
+    stageFile.value = { stages, unknown, at, ...(sell ? { sell } : {}), ...(cut ? { cut } : {}), ...(potions ? { potions } : {}), ...(noCookAhead ? { noCookAhead } : {}), ...(drop ? { drop } : {}), ...(bank ? { bank } : {}) };
+    devlog(`stage: stage.json read — ${stages.length} stages${sell ? `, sell ${Object.keys(sell).length} codes` : ""}${cut ? `, cut ${cut.length}` : ""}${potions ? `, potions ${potions.length}` : ""}${noCookAhead ? `, noCookAhead ${noCookAhead.length}` : ""}${drop ? `, drop ${drop.length} codes` : ""}${bank ? `, bank ${bank.slots} slots` : ""}${unknown.length ? `; left out: ${unknown.join(", ")}` : ""}`);
   } catch (e) {
     const prev = stageFile.peek();
     stageFile.value = { ...prev, at, error: (e as Error).message };
@@ -45,6 +45,8 @@ export const sellNow = (): Record<string, number> | undefined => stageFile.peek(
 export const cutNow = (): string[] | undefined => stageFile.peek().cut;
 /** Task 101: the codes the stage drops (World.drop; undefined: no `drop` field — Alex's marks decide). */
 export const dropNow = (): string[] | undefined => stageFile.peek().drop;
+/** Task 102 (C): the bank's slots the stage asks for (World.bankTo; undefined: no `bank` field). */
+export const bankToNow = (): number | undefined => stageFile.peek().bank?.slots;
 /** Task 045 (D): the potions the fleet will use (plan/planner/stage.ts usedPotions; undefined: 043's nine). */
 export const potionsNow = (): string[] | undefined => stageFile.peek().potions;
 /** Task 049 (B.2): cooked foods the cook ahead does not make (World.noCookAhead; undefined: everything is cooked). */
@@ -103,7 +105,7 @@ function viewOf(world: World, hand: Hand[], waits: { event: string; line: string
     skills.push({ skill, kind, ...(holder ? { holder } : {}), ...(h ? { level: levelOf(h, skill as Lane) } : {}), to, ...(g ? { gate: g } : {}) });
   }
   return {
-    file: { at: iso(f.at), ...(f.error ? { error: f.error } : {}), unknown: [...f.unknown, ...(thirdOff(world) ? [thirdOff(world)!] : []), ...dropOff(world)] }, // task 070: a third that is no worker on; 101: a drop code the stage offers
+    file: { at: iso(f.at), ...(f.error ? { error: f.error } : {}), unknown: [...f.unknown, ...(thirdOff(world) ? [thirdOff(world)!] : []), ...dropOff(world), ...bankOff(world)] }, // task 070: a third that is no worker on; 101: a drop code the stage offers; 102: bank.slots under the bank's
     ...(st ? { name: st.name, index: f.stages!.indexOf(st) + 1, fighters: st.fighters } : {}), of: f.stages?.length ?? 0,
     heroes: world.characters.filter((c) => roleOfCh(c, world.config) === "fighter").map((c) => ({ name: c.name, level: c.level })),
     skills,

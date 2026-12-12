@@ -62,7 +62,7 @@ import { cancelOf, coinsInFlight, monstersTask, startVisit, taskText, visitSec }
 import { available, dayLeft, dayLine, poolBank, setPoolOut, unbound } from "./stock";
 import { feedable, inStep, mayCraft, objectiveParents, recipeDemand, supplyNeeds } from "./supply";
 import { sourceFor, targetsOf } from "./targets";
-import { SALMON, WORKER_CRAFT, capHunters, craftTarget, offeringParents, oneGateAhead, raidKitParents, raidWayParents, salmonStock, stageGates, trainLanes, trainParents, trainPick, trainPlan } from "./train";
+import { SALMON, WORKER_CRAFT, capHunters, craftTarget, offeringParents, oneGateAhead, raidKitParents, raidWayParents, salmonStock, stageGates, trainLanes, trainParents, trainPick, trainPlan, wayAhead } from "./train";
 import { dropOf, gateRank, raidPieces, stageBuy, stageCraft, stageOf, thirdOf } from "./stage";
 import { BACKPACK, PEARL, kitOf, lacking } from "./wears";
 import { bestOrder, bidsOf, buyer, kitSoon, lastOf, marketOffers, offersOf, rawCovers, rawOf, worth } from "./market";
@@ -676,6 +676,20 @@ export function rank(name: string, live: World, free = false): Ranking {
   const asked = new Map(Object.keys(stageOf(world)?.offers ?? {}).map((c): [string, number] => [c, askedOf(c)]));
   // task 101: the drop codes this decision's needs ask (the same test) — kept; the tidy, the delete and the cut now, as above
   const dropAsked = new Map(dropping.map((c): [string, number] => [c, askedOf(c)]));
+  // task 102 (A): and what a need of another character's decision asks that this one does not carry — the raid's way in (the brewer's),
+  // the offerings (the alchemy holder's), the kit and a spawn's stock (a worker's, a capped fighter's) — its bills on the bank as this
+  // one's; and the way in's leaves to the deadline (train.ts wayAhead: a trip behind its fare gathers them, B)
+  if (dropping.length) {
+    const keys = new Set(parents.map((p) => p.key));
+    const extra = world.characters.filter((c) => c.name !== name && isOn(c.name, world)).flatMap((c) => [...(roleOf(c.name, world) === "worker" ? [...offeringParents(world, c.name), ...raidWayParents(world, c.name)] : []), ...raidKitParents(world, c.name), ...eventStockParents(world, c.name)])
+      .filter((p) => !p.waits?.length && !keys.has(p.key) && !!keys.add(p.key));
+    const vb = new Map<string, number>(), ls = extra.length ? supplyNeeds(world, name, extra, () => 0, true, vb) : [];
+    const ahead = wayAhead(world).leaves;
+    for (const c of dropping) {
+      const theirs = ls.filter((l) => l.code === c).reduce((t, l) => t + l.short, 0) + (vb.has(c) ? Math.max(0, available(c, world, name) + (world.bags?.[c] ?? 0) - vb.get(c)!) : 0);
+      dropAsked.set(c, Math.max(dropAsked.get(c)! + theirs, ahead.get(c) ?? 0));
+    }
+  }
   const dropAsks = ((a) => (a.length ? Object.fromEntries(a) : undefined))([...dropAsked].filter(([, n]) => n > 0));
   if (dropping.length) {
     const t = tidyStep(world, name, dropAsked) ?? deleteStep(world, name, dropAsked);
@@ -740,12 +754,16 @@ export function rank(name: string, live: World, free = false): Ranking {
       if (worker && src.work.kind === "kill" && (cookHold || ((staged(s.via) || s.via.some((k) => k.startsWith("offer:kit:"))) && !atStage() && outrun(s.code)))) continue;
       if (fishOut(src.work)) continue; // task 061 (B): no fish leaf of a worker without the lane
       const items = s.short / perOf(s.work); // short is in actions of the static source (supplyNeeds)
-      const acts = Math.ceil(items * src.per - 1e-9);
+      // task 102 (B): a leaf of the raid's way in behind a fare — the trip gathers what the way in asks to the deadline (train.ts
+      // wayAhead, less what the bank and the bags hold of it), a bagful at most (chunk), not the two windows' shortfall
+      const way = src.toll?.gold && src.work.kind === "gather" && s.via.some((k) => k.startsWith("offer:raid:")) ? wayAhead(world) : undefined;
+      const ahead = way ? (way.leaves.get(s.code) ?? 0) - available(s.code, world, name) - (world.bags?.[s.code] ?? 0) : 0;
+      const acts = Math.ceil(Math.max(items, ahead) * src.per - 1e-9);
       const c = chunk(src.work, src.sec, acts, world, src, ch, 1);
       const f = c && fightPlan(c, 1, par.fit * boost(s.key), par.any * boost(s.key), acts);
       if (!f) continue;
       p = f;
-      note = f.note;
+      note = f.note + (ahead > items ? `; a bagful behind the fare: ${f.units} for the ${way!.windows} windows left` : "");
       const what = src.work.kind === "gather" ? resourceOf(src.work.resource)?.name ?? src.work.resource : monsterName(src.work.monster);
       node = `; ${what}: ${Math.round(src.xp)} ${src.lane} XP ${src.work.kind === "gather" ? "a gather" : "a kill"}${src.share >= 1 ? ", the lane's best" : src.share > 0 ? `, ${Math.round(100 * src.share)}% of the lane's best` : ""}${src.over ? ` (over ${src.over}: the XP share decided)` : ""}`;
     } else if (s.work.kind === "buy") {
@@ -935,8 +953,10 @@ export function rank(name: string, live: World, free = false): Ranking {
     if (worker && buyer(world, free)?.name !== name) return undefined;
     const o = sales.find((x) => x.act && !blocked(`offer:${x.code}`)), spot = o && nearestSpot(placeOf(ch), "grand_exchange", "grand_exchange", world);
     if (!o || !spot) return undefined;
-    const t: Target = { key: `offer:${o.code}`, points: 0, work: { kind: "sell", code: o.code, npc: "grand_exchange", min: o.min, price: o.price, ...(o.ref != null ? { ref: o.ref } : {}) }, left: o.units, gates: [], filler: false };
-    const p: Plan = { work: t.work, units: o.units, hours: (stepSec(spot.place, placeOf(ch)) + 5) / 3600, place: spot.place, withdraw: { [o.code]: o.units } };
+    // task 102 (D): a stale order of ours taken back first — its units come back to the bag; the bank's part reserved
+    const t: Target = { key: `offer:${o.code}`, points: 0, work: { kind: "sell", code: o.code, npc: "grand_exchange", min: o.min, price: o.price, ...(o.ref != null ? { ref: o.ref } : {}), ...(o.cancel ? { cancel: o.cancel.id, under: o.cancel.price } : {}) }, left: o.units, gates: [], filler: false };
+    const banked = o.units - (o.cancel?.units ?? 0);
+    const p: Plan = { work: t.work, units: o.units, hours: (stepSec(spot.place, placeOf(ch)) + (o.cancel ? stepSec(spot.place) + 10 : 5)) / 3600, place: spot.place, ...(banked > 0 ? { withdraw: { [o.code]: banked } } : {}) };
     const s = stepOf(t, p, "supply", 0, o.why, {}, parts(`${itemName(o.code)}: an offer`, "the stage's offers", [o.why]));
     return !stuck || !newCodes(s, world).length ? s : undefined;
   };

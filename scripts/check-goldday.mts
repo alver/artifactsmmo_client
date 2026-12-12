@@ -33,7 +33,12 @@
 //      its hours — with the day's ceiling reached too;
 //  14. a capped fighter's standing task whose monster is behind a fare (the first such monster First is admitted to): cancelled
 //      for a bank coin, never a fare; with no coin in the bank it is no candidate; the coins a bill asks keep the fare.
-// On 833fa9e every case but 4 fails or cannot run (13 of 14: D:/Temp/ammo-096/red-check-goldday.txt). npm run check -- check-goldday
+// C. task 102, on the live World of 12-12 19:18 (world-2026-12-12-1918.json: 140 codes of 170, 344,365 gold, the next 224,000, the cap 250,000):
+//  16. the stage's bank.slots 190: due at 30 free, may be bought, the reserve and the Season card's line name the stage, the day's gold
+//      unmoved; at 190 slots (the next 448,000 above the cap): not due, nothing reserved; 200,000 banked: reserved by name; the cap at
+//      200,000: not due; no field: every line as on c747652; "190" and 150 (under the bank's 170) named, left out.
+// On 833fa9e every case but 4 fails or cannot run (13 of 14: D:/Temp/ammo-096/red-check-goldday.txt); on c747652, 16.
+// npm run check -- check-goldday
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
 import { catalog, loadCatalog } from "../src/catalog";
@@ -47,6 +52,7 @@ import * as M from "../src/plan/planner/market";
 import * as P from "../src/plan/planner/party";
 import * as R from "../src/plan/planner/reach";
 import * as S from "../src/plan/planner/stock";
+import * as St from "../src/plan/planner/stage";
 import { pickNode } from "../src/plan/planner/pick";
 import type { MarketNeed, Offer } from "../src/plan/planner/market";
 import type { Character } from "../src/types/api";
@@ -62,6 +68,7 @@ const G = await import("../src/lib/goldday").catch(() => undefined);
 const SM = await import("../src/state/market") as unknown as { dayGold?: (now: number) => { day: string; own: number; raid: number; by: Record<string, number> } };
 
 const readBids = await readFile("scripts/fixtures/world-2026-12-06-1027.json", "utf8");
+const readLive = await readFile("scripts/fixtures/world-2026-12-12-1918.json", "utf8"); // task 102 (C)
 const fx = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-08-0949.json", "utf8")) as { world: World }).world;
 const GPH = 1_000_000;
 const HOME = { x: 4, y: 1, layer: "overworld" }, ROCKS = { x: -5, y: 18, layer: "underground" }, CAP = 20_000;
@@ -252,6 +259,32 @@ built("14. B: First's standing task behind a fare — cancelled for a coin, no f
   return [a.target === "src:tasks_coin" && a.work.kind === "task" && !a.toll && /is behind a fare, which the standing task does not pay/.test(a.why) && !b.toll?.gold && !(b.work.kind === "kill" && b.work.monster === m.code),
     `${m.name}, a coin banked: ${said(a)} — ${a.why.slice(0, 190)}
      no coin: ${said(b)}`];
+});
+
+// ── task 102 (C): the bank's slots by the stage's word ──
+built("16. C: the stage's bank.slots 190 at 30 free and 344,365 gold (the live World of 12-12 19:18): due, may be bought, the reserve and the line name it, the day's gold unmoved; at 190: not due, nothing reserved; the gold short: reserved by name; the cap under the price: not due; no field: every line as on c747652; a bad value and one under the bank's slots named", () => {
+  const lv = (JSON.parse(readLive) as { world: World }).world;
+  const base = { ...lv, blocked: {}, config: { ...DEFAULTS, ...lv.config, on: { ...DEFAULTS.on, ...lv.config.on } } as World["config"] } as World;
+  const at = (o: Partial<World>, cfg: Partial<World["config"]> = {}): World => ({ ...base, ...o, config: { ...base.config, ...cfg } });
+  const ex = (w: World) => ({ ok: B.expansionOk(w), due: B.expansionDue(w), line: B.expansionLine(w), kept: P.reservesOf(w).filter((r) => r.expansion)[0] });
+  const asks = (w: World): number | undefined => ((St as Record<string, unknown>).bankAsk as ((w: World) => number | undefined) | undefined)?.(w);
+  const f = ex(at({ bankTo: 190 } as Partial<World>)), n = ex(base), full = ex(at({ bankTo: 190, bankSlots: 190, nextExpansion: 448_000 } as Partial<World>));
+  const poor = ex(at({ bankTo: 190, bankGold: 200_000 } as Partial<World>)), capped = ex(at({ bankTo: 190 } as Partial<World>, { expansionCap: 200_000 }));
+  const left0 = S.dayLeft(at({}, { goldDay: 20_000 }), "Third"), left1 = S.dayLeft(at({ bankTo: 190 } as Partial<World>, { goldDay: 20_000 }), "Third");
+  const p = St.parseStages(JSON.stringify({ stages: [{ name: "s", fighters: 50 }], bank: { slots: "190" } })) as ReturnType<typeof St.parseStages> & { bank?: unknown }, q = St.parseStages(JSON.stringify({ stages: [{ name: "s", fighters: 50 }], bank: { slots: 190 } })) as { bank?: { slots: number } };
+  const off = ((St as Record<string, unknown>).bankOff as ((w: World) => string[]) | undefined)?.(at({ bankTo: 150 } as Partial<World>)) ?? [];
+  const NO_FIELD = "not due — 30 slots free | the next is bought below 10 free slots | the next bank expansion 224,000: not due — 30 slots free"; // c747652's
+  const due = f.ok.ok && f.due.gold === 224_000 && f.due.why === "due: the stage asks 190 slots (170 now), under its cap of 250,000" && f.line === "the next is bought now — due: the stage asks 190 slots (170 now)"
+    && f.kept?.gold === 224_000 && f.kept.why === f.due.why && left1 === left0;
+  const at190 = full.due.gold === 0 && /above its cap/.test(full.due.why) && !(full.kept?.gold);
+  const short = !poor.ok.ok && /under the floor/.test(poor.ok.why ?? "") && poor.kept?.gold === 224_000 && poor.kept.name === "the next bank expansion" && /the stage asks 190/.test(poor.kept.why);
+  const notDue = capped.due.gold === 0 && /above its cap of 200,000/.test(capped.due.why) && capped.line === "the next is not bought: above the cap of 200,000";
+  const none = `${n.due.why} | ${n.line} | ${n.kept?.why}` === NO_FIELD;
+  const named = p.unknown.includes('bank.slots "190" (not a number of slots)') && !p.bank && q.bank?.slots === 190 && off[0] === "bank.slots 150 (under the bank's 170 slots)" && asks(at({ bankTo: 150 } as Partial<World>)) === undefined;
+  return [due && at190 && short && notDue && none && named,
+    `190 asked: ${f.ok.ok ? "may be bought" : f.ok.why}; ${f.due.why}; "${f.line}"; reserved ${f.kept?.name} ${f.kept?.gold} — ${f.kept?.why}; the day's left ${left0} → ${left1}
+     at 190 slots (next 448,000): ${full.due.why}; reserved ${full.kept?.gold ?? 0} · 200,000 banked: ${poor.ok.why}; reserved ${poor.kept?.gold} (${poor.kept?.why}) · cap 200,000: ${capped.due.why}; "${capped.line}"
+     no field: ${n.due.why} | ${n.line} | ${n.kept?.why} · parsed ${JSON.stringify(p.unknown)} / ${JSON.stringify(q.bank)} · ${off.join("; ")}`];
 });
 
 let failed = 0;

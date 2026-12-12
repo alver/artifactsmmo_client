@@ -24,7 +24,7 @@
 import { catalog, item, itemName, monster } from "../../catalog";
 import { atlas } from "../../catalog/atlas";
 import { CRAFT_SEC, fightXp, trainRecycles } from "../xp";
-import { BID_RAISE_H, MARKET_DAY_GOLD, OFFERS_MAX, OFFER_EVERY_H, MARKET_FAIR, MARKET_MIN_TRADES, MARKET_PAYS, MARKET_PIECE_GOLD, RAID_SOON_H, TRAIN_HUNT, WORTH_FLOOR } from "./config";
+import { BID_RAISE_H, MARKET_DAY_GOLD, OFFERS_MAX, OFFER_EVERY_H, OFFER_STALE_H, OFFER_TAX, MARKET_FAIR, MARKET_MIN_TRADES, MARKET_PAYS, MARKET_PIECE_GOLD, RAID_SOON_H, TRAIN_HUNT, WORTH_FLOOR } from "./config";
 import { GOLD_FLOOR } from "../events";
 import { bossWorld, stockPlans } from "./consumables";
 import { codeSec, levelOf, stepSec } from "./cost";
@@ -365,13 +365,14 @@ export function bidsOf(world: World, name: string, needs: MarketNeed[] = []): Bi
   const gone = ours.filter((o) => !listed[o.code] || !((cfg.market?.day ?? MARKET_DAY_GOLD) > 0)).map((o): BidLine => ({ code: o.code, act: "cancel", cancel: o.id, units: o.quantity, price: o.price, max: 0, gold: 0, for: "nothing", why: `${itemName(o.code)} ×${o.quantity} at ${g(o.price)} taken back: ${listed[o.code] ? "the market is off" : "the code left the stage's bids"}` }));
   if (gone.length || !Object.keys(listed).length || !((cfg.market?.day ?? MARKET_DAY_GOLD) > 0)) return gone;
   // the trainings' roads to their gates: per lane, the XP left, and per listed code the recipe that takes it
-  type Use = { code: string; lane: Lane; recipe: string; per: number; xp: number; gate: number; L: number };
-  const uses: Use[] = [], xpLeft = new Map<Lane, number>(), need = atlas()?.xpNeeded ?? [];
+  type Use = { code: string; lane: Lane; recipe: string; per: number; xp: number; gate: number; L: number; /** task 102 (E): the holder's XP into L, its craft set's wisdom */ into: number; W: number };
+  const uses: Use[] = [], xpLeft = new Map<Lane, number>(), xpAll = new Map<Lane, number>(), need = atlas()?.xpNeeded ?? [];
   for (const lane of trainLanes(world)) {
     const h = world.characters.find((c) => c.name === crafterOf(lane, world)), gate = stageGates(world).get(lane)?.gate ?? craftTarget(world, lane);
     if (!h || !isOn(h.name, world) || !roleOf(h.name, world) || levelOf(h, lane) >= gate) continue;
     const L = levelOf(h, lane);
-    let x = -(((h as unknown as Record<string, number>)[`${lane}_xp`]) ?? 0);
+    const into = ((h as unknown as Record<string, number>)[`${lane}_xp`]) ?? 0, W = craftWisdom(h, world, lane);
+    let x = -into;
     for (let l = L; l < gate; l++) x += need[l] ?? 0;
     // the recipe of the training's own picker among those that take the code (train.ts trainPick `only`: its event taken as up);
     // none (its drop has no hunter of ours: the market is its source), the one a run of which the training would make were the
@@ -389,7 +390,7 @@ export function bidsOf(world: World, name: string, needs: MarketNeed[] = []): Bi
         const rate = b.out.length ? 0 : xp / Math.max(1e-9, b.hours + CRAFT_SEC / 3600);
         if (rate > 0 && (!best || rate > best.rate || (rate === best.rate && it.code < best.recipe))) best = { recipe: it.code, per, xp, rate };
       }
-      if (best) { uses.push({ code, lane, recipe: best.recipe, per: best.per, xp: best.xp, gate, L }); xpLeft.set(lane, Math.max(0, x)); }
+      if (best) { uses.push({ code, lane, recipe: best.recipe, per: best.per, xp: best.xp, gate, L, into, W }); xpLeft.set(lane, Math.max(0, x)); xpAll.set(lane, Math.max(0, x)); }
     }
   }
   // shortcut: a code serves one training — the one where its listed max buys the most XP (12-06: weaponcrafting's staff and sword
@@ -409,19 +410,35 @@ export function bidsOf(world: World, name: string, needs: MarketNeed[] = []): Bi
   // runs — from the lane's XP left when its first code was counted (`atFirst`); the lane's XP goes down by the most runs any of a
   // recipe's codes covers (`most`)
   const atFirst = new Map<string, number>(), most = new Map<string, number>();
+  // task 102 (E): a recipe's runs over the lane's XP from `from` (counted from the holder's now: L starts at -into) to the gate, at most
+  // `cap` runs — each level at that level's XP a run (craftXpOf), none from the first level it gives no XP at (ten above its own), as
+  // the picker counts it (train.ts trainRoad)
+  const walk = (u: Use, from: number, cap = Infinity): { runs: number; xp: number } => {
+    let runs = 0, xp = 0, at = -u.into;
+    for (let l = u.L; l < u.gate && runs < cap; l++) {
+      const lo = Math.max(from, at), hi = Math.min(xpAll.get(u.lane) ?? 0, at + (need[l] ?? 0));
+      at += need[l] ?? 0;
+      if (hi <= lo) continue;
+      const x = craftXpOf(u.recipe, l, u.W);
+      if (!(x > 0)) break;
+      const r = Math.min((hi - lo) / x, cap - runs);
+      runs += r; xp += r * x;
+    }
+    return { runs, xp };
+  };
   for (const code of Object.keys(listed).sort((a, b) => run$(a) - run$(b) || (a < b ? -1 : 1))) {
     const max = listed[code].max, u = useOf.get(code);
     const own = ours.filter((o) => o.code === code).sort((a, b) => b.price - a.price)[0];
     const pieceUnits = needs.filter((n) => n.code === code && n.via?.some((k) => k.startsWith("gear:") && pieces.has(k.slice(5))) && !n.via.some((k) => k.startsWith("train:"))).reduce((t, n) => Math.max(t, n.units), 0);
-    if (u && !atFirst.has(u.recipe)) atFirst.set(u.recipe, xpLeft.get(u.lane) ?? 0);
-    const runs = u ? Math.ceil((atFirst.get(u.recipe) ?? 0) / u.xp - 1e-9) : 0;
+    if (u && !atFirst.has(u.recipe)) atFirst.set(u.recipe, (xpAll.get(u.lane) ?? 0) - (xpLeft.get(u.lane) ?? 0));
+    const runs = u ? Math.ceil(walk(u, atFirst.get(u.recipe)!).runs - 1e-9) : 0;
     const forOf = u ? `${u.lane} ${u.L} → ${u.gate} (${itemName(u.recipe)}: ${runs} runs to the gate)` : pieceUnits ? "a listed piece's bill" : "no training under its gate takes it";
     const line = (x: Omit<BidLine, "code" | "max" | "for">): BidLine => ({ code, max, for: forOf, ...x });
     const covered = (units: number): void => {
       if (!u) return;
-      const was = most.get(u.recipe) ?? 0, now = Math.max(was, units / u.per);
+      const was = most.get(u.recipe) ?? 0, now = Math.max(was, units / u.per), from = atFirst.get(u.recipe)!;
       most.set(u.recipe, now);
-      xpLeft.set(u.lane, Math.max(0, (xpLeft.get(u.lane) ?? 0) - (now - was) * u.xp));
+      xpLeft.set(u.lane, Math.max(0, (xpLeft.get(u.lane) ?? 0) - (walk(u, from, now).xp - walk(u, from, was).xp)));
     };
     // task 091 (C): an intermediate (a plank) — the units the bank's raw makes (its Dead Wood ÷ 10) are held too
     const raw = rawOf(code), rawHave = raw ? rawCovers(world, name, code) : 0;
@@ -498,10 +515,16 @@ export const offerPrice = (ask: number | undefined, ref: number | undefined, min
   const p = Math.min(ask != null ? ask - 1 : Infinity, ref != null ? Math.round(ref) : Infinity);
   return Number.isFinite(p) ? Math.max(min, p) : undefined;
 };
+/** Task 102 (D): a stale order's next price — today's (`p`, offerPrice's) when it is under ours, else 10% under ours, never under `min`;
+ *  undefined: no step down — at its min, or a cut a unit not above the tax a unit (OFFER_TAX) a new order pays. */
+export const stepDown = (p: number | undefined, ours: number, min: number, tax = OFFER_TAX): number | undefined => {
+  const next = p != null && p < ours ? p : Math.max(min, Math.floor(ours * 0.9));
+  return next < ours && ours - next > tax * next ? next : undefined;
+};
 /** Task 100: what the offer of a listed code (the stage's `offers`) does now — `act`: an offer step of `units`, `fill` of them sold into
  *  others' buy orders at `min` or more (the highest first), the rest in one sell order at `price` (0: none); none: `why` says why not.
  *  `ref`: the reference the step prices anew with; `read`: none read yet (the caller asks for it). */
-export interface OfferLine { code: string; act?: true; units: number; fill: number; price: number; min: number; ref?: number; why: string; read?: boolean }
+export interface OfferLine { code: string; act?: true; units: number; fill: number; price: number; min: number; ref?: number; why: string; read?: boolean; /** Task 102 (D): a stale order of ours taken back first (its id, its units and price). */ cancel?: { id: string; units: number; price: number } }
 /**
  * Task 100 (Alex 12-09: "sell the bars today"; the exchange's 100 orders an account are few, so only named codes): the offers of the
  * stage's listed codes, by the deciding character `name`. What is sold: the banked units free to the planner (stock.ts available: never
@@ -510,7 +533,9 @@ export interface OfferLine { code: string; act?: true; units: number; fill: numb
  * first; else one sell order a code while none of ours stands for it: at most 100 units, at the lower of one under another's lowest ask and
  * the reference (the 7 days' median), never under `min`; no ask and no reference read yet, or a reference read and none with no ask: no
  * order. A standing order is left alone (never re-priced, never taken back); at most OFFERS_MAX of ours stand; one offer step at a time in
- * the fleet, at most one in OFFER_EVERY_H; a code the exchange refused an offer for (market.sellHold) waits BID_HOLD_H.
+ * the fleet, at most one in OFFER_EVERY_H; a code the exchange refused an offer for (market.sellHold) waits BID_HOLD_H. Task 102 (D): but one
+ * with no unit sold for OFFER_STALE_H (its creation, its last `sold` record: market.soldAt) — taken back and offered again with the bank's
+ * free units, at most 100, at stepDown's price; at its min it stands and says so.
  */
 export function offersOf(world: World, name: string, asked: Map<string, number> = new Map()): OfferLine[] {
   const listed = stageOf(world)?.offers ?? {}, m = world.market;
@@ -518,13 +543,29 @@ export function offersOf(world: World, name: string, asked: Map<string, number> 
   const mine = (o: MarketOrder): boolean => !!m.account && o.account === m.account;
   const ours = m.orders.filter(mine);
   let standing = ours.length;
-  const busy = Object.entries(world.current).some(([n, x]) => n !== name && x?.target.startsWith("offer:")), next = (m.offeredAt ?? -Infinity) + OFFER_EVERY_H * 3.6e6;
+  const busy = Object.entries(world.current).some(([n, x]) => n !== name && x?.target.startsWith("offer:")), next = (m.offeredAt ?? -Infinity) + OFFER_EVERY_H * 3.6e6, next0 = next;
   const out: OfferLine[] = [];
   for (const [code, { min, keep = 0 }] of Object.entries(listed)) {
     const N = itemName(code), line = (x: Partial<OfferLine> & { why: string }): void => void out.push({ code, units: 0, fill: 0, price: 0, min, ...x });
     const own = ours.find((o) => o.code === code), stands = own ? `; ours ×${own.quantity} at ${g(own.price)} stands` : "";
     if ((asked.get(code) ?? 0) > 0) { line({ why: `${N}: not offered — a need asks ${g(Math.ceil(asked.get(code)! - 1e-9))}${stands}` }); continue; }
     const banked = available(code, world, name), free = Math.floor(banked - keep + 1e-9);
+    // task 102 (D): ours with no unit sold for OFFER_STALE_H — taken back, offered again lower (stepDown) with the bank's free units
+    const since = own?.at != null ? Math.max(own.at, m.soldAt?.[own.id] ?? -Infinity) : undefined;
+    if (own && since != null && world.now - since >= OFFER_STALE_H * 3.6e6) {
+      const ref = m.refs[code], ask = bestOrder(world, code, name)?.price, p = offerPrice(ask, ref?.price, min), next = stepDown(p, own.price, min);
+      const day = new Date(since).toISOString().slice(5, 10), head = `${N}: ours ×${own.quantity} at ${g(own.price)}`;
+      const trades = ref?.lo != null ? `the trades ${g(ref.lo)}–${g(ref.hi!)}` : ref ? `the 7 days' ${refText(ref)}` : "no reference read yet";
+      if ((m.sellHold?.[code] ?? 0) > world.now) { line({ why: `${head} stale since ${day}: the exchange refused an offer; none until ${hhmm(m.sellHold![code])}` }); continue; }
+      if (next == null) { line({ ...(ref === undefined ? { read: true } : {}), why: `${head} stands — ${own.price <= min ? `stale at its min ${g(min)} since ${day}: ${trades}` : `stale since ${day}; a step down the tax of a new order eats`}` }); continue; }
+      const units = Math.min(100, own.quantity + Math.max(0, free));
+      const raw = Math.min(ask != null ? ask - 1 : Infinity, ref ? Math.round(ref.price) : Infinity), byAsk = ask != null && (!ref || ask - 1 <= Math.round(ref.price));
+      const from = byAsk ? `another's ask ${g(ask!)}` : `the 7 days' ${refText(ref!)}`;
+      const by = p !== next ? `10% under ours, at least ${g(min)}` : raw < min ? `${from}: under the listed min, at ${g(min)}` : `${byAsk ? `one under ${from}` : from}, at least ${g(min)}`;
+      const wait = busy ? "another's offer step in flight" : world.now < next0 ? `one offer step in ${OFFER_EVERY_H} h — the next at ${hhmm(next0)}` : undefined;
+      line({ ...(wait ? {} : { act: true as const }), units, fill: 0, price: next, ...(ref ? { ref: ref.price } : {}), ...(ref === undefined ? { read: true } : {}), cancel: { id: own.id, units: own.quantity, price: own.price }, why: `${head} stale since ${day}: taken back, ×${units} offered at ${g(next)} (${by}${ref?.lo != null ? `; ${trades}` : ""})${wait ? ` — waits: ${wait}` : ""}` });
+      continue;
+    }
     if (free < 1) { line({ why: `${N}: none to offer — ${g(banked)} free in the bank${keep ? `, ${g(keep)} kept` : ""}${stands}` }); continue; }
     if ((m.sellHold?.[code] ?? 0) > world.now) { line({ why: `${N} ×${free}: the exchange refused an offer; none until ${hhmm(m.sellHold![code])}${stands}` }); continue; }
     // into others' buy orders at `min` or more, the highest first

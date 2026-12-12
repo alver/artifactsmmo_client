@@ -169,6 +169,12 @@ export const BID_HOLD_H = 6;
  *  offersOf). A refused offer holds its code BID_HOLD_H. */
 export const OFFERS_MAX = 10;
 export const OFFER_EVERY_H = 1;
+/** Task 102 (D): an order of ours with no unit sold for this many hours is stale — taken back and offered lower (market.ts offersOf). */
+export const OFFER_STALE_H = 48;
+/** Task 102 (D): what placing a sell order costs, a share of its total — none: the spec (docs/api/openapi.json) and the public docs
+ *  (docs.artifactsmmo.com, the Grand Exchange page, read 12-12) name no tax or fee to place or to take back (the units come back to
+ *  the inventory). A step down whose cut a unit is not above the tax a unit is not made (market.ts stepDown). */
+export const OFFER_TAX = 0;
 /** Task 084 (D): the raid's kit is dated — its kill leaf goes before the level-40 kit's at the cap while its window opens within
  *  these hours (or is open; decide.ts rule `kit`). */
 export const RAID_SOON_H = 36;

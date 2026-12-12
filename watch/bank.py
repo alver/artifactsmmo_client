@@ -12,7 +12,7 @@ never on the live folder, and with `python3 -I`. Standard library only. It makes
 
 ROOT holds: .ammo/storage.db (+ -wal), stage.json, logs/status.json, logs/market/*.jsonl (the last
 two days), logs/journal/<today>.jsonl, public/data/{items,monsters,resources,npc_items,events,
-achievements}.json, watch/keep.json, and watch/log/<today>.md when it exists.
+achievements,maps}.json, watch/keep.json, and watch/log/<today>.md when it exists.
 """
 import datetime
 import glob
@@ -98,6 +98,7 @@ class World:
         self.npc = load(root, 'npc_items')
         self.events = load(root, 'events')
         self.ach = load(root, 'achievements')
+        self.plain = self._plain(load(root, 'maps'))
         self.stage = json.load(open(os.path.join(root, 'stage.json'), encoding='utf-8'))
         sp = os.path.join(root, 'logs', 'status.json')
         self.status = json.load(open(sp, encoding='utf-8')) if os.path.exists(sp) else {}
@@ -124,6 +125,30 @@ class World:
         self.needed, self.why = self._needed()
         self.protected = self._protected()
         self._cheap = {}
+
+    # --- where the fleet walks without paying ---------------------------------------------------
+    def _plain(self, maps):
+        """The monsters and resources on a tile reached from the spawn by walking and by transitions with no
+        condition: one whose every tile stands behind a conditional transition (a fare, a key) is no plain source."""
+        at = {(m['layer'], m['x'], m['y']): m for m in maps}
+        seen, todo, out = set(), [('overworld', 0, 0)], set()
+        while todo:
+            k = todo.pop()
+            if k in seen or k not in at:
+                continue
+            seen.add(k)
+            m = at[k]
+            c = (m.get('interactions') or {}).get('content') or {}
+            if c.get('type') in ('monster', 'resource'):
+                out.add(c.get('code'))
+            t = (m.get('interactions') or {}).get('transition')
+            if t and not t.get('conditions'):
+                todo.append((t['layer'], t['x'], t['y']))
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                n = (k[0], k[1] + dx, k[2] + dy)
+                if n in at and (at[n].get('access') or {}).get('type') in ('standard', 'conditional'):
+                    todo.append(n)
+        return out
 
     # --- what the road still needs -------------------------------------------------------------
     def _listed(self):
@@ -153,6 +178,11 @@ class World:
         """Codes the road needs: what a craft under the cap may still train on, what the lists name,
         the food worth cooking, and every ingredient under them."""
         why = dict(self._listed())
+        # an item whose effect is a teleport is a way in (the raid's Enchanted Potion): its ingredients are needed
+        for i in self.items.values():
+            if any(e.get('code') == 'teleport' for e in i.get('effects') or []):
+                for g in ((i.get('craft') or {}).get('items') or []):
+                    why.setdefault(g['code'], "a way in's ingredient (" + i['code'] + ')')
         for i in self.items.values():
             c = i.get('craft') or {}
             sk, lv = c.get('skill'), c.get('level', 0)
@@ -199,14 +229,14 @@ class World:
             return self._cheap[code]
         best = None
         for m in self.monsters:
-            if m.get('type') != 'normal' or m['level'] > MONSTER_MAX or m['code'] in self.event_codes:
+            if m.get('type') != 'normal' or m['level'] > MONSTER_MAX or m['code'] in self.event_codes or m['code'] not in self.plain:
                 continue
             for d in m.get('drops') or []:
                 if d['code'] == code:
                     a = d['rate'] / ((d['min_quantity'] + d['max_quantity']) / 2)
                     best = a if best is None else min(best, a)
         for r in self.resources:
-            if r['code'] in self.event_codes:
+            if r['code'] in self.event_codes or r['code'] not in self.plain:
                 continue
             for d in r.get('drops') or []:
                 if d['code'] == code:

@@ -239,7 +239,9 @@ Once a UTC day, the first time `config.goldDay` refuses a candidate (a decision'
   `code`, `units`, `price`, `gold` (to the pocket at once), `order` (the buy order's id); `sold` — ours seen at a market read with
   fewer open units or gone: `code`, `units`, `price`, `gold`, `order`, `left` (its open units now); `not offered` — the exchange's
   refusal, the bank short or no price at the exchange: `who`, `code`, `units` (the step's not sold), `min`, `status` (the game's
-  code: the code is not offered for 6 hours), `why`. An offer step's `step` record and these space the next by an hour.
+  code: the code is not offered for 6 hours), `why`; `taken back` (task 102) — a stale order of ours taken back (its units to the bag):
+  `who`, `code`, `units`, `price` (ours), `order`, `why` (the step's). An offer step's `step` record and these space the next by an
+  hour; the `sold` records of three days give each order of ours its last sale (`Market.soldAt`).
 ```json
 {"t":"2026-01-15T14:52:56.650Z","run":"qptd","k":"market","what":"not bought","who":"Pia","code":"copper_bar","order":"o1","price":5,"why":"the order asks 9 now, 5 was planned"}
 {"t":"2026-01-15T13:26:31.000Z","run":"t6v9","k":"market","what":"not placed","who":"Pia","code":"lizard_skin","units":8,"price":158,"status":433,"why":"the exchange answered 433 (You cannot create more than 100 orders at the same time.)"}

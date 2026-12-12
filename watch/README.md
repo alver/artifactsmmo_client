@@ -36,7 +36,7 @@ log (step 6) and finish.
    `watch/bank.py`, `watch/keep.json`, `watch/log/<today>.md` (when it exists), `stage.json`, `logs/status.json`,
    `.ammo/storage.db`, `.ammo/storage.db-wal`, `logs/market/<the last two>.jsonl`, `logs/journal/<the last>.jsonl`,
    and `public/data/` `items.json`, `monsters.json`, `resources.json`, `npc_items.json`, `events.json`,
-   `achievements.json`. Keep `stage.json`'s `mtimeMs` from the answer. The staged tree is `ROOT`
+   `achievements.json`, `maps.json`. Keep `stage.json`'s `mtimeMs` from the answer. The staged tree is `ROOT`
    (`/mnt/user-data/uploads/artifactsmmo`, or what the answer says).
 2. **Report**: copy `ROOT/watch/bank.py` into a directory of your own and run
    `python3 -I <copy> report ROOT`. An error instead of a report: log its text (step 6), change nothing, stop.

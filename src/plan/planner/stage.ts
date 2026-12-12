@@ -33,8 +33,8 @@ import type { Lane, Stage, World } from "./types";
  *  (a code → the count the bank keeps; one no merchant buys for gold is left out) and `cut` (products of one material).
  *  Task 045 (D): and `potions` (the potions the fleet will use, usedPotions; one that is no potion left out). Task 101: and `drop`
  *  (the codes destroyed: dropOf; one the catalog lacks or that stands on `sell` left out). */
-export function parseStages(text: string): { stages: Stage[]; unknown: string[]; sell?: Record<string, number>; cut?: string[]; potions?: string[]; noCookAhead?: string[]; drop?: string[] } {
-  const raw = JSON.parse(text) as { stages?: unknown; sell?: Record<string, unknown>; cut?: unknown; potions?: unknown; noCookAhead?: unknown; drop?: unknown };
+export function parseStages(text: string): { stages: Stage[]; unknown: string[]; sell?: Record<string, number>; cut?: string[]; potions?: string[]; noCookAhead?: string[]; drop?: string[]; bank?: { slots: number } } {
+  const raw = JSON.parse(text) as { stages?: unknown; sell?: Record<string, unknown>; cut?: unknown; potions?: unknown; noCookAhead?: unknown; drop?: unknown; bank?: { slots?: unknown } };
   if (!Array.isArray(raw?.stages) || !raw.stages.length) throw new Error("no `stages` list");
   const unknown: string[] = [];
   const stages = raw.stages.map((s: Record<string, unknown>, i: number): Stage => {
@@ -170,7 +170,10 @@ export function parseStages(text: string): { stages: Stage[]; unknown: string[];
     if (why) unknown.push(`drop ${String(c)} (${why})`);
     return !why;
   });
-  return { stages, unknown, ...(sell ? { sell } : {}), ...(cut ? { cut } : {}), ...(potions ? { potions } : {}), ...(noCookAhead ? { noCookAhead } : {}), ...(drop ? { drop } : {}) };
+  // task 102 (C): the bank's slots the planning chat asks for — a whole number of slots, else named and left out
+  const n = raw.bank?.slots, bankOk = typeof n === "number" && Number.isInteger(n) && n > 0;
+  if (raw.bank != null && !bankOk) unknown.push(`bank.slots ${JSON.stringify(n ?? null)} (not a number of slots)`);
+  return { stages, unknown, ...(sell ? { sell } : {}), ...(cut ? { cut } : {}), ...(potions ? { potions } : {}), ...(noCookAhead ? { noCookAhead } : {}), ...(drop ? { drop } : {}), ...(raw.bank != null && bankOk ? { bank: { slots: n as number } } : {}) };
 }
 
 /** Task 043 (B.3)'s nine, as task 043 named them — a party's kit (042: the splash potion, the element boosts), the greater health
@@ -211,6 +214,11 @@ export function thirdOf(world: World): string | undefined {
 export const dropOf = (world: World): Set<string> | undefined => world.drop && new Set(world.drop.filter((c) => !stageOf(world)?.offers?.[c]));
 /** Task 101: the codes of the stage's `drop` the current stage's `offers` lists too — left out, the Stage card's lines. */
 export const dropOff = (world: World): string[] => (world.drop ?? []).filter((c) => stageOf(world)?.offers?.[c]).map((c) => `drop ${c} (also on ${stageOf(world)!.name}'s offers)`);
+/** Task 102 (C): the bank's slots the stage file's `bank` asks for, while the bank has fewer (World.bankTo; the runtime's World only):
+ *  the next expansion is due then (bank.ts expansionDue). Undefined: no field, no bank read, or the bank at the number or past it. */
+export const bankAsk = (world: World): number | undefined => (world.bankTo != null && world.bankSlots != null && world.bankSlots < world.bankTo ? world.bankTo : undefined);
+/** Task 102 (C): a `bank.slots` under the bank's slots — left out, the Stage card's line. */
+export const bankOff = (world: World): string[] => (world.bankTo != null && world.bankSlots != null && world.bankTo < world.bankSlots ? [`bank.slots ${world.bankTo} (under the bank's ${world.bankSlots} slots)`] : []);
 /** Task 070 (A): the stage's third when it is no worker that is on — the Stage card's line (undefined: none named, or it is one). */
 export function thirdOff(world: World): string | undefined {
   const st = stageOf(world), n = st?.party?.third;

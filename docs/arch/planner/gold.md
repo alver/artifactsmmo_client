@@ -52,7 +52,8 @@ The purse, the floor and the reserves by name are `docs/arch/planner/money.md`'s
 
 ## A bank expansion stands outside
 - `bank.ts expansionOk` and `expansionDue` read no ceiling (Alex, 12-08): an expansion is bound by `config.expansionCap` and
-  the floor alone, due and reserving by name as any reserve (`docs/arch/planner/bank.md`, `docs/arch/planner/money.md`).
+  the floor alone, due and reserving by name as any reserve (`docs/arch/planner/bank.md`, `docs/arch/planner/money.md`) — the
+  stage's `bank` too (due at any number of free slots while the bank has fewer than it asks).
 - Its gold is counted and shown apart, takes nothing from what is left of the day and writes no `goldday` record.
 
 ## Never silent
@@ -94,4 +95,5 @@ The purse, the floor and the reserves by name are `docs/arch/planner/money.md`'s
   one `goldday` record); `bank-expand` runs under a day's gold of 10,000: its 28,000 expansion is bought, no `goldday`
   record, nothing in the day's own sum.
 - `check-goldday` 15: a stage's purchase on sale with the expansion under its cap — the due question does not ask itself
-  (`bank.ts dueKept`), with the ceiling lifted too; everyone has a step.
+  (`bank.ts dueKept`), with the ceiling lifted too; everyone has a step. 16: the stage's `bank.slots` 190 at 30 free — due, the
+  day's gold unmoved (`world-2026-12-12-1918.json`).

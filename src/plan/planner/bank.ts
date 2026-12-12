@@ -31,7 +31,7 @@ import { fightRec, nearestSpot, placeOf } from "./reach";
 import { crafterOf, fights, roleOf, rolesFor } from "./roles";
 import { available, poolBank, reserved } from "./stock";
 import { mayCraft, supplyNeeds } from "./supply";
-import { dropOf, raidPieces, stageOf } from "./stage";
+import { bankAsk, dropOf, raidPieces, stageOf } from "./stage";
 import { sourceFor, targetsOf } from "./targets";
 import { SALMON, salmonStock } from "./train";
 import { GEAR_SLOTS, slotCode } from "../../types/api";
@@ -472,13 +472,15 @@ const dueKept = (world: World): World => {
 };
 /** Task 089 (C): the expansion's reserve stands only while the expansion would be bought but for the gold — under EXPAND_BELOW
  *  free slots, nothing left to tidy (asked with its price kept aside: dueKept), its price at most the cap: `gold` its price,
- *  else 0 and `why` it is not due. Memoised per World (tidyLeft asks every character's tidy step). */
+ *  else 0 and `why` it is not due. Memoised per World (tidyLeft asks every character's tidy step). Task 102 (C): while the bank has
+ *  fewer slots than the stage's `bank` asks (stage.ts bankAsk) it is due at any number of free slots, whatever is left to tidy. */
 export function expansionDue(world: World): { gold: number; why: string } {
   let d = dueMemo.get(world);
   if (d) return d;
-  const price = world.nextExpansion, cap = world.config.expansionCap ?? 60_000, free = freeSlots(world);
+  const price = world.nextExpansion, cap = world.config.expansionCap ?? 60_000, free = freeSlots(world), ask = bankAsk(world);
   d = price == null || free == null ? { gold: 0, why: "no bank read" }
     : !(price <= cap) ? { gold: 0, why: `not due — above its cap of ${cap.toLocaleString("en-US")}` }
+    : ask != null ? { gold: price, why: `due: the stage asks ${ask} slots (${world.bankSlots} now), under its cap of ${cap.toLocaleString("en-US")}` }
     : free >= EXPAND_BELOW ? { gold: 0, why: `not due — ${free} slots free` }
     : !world.dueKept && tidyLeft(dueKept(world)) ? { gold: 0, why: "not due — something is left to tidy" }
     : { gold: price, why: `due: ${free} slots free, nothing to tidy, under its cap of ${cap.toLocaleString("en-US")}` };
@@ -491,6 +493,8 @@ export function expansionDue(world: World): { gold: number; why: string } {
 export function expansionLine(world: World): string {
   const e = expansionOk(world);
   if (!e.ok) return `the next is not bought: ${e.why}`;
+  const ask = bankAsk(world); // task 102 (C)
+  if (ask != null) return `the next is bought now — due: the stage asks ${ask} slots (${world.bankSlots} now)`;
   if (tidyLeft(world)) return "the next is not bought: something is left to tidy";
   return (freeSlots(world) ?? Infinity) < EXPAND_BELOW ? "the next is bought now" : `the next is bought below ${EXPAND_BELOW} free slots`;
 }

@@ -10,7 +10,15 @@
 //   5. a code on `drop` and on `sell`, one on `drop` and on the current stage's `offers`, an unknown code: each named, left out;
 //   6. `drop` present, empty, with config.letGo holding Wool and Wool banked: Wool is not touched (with no `drop` field it is deleted);
 //   7. no `drop` field: every step and fate as on d9ccbcb (100).
-// The line "config.letGo: … not read" and the runner's side are the scenario's (bank-drop). On d9ccbcb every case but 7 fails.
+// Task 102, on the live World of 19:18 UTC on 12-12 (world-2026-12-12-1918.json: 140 codes of 170, the raid's next window 21:00, the last
+// one's start 12-10 21:00 — 37 windows to the deadline; Third the brewer at alchemy 50, its bag 203; the stage's drop as committed):
+//   8. (A) 4 Enchanted Mushrooms banked, the code on a scratch `drop`, 6 Enchanted Potions held (the way in short, as on 12-11 00:01): no
+//      delete step for it from any of the five, the fate "kept: a need asks …", Third's step no trip (the four cover the batch); the way
+//      in covered to the deadline (222 potions): it goes;
+//   9. (B) none banked: Third's trip gathers what the 37 windows ask (6 a window, less the 6 held, 2 potions a mushroom: 108), one fare of
+//      5,000 for it, its why says so; with the four banked, the salmon's step (no fare) as on c747652.
+// The line "config.letGo: … not read" and the runner's side are the scenario's (bank-drop). On d9ccbcb every case but 7 fails; on c747652
+// 8 and 9.
 // npm run check -- check-drop
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -104,6 +112,29 @@ const cases: [string, boolean, string][] = [];
   const whys = createHash("sha1").update(ALL.map((n) => rank(n, w).step.why).join("\n")).digest("hex").slice(0, 12);
   const fh = createHash("sha1").update(JSON.stringify(fates(w), (k, v) => (k === "noWay" ? undefined : v))).digest("hex").slice(0, 12); // noWay: the 🗑 confirm's, gone with it
   cases.push(["7. no drop field: every step and fate as on d9ccbcb", got === AS_100 && fh === FATES_100 && whys === WHYS_100, `${got} · whys ${whys} · fates ${fh}`]);
+}
+
+// task 102: the live World of 12-12 19:18 UTC
+const fx2 = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-12-1918.json", "utf8")) as { world: World }).world;
+const W2 = (o: { drop?: string[]; bank?: Record<string, number> } = {}): World => ({
+  ...fx2, bank: [...fx2.bank.filter((b) => !(o.bank && b.code in o.bank)), ...Object.entries(o.bank ?? {}).filter(([, q]) => q > 0).map(([code, quantity]) => ({ code, quantity }))],
+  blocked: {}, ...(o.drop ? { drop: o.drop } : {}), config: { ...DEFAULTS, ...fx2.config, on: { ...DEFAULTS.on, ...fx2.config.on } } as World["config"],
+} as World);
+const MUSH = "enchanted_mushroom", POT = "enchanted_potion";
+{ // 8
+  const drop = [...(fx2.drop ?? []), MUSH], w = W2({ drop, bank: { [MUSH]: 4, [POT]: 6 } }), rs = ALL.map((n) => rank(n, w)), third = rs[2].step;
+  const ask = rs.reduce((m, r) => Math.max(m, asked(r).get(MUSH) ?? 0), 0), f = fates(w, new Map([[MUSH, ask]]))[MUSH]?.text;
+  const wc = W2({ drop, bank: { [MUSH]: 4, [POT]: 222 } }), gone = ALL.map((n) => rank(n, wc).step).find((s) => del(s)[MUSH]);
+  cases.push(["8. (A) 4 Enchanted Mushrooms banked on a scratch drop, the way in short (6 potions held): no delete from any of the five, kept by the fate, Third no trip; covered to the deadline (222 held): it goes",
+    rs.every((r) => !del(r.step)[MUSH]) && ask > 0 && f === `kept: a need asks ${ask} (on drop)` && third.target !== `src:${MUSH}` && del(gone)[MUSH] === 4,
+    `${ALL.map((n, i) => `${n}: ${rs[i].step.target}${asked(rs[i]).has(MUSH) ? ` (asks ${asked(rs[i]).get(MUSH)})` : ""}`).join(", ")} · fate "${f}" · Third: ${show(third)} · covered: ${show(gone)}`]);
+}
+{ // 9
+  const w = W2({ bank: { [MUSH]: 0, [POT]: 6 } }), s = rank("Third", w).step, ws = W2({ bank: { [MUSH]: 4, [POT]: 6 } }), t = rank("Third", ws).step;
+  const SALMON_STEP = "src:salmon ×4"; // c747652's (D:/Temp/ammo-102/red-check-drop.txt)
+  cases.push(["9. (B) none banked: one trip behind the 5,000 fare for the 37 windows (108), its why says so; with the four banked the salmon's step (no fare) as on c747652",
+    s.target === `src:${MUSH}` && s.units === 108 && s.toll?.gold === 5000 && s.why.includes("a bagful behind the fare: 108 for the 37 windows left") && `${t.target} ×${t.units}` === SALMON_STEP && !t.why.includes("bagful"),
+    `${show(s)} · toll ${JSON.stringify(s.toll)} · with four banked: ${show(t)}`]);
 }
 
 let bad = 0;

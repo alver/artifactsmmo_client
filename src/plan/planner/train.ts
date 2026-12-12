@@ -302,6 +302,29 @@ export function raidWayParents(world: World, name: string): Parent[] {
   return out;
 }
 
+/** Task 102 (B): the raid's way in to the deadline — per listed raid reached by a brewed item's teleport (the Enchanted Potion), the
+ *  windows from its next opening to `config.deadline` at the raids' read's period (the next opening less the last instance's start),
+ *  RAID_WAYS each, less the potions held: `leaves` the units of each ingredient of its recipe they take (the mushroom), less none
+ *  held of it (the caller counts the bank's). Empty with no period (no instance read) or no raids (the forward model). */
+export function wayAhead(world: World): { windows: number; leaves: Map<string, number> } {
+  const leaves = new Map<string, number>();
+  let windows = 0;
+  for (const code of stageOf(world)?.party?.raids ?? []) {
+    const raid = world.raids?.[code], tile = staticTiles("raid", code)[0], period = raid && raid.start != null ? raid.next - raid.start : NaN;
+    if (!raid || !tile || !(period > 0) || !Number.isFinite(raid.next)) continue;
+    const n = Math.max(0, Math.ceil((Date.parse(world.config.deadline) - raid.next) / period - 1e-9));
+    for (const tp of teleportsInto({ x: tile.x, y: tile.y, layer: tile.layer })) {
+      const r = item(tp.code)?.craft;
+      if (r?.skill !== "alchemy") continue;
+      const held = world.bank.reduce((t, b) => t + (b.code === tp.code ? b.quantity : 0), 0) + (world.bags?.[tp.code] ?? 0) + world.characters.reduce((t, c) => t + (c.inventory ?? []).reduce((u, x) => u + (x.code === tp.code ? x.quantity : 0), 0), 0);
+      const runs = Math.ceil(Math.max(0, n * RAID_WAYS - held) / Math.max(1, r.quantity) - 1e-9);
+      windows = Math.max(windows, n);
+      for (const g of r.items) leaves.set(g.code, (leaves.get(g.code) ?? 0) + runs * g.quantity);
+    }
+  }
+  return { windows, leaves };
+}
+
 export const SALMON = "salmon";
 /** Task 076 (A): the salmon's stock — while a listed raid the service has read is reached by an item brewed of salmon (the
  *  Enchanted Potion) and nobody that is on fishes it (the salmon spot's level; from then on it is fished for the need, 072), the

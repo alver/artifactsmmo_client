@@ -24,12 +24,13 @@ import { liveEvents } from "./events";
 import { dayGold, dayRefused, marketOf, marketState, noteBids, noteOfferLines, noteOffers, noteReserves, spentToday, stockWanted, wantRefs } from "./market";
 import { reservesOf } from "../plan/planner/party";
 import { incomeOf } from "./income";
-import { cutNow, dropNow, noCookAheadNow, potionsNow, sellNow, stageFile, stageTick, stagesNow } from "./stage";
+import { bankToNow, cutNow, dropNow, noCookAheadNow, potionsNow, sellNow, stageFile, stageTick, stagesNow } from "./stage";
 import { raidSpent, raids, raidsOfWorld } from "./raids";
 import { aboveFloor, invCount, minWinNow, setFightBlocks, setMinWin, setStocks } from "./exec";
 import { noSlotFor, setNoSlotHook } from "./loopkit";
 import { DEFAULTS, FIGHT_BLOCK_MS } from "../plan/planner/config";
 import { EXPAND_BELOW, TIDY_BELOW, bankFates, expansionLine, expansionOk, freeSlots, tidyLeft, tidyVerdicts, usedSlots, type Fate } from "../plan/planner/bank";
+import { bankAsk } from "../plan/planner/stage";
 import { bankSec, homed, minWinOf, placeOf, staticTiles } from "../plan/planner/reach";
 import { RUNE, eventWaits, pieceWaits, runeOffer, runePays, runesHeld, stocksOf } from "../plan/planner/consumables";
 import { partyRune, partyWants, raidChoice, raidKeep } from "../plan/planner/party";
@@ -184,6 +185,7 @@ export function worldOf(now: number): World {
     ...((c) => (c ? { cut: c } : {}))(cutNow()), // task 041: what the bank's stones are cut into (bank.ts cutStep)
     ...((s) => (s ? { sell: s } : {}))(sellNow()), // task 062: the sell list, which the tidy takes last (bank.ts tidyStep)
     ...((d) => (d ? { drop: d } : {}))(dropNow()), // task 101: the codes destroyed (bank.ts); with it the marks are not read
+    ...((n) => (n != null ? { bankTo: n } : {}))(bankToNow()), // task 102 (C): the bank's slots the stage asks for (bank.ts expansionDue)
     ...((p) => (p ? { potions: p } : {}))(potionsNow()), // task 045 (D): the potions the fleet will use (stage.ts usedPotions)
     ...((o) => (o.length ? { offerings: o } : {}))(offeringAsks(config)), // task 045 (C.2): the alchemy offerings' potions
     merchants: { ...incomeOf(now), spent: spentToday(now) }, // task 049: the fleet's income, the merchants' visits, the day's purchases
@@ -1051,22 +1053,24 @@ function bankCheck(): void {
     devlog(`plan: bank — ${usedSlots(world)} of ${slots} slots used (${free} free), the next expansion ${fmtG(world.nextExpansion ?? 0)} gold, bank gold ${fmtG(world.bankGold)}; tidy below ${TIDY_BELOW} free, buy below ${EXPAND_BELOW} (cap ${fmtG(world.config.expansionCap)})${free < TIDY_BELOW ? `; outdated: ${out.length ? out.map((v) => `${itemName(v.code)} ×${v.bank}`).join(", ") : "none"}` : ""}`);
     journal("bank", { what: "boot", ...bankNums(world), cap: world.config.expansionCap, outdated: free < TIDY_BELOW ? Object.fromEntries(out.map((v) => [v.code, v.bank])) : undefined });
   }
-  if (free >= EXPAND_BELOW) return;
+  // task 102 (C): while the bank has fewer slots than the stage's `bank` asks, the next is due at any number free, whatever is left to tidy
+  const ask = bankAsk(world), why = ask != null ? `the stage asks ${ask} slots (${slots} now)` : `${free} of ${slots} slots free and nothing left to tidy`;
+  if (free >= EXPAND_BELOW && ask == null) return;
   if (names.some((n) => queues.value[n]?.items.some((it) => it.kind === "expand"))) return;
   // the tidy steps first: no expansion while somebody has one (task 016, settled point 12: what tidyStep asks, for the
   // characters that are on — the verdicts without a name could hold a code nobody's tidy step takes, and buy nothing ever)
-  if (tidyLeft(world)) return;
+  if (ask == null && tidyLeft(world)) return;
   const e = expansionOk(world);
   if (e.ok) {
     const who = names.filter((n) => !inParty(n)).sort((a, b) => bankSec(placeOf(characters.value[a]!)) - bankSec(placeOf(characters.value[b]!)) || (a < b ? -1 : 1))[0]; // task 039c
     if (!who) return;
-    devlog(`plan: bank — ${free} of ${slots} slots free and nothing left to tidy: ${who} buys an expansion for ${fmtG(e.price)} gold (bank gold ${fmtG(world.bankGold)})`);
+    devlog(`plan: bank — ${why}: ${who} buys an expansion for ${fmtG(e.price)} gold (bank gold ${fmtG(world.bankGold)})`);
     journal("bank", { what: "buy", who, price: e.price, ...bankNums(world) });
     interrupt(who, "bank", [{ kind: "expand", price: e.price }], `expand${bankDetails.value.expansions}`);
     return;
   }
   const day = new Date().toISOString().slice(0, 10);
-  bankLine(`no-buy:${day}`, 24 * 3_600_000, `${free} of ${slots} slots free and nothing left to tidy; the next expansion costs ${fmtG(e.price)} gold: not bought (${e.why})`,
+  bankLine(`no-buy:${day}`, 24 * 3_600_000, `${why}; the next expansion costs ${fmtG(e.price)} gold: not bought (${e.why})`,
     { what: "no-buy", price: e.price, why: e.why, ...bankNums(world) }, true);
   if (free <= 0) {
     const bags = names.flatMap((n) => noSlotFor((characters.value[n]?.inventory ?? []).filter((s) => s.code && s.quantity > 0).map((s) => s.code)).map((c) => `${n}: ${itemName(c)}`));

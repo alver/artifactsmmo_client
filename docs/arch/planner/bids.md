@@ -11,7 +11,9 @@ orders for the trainings' event drops, "be careful with prices"; 12-09: the bars
 - The need (`market.ts bidsOf`): a stage training under its gate (`train.ts stageGates`' gate, else its craft number) whose
   recipe at the holder's level takes the code — the training's own picker's among those that take it (`trainPick` `only`, its
   event taken as up), else the recipe a run of which it would make were the code bought (the most XP an hour of the run's
-  other materials); with the stage's `train` naming the lane, none off its list (`stage.ts stageTrain`). Its count: the runs left to the gate, each counted once across the listed codes, the cheaper gold a run
+  other materials); with the stage's `train` naming the lane, none off its list (`stage.ts stageTrain`). Its count: the runs left to the gate —
+  only of the levels its recipe gives XP at (`xp.ts craftXpOf`: none ten levels above the recipe's), each level at that level's XP a run,
+  as the picker counts them (`train.ts trainRoad`): the Gold Mask (30) at gearcrafting 40 counts level 40's runs, none from 41 —, each counted once across the listed codes, the cheaper gold a run
   (units × max) first — what one code's held units and bid cover leaves its XP to the next; less the bank's and the bags'
   units, the others' purchases in flight (`buy:<code>`) and a fair ask's units: a sell order rules 1–4 pass is bought first by
   the buy step, and one that covers the whole count places no bid. A listed piece's leaf of the code (a decision's
@@ -22,8 +24,9 @@ orders for the trainings' event drops, "be careful with prices"; 12-09: the bars
   (`market.ts rawCovers`: its Dead Wood ÷ 10), and its own chain, for rule 2 and the floor, is their gather and craft
   (`rawOf`, as a decision judges it: `docs/arch/planner/money.md`).
 - "Each run counted once" holds between recipes (the skin's Elderwood Staff against the horn's Gold Sword); a recipe's own
-  codes (its skins and its planks) each count all its runs — from the lane's XP left when its first code was counted — and
-  the lane's XP left for the other recipes goes down by the most runs any of them covers.
+  codes (its skins and its planks) each count all its runs — from the lane's XP left when its first code was counted: the levels from
+  where the codes counted before it reach — and the lane's XP left for the other recipes goes down by the XP of the most runs any of
+  them covers.
 - shortcut (`bidsOf`): a code serves one training — the one where its max buys the most XP, its holder's craft set counted
   (12-07: gearcrafting's, Third's 445 wisdom against Second's 395).
 - The price: one above the best bid of another account, at most `max`; no other bid, the code's reference (the 7 days'
@@ -62,7 +65,8 @@ orders for the trainings' event drops, "be careful with prices"; 12-09: the bars
   skins at 158 and the horns' 36 at 554 inside the 50,000, the nearest free worker's step; a fair ask of 30 bought first,
   the bid 31 for 61; another's at 199, ours 200; ours at 158 under another's 205 stands; the need closed, taken back; no
   `bids`, every step as on 088; an expansion due and the gold short of both, the bids placed and the expansion not; a 433
-  within 6 h, none for the code; a fill of 40, the raise's count 40 less. `check-purse` E: the expansion's reserve.
+  within 6 h, none for the code; a fill of 40, the raise's count 40 less. `check-purse` E: the expansion's reserve. 21 (task 102,
+  `world-2026-12-08-1507.json`): the Elderwood Staff and the Gold Mask at 40 — level 40's 15 and 18 runs, none from 41.
 - `check-bids` 15–20 (task 093, `world-2026-12-07-1325.json`, the collar's line `{ max: 1500, count: 4 }`): A's plan out — ×4 at
   1,500, unread none yet; another's at 19 — ×4 at 20, 2 held ×2; A's plan standing — none, ours taken back; the line out — the
   steps as on 75e5e51; a reference of 20 read later — lowered after 4 h; a bad `count` named.
@@ -80,7 +84,15 @@ orders for the trainings' event drops, "be careful with prices"; 12-09: the bars
   under another's lowest ask and the reference (the 7 days' median, read as rule 3's: `wantRefs`), never under `min`. No reference
   read yet: no order ("no ask and no reference read yet", or "another's ask 242, no reference read yet"); the reference read and
   none with no ask: "nobody trades it".
-- A standing order is left alone: never re-priced, never taken back. At most `OFFERS_MAX` 10 of ours stand; one offer step at a time
+- A standing order is left alone — but a stale one: no unit sold for `OFFER_STALE_H` 48 hours (its creation, the read's `created_at`, and
+  its last `sold` record of the journal's three days: `Market.soldAt`) is taken back and the code offered again with the bank's free
+  units (at most 100) at `market.ts stepDown`'s price: today's rule (`offerPrice`) where it is under ours, else 10% under ours; never
+  under `min` ("Iron Bar: ours ×50 at 240 stale since 12-07: taken back, ×100 offered at 216 (10% under ours, at least 200; the trades
+  230–260)"). At its `min` it stands and says so ("Lizard Skin: ours ×100 at 112 stands — stale at its min 112 since 12-10: the trades
+  100–109"). Neither placing nor taking back an order costs anything (`OFFER_TAX` 0: the spec and the public docs name no tax or
+  fee; the units come back to the inventory); a step down whose cut a unit is not above the tax a unit a new order pays is not made.
+  No second order a code.
+- At most `OFFERS_MAX` 10 of ours stand; one offer step at a time
   in the fleet (another's `offer:` in flight: "… — waits: another's offer step in flight"), at most one in `OFFER_EVERY_H` (the last
   offer step's start or record, `market.offeredAt`: a step that failed before the exchange counts too).
 - Refused (any game code, the bank short, no price at the exchange): a `market` record `not offered` with it, no strike; the code is
@@ -88,7 +100,11 @@ orders for the trainings' event drops, "be careful with prices"; 12-09: the bars
 - The step `offer:<code>`: rule `market` after a purchase and a bid, by the bids' buyer (`market.ts buyer`; a fighter only while no
   worker is on); `Work` `sell` at npc `grand_exchange` with `min`, `price` (0: fills only) and `ref`, the units reserved as its
   `withdraw`; compiled to [deposit-all, `ge-sell`, deposit-all]. A fill's gold comes to the pocket and is banked by the deposit.
-- Ours are the poll's sell orders with our account; one placed is kept at once (`sellPlaced`). Ours with fewer open units at a
+  A stale order's step: `Work` `sell` with `cancel` (ours) and `under` (its price), the bank's part of the units reserved; compiled to
+  [deposit-all, `ge-sell` of 0 with `cancel` (the take-back: the units to the bag, a `market` `taken back` record), deposit-all
+  (banked), `ge-sell` (priced at the exchange under ours by `stepDown`)] — four items, the pocket's gold to the next deposit.
+- Ours are the poll's sell orders with our account (with their creation); one placed is kept at once (`sellPlaced`), one taken back
+  dropped at once (`sellGone`: not read as sold; the units sold since the read, a `sold` record). Ours with fewer open units at a
   read, or gone, was sold: a `market` `sold` record (code, units, price, gold) and one pending-items read; the claim interrupt claims
   a sale's gold and banks it (the game's spec does not say where a sold order's gold lands: the pending item is the guess).
 - A sale's gold is no income (`state/income.ts`: the meter's `gin` leaves out `grandexchange/fill` and the claim of a sold order's
@@ -99,5 +115,7 @@ orders for the trainings' event drops, "be careful with prices"; 12-09: the bars
 - `check-offers` (`world-2026-12-09-1345.json`, the three bars' lines `{ min: 200 / 180 / 150 }`, the references 249, 199, 13): Iron
   ×50 at 241, Steel ×29 at 199, Gold ×37 at 150, the nearest free worker's step; a buy order at 210 ×30 — 30 into it, 20 offered;
   ours standing, ten of ours; a need asking the code, `keep`; no `offers` — every step as on e3ee883; bad lines; a 6 h hold; one an
-  hour. Scenarios `market-offer` (placed, partly sold, claimed and banked, sold out), `market-offer-fill` (two buy orders, the
-  highest first, no order of ours) and `market-offer-refused` (a 433: one `not offered` record, no strike, offered 6 h later).
+  hour; 8 (task 102): ours 49 h unsold — taken back, ×100 at 216; at its `min` it stands; 47 h, or a sale 20 h ago — left alone; the
+  tax. Scenarios `market-offer` (placed, partly sold, claimed and banked, sold out), `market-offer-fill` (two buy orders, the
+  highest first, no order of ours), `market-offer-refused` (a 433: one `not offered` record, no strike, offered 6 h later) and
+  `market-offer-stale` (ours 49 h old taken back, the 30 banked, 50 offered at 216, sold).

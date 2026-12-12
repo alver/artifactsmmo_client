@@ -160,8 +160,8 @@
 - `bank-tidy` — tidy steps recycle outdated gear before anything else, a workshop's codes whole, until `TIDY_BELOW`
   slots are free; then an ordinary step.
 - `bank-expand` — nothing to tidy and few slots free: the bank interrupt buys one expansion on the character nearest a
-  bank, with its lines; at a price over `config.expansionCap`, nothing bought, a `plan: bank` line and the Season card's
-  `bankBuy` saying so; the cap written by `setPlannerConfig` moves the verdict to the gold floor.
+  bank, with its lines; over `config.expansionCap` nothing, a `plan: bank` line and `bankBuy` saying so; a cap the page
+  writes moves it to the floor. `bank-expand-stage`: the stage's `bank`.
 - `bank-full-craft` — a full bank, three refused pieces in a bag of 108: the craft runs to its 150 units in batches the
   room beside them takes, the pieces stay aboard.
 - `bank-noslot-once` — a bag full of a code the full bank has no slot for: each fallback starts once in ten minutes, one
@@ -270,7 +270,7 @@
 - `market-counter` — the order's price moved or the order gone at the counter: nothing bought, the gold banked again, a
   `market` record, the order not taken again before the next read.
 - `market-bought-piece` — a piece with no recipe on sale is bought by a worker and worn by the fighter's next step.
-- `market-bid`, `market-bid-refused`, `market-offer`, `market-offer-fill`, `market-offer-refused` — bids and offers
+- `market-bid`, `market-bid-refused`, `market-offer`, `market-offer-fill`, `market-offer-refused`, `market-offer-stale` — bids and offers
   (`planner/bids.md`).
 - `coins-own-material` — tasks coins above `COIN_FLOOR` buy an objective's crystal (a `spend` record); with none above
   the floor the objective waits, "tasks coins: 0 of 8".

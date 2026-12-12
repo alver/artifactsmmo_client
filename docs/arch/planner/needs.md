@@ -47,6 +47,12 @@
   that is on fishes 40, until then the bank's stock of 50 bought on the exchange (rule 1's one exception, task 076), never
   by a step. Its leaves' why: "worker, the raid's way
   in: … — N held of 13 (two windows of 6 and the gatherer's next trip), for the window of 12-03 21:00Z".
+- A trip of its gather behind a fare (a conditional transition's gold) gathers what the way in asks to the deadline, not the two
+  windows' shortfall (`train.ts wayAhead`): the windows from the next opening to `config.deadline` at the raids' read's period (the
+  next opening less the last instance's start), `RAID_WAYS` each, less the potions held, in the leaf's units by the recipe (2 potions a
+  mushroom), less what the bank and the bags hold of it — a bagful at most (`decide.ts chunk`). Its why: "…; a bagful behind the fare:
+  108 for the 37 windows left". The potion is brewed as before; the leaf waits in the bank, which keeps it while the windows ask it
+  (even on the stage's `drop`: `docs/arch/planner/bank.md`). A leaf with no fare on its way (the salmon) and a trip by a potion: as before.
 - While it is open its recipe's inputs are no cook's (`consumables.ts parentMats`): the salmon is brewed, never cooked;
   the salmon's stock is no cook's while it stands, the need open or not.
 - The raid's kit (`train.ts raidKitParents`, key `offer:kit:<raid>:<potion>`), in the same shape and rank: while a listed raid

@@ -34,7 +34,7 @@
 - `planner.ts worldOf(now)` builds the World `decide()` reads: the characters, the bank and its slots, the achievements,
   the live events, the others' steps in flight (a running `ach:` step and a named recipe's train step only for what is
   left), costs, blocks, the config, the favors, the bags, the market, the stage file's `stages`, `cut`, `sell`, `drop`,
-  `potions` and `noCookAhead`, the day's alchemy offerings, the merchants. `now` is the only clock the core sees.
+  `bank` (`bankTo`), `potions` and `noCookAhead`, the day's alchemy offerings, the merchants. `now` is the only clock the core sees.
 
 ## Who is on
 - `config.on` names the characters the planner plays (its default in the switches below); `setPlannerConfig(patch)`

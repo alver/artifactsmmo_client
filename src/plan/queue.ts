@@ -112,7 +112,7 @@ export type QueueItem = { id: string; error?: string } & (
   // the price priced anew from that read against `ref` (market.ts offerPrice; `price` 0: fills only). `done` — the units sold or
   // offered, `placed` (the sell order's id) set the moment the game answers, checked first, never twice; `ended` — nothing more sold
   // (the exchange's refusal, the bank short, no price): the rest banked. `why` the step's.
-  | { kind: "ge-sell"; code: string; quantity: number; min: number; price: number; ref?: number; done: number; why?: string; placed?: string; ended?: string }
+  | { kind: "ge-sell"; code: string; quantity: number; min: number; price: number; ref?: number; done: number; why?: string; placed?: string; ended?: string; /** Task 102 (D): a stale order of ours taken back (quantity 0: that alone), its price the one a new order goes under. */ cancel?: string; cancelled?: boolean; under?: number }
 );
 
 export type QueueItemKind = QueueItem["kind"];
@@ -164,7 +164,7 @@ export function queueItemText(it: QueueItem): string {
     case "expand": return `Buy a bank expansion (${it.price.toLocaleString("en-US")} gold)`;
     case "ge-buy": return `Buy ${it.quantity}× ${itemName(it.code)} on the Grand Exchange at ${it.price.toLocaleString("en-US")}`;
     case "ge-bid": return it.quantity ? `${it.cancel ? "Raise" : "Place"} a bid: ${it.quantity}× ${itemName(it.code)} at ${it.price.toLocaleString("en-US")} on the Grand Exchange` : `Take back the bid for ${itemName(it.code)} on the Grand Exchange`;
-    case "ge-sell": return `Sell ${it.quantity}× ${itemName(it.code)} on the Grand Exchange${it.price ? ` (an offer at ${it.price.toLocaleString("en-US")})` : ""}, never under ${it.min.toLocaleString("en-US")}`;
+    case "ge-sell": return it.cancel && !it.quantity ? `Take back the offer of ${itemName(it.code)} on the Grand Exchange` : `Sell ${it.quantity}× ${itemName(it.code)} on the Grand Exchange${it.price ? ` (an offer at ${it.price.toLocaleString("en-US")}${it.under ? `, under ours at ${it.under.toLocaleString("en-US")}` : ""})` : ""}, never under ${it.min.toLocaleString("en-US")}`;
   }
 }
 

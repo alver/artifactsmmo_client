@@ -10,7 +10,11 @@
 //      bars); `keep` 10: 40 offered;
 //   5. no `offers`: every step as on e3ee883; a bad line named and left out, the others kept;
 //   6. a 433 within 6 h (market.sellHold): none offered for the code, the why says until when, the next bar the step;
-//   7. one offer step at a time in the fleet, at most one an hour.
+//   7. one offer step at a time in the fleet, at most one an hour;
+//   8. task 102 (D), the iron's trades 230–260: ours ×50 at 240 placed 49 h ago, no unit sold — taken back and offered with the 50 banked:
+//      ×100 at 216 (today's rule gives 241, above ours: 10% under), compiled [deposit-all, the take-back, deposit-all, ge-sell];
+//      ours at its min 200, stale — stands, its line says so; one 47 h old, one 60 h old with a sale 20 h ago — left alone; the tax:
+//      none to place or take back (OFFER_TAX 0, the spec and the public docs), a 3% tax eats a cut of 5 under 240, not one of 24.
 // The runner's side — the `not offered` record and no strike, a sale seen at the poll, its gold claimed and banked — is the scenarios'
 // (market-offer, market-offer-fill, market-offer-refused). On e3ee883 (098) every case but 5 fails: nothing is offered.
 // npm run check -- check-offers
@@ -90,6 +94,20 @@ const cases: [string, boolean, string][] = [];
   const running = rank("Second", worldOf()).step, w2 = worldOf({ current: { Second: { ...running, key: `offer:${STEEL}@Second#1`, target: `offer:${STEEL}`, character: "Second" } } }), b = line(offersOf(w2, who(w2)), IRON);
   const w3 = worldOf({ offeredAt: fx.now - 1.01 * H }), c = line(offersOf(w3, who(w3)), IRON);
   cases.push(["7. an offer step 30 min ago: none now, the next in half an hour; another's offer step in flight: none; 61 min ago: offered", !a?.act && /one offer step in 1 h — the next at/.test(a?.why ?? "") && !s1.target.startsWith("offer:") && !b?.act && /another's offer step in flight/.test(b?.why ?? "") && !!c?.act, `${said(a)} (step ${s1.target}) · ${said(b)} · ${said(c)}`]);
+}
+
+{ // 8 (task 102, D)
+  const RANGE = { [IRON]: { ...trades(249, 161), lo: 230, hi: 260 } };
+  const at = (o: O & { age: number; price?: number; sold?: number }): World => { const w = worldOf({ ...o, ours: [{ ...ours(IRON, 50, o.price ?? 240), at: fx.now - o.age * H }] }); return { ...w, market: { ...w.market!, refs: { ...w.market!.refs, ...RANGE }, ...(o.sold != null ? { soldAt: { [`ours-${IRON}`]: fx.now - o.sold * H } } : {}) } } as World; };
+  const w = at({ age: 49 }), n = who(w), a = line(offersOf(w, n), IRON), step = rank(n, w).step;
+  const items = step.target === `offer:${IRON}` ? itemsOf(step, w.characters.find((c) => c.name === n)!).map((x) => (x.kind === "ge-sell" ? (x.cancel && !x.quantity ? `take back ${x.cancel}` : `ge-sell ${x.quantity} ≥${x.min} at ${x.price} under ${x.under}`) : x.kind)).join(", ") : "";
+  const m = line(offersOf(at({ age: 49, price: 200 }), n), IRON), y = line(offersOf(at({ age: 47 }), n), IRON), f = line(offersOf(at({ age: 60, sold: 20 }), n), IRON);
+  const down = (M as Record<string, unknown>).stepDown as ((p: number | undefined, ours: number, min: number, tax?: number) => number | undefined) | undefined;
+  const tax = !!down && down(235, 240, 200) === 235 && down(235, 240, 200, 0.03) === undefined && down(241, 240, 200, 0.03) === 216 && (await import("../src/plan/planner/config") as Record<string, unknown>).OFFER_TAX === 0;
+  cases.push(["8. (D) ours 49 h unsold: taken back, ×100 offered at 216; at its min: stands and says so; 47 h, or a sale 20 h ago: left alone; the tax counted",
+    !!a?.act && a.units === 100 && a.price === 216 && a.cancel?.id === `ours-${IRON}` && step.target === `offer:${IRON}` && items === `deposit-all, take back ours-${IRON}, deposit-all, ge-sell 100 ≥200 at 216 under 240`
+      && !m?.act && /stands — stale at its min 200 since \d\d-\d\d: the trades 230–260/.test(m?.why ?? "") && !y?.act && /stands — no second order/.test(y?.why ?? "") && !f?.act && /stands — no second order/.test(f?.why ?? "") && tax,
+    `${said(a)} · ${items} · at the min: ${said(m)} · 47 h: ${said(y)} · a sale 20 h ago: ${said(f)} · tax ${tax}`]);
 }
 
 let bad = 0;

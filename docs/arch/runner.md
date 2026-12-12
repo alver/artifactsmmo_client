@@ -98,6 +98,9 @@
   `placed` and `done` at the echo, `sellPlaced`, a `market` `offer` record). Any game code, the bank short, no price or (fills
   only, nothing sold) no buy order left ends it `not offered` (a `market` record with the code; the code held 6 h); counted as one unit, so it is no strike. The step's
   deposit-all banks the fill's gold and any unsold unit (a refused order's units: a bounce the harness expects).
+  Task 102: with `cancel` (a stale order of ours) it takes that one back first at the exchange (`grandexchange/cancel`; `cancelled` at
+  the echo, before the cooldown; `sellGone`; a `market` `taken back` record; 404: gone already) — the units to the bag; of quantity
+  0 that alone. With `under` the order's price is `market.ts stepDown`'s under it (at its min: the min).
 
 ## Pause, skip, hold
 - A failure pauses the queue: the item stays at the head with its error, `running` drops to false, a `pause` record

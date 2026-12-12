@@ -53,8 +53,8 @@
   (`GET /my/grandexchange/orders`) — the public book names every order's account. A bid of ours whose open units went
   down at a read, not by a cancel of ours (`bidGone`), was filled: one pending-items read (`sync.ts rewardsRead`, at most
   once a read) and the claim interrupt (`docs/arch/planner/bids.md`).
-- Our sell orders likewise (task 100): one of ours with fewer open units at a read, or gone (we never take one back), was
-  sold — a `market` `sold` record and the same one pending-items read. One placed while the read was on its way
+- Our sell orders likewise (task 100): one of ours with fewer open units at a read, or gone (one taken back is dropped at once:
+  `sellGone`), was sold — a `market` `sold` record and the same one pending-items read; each kept with its `created_at` (its age). One placed while the read was on its way
   (`sellPlaced`, kept by the local clock against the read's start) is kept as placed, neither sold nor forgotten.
 - In the harness the market lines go to a Map; the fake answers the read from `world.ge` and counts it in
   `world.geReads`, not `reads`.
