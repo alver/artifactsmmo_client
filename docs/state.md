@@ -56,18 +56,20 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - The code: `CLAUDE.md` (the rules and the map) and its reference `docs/arch/README.md`.
 - `docs/archive/rework-2026-11-30.md`: the old notes, not kept — a decision's text and reasons by its number.
 
-## Now (2026-12-12, 19:30 UTC)
-- `origin/rework`: **101 is live** (`f7632a5`; up 12-09 15:51 UTC, no restart, no error, the five running; 23,000
-  fights on 12-10 → 12-12, none lost). 80 points (`expert_alchemist` 12-11, `loktar_ogar` 12-12). Gold 340,655 (167,674 on
-  12-09: fights, nothing bought); the bank 144 of 170, 26 free. The raid's next windows: 12-12 and 12-14, 21:00 UTC.
+## Now (2026-12-12, 20:30 UTC)
+- `origin/rework`: **102 is live** (`5f3d4f1`; Alex restarted 12-12 20:20 UTC; the five running, no error). 80
+  points. **The bank is 190 slots** (bought 20:26 UTC for 224,000 by the stage's `bank.slots`; 143 codes, 47
+  free); gold 123,389; the next expansion 448,000, above Alex's cap: nothing is saved for it. The raid's next
+  windows: 12-12 and 12-14, 21:00 UTC.
 - **Alex is back (12-12)**. His Priorities stand as set 12-08 (a day's gold 30,000, the market 25,000, an expansion
   at most 250,000). Off stage 5 still: the four master_, the skins' and horns' bids, `blood_of_the_cursed`,
   `secure_the_island`.
-- **Task 102 is written** (repairs; `tasks/102-drop-fare-bank-offers.md`), to run after the window of 12-12:
-  A a dropped code a need uses is kept, B a trip behind a fare takes a bagful, C the bank's slots by the stage's
-  word, D a stale offer steps down, E `bidsOf`'s count, F the watch's "cheap". **After its report the chat writes
-  `"bank": { "slots": 190 }` into `stage.json`** (Alex, 12-12: buy it now; past 190 nothing is saved for the
-  bank — the next, 448,000, is above his cap).
+- **102 as built** (its report): A a `drop` code is kept while any character's need asks it (the way in was the
+  brewer's need alone: First and Fifth deleted what Third had banked); B the way in's leaf behind a fare is
+  gathered for the windows left, a bagful a trip (108 for 37 windows); C `bank.slots`; D an offer unsold 48 h is
+  taken back and offered again, 10% under ours at least, never under its `min` ("stale at its min …" where it
+  stands; no tax at the exchange); E `bidsOf` counts a recipe only where it gives XP; F the watch's "cheap" knows
+  a fare and a way in's ingredient. To watch: the offers stepping down one an hour (Iron Bar 240 → 200 first).
 - **The mushrooms** (12-11 00:01–00:40 UTC): `enchanted_mushroom` stood on `drop` (the watch's entry of 12-09;
   332 destroyed), its tile behind a 5,000 fare; three trips, 15,000 gold, two deletes of 4 (the first of 4 banked
   before), one batch of 8 potions that took 4. Off `drop` and in `watch/keep.json` since 12-12 18:59 UTC; the
@@ -88,10 +90,12 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
   6 h (098); a delete's "frees" can count a slot a running step holds (101).
 
 ## Next
-- **102's report**, then the restart (Alex's; not inside 20:30–22:15 UTC of a raid's day) and the chat's `bank`
-  line; the offers' `min` read again once D runs (Lizard Skin, Cyclops Eye).
-- **Then the island** (Alex, 12-12): Greater Health for the Sea Marauder or the kit brewed deeper; the four
-  master_ with it; `blood_of_the_cursed`.
+- **Task 103 is written** (the island; `tasks/103-island.md`), to run 12-13: a stage's `alone` lets a fight alone
+  drink the party's Greater Health against the Sea Marauder (Alex, 12-12: yes; 757 banked, the raid's window of
+  12-10 drank 1), the Minor Health as the brewer's need, a 14-day rehearsal. **After its report the chat lists
+  `secure_the_island` and writes `alone`**; the four master_ the day the bank opens; then `blood_of_the_cursed`.
+- Lizard Skin's `min` is 95 since 12-12 20:32 UTC (Alex; 112 before, the trades at 100–109).
+  `enchanted_mushroom` may leave `watch/keep.json` once F has run a day.
 - **Then the second raid** (Alex, 12-12: what can be done there): a read-only task — what the game lists, its
   boss, the way in, the rewards.
 - **The gold** (Alex, 12-12: other purchases now): to weigh with prices — bat hearts for the Mithril Ring
@@ -104,8 +108,8 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - Left by the reports: 070 a pulled member's why; 063's half-bag threshold; 080.4. The rest: `docs/parked.md`.
 
 ## Waiting for an answer
-- Nothing waits for Alex. 12-12 (Alex): task 102 as written; the bank to 190 now and no more saved for it;
-  repairs first, then the island, then the second raid.
+- Nothing waits for Alex. 12-12 (Alex): the bank to 190 (done) and no more saved for it; after the repairs
+  (102, done) the island (103), then the second raid; the island may drink the raid's Greater Health.
 - 12-08, 12-07 (Alex): the skins' and horns' bids off; the master_ off until the island's bank; the ring `buy`
   stays; no planks are bought. Earlier ones: `docs/decisions.md`.
 - 082's decisions are the chat's: 1 — `RAID_WAYS` stays 6 until the windows are read; 2 — no plan without a short

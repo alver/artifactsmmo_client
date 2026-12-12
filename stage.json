@@ -15,6 +15,8 @@
     "hard_leather", "vermin_leather", "mushroom", "wool", "feather", "raw_beef", "raw_chicken",
     "cooked_gudgeon", "cooked_chicken", "fried_eggs", "red_cloth"
   ],
+  "aboutBank": "Task 102 (C), written by the planning chat on 12-12 (Alex: the bank to 190 now, nothing more saved for it). bank.slots: while the bank has fewer slots, the next expansion is due at any number of free slots, under the Priorities' cap and above the floor, outside the day's gold. At the number or past it the old rule stands (under 10 free slots); the next, 448,000, is above the cap of 250,000.",
+  "bank": { "slots": 190 },
   "aboutPotions": "Task 045 (D), written by the planning chat on 11-28. potions: the potions the fleet will use — the alchemy lane's preference when it brews for its level, and, for the fight potions on the list (the restore potions and the boosts), the party's stock: no fight alone takes one. The minor and plain health potions are left off on purpose: a fight alone may drink them (031's rule) and the daily alchemy offerings take the minor ones. The two teleport potions are listed for the lane only; the runner does not use them yet (045's A, not built). With the field left out the engine uses these same nine.",
   "potions": [
     "health_splash_potion", "air_boost_potion", "earth_boost_potion", "fire_boost_potion", "water_boost_potion",
@@ -126,7 +128,7 @@
       ],
       "buy": { "mithril_ring": { "count": 2, "max": 20000, "when": "cultist_cloak" }, "mithril_platelegs": { "count": 2, "max": 5000, "when": "amulet_of_the_grand_master" } },
       "bids": { "hellhound_collar": { "max": 1500, "count": 4 } },
-      "offers": { "iron_bar": { "min": 200 }, "steel_bar": { "min": 180 }, "gold_bar": { "min": 150 }, "skeleton_bone": { "min": 50 }, "dead_wood_plank": { "min": 40 }, "full_moon_vampire_cape": { "min": 45 }, "lizard_skin": { "min": 112 }, "cyclops_eye": { "min": 7 }, "magical_cure": { "min": 2572 } },
+      "offers": { "iron_bar": { "min": 200 }, "steel_bar": { "min": 180 }, "gold_bar": { "min": 150 }, "skeleton_bone": { "min": 50 }, "dead_wood_plank": { "min": 40 }, "full_moon_vampire_cape": { "min": 45 }, "lizard_skin": { "min": 95 }, "cyclops_eye": { "min": 7 }, "magical_cure": { "min": 2572 } },
       "train": { "gearcrafting": ["mithril_platelegs"], "weaponcrafting": ["mithril_pickaxe", "mithril_axe"] }
     }
   ]
