@@ -174,8 +174,8 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - The bank keeps 5,000 gold and 5 tasks coins. What waits for gold (a rune, a stage's `buy`, a due expansion) is
   reserved by name; the purse is served by hours saved a gold, none under 0.5 h a 1,000 [`worthFloor`]. No ban on coin materials: a coin is priced at its earner · Alex · 12-04, 12-07 · tasks
   084, 086, 091
-- Alex away 12-10 → 12-14: a day's gold 30,000, the raid apart [`goldDay`]; the purse 25,000 a day · Alex · 12-08 ·
-  task 096
+- A day's gold 30,000, the raid and an expansion apart [`goldDay`]; the market's purse 25,000 a day, 20,000 a
+  purchase [`market`] · Alex · 11-30, 12-08 · tasks 051, 053, 096
 - Nothing is bought for potions, food or their ingredients · Alex · 11-23 · d56, d83
 - The exceptions are the raid's, on the exchange: the Enchanted Potion's salmon (about 2 gold each; the potion is
   the way in) and the raid's kit, its potions and their ingredients · Alex · 12-02, 12-04 · tasks 072, 082
@@ -190,8 +190,6 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   spends only what the bank holds above the floor and the reserves · the chat · 11-27, 12-01 · d83, d87, task 065
 - A wearable on sale the fleet cannot make is a candidate, where the mass of the board wears it · Alex · 11-27, 11-30
   · d87, 11-30 list
-- The market's purse is Alex's; he raised it on 11-30: 50,000 a day, 20,000 a purchase in `logs/status.json` (the
-  code's defaults too since 065) [`market`] · Alex · 11-27, 11-30 · d83, 11-30 list, tasks 051, 053
 - A hard-to-get material that can be bought (a kill's or an event's drop) is bought when its gold is earned as fast
   or faster than the hunt; it waits for the merchant's next visit, nobody hunts it · Alex · 11-29 · 11-29 list,
   tasks 049, 050
@@ -214,13 +212,15 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   062
 - What leaves the bank is the chat's to list in `stage.json`; the page only informs: `drop` — destroyed (gear
   recycled where somebody may), never sold, kept while a need asks it; `sell` — the merchants; `offers` — the
-  exchange. The planner destroys nothing off `drop`. Alex's marks [`letGo`] end with task 101; until it runs a
-  mark recycles, sells or deletes · Alex · 12-01, 12-09 · tasks 062, 063, 101
+  exchange. The planner destroys nothing off `drop`; Alex's marks ended with task 101. Between chats a scheduled
+  bank watch (four runs a day, `watch/README.md`) adds resource codes to `drop` and `offers`; never a code gathered
+  behind a fare (`watch/keep.json`) · Alex · 12-01, 12-09, 12-12 · tasks 062, 063, 101, 102
 - No stock is kept for the offerings: what the road needs nowhere and a hero gets again in minutes is dropped, an
   offering takes its item from the field · Alex · 12-09 · task 101
-- An expansion only under 10 free slots with nothing to tidy, at most the cap [`expansionCap`], the gold floor kept.
-  The next, 224,000, is bought while Alex is away (190 slots), outside the day's gold (097); the cap is his ·
-  Alex · 11-20, 12-01, 12-08 · d39, d42, plan § 8, tasks 062, 063
+- An expansion only under 10 free slots with nothing to tidy, at most the cap [`expansionCap`], the gold floor kept,
+  outside the day's gold. The bank goes to 190 now, at any number of free slots [`bank.slots`]; nothing more is
+  saved for it (the next: 448,000, above his cap): the gold is for other purchases · Alex · 11-20, 12-01,
+  12-08, 12-12 · d39, d42, tasks 062, 063, 097, 102
 - A full bank blocks nobody: what has no slot stays in the bag · the chat · 11-21 · d41
 
 ## Tasks, offerings and events
@@ -300,7 +300,7 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 
 ## The page and play by hand
 - Nothing is done by hand on the page: the fleet is steered through the planning chat; the bank's marks, the last
-  thing set by hand, end with task 101 · Alex · 11-25, 12-09 · d76, 11-25 list, task 101
+  thing set by hand, ended with task 101 · Alex · 11-25, 12-09 · d76, 11-25 list, task 101
 - The planner is the only writer of the queues; the hive, pins, helpers, 🔁, the queue editor and the Roadmap's
   suggestions are deleted for good · Alex · 11-18 · d3, d15
 - A planner defect is answered by a fix, or by `git revert` and a restart, never by handing a character back · Alex ·
