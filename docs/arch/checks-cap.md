@@ -110,3 +110,14 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
 - Scenario `island-secured` — on the fake: First's trips to the Sea Marauder's half-hour spawns (the fare in the fight item's
   take, a fare each way, 50 kills over two spawns), Jo's palm bags a round trip each until the achievement is read done;
   then its bags are banked at the island's bank, the way back's fare kept in its pocket through every deposit, no fare paid.
+- `check-alone` — the stage's `alone` (the live World of 12-12 21:20 UTC, a spawn up, stage 5 listing `secure_the_island`
+  with `alone: { sea_marauder: [greater_health_potion] }`; `docs/arch/planner/stage.md`, `events.md`): First and Fifth by
+  the paid way on the party's Greater Health, each admitted at the floor, the take named "(the stage's word for the Sea
+  Marauder)", what is left above the raid's next window and its kit unmoved; the Greater Health in that pool and plan, in the
+  hellhound's none; cut to the window — nobody, "above the raid's window (…)"; the field alone, the listing alone, neither —
+  the line as on 5f3d4f1 (`scripts/fixtures/lines-103.json`); the brewer's need for the plans' Minor Health, none done or
+  unlisted; a bad field named and left out.
+- Scenario `island-alone` — on the fake, First, Third and Fifth of that World, the same stage: one spawn, both members by the
+  paid way with the Greater Health and the fare in their takes; a member that loses (First, its first fight) ends its trip on
+  the mainland — one fare, the way back's 1,000 banked again, no walk to the boat; one that fights to the end (Fifth) sails
+  home with its bag, two fare records; the Greater Health drunk within what the takes planned.

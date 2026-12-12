@@ -275,6 +275,7 @@ export interface Stage {
   gateOrder?: string[];                // task 087 (C): gear crafts — the first still under its gate is served first (stage.ts gateRank)
   train?: Record<string, string[]>;    // task 095 (D): a gear craft → the only recipes it trains on, from the level the first of them is craftable at (train.ts trainPick)
   offers?: Record<string, { min: number; keep?: number }>; // task 100: the codes sold on the exchange, never under `min` gold a unit, `keep` units left in the bank (market.ts offersOf)
+  alone?: Record<string, string[]>;    // task 103 (A): a monster → potions a fight alone may drink against it though `potions` lists them (stage.ts aloneOf)
   bids?: Record<string, { max: number; count?: number }>; // task 089 (A): the codes a buy order may be placed for, at most `max` gold a unit (market.ts bidsOf); task 093 (C): `count`, the most units held and bid for together
 }
 

@@ -74,7 +74,8 @@
 - H0 is judged on the pool without its potions (`gearWorld`), so a need holds while its stock is drunk.
 - H1's set is `potionSet`: `reach.ts potionRec`, the pool's gear with every potion the character may drink as a
   candidate at `chainSec` on an empty bank (the stock left out: its making is G), only up to `POTION_REACH` 3 levels
-  above the character, a party's potions left out (`stage.ts partyPotions`), kept only when admitted.
+  above the character, a party's potions left out (`stage.ts soloKept`: but the stage's `alone` for that monster), kept
+  only when admitted.
 - A need's food (`foodFor`) is the cheapest a HP by `chainSec` that the loss covers once (on the HP in hand any, its
   share of a unit a kill), never one made of an open parent's own material (`parentMats`: the parents' demand and the
   open objectives' inputs).

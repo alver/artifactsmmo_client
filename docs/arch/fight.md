@@ -21,7 +21,7 @@
 - The floor's default is `bis.ts MIN_WIN` (tabled in `docs/arch/planner/core.md`); the Roadmap's Priorities card sets
   it, 50–99%.
 - `admitted` asks the full solve (`reach.ts fightRec`) only when the planning-grade one (`reach.ts planRec`) wins in
-  expectation.
+  expectation; a trip behind a fare (`admitted(…, trip)`) asks the full solve alone.
 - `strands`: a monster with no way back strands; a way back with fares or keys strands when the gold budget or the stock
   (`stock.ts available`) cannot pay the losses a bag of kills is expected to ask. An event's trip behind a fare keeps none
   (`admitted(…, trip)`, `docs/arch/planner/events.md`: a loss ends the trip).
@@ -111,7 +111,8 @@
   `docs/arch/planner/food.md`.
 - A stock's potions — an event's spawn's, a monster's always up (`World.stocks`, the pass before's) — are taken by no fight
   alone at another monster while the fleet holds no more (`reach.ts soloQty`, `docs/arch/planner/events.md`).
-- A party's potions are taken by no fight alone, a raid's pieces by nothing but the raid (`docs/arch/planner/party.md`);
+- A party's potions are taken by no fight alone but against a monster the stage's `alone` names (`stage.ts soloKept`),
+  a raid's pieces by nothing but the raid (`docs/arch/planner/party.md`);
   a boss's party plan prices them as a fight alone does (their chain, `party.ts potSec`) and its losses at their cost in
   play (`party.ts lossSec`: the way back and the next entry's keys, no block); after its first kill a boss is the
   party's while each member's rate with those potions paid beats its pick (`party.ts partyChoice`); the healing rune is

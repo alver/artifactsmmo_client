@@ -24,7 +24,8 @@
   a buy order may be placed for — an event's drop or an intermediate, a plank —, `docs/arch/planner/bids.md`), `offers`
   (`{ "<code>": { "min": <gold a unit>, "keep": <units> } }`: the only codes sold on the exchange, never under `min`, `keep`
   units left in the bank; left out, nothing is sold there: "An offer" in `docs/arch/planner/bids.md`), `train`
-  (`{ "<gear craft>": ["<recipe code>", …] }`: the only recipes the craft trains on).
+  (`{ "<gear craft>": ["<recipe code>", …] }`: the only recipes the craft trains on), `alone` (`{ "<monster>": ["<potion
+  code>", …] }`: potions a fight alone may drink against that monster though `potions` lists them).
 - Left out and named: in `crafts` a key that is no gear craft (`config.ts GEAR_CRAFT`), in `gathering` one that is no
   gathering skill, or a value that is no number; in `pieces` a code the catalog lacks or that is no wearable (a tool,
   an item with no slot); in `achievements` an unknown code; in `party` a key other than `third`, `raids` or `runes`
@@ -39,7 +40,9 @@
   that is no whole number from 1 or a `keep` that is no whole number from 0 ("<stage>: offers.<code> (…)": the line left out,
   the others kept); in `train` a key that is no gear craft or
   no list ("<stage>: train.<key> (…)"), a code the catalog lacks or that is no recipe of that craft ("<stage>:
-  train.<craft> <code> (no <craft> recipe)").
+  train.<craft> <code> (no <craft> recipe)"); in `alone` a key the catalog has no monster for or a value that is no list
+  ("<stage>: alone.<key> (not a monster)", "(not a list)"), a code that is unknown or no potion ("<stage>: alone.<monster>
+  <code> (not a potion)"), the rest read.
 - A field a stage leaves out narrows nothing; a World without `stages` (the made-up worlds, the fixtures) decides as
   before.
 
@@ -98,6 +101,11 @@
   craftable at, and its training is asked on the stage's word (`stage.ts stageTrain`, `docs/arch/planner/training.md`): the
   picker, the training parent, the train step, the bids' count, an event's demand and the forward model follow; nothing is
   bought for it that `bids` does not list.
+- `alone`: against a monster it names, a fight alone may wear and drink the named potions though `potions` lists them
+  (`stage.ts aloneOf`, `soloKept`: the party's less these) — its pool (`reach.ts soloQty`), its need's potion set and the
+  brewed plan (`consumables.ts potionSet`, `brewedPlan`), so the event's members and stock (`docs/arch/planner/events.md`);
+  the bank's copies above what a listed raid's next window keeps (`party.ts aloneKept`). Another monster, or no field:
+  as before. The island: `{ "sea_marauder": ["greater_health_potion"] }`.
 - `gathering` narrows no gathering lane: a worker's free hours go to its own lane's best node (the fallback,
   `pick.ts pickNode`; a listed gathering objective is that node). Three readings:
 - `gathering.alchemy` makes alchemy a lane with a holder, brewed in bulk to the number and not past it
@@ -128,7 +136,8 @@
   World only; the read's line says it ("…, bank 190 slots").
 - `potions` (potion codes): the potions the fleet will use (`stage.ts usedPotions`) — the alchemy lane's preference
   (`docs/arch/planner/training.md`) and, of them the fight potions (`stage.ts partyPotions`), the party's stock no fight
-  alone takes (`docs/arch/planner/party.md`); with none, `USED`'s nine; left out: a code that is no potion.
+  alone takes but where the current stage's `alone` names it (`docs/arch/planner/party.md`); with none, `USED`'s nine;
+  left out: a code that is no potion.
 
 ## The Stage card
 - `state/stage.ts stageTick` builds, at every status (`planner.ts statusOf`), one object: the Roadmap's Stage card

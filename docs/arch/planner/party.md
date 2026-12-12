@@ -83,8 +83,7 @@
   (`"held"`: the bank's potions and a potion off placed by `kitPass`), else with the merchants' runes too (`"runes"`, on
   the held plan's sets), in passes until none is better. The step's passes rank their moves on `RAID_SEARCH_N` rolls of one
   stream, the answer rolled `WIN_N` times.
-- For a party potions are allowed — the bank's are in its pools whatever `POTIONS` says; a fight alone gets no kit
-  (`reach.ts fightOptions`).
+- A party's pools hold the bank's potions whatever `POTIONS` says; a fight alone gets no kit (`reach.ts fightOptions`).
 - `healing_aura`: every 2 of the bearer's own turns, the other members standing heal value% of their max HP; never the
   bearer.
 - `splash_restore`: at the start of the bearer's turn, the other member that has lost the most HP gets value HP if it is
@@ -168,7 +167,6 @@
   wears it from the bank. A raw line "the party's runes wanted — …" each time the wanted runes or their gold change.
 - The forward model buys it before a decision, whoever decides (play's interrupt goes ahead of its wearer's step): the
   bank pays, the rune is banked.
-- Only a rune the passing plan wears is bought.
 
 ## The runtime
 - The deciding member's step is written as any step; every other member is pulled (`planner.ts joinParty`): its running
@@ -206,10 +204,10 @@
 
 ## The party's potions are kept
 - The fight potions of the list the fleet will use (`stage.ts partyPotions`: `stage.json`'s `potions`, else
-  `stage.ts USED`, the utility ones) are taken by no fight alone, whatever `POTIONS` says (task 045).
-- They are out of the planner's solo pools (`reach.ts soloQty` in `fightOptions` and `planRec`), out of a need's potion
-  set (`consumables.ts potionSet`) and out of an owned character's own fight solve (`exec.ts fightSetFor`: a train
-  loop's hunt, an offering's, a task's).
+  `stage.ts USED`, the utility ones) are taken by no fight alone, whatever `POTIONS` says, but against a monster the
+  stage's `alone` names (`stage.ts soloKept`), above a raid's next window (`party.ts aloneKept`).
+- They are out of the solo pools (`reach.ts soloQty`), a need's potion set (`consumables.ts potionSet`) and an owned
+  character's own fight solve (`exec.ts fightSetFor`: a train loop's hunt, an offering's, a task's).
 - The party's solve puts the bank's back (`party.ts partyQty`, part of its memo key).
 - The raid's are kept from the bosses (`party.ts raidKept`): while a raid is listed and read, of each potion its plan wears
   (`raidParty`, admitted) a window's worth — `raidStock`'s fights × its units a fight, wearer by wearer — is out of a

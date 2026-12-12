@@ -27,7 +27,7 @@ import { craftsPerLevel, hoursToLevel, levelOf, perOf } from "./cost";
 import { decide, met } from "./decide";
 import { achWaits, isOn } from "./gates";
 import { achHours } from "./bundle";
-import { calendar, eventStep, eventWork, materialCal, possibleMembers, sharesOf, stretch } from "./events";
+import { calendar, eventOf, eventStep, eventWork, fareTiles, gapSec, materialCal, possibleMembers, sharesOf, stretch } from "./events";
 import { consFree, consumed, potionSet, runeBought, runePays, stocksOf } from "./consumables";
 import { partyRune } from "./party";
 import { bankSec, bankSecOf, craftWisdom, fareShort, fareWay, fightRec, homeBankOf, placeOf, winLevel } from "./reach";
@@ -451,12 +451,17 @@ export function waitingOf(world: World): { achievement: string; points: number; 
     const coins = ts.flatMap((t) => (t.work.kind === "craft" || t.work.kind === "buy" ? billOf(world, "", (t.inputs ?? []).map((i): [string, number] => [i.code, i.per * t.left]), undefined, false).out : [])).find((o) => o.startsWith("tasks coins:"));
     // task 094 (B): a place behind an achievement the account has not done waits for it, whatever else stands in the way
     const ach = gs.find((g) => g.kind === "achievement");
+    // task 103: an event behind a fare whose paid way has members (the island's) waits for its spawn, not for the layer
+    const eg = gs.find((g) => g.kind === "event"), ev = eg?.kind === "event" ? eventOf(eg.code) : undefined;
+    const paidEv = ev && fareTiles(ev).length && possibleMembers(ev, world, true).length ? ev : undefined;
+    const o = a.objectives[0];
     // task 094 (A): no gate stands — it does not fit only where nobody that is on does its work by the deadline, else it is in reach
     const fits = (): boolean => world.characters.some((c) => isOn(c.name, world) && achHours(a.code, c.name, world) <= calH);
     const waits =
       ach?.kind === "achievement" ? achWaits(ach.code, world)
       // task 096 (A): the bank pays it and the day's ceiling does not — the waiting list says so
       : fare != null ? (has("layer") && world.config.goldDay && !gs.some((g) => g.kind === "layer" && (fareShort(unbound(world), g.type, g.code) ?? 0) > 0) ? dayLine(world) : `gold: ${Math.ceil(fare)} short for the fare`)
+      : paidEv ? (evStuck(ts) ? "an event" : `waits for ${paidEv.name} (a spawn every ~${Math.round(gapSec(paidEv) / 3600)} h; ${o?.progress ?? 0} of ${o?.total ?? "?"})`)
       : has("layer") ? "another layer" : has("event") && evStuck(ts) ? "an event" : has("raid") ? "a raid" : has("group") ? "a group"
       : coins ? coins
       : ts.some((t) => t.work.kind === "use") ? "use" : ts.every((t) => t.work.kind === "favor") ? "offerings"

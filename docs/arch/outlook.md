@@ -21,7 +21,8 @@
 - It emits `waiting` and `needs` first, `next` once it is whole, a `day` line a simulated UTC day as the road passes
   it, and `done` last (`road.ts RoadLine`).
 - `waiting`: `forward.ts waitingOf` of the start World — a gate on an achievement first ("waits for clean_the_lab (0 of
-  100)"), then the fare, the layer and the rest; with no gate, "in reach" where somebody that is on does its work by the
+  100)"), then the fare; an event behind a fare whose paid way has members (`events.ts possibleMembers(…, true)`) its spawn
+  ("waits for Attacking The Island (a spawn every ~43 h; 0 of 50)"), else the layer, and the rest; with no gate, "in reach" where somebody that is on does its work by the
   deadline, else "does not fit".
 - `needs`: `needs.ts needsOf` on the start World — every open need of the fighters' road (gear work (a), the road's
   consumables), every listed piece a work asks for a wearer (the fighters at the cap have no road of levels) and every

@@ -26,7 +26,8 @@ import { atlas } from "../../catalog/atlas";
 import { gearPieces, pieceParent } from "./gear";
 import { CITY, bankSec, chAt, fareWay, fightRec, homeBankOf, homed, mayOf, openOf, placeOf, planRec, admitted, stayOf, tollOf, travel, wayBack, waySec, winLevel, admits, winSecOf } from "./reach";
 import { crafterOf, roleOf, rolesFor } from "./roles";
-import { stageCraft, stageOf, thirdOf } from "./stage";
+import { aloneOf, stageCraft, stageOf, thirdOf } from "./stage";
+import { aloneKept } from "./party";
 import { kitSoon } from "./market";
 import { trainLanes, trainParents, trainRoad } from "./train";
 import { available, dayLine, poolBank, reserved, unbound } from "./stock";
@@ -434,21 +435,23 @@ const stockMemo = new WeakMap<World, Map<string, World>>();
  * members before it left (stock.ts poolBank). `own`: a member already on its trip — what it carries (its take while its
  * reset is still to run, else what it holds), no bank: no second take inside a spawn. The World itself when that changes
  * nothing a solve reads (the forward model: no bags, no worn stacks — only a potion all reserved by the others differs).
+ * Task 103 (B): `keep` — of the bank's stock, what a listed raid's next window keeps (party.ts aloneKept): the take plans above it.
  */
-function stockWorld(w: World, ch: Character, own?: Record<string, number>): World {
+function stockWorld(w: World, ch: Character, own?: Record<string, number>, keep?: Map<string, number>): World {
   let m = stockMemo.get(w);
   if (!m) stockMemo.set(w, (m = new Map()));
   const fromBank = !own;
-  const k = `${ch.name}|${own ? JSON.stringify(own) : ""}`;
+  const k = `${ch.name}|${own ? JSON.stringify(own) : ""}|${keep?.size ? JSON.stringify([...keep]) : ""}`;
   const hit = m.get(k);
   if (hit) return hit;
   const held = own ? new Map(Object.entries(own)) : ownedQtyOf(ch, []);
-  const stock = (c: string): number => (fromBank ? available(c, w, ch.name) : 0) + (isCons(c) ? (held.get(c) ?? 0) : 0);
+  const stock = (c: string): number => (fromBank ? Math.max(0, available(c, w, ch.name) - (keep?.get(c) ?? 0)) : 0) + (isCons(c) ? (held.get(c) ?? 0) : 0);
   const pool = poolBank(w, ch.name);
   const codes = new Set([...w.bank.map((b) => b.code), ...held.keys()].filter(isCons));
   // the World itself reads the bank's stock (available) for a take and a food, the pool (poolBank keeps a reserved potion)
   // for a potion: it differs with a consumable in the bag or a worn stack, or a pool potion the others reserved whole
-  const differs = !fromBank || [...held].some(([c, q]) => isCons(c) && q > 0) || [...codes].some((c) => item(c)?.type === "utility" && pool.some((b) => b.code === c) && !(stock(c) > 0));
+  const differs = !fromBank || [...held].some(([c, q]) => isCons(c) && q > 0) || [...codes].some((c) => item(c)?.type === "utility" && pool.some((b) => b.code === c) && !(stock(c) > 0))
+    || [...(keep ?? [])].some(([c, q]) => q > 0 && available(c, w, ch.name) > 0);
   let out = w;
   if (differs) {
     const bank = pool.filter((b) => !isCons(b.code));
@@ -489,6 +492,7 @@ export function eventMembers(e: ActiveEvent, world: World, busy: Record<string, 
 export type Trips = Record<string, { wear?: Record<string, string>; take?: Record<string, number>; reset?: boolean }>;
 /** eventMembers, and the World with its members' sets and takes booked (eventPlans hands it to the next spawn). */
 function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, demand: Demand | undefined, trips: Trips): { plan: EventPlan; world: World } {
+  const keep = aloneKept(world, e.map.interactions?.content?.code ?? ""); // task 103 (B): the raid's next window, out of the stage's `alone` potions
   world = homed(world); // task 094 (A): a character behind a fare with the way back in its pocket is judged from its bank (walkTo)
   const key = `${e.code}@${e.created_at}`;
   const ev = eventOf(e.code);
@@ -601,7 +605,7 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
       let best: Pick | undefined;
       pool.forEach((x, i) => {
         // (c): the set, its kills and its take from one stock — what the take may draw after the reset
-        const wm0 = content.type === "monster" ? stockWorld(w, x.ch) : w;
+        const wm0 = content.type === "monster" ? stockWorld(w, x.ch, undefined, keep) : w;
         // task 014, settled point 7: the trip's reset takes what the hour drinks and eats (its set's potions, its pool's food)
         // task 017, settled point 13: what the trip plans is what the bank holds for it — the stock this member may take (the
         // others' running steps and the members before it off), a potion one stack, the food at most half the bag (task 029; the
@@ -620,7 +624,9 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
         // task 095 (E2): the fare inside the gold budget the members before it left
         if (x.toll && available("gold", w, x.ch.name) < x.toll.gold) return void gate.set(x.ch.name, `the fare ${gold(x.toll.gold)}: ${travel(placeOf(x.ch), at, mayOf(unbound(w), x.ch.name)) != null ? dayLine(w, x.ch.name) : `the gold budget (${gold(available("gold", w, x.ch.name))}) does not cover it`} after the members before it`);
         let p = on(wm0);
-        if (!p) return void gate.set(x.ch.name, members.length ? "gate: no admitted win on the pool the members before it left" : "gate: no admitted win");
+        // task 103 (B): where the raid's next window keeps the stage's `alone` potions, the line says so
+        const kept = [...keep].filter(([c, q]) => q > 0 && available(c, w, x.ch.name) > 0).map(([c, q]) => `${itemName(c)}: ${Math.floor(available(c, w, x.ch.name))} held, the raid's next window keeps ${q}`);
+        if (!p) return void gate.set(x.ch.name, `${members.length ? "gate: no admitted win on the pool the members before it left" : "gate: no admitted win"}${kept.length ? ` above the raid's window (${kept.join("; ")})` : ""}`);
         gate.delete(x.ch.name);
         // task 079 (A): a potion whose stack (or stock) ends its kills before the spawn's time is left out where the set still wins
         // without it and kills more — the spawn's count is the stock's, not a stack's
@@ -650,7 +656,8 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
       const take = fares ? { ...take1, ...fares } : take1;
       const use = b.n * b.s;
       const capped = b.paid < b.time ? ` (its stacks buy ${f0(b.paid)}; the spawn's time ${f0(b.time)})` : "";
-      const carried = take1 && Object.keys(take1).length ? ` with ${Object.entries(take1).map(([c, q]) => `${q} ${itemName(c)}`).join(" and ")}` : "";
+      const word = aloneOf(world, content.code); // task 103 (A): a potion the stage's `alone` frees for this monster is named so
+      const carried = take1 && Object.keys(take1).length ? ` with ${Object.entries(take1).map(([c, q]) => `${q} ${itemName(c)}${word.includes(c) ? ` (the stage's word for the ${monsterOf(content.code)?.name ?? content.code})` : ""}`).join(" and ")}` : "";
       members.push({ name: x.ch.name, member: true, why: `≈${f0(b.n)} ${unit} in ${Math.round(use / 60)} min${carried}${capped}${x.toll?.gold ? `; the fare ${gold(x.toll.gold)}` : ""}`, actions: b.n, use, set, perKill: b.perKill, take, ...(x.toll?.gold ? { fare: x.toll.gold } : {}) });
       left -= b.n;
       w = withSet(w, x.ch, set, take);

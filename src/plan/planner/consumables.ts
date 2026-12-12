@@ -26,8 +26,8 @@
 // by the highest-level character that wins it with a potion; (d) the possible members at their level now.
 
 import { catalog, item, itemName, monster as monsterOf } from "../../catalog";
-import { partyPotions, stageOf } from "./stage";
-import { brewerOf, heldOf, reservesOf } from "./party";
+import { soloKept, stageOf } from "./stage";
+import { aloneKept, brewerOf, heldOf, reservesOf } from "./party";
 import { SALMON, atCap, oneGateAhead, raidKitParents, raidWayParents, salmonStock } from "./train";
 import { atlas } from "../../catalog/atlas";
 import { canEquip, healSeconds, onHp } from "../bis";
@@ -254,7 +254,7 @@ export function potionSet(ch: Character, world: World, monster: string, fleet = 
   if ((monsterOf(monster)?.level ?? Infinity) > ch.level + POTION_REACH) return undefined;
   const bare = emptyOf(world);
   const price = (c: string): number => chainSec(bare, ch.name, c);
-  const kept = partyPotions(world); // task 045 (D): a party's potion is no need of a fight alone, whatever POTIONS says
+  const kept = soloKept(world, monster); // task 045 (D): a party's potion is no need of a fight alone, whatever POTIONS says; task 103 (A): but the stage's `alone`
   const r = potionRec(ch, world, monster, potionCands(ch).filter((c) => Number.isFinite(price(c)) && !kept.has(c)), price, fleet);
   return r && admits(r, world) ? r : undefined;
 }
@@ -267,7 +267,7 @@ export function potionSet(ch: Character, world: World, monster: string, fleet = 
  *  with the most kills in the hour. `use`: its potions' units a win; `kills`: an hour's (the potions free, as at the spawn, and the
  *  walks), a stack's at most. Undefined: not admitted with them either. */
 export function brewedPlan(ch: Character, world: World, monster: string, fleet = false, skip?: (code: string) => boolean): { r: GearRecommendation; use: [string, number][]; kills: number } | undefined {
-  const kept = partyPotions(world), bare = emptyOf(world);
+  const kept = soloKept(world, monster), bare = emptyOf(world); // task 103 (A): the stage's `alone` potions are candidates there
   let cands = potionCands(ch).filter((c) => !kept.has(c) && !skip?.(c) && !!brewerOf(world, c) && Number.isFinite(chainSec(bare, ch.name, c)) && !sourceless(world, c)), best: { r: GearRecommendation; use: [string, number][]; kills: number } | undefined;
   for (;;) {
     const r = potionRec(ch, world, monster, cands, potionSec, fleet, "field");
@@ -398,7 +398,9 @@ export function eventStocks(world: World): EventStock[] {
     const want = new Map<string, number>(), fighters = plans.map((x) => x.ch.name), kills = hour * share;
     for (const { plan } of plans) for (const [c, u] of plan!.use) want.set(c, (want.get(c) ?? 0) + Math.ceil(plan!.kills * share * u * MARGIN - 1e-9));
     if (!want.size) continue;
-    for (const [code, n] of [...want].sort(([a], [b]) => (a < b ? -1 : 1))) out.push({ event: ev.code, monster: m.code, code, want: n, held: heldOf(world, code), brewer: brewerOf(world, code)!, fighters, kills, asks });
+    // task 103 (B): of a potion the stage's `alone` frees there, the bank's above what the raid's next window keeps
+    const keep = aloneKept(world, m.code), above = (code: string): EventStock["held"] => { const h = heldOf(world, code); return { ...h, bank: Math.max(0, h.bank - (keep.get(code) ?? 0)) }; };
+    for (const [code, n] of [...want].sort(([a], [b]) => (a < b ? -1 : 1))) out.push({ event: ev.code, monster: m.code, code, want: n, held: above(code), brewer: brewerOf(world, code)!, fighters, kills, asks });
   }
   // task 093 (A): a monster always up whose kill a listed piece's or a listed objective's leaf asks while its plan stands (stockPlans):
   // the kills the leaves still take (the largest: one kill serves every leaf) × the hunter's units a win, MARGIN kept, a stack at
@@ -461,7 +463,7 @@ export function eventWaits(world: World): { event: string; monster: string; line
   if (!capped.length || !(world.config.events ?? 1)) return out;
   const listed = new Set(stageOf(world)?.pieces ?? []), stocks = eventStocks(world);
   const open = new Set(eventStockParents(world, capped[0].name).map((p) => p.key));
-  const kept = partyPotions(world), bare = emptyOf(world);
+  const bare = emptyOf(world);
   for (const ev of catalog().events.values()) {
     const m = ev.content.type === "monster" ? monsterOf(ev.content.code) : undefined;
     if (!m || m.type === "boss" || m.type === "raid_boss") continue;
@@ -478,7 +480,7 @@ export function eventWaits(world: World): { event: string; monster: string; line
       // the plan with every potion a brewer of ours makes, the party's and the sourceless ones in: what it would drink and why not
       const all = potionCands(capped[0]).filter((c) => item(c)?.craft?.skill === "alchemy");
       const r = capped.map((ch) => potionRec(ch, world, m.code, all, potionSec, false, "field")).find((x) => admits(x, world));
-      const why = (c: string): string => kept.has(c) ? "the party's" : !brewerOf(world, c) ? "nobody that is on brews it" : sourceless(world, c) ? `${sourceless(world, c)}: no source of ours` : !Number.isFinite(chainSec(bare, capped[0].name, c)) ? "no chain of ours" : "ours";
+      const kept = soloKept(world, m.code), why = (c: string): string => kept.has(c) ? "the party's" : !brewerOf(world, c) ? "nobody that is on brews it" : sourceless(world, c) ? `${sourceless(world, c)}: no source of ours` : !Number.isFinite(chainSec(bare, capped[0].name, c)) ? "no chain of ours" : "ours";
       const outs = (r ? perWin(r).map(([c]) => c).filter((c) => item(c)?.type === "utility") : []).map((c) => `${itemName(c)} (${why(c)})`);
       what = outs.length ? `${outs.join(", ")} — no plan of ours admits ${who}` : `a potion that admits ${who} — none of ours does`;
     }

@@ -37,7 +37,7 @@ import { monstersTask } from "./tasks";
 import { STACK, poolFood } from "./consumables";
 import { available, dayLeft, unbound } from "./stock";
 import { WEAR_SLOTS } from "./decide";
-import { partyPotions, raidPieces, stageOf, thirdOf } from "./stage";
+import { aloneOf, partyPotions, raidPieces, stageOf, thirdOf } from "./stage";
 import { poolBank } from "./stock";
 import type { BisOptions } from "../bis";
 import { SLOTS_FOR_TYPE, slotCode } from "../../types/api";
@@ -908,6 +908,13 @@ export function kitPotions(world: World, raid: string): KitPotion[] {
     return { code, want: w, held: heldOf(world, code), ...(brewer ? { brewer } : {}) };
   });
   byCode.set(raid, out);
+  return out;
+}
+/** Task 103 (B): of the stage's `alone` potions against `monster`, what the listed, read raids' next window keeps (kitPotions' want:
+ *  raidKit's units of the next window) — a fight alone there plans on what the bank holds above it. Empty: no `alone`, no raid. */
+export function aloneKept(world: World, monster: string): Map<string, number> {
+  const out = new Map<string, number>(), free = aloneOf(world, monster);
+  if (free.length) for (const code of stageOf(world)?.party?.raids ?? []) if (world.raids?.[code]) for (const k of kitPotions(world, code)) if (free.includes(k.code)) out.set(k.code, (out.get(k.code) ?? 0) + k.want);
   return out;
 }
 /** Task 083 (B): the stage's raid pieces the kit plan (raidKit, admitted) wears — its copies, what the fleet holds and its maker

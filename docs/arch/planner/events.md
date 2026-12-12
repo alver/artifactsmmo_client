@@ -46,8 +46,9 @@
   demand, an achievement's bundle, the waiting list): the item's layer gate is that fare, its calendar the paid walk's
   (`usableSec(ev, fare)`). A training's or a piece's drop there asks nobody.
 - Behind a fare the verdict is the trip's (`events.ts tripWin`, `reach.ts admitted(…, trip)`: no fare kept for losses —
-  `strands` budgets a bag of kills): a lost fight wakes on the mainland with the way back's fare alone, the runner sails only
-  with both, so the trip ends there.
+  `strands` budgets a bag of kills — and the full solve alone, no capped look first: on 12-12 it lost Fifth's 96.5% set at
+  the Sea Marauder): a lost fight wakes on the mainland with the way back's fare alone, the runner sails only with both, so
+  the trip ends there.
 - A node: its skill's level met, or the lane's role held.
 - A monster that is no boss: admitted now or within ten levels (`reach.ts winLevel`), judged on the fleet's gear
   (`reach.ts openOf`), and with its potion set at its level now (`consumables.ts potionSet`) where the gear alone is not
@@ -87,6 +88,11 @@
   (1,000) does not cover it", "the fare 2,000: the day's gold: … spent". No such item: "no free route to the tile".
 - A character that stands on the tile's side with that side's bank open (the island's, `reach.ts stayOf`) comes by its
   free route.
+- Against a monster the stage's `alone` names (`docs/arch/planner/stage.md`: the Sea Marauder's Greater Health), its
+  potions are in a member's pool and take on the bank's above what the listed raids' next window keeps (`party.ts
+  aloneKept`: `kitPotions`' want, out of its stock World); the take names them ("62 Greater Health Potion (the stage's word
+  for the Sea Marauder)"); under the floor on what is left the line says so ("gate: no admitted win above the raid's window
+  (Greater Health Potion: 11 held, the raid's next window keeps 11)").
 - Chosen one at a time, the one that brings the most actions first (a tie by name), each on the pool the members
   before it left, while the demand left exceeds what the members bring.
 - Two spawns at once: the better-scoring demand first (`eventPlans`), the second spawn's members on what the first's
@@ -130,7 +136,7 @@
   fighter at the cap that is on has a plan naming a utility potion.
 - The plan (`brewedPlan`): the planning-grade set of its pool (`reach.ts potionRec`) with the potions a brewer of ours
   makes (`party.ts brewerOf`: the highest alchemy that is on and meets the recipe; the party's kept left out — the stage's
-  `potions`, the raid's Greater Health, Health Splash and Air Res; a potion whose chain has a leaf with no source of ours
+  `potions`, the raid's Greater Health, Health Splash and Air Res, but the stage's `alone` for that monster; a potion whose chain has a leaf with no source of ours
   now left out too, `consumables.ts sourceless`: an event's node or drop, the Enhanced Health Potion's Magic Sap of the Magic
   Apparition's tree, or a node or level nobody that is on meets) as
   candidates at their chain from the field (`xp.ts potionSec`, as the party's kit is priced) — under the floor with the
@@ -140,7 +146,9 @@
 - Its stock, a potion: the kills the demand still takes there — its largest ask's actions (a kill serves every ask: a
   listed piece's drop short at its odds, 4 Bat Hearts 48 kills; an objective's kills left) —, at most a spawn's hour of
   every such fighter (the win's seconds with the potions free and the walks, a stack's at most), each fighter's share ×
-  its units a win, `MARGIN` kept; held: the bank's, the bags', the worn stacks (the alchemy training's product counts).
+  its units a win, `MARGIN` kept; held: the bank's, the bags', the worn stacks (the alchemy training's product counts) — of
+  an `alone` potion the bank's above the raid's next window (`aloneKept`). So the island's Minor and Small Health are the
+  brewer's need while `secure_the_island` is listed and open (none once it is done or unlisted), never bought.
   The demand covered (the drop banked, the objective done), no stock.
 - The stock is its spawn's: `consumables.ts stocksOf` (by potion, the largest want and its monsters) of a decision's World
   is the next World's `stocks` — the runtime's last decision (`state/planner.ts worldOf`; the executor's own fight sets

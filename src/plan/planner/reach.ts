@@ -19,7 +19,7 @@ import { PINNED_ARTIFACTS, jobGear, ownedQtyOf } from "../jobgear";
 import { consPrice, fedPlan, potionCands, sentSec } from "./consumables";
 import { available, poolBank } from "./stock";
 import { roleOfCh } from "./roles";
-import { partyPotions, raidPieces, stageOf } from "./stage";
+import { raidPieces, soloKept, stageOf } from "./stage";
 import { heldOf } from "./party";
 import { GEAR_SLOTS, SLOTS_FOR_TYPE, slotCode } from "../../types/api";
 import type { BankItem, Character, GearSlot } from "../../types/api";
@@ -440,9 +440,10 @@ const soloMemo = new WeakMap<Map<string, number>, Map<string, Map<string, number
 /** Task 045 (D): a fight alone's pool — the party's potions left out (stage.ts partyPotions; party.ts puts them back); task 083
  *  (B): the stage's raid pieces too, a worn copy as well (the bank's are out of every pool: decide.ts setPoolOut). Task 080
  *  (C): and an event's stock (World.stocks, the pass before's: no solve reads the demand) in every fight but its spawn's monster's,
- *  while the fleet holds no more than the stock — the alchemy training's product above it stays free. */
+ *  while the fleet holds no more than the stock — the alchemy training's product above it stays free. Task 103 (A): against a
+ *  monster the stage's `alone` names, its potions stay in (stage.ts soloKept). */
 const soloQty = (q: Map<string, number>, world: World, monster?: string): Map<string, number> => {
-  const kept = partyPotions(world), st = world.stocks, raid = raidPieces(world);
+  const kept = soloKept(world, monster), st = world.stocks, raid = raidPieces(world);
   const out = (c: string): boolean => kept.has(c) || raid.includes(c) || (!!st?.[c] && !(monster && st[c].monsters.includes(monster)) && (({ bank, bags, worn }) => bank + bags + worn)(heldOf(world, c)) <= st[c].want);
   const drop = [...q.keys()].filter(out);
   if (!drop.length) return q;
@@ -720,7 +721,9 @@ function bagActions(ch: Character, monster: string): number {
  *  task 021 counted it: of 1,160 fights (the Worlds of 11-20, 11-21, 11-22 and the wall World of report 021, every character
  *  at its own level × every monster) none the 3/3 solve loses in expectation and the 6/6 one is admitted */
 export function admitted(ch: Character, world: World, monster: string, trip = false): boolean {
-  if (!planRec(ch, world, monster)?.forecast.win) return false;
+  // task 103: a trip behind a fare skips the capped look — it flipped there (Fifth at the Sea Marauder: 0% on the 3/3 search, 96.5%
+  // on the full one, the set the executor's gate admits); only the island's spawn asks a trip's verdict
+  if (!trip && !planRec(ch, world, monster)?.forecast.win) return false;
   const r = fightRec(ch, world, monster);
   // task 095 (E2): `trip` — an event's trip behind a fare keeps no fare for losses (events.ts: a loss ends it, nobody is stranded)
   return admits(r, world) && (trip || !strands(ch, world, monster, r!)) && !braked(ch, world, monster, r);

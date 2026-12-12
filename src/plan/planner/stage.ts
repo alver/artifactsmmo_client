@@ -21,7 +21,7 @@
 //                the raid's sets may ask beside `pieces` (raidPieces below).
 // Pure.
 
-import { achievement, catalog, item } from "../../catalog";
+import { achievement, catalog, item, monster as monsterOf } from "../../catalog";
 import { npcForSell } from "../acquire";
 import { SLOTS_FOR_TYPE } from "../../types/api";
 import { GATHER_LANES, GEAR_CRAFT } from "./config";
@@ -137,7 +137,19 @@ export function parseStages(text: string): { stages: Stage[]; unknown: string[];
       });
       if (list.length) train = { ...train, [k]: list };
     }
-    return { name: s.name, fighters: s.fighters, ...(train ? { train } : {}), ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(party ? { party } : {}), ...(buy ? { buy } : {}), ...(worthFloor != null ? { worthFloor } : {}), ...(gateOrder?.length ? { gateOrder } : {}), ...(bids ? { bids } : {}), ...(offers ? { offers } : {}) };
+    // task 103 (A): `alone` — a monster → the potions a fight alone may drink against it though `potions` lists them (an unknown
+    // monster, a code that is no potion named and left out)
+    let alone: Stage["alone"];
+    if (s.alone != null) for (const [k, v] of Object.entries(typeof s.alone === "object" && !Array.isArray(s.alone) ? (s.alone as Record<string, unknown>) : { "": s.alone })) {
+      if (!monsterOf(k) || !Array.isArray(v)) { unknown.push(`${s.name}: alone${k ? `.${k}` : ""} (${monsterOf(k) ? "not a list" : "not a monster"})`); continue; }
+      const list = v.filter((c): c is string => {
+        const why = typeof c !== "string" || !item(c) ? "not a code" : item(c)!.subtype !== "potion" ? "not a potion" : undefined;
+        if (why) unknown.push(`${s.name}: alone.${k} ${String(c)} (${why})`);
+        return !why;
+      });
+      if (list.length) alone = { ...alone, [k]: list };
+    }
+    return { name: s.name, fighters: s.fighters, ...(alone ? { alone } : {}), ...(train ? { train } : {}), ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(party ? { party } : {}), ...(buy ? { buy } : {}), ...(worthFloor != null ? { worthFloor } : {}), ...(gateOrder?.length ? { gateOrder } : {}), ...(bids ? { bids } : {}), ...(offers ? { offers } : {}) };
   });
   let sell: Record<string, number> | undefined;
   if (raw.sell != null) {
@@ -185,6 +197,14 @@ export const usedPotions = (world: Pick<World, "potions">): string[] => world.po
  *  No fight alone takes one, whatever POTIONS says (reach.ts poolOf, consumables.ts potionSet, exec.ts fightSetFor); a party's
  *  solve does (party.ts setOf). The small ones (minor and plain health potions) are not on it: 031's rule. */
 export const partyPotions = (world: Pick<World, "potions">): Set<string> => new Set(usedPotions(world).filter((c) => item(c)?.type === "utility"));
+/** Task 103 (A): the current stage's `alone` potions against a monster — a fight alone there may wear and drink them though the
+ *  stage's `potions` lists them (the island: the Sea Marauder on the party's Greater Health). None: no field, another monster. */
+export const aloneOf = (world: World, monster?: string): string[] => (monster && stageOf(world)?.alone?.[monster]) || [];
+/** Task 103 (A): the party's potions a fight alone against `monster` leaves out — partyPotions less the stage's word for it. */
+export function soloKept(world: World, monster?: string): Set<string> {
+  const kept = partyPotions(world), free = aloneOf(world, monster);
+  return free.length ? new Set([...kept].filter((c) => !free.includes(c))) : kept;
+}
 
 /** Task 083 (B): the current stage's `party.raidPieces` — made where the raid's kit plan wears them (party.ts kitPieces), kept by
  *  the tidy (bank.ts), out of every pool but the raid's (decide.ts setPoolOut; party.ts stockOf puts them back). */

@@ -1,0 +1,35 @@
+# 103 — The island: the Sea Marauder fought alone on the party's Greater Health, by the stage's word: report
+
+## Summary
+**Start**: 5f3d4f1 (102); the planning chat's files committed first as `Rework notes` (1b6262c). **The copy** (`D:\Temp\ammo-103\live.db` + `-wal`, deleted): newest `log` line 12-12 21:20:21 UTC, just after the raid's window (6 fights, 4 Greater Health drunk; windows played 0, 5, 6; next 12-14 21:00); 746 Greater Health banked + 7 worn, no Minor Health; 125,095 gold. Fixture `world-2026-12-12-2120.json`. The heavy runs started 21:22, after the raid ended.
+- **A, built**: a stage's `alone` (`stage.ts aloneOf`, `soloKept`): against the monster it names a fight alone wears and drinks its potions though `potions` lists them — the pool (`reach.ts soloQty`), the need's set (`potionSet`), the brewed plan (`brewedPlan`); a bad key or code named and left out; no field or another monster: as before. The take says "62 Greater Health Potion (the stage's word for the Sea Marauder)".
+- **B, built**: the island fighter's stock is the bank's above the listed raid's next window (`party.ts aloneKept`: `kitPotions`' want, 3 Greater Health now); under the floor there: "gate: no admitted win above the raid's window (Greater Health Potion: 3 held, the raid's next window keeps 3)". **C** is task 079's spawn stock, once A puts the Greater Health in the brewed plan: Third's need "Minor Health Potion ×70 … Small Health Potion ×78 for the Sea Marauder's spawn (… ~17 kills)", held above the window, never bought; none once done or unlisted.
+- **Found and repaired (narrow)**: (1) `reach.ts admitted` asks the capped 3/3 search before the full one — for Fifth at the Sea Marauder it said 0% where the full solve and the executor's gate say 88.8–96.5%: a trip behind a fare now asks the full solve alone (12 road hours: 70.2 s against 69.5 s). (2) The waiting list said "another layer" for an event behind a paid fare: now "waits for Attacking The Island (a spawn every ~43 h; 0 of 50)" where the paid way has members (none without the field: as before).
+- **Checks**: `check-alone` 6 of 6 red on 5f3d4f1 (`D:\Temp\ammo-103\red-check-alone.txt`), green here — First p 89.5% (11.2 Greater Health a win, ≈4.6 kills), Fifth 88.8% (15.8 + 1.1 Fire Res, ≈3.5): ≈8 kills a spawn, each trip one stack, a loss ends it; 130 taken, 616 left; the kit asks 3 with and without the field; the three "as before" lines byte-equal on both commits (`lines-103.json`). Scenario `island-alone` red there (nobody goes), green: First won one fight there and lost the next (one fare, its 1,000 banked again, no walk back to the boat), Fifth fought to the end (4 kills, two fares, home with its bag); 72 Greater Health drunk of 147 taken.
+- **The rehearsal** (forward model from the copy, 14 days; the model has no raid; 185 | 278 | 290 s). The stage as it stands: 5,930 of 5,931 records equal on 5f3d4f1 (the `done` record's seconds). Not later: weaponcrafting reaches 50 3.5 h earlier; gearcrafting and jewelrycrafting do not move in 14 days either way:
+
+| | the stage as it stands | + `secure_the_island`, `alone` | + the four master_ from the bank's opening |
+|---|---|---|---|
+| `secure_the_island` | — | **12-19 17:44** (≈7 kills a day) | the same; masters listed 12-19 17:44 |
+| points 12-12 → 12-25 | 80 to 12-21 · 82 · 86 · 86 · **92** | 83 from 12-19 · 85 · 89 · **95** | 83 · 85 · 91 · 93 · 95 · 99 · **104** |
+| Greater Health banked | 746 → 746 | 746 → **125** (621 drunk; the window asks 3) | the same |
+| Minor / Small Health | — | 74 / 100 brewed 12-12 (Third, 1.5 h); the island drank 18 / 47, the tasks the rest | the same |
+| fares | 0 | **12,840** (the island's share) | **120,840**: fisherman 58,000, alchemist 44,000 (Third), lumberjack 4,000, miner 2,000 |
+| First · Fifth: task h; train-kill h (its kills) | 281 · 297; 35 · 20 (2,900) | 288 · 288; 29 · 29 (2,940) | 289 · 288; 29 · 29 (2,940) |
+| crafts wc/gc/jc; weaponcrafting 50 | 50/48/41; 12-15 10:04 | 50/48/41; **12-15 06:32** | the same |
+| bank gold 12-25 | 690,595 | 676,766 | 579,242 |
+
+- **Live lines** (zero-call services on the copy, the config as stored; no "no step", nothing uncaught): the stage as it stands — the five first decisions and the distinct steps the same on 5f3d4f1 (:5391) and here (:5392); the scratch stage, no spawn up (:5393) — the same five first decisions, one new step, Third "src:nettle_leaf [fed] — worker, a spawn's stock: supply: Nettle Leaf: 70 actions short for Minor Health Potion ×70 for the Sea Marauder's spawn …", the waiting list "waits for Attacking The Island (a spawn every ~43 h; 0 of 50)" (an `offer:iron_bar` step is the hour's: :5394 has it too).
+- **Gate**: `npm run typecheck` clean; `npm run check` 224 checks, 224 ok (523 s; `check-onepage` 205 s, no why moved; the first whole run's one red was `check-docs`, this report written mid-run before its row); `check-docs` green; no page change. **Restart needed: yes — not inside a raid's window; the island is played only once the chat lists `secure_the_island` and writes `alone`.**
+
+## Decisions for Alex
+1. **The potions**: ≈620 of the 746 Greater Health for the 50 kills (12–16 a win; a trip takes one stack, a loss ends it), 125 left; the raid drank 4 tonight and its next window asks 3. Third brews 74 Minor and 100 Small Health once; the fighters' tasks drink what the island does not.
+2. **The fares**: 12,840 in the road; by the trips ≈8 kills a spawn, so 6–7 spawns × 4,000 ≈ 26,000 at most (two members, a fare each way).
+3. **The fighters' hours**: the tasks −2 of 578 h, the trainings' kills unchanged; the crafts lose nothing. Not modeled: the trips' walks and boat (≈30 min a member a spawn).
+4. **The four master_ from the day the bank opens**: +9 points by 12-25 for 108,000 gold of fares. Miner and lumberjack: 6,000 for 4 points. Fisherman (58,000) and alchemist (44,000) are Third's round trips (its kitchen calls it home after every bag): 102,000 for 4 points.
+
+## How Alex verifies
+After the restart and the chat's lines: Third's step "worker, a spawn's stock: … Minor Health Potion ×70 for the Sea Marauder's spawn …"; the waiting list "waits for Attacking The Island (… N of 50)". At the next Attacking The Island: an `event` record with First and Fifth as members ("… N Greater Health Potion (the stage's word for the Sea Marauder) …; the fare 2,000"), two `spend` `fare` records each (one where a loss ended the trip); the Season card's `secure_the_island` N of 50.
+
+## Files
+`src/plan/planner/{stage,types,reach,consumables,events,party,forward}.ts`; `scripts/check-alone.mts`, `scripts/scenarios/island-alone.mts`, `scripts/fixtures/{world-2026-12-12-2120,lines-103}.json` (new); `docs/arch/planner/{stage,events,food,party}.md`, `docs/arch/{fight,outlook,checks-cap,scenarios}.md`, `.claude/rules/fight.md`, `docs/tasks.md`; this report. Scratch `D:\Temp\ammo-103` (`mkworld.mts`, `probe.mts`, `wait.mts`, `rec-lines.mts`, `road.mts`, `rep103.mjs`, `svc.sh`, `cmp.mjs`, the mocks, `stage-*.json`, `road-*.jsonl`, `red-*.txt`, `logs-*`, `gate-*.txt`).
