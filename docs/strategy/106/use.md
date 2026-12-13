@@ -1,0 +1,25 @@
+# 106 D — `use`
+
+Written by `docs/strategy/106/use.mts` from the live World of 2026-12-13T11:02:24.304Z (`world.json`) and the catalog. **h**: `cost.ts codeSec` — one unit from the field by the fastest character (its recipe opened, a gather or a kill at the planner's seconds, walks and fares priced as the planner prices them; the bank's stock not counted) × the units left. **gold**: an NPC's price × the units left. The fighters' burn of a day: 1,862,000 HP (Third's kitchen line of the copy); Cooked Salmon heals 400 HP for 30.5 s from the field (First).
+
+| achievement | item · left | heals / does | source | banked | h (who) | gold | an ordinary day |
+|---|---|---|---|---|---|---|---|
+| art_of_teleportation (2) | Recall Potion · 100 | teleport | alchemy 5: 1 Sunflower + 1 Gudgeon → 2; Herbal Merchant 200 gold | 0 | 0.7 (First) | 20,000 | lands at Spawn (0, 0); 200 gold a unit |
+| art_of_teleportation (2) | Forest Bank Potion · 100 | teleport | alchemy 20: 1 Nettle Leaf + 1 Trout → 2; Herbal Merchant 200 gold | 0 | 0.7 (First) | 20,000 | lands at Forest (7, 13); 200 gold a unit |
+| art_of_teleportation (2) | Enchanted Potion · 81 | teleport | alchemy 40: 1 Enchanted Mushroom + 1 Salmon [116] → 2; Dryad 1/100 | 11 | 113.7 (First) | — | lands at Enchanted Forest (-5, 9) |
+| art_of_teleportation (2) | Sandwhisper Potion · 100 | teleport | alchemy 50: 1 Torch Cactus Flower + 1 Swordfish → 2 | 0 | 4.1 (Third) | — | lands at Sandwhisper Isle (-2, 19) |
+| carnivore (2) | Cooked Desert Scorpion Meat · 100 | 800 HP | locked: the Desert Scorpion and its solar kin: no makeable set passes (C); cooking 50: 1 Desert Scorpion Meat → 1 | 0 | ∞ | — | 800 HP a unit against the salmon's 400: not made (locked) against 0.076; 80,000 HP is 4.3% of a day's burn — eaten in place of 200 salmon once the kitchen holds it (the runner eats with `use`) |
+| eat_the_forbidden_fruit (3) | Corrupted Fruit · 100 | 800 HP | 100 Corrupted Gem, 51 banked; 49 more: Corrupted Ogre 1/75 (held, 23 s a win), Corrupted Owlbear 1/50 (held, 39 s a win), Grimlet 1/5 (held, 768 s a win); Cultist Wizard 1 Corrupted Gem | 0 | 23.5 (the trade) | — | 800 HP a unit against the salmon's 400: 1.057 s an HP against 0.076; 80,000 HP is 4.3% of a day's burn — eaten in place of 200 salmon once the kitchen holds it (the runner eats with `use`) |
+| gourmet_chef (3) | Fish Soup · 300 | 500 HP | cooking 40: 1 Milk Bucket + 1 Salmon [116] + 1 Trout → 3 | 0 | 2.9 (First) | — | 500 HP a unit against the salmon's 400: 0.070 s an HP against 0.076; 150,000 HP is 8.1% of a day's burn — eaten in place of 375 salmon once the kitchen holds it (the runner eats with `use`) |
+| gourmet_chef (3) | Mushroom Soup · 121 | 220 HP | cooking 15: 2 Mushroom → 1 | 0 | 3.6 (First) | — | 220 HP a unit against the salmon's 400: 0.483 s an HP against 0.076; 26,620 HP is 1.4% of a day's burn — eaten in place of 67 salmon once the kitchen holds it (the runner eats with `use`) |
+
+Read beside the table:
+- The runner already eats with the game's `use` (`state/exec.ts healOnce`: the food in hand that heals the most): a soup or a fruit the kitchen banks counts for gourmet_chef or eat_the_forbidden_fruit as the fighters eat it. The kitchen cooks only from banked raw (`consumables.ts stockCook`): no Milk Bucket (the Cow, 1/12) or Trout is banked, and `stage.json` `drop` destroys the Mushroom.
+- The Fish Soup is the better food per cook-second (0.070 s an HP against the salmon's 0.076); the Corrupted Fruit 800 HP for a gem.
+- The runner uses a teleport only into restricted tiles (`state/loopkit.ts moveTo`, `reach.ts teleports`: the Enchanted Potion, the raid's way in — 81 left at about 3 a window, they come by themselves). The Sandwhisper Potion lands on the island's bank tile: one would save a boat fare (1,000) each trip there.
+
+## The engine's part (not built)
+
+- **What marks the four today**: off the stage's list, `targets.ts build` makes them unhandled "not in the stage"; listed, `targets.ts staticOf` makes a `use` target with no inputs and `cost.ts unitSec` prices it ∞ (`default: return Infinity; // use (stage 5)`), so no step picks it and `forward.ts waitingOf` says "use". ultimate_rune is unhandled for its currency (`sonnengott_coin`: no field source).
+- **The food path** (gourmet_chef 3, eat_the_forbidden_fruit 3; carnivore 2 waits for the Desert Scorpion): a listed `use` food is a kitchen need — `planner/consumables.ts stockCook` (the cook ahead makes it, its raw sourced as a craft's) and `plan/consumables.ts biteOf` (eaten first), the trade in gems as a `buy` (`targets.ts inputsOf`), `forward.ts` counts an eaten listed food. Four files, small–medium.
+- **The potion path** (art_of_teleportation 2): a `use` queue item (`plan/queue.ts`, `state/queue.ts`, `planner/compile.ts`), its target priced (`cost.ts unitSec`: the item's `codeSec` and an action), its inputs (`targets.ts`), and `state/loopkit.ts teleportFor` taking the Sandwhisper Potion as the island's way where its chain is cheaper than the fare. Five files, medium.

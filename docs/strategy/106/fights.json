@@ -1,0 +1,6895 @@
+{
+ "t": "2026-12-13T11:02:24.304Z",
+ "floor": 0.75,
+ "byAch": {
+  "a_favored_champion": [],
+  "a_peaceful_island": [
+   "sandwarden",
+   "desert_scorpion",
+   "sand_snake",
+   "dusk_beetle"
+  ],
+  "adamantite_mastery": [],
+  "around_the_world": [
+   "rosenblood",
+   "duskworm",
+   "sandwhisper_empress"
+  ],
+  "art_of_teleportation": [
+   "dryad"
+  ],
+  "blood_of_the_cursed": [
+   "rosenblood"
+  ],
+  "carnivore": [
+   "desert_scorpion",
+   "solar_desert_scorpion"
+  ],
+  "catch_and_cook": [],
+  "closing_the_gate": [
+   "efreet_sultan",
+   "grimlet"
+  ],
+  "coin_collector": [
+   "sandwhisper_empress",
+   "sea_marauder",
+   "sandwarden"
+  ],
+  "corruption_eradicator": [
+   "grimlet",
+   "corrupted_ogre",
+   "corrupted_owlbear"
+  ],
+  "draconic_harvest": [
+   "baby_red_dragon",
+   "red_dragon"
+  ],
+  "eat_the_forbidden_fruit": [],
+  "elementary_book": [
+   "rosenblood"
+  ],
+  "gourmet_chef": [
+   "cow",
+   "mushmush"
+  ],
+  "heartbound": [
+   "cultist_acolyte",
+   "grimlet",
+   "duskworm",
+   "sandwarden",
+   "goblin"
+  ],
+  "its_malefic": [
+   "cultist_emperor"
+  ],
+  "king_of_the_sun": [
+   "sonnengott"
+  ],
+  "life_lover": [
+   "lich"
+  ],
+  "magic_harvester": [],
+  "magic_lumberjack": [],
+  "magic_power": [
+   "desert_scorpion",
+   "fennec",
+   "grimlet",
+   "sea_marauder"
+  ],
+  "making_a_nether_portal": [
+   "imp",
+   "demon"
+  ],
+  "master_alchemist": [],
+  "master_fisherman": [],
+  "master_lumberjack": [],
+  "master_miner": [],
+  "palm_paradise": [],
+  "pearl_fisher": [],
+  "potion_brewer": [
+   "chicken"
+  ],
+  "queen_of_the_enchanted_forest": [
+   "pixie"
+  ],
+  "sands_of_power": [
+   "sandwhisper_empress"
+  ],
+  "sandwhispers_hidden_treasure": [],
+  "secrets_in_the_sand": [
+   "sandwhisper_empress"
+  ],
+  "secure_the_island": [
+   "sea_marauder"
+  ],
+  "shining_secrets": [],
+  "strange_miner": [],
+  "tasks_coins_fan": [],
+  "the_planet_thanks_you": [],
+  "the_worm_turns": [
+   "duskworm"
+  ],
+  "welcome_to_hell": [
+   "efreet_sultan",
+   "goblin_wolfrider",
+   "grimlet"
+  ]
+ },
+ "fights": {
+  "chicken": {
+   "level": 1,
+   "type": "normal",
+   "solo": {
+    "held": {
+     "First": {
+      "p": 1,
+      "sec": 5,
+      "pots": {},
+      "set": [
+       "bloodblade",
+       "healing_aura_rune",
+       "mithril_shield",
+       "mithril_helm",
+       "cultist_cloak",
+       "mithril_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": []
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 5,
+      "pots": {},
+      "set": [
+       "bloodblade",
+       "healing_aura_rune",
+       "mithril_shield",
+       "mithril_helm",
+       "cultist_cloak",
+       "mithril_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": []
+     }
+    },
+    "today": {
+     "First": {
+      "p": 1,
+      "sec": 5,
+      "pots": {},
+      "set": [
+       "blade_of_hell",
+       "healing_aura_rune",
+       "darkforged_shield",
+       "darkforged_helmet",
+       "darkforged_plate",
+       "hell_legs_armor",
+       "darkforged_boots",
+       "celest_ring",
+       "celest_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "blade_of_hell",
+       "darkforged_shield",
+       "darkforged_helmet",
+       "darkforged_plate",
+       "hell_legs_armor",
+       "darkforged_boots",
+       "celest_ring",
+       "celest_ring"
+      ]
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 5,
+      "pots": {},
+      "set": [
+       "blade_of_hell",
+       "healing_aura_rune",
+       "darkforged_shield",
+       "darkforged_helmet",
+       "darkforged_plate",
+       "hell_legs_armor",
+       "darkforged_boots",
+       "celest_ring",
+       "celest_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "blade_of_hell",
+       "darkforged_shield",
+       "darkforged_helmet",
+       "darkforged_plate",
+       "hell_legs_armor",
+       "darkforged_boots",
+       "celest_ring",
+       "celest_ring"
+      ]
+     }
+    },
+    "fifty": {
+     "First": {
+      "p": 1,
+      "sec": 5,
+      "pots": {},
+      "set": [
+       "adamantite_sword",
+       "healing_aura_rune",
+       "adamantite_shield",
+       "adamantite_mask",
+       "adamantite_platebody",
+       "adamantite_platelegs",
+       "adamantite_boots",
+       "eternal_red_ring",
+       "eternal_red_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "adamantite_sword",
+       "adamantite_shield",
+       "adamantite_mask",
+       "adamantite_platebody",
+       "adamantite_platelegs",
+       "adamantite_boots",
+       "eternal_red_ring",
+       "eternal_red_ring"
+      ]
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 5,
+      "pots": {},
+      "set": [
+       "adamantite_sword",
+       "healing_aura_rune",
+       "adamantite_shield",
+       "adamantite_mask",
+       "adamantite_platebody",
+       "adamantite_platelegs",
+       "adamantite_boots",
+       "eternal_red_ring",
+       "eternal_red_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "adamantite_sword",
+       "adamantite_shield",
+       "adamantite_mask",
+       "adamantite_platebody",
+       "adamantite_platelegs",
+       "adamantite_boots",
+       "eternal_red_ring",
+       "eternal_red_ring"
+      ]
+     }
+    }
+   },
+   "party": {
+    "held": {},
+    "today": {},
+    "fifty": {}
+   }
+  },
+  "cow": {
+   "level": 8,
+   "type": "normal",
+   "solo": {
+    "held": {
+     "First": {
+      "p": 1,
+      "sec": 6,
+      "pots": {},
+      "set": [
+       "bloodblade",
+       "healing_aura_rune",
+       "mithril_shield",
+       "mithril_helm",
+       "cultist_cloak",
+       "mithril_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": []
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 6,
+      "pots": {},
+      "set": [
+       "bloodblade",
+       "healing_aura_rune",
+       "mithril_shield",
+       "mithril_helm",
+       "cultist_cloak",
+       "mithril_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": []
+     }
+    },
+    "today": {
+     "First": {
+      "p": 1,
+      "sec": 5,
+      "pots": {},
+      "set": [
+       "blade_of_hell",
+       "healing_aura_rune",
+       "darkforged_shield",
+       "darkforged_helmet",
+       "darkforged_plate",
+       "hell_legs_armor",
+       "darkforged_boots",
+       "celest_ring",
+       "celest_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "blade_of_hell",
+       "darkforged_shield",
+       "darkforged_helmet",
+       "darkforged_plate",
+       "hell_legs_armor",
+       "darkforged_boots",
+       "celest_ring",
+       "celest_ring"
+      ]
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 5,
+      "pots": {},
+      "set": [
+       "blade_of_hell",
+       "healing_aura_rune",
+       "darkforged_shield",
+       "darkforged_helmet",
+       "darkforged_plate",
+       "hell_legs_armor",
+       "darkforged_boots",
+       "celest_ring",
+       "celest_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "blade_of_hell",
+       "darkforged_shield",
+       "darkforged_helmet",
+       "darkforged_plate",
+       "hell_legs_armor",
+       "darkforged_boots",
+       "celest_ring",
+       "celest_ring"
+      ]
+     }
+    },
+    "fifty": {
+     "First": {
+      "p": 1,
+      "sec": 5,
+      "pots": {},
+      "set": [
+       "adamantite_sword",
+       "healing_aura_rune",
+       "adamantite_shield",
+       "adamantite_mask",
+       "adamantite_platebody",
+       "adamantite_platelegs",
+       "adamantite_boots",
+       "eternal_red_ring",
+       "eternal_red_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "adamantite_sword",
+       "adamantite_shield",
+       "adamantite_mask",
+       "adamantite_platebody",
+       "adamantite_platelegs",
+       "adamantite_boots",
+       "eternal_red_ring",
+       "eternal_red_ring"
+      ]
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 5,
+      "pots": {},
+      "set": [
+       "adamantite_sword",
+       "healing_aura_rune",
+       "adamantite_shield",
+       "adamantite_mask",
+       "adamantite_platebody",
+       "adamantite_platelegs",
+       "adamantite_boots",
+       "eternal_red_ring",
+       "eternal_red_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "adamantite_sword",
+       "adamantite_shield",
+       "adamantite_mask",
+       "adamantite_platebody",
+       "adamantite_platelegs",
+       "adamantite_boots",
+       "eternal_red_ring",
+       "eternal_red_ring"
+      ]
+     }
+    }
+   },
+   "party": {
+    "held": {},
+    "today": {},
+    "fifty": {}
+   }
+  },
+  "mushmush": {
+   "level": 10,
+   "type": "normal",
+   "solo": {
+    "held": {
+     "First": {
+      "p": 1,
+      "sec": 6,
+      "pots": {},
+      "set": [
+       "bloodblade",
+       "healing_aura_rune",
+       "mithril_shield",
+       "mithril_helm",
+       "cultist_cloak",
+       "mithril_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": []
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 6,
+      "pots": {},
+      "set": [
+       "bloodblade",
+       "healing_aura_rune",
+       "mithril_shield",
+       "mithril_helm",
+       "cultist_cloak",
+       "mithril_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": []
+     }
+    },
+    "today": {
+     "First": {
+      "p": 1,
+      "sec": 5,
+      "pots": {},
+      "set": [
+       "bow_from_hell",
+       "healing_aura_rune",
+       "darkforged_shield",
+       "sand_snakeskin_bandana",
+       "sand_snakeskin_armor",
+       "hell_legs_armor",
+       "darkforged_boots",
+       "celest_ring",
+       "celest_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "bow_from_hell",
+       "darkforged_shield",
+       "sand_snakeskin_bandana",
+       "sand_snakeskin_armor",
+       "hell_legs_armor",
+       "darkforged_boots",
+       "celest_ring",
+       "celest_ring"
+      ]
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 5,
+      "pots": {},
+      "set": [
+       "bow_from_hell",
+       "healing_aura_rune",
+       "darkforged_shield",
+       "sand_snakeskin_bandana",
+       "sand_snakeskin_armor",
+       "hell_legs_armor",
+       "darkforged_boots",
+       "celest_ring",
+       "celest_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "bow_from_hell",
+       "darkforged_shield",
+       "sand_snakeskin_bandana",
+       "sand_snakeskin_armor",
+       "hell_legs_armor",
+       "darkforged_boots",
+       "celest_ring",
+       "celest_ring"
+      ]
+     }
+    },
+    "fifty": {
+     "First": {
+      "p": 1,
+      "sec": 5,
+      "pots": {},
+      "set": [
+       "adamantite_sword",
+       "healing_aura_rune",
+       "red_dragon_shield",
+       "adamantite_mask",
+       "adamantite_platebody",
+       "adamantite_platelegs",
+       "adamantite_boots",
+       "eternal_red_ring",
+       "eternal_red_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "adamantite_sword",
+       "red_dragon_shield",
+       "adamantite_mask",
+       "adamantite_platebody",
+       "adamantite_platelegs",
+       "adamantite_boots",
+       "eternal_red_ring",
+       "eternal_red_ring"
+      ]
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 5,
+      "pots": {},
+      "set": [
+       "adamantite_sword",
+       "healing_aura_rune",
+       "red_dragon_shield",
+       "adamantite_mask",
+       "adamantite_platebody",
+       "adamantite_platelegs",
+       "adamantite_boots",
+       "eternal_red_ring",
+       "eternal_red_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "adamantite_sword",
+       "red_dragon_shield",
+       "adamantite_mask",
+       "adamantite_platebody",
+       "adamantite_platelegs",
+       "adamantite_boots",
+       "eternal_red_ring",
+       "eternal_red_ring"
+      ]
+     }
+    }
+   },
+   "party": {
+    "held": {},
+    "today": {},
+    "fifty": {}
+   }
+  },
+  "corrupted_ogre": {
+   "level": 20,
+   "type": "normal",
+   "solo": {
+    "held": {
+     "First": {
+      "p": 1,
+      "sec": 23,
+      "pots": {},
+      "set": [
+       "bloodblade",
+       "healing_rune",
+       "dreadful_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "royal_skeleton_pants",
+       "gold_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": []
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 23,
+      "pots": {},
+      "set": [
+       "bloodblade",
+       "healing_rune",
+       "dreadful_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "royal_skeleton_pants",
+       "gold_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": []
+     }
+    },
+    "today": {
+     "First": {
+      "p": 1,
+      "sec": 15,
+      "pots": {},
+      "set": [
+       "bow_from_hell",
+       "healing_rune",
+       "demoniac_shield",
+       "sand_snakeskin_bandana",
+       "white_knight_armor",
+       "hell_legs_armor",
+       "darkforged_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "bow_from_hell",
+       "demoniac_shield",
+       "sand_snakeskin_bandana",
+       "white_knight_armor",
+       "hell_legs_armor",
+       "darkforged_boots"
+      ]
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 15,
+      "pots": {},
+      "set": [
+       "bow_from_hell",
+       "healing_rune",
+       "demoniac_shield",
+       "sand_snakeskin_bandana",
+       "white_knight_armor",
+       "hell_legs_armor",
+       "darkforged_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "bow_from_hell",
+       "demoniac_shield",
+       "sand_snakeskin_bandana",
+       "white_knight_armor",
+       "hell_legs_armor",
+       "darkforged_boots"
+      ]
+     }
+    },
+    "fifty": {
+     "First": {
+      "p": 1,
+      "sec": 14,
+      "pots": {},
+      "set": [
+       "dust_sword",
+       "healing_rune",
+       "magic_shield",
+       "dust_helmet",
+       "medic_armor",
+       "red_dragon_legs_armor",
+       "vital_boots",
+       "eternal_red_ring",
+       "eternal_red_ring",
+       "dust_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "dust_sword",
+       "magic_shield",
+       "dust_helmet",
+       "medic_armor",
+       "red_dragon_legs_armor",
+       "vital_boots",
+       "eternal_red_ring",
+       "eternal_red_ring",
+       "dust_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 14,
+      "pots": {},
+      "set": [
+       "dust_sword",
+       "healing_rune",
+       "magic_shield",
+       "dust_helmet",
+       "medic_armor",
+       "red_dragon_legs_armor",
+       "vital_boots",
+       "eternal_red_ring",
+       "eternal_red_ring",
+       "dust_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "dust_sword",
+       "magic_shield",
+       "dust_helmet",
+       "medic_armor",
+       "red_dragon_legs_armor",
+       "vital_boots",
+       "eternal_red_ring",
+       "eternal_red_ring",
+       "dust_amulet"
+      ]
+     }
+    }
+   },
+   "party": {
+    "held": {},
+    "today": {},
+    "fifty": {}
+   }
+  },
+  "imp": {
+   "level": 28,
+   "type": "normal",
+   "solo": {
+    "held": {
+     "First": {
+      "p": 1,
+      "sec": 27,
+      "pots": {},
+      "set": [
+       "mithril_sword",
+       "healing_rune",
+       "dreadful_shield",
+       "jester_hat",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "gold_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": []
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 27,
+      "pots": {},
+      "set": [
+       "mithril_sword",
+       "healing_rune",
+       "dreadful_shield",
+       "jester_hat",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "gold_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": []
+     }
+    },
+    "today": {
+     "First": {
+      "p": 1,
+      "sec": 19,
+      "pots": {},
+      "set": [
+       "hell_reaper",
+       "healing_rune",
+       "darkforged_shield",
+       "mithril_helm",
+       "darkforged_plate",
+       "hell_legs_armor",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "hell_reaper",
+       "darkforged_shield",
+       "darkforged_plate",
+       "hell_legs_armor",
+       "sand_snakeskin_boots"
+      ]
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 19,
+      "pots": {},
+      "set": [
+       "hell_reaper",
+       "healing_rune",
+       "darkforged_shield",
+       "mithril_helm",
+       "darkforged_plate",
+       "hell_legs_armor",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "hell_reaper",
+       "darkforged_shield",
+       "darkforged_plate",
+       "hell_legs_armor",
+       "sand_snakeskin_boots"
+      ]
+     }
+    },
+    "fifty": {
+     "First": {
+      "p": 1,
+      "sec": 19,
+      "pots": {},
+      "set": [
+       "adamantite_sword",
+       "healing_rune",
+       "magic_shield",
+       "adamantite_mask",
+       "adamantite_platebody",
+       "adamantite_platelegs",
+       "red_dragon_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "dust_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "adamantite_sword",
+       "magic_shield",
+       "adamantite_mask",
+       "adamantite_platebody",
+       "adamantite_platelegs",
+       "red_dragon_boots",
+       "dust_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 19,
+      "pots": {},
+      "set": [
+       "adamantite_sword",
+       "healing_rune",
+       "magic_shield",
+       "adamantite_mask",
+       "adamantite_platebody",
+       "adamantite_platelegs",
+       "red_dragon_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "dust_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "adamantite_sword",
+       "magic_shield",
+       "adamantite_mask",
+       "adamantite_platebody",
+       "adamantite_platelegs",
+       "red_dragon_boots",
+       "dust_amulet"
+      ]
+     }
+    }
+   },
+   "party": {
+    "held": {},
+    "today": {},
+    "fifty": {}
+   }
+  },
+  "corrupted_owlbear": {
+   "level": 30,
+   "type": "normal",
+   "solo": {
+    "held": {
+     "First": {
+      "p": 1,
+      "sec": 43,
+      "pots": {},
+      "set": [
+       "bloodblade",
+       "healing_rune",
+       "dreadful_shield",
+       "jester_hat",
+       "cultist_cloak",
+       "royal_skeleton_pants",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": []
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 39,
+      "pots": {},
+      "set": [
+       "obsidian_battleaxe",
+       "healing_rune",
+       "dreadful_shield",
+       "jester_hat",
+       "bandit_armor",
+       "conjurer_skirt",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": []
+     }
+    },
+    "today": {
+     "First": {
+      "p": 1,
+      "sec": 30,
+      "pots": {},
+      "set": [
+       "blade_of_hell",
+       "healing_rune",
+       "darkforged_shield",
+       "wrathelmet",
+       "sand_snakeskin_armor",
+       "hell_legs_armor",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_topaz_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "blade_of_hell",
+       "darkforged_shield",
+       "wrathelmet",
+       "sand_snakeskin_armor",
+       "hell_legs_armor",
+       "sand_snakeskin_boots",
+       "greater_topaz_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 30,
+      "pots": {},
+      "set": [
+       "blade_of_hell",
+       "healing_rune",
+       "darkforged_shield",
+       "wrathelmet",
+       "sand_snakeskin_armor",
+       "hell_legs_armor",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_topaz_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "blade_of_hell",
+       "darkforged_shield",
+       "wrathelmet",
+       "sand_snakeskin_armor",
+       "hell_legs_armor",
+       "sand_snakeskin_boots",
+       "greater_topaz_amulet"
+      ]
+     }
+    },
+    "fifty": {
+     "First": {
+      "p": 1,
+      "sec": 24,
+      "pots": {},
+      "set": [
+       "desert_whip",
+       "healing_rune",
+       "magic_shield",
+       "adamantite_mask",
+       "skullforged_armor",
+       "skullforged_pants",
+       "vital_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "dust_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "desert_whip",
+       "magic_shield",
+       "adamantite_mask",
+       "skullforged_armor",
+       "skullforged_pants",
+       "vital_boots",
+       "dust_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 24,
+      "pots": {},
+      "set": [
+       "desert_whip",
+       "healing_rune",
+       "magic_shield",
+       "adamantite_mask",
+       "skullforged_armor",
+       "skullforged_pants",
+       "vital_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "dust_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "desert_whip",
+       "magic_shield",
+       "adamantite_mask",
+       "skullforged_armor",
+       "skullforged_pants",
+       "vital_boots",
+       "dust_amulet"
+      ]
+     }
+    }
+   },
+   "party": {
+    "held": {},
+    "today": {},
+    "fifty": {}
+   }
+  },
+  "lich": {
+   "level": 30,
+   "type": "boss",
+   "solo": {
+    "held": {
+     "First": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "bloodblade",
+       "healing_rune",
+       "mithril_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "gold_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": []
+     },
+     "Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "bloodblade",
+       "healing_rune",
+       "mithril_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "gold_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": []
+     }
+    },
+    "today": {
+     "First": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "blade_of_hell",
+       "healing_rune",
+       "darkforged_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "wrathpants",
+       "mithril_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_emerald_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "blade_of_hell",
+       "darkforged_shield",
+       "wrathpants",
+       "mithril_boots",
+       "greater_emerald_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "blade_of_hell",
+       "healing_rune",
+       "darkforged_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "wrathpants",
+       "mithril_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_emerald_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "blade_of_hell",
+       "darkforged_shield",
+       "wrathpants",
+       "mithril_boots",
+       "greater_emerald_amulet"
+      ]
+     }
+    },
+    "fifty": {
+     "First": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "adamantite_sword",
+       "healing_rune",
+       "demoniac_shield",
+       "adamantite_mask",
+       "medic_armor",
+       "medic_skirt",
+       "mithril_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "heart_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "adamantite_sword",
+       "demoniac_shield",
+       "adamantite_mask",
+       "medic_armor",
+       "medic_skirt",
+       "mithril_boots",
+       "heart_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "adamantite_sword",
+       "healing_rune",
+       "demoniac_shield",
+       "adamantite_mask",
+       "medic_armor",
+       "medic_skirt",
+       "mithril_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "heart_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "adamantite_sword",
+       "demoniac_shield",
+       "adamantite_mask",
+       "medic_armor",
+       "medic_skirt",
+       "mithril_boots",
+       "heart_amulet"
+      ]
+     }
+    }
+   },
+   "party": {
+    "held": {
+     "First+Fifth": {
+      "p": 0.9975,
+      "sec": 2291,
+      "pots": {
+       "health_splash_potion": 10.32
+      },
+      "set": [
+       "First: mithril_sword,healing_aura_rune,mithril_shield,jester_hat,mithril_platebody,mithril_platelegs,flying_boots,mithril_ring,mithril_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,satchel",
+       "Fifth: mithril_sword,healing_aura_rune,dreadful_shield,mithril_helm,lizard_skin_armor,mithril_platelegs,cultist_boots,emerald_ring,royal_skeleton_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,health_splash_potion"
+      ],
+      "new": []
+     },
+     "First+Fifth+Second": {
+      "p": 1,
+      "sec": 134,
+      "pots": {
+       "greater_health_potion": 0.02
+      },
+      "set": [
+       "First: bloodblade,healing_rune,mithril_shield,mithril_helm,piggy_armor,mithril_platelegs,gold_boots,mithril_ring,ring_of_the_adept,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,satchel",
+       "Fifth: mithril_sword,healing_aura_rune,slime_shield,jester_hat,mithril_platebody,mithril_platelegs,emerald_ring,mithril_ring,greater_dreadful_amulet,novice_guide,lost_world_map,perfect_pearl,small_health_potion,greater_health_potion",
+       "Second: mithril_sword,healing_aura_rune,dreadful_shield,obsidian_helmet,lizard_skin_armor,mithril_platelegs,flying_boots,emerald_ring,royal_skeleton_ring,greater_dreadful_amulet,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,backpack"
+      ],
+      "new": []
+     },
+     "First+Fifth+Third": {
+      "p": 1,
+      "sec": 143,
+      "pots": {},
+      "set": [
+       "First: bloodblade,healing_rune,mithril_shield,mithril_helm,piggy_armor,mithril_platelegs,gold_boots,mithril_ring,ring_of_the_adept,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,satchel",
+       "Fifth: mithril_sword,healing_aura_rune,slime_shield,jester_hat,mithril_platebody,mithril_platelegs,emerald_ring,mithril_ring,greater_dreadful_amulet,novice_guide,lost_world_map,perfect_pearl,small_health_potion,greater_health_potion",
+       "Third: death_knight_sword,healing_aura_rune,slime_shield,gold_helm,piggy_armor,skeleton_pants,flying_boots,ring_of_the_adept,royal_skeleton_ring,wisdom_amulet,novice_guide,lost_world_map,altar_doll,backpack"
+      ],
+      "new": []
+     },
+     "First+Fifth+Fourth": {
+      "p": 1,
+      "sec": 137,
+      "pots": {},
+      "set": [
+       "First: bloodblade,healing_rune,mithril_shield,mithril_helm,piggy_armor,mithril_platelegs,gold_boots,mithril_ring,ring_of_the_adept,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,satchel",
+       "Fifth: mithril_sword,healing_aura_rune,slime_shield,jester_hat,mithril_platebody,mithril_platelegs,emerald_ring,mithril_ring,greater_dreadful_amulet,novice_guide,lost_world_map,perfect_pearl,small_health_potion,greater_health_potion",
+       "Fourth: obsidian_battleaxe,healing_aura_rune,dreadful_shield,gold_helm,bandit_armor,gold_platelegs,flying_boots,royal_skeleton_ring,royal_skeleton_ring,greater_dreadful_amulet,novice_guide,lost_world_map,altar_doll,backpack"
+      ],
+      "new": []
+     }
+    },
+    "today": {
+     "First+Fifth": {
+      "p": 1,
+      "sec": 110,
+      "pots": {},
+      "set": [
+       "First: hell_reaper,healing_aura_rune,darkforged_shield,mithril_helm,mithril_platebody,mithril_platelegs,mithril_boots,mithril_ring,mithril_ring,greater_ruby_amulet,novice_guide,lost_world_map,perfect_pearl,satchel",
+       "Fifth: hell_reaper,healing_aura_rune,darkforged_shield,mithril_helm,mithril_platebody,mithril_platelegs,mithril_boots,mithril_ring,mithril_ring,greater_ruby_amulet,novice_guide,lost_world_map,perfect_pearl"
+      ],
+      "new": [
+       "hell_reaper",
+       "darkforged_shield",
+       "mithril_boots",
+       "greater_ruby_amulet"
+      ]
+     },
+     "First+Fifth+Second": {
+      "p": 1,
+      "sec": 96,
+      "pots": {
+       "health_splash_potion": 0
+      },
+      "set": [
+       "First: hell_reaper,healing_aura_rune,darkforged_shield,mithril_helm,mithril_platebody,mithril_platelegs,mithril_boots,mithril_ring,mithril_ring,greater_ruby_amulet,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,satchel",
+       "Fifth: hell_reaper,healing_aura_rune,darkforged_shield,mithril_helm,mithril_platebody,mithril_platelegs,mithril_boots,mithril_ring,mithril_ring,greater_ruby_amulet,novice_guide,lost_world_map,perfect_pearl,health_splash_potion",
+       "Second: bloodblade,healing_rune,mithril_shield,cultist_hat,cultist_cloak,cultist_pants,cultist_boots,mithril_ring,mithril_ring,greater_ruby_amulet,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,backpack"
+      ],
+      "new": [
+       "hell_reaper",
+       "darkforged_shield",
+       "mithril_boots",
+       "greater_ruby_amulet",
+       "cultist_hat",
+       "cultist_pants"
+      ]
+     },
+     "First+Fifth+Third": {
+      "p": 1,
+      "sec": 96,
+      "pots": {},
+      "set": [
+       "First: hell_reaper,healing_aura_rune,darkforged_shield,mithril_helm,mithril_platebody,mithril_platelegs,mithril_boots,mithril_ring,mithril_ring,greater_ruby_amulet,novice_guide,lost_world_map,perfect_pearl,satchel",
+       "Fifth: hell_reaper,healing_aura_rune,darkforged_shield,mithril_helm,mithril_platebody,mithril_platelegs,mithril_boots,mithril_ring,mithril_ring,greater_ruby_amulet,novice_guide,lost_world_map,perfect_pearl",
+       "Third: diamond_sword,healing_rune,dreadful_shield,jester_hat,dreadful_armor,strangold_legs_armor,enchanter_boots,sapphire_ring,sapphire_ring,diamond_amulet,novice_guide,lost_world_map,altar_doll,backpack"
+      ],
+      "new": [
+       "hell_reaper",
+       "darkforged_shield",
+       "mithril_boots",
+       "greater_ruby_amulet",
+       "diamond_sword",
+       "dreadful_armor",
+       "strangold_legs_armor",
+       "enchanter_boots",
+       "sapphire_ring",
+       "diamond_amulet"
+      ]
+     },
+     "First+Fifth+Fourth": {
+      "p": 1,
+      "sec": 98,
+      "pots": {
+       "greater_health_potion": 0
+      },
+      "set": [
+       "First: hell_reaper,healing_aura_rune,darkforged_shield,mithril_helm,mithril_platebody,mithril_platelegs,mithril_boots,mithril_ring,mithril_ring,greater_ruby_amulet,novice_guide,lost_world_map,perfect_pearl,satchel",
+       "Fifth: hell_reaper,healing_aura_rune,darkforged_shield,mithril_helm,mithril_platebody,mithril_platelegs,mithril_boots,mithril_ring,mithril_ring,greater_ruby_amulet,novice_guide,lost_world_map,perfect_pearl",
+       "Fourth: diamond_sword,healing_rune,dreadful_shield,jester_hat,dreadful_armor,strangold_legs_armor,enchanter_boots,sapphire_ring,sapphire_ring,diamond_amulet,novice_guide,lost_world_map,altar_doll,greater_health_potion,backpack"
+      ],
+      "new": [
+       "hell_reaper",
+       "darkforged_shield",
+       "mithril_boots",
+       "greater_ruby_amulet",
+       "diamond_sword",
+       "dreadful_armor",
+       "strangold_legs_armor",
+       "enchanter_boots",
+       "sapphire_ring",
+       "diamond_amulet"
+      ]
+     }
+    },
+    "fifty": {
+     "First+Fifth": {
+      "p": 1,
+      "sec": 84,
+      "pots": {},
+      "set": [
+       "First: hell_staff,healing_aura_rune,adamantite_shield,dark_horned_helmet,duskarmor,duskpants,adamantite_boots,skullforged_ring,skullforged_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,satchel",
+       "Fifth: adamantite_sword,healing_rune,demoniac_shield,dust_helmet,medic_armor,medic_skirt,sand_snakeskin_boots,mithril_ring,mithril_ring,heart_amulet,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,small_health_potion"
+      ],
+      "new": [
+       "hell_staff",
+       "adamantite_shield",
+       "dark_horned_helmet",
+       "duskarmor",
+       "duskpants",
+       "adamantite_boots",
+       "skullforged_ring",
+       "adamantite_sword",
+       "demoniac_shield",
+       "dust_helmet",
+       "medic_armor",
+       "medic_skirt",
+       "sand_snakeskin_boots",
+       "heart_amulet"
+      ]
+     },
+     "First+Fifth+Second": {
+      "p": 1,
+      "sec": 73,
+      "pots": {},
+      "set": [
+       "First: desert_whip,healing_aura_rune,adamantite_shield,adamantite_mask,skullforged_armor,skullforged_pants,adamantite_boots,skullforged_ring,skullforged_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,satchel",
+       "Fifth: adamantite_sword,healing_rune,demoniac_shield,dust_helmet,medic_armor,medic_skirt,sand_snakeskin_boots,mithril_ring,mithril_ring,heart_amulet,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,health_splash_potion",
+       "Second: bloodblade,healing_aura_rune,mithril_shield,cultist_hat,cultist_cloak,cultist_pants,cultist_boots,mithril_ring,mithril_ring,greater_ruby_amulet,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,backpack"
+      ],
+      "new": [
+       "desert_whip",
+       "adamantite_shield",
+       "adamantite_mask",
+       "skullforged_armor",
+       "skullforged_pants",
+       "adamantite_boots",
+       "skullforged_ring",
+       "adamantite_sword",
+       "demoniac_shield",
+       "dust_helmet",
+       "medic_armor",
+       "medic_skirt",
+       "sand_snakeskin_boots",
+       "heart_amulet",
+       "cultist_hat",
+       "cultist_pants",
+       "greater_ruby_amulet"
+      ]
+     },
+     "First+Fifth+Third": {
+      "p": 1,
+      "sec": 81,
+      "pots": {},
+      "set": [
+       "First: adamantite_sword,healing_rune,demoniac_shield,dust_helmet,medic_armor,medic_skirt,sand_snakeskin_boots,mithril_ring,mithril_ring,heart_amulet,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,small_health_potion,satchel",
+       "Fifth: desert_whip,healing_aura_rune,adamantite_shield,adamantite_mask,skullforged_armor,skullforged_pants,adamantite_boots,skullforged_ring,skullforged_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,greater_health_potion",
+       "Third: diamond_sword,healing_aura_rune,dreadful_shield,jester_hat,dreadful_armor,strangold_legs_armor,enchanter_boots,sapphire_ring,sapphire_ring,diamond_amulet,novice_guide,lost_world_map,altar_doll,health_splash_potion,backpack"
+      ],
+      "new": [
+       "adamantite_sword",
+       "demoniac_shield",
+       "dust_helmet",
+       "medic_armor",
+       "medic_skirt",
+       "sand_snakeskin_boots",
+       "heart_amulet",
+       "desert_whip",
+       "adamantite_shield",
+       "adamantite_mask",
+       "skullforged_armor",
+       "skullforged_pants",
+       "adamantite_boots",
+       "skullforged_ring",
+       "diamond_sword",
+       "dreadful_armor",
+       "strangold_legs_armor",
+       "enchanter_boots",
+       "sapphire_ring",
+       "diamond_amulet"
+      ]
+     },
+     "First+Fifth+Fourth": {
+      "p": 1,
+      "sec": 81,
+      "pots": {},
+      "set": [
+       "First: desert_whip,healing_aura_rune,adamantite_shield,adamantite_mask,skullforged_armor,skullforged_pants,adamantite_boots,skullforged_ring,skullforged_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,satchel",
+       "Fifth: adamantite_sword,healing_rune,demoniac_shield,dust_helmet,medic_armor,medic_skirt,sand_snakeskin_boots,mithril_ring,mithril_ring,heart_amulet,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,small_health_potion",
+       "Fourth: diamond_sword,healing_aura_rune,dreadful_shield,jester_hat,dreadful_armor,strangold_legs_armor,enchanter_boots,sapphire_ring,sapphire_ring,diamond_amulet,novice_guide,lost_world_map,altar_doll,health_splash_potion,backpack"
+      ],
+      "new": [
+       "desert_whip",
+       "adamantite_shield",
+       "adamantite_mask",
+       "skullforged_armor",
+       "skullforged_pants",
+       "adamantite_boots",
+       "skullforged_ring",
+       "adamantite_sword",
+       "demoniac_shield",
+       "dust_helmet",
+       "medic_armor",
+       "medic_skirt",
+       "sand_snakeskin_boots",
+       "heart_amulet",
+       "diamond_sword",
+       "dreadful_armor",
+       "strangold_legs_armor",
+       "enchanter_boots",
+       "sapphire_ring",
+       "diamond_amulet"
+      ]
+     }
+    }
+   }
+  },
+  "demon": {
+   "level": 30,
+   "type": "normal",
+   "solo": {
+    "held": {
+     "First": {
+      "p": 1,
+      "sec": 21,
+      "pots": {},
+      "set": [
+       "mithril_sword",
+       "healing_rune",
+       "mithril_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": []
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 21,
+      "pots": {},
+      "set": [
+       "mithril_sword",
+       "healing_rune",
+       "mithril_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": []
+     }
+    },
+    "today": {
+     "First": {
+      "p": 1,
+      "sec": 16,
+      "pots": {},
+      "set": [
+       "hell_staff",
+       "healing_rune",
+       "darkforged_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "mithril_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "hell_staff",
+       "darkforged_shield",
+       "mithril_boots"
+      ]
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 16,
+      "pots": {},
+      "set": [
+       "hell_staff",
+       "healing_rune",
+       "darkforged_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "mithril_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "hell_staff",
+       "darkforged_shield",
+       "mithril_boots"
+      ]
+     }
+    },
+    "fifty": {
+     "First": {
+      "p": 1,
+      "sec": 11,
+      "pots": {},
+      "set": [
+       "hell_staff",
+       "healing_rune",
+       "adamantite_shield",
+       "dark_horned_helmet",
+       "medic_armor",
+       "duskpants",
+       "adamantite_boots",
+       "skullforged_ring",
+       "skullforged_ring",
+       "dust_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "hell_staff",
+       "adamantite_shield",
+       "dark_horned_helmet",
+       "medic_armor",
+       "duskpants",
+       "adamantite_boots",
+       "skullforged_ring",
+       "skullforged_ring",
+       "dust_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 11,
+      "pots": {},
+      "set": [
+       "hell_staff",
+       "healing_rune",
+       "adamantite_shield",
+       "dark_horned_helmet",
+       "medic_armor",
+       "duskpants",
+       "adamantite_boots",
+       "skullforged_ring",
+       "skullforged_ring",
+       "dust_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "hell_staff",
+       "adamantite_shield",
+       "dark_horned_helmet",
+       "medic_armor",
+       "duskpants",
+       "adamantite_boots",
+       "skullforged_ring",
+       "skullforged_ring",
+       "dust_amulet"
+      ]
+     }
+    }
+   },
+   "party": {
+    "held": {},
+    "today": {},
+    "fifty": {}
+   }
+  },
+  "cultist_acolyte": {
+   "level": 33,
+   "type": "normal",
+   "solo": {
+    "held": {
+     "First": {
+      "p": 1,
+      "sec": 22,
+      "pots": {},
+      "set": [
+       "mithril_sword",
+       "healing_rune",
+       "mithril_shield",
+       "jester_hat",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": []
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 22,
+      "pots": {},
+      "set": [
+       "mithril_sword",
+       "healing_rune",
+       "mithril_shield",
+       "jester_hat",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": []
+     }
+    },
+    "today": {
+     "First": {
+      "p": 1,
+      "sec": 16,
+      "pots": {},
+      "set": [
+       "hell_reaper",
+       "healing_rune",
+       "darkforged_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "hell_reaper",
+       "darkforged_shield",
+       "sand_snakeskin_boots"
+      ]
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 16,
+      "pots": {},
+      "set": [
+       "hell_reaper",
+       "healing_rune",
+       "darkforged_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "hell_reaper",
+       "darkforged_shield",
+       "sand_snakeskin_boots"
+      ]
+     }
+    },
+    "fifty": {
+     "First": {
+      "p": 1,
+      "sec": 16,
+      "pots": {},
+      "set": [
+       "hell_reaper",
+       "healing_rune",
+       "darkforged_shield",
+       "dust_helmet",
+       "medic_armor",
+       "medic_skirt",
+       "sand_snakeskin_boots",
+       "eternal_red_ring",
+       "mithril_ring",
+       "dust_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "hell_reaper",
+       "darkforged_shield",
+       "dust_helmet",
+       "medic_armor",
+       "medic_skirt",
+       "sand_snakeskin_boots",
+       "eternal_red_ring",
+       "dust_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 16,
+      "pots": {},
+      "set": [
+       "hell_reaper",
+       "healing_rune",
+       "darkforged_shield",
+       "dust_helmet",
+       "medic_armor",
+       "medic_skirt",
+       "sand_snakeskin_boots",
+       "eternal_red_ring",
+       "mithril_ring",
+       "dust_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "hell_reaper",
+       "darkforged_shield",
+       "dust_helmet",
+       "medic_armor",
+       "medic_skirt",
+       "sand_snakeskin_boots",
+       "eternal_red_ring",
+       "dust_amulet"
+      ]
+     }
+    }
+   },
+   "party": {
+    "held": {},
+    "today": {},
+    "fifty": {}
+   }
+  },
+  "goblin": {
+   "level": 33,
+   "type": "normal",
+   "solo": {
+    "held": {
+     "First": {
+      "p": 1,
+      "sec": 22,
+      "pots": {},
+      "set": [
+       "mithril_sword",
+       "healing_rune",
+       "mithril_shield",
+       "jester_hat",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": []
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 22,
+      "pots": {},
+      "set": [
+       "mithril_sword",
+       "healing_rune",
+       "mithril_shield",
+       "jester_hat",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": []
+     }
+    },
+    "today": {
+     "First": {
+      "p": 1,
+      "sec": 17,
+      "pots": {},
+      "set": [
+       "bow_from_hell",
+       "healing_rune",
+       "darkforged_shield",
+       "sand_snakeskin_bandana",
+       "sand_snakeskin_armor",
+       "white_knight_pants",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_emerald_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "bow_from_hell",
+       "darkforged_shield",
+       "sand_snakeskin_bandana",
+       "sand_snakeskin_armor",
+       "white_knight_pants",
+       "sand_snakeskin_boots",
+       "greater_emerald_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 17,
+      "pots": {},
+      "set": [
+       "bow_from_hell",
+       "healing_rune",
+       "darkforged_shield",
+       "sand_snakeskin_bandana",
+       "sand_snakeskin_armor",
+       "white_knight_pants",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_emerald_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "bow_from_hell",
+       "darkforged_shield",
+       "sand_snakeskin_bandana",
+       "sand_snakeskin_armor",
+       "white_knight_pants",
+       "sand_snakeskin_boots",
+       "greater_emerald_amulet"
+      ]
+     }
+    },
+    "fifty": {
+     "First": {
+      "p": 1,
+      "sec": 16,
+      "pots": {},
+      "set": [
+       "adamantite_sword",
+       "healing_rune",
+       "adamantite_shield",
+       "adamantite_mask",
+       "medic_armor",
+       "medic_skirt",
+       "adamantite_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "heart_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "adamantite_sword",
+       "adamantite_shield",
+       "adamantite_mask",
+       "medic_armor",
+       "medic_skirt",
+       "adamantite_boots",
+       "heart_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 16,
+      "pots": {},
+      "set": [
+       "adamantite_sword",
+       "healing_rune",
+       "adamantite_shield",
+       "adamantite_mask",
+       "medic_armor",
+       "medic_skirt",
+       "adamantite_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "heart_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "adamantite_sword",
+       "adamantite_shield",
+       "adamantite_mask",
+       "medic_armor",
+       "medic_skirt",
+       "adamantite_boots",
+       "heart_amulet"
+      ]
+     }
+    }
+   },
+   "party": {
+    "held": {},
+    "today": {},
+    "fifty": {}
+   }
+  },
+  "cultist_emperor": {
+   "level": 35,
+   "type": "elite",
+   "solo": {
+    "held": {
+     "First": {
+      "p": 1,
+      "sec": 35,
+      "pots": {},
+      "set": [
+       "mithril_sword",
+       "healing_rune",
+       "mithril_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": []
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 35,
+      "pots": {},
+      "set": [
+       "mithril_sword",
+       "healing_rune",
+       "mithril_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": []
+     }
+    },
+    "today": {
+     "First": {
+      "p": 1,
+      "sec": 22,
+      "pots": {},
+      "set": [
+       "bow_from_hell",
+       "healing_rune",
+       "demoniac_shield",
+       "sand_snakeskin_bandana",
+       "sand_snakeskin_armor",
+       "white_knight_pants",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_emerald_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "bow_from_hell",
+       "demoniac_shield",
+       "sand_snakeskin_bandana",
+       "sand_snakeskin_armor",
+       "white_knight_pants",
+       "sand_snakeskin_boots",
+       "greater_emerald_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 22,
+      "pots": {},
+      "set": [
+       "bow_from_hell",
+       "healing_rune",
+       "demoniac_shield",
+       "sand_snakeskin_bandana",
+       "sand_snakeskin_armor",
+       "white_knight_pants",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_emerald_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "bow_from_hell",
+       "demoniac_shield",
+       "sand_snakeskin_bandana",
+       "sand_snakeskin_armor",
+       "white_knight_pants",
+       "sand_snakeskin_boots",
+       "greater_emerald_amulet"
+      ]
+     }
+    },
+    "fifty": {
+     "First": {
+      "p": 1,
+      "sec": 22,
+      "pots": {},
+      "set": [
+       "adamantite_sword",
+       "healing_rune",
+       "adamantite_shield",
+       "adamantite_mask",
+       "medic_armor",
+       "medic_skirt",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "dust_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "adamantite_sword",
+       "adamantite_shield",
+       "adamantite_mask",
+       "medic_armor",
+       "medic_skirt",
+       "sand_snakeskin_boots",
+       "dust_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 22,
+      "pots": {},
+      "set": [
+       "adamantite_sword",
+       "healing_rune",
+       "adamantite_shield",
+       "adamantite_mask",
+       "medic_armor",
+       "medic_skirt",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "dust_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "adamantite_sword",
+       "adamantite_shield",
+       "adamantite_mask",
+       "medic_armor",
+       "medic_skirt",
+       "sand_snakeskin_boots",
+       "dust_amulet"
+      ]
+     }
+    }
+   },
+   "party": {
+    "held": {},
+    "today": {},
+    "fifty": {}
+   }
+  },
+  "rosenblood": {
+   "level": 40,
+   "type": "boss",
+   "solo": {
+    "held": {
+     "First": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "bloodblade",
+       "healing_aura_rune",
+       "mithril_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_dreadful_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": []
+     },
+     "Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "bloodblade",
+       "healing_aura_rune",
+       "mithril_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_dreadful_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": []
+     }
+    },
+    "today": {
+     "First": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "blade_of_hell",
+       "healing_aura_rune",
+       "demoniac_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "cultist_pants",
+       "mithril_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_ruby_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "blade_of_hell",
+       "demoniac_shield",
+       "cultist_pants",
+       "mithril_boots",
+       "greater_ruby_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "blade_of_hell",
+       "healing_aura_rune",
+       "demoniac_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "cultist_pants",
+       "mithril_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_ruby_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "blade_of_hell",
+       "demoniac_shield",
+       "cultist_pants",
+       "mithril_boots",
+       "greater_ruby_amulet"
+      ]
+     }
+    },
+    "fifty": {
+     "First": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "adamantite_sword",
+       "healing_rune",
+       "adamantite_shield",
+       "mithril_helm",
+       "medic_armor",
+       "red_dragon_legs_armor",
+       "adamantite_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "heart_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "adamantite_sword",
+       "adamantite_shield",
+       "medic_armor",
+       "red_dragon_legs_armor",
+       "adamantite_boots",
+       "heart_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "adamantite_sword",
+       "healing_rune",
+       "adamantite_shield",
+       "mithril_helm",
+       "medic_armor",
+       "red_dragon_legs_armor",
+       "adamantite_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "heart_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "adamantite_sword",
+       "adamantite_shield",
+       "medic_armor",
+       "red_dragon_legs_armor",
+       "adamantite_boots",
+       "heart_amulet"
+      ]
+     }
+    }
+   },
+   "party": {
+    "held": {
+     "First+Fifth": {
+      "p": 0.9775,
+      "sec": 7242,
+      "pots": {
+       "greater_health_potion": 6.61,
+       "fire_res_potion": 1,
+       "health_splash_potion": 15.87
+      },
+      "set": [
+       "First: bloodblade,healing_rune,mithril_shield,mithril_helm,mithril_platebody,mithril_platelegs,cultist_boots,mithril_ring,mithril_ring,greater_dreadful_amulet,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,fire_res_potion,satchel",
+       "Fifth: mithril_sword,healing_aura_rune,goblin_guard_shield,jester_hat,cultist_cloak,mithril_platelegs,flying_boots,emerald_ring,royal_skeleton_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,greater_health_potion"
+      ],
+      "new": []
+     },
+     "First+Fifth+Second": {
+      "p": 0.795,
+      "sec": 885,
+      "pots": {
+       "health_boost_potion": 1
+      },
+      "set": [
+       "First: bloodblade,healing_rune,mithril_shield,mithril_helm,mithril_platebody,mithril_platelegs,cultist_boots,mithril_ring,mithril_ring,greater_dreadful_amulet,novice_guide,lost_world_map,perfect_pearl,health_boost_potion,satchel",
+       "Fifth: mithril_sword,healing_aura_rune,dreadful_shield,jester_hat,bandit_armor,mithril_platelegs,flying_boots,emerald_ring,royal_skeleton_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl",
+       "Second: mithril_sword,healing_aura_rune,goblin_guard_shield,obsidian_helmet,piggy_armor,mithril_platelegs,gold_boots,royal_skeleton_ring,royal_skeleton_ring,topaz_amulet,novice_guide,lost_world_map,perfect_pearl,backpack"
+      ],
+      "new": []
+     },
+     "First+Fifth+Third": {
+      "p": 0.805,
+      "sec": 1429,
+      "pots": {
+       "fire_res_potion": 1,
+       "small_health_potion": 5.05
+      },
+      "set": [
+       "First: bloodblade,healing_rune,mithril_shield,mithril_helm,mithril_platebody,mithril_platelegs,cultist_boots,mithril_ring,mithril_ring,greater_dreadful_amulet,novice_guide,lost_world_map,perfect_pearl,fire_res_potion,small_health_potion,satchel",
+       "Fifth: mithril_sword,healing_aura_rune,goblin_guard_shield,jester_hat,cultist_cloak,mithril_platelegs,flying_boots,emerald_ring,royal_skeleton_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl",
+       "Third: death_knight_sword,healing_aura_rune,goblin_guard_shield,gold_helm,bandit_armor,gold_platelegs,gold_boots,royal_skeleton_ring,royal_skeleton_ring,greater_dreadful_amulet,novice_guide,lost_world_map,altar_doll,backpack"
+      ],
+      "new": []
+     },
+     "First+Fifth+Fourth": {
+      "p": 0.7575,
+      "sec": 1293,
+      "pots": {
+       "health_splash_potion": 0.66,
+       "health_boost_potion": 1,
+       "greater_health_potion": 0.32
+      },
+      "set": [
+       "First: bloodblade,healing_rune,mithril_shield,mithril_helm,mithril_platebody,mithril_platelegs,cultist_boots,mithril_ring,mithril_ring,greater_dreadful_amulet,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,health_boost_potion,satchel",
+       "Fifth: mithril_sword,healing_aura_rune,goblin_guard_shield,jester_hat,cultist_cloak,mithril_platelegs,flying_boots,emerald_ring,royal_skeleton_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,greater_health_potion",
+       "Fourth: obsidian_battleaxe,healing_aura_rune,goblin_guard_shield,gold_helm,bandit_armor,gold_platelegs,gold_boots,royal_skeleton_ring,royal_skeleton_ring,topaz_amulet,novice_guide,lost_world_map,altar_doll,backpack"
+      ],
+      "new": []
+     }
+    },
+    "today": {
+     "First+Fifth": {
+      "p": 0.505,
+      "sec": 12332,
+      "pots": {
+       "health_splash_potion": 8.83,
+       "health_boost_potion": 1,
+       "greater_health_potion": 7.03,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "First: hell_reaper,healing_aura_rune,darkforged_shield,darkforged_helmet,darkforged_plate,hell_legs_armor,darkforged_boots,mithril_ring,mithril_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,health_boost_potion,satchel",
+       "Fifth: hell_reaper,healing_aura_rune,darkforged_shield,darkforged_helmet,darkforged_plate,hell_legs_armor,darkforged_boots,mithril_ring,mithril_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,fire_res_potion"
+      ],
+      "new": [
+       "hell_reaper",
+       "darkforged_shield",
+       "darkforged_helmet",
+       "darkforged_plate",
+       "hell_legs_armor",
+       "darkforged_boots"
+      ]
+     },
+     "First+Fifth+Second": {
+      "p": 0.8125,
+      "sec": 872,
+      "pots": {
+       "health_boost_potion": 1
+      },
+      "set": [
+       "First: blade_of_hell,healing_rune,demoniac_shield,mithril_helm,mithril_platebody,mithril_platelegs,mithril_boots,mithril_ring,mithril_ring,greater_sapphire_amulet,novice_guide,lost_world_map,perfect_pearl,satchel",
+       "Fifth: blade_of_hell,healing_aura_rune,demoniac_shield,mithril_helm,mithril_platebody,mithril_platelegs,mithril_boots,mithril_ring,mithril_ring,greater_emerald_amulet,novice_guide,lost_world_map,perfect_pearl,health_boost_potion",
+       "Second: wrathsword,healing_aura_rune,air_shield,batwing_helmet,wratharmor,wrathpants,flying_boots,divinity_ring,divinity_ring,greater_topaz_amulet,novice_guide,lost_world_map,perfect_pearl,backpack"
+      ],
+      "new": [
+       "blade_of_hell",
+       "demoniac_shield",
+       "mithril_boots",
+       "greater_sapphire_amulet",
+       "greater_emerald_amulet",
+       "wrathsword",
+       "air_shield",
+       "batwing_helmet",
+       "wratharmor",
+       "wrathpants",
+       "divinity_ring",
+       "greater_topaz_amulet"
+      ]
+     },
+     "First+Fifth+Third": {
+      "p": 0.76,
+      "sec": 1194,
+      "pots": {
+       "health_splash_potion": 0.91,
+       "health_boost_potion": 1
+      },
+      "set": [
+       "First: blade_of_hell,healing_rune,demoniac_shield,mithril_helm,mithril_platebody,mithril_platelegs,mithril_boots,mithril_ring,mithril_ring,greater_sapphire_amulet,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,satchel",
+       "Fifth: blade_of_hell,healing_aura_rune,demoniac_shield,mithril_helm,mithril_platebody,mithril_platelegs,mithril_boots,mithril_ring,mithril_ring,greater_emerald_amulet,novice_guide,lost_world_map,perfect_pearl,health_boost_potion",
+       "Third: diamond_sword,healing_aura_rune,dreadful_shield,jester_hat,dreadful_armor,strangold_legs_armor,flying_boots,sapphire_ring,sapphire_ring,diamond_amulet,novice_guide,lost_world_map,altar_doll,backpack"
+      ],
+      "new": [
+       "blade_of_hell",
+       "demoniac_shield",
+       "mithril_boots",
+       "greater_sapphire_amulet",
+       "greater_emerald_amulet",
+       "diamond_sword",
+       "dreadful_armor",
+       "strangold_legs_armor",
+       "sapphire_ring",
+       "diamond_amulet"
+      ]
+     },
+     "First+Fifth+Fourth": {
+      "p": 0.9475,
+      "sec": 1803,
+      "pots": {
+       "earth_boost_potion": 1,
+       "fire_res_potion": 1,
+       "health_boost_potion": 1
+      },
+      "set": [
+       "First: blade_of_hell,healing_rune,demoniac_shield,mithril_helm,mithril_platebody,mithril_platelegs,mithril_boots,mithril_ring,mithril_ring,greater_sapphire_amulet,novice_guide,lost_world_map,perfect_pearl,earth_boost_potion,fire_res_potion,satchel",
+       "Fifth: blade_of_hell,healing_aura_rune,demoniac_shield,mithril_helm,mithril_platebody,mithril_platelegs,mithril_boots,mithril_ring,mithril_ring,greater_emerald_amulet,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,health_boost_potion",
+       "Fourth: cursed_sceptre,healing_aura_rune,goblin_guard_shield,obsidian_helmet,obsidian_armor,enchanter_pants,lizard_boots,royal_skeleton_ring,royal_skeleton_ring,ancestral_talisman,novice_guide,lost_world_map,altar_doll,backpack"
+      ],
+      "new": [
+       "blade_of_hell",
+       "demoniac_shield",
+       "mithril_boots",
+       "greater_sapphire_amulet",
+       "greater_emerald_amulet",
+       "cursed_sceptre",
+       "obsidian_armor",
+       "enchanter_pants",
+       "lizard_boots",
+       "ancestral_talisman"
+      ]
+     }
+    },
+    "fifty": {
+     "First+Fifth": {
+      "p": 0.9275,
+      "sec": 198,
+      "pots": {},
+      "set": [
+       "First: adamantite_sword,healing_rune,adamantite_shield,mithril_helm,medic_armor,red_dragon_legs_armor,adamantite_boots,mithril_ring,mithril_ring,heart_amulet,novice_guide,lost_world_map,perfect_pearl,satchel",
+       "Fifth: desert_whip,healing_aura_rune,adamantite_shield,adamantite_mask,skullforged_armor,skullforged_pants,adamantite_boots,skullforged_ring,skullforged_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl"
+      ],
+      "new": [
+       "adamantite_sword",
+       "adamantite_shield",
+       "medic_armor",
+       "red_dragon_legs_armor",
+       "adamantite_boots",
+       "heart_amulet",
+       "desert_whip",
+       "adamantite_mask",
+       "skullforged_armor",
+       "skullforged_pants",
+       "skullforged_ring"
+      ]
+     },
+     "First+Fifth+Second": {
+      "p": 1,
+      "sec": 112,
+      "pots": {
+       "health_splash_potion": 0.02
+      },
+      "set": [
+       "First: adamantite_sword,healing_rune,adamantite_shield,mithril_helm,medic_armor,red_dragon_legs_armor,adamantite_boots,mithril_ring,mithril_ring,heart_amulet,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,satchel",
+       "Fifth: desert_whip,healing_aura_rune,adamantite_shield,adamantite_mask,skullforged_armor,skullforged_pants,adamantite_boots,skullforged_ring,skullforged_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,small_health_potion",
+       "Second: bloodblade,healing_aura_rune,mithril_shield,mithril_helm,mithril_platebody,cultist_pants,mithril_boots,mithril_ring,mithril_ring,greater_sapphire_amulet,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,small_health_potion,backpack"
+      ],
+      "new": [
+       "adamantite_sword",
+       "adamantite_shield",
+       "medic_armor",
+       "red_dragon_legs_armor",
+       "adamantite_boots",
+       "heart_amulet",
+       "desert_whip",
+       "adamantite_mask",
+       "skullforged_armor",
+       "skullforged_pants",
+       "skullforged_ring",
+       "cultist_pants",
+       "mithril_boots",
+       "greater_sapphire_amulet"
+      ]
+     },
+     "First+Fifth+Third": {
+      "p": 1,
+      "sec": 116,
+      "pots": {},
+      "set": [
+       "First: desert_whip,healing_aura_rune,adamantite_shield,adamantite_mask,skullforged_armor,skullforged_pants,adamantite_boots,skullforged_ring,skullforged_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,satchel",
+       "Fifth: adamantite_sword,healing_rune,adamantite_shield,mithril_helm,medic_armor,red_dragon_legs_armor,adamantite_boots,mithril_ring,mithril_ring,heart_amulet,novice_guide,lost_world_map,perfect_pearl",
+       "Third: cursed_sceptre,healing_aura_rune,goblin_guard_shield,obsidian_helmet,obsidian_armor,enchanter_pants,lizard_boots,emerald_ring,emerald_ring,ancestral_talisman,novice_guide,lost_world_map,altar_doll,backpack"
+      ],
+      "new": [
+       "desert_whip",
+       "adamantite_shield",
+       "adamantite_mask",
+       "skullforged_armor",
+       "skullforged_pants",
+       "adamantite_boots",
+       "skullforged_ring",
+       "adamantite_sword",
+       "medic_armor",
+       "red_dragon_legs_armor",
+       "heart_amulet",
+       "cursed_sceptre",
+       "obsidian_armor",
+       "enchanter_pants",
+       "lizard_boots",
+       "ancestral_talisman"
+      ]
+     },
+     "First+Fifth+Fourth": {
+      "p": 1,
+      "sec": 129,
+      "pots": {
+       "greater_health_potion": 0.01,
+       "health_splash_potion": 0.04
+      },
+      "set": [
+       "First: adamantite_sword,healing_rune,adamantite_shield,mithril_helm,medic_armor,red_dragon_legs_armor,adamantite_boots,mithril_ring,mithril_ring,heart_amulet,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,small_health_potion,satchel",
+       "Fifth: desert_whip,healing_aura_rune,adamantite_shield,adamantite_mask,skullforged_armor,skullforged_pants,adamantite_boots,skullforged_ring,skullforged_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,greater_health_potion",
+       "Fourth: cursed_sceptre,healing_aura_rune,goblin_guard_shield,obsidian_helmet,obsidian_armor,enchanter_pants,lizard_boots,royal_skeleton_ring,royal_skeleton_ring,ancestral_talisman,novice_guide,lost_world_map,altar_doll,health_splash_potion,backpack"
+      ],
+      "new": [
+       "adamantite_sword",
+       "adamantite_shield",
+       "medic_armor",
+       "red_dragon_legs_armor",
+       "adamantite_boots",
+       "heart_amulet",
+       "desert_whip",
+       "adamantite_mask",
+       "skullforged_armor",
+       "skullforged_pants",
+       "skullforged_ring",
+       "cursed_sceptre",
+       "obsidian_armor",
+       "enchanter_pants",
+       "lizard_boots",
+       "ancestral_talisman"
+      ]
+     }
+    }
+   }
+  },
+  "dryad": {
+   "level": 40,
+   "type": "normal",
+   "solo": {
+    "held": {
+     "First": {
+      "p": 1,
+      "sec": 51,
+      "pots": {},
+      "set": [
+       "bloodblade",
+       "healing_rune",
+       "mithril_shield",
+       "jester_hat",
+       "cultist_cloak",
+       "mithril_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": []
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 51,
+      "pots": {},
+      "set": [
+       "bloodblade",
+       "healing_rune",
+       "mithril_shield",
+       "jester_hat",
+       "cultist_cloak",
+       "mithril_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": []
+     }
+    },
+    "today": {
+     "First": {
+      "p": 1,
+      "sec": 35,
+      "pots": {},
+      "set": [
+       "bow_from_hell",
+       "healing_rune",
+       "darkforged_shield",
+       "sand_snakeskin_bandana",
+       "sand_snakeskin_armor",
+       "white_knight_pants",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "bow_from_hell",
+       "darkforged_shield",
+       "sand_snakeskin_bandana",
+       "sand_snakeskin_armor",
+       "white_knight_pants",
+       "sand_snakeskin_boots"
+      ]
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 35,
+      "pots": {},
+      "set": [
+       "bow_from_hell",
+       "healing_rune",
+       "darkforged_shield",
+       "sand_snakeskin_bandana",
+       "sand_snakeskin_armor",
+       "white_knight_pants",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "bow_from_hell",
+       "darkforged_shield",
+       "sand_snakeskin_bandana",
+       "sand_snakeskin_armor",
+       "white_knight_pants",
+       "sand_snakeskin_boots"
+      ]
+     }
+    },
+    "fifty": {
+     "First": {
+      "p": 1,
+      "sec": 31,
+      "pots": {},
+      "set": [
+       "adamantite_sword",
+       "healing_rune",
+       "adamantite_shield",
+       "adamantite_mask",
+       "adamantite_platebody",
+       "adamantite_platelegs",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "dust_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "adamantite_sword",
+       "adamantite_shield",
+       "adamantite_mask",
+       "adamantite_platebody",
+       "adamantite_platelegs",
+       "sand_snakeskin_boots",
+       "dust_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 31,
+      "pots": {},
+      "set": [
+       "adamantite_sword",
+       "healing_rune",
+       "adamantite_shield",
+       "adamantite_mask",
+       "adamantite_platebody",
+       "adamantite_platelegs",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "dust_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "adamantite_sword",
+       "adamantite_shield",
+       "adamantite_mask",
+       "adamantite_platebody",
+       "adamantite_platelegs",
+       "sand_snakeskin_boots",
+       "dust_amulet"
+      ]
+     }
+    }
+   },
+   "party": {
+    "held": {},
+    "today": {},
+    "fifty": {}
+   }
+  },
+  "pixie": {
+   "level": 40,
+   "type": "raid_boss",
+   "solo": {
+    "held": {},
+    "today": {},
+    "fifty": {}
+   },
+   "party": {
+    "held": {
+     "First+Fifth": {
+      "p": 0.9625,
+      "sec": 19120,
+      "pots": {
+       "greater_health_potion": 31.24,
+       "air_res_potion": 1,
+       "health_splash_potion": 19.28
+      },
+      "set": [
+       "First: mithril_sword,healing_rune,mithril_shield,mithril_helm,snakeskin_armor,mithril_platelegs,cultist_boots,mithril_ring,mithril_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,air_res_potion,satchel",
+       "Fifth: bloodblade,healing_aura_rune,dreadful_shield,jester_hat,cultist_cloak,mithril_platelegs,gold_boots,emerald_ring,royal_skeleton_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,greater_health_potion"
+      ],
+      "new": []
+     },
+     "First+Fifth+Second": {
+      "p": 1,
+      "sec": 4562,
+      "pots": {
+       "air_res_potion": 1,
+       "health_boost_potion": 1,
+       "greater_health_potion": 0.19,
+       "health_splash_potion": 15.04
+      },
+      "set": [
+       "First: bloodblade,healing_rune,mithril_shield,jester_hat,snakeskin_armor,mithril_platelegs,cultist_boots,mithril_ring,mithril_ring,greater_dreadful_amulet,novice_guide,lost_world_map,perfect_pearl,air_res_potion,health_boost_potion,satchel",
+       "Fifth: mithril_sword,healing_aura_rune,dreadful_shield,mithril_helm,mithril_platebody,mithril_platelegs,flying_boots,emerald_ring,royal_skeleton_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,greater_health_potion",
+       "Second: mithril_sword,healing_aura_rune,goblin_guard_shield,obsidian_helmet,cultist_cloak,mithril_platelegs,gold_boots,royal_skeleton_ring,royal_skeleton_ring,masterful_necklace,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,greater_health_potion,backpack"
+      ],
+      "new": []
+     },
+     "First+Fifth+Third": {
+      "p": 0.9825,
+      "sec": 5937,
+      "pots": {
+       "health_boost_potion": 1,
+       "air_res_potion": 1,
+       "health_splash_potion": 14.7,
+       "greater_health_potion": 0.91
+      },
+      "set": [
+       "First: mithril_sword,healing_rune,mithril_shield,mithril_helm,snakeskin_armor,mithril_platelegs,cultist_boots,mithril_ring,mithril_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,health_boost_potion,air_res_potion,satchel",
+       "Fifth: bloodblade,healing_aura_rune,goblin_guard_shield,jester_hat,cultist_cloak,mithril_platelegs,gold_boots,royal_skeleton_ring,royal_skeleton_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,greater_health_potion",
+       "Third: greater_dreadful_staff,healing_aura_rune,goblin_guard_shield,gold_helm,royal_skeleton_armor,gold_platelegs,flying_boots,royal_skeleton_ring,royal_skeleton_ring,greater_dreadful_amulet,novice_guide,lost_world_map,altar_doll,greater_health_potion,backpack"
+      ],
+      "new": []
+     },
+     "First+Fifth+Fourth": {
+      "p": 0.995,
+      "sec": 5251,
+      "pots": {
+       "health_boost_potion": 1,
+       "air_res_potion": 1,
+       "health_splash_potion": 14.8,
+       "greater_health_potion": 0.98
+      },
+      "set": [
+       "First: mithril_sword,healing_rune,mithril_shield,mithril_helm,snakeskin_armor,mithril_platelegs,cultist_boots,mithril_ring,mithril_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,health_boost_potion,air_res_potion,satchel",
+       "Fifth: bloodblade,healing_aura_rune,goblin_guard_shield,jester_hat,cultist_cloak,mithril_platelegs,gold_boots,royal_skeleton_ring,royal_skeleton_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,greater_health_potion",
+       "Fourth: greater_dreadful_staff,healing_aura_rune,goblin_guard_shield,gold_helm,royal_skeleton_armor,gold_platelegs,flying_boots,royal_skeleton_ring,royal_skeleton_ring,greater_dreadful_amulet,novice_guide,lost_world_map,altar_doll,health_splash_potion,greater_health_potion,backpack"
+      ],
+      "new": []
+     }
+    },
+    "today": {
+     "First+Fifth": {
+      "p": 0.585,
+      "sec": 23792,
+      "pots": {
+       "health_splash_potion": 29.82,
+       "greater_health_potion": 30.74,
+       "air_res_potion": 1
+      },
+      "set": [
+       "First: hell_reaper,healing_rune,demoniac_shield,darkforged_helmet,snakeskin_armor,mithril_platelegs,sand_snakeskin_boots,mithril_ring,mithril_ring,greater_emerald_amulet,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,greater_health_potion,satchel",
+       "Fifth: healing_aura_rune,demoniac_shield,darkforged_helmet,sand_snakeskin_armor,mithril_platelegs,sand_snakeskin_boots,mithril_ring,mithril_ring,greater_emerald_amulet,novice_guide,lost_world_map,perfect_pearl,air_res_potion,greater_health_potion"
+      ],
+      "new": [
+       "hell_reaper",
+       "demoniac_shield",
+       "darkforged_helmet",
+       "sand_snakeskin_boots",
+       "greater_emerald_amulet",
+       "sand_snakeskin_armor"
+      ]
+     },
+     "First+Fifth+Second": {
+      "p": 1,
+      "sec": 5253,
+      "pots": {
+       "air_res_potion": 1,
+       "health_boost_potion": 1,
+       "small_health_potion": 0.04,
+       "greater_health_potion": 0.11,
+       "health_splash_potion": 17.66
+      },
+      "set": [
+       "First: bow_from_hell,healing_rune,demoniac_shield,darkforged_helmet,sand_snakeskin_armor,mithril_platelegs,sand_snakeskin_boots,mithril_ring,mithril_ring,greater_emerald_amulet,novice_guide,lost_world_map,perfect_pearl,air_res_potion,health_boost_potion,satchel",
+       "Fifth: bow_from_hell,healing_aura_rune,demoniac_shield,darkforged_helmet,snakeskin_armor,mithril_platelegs,sand_snakeskin_boots,mithril_ring,mithril_ring,greater_emerald_amulet,novice_guide,lost_world_map,perfect_pearl,small_health_potion,greater_health_potion",
+       "Second: bloodblade,healing_aura_rune,air_shield,mithril_helm,cultist_cloak,mithril_platelegs,cultist_boots,mithril_ring,mithril_ring,greater_emerald_amulet,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,greater_health_potion,backpack"
+      ],
+      "new": [
+       "bow_from_hell",
+       "demoniac_shield",
+       "darkforged_helmet",
+       "sand_snakeskin_armor",
+       "sand_snakeskin_boots",
+       "greater_emerald_amulet",
+       "air_shield"
+      ]
+     },
+     "First+Fifth+Third": {
+      "p": 0.98,
+      "sec": 6492,
+      "pots": {
+       "health_splash_potion": 18.5,
+       "air_res_potion": 1,
+       "health_boost_potion": 1,
+       "greater_health_potion": 0.44,
+       "small_health_potion": 0.37
+      },
+      "set": [
+       "First: forest_staff,healing_rune,demoniac_shield,darkforged_helmet,sand_snakeskin_armor,mithril_platelegs,sand_snakeskin_boots,mithril_ring,mithril_ring,greater_emerald_amulet,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,air_res_potion,satchel",
+       "Fifth: hell_reaper,healing_aura_rune,demoniac_shield,darkforged_helmet,sand_snakeskin_armor,mithril_platelegs,sand_snakeskin_boots,mithril_ring,mithril_ring,greater_emerald_amulet,novice_guide,lost_world_map,perfect_pearl,health_boost_potion,greater_health_potion",
+       "Third: cursed_sceptre,healing_aura_rune,goblin_guard_shield,jester_hat,snakeskin_armor,enchanter_pants,enchanter_boots,emerald_ring,emerald_ring,ancestral_talisman,novice_guide,lost_world_map,altar_doll,health_splash_potion,small_health_potion,backpack"
+      ],
+      "new": [
+       "demoniac_shield",
+       "darkforged_helmet",
+       "sand_snakeskin_armor",
+       "sand_snakeskin_boots",
+       "greater_emerald_amulet",
+       "hell_reaper",
+       "cursed_sceptre",
+       "enchanter_pants",
+       "enchanter_boots",
+       "ancestral_talisman"
+      ]
+     },
+     "First+Fifth+Fourth": {
+      "p": 0.9625,
+      "sec": 16290,
+      "pots": {
+       "greater_health_potion": 20.12,
+       "air_res_potion": 1,
+       "health_splash_potion": 24.06
+      },
+      "set": [
+       "First: hell_reaper,healing_rune,darkforged_shield,mithril_helm,snakeskin_armor,hell_legs_armor,darkforged_boots,mithril_ring,mithril_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,air_res_potion,satchel",
+       "Fifth: hell_reaper,healing_aura_rune,demoniac_shield,darkforged_helmet,sand_snakeskin_armor,mithril_platelegs,sand_snakeskin_boots,mithril_ring,mithril_ring,greater_emerald_amulet,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,small_health_potion",
+       "Fourth: cursed_sceptre,healing_aura_rune,goblin_guard_shield,jester_hat,strangold_armor,strangold_legs_armor,enchanter_boots,emerald_ring,emerald_ring,ancestral_talisman,novice_guide,lost_world_map,altar_doll,health_splash_potion,greater_health_potion,backpack"
+      ],
+      "new": [
+       "hell_reaper",
+       "darkforged_shield",
+       "hell_legs_armor",
+       "darkforged_boots",
+       "demoniac_shield",
+       "darkforged_helmet",
+       "sand_snakeskin_armor",
+       "sand_snakeskin_boots",
+       "greater_emerald_amulet",
+       "cursed_sceptre",
+       "strangold_armor",
+       "strangold_legs_armor",
+       "enchanter_boots",
+       "ancestral_talisman"
+      ]
+     }
+    },
+    "fifty": {
+     "First+Fifth": {
+      "p": 0.9975,
+      "sec": 6857,
+      "pots": {
+       "air_res_potion": 1,
+       "health_boost_potion": 2,
+       "health_splash_potion": 24.45
+      },
+      "set": [
+       "First: hell_staff,healing_rune,adamantite_shield,adamantite_mask,snakeskin_armor,medic_skirt,sand_snakeskin_boots,mithril_ring,mithril_ring,heart_amulet,novice_guide,lost_world_map,perfect_pearl,air_res_potion,health_boost_potion,satchel",
+       "Fifth: moonlight_staff,healing_aura_rune,adamantite_shield,adamantite_mask,vital_armor,medic_skirt,sand_snakeskin_boots,mithril_ring,mithril_ring,heart_amulet,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,health_boost_potion"
+      ],
+      "new": [
+       "hell_staff",
+       "adamantite_shield",
+       "adamantite_mask",
+       "medic_skirt",
+       "sand_snakeskin_boots",
+       "heart_amulet",
+       "moonlight_staff",
+       "vital_armor"
+      ]
+     },
+     "First+Fifth+Second": {
+      "p": 1,
+      "sec": 955,
+      "pots": {
+       "air_res_potion": 1,
+       "health_splash_potion": 0.05,
+       "small_health_potion": 0.01,
+       "greater_health_potion": 0.01
+      },
+      "set": [
+       "First: adamantite_sword,healing_rune,adamantite_shield,adamantite_mask,snakeskin_armor,medic_skirt,sand_snakeskin_boots,mithril_ring,mithril_ring,heart_amulet,novice_guide,lost_world_map,perfect_pearl,air_res_potion,health_splash_potion,satchel",
+       "Fifth: demoniac_dagger,healing_aura_rune,adamantite_shield,adamantite_mask,vital_armor,medic_skirt,sand_snakeskin_boots,mithril_ring,mithril_ring,heart_amulet,novice_guide,lost_world_map,perfect_pearl,small_health_potion,greater_health_potion",
+       "Second: bloodblade,healing_aura_rune,air_shield,mithril_helm,cultist_cloak,mithril_platelegs,cultist_boots,mithril_ring,mithril_ring,greater_emerald_amulet,novice_guide,lost_world_map,perfect_pearl,small_health_potion,greater_health_potion,backpack"
+      ],
+      "new": [
+       "adamantite_sword",
+       "adamantite_shield",
+       "adamantite_mask",
+       "medic_skirt",
+       "sand_snakeskin_boots",
+       "heart_amulet",
+       "demoniac_dagger",
+       "vital_armor",
+       "air_shield",
+       "greater_emerald_amulet"
+      ]
+     },
+     "First+Fifth+Third": {
+      "p": 1,
+      "sec": 4793,
+      "pots": {
+       "air_res_potion": 1,
+       "health_splash_potion": 2.26,
+       "greater_health_potion": 2.41
+      },
+      "set": [
+       "First: adamantite_sword,healing_rune,adamantite_shield,adamantite_mask,snakeskin_armor,medic_skirt,sand_snakeskin_boots,mithril_ring,mithril_ring,heart_amulet,novice_guide,lost_world_map,perfect_pearl,air_res_potion,health_splash_potion,satchel",
+       "Fifth: mithril_sword,healing_aura_rune,adamantite_shield,adamantite_mask,vital_armor,medic_skirt,sand_snakeskin_boots,mithril_ring,mithril_ring,heart_amulet,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,greater_health_potion",
+       "Third: cursed_sceptre,healing_aura_rune,goblin_guard_shield,jester_hat,dreadful_armor,enchanter_pants,enchanter_boots,emerald_ring,emerald_ring,ancestral_talisman,novice_guide,lost_world_map,altar_doll,greater_health_potion,backpack"
+      ],
+      "new": [
+       "adamantite_sword",
+       "adamantite_shield",
+       "adamantite_mask",
+       "medic_skirt",
+       "sand_snakeskin_boots",
+       "heart_amulet",
+       "vital_armor",
+       "cursed_sceptre",
+       "dreadful_armor",
+       "enchanter_pants",
+       "enchanter_boots",
+       "ancestral_talisman"
+      ]
+     },
+     "First+Fifth+Fourth": {
+      "p": 0.995,
+      "sec": 3403,
+      "pots": {
+       "air_res_potion": 1,
+       "health_boost_potion": 1,
+       "health_splash_potion": 3.03,
+       "greater_health_potion": 1.69
+      },
+      "set": [
+       "First: hell_reaper,healing_rune,adamantite_shield,dark_horned_helmet,medic_armor,medic_skirt,adamantite_boots,mithril_ring,mithril_ring,dust_amulet,novice_guide,lost_world_map,perfect_pearl,air_res_potion,health_boost_potion,satchel",
+       "Fifth: bow_from_hell,healing_aura_rune,adamantite_shield,adamantite_mask,vital_armor,medic_skirt,sand_snakeskin_boots,mithril_ring,mithril_ring,heart_amulet,novice_guide,lost_world_map,perfect_pearl,health_splash_potion",
+       "Fourth: cursed_sceptre,healing_aura_rune,goblin_guard_shield,jester_hat,snakeskin_armor,strangold_legs_armor,enchanter_boots,emerald_ring,emerald_ring,ancestral_talisman,novice_guide,lost_world_map,altar_doll,greater_health_potion,backpack"
+      ],
+      "new": [
+       "hell_reaper",
+       "adamantite_shield",
+       "dark_horned_helmet",
+       "medic_armor",
+       "medic_skirt",
+       "adamantite_boots",
+       "dust_amulet",
+       "bow_from_hell",
+       "adamantite_mask",
+       "vital_armor",
+       "sand_snakeskin_boots",
+       "heart_amulet",
+       "cursed_sceptre",
+       "strangold_legs_armor",
+       "enchanter_boots",
+       "ancestral_talisman"
+      ]
+     }
+    }
+   }
+  },
+  "goblin_wolfrider": {
+   "level": 40,
+   "type": "normal",
+   "solo": {
+    "held": {
+     "First": {
+      "p": 1,
+      "sec": 43,
+      "pots": {},
+      "set": [
+       "mithril_sword",
+       "healing_rune",
+       "dreadful_shield",
+       "jester_hat",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "flying_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": []
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 43,
+      "pots": {},
+      "set": [
+       "mithril_sword",
+       "healing_rune",
+       "dreadful_shield",
+       "jester_hat",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "flying_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": []
+     }
+    },
+    "today": {
+     "First": {
+      "p": 1,
+      "sec": 39,
+      "pots": {},
+      "set": [
+       "blade_of_hell",
+       "healing_rune",
+       "demoniac_shield",
+       "sand_snakeskin_bandana",
+       "white_knight_armor",
+       "wrathpants",
+       "mithril_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_topaz_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "blade_of_hell",
+       "demoniac_shield",
+       "sand_snakeskin_bandana",
+       "white_knight_armor",
+       "wrathpants",
+       "mithril_boots",
+       "greater_topaz_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 39,
+      "pots": {},
+      "set": [
+       "blade_of_hell",
+       "healing_rune",
+       "demoniac_shield",
+       "sand_snakeskin_bandana",
+       "white_knight_armor",
+       "wrathpants",
+       "mithril_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_topaz_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "blade_of_hell",
+       "demoniac_shield",
+       "sand_snakeskin_bandana",
+       "white_knight_armor",
+       "wrathpants",
+       "mithril_boots",
+       "greater_topaz_amulet"
+      ]
+     }
+    },
+    "fifty": {
+     "First": {
+      "p": 1,
+      "sec": 29,
+      "pots": {},
+      "set": [
+       "desert_whip",
+       "healing_rune",
+       "magic_shield",
+       "dark_horned_helmet",
+       "medic_armor",
+       "skullforged_pants",
+       "vital_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "dust_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "desert_whip",
+       "magic_shield",
+       "dark_horned_helmet",
+       "medic_armor",
+       "skullforged_pants",
+       "vital_boots",
+       "dust_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 29,
+      "pots": {},
+      "set": [
+       "desert_whip",
+       "healing_rune",
+       "magic_shield",
+       "dark_horned_helmet",
+       "medic_armor",
+       "skullforged_pants",
+       "vital_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "dust_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "desert_whip",
+       "magic_shield",
+       "dark_horned_helmet",
+       "medic_armor",
+       "skullforged_pants",
+       "vital_boots",
+       "dust_amulet"
+      ]
+     }
+    }
+   },
+   "party": {
+    "held": {},
+    "today": {},
+    "fifty": {}
+   }
+  },
+  "efreet_sultan": {
+   "level": 42,
+   "type": "elite",
+   "solo": {
+    "held": {
+     "First": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "bloodblade",
+       "healing_rune",
+       "mithril_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_dreadful_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": []
+     },
+     "Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "bloodblade",
+       "healing_rune",
+       "mithril_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_dreadful_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": []
+     }
+    },
+    "today": {
+     "First": {
+      "p": 1,
+      "sec": 47,
+      "pots": {},
+      "set": [
+       "bow_from_hell",
+       "healing_rune",
+       "darkforged_shield",
+       "sand_snakeskin_bandana",
+       "sand_snakeskin_armor",
+       "white_knight_pants",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_emerald_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "bow_from_hell",
+       "darkforged_shield",
+       "sand_snakeskin_bandana",
+       "sand_snakeskin_armor",
+       "white_knight_pants",
+       "sand_snakeskin_boots",
+       "greater_emerald_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 47,
+      "pots": {},
+      "set": [
+       "bow_from_hell",
+       "healing_rune",
+       "darkforged_shield",
+       "sand_snakeskin_bandana",
+       "sand_snakeskin_armor",
+       "white_knight_pants",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_emerald_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "bow_from_hell",
+       "darkforged_shield",
+       "sand_snakeskin_bandana",
+       "sand_snakeskin_armor",
+       "white_knight_pants",
+       "sand_snakeskin_boots",
+       "greater_emerald_amulet"
+      ]
+     }
+    },
+    "fifty": {
+     "First": {
+      "p": 1,
+      "sec": 43,
+      "pots": {},
+      "set": [
+       "adamantite_sword",
+       "healing_rune",
+       "adamantite_shield",
+       "adamantite_mask",
+       "medic_armor",
+       "adamantite_platelegs",
+       "adamantite_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "heart_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "adamantite_sword",
+       "adamantite_shield",
+       "adamantite_mask",
+       "medic_armor",
+       "adamantite_platelegs",
+       "adamantite_boots",
+       "heart_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 43,
+      "pots": {},
+      "set": [
+       "adamantite_sword",
+       "healing_rune",
+       "adamantite_shield",
+       "adamantite_mask",
+       "medic_armor",
+       "adamantite_platelegs",
+       "adamantite_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "heart_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "adamantite_sword",
+       "adamantite_shield",
+       "adamantite_mask",
+       "medic_armor",
+       "adamantite_platelegs",
+       "adamantite_boots",
+       "heart_amulet"
+      ]
+     }
+    }
+   },
+   "party": {
+    "held": {},
+    "today": {},
+    "fifty": {}
+   }
+  },
+  "sand_snake": {
+   "level": 44,
+   "type": "normal",
+   "solo": {
+    "held": {
+     "First": {
+      "p": 0.9875,
+      "sec": 625,
+      "pots": {
+       "small_antidote": 1
+      },
+      "set": [
+       "mithril_sword",
+       "healing_rune",
+       "mithril_shield",
+       "jester_hat",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "small_antidote",
+       "satchel"
+      ],
+      "new": []
+     },
+     "Fifth": {
+      "p": 0.9875,
+      "sec": 625,
+      "pots": {
+       "small_antidote": 1
+      },
+      "set": [
+       "mithril_sword",
+       "healing_rune",
+       "mithril_shield",
+       "jester_hat",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "small_antidote",
+       "satchel"
+      ],
+      "new": []
+     }
+    },
+    "today": {
+     "First": {
+      "p": 1,
+      "sec": 454,
+      "pots": {
+       "small_antidote": 1
+      },
+      "set": [
+       "hell_reaper",
+       "healing_rune",
+       "darkforged_shield",
+       "mithril_helm",
+       "darkforged_plate",
+       "mithril_platelegs",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "small_antidote",
+       "satchel"
+      ],
+      "new": [
+       "hell_reaper",
+       "darkforged_shield",
+       "darkforged_plate",
+       "sand_snakeskin_boots"
+      ]
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 454,
+      "pots": {
+       "small_antidote": 1
+      },
+      "set": [
+       "hell_reaper",
+       "healing_rune",
+       "darkforged_shield",
+       "mithril_helm",
+       "darkforged_plate",
+       "mithril_platelegs",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "small_antidote",
+       "satchel"
+      ],
+      "new": [
+       "hell_reaper",
+       "darkforged_shield",
+       "darkforged_plate",
+       "sand_snakeskin_boots"
+      ]
+     }
+    },
+    "fifty": {
+     "First": {
+      "p": 1,
+      "sec": 39,
+      "pots": {},
+      "set": [
+       "desert_whip",
+       "healing_rune",
+       "adamantite_shield",
+       "dark_horned_helmet",
+       "skullforged_armor",
+       "medic_skirt",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "desert_whip",
+       "adamantite_shield",
+       "dark_horned_helmet",
+       "skullforged_armor",
+       "medic_skirt",
+       "sand_snakeskin_boots"
+      ]
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 39,
+      "pots": {},
+      "set": [
+       "desert_whip",
+       "healing_rune",
+       "adamantite_shield",
+       "dark_horned_helmet",
+       "skullforged_armor",
+       "medic_skirt",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "desert_whip",
+       "adamantite_shield",
+       "dark_horned_helmet",
+       "skullforged_armor",
+       "medic_skirt",
+       "sand_snakeskin_boots"
+      ]
+     }
+    }
+   },
+   "party": {
+    "held": {},
+    "today": {},
+    "fifty": {}
+   }
+  },
+  "grimlet": {
+   "level": 45,
+   "type": "elite",
+   "solo": {
+    "held": {
+     "First": {
+      "p": 1,
+      "sec": 768,
+      "pots": {
+       "water_res_potion": 1
+      },
+      "set": [
+       "bloodblade",
+       "healing_rune",
+       "dreadful_shield",
+       "mithril_helm",
+       "cultist_cloak",
+       "royal_skeleton_pants",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "water_res_potion",
+       "satchel"
+      ],
+      "new": []
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 768,
+      "pots": {
+       "water_res_potion": 1
+      },
+      "set": [
+       "bloodblade",
+       "healing_rune",
+       "dreadful_shield",
+       "mithril_helm",
+       "cultist_cloak",
+       "royal_skeleton_pants",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "water_res_potion",
+       "satchel"
+      ],
+      "new": []
+     }
+    },
+    "today": {
+     "First": {
+      "p": 1,
+      "sec": 71,
+      "pots": {},
+      "set": [
+       "bow_from_hell",
+       "healing_rune",
+       "demoniac_shield",
+       "sand_snakeskin_bandana",
+       "sand_snakeskin_armor",
+       "sand_snakeskin_pants",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_emerald_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "bow_from_hell",
+       "demoniac_shield",
+       "sand_snakeskin_bandana",
+       "sand_snakeskin_armor",
+       "sand_snakeskin_pants",
+       "sand_snakeskin_boots",
+       "greater_emerald_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 71,
+      "pots": {},
+      "set": [
+       "bow_from_hell",
+       "healing_rune",
+       "demoniac_shield",
+       "sand_snakeskin_bandana",
+       "sand_snakeskin_armor",
+       "sand_snakeskin_pants",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_emerald_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "bow_from_hell",
+       "demoniac_shield",
+       "sand_snakeskin_bandana",
+       "sand_snakeskin_armor",
+       "sand_snakeskin_pants",
+       "sand_snakeskin_boots",
+       "greater_emerald_amulet"
+      ]
+     }
+    },
+    "fifty": {
+     "First": {
+      "p": 1,
+      "sec": 75,
+      "pots": {},
+      "set": [
+       "adamantite_sword",
+       "healing_rune",
+       "magic_shield",
+       "dust_helmet",
+       "medic_armor",
+       "duskpants",
+       "vital_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "heart_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "adamantite_sword",
+       "magic_shield",
+       "dust_helmet",
+       "medic_armor",
+       "duskpants",
+       "vital_boots",
+       "heart_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 75,
+      "pots": {},
+      "set": [
+       "adamantite_sword",
+       "healing_rune",
+       "magic_shield",
+       "dust_helmet",
+       "medic_armor",
+       "duskpants",
+       "vital_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "heart_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "adamantite_sword",
+       "magic_shield",
+       "dust_helmet",
+       "medic_armor",
+       "duskpants",
+       "vital_boots",
+       "heart_amulet"
+      ]
+     }
+    }
+   },
+   "party": {
+    "held": {},
+    "today": {},
+    "fifty": {}
+   }
+  },
+  "sea_marauder": {
+   "level": 45,
+   "type": "normal",
+   "solo": {
+    "held": {
+     "First": {
+      "p": 0.9675,
+      "sec": 3706,
+      "pots": {
+       "greater_health_potion": 8
+      },
+      "set": [
+       "mithril_sword",
+       "healing_rune",
+       "mithril_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "greater_health_potion",
+       "satchel"
+      ],
+      "new": []
+     },
+     "Fifth": {
+      "p": 0.9675,
+      "sec": 3706,
+      "pots": {
+       "greater_health_potion": 8
+      },
+      "set": [
+       "mithril_sword",
+       "healing_rune",
+       "mithril_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "greater_health_potion",
+       "satchel"
+      ],
+      "new": []
+     }
+    },
+    "today": {
+     "First": {
+      "p": 1,
+      "sec": 2249,
+      "pots": {
+       "greater_health_potion": 5
+      },
+      "set": [
+       "hell_reaper",
+       "healing_rune",
+       "demoniac_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "greater_health_potion",
+       "satchel"
+      ],
+      "new": [
+       "hell_reaper",
+       "demoniac_shield",
+       "sand_snakeskin_boots"
+      ]
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 2249,
+      "pots": {
+       "greater_health_potion": 5
+      },
+      "set": [
+       "hell_reaper",
+       "healing_rune",
+       "demoniac_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "greater_health_potion",
+       "satchel"
+      ],
+      "new": [
+       "hell_reaper",
+       "demoniac_shield",
+       "sand_snakeskin_boots"
+      ]
+     }
+    },
+    "fifty": {
+     "First": {
+      "p": 0.985,
+      "sec": 39,
+      "pots": {},
+      "set": [
+       "hell_reaper",
+       "healing_rune",
+       "adamantite_shield",
+       "dark_horned_helmet",
+       "medic_armor",
+       "medic_skirt",
+       "adamantite_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "dust_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "hell_reaper",
+       "adamantite_shield",
+       "dark_horned_helmet",
+       "medic_armor",
+       "medic_skirt",
+       "adamantite_boots",
+       "dust_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 0.985,
+      "sec": 39,
+      "pots": {},
+      "set": [
+       "hell_reaper",
+       "healing_rune",
+       "adamantite_shield",
+       "dark_horned_helmet",
+       "medic_armor",
+       "medic_skirt",
+       "adamantite_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "dust_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "hell_reaper",
+       "adamantite_shield",
+       "dark_horned_helmet",
+       "medic_armor",
+       "medic_skirt",
+       "adamantite_boots",
+       "dust_amulet"
+      ]
+     }
+    }
+   },
+   "party": {
+    "held": {},
+    "today": {},
+    "fifty": {}
+   }
+  },
+  "dusk_beetle": {
+   "level": 47,
+   "type": "normal",
+   "solo": {
+    "held": {
+     "First": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "bloodblade",
+       "healing_rune",
+       "mithril_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": []
+     },
+     "Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "bloodblade",
+       "healing_rune",
+       "mithril_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": []
+     }
+    },
+    "today": {
+     "First": {
+      "p": 0.9775,
+      "sec": 331,
+      "pots": {},
+      "set": [
+       "bow_from_hell",
+       "healing_rune",
+       "darkforged_shield",
+       "sand_snakeskin_bandana",
+       "white_knight_armor",
+       "sand_snakeskin_pants",
+       "mithril_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_emerald_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "bow_from_hell",
+       "darkforged_shield",
+       "sand_snakeskin_bandana",
+       "white_knight_armor",
+       "sand_snakeskin_pants",
+       "mithril_boots",
+       "greater_emerald_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 0.9775,
+      "sec": 331,
+      "pots": {},
+      "set": [
+       "bow_from_hell",
+       "healing_rune",
+       "darkforged_shield",
+       "sand_snakeskin_bandana",
+       "white_knight_armor",
+       "sand_snakeskin_pants",
+       "mithril_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_emerald_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "bow_from_hell",
+       "darkforged_shield",
+       "sand_snakeskin_bandana",
+       "white_knight_armor",
+       "sand_snakeskin_pants",
+       "mithril_boots",
+       "greater_emerald_amulet"
+      ]
+     }
+    },
+    "fifty": {
+     "First": {
+      "p": 1,
+      "sec": 43,
+      "pots": {},
+      "set": [
+       "adamantite_sword",
+       "healing_rune",
+       "demoniac_shield",
+       "adamantite_mask",
+       "medic_armor",
+       "adamantite_platelegs",
+       "mithril_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "heart_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "adamantite_sword",
+       "demoniac_shield",
+       "adamantite_mask",
+       "medic_armor",
+       "adamantite_platelegs",
+       "mithril_boots",
+       "heart_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 1,
+      "sec": 43,
+      "pots": {},
+      "set": [
+       "adamantite_sword",
+       "healing_rune",
+       "demoniac_shield",
+       "adamantite_mask",
+       "medic_armor",
+       "adamantite_platelegs",
+       "mithril_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "heart_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "adamantite_sword",
+       "demoniac_shield",
+       "adamantite_mask",
+       "medic_armor",
+       "adamantite_platelegs",
+       "mithril_boots",
+       "heart_amulet"
+      ]
+     }
+    }
+   },
+   "party": {
+    "held": {},
+    "today": {},
+    "fifty": {}
+   }
+  },
+  "duskworm": {
+   "level": 48,
+   "type": "boss",
+   "solo": {
+    "held": {
+     "First": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "bloodblade",
+       "healing_aura_rune",
+       "dreadful_shield",
+       "mithril_helm",
+       "cultist_cloak",
+       "royal_skeleton_pants",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": []
+     },
+     "Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "bloodblade",
+       "healing_aura_rune",
+       "dreadful_shield",
+       "mithril_helm",
+       "cultist_cloak",
+       "royal_skeleton_pants",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": []
+     }
+    },
+    "today": {
+     "First": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "water_res_potion": 1
+      },
+      "set": [
+       "hell_reaper",
+       "healing_aura_rune",
+       "darkforged_shield",
+       "darkforged_helmet",
+       "sand_snakeskin_armor",
+       "cultist_pants",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_ruby_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "water_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "hell_reaper",
+       "darkforged_shield",
+       "darkforged_helmet",
+       "sand_snakeskin_armor",
+       "cultist_pants",
+       "sand_snakeskin_boots",
+       "greater_ruby_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "water_res_potion": 1
+      },
+      "set": [
+       "hell_reaper",
+       "healing_aura_rune",
+       "darkforged_shield",
+       "darkforged_helmet",
+       "sand_snakeskin_armor",
+       "cultist_pants",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_ruby_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "water_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "hell_reaper",
+       "darkforged_shield",
+       "darkforged_helmet",
+       "sand_snakeskin_armor",
+       "cultist_pants",
+       "sand_snakeskin_boots",
+       "greater_ruby_amulet"
+      ]
+     }
+    },
+    "fifty": {
+     "First": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "water_res_potion": 1
+      },
+      "set": [
+       "adamantite_sword",
+       "healing_rune",
+       "magic_shield",
+       "dust_helmet",
+       "medic_armor",
+       "duskpants",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "heart_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "water_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "adamantite_sword",
+       "magic_shield",
+       "dust_helmet",
+       "medic_armor",
+       "duskpants",
+       "sand_snakeskin_boots",
+       "heart_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "water_res_potion": 1
+      },
+      "set": [
+       "adamantite_sword",
+       "healing_rune",
+       "magic_shield",
+       "dust_helmet",
+       "medic_armor",
+       "duskpants",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "heart_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "water_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "adamantite_sword",
+       "magic_shield",
+       "dust_helmet",
+       "medic_armor",
+       "duskpants",
+       "sand_snakeskin_boots",
+       "heart_amulet"
+      ]
+     }
+    }
+   },
+   "party": {
+    "held": {
+     "First+Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {},
+      "set": [
+       "First: bloodblade,healing_rune,dreadful_shield,mithril_helm,cultist_cloak,royal_skeleton_pants,cultist_boots,mithril_ring,mithril_ring,greater_dreadful_amulet,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,health_boost_potion,satchel",
+       "Fifth: mithril_sword,healing_aura_rune,dreadful_shield,jester_hat,lizard_skin_armor,mithril_platelegs,flying_boots,royal_skeleton_ring,royal_skeleton_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,health_boost_potion"
+      ],
+      "new": []
+     },
+     "First+Fifth+Second": {
+      "p": 0.985,
+      "sec": 15515,
+      "pots": {
+       "health_splash_potion": 23.35,
+       "greater_health_potion": 21.64,
+       "water_res_potion": 1,
+       "small_health_potion": 0.07
+      },
+      "set": [
+       "First: bloodblade,healing_rune,dreadful_shield,mithril_helm,cultist_cloak,royal_skeleton_pants,cultist_boots,mithril_ring,mithril_ring,greater_dreadful_amulet,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,satchel",
+       "Fifth: mithril_sword,healing_aura_rune,dreadful_shield,jester_hat,lizard_skin_armor,mithril_platelegs,flying_boots,royal_skeleton_ring,royal_skeleton_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,water_res_potion",
+       "Second: mithril_sword,healing_aura_rune,goblin_guard_shield,obsidian_helmet,mithril_platebody,mithril_platelegs,gold_boots,emerald_ring,emerald_ring,masterful_necklace,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,small_health_potion,backpack"
+      ],
+      "new": []
+     },
+     "First+Fifth+Third": {
+      "p": 0.99,
+      "sec": 16747,
+      "pots": {
+       "health_splash_potion": 24.3,
+       "fire_boost_potion": 1,
+       "greater_health_potion": 22.46,
+       "water_res_potion": 1,
+       "earth_boost_potion": 1
+      },
+      "set": [
+       "First: bloodblade,healing_rune,dreadful_shield,mithril_helm,cultist_cloak,royal_skeleton_pants,cultist_boots,mithril_ring,mithril_ring,greater_dreadful_amulet,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,fire_boost_potion,satchel",
+       "Fifth: mithril_sword,healing_aura_rune,dreadful_shield,jester_hat,lizard_skin_armor,mithril_platelegs,flying_boots,royal_skeleton_ring,royal_skeleton_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,water_res_potion",
+       "Third: obsidian_battleaxe,healing_aura_rune,goblin_guard_shield,gold_helm,bandit_armor,gold_platelegs,gold_boots,emerald_ring,royal_skeleton_ring,greater_dreadful_amulet,novice_guide,lost_world_map,altar_doll,health_splash_potion,earth_boost_potion,backpack"
+      ],
+      "new": []
+     },
+     "First+Fifth+Fourth": {
+      "p": 0.965,
+      "sec": 17220,
+      "pots": {
+       "health_splash_potion": 24.47,
+       "fire_boost_potion": 1,
+       "greater_health_potion": 22.46,
+       "water_res_potion": 1,
+       "earth_boost_potion": 1
+      },
+      "set": [
+       "First: bloodblade,healing_rune,dreadful_shield,mithril_helm,cultist_cloak,royal_skeleton_pants,cultist_boots,mithril_ring,mithril_ring,greater_dreadful_amulet,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,fire_boost_potion,satchel",
+       "Fifth: mithril_sword,healing_aura_rune,dreadful_shield,jester_hat,lizard_skin_armor,mithril_platelegs,flying_boots,royal_skeleton_ring,royal_skeleton_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,water_res_potion",
+       "Fourth: obsidian_battleaxe,healing_aura_rune,goblin_guard_shield,gold_helm,bandit_armor,gold_platelegs,gold_boots,emerald_ring,royal_skeleton_ring,greater_dreadful_amulet,novice_guide,lost_world_map,altar_doll,health_splash_potion,earth_boost_potion,backpack"
+      ],
+      "new": []
+     }
+    },
+    "today": {
+     "First+Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {},
+      "set": [
+       "First: blade_of_hell,healing_rune,demoniac_shield,sand_snakeskin_bandana,sand_snakeskin_armor,cultist_pants,sand_snakeskin_boots,mithril_ring,mithril_ring,greater_sapphire_amulet,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,health_boost_potion,satchel",
+       "Fifth: blade_of_hell,healing_aura_rune,demoniac_shield,sand_snakeskin_bandana,sand_snakeskin_armor,cultist_pants,sand_snakeskin_boots,mithril_ring,mithril_ring,greater_sapphire_amulet,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,health_boost_potion"
+      ],
+      "new": [
+       "blade_of_hell",
+       "demoniac_shield",
+       "sand_snakeskin_bandana",
+       "sand_snakeskin_armor",
+       "cultist_pants",
+       "sand_snakeskin_boots",
+       "greater_sapphire_amulet"
+      ]
+     },
+     "First+Fifth+Second": {
+      "p": 0.9575,
+      "sec": 4127,
+      "pots": {
+       "health_splash_potion": 12.47,
+       "small_health_potion": 0.42,
+       "water_res_potion": 1,
+       "health_boost_potion": 1,
+       "greater_health_potion": 0.04
+      },
+      "set": [
+       "First: hell_reaper,healing_rune,demoniac_shield,darkforged_helmet,darkforged_plate,hell_legs_armor,darkforged_boots,celest_ring,celest_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,small_health_potion,satchel",
+       "Fifth: blade_of_hell,healing_aura_rune,demoniac_shield,sand_snakeskin_bandana,sand_snakeskin_armor,cultist_pants,sand_snakeskin_boots,mithril_ring,mithril_ring,greater_sapphire_amulet,novice_guide,lost_world_map,perfect_pearl,water_res_potion,health_boost_potion",
+       "Second: bloodblade,healing_aura_rune,dreadful_shield,mithril_helm,cultist_cloak,cultist_pants,cultist_boots,mithril_ring,mithril_ring,greater_emerald_amulet,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,backpack"
+      ],
+      "new": [
+       "hell_reaper",
+       "demoniac_shield",
+       "darkforged_helmet",
+       "darkforged_plate",
+       "hell_legs_armor",
+       "darkforged_boots",
+       "celest_ring",
+       "blade_of_hell",
+       "sand_snakeskin_bandana",
+       "sand_snakeskin_armor",
+       "cultist_pants",
+       "sand_snakeskin_boots",
+       "greater_sapphire_amulet",
+       "greater_emerald_amulet"
+      ]
+     },
+     "First+Fifth+Third": {
+      "p": 0.9425,
+      "sec": 1403,
+      "pots": {
+       "water_res_potion": 1,
+       "health_boost_potion": 1
+      },
+      "set": [
+       "First: blade_of_hell,healing_rune,demoniac_shield,sand_snakeskin_bandana,sand_snakeskin_armor,cultist_pants,sand_snakeskin_boots,mithril_ring,mithril_ring,greater_sapphire_amulet,novice_guide,lost_world_map,perfect_pearl,water_res_potion,health_boost_potion,satchel",
+       "Fifth: hell_reaper,healing_aura_rune,demoniac_shield,darkforged_helmet,darkforged_plate,hell_legs_armor,darkforged_boots,celest_ring,celest_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl",
+       "Third: dreadful_battleaxe,healing_aura_rune,dreadful_shield,jester_hat,dreadful_armor,conjurer_skirt,enchanter_boots,sapphire_ring,sapphire_ring,diamond_amulet,novice_guide,lost_world_map,altar_doll,backpack"
+      ],
+      "new": [
+       "blade_of_hell",
+       "demoniac_shield",
+       "sand_snakeskin_bandana",
+       "sand_snakeskin_armor",
+       "cultist_pants",
+       "sand_snakeskin_boots",
+       "greater_sapphire_amulet",
+       "hell_reaper",
+       "darkforged_helmet",
+       "darkforged_plate",
+       "hell_legs_armor",
+       "darkforged_boots",
+       "celest_ring",
+       "dreadful_battleaxe",
+       "dreadful_armor",
+       "enchanter_boots",
+       "sapphire_ring",
+       "diamond_amulet"
+      ]
+     },
+     "First+Fifth+Fourth": {
+      "p": 0.9325,
+      "sec": 1416,
+      "pots": {
+       "water_res_potion": 1,
+       "health_boost_potion": 1
+      },
+      "set": [
+       "First: blade_of_hell,healing_rune,demoniac_shield,sand_snakeskin_bandana,sand_snakeskin_armor,cultist_pants,sand_snakeskin_boots,mithril_ring,mithril_ring,greater_sapphire_amulet,novice_guide,lost_world_map,perfect_pearl,water_res_potion,health_boost_potion,satchel",
+       "Fifth: hell_reaper,healing_aura_rune,demoniac_shield,darkforged_helmet,darkforged_plate,hell_legs_armor,darkforged_boots,celest_ring,celest_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl",
+       "Fourth: dreadful_battleaxe,healing_aura_rune,dreadful_shield,jester_hat,dreadful_armor,conjurer_skirt,enchanter_boots,sapphire_ring,sapphire_ring,diamond_amulet,novice_guide,lost_world_map,altar_doll,backpack"
+      ],
+      "new": [
+       "blade_of_hell",
+       "demoniac_shield",
+       "sand_snakeskin_bandana",
+       "sand_snakeskin_armor",
+       "cultist_pants",
+       "sand_snakeskin_boots",
+       "greater_sapphire_amulet",
+       "hell_reaper",
+       "darkforged_helmet",
+       "darkforged_plate",
+       "hell_legs_armor",
+       "darkforged_boots",
+       "celest_ring",
+       "dreadful_battleaxe",
+       "dreadful_armor",
+       "enchanter_boots",
+       "sapphire_ring",
+       "diamond_amulet"
+      ]
+     }
+    },
+    "fifty": {
+     "First+Fifth": {
+      "p": 0.905,
+      "sec": 4173,
+      "pots": {
+       "health_splash_potion": 13.86,
+       "water_res_potion": 1,
+       "small_health_potion": 1.1
+      },
+      "set": [
+       "First: adamantite_sword,healing_rune,magic_shield,dust_helmet,medic_armor,duskpants,vital_boots,mithril_ring,mithril_ring,heart_amulet,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,water_res_potion,satchel",
+       "Fifth: desert_whip,healing_aura_rune,adamantite_shield,dark_horned_helmet,skullforged_armor,skullforged_pants,adamantite_boots,skullforged_ring,skullforged_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,small_health_potion,health_splash_potion"
+      ],
+      "new": [
+       "adamantite_sword",
+       "magic_shield",
+       "dust_helmet",
+       "medic_armor",
+       "duskpants",
+       "vital_boots",
+       "heart_amulet",
+       "desert_whip",
+       "adamantite_shield",
+       "dark_horned_helmet",
+       "skullforged_armor",
+       "skullforged_pants",
+       "adamantite_boots",
+       "skullforged_ring"
+      ]
+     },
+     "First+Fifth+Second": {
+      "p": 0.9725,
+      "sec": 199,
+      "pots": {},
+      "set": [
+       "First: adamantite_sword,healing_rune,magic_shield,dust_helmet,medic_armor,duskpants,vital_boots,mithril_ring,mithril_ring,heart_amulet,novice_guide,lost_world_map,perfect_pearl,satchel",
+       "Fifth: desert_whip,healing_aura_rune,adamantite_shield,adamantite_mask,skullforged_armor,skullforged_pants,adamantite_boots,skullforged_ring,skullforged_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl",
+       "Second: wrathsword,healing_aura_rune,air_shield,batwing_helmet,wratharmor,wrathpants,flying_boots,mithril_ring,mithril_ring,greater_topaz_amulet,novice_guide,lost_world_map,perfect_pearl,backpack"
+      ],
+      "new": [
+       "adamantite_sword",
+       "magic_shield",
+       "dust_helmet",
+       "medic_armor",
+       "duskpants",
+       "vital_boots",
+       "heart_amulet",
+       "desert_whip",
+       "adamantite_shield",
+       "adamantite_mask",
+       "skullforged_armor",
+       "skullforged_pants",
+       "adamantite_boots",
+       "skullforged_ring",
+       "wrathsword",
+       "air_shield",
+       "batwing_helmet",
+       "wratharmor",
+       "wrathpants",
+       "greater_topaz_amulet"
+      ]
+     },
+     "First+Fifth+Third": {
+      "p": 0.9625,
+      "sec": 204,
+      "pots": {},
+      "set": [
+       "First: adamantite_sword,healing_rune,magic_shield,dust_helmet,medic_armor,duskpants,vital_boots,mithril_ring,mithril_ring,heart_amulet,novice_guide,lost_world_map,perfect_pearl,satchel",
+       "Fifth: desert_whip,healing_aura_rune,adamantite_shield,adamantite_mask,skullforged_armor,skullforged_pants,adamantite_boots,skullforged_ring,skullforged_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl",
+       "Third: dreadful_battleaxe,healing_aura_rune,dreadful_shield,jester_hat,dreadful_armor,conjurer_skirt,enchanter_boots,sapphire_ring,sapphire_ring,diamond_amulet,novice_guide,lost_world_map,altar_doll,backpack"
+      ],
+      "new": [
+       "adamantite_sword",
+       "magic_shield",
+       "dust_helmet",
+       "medic_armor",
+       "duskpants",
+       "vital_boots",
+       "heart_amulet",
+       "desert_whip",
+       "adamantite_shield",
+       "adamantite_mask",
+       "skullforged_armor",
+       "skullforged_pants",
+       "adamantite_boots",
+       "skullforged_ring",
+       "dreadful_battleaxe",
+       "dreadful_armor",
+       "enchanter_boots",
+       "sapphire_ring",
+       "diamond_amulet"
+      ]
+     },
+     "First+Fifth+Fourth": {
+      "p": 0.9525,
+      "sec": 206,
+      "pots": {},
+      "set": [
+       "First: adamantite_sword,healing_rune,magic_shield,dust_helmet,medic_armor,duskpants,vital_boots,mithril_ring,mithril_ring,heart_amulet,novice_guide,lost_world_map,perfect_pearl,satchel",
+       "Fifth: desert_whip,healing_aura_rune,adamantite_shield,adamantite_mask,skullforged_armor,skullforged_pants,adamantite_boots,skullforged_ring,skullforged_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl",
+       "Fourth: dreadful_battleaxe,healing_aura_rune,dreadful_shield,jester_hat,dreadful_armor,conjurer_skirt,enchanter_boots,sapphire_ring,sapphire_ring,diamond_amulet,novice_guide,lost_world_map,altar_doll,backpack"
+      ],
+      "new": [
+       "adamantite_sword",
+       "magic_shield",
+       "dust_helmet",
+       "medic_armor",
+       "duskpants",
+       "vital_boots",
+       "heart_amulet",
+       "desert_whip",
+       "adamantite_shield",
+       "adamantite_mask",
+       "skullforged_armor",
+       "skullforged_pants",
+       "adamantite_boots",
+       "skullforged_ring",
+       "dreadful_battleaxe",
+       "dreadful_armor",
+       "enchanter_boots",
+       "sapphire_ring",
+       "diamond_amulet"
+      ]
+     }
+    }
+   }
+  },
+  "sandwarden": {
+   "level": 50,
+   "type": "normal",
+   "solo": {
+    "held": {
+     "First": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "bloodblade",
+       "healing_aura_rune",
+       "mithril_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": []
+     },
+     "Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "bloodblade",
+       "healing_aura_rune",
+       "mithril_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": []
+     }
+    },
+    "today": {
+     "First": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "hell_reaper",
+       "healing_aura_rune",
+       "darkforged_shield",
+       "mithril_helm",
+       "sand_snakeskin_armor",
+       "white_knight_pants",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "hell_reaper",
+       "darkforged_shield",
+       "sand_snakeskin_armor",
+       "white_knight_pants",
+       "sand_snakeskin_boots"
+      ]
+     },
+     "Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "hell_reaper",
+       "healing_aura_rune",
+       "darkforged_shield",
+       "mithril_helm",
+       "sand_snakeskin_armor",
+       "white_knight_pants",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "hell_reaper",
+       "darkforged_shield",
+       "sand_snakeskin_armor",
+       "white_knight_pants",
+       "sand_snakeskin_boots"
+      ]
+     }
+    },
+    "fifty": {
+     "First": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "adamantite_sword",
+       "healing_rune",
+       "adamantite_shield",
+       "adamantite_mask",
+       "medic_armor",
+       "medic_skirt",
+       "adamantite_boots",
+       "eternal_red_ring",
+       "mithril_ring",
+       "heart_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "adamantite_sword",
+       "adamantite_shield",
+       "adamantite_mask",
+       "medic_armor",
+       "medic_skirt",
+       "adamantite_boots",
+       "eternal_red_ring",
+       "heart_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "adamantite_sword",
+       "healing_rune",
+       "adamantite_shield",
+       "adamantite_mask",
+       "medic_armor",
+       "medic_skirt",
+       "adamantite_boots",
+       "eternal_red_ring",
+       "mithril_ring",
+       "heart_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "adamantite_sword",
+       "adamantite_shield",
+       "adamantite_mask",
+       "medic_armor",
+       "medic_skirt",
+       "adamantite_boots",
+       "eternal_red_ring",
+       "heart_amulet"
+      ]
+     }
+    }
+   },
+   "party": {
+    "held": {},
+    "today": {},
+    "fifty": {}
+   }
+  },
+  "desert_scorpion": {
+   "level": 50,
+   "type": "normal",
+   "solo": {
+    "held": {
+     "First": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "bloodblade",
+       "healing_aura_rune",
+       "dreadful_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "gold_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": []
+     },
+     "Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "bloodblade",
+       "healing_aura_rune",
+       "dreadful_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "gold_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": []
+     }
+    },
+    "today": {
+     "First": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "blade_of_hell",
+       "healing_aura_rune",
+       "demoniac_shield",
+       "darkforged_helmet",
+       "mithril_platebody",
+       "wrathpants",
+       "mithril_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_sapphire_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "blade_of_hell",
+       "demoniac_shield",
+       "darkforged_helmet",
+       "wrathpants",
+       "mithril_boots",
+       "greater_sapphire_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "blade_of_hell",
+       "healing_aura_rune",
+       "demoniac_shield",
+       "darkforged_helmet",
+       "mithril_platebody",
+       "wrathpants",
+       "mithril_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_sapphire_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "blade_of_hell",
+       "demoniac_shield",
+       "darkforged_helmet",
+       "wrathpants",
+       "mithril_boots",
+       "greater_sapphire_amulet"
+      ]
+     }
+    },
+    "fifty": {
+     "First": {
+      "p": 0.825,
+      "sec": 2643,
+      "pots": {},
+      "set": [
+       "hell_reaper",
+       "healing_rune",
+       "magic_shield",
+       "dust_helmet",
+       "medic_armor",
+       "medic_skirt",
+       "vital_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "heart_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "hell_reaper",
+       "magic_shield",
+       "dust_helmet",
+       "medic_armor",
+       "medic_skirt",
+       "vital_boots",
+       "heart_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 0.825,
+      "sec": 2643,
+      "pots": {},
+      "set": [
+       "hell_reaper",
+       "healing_rune",
+       "magic_shield",
+       "dust_helmet",
+       "medic_armor",
+       "medic_skirt",
+       "vital_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "heart_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "satchel"
+      ],
+      "new": [
+       "hell_reaper",
+       "magic_shield",
+       "dust_helmet",
+       "medic_armor",
+       "medic_skirt",
+       "vital_boots",
+       "heart_amulet"
+      ]
+     }
+    }
+   },
+   "party": {
+    "held": {},
+    "today": {},
+    "fifty": {}
+   }
+  },
+  "solar_desert_scorpion": {
+   "level": 50,
+   "type": "normal",
+   "solo": {
+    "held": {
+     "First": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "bloodblade",
+       "healing_rune",
+       "mithril_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "flying_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "topaz_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": []
+     },
+     "Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "bloodblade",
+       "healing_rune",
+       "mithril_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "flying_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "topaz_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": []
+     }
+    },
+    "today": {
+     "First": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "blade_of_hell",
+       "healing_aura_rune",
+       "demoniac_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "cultist_pants",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_ruby_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "blade_of_hell",
+       "demoniac_shield",
+       "cultist_pants",
+       "sand_snakeskin_boots",
+       "greater_ruby_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "blade_of_hell",
+       "healing_aura_rune",
+       "demoniac_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "cultist_pants",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_ruby_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "blade_of_hell",
+       "demoniac_shield",
+       "cultist_pants",
+       "sand_snakeskin_boots",
+       "greater_ruby_amulet"
+      ]
+     }
+    },
+    "fifty": {
+     "First": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "desert_whip",
+       "healing_rune",
+       "adamantite_shield",
+       "mithril_helm",
+       "medic_armor",
+       "red_dragon_legs_armor",
+       "adamantite_boots",
+       "eternal_red_ring",
+       "mithril_ring",
+       "heart_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "desert_whip",
+       "adamantite_shield",
+       "medic_armor",
+       "red_dragon_legs_armor",
+       "adamantite_boots",
+       "eternal_red_ring",
+       "heart_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "desert_whip",
+       "healing_rune",
+       "adamantite_shield",
+       "mithril_helm",
+       "medic_armor",
+       "red_dragon_legs_armor",
+       "adamantite_boots",
+       "eternal_red_ring",
+       "mithril_ring",
+       "heart_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "desert_whip",
+       "adamantite_shield",
+       "medic_armor",
+       "red_dragon_legs_armor",
+       "adamantite_boots",
+       "eternal_red_ring",
+       "heart_amulet"
+      ]
+     }
+    }
+   },
+   "party": {
+    "held": {},
+    "today": {},
+    "fifty": {}
+   }
+  },
+  "baby_red_dragon": {
+   "level": 50,
+   "type": "normal",
+   "solo": {
+    "held": {
+     "First": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "healing_rune",
+       "mithril_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_dreadful_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": []
+     },
+     "Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "healing_rune",
+       "mithril_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_dreadful_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": []
+     }
+    },
+    "today": {
+     "First": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "healing_rune",
+       "darkforged_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "mithril_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_emerald_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "darkforged_shield",
+       "mithril_boots",
+       "greater_emerald_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "healing_rune",
+       "darkforged_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "mithril_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_emerald_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "darkforged_shield",
+       "mithril_boots",
+       "greater_emerald_amulet"
+      ]
+     }
+    },
+    "fifty": {
+     "First": {
+      "p": 0.9875,
+      "sec": 736,
+      "pots": {
+       "fire_res_potion": 1
+      },
+      "set": [
+       "adamantite_sword",
+       "healing_rune",
+       "adamantite_shield",
+       "adamantite_mask",
+       "medic_armor",
+       "adamantite_platelegs",
+       "adamantite_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_emerald_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "adamantite_sword",
+       "adamantite_shield",
+       "adamantite_mask",
+       "medic_armor",
+       "adamantite_platelegs",
+       "adamantite_boots",
+       "greater_emerald_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 0.9875,
+      "sec": 736,
+      "pots": {
+       "fire_res_potion": 1
+      },
+      "set": [
+       "adamantite_sword",
+       "healing_rune",
+       "adamantite_shield",
+       "adamantite_mask",
+       "medic_armor",
+       "adamantite_platelegs",
+       "adamantite_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_emerald_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "adamantite_sword",
+       "adamantite_shield",
+       "adamantite_mask",
+       "medic_armor",
+       "adamantite_platelegs",
+       "adamantite_boots",
+       "greater_emerald_amulet"
+      ]
+     }
+    }
+   },
+   "party": {
+    "held": {},
+    "today": {},
+    "fifty": {}
+   }
+  },
+  "red_dragon": {
+   "level": 51,
+   "type": "normal",
+   "solo": {
+    "held": {
+     "First": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "healing_rune",
+       "mithril_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_dreadful_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": []
+     },
+     "Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "healing_rune",
+       "mithril_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_dreadful_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": []
+     }
+    },
+    "today": {
+     "First": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "healing_rune",
+       "darkforged_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "mithril_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_emerald_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "darkforged_shield",
+       "mithril_boots",
+       "greater_emerald_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "healing_rune",
+       "darkforged_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "mithril_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_emerald_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "darkforged_shield",
+       "mithril_boots",
+       "greater_emerald_amulet"
+      ]
+     }
+    },
+    "fifty": {
+     "First": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "healing_rune",
+       "adamantite_shield",
+       "mithril_helm",
+       "medic_armor",
+       "red_dragon_legs_armor",
+       "adamantite_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "heart_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "adamantite_shield",
+       "medic_armor",
+       "red_dragon_legs_armor",
+       "adamantite_boots",
+       "heart_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "healing_rune",
+       "adamantite_shield",
+       "mithril_helm",
+       "medic_armor",
+       "red_dragon_legs_armor",
+       "adamantite_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "heart_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "adamantite_shield",
+       "medic_armor",
+       "red_dragon_legs_armor",
+       "adamantite_boots",
+       "heart_amulet"
+      ]
+     }
+    }
+   },
+   "party": {
+    "held": {},
+    "today": {},
+    "fifty": {}
+   }
+  },
+  "fennec": {
+   "level": 52,
+   "type": "normal",
+   "solo": {
+    "held": {
+     "First": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "bloodblade",
+       "healing_aura_rune",
+       "dreadful_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "flying_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "topaz_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": []
+     },
+     "Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "bloodblade",
+       "healing_aura_rune",
+       "dreadful_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "flying_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "topaz_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": []
+     }
+    },
+    "today": {
+     "First": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "blade_of_hell",
+       "healing_aura_rune",
+       "darkforged_shield",
+       "sand_snakeskin_bandana",
+       "darkforged_plate",
+       "cultist_pants",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_emerald_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "blade_of_hell",
+       "darkforged_shield",
+       "sand_snakeskin_bandana",
+       "darkforged_plate",
+       "cultist_pants",
+       "sand_snakeskin_boots",
+       "greater_emerald_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "blade_of_hell",
+       "healing_aura_rune",
+       "darkforged_shield",
+       "sand_snakeskin_bandana",
+       "darkforged_plate",
+       "cultist_pants",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_emerald_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "blade_of_hell",
+       "darkforged_shield",
+       "sand_snakeskin_bandana",
+       "darkforged_plate",
+       "cultist_pants",
+       "sand_snakeskin_boots",
+       "greater_emerald_amulet"
+      ]
+     }
+    },
+    "fifty": {
+     "First": {
+      "p": 0.8075,
+      "sec": 1736,
+      "pots": {
+       "earth_res_potion": 1,
+       "water_res_potion": 1
+      },
+      "set": [
+       "hell_reaper",
+       "healing_rune",
+       "magic_shield",
+       "dust_helmet",
+       "medic_armor",
+       "medic_skirt",
+       "vital_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "dust_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "water_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "hell_reaper",
+       "magic_shield",
+       "dust_helmet",
+       "medic_armor",
+       "medic_skirt",
+       "vital_boots",
+       "dust_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 0.8075,
+      "sec": 1736,
+      "pots": {
+       "earth_res_potion": 1,
+       "water_res_potion": 1
+      },
+      "set": [
+       "hell_reaper",
+       "healing_rune",
+       "magic_shield",
+       "dust_helmet",
+       "medic_armor",
+       "medic_skirt",
+       "vital_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "dust_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "water_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "hell_reaper",
+       "magic_shield",
+       "dust_helmet",
+       "medic_armor",
+       "medic_skirt",
+       "vital_boots",
+       "dust_amulet"
+      ]
+     }
+    }
+   },
+   "party": {
+    "held": {},
+    "today": {},
+    "fifty": {}
+   }
+  },
+  "sandwhisper_empress": {
+   "level": 55,
+   "type": "boss",
+   "solo": {
+    "held": {
+     "First": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "bloodblade",
+       "healing_aura_rune",
+       "mithril_shield",
+       "mithril_helm",
+       "cultist_cloak",
+       "mithril_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": []
+     },
+     "Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "bloodblade",
+       "healing_aura_rune",
+       "mithril_shield",
+       "mithril_helm",
+       "cultist_cloak",
+       "mithril_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": []
+     }
+    },
+    "today": {
+     "First": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "blade_of_hell",
+       "healing_aura_rune",
+       "demoniac_shield",
+       "sand_snakeskin_bandana",
+       "sand_snakeskin_armor",
+       "sand_snakeskin_pants",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "blade_of_hell",
+       "demoniac_shield",
+       "sand_snakeskin_bandana",
+       "sand_snakeskin_armor",
+       "sand_snakeskin_pants",
+       "sand_snakeskin_boots"
+      ]
+     },
+     "Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "blade_of_hell",
+       "healing_aura_rune",
+       "demoniac_shield",
+       "sand_snakeskin_bandana",
+       "sand_snakeskin_armor",
+       "sand_snakeskin_pants",
+       "sand_snakeskin_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "blade_of_hell",
+       "demoniac_shield",
+       "sand_snakeskin_bandana",
+       "sand_snakeskin_armor",
+       "sand_snakeskin_pants",
+       "sand_snakeskin_boots"
+      ]
+     }
+    },
+    "fifty": {
+     "First": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "adamantite_sword",
+       "healing_aura_rune",
+       "adamantite_shield",
+       "adamantite_mask",
+       "adamantite_platebody",
+       "medic_skirt",
+       "adamantite_boots",
+       "eternal_red_ring",
+       "eternal_red_ring",
+       "dust_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "adamantite_sword",
+       "adamantite_shield",
+       "adamantite_mask",
+       "adamantite_platebody",
+       "medic_skirt",
+       "adamantite_boots",
+       "eternal_red_ring",
+       "eternal_red_ring",
+       "dust_amulet"
+      ]
+     },
+     "Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {
+       "earth_res_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "adamantite_sword",
+       "healing_aura_rune",
+       "adamantite_shield",
+       "adamantite_mask",
+       "adamantite_platebody",
+       "medic_skirt",
+       "adamantite_boots",
+       "eternal_red_ring",
+       "eternal_red_ring",
+       "dust_amulet",
+       "novice_guide",
+       "lost_world_map",
+       "perfect_pearl",
+       "earth_res_potion",
+       "fire_res_potion",
+       "satchel"
+      ],
+      "new": [
+       "adamantite_sword",
+       "adamantite_shield",
+       "adamantite_mask",
+       "adamantite_platebody",
+       "medic_skirt",
+       "adamantite_boots",
+       "eternal_red_ring",
+       "eternal_red_ring",
+       "dust_amulet"
+      ]
+     }
+    }
+   },
+   "party": {
+    "held": {
+     "First+Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {},
+      "set": [
+       "First: bloodblade,healing_aura_rune,mithril_shield,mithril_helm,cultist_cloak,mithril_platelegs,cultist_boots,mithril_ring,mithril_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,health_boost_potion,satchel",
+       "Fifth: mithril_sword,healing_aura_rune,goblin_guard_shield,jester_hat,mithril_platebody,mithril_platelegs,gold_boots,royal_skeleton_ring,royal_skeleton_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,health_boost_potion"
+      ],
+      "new": []
+     },
+     "First+Fifth+Second": {
+      "p": 0,
+      "sec": null,
+      "pots": {},
+      "set": [
+       "First: bloodblade,healing_aura_rune,mithril_shield,mithril_helm,cultist_cloak,mithril_platelegs,cultist_boots,mithril_ring,mithril_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,health_boost_potion,satchel",
+       "Fifth: mithril_sword,healing_aura_rune,goblin_guard_shield,jester_hat,mithril_platebody,mithril_platelegs,gold_boots,royal_skeleton_ring,royal_skeleton_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,health_boost_potion",
+       "Second: mithril_sword,healing_rune,goblin_guard_shield,obsidian_helmet,cultist_cloak,mithril_platelegs,gold_boots,royal_skeleton_ring,royal_skeleton_ring,masterful_necklace,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,health_boost_potion,backpack"
+      ],
+      "new": []
+     },
+     "First+Fifth+Third": {
+      "p": 0,
+      "sec": null,
+      "pots": {},
+      "set": [
+       "First: bloodblade,healing_aura_rune,mithril_shield,mithril_helm,cultist_cloak,mithril_platelegs,cultist_boots,mithril_ring,mithril_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,health_boost_potion,satchel",
+       "Fifth: mithril_sword,healing_aura_rune,goblin_guard_shield,jester_hat,mithril_platebody,mithril_platelegs,gold_boots,royal_skeleton_ring,royal_skeleton_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,health_boost_potion",
+       "Third: death_knight_sword,healing_rune,goblin_guard_shield,gold_helm,royal_skeleton_armor,gold_platelegs,flying_boots,royal_skeleton_ring,royal_skeleton_ring,greater_dreadful_amulet,novice_guide,lost_world_map,altar_doll,antidote,greater_health_potion,backpack"
+      ],
+      "new": []
+     },
+     "First+Fifth+Fourth": {
+      "p": 0,
+      "sec": null,
+      "pots": {},
+      "set": [
+       "First: bloodblade,healing_aura_rune,mithril_shield,mithril_helm,cultist_cloak,mithril_platelegs,cultist_boots,mithril_ring,mithril_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,health_boost_potion,satchel",
+       "Fifth: mithril_sword,healing_aura_rune,goblin_guard_shield,jester_hat,mithril_platebody,mithril_platelegs,gold_boots,royal_skeleton_ring,royal_skeleton_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,health_boost_potion",
+       "Fourth: death_knight_sword,healing_rune,goblin_guard_shield,gold_helm,royal_skeleton_armor,gold_platelegs,flying_boots,royal_skeleton_ring,royal_skeleton_ring,greater_dreadful_amulet,novice_guide,lost_world_map,altar_doll,antidote,greater_health_potion,backpack"
+      ],
+      "new": []
+     }
+    },
+    "today": {
+     "First+Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {},
+      "set": [
+       "First: blade_of_hell,healing_aura_rune,darkforged_shield,darkforged_helmet,darkforged_plate,sand_snakeskin_pants,sand_snakeskin_boots,mithril_ring,mithril_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,health_boost_potion,satchel",
+       "Fifth: blade_of_hell,healing_aura_rune,darkforged_shield,darkforged_helmet,darkforged_plate,sand_snakeskin_pants,sand_snakeskin_boots,mithril_ring,mithril_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,health_boost_potion"
+      ],
+      "new": [
+       "blade_of_hell",
+       "darkforged_shield",
+       "darkforged_helmet",
+       "darkforged_plate",
+       "sand_snakeskin_pants",
+       "sand_snakeskin_boots"
+      ]
+     },
+     "First+Fifth+Second": {
+      "p": 0,
+      "sec": null,
+      "pots": {},
+      "set": [
+       "First: blade_of_hell,healing_aura_rune,darkforged_shield,darkforged_helmet,darkforged_plate,sand_snakeskin_pants,sand_snakeskin_boots,mithril_ring,mithril_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,health_boost_potion,satchel",
+       "Fifth: blade_of_hell,healing_aura_rune,darkforged_shield,darkforged_helmet,darkforged_plate,sand_snakeskin_pants,sand_snakeskin_boots,mithril_ring,mithril_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,health_boost_potion",
+       "Second: bloodblade,healing_rune,mithril_shield,mithril_helm,cultist_cloak,mithril_platelegs,cultist_boots,celest_ring,mithril_ring,greater_emerald_amulet,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,health_boost_potion,backpack"
+      ],
+      "new": [
+       "blade_of_hell",
+       "darkforged_shield",
+       "darkforged_helmet",
+       "darkforged_plate",
+       "sand_snakeskin_pants",
+       "sand_snakeskin_boots",
+       "celest_ring",
+       "greater_emerald_amulet"
+      ]
+     },
+     "First+Fifth+Third": {
+      "p": 0,
+      "sec": null,
+      "pots": {},
+      "set": [
+       "First: blade_of_hell,healing_aura_rune,darkforged_shield,darkforged_helmet,darkforged_plate,sand_snakeskin_pants,sand_snakeskin_boots,mithril_ring,mithril_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,health_boost_potion,satchel",
+       "Fifth: blade_of_hell,healing_aura_rune,darkforged_shield,darkforged_helmet,darkforged_plate,sand_snakeskin_pants,sand_snakeskin_boots,mithril_ring,mithril_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,health_boost_potion",
+       "Third: cursed_sceptre,healing_rune,goblin_guard_shield,jester_hat,dreadful_armor,enchanter_pants,enchanter_boots,royal_skeleton_ring,sapphire_ring,ancestral_talisman,novice_guide,lost_world_map,altar_doll,antidote,greater_health_potion,backpack"
+      ],
+      "new": [
+       "blade_of_hell",
+       "darkforged_shield",
+       "darkforged_helmet",
+       "darkforged_plate",
+       "sand_snakeskin_pants",
+       "sand_snakeskin_boots",
+       "cursed_sceptre",
+       "dreadful_armor",
+       "enchanter_pants",
+       "enchanter_boots",
+       "sapphire_ring",
+       "ancestral_talisman"
+      ]
+     },
+     "First+Fifth+Fourth": {
+      "p": 0,
+      "sec": null,
+      "pots": {},
+      "set": [
+       "First: blade_of_hell,healing_aura_rune,darkforged_shield,darkforged_helmet,darkforged_plate,sand_snakeskin_pants,sand_snakeskin_boots,mithril_ring,mithril_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,health_boost_potion,satchel",
+       "Fifth: blade_of_hell,healing_aura_rune,darkforged_shield,darkforged_helmet,darkforged_plate,sand_snakeskin_pants,sand_snakeskin_boots,mithril_ring,mithril_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,health_boost_potion",
+       "Fourth: cursed_sceptre,healing_rune,goblin_guard_shield,jester_hat,dreadful_armor,enchanter_pants,enchanter_boots,emerald_ring,emerald_ring,ancestral_talisman,novice_guide,lost_world_map,altar_doll,antidote,greater_health_potion,backpack"
+      ],
+      "new": [
+       "blade_of_hell",
+       "darkforged_shield",
+       "darkforged_helmet",
+       "darkforged_plate",
+       "sand_snakeskin_pants",
+       "sand_snakeskin_boots",
+       "cursed_sceptre",
+       "dreadful_armor",
+       "enchanter_pants",
+       "enchanter_boots",
+       "ancestral_talisman"
+      ]
+     }
+    },
+    "fifty": {
+     "First+Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {},
+      "set": [
+       "First: adamantite_sword,healing_rune,adamantite_shield,adamantite_mask,medic_armor,adamantite_platelegs,adamantite_boots,eternal_red_ring,mithril_ring,heart_amulet,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,health_boost_potion,satchel",
+       "Fifth: adamantite_sword,healing_aura_rune,adamantite_shield,adamantite_mask,medic_armor,adamantite_platelegs,adamantite_boots,eternal_red_ring,eternal_red_ring,heart_amulet,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,health_boost_potion"
+      ],
+      "new": [
+       "adamantite_sword",
+       "adamantite_shield",
+       "adamantite_mask",
+       "medic_armor",
+       "adamantite_platelegs",
+       "adamantite_boots",
+       "eternal_red_ring",
+       "heart_amulet"
+      ]
+     },
+     "First+Fifth+Second": {
+      "p": 0.4675,
+      "sec": 25914,
+      "pots": {
+       "health_splash_potion": 13.03,
+       "earth_boost_potion": 1,
+       "greater_health_potion": 17.45,
+       "fire_res_potion": 1,
+       "health_boost_potion": 1
+      },
+      "set": [
+       "First: desert_whip,healing_aura_rune,adamantite_shield,adamantite_mask,skullforged_armor,skullforged_pants,adamantite_boots,skullforged_ring,skullforged_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,earth_boost_potion,satchel",
+       "Fifth: adamantite_sword,healing_rune,adamantite_shield,adamantite_mask,medic_armor,adamantite_platelegs,adamantite_boots,eternal_red_ring,mithril_ring,heart_amulet,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,fire_res_potion",
+       "Second: bloodblade,healing_aura_rune,air_shield,cultist_hat,cultist_cloak,cultist_pants,flying_boots,sacred_ring,sacred_ring,greater_ruby_amulet,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,health_boost_potion,backpack"
+      ],
+      "new": [
+       "desert_whip",
+       "adamantite_shield",
+       "adamantite_mask",
+       "skullforged_armor",
+       "skullforged_pants",
+       "adamantite_boots",
+       "skullforged_ring",
+       "adamantite_sword",
+       "medic_armor",
+       "adamantite_platelegs",
+       "eternal_red_ring",
+       "heart_amulet",
+       "air_shield",
+       "cultist_hat",
+       "cultist_pants",
+       "sacred_ring",
+       "greater_ruby_amulet"
+      ]
+     },
+     "First+Fifth+Third": {
+      "p": 0,
+      "sec": null,
+      "pots": {},
+      "set": [
+       "First: adamantite_sword,healing_rune,adamantite_shield,adamantite_mask,medic_armor,adamantite_platelegs,adamantite_boots,eternal_red_ring,mithril_ring,heart_amulet,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,health_boost_potion,satchel",
+       "Fifth: adamantite_sword,healing_aura_rune,adamantite_shield,adamantite_mask,medic_armor,adamantite_platelegs,adamantite_boots,eternal_red_ring,eternal_red_ring,heart_amulet,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,health_boost_potion",
+       "Third: cursed_sceptre,healing_aura_rune,goblin_guard_shield,jester_hat,dreadful_armor,enchanter_pants,enchanter_boots,royal_skeleton_ring,sapphire_ring,ancestral_talisman,novice_guide,lost_world_map,altar_doll,antidote,greater_health_potion,backpack"
+      ],
+      "new": [
+       "adamantite_sword",
+       "adamantite_shield",
+       "adamantite_mask",
+       "medic_armor",
+       "adamantite_platelegs",
+       "adamantite_boots",
+       "eternal_red_ring",
+       "heart_amulet",
+       "cursed_sceptre",
+       "dreadful_armor",
+       "enchanter_pants",
+       "enchanter_boots",
+       "sapphire_ring",
+       "ancestral_talisman"
+      ]
+     },
+     "First+Fifth+Fourth": {
+      "p": 0,
+      "sec": null,
+      "pots": {},
+      "set": [
+       "First: adamantite_sword,healing_rune,adamantite_shield,adamantite_mask,medic_armor,adamantite_platelegs,adamantite_boots,eternal_red_ring,mithril_ring,heart_amulet,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,health_boost_potion,satchel",
+       "Fifth: adamantite_sword,healing_aura_rune,adamantite_shield,adamantite_mask,medic_armor,adamantite_platelegs,adamantite_boots,eternal_red_ring,eternal_red_ring,heart_amulet,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,health_boost_potion",
+       "Fourth: cursed_sceptre,healing_aura_rune,goblin_guard_shield,jester_hat,dreadful_armor,enchanter_pants,enchanter_boots,emerald_ring,emerald_ring,ancestral_talisman,novice_guide,lost_world_map,altar_doll,antidote,greater_health_potion,backpack"
+      ],
+      "new": [
+       "adamantite_sword",
+       "adamantite_shield",
+       "adamantite_mask",
+       "medic_armor",
+       "adamantite_platelegs",
+       "adamantite_boots",
+       "eternal_red_ring",
+       "heart_amulet",
+       "cursed_sceptre",
+       "dreadful_armor",
+       "enchanter_pants",
+       "enchanter_boots",
+       "ancestral_talisman"
+      ]
+     }
+    }
+   }
+  },
+  "sonnengott": {
+   "level": 55,
+   "type": "raid_boss",
+   "solo": {
+    "held": {},
+    "today": {},
+    "fifty": {}
+   },
+   "party": {
+    "held": {
+     "First+Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {},
+      "set": [
+       "First: bloodblade,healing_aura_rune,mithril_shield,mithril_helm,mithril_platebody,mithril_platelegs,cultist_boots,mithril_ring,mithril_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,fire_res_potion,health_boost_potion,satchel",
+       "Fifth: mithril_sword,healing_aura_rune,dreadful_shield,jester_hat,cultist_cloak,mithril_platelegs,flying_boots,emerald_ring,royal_skeleton_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,greater_health_potion"
+      ],
+      "new": []
+     },
+     "First+Fifth+Second": {
+      "p": 0,
+      "sec": null,
+      "pots": {},
+      "set": [
+       "First: bloodblade,healing_aura_rune,mithril_shield,mithril_helm,mithril_platebody,mithril_platelegs,cultist_boots,mithril_ring,mithril_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,fire_res_potion,health_boost_potion,satchel",
+       "Fifth: mithril_sword,healing_aura_rune,dreadful_shield,jester_hat,cultist_cloak,mithril_platelegs,flying_boots,emerald_ring,royal_skeleton_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,health_boost_potion",
+       "Second: mithril_sword,healing_rune,dreadful_shield,obsidian_helmet,cultist_cloak,mithril_platelegs,gold_boots,royal_skeleton_ring,royal_skeleton_ring,masterful_necklace,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,health_boost_potion,backpack"
+      ],
+      "new": []
+     },
+     "First+Fifth+Third": {
+      "p": 0,
+      "sec": null,
+      "pots": {},
+      "set": [
+       "First: bloodblade,healing_aura_rune,mithril_shield,mithril_helm,mithril_platebody,mithril_platelegs,cultist_boots,mithril_ring,mithril_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,fire_res_potion,health_boost_potion,satchel",
+       "Fifth: mithril_sword,healing_aura_rune,dreadful_shield,jester_hat,cultist_cloak,mithril_platelegs,flying_boots,emerald_ring,royal_skeleton_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,fire_boost_potion",
+       "Third: death_knight_sword,healing_rune,goblin_guard_shield,gold_helm,royal_skeleton_armor,gold_platelegs,gold_boots,royal_skeleton_ring,royal_skeleton_ring,greater_dreadful_amulet,novice_guide,lost_world_map,altar_doll,health_splash_potion,fire_boost_potion,backpack"
+      ],
+      "new": []
+     },
+     "First+Fifth+Fourth": {
+      "p": 0,
+      "sec": null,
+      "pots": {},
+      "set": [
+       "First: bloodblade,healing_aura_rune,mithril_shield,mithril_helm,mithril_platebody,mithril_platelegs,cultist_boots,mithril_ring,mithril_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,fire_res_potion,health_boost_potion,satchel",
+       "Fifth: mithril_sword,healing_aura_rune,dreadful_shield,jester_hat,cultist_cloak,mithril_platelegs,flying_boots,emerald_ring,royal_skeleton_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,fire_boost_potion",
+       "Fourth: death_knight_sword,healing_rune,goblin_guard_shield,gold_helm,royal_skeleton_armor,gold_platelegs,gold_boots,royal_skeleton_ring,royal_skeleton_ring,greater_dreadful_amulet,novice_guide,lost_world_map,altar_doll,health_splash_potion,fire_boost_potion,backpack"
+      ],
+      "new": []
+     }
+    },
+    "today": {
+     "First+Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {},
+      "set": [
+       "First: hell_reaper,healing_aura_rune,demoniac_shield,darkforged_helmet,mithril_platebody,sand_snakeskin_pants,sand_snakeskin_boots,mithril_ring,mithril_ring,greater_ruby_amulet,novice_guide,lost_world_map,perfect_pearl,fire_res_potion,greater_health_potion,satchel",
+       "Fifth: hell_reaper,healing_aura_rune,demoniac_shield,darkforged_helmet,mithril_platebody,sand_snakeskin_pants,sand_snakeskin_boots,mithril_ring,mithril_ring,greater_ruby_amulet,novice_guide,lost_world_map,perfect_pearl,fire_boost_potion,health_boost_potion"
+      ],
+      "new": [
+       "hell_reaper",
+       "demoniac_shield",
+       "darkforged_helmet",
+       "sand_snakeskin_pants",
+       "sand_snakeskin_boots",
+       "greater_ruby_amulet"
+      ]
+     },
+     "First+Fifth+Second": {
+      "p": 0.0225,
+      "sec": 20166,
+      "pots": {
+       "health_splash_potion": 39.78,
+       "greater_health_potion": 24.11,
+       "fire_boost_potion": 1,
+       "fire_res_potion": 1
+      },
+      "set": [
+       "First: hell_reaper,healing_aura_rune,demoniac_shield,darkforged_helmet,snakeskin_armor,sand_snakeskin_pants,sand_snakeskin_boots,mithril_ring,mithril_ring,greater_ruby_amulet,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,greater_health_potion,satchel",
+       "Fifth: hell_reaper,healing_aura_rune,demoniac_shield,darkforged_helmet,mithril_platebody,sand_snakeskin_pants,sand_snakeskin_boots,mithril_ring,mithril_ring,greater_ruby_amulet,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,fire_boost_potion",
+       "Second: bloodblade,healing_rune,mithril_shield,mithril_helm,mithril_platebody,mithril_platelegs,cultist_boots,mithril_ring,mithril_ring,greater_emerald_amulet,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,fire_res_potion,backpack"
+      ],
+      "new": [
+       "hell_reaper",
+       "demoniac_shield",
+       "darkforged_helmet",
+       "sand_snakeskin_pants",
+       "sand_snakeskin_boots",
+       "greater_ruby_amulet",
+       "greater_emerald_amulet"
+      ]
+     },
+     "First+Fifth+Third": {
+      "p": 0,
+      "sec": null,
+      "pots": {},
+      "set": [
+       "First: hell_reaper,healing_aura_rune,demoniac_shield,darkforged_helmet,mithril_platebody,sand_snakeskin_pants,sand_snakeskin_boots,mithril_ring,mithril_ring,greater_ruby_amulet,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,health_boost_potion,satchel",
+       "Fifth: hell_reaper,healing_aura_rune,demoniac_shield,darkforged_helmet,mithril_platebody,sand_snakeskin_pants,sand_snakeskin_boots,mithril_ring,mithril_ring,greater_ruby_amulet,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,fire_res_potion",
+       "Third: cursed_sceptre,healing_rune,dreadful_shield,jester_hat,dreadful_armor,enchanter_pants,enchanter_boots,emerald_ring,royal_skeleton_ring,ancestral_talisman,novice_guide,lost_world_map,altar_doll,health_splash_potion,fire_boost_potion,backpack"
+      ],
+      "new": [
+       "hell_reaper",
+       "demoniac_shield",
+       "darkforged_helmet",
+       "sand_snakeskin_pants",
+       "sand_snakeskin_boots",
+       "greater_ruby_amulet",
+       "cursed_sceptre",
+       "dreadful_armor",
+       "enchanter_pants",
+       "enchanter_boots",
+       "ancestral_talisman"
+      ]
+     },
+     "First+Fifth+Fourth": {
+      "p": 0,
+      "sec": null,
+      "pots": {},
+      "set": [
+       "First: hell_reaper,healing_aura_rune,demoniac_shield,darkforged_helmet,mithril_platebody,sand_snakeskin_pants,sand_snakeskin_boots,mithril_ring,mithril_ring,greater_ruby_amulet,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,health_boost_potion,satchel",
+       "Fifth: hell_reaper,healing_aura_rune,demoniac_shield,darkforged_helmet,mithril_platebody,sand_snakeskin_pants,sand_snakeskin_boots,mithril_ring,mithril_ring,greater_ruby_amulet,novice_guide,lost_world_map,perfect_pearl,greater_health_potion,fire_res_potion",
+       "Fourth: cursed_sceptre,healing_rune,dreadful_shield,jester_hat,dreadful_armor,enchanter_pants,enchanter_boots,emerald_ring,royal_skeleton_ring,ancestral_talisman,novice_guide,lost_world_map,altar_doll,health_splash_potion,fire_boost_potion,backpack"
+      ],
+      "new": [
+       "hell_reaper",
+       "demoniac_shield",
+       "darkforged_helmet",
+       "sand_snakeskin_pants",
+       "sand_snakeskin_boots",
+       "greater_ruby_amulet",
+       "cursed_sceptre",
+       "dreadful_armor",
+       "enchanter_pants",
+       "enchanter_boots",
+       "ancestral_talisman"
+      ]
+     }
+    },
+    "fifty": {
+     "First+Fifth": {
+      "p": 0,
+      "sec": null,
+      "pots": {},
+      "set": [
+       "First: adamantite_sword,healing_aura_rune,adamantite_shield,adamantite_mask,medic_armor,adamantite_platelegs,adamantite_boots,eternal_red_ring,eternal_red_ring,heart_amulet,novice_guide,lost_world_map,perfect_pearl,fire_res_potion,greater_health_potion,satchel",
+       "Fifth: hell_reaper,healing_aura_rune,adamantite_shield,dark_horned_helmet,darkforged_plate,duskpants,red_dragon_boots,celest_ring,celest_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,health_boost_potion"
+      ],
+      "new": [
+       "adamantite_sword",
+       "adamantite_shield",
+       "adamantite_mask",
+       "medic_armor",
+       "adamantite_platelegs",
+       "adamantite_boots",
+       "eternal_red_ring",
+       "heart_amulet",
+       "hell_reaper",
+       "dark_horned_helmet",
+       "darkforged_plate",
+       "duskpants",
+       "red_dragon_boots",
+       "celest_ring"
+      ]
+     },
+     "First+Fifth+Second": {
+      "p": 0.045,
+      "sec": 19560,
+      "pots": {
+       "fire_res_potion": 1,
+       "greater_health_potion": 20.17,
+       "health_splash_potion": 45.22,
+       "fire_boost_potion": 1
+      },
+      "set": [
+       "First: adamantite_sword,healing_aura_rune,adamantite_shield,adamantite_mask,medic_armor,adamantite_platelegs,adamantite_boots,eternal_red_ring,eternal_red_ring,heart_amulet,novice_guide,lost_world_map,perfect_pearl,fire_res_potion,greater_health_potion,satchel",
+       "Fifth: dust_sword,healing_aura_rune,adamantite_shield,adamantite_mask,medic_armor,duskpants,red_dragon_boots,eternal_red_ring,eternal_red_ring,heart_amulet,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,fire_boost_potion",
+       "Second: bloodblade,healing_rune,mithril_shield,mithril_helm,snakeskin_armor,mithril_platelegs,cultist_boots,mithril_ring,mithril_ring,greater_emerald_amulet,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,greater_health_potion,backpack"
+      ],
+      "new": [
+       "adamantite_sword",
+       "adamantite_shield",
+       "adamantite_mask",
+       "medic_armor",
+       "adamantite_platelegs",
+       "adamantite_boots",
+       "eternal_red_ring",
+       "heart_amulet",
+       "dust_sword",
+       "duskpants",
+       "red_dragon_boots",
+       "greater_emerald_amulet"
+      ]
+     },
+     "First+Fifth+Third": {
+      "p": 0.0125,
+      "sec": 20145,
+      "pots": {
+       "fire_res_potion": 2,
+       "greater_health_potion": 21,
+       "health_splash_potion": 44.8
+      },
+      "set": [
+       "First: adamantite_sword,healing_aura_rune,adamantite_shield,adamantite_mask,medic_armor,adamantite_platelegs,adamantite_boots,eternal_red_ring,eternal_red_ring,heart_amulet,novice_guide,lost_world_map,perfect_pearl,fire_res_potion,greater_health_potion,satchel",
+       "Fifth: dust_sword,healing_aura_rune,adamantite_shield,adamantite_mask,medic_armor,duskpants,red_dragon_boots,eternal_red_ring,eternal_red_ring,heart_amulet,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,fire_res_potion",
+       "Third: cursed_sceptre,healing_rune,dreadful_shield,jester_hat,dreadful_armor,enchanter_pants,enchanter_boots,emerald_ring,royal_skeleton_ring,ancestral_talisman,novice_guide,lost_world_map,altar_doll,health_splash_potion,greater_health_potion,backpack"
+      ],
+      "new": [
+       "adamantite_sword",
+       "adamantite_shield",
+       "adamantite_mask",
+       "medic_armor",
+       "adamantite_platelegs",
+       "adamantite_boots",
+       "eternal_red_ring",
+       "heart_amulet",
+       "dust_sword",
+       "duskpants",
+       "red_dragon_boots",
+       "cursed_sceptre",
+       "dreadful_armor",
+       "enchanter_pants",
+       "enchanter_boots",
+       "ancestral_talisman"
+      ]
+     },
+     "First+Fifth+Fourth": {
+      "p": 0.005,
+      "sec": 20177,
+      "pots": {
+       "fire_res_potion": 1,
+       "greater_health_potion": 20,
+       "health_splash_potion": 46.5,
+       "health_boost_potion": 1,
+       "fire_boost_potion": 1
+      },
+      "set": [
+       "First: adamantite_sword,healing_aura_rune,adamantite_shield,adamantite_mask,medic_armor,adamantite_platelegs,adamantite_boots,eternal_red_ring,eternal_red_ring,heart_amulet,novice_guide,lost_world_map,perfect_pearl,fire_res_potion,greater_health_potion,satchel",
+       "Fifth: hell_reaper,healing_aura_rune,adamantite_shield,dark_horned_helmet,snakeskin_armor,duskpants,red_dragon_boots,celest_ring,celest_ring,amulet_of_the_grand_master,novice_guide,lost_world_map,perfect_pearl,health_splash_potion,health_boost_potion",
+       "Fourth: cursed_sceptre,healing_rune,dreadful_shield,jester_hat,dreadful_armor,enchanter_pants,enchanter_boots,emerald_ring,royal_skeleton_ring,ancestral_talisman,novice_guide,lost_world_map,altar_doll,health_splash_potion,fire_boost_potion,backpack"
+      ],
+      "new": [
+       "adamantite_sword",
+       "adamantite_shield",
+       "adamantite_mask",
+       "medic_armor",
+       "adamantite_platelegs",
+       "adamantite_boots",
+       "eternal_red_ring",
+       "heart_amulet",
+       "hell_reaper",
+       "dark_horned_helmet",
+       "duskpants",
+       "red_dragon_boots",
+       "celest_ring",
+       "cursed_sceptre",
+       "dreadful_armor",
+       "enchanter_pants",
+       "enchanter_boots",
+       "ancestral_talisman"
+      ]
+     }
+    }
+   }
+  }
+ }
+}

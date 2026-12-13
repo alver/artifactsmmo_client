@@ -1,0 +1,76 @@
+// Task 106 (E): the World of world.json played forward N days by the forward model (forward.ts, as the outlook does: no market, no
+// merchants, no offerings, no raid, no bank slots), every step recorded — 105's scratch road.mts made again here.
+// LIST=<file>: a JSON patch of stage 5 (`achievements` and `pieces` appended; `party`, `buy`, `train`, `crafts`, `gateOrder` replaced);
+// SHIFT=<minutes>: the start moved later (the noise of the model). OPEN=<file>: achievements appended to stage 5 at the first decision after secure_the_island is done (the island's bank opens) —
+// with OPEN_WHEN=<gear craft>, and that craft at 50.
+// <out>.jsonl: {k:"step", who, rule, key, kind, code, monster, units, hours, end, fare, gold, bankGold, spentDay, why} each step;
+// {k:"day", day, points, crafts, levels, coins, gold, spentDay} at each midnight; {k:"crafts", t, crafts} when a craft moves;
+// {k:"opened", t}; {k:"ev", who, code, actions, hours} an event attended; {k:"done", points, completed, steps, sec}.
+//   node --import tsx docs/strategy/106/road.mts <world.json> <days> <out.jsonl>
+import { readFileSync, writeFileSync, appendFileSync } from "node:fs";
+(globalThis as { localStorage?: unknown }).localStorage ??= { getItem: () => null, setItem() {}, removeItem() {}, clear() {}, key: () => null, length: 0 };
+(globalThis as { fetch: unknown }).fetch = () => Promise.reject(new Error("no request"));
+const { setDataReader } = await import("../../../src/catalog/load");
+const { loadCatalog } = await import("../../../src/catalog");
+const { loadAtlas } = await import("../../../src/catalog/atlas");
+const { forward, bankPlus, pointsOf } = await import("../../../src/plan/planner/forward");
+const { leftOf, LEVEL_KEYS } = await import("../../../src/plan/planner/road");
+const { levelOf } = await import("../../../src/plan/planner/cost");
+const { DEFAULTS } = await import("../../../src/plan/planner/config");
+setDataReader(async (n: string) => JSON.parse(readFileSync(`public/data/${n}.json`, "utf8")));
+await loadCatalog(); await loadAtlas();
+const [file, daysArg, out] = process.argv.slice(2);
+const days = Number(daysArg ?? 21);
+const snap = JSON.parse(readFileSync(file, "utf8"));
+const live = snap.world;
+live.config = { ...DEFAULTS, ...live.config, on: { ...DEFAULTS.on, ...live.config.on } };
+const patch = process.env.LIST ? JSON.parse(readFileSync(process.env.LIST, "utf8")) : undefined;
+const opens: string[] = process.env.OPEN ? JSON.parse(readFileSync(process.env.OPEN, "utf8")) : [];
+const s5 = (w: any): any => w.stages.find((s: any) => s.name.startsWith("5"));
+if (patch) live.stages = live.stages.map((s: any) => (s.name.startsWith("5") ? {
+  ...s, ...patch,
+  achievements: [...new Set([...(s.achievements ?? []), ...(patch.achievements ?? [])])],
+  pieces: [...new Set([...(s.pieces ?? []), ...(patch.pieces ?? [])])],
+} : s));
+// SHIFT=<minutes>: the start moved later (the model's sensitivity: the same World a few minutes on)
+if (process.env.SHIFT) live.now += Number(process.env.SHIFT) * 60e3;
+const world = { ...live, current: {}, events: [],bank: bankPlus(live.bank, new Map(Object.entries(live.bags ?? {}))), bags: undefined, bankSlots: undefined, nextExpansion: undefined, market: undefined, cut: undefined, sell: undefined, offerings: undefined, merchants: undefined, raids: undefined, stocks: undefined };
+const capped = new Set(world.characters.filter((c: any) => c.level >= 50).map((c: any) => c.name));
+const seed: Record<string, unknown> = {};
+for (const [n, r] of Object.entries<any>(snap.planner?.current ?? {})) if (r && !r.over && !capped.has(n) && world.characters.some((c: any) => c.name === n)) seed[n] = leftOf(r);
+writeFileSync(out, "");
+const put = (o: unknown): void => appendFileSync(out, JSON.stringify(o) + "\n");
+const levelsOf = (w: any) => Object.fromEntries(w.characters.map((c: any) => [c.name, LEVEL_KEYS.map((k: string) => levelOf(c, k))]));
+const crafts = (w: any) => Object.fromEntries(["weaponcrafting", "gearcrafting", "jewelrycrafting"].map((l) => [l, Math.max(...w.characters.map((c: any) => levelOf(c, l)))]));
+const n = (w: any, code: string): number => w.bank.reduce((t: number, b: any) => t + (b.code === code ? b.quantity : 0), 0);
+const DAY = 864e5;
+let midnight = Math.floor(world.now / DAY) * DAY + DAY, cur: any = world, pts = pointsOf(world);
+const until = world.now + days * DAY;
+const pass = (t: number): void => {
+  for (; midnight < t; midnight += DAY) put({ k: "day", day: new Date(midnight - DAY).toISOString().slice(0, 10), points: pts, crafts: crafts(cur), levels: levelsOf(cur), coins: n(cur, "tasks_coin"), gold: cur.bankGold, spentDay: cur.spentDay, isle: cur.achievements.find((a: any) => a.code === "secure_the_island")?.objectives?.[0]?.progress ?? 0 });
+};
+const pocket: Record<string, number> = {};
+let opened = "", lastCraft = "";
+const t0 = performance.now();
+console.log("seeded", Object.keys(seed).join(","), "from", new Date(world.now).toISOString(), "days", days, "list", JSON.stringify(s5(world).achievements));
+const r = forward(world, until, (w: any) => { pass(w.now); pts = pointsOf(w); }, (w: any, s: any) => {
+  const end = w.clock?.[s.character] ?? w.now;
+  pass(end);
+  cur = w;
+  if (opens.length && !opened && w.achievements.some((a: any) => a.code === "secure_the_island" && a.completed_at) && (!process.env.OPEN_WHEN || crafts(w)[process.env.OPEN_WHEN] >= 50)) {
+    opened = new Date(end).toISOString();
+    const st = s5(w);
+    st.achievements.push(...opens.filter((m) => !st.achievements.includes(m)));
+    put({ k: "opened", t: opened });
+  }
+  const c = JSON.stringify(crafts(w));
+  if (c !== lastCraft) { lastCraft = c; put({ k: "crafts", t: new Date(end).toISOString(), crafts: crafts(w) }); }
+  const wk = s.work ?? {};
+  const ch = w.characters.find((x: any) => x.name === s.character), before = pocket[s.character] ?? 0, after = ch?.gold ?? 0;
+  pocket[s.character] = after;
+  put({ k: "step", who: s.character, rule: s.reason?.rule, key: s.key, target: s.target, kind: wk.kind, code: wk.code ?? wk.drop, monster: wk.monster, units: s.units, hours: s.hours, end, fare: (s.toll?.gold ?? 0) + before - after, gold: s.withdraw?.gold ?? 0, bankGold: w.bankGold, spentDay: w.spentDay, layer: ch?.layer, why: String(s.why).slice(0, 240), ...(s.party ? { party: s.party.boss } : {}) });
+}, seed as any, true);
+for (const p of r.played as any[]) for (const e of p.events ?? []) put({ k: "ev", who: p.step.character, at: p.at, code: e.code, actions: e.actions, hours: e.hours, rule: p.step.reason?.rule });
+cur = r.world; pts = pointsOf(r.world); pass(until + 1);
+put({ k: "done", points: pointsOf(r.world), start: pointsOf(world), completed: r.completed, steps: r.steps, sec: Math.round(performance.now() - t0) / 1000, crafts: crafts(r.world) });
+console.log("done", r.steps, "steps", Math.round(performance.now() - t0) / 1000, "s; points", pointsOf(world), "→", pointsOf(r.world));

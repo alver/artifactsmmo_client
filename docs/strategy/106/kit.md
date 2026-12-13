@@ -1,0 +1,85 @@
+# 106 C — the kit that opens the locked fights
+
+Written by `docs/strategy/106/kit.mts` from the live World of 2026-12-13T11:02:24.304Z (`world.json`) and the fights of `fights.json` (A.1); the craft days from `road-base` (the stage as it stands). The floor 0.75.
+- A fight is **locked** where no option of the held kit passes it (alone, the pair, a trio with any third).
+- **its cheapest set**: the lowest kit that passes it alone (today's crafts 46/48/41, else 50/50/50), its solve's set, then each piece nobody holds — the highest level first — swapped for the held set's piece of its slot, or left empty, while that exact set still passes (`reach.ts verdictOf`). A piece whose materials ask a drop of the very fight it is to open (**circle**) is taken out and the fight solved again.
+- **materials**: one piece's recipe opened to its leaves, an NPC's trade opened into its currency, the bank's stock taken first (for each piece alone); **h to make**: kills at the best admitted option's seconds a win (A.1), gathers at `gatherSec` × the tool's cut × 1.05 (no walk, no fare), 5 s a craft run, tasks coins beyond the bank's at a 50's task hour (4.17 coins, 104) — once the craft is at its level. Enchanted coins beyond the bank's are the raid's (about 17 a window). ∞: a leaf is locked.
+
+## C.1 The locked fights
+
+| fight (level, type) | the achievements behind it | passes in | its cheapest set at the floor (new pieces in bold) | p | potions | taken out (circle) |
+|---|---|---|---|---|---|---|
+| Efreet Sultan (42, elite) | closing_the_gate 4, welcome_to_hell 3 | today: no set at the floor whose every piece can be made (best 0% with 2 pieces out: a leaf locked, a circle, or a chain through a fight no makeable set opens); the set below is the kit's, blocked | **bow_from_hell**, healing_rune, mithril_shield, mithril_helm, **sand_snakeskin_armor**, mithril_platelegs, **sand_snakeskin_boots**, mithril_ring, mithril_ring, **greater_emerald_amulet**, novice_guide, lost_world_map, perfect_pearl, satchel | 92.5% | none | Mesh Legs Armor, Mesh Armor, Demoniac Dagger, Hell Staff, Bow from Hell, Hell Reaper, Hell Helmet, Blade of Hell, Hell Armor, Hell Legs Armor, Darkforged Boots |
+| Dusk Beetle (47, normal) | a_peaceful_island 4 | today: no set at the floor whose every piece can be made (best 72% with 3 pieces out: a leaf locked, a circle, or a chain through a fight no makeable set opens); the set below is the kit's, blocked | **bow_from_hell**, healing_rune, **darkforged_shield**, mithril_helm, **white_knight_armor**, **sand_snakeskin_pants**, **mithril_boots**, mithril_ring, mithril_ring, **greater_emerald_amulet**, novice_guide, lost_world_map, perfect_pearl, satchel | 87.3% | none | — |
+| Sandwarden (50, normal) | a_peaceful_island 4, coin_collector 4, heartbound 3 | no kit: best 0% at 50/50/50 | — | — | none | — |
+| Desert Scorpion (50, normal) | a_peaceful_island 4, carnivore 2, magic_power 3 | fifty: no set at the floor whose every piece can be made (best 0% with 7 pieces out: a leaf locked, a circle, or a chain through a fight no makeable set opens); the set below is the kit's, blocked | **hell_reaper**, healing_rune, **magic_shield**, **dust_helmet**, **medic_armor**, **medic_skirt**, **vital_boots**, mithril_ring, mithril_ring, **heart_amulet**, novice_guide, lost_world_map, perfect_pearl, satchel | 82.5% | none | Magic Shield, Red Dragon Armor, Vital Boots, Dust Helmet, Desert Whip, Adamantite Ring, Adamantite Platebody, Skullforged Armor, Skullforged Pants, Eternal Red Ring |
+| Solar Desert Scorpion (50, normal) | carnivore 2 | no kit: best 0% at 50/50/50 | — | — | none | — |
+| Baby Red Dragon (50, normal) | draconic_harvest 4 | fifty: no set at the floor whose every piece can be made (best 0% with 5 pieces out: a leaf locked, a circle, or a chain through a fight no makeable set opens); the set below is the kit's, blocked | **adamantite_sword**, healing_rune, **adamantite_shield**, mithril_helm, **medic_armor**, **adamantite_platelegs**, **adamantite_boots**, mithril_ring, mithril_ring, **greater_emerald_amulet**, novice_guide, lost_world_map, perfect_pearl, satchel | 97.8% | Fire Res Potion | Red Dragon Armor, Red Dragon Legs Armor, Red Dragon Boots, Medic Skirt, Red Dragon Shield |
+| Red Dragon (51, normal) | draconic_harvest 4 | no kit: best 0% at 50/50/50 | — | — | none | — |
+| Fennec (52, normal) | magic_power 3 | fifty: no set at the floor whose every piece can be made (best 0% with 7 pieces out: a leaf locked, a circle, or a chain through a fight no makeable set opens); the set below is the kit's, blocked | **hell_reaper**, healing_rune, **magic_shield**, **dust_helmet**, **medic_armor**, **medic_skirt**, **vital_boots**, mithril_ring, mithril_ring, **dust_amulet**, novice_guide, lost_world_map, perfect_pearl, satchel | 80.8% | Earth Res Potion, Water Res Potion | Magic Shield, Red Dragon Armor, Red Dragon Legs Armor, Medic Skirt, Medic Armor, Vital Armor, Dust Amulet, Skullforged Armor, Skullforged Pants, Eternal Red Ring |
+| Sandwhisper Empress (55, boss) | around_the_world 5, coin_collector 4, sands_of_power 3, secrets_in_the_sand 5 | no kit: best 46.8% at 50/50/50 | — | — | none | — |
+| Sonnengott (55, raid_boss) | king_of_the_sun 5 | no kit: best 4.5% at 50/50/50 | — | — | none | — |
+
+## C.2 The pieces: craft, materials, sources
+
+| piece (lvl) | craft · day | from the bank | the rest, and where each comes from | gold · coins · raid coins | h to make | locked, or another kit first |
+|---|---|---|---|---|---|---|
+| White Knight Armor (40) | gearcrafting 40 · now | 3 Mithril Bar, 50 Mithril Ore, 3 Corrupted Stone, 3 Hellhound Hair, 4 Wolfrider Ponytail, 28 Tasks Coin | nothing | 0 · 0 · 0 | 0.0 | none |
+| Mithril Boots (40) | gearcrafting 40 · now | 3 Mithril Bar, 40 Mithril Ore, 4 Hellhound Hair, 4 Goblin Eye, 28 Tasks Coin | 3 Echoless Bat Wing: Echoless Bat 1/12 (held: First alone 100%) | 0 · 0 · 0 | 0.2 | none |
+| Greater Emerald Amulet (40) | jewelrycrafting 40 · now | 80 Maple Wood, 8 Hardwood Plank, 3 Emerald, 5 Snake Hide, 40 Tasks Coin | 6 Echoless Bat Wing: Echoless Bat 1/12 (held: First alone 100%) | 0 · 0 · 0 | 0.5 | none |
+| Darkforged Shield (45) | gearcrafting 45 · now | 10 Cursed Plank, 3 Marauder Hand, 1 Diamond, 5 Bat Wing, 2 Enchanted Fabric, 1 Enchanted Coin | 2 Marauder Hand: Sea Marauder 1/12 (held: First alone 96.8%, island) | 0 · 0 · 0 | 16.5 | none |
+| Sand Snakeskin Armor (45) | gearcrafting 45 · now | 100 Maple Wood, 2 Enchanted Fabric, 3 Cursed Flask, 4 Wolfrider Ponytail | 20 Sand Snake Hide: Sand Snake 1/12 (held: First alone 98.8%, island) | 0 · 0 · 0 | 20.8 | none |
+| Sand Snakeskin Boots (45) | gearcrafting 45 · now | 100 Maple Wood, 2 Dark Essence, 4 Bat Wing, 36 Tasks Coin | 20 Sand Snake Hide: Sand Snake 1/12 (held: First alone 98.8%, island) | 0 · 0 · 0 | 20.8 | none |
+| Hell Reaper (45) | weaponcrafting 45 · now | 3 Mithril Bar, 80 Mithril Ore, 3 Broken Sword | 4 Efreet Cloth: Efreet Sultan 1/10 (needs today: First alone 100%); 24 Page from Hell: Efreet Sultan 1/50 (needs today: First alone 100%) or Grimlet 1/40 (held: First alone 100%); 5 Grimlet Bone: Grimlet 1/12 (held: First alone 100%) | 0 · 0 · 0 | 24.7 | Efreet Cloth: Efreet Sultan (today); Page from Hell: Efreet Sultan (today) |
+| Sand Snakeskin Pants (45) | gearcrafting 45 · now | 100 Maple Wood, 2 Marauder Hand, 4 Wolfrider Hair | 20 Sand Snake Hide: Sand Snake 1/12 (held: First alone 98.8%, island); 3 Grimlet Bone: Grimlet 1/12 (held: First alone 100%) | 0 · 0 · 0 | 26.0 | none |
+| Magic Shield (50) | gearcrafting 50 · 12-14 | 100 Palm Wood, 18 Alexandrite Stone, 3 Marauder Hand | 3 Desert Scorpion Carapace: Desert Scorpion 1/10 (needs fifty: First alone 82.5%, island) **circle**; 2 Fennec Ear: Fennec 1/16 (needs fifty: First alone 80.8%, island); 6 Alexandrite Stone: Adamantite Rocks (mining 50, 1/200; Fourth); 4 Grimlet Bone: Grimlet 1/12 (held: First alone 100%); 1 Marauder Hand: Sea Marauder 1/12 (held: First alone 96.8%, island) | 0 · 0 · 0 | 55.0 | Desert Scorpion Carapace: Desert Scorpion (fifty); Fennec Ear: Fennec (fifty) |
+| Adamantite Sword (50) | weaponcrafting 50 · 12-21 | 120 Adamantite Ore, 3 Bat Wing, 3 Marauder Hand, 2 Broken Sword | 3 Adventurer Skull: Duskworm 1/10 (held: First+Fifth+Second 98.5%, island); 3 Dusk Beetle Shell: Dusk Beetle 1/12 (needs today: First alone 97.8%, island) | 0 · 0 · 0 | 390.1 | Dusk Beetle Shell: Dusk Beetle (today) |
+| Adamantite Shield (50) | gearcrafting 50 · 12-14 | 120 Adamantite Ore, 3 Bat Wing, 3 Hellhound Collar, 16 Tasks Coin | 3 Adventurer Skull: Duskworm 1/10 (held: First+Fifth+Second 98.5%, island); 3 Dusk Beetle Shell: Dusk Beetle 1/12 (needs today: First alone 97.8%, island) | 0 · 0 · 0 | 390.1 | Dusk Beetle Shell: Dusk Beetle (today) |
+| Vital Boots (50) | gearcrafting 50 · 12-14 | 120 Palm Wood, 28 Tasks Coin | 3 Sand Snake Poison: Sand Snake 1/12 (held: First alone 98.8%, island); 3 Efreet Cloth: Efreet Sultan 1/10 (needs today: First alone 100%); 3 Duskworm Skin: Duskworm 1/10 (held: First+Fifth+Second 98.5%, island); 3 Desert Scorpion Carapace: Desert Scorpion 1/10 (needs fifty: First alone 82.5%, island) **circle** | 0 · 0 · 0 | 414.5 | Efreet Cloth: Efreet Sultan (today); Desert Scorpion Carapace: Desert Scorpion (fifty) |
+| Bow from Hell (45) | weaponcrafting 45 · now | 40 Dead Wood, 60 Magic Wood, 3 Demon Horn, 5 Imp Tail | 3 Efreet Cloth: Efreet Sultan 1/10 (needs today: First alone 100%) **circle**; 10 Fire Dust: Flameche 1/20 (locked (best 0%)); 24 Page from Hell: Efreet Sultan 1/50 (needs today: First alone 100%) or Grimlet 1/40 (held: First alone 100%) | 0 · 0 · 0 | ∞ | Efreet Cloth: Efreet Sultan (today); Fire Dust: locked (flameche); Page from Hell: Efreet Sultan (today) |
+| Dust Helmet (50) | gearcrafting 50 · 12-14 | 120 Palm Wood, 24 Tasks Coin | 4 Desert Scorpion Carapace: Desert Scorpion 1/10 (needs fifty: First alone 82.5%, island) **circle**; 3 Adventurer Skull: Duskworm 1/10 (held: First+Fifth+Second 98.5%, island); 10 Fire Dust: Flameche 1/20 (locked (best 0%)); 4 Golden Dust: Sandwarden 1/10 (locked (best 0%), island) | 0 · 0 · 0 | ∞ | Desert Scorpion Carapace: Desert Scorpion (fifty); Fire Dust: locked (flameche); Golden Dust: locked (sandwarden) |
+| Medic Armor (50) | gearcrafting 50 · 12-14 | 120 Palm Wood, 4 Dryad Hair | 3 Solar Desert Scorpion Tail: Solar Desert Scorpion 1/10 (locked (best 0%), island); 3 Red Dragon Scale: Red Dragon 1/10 (locked (best 0%)); 3 Fennec Tail: Fennec 1/10 (needs fifty: First alone 80.8%, island); 20 Fire Dust: Flameche 1/20 (locked (best 0%)) | 0 · 0 · 0 | ∞ | Solar Desert Scorpion Tail: locked (solar_desert_scorpion); Red Dragon Scale: locked (red_dragon); Fennec Tail: Fennec (fifty); Fire Dust: locked (flameche) |
+| Medic Skirt (50) | gearcrafting 50 · 12-14 | 120 Palm Wood, 4 Dryad Hair | 3 Solar Desert Scorpion Tail: Solar Desert Scorpion 1/10 (locked (best 0%), island); 3 Baby Red Dragon Scale: Baby Red Dragon 1/10 (needs fifty: First alone 98.8%); 3 Fennec Ear: Fennec 1/16 (needs fifty: First alone 80.8%, island); 20 Fire Dust: Flameche 1/20 (locked (best 0%)) | 0 · 0 · 0 | ∞ | Solar Desert Scorpion Tail: locked (solar_desert_scorpion); Baby Red Dragon Scale: Baby Red Dragon (fifty); Fennec Ear: Fennec (fifty); Fire Dust: locked (flameche) |
+| Heart Amulet (50) | jewelrycrafting 50 · 12-22 | 120 Palm Wood, 3 Corrupted Stone, 2 Goblin Eye | 3 Grimlet Bone: Grimlet 1/12 (held: First alone 100%); 3 Duskworm Skin: Duskworm 1/10 (held: First+Fifth+Second 98.5%, island); 3 Golden Dust: Sandwarden 1/10 (locked (best 0%), island) | 0 · 0 · 0 | ∞ | Golden Dust: locked (sandwarden) |
+| Adamantite Platelegs (50) | gearcrafting 50 · 12-14 | 120 Adamantite Ore, 3 Marauder Hand, 28 Tasks Coin | 12 Sand Snake Hide: Sand Snake 1/12 (held: First alone 98.8%, island); 3 Duskworm Skin: Duskworm 1/10 (held: First+Fifth+Second 98.5%, island); 3 Golden Dust: Sandwarden 1/10 (locked (best 0%), island) | 0 · 0 · 0 | ∞ | Golden Dust: locked (sandwarden) |
+| Adamantite Boots (50) | gearcrafting 50 · 12-14 | 120 Adamantite Ore, 4 Wolfrider Hair, 1 Diamond, 28 Tasks Coin | 4 Dusk Beetle Shell: Dusk Beetle 1/12 (needs today: First alone 97.8%, island); 3 Golden Dust: Sandwarden 1/10 (locked (best 0%), island) | 0 · 0 · 0 | ∞ | Dusk Beetle Shell: Dusk Beetle (today); Golden Dust: locked (sandwarden) |
+| Dust Amulet (50) | jewelrycrafting 50 · 12-22 | 100 Adamantite Ore, 4 Dark Essence, 3 Demoniac Dust, 18 Alexandrite Stone | 2 Duskworm Skin: Duskworm 1/10 (held: First+Fifth+Second 98.5%, island); 2 Fennec Ear: Fennec 1/16 (needs fifty: First alone 80.8%, island) **circle**; 4 Golden Dust: Sandwarden 1/10 (locked (best 0%), island); 6 Alexandrite Stone: Adamantite Rocks (mining 50, 1/200; Fourth) | 0 · 0 · 0 | ∞ | Fennec Ear: Fennec (fifty); Golden Dust: locked (sandwarden) |
+
+## C.3 By piece: the fights it opens and the points behind them
+
+A fight opens once every new piece of its set is made (C.1); **points** are the achievements every fight of which is then open (with the fights the held kit passes); **part of** names one with another fight still locked.
+
+| piece | in the set of | h to make | points behind | part of |
+|---|---|---|---|---|
+| Greater Emerald Amulet | Efreet Sultan, Dusk Beetle, Baby Red Dragon | 0.5 | closing_the_gate 4, welcome_to_hell 3 | a_peaceful_island 4, draconic_harvest 4 |
+| Medic Armor | Desert Scorpion, Baby Red Dragon, Fennec | ∞ | magic_power 3 | a_peaceful_island 4, carnivore 2, draconic_harvest 4 |
+| Hell Reaper | Desert Scorpion, Fennec | 24.7 | magic_power 3 | a_peaceful_island 4, carnivore 2 |
+| Magic Shield | Desert Scorpion, Fennec | 55.0 | magic_power 3 | a_peaceful_island 4, carnivore 2 |
+| Vital Boots | Desert Scorpion, Fennec | 414.5 | magic_power 3 | a_peaceful_island 4, carnivore 2 |
+| Bow from Hell | Efreet Sultan, Dusk Beetle | ∞ | closing_the_gate 4, welcome_to_hell 3 | a_peaceful_island 4 |
+| Dust Helmet | Desert Scorpion, Fennec | ∞ | magic_power 3 | a_peaceful_island 4, carnivore 2 |
+| Medic Skirt | Desert Scorpion, Fennec | ∞ | magic_power 3 | a_peaceful_island 4, carnivore 2 |
+| White Knight Armor | Dusk Beetle | 0.0 | — | a_peaceful_island 4 |
+| Mithril Boots | Dusk Beetle | 0.2 | — | a_peaceful_island 4 |
+| Darkforged Shield | Dusk Beetle | 16.5 | — | a_peaceful_island 4 |
+| Sand Snakeskin Armor | Efreet Sultan | 20.8 | closing_the_gate 4, welcome_to_hell 3 | — |
+| Sand Snakeskin Boots | Efreet Sultan | 20.8 | closing_the_gate 4, welcome_to_hell 3 | — |
+| Sand Snakeskin Pants | Dusk Beetle | 26.0 | — | a_peaceful_island 4 |
+| Adamantite Sword | Baby Red Dragon | 390.1 | — | draconic_harvest 4 |
+| Adamantite Shield | Baby Red Dragon | 390.1 | — | draconic_harvest 4 |
+| Heart Amulet | Desert Scorpion | ∞ | — | a_peaceful_island 4, carnivore 2, magic_power 3 |
+| Adamantite Platelegs | Baby Red Dragon | ∞ | — | draconic_harvest 4 |
+| Adamantite Boots | Baby Red Dragon | ∞ | — | draconic_harvest 4 |
+| Dust Amulet | Fennec | ∞ | — | magic_power 3 |
+
+## C.4 The order
+
+Each fight's set as one purchase: its new pieces' hours (summed; a piece shared with a fight before it counted there), the day its last craft level stands, what its opening completes. In the order of points an hour; a set with a locked leaf last.
+
+| # | fight | new pieces | h to make | craft day | gold · coins | blocked by | opens (points) | pts/h |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Efreet Sultan | Bow from Hell, Sand Snakeskin Armor, Sand Snakeskin Boots, Greater Emerald Amulet | ∞ | now | 0 · 0 | Efreet Sultan (today), Fire Dust (flameche) | closing_the_gate 4, welcome_to_hell 3 | — |
+| 2 | Dusk Beetle | Bow from Hell (made), Greater Emerald Amulet (made), Darkforged Shield, White Knight Armor, Sand Snakeskin Pants, Mithril Boots | 42.7 | now | 0 · 0 | Efreet Sultan (today), Fire Dust (flameche) | —; part of a_peaceful_island 4 | — |
+| 3 | Desert Scorpion | Hell Reaper, Magic Shield, Dust Helmet, Medic Armor, Medic Skirt, Vital Boots, Heart Amulet | ∞ | 12-22 | 0 · 0 | Efreet Sultan (today), Desert Scorpion (fifty), Fennec (fifty), Fire Dust (flameche), Golden Dust (sandwarden), Solar Desert Scorpion Tail (solar_desert_scorpion), Red Dragon Scale (red_dragon), Baby Red Dragon (fifty) | —; part of a_peaceful_island 4, carnivore 2, magic_power 3 | — |
+| 4 | Baby Red Dragon | Greater Emerald Amulet (made), Medic Armor (made), Adamantite Sword, Adamantite Shield, Adamantite Platelegs, Adamantite Boots | ∞ | 12-21 | 0 · 0 | Solar Desert Scorpion Tail (solar_desert_scorpion), Red Dragon Scale (red_dragon), Fennec (fifty), Fire Dust (flameche), Dusk Beetle (today), Golden Dust (sandwarden) | —; part of draconic_harvest 4 | — |
+| 5 | Fennec | Hell Reaper (made), Magic Shield (made), Dust Helmet (made), Medic Armor (made), Medic Skirt (made), Vital Boots (made), Dust Amulet | ∞ | 12-22 | 0 · 0 | Efreet Sultan (today), Desert Scorpion (fifty), Fennec (fifty), Fire Dust (flameche), Golden Dust (sandwarden), Solar Desert Scorpion Tail (solar_desert_scorpion), Red Dragon Scale (red_dragon), Baby Red Dragon (fifty) | —; part of magic_power 3 | — |
