@@ -44,8 +44,8 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   again) · Alex, the chat · 11-23, 11-25 · d62, d64, d66, d78
 - Alchemy to 40: a lane while the stage names it, held by the highest alchemy (Third), brewed in bulk from the bank to
   the stage's number and not past it [`gathering.alchemy`] · Alex · 11-28 · 11-28 list, task 043
-- The workers' combat is not levelled for fights: three are enough for the raid and the bosses. The third reaches
-  40 for the kit's weapon by its own hunts · Alex · 11-24, 11-28, 12-04 · d71, plan § 3
+- A worker's free hours go to its combat (the board's 30-point fleets have five at 50); its lane's work, the
+  kitchen and the ore come first · Alex · 12-13 (11-24: not levelled) · tasks 106b, 107
 - The workers' first job is the key skills — the stage's crafts and gathering numbers — not the fighters' pace ("we
   lose time and the fleet does not develop"): no worker hunts or gathers for the fighters' food, the fighters rest
   for what the kitchen lacks · Alex · 11-30 · tasks 060, 061
@@ -177,8 +177,8 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - A day's gold 30,000, the raid and an expansion apart [`goldDay`]; the market's purse 25,000 a day, 20,000 a
   purchase [`market`] · Alex · 11-30, 12-08 · tasks 051, 053, 096
 - Nothing is bought for potions, food or their ingredients · Alex · 11-23 · d56, d83
-- The exceptions are the raid's, on the exchange: the Enchanted Potion's salmon (about 2 gold each; the potion is
-  the way in) and the raid's kit, its potions and their ingredients · Alex · 12-02, 12-04 · tasks 072, 082
+- The exceptions, on the exchange: the Enchanted Potion's salmon (about 2 gold each; the raid's way in), the
+  raid's kit and a farmed boss's potions, and their ingredients · Alex · 12-02, 12-04, 12-13 · 072, 082, 107
 - The exchange buys only a need's shortfall. A buy order only for a code `bids` lists, at most its price (Hellhound
   Collar 1,500 ×4; no skins, horns or planks past 40: Alex, 12-08), inside the day's purse and before a due
   expansion; no Jasper Crystal is bought for a training. Sold there: only a code `offers` lists, never under its

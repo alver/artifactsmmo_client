@@ -56,18 +56,17 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - The code: `CLAUDE.md` (the rules and the map) and its reference `docs/arch/README.md`.
 - `docs/archive/rework-2026-11-30.md`: the old notes, not kept — a decision's text and reasons by its number.
 
-## Now (2026-12-13, 10:45 UTC)
+## Now (2026-12-13, 12:25 UTC)
 - `origin/rework`: **105 is live** (`d0beb9b`; Alex restarted 12-13 10:41 UTC; the five running, no error). 80
   points. The bank 190 slots (46 free); gold 162,153; the next expansion 448,000, above Alex's cap: nothing is
   saved for it.
-- **The island is on** (the chat, 12-12 22:14 UTC): stage 5 lists `secure_the_island` and carries
-  `"alone": { "sea_marauder": ["greater_health_potion"] }`. 103's rehearsal: done 12-19 (6–7 spawns of Attacking
-  The Island, ≈8 kills each, First 89.5% and Fifth 88.8%), ≈620 of the 746 Greater Health (the raid's next
-  window keeps its 3), Third brews 74 Minor and 100 Small Health once, fares ≤ 26,000; the crafts lose nothing.
+- **The stage's list** (the chat, 12-13 12:22 UTC, by 106 E): + blood_of_the_cursed, master_miner,
+  adamantite_mastery, shining_secrets (106's road: 107 points on 12-27 against 94; fares ≈35,000 in 21 days, no
+  day above 13,069; weaponcrafting +15 h). The island is on since 12-12 (`alone.sea_marauder`).
 - The first Attacking The Island since 103: 12-13 10:41–11:41 UTC, the two 50s sent (≈8 and ≈6 kills forecast;
   the workers are not admitted): read its kills. The raid: 12-13 21:00 UTC.
 - **Alex is back (12-12)**. His Priorities stand as set 12-08 (a day's gold 30,000, the market 25,000, an expansion
-  at most 250,000). Off stage 5 still: the four master_, the skins' and horns' bids, `blood_of_the_cursed`.
+  at most 250,000). Off stage 5 still: three master_ (lumberjack, fisherman, alchemist), the skins' and horns' bids.
   The second Mithril Ring was bought 12-12 (12,000).
 - `enchanted_mushroom` is off `drop`, in `watch/keep.json` (12-12).
 - **The crafts** (105's road): gearcrafting 48, at 50 on 12-14; weaponcrafting 46, 12-19; jewelrycrafting 41 on
@@ -84,30 +83,27 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
   6 h (098); a delete's "frees" can count a slot a running step holds (101).
 
 ## Next
-- **The island's bank opens ≈ 12-21**: then Master Miner and Lumberjack go on the list (4,000 gold of fares for
-  4 points, 104). Fisherman and Alchemist not yet (104's decision 3: fares 58,000 and 36,000 while `COOK_HOME`
-  calls Third home). Then `blood_of_the_cursed`.
+- **The island's bank opens ≈ 12-21**: then the lumberjack's two go on the list, once weaponcrafting is 50.
 - **Then the second raid** (Alex, 12-12: what can be done there): a read-only task — what the game lists, its
   boss, the way in, the rewards.
-- **The points beside the crafts** (Alex, 12-13; no longer after them): 130 open — 31 in work (17 listed, 14
-  counters), ≈37 in reach and unworked (the island's gathers 14, the kitchen and alchemy 4, Rosenblood 7, `use`
-  10, obsidian 2; by 074's table), 62 behind level 45–50 gear and bosses. 105's road: 94 points on 12-26.
-  **Task 106 is written** (`tasks/106-points.md`, read-only, no restart): the table of today, the free hands,
-  the kit that opens the locked fights, `use`, a proposed list and its rehearsal. The chat writes the stage's
-  lists from it; the engine's parts are the task after.
-- **The board's week (12-06 → 12-13, the chat's read of the 1000Z achievements)**: the fleets with 30+ points
-  brought all five to combat 50, crafts barely moving (br_lemes, aropan, Elaus_, ront_tv); those that took a
-  craft to 50 made 7–14; ours crafts +8/+10, 70 → 80. Wudagem 76 → 130 → 198 with five 50s. **Task 106b is written**
-  (`tasks/106b-party-road.md`, read-only): the workers to 50 through a farmed boss, against the crafts' road.
+- **The points** (106, 12-13): 130 open — counters 13, events' windows 18, the island 18, a boss a held party
+  passes 14, the raid 3, `use` 14, behind a kit the crafts cannot make 10, no kit 37 (the efreet's circle, the
+  sandwarden, the empress 47%, the Sonnengott 4.5%: the board's first two hold them — how is not read yet).
+  The lumberjack's two wait for the island's bank and weaponcrafting 50 (52,708 of fares now, 2,024 then);
+  the fisherman's, the alchemist's and the portal are left out.
+- **The workers' combat** (Alex, 12-13: a worker's free hours go to it; the board's 30-point fleets brought all
+  five to 50, 106b). **Task 107 is written** (`tasks/107-workers-combat.md`, restart after): a worker's free
+  hours fight alone; a boss farmed by First with the listed workers under the dated work (`party.third` a list;
+  the priestess first, then Rosenblood: Second and Fourth to 50 in 47 h of First's by 106b); its potions a need. After it the chat writes
+  `party.third` and elementary_book. Then 108: a worker at 50 (106b E.4), `use`'s food path (106 D).
 - After them: at the cap the stage's `pieces` asked for themselves (080's decision 1), the raid's coins in the
   forward model (the fabric, the rune at 150); a boss farmed at the cap; `party.third` as a list (074 D.3);
   `RAID_WAYS` and the members' bags (082.1; 12-10 used 3 ways); the small pearls traded for perfect pearls.
 - Left by the reports: 070 a pulled member's why; 063's half-bag threshold; 080.4. The rest: `docs/parked.md`.
 
 ## Waiting for an answer
-- Nothing is asked: Second's Palm Wood waits for 106's list (Alex, 12-13). After 106 and 106b: the workers
-  levelled in combat (his rule of 11-24) and the ring's road behind the party's — his to say. 12-13 (Alex):
-  the ring's road yes; the bank watch paused; the points beside the crafts.
+- Nothing is asked. 12-13 (Alex): the ring's road yes; the bank watch paused; the points beside the crafts; a
+  worker's free hours to its combat; the farm's potions bought on the exchange inside the day's ceilings.
   12-12 (Alex): the bank to 190 (done); after the repairs the island (on), then the second raid; the island
   may drink the raid's Greater Health; Lizard Skin's `min` 95.
 - 12-08, 12-07 (Alex): the skins' and horns' bids off; the master_ off until the island's bank; the ring `buy`
