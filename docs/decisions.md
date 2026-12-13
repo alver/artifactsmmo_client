@@ -11,8 +11,8 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - Levels first, by a plan from the top (`docs/season-plan.md`): the characters are levelled the way the board's fleets
   did; achievements are closed on the way where the level allows; points an hour is not the goal · Alex · 11-27 · d89
   (d11, d71, d75)
-- The target: the whole group at 50 in every category (combat and the eight skills), then the achievements · Alex ·
-  11-28 · plan
+- The target: the whole group at 50 in every category (combat and the eight skills). From 12-13 the points are
+  worked beside the crafts' last levels, not after them (task 106's list) · Alex · 11-28, 12-13
 - At the cap that is the direction, not the order: first the level-40 kit (the crafts to 40, both capped fighters
   feeding them), then in it the solo elites, the lab and Rosenblood; the crafts 40 → 50 and the workers' combat go on
   beside. A craft's recipes of 45–50 ask drops only the kit's fighters win, and the board's capped accounts made 17
@@ -101,8 +101,8 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   Dreadful Shield, the Jester Hat) is on it. No crafts' package: they rise in the background on the board's own
   recipes · Alex, the chat · 12-01 · tasks 064, 066
 - Past 40 a craft trains on what the stage's `train` names, nothing bought: gearcrafting the Mithril Platelegs,
-  weaponcrafting the Mithril Pickaxe and Axe (Dark Essence: the capped fighters' alchemist kills); jewelrycrafting
-  is the picker's (the ring's bat hearts: 121–175 h a level) [`train`] · the chat · 12-08 · task 095
+  weaponcrafting the Mithril Pickaxe and Axe, jewelrycrafting the Mithril Ring (≈14 days of the
+  capped fighters' hours) [`train`] · the chat, Alex (the ring) · 12-08, 12-13 · tasks 095, 104
 - The crafts reach their gates one at a time: the fleet's free hands (the capped fighters' kills, the workers
   outside their own lanes) feed one craft to 40, then the next; a lane's holder still crafts whatever the bank
   covers. The order is gearcrafting, jewelrycrafting, weaponcrafting: the platelegs wait on gearcrafting and it
@@ -212,9 +212,9 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   062
 - What leaves the bank is the chat's to list in `stage.json`; the page only informs: `drop` — destroyed (gear
   recycled where somebody may), never sold, kept while a need asks it; `sell` — the merchants; `offers` — the
-  exchange. The planner destroys nothing off `drop`; Alex's marks ended with task 101. Between chats a scheduled
-  bank watch (four runs a day, `watch/README.md`) adds resource codes to `drop` and `offers`; never a code gathered
-  behind a fare (`watch/keep.json`) · Alex · 12-01, 12-09, 12-12 · tasks 062, 063, 101, 102
+  exchange. The planner destroys nothing off `drop`; Alex's marks ended with task 101. The scheduled bank
+  watch (`watch/README.md`) is paused (12-13); never a code gathered behind a fare on `drop`
+  (`watch/keep.json`) · Alex · 12-01, 12-09, 12-12, 12-13 · tasks 062, 063, 101, 102
 - No stock is kept for the offerings: what the road needs nowhere and a hero gets again in minutes is dropped, an
   offering takes its item from the field · Alex · 12-09 · task 101
 - An expansion only under 10 free slots with nothing to tidy, at most the cap [`expansionCap`], the gold floor kept,

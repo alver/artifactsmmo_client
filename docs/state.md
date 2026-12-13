@@ -56,34 +56,30 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - The code: `CLAUDE.md` (the rules and the map) and its reference `docs/arch/README.md`.
 - `docs/archive/rework-2026-11-30.md`: the old notes, not kept — a decision's text and reasons by its number.
 
-## Now (2026-12-13, 08:30 UTC)
-- `origin/rework`: **104 is live** (`9b20b64`; Alex restarted 12-13 08:02 UTC; the five running, no error). 80
-  points. The bank 190 slots (47 free); gold 157,011; the next expansion 448,000, above Alex's cap: nothing is
+## Now (2026-12-13, 10:45 UTC)
+- `origin/rework`: **105 is live** (`d0beb9b`; Alex restarted 12-13 10:41 UTC; the five running, no error). 80
+  points. The bank 190 slots (46 free); gold 162,153; the next expansion 448,000, above Alex's cap: nothing is
   saved for it.
 - **The island is on** (the chat, 12-12 22:14 UTC): stage 5 lists `secure_the_island` and carries
   `"alone": { "sea_marauder": ["greater_health_potion"] }`. 103's rehearsal: done 12-19 (6–7 spawns of Attacking
   The Island, ≈8 kills each, First 89.5% and Fifth 88.8%), ≈620 of the 746 Greater Health (the raid's next
   window keeps its 3), Third brews 74 Minor and 100 Small Health once, fares ≤ 26,000; the crafts lose nothing.
-- **The night of 12-13** (on 103): no block, 1,941 fights and one loss; no Attacking The Island spawn yet (the
-  outlook of 07:27 UTC: the island 12-21, 99 points by 01-03, 103 before: 105 A.4). The raid: 12-13 21:00 UTC.
+- The first Attacking The Island since 103: 12-13 10:41–11:41 UTC, the two 50s sent (≈8 and ≈6 kills forecast;
+  the workers are not admitted): read its kills. The raid: 12-13 21:00 UTC.
 - **Alex is back (12-12)**. His Priorities stand as set 12-08 (a day's gold 30,000, the market 25,000, an expansion
   at most 250,000). Off stage 5 still: the four master_, the skins' and horns' bids, `blood_of_the_cursed`.
   The second Mithril Ring was bought 12-12 (12,000).
-- **The mushrooms** (12-11 00:01–00:40 UTC): `enchanted_mushroom` stood on `drop` (the watch's entry of 12-09;
-  332 destroyed), its tile behind a 5,000 fare; three trips, 15,000 gold, two deletes of 4 (the first of 4 banked
-  before), one batch of 8 potions that took 4. Off `drop` and in `watch/keep.json` since 12-12 18:59 UTC; the
-  engine's part is 102's A and B.
-- **The crafts**: weaponcrafting 46 (3.8 days to 50 on 54k XP a day), gearcrafting 48, jewelrycrafting 41 (the
-  ring in `train` since 12-13 08:29 UTC, Alex's yes: ×22 to 42). The Bandit Camp of 12-12 22:53 banked 118 Lizard Eyes: the platelegs' road to 50 is covered, 104's
-  shield is not taken. **Mithril Ore is every craft's pace** (3,819 gathers short for
-  gearcrafting 48 → 49; the ring's road 17,375): Fourth mines alone, Fifth between its kills since 104; Second
-  (mining 26) stood on the fallback 91% of the night, Third (27) 73%; 26,556 Maple Wood banked.
+- `enchanted_mushroom` is off `drop`, in `watch/keep.json` (12-12).
+- **The crafts** (105's road): gearcrafting 48, at 50 on 12-14; weaponcrafting 46, 12-19; jewelrycrafting 41 on
+  the Mithril Ring (`train`, Alex 12-13), 12-22. The kills and the eyes hold them, not the ore (Fourth mines
+  171 h of surplus in 14 days): nobody's mining is levelled. A Bandit Camp now asks the eyes to 50 (430); the
+  50s hunt a listed training's next levels before their task (their task hours 531 → 233 of 672, the coins of
+  14 days 1,688 → 944). Free hands: Second ~22 h a day on Maple Wood nothing asks (26,556 banked); Third's
+  Salmon is the kitchen's. Banked, asked by nothing: Palm Wood 1,345, Adamantite Ore 3,124.
 - **The fleet**: First and Fifth 50 (their tasks 6–20 h a day, the trainings' kills); Second 40; Third 35; Fourth
   38. Fifth's Mithril Helm waits for Silent Night (3 Echoless Bat Wings) and 5 Jasper Crystals.
-- **The exchange**: the stale orders stepped down 12-13 (Lizard Skin 100 at 100 + 446 banked, the capes 100 at
-  56, the planks at 40); Cyclops Eye ×39 went at 10 again (its `min` 7 is too low; none banked).
-- **The bank watch is paused** (Alex, 12-13; its scheduled task disabled, not deleted): 13 runs from 12-10 added
-  one offer; 47 slots free. The chat reads the bank at its checks.
+- **The exchange**: Lizard Skin sells at 100 (49 of 100 on 12-13); Cyclops Eye's `min` 7 is too low.
+- **The bank watch is paused** (Alex, 12-13; disabled, not deleted). The chat reads the bank at its checks.
 - Not repaired, named: a kill step's hours carry the potions' chain (094); a raid step ended empty is blocked
   6 h (098); a delete's "frees" can count a slot a running step holds (101).
 
@@ -91,24 +87,27 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - **The island's bank opens ≈ 12-21**: then Master Miner and Lumberjack go on the list (4,000 gold of fares for
   4 points, 104). Fisherman and Alchemist not yet (104's decision 3: fares 58,000 and 36,000 while `COOK_HOME`
   calls Third home). Then `blood_of_the_cursed`.
-- `enchanted_mushroom` may leave `watch/keep.json` once F has run a day.
 - **Then the second raid** (Alex, 12-12: what can be done there): a read-only task — what the game lists, its
   boss, the way in, the rewards.
-- **Task 105 is written** (`tasks/105-ore-eyes-ahead.md`), to run 12-13: A the ore the three roads take and who
-  could mine it; B a worker's filler hours level mining (only if a craft is at 50 a day sooner); C a spawn
-  asks a listed training's drop to the stage's number; D a training's kills ahead before the task, and one drop
-  on two listed recipes. The ring's road: ≈14 days (104 A). `gateOrder` serves the ring before the axe:
-  weaponcrafting 50 may slip a day or two (not modelled; one line turns it).
+- **The points beside the crafts** (Alex, 12-13; no longer after them): 130 open — 31 in work (17 listed, 14
+  counters), ≈37 in reach and unworked (the island's gathers 14, the kitchen and alchemy 4, Rosenblood 7, `use`
+  10, obsidian 2; by 074's table), 62 behind level 45–50 gear and bosses. 105's road: 94 points on 12-26.
+  **Task 106 is written** (`tasks/106-points.md`, read-only, no restart): the table of today, the free hands,
+  the kit that opens the locked fights, `use`, a proposed list and its rehearsal. The chat writes the stage's
+  lists from it; the engine's parts are the task after.
+- **The board's week (12-06 → 12-13, the chat's read of the 1000Z achievements)**: the fleets with 30+ points
+  brought all five to combat 50, crafts barely moving (br_lemes, aropan, Elaus_, ront_tv); those that took a
+  craft to 50 made 7–14; ours crafts +8/+10, 70 → 80. Wudagem 76 → 130 → 198 with five 50s. **Task 106b is written**
+  (`tasks/106b-party-road.md`, read-only): the workers to 50 through a farmed boss, against the crafts' road.
 - After them: at the cap the stage's `pieces` asked for themselves (080's decision 1), the raid's coins in the
   forward model (the fabric, the rune at 150); a boss farmed at the cap; `party.third` as a list (074 D.3);
   `RAID_WAYS` and the members' bags (082.1; 12-10 used 3 ways); the small pearls traded for perfect pearls.
-- Stage 5's old pieces that may leave the list (077 C): gold_sword, gold_shield, conjurer_skirt,
-  greater_dreadful_staff, flying_boots, stormforged_armor, topaz_amulet, dreadful_shield.
 - Left by the reports: 070 a pulled member's why; 063's half-bag threshold; 080.4. The rest: `docs/parked.md`.
 
 ## Waiting for an answer
-- Nothing is asked. 12-13 (Alex): the ring's road yes; the bank watch paused. The Master Fisherman and
-  Alchemist (asked 12-12) wait for the island's bank.
+- Nothing is asked: Second's Palm Wood waits for 106's list (Alex, 12-13). After 106 and 106b: the workers
+  levelled in combat (his rule of 11-24) and the ring's road behind the party's — his to say. 12-13 (Alex):
+  the ring's road yes; the bank watch paused; the points beside the crafts.
   12-12 (Alex): the bank to 190 (done); after the repairs the island (on), then the second raid; the island
   may drink the raid's Greater Health; Lizard Skin's `min` 95.
 - 12-08, 12-07 (Alex): the skins' and horns' bids off; the master_ off until the island's bank; the ring `buy`
