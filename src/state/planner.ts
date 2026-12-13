@@ -117,6 +117,8 @@ const fmtH = (h: number): string => (h < 10 ? h.toFixed(1) : String(Math.round(h
 const owned = (): string[] => Object.keys(characters.value).filter(isOwned);
 /** Task 039c: a character in a party — its queue holds a party's fight item; it is given nothing else while it runs. */
 const inParty = (name: string): boolean => (queues.value[name]?.items ?? []).some((it) => it.kind === "fight" && !!it.party);
+/** Task 107 (C.4): a member of the farm's party — it takes a spawn's order (eventorders.ts busyOf leaves it free). */
+const inFarm = (name: string): boolean => (queues.value[name]?.items ?? []).some((it) => it.kind === "fight" && !!it.party?.farm);
 const isStepId = (id: string): boolean => id.startsWith("pl:") && !id.startsWith("pl:int:");
 const stepItems = (name: string, key: string): QueueItem[] => (queues.value[name]?.items ?? []).filter((it) => it.id.startsWith(`pl:${key}:`));
 const laneOf = (s: Step): Lane | undefined => (s.as === "level" ? (s.target.split(":")[1] as Lane) : undefined);
@@ -1150,7 +1152,7 @@ const classOf = (id: string): number => CLASSES.indexOf(/^pl:int:([a-z]+):/.exec
  */
 export function interrupt(name: string, cls: InterruptClass, items: QueueItemInput[], what: string): boolean {
   if (!IS_SERVER || !isOwned(name) || !characters.value[name]) return false;
-  if (cls !== "group" && inParty(name)) return false; // task 039c (A.3): a member in a party is given nothing else
+  if (cls !== "group" && inParty(name) && !(cls === "event" && inFarm(name))) return false; // task 039c (A.3): a member in a party is given nothing else; 107: but the farm's a spawn's order
   const prefix = `pl:int:${cls}:${what}:`;
   const q = queues.value[name] ?? { items: [], running: false };
   if (q.items.some((it) => it.id.startsWith(prefix))) return false;

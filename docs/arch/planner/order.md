@@ -121,6 +121,9 @@ leaf, no filler; it has no XP pick, so the no-XP guard has nothing to guard. Its
      2 a later gate's leaf waits though it serves a listed objective too (rule 3 takes it).
 3. `objective` — "fighter, at the cap: a listed objective's kill: …": a kill or drop objective it is admitted to, and a
    kill leaf of a listed objective (`Candidate.obj`: an `ach:` parent); today's scoring.
+3a. `farm` — "fighter, at the cap: the farm: Goblin Priestess with Second and Fourth (First leads; …)": with the stage's
+   thirds listed, a listed boss after its first kill farmed with them (`docs/arch/planner/farm.md`) — under the kit and a
+   listed objective, above every rule below.
 4. `train-kill` — "fighter, at the cap: a training's kill: …": the other trainings' kill leaves (`Candidate.train`), and
    the coins any other bill lacks.
 4a. `ahead` — "fighter, at the cap: a kill one gate ahead: …": a listed piece whose only craft level short is the gate in
@@ -147,8 +150,8 @@ leaf, no filler; it has no XP pick, so the no-XP guard has nothing to guard. Its
 5. `task` — "fighter, at the cap: its task: …": its monsters task, the standing work — the held task's kills a chunk at a
    time, turned in, the next taken (`docs/arch/planner/tasks.md`; its cancel rule holds), with no parent short.
 - Nothing of these (no task it can work or take): the free pass, "fighter, at the level cap: …".
-- The party's boss after its first kill (rule 8) is left as it is: it asks every member's XP pick, which a capped
-  fighter has none of.
+- The party's boss after its first kill (rule 8) asks every member's XP pick, which a capped fighter has none of: with the
+  stage's thirds listed it is rule 3a's, else left as it is.
 
 ## A worker's order
 The why starts "worker"; the rules are applied in this order (`decide.ts rank`, the worker's branch).
@@ -162,7 +165,7 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
    and offers (`market.ts buyer`).
 - The stage's third (`stage.json` `party.third`) takes the party's step only when a fighter member's decision pulls it
   (`docs/arch/planner/party.md`): its own decision has no party rule, and after the party's step it decides by this
-  order again.
+  order again. The farm (rule 3a) pulls a listed third only from a step it stands above (`docs/arch/planner/farm.md`).
 1. `market` — "worker, the market: …": the market's best purchase (`docs/arch/planner/money.md`), then a bid for a code
    the stage's `bids` lists, then an offer of one its `offers` lists — the nearest worker that is on and in no party
    (`docs/arch/planner/bids.md`).
@@ -204,6 +207,7 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
    sources what the bank lacks); with `off`, every need (`Candidate.need`) in this one tier.
 10. `need-cons` — "worker, a need (consumables): …": only when `need` has none (not with `off`) — the other needs of
     the road, its consumables.
+10a. `farm-kit` — "worker, the farm's potions: …": their brew and leaves (`docs/arch/planner/needs.md`), by key.
 11. `short` — "worker, done within 6 h: …": an objective whose achievement completes within `WORKER_SHORT_H` 6 h of
     its work (`bundle.ts achHours`), any lane, never a kill — or whose one craft or purchase the bank feeds whole now
     and ends it (`wholeNow`: the two Diamonds of the banked stones, which `achHours` prices from the field).
@@ -214,6 +218,9 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
 13. `today` — "worker: …": today's rule over its candidates inside its lanes (a work of no lane — a task, a trade —
     included; a kill or drop objective's needs and an event's rank here); `first` when an ⭐ achievement is what it
     takes; `fallback`: a gather in its own gathering lanes.
+13a. `lone` — "worker, its free hours: combat 40 → 50: Goblin Guard, 123 XP a kill …; nothing asks its Maple Wood (27,071
+    banked); fed from the cooked stock above the fighters' day: 0k of 70k HP": in the fallback's place alone, under the cap, its
+    fallback's lane at the stage's number and its product asked by nothing — its XP pick alone (`docs/arch/planner/farm.md`).
 - No fare for filler: a paid way is taken for what asks it — an objective, a need, a training, a stock. The fallback's
   node is one no fare stands before (the maples, not the island's palms: `pick.ts pickNode`); a filler achievement's step
   behind a fare is no candidate; a capped fighter's standing task (rule 5) whose monster is behind a fare is cancelled

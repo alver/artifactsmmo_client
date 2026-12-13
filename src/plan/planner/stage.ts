@@ -15,7 +15,8 @@
 //                while below it and is its fishing step's aim (pick.ts noHunt); each number is what one hunter a drop reads (a
 //                slower worker hunts a listed piece's drop only when its own lanes stand at their numbers).
 //   party        task 070: `third` — a worker that is on joins the fighters' party (thirdOf; party.ts partyChoice); it stays a
-//                worker for everything else (its role, its lanes, stageOf's fighters). Task 071: `raids` — the raids the party
+//                worker for everything else (its role, its lanes, stageOf's fighters); task 107: or a list — the farm's thirds
+//                (thirdsOf), `raidThird` the raid's (else the list's first). Task 071: `raids` — the raids the party
 //                attends every window while the stage is in force (party.ts raidChoice). Task 073: `runes` — the count of a
 //                rune the party holds while the stage is in force (party.ts listedRunes). Task 083: `raidPieces` — wearables
 //                the raid's sets may ask beside `pieces` (raidPieces below).
@@ -66,6 +67,9 @@ export function parseStages(text: string): { stages: Stage[]; unknown: string[];
     let party: Stage["party"];
     if (s.party != null) for (const [k, v] of Object.entries(typeof s.party === "object" ? (s.party as Record<string, unknown>) : { "": s.party })) {
       if (k === "third" && typeof v === "string") party = { ...party, third: v };
+      // task 107 (C.1): or a list of names — the farm's thirds (thirdsOf); `raidThird`, a name — the raid's third with a list
+      else if (k === "third" && Array.isArray(v) && v.length && v.every((x) => typeof x === "string")) party = { ...party, third: v as string[] };
+      else if (k === "raidThird" && typeof v === "string") party = { ...party, raidThird: v };
       else if (k === "raids" && Array.isArray(v)) party = { ...party, raids: v.filter((c): c is string => {
         const ok = typeof c === "string" && catalog().maps.some((m) => m.interactions?.content?.type === "raid" && m.interactions.content.code === c);
         if (!ok) unknown.push(`${s.name}: party.raids ${String(c)} (not a raid)`);
@@ -87,7 +91,7 @@ export function parseStages(text: string): { stages: Stage[]; unknown: string[];
         if (why) unknown.push(`${s.name}: party.raidPieces ${String(c)} (${why})`);
         return !why;
       }) };
-      else unknown.push(`${s.name}: party${k ? `.${k}` : ""} (${k === "third" ? "not a name" : k === "raids" || k === "raidPieces" ? "not a list" : k === "runes" ? "not a map" : "not known"})`);
+      else unknown.push(`${s.name}: party${k ? `.${k}` : ""} (${k === "third" ? "not a name or a list of names" : k === "raidThird" ? "not a name" : k === "raids" || k === "raidPieces" ? "not a list" : k === "runes" ? "not a map" : "not known"})`);
     }
     // task 079 (D): `buy` — a wearable → { count, max, when }: a piece bought (count copies at most, max gold each) once `when` is held
     let buy: Stage["buy"];
@@ -226,8 +230,15 @@ export function stageOf(world: World): Stage | undefined {
 /** Task 070 (A): the stage's `party.third` — a character that is on and a worker joins the fighters' party (party.ts
  *  partyChoice); a name that is neither is ignored (the Stage card names it: thirdOff). It stays a worker everywhere else. */
 export function thirdOf(world: World): string | undefined {
-  const n = stageOf(world)?.party?.third, ch = world.characters.find((c) => c.name === n);
-  return ch && world.config.on[ch.name] && roleOfCh(ch, world.config) === "worker" ? ch.name : undefined;
+  const p = stageOf(world)?.party, n = p?.raidThird ?? (Array.isArray(p?.third) ? p!.third[0] : p?.third); // task 107 (C.1): a list's raid third
+  return workerOn(world, n) ? n : undefined;
+}
+const workerOn = (world: World, n: string | undefined): boolean => { const ch = world.characters.find((c) => c.name === n); return !!ch && !!world.config.on[ch.name] && roleOfCh(ch, world.config) === "worker"; };
+/** Task 107 (C.1): the farm's thirds — `party.third` as a list, those of it that are on and workers, in its order (party.ts farmOf);
+ *  none for a name (the start's party: the third of the raid and of a first kill alone). */
+export function thirdsOf(world: World): string[] {
+  const t = stageOf(world)?.party?.third;
+  return Array.isArray(t) ? t.filter((n) => workerOn(world, n)) : [];
 }
 /** Task 101: the stage's `drop` less the current stage's `offers` (dropOff names those); undefined where the World has no `drop`
  *  field — Alex's marks (config.letGo) decide then. */
@@ -241,8 +252,10 @@ export const bankAsk = (world: World): number | undefined => (world.bankTo != nu
 export const bankOff = (world: World): string[] => (world.bankTo != null && world.bankSlots != null && world.bankTo < world.bankSlots ? [`bank.slots ${world.bankTo} (under the bank's ${world.bankSlots} slots)`] : []);
 /** Task 070 (A): the stage's third when it is no worker that is on — the Stage card's line (undefined: none named, or it is one). */
 export function thirdOff(world: World): string | undefined {
-  const st = stageOf(world), n = st?.party?.third;
-  return n && !thirdOf(world) ? `${st!.name}: party.third ${n} (no worker that is on)` : undefined;
+  const st = stageOf(world), p = st?.party;
+  // task 107 (C.1): each name of a list and the raid's third that is no worker that is on
+  const off = [...(Array.isArray(p?.third) ? p!.third : p?.third ? [p.third] : []).filter((n) => !workerOn(world, n)).map((n) => `party.third ${n}`), ...(p?.raidThird && !workerOn(world, p.raidThird) ? [`party.raidThird ${p.raidThird}`] : [])];
+  return off.length ? `${st!.name}: ${off.join(", ")} (no worker that is on)` : undefined;
 }
 
 /** A.1: the level a gear craft is trained to — the stage's number, 0 for one it does not name; undefined: no stage crafts.

@@ -76,6 +76,15 @@
   and the hunt, the gather and the brew never wait for them. Its leaves' why: "worker, the raid's kit: … for the raid's
   kit: Greater Health Potion ×419 for the enchanted fairy, brewed by Third — 14 held of 433 (a window of 33 fights), for
   the window of 12-03 21:00Z"; while it is open its recipe's inputs are no cook's (the eggs).
+- The farm's potions (`train.ts farmKitParents`, key `farm:<boss>:<potion>`), in the same shape, not dated: while the stage lists
+  its thirds and the farm has a boss (`party.ts farmPotions`: the farm the first capped fighter would take on a bank that holds the
+  stage's brewed potions, nobody running, no raid), each potion its plan drinks that the fleet brews is its brewer's parent alone
+  (the highest alchemy that is on: Third): a day's wins of it (86,400 s over the cycle × its units a win) above what the farm leaves in the bank (a listed
+  raid's window, a spawn's stock: so the raid's window is laid in first; the stage's `alone` potions are none of it) less the bank's, the bags' and the worn stacks. Its leaves
+  are a worker's rule `farm-kit`, by key, below the kitchen and the road's needs (`docs/arch/planner/order.md`): the brewer brews
+  in what the kitchen leaves. `market.ts kitBuy` buys them and their chain's leaves as the raid's kit, after it, inside the day's
+  ceilings (`docs/arch/planner/money.md`); never food. Its leaves' why: "worker, the farm's potions: … for the farm's potions:
+  Fire Res Potion ×1048 for the rosenblood, brewed by Third — 55 held of 1103 (a day's wins, …)".
 - An event's stock (`consumables.ts eventStockParents`, key `stock:<potion>`), in the same shape: the potions a fighter at
   the cap needs for an hour of an event's spawn, every worker's parent (and a capped fighter's, for its kills), never bought — but a need of the fighters' kit,
   rule `need`'s first tier, scored by the demand it is for (`docs/arch/planner/events.md`, an event's fight has its stock).

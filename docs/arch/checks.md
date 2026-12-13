@@ -84,7 +84,7 @@
   over 1.25 × the reference, under `MARKET_MIN_TRADES` trades or a reference from asks only buys nothing, the why says
   which; a piece with a chain in reach is no bought candidate; no market: every decision equals `bought-none-048.json`.
 - `check-cap`, `-emperor`, `-gate-order`, `-cap-spawn`, `-on-hp`, `-hunter`, `-craft-xp`, `-lab`, `-train-list`,
-  `check-island`, `-island-bank`, `check-event-train`: `docs/arch/checks-cap.md`.
+  `check-island`, `-island-bank`, `check-event-train`, `check-free-hours`: `docs/arch/checks-cap.md`.
 - `check-goldday`: `planner/gold.md`.
 - `check-carries` — on `world-2026-11-28-1404.json`: a craft of three bagfuls is priced with three round trips bank ↔
   workshop, a bagful with one; the day's alchemy offerings others cannot brew are the alchemy holder's brew step (rule
@@ -193,7 +193,7 @@
 - `check-outlook-child` — the one check that starts the real child (`src/server/outlook-run.ts`): on `check-road`'s
   world, six hours, it prints `waiting`, `next`, `done`, exits 0, the lines this process gives; killed halfway it is
   gone, no file left; stdin closed early: exit 2, no line.
-- The party's and the raid's checks (`check-party*`, `check-raid*`, `check-salmon-stock`) and the scenarios of a
+- The party's and the raid's checks (`check-party*`, `check-raid*`, `check-salmon-stock`, `check-farm`) and the scenarios of a
   party's bag and of its end's reason (`raid-bag`, `raid-reason`): `docs/arch/checks-party.md`.
 - `check-queue-kinds` — a stored queue with `claim`, `expand`, `ge-buy` and `deposit-all` items keeps every one when
   `queue.ts` loads it from storage.

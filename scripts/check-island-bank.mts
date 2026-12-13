@@ -137,7 +137,8 @@ const stay = (w: World, n: string): { bank: { x: number; y: number } } | undefin
 {
   const isle = rank("Fourth", worldOf({ at: ON, done: true })).step, home = rank("Fourth", worldOf({ at: { Second: HOME, Fourth: HOME }, done: true })).step;
   const onIsle = (s: Step): boolean => !!s.place && R.travel({ x: 4, y: 1, layer: "overworld" }, s.place) == null;
-  cases.push(["11. E3: done, the masters off — the fallback from the island is the island's node, free; from the mainland, a mainland node", isle.reason?.rule === "fallback" && onIsle(isle) && !isle.toll && home.reason?.rule === "fallback" && !onIsle(home) && !home.toll,
+  // task 107 (B): from the mainland its free hours fight (rule lone) where its fallback stood; from the island no fight behind the fare
+  cases.push(["11. E3: done, the masters off — the fallback from the island is the island's node, free; from the mainland, a mainland step (107: its lone fight)", isle.reason?.rule === "fallback" && onIsle(isle) && !isle.toll && (home.reason?.rule === "fallback" || home.reason?.rule === "lone") && !onIsle(home) && !home.toll,
     `${said(isle)}\n     ${said(home)}`]);
 }
 {

@@ -106,10 +106,11 @@ const cases: [string, boolean, string][] = [];
     `steps ${steps.map((s) => s.target).join(", ")} · wool: ${f?.text} · with no drop: ${show(marked)}`]);
 }
 { // 7: d9ccbcb's steps and fates on this World, nothing blocked (D:/Temp/ammo-101/red-check-drop.txt)
-  const AS_100 = "First src:dark_essence [train-kill] ×25 | Second fallback:woodcutting [fallback] ×249 | Third mat:maple_syrup [cook] ×48 | Fourth fallback:mining [fallback] ×214 | Fifth src:dark_essence [train-kill] ×32";
-  const FATES_100 = "57de8d051687", WHYS_100 = "d36d7a3dd3a7";
+  // task 107 (B): Second's and Fourth's fallbacks are their lone fights now (check-free-hours); the other three whys as on d8c15d3
+  const AS_100 = "First src:dark_essence [train-kill] ×25 | Second lvl:combat:40 [lone] ×42 | Third mat:maple_syrup [cook] ×48 | Fourth lvl:combat:38 [lone] ×78 | Fifth src:dark_essence [train-kill] ×32";
+  const FATES_100 = "57de8d051687", WHYS_100 = "2565018ffd76";
   const w = W(), got = ALL.map((n) => { const s = rank(n, w).step; return `${n} ${s.target} [${s.reason?.rule}] ×${s.units}`; }).join(" | ");
-  const whys = createHash("sha1").update(ALL.map((n) => rank(n, w).step.why).join("\n")).digest("hex").slice(0, 12);
+  const whys = createHash("sha1").update(["First", "Third", "Fifth"].map((n) => rank(n, w).step.why).join("\n")).digest("hex").slice(0, 12);
   const fh = createHash("sha1").update(JSON.stringify(fates(w), (k, v) => (k === "noWay" ? undefined : v))).digest("hex").slice(0, 12); // noWay: the 🗑 confirm's, gone with it
   cases.push(["7. no drop field: every step and fate as on d9ccbcb", got === AS_100 && fh === FATES_100 && whys === WHYS_100, `${got} · whys ${whys} · fates ${fh}`]);
 }

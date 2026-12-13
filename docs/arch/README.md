@@ -29,3 +29,4 @@ A task that changes behaviour replaces the statement here; what was measured or 
 - `planner/training.md` — how a craft is trained, alchemy included.
 - `planner/stage.md` — how `stage.json` narrows what the planner asks.
 - `planner/party.md` — a boss fought by two or three of ours: rules, verdict, sets, needs, the step.
+- `planner/farm.md` — a listed boss after its first kill farmed with the stage's thirds; its potions.

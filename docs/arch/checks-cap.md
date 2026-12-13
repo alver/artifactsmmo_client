@@ -124,6 +124,13 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   trip (2,000); done — Fourth's Adamantite step with no toll and no gold, its bank (−2, 19), the achievement's hours down;
   from the mainland both fares once; a mainland step from the island on the pocket's fare; the fallback from the island
   its node; the forward model leaves the character there with the way back in its pocket.
+- `check-free-hours` — `world-2026-12-13-1257.json` (the copy of 12-13, its steps in flight): Second at its fallback's place
+  takes its lone fight (rule `lone`, "worker, its free hours: combat 40 → 50: …; nothing asks its Maple Wood (… banked)",
+  unfed: the cooked stock under the fighters' day); Third with its raw cooked keeps its Salmon (the kitchen's raw); Fourth with its
+  ore asked (`world-2026-12-12-2240.json`) its need; Second with its craft's batch banked the train step; Second at 50 the fallback.
+- Scenario `free-hours-fight` — on the fake, `cap-gather`'s World with woodcutting 50 on the stage and Second's set of 12-13 in the
+  bank: while First mines and smelts the bars, Second fights alone by rule `lone` in pieces from the bank, banks, then takes its
+  craft's batch (rule `train`) and crafts the axe.
 - Scenario `cap-gather` — on the fake: First (50, mining 41) mines the Mithril Ore a listed training's run asks (Second's
   Mithril Axe; the kept first copy's too) by rule `train-gather`, banks it, smelts the bars, then takes its task; Second
   crafts the axe from the bank.

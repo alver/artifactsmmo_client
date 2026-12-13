@@ -19,7 +19,7 @@
   ends it). Without them the file is no stage list and the last good one is kept.
 - Optional: `crafts` (gear craft → level), `gathering` (gathering skill, alchemy included → level), `pieces` (wearable
   codes), `achievements` (achievement codes), `party` (`{ "third": "<name>", "raids": ["<raid code>"], "runes": { "<rune
-  code>": <count> } }`), `buy` (`{ "<wearable>": { "count": <copies>, "max": <gold>, "when": "<code held>" } }`),
+  code>": <count> }, "raidThird": "<name>" }`; `third` a name or a list of names), `buy` (`{ "<wearable>": { "count": <copies>, "max": <gold>, "when": "<code held>" } }`),
   `worthFloor` (hours a 1,000 gold), `gateOrder` (gear crafts), `bids` (`{ "<code>": { "max": <gold a unit>, "count": <units> } }`: the codes
   a buy order may be placed for — an event's drop or an intermediate, a plank —, `docs/arch/planner/bids.md`), `offers`
   (`{ "<code>": { "min": <gold a unit>, "keep": <units> } }`: the only codes sold on the exchange, never under `min`, `keep`
@@ -28,7 +28,7 @@
   code>", …] }`: potions a fight alone may drink against that monster though `potions` lists them).
 - Left out and named: in `crafts` a key that is no gear craft (`config.ts GEAR_CRAFT`), in `gathering` one that is no
   gathering skill, or a value that is no number; in `pieces` a code the catalog lacks or that is no wearable (a tool,
-  an item with no slot); in `achievements` an unknown code; in `party` a key other than `third`, `raids` or `runes`
+  an item with no slot); in `achievements` an unknown code; in `party` a key other than `third`, `raidThird`, `raids` or `runes`
   ("party.<key> (not known)"), a `third` that is no string, a `raids` that is no list, a raid code no map tile carries
   ("party.raids <code> (not a raid)"), a `runes` that is no map, a rune code no merchant sells for gold ("party.runes
   <code> (no merchant sells it for gold)") or a count that is not a whole number from 0 up ("… (not a count)"); in `buy`
@@ -74,8 +74,12 @@
   (`targetsOf(world, true)`).
 - `party.third`: a worker that joins the fighters' party while the stage is in force (`stage.ts thirdOf`: a character
   of the World, on, of role worker; `docs/arch/planner/party.md`); it stays a worker for everything else — its role, its
-  lanes, `stageOf`'s fighters. A name that is none of these is ignored and named on the Stage card's left-out list
-  ("<stage>: party.third <name> (no worker that is on)", `stage.ts thirdOff`).
+  lanes, `stageOf`'s fighters. A list of names: the farm's thirds (`stage.ts thirdsOf`, those that are on and workers, in
+  its order: `docs/arch/planner/party.md`, the farm); the raid's third and a first kill's is `party.raidThird` (a name),
+  else the list's first — `{ "third": ["Second", "Fourth"], "raidThird": "Fourth" }` keeps the raid's party as with
+  `"third": "Fourth"`. A name: no farm. A name that is none of these is ignored and named on the Stage card's left-out list
+  ("<stage>: party.third <name> (no worker that is on)", the raid's "party.raidThird <name>", `stage.ts thirdOff`); a
+  `third` that is no name or list of names, a `raidThird` that is no name: "(not a name or a list of names)", "(not a name)".
 - `party.raids`: the raids the party attends every window while the stage is in force (`party.ts raidChoice`,
   `docs/arch/planner/party.md`); the service reads each raid any stage lists (`docs/arch/sync.md`).
 - `party.runes`: the count of a rune the party holds while the stage is in force — short of it (worn, in the bags,

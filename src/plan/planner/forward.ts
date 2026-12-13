@@ -375,7 +375,8 @@ export function forward(world: World, until: number, onDecide?: (w: World, step:
     if (pr) w = withSpent({ ...w, bankGold: w.bankGold - pr.price, bank: bankPlus(w.bank, new Map([[pr.code, 1]])) }, pr.price);
     const step = decide(name, w);
     onDecide?.(w, step);
-    const st = step.party ? { hours: step.hours, events: [] } : stretch(step.hours, sharesOf(name, w)); // a party attends no event
+    // a party attends no event; task 107 (C.4): the farm's leader does (its members' shares wait to its end, as play's)
+    const st = step.party && !step.party.farm ? { hours: step.hours, events: [] } : stretch(step.hours, sharesOf(name, w));
     const stocks = stocksOf(w); // task 080 (C): the events' stocks of this decision's World, the next one's pools
     w = wear(w, step);
     if (stocks || w.stocks) w = { ...w, stocks };

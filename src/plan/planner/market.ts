@@ -29,7 +29,7 @@ import { GOLD_FLOOR } from "../events";
 import { bossWorld, stockPlans } from "./consumables";
 import { codeSec, levelOf, stepSec } from "./cost";
 import { isOn } from "./gates";
-import { heldOf, kitPotions, reservesOf } from "./party";
+import { farmPotions, heldOf, kitPotions, reservesOf } from "./party";
 import type { Reserve } from "./party";
 import { CITY, admitted, craftWisdom, nearestSpot, placeOf, stayOf } from "./reach";
 import { crafterOf, roleOf } from "./roles";
@@ -320,6 +320,15 @@ export function kitBuy(world: World, names: string[]): { lines: string[]; refs: 
     if (!k.brewer || short < 1) continue;
     add(k.code, short, `the raid's kit: ${itemName(k.code)} for the ${raid.replace(/_/g, " ")}`, raid, k.code);
     for (const l of billOf(world, k.brewer, [[k.code, short]]).leaves.values()) if (l.kind === "src") add(l.code, l.qty, `the raid's kit: ${itemName(l.code)} for ${itemName(k.code)}`, raid, k.code);
+  }
+  // task 107 (D): the farm's potions the same way, after the raid's (party.ts farmPotions: its want counts the raid's window first)
+  // (its want holds the raid's window: a code the raid asks takes the larger count)
+  const addF = (code: string, units: number, label: string, boss: string): void => { const n = needs.find((x) => x.code === code); if (n) n.units = Math.max(n.units, Math.ceil(units - 1e-9)); else if (units >= 1) needs.push({ key: `kit:${code}`, code, units: Math.ceil(units - 1e-9), label, fit: 0, any: 0, kit: true, via: [`farm:${boss}:${code}`] }); };
+  for (const k of farmPotions(world)) {
+    const short = k.want - k.held.bank - k.held.bags - k.held.worn;
+    if (!k.brewer || short < 1) continue;
+    addF(k.code, short, `the farm's potions: ${itemName(k.code)} for the ${k.boss.replace(/_/g, " ")}`, k.boss);
+    for (const l of billOf(world, k.brewer, [[k.code, short]]).leaves.values()) if (l.kind === "src") addF(l.code, l.qty, `the farm's potions: ${itemName(l.code)} for ${itemName(k.code)}`, k.boss);
   }
   if (!needs.length) return undefined;
   const who = buyer(world, names);

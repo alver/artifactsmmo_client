@@ -97,13 +97,15 @@ export interface PartyStep {
   members: { name: string; wear: Record<string, string>; withdraw: Record<string, number>; toll?: Toll }[];
   /** Task 071 (B): a raid's step — its code, the instance's opening and end (ms); no kill count: it lasts to the window's end. */
   raid?: { code: string; opens: number; ends: number; gold?: number };
+  /** Task 107 (C.4): the farm's — under an event's order: a member a spawn asks goes (eventorders.ts busyOf), the others wait. */
+  farm?: true;
 }
 
 /** Task 028: the rule of a role's order that took a step (decide.ts ORDER): a fighter's first · forging · a need's kill ·
  *  the XP pick · the free pass; a worker's need · short · craft ahead · today · fallback; anyone's tidy. Task 029: a fighter's
  *  training's kill (`train-kill`), a worker's batch from the bank (`train`). Task 077: a capped fighter's kit's kill, a listed
  *  objective's kill, its task (`kit`, `objective`, `task`). */
-export type Rule = "first" | "party" | "forging" | "need-kill" | "train-kill" | "xp-pick" | "free" | "train" | "need" | "need-cons" | "short" | "craft-ahead" | "today" | "fallback" | "tidy" | "cook" | "market" | "fed" | "cut" | "tool" | "wall" | "gate" | "bag" | "kit" | "objective" | "ahead" | "gate-gather" | "train-gather" | "train-ahead" | "task" | "isle";
+export type Rule = "first" | "party" | "forging" | "need-kill" | "train-kill" | "xp-pick" | "free" | "train" | "need" | "need-cons" | "short" | "craft-ahead" | "today" | "fallback" | "tidy" | "cook" | "market" | "fed" | "cut" | "tool" | "wall" | "gate" | "bag" | "kit" | "objective" | "ahead" | "gate-gather" | "train-gather" | "train-ahead" | "task" | "isle" | "lone" | "farm" | "farm-kit";
 /** Task 028 (A.1): a step's reason in parts. */
 export interface Reason {
   role?: "fighter" | "worker";
@@ -269,7 +271,7 @@ export interface Stage {
   gathering?: Record<string, number>;  // a gathering skill's level this stage aims at — narrows no lane; alchemy, fishing and a worker's drop hunt read it (stage.ts)
   pieces?: string[];                   // the only wearables the fighters' gear work may ask for (made or bought)
   achievements?: string[];             // the only achievements chased as objectives
-  party?: { third?: string; raids?: string[]; runes?: Record<string, number>; raidPieces?: string[] }; // task 070: a worker that joins the fighters' party (stage.ts thirdOf); task 071: the raids the party attends; task 073: the runes the party holds (party.ts listedRunes); task 083: the wearables the raid's sets may ask beside `pieces` (stage.ts raidPieces)
+  party?: { third?: string | string[]; raidThird?: string; raids?: string[]; runes?: Record<string, number>; raidPieces?: string[] }; // task 070: a worker that joins the fighters' party (stage.ts thirdOf); task 071: the raids the party attends; task 073: the runes the party holds (party.ts listedRunes); task 083: the wearables the raid's sets may ask beside `pieces` (stage.ts raidPieces)
   buy?: Record<string, { count: number; max: number; when: string }>; // task 079 (D): a piece bought on the exchange though the fleet's crafter makes it (gear.ts candidatesOf)
   worthFloor?: number;                 // task 086: the hours a 1,000 gold a purchase with a chain of ours saves at least (market.ts; left out: WORTH_FLOOR, 0 off)
   gateOrder?: string[];                // task 087 (C): gear crafts — the first still under its gate is served first (stage.ts gateRank)

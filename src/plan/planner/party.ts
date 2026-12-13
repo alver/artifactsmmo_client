@@ -34,16 +34,17 @@ import { isDone, targetsOf } from "./targets";
 import { pickMonster } from "./pick";
 import { raidWayParents } from "./train";
 import { monstersTask } from "./tasks";
-import { STACK, poolFood } from "./consumables";
+import { STACK, eventStocks, poolFood } from "./consumables";
 import { available, dayLeft, unbound } from "./stock";
 import { WEAR_SLOTS } from "./decide";
-import { aloneOf, partyPotions, raidPieces, stageOf, thirdOf } from "./stage";
+import { aloneOf, partyPotions, raidPieces, stageOf, thirdOf, thirdsOf } from "./stage";
+import { atlas } from "../../catalog/atlas";
 import { poolBank } from "./stock";
 import type { BisOptions } from "../bis";
 import { SLOTS_FOR_TYPE, slotCode } from "../../types/api";
 import type { Character, GearSlot } from "../../types/api";
 import type { Monster } from "../../types/catalog";
-import type { KeptRaid, Place, Raid, Target, Toll, World } from "./types";
+import type { KeptRaid, Place, Raid, Rule, Target, Toll, World } from "./types";
 
 export interface PartyPlan {
   boss: string;
@@ -453,6 +454,8 @@ export interface PartyChoice {
   /** Task 071 (B): a raid's step — its code, the window's opening and end (ms), whether it is open now (else the pull), its pool;
    *  task 082 (B): `rides`, where the bags' room caps the entry's fights. */
   raid?: { code: string; opens: number; ends: number; open: boolean; left?: number; total?: number; rides?: string };
+  /** Task 107 (C): the farm — a boss after its first kill with the stage's thirds; `drop`: a listed drop objective of it is open. */
+  farm?: { drop: boolean };
 }
 /** Task 072 (A): the why's potions — each member's units a win (a raid's a fight) and their seconds at their price (potSec). */
 export function potsWhy(world: World, plan: PartyPlan): string {
@@ -501,6 +504,62 @@ export function partyGated(world: World, name: string): string[] {
   }
   return [...out.values()];
 }
+/** Task 107 (C.1, C.4): the running steps the farm stands above — a worker's lone fight, fallback, today's rule and a need's or a
+ *  gate's gather or kill (its train step, a craft, the kitchen, dated work and the market go first); a capped fighter's trainings'
+ *  kills and gathers, its task and its free pass (a first kill, the kit, an objective go first). */
+const FARM_PULLS = new Set<Rule>(["lone", "fallback", "today", "need", "need-cons", "gate", "tool", "train-kill", "ahead", "gate-gather", "train-gather", "train-ahead", "task", "free"]);
+/** Task 107 (C.1): whether the farm may pull `n` — no step running, the farm's own party, or a running step it stands above; never
+ *  one on a spawn's trip (World.away) or in another party. */
+function pulled(world: World, n: string, boss: string): boolean {
+  if (world.away?.[n]) return false;
+  const s = world.current[n];
+  if (!s) return true;
+  if (s.party) return !s.party.raid && s.party.boss === boss;
+  return FARM_PULLS.has(s.reason?.rule as Rule) && (roleOf(n, world) === "fighter" || s.work.kind === "gather" || s.work.kind === "kill");
+}
+/** Task 107 (D): the potions the farm leaves in the bank beside a listed raid's window (raidKept): a spawn's stock (consumables.ts
+ *  eventStocks) and every potion the stage's `alone` names — the island's Greater Health, its fights alone's (stage.ts aloneOf). */
+function isleKept(world: World): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const s of eventStocks(world)) out.set(s.code, (out.get(s.code) ?? 0) + s.want);
+  for (const ps of Object.values(stageOf(world)?.alone ?? {})) for (const c of ps) out.set(c, Infinity);
+  return out;
+}
+function farmKept(world: World): Map<string, number> {
+  const out = new Map(raidKept(world));
+  for (const [c, q] of isleKept(world)) out.set(c, (out.get(c) ?? 0) + q);
+  return out;
+}
+/** Task 107 (C.3): the farm's party at `boss`, in this order of trying — a capped fighter and two of the thirds; two capped fighters
+ *  and a third (no pair: a capped fighter and one third passes on a stack of potions a win, which pays its third less than its lone
+ *  fight: docs/strategy/107/solo.md) — the first whose members `ok` admits, all reach the boss (a carried item, the cloak, each its
+ *  own or the bank's, one a member), a third gains XP there at the party's average (each third, but where a listed drop objective
+ *  of the boss is open: the lich's shards at 0 XP) and whose plan in what they hold (partyPlan "held") passes the floor. */
+function farmPlan(world: World, boss: string, m: Monster, ts: Target[], thirds: string[], cap: number, ok: (c: Character) => boolean): PartyPlan | undefined {
+  const drop = ts.some((t) => t.work.kind === "kill" && !!t.work.drop && t.left > 0);
+  const caps = world.characters.filter((c) => isOn(c.name, world) && roleOf(c.name, world) === "fighter" && c.level >= cap && ok(c));
+  const ths = thirds.map((n) => world.characters.find((c) => c.name === n)!).filter((c) => c.level < cap && ok(c));
+  const tries: Character[][] = [
+    ...caps.flatMap((f) => ths.flatMap((a, i) => ths.slice(i + 1).map((b) => [f, a, b]))),
+    ...caps.flatMap((f, i) => caps.slice(i + 1).flatMap((h) => ths.map((t) => [f, h, t]))),
+  ];
+  // its plan is solved on what the farm may drink: the bank less the island's (a raid's window is out already: stockOf)
+  const isle = isleKept(world);
+  const fw: World = isle.size ? { ...world, bank: world.bank.map((b) => ({ ...b, quantity: Math.max(0, b.quantity - (isle.get(b.code) ?? 0)) })).filter((b) => b.quantity > 0) } : world;
+  for (const chs of tries) {
+    const avg = Math.floor(chs.reduce((s, c) => s + c.level, 0) / chs.length);
+    // every member gains at the one average or none does (the set's wisdom only multiplies)
+    if (!chs.some((c) => c.level < cap) || !(drop || fightXp(m.level, m.hp, m.type, avg) > 0)) continue;
+    const spots = chs.map((c) => nearestSpot(placeOf(c), "monster", boss, world, c.name));
+    if (spots.some((s) => !s)) continue;
+    const carried = new Map<string, number>();
+    for (const [i, c] of chs.entries()) for (const [k, q] of Object.entries(spots[i]!.toll?.carried ?? {})) carried.set(k, (carried.get(k) ?? 0) + Math.max(0, q - (ownedQtyOf(c, []).get(k) ?? 0)));
+    if ([...carried].some(([k, q]) => q > available(k, world, chs[0].name))) continue; // a step that lacks its cloak is not taken
+    const plan = partyPlan(fw, chs.map((c) => c.name), boss, {}, "held");
+    if (plan?.admitted) return plan;
+  }
+  return undefined;
+}
 export function partyChoice(world: World, name: string): PartyChoice | undefined {
   const rc = raidChoice(world, name); // task 071 (B): a listed raid's window first, whatever the members' picks say
   if (rc && !rc.waits) return rc;
@@ -517,35 +576,51 @@ export function partyChoice(world: World, name: string): PartyChoice | undefined
     if (a && isDone(a)) for (const o of achievement(code)?.objectives ?? []) if (o.type === "combat_kill" && o.target && monsterOf(o.target)?.type === "boss" && !bosses.has(o.target)) bosses.set(o.target, []);
   }
   const objMonsters = targetsOf(world).flatMap((t) => (t.work.kind === "kill" ? [t.work.monster] : []));
+  // task 107 (C.2): a capped fighter with the stage's thirds listed — a boss after its first kill is the farm's (below), not B.2's
+  const cap = atlas()?.xpNeeded.length ?? Infinity, thirds = thirdsOf(world), capName = (world.characters.find((c) => c.name === name)?.level ?? 0) >= cap;
+  let farmWait: PartyChoice | undefined;
   for (const [boss, ts] of bosses) {
     const m = monsterOf(boss);
-    const able = world.characters.filter((c) => isOn(c.name, world) && (roleOf(c.name, world) === "fighter" || c.name === third) && ts.every((t) => t.gates.every((g) => g.kind === "group" || met(g, c, world))) && !((world.blocked[`kill:${boss}@${c.name}`]?.until ?? 0) > world.now));
-    if (!m || !able.some((c) => c.name === name)) continue;
-    // task 070 (B): else with runes bought; task 072 (A): each with its potions at their price
-    const plan = smallestParty(world, boss, able, false, "held") ?? smallestParty(world, boss, able, false, "runes");
+    if (!m) continue;
+    const firstT = ts.find((t) => t.work.kind === "kill" && !t.work.drop && t.left - inFlight(t.key) > 0);
+    const farm = !firstT && capName && thirds.length > 0;
+    const may = (c: Character): boolean => ts.every((t) => t.gates.every((g) => g.kind === "group" || met(g, c, world))) && !((world.blocked[`kill:${boss}@${c.name}`]?.until ?? 0) > world.now);
+    let plan: PartyPlan | undefined;
+    if (farm) plan = farmPlan(world, boss, m, ts, thirds, cap, (c) => may(c) && (c.name === name || pulled(world, c.name, boss)));
+    else {
+      const able = world.characters.filter((c) => isOn(c.name, world) && (roleOf(c.name, world) === "fighter" || c.name === third) && may(c));
+      if (!able.some((c) => c.name === name)) continue;
+      // task 070 (B): else with runes bought; task 072 (A): each with its potions at their price
+      plan = smallestParty(world, boss, able, false, "held") ?? smallestParty(world, boss, able, false, "runes");
+    }
     if (!plan || !plan.members.some((x) => x.name === name)) continue;
     const chs = plan.members.map((x) => world.characters.find((c) => c.name === x.name)!);
     const avg = Math.floor(chs.reduce((s, c) => s + c.level, 0) / chs.length);
     const spots = chs.map((c) => nearestSpot(placeOf(c), "monster", boss, world, c.name));
     const xps = plan.members.map((x) => fightXp(m.level, m.hp, m.type, avg, wisdomOf(x.codes)));
-    if (spots.some((s) => !s) || xps.some((x) => !(x > 0))) continue;
+    if (spots.some((s) => !s) || (!farm && xps.some((x) => !(x > 0)))) continue; // task 107 (C.2): the farm's XP is farmPlan's
     const cycle = partyCycle(world, plan);
-    const firstT = ts.find((t) => t.work.kind === "kill" && !t.work.drop && t.left - inFlight(t.key) > 0);
     const bonus = ts.some((t) => t !== firstT) ? 1.25 : 1;
     // task 073 (C): a member's rate pays for the plan's potions — a win's at their chain (potSec), shared among the members, in
     // the win's seconds: a boss stays the party's only while it pays with its potions
     const potWin = potsSec(world, { used: plan.members.map((x) => x.use) }) / plan.p;
-    const rates = xps.map((x) => (x / (cycle + potWin / chs.length)) * bonus);
-    const own = chs.map((c) => { if (c.name === third) return 0; const task = monstersTask(c); return pickMonster(c, world, new Set(task ? [...objMonsters, task] : objMonsters))?.rate ?? 0; }); // task 070: the third's pick is not asked
+    // task 107 (C.2): at the farm a capped member's XP counts 0 — the thirds' XP a second ranks the bosses
+    const rates = xps.map((x, i) => (farm && chs[i].level >= cap ? 0 : (x / (cycle + potWin / chs.length)) * bonus));
+    const own = chs.map((c) => { if (farm || c.name === third) return 0; const task = monstersTask(c); return pickMonster(c, world, new Set(task ? [...objMonsters, task] : objMonsters))?.rate ?? 0; }); // task 070: the third's pick is not asked; 107: nor at the farm
     if (!firstT && rates.some((r, i) => r < own[i])) continue; // B.2: the boss is every member's pick, else each fights alone
     // the potions each set drinks (a restore potion one a proc), from the stock its users share — task 072 (A): in proportion to
     // what each really drinks: they cap the chunk, and a set whose potion the stock cannot give for one fight is no party
     const drunk = (code: string): number => plan.members.reduce((t, x) => t + (x.use[code] ?? 0), 0);
-    const kept = raidKept(world); // task 072 (A): a listed raid's window of potions is not the boss's
+    const kept = farm ? farmKept(world) : raidKept(world); // task 072 (A): a listed raid's window of potions is not the boss's; 107 (D): nor the island's
     const pool = (code: string, who: string): number => Math.max(0, available(code, world, who) - (kept.get(code) ?? 0));
     let kills = firstT ? firstT.left - inFlight(firstT.key) : Math.max(1, Math.floor(CHUNK_SEC / cycle));
     for (const [i, x] of plan.members.entries()) for (const [code, u] of Object.entries(x.use)) if (u > 0) kills = Math.min(kills, Math.floor(pool(code, chs[i].name) / (drunk(code) * MARGIN)), Math.floor(STACK / (u * MARGIN)));
-    if (kills < 1) continue;
+    if (kills < 1) {
+      // task 107 (D): the farm with no potion for a win waits and says so — the boss that asks none plays meanwhile
+      const dry = Object.keys(Object.fromEntries(plan.members.flatMap((x) => Object.entries(x.use).filter(([, u]) => u > 0)))).map((c) => `${g(pool(c, name))} ${itemName(c)} held, a win drinks ${drunk(c).toFixed(2)}`);
+      if (farm) farmWait ??= { boss, plan, first: false, target: `party:${boss}`, kills: 0, cycle, avg, members: chs.map((c, i) => ({ name: c.name, wear: {}, withdraw: {}, place: spots[i]!.place, xp: xps[i], rate: rates[i], own: 0 })), farm: { drop: false }, waits: `the potions: ${dry.join(", ")}` };
+      continue;
+    }
     const members = chs.map((c, i) => {
       const x = plan.members[i], f = poolFood(world, c.name, x.lost);
       const potions = Object.fromEntries(Object.entries(x.use).filter(([, u]) => u > 0).map(([code, u]) => [code, Math.min(STACK, pool(code, c.name), Math.ceil(u * kills * MARGIN))]));
@@ -553,7 +628,7 @@ export function partyChoice(world: World, name: string): PartyChoice | undefined
       const wear = Object.fromEntries(Object.entries(x.slots).filter(([g, code]) => !!code && WEAR_SLOTS.includes(g as GearSlot))) as Record<string, string>;
       return { name: c.name, wear, withdraw: withToll({ ...potions, ...(food > 0 ? { [f!.code]: food } : {}) }, spots[i]!.toll) ?? {}, toll: spots[i]!.toll, place: spots[i]!.place, xp: xps[i], rate: rates[i], own: own[i] };
     });
-    const pc: PartyChoice = { boss, plan, first: !!firstT, target: firstT?.key ?? `party:${boss}`, kills, cycle, avg, members };
+    const pc: PartyChoice = { boss, plan, first: !!firstT, target: firstT?.key ?? `party:${boss}`, kills, cycle, avg, members, ...(farm ? { farm: { drop: ts.some((t) => t.work.kind === "kill" && !!t.work.drop && t.left - inFlight(t.key) > 0) } } : {}) };
     // task 070 (A): an entry's keys, every member's, against the bank's and the members' bags (each spot counts its own alone)
     const need = new Map<string, number>();
     for (const sp of spots) for (const [k, q] of Object.entries(sp!.toll?.keys ?? {})) need.set(k, (need.get(k) ?? 0) + q);
@@ -562,7 +637,7 @@ export function partyChoice(world: World, name: string): PartyChoice | undefined
     const runes = missingRunes(world, plan);
     if (!keys.length && !runes.length) {
       if (pc.first) return pc;
-      if (!pick || xpOf(pc) > xpOf(pick)) pick = pc; // task 070: of the bosses every member's pick, the most XP an hour
+      if (!pick || xpOf(pc) > xpOf(pick) || (xpOf(pc) === xpOf(pick) && !!pc.farm?.drop && !pick.farm?.drop)) pick = pc; // task 070: of the bosses every member's pick, the most XP an hour; 107 (C.2): at the farm the thirds', a listed drop's boss at a tie
       continue;
     }
     const due = expansionDue(world).gold; // task 089 (C): only while the expansion would be bought but for the gold
@@ -575,7 +650,7 @@ export function partyChoice(world: World, name: string): PartyChoice | undefined
     ].join("; ");
     waiting ??= { ...pc, ...(runes.length ? { runes, free } : {}), waits };
   }
-  return pick ?? waiting ?? rc;
+  return pick ?? waiting ?? farmWait ?? rc;
 }
 const g = (n: number): string => Math.round(n).toLocaleString("en-US");
 
@@ -908,6 +983,33 @@ export function kitPotions(world: World, raid: string): KitPotion[] {
     return { code, want: w, held: heldOf(world, code), ...(brewer ? { brewer } : {}) };
   });
   byCode.set(raid, out);
+  return out;
+}
+/** Task 107 (D): the farm's potions — the farm the first capped fighter would take (partyChoice, `farm`) on a bank that holds the
+ *  stage's potions the fleet brews (a raid window's worth a member, as the raid's kit plan lays them), nobody running, no raid: each
+ *  potion its plan drinks, a day's wins of it above what the farm leaves in the bank (farmKept: the raid's window, a spawn's stock),
+ *  what the fleet holds and its brewer. Empty: no farm. */
+const farmPotMemo = new WeakMap<World, (KitPotion & { boss: string })[]>();
+export function farmPotions(world: World): (KitPotion & { boss: string })[] {
+  const had = farmPotMemo.get(world);
+  if (had || kitWorlds.has(world)) return had ?? [];
+  farmPotMemo.set(world, []);
+  const cap = atlas()?.xpNeeded.length ?? Infinity, listed = partyPotions(world);
+  if (!thirdsOf(world).length) return [];
+  const lay = kitOf(world).filter((c) => listed.has(c));
+  const bank = [...world.bank.filter((b) => !lay.includes(b.code)), ...lay.map((c) => ({ code: c, quantity: 10_000 })) /* one quantity: the plan's memo key stands while the bank's stock moves */];
+  const kw: World = { ...world, bank, current: {}, raids: undefined };
+  kitWorlds.add(kw);
+  let pc: PartyChoice | undefined;
+  for (const c of world.characters) if (!pc && isOn(c.name, world) && roleOf(c.name, world) === "fighter" && c.level >= cap) { const x = partyChoice(kw, c.name); if (x?.farm && !x.waits) pc = x; }
+  if (!pc) return [];
+  const kept = farmKept(world), use = new Map<string, number>();
+  for (const x of pc.plan.members) for (const [c, u] of Object.entries(x.use)) if (u > 0) use.set(c, (use.get(c) ?? 0) + u);
+  const out = [...use].filter(([c]) => Number.isFinite(kept.get(c) ?? 0)).sort(([a], [b]) => (a < b ? -1 : 1)).map(([code, u]) => { // the island's are none of it
+    const brewer = brewerOf(world, code);
+    return { code, boss: pc!.boss, want: Math.ceil((86_400 / pc!.cycle) * u - 1e-9) + (kept.get(code) ?? 0), held: heldOf(world, code), ...(brewer ? { brewer } : {}) };
+  });
+  farmPotMemo.set(world, out);
   return out;
 }
 /** Task 103 (B): of the stage's `alone` potions against `monster`, what the listed, read raids' next window keeps (kitPotions' want:

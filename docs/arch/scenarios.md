@@ -140,7 +140,7 @@
 
 ## Scenarios: transitions and tolls
 - `transition-gather` — gold rocks behind a free transition: two transitions a round trip, no 598.
-- `transition-fight` — rats in an interior: fight, rest, the bag full, to the bank and back in.
+- `transition-fight` — rats in an interior: fight, rest, bag full, bank and back in.
 - `transition-key` — lava fish behind a keyed transition: the reset takes the key, it rides `keep`,
   the transition consumes it, the free way back walked, the catch banked.
 - `transition-toll` — the isle's fares: the reset withdraws and keeps them, the bank-off and the closing deposit-all
@@ -148,9 +148,9 @@
 - `transition-carried` — a `has_item` transition: the cloak rides `keep` through the fights, lets the fighter in, and
   the closing deposit-all banks it.
 - `transition-no-way-back` — on the isle with no fare: each item ends with a line, no pause.
-- `island-piece` — on the isle, a piece's material banked: it sails home once and makes it.
-- `transition-refused` — a fare at the gold floor: no step behind the boat, nothing spent.
-- `gold-day`, `-rune`: `planner/gold.md`; `island-secured`, `-alone`, `-runs`, `cap-gather`: `checks-cap.md`.
+- `island-piece` — on the isle, a piece's material banked: it sails home once, makes it.
+- `transition-refused` — a fare at the gold floor: no step past the boat, none spent.
+- `gold-day`, `-rune`: `planner/gold.md`; `island-secured`, `-alone`, `-runs`, `cap-gather`, `free-hours-fight`: `checks-cap.md`.
 
 ## Scenarios: the bank
 - `bank-full-deposit` — a 462: the held code goes in a second deposit, the new one stays in the bag, the next resets do

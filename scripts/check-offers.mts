@@ -79,7 +79,8 @@ const cases: [string, boolean, string][] = [];
   cases.push(["4. a need asking 20 iron: not offered, the line says why; Fourth at jewelrycrafting 32: its training asks the gold bars, none offered; keep 10: 40 offered", !a?.act && a?.why === "Iron Bar: not offered — a need asks 20" && !g?.act && /^Gold bar: not offered — a need asks \d+/.test(g?.why ?? "") && !!k?.act && k.units === 40, `${said(a)} · jc 32: ${said(g)} · keep 10: ${said(k)}`]);
 }
 { // 5: e3ee883's steps on this World, nothing blocked (D:/Temp/ammo-100/red-check-offers.txt)
-  const AS_098: Record<string, string> = { First: "src:dark_essence [train-kill]", Second: "fallback:woodcutting [fallback]", Third: "mat:maple_syrup [cook]", Fourth: "fallback:mining [fallback]", Fifth: "src:dark_essence [train-kill]" };
+  // task 107 (B): Second's and Fourth's fallbacks are their lone fights now (check-free-hours)
+  const AS_098: Record<string, string> = { First: "src:dark_essence [train-kill]", Second: "lvl:combat:40 [lone]", Third: "mat:maple_syrup [cook]", Fourth: "lvl:combat:38 [lone]", Fifth: "src:dark_essence [train-kill]" };
   const w = worldOf({ offers: false }), got = Object.fromEntries(w.characters.map((c) => { const s = rank(c.name, w).step; return [c.name, `${s.target} [${s.reason?.rule}]`]; }));
   const p = parseStages(JSON.stringify({ stages: [{ name: "s", fighters: 50, offers: { [IRON]: { min: 200 }, nothing_bar: { min: 5 }, [STEEL]: { min: 0 }, [GOLD]: { min: 150, keep: -1 }, copper_bar: { min: 2.5 } } }] }));
   const bad = ["s: offers.nothing_bar (not a code)", `s: offers.${STEEL} (not a price)`, `s: offers.${GOLD} (\`keep\` not a count)`, "s: offers.copper_bar (not a price)"];

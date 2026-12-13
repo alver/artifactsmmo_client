@@ -88,17 +88,19 @@ if (process.argv.includes("--record")) {
 }
 {
   const rec = JSON.parse(await readFile(REC, "utf8")) as Record<string, Record<string, unknown>>;
-  const diffs: string[] = [];
+  const diffs: string[] = [], moved: string[] = [];
   let n = 0;
   for (const [tag, o] of AS_IS) {
     const got = linesOf(worldOf(o)) as Record<string, Record<string, unknown>>, want = rec[tag] as Record<string, Record<string, unknown>>;
     // an event's line where the start's commit has one (it assumed no spawn behind a fare: check-island-bank holds those)
-    for (const k of new Set([...Object.keys(got), ...Object.keys(want ?? {})])) for (const f of k === "events" ? Object.keys(want?.[k] ?? {}) : new Set([...Object.keys(got[k] ?? {}), ...Object.keys(want?.[k] ?? {})])) {
+    // task 107 (B): a worker whose recorded fallback is now its lone fight (rule `lone`) is that move alone — its step is not compared
+    const lone = (k: string): boolean => got[k]?.rule === "lone" && want?.[k]?.rule === "fallback";
+    for (const k of new Set([...Object.keys(got), ...Object.keys(want ?? {})].filter((k) => !lone(k) || !moved.push(`${tag} · ${k}`)))) for (const f of k === "events" ? Object.keys(want?.[k] ?? {}) : new Set([...Object.keys(got[k] ?? {}), ...Object.keys(want?.[k] ?? {})])) {
       n++;
       if (JSON.stringify(got[k]?.[f]) !== JSON.stringify(want?.[k]?.[f])) diffs.push(`${tag} · ${k}.${f}: ${JSON.stringify(got[k]?.[f])?.slice(0, 200)} ≠ ${JSON.stringify(want?.[k]?.[f])?.slice(0, 200)}`);
     }
   }
-  cases.push(["0. the stage as it stands: every step, why, market, bid and event line as recorded on bab16f3", !diffs.length && !stageTrain(worldOf()), diffs.length ? diffs.slice(0, 6).join("\n     ") : `${n} values on ${AS_IS.length} Worlds equal`]);
+  cases.push(["0. the stage as it stands: every step, why, market, bid and event line as recorded on bab16f3", !diffs.length && !stageTrain(worldOf()), diffs.length ? diffs.slice(0, 6).join("\n     ") : `${n} values on ${AS_IS.length} Worlds equal; the fallback now its lone fight (107): ${moved.join(", ") || "none"}`]);
 }
 
 // ── 1–3: the platelegs ──

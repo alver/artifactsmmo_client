@@ -125,7 +125,7 @@
   pickMonster` with its bonus); then a chunk, `CHUNK_SEC` over the cycle; else each fights alone. A boss stays the
   party's only while it pays with its potions; a listed first kill is taken on the potions it needs.
 - A listed achievement's boss whose kill is done stays asked under that rule (no bonus); a first kill is taken at once,
-  and of the bosses after it the one whose members make the most XP an hour in all.
+  and after it the boss whose members make the most XP an hour (with the thirds: `planner/farm.md`).
 - An entry's keys, one a member, are counted together against the bank's (`available`) and the members' bags; short,
   the party waits.
 - A party whose plan wears a rune the fleet does not hold waits for it (the party's runes, below).
@@ -174,7 +174,7 @@
   after the party's step its order is the worker's again.
 - A member already in this party is left as it is, and `start` decides nothing for a member pulled meanwhile.
 - A member with a party's fight item is given no interrupt but `group` (`planner.ts inParty`: `interrupt`, the
-  offerings, the claim's, the bank's and the rune's picks); `eventorders.ts busyOf` counts it as "group".
+  offerings, the claim's, the bank's, the rune's); `busyOf`: "group" (the farm's: `planner/farm.md`).
 
 ## The runner
 - `queue.ts runParty`, each member's tick: recover, the planned set, heal to full (the food in hand, else rest), walk to

@@ -62,7 +62,7 @@
 
 ## The members of a live spawn
 - `eventMembers(event, world, busy, demand, trips)`: every owned character that is on and not busy — in a group or a
-  party, on another spawn's trip, after 22:00 UTC with its offering interrupt in its queue (`eventorders.ts busyOf`).
+  party (not the farm's: `docs/arch/planner/farm.md`), on another spawn's trip, after 22:00 UTC with its offering interrupt in its queue (`eventorders.ts busyOf`).
 - One whose trip to this spawn was removed is not sent to it again (`done:<key>`).
 - A fighter below the cap is no member where every item that fits is a training's alone ("a fighter: the demand is a
   training's"): a training's drops are the workers' work; with an objective or a listed piece beside it the fighters go

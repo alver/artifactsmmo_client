@@ -127,3 +127,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | 105 | Ore and miners tabled (no levelling: the ore holds no craft); a spawn asks a listed training's drop to 50; the 50s' kills ahead before their task; train steps share drops | 2026-12-13 | yes |
 | 106 | The points tabled (130 open, fights in three kits); the free hands' listings and fares; no makeable kit opens a locked fight; `use` sized; a list proposed and rehearsed | 2026-12-13 | no |
 | 106b | The party's road counted, read-only: Rosenblood's trios win on potions only, the workers 43–53 h to 50, two fortnights, the farm sized (engine.md) | 2026-12-13 | no |
+| 107 | A worker's free hours fight (rule `lone`); a listed boss farmed with the thirds (`party.third` a list, rule `farm`); the farm's potions a need (`farm-kit`); A tabled | 2026-12-13 | yes |

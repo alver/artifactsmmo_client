@@ -26,6 +26,12 @@ The checks of a boss fought by two or three of ours and of the raid (`docs/arch/
   pieces listed): the first kill (rule `party`) with each member's share, set and key, the same from another member;
   after it the lich on ~20 splash a win is no member's pick, its potions paid (each fights alone); none at 45 or blocked;
   the forward model pulls the members.
+- `check-farm` — `world-2026-12-13-1257.json`, nobody running, Rosenblood's first kill done, a scratch stage 5 with `party.third`
+  ["Second", "Fourth"], `raidThird` "Fourth" and take_her_down listed: the farm (rule `farm`) at the priestess with both, each
+  third's XP an hour, Fifth on its training; the thirds at 50, no listed drop: none; the thirds at 45 and life_lover listed: the
+  lich at 0 XP; Second on a spawn's trip: left out; the raid's window: the raid's party as with `"third": "Fourth"`; a name: no
+  farm; the farm's potions (`farmPotions`) a need of Third's after the raid's kit and the kitchen (rule `farm-kit`); a potion
+  under a win's worth: "the party (Rosenblood: …) waits: the potions: …".
 - `check-party-third` — `world-2026-12-02-0900.json`, Fourth the stage's third: the trio, Fourth a worker pulled on the
   road; no third, no party (without the party's restore and boost potions); 2 keys: it waits; without the splash and
   boost potions, at a floor of 99.9% (below it the bank's potions carry the trio, task 072), the runes bought one by one,

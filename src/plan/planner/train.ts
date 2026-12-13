@@ -27,7 +27,7 @@ import { GEAR_SLOTS, slotCode } from "../../types/api";
 import { atlas } from "../../catalog/atlas";
 import { CRAFT_SEC, spentShare, trainRecycles } from "../xp";
 import { CHUNK_SEC, GATHER_LANES, GEAR_CRAFT, RAID_WAYS, SALMON_STOCK, TRAIN_HUNT } from "./config";
-import { kitPieces, kitPotions, raidStock } from "./party";
+import { farmPotions, kitPieces, kitPotions, raidStock } from "./party";
 import { bossWorld } from "./consumables";
 import { alchemyStaged, gateRank, stageCraft, stageOf, stageTrain, usedPotions } from "./stage";
 import { actionSec, levelOf, stepSec } from "./cost";
@@ -428,6 +428,16 @@ export function raidKitParents(world: World, name: string): Parent[] {
     }
   }
   return out;
+}
+
+/** Task 107 (D): the farm's potions (party.ts farmPotions), each its brewer's parent alone ("by Third in what the kitchen leaves") — not
+ *  dated: the worker's rule `farm-kit`, in what the kitchen and its other rules leave (key `farm:<boss>:<potion>`). */
+export function farmKitParents(world: World, name: string): Parent[] {
+  if (!isOn(name, world) || roleOf(name, world) !== "worker") return [];
+  return farmPotions(world).filter((k) => k.brewer === name && k.held.bank + k.held.bags + k.held.worn < k.want).map((k) => {
+    const held = k.held.bank + k.held.bags + k.held.worn;
+    return { key: `farm:${k.boss}:${k.code}`, label: `the farm's potions: ${itemName(k.code)} ×${k.want - held} for the ${k.boss.replace(/_/g, " ")}, brewed by ${k.brewer} — ${held} held of ${k.want} (a day's wins, the raid's window and a spawn's stock kept first)`, points: 0, fit: 0, any: 0, hours: 0, demand: [[k.code, k.want - k.held.worn]], made: true };
+  });
 }
 
 /** A.1: the training parents — a gear craft's next level where its holder (a worker that is on; task 039b, A.2: or a fighter,
