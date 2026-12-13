@@ -34,9 +34,18 @@
 // Axe, Fourth (mining 50) on its Mithril Ore, 205 ore and 42 Dark Essence banked; the steps in flight as copied):
 //  15. Fifth: no kill of rules 1–4a open — a training's gather (rule `train-gather`): the banked ore smelted into Mithril Bars; with no
 //      ore banked the Mithril Ore ("… Mithril Ore: N actions short for weaponcrafting 45 → 46 …"); a training's kill open (no Dark
-//      Essence banked) — the kill (rule `train-kill`), as before; First (mining 39) its task, as before; weaponcrafting 50 — its task;
+//      Essence banked) — the kill (rule `train-kill`), as before; First (mining 39) no gather (task 105, D: the kills ahead, rule
+//      `train-ahead`; its task before); weaponcrafting 50 — its task;
 //      the workers' steps as on 5df7f45.
-// On 7d6d959 (076) cases 1–4, 7 and 8 fail, 5 and 6 hold; on 3e16867 (077) cases 9, 10, 12 and 13 fail; on 5df7f45 case 15.
+// Task 105 (D): a listed training's kills ahead — on the live copy of 12-13 08:35 UTC (scripts/fixtures/world-2026-12-13-0835.json:
+// gearcrafting 48, jewelrycrafting 41, weaponcrafting 46 listed; 3 Mithril Bars banked):
+//  16. the three levels in hand's kills banked → First: a training's kill ahead (rule `train-ahead`): "… Demoniac Dust: N actions short
+//      for gearcrafting 49 → 50 (Mithril Platelegs ×N) …" (the gateOrder's first); as copied (Dark Essence short) the training's kill
+//      (rule `train-kill`); the three crafts at 50 — its task;
+//  17. the shared drop: 400 bars banked — the axe's step took 21 of the 22 Dark Essence the ring's level in hand holds; it counts the
+//      bank less it (no axe step), the ring's ×6 and the platelegs' ×27 as before.
+// On 7d6d959 (076) cases 1–4, 7 and 8 fail, 5 and 6 hold; on 3e16867 (077) cases 9, 10, 12 and 13 fail; on 5df7f45 case 15; on df060f7
+// (104) cases 16 and 17.
 // node --import tsx scripts/check-cap.mts [debug]
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
@@ -227,8 +236,34 @@ const gold = (r: Ranking): boolean => all(r).some((c) => c.target.key === "src:g
   for (const [n, r] of [["Fifth", fifth], ["Fifth, no ore", bare], ["Fifth, no essence", kill], ["First", first], ["Fifth, weaponcrafting 50", done]] as const) show(n, r);
   cases.push(["15. B: a capped fighter's gather for a listed training before its task; a training's kill first; no skill, no training: its task", fifth.step.reason?.rule === "train-gather" && tg.test(fifth.step.why) && fifth.step.target === "mat:mithril_bar"
     && bare.step.reason?.rule === "train-gather" && bare.step.target === "src:mithril_ore" && bare.step.work.kind === "gather" && tg.test(bare.step.why)
-    && kill.step.reason?.rule === "train-kill" && kill.step.work.kind === "kill" && first.step.reason?.rule === "task" && done.step.reason?.rule === "task" && !moved.length,
+    && kill.step.reason?.rule === "train-kill" && kill.step.work.kind === "kill" && first.step.reason?.rule === "train-ahead" && done.step.reason?.rule === "task" && !moved.length,
     `Fifth ${said(fifth)} · no ore: ${said(bare)} · no essence: ${said(kill)} · First ${said(first)} · weaponcrafting 50: ${said(done)} · workers moved: ${moved.join(", ") || "none"}`]);
+}
+
+{
+  // task 105 (D): a listed training's kills ahead — the live copy of 12-13 08:35 UTC (Third gearcrafting 48 on the platelegs, Fourth
+  // jewelrycrafting 41 on the ring, Second weaponcrafting 46 on the axe; 3 Mithril Bars banked), nothing running
+  const f105 = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-13-0835.json", "utf8")) as { world: World }).world;
+  const at = (o: { bank?: Record<string, number>; skill?: Record<string, Record<string, number>> } = {}): World => {
+    const bank = f105.bank.filter((b) => !(b.code in (o.bank ?? {})));
+    for (const [code, quantity] of Object.entries(o.bank ?? {})) if (quantity > 0) bank.push({ code, quantity });
+    const characters = f105.characters.map((c) => ({ ...c, ...Object.fromEntries(Object.entries(o.skill?.[c.name] ?? {}).map(([k, v]) => [`${k}_level`, v])) }) as Character);
+    return { ...f105, bank, characters, current: {}, config: { ...DEFAULTS, ...f105.config, on: { ...DEFAULTS.on, ...f105.config.on } } as World["config"] };
+  };
+  const HAND = { dark_essence: 130, bat_heart: 80, vampire_tooth: 160 }; // the three levels in hand's kills covered
+  const ahead = rank("First", at({ bank: HAND })), open = rank("First", at()), done = rank("First", at({ bank: HAND, skill: { Second: { weaponcrafting: 50 }, Third: { gearcrafting: 50 }, Fourth: { jewelrycrafting: 50 } } }));
+  for (const [n, r] of [["First, the levels in hand covered", ahead], ["First, as copied", open], ["First, the crafts at 50", done]] as const) show(n, r);
+  cases.push(["16. D: the level in hand's kills covered — a training's kill ahead (the gateOrder's first); a kill of rules 1–4c open — that kill; the crafts at their number — the task",
+    ahead.step.reason?.rule === "train-ahead" && /^fighter, at the cap: a training's kill ahead: supply: Demoniac Dust: \d+ actions short for gearcrafting 49 → 50 \(Mithril Platelegs ×\d+\)/.test(ahead.step.why) && ahead.step.work.kind === "kill"
+    && open.step.reason?.rule === "train-kill" && done.step.reason?.rule === "task",
+    `covered: ${said(ahead)} · as copied: ${said(open)} · at 50: ${said(done)}`]);
+  // the shared drop: with the bars banked the axe's step took 21 of the 22 Dark Essence the ring's level in hand holds (gateOrder: the
+  // ring above the axe); the step counts the bank less it — the ring's batch and the platelegs' as before
+  const bars = at({ bank: { mithril_bar: 400 } }), sec = rank("Second", bars), four = rank("Fourth", bars);
+  const ring = trainPlan("jewelrycrafting", bars.characters.find((c) => c.name === "Fourth")!, bars), legs = trainPlan("gearcrafting", bars.characters.find((c) => c.name === "Third")!, bars);
+  cases.push(["17. D: one drop on two listed recipes — the axe's step leaves the Dark Essence the ring's level in hand holds; the ring's and the platelegs' batches as before",
+    sec.step.work.kind !== "train" && four.step.work.kind === "train" && ring?.work.runs === 6 && legs?.work.runs === 27,
+    `Second ${said(sec)} · Fourth ${said(four)} · the ring ${ring?.what ?? "none"} · the platelegs ${legs?.what ?? "none"}`]);
 }
 
 let failed = 0;

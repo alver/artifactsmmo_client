@@ -13,7 +13,11 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   recipe; the Portal up — the 50s its first members, the workers after them, the horns to 40; the gate's gold — a 50's `gate-gather`, no worker's;
   at 49 both the workers'. The live copy of 12-12 22:40 (`world-2026-12-12-2240.json`, weaponcrafting 45 on the listed
   Mithril Pickaxe and Axe): Fifth (mining 41) a training's gather (`train-gather`) — the banked ore smelted, none banked the
-  Mithril Ore; a training's kill open — the kill; First (mining 39) and weaponcrafting 50 — the task; the workers as on 5df7f45.
+  Mithril Ore; a training's kill open — the kill; First (mining 39) the kills ahead (`train-ahead`), weaponcrafting 50 — the
+  task; the workers as on 5df7f45. The live copy of 12-13 08:35 (`world-2026-12-13-0835.json`, the three crafts listed):
+  the levels in hand's kills banked — First's kill ahead ("… Demoniac Dust: N actions short for gearcrafting 49 → 50 …",
+  the gateOrder's first); as copied — the training's kill; the crafts at 50 — the task; 400 bars banked — no axe step on
+  the Dark Essence the ring's level in hand holds, the ring's and the platelegs' batches as before.
 - `check-emperor` — the emperor's potions, on `check-cap`'s World (stage 5, its_malefic and cult_destroyer listed): the
   emperor's demand open and a 50 admitted only with a potion the fleet brews, none banked — the stock's parent
   (`stock:<potion>`, "… for the Cultist Emperor's spawn"), its leaves a need of the first tier, every worker's and no
@@ -80,6 +84,13 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   chickens short): First takes the chickens (rule `kit`), no worker has them, Second its own lane; First in the party or on
   a spawn's trip (`World.away`) — a worker hunts; the glowstem a worker's, none of First's; dated, on `check-cap`'s World
   with the raid read — 20 h ahead the eggs before the gate's Rat Hide, 60 h ahead the gate's kill first.
+- `check-event-train` — `world-2026-12-01-1252.json`, weaponcrafting up: a Portal's line names the Gold Sword
+  training, workers go, no fighter (with an objective: one); at the number no weaponcrafting demand; a camp's line the
+  trainings with a recipe on its drops; after the visit Second's batch (`train`); the Royal Skeleton set and Greater
+  Dreadful Amulet train. The live copy of 12-13 08:35 (`world-2026-12-13-0835.json`), a Bandit Camp up: the listed lanes'
+  eyes to the stage's number, added up, the bank's once ("430 Lizard Eye for jewelrycrafting 41 → 50 (Mithril Ring ×272),
+  gearcrafting 48 → 50 covered by the bank"); jewelrycrafting off the list — "nobody needs it"; a listed lane under a gate
+  (12-01, the Gold Helm) — the gate's road.
 - `check-cap-spawn` — the workers beside the 50s at a training's spawn (`world-2026-12-06-1027.json`, a Bandit Camp up):
   the skins to weaponcrafting's gate (~3,700 kills) — First and Fifth first, then the three workers, the one with the most
   kills first, each with its kills; 20 kills asked — the 50s alone, the workers "(the hunter)"; Third on the raid's kit's

@@ -22,7 +22,11 @@
   Sword's Demon Horn at the Portal), less the bank's — for the runs to the gate where an asked piece (made, not bought)
   waits on a level of the lane (the road to the gate, not the level in hand: "for weaponcrafting 32 → 40 for the Mithril
   Sword (Gold Sword ×244)"), else, a training parent with no gate, for the runs its level still takes ("for
-  weaponcrafting 31 → 32 (Gold Sword ×11)"). A lane at its number asks nothing. A training is the stage's call (it
+  weaponcrafting 31 → 32 (Gold Sword ×11)"). A lane the stage's `train` names, with no gate, asks for the runs to the
+  stage's number on the listed recipe that takes the drop, a parent now or not (its level waiting for the drop has none);
+  the listed lanes on one drop add up into one item, the bank's units given once in the stage's gateOrder
+  (`stage.ts gateRank`): "430 Lizard Eye for jewelrycrafting 41 → 50 (Mithril Ring ×272), gearcrafting 48 → 50 covered by
+  the bank". A lane at its number asks nothing. A training is the stage's call (it
   fits); its calendar (its hours, its spawns: `possibleMembers`' solves) is computed only when they are read, and the
   demand's score too — the forward model's shares read the actions alone.
 - Every material a listed piece (`stage.json` `pieces`) is short of that the content drops, event-only or not: the

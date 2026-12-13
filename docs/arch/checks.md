@@ -84,7 +84,7 @@
   over 1.25 × the reference, under `MARKET_MIN_TRADES` trades or a reference from asks only buys nothing, the why says
   which; a piece with a chain in reach is no bought candidate; no market: every decision equals `bought-none-048.json`.
 - `check-cap`, `-emperor`, `-gate-order`, `-cap-spawn`, `-on-hp`, `-hunter`, `-craft-xp`, `-lab`, `-train-list`,
-  `check-island`, `-island-bank`: `docs/arch/checks-cap.md`.
+  `check-island`, `-island-bank`, `check-event-train`: `docs/arch/checks-cap.md`.
 - `check-goldday`: `planner/gold.md`.
 - `check-carries` — on `world-2026-11-28-1404.json`: a craft of three bagfuls is priced with three round trips bank ↔
   workshop, a bagful with one; the day's alchemy offerings others cannot brew are the alchemy holder's brew step (rule
@@ -116,10 +116,6 @@
   members): a take names every consumable its set's forecast uses, holds no more than the bank and its own bag give, and
   its kills are what it pays for (`MARGIN` kept); at the second poll, a reset still to run, no set names more copies of
   a piece than bank and members hold, no take more potion than is left; a 50's food at a spawn: `docs/arch/checks-cap.md`.
-- `check-event-train` — `world-2026-12-01-1252.json`, weaponcrafting up: a Portal's line names the Gold Sword
-  training, workers go, no fighter (with an objective: one); at the number no weaponcrafting demand; a camp's line the
-  trainings with a recipe on its drops; after the visit Second's batch (`train`); the Royal Skeleton set and Greater
-  Dreadful Amulet train.
 - `check-events` — `events.ts merchantOrder` on a fixed bank: the timber and gemstone merchants get nothing (sap and
   shell feed recipes), the fish merchant the golden shrimp, the Nomadic Merchant the golden eggs and a Lost World Map
   for each character without one inside the gold floor — none short of gold, nothing once all hold one;

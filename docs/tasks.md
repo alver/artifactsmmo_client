@@ -124,3 +124,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | 102 | A drop code any need asks is kept; a way-in trip behind a fare gathers to the deadline; the stage's `bank` slots; a stale offer steps down; bids count only XP levels | 2026-12-12 | yes |
 | 103 | The stage's `alone`: a fight alone drinks the named party potions against that monster, above the raid's next window; the island's brewer need; a trip's full verdict | 2026-12-12 | yes |
 | 104 | The crafts' roads past 48/41 tabled; the card names an event drop it waits for; a capped fighter gathers for a listed training before its task; the island in runs | 2026-12-13 | yes |
+| 105 | Ore and miners tabled (no levelling: the ore holds no craft); a spawn asks a listed training's drop to 50; the 50s' kills ahead before their task; train steps share drops | 2026-12-13 | yes |

@@ -138,6 +138,12 @@ leaf, no filler; it has no XP pick, so the no-XP guard has nothing to guard. Its
    4b's), none behind a fare; today's scoring. The holder keeps its own leaf (the workers' guard below reads the gate's
    alone): the two gather the same need, the bank counts both. It levels no skill for it (mining 39 at the Mithril Rocks of
    40: no candidate). Never fishing, a cook's, a lane's fallback.
+4d. `train-ahead` — "fighter, at the cap: a training's kill ahead: …": a kill leaf of the levels after the one in hand of a
+   training the stage's `train` names, to the stage's number, on its picked recipe (`train.ts nextParents`,
+   `docs/arch/planner/training.md`: "… Demoniac Dust: 688 actions short for gearcrafting 49 → 50 (Mithril Platelegs ×36) …"),
+   on the bank every other parent of its decision leaves (the bank's units once across the levels); the stage's gateOrder
+   first. Below every gather (4b, 4c): only the task waits for it. No gather, coin, purchase or fare; no event's drop (a
+   spawn's demand asks it to the number, `docs/arch/planner/events.md`); a kill no capped fighter is admitted to: none.
 5. `task` — "fighter, at the cap: its task: …": its monsters task, the standing work — the held task's kills a chunk at a
    time, turned in, the next taken (`docs/arch/planner/tasks.md`; its cancel rule holds), with no parent short.
 - Nothing of these (no task it can work or take): the free pass, "fighter, at the level cap: …".

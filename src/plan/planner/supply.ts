@@ -411,7 +411,7 @@ export interface SupplyNeed { key: string; kind: "src" | "mat"; code: string; sh
  *  a parent that buys a material from an event's merchant (billOf's `buys`, a piece or an objective) waits for it: none of its
  *  leaves; the event's demand (events.ts) opens them all, so the demon's hour still counts its obsidian first. Task 100: `vb` the virtual
  *  bank, left as the bills leave it (what they take from the bank: decide.ts, an offer's `asked`). */
-export function supplyNeeds(world: World, name: string, parents: Parent[], inFlight: (key: string) => number, buys = false, vb = new Map<string, number>()): SupplyNeed[] {
+export function supplyNeeds(world: World, name: string, parents: Parent[], inFlight: (key: string) => number, buys = false, vb = new Map<string, number>(), raw?: Map<string, number>): SupplyNeed[] {
   const out = new Map<string, SupplyNeed>();
   for (const p of [...parents].sort((a, b) => Number(!!b.reserve) - Number(!!a.reserve) || b.fit - a.fit || b.any - a.any || (a.key < b.key ? -1 : 1))) {
     const bill = billOf(world, name, p.demand, vb, false, fleetSec, true, buys && buysOf(p), !!p.made);
@@ -424,6 +424,7 @@ export function supplyNeeds(world: World, name: string, parents: Parent[], inFli
       else out.set(l.key, { key: l.key, kind: l.kind, code: l.code, short: qty, work: l.work, gates: l.gates, parent: p, via: [p.key] });
     }
   }
+  if (raw) for (const s of out.values()) raw.set(s.key, s.short); // task 105 (D): each leaf's short before the steps in flight
   return [...out.values()].map((s) => ({ ...s, short: s.short - inFlight(s.key) })).filter((s) => s.short > 1e-6);
 }
 

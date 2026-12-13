@@ -14,7 +14,13 @@
 //         Staff (a crystal inside its Dreadful Staff) do not;
 //      7. gearcrafting at 35: the Royal Skeleton set is among the picker's candidates; the pick the best of them by rate;
 //      8. jewelrycrafting at 35: the Greater Dreadful Amulet is a candidate; the pick stays the Gold Ring (guard).
-// On c7d0936 (065) cases 1, 3, 6, 7 and 8 fail; 2 and 5 hold as before, 4 is a guard.  node --import tsx scripts/check-event-train.mts
+// Task 105 (C), on the live copy of 12-13 08:35 UTC (scripts/fixtures/world-2026-12-13-0835.json):
+//      9. the Bandit Camp up: the stage's two listed lanes on the Lizard Eye ask to the stage's number, added up, the bank's eyes once
+//         in the gateOrder's order ("430 Lizard Eye for jewelrycrafting 41 → 50 (Mithril Ring ×272), gearcrafting 48 → 50 covered by
+//         the bank"); the capped fighters its first members;
+//     10. jewelrycrafting off the list: "nobody needs it" (the platelegs' level in hand covered by the bank), as before;
+//     11. (12-01) a listed lane under a gate (gearcrafting, the Gold Helm): the line as with no list — the road to the gate.
+// On c7d0936 (065) cases 1, 3, 6, 7 and 8 fail; 2 and 5 hold as before, 4 is a guard. On df060f7 (104) case 9 fails.  node --import tsx scripts/check-event-train.mts
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
 import { catalog, loadCatalog } from "../src/catalog";
@@ -95,6 +101,26 @@ for (const [n, lane, must, pick] of [[7, "gearcrafting", ["royal_skeleton_pants"
   const got = trainPick(lane, h, w)?.code;
   const ok = must.every((c) => rows.some((r) => r.code === c)) && got === (pick ?? rows[0]?.code) && (!!pick || must.includes(got as never));
   cases.push([`${n}. ${lane} at 35: ${must.join(", ")} among the candidates; the pick ${pick ?? "one of them, the best"}`, ok, `pick ${got}; ${rows.map((r) => `${r.code} ${Math.round(r.rate)} XP/h${r.cov ? " (covered)" : ""}`).join(", ")}`]);
+}
+
+// ── 9–11. task 105 (C): a spawn asks a listed training's drop to the stage's number ──
+{
+  // the live copy of 12-13 08:35 UTC: Third gearcrafting 48 and Fourth jewelrycrafting 41 listed on the Lizard Eye (the platelegs, the
+  // ring), 118 eyes banked; the Bandit Camp up
+  const f105 = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-13-0835.json", "utf8")) as { world: World }).world;
+  const w105 = (train?: Record<string, string[]>): World => {
+    const e = spawnOf(eventOf("bandit_camp")!, f105.now)!;
+    return { ...f105, events: [...f105.events, e], stages: f105.stages!.map((s) => (s.name.startsWith("5") && train ? { ...s, train } : s)), config: { ...DEFAULTS, ...f105.config, on: { ...DEFAULTS.on, ...f105.config.on } } as World["config"] };
+  };
+  const both = planOf(w105(), "bandit_camp"), alone = planOf(w105({ gearcrafting: ["mithril_platelegs"], weaponcrafting: ["mithril_pickaxe", "mithril_axe"] }), "bandit_camp");
+  const ms = both.members.map((m) => m.name);
+  cases.push(["9. C: the Bandit Camp on the copy: the listed lanes' eyes to the stage's number, added up, the bank's once; the capped fighters its first members",
+    both.line.includes("demand: 430 Lizard Eye for jewelrycrafting 41 → 50 (Mithril Ring ×272), gearcrafting 48 → 50 covered by the bank (4300 kills)") && ms[0] === "Fifth" && ms[1] === "First", both.line.slice(both.line.indexOf("demand:"), both.line.indexOf("demand:") + 360)]);
+  cases.push(["10. C: jewelrycrafting off the list: as before (the platelegs' level in hand covered by the bank)", /nobody needs it/.test(alone.line), alone.line.slice(alone.line.indexOf(" — ") + 3, alone.line.indexOf(" — ") + 200)]);
+  // a gate (12-01: gearcrafting 36 waits on the Gold Helm's level): listing the lane changes nothing — the road to the gate
+  const gate = planOf(up("portal_demon", 31), "portal_demon").line;
+  const listed = planOf({ ...up("portal_demon", 31), stages: wc(31)!.map((s) => (s.name.startsWith("3") ? { ...s, train: { gearcrafting: ["gold_helm"] } } : s)) }, "portal_demon").line;
+  cases.push(["11. C: a listed lane under a gate: the gate's road, as before", listed === gate && /for gearcrafting \d+ → \d+ for the /.test(gate), listed.slice(listed.indexOf("demand:"), listed.indexOf("demand:") + 200)]);
 }
 
 let bad = 0;

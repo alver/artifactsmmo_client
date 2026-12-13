@@ -21,6 +21,12 @@
 - A craft the stage's `train` names (below) with no score above stands on a floor (`LISTED_SCORE` × `stage.ts gateRank`): its
   parent ranks under every scored need, the stage's `gateOrder` first among such trainings — its kills the capped fighters'
   rule `train-kill`, its gathers, bars and planks the workers' rule `need`.
+- The levels ahead (`train.ts nextParents`): a craft the stage's `train` names, its holder on and two levels or more under
+  the number, has one more parent, `next:<lane>`, a capped fighter's alone: the kill drops (no event's) of its levels after
+  the one in hand on the picked recipe, to the number, recycling's return off ("gearcrafting 49 → 50 (Mithril Platelegs
+  ×36)"); its leaves are opened on the bank every other parent leaves (the steps in flight past what those ask), its score
+  the listed floor (the gateOrder first). Its kills are rule `train-ahead` (`docs/arch/planner/order.md`); no gather, coin,
+  purchase or fare of it.
 - Its leaves are needs of the fighters' road on the weapons-and-armour side, never a fighter's road kill
   (`Candidate.road` leaves `train:` out); who takes them: `docs/arch/planner/order.md`.
 - A craft level an asked piece waits on ranks as that piece: `docs/arch/planner/needs.md` (the gating craft).
@@ -59,7 +65,8 @@
   recipe is no candidate and the picker takes the next. None left: no parent, no train step, no block.
 - At a spawn, the event's demand is the training's road on its drop (`train.ts trainRoad`: the picker among the recipes
   that take the drop, its event taken as up — `trainPick`'s `only`): the drop for the runs to the craft level an asked
-  piece waits on (the gate), else for the level in hand, less the bank's (`docs/arch/planner/events.md`). After the
+  piece waits on (the gate), else, a craft the stage's `train` names, to the stage's number, else for the level in hand,
+  less the bank's (`docs/arch/planner/events.md`). After the
   visit the bank covers a batch and the event recipe, covered, goes first (rule `train` or `gate`).
 - Its rate: the level's XP over its hours — the bill (`supply.ts billOf` priced by `train.ts supplierSec`) and the runs
   (`CRAFT_SEC` the craft and as much the recycle; the craft alone for a banked product).
@@ -77,6 +84,10 @@
   `supply.ts fleetSec`.
 - A recipe whose batch the bank covers goes first (the loop's batch: half a bag of direct materials, or the level's last
   runs), so banked materials are used before the choice moves; then the rate, the fewer materials, the code.
+- The bank a craft the stage's `train` names may count (the cover, the train step's runs and withdraw): the bank less what
+  the listed trainings before it on the stage's gateOrder take in their level in hand (`train.ts heldBefore`: their
+  picker's materials) — the axe's step leaves the Dark Essence the ring's level holds, the ring's the platelegs' Lizard
+  Eyes. Without a gateOrder, or a craft off the list: the whole bank.
 - Among the recipes within a tenth of the best rate (the same cover), one the fleet will use goes first
   (`stage.ts usedPotions`).
 

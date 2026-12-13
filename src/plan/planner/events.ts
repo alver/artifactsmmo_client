@@ -26,7 +26,7 @@ import { atlas } from "../../catalog/atlas";
 import { gearPieces, pieceParent } from "./gear";
 import { CITY, bankSec, chAt, fareWay, fightRec, homeBankOf, homed, mayOf, openOf, placeOf, planRec, admitted, stayOf, tollOf, travel, wayBack, waySec, winLevel, admits, winSecOf } from "./reach";
 import { crafterOf, roleOf, rolesFor } from "./roles";
-import { aloneOf, stageCraft, stageOf, thirdOf } from "./stage";
+import { aloneOf, gateRank, stageCraft, stageOf, stageTrain, thirdOf } from "./stage";
 import { aloneKept } from "./party";
 import { kitSoon } from "./market";
 import { trainLanes, trainParents, trainRoad } from "./train";
@@ -231,11 +231,12 @@ function materialNeeds(world: World, name: string): ReturnType<typeof supplyNeed
   return openLeaves(world, name).filter((s) => s.kind === "src" && (s.gates.some((g) => g.kind === "event") || s.via.some((k) => k.startsWith("gear:") && listed.has(k.slice(5)))));
 }
 
-interface TrainRoad { lane: Lane; h: Character; L: number; to: number; gate?: string; points: number; hours: number }
+interface TrainRoad { lane: Lane; h: Character; L: number; to: number; gate?: string; points: number; hours: number; listed?: true }
 const roadMemo = new WeakMap<World, Map<string, TrainRoad[]>>();
 /** Task 066 (A), 078 (B): the stage's trainings under its numbers whose holder is on — to the gate (the craft level an asked
  *  piece, made, not bought, waits on: the road to it, not the level in hand) or, a training parent with no gate, the level in
- *  hand. Memoised per World and name. */
+ *  hand; task 105 (C): a lane the stage's `train` names, no gate, to the stage's number (`listed`), a parent now or not.
+ *  Memoised per World and name. */
 function trainRoads(world: World, name: string): TrainRoad[] {
   let byName = roadMemo.get(world);
   if (!byName) roadMemo.set(world, (byName = new Map()));
@@ -256,7 +257,9 @@ function trainRoads(world: World, name: string): TrainRoad[] {
       continue;
     }
     const par = (pars ??= trainParents(world, name, calH)).find((p) => p.key === `train:${lane}`);
-    if (par) out.push({ lane, h, L, to: L + 1, points: par.points, hours: par.hours });
+    // task 105 (C): the stage's word — its drop to the number, not the level in hand (a level waiting for the drop has no parent)
+    if (stageTrain(world, lane, L)) out.push({ lane, h, L, to: st, points: par?.points ?? 0, hours: par?.hours ?? 0, listed: true });
+    else if (par) out.push({ lane, h, L, to: L + 1, points: par.points, hours: par.hours });
   }
   byName.set(name, out);
   return out;
@@ -334,7 +337,8 @@ function demandOf(ev: GameEvent, world: World, name: string): Demand {
   // task 066 (A): what a training under the stage's number is short of of this content's drop, on the recipe its picker takes
   // among those using it with the spawn up (train.ts trainRoad); task 078 (B): a gating training's to the gate, not the level in
   // hand — the drop for the runs to the craft level an asked piece waits on; the bank's off. A training is the stage's call.
-  for (const t of drops.length ? trainRoads(world, name) : []) for (const d of drops) {
+  const roads = drops.length ? trainRoads(world, name) : [];
+  for (const t of roads.filter((x) => !x.listed)) for (const d of drops) {
     const road = trainRoad(t.lane, t.h, world, t.to, d.code), per = perUnit(drops, d.code);
     if (!road?.qty || !Number.isFinite(per)) continue;
     // task 079 (C): its calendar (possibleMembers' solves) only when its hours or spawns are read — the forward model's shares read
@@ -343,6 +347,25 @@ function demandOf(ev: GameEvent, world: World, name: string): Demand {
     let cal: Calendar | undefined;
     const calOf = (): Calendar => (cal ??= calendar(ev, actions, members()));
     out.items.push({ what: `${road.qty} ${itemName(d.code)}`, for: `${t.lane} ${t.L} → ${t.to}${gate ? ` for the ${gate}` : ""} (${itemName(road.code)} ×${road.runs})`, key: `train:${t.lane}`, actions, points: t.points, get hours() { return gate ? Math.max(calOf().hours, 0.01) : t.hours; }, fits: true, get spawns() { return calOf().spawns; }, train: true, ...(gate ? { gate: true } : {}) });
+  }
+  // task 105 (C): the listed lanes on one drop add up — each to the stage's number on its recipe that takes the drop, the bank's
+  // units once, given in the list's order (stage.ts gateRank): "430 Lizard Eye for jewelrycrafting 41 → 50 (Mithril Ring ×272),
+  // gearcrafting 48 → 50 covered by the bank"
+  for (const d of drops) {
+    const per = perUnit(drops, d.code);
+    const rs = Number.isFinite(per) ? roads.filter((x) => x.listed).flatMap((t) => { const r = trainRoad(t.lane, t.h, world, t.to, d.code); return r?.need ? [{ t, r }] : []; }) : [];
+    if (!rs.length) continue;
+    rs.sort((a, b) => gateRank(world, b.t.lane, 1) - gateRank(world, a.t.lane, 1) || (a.t.lane < b.t.lane ? -1 : 1));
+    let bank = available(d.code, world, rs[0].t.h.name);
+    const parts = rs.map((x) => { const short = Math.max(0, x.r.need - bank); bank = Math.max(0, bank - x.r.need); return { ...x, short }; });
+    const qty = parts.reduce((s, x) => s + x.short, 0);
+    if (qty < 1) continue;
+    const actions = qty * per, lane = (x: (typeof parts)[number]): string => `${x.t.lane} ${x.t.L} → ${x.t.to}`;
+    let cal: Calendar | undefined;
+    const calOf = (): Calendar => (cal ??= calendar(ev, actions, members()));
+    const why = [...parts.filter((x) => x.short > 0).map((x) => `${lane(x)} (${itemName(x.r.code)} ×${x.r.runs})`), ...parts.filter((x) => !x.short).map((x) => `${lane(x)} covered by the bank`)].join(", ");
+    const hours = Math.max(...parts.map((x) => x.t.hours));
+    out.items.push({ what: `${qty} ${itemName(d.code)}`, for: why, key: `train:${parts.find((x) => x.short > 0)!.t.lane}`, actions, points: Math.max(...parts.map((x) => x.t.points)), hours, fits: true, get spawns() { return calOf().spawns; }, train: true });
   }
   for (const i of out.items) if (i.fits) out.actions = Math.max(out.actions, i.actions);
   // task 079 (C): the score (each fitting item's points ÷ its hours) when it is read
