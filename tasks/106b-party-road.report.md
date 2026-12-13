@@ -1,0 +1,35 @@
+# 106b — The party's road: report
+
+## Summary
+**Start**: `d0beb9b` (105). The planning chat's files were left to 106, which ran beside. **The copy**: `.ammo/storage.db` + `-wal` at 12-13 11:03 UTC (`D:\Temp\ammo-106b`, deleted). First and Fifth 50, Second 40, Fourth 39, Third 36; the stage as it stands. **A party is three at most**: the docs say "up to 2 other of your own characters", and the fight's `participants` take at most 2. Every table and its tool is in `docs/strategy/106b/` (World: `mkworld.mts`).
+
+**A** (`fights.md`: `party.ts partyPlan(…, "held")`, the party step's own solve; drops are rolled by each member, as the journal's priestess orbs show):
+
+| boss | party (held) | p · s a win | the worker's XP a win · an hour | potions a win | drops an hour |
+|---|---|---|---|---|---|
+| Rosenblood | 50 + 50 + Second / Third / Fourth | 80% 188 s · 94% 165 s · 93% 169 s | 546 · 10.4k / 774 · 16.9k / 564 · 12.0k | 1.0 / 7.3 / 2.0; **with none 0–1%** | 1.15–1.31 elemental pages |
+| Rosenblood | First + two workers | 81–93%, 180–239 s | 760–810 each · 11.7–15.9k each | 2.0 | 0.9–1.2 pages |
+| the priestess | any trio | 100%, 138–163 s | Third at 36–37: 478 · 12.0k; one 50 + two: 450–480 · 10–12k each; else 0 | none | — |
+| the lich | any trio | 100%, 106–138 s | 0 for all (average 41–46; the lich is 30) | none | 1.6–2.1 shards (life_lover's 24 in 12–15 h) |
+- The duskworm: 98–99% beside the 50s, 2,300–2,440 XP a win, but 45–49 potions a win, and it is an island event with no way in today. The empress: 0% for every party. The crafts' level-40 kit changes little (Rosenblood 92–94%, still on potions); the cheapest potion line is one Health Boost a win, 78% with Second (chain 432 s; 225 banked). **The way in**: Rosenblood's house admits only a member that holds a Cultist Cloak, and the fleet has three (First two, Second one), so Fifth, Third and Fourth have no way in today. The lich asks a tomb key a member an entry (1,151 banked), the priestess a hideout key (412).
+- **B** (`road.md`, by hand over A's fights; the hours to 45 / to 50; the days at 12 party hours a day; the potions beyond the bank in hours of their chain, `party.ts potSec`):
+- **One at a time, with both 50s**: Second 18.4 / 42.9 h (3.6 days, 71 h of chain); Fourth 22.0 / 44.2 h (3.7 days, 279 h); Third 31.0 / 53.1 h (4.4 days; the priestess for 36–37, 297 h). All three: 140 h of each 50 (23.4 / 11.7 / 7.8 days at 6 / 12 / 18 h).
+- **Together, First and two workers** (the priestess while the average is 45 or less, then Rosenblood; Fifth stays on the trainings): Second + Fourth 42.9 / 47.2 h of First (3.9 days, 72 h of chain); Second + Third 43.0 / 56.8 h (76 h); Fourth + Third 47.9 / 55.1 h (160 h).
+- **On the way**: blood_of_the_cursed at the first win; elementary_book's 30 pages after 25–28 h at Rosenblood; around_the_world gets only Rosenblood's kill (the duskworm is an event, the empress 0%); no shards (the lich pays 0 XP). **What each turn takes** (the model's 14 days): Second's 308 h of Maple Wood that nothing asks (its turn costs nothing); Third's kitchen, 73 h of cooking; Fourth's ore, 50,465 mined against the 29,869 that 105 counts as asked (39,977 with its turn in D 2).
+- **C** (`five.md`; each worker alone, in the bank's pieces plus three copies of the crafts' level-40 kit). **At 45** it is admitted at the emperor, the alchemist (97–99%), the wolfrider, the bat, the hellhound, the orc, the grimlet and the Sea Marauder (81%). **At 50**: the Sea Marauder at 98%. The dusk beetle, the scorpion, the sandwarden and the efreet: 0% for everyone.
+- **The Sea Marauder's spawn** (32 kills left): the 50s alone make 17.7 kills a spawn (2 spawns); with a worker at 50, 26.5 (2); with two, 34.9 (1); with three, 41.7 (1); each member drinks a stack of Greater Health a spawn. **The trainings' kills**: the 50s spend 355 h on them in 14 days (300 for the ring). Shared by five, the bat's 177 h and the alchemist's 161 h become 35 h + 32 h a fighter. The alchemist's house takes three at most, one per cloak.
+- **D** (`fortnight.md`; **(m)** the forward model, **(h)** a hand count over B, since the model has no farmed boss):
+
+| 12-13 → 12-27 | (1) 105's road as it stands | (2) the party first, a third in turn (to 12-19 07:15) |
+|---|---|---|
+| points by day | 80 to 12-15, 84 12-16, 87 12-20, 89 12-23, 93 12-24, **94** 12-25 (m) | 83 12-13, 87 12-14, **91** 12-20 (84 m + blood_of_the_cursed and elementary_book, h) |
+| combat · crafts at 50 | 50/40/36/39/50 (m) · gc 12-14, wc 12-18, jc 12-22 (m) | all five 50 (h) · gc 12-14, wc 12-21, **jc 49** on 12-27 (m) |
+| gold · tasks coins | 612,938 · 1,046 (m) | 438,976 (m) + 122,387 from the party's kills (h) · 506 (m) |
+- (2) loses (1)'s secure_the_island, strange_miner, its_malefic and pearl_fisher (m). Its 2,777 wins drink 647 h of potion chain beyond the bank (h); no road brews them. **Beside** (h, over (1)'s steps): the same party in First's task hours only. Second and Fourth reach 50 on 12-24 and Third on 12-26, because those hours come late; the crafts and (1)'s points stand, and those hours' coins are lost (not counted).
+- **E** (`engine.md`): today, with the bosses listed and two cloaks banked, the engine takes Rosenblood's first kill (94%), then stops. `smallestParty` takes the pair, a 50's own pick (2.63 XP a second) outranks the party, the lich gives 0 XP and no potion is a boss's need. The parts: (1) a boss farmed at the cap for a listed drop and the third's XP (medium, about 150 lines); (2) the farm's potions as a need, as the raid's kit is (small–medium, about 80); (3) `party.third` as a list (small, about 40); (4) a worker at 50 keeps its lane and takes the capped fighter's kill rules (medium, about 100). The cloaks and the forward model need nothing. **Restart needed: no.**
+## Decisions for Alex
+1. **The workers levelled in combat (your rule of 11-24).** The cheapest road is 47 h of First's with Second and Fourth together: no craft moves (Fifth keeps the trainings), and it drinks 72 h of potion chain that only Third brews. Third follows in 53 h of both 50s. At 50 the workers share the ring's kills (300 h over five instead of two) and the Sea Marauder (one spawn instead of two). Nothing of it plays before E's parts 1–3.
+2. **The ring's road behind the party or beside it.** Behind (D 2): 91 points on 12-27 against 94, jewelrycrafting 49 instead of 50, weaponcrafting 3 days later, and 540 fewer coins. Beside, in the 50s' task hours: the crafts' dates stand, but the workers reach 50 only on 12-24 to 12-26.
+3. **What the kitchen and the ore give up.** Third's turn stops the kitchen for 53 h (73 h of cooking becomes 53 in D 2) and its brewing, while Rosenblood asks potions every win. Fourth's turn leaves 39,977 ore against the 29,869 asked: the ore is enough. Second's turn costs nothing.
+## Files
+`docs/strategy/106b/`: `mkworld.mts`, `fights.mts` → `fights.md`, `road.mts` → `road.md`, `five.mts` → `five.md`, `forward.mts` and `fortnight.mts` → `fortnight.md`, `engine.md`. Also `docs/tasks.md` and this report. Scratch: `D:\Temp\ammo-106b` (`world-live.json`, `road-*.jsonl`, `plan-d2.json`, `probe/`).
