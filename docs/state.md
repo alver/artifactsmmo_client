@@ -89,13 +89,14 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
   (098); a delete's "frees" can count a slot a running step holds (101).
 
 ## Next
-- gourmet_chef is listed (12-14: the Cows and Mushmush First's and Fifth's, the soups the kitchen's, ~13 h, +3).
-  eat_the_forbidden_fruit was listed and taken off the same hour, untraded: the 51 gems wait for 111.
-- **Task 111 is written, to run** (read-only): the board fights the "locked" monsters with a potion in the belt —
-  accounts at 66–120 points kill the Efreet Sultan (`portal_efreet_sultan`, skipped by ours on 12-12) in mithril
-  and obsidian; the first two wear the gems' Corrupted Skull (75) and Crown (220). 111: where 106 C's solve and
-  the board part, the solve with the belt, what opens and in what order, the gems' order.
-- `drop` lost the two chickens (108 D bought Raw Chicken, the tidy deleted it).
+- gourmet_chef and eat_the_forbidden_fruit are listed (12-14; 111: the fruit first, a Skull next, the Crown last;
+  `alone.grimlet` for its 49 gems).
+- **111 is done** (read-only): with a belt (a restore potion alone, by `alone`) every "locked" fight but Flameche
+  opens in what is held. Cheap: the_worm_turns 3 (one Duskworm win, `out_of_the_ground`), half of
+  around_the_world 5. The empress (8 with it) asks the 50s' kit; the gate (7) ~490 h of potions and every
+  efreet's spawn; the island's and the dragons' 1,500–14,600 h.
+- **Task 112 is written, to run** (a restart after): a party at an event's boss, a spawn's belt for a listed
+  count, the gate priced for Alex, a party member's meter.
 - **The island's bank is open**: the lumberjack's two go on the list once weaponcrafting is 50 (52,708 of
   fares before, 2,024 then). The fisherman's, the alchemist's and the portal are left out (106).
 - **Then the second raid** (Alex, 12-12: what can be done there): a read-only task — what the game lists, its
@@ -106,9 +107,9 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - Left by the reports: 070 a pulled member's why; 063's half-bag threshold; 080.4. The rest: `docs/parked.md`.
 
 ## Waiting for an answer
-- **Asked 12-14**: the gems — Alex's yes to the fruit stands, held by the chat until 111 prices the Skull and the
-  Crown; told. 12-14 (Alex): a spawn's take is the chat's to bound — no cap of its own; 108 yes; the workers' food bought on the exchange inside
-  the day's ceilings; the page's controls out (109). 12-13: the ring's road; the bank watch paused; the points beside the
+- Nothing is asked; the gate waits for 112's price. 12-14 (Alex): no gold for the kitchen now ("the money may be
+  needed"), looked at again in a few days; a spawn's take has no cap of its own; 108 yes; the workers'
+  food bought on the exchange inside the day's ceilings; the page's controls out (109). 12-13: the ring's road; the bank watch paused; the points beside the
   crafts; a worker's free hours to its combat; the farm's potions bought. 12-12: then the second raid.
 - 12-08, 12-07 (Alex): the skins' and horns' bids off; the master_ off until the island's bank; the ring `buy`
   stays; no planks are bought. Earlier ones: `docs/decisions.md`.

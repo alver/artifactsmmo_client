@@ -8,6 +8,8 @@ no longer holds is deleted. Sources: a report (NNN), a decision (dN) or an open 
 - The journal keeps a step's totals, not its actions' order: a reset's withdrawals and wears, a walk back mid-step
   are in the raw log only (016).
 - The meter is in memory: a step re-attached at boot ends `partial`; its `end.wall` counts the downtime (016).
+- A party member's hours are metered `wait` (the leader alone acts), so the page reads the farm as standing
+  (12-14: Second 7.3 h, Fourth 7.5 h a day); to book as the party's fight with the next engine task.
 - No record for: a spawn whose verdict is never set; a level passed while the service is down; a merchant
   interrupt's sales by code (016).
 - `made` sums what a tidy step's recycles gave back over its codes; a fight's turns and HP are not metered (016).

@@ -160,8 +160,8 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   road names those two only when no other food can be had [`noCookAhead`] · Alex · 11-29 · tasks 049, 052
 - The cook runs ahead while the bank's cooked food is under a day of the fighters' burn, the rest counted (3 h
   before task 090), the most healing raw first · the chat, Alex · 11-29, 12-06 · tasks 048, 050
-- A worker takes cooked food only from the stock over the fighters' burn; under it a worker's kill goes with none ·
-  Alex · 11-29 · task 048
+- A worker takes cooked food only from the stock over the fighters' burn; under it a worker's kill goes with none;
+  no gold bids for raw food (12-14) · Alex · 11-29, 12-14 · task 048
 - No food is held back for an achievement or an event: the fighters eat what the bank holds when eating beats
   resting; a listed `use` food is cooked and eaten first (110) · the chat · 11-25 · d74
 - Weak food is worth nothing to keep (cooked gudgeon 75 HP, chicken 80, fried eggs 120). The cooked leftovers are eaten; the raw chicken and gudgeon no merchant buys are dropped
@@ -235,8 +235,8 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - A listed piece that needs an event-only drop waits for the event; its other materials are not hunted ahead · the
   chat · 11-29 · task 048
 - Stage 5's list: what the fleet takes in what it holds or in the kit; from 12-13 life_lover, master_miner,
-  adamantite_mastery, shining_secrets; from 12-14 the `use` food gourmet_chef (the fruit: Alex's yes,
-  held until 111 prices the gems). Left off: making_a_nether_portal, palm_paradise, tasks_coins_fan (the
+  adamantite_mastery, shining_secrets; from 12-14 the `use` foods gourmet_chef and
+  eat_the_forbidden_fruit (the gems: it, a Skull, a Crown). Left off: making_a_nether_portal, palm_paradise, tasks_coins_fan (the
   filler), the counters, elementary_book, loktar_ogar, the level-45 ones, the `use` potions, three master_
   (the lumberjack's two after weaponcrafting 50) [`achievements`] · the chat, Alex · 12-02, 12-13, 12-14 · 074, 110
 - At a spawn a stage training's drop is the event's demand whenever a recipe of its lane takes it, and a training a
@@ -244,7 +244,7 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   stay the hour. At the cap the fighters go first and, where a training's or a listed piece's drop is still short,
   the workers free to come beside them · the chat, Alex · 12-02, 12-06 · tasks 078, 079, 088
 - A spawn is used to its end: one more sailing after a loss, the workers after the fighters for a listed
-  objective's item, no cap of its own (the day's gold, the raid's window) · Alex, the chat · 12-14 · 110
+  objective's item, uncapped · Alex, the chat · 12-14 · 110
 - An event's monster that a capped fighter passes only with a potion gets a stock of it for a spawn's hour, brewed
   ahead, nothing bought (the emperor, the echoless bat). The kit's order: the platelegs (two bought, at most 5,000
   each: Alex, 12-07) → the hellhound's collars (a bid too) → the cloak → the lab → the rings · the chat ·
