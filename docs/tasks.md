@@ -131,3 +131,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | 108 | A party's break blocks no boss (the boot drops them); an interrupt's member not pulled, waited 10 min; a cloak a member; a spawn's second trip; a worker's own food, bought | 2026-12-14 | yes |
 | 109 | The page only shows: stage.json's `priorities` (floor, market, day's gold, caps, who is played) over the stored config; no control, Refresh, Sign out, ↻; the token .env's | 2026-12-14 | yes |
 | 110 | A spawn used whole (the farm's members, a short stack dry, again after a loss, the demand counted); workers after the fighters; a worker at 50 capped kills; `use` foods | 2026-12-14 | yes |
+| 111 | Read-only: the locked fights as the board fights them — the sim agrees with it; a restore potion alone parts them: with the belt all but Flameche open; D, E, F | 2026-12-14 | no |
