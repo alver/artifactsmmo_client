@@ -300,16 +300,16 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   069
 
 ## The page and play by hand
-- Nothing is done by hand on the page: the fleet is steered through the planning chat; the bank's marks, the last
-  thing set by hand, ended with task 101 · Alex · 11-25, 12-09 · d76, 11-25 list, task 101
+- Nothing is done by hand on the page: the chat steers the fleet (the bank's marks ended with task 101, the rest
+  with 109). **A control ever needed is a `stage.json` field** the chat edits at once: no page control, no Claude
+  Code run · Alex · 11-25, 12-09, 12-14 · d76, tasks 101, 109
 - The planner is the only writer of the queues; the hive, pins, helpers, 🔁, the queue editor and the Roadmap's
   suggestions are deleted for good · Alex · 11-18 · d3, d15
 - A planner defect is answered by a fix, or by `git revert` and a restart, never by handing a character back · Alex ·
   11-18 · d15
 - All five are the planner's [`on`] · Alex · 11-19 · d24
-- The page's controls: 🧭 a character (off: its queue emptied and stopped, nobody writes it), the achievement knobs,
-  the two ↻ [`on`, `first`, `exclude`, `weight`]; the Priorities go to `stage.json` (task 109: the chat's, on
-  Alex's word) · Alex · 11-25, 12-14 · d47, d49, d76
+- With task 109 the Priorities and who is played [`on`] are `stage.json`'s (the chat's, on Alex's word); the
+  knobs, Refresh, Sign out, the token's form and the ↻ go · Alex · 12-14 · d47, d49
 - `docs/ideas/` is Alex's pictures, kept out of git · Alex · 11-30 · 11-30 list, task 057
 
 ## The work

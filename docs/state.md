@@ -90,8 +90,8 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 
 ## Next
 - **Task 108** (written 12-14), then its report and the restart; then Alex's spawn, if he waits for it.
-- **Task 109** (written 12-14; Alex: the Priorities leave the page for `stage.json`): after 108; it ships dark —
-  the chat writes `priorities` after its report, and changes a number on Alex's word only.
+- **Task 109** (written 12-14; Alex: every control leaves the page — the Priorities and 🧭 to `stage.json`, the
+  knobs out): after 108; ships dark — the chat writes `priorities` after its report, on Alex's word only.
 - **Task 110, to write**: a worker at 50 keeps its lane and takes the capped fighter's kills — a spawn's
   membership, the trainings' kills (106b E.4; Second is 50 about 12-17); `use`'s food path (106 D: gourmet_chef
   3, eat_the_forbidden_fruit 3). elementary_book is listed once the potions' real price is seen.
@@ -108,7 +108,7 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 
 ## Waiting for an answer
 - Nothing is asked. 12-14 (Alex): 108 yes; the workers' food bought on the exchange inside the day's ceilings;
-  the Priorities to `stage.json` (109). 12-13: the ring's road; the bank watch paused; the points beside the
+  the page's controls out (109). 12-13: the ring's road; the bank watch paused; the points beside the
   crafts; a worker's free hours to its combat; the farm's potions bought. 12-12: then the second raid.
 - 12-08, 12-07 (Alex): the skins' and horns' bids off; the master_ off until the island's bank; the ring `buy`
   stays; no planks are bought. Earlier ones: `docs/decisions.md`.
