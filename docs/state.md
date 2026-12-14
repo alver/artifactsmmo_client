@@ -56,17 +56,14 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - The code: `CLAUDE.md` (the rules and the map) and its reference `docs/arch/README.md`.
 - `docs/archive/rework-2026-11-30.md`: the old notes, not kept — a decision's text and reasons by its number.
 
-## Now (2026-12-14, 13:50 UTC)
-- `origin/rework`: 109 is live (`c879541`, run `4gld` since 12-14 13:31 UTC; the five running, no error);
-  `stage.json` holds `priorities` (the page's numbers and `on`). 83 points at the last read; the bank 190 slots;
-  gold ~245k; the next expansion 448,000, above the cap.
+## Now (2026-12-14, 16:30 UTC)
+- `origin/rework`: 110 is live (`9c82e0a`, run `mlav` since 12-14 16:27 UTC; the five running, no error);
+  `stage.json` holds `priorities` (the page's numbers and `on`). 86 points; the bank 190 slots; gold ~249k;
+  the next expansion 448,000, above the cap.
 - **The farm holds** (108): a party's break blocks no boss, a member inside an interrupt is not pulled, a set
-  wears the cloak it passes with (Rosenblood: 27 wins, 2 losses, Second ~13k XP an hour). 108's rehearsal to
-  12-27: 107 points, Fourth 50 by the end, jewelrycrafting 49 (the farm takes the fighters' hours from the hearts).
-- **The island's 50 are killed** (by the fights' count 51; the read still said 40 at 13:45 — the chat confirms
-  secure_the_island, +3, and the island's bank): Alex's spawn for 50 gems, 13:03–14:03 UTC — First 19 in two
-  trips, Fourth 8, Fifth 6. By hand: `on` off and on freed First and Fifth from the farm's step; Alex's restart
-  sent Fifth again (`sent`, `dryTrips` live in the process).
+  wears the cloak it passes with (Rosenblood: 27 wins, 2 losses, Second ~13k XP an hour).
+- **secure_the_island is done** (12-14 13:41 UTC, +3: 86; the island's bank with it): Alex's spawn for 50 gems,
+  13:03–14:03 UTC — First 19 in two trips, Fourth 8, Fifth 6.
 - **A worker's food** (108 D; Alex 12-14): its own kills' drops are its own (Second: 9.9k XP an hour against
   7.0k); raw food bought by asks under 0.03 gold a HP, cooked by the kitchen — under 1k gold a day.
 - **The fleet**: First and Fifth 50; Second 43 (50 about 12-17); Fourth 40 (combat XP from the farm only);
@@ -82,23 +79,25 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
   `stage.json`'s `priorities` (a day's gold 30,000, the market 25,000, an expansion at most 250,000), changed on
   his word only; a control ever needed is a field there (Alex, 12-14).
 - The exchange: capes (333) do not sell at 56. The bank watch is paused (Alex, 12-13).
-- **Not repaired, the spawn's four** (task 110): a spawn took no member of a farm's step resumed after a
-  restart ("in a party's step", against `farm.md`); a trip ended by a lost fight is not sent again; out of potions
-  at the island "forecast 0% at the gate" blocks the kill 24 h (First and Fourth, until 12-15 13:42); Fifth lost
-  2 of 8 against a forecast of 94–96%. An empty `party.third` is refused ("not a name or a list of names").
+- **A spawn is used whole** (110): a farm's member goes, a short stack is dry (no block), one sailing again
+  after a loss, the demand counted as it is made; the workers come after the fighters where a listed objective's
+  item is left; `"third": []` is no farm. Fifth's 2 losses of 8 were chance (the sim matches play).
+- **A worker at the cap** (110) takes the capped fighter's kill rules after its own (Second 50 on 12-17: the Bat
+  Hearts). **A listed `use` food** (110) is the kitchen's need, eaten first. 110's rehearsal to 12-27: 108
+  points, 114 with gourmet_chef and eat_the_forbidden_fruit (the ring 50 on 12-20, weaponcrafting 12-21).
 - Not repaired, older: a kill step's hours carry the potions' chain (094); a raid step ended empty is blocked 6 h
   (098); a delete's "frees" can count a slot a running step holds (101).
 
 ## Next
-- **Task 110 is written, to run** (12-14): a spawn used whole (the four, the demand counted as made, a trip again
-  after a loss), the workers at a spawn, a worker at the cap (Second 50 about 12-17), `use`'s food path. After its
-  report the chat lists gourmet_chef and eat_the_forbidden_fruit; elementary_book once the potions' price is seen.
-- **The island is not confirmed**: no read since the boot's (one follows a step's end); then its bank, and the
-  lumberjack's two onto the list once weaponcrafting is 50.
-- **The locked 47 points** (106 C: the efreet's circle, the sandwarden, the empress 47%, the Sonnengott 4.5%):
-  uaprsf and Wudagem hold them — read their sets and counters on the board (the chat, or a read-only task).
-- **When the island's bank opens**: the lumberjack's two go on the list, once weaponcrafting is 50 (52,708 of
-  fares now, 2,024 then). The fisherman's, the alchemist's and the portal are left out (106).
+- gourmet_chef is listed (12-14: the Cows and Mushmush First's and Fifth's, the soups the kitchen's, ~13 h, +3).
+  eat_the_forbidden_fruit was listed and taken off the same hour, untraded: the 51 gems wait for 111.
+- **Task 111 is written, to run** (read-only): the board fights the "locked" monsters with a potion in the belt —
+  accounts at 66–120 points kill the Efreet Sultan (`portal_efreet_sultan`, skipped by ours on 12-12) in mithril
+  and obsidian; the first two wear the gems' Corrupted Skull (75) and Crown (220). 111: where 106 C's solve and
+  the board part, the solve with the belt, what opens and in what order, the gems' order.
+- `drop` lost the two chickens (108 D bought Raw Chicken, the tidy deleted it).
+- **The island's bank is open**: the lumberjack's two go on the list once weaponcrafting is 50 (52,708 of
+  fares before, 2,024 then). The fisherman's, the alchemist's and the portal are left out (106).
 - **Then the second raid** (Alex, 12-12: what can be done there): a read-only task — what the game lists, its
   boss, the way in, the rewards.
 - After them: at the cap the stage's `pieces` asked for themselves (080's decision 1), the raid's coins in the
@@ -107,8 +106,9 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - Left by the reports: 070 a pulled member's why; 063's half-bag threshold; 080.4. The rest: `docs/parked.md`.
 
 ## Waiting for an answer
-- Nothing is asked. 12-14 (Alex): 108 yes; the workers' food bought on the exchange inside the day's ceilings;
-  the page's controls out (109). 12-13: the ring's road; the bank watch paused; the points beside the
+- **Asked 12-14**: the gems — Alex's yes to the fruit stands, held by the chat until 111 prices the Skull and the
+  Crown; told. 12-14 (Alex): a spawn's take is the chat's to bound — no cap of its own; 108 yes; the workers' food bought on the exchange inside
+  the day's ceilings; the page's controls out (109). 12-13: the ring's road; the bank watch paused; the points beside the
   crafts; a worker's free hours to its combat; the farm's potions bought. 12-12: then the second raid.
 - 12-08, 12-07 (Alex): the skins' and horns' bids off; the master_ off until the island's bank; the ring `buy`
   stays; no planks are bought. Earlier ones: `docs/decisions.md`.

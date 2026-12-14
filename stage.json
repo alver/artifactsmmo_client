@@ -12,8 +12,8 @@
   "drop": [
     "coal", "copper_ore", "iron_ore", "cowhide", "flying_wing", "green_cloth", "skeleton_skull", "pig_skin",
     "ogre_skin", "ogre_eye", "spider_leg", "wolf_bone", "rat_hide", "spruce_plank", "snakeskin",
-    "hard_leather", "vermin_leather", "mushroom", "wool", "feather", "raw_beef", "raw_chicken",
-    "cooked_gudgeon", "cooked_chicken", "fried_eggs"
+    "hard_leather", "vermin_leather", "mushroom", "wool", "feather", "raw_beef",
+    "cooked_gudgeon", "fried_eggs"
   ],
   "aboutBank": "Task 102 (C), written by the planning chat on 12-12 (Alex: the bank to 190 now, nothing more saved for it). bank.slots: while the bank has fewer slots, the next expansion is due at any number of free slots, under the Priorities' cap and above the floor, outside the day's gold. At the number or past it the old rule stands (under 10 free slots); the next, 448,000, is above the cap of 250,000.",
   "bank": { "slots": 190 },
@@ -135,7 +135,8 @@
         "professional_fisherman", "professional_lumberjack", "professional_miner",
         "grand_master", "secure_the_island",
         "blood_of_the_cursed", "master_miner", "adamantite_mastery", "shining_secrets",
-        "take_her_down", "life_lover"
+        "take_her_down", "life_lover",
+        "gourmet_chef"
       ],
       "alone": { "sea_marauder": ["greater_health_potion"] },
       "buy": { "mithril_ring": { "count": 2, "max": 20000, "when": "cultist_cloak" }, "mithril_platelegs": { "count": 2, "max": 5000, "when": "amulet_of_the_grand_master" } },

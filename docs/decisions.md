@@ -135,13 +135,12 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   [`POTIONS`] · Alex · 11-26 · d81
 - The party's fight potions are kept: no fight alone takes one; the minor and plain health potions it may drink
   [`potions`] · the chat · 11-28 · task 045
-- A boss's party fight drinks a restore or a splash potion a proc (our ten fights of 12-02 drank 191 Greater
-  Health): a party's step pays for its potions at their chain's seconds and wears one only where it cannot pass
+- A boss's party fight drinks a restore or a splash potion a proc: a party's step pays for its potions at
+  their chain's seconds and wears one only where it cannot pass
   without it or where it saves more than it costs; a listed raid's window stock is kept from the bosses · the chat
   · 12-02 · tasks 071, 072
-- A raid's fight drinks one a proc too: the first window (12-03) drank 21 and 24 Greater Health and 13 and 17
-  Health Splash a fight against the plan's one, and the party left after 2 fights of about 17 · play · 12-04 ·
-  task 082
+- A raid's fight drinks one a proc too (12-03's window: 21–24 Greater Health and 13–17 Health Splash a fight
+  against the plan's one) · play · 12-04 · task 082
 - The raid's fight potions are the brewer's need — the one exception to "no potion is a need" — to a whole
   window's stock (33 fights: 107 minutes on 12-01, 54 on 12-03); potions gone end an entry with no block. The
   potions and their ingredients may be bought on the exchange under its rules, and the hunt does not wait for the
@@ -164,7 +163,7 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - A worker takes cooked food only from the stock over the fighters' burn; under it a worker's kill goes with none ·
   Alex · 11-29 · task 048
 - No food is held back for an achievement or an event: the fighters eat what the bank holds when eating beats
-  resting · the chat · 11-25 · d74
+  resting; a listed `use` food is cooked and eaten first (110) · the chat · 11-25 · d74
 - Weak food is worth nothing to keep (cooked gudgeon 75 HP, chicken 80, fried eggs 120). The cooked leftovers are eaten; the raw chicken and gudgeon no merchant buys are dropped
   · Alex · 12-01 · the catalog (`npc_items.json`)
 
@@ -197,7 +196,7 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - A merchant's trade paid in items is a chain like a craft, not spending · the chat · 11-19 · d25
 - Only the codes on the `sell` list are sold, to the merchants, down to the count kept; sap is not sold; diamonds,
   small pearls, strange ore and wolf ears are kept [`sell`, `cut`] · Alex · 11-28 · 11-28 list, task 041
-- The gems are not spent by the planner (75 held); by hand 50 open one Attacking The Island, 12-14 · Alex ·
+- The gems are not spent by the planner (25 held; 50 opened Attacking The Island by hand, 12-14) · Alex ·
   12-06, 12-13
 - The bags of gold and of gems are opened at once, never sold or kept · Alex · 11-30 · 11-30 list, task 052
 - Keys and paid ways are open to the plan, fares from the bank's gold above the floor [`tolls`] · the chat · 11-21 ·
@@ -235,17 +234,17 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   the chat · 11-20, 11-29 · d33, task 048
 - A listed piece that needs an event-only drop waits for the event; its other materials are not hunted ahead · the
   chat · 11-29 · task 048
-- Stage 5's list is what the fleet takes in what it holds or in the kit (074 B). Left
-  off on purpose: making_a_nether_portal, palm_paradise, tasks_coins_fan as an
-  objective (it is the fleet's filler), the counters (they move by
-  themselves), life_lover and elementary_book until a boss is farmed for a drop at the cap, loktar_ogar, the level-45,
-  island and `use` ones; since 12-04 the level-50 resources' (Alex: they wait for the kit and the lab); since 12-08
-  the four master_, until the island's bank is open (2,000 gold of fares a bag) [`achievements`] · the chat, Alex ·
-  12-02, 12-08 · tasks 074, 094
+- Stage 5's list: what the fleet takes in what it holds or in the kit; from 12-13 life_lover, master_miner,
+  adamantite_mastery, shining_secrets; from 12-14 the `use` food gourmet_chef (the fruit: Alex's yes,
+  held until 111 prices the gems). Left off: making_a_nether_portal, palm_paradise, tasks_coins_fan (the
+  filler), the counters, elementary_book, loktar_ogar, the level-45 ones, the `use` potions, three master_
+  (the lumberjack's two after weaponcrafting 50) [`achievements`] · the chat, Alex · 12-02, 12-13, 12-14 · 074, 110
 - At a spawn a stage training's drop is the event's demand whenever a recipe of its lane takes it, and a training a
   listed piece waits on asks its whole road to the gate (391 Demon Horns for weaponcrafting 32 → 40): the members
   stay the hour. At the cap the fighters go first and, where a training's or a listed piece's drop is still short,
   the workers free to come beside them · the chat, Alex · 12-02, 12-06 · tasks 078, 079, 088
+- A spawn is used to its end: one more sailing after a loss, the workers after the fighters for a listed
+  objective's item, no cap of its own (the day's gold, the raid's window) · Alex, the chat · 12-14 · 110
 - An event's monster that a capped fighter passes only with a potion gets a stock of it for a spawn's hour, brewed
   ahead, nothing bought (the emperor, the echoless bat). The kit's order: the platelegs (two bought, at most 5,000
   each: Alex, 12-07) → the hellhound's collars (a bid too) → the cloak → the lab → the rings · the chat ·
@@ -307,9 +306,8 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   suggestions are deleted for good · Alex · 11-18 · d3, d15
 - A planner defect is answered by a fix, or by `git revert` and a restart, never by handing a character back · Alex ·
   11-18 · d15
-- All five are the planner's [`on`] · Alex · 11-19 · d24
-- With task 109 the Priorities and who is played [`on`] are `stage.json`'s (the chat's, on Alex's word); the
-  knobs, Refresh, Sign out, the token's form and the ↻ go · Alex · 12-14 · d47, d49
+- All five are the planner's; who is played [`on`] and the Priorities are `stage.json`'s (the chat's, on Alex's
+  word); the page has no control · Alex · 11-19, 12-14 · d24, d47, d49
 - `docs/ideas/` is Alex's pictures, kept out of git · Alex · 11-30 · 11-30 list, task 057
 
 ## The work
