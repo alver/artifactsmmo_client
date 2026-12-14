@@ -56,23 +56,21 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - The code: `CLAUDE.md` (the rules and the map) and its reference `docs/arch/README.md`.
 - `docs/archive/rework-2026-11-30.md`: the old notes, not kept — a decision's text and reasons by its number.
 
-## Now (2026-12-14, 09:40 UTC)
-- `origin/rework`: 107 is live (`92cd44b`, run `is5o` since 12-13 16:13 UTC; the five running, no error). 83
-  points; outlook 116 by 01-04 (life_lover 12-16, the island 12-19). The bank 190 slots (38 free); gold 230,382
-  (+33k a night: Lizard Skins at 100, 143 left); the next expansion 448,000, above Alex's cap.
-- **The farm stands since 12-14 00:36 UTC** (it paid Second and Fourth ~12k XP an hour each at the priestess): a
-  break that was no verdict blocks the boss 24 h for each member — the lich (the raid's window, until 12-14
-  20:53), the priestess (the leader stalled waiting for Second inside its 100-min offering; until 12-15 01:36),
-  Rosenblood (Fifth's reset took two cloaks, First none; until 12-15 05:10). A restart drops none of them.
-  **Task 108 is written** (`tasks/108-farm-holds.md`): A the blocks, B a member inside an interrupt, C the
-  cloaks' count, E a second trip inside a spawn, D a worker's fights fed. Restart after it.
-- **The island**: 18 of 50; a spawn gives one trip a member (8–10 kills each, 16 of its 60 min used). **Alex opens
-  one Attacking The Island for 50 gems (his, 12-13); the chat's advice, 12-14: after 108's restart** (E: 32 kills in
-  the one spawn; 593 Greater Health, ~166 Small Health banked; 8,000 of fares): the chat checks first that the 50s
-  are free, no raid's window (20:30–22:15 UTC on raid days; the next raid 12-15 21:00) and not the offerings' hour
-  (00:00–01:30).
-- **The fleet**: First and Fifth 50; Second 42 (alone at the Hellhound 7k XP an hour, rest 49%: no food above
-  the fighters' day; 50 about 12-17/18); Fourth 40 (combat XP from the farm only); Third 36 (the kitchen, full).
+## Now (2026-12-14, 13:50 UTC)
+- `origin/rework`: 109 is live (`c879541`, run `4gld` since 12-14 13:31 UTC; the five running, no error);
+  `stage.json` holds `priorities` (the page's numbers and `on`). 83 points at the last read; the bank 190 slots;
+  gold ~245k; the next expansion 448,000, above the cap.
+- **The farm holds** (108): a party's break blocks no boss, a member inside an interrupt is not pulled, a set
+  wears the cloak it passes with (Rosenblood: 27 wins, 2 losses, Second ~13k XP an hour). 108's rehearsal to
+  12-27: 107 points, Fourth 50 by the end, jewelrycrafting 49 (the farm takes the fighters' hours from the hearts).
+- **The island's 50 are killed** (by the fights' count 51; the read still said 40 at 13:45 — the chat confirms
+  secure_the_island, +3, and the island's bank): Alex's spawn for 50 gems, 13:03–14:03 UTC — First 19 in two
+  trips, Fourth 8, Fifth 6. By hand: `on` off and on freed First and Fifth from the farm's step; Alex's restart
+  sent Fifth again (`sent`, `dryTrips` live in the process).
+- **A worker's food** (108 D; Alex 12-14): its own kills' drops are its own (Second: 9.9k XP an hour against
+  7.0k); raw food bought by asks under 0.03 gold a HP, cooked by the kitchen — under 1k gold a day.
+- **The fleet**: First and Fifth 50; Second 43 (50 about 12-17); Fourth 40 (combat XP from the farm only);
+  Third 36 (the kitchen, full).
 - **The crafts**: gearcrafting 48 (50 in ~1.5 days), weaponcrafting 46 (~5.6 days), jewelrycrafting 41, no XP
   yet (the Mithril Ring ×21 a level, `train`; 82 Bat Hearts banked). **Mithril Ore is the neck** (Fourth and
   Fifth mine it; gearcrafting, the mithril set and the rings ask it).
@@ -80,21 +78,23 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
   master_miner (3,518 of 6,000; Fourth's trips, 2,000 of fares a round), adamantite_mastery, shining_secrets;
   `alone.sea_marauder`. Off stage 5: three master_ (lumberjack, fisherman, alchemist), the skins' and horns' bids.
   `drop` lost red_cloth on 12-14 (a fourth Cultist Cloak asks it; it was bought 5 times and destroyed 6).
-- **Food** (Alex, 12-14): cooked food for the workers' fights may be bought on the exchange inside the day's
-  ceilings (108 D; the exchange holds none worth it today). His Priorities: a day's gold 30,000, the market
-  25,000, an expansion at most 250,000.
-- **The exchange**: capes (333) do not sell at 56; Gold Bar stale at 150; Cyclops Eye's `min` 7 is too low. The
-  bank watch is paused (Alex, 12-13).
-- Not repaired: a kill step's hours carry the potions' chain (094); a raid step ended empty is blocked 6 h
+- **The page only shows** (109): no control, no call into the engine; the token is `.env`'s. Alex's numbers are
+  `stage.json`'s `priorities` (a day's gold 30,000, the market 25,000, an expansion at most 250,000), changed on
+  his word only; a control ever needed is a field there (Alex, 12-14).
+- The exchange: capes (333) do not sell at 56. The bank watch is paused (Alex, 12-13).
+- **Not repaired, the spawn's four** (task 110): a spawn took no member of a farm's step resumed after a
+  restart ("in a party's step", against `farm.md`); a trip ended by a lost fight is not sent again; out of potions
+  at the island "forecast 0% at the gate" blocks the kill 24 h (First and Fourth, until 12-15 13:42); Fifth lost
+  2 of 8 against a forecast of 94–96%. An empty `party.third` is refused ("not a name or a list of names").
+- Not repaired, older: a kill step's hours carry the potions' chain (094); a raid step ended empty is blocked 6 h
   (098); a delete's "frees" can count a slot a running step holds (101).
 
 ## Next
-- **Task 108** (written 12-14), then its report and the restart; then Alex's spawn, if he waits for it.
-- **Task 109** (written 12-14; Alex: every control leaves the page — the Priorities and 🧭 to `stage.json`, the
-  knobs out): after 108; ships dark — the chat writes `priorities` after its report, on Alex's word only.
-- **Task 110, to write**: a worker at 50 keeps its lane and takes the capped fighter's kills — a spawn's
-  membership, the trainings' kills (106b E.4; Second is 50 about 12-17); `use`'s food path (106 D: gourmet_chef
-  3, eat_the_forbidden_fruit 3). elementary_book is listed once the potions' real price is seen.
+- **Task 110 is written, to run** (12-14): a spawn used whole (the four, the demand counted as made, a trip again
+  after a loss), the workers at a spawn, a worker at the cap (Second 50 about 12-17), `use`'s food path. After its
+  report the chat lists gourmet_chef and eat_the_forbidden_fruit; elementary_book once the potions' price is seen.
+- **The island is not confirmed**: no read since the boot's (one follows a step's end); then its bank, and the
+  lumberjack's two onto the list once weaponcrafting is 50.
 - **The locked 47 points** (106 C: the efreet's circle, the sandwarden, the empress 47%, the Sonnengott 4.5%):
   uaprsf and Wudagem hold them — read their sets and counters on the board (the chat, or a read-only task).
 - **When the island's bank opens**: the lumberjack's two go on the list, once weaponcrafting is 50 (52,708 of
