@@ -6,7 +6,7 @@
 // (code 499), plus pagination. `api()` returns the unwrapped `data` payload.
 
 import { devlog } from "../lib/devlog";
-import { IS_SERVER, expose, rpc } from "../lib/remote";
+import { IS_SERVER } from "../lib/remote";
 import type { Paginated } from "../types/api";
 
 export const API_BASE = "https://api.artifactsmmo.com";
@@ -28,7 +28,6 @@ export function getToken(): string {
 }
 
 export function setToken(t: string): void {
-  if (!IS_SERVER) return rpc("setToken", [t]);
   _token = t.trim();
   if (_token) localStorage.setItem(TOKEN_KEY, _token);
   else localStorage.removeItem(TOKEN_KEY);
@@ -191,4 +190,3 @@ export async function getAllPages<T = unknown>(
   }
 }
 
-expose({ setToken });

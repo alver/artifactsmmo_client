@@ -7,12 +7,12 @@
 // hydrated before its persisting effect, so a restart shows the last road with its time until a new one lands.
 //
 // When a run starts (only while a character is owned and the achievements are read): two minutes after the first
-// achievements read of a boot; three hours after the last run ended; 30 s after a change of the planner's config; on the
-// Roadmap's ↻, at most once a minute. One child at a time: the config's change and ↻ kill a running one and start anew,
+// achievements read of a boot; three hours after the last run ended; 30 s after a change of the planner's config or of the stage
+// file. One child at a time: a change kills a running one and starts anew,
 // the three-hour timer skips while one runs. A run not ended after 90 minutes (task 030; 30 before) is killed and counts as failed.
 
 import { effect, signal } from "@preact/signals";
-import { IS_SERVER, expose, rpc } from "../lib/remote";
+import { IS_SERVER } from "../lib/remote";
 import { devlog } from "../lib/devlog";
 import { journal, runInfo, statusField } from "../lib/journal";
 import { achievements, characters, isOwned } from "./store";
@@ -224,12 +224,10 @@ if (IS_SERVER) {
   });
 }
 
-/** The Roadmap's ↻: a new run now (a running one is killed), at most once a minute. */
+/** A new run now (a running one is killed), at most once a minute — the Roadmap's ↻ until task 109: the service's own now, not exposed. */
 export function refreshOutlook(): void {
-  if (!IS_SERVER) return rpc("refreshOutlook", []);
   if (Date.now() - asked < ASK_MS) return;
   asked = Date.now();
   plan(0, true);
 }
 
-expose({ refreshOutlook });

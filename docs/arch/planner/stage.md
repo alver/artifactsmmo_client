@@ -8,8 +8,8 @@
 - `state/stage.ts setStageText` parses it with `stage.ts parseStages`: no file, no stages — every target as before; a
   file that does not parse keeps the last good one (raw line `stage: stage.json does not parse (…)`); a code left out
   is named (`stage: stage.json read — …; left out: …`), on the Stage card and in the status.
-- `planner.ts worldOf` puts `stages`, `cut`, `sell`, `drop`, `bank` (`bankTo`), `potions` and `noCookAhead` into the runtime's World, so the next
-  decision uses them; `sell` goes to the merchants' order too (`state/stage.ts sellNow`, read by `eventorders.ts`).
+- `planner.ts worldOf` puts `stages`, `cut`, `sell`, `drop`, `bank` (`bankTo`), `potions` and `noCookAhead` into the runtime's World, and
+  `configOf` the `priorities` into its config (below), so the next decision uses them; `sell` goes to the merchants' order too (`state/stage.ts sellNow`, read by `eventorders.ts`).
 - The forward model keeps `stages`, `potions` and `noCookAhead` (a road moves from stage to stage as its fighters level)
   and has no `cut`, `sell`, `drop` or `bank` (`road.ts`); a new file reruns the outlook as a config change does (`state/outlook.ts`).
 - A top-level field the parser does not name (`about`, `aboutGold`, …) is not read.
@@ -138,6 +138,19 @@
   past it, as with no field. Left out and named: a `slots` that is no whole number from 1 ("bank.slots "190" (not a number of slots)");
   one under the bank's slots, on the Stage card ("bank.slots 150 (under the bank's 170 slots)", `stage.ts bankOff`). The runtime's
   World only; the read's line says it ("…, bank 190 slots").
+- `priorities` (the planning chat's; Alex's numbers, changed on his word only): `{ "minWin": 0.75, "market": { "day": 25000,
+  "piece": 20000 }, "goldDay": 30000, "expansionCap": 250000, "raidGold": 0, "on": ["First", …] }` — a key it holds is the
+  planner's value in place of the stored config's `risk.minWin`, `market` (`day`, `piece` each), `goldDay`, `expansionCap`,
+  `raidGold`, `on` (who is played: a name left off is switched off, `handBack`); a key left out reads the stored config.
+  `state/stage.ts stagePriorities` (synced) holds it; `planner.ts configOf` puts it over the stored config (`stage.ts
+  withPriorities`), so the World, the executor's floor, the status, the outlook's child and a day's snapshot (its
+  `planner.priorities`, which `npm run outlook` reads) carry it; a change of the file takes effect at the next decision, a
+  `config` record and a raw line a changed key ("priorities.goldDay 30000 → 25000 (stage.json)"); a purchase or a fight
+  already queued runs as issued. Each read logs the stored keys it holds ("config.goldDay 30000 not read — the stage's
+  priorities decide"); `setPlannerConfig` refuses a patch of one. Left out and named: a value that is no number, a `minWin`
+  outside 0.5–0.99, a negative gold, a name in `on` that is no character of the account (the stored characters; none
+  stored: `DEFAULTS.on`'s five), a key it does not know ("priorities: goldday (unknown key)"); `goldDay` 0 is no ceiling,
+  `raidGold` 0 none by the fare. The read's line says it ("…, priorities minWin, market, …").
 - `potions` (potion codes): the potions the fleet will use (`stage.ts usedPotions`) — the alchemy lane's preference
   (`docs/arch/planner/training.md`) and, of them the fight potions (`stage.ts partyPotions`), the party's stock no fight
   alone takes but where the current stage's `alone` names it (`docs/arch/planner/party.md`); with none, `USED`'s nine;

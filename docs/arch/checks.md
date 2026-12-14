@@ -176,6 +176,8 @@
   with no chain of ours bought; the jasper as the raid's kit bought 20 h before the window, wanted 60 h before; the last
   leaf the Snakeskin Armor's bill lacks bought naming it (`lastOf`), not with the capes short too; `worthFloor` 0, all bought.
   E (12-06 10:27): an expansion reserved only while due; a 0-gold entry not held, a toll waits.
+- `check-priorities` — the stage's `priorities` (`world-2026-12-14-1136.json`): each of the six keys read from the field
+  and the decision it turns; a key left out stored; a bad value or unknown key named; no field as before (`planner/stage.md`).
 - `check-bids`, `check-offers` — the buy and sell orders (fixtures and cases: `planner/bids.md`).
 - `check-merchant` — bought where gold is faster (`world-2026-11-29-0934.json`): the Gemstone Merchant up, its order
   buys the obsidian short within the budgets and nobody hunts the Imp; not up and buying faster, nobody hunts and the

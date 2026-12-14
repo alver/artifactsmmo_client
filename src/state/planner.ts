@@ -14,7 +14,7 @@
 // runQueue launches a new one. (3) The 5-minute tick starts any owned queue that holds items and stands stopped.
 
 import { batch, effect, signal, untracked } from "@preact/signals";
-import { IS_SERVER, expose, rpc } from "../lib/remote";
+import { IS_SERVER } from "../lib/remote";
 import { RUN, devlog } from "../lib/devlog";
 import { journal, lastRecords, meterCut, meterWork, runInfo, setMeterKey, writeStatus, writeWorld } from "../lib/journal";
 import { achievements, achievementsError, bankDetails, bankItems, characterList, characters, isOwned, log as activity, offerings, pendingRewards, plannerOn, pushLog } from "./store";
@@ -24,13 +24,13 @@ import { liveEvents } from "./events";
 import { dayGold, dayRefused, marketOf, marketState, noteBids, noteOfferLines, noteOffers, noteReserves, spentToday, stockWanted, wantRefs } from "./market";
 import { reservesOf } from "../plan/planner/party";
 import { incomeOf } from "./income";
-import { bankToNow, cutNow, dropNow, noCookAheadNow, potionsNow, sellNow, stageFile, stageTick, stagesNow } from "./stage";
+import { bankToNow, cutNow, dropNow, noCookAheadNow, potionsNow, sellNow, stageFile, stagePriorities, stageTick, stagesNow } from "./stage";
 import { raidSpent, raids, raidsOfWorld } from "./raids";
 import { aboveFloor, invCount, minWinNow, setFightBlocks, setMinWin, setStocks } from "./exec";
 import { noSlotFor, setNoSlotHook } from "./loopkit";
 import { DEFAULTS, FIGHT_BLOCK_MS } from "../plan/planner/config";
 import { EXPAND_BELOW, TIDY_BELOW, bankFates, expansionLine, expansionOk, freeSlots, tidyLeft, tidyVerdicts, usedSlots, type Fate } from "../plan/planner/bank";
-import { bankAsk } from "../plan/planner/stage";
+import { bankAsk, withPriorities, type Priorities } from "../plan/planner/stage";
 import { bankSec, homed, minWinOf, placeOf, staticTiles } from "../plan/planner/reach";
 import { RUNE, cookedOf, eventWaits, foodHp, pieceWaits, runeOffer, runePays, runesHeld, stocksOf } from "../plan/planner/consumables";
 import { partyRune, partyWants, raidChoice, raidKeep } from "../plan/planner/party";
@@ -83,10 +83,14 @@ if (IS_SERVER) effect(() => {
   }
 });
 
-let merged: { patch: Partial<PlannerConfig>; cfg: PlannerConfig } | undefined;
-/** DEFAULTS with Alex's patch over them — one object per patch (targets.ts memoises on it). */
+/** The stored config: DEFAULTS with Alex's patch over them. */
+const storedOf = (patch: Partial<PlannerConfig>): PlannerConfig => ({ ...DEFAULTS, ...patch, on: { ...DEFAULTS.on, ...patch.on } });
+let merged: { patch: Partial<PlannerConfig>; pri: Priorities | null; cfg: PlannerConfig } | undefined;
+/** The stored config with the stage's priorities over it (task 109: stage.ts withPriorities; read in an effect, a new field re-runs it) —
+ *  one object per patch and field (targets.ts memoises on it). */
 export function configOf(patch: Partial<PlannerConfig>): PlannerConfig {
-  if (merged?.patch !== patch) merged = { patch, cfg: { ...DEFAULTS, ...patch, on: { ...DEFAULTS.on, ...patch.on } } };
+  const pri = stagePriorities.value;
+  if (merged?.patch !== patch || merged.pri !== pri) merged = { patch, pri, cfg: withPriorities(storedOf(patch), pri) };
   return merged.cfg;
 }
 effect(() => void (plannerOn.value = configOf(planner.value.config).on));
@@ -548,7 +552,7 @@ function statusOf(): void {
 /** The World as decide() reads it, and the planner's own state — the start of any later replay. Never the token. */
 const snapshotOf = (now: number): Record<string, unknown> => {
   const st = planner.value;
-  return { t: iso(now), run: RUN, commit: runInfo().commit, world: worldOf(now), bankDetails: bankDetails.value, offerings: offerings.value, planner: { current: st.current, costs: st.costs, blocked: st.blocked, strikes: st.strikes, config: st.config, offered: st.offered } };
+  return { t: iso(now), run: RUN, commit: runInfo().commit, world: worldOf(now), bankDetails: bankDetails.value, offerings: offerings.value, planner: { current: st.current, costs: st.costs, blocked: st.blocked, strikes: st.strikes, config: st.config, offered: st.offered, ...((p) => (p ? { priorities: p } : {}))(stagePriorities.peek()) } }; // task 109: npm run outlook reads them
 };
 /** The day's snapshot once a day: at the first minute after 00:00 UTC, and at boot when the day has none (after the
  *  first achievements read: the World is not whole without them). */
@@ -591,8 +595,50 @@ if (IS_SERVER) effect(() => {
     const marks = configOf(planner.peek().config).letGo ?? [];
     if (f.drop && marks.length) devlog(`config.letGo: ${marks.length} code${marks.length === 1 ? "" : "s"} not read — the stage's drop decides`);
     dropDeletes();
+    priRead();
   });
 });
+
+/** Task 109: the keys the stage's priorities may hold — the stored config's (or a patch's) value and the field's. */
+const PRI_KEYS: [string, (c: Partial<PlannerConfig>) => unknown, (p: Priorities) => unknown][] = [
+  ["risk.minWin", (c) => c.risk?.minWin, (p) => p.minWin],
+  ["market.day", (c) => c.market?.day, (p) => p.market?.day],
+  ["market.piece", (c) => c.market?.piece, (p) => p.market?.piece],
+  ["goldDay", (c) => c.goldDay, (p) => p.goldDay],
+  ["expansionCap", (c) => c.expansionCap, (p) => p.expansionCap],
+  ["raidGold", (c) => c.raidGold, (p) => p.raidGold],
+  ["on", (c) => c.on && Object.entries(c.on).map(([n, v]) => (v ? n : `${n} off`)).join(", "), (p) => p.on],
+];
+/** "config.goldDay 30000, config.on … not read — the stage's priorities decide": the keys of `c` (the stored config, a patch) the field holds. */
+function notRead(c: Partial<PlannerConfig>, pri: Priorities | null): string | undefined {
+  const held = PRI_KEYS.filter(([, get, of]) => pri && of(pri) != null && get(c) != null);
+  return held.length ? `${held.map(([k, get]) => `config.${k} ${String(get(c))}`).join(", ")} not read — the stage's priorities decide` : undefined;
+}
+let priWas: Priorities | null | undefined; // undefined: the stage not read yet
+/** Task 109: a read of the stage — the line naming the stored keys the priorities hold; after the first (the boot's), each key that changed
+ *  a `config` record and a raw line ("priorities.goldDay 30000 → 25000 (stage.json)"), who is played followed (switchOn, handBack). At the
+ *  boot's read, resumePlanner takes over whom the field plays; one the field leaves off is handed back if it holds the planner's items. */
+function priRead(): void {
+  const patch = planner.peek().config, pri = stagePriorities.peek(), stored = storedOf(patch), now = configOf(patch);
+  const line = notRead(stored, pri);
+  if (line) devlog(line);
+  if (priWas === undefined) {
+    const kept = (["first", "exclude", "weight"] as const).filter((k) => Object.keys(patch[k] ?? {}).length).map((k) => `config.${k} ${JSON.stringify(patch[k])}`);
+    if (kept.length) devlog(`${kept.join(", ")} stored — still read; no control sets them now`);
+    followOn(stored.on, true);
+  } else {
+    const was = withPriorities(stored, priWas);
+    for (const [k, get, of] of PRI_KEYS) {
+      const a = String(get(was)), b = String(get(now)), by = pri && of(pri) != null ? "stage.json" : "the stored config";
+      if (a === b) continue;
+      devlog(`config: priorities.${k} ${a} → ${b} (${by})`);
+      journal("config", { key: `priorities.${k}`, from: a, to: b, by });
+    }
+    if (was.expansionCap !== now.expansionCap) bankViewNow(); // the Bank tab's and the Season card's word on the expansion at once
+    followOn(was.on);
+  }
+  priWas = pri;
+}
 /** Task 062 (D): the Bank tab's verdicts (bank.ts bankFates: about a decision's cost), every minute and when a mark changes;
  *  sent only when they changed. */
 function bankViewNow(): void {
@@ -1156,10 +1202,9 @@ async function readAchievements(force = false): Promise<boolean> {
 }
 
 let forcedAt = -Infinity;
-/** Task 019: the Roadmap's ↻ of the achievements — one forced read, at most once a minute; a completion is claimed as
- *  after any read. */
+/** Task 019: one forced read of the achievements, at most once a minute; a completion is claimed as after any read (the Roadmap's ↻ until
+ *  task 109: the service's own now, not exposed). */
 export async function refreshAchievements(): Promise<void> {
-  if (!IS_SERVER) return rpc("refreshAchievements", []);
   if (Date.now() - forcedAt < 60_000) return;
   forcedAt = Date.now();
   await readAchievements(true);
@@ -1315,21 +1360,29 @@ function switchOn(name: string): void {
   })();
 }
 
-/** Alex's knobs, stored as a patch over DEFAULTS. Switching a character on takes it over; off hands it back. */
+/** The stored config, a patch over DEFAULTS (the scenarios' and checks'; no control of the page writes it since task 109). Task 109: a
+ *  patch of a key the stage's priorities hold is refused with the line that says so. Switching a character on takes it over; off hands it
+ *  back. */
 export function setPlannerConfig(patch: Partial<PlannerConfig>): void {
-  if (!IS_SERVER) return rpc("setPlannerConfig", [patch]);
-  const st = planner.value;
+  const st = planner.value, refused = notRead(patch, stagePriorities.peek());
+  if (refused) return void devlog(refused);
   const was = configOf(st.config).on;
   put({ config: { ...st.config, ...patch, ...(patch.on ? { on: { ...st.config.on, ...patch.on } } : {}) } });
   journal("config", { patch });
   if (patch.letGo || patch.expansionCap != null) bankViewNow(); // task 062: the Bank tab's verdicts follow a mark at once (063: the cap's line too)
   // task 063 (E): a mark taken off stops the deletion of that code at once
   if (patch.letGo) dropDeletes();
+  followOn(was);
+}
+
+/** Who the planner plays, against `was`: one switched on is taken over, one switched off handed back. At boot (`boot`, the stage's first
+ *  read: before the sync) only a hand-back of one that holds the planner's items — resumePlanner takes over whom the config plays. */
+function followOn(was: Record<string, boolean>, boot = false): void {
   const on = configOf(planner.value.config).on;
   for (const name of Object.keys(characters.value)) {
     if (!!on[name] === !!was[name]) continue;
-    if (on[name]) switchOn(name);
-    else {
+    if (on[name]) { if (!boot) switchOn(name); }
+    else if (!boot || queues.value[name]?.items.some((it) => it.id.startsWith("pl:")) || (planner.value.current[name] && !planner.value.current[name]!.over)) {
       handBack(name);
       journal("config", { who: name, on: false });
     }
@@ -1463,4 +1516,3 @@ export function resumePlanner(r: Reads): void {
 // A hot swap would double-register the module-level effects — reload instead (same as queue.ts).
 if (import.meta.hot) import.meta.hot.accept(() => location.reload());
 
-expose({ setPlannerConfig, refreshAchievements });

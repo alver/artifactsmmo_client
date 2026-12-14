@@ -1,6 +1,5 @@
-import { useEffect, useState } from "preact/hooks";
+import { useState } from "preact/hooks";
 import { achievements, achievementsError, achievementsLoading } from "../state/store";
-import { loadAchievements } from "../state/sync";
 import { locate, objectiveText, ratioOf } from "../plan/objectives";
 import { itemName } from "../catalog";
 import { pct } from "../lib/util";
@@ -23,10 +22,7 @@ const ICON: Record<string, string> = {
 
 /** The Achievements tab: unclaimed rewards on top, then achievement progress. */
 export function AchievementsTab() {
-  // A read (scarce budget): fetch once when first shown, then only on ↻.
-  useEffect(() => {
-    if (achievements.value === null && !achievementsLoading.peek()) void loadAchievements();
-  }, []);
+  // Task 109: the planner's reads only (rationed, planner.ts) — the tab reads nothing itself.
   return (
     <div class="page">
       <PendingRewardsView />
@@ -63,9 +59,7 @@ function AchievementsView() {
             <div class="ach-title">🏆 Achievements</div>
             <div class="ach-sub">{list ? `${doneCount}/${list.length} done · ${earned}/${totalPts} pts` : "…"}</div>
           </div>
-          <button class="ach-btn" title="Refresh" disabled={loading} onClick={() => void loadAchievements()}>
-            {loading ? "…" : "↻"}
-          </button>
+          {loading && <span class="ach-sub">reading…</span>}
         </header>
 
         <label class="ach-filter">

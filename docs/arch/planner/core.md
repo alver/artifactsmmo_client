@@ -37,8 +37,15 @@
   `bank` (`bankTo`), `potions` and `noCookAhead`, the day's alchemy offerings, the merchants. `now` is the only clock the core sees.
 
 ## Who is on
-- `config.on` names the characters the planner plays (its default in the switches below); `setPlannerConfig(patch)`
-  writes the patch (guard + expose: a hero card's 🧭 switch, the Roadmap's knobs).
+- `config.on` names the characters the planner plays (its default in the switches below). The config the planner reads is
+  `planner.ts configOf`: `DEFAULTS`, the stored patch over them, the stage file's `priorities` over both
+  (`stage.ts withPriorities`; `docs/arch/planner/stage.md`) — the World, the executor's floor (`setMinWin`), the status,
+  the outlook's child alike. `priorities.on` lists who is played: a name left off is handed back, put back on it is taken
+  over, at the next read of the file (`priRead`; a name it switches off while the service is down is handed back at the
+  boot's read when it holds the planner's items, one it switches on is taken over by `resumePlanner`).
+- `setPlannerConfig(patch)` writes the stored patch (the scenarios' and the checks'; not exposed: no control of the page
+  writes it). A patch of a key the stage's priorities hold is refused with the line "config.goldDay 25000 not read — the
+  stage's priorities decide"; at boot and at each read of the stage one such line names the stored keys the field holds.
 - `store.ts isOwned(name)` reads `plannerOn`, which an effect in `planner.ts` keeps from `config.on`, so `queue.ts` and
   `eventorders.ts` read it without importing the planner.
 - With nobody on the runtime does nothing: no tick, no heartbeat, no status.
@@ -89,8 +96,8 @@
 - A step ends when no `pl:<key>:` item is left: sampled (`stepSample`: a kill, gather, task or craft step's running
   seconds ÷ units into `costs`), an achievements read after an objective's or a filler's step, then the next decision.
 - A level step's level run whole (begun at an observed level-up) is one sample in hours (`level:<lane>:<L>`).
-- Achievements reads are at most `READS_AN_HOUR` (6) an hour, the forced ones aside (the boot's; the Roadmap's ↻,
-  once a minute).
+- Achievements reads are at most `READS_AN_HOUR` (6) an hour, the forced ones aside (the boot's; `refreshAchievements`,
+  once a minute, which nothing calls since the page lost its ↻).
 - Blocks: a paused step item, a stall, or a step that ended with no unit (why "ended empty", with the skip's line and a party's end's reason)
   blocks `<target>@<name>` for `BLOCK_MS` (6 h); the third block in a row of a target (`strikes`) blocks it for every
   owned character until the next UTC day or a level-up of a lane in its gates; a step that ends unblocked clears its
@@ -146,7 +153,7 @@ Every switch and default of the planner. `config.ts` is `src/plan/planner/config
 
 | switch | file | now | what it switches |
 |---|---|---|---|
-| `on` | `config.ts` | all five `true` | who the planner plays; the 🧭 switches are a patch over it |
+| `on` | `config.ts` | all five `true` | who the planner plays; `priorities.on` of `stage.json` decides over it |
 | `roles.First`, `roles.Fifth` | `config.ts` | fighter | no lane (`docs/arch/planner/order.md`) |
 | `roles.Second` | `config.ts` | worker | weaponcrafting; woodcutting (crafts; gathering lanes) |
 | `roles.Third` | `config.ts` | worker | gearcrafting, cooking; fishing (`KITCHEN` off: no cooking; + alchemy) |
@@ -155,16 +162,16 @@ Every switch and default of the planner. `config.ts` is `src/plan/planner/config
 | `KITCHEN` | `config.ts` | `true` | the kitchen roles, rule `cook`, the road's food in `need`, the food tiers |
 | `GEAR_FIRST` | `config.ts` | `"all"` | a worker's `need` / `need-cons` halves; `"pick"`; `"off"`: one tier |
 | `TRAIN_HUNT` | `config.ts` | `false` | `true`: a training's kill is a fighter's (rule `train-kill`) |
-| `risk.minWin` | `config.ts` | `0.75` | the floor of a fight's rolled win rate (`docs/arch/fight.md`) |
+| `risk.minWin` | `config.ts` | `0.75` | the floor of a fight's rolled win rate (`docs/arch/fight.md`; `priorities.minWin`) |
 | `deadline` | `config.ts` | `2027-02-24T00:00:00Z` | the season's end: what fits, where the roads end |
-| `first` | `config.ts` | `[]` | achievements taken first whenever in reach (⭐) |
-| `exclude` | `config.ts` | `[]` | achievements never worked on (⛔; "excluded by config") |
+| `first` | `config.ts` | `[]` | achievements taken first whenever in reach (stored only; a line at boot names a stored one) |
+| `exclude` | `config.ts` | `[]` | achievements never worked on ("excluded by config"; stored only, as `first`) |
 | `weight` | `config.ts` | `{}` | × an achievement's points in every score |
 | `filler` | `config.ts` | `FILLER` (5 codes) | ranked after the real candidates of a tier; in no bundle |
-| `market` | `config.ts` | `{ day: 50000, piece: 20000 }` | the market's purse (`docs/arch/planner/money.md`) |
-| `expansionCap` | `config.ts` | `112000` | the most one bank expansion may cost (Priorities; `docs/arch/planner/bank.md`) |
-| `raidGold` | `config.ts` | `0` | the most one raid window's fares may take (Priorities; 0: none by the fare, `docs/arch/planner/money.md`) |
-| `goldDay` | `config.ts` | `0` | the most gold the fleet's own decisions spend in a UTC day (Priorities; 0: no ceiling, `docs/arch/planner/gold.md`) |
+| `market` | `config.ts` | `{ day: 50000, piece: 20000 }` | the market's purse (`docs/arch/planner/money.md`; `priorities.market`) |
+| `expansionCap` | `config.ts` | `112000` | the most one bank expansion may cost (`docs/arch/planner/bank.md`; `priorities.expansionCap`) |
+| `raidGold` | `config.ts` | `0` | the most one raid window's fares may take (0: none by the fare, `docs/arch/planner/money.md`; `priorities.raidGold`) |
+| `goldDay` | `config.ts` | `0` | the most gold the fleet's own decisions spend in a UTC day (0: no ceiling, `docs/arch/planner/gold.md`; `priorities.goldDay`) |
 | `letGo` | `config.ts` | `[]` | codes Alex let go (the Bank tab's 🗑 until task 101): recycled, sold, or deleted with no way out; not read with the stage's `drop` |
 | `goldPerHour` | `config.ts` | `300` | gold's price in hours: a fare, a purchase |
 | `offeringsPerDay` | `config.ts` | `10` | the forward model's offerings a day, fleet-wide |
@@ -184,8 +191,9 @@ Every switch and default of the planner. `config.ts` is `src/plan/planner/config
 | `HORIZON_DAYS` | `outlook.ts` | `21` | the days the outlook plays; 0: to the deadline (`docs/arch/outlook.md`) |
 | `LEADERS` | `.env` | unset | `off`: no daily leaders' read (`docs/arch/data.md`) |
 
-- The page writes `on` (🧭), `first`, `exclude`, `weight`, `risk`, `market`, `expansionCap`, `raidGold` and `goldDay`; no
-  other key is on it.
+- The page writes no key (task 109). `on`, `risk.minWin`, `market`, `goldDay`, `expansionCap` and `raidGold` are read from
+  the stage file's `priorities` where it holds them, else from the stored config; `first`, `exclude` and `weight` are the
+  stored config's alone (empty today; a line at boot names a stored one that is not).
 - `trainHunt`, `gearFirst`, `potions` and `kitchen` are for the roads and the checks only; the roles stay
   `DEFAULTS.roles`', so a road with the other `kitchen` passes its roles in its patch.
 - `potionK`, `potionStock`, `consumables`, `events`, `tolls` and `sliver` are for the replay's rows only

@@ -9,7 +9,8 @@ import { signal } from "@preact/signals";
 import { devlog } from "../lib/devlog";
 import { journal } from "../lib/journal";
 import { itemName } from "../catalog";
-import { bankOff, dropOff, parseStages, stageOf, thirdOff } from "../plan/planner/stage";
+import { bankOff, dropOff, parseStages, stageOf, thirdOff, type Priorities } from "../plan/planner/stage";
+import { characters } from "./store";
 import { levelOf } from "../plan/planner/cost";
 import { crafterOf, roleOfCh, rolesFor } from "../plan/planner/roles";
 import { gateInHand, trainLine } from "../plan/planner/train";
@@ -22,18 +23,26 @@ import type { Hand, Lane, Stage, World } from "../plan/planner/types";
 export interface StageFile { stages?: Stage[]; sell?: Record<string, number>; cut?: string[]; potions?: string[]; noCookAhead?: string[]; drop?: string[]; bank?: { slots: number }; at?: number; error?: string; unknown: string[] }
 /** The file as last read (server-only; not synced: the card carries what the page needs). */
 export const stageFile = signal<StageFile>({ unknown: [] });
+/** Task 109: the file's `priorities` as last read (null: no field) — state/planner.ts configOf puts them over the stored config, in the
+ *  service and in the tab (synced: the Priorities card and the hero cards say where a number comes from). A new object only when it
+ *  changed. */
+export const stagePriorities = signal<Priorities | null>(null);
+const setPriorities = (p: Priorities | null): void => void (JSON.stringify(p) !== JSON.stringify(stagePriorities.peek()) && (stagePriorities.value = p));
 
 /** A read of the file: its text, or null when there is none. */
 export function setStageText(text: string | null, at = Date.now()): void {
   if (text == null) {
     if (stageFile.peek().stages || stageFile.peek().error) devlog("stage: no stage.json — no stage, every target as before");
+    setPriorities(null);
     stageFile.value = { unknown: [], at };
     return;
   }
   try {
-    const { stages, unknown, sell, cut, potions, noCookAhead, drop, bank } = parseStages(text);
+    const heroes = Object.keys(characters.peek()); // task 109: the account's characters (the stored ones at boot), else DEFAULTS' five
+    const { stages, unknown, sell, cut, potions, noCookAhead, drop, bank, priorities } = parseStages(text, heroes.length ? heroes : undefined);
+    setPriorities(priorities ?? null);
     stageFile.value = { stages, unknown, at, ...(sell ? { sell } : {}), ...(cut ? { cut } : {}), ...(potions ? { potions } : {}), ...(noCookAhead ? { noCookAhead } : {}), ...(drop ? { drop } : {}), ...(bank ? { bank } : {}) };
-    devlog(`stage: stage.json read — ${stages.length} stages${sell ? `, sell ${Object.keys(sell).length} codes` : ""}${cut ? `, cut ${cut.length}` : ""}${potions ? `, potions ${potions.length}` : ""}${noCookAhead ? `, noCookAhead ${noCookAhead.length}` : ""}${drop ? `, drop ${drop.length} codes` : ""}${bank ? `, bank ${bank.slots} slots` : ""}${unknown.length ? `; left out: ${unknown.join(", ")}` : ""}`);
+    devlog(`stage: stage.json read — ${stages.length} stages${sell ? `, sell ${Object.keys(sell).length} codes` : ""}${cut ? `, cut ${cut.length}` : ""}${potions ? `, potions ${potions.length}` : ""}${noCookAhead ? `, noCookAhead ${noCookAhead.length}` : ""}${drop ? `, drop ${drop.length} codes` : ""}${bank ? `, bank ${bank.slots} slots` : ""}${priorities ? `, priorities ${Object.keys(priorities).join(", ") || "(none)"}` : ""}${unknown.length ? `; left out: ${unknown.join(", ")}` : ""}`);
   } catch (e) {
     const prev = stageFile.peek();
     stageFile.value = { ...prev, at, error: (e as Error).message };

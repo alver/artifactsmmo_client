@@ -13,10 +13,11 @@
   an empty bank. A failed characters read sets `lastError`.
 - The pending items are the achievements' unclaimed payouts: the Achievements tab's badge and list. The planner's
   `claim` interrupt claims them; a claim's echo drops the row in `apply.ts`, with no read.
-- `reconcile()` runs again only on the Refresh button. `login()` (the token gate) does what `boot()` does after the
-  catalog; `logout()` forgets the token, and the runners fail their next call and pause.
-- Read on demand, never polled: `loadAchievements` (the planner's reads, `docs/arch/planner/core.md`; the Achievements
-  tab's first show and its ↻) and `loadPendingRewards` (the tab's ↻). The offerings: `docs/arch/runner.md`.
+- `reconcile()` runs once a boot: the page has no Refresh (task 109), a restart is the read again. With no token the boot
+  reads nothing; the page and the console say "no token: set TOKEN in `.env` and restart the service".
+- Read when the service asks, never polled, neither exposed to the tab: `loadAchievements` (the planner's reads,
+  `docs/arch/planner/core.md`) and `loadPendingRewards` (after a completion read, a raid's window, a filled bid). The
+  offerings: `docs/arch/runner.md`.
 
 ## After the sync: the echoes
 - Nothing polls the account. Every action endpoint echoes the authoritative `character` (a fight: `characters`; a give:

@@ -129,3 +129,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | 106b | The party's road counted, read-only: Rosenblood's trios win on potions only, the workers 43–53 h to 50, two fortnights, the farm sized (engine.md) | 2026-12-13 | no |
 | 107 | A worker's free hours fight (rule `lone`); a listed boss farmed with the thirds (`party.third` a list, rule `farm`); the farm's potions a need (`farm-kit`); A tabled | 2026-12-13 | yes |
 | 108 | A party's break blocks no boss (the boot drops them); an interrupt's member not pulled, waited 10 min; a cloak a member; a spawn's second trip; a worker's own food, bought | 2026-12-14 | yes |
+| 109 | The page only shows: stage.json's `priorities` (floor, market, day's gold, caps, who is played) over the stored config; no control, Refresh, Sign out, ↻; the token .env's | 2026-12-14 | yes |

@@ -105,9 +105,13 @@ setDataReader(async (name) => JSON.parse(await readFile(path.join(ROOT, "public/
 try {
   process.loadEnvFile(path.join(ROOT, ".env"));
 } catch {
-  /* no .env — the UI's token gate sets one */
+  /* no .env: the stored token, if any */
 }
-if (!hasToken() && process.env.TOKEN) setToken(process.env.TOKEN);
+// Task 109: the token is .env's TOKEN; with none there the stored one (a line says so); with neither, the page and the console say so
+const say = (line: string): void => { console.log(`[server] ${line}`); devlog(`server ${line}`); };
+if (process.env.TOKEN) setToken(process.env.TOKEN);
+else if (hasToken()) say("no TOKEN in .env — the stored token is used");
+if (!hasToken()) say("no token: set TOKEN in .env and restart the service");
 
 // Task 019: the outlook's child (src/server/outlook-run.ts) — no storage flags, below normal priority, killed with us.
 // state/outlook.ts decides when; a child that cannot start, dies or hangs is its `failed`, never this process's trouble.

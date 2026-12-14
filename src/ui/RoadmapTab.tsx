@@ -1,10 +1,9 @@
 // The one page (task 019's Roadmap, task 028) — the home and the only view of the fleet at play: the season strip, the five
 // heroes (what each does, why, what comes next, its last 24 hours), the plan in levels with who supplies whom, what is
-// blocked, then folded: the achievements with Alex's knobs and priorities, and the fleet's skills. Drawn only from synced
-// signals (planner, outlook, last24, achievements, characters, queues, bank, events, service): nothing is planned or
-// played here — the outlook is the service's child process (state/outlook.ts). No control makes a character act (task 028,
-// C): the 🧭 switch a hero, the knobs (⭐ first, ⛔ exclude, weight — one setPlannerConfig each, with the whole new list),
-// the fight floor and the two ↻ are what is left.
+// blocked, then folded: the achievements, the priorities, and the fleet's skills. Drawn only from synced signals (planner,
+// outlook, last24, achievements, characters, queues, bank, events, service, the stage's priorities): nothing is planned or
+// played here — the outlook is the service's child process (state/outlook.ts). Task 109: the page only shows — no control,
+// no call into the engine; a switch or a number is a field of stage.json (the planning chat's).
 //
 // Per the cooldown-clock rule, nothing here reads the 4 Hz `now` but <CooldownRing> and <EventTimer>: ages and days left
 // are taken at render (the planner signal changes with every action, so they stay fresh).
@@ -14,14 +13,14 @@ import { signal, useSignal } from "@preact/signals";
 import type { Signal } from "@preact/signals";
 import type { ComponentChildren } from "preact";
 import { PIN_SKILLS, achievements, bankDetails, bankItems, characterList, focusTile, go, isOwned, service, skillKey } from "../state/store";
-import { bankBuy, configOf, planner, refreshAchievements, setPlannerConfig } from "../state/planner";
-import { outlook, refreshOutlook } from "../state/outlook";
+import { bankBuy, configOf, planner } from "../state/planner";
+import { outlook } from "../state/outlook";
 import { eventKey, liveEvents } from "../state/events";
 import { eventPlans } from "../state/eventorders";
 import { marketState, reserveText } from "../state/market";
 import { goldLine } from "../lib/goldday";
 import { raids } from "../state/raids";
-import { stageView } from "../state/stage";
+import { stagePriorities, stageView } from "../state/stage";
 import { itemName } from "../catalog";
 import { roleOfCh } from "../plan/planner/roles";
 import { LEVEL_KEYS } from "../plan/planner/road";
@@ -143,8 +142,7 @@ function Season() {
             : <>expected at the deadline: <b>{road.expected}</b> by the model <span class="muted">(the road of {ago(road.at)})</span></>}
         </span>
         <span>
-          achievements read {st.achievementsAt ? ago(st.achievementsAt) : "never"}{" "}
-          <button class="cat-btn" title="Read the achievements now (at most once a minute); a completion is claimed" onClick={() => void refreshAchievements()}>↻</button>
+          achievements read {st.achievementsAt ? ago(st.achievementsAt) : "never"}
         </span>
       </div>
       <Levels />
@@ -283,7 +281,6 @@ function Road() {
         <span>by the model: the differences between two runs say more than the number</span>
         {o.state === "running" && <span class="ok-text">playing{o.day ? ` day ${o.day.n} of ${o.day.of}` : "…"}</span>}
         {o.state === "failed" && <span class="bad-text">the last run failed: {o.error}</span>}
-        <button class="cat-btn" title="Play the road again now (at most once a minute; a run that is on starts anew)" onClick={() => void refreshOutlook()}>↻</button>
       </div>
       {!road ? (
         <div class="muted">No road yet: the first outlook is still being played.</div>
@@ -297,31 +294,10 @@ function Road() {
 
 interface OpenRow { code: string; points: number; waits: string; why?: string }
 
-function Knobs({ code }: { code: string }) {
-  const cfg = configOf(planner.value.config);
-  const first = cfg.first.includes(code), out = cfg.exclude.includes(code), w = cfg.weight[code] ?? 1;
-  const weigh = (v: number): void => {
-    const { [code]: _, ...rest } = cfg.weight;
-    void setPlannerConfig({ weight: v === 1 ? rest : { ...rest, [code]: v } });
-  };
-  return (
-    <span class="row-actions">
-      <button class={"cat-btn" + (first ? " buy" : "")} aria-pressed={first} title={first ? "First — click to take it out" : "Take it first whenever it is in reach"}
-        onClick={() => void setPlannerConfig({ first: first ? cfg.first.filter((c) => c !== code) : [...cfg.first, code] })}>⭐</button>
-      <button class={"cat-btn" + (out ? " buy" : "")} aria-pressed={out} title={out ? "Excluded — click to let the planner work on it again" : "Exclude: the planner never works on it"}
-        onClick={() => { if (out || confirm(`Exclude ${nameOf(code)}? The planner will not work on it until it is taken back.`)) void setPlannerConfig({ exclude: out ? cfg.exclude.filter((c) => c !== code) : [...cfg.exclude, code] }); }}>⛔</button>
-      <select class="knob-weight" value={String(w)} title="Weight: × its points in the planner's score" onChange={(e) => weigh(Number((e.target as HTMLSelectElement).value))}>
-        {[0.5, 1, 2, 4].map((v) => <option key={v} value={String(v)}>×{v}</option>)}
-      </select>
-    </span>
-  );
-}
-
 const openCols: Col<OpenRow>[] = [
   { label: "Achievement", width: "minmax(180px, 1fr)", cell: (r) => nameOf(r.code) },
   { label: "Points", width: "60px", align: "right", cell: (r) => r.points },
   { label: "Waits for", width: "minmax(240px, 2fr)", cell: (r) => <span class="small">{r.waits}{r.why && <span class="muted"> — {r.why}</span>}</span> },
-  { label: "", width: "150px", align: "right", cell: (r) => <Knobs code={r.code} /> },
 ];
 
 function Group({ title, rows, open }: { title: string; rows: OpenRow[]; open: boolean }) {
@@ -382,31 +358,20 @@ function Blocked() {
   );
 }
 
+/** Task 109: the planner's numbers as text, each with where it comes from — the stage file's `priorities`, else the stored config. */
 function Priorities() {
-  const patch = planner.value.config;
-  const cfg = configOf(patch);
-  const first = patch.first ?? [], out = patch.exclude ?? [], weight = Object.entries(patch.weight ?? {});
-  const x = (title: string, run: () => void) => <button class="cat-btn" title={title} onClick={run}>✕</button>;
-  const floor = typeof cfg.risk === "object" ? cfg.risk.minWin : 0.75;
-  const purse = cfg.market!;
-  const opts = (xs: number[], v: number): number[] => [...new Set([...xs, v])].sort((a, b) => a - b);
+  const cfg = configOf(planner.value.config), p = stagePriorities.value, purse = cfg.market!;
+  const g = (n: number): string => n.toLocaleString("en-US");
+  const from = (held: unknown) => <span class="muted"> · {held != null ? "stage.json" : "the stored config"}</span>;
   return (
     <section class="ws-card">
       <h3>Priorities</h3>
-      {/* task 025, settled point 2: the floor a fight is admitted at — its rolled win rate (Alex: 0.75) */}
-      <div class="prio-row">⚔ fights admitted at a win rate of at least <select value={String(floor)} onChange={(e) => void setPlannerConfig({ risk: { minWin: Number((e.target as HTMLSelectElement).value) } })}>{[0.5, 0.6, 0.7, 0.75, 0.8, 0.9, 0.95, 0.98, 0.99].map((v) => <option key={v} value={String(v)}>{Math.round(v * 100)}%</option>)}</select></div>
-      {/* task 032: the market's purse — the gold a UTC day (0: nothing is bought) and the most a purchase may cost */}
-      <div class="prio-row">🪙 the market spends at most <select value={String(purse.day)} onChange={(e) => void setPlannerConfig({ market: { ...purse, day: Number((e.target as HTMLSelectElement).value) } })}>{opts([0, 10_000, 20_000, 25_000, 50_000], purse.day).map((v) => <option key={v} value={String(v)}>{v ? v.toLocaleString("en-US") : "nothing (off)"}</option>)}</select> gold a day</div>
-      <div class="prio-row">🪙 one purchase at most <select value={String(purse.piece)} onChange={(e) => void setPlannerConfig({ market: { ...purse, piece: Number((e.target as HTMLSelectElement).value) } })}>{opts([2_000, 5_000, 10_000, 20_000], purse.piece).map((v) => <option key={v} value={String(v)}>{v.toLocaleString("en-US")}</option>)}</select> gold</div>
-      {/* task 096 (A): a day's gold — the most the fleet's own decisions spend in a UTC day, every channel together (0: no ceiling) */}
-      <div class="prio-row">💰 a day's gold: the fleet spends at most <select value={String(cfg.goldDay ?? 0)} onChange={(e) => void setPlannerConfig({ goldDay: Number((e.target as HTMLSelectElement).value) })}>{opts([0, 10_000, 20_000, 30_000, 50_000, 100_000], cfg.goldDay ?? 0).map((v) => <option key={v} value={String(v)}>{v ? v.toLocaleString("en-US") : "no ceiling"}</option>)}</select> gold a day (fares, the exchange, merchants, runes; the raid and a bank expansion aside)</div>
-      {/* task 063 (F): the most one bank expansion may cost (config.expansionCap) — the Season card's bank line says why the next waits */}
-      <div class="prio-row">🏦 a bank expansion may cost at most <select value={String(cfg.expansionCap)} onChange={(e) => void setPlannerConfig({ expansionCap: Number((e.target as HTMLSelectElement).value) })}>{opts([30_000, 60_000, 120_000, 250_000, 500_000], cfg.expansionCap).map((v) => <option key={v} value={String(v)}>{v.toLocaleString("en-US")}</option>)}</select> gold</div>
-      {/* task 071 (E): the most gold one raid window's entries may take (config.raidGold; 5,000 a member an entry) */}
-      <div class="prio-row">🏰 a raid window's entries take at most <select value={String(cfg.raidGold)} onChange={(e) => void setPlannerConfig({ raidGold: Number((e.target as HTMLSelectElement).value) })}>{opts([0, 15_000, 30_000, 60_000, 100_000], cfg.raidGold ?? 0).map((v) => <option key={v} value={String(v)}>{v.toLocaleString("en-US")}</option>)}</select> gold</div>
-      {first.map((c) => <div key={`f:${c}`} class="prio-row">⭐ first: {nameOf(c)} {x("Take it out of first", () => void setPlannerConfig({ first: cfg.first.filter((y) => y !== c) }))}</div>)}
-      {out.map((c) => <div key={`x:${c}`} class="prio-row">⛔ excluded: {nameOf(c)} {x("Let the planner work on it again", () => void setPlannerConfig({ exclude: cfg.exclude.filter((y) => y !== c) }))}</div>)}
-      {weight.map(([c, v]) => <div key={`w:${c}`} class="prio-row">⚖ weight ×{v}: {nameOf(c)} {x("Back to ×1", () => { const { [c]: _, ...rest } = cfg.weight; void setPlannerConfig({ weight: rest }); })}</div>)}
+      <div class="prio-row">⚔ fights admitted at a win rate of at least {Math.round(100 * (cfg.risk?.minWin ?? 0.75))}%{from(p?.minWin)}</div>
+      <div class="prio-row">🪙 the market spends at most {purse.day ? `${g(purse.day)} gold a day` : "nothing (off)"}{from(p?.market?.day)}</div>
+      <div class="prio-row">🪙 one purchase at most {g(purse.piece)} gold{from(p?.market?.piece)}</div>
+      <div class="prio-row">💰 a day's gold: the fleet spends at most {cfg.goldDay ? `${g(cfg.goldDay)} gold a day` : "anything (no ceiling)"} (fares, the exchange, merchants, runes; the raid and a bank expansion aside){from(p?.goldDay)}</div>
+      <div class="prio-row">🏦 a bank expansion may cost at most {g(cfg.expansionCap)} gold{from(p?.expansionCap)}</div>
+      <div class="prio-row">🏰 a raid window's entries take at most {g(cfg.raidGold ?? 0)} gold{cfg.raidGold ? "" : " (none by the fare)"}{from(p?.raidGold)}</div>
     </section>
   );
 }
@@ -444,7 +409,7 @@ export function RoadmapTab() {
       <Heroes />
       <Plan />
       <Blocked />
-      <Fold open={achOpen} title="🏆 Achievements — the road's completions, the open ones with their knobs, the priorities">
+      <Fold open={achOpen} title="🏆 Achievements — the road's completions, the open ones, the priorities">
         <div class="page-fold">
           <Road />
           <OpenAchievements />

@@ -1,10 +1,12 @@
 // Task 028, section B.2: a hero's card on the one page — who it is and what it wears, what it does now and why (the
 // step's reason in parts, the role's order with the rule that took it), what comes next by the outlook, and its last 24
-// hours. Drawn only from synced signals (characters, queues, planner, outlook, last24): nothing is planned here. The one
-// control is the 🧭 switch. Per the cooldown-clock rule only <CooldownRing> reads the 4 Hz clock.
+// hours. Drawn only from synced signals (characters, queues, planner, outlook, last24, the stage's priorities): nothing is planned
+// here and nothing is a control (task 109: who is played is the stage file's). Per the cooldown-clock rule only <CooldownRing>
+// reads the 4 Hz clock.
 
 import { isOwned, PIN_SKILLS, skillKey } from "../state/store";
-import { configOf, planner, setPlannerConfig } from "../state/planner";
+import { configOf, planner } from "../state/planner";
+import { stagePriorities } from "../state/stage";
 import { outlook } from "../state/outlook";
 import { last24, ACTIVITIES } from "../state/last24";
 import { queues } from "../state/queue";
@@ -39,16 +41,9 @@ export function whereLabel(tile: GameMap | undefined): string {
   return contentLabel(c.type, c.code) + (c.type === "workshop" ? " workshop" : "");
 }
 
-/** Hands the character to the planner (its queue is dropped) or back (an empty, stopped queue: it stands still). */
-function PlannerSwitch({ name, on }: { name: string; on: boolean }) {
-  const flip = (): void => {
-    if (on ? confirm(`Take ${name} from the planner? Its queue is emptied and it stands still.`) : confirm(`Hand ${name} to the planner? Its queue is dropped and the planner decides from now on.`)) void setPlannerConfig({ on: { [name]: !on } });
-  };
-  return (
-    <button class={"cat-btn" + (on ? " buy" : "")} title={on ? "The planner owns this hero — click to take it away (it stands still)" : "Hand this hero to the planner"} onClick={flip}>
-      🧭 {on ? "on" : "off"}
-    </button>
-  );
+/** Task 109: whether the planner plays the hero, and who says so when it does not (the stage file's `priorities.on`, else the stored config). */
+function Played({ on }: { on: boolean }) {
+  return <span class={"small " + (on ? "ok-text" : "muted")}>{on ? "played" : `switched off (${stagePriorities.value?.on ? "stage.json" : "the stored config"})`}</span>;
 }
 
 /** Task 027: the role as the config gives it — Second's until its craft says otherwise. */
@@ -79,7 +74,7 @@ function Head({ c }: { c: Character }) {
           <b>{c.name}</b>
           <div class="small muted">{roleText(c)}</div>
         </div>
-        <PlannerSwitch name={c.name} on={owned} />
+        <Played on={owned} />
       </div>
       <div class="hero-lv"><span>combat <b>{c.level}</b></span><Bar pct={pct(c.xp, c.max_xp)} /></div>
       {lanes.map((k) => (

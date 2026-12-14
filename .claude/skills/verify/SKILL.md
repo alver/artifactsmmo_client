@@ -36,12 +36,11 @@ this recipe drives the REAL service against the REAL game API.
 - The outlook (task 019): two minutes after its first achievements read, with a
   character owned, a smoke-test service starts the outlook's child process too
   (`src/server/outlook-run.ts`, a few minutes of one core below normal priority);
-  watch it in `/events` → `outlook` (`state`, `day`, `road`) or `refreshOutlook` by rpc.
-- Drive the engine without the UI: `curl -X POST -H 'Content-Type: application/json'
-  -d '{"fn":"setPlannerConfig","args":[{"on":{"Third":true}}]}' http://localhost:5199/rpc`
-  — any exposed function (grep `expose(`) by name. Since task 028 nothing the tab
-  can call makes a character act: a queue is the planner's (switch a character on).
-- `confirm()` dialogs (the 🧭 planner switch): `page.on("dialog", d => d.accept())`.
+  watch it in `/events` → `outlook` (`state`, `day`, `road`).
+- Seed the engine without the UI: since task 109 nothing is exposed but the one-time
+  `importLocal`. Who is played comes from the stored config of the throwaway storage
+  (`ammo:v1:planner`'s `config.on`, written before the start) or from the scratch copy's
+  `stage.json` (`priorities.on`; the service reads it at boot and on every change).
 
 ## Zero-call mode: the mock-API preload
 
@@ -75,8 +74,8 @@ in the environment; copy `logs/journal/<day>.jsonl` into its `logs/port-<N>/jour
 
 ## Useful selectors
 
-- The one page (task 028): `.hero` cards (id `hero-<name>`), each with its 🧭 switch
-  (`.hero-who .cat-btn`), `.hero-order li.on` (the rule that took the step), `.act-bar`
+- The one page (task 028): `.hero` cards (id `hero-<name>`), each saying "played" or
+  "switched off (…)" (`.hero-who .small`), `.hero-order li.on` (the rule that took the step), `.act-bar`
   (the last 24 h); the plan's chart `svg.plan-chart`. Tables: `.dt-row`, sortable
   headers `.dt-sort`.
 - Selects are `.cp-refine-select` (find the right one by which option values it
@@ -84,7 +83,7 @@ in the environment; copy `logs/journal/<day>.jsonl` into its `logs/port-<N>/jour
 
 ## Flows worth driving
 
-- Switch one character on (🧭, or the `setPlannerConfig` rpc): expect its queue
+- Switch one character on (the scratch `stage.json`'s `priorities.on`): expect its queue
   to get the first step's items (`pl:<key>:<i>`: a gear reset, then the field item
   or the craft) and its hero card's Why to mark the rule and show the goal.
 - Restart mid-anything (kill the service; the supervisor restarts it): queues must resume (running persisted)

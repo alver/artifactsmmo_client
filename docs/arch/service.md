@@ -9,8 +9,9 @@
 - A runner module hydrates from and persists to storage only `if (IS_SERVER)`: `queue.ts`, `planner.ts`,
   `outlook.ts`, `eventorders.ts`, `sim/validate.ts`. In the tab their signals are mirrors.
 - `client.ts api` and `client.ts getAllPages` throw in the browser; the token lives in the service alone
-  (`ammo:v1:token`, `client.ts setToken` is exposed so the token gate can hand one over).
-- The tab's only requests are `POST /rpc`, the `GET /events` stream and the catalog files under `/data/`.
+  (`ammo:v1:token`); the tab never sets it.
+- The tab's only requests are the `GET /events` stream, the catalog files under `/data/` and the one-time `importLocal`
+  (`POST /rpc`, below): nothing else is exposed (task 109: the page only shows).
 
 ## UI → server: `/rpc`
 - An engine function the UI calls starts with `if (!IS_SERVER) return rpc("name", [args]);` and its module ends with
@@ -36,7 +37,9 @@
   about 10 MB), so the engine's persistence code is the same on both sides.
 - The keys: `ammo:v1:state` (`persist.ts`), `ammo:v1:queue`, `ammo:v1:planner`, `ammo:v1:outlook`,
   `ammo:v1:eventOrders`, `ammo:v1:simdev`, `ammo:v1:token`.
-- `.env` `TOKEN` seeds the token when none is stored (`process.loadEnvFile`, then `setToken`); `LEADERS` is read from
+- `.env` `TOKEN` is the token (`process.loadEnvFile`, then `setToken`, which stores it); with none there the stored one is
+  used, a line says so; with neither the console and the page say "no token: set TOKEN in `.env` and restart the
+  service". `LEADERS` is read from
   `.env` too, `PORT` only from the process's environment (it is read before `.env`).
 - A one-time import from the browser era: a brand-new service (no `ammo:server:imported` marker, no queues) accepts
   `importLocal` from a tab that still holds `ammo:*` keys (`synced.ts`, on the first snapshot's `_fresh`), writes

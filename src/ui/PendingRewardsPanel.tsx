@@ -3,7 +3,6 @@
 // Reuses the achievements styles (.ach-*).
 
 import { pendingRewards } from "../state/store";
-import { loadPendingRewards } from "../state/sync";
 import { itemName } from "../catalog";
 import { itemHover } from "./ItemPopup";
 
@@ -19,15 +18,12 @@ export function PendingRewardsView() {
               {list.length ? `${list.length} unclaimed · the planner claims them at a bank` : "nothing to claim"}
             </div>
           </div>
-          <button class="ach-btn" title="Refresh the list" onClick={() => void loadPendingRewards()}>
-            ↻
-          </button>
         </header>
 
         <div class="ach-body">
           {list.length === 0 && (
             <div class="muted">
-              No unclaimed rewards. New ones appear when achievements complete — hit ↻ (or the top-bar Refresh) to check.
+              No unclaimed rewards. New ones appear when achievements complete: the service reads them then and claims them.
             </div>
           )}
           {list.map((p) => (

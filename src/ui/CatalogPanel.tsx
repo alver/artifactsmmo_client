@@ -1,11 +1,10 @@
 import { useEffect, useState } from "preact/hooks";
-import { achievements, achievementsLoading, bankDetails, bankItems, characters, panelTarget } from "../state/store";
+import { bankDetails, bankItems, characters, panelTarget } from "../state/store";
 import { itemHover } from "./ItemPopup";
 import type { PanelTarget } from "../state/store";
 import { catalog, itemName, npc, tileAt } from "../catalog";
 import { tileGate } from "../state/access";
 import { asset, assetFallback, titleCase } from "../lib/util";
-import { loadAchievements } from "../state/sync";
 import { CooldownRing } from "./Cooldown";
 import type { Character } from "../types/api";
 import type { Item, Npc } from "../types/catalog";
@@ -50,11 +49,7 @@ function CatalogBody({ target }: { target: PanelTarget }) {
 
   // Access-gated tile (e.g. the Tasks Trader behind the Tasks Farmer achievement).
   const gate = tileGate(tileAt(target.x, target.y, target.layer));
-  useEffect(() => {
-    // A gated tile is the one place unlocked-status matters — fetch achievements
-    // once (on-demand read) so the lock line can say unlocked vs. locked.
-    if (gate && achievements.value === null && !achievementsLoading.peek()) void loadAchievements();
-  }, [target.x, target.y, target.layer]);
+  // Task 109: the lock line reads the planner's achievements (no read of the tab's own); before the first, unknown.
 
   const isWorkshop = target.type === "workshop";
   const isBank = target.type === "bank";

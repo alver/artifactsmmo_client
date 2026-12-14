@@ -3,20 +3,19 @@
 ## The page
 - One page and read-only tabs: the fleet is steered through the planning chat and the planner plays every character;
   nothing in the tab makes a character act (task 028).
-- `app.tsx` waits for the service's first snapshot and the catalog (`catalogReady`), then gates on the token
-  (`src/ui/Token.tsx TokenGate`: the token goes to the service), then renders a top bar and one `.tab-page`.
+- `app.tsx` waits for the service's first snapshot and the catalog (`catalogReady`); with no token (`authed` false) it says
+  "no token: set TOKEN in `.env` and restart the service" and nothing else; else a top bar and one `.tab-page`.
 - The tabs are hash routes (`store.ts route`, `app.tsx TABS`): `#/roadmap` (the default, for an empty or unknown hash
   too), `#/bank`, `#/items`, `#/monsters`, `#/achievements`, `#/map`, `#/sim`. `go(tab)` switches;
   `openCharacter(name)` selects a hero and scrolls to its card on the Roadmap.
 - The top bar: the tabs (the Achievements tab carries the count of unclaimed rewards), the sync state ("synced
-  hh:mm", the last error), ↻ Refresh (`reconcile`) and Sign out (`logout`).
+  hh:mm", the last error).
 - Beside the tabs, outside them, the always-on activity panel (`src/ui/ActivityLog.tsx ActivityPanel`): each
   character's live queue note (a click shows its card), then the `log` feed. "Hide ›" folds it to a thin edge strip,
   remembered in the browser's `localStorage` (`ammo:v1:ui:activityHidden`).
-- The controls left in the tab: a hero's 🧭 switch, the knobs of the open achievements, the priorities (the fight
-  floor, the market's purse), the ↻ of the achievements, the road and the pending rewards, Refresh and Sign out — each
-  one call of `setPlannerConfig`, `refreshAchievements`, `refreshOutlook`, `loadAchievements`, `loadPendingRewards`,
-  `reconcile` or `logout`.
+- The tab holds no control and calls nothing of the engine: a switch or a number ever needed is a field of `stage.json`
+  the planning chat edits (`priorities`, `docs/arch/planner/stage.md`), never a control of the page. The one call left
+  is the service's one-time import of the browser-only era's state (`synced.ts importBrowserState`, `importLocal`).
 - Nothing reads the 4 Hz clock but `Cooldown.tsx CooldownRing` and `EventsPanel.tsx EventTimer`.
 - An item anywhere shows its card on hover (`src/ui/ItemPopup.tsx`): every line of it — where to get it, every recipe
   that uses it (more than eight in two columns on a wider card), every NPC trade — nothing cut short; the card is
@@ -25,13 +24,13 @@
 ## The Roadmap (`src/ui/RoadmapTab.tsx`, `HeroCard.tsx`, `PlanChart.tsx`)
 - The home and the one page of the fleet, drawn only from synced signals (`planner`, `outlook`, `last24`,
   `achievements`, `characters`, `queues`, `bankItems`, `bankDetails`, `activeEvents`, `eventPlans`, `marketState`,
-  `stageView`, `service`): nothing of the plan is computed in it.
+  `stageView`, `stagePriorities`, `service`): nothing of the plan is computed in it.
 - Top to bottom: Season, Stage, the heroes, the plan in levels, Blocked; then, folded, the achievements and the
   fleet's skills.
 - **Season**: the points of the total with the season's badges marked (bronze, silver, gold, from
   `public/data/manifest.json`) and the next one; the days left to `config.deadline`; the points expected at the
   deadline by the last whole road, with its age (a road that stops short of the deadline says so); when the
-  achievements were read, with ↻ (`refreshAchievements`, at most once a minute).
+  achievements were read.
 - Season, then: the fighters' and the gear crafts' (the crafter's) levels now → at the road's end; the bank's slots
   used, gold, the next expansion's price and why it is not bought (over the cap, under the gold floor, something left to
   tidy: the synced `bankBuy`, `docs/arch/planner/bank.md`); the market's day and its reserves by name, gold and why
@@ -48,7 +47,8 @@
   road asks (for whom, what each waits for), its achievements; a `stage.json` that does not parse, or names unknown codes, says so.
 - **The heroes**: one `HeroCard` each, in the `.heroes` grid (cards at least 220 px wide, as many columns as fit).
 - A card's head: the avatar in its cooldown ring, the name, the role (with a `fighterFrom`: "worker → fighter at
-  <skill> <level>"), the 🧭 switch, the combat level with its XP bar, the levels of its role's lanes, HP, where it
+  <skill> <level>"), "played" or "switched off (stage.json)" (`priorities.on`; "(the stored config)" with no `on`
+  key), the combat level with its XP bar, the levels of its role's lanes, HP, where it
   stands (`liveTileAt`), its task, its bag; then what it wears, as icons with the item card and the utilities' counts.
 - **Now**: the queue head's text; the step's answer pill, or `interrupt: <class>`, or `deciding` (`off` for a hero the
   planner does not own); the live note; the units and hours done of those planned, with a bar; a paused head's error.
@@ -66,24 +66,23 @@
   waits for, the materials short and who brings them, who works on it now, the day the road makes it.
 - **Blocked**, only when something is: each block's target, who, until when and why; a `noslot` block that has lifted
   (the bank's codes or the bag changed) is off the list at the next status (`planner.ts statusNow`).
-- Folded, **🏆 Achievements**: the road — its completions with their dates and a line where a tier is crossed, with ↻
-  (`refreshOutlook`, at most once a minute; a run that is on starts anew).
-- Then the open achievements, grouped: in work now, on the road, then by what `waitingOf` says. Each has three knobs:
-  ⭐ `config.first`, ⛔ `config.exclude` (with a confirm), the weight ×0.5/×1/×2/×4 — one `setPlannerConfig` each,
-  with the whole new list.
-- Then **Priorities**: the floor ("fights admitted at a win rate of at least", 50–99%, `config.risk.minWin`), the
-  market's purse (`config.market`: the gold a day, the most a purchase), "a bank expansion may cost at most"
-  (`config.expansionCap`, one `setPlannerConfig`), "a day's gold: the fleet spends at most" (`config.goldDay`, "no
-  ceiling" at 0, "the raid and a bank expansion aside"; `docs/arch/planner/gold.md`), "a raid window's entries take at most" (`config.raidGold`), then what
-  the patch holds, each with ✕. The season strip's market line starts with the day's gold of every channel
-  (`marketState.gold`: "the day's gold: 19,400 of 20,000 — fares …, the exchange …; the raid …").
+- Folded, **🏆 Achievements**: the road — its completions with their dates and a line where a tier is crossed.
+- Then the open achievements, grouped: in work now, on the road, then by what `waitingOf` says: name, points, what each
+  waits for.
+- Then **Priorities**: six lines of text, each number with where it comes from ("· stage.json", the field's key;
+  "· the stored config" for a key it lacks): "⚔ fights admitted at a win rate of at least 75%" (`risk.minWin`), the
+  market's gold a day and most a purchase (`market`), "a day's gold: the fleet spends at most" (`goldDay`, "no ceiling"
+  at 0, "the raid and a bank expansion aside"; `docs/arch/planner/gold.md`), "a bank expansion may cost at most"
+  (`expansionCap`), "a raid window's entries take at most" (`raidGold`, "none by the fare" at 0). The season strip's
+  market line starts with the day's gold of every channel (`marketState.gold`: "the day's gold: 19,400 of 20,000 —
+  fares …, the exchange …; the raid …").
 - Folded, **📊 The fleet's skills**: a characters × skills grid of levels with their XP bars.
 - A failing outlook, an empty 24 hours or a road not played yet says what it waits for.
 
 ## The other tabs
 - **Achievements** (`AchievementsPanel.tsx AchievementsTab`): the pending rewards, read-only (the planner's `claim`
   interrupt claims them after every completion it reads), then each achievement's progress with how and where to
-  advance it — read when the tab is first shown, then only on ↻.
+  advance it — the planner's reads (rationed, `docs/arch/planner/core.md`); the tab reads nothing itself.
 - **Bank** (`TableTabs.tsx BankTab`) is a tile grid, not a table: a tile a stack (icon, name, level, quantity, sell
   value, recipe uses; hover for the item card), grouped by item type (the equipment one group, the potions with the
   consumables), with a search and a sort (name, quantity, value, level); its head counts the slots, the gold and what
@@ -117,10 +116,9 @@
 
 ## Access-gated tiles
 - A tile with `access.type === "conditional"` in `maps.json` (the Tasks Trader behind the Tasks Farmer achievement)
-  has a gate: `src/state/access.ts tileGate` gives its requirement and whether it is met, read from the on-demand
+  has a gate: `src/state/access.ts tileGate` gives its requirement and whether it is met, read from the planner's
   `achievements` signal — `null` while they are not read: unknown, and the server stays the judge.
-- The map's inspector (`MapInspector.tsx`) and the drawer show a 🔒 requirement line; the drawer reads the
-  achievements once to colour it.
+- The map's inspector (`MapInspector.tsx`) and the drawer show a 🔒 requirement line, coloured once the achievements are read.
 - `actions.ts move` rethrows the server's bare "conditions not met" with the requirement spelled out.
 
 ## The last 24 hours (`src/state/last24.ts`)

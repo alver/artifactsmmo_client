@@ -31,7 +31,7 @@ import { last24 } from "./last24";
 import { eventPlans } from "./eventorders";
 import { marketState } from "./market";
 import { raids } from "./raids";
-import { stageView } from "./stage";
+import { stagePriorities, stageView } from "./stage";
 import { simDeviations } from "../sim/validate";
 import { loadCatalog } from "../catalog";
 import { rpc } from "../lib/remote";
@@ -62,6 +62,7 @@ export const SYNCED: Record<string, Signal<unknown>> = {
   simDeviations,
   marketState,
   stageView,
+  stagePriorities,
   bankView,
   bankBuy,
 } as Record<string, Signal<unknown>>;

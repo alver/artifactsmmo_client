@@ -18,8 +18,9 @@
 - A fight is admitted (`reach.ts admits`, `reach.ts admitted`) when p is at least the floor `config.risk.minWin`, its
   expected fight is no timeout, its losses' way back is paid (`reach.ts strands`) and no fight block holds
   (`reach.ts braked`).
-- The floor's default is `bis.ts MIN_WIN` (tabled in `docs/arch/planner/core.md`); the Roadmap's Priorities card sets
-  it, 50–99%.
+- The floor's default is `bis.ts MIN_WIN` (tabled in `docs/arch/planner/core.md`); the stage file's `priorities.minWin`
+  (0.5–0.99) sets it, else the stored config (`docs/arch/planner/stage.md`); `planner.ts` gives it to the executor by
+  `setMinWin` at once.
 - `admitted` asks the full solve (`reach.ts fightRec`) only when the planning-grade one (`reach.ts planRec`) wins in
   expectation; a trip behind a fare (`admitted(…, trip)`) asks the full solve alone.
 - `strands`: a monster with no way back strands; a way back with fares or keys strands when the gold budget or the stock

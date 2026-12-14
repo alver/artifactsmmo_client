@@ -247,7 +247,7 @@
 - `haltQueue` (the planner's take-over and hand-back) persists `running: false` at once, so a reload never resurrects
   a stopped queue, while the loop drains its in-flight action; `liveLoops` covers that gap, so a `runQueue` during the
   drain cancels the stop instead of launching a second loop. Never two loops a character.
-- `resumeQueue()` re-launches the queues that were running, from `boot()` and `login()` in `sync.ts` after the sync; a
+- `resumeQueue()` re-launches the queues that were running, from `boot()` in `sync.ts` after the sync; a
   queue whose character is gone is demoted to stopped, its items kept.
 - In dev the supervisor restarts the whole service on an engine edit (a hot swap would leave the old runLoop running
   against old objects); `queue.ts` and `planner.ts` reload the tab on HMR so its mirror signals stay single.
@@ -272,12 +272,10 @@
   event standing orders (`src/state/eventorders.ts`) issue their trips through `interrupt()` and drop a trip's items
   with `dropItem` when its demand is covered.
 - A character whose planner is off gets no item from anyone — no offering, event trip, merchant order or training.
-  Switched off (`setPlannerConfig({ on })`, the 🧭 switch), its queue is emptied and stopped and it stands still.
+  Switched off (the stage file's `priorities.on`, or the stored config's `on`), its queue is emptied and stopped and it stands still.
 - `addItem` and `startQueue` survive, not exposed, for the harness (`t.queue`); they refuse an owned character with one
   log line. The tab edits no queue and plays no character.
-- What the tab can ask the service for: `setPlannerConfig` (🧭, the knobs, the floor), `refreshAchievements`,
-  `refreshOutlook`, `reconcile`, `loadAchievements`, `loadPendingRewards`, `login`, `logout`, `setToken`, and
-  `importLocal` (the one-time migration).
+- What the tab can ask the service for: `importLocal` (the one-time migration) alone (task 109).
 - Stored state of the deleted features is dropped at boot, one raw line each (`sync.ts dropOld`): the keys
   `ammo:v1:hive` and `ammo:v1:offeringsDaily`, the pins in `ammo:v1:state`, and from a stored queue (`queue.ts
   loadStored` → `droppedAtLoad`) every item of a deleted kind (`move`, `rest`, `accept-task`, `work-task`, `deliver`,

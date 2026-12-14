@@ -25,17 +25,22 @@
 import { achievement, catalog, item, monster as monsterOf } from "../../catalog";
 import { npcForSell } from "../acquire";
 import { SLOTS_FOR_TYPE } from "../../types/api";
-import { GATHER_LANES, GEAR_CRAFT } from "./config";
+import { DEFAULTS, GATHER_LANES, GEAR_CRAFT } from "./config";
 import { roleOfCh } from "./roles";
-import type { Lane, Stage, World } from "./types";
+import type { Lane, PlannerConfig, Stage, World } from "./types";
+
+/** Task 109: the stage file's `priorities` — the planner's numbers and who it plays, in place of the stored config's (withPriorities);
+ *  a key left out reads the stored config. */
+export interface Priorities { minWin?: number; market?: { day?: number; piece?: number }; goldDay?: number; expansionCap?: number; raidGold?: number; on?: string[] }
 
 /** The stages of a file's text, the codes the catalog does not know (or that cannot be what their field asks) left out and
  *  named. Throws where the text is no stage list (the caller keeps the last good one). Task 041: and the top-level `sell`
  *  (a code → the count the bank keeps; one no merchant buys for gold is left out) and `cut` (products of one material).
  *  Task 045 (D): and `potions` (the potions the fleet will use, usedPotions; one that is no potion left out). Task 101: and `drop`
- *  (the codes destroyed: dropOf; one the catalog lacks or that stands on `sell` left out). */
-export function parseStages(text: string): { stages: Stage[]; unknown: string[]; sell?: Record<string, number>; cut?: string[]; potions?: string[]; noCookAhead?: string[]; drop?: string[]; bank?: { slots: number } } {
-  const raw = JSON.parse(text) as { stages?: unknown; sell?: Record<string, unknown>; cut?: unknown; potions?: unknown; noCookAhead?: unknown; drop?: unknown; bank?: { slots?: unknown } };
+ *  (the codes destroyed: dropOf; one the catalog lacks or that stands on `sell` left out). Task 109: and `priorities` (prioritiesOf; `heroes`
+ *  the account's characters, a name in `on` that is none of them left out). */
+export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULTS.on)): { stages: Stage[]; unknown: string[]; sell?: Record<string, number>; cut?: string[]; potions?: string[]; noCookAhead?: string[]; drop?: string[]; bank?: { slots: number }; priorities?: Priorities } {
+  const raw = JSON.parse(text) as { stages?: unknown; sell?: Record<string, unknown>; cut?: unknown; potions?: unknown; noCookAhead?: unknown; drop?: unknown; bank?: { slots?: unknown }; priorities?: unknown };
   if (!Array.isArray(raw?.stages) || !raw.stages.length) throw new Error("no `stages` list");
   const unknown: string[] = [];
   const stages = raw.stages.map((s: Record<string, unknown>, i: number): Stage => {
@@ -189,7 +194,44 @@ export function parseStages(text: string): { stages: Stage[]; unknown: string[];
   // task 102 (C): the bank's slots the planning chat asks for — a whole number of slots, else named and left out
   const n = raw.bank?.slots, bankOk = typeof n === "number" && Number.isInteger(n) && n > 0;
   if (raw.bank != null && !bankOk) unknown.push(`bank.slots ${JSON.stringify(n ?? null)} (not a number of slots)`);
-  return { stages, unknown, ...(sell ? { sell } : {}), ...(cut ? { cut } : {}), ...(potions ? { potions } : {}), ...(noCookAhead ? { noCookAhead } : {}), ...(drop ? { drop } : {}), ...(raw.bank != null && bankOk ? { bank: { slots: n as number } } : {}) };
+  const priorities = raw.priorities == null ? undefined : prioritiesOf(raw.priorities, heroes, unknown);
+  return { stages, unknown, ...(sell ? { sell } : {}), ...(cut ? { cut } : {}), ...(potions ? { potions } : {}), ...(noCookAhead ? { noCookAhead } : {}), ...(drop ? { drop } : {}), ...(raw.bank != null && bankOk ? { bank: { slots: n as number } } : {}), ...(priorities ? { priorities } : {}) };
+}
+
+/** Task 109: the field `priorities` — named and left out: a value that is no number, a `minWin` outside 0.5–0.99, a negative gold, a name
+ *  in `on` that is no character of the account, a key the field does not know; the rest kept. */
+function prioritiesOf(v: unknown, heroes: string[], unknown: string[]): Priorities | undefined {
+  const map = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
+  if (!map(v)) return void unknown.push("priorities (not a map)");
+  const out: Priorities = {}, bad = (k: string, x: unknown, why: string): false => (unknown.push(`priorities: ${k} ${JSON.stringify(x)} (${why})`), false);
+  const gold = (k: string, x: unknown): x is number => (typeof x !== "number" ? bad(k, x, "not a number") : x < 0 ? bad(k, x, "a negative gold") : true);
+  for (const [k, x] of Object.entries(v)) {
+    if (k === "minWin") { if (typeof x !== "number") bad(k, x, "not a number"); else if (x < 0.5 || x > 0.99) bad(k, x, "outside 0.5–0.99"); else out.minWin = x; }
+    else if (k === "goldDay" || k === "expansionCap" || k === "raidGold") { if (gold(k, x)) out[k] = x; }
+    else if (k === "market") {
+      if (!map(x)) { bad(k, x, "not a map"); continue; }
+      for (const [k2, y] of Object.entries(x)) if (k2 !== "day" && k2 !== "piece") unknown.push(`priorities: market.${k2} (unknown key)`); else if (gold(`market.${k2}`, y)) out.market = { ...out.market, [k2]: y };
+    } else if (k === "on") {
+      if (!Array.isArray(x)) { bad(k, x, "not a list"); continue; }
+      out.on = x.filter((h): h is string => typeof h === "string" && heroes.includes(h) || bad("on", h, "no character of the account"));
+    } else unknown.push(`priorities: ${k} (unknown key)`);
+  }
+  return out;
+}
+/** Task 109: the stored config with the stage's priorities over it — a key the field holds in place of the stored one; `on` names who the
+ *  planner plays (a character left off is off). The runtime (state/planner.ts configOf: the World, the executor's floor, the status, the
+ *  outlook's child) and `npm run outlook` (a snapshot's `planner.priorities`) read through it. */
+export function withPriorities(cfg: PlannerConfig, p: Priorities | null | undefined): PlannerConfig {
+  if (!p) return cfg;
+  return {
+    ...cfg,
+    ...(p.minWin != null ? { risk: { ...cfg.risk, minWin: p.minWin } } : {}),
+    ...(p.market ? { market: { day: p.market.day ?? cfg.market!.day, piece: p.market.piece ?? cfg.market!.piece } } : {}),
+    ...(p.goldDay != null ? { goldDay: p.goldDay } : {}),
+    ...(p.expansionCap != null ? { expansionCap: p.expansionCap } : {}),
+    ...(p.raidGold != null ? { raidGold: p.raidGold } : {}),
+    ...(p.on ? { on: Object.fromEntries([...Object.keys(cfg.on), ...p.on].map((n) => [n, p.on!.includes(n)])) } : {}),
+  };
 }
 
 /** Task 043 (B.3)'s nine, as task 043 named them — a party's kit (042: the splash potion, the element boosts), the greater health

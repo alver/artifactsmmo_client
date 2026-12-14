@@ -1,8 +1,8 @@
 # The harness and the scenarios
 
 ## A scenario
-- A runner scenario (`scripts/scenarios/<name>.mts`) boots the real engine through `boot()` against a fake game behind
-  `fetch` on a virtual clock, runs queues to the end and asserts on the world, the action trace and the queue.
+- A runner scenario (`scripts/scenarios/<name>.mts`) boots the real engine (`boot()`) against a fake game in
+  `fetch` on a virtual clock, runs queues to the end, asserts on the world, the action trace and the queue.
 - It calls `index.mts scenario` with a `ScenarioDef` and a body; `scripts/check.mts` runs it as any check
   (`docs/arch/checks.md`): by name it prints its trace, queues, dev log and journal.
 - `guard.mts`, imported first, refuses to run (exit 2) on any storage but the runner's scratch file (`AMMO_CHECK_DB`, in
@@ -160,8 +160,8 @@
 - `bank-tidy` — tidy steps recycle outdated gear before anything else, a workshop's codes whole, until `TIDY_BELOW`
   slots are free; then an ordinary step.
 - `bank-expand` — nothing to tidy and few slots free: the bank interrupt buys one expansion on the character nearest a
-  bank, with its lines; over `config.expansionCap` nothing, a `plan: bank` line and `bankBuy` saying so; a cap the page
-  writes moves it to the floor. `bank-expand-stage`: the stage's `bank`.
+  bank, with its lines; over `config.expansionCap` nothing, a `plan: bank` line and `bankBuy` saying so; a cap raised
+  moves it. `bank-expand-stage`: the stage's `bank`; `stage-priorities`: its `priorities`.
 - `bank-full-craft` — a full bank, three refused pieces in a bag of 108: the craft runs to its 150 units in batches the
   room beside them takes, the pieces stay aboard.
 - `bank-noslot-once` — a bag full of a code the full bank has no slot for: each fallback starts once in ten minutes, one

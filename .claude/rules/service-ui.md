@@ -7,7 +7,8 @@ paths:
   - "src/{app,main}.tsx"
 ---
 # The service and the tab
-- In the tab an engine call is `POST /rpc` and returns a Promise: a UI caller never uses its sync return value.
+- The tab holds no control: a new switch or number is a `stage.json` field the planning chat edits, never a control of the page;
+  the tab calls nothing of the engine (`importLocal`, the one-time migration, aside).
 - Pure UI state (`selectedCharacter`, `route`, `panelTarget`, …) stays local; it is never in `SYNCED`.
 - The tab holds no token and the UI bundle ships none: `.env` is read by the service only.
 - The service binds `127.0.0.1` before `boot()` (a second copy dies before it runs a second set of runners);

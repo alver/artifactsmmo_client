@@ -26,7 +26,7 @@ npm run typecheck  # tsc --noEmit
 
 Open <http://localhost:5173/>. Put your API token (from
 [artifactsmmo.com](https://artifactsmmo.com/account)) in `.env` as `TOKEN=<your jwt>`
-(see `.env.example`; gitignored), or paste it into the token prompt. The service
+(see `.env.example`; gitignored) and restart the service: the page has no token form. The service
 keeps it and all its state in `.ammo/` (gitignored); the browser holds neither.
 The service listens on `127.0.0.1` only.
 
@@ -108,7 +108,7 @@ Achievements · Map · Sim** — with an always-on activity panel beside them.
   `/my/bank/items`, active events, unclaimed rewards and account info. After that, every action response carries the
   full authoritative character (and bank item moves echo the bank), so local state
   is updated from responses alone — see `src/state/apply.ts`. Re-sync only happens
-  when you click **Refresh**.
+  at the next start of the service.
 - **Rate-limit aware.** The per-account read endpoints are the scarcest budget
   (~300/hr), so we minimize them. `src/api/client.ts` handles cooldown (error 499)
   and rate-limit (429) retries and pagination.

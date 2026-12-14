@@ -76,7 +76,8 @@
 - `BOOT_MS`: two minutes after a boot's first achievements read.
 - `EVERY_MS`: three hours after the last run ended or failed; it skips while a run is on.
 - `CONFIG_MS`: 30 s after a change of the planner's config (any key) or of `stage.json`, killing a running child.
-- The Roadmap's ↻ (`outlook.ts refreshOutlook`): a run now, at most once a minute (`ASK_MS`), killing a running child.
+- `outlook.ts refreshOutlook`: a run now, at most once a minute (`ASK_MS`), killing a running child — the Roadmap's ↻ until task 109,
+  called by nothing now.
 - One child at a time; a run not ended after `KILL_MS` 90 minutes is killed and counts as failed.
 - It can fail freely: a child that cannot start, dies, hangs or prints a line that is not the road's costs one raw line
   (`outlook: failed — …`), an `outlook` journal record and `failed` on the page; the last road stays, and nothing in

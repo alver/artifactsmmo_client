@@ -128,8 +128,8 @@
   cap and the floor, reserved by name while the gold is short, outside the day's gold, one `expand` item on a character in no party;
   its why "due: the stage asks 190 slots (170 now), under its cap of 250,000", the Season card's "the next is bought now — due: the
   stage asks 190 slots (170 now)". At the number or past it, or with no field: as below (`EXPAND_BELOW`).
-- `expansionOk`: the next expansion may be bought when its price is at most `config.expansionCap` (Priorities' "a bank
-  expansion may cost at most", one `setPlannerConfig`) and the bank keeps `GOLD_FLOOR` 5,000 gold after it
+- `expansionOk`: the next expansion may be bought when its price is at most `config.expansionCap` (the stage's
+  `priorities.expansionCap`, else the stored config) and the bank keeps `GOLD_FLOOR` 5,000 gold after it
   (`src/plan/events.ts`). It stands outside the day's gold (`docs/arch/planner/gold.md`): bound by its cap and the floor
   alone, due and reserving by name whatever the ceiling.
 - `expansionDue` (the reserve, `docs/arch/planner/money.md`) asks "nothing left to tidy" on a copy of the World where the

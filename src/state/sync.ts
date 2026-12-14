@@ -2,11 +2,10 @@
 //   boot() → paint instantly from localStorage, load catalogs from bundled files,
 //            then do exactly ONE authoritative sync of the per-account state.
 // After that, nothing polls the account — state stays current from action
-// responses (state/apply.ts). The user can force another sync with reconcile().
+// responses (state/apply.ts). Another sync is the next boot's (task 109: no Refresh on the page).
 // The standing reads are the map-event poll (refreshEvents) and, task 017, the
 // market read (market.ts): public DATA endpoints, not the scarce account bucket.
 
-import { IS_SERVER, expose, rpc } from "../lib/remote";
 import {
   account,
   achievements,
@@ -34,7 +33,7 @@ import { eventPollMs, reactToEvents } from "./eventorders";
 import { startMarket } from "./market";
 import { startRaids } from "./raids";
 import { stagesNow } from "./stage";
-import { api, getAllPages, hasToken, setToken } from "../api/client";
+import { api, getAllPages, hasToken } from "../api/client";
 import { loadCatalog } from "../catalog";
 import type { Account, AccountAchievement, ActiveEvent, BankDetails, BankItem, Character, PendingItem } from "../types/api";
 
@@ -125,7 +124,6 @@ function setEvents(fresh: ActiveEvent[]): void {
 
 /** One authoritative read of the per-account state. Safe to call on demand. */
 export async function reconcile(): Promise<void> {
-  if (!IS_SERVER) return rpc("reconcile", []);
   if (!hasToken()) return;
   syncing.value = true;
   lastError.value = null;
@@ -156,7 +154,7 @@ export async function reconcile(): Promise<void> {
     await syncAccount(chars[0]?.account);
     syncedAt.value = Date.now();
     saveState();
-    reactToEvents(); // a manual Refresh that reveals an event acts on it now
+    reactToEvents(); // an event the read reveals is acted on now
   } catch (e) {
     lastError.value = (e as Error).message;
   } finally {
@@ -175,12 +173,10 @@ async function syncAccount(accountName?: string): Promise<void> {
 }
 
 /**
- * Fetch this account's achievement progress on demand (when the panel opens or
- * its Refresh is hit). A read, so never polled; deliberately not persisted. Keeps
- * any previously-loaded list visible while refreshing so reopening isn't jarring.
+ * Fetch this account's achievement progress — the planner's reads (planner.ts readAchievements: rationed, never polled);
+ * deliberately not persisted. Keeps any previously-loaded list visible while refreshing.
  */
 export async function loadAchievements(): Promise<void> {
-  if (!IS_SERVER) return rpc("loadAchievements", []);
   const acct = Object.values(characters.value)[0]?.account;
   if (!acct) {
     achievementsError.value = "no account found — sync first";
@@ -198,11 +194,10 @@ export async function loadAchievements(): Promise<void> {
 }
 
 /**
- * Refresh the unclaimed-rewards pool on demand (the 🎁 panel's open/refresh).
+ * Refresh the unclaimed-rewards pool — after a completion the planner reads and after a raid's window or a filled bid.
  * A single small read — never polled; reconcile() also refreshes it.
  */
 export async function loadPendingRewards(): Promise<void> {
-  if (!IS_SERVER) return rpc("loadPendingRewards", []);
   if (!hasToken()) return;
   try {
     pendingRewards.value = (await getAllPages<PendingItem>("/my/pending_items")).filter((p) => !p.claimed_at);
@@ -212,25 +207,3 @@ export async function loadPendingRewards(): Promise<void> {
   }
 }
 
-/** Called by the token gate once a token has been entered. */
-export async function login(): Promise<void> {
-  if (!IS_SERVER) return rpc("login", []);
-  authed.value = hasToken();
-  if (authed.value) {
-    await reconcile();
-    resumeQueue();
-    resumePlanner({ loadAchievements, loadPendingRewards });
-    watchEvents();
-    startMarket(() => void rewardsRead());
-    startRaids(raidCodes, rewardsRead);
-  }
-}
-
-/** Sign out: forget the server's token (runners then fail their next call and pause). */
-export function logout(): void {
-  if (!IS_SERVER) return rpc("logout", []);
-  setToken("");
-  authed.value = false;
-}
-
-expose({ reconcile, loadAchievements, loadPendingRewards, login, logout });

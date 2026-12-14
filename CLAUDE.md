@@ -49,7 +49,7 @@
 
 ## Rules of the code
 - One sync at boot, then no polling of the account: `boot()` in `src/state/sync.ts` reads the characters, the bank,
-  its items, the events and the pending items once (`reconcile()`; again only on the Refresh button).
+  its items, the events and the pending items once (`reconcile()`; again only at the next boot).
 - After that, state comes from action echoes: every answer goes through `applyActionResult` (`src/state/apply.ts`).
   No GET after a write.
 - The standing polls, all public data endpoints: `refreshEvents` (`src/state/sync.ts`, every 5 min, 2 while event

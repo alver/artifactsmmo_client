@@ -252,7 +252,7 @@ Once a UTC day, the first time `config.goldDay` refuses a candidate (a decision'
 
 ### `outlook`: a run of the outlook ended (task 019; `src/state/outlook.ts`)
 The service's child process played the World forward (`src/plan/planner/road.ts`); one record a run that ended (the examples are the harness's fake runner, `scripts/scenarios/outlook-service.mts`), none for a
-run killed because a newer one started (a config change, ↻).
+run killed because a newer one started (a change of the config or of the stage file).
 - `from`: the World's time it was played from;
 - a whole road: `until` (played to: the service's horizon — the deadline since task 020, 21 days before; `HORIZON_DAYS` in `src/state/outlook.ts`), `sec` (the child's seconds), `points` (the account's
   then), `expected` (at `until`, by the model), `next` (the next ten completions: `code`, `at`);
@@ -361,11 +361,14 @@ Beside it, under `logs/leaders/`: every 200 body byte for byte in `<stamp>/` wit
 {"t":"2026-11-21T02:33:24.690Z","run":"tdhi","k":"pause","who":"Third","id":"pl:ach:alchemist:2@Third#1:3","item":"Craft 95× Health Splash Potion","err":"no Nettle Leaf (need 2) for Health Splash Potion in bag + bank"}
 ```
 
-### `config`: the planner's config (`planner.ts setPlannerConfig`, `switchOn`)
-- `patch`: Alex's patch as given;
+### `config`: the planner's config (`planner.ts setPlannerConfig`, `switchOn`, `priRead`)
+- `patch`: a patch of the stored config as given (the scenarios'; no control writes one since task 109);
+- or `key` (task 109): a key of the stage file's `priorities` whose value changed at a read of the file — `from`, `to` (as
+  text), `by` (`stage.json`, or `the stored config` when the field no longer holds it);
 - or `who` with `on: true` (taken over; `dropped`: the items dropped) or `on: false` (handed back).
 ```json
 {"t":"2026-11-19T09:25:03.000Z","run":"ab12","k":"config","patch":{"on":{"First":true}}}
+{"t":"2026-12-14T15:00:02.000Z","run":"ab12","k":"config","key":"priorities.goldDay","from":"30000","to":"25000","by":"stage.json"}
 ```
 
 ## The meter
@@ -444,7 +447,8 @@ Written by `planner.ts snapshotOf`:
 - `world`: the `World` as `decide()` reads it (`worldOf`): the characters, the bank's items, its gold and slots, the next expansion, the achievements with their progress, the live events, the steps in flight, `costs`, `blocked`, the merged config, the favors, the bags; task 032: `market` (the last read's sell orders, the references, the day's gold spent) once the market was read;
 - `bankDetails`;
 - `offerings`: today's offerings cache;
-- `planner`: `current`, `costs`, `blocked`, `strikes`, the config `patch`, `offered`.
+- `planner`: `current`, `costs`, `blocked`, `strikes`, the config `patch`, `offered`; task 109: `priorities`, the stage file's
+  field as read (`npm run outlook` puts it over the patch).
 
 It never holds the token. A World taken from `world` alone gives every character a decision
 (`scripts/check-planner.mts`, on `scripts/fixtures/world-2026-11-20.json`). The fixture, five characters with the

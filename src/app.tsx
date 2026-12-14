@@ -1,8 +1,6 @@
 import { authed, catalogReady, lastError, pendingRewards, route, syncedAt, syncing } from "./state/store";
-import { logout, reconcile } from "./state/sync";
 import { clockTime } from "./lib/util";
 import { liveEvents } from "./state/events";
-import { TokenGate } from "./ui/Token";
 import { MapView } from "./ui/MapView";
 import { CatalogPanel } from "./ui/CatalogPanel";
 import { ItemPopup } from "./ui/ItemPopup";
@@ -44,7 +42,8 @@ function MapTab() {
 export function App() {
   // catalogReady also waits for the service's first snapshot, so `authed` is real by then.
   if (!catalogReady.value) return <div class="loading">Connecting to the local service…</div>;
-  if (!authed.value) return <TokenGate />;
+  // task 109: the token is .env's — no form; the service says the same at boot
+  if (!authed.value) return <div class="gate"><div class="gate-card"><h1>ArtifactsMMO</h1><p>no token: set TOKEN in <code>.env</code> and restart the service</p></div></div>;
 
   const tab = TABS.find(([k]) => k === route.value) ?? TABS[0];
   const Page = tab[2];
@@ -65,12 +64,6 @@ export function App() {
         <div class="status">
           {syncing.value ? "syncing…" : syncedAt.value ? `synced ${clockTime(syncedAt.value)}` : "not synced"}
           {lastError.value && <span class="err"> · {lastError.value}</span>}
-        </div>
-        <div class="topbar-actions">
-          <button onClick={() => void reconcile()} disabled={syncing.value}>
-            ↻ Refresh
-          </button>
-          <button onClick={logout}>Sign out</button>
         </div>
       </header>
       <div class="main-stage">

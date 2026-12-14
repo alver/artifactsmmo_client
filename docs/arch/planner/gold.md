@@ -14,7 +14,7 @@ The purse, the floor and the reserves by name are `docs/arch/planner/money.md`'s
   a same-day `cancelled` (`same`) gives it back.
 
 ## The ceiling
-- `config.goldDay` (Priorities, "a day's gold"; 0, the default: no ceiling — nothing below reads anything): the most
+- `config.goldDay` (the stage's `priorities.goldDay`, else the stored config; 0, the default: no ceiling — nothing below reads anything): the most
   gold the fleet spends by its own decisions in one UTC day, every channel together — a fare, an exchange purchase, a
   bid's lock, a merchant's purchase, a rune, a stage's `buy`. The raid and a bank expansion stand outside (below).
 - It is one more bound: the floor, the reserves by name, `market`, `expansionCap`, `worthFloor` and `raidGold` stand as
