@@ -28,7 +28,7 @@ import { decide, met } from "./decide";
 import { achWaits, isOn } from "./gates";
 import { achHours } from "./bundle";
 import { calendar, eventOf, eventStep, eventWork, fareTiles, gapSec, materialCal, possibleMembers, sharesOf, stretch } from "./events";
-import { consFree, consumed, potionSet, runeBought, runePays, stocksOf } from "./consumables";
+import { consFree, consumed, potionSet, runeBought, runePays, stocksOf, useFoods } from "./consumables";
 import { partyRune } from "./party";
 import { bankSec, bankSecOf, craftWisdom, fareShort, fareWay, fightRec, homeBankOf, placeOf, winLevel } from "./reach";
 import { available, dayLine, unbound, withSpent } from "./stock";
@@ -228,7 +228,8 @@ export function advance(world: World, step: Step): World {
     visit(undefined, false); // shortcut: its hours stay TASK_SEC's (measured) whatever the task; it ends holding none, as in play
   }
   add("favor:", offerings);
-  for (const [code, q] of drinksOf(world, step)) put(code, -q); // task 012, settled point 6: the fights drank
+  // task 012, settled point 6: the fights drank; task 110 (D.4): a listed `use` objective's food eaten counts for it
+  for (const [code, q] of drinksOf(world, step)) { put(code, -q); if (useFoods(world).has(code)) add(`use:${code}`, q); }
 
   const need = atlas()?.xpNeeded ?? [];
   for (const [lane, n] of xp) {

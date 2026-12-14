@@ -47,7 +47,7 @@ The checks of a boss fought by two or three of ours and of the raid (`docs/arch/
 - `check-party-third` — `world-2026-12-02-0900.json`, Fourth the stage's third: the trio, Fourth a worker pulled on the
   road; no third, no party (without the party's restore and boost potions); 2 keys: it waits; without the splash and
   boost potions, at a floor of 99.9% (below it the bank's potions carry the trio, task 072), the runes bought one by one,
-  then worn; gold short: it waits, the exchange's purchase wanted; `party` parsed.
+  then worn; gold short: it waits, the exchange's purchase wanted; `party` parsed (`"third": []`: no third, no line).
 - `check-raid` — `world-2026-12-02-0900.json` with one Healing Aura Rune banked, stage 4 naming Fourth the third and
   listing the Enchanted Fairy, a read of it assumed: against the Pixie a member standing at turn 100 wins and the damage
   is the HP the boss lost, typed `boss` the same sets lose; a restore or splash potion one unit a proc, a raid's fight as a

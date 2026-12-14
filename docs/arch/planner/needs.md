@@ -1,7 +1,8 @@
 # The planner: needs and supply
 
 ## Supply through the bank (`supply.ts`)
-- Every open craft or buy objective and every gear piece is a parent of supply (`supply.ts Parent`): its key, the
+- Every open craft or buy objective, a listed `use` objective's food (its units left: `docs/arch/planner/food.md`) and every
+  gear piece is a parent of supply (`supply.ts Parent`): its key, the
   points behind it, its score, the hours of its whole chain and its demand.
 - A parent's bill of materials (`supply.ts billOf`) opens its recipe, as deep as the recipes go, until each leaf is
   stock, a field source (`targets.ts sourceFor`: a gather or a kill), a trade or out of reach.

@@ -107,7 +107,7 @@ export const ORDER: Record<"fighter" | "cap" | "worker" | "none", [Rule, string]
   // task 046 (B.1; Alex: the simple tools that speed gathering first): a lane holder's tool after the cook step, before the food
   // task 104 (C): a worker on the island with its bank open works there in runs
   worker: [["isle", "on the island, its bank open: a listed objective's gather there, bag after bag, until dated work or the cooked stock calls it home"], ["market", "a need bought on the Grand Exchange, then a bid for a listed code, then an offer of one (the nearest free worker)"], ...(KITCHEN ? [["cook", "the bank's raw food, while a fighter rests"]] as [Rule, string][] : []), ["gate", "the craft level an asked piece waits on: its batches, its materials"], ["tool", "a lane holder's tool: its craft and its chain"], ["fed", "a piece of the fighters' stage set (one the bank feeds: right after the cook), the cooking holder's fishing lane, a bag, the day's offerings"], ["train", "its gear craft or the stage's alchemy: a batch from the bank"], ...(GEAR_FIRST === "off" ? [["need", "a need of the fighters' road"]] as [Rule, string][]
-    : [["need", `weapons and armour for the fighters' road${KITCHEN ? ", its food" : ""}${GEAR_FIRST === "pick" ? ", the XP pick's consumables" : ""}`], ["need-cons", `the road's ${GEAR_FIRST === "pick" || KITCHEN ? "other " : ""}consumables`]] as [Rule, string][]), ["farm-kit", "the farm's potions: a day's wins brewed ahead, in what the kitchen leaves"], ["short", `an objective done within ${WORKER_SHORT_H} h`], ["craft-ahead", KITCHEN ? "its gear craft ahead of the fighters, the kitchen's next food tier" : "its gear craft ahead of the fighters"], ["today", "today's rule in its lanes"], ["lone", "its free hours under combat 50: its XP pick alone, where nothing asks its fallback's product"], ["fallback", "the fallback: gather in its lanes"]],
+    : [["need", `weapons and armour for the fighters' road${KITCHEN ? ", its food" : ""}${GEAR_FIRST === "pick" ? ", the XP pick's consumables" : ""}`], ["need-cons", `the road's ${GEAR_FIRST === "pick" || KITCHEN ? "other " : ""}consumables`]] as [Rule, string][]), ["farm-kit", "the farm's potions: a day's wins brewed ahead, in what the kitchen leaves"], ["short", `an objective done within ${WORKER_SHORT_H} h`], ["craft-ahead", KITCHEN ? "its gear craft ahead of the fighters, the kitchen's next food tier" : "its gear craft ahead of the fighters"], ["today", "today's rule in its lanes"], ["lone", "its free hours under combat 50: its XP pick alone, where nothing asks its fallback's product"], ...([["kit", "the kit's kills"], ["objective", "a listed objective's kills"], ["train-kill", "a training's kills"], ["ahead", "a kill one gate ahead"], ["train-ahead", "a training's kills ahead"]] as [Rule, string][]).map(([r, t]): [Rule, string] => [r, `at combat 50, its free hours: ${t}, as a capped fighter's`]), ["fallback", "the fallback: gather in its lanes"]],
   none: [["first", "an achievement on ⭐ first"], ["today", "today's rule"], ["fallback", "the fallback: gather"]],
 };
 /** Task 028: a candidate's reason before the rule that takes it is known. */
@@ -320,10 +320,10 @@ function wearOf(w: Work, ch: Character, world: World): Record<string, string> | 
 /** Task 077 (A): `obj` — a leaf of an objective (an `ach:` parent): a capped fighter's rule `objective`. */
 export interface Candidate { target: Target; step: Step; fit: number; any: number; need?: boolean; out?: boolean; road?: boolean; train?: boolean; covered?: boolean; gear?: boolean; staged?: boolean; bag?: boolean; offer?: boolean; tool?: boolean; wall?: boolean; gate?: number; obj?: boolean; kit?: 1 | 2; ahead?: boolean; next?: boolean; stocked?: boolean; farm?: boolean } // gate: the listed pieces its gating craft holds back (task 080); kit: the raid's kit or a spawn's stock, 2 with a window within RAID_SOON_H (task 084)
 /** Task 032: `market` — every need with a sell order and the market's verdict (market.ts), with a market only. */
-export interface Ranking { step: Step; objectives: Candidate[]; levels: Candidate[]; supply: Candidate[]; fillers: Candidate[]; lanes: Lane[]; market?: Offer[]; /** Task 089 (A): the lines of the bids (market.ts bidsOf). */ bids?: BidLine[]; /** Task 100: the offers' lines (market.ts offersOf). */ sales?: OfferLine[]; /** Task 101: the units a need of this decision asks of a code of the stage's drop (the Bank tab's fate). */ asked?: Record<string, number> }
+export interface Ranking { step: Step; /** Task 110 (C): a capped worker's pass (rank's `asCap`) — the capped fighter's kill rule that took it. */ capKill?: { step: Step; rule: Rule; label: string }; objectives: Candidate[]; levels: Candidate[]; supply: Candidate[]; fillers: Candidate[]; lanes: Lane[]; market?: Offer[]; /** Task 089 (A): the lines of the bids (market.ts bidsOf). */ bids?: BidLine[]; /** Task 100: the offers' lines (market.ts offersOf). */ sales?: OfferLine[]; /** Task 101: the units a need of this decision asks of a code of the stage's drop (the Bank tab's fate). */ asked?: Record<string, number> }
 
 /** Every candidate this character has now, scored, and the step decide() returns. */
-export function rank(name: string, live: World, free = false): Ranking {
+export function rank(name: string, live: World, free = false, asCap = false): Ranking {
   const world = homed(live); // task 094 (A): a character behind a paid way, the way back paid, decides as at the bank its reset goes to
   const ch = world.characters.find((c) => c.name === name);
   if (!ch) throw new Error(`no character ${name}`);
@@ -331,15 +331,16 @@ export function rank(name: string, live: World, free = false): Ranking {
   const lanes = rolesFor(world)[name] ?? ["combat"];
   // Task 027: the role (fighter, worker, none) — what it forbids is no candidate (the module's header)
   // task 027b: `free` — today's rule for a fighter with no admitted fight (the role's filters off)
-  const role = free ? undefined : roleOf(name, world), fighter = role === "fighter", worker = role === "worker";
+  // task 110 (C): `asCap` — a worker at the cap judged by the capped fighter's kill rules alone (its pass, the worker's rule `lone`'s place)
+  const role = free ? undefined : asCap ? "fighter" : roleOf(name, world), fighter = role === "fighter", worker = role === "worker";
   // 027d: a fighter holds a monsters task and earns coins with it — in its free pass too (027e: the rule at the level cap)
-  const holder = roleOf(name, world) === "fighter";
+  const holder = !asCap && roleOf(name, world) === "fighter"; // task 110 (C): no monsters task, no coins for a capped worker
   // task 053 (C): a fighter at its wall — the pieces of the wall it stands at, still to be made (gear.ts wallsOf): their
   // materials do not wait for a merchant in its own decision, and their drops are its first fight (also at 0 XP)
   const atWall = holder ? wallsOf(ch, world).find((w) => w.level === ch.level && w.monster) : undefined;
   const wallKeys = new Set([...(atWall?.pieces.keys() ?? [])].map((c) => `gear:${c}`));
   const cap = atlas()?.xpNeeded.length ?? Infinity; // 027e: the game's level cap (docs/api: a level is at most 50; the atlas's xpNeeded ends there)
-  const capped = holder && ch.level >= cap; // task 077 (A): a fighter at the cap — its own order (below)
+  const capped = (holder || asCap) && ch.level >= cap; // task 077 (A): a fighter at the cap — its own order (below)
   /** A worker's work outside its lanes (a work of no lane is inside; a kill is the admission rule's, below). */
   const outside = (w: Work): boolean => { const l = laneOfWork(w, ch, world); return worker && !!l && l !== "combat" && !lanes.includes(l); };
   /** Task 061 (B): fishing is a lane, its holder's alone — a worker without it fishes nothing. */
@@ -1099,21 +1100,30 @@ export function rank(name: string, live: World, free = false): Ranking {
     // stage's number and nothing asks its product (no leaf of this decision's parents, no listed objective, no offer, no food the
     // fighters eat), its own XP pick alone, its set from the bank, the floor the fighters', fed from the cooked stock above the
     // fighters' day only (fedNeed: it calls no cook and buys nothing; unfed it rests)
-    const lone = (): Step | undefined => {
-      if (ch.level >= cap || !stage || isle || buy || cookFirst || piece || cook || gate || tool || feed || batch || need || cons || fk || sh || ca || todayRule() !== "fallback") return undefined;
+    // task 110 (C): its free hours — the fallback's lane at the stage's number and its product asked by nothing (rule `lone`'s test)
+    const freeHours = (): { drop: string; fedK?: ReturnType<typeof fedNeed> } | undefined => {
+      if (!stage || isle || buy || cookFirst || piece || cook || gate || tool || feed || batch || need || cons || fk || sh || ca || todayRule() !== "fallback") return undefined;
       const fb = fallback(ch, world, last, lanes), skill = fb.target.slice("fallback:".length) as Lane, drop = fb.work.kind === "gather" ? fb.work.drop : undefined;
       const n = stage.gathering?.[skill], fedK = kitchen ? fedNeed(world) : undefined;
       const asked = !drop || n == null || levelOf(ch, skill) < n || !!stage.offers?.[drop] || leaves.some((l) => l.code === drop)
         || targets.some((t) => t.work.kind === "gather" && t.work.drop === drop) || !!fedK?.eat.some((f) => item(f.code)?.craft?.items.some((x) => x.code === drop));
-      if (asked || blocked(`lvl:combat:${ch.level + 1}`)) return undefined;
-      // shortcut: each food the fighters eat scaled to the stock above their day, not their worst first; upgrade if a lone fight eats
-      // the food a fighter's kill then lacks
+      return asked ? undefined : { drop: drop!, fedK };
+    };
+    // task 108 (D): its own food (World.own: its lone kills' drops, its purchases) whole, beside its part of what stands above the day
+    // shortcut: each food the fighters eat scaled to the stock above their day, not their worst first; upgrade if a lone fight eats
+    // the food a fighter's kill then lacks
+    const fedBank = (w: World, fedK: ReturnType<typeof fedNeed> | undefined): World["bank"] => {
       const over = fedK ? Math.max(0, fedK.cooked - fedK.day) : 0, eat = new Set(fedK?.eat.map((f) => f.code) ?? []);
+      return w.bank.map((b) => (fedK && eat.has(b.code) ? { ...b, quantity: Math.min(b.quantity, ownOf(world, name, b.code)) + Math.floor((Math.max(0, b.quantity - ownAll(world, b.code)) * over) / Math.max(1, fedK.cooked)) } : b)).filter((b) => b.quantity > 0);
+    };
+    const lone = (): Step | undefined => {
+      const fh = ch.level >= cap ? undefined : freeHours();
+      if (!fh || blocked(`lvl:combat:${ch.level + 1}`)) return undefined;
+      const { drop, fedK } = fh, over = fedK ? Math.max(0, fedK.cooked - fedK.day) : 0;
       // no fare for filler: its pick sees no conditional transition (a key, a fare) and no item's teleport (the raid's Enchanted
       // Potion, reach.ts wayIn: the bank's left out; shortcut: one in its own bag still counts, none is carried there today)
       const tp = new Set(teleports().map((t) => t.code));
-      // task 108 (D): its own food (World.own: its lone kills' drops, its purchases) whole, beside its part of what stands above the day
-      const lw: World = { ...world, config: { ...world.config, tolls: 0 }, bank: world.bank.filter((b) => !tp.has(b.code)).map((b) => (fedK && eat.has(b.code) ? { ...b, quantity: Math.min(b.quantity, ownOf(world, name, b.code)) + Math.floor((Math.max(0, b.quantity - ownAll(world, b.code)) * over) / Math.max(1, fedK.cooked)) } : b)).filter((b) => b.quantity > 0) };
+      const lw: World = { ...world, config: { ...world.config, tolls: 0 }, bank: fedBank({ ...world, bank: world.bank.filter((b) => !tp.has(b.code)) }, fedK) };
       const pk = pickMonster(ch, lw, bonus), c0 = pk && chunk({ kind: "kill", monster: pk.monster }, pk.sec, Infinity, lw, pk, ch), pl = c0 && fightPlan(c0, 1, 0, 0, Infinity, lw);
       // no fare for filler: from the island side (its bank open) only a fight its free route reaches there
       if (!pk || !pl || (stay && !(pl.place && travel(stay.at, pl.place) != null))) return undefined;
@@ -1128,8 +1138,13 @@ export function rank(name: string, live: World, free = false): Ranking {
       return !stuck || !newCodes(s, world).length ? s : undefined;
     };
     const solo = lone();
-    step = isle ?? (buy && { ...buy, why: `worker, the market: ${buy.as}: ${buy.why}` }) ?? cookFirst ?? piece ?? cook ?? gate ?? tool ?? feed ?? batch ?? need ?? cons ?? fk ?? sh ?? ca ?? solo ?? (({ why, ...s }) => ({ ...s, why: `worker: ${why}` }))(today());
-    rule = isle ? "isle" : buy ? "market" : cookFirst ? "cook" : piece ? "fed" : cook ? "cook" : gate ? "gate" : tool ? "tool" : feed ? "fed" : batch ? "train" : need ? "need" : cons ? "need-cons" : fk ? "farm-kit" : sh ? "short" : ca ? "craft-ahead" : solo ? "lone" : todayRule();
+    // task 110 (C): at the cap, in rule `lone`'s place — the capped fighter's kill rules (rank's `asCap` pass: 2, 3, 4, 4a, 4d), its set
+    // from the bank at its reset, fed as its lone fight (its own food, the cooked stock above the fighters' day), a way in as the farm's
+    const fhC = !solo && ch.level >= cap ? freeHours() : undefined;
+    const ck = fhC ? rank(name, { ...live, bank: fedBank(live, fhC.fedK) }, false, true).capKill : undefined;
+    const capS = ck && { ...ck.step, why: `worker, at the cap: ${ck.label}: ${ck.step.as}: ${ck.step.why}` };
+    step = isle ?? (buy && { ...buy, why: `worker, the market: ${buy.as}: ${buy.why}` }) ?? cookFirst ?? piece ?? cook ?? gate ?? tool ?? feed ?? batch ?? need ?? cons ?? fk ?? sh ?? ca ?? solo ?? capS ?? (({ why, ...s }) => ({ ...s, why: `worker: ${why}` }))(today());
+    rule = isle ? "isle" : buy ? "market" : cookFirst ? "cook" : piece ? "fed" : cook ? "cook" : gate ? "gate" : tool ? "tool" : feed ? "fed" : batch ? "train" : need ? "need" : cons ? "need-cons" : fk ? "farm-kit" : sh ? "short" : ca ? "craft-ahead" : solo ? "lone" : capS ? ck!.rule : todayRule();
   } else if (fighter) {
     // task 027e (Alex: a fighter's level is a goal in itself), an order of work: (1) an achievement on config.first; (2)
     // forging by need (027b: one weapon speeds every fighter); (3) a kill a need of a fighter's road asks (a src: kill or
@@ -1147,7 +1162,7 @@ export function rank(name: string, live: World, free = false): Ranking {
     const buy = world.characters.some((c) => isOn(c.name, world) && roleOf(c.name, world) === "worker") ? undefined : buyStep() ?? bidStep() ?? offerStep(); // 089 (A): a bid too; 100: an offer
     // task 039c (A.1, B): the party's step — its first kill as soon as the party passes (after ⭐ first), and after it the boss
     // in the XP pick's place while it is every member's pick (party.ts partyChoice); this step is this member's share
-    const pc = partyChoice(world, name);
+    const pc = asCap ? undefined : partyChoice(world, name);
     const ps = ((): Step | undefined => {
       if (!pc || pc.waits) return undefined; // task 070: a party waiting for its runes or keys is said in the why (below)
       const me = pc.members.find((m) => m.name === name)!, others = pc.members.filter((m) => m !== me).map((m) => m.name);
@@ -1207,6 +1222,14 @@ export function rank(name: string, live: World, free = false): Ranking {
     const trainG = capped && !kitK && !objK && !trainK && !aheadK && !gateK ? pick(all.filter((c) => c.train && !c.gate && !c.staged && !c.step.toll && (c.step.work.kind === "gather" || (c.target.key.startsWith("mat:") && c.step.work.kind === "craft")))) : undefined;
     // task 105 (D): (4d) a listed training's kills of the levels ahead, to the stage's number — after every gather, before the task
     const nextK = capped && !kitK && !objK && !trainK && !aheadK && !gateK && !trainG ? pick(all.filter((c) => c.next && leafKill(c))) : undefined;
+    // task 110 (C): a capped worker's pass — the kit's kill, a listed objective's, a training's, one gate ahead, a training's kill ahead;
+    // never their gathers (4b, 4c: its own lanes' are its rules already) nor the standing task
+    if (asCap) {
+      const k = kitK ?? objK ?? trainK ?? aheadK ?? nextK;
+      const kr: Rule | undefined = !k ? undefined : k === kitK ? "kit" : k === objK ? "objective" : k === trainK ? "train-kill" : k === aheadK ? "ahead" : "train-ahead";
+      const label = k === kitK ? "the kit's kill" : k === objK ? "a listed objective's kill" : k === trainK ? "a training's kill" : k === aheadK ? "a kill one gate ahead" : "a training's kill ahead";
+      return { step: k?.step as Step, objectives: [], levels: [], supply: [], fillers: [], lanes, ...(k && kr ? { capKill: { step: k.step, rule: kr, label } } : {}) };
+    }
     const task = capped && !kitK && !objK && !trainK && !aheadK && !gateK && !trainG && !nextK ? coinCand(0, undefined, { key: "src:tasks_coin", points: 0, work: { kind: "task" }, left: 1, gates: [], filler: false }, [])?.step : undefined;
     const c = capped ? first ?? kitK ?? objK ?? trainK ?? aheadK ?? gateK ?? trainG ?? nextK : first ?? wallC ?? forge ?? kill;
     // task 039b (A.2): its gear craft's training, a batch the bank covers — after forging and a need's kill, before the pick

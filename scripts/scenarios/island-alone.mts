@@ -4,8 +4,9 @@
 // carries `alone: { sea_marauder: [greater_health_potion] }` (the Greater Health stays on `potions`: the party's everywhere else).
 // One spawn of Attacking The Island, an hour, behind the boat (1,000 gold each way). First and Fifth are its members by the paid
 // way, the Greater Health named by the stage's word: each trip's reset withdraws the fare and its take, sails, and fights there (the
-// fake's fights: simulate(), rolled, the potions it drinks). A member that loses wakes on the mainland: its trip ends — it never
-// walks to the boat again, one fare paid, the way back's 1,000 banked again; one that fights to the trip's end sails home on the
+// fake's fights: simulate(), rolled, the potions it drinks). A member that loses wakes on the mainland: its trip ends — one fare paid
+// that sailing, the way back's 1,000 banked again; task 110 (A.3): it sails once more only as "its second trip (after a loss)", while
+// the spawn's time and the stock pay; one that fights to the trip's end sails home on the
 // pocket's fare with its bag — two fare records. On this World First loses its first fight there and Fifth fights to the end (where
 // neither lost on its own, Fifth's third fight would be lost). The Greater Health drunk is within what the takes planned.
 // On 5f3d4f1 nobody goes (the Greater Health is the party's: "does not fit"). npm run check -- island-alone
@@ -68,8 +69,9 @@ await scenario(
       if (lost) {
         ended++;
         const back = t.calls("bank/deposit/gold", n).find((c) => c.code === 200 && c.t > lost.t);
-        t.ok(!t.calls("move", n).some((c) => c.t > lost.t && boat(c)), `${n}: its trip ends at its loss — it wakes on the mainland and never walks to the boat again`);
-        t.eq(fares(n).length, 1, `${n}: the way in alone paid (${fares(n).map((r) => r.q).join(", ")})`);
+        const again = t.calls("move", n).find((c) => c.t > lost.t && boat(c))?.t ?? Infinity;
+        t.ok(again === Infinity || t.devlog().some((l) => l.includes(`${n} (its second trip (after a loss): `)), `${n}: its trip ends at its loss — it walks to the boat again only as its second trip after the loss`);
+        t.eq(fares(n).filter((r) => Date.parse(String(r.t)) - T0 < again).length, 1, `${n}: the way in alone paid on that sailing (${fares(n).map((r) => r.q).join(", ")})`);
         t.ok((back?.body as { quantity?: number } | undefined)?.quantity === 1000, `${n}: the way back's 1,000 unspent, banked again (${JSON.stringify(back?.body)})`);
         said.push(`${n} ${won} kills, then lost${forced && n === "Fifth" ? " (forced)" : ""}: one fare, 1,000 banked again`);
       } else {
@@ -83,9 +85,14 @@ await scenario(
       }
     }
     const drops = t.bank("marauder_hand") + t.bank("sandwhisper_coin") - drops0;
-    t.ok(ended >= 1 && home >= 1, `a trip ended by a loss (${ended}) and one fought to its end (${home})`);
+    // task 110 (A.3): a second sailing after a loss draws on the fake's one random source, so the other member's rolls move too: both
+    // may lose (the sail home stays island-secured's and island-again's)
+    t.ok(ended >= 1 && ended + home === 2, `a trip ended by a loss (${ended}), the other's ${home ? "fought to its end" : "too"}`);
     // the potions drunk against the plans'
-    const drunk = gh0 - t.bank(GH), planned = (takes.First[GH] ?? 0) + (takes.Fifth[GH] ?? 0);
+    // task 110 (A.3): a second trip after a loss takes its own — the Greater Health its resets withdrew after the first sailings
+    const firstSail = Math.min(...NAMES.map((n) => sails(n)[0] ?? Infinity));
+    const seconds = NAMES.flatMap((n) => t.calls("bank/withdraw/item", n).filter((c) => c.code === 200 && c.t > firstSail).flatMap((c) => (c.body as { code: string; quantity: number }[]).filter((x) => x.code === GH).map((x) => x.quantity)));
+    const drunk = gh0 - t.bank(GH), planned = (takes.First[GH] ?? 0) + (takes.Fifth[GH] ?? 0) + seconds.reduce((x, q) => x + q, 0);
     t.ok(drunk > 0 && drunk <= planned, `Greater Health drunk ${drunk} of ${planned} taken (First ${takes.First[GH]}, Fifth ${takes.Fifth[GH]}); ${t.bank(GH)} left`);
     t.ok(!NAMES.some((n) => t.q(n).items.some((it) => it.error)), "nothing paused");
     console.log(`island-alone: ${said.join("; ")} — ${kills} kills (the lines: ${NAMES.map((n) => `${n} ${why(n).split(" with ")[0]}`).join(", ")}); Greater Health drunk ${drunk} of ${planned} taken, ${t.bank(GH)} left; ${drops} drops banked`);

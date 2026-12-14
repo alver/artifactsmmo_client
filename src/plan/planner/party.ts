@@ -539,7 +539,8 @@ function farmKept(world: World): Map<string, number> {
 function farmPlan(world: World, boss: string, m: Monster, ts: Target[], thirds: string[], cap: number, ok: (c: Character) => boolean): (PartyPlan & { short?: string }) | undefined {
   const drop = ts.some((t) => t.work.kind === "kill" && !!t.work.drop && t.left > 0);
   const caps = world.characters.filter((c) => isOn(c.name, world) && roleOf(c.name, world) === "fighter" && c.level >= cap && ok(c));
-  const ths = thirds.map((n) => world.characters.find((c) => c.name === n)!).filter((c) => c.level < cap && ok(c));
+  // task 110 (C): a third at the cap (a worker at 50) stays one while a listed drop of the boss is open
+  const ths = thirds.map((n) => world.characters.find((c) => c.name === n)!).filter((c) => (c.level < cap || drop) && ok(c));
   const tries: Character[][] = [
     ...caps.flatMap((f) => ths.flatMap((a, i) => ths.slice(i + 1).map((b) => [f, a, b]))),
     ...caps.flatMap((f, i) => caps.slice(i + 1).flatMap((h) => ths.map((t) => [f, h, t]))),
@@ -551,7 +552,7 @@ function farmPlan(world: World, boss: string, m: Monster, ts: Target[], thirds: 
   for (const chs of tries) {
     const avg = Math.floor(chs.reduce((s, c) => s + c.level, 0) / chs.length);
     // every member gains at the one average or none does (the set's wisdom only multiplies)
-    if (!chs.some((c) => c.level < cap) || !(drop || fightXp(m.level, m.hp, m.type, avg) > 0)) continue;
+    if (!drop && (!chs.some((c) => c.level < cap) || !(fightXp(m.level, m.hp, m.type, avg) > 0))) continue;
     const spots = chs.map((c) => nearestSpot(placeOf(c), "monster", boss, world, c.name));
     if (spots.some((s) => !s)) continue;
     // a carried item (the cloak) one a member, its own or the bank's — worn or in the bag, the take one in all (reach.ts withToll)

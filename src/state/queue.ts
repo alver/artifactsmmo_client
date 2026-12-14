@@ -36,7 +36,7 @@ import { devlog } from "../lib/devlog";
 import { journal, notIncome } from "../lib/journal";
 import { BankFullError, NoRouteError, bankQty, deposit, depositAll, fareInto, isAt, isInventoryFull, missingText, moveTo, nearest, nearestBank, noSlotFor, placeOf, sleep, step, teleportFor, walkTo, wayBackFare } from "./loopkit";
 import { teleportsInto } from "../plan/planner/reach";
-import { bankOff, blockFight, brakeWhy, braking, healOnce, craftableTimes, desiredForJob, fightBlocked, fightRound, fightSetFor, foodInHand, freeQty, freeSpace, gateP, gearSwapStep, goToMaster, invCount, invQty, minWinNow, provisionPotions, recoverFirst, runStep, stackCaps, otherCargo } from "./exec";
+import { bankOff, blockFight, brakeWhy, braking, echo, healOnce, craftableTimes, desiredForJob, fightBlocked, fightRound, fightSetFor, foodInHand, freeQty, freeSpace, gateP, gearSwapStep, goToMaster, invCount, invQty, minWinNow, provisionPotions, recoverFirst, runStep, stackCaps, otherCargo } from "./exec";
 import { categoryLevel, loadOfferings, offeringMayTake, offeringSlots, todayOfferings } from "./offerings";
 import { bidGone, bidOf, bidPlaced, bidsFor, dropOrder, isOurs, sellGone, sellOf, sellPlaced, setBook, soldFrom } from "./market";
 import { offerPrice, stepDown } from "../plan/planner/market";
@@ -204,9 +204,23 @@ const wornQty = (ch: Character, c: string): number => (["utility1", "utility2"] 
 function ranDry(ch: Character, take: Record<string, number>): boolean {
   return Object.keys(take).filter(eaten).some((c) => invQty(ch, c) + wornQty(ch, c) === 0);
 }
-/** Task 108 (E): the spawn trips that ended because their stacks ended (ran dry, not a loss): `<name>|<spawn key>` → how many —
- *  eventorders.ts sends such a member again while the spawn and the stock pay. */
-export const dryTrips = new Map<string, number>();
+/** Task 108 (E), 110 (A.3): how each spawn trip ended — "dry" (its stacks ended, or no longer pay a fight) or "loss" (a lost fight
+ *  behind a fare): `<name>|<spawn key>` → the ends in order; eventorders.ts sends such a member again while the spawn and the
+ *  stock pay, once after a loss. */
+export const tripEnds = new Map<string, ("dry" | "loss")[]>();
+const tripEnd = (name: string, id: string, how: "dry" | "loss"): void => {
+  const k = /^pl:int:event:(.+):\d+$/.exec(id)?.[1];
+  if (k) tripEnds.set(`${name}|${k}`, [...(tripEnds.get(`${name}|${k}`) ?? []), how]);
+};
+/** Task 110 (A.3): the fight item whose last fight was lost, by character ("" after a win). */
+const lostLast = new Map<string, string>();
+/** Task 110 (A.2): the take's stacks in hand no longer pay a fight — the gate refuses the worn set as it stands while the same set
+ *  with its take's potions whole passes (a set that fails whole is the gate's verdict and blocks). */
+function shortOf(ch: Character, take: Record<string, number>, m: Monster): string | undefined {
+  if (gateP(withStacks(ch, take), m, true) < minWinNow()) return undefined;
+  const left = Object.keys(take).filter((c) => itemOf(c)?.type === "utility").map((c) => `${wornQty(ch, c) + invQty(ch, c)} ${itemName(c)}`);
+  return `its stacks no longer pay a fight (${left.join(", ") || "none"} left)`;
+}
 /** Task 082 (B): the party items whose top-up the game refused (the slot rides as it is). */
 const noTopUp = new Set<string>();
 /** Task 082 (B): a take's potion whose slot is under SHORT_STACK (it might not pay the next fight) or empty, with units in the bag:
@@ -759,7 +773,11 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
       // task 071 (B): a raid's tile is its raid's — the static one (the toll's way in is runParty's: a fare after a loss); task 073
       // (C): a party's boss with no route now (a loss spent its key) its static one too — runParty takes the next key from the bank
       const tile = m ? (it.party?.raid ? catalog().maps.find((t) => t.interactions?.content?.type === "raid" && t.interactions.content.code === it.party!.raid!.code) : nearest("monster", it.monster, ch) ?? (it.party ? catalog().maps.find((t) => t.interactions?.content?.type === "monster" && t.interactions.content.code === it.monster) : undefined)) : undefined;
-      if (!m || !tile) return skipItem(name, it, missingText(it.party?.raid ? "raid" : "monster", it.party?.raid?.code ?? it.monster, ch));
+      if (!m || !tile) {
+        // task 110 (A.3): behind a fare a lost fight wakes on the mainland with the way back's fare alone — the trip ended by the loss
+        if (lostLast.get(name) === it.id) tripEnd(name, it.id, "loss");
+        return skipItem(name, it, missingText(it.party?.raid ? "raid" : "monster", it.party?.raid?.code ?? it.monster, ch));
+      }
       if (it.party) return runParty(name, ch, it, m, tile, ctx); // task 039c: a boss fought by the party
       // Bank-gear self-heal: when something better landed in the bank, detour
       // and swap (memoized per bank reference — free when nothing changed).
@@ -775,19 +793,22 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
       }
       ctx.note(`fighting ${it.done + 1}${it.times > 0 ? `/${it.times}` : ""}`);
       const out = await fightRound(name, ch, m, tile, S(name, it.id), ctx);
-      // task 014, settled point 5: running dry is the end of the step, not a failure
-      if (out === "no-win" && it.take && ranDry(ch, it.take)) {
-        log(name, `ran dry after ${it.done} fights vs ${m.name}: its potions or food are gone and the fresh forecast is no win — the step ends`, "info");
-        const trip = /^pl:int:event:(.+):\d+$/.exec(it.id)?.[1];
-        if (trip) dryTrips.set(`${name}|${trip}`, (dryTrips.get(`${name}|${trip}`) ?? 0) + 1); // task 108 (E)
+      // task 014, settled point 5: running dry is the end of the step, not a failure; task 110 (A.2): so is a stack too short for one
+      // more fight where the same set with its take whole passes (12-14: Fourth's 6 Greater Health of 92, "forecast 0% at the gate")
+      const dry = out === "no-win" && it.take ? (ranDry(ch, it.take) ? "its potions or food are gone" : shortOf(ch, it.take, m)) : undefined;
+      if (dry) {
+        log(name, `ran dry after ${it.done} fights vs ${m.name}: ${dry} and the fresh forecast is no win — the step ends`, "info");
+        tripEnd(name, it.id, "dry"); // task 108 (E)
         return true;
       }
       // task 025, settled point 2: a refusal at the gate or the brake ends the item and blocks the monster for this character
       // (until its set or level changes or 24 h pass) — no pause, no strike
-      if (out === "no-win") return refusedFight(name, ch, m);
+      if (out === "no-win") return refusedFight(name, ch, m, it.take);
       if (out === "brake") return braked(name, m);
       if (out === "won") patchItem(name, it.id, { done: it.done + 1 });
+      if (out === "won" && it.id.startsWith("pl:int:event:")) echo("combat_kill", m.code); // task 110 (A.4): the demand counted as made
       if (out === "lost") log(name, lostLine(name, it.id), "bad");
+      if (out === "won" || out === "lost") lostLast.set(name, out === "lost" ? it.id : "");
       return false;
     }
     case "deposit-all": {
@@ -810,6 +831,7 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
         if (!desired && it.job?.kind === "fight") {
           throw new Error(`can't plan gear vs ${monsterOf(it.job.monster)?.name ?? it.job.monster} — unknown monster`);
         }
+        if (ch.hp < ch.max_hp / 4 && (await recoverFirst(name, ch, ctx))) return false; // task 110 (A.6): after a loss it rests before it unequips (483)
         // Utility strip as an UNDERLAY: a fight set's potion picks override it.
         // task 065 (B): a worn piece handed to a fighter (`off`) is banked here, whatever the job's own solve would keep
         const total = withOff(ch, { ...RESET_UTILITY_STRIP, ...(desired ?? stripAllMap()) }, it.off);
@@ -2024,9 +2046,10 @@ function withStacks(c: Character, take: Record<string, number> | undefined): Cha
   }
   return x as unknown as Character;
 }
-/** Task 025: the gate refused — the monster is blocked for this character (exec.ts blockFight) and the item ends. */
-function refusedFight(name: string, ch: Character, m: Monster): true {
-  const why = gateWhy(ch, m);
+/** Task 025: the gate refused — the monster is blocked for this character (exec.ts blockFight) and the item ends. Task 110 (A.2):
+ *  an item with a take is refused only where its set fails with the take whole — the why says so (its p then). */
+function refusedFight(name: string, ch: Character, m: Monster, take?: Record<string, number>): true {
+  const why = take ? `${gateWhy(withStacks(ch, take), m).replace(" at the gate vs ", " at the gate with its take whole vs ")}` : gateWhy(ch, m);
   log(name, `${why} — the item ends, ${m.name} blocked for ${name}`, "bad");
   blockFight(name, ch, m.code, why);
   return true;

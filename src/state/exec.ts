@@ -86,14 +86,24 @@ export async function bankOff(name: string, keep0: string[] | undefined, note: S
   if (await moveTo(name, bank)) await depositAll(name, keep?.length ? new Set(keep) : undefined, gold);
 }
 
+/** Task 110 (A.4, D.3): the work an achievement counts since its last read — a spawn trip's won fight, a food eaten — folded into
+ *  the World's achievements until the next read (state/planner.ts worldOf). */
+export const echoes: { type: "combat_kill" | "use"; code: string; n: number; at: number }[] = [];
+export const echo = (type: "combat_kill" | "use", code: string, n = 1): void => void echoes.push({ type, code, n, at: Date.now() });
+/** Task 110 (D.3): the foods a listed open `use` objective asks, on the World of now (the echoes counted) — eaten ahead of the others
+ *  (state/planner.ts sets it). */
+let useFirst: () => Set<string> = () => new Set();
+export const setUseFirst = (f: () => Set<string>): void => void (useFirst = f);
+
 /** One healing action: with food in hand (`food0`), eat — every unit the deficit takes in one `use`, of the food in hand that heals
  *  the most in it (task 090 (A): plan/consumables.ts biteOf, the best heal a second; task 087 (B): a spawn's take carries several);
  *  the deficit under every unit, or no food: rest. */
 export async function healOnce(name: string, ch: Character, food0: FoodSpec | undefined, note: StepCtx["note"]): Promise<void> {
-  const bite = food0 && biteOf(ch, ch.max_hp - ch.hp, foodExclude(ch));
+  const bite = food0 && biteOf(ch, ch.max_hp - ch.hp, foodExclude(ch), useFirst());
   if (bite) {
     note(`eat ${itemName(bite.code)}`);
     await step(name, () => actions.use(name, bite.code, bite.n));
+    echo("use", bite.code, bite.n);
     return;
   }
   note("healing");

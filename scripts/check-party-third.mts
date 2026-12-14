@@ -18,6 +18,8 @@
 //      bought: the runes' gold is kept aside; with the runes held the same purchase is made and the party's step comes at once;
 //   7. A: the file — `party.third` kept, another key of `party` named and left out; a third that is a fighter, off or no character
 //      is ignored (no party: the pair, without the party's potions) and the Stage card's line names it.
+//   8. task 110 (A.5): `"third": []` — read as no third: no farm, no left-out line, no Stage card line (on c879541: "party.third (not a
+//      name or a list of names)").
 // On 92d0623 (069) cases 1, 2, 4, 5, 6 and 7 fail. node --import tsx scripts/check-party-third.mts
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
@@ -144,6 +146,14 @@ const NOPOTS = { greater_health_potion: 0, health_splash_potion: 0, health_boost
     && ignored.every((x) => !x.s.party && /party\.third \S+ \(no worker that is on\)/.test(x.line ?? ""));
   cases.push(["7. the file: party.third kept, an unknown key of party named; a third that is a fighter, off or nobody is ignored and named on the card", ok,
     `party ${JSON.stringify(p.stages[0].party)}; left out: ${p.unknown.join(", ")} · ${ignored.map((x) => `${said(x.s)} — ${x.line ?? "no line"}`).join(" · ")}`]);
+}
+
+// ── 8. task 110 (A.5): an empty list ──
+{
+  const p = S.parseStages(JSON.stringify({ stages: [{ name: "4: x", fighters: 50, achievements: ["lich_please"], party: { third: [] } }] }));
+  const w = { ...worldOf({ bank: NOPOTS }), stages: p.stages } as World;
+  const ok = !p.unknown.length && Array.isArray(p.stages[0].party?.third) && !S.thirdsOf(w).length && !S.thirdOf(w) && !S.thirdOff(w);
+  cases.push(["8. A.5: \"third\": [] — no third, no farm, no left-out line", ok, `party ${JSON.stringify(p.stages[0].party)}; left out: ${p.unknown.join(", ") || "none"}; thirds ${JSON.stringify(S.thirdsOf(w))}; card ${S.thirdOff(w) ?? "no line"}`]);
 }
 
 let failed = 0;

@@ -1,7 +1,9 @@
 // Task 013, settled points 1–6: a monster spawn with open demand (3,000 bandit lizard kills) and three capable owned
 // characters on three different steps (a kill, a craft, a gather). The 2-minute poll sees it; each gets one `event`
 // interrupt ahead of its step — a bank reset into a lizard set, fight until the tile disappears, the drops banked —
-// and then resumes its own step (the same item, its counter kept) in its own set. One `plan: event …` line. No bounce.
+// and then resumes its own step (its item, its counter kept) in its own set. One `plan: event …` line. No bounce. Task 110 (A.6): a
+// reset under a quarter of the HP rests first, so a step's reset may still wait under the trip (the gear worn at the start leaves the
+// HP where it was) — after the trip it is done and the step's fight item goes on.
 import { achievement, eventLines, fieldEvent, lizardSet, planLines, scenario } from "../harness/index.mts";
 import { T0 } from "../harness/clock.mts";
 import { planner } from "../../src/state/planner";
@@ -42,7 +44,7 @@ await scenario(
     const lizardFights = (n: string) => t.calls("fight", n).filter((c) => c.t >= Date.parse(camp.created_at) - T0 && c.t <= ended - T0);
     for (const n of NAMES) {
       const head = t.q(n).items[0] as { id: string; done?: number } | undefined;
-      t.ok(!!head && head.id === under[n].id && (head.done ?? 0) >= (under[n].done ?? 0), `${n} resumes ${under[n].id} (${under[n].done ?? 0} → ${head?.done ?? "gone"})`);
+      t.ok(!!head && head.id.startsWith(`pl:${steps[n].key}:`) && (head.id !== under[n].id || (head.done ?? 0) >= (under[n].done ?? 0)), `${n} resumes its step: ${under[n].id} → ${head?.id} (${under[n].done ?? 0} → ${head?.done ?? "gone"})`);
       t.ok(lizardFights(n).length >= 10 && lizardFights(n).every((c) => c.note === "win"), `${n} fought ${lizardFights(n).length} lizards, every one a win`);
       t.ok(!["lizard_skin", "lizard_eye", "bandit_armor"].some((c) => t.inv(n, c) > 0), `${n}'s drops are in the bank, not the bag`);
       const ch = t.world.chars.get(n)!;

@@ -362,7 +362,10 @@ export function objectiveParents(world: World, name: string, calH: number): Pare
   const out: Parent[] = [];
   for (const t of targetsOf(world)) {
     const sale = t.work.kind === "sell" && !!(world.config.events ?? 1); // task 027: a sale's item, hunted until the stop
-    if (!t.achievement || t.filler || (t.work.kind !== "craft" && t.work.kind !== "buy" && !sale) || (!sale && inStep(t, world))) continue;
+    // task 110 (D.2): a listed `use` objective's food is its need — the units left less the banked and the bagged (billOf), its cook,
+    // trade and raw the bill's leaves; the eating is the fighters' (no step: decide.ts planObjective)
+    const use = t.work.kind === "use" && !!t.inputs?.length;
+    if (!t.achievement || t.filler || (t.work.kind !== "craft" && t.work.kind !== "buy" && !sale && !use) || (!sale && !use && inStep(t, world))) continue;
     if (sale && (world.hunted?.[(t.work as { code: string }).code] ?? 0) >= huntStop(t)) continue; // waitingOf names it
     const demand: [string, number][] = (t.inputs ?? []).map((i) => [i.code, i.per * t.left]);
     const bill = billOf(world, name, demand);
@@ -379,7 +382,7 @@ export function objectiveParents(world: World, name: string, calH: number): Pare
     }
     const road = gated.reduce((s, g) => s + g.hours, 0);
     if (!Number.isFinite(road) || !Number.isFinite(bill.hours)) continue;
-    const own = (t.left * (t.work.kind === "craft" ? CRAFT_SEC / Math.max(1, r?.quantity ?? 1) : 5) + stepSec(makePlace(t.work, world), undefined, t.work.kind === "craft" ? craftTrips(t.work.code, Math.ceil(t.left / Math.max(1, r?.quantity ?? 1)), world) : 1)) / 3600;
+    const own = use ? 0 : (t.left * (t.work.kind === "craft" ? CRAFT_SEC / Math.max(1, r?.quantity ?? 1) : 5) + stepSec(makePlace(t.work, world), undefined, t.work.kind === "craft" ? craftTrips(t.work.code, Math.ceil(t.left / Math.max(1, r?.quantity ?? 1)), world) : 1)) / 3600;
     const hours = Math.max(0.01, bill.hours - bill.gated.reduce((s, g) => s + g.hours, 0) + road + own);
     const points = t.points * (world.config.weight[t.achievement] ?? 1);
     // task 027: a sale waits for its merchant's next spawn after the hunt — in the fit, not the price (nobody works it)

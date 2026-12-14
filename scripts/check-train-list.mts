@@ -95,12 +95,17 @@ if (process.argv.includes("--record")) {
     // an event's line where the start's commit has one (it assumed no spawn behind a fare: check-island-bank holds those)
     // task 107 (B): a worker whose recorded fallback is now its lone fight (rule `lone`) is that move alone — its step is not compared
     const lone = (k: string): boolean => got[k]?.rule === "lone" && want?.[k]?.rule === "fallback";
+    // task 110 (B): a spawn whose listed objective's item the fighters leave takes the workers after them — the line's demand and its
+    // fighters' members as recorded; the workers "after the fighters", or held after them (no more "the hunter"), move alone
+    const fighters = (l: unknown): string => { const s = String(l), m = /members: (.*?)(; not: |$)/.exec(s)?.[1] ?? ""; return s.slice(0, s.indexOf("members:")) + m.split(/, (?=[A-Z][a-z]+ \()/).filter((x) => !x.includes("(after the fighters")).join(", "); };
+    const after = (k: string, f: string): boolean => k === "events" && String(want?.[k]?.[f]).includes("(the hunter)") && !String(got[k]?.[f]).includes("(the hunter)") && fighters(got[k]?.[f]) === fighters(want?.[k]?.[f]);
     for (const k of new Set([...Object.keys(got), ...Object.keys(want ?? {})].filter((k) => !lone(k) || !moved.push(`${tag} · ${k}`)))) for (const f of k === "events" ? Object.keys(want?.[k] ?? {}) : new Set([...Object.keys(got[k] ?? {}), ...Object.keys(want?.[k] ?? {})])) {
       n++;
-      if (JSON.stringify(got[k]?.[f]) !== JSON.stringify(want?.[k]?.[f])) diffs.push(`${tag} · ${k}.${f}: ${JSON.stringify(got[k]?.[f])?.slice(0, 200)} ≠ ${JSON.stringify(want?.[k]?.[f])?.slice(0, 200)}`);
+      if (after(k, f)) moved.push(`${tag} · ${f}: the workers after the fighters (110)`);
+      else if (JSON.stringify(got[k]?.[f]) !== JSON.stringify(want?.[k]?.[f])) diffs.push(`${tag} · ${k}.${f}: ${JSON.stringify(got[k]?.[f])?.slice(0, 200)} ≠ ${JSON.stringify(want?.[k]?.[f])?.slice(0, 200)}`);
     }
   }
-  cases.push(["0. the stage as it stands: every step, why, market, bid and event line as recorded on bab16f3", !diffs.length && !stageTrain(worldOf()), diffs.length ? diffs.slice(0, 6).join("\n     ") : `${n} values on ${AS_IS.length} Worlds equal; the fallback now its lone fight (107): ${moved.join(", ") || "none"}`]);
+  cases.push(["0. the stage as it stands: every step, why, market, bid and event line as recorded on bab16f3", !diffs.length && !stageTrain(worldOf()), diffs.length ? diffs.slice(0, 6).join("\n     ") : `${n} values on ${AS_IS.length} Worlds equal; moved alone (107: the fallback now its lone fight; 110: the workers after the fighters): ${moved.join(", ") || "none"}`]);
 }
 
 // ── 1–3: the platelegs ──

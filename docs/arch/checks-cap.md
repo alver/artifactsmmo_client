@@ -3,7 +3,9 @@
 The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of an event's fight it is the hunter of
 (`docs/arch/planner/events.md`); how they run: `docs/arch/checks.md`.
 
-- `check-cap` — a fighter at the cap (`world-2026-12-02-1848.json`, First and Fifth set to 50): with a gather, a smelt
+- `check-cap` (also task 110 C, `world-2026-12-14-1406.json`: Second at 50 — its own rules first, then "worker, at the cap: a
+  training's kill ahead" on First's leaf; the alchemist's cloaks, Fifth outside; the farm's third with a listed drop open; at 43
+  as on c879541) — a fighter at the cap (`world-2026-12-02-1848.json`, First and Fifth set to 50): with a gather, a smelt
   and a filler in its free pass it takes none ("fighter, at the cap: …"); a training's kill a worker is admitted to is
   the fighter's (rule `kit`) and no worker's; the listed pieces short of coins only: its task (`kit`); nothing asked: its
   task (`task`); at 49 and with no fight admitted as before; at 49 with `TRAIN_HUNT` off the training's kill a worker's;
@@ -92,11 +94,14 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   gearcrafting 48 → 50 covered by the bank"); jewelrycrafting off the list — "nobody needs it"; a listed lane under a gate
   (12-01, the Gold Helm) — the gate's road.
 - `check-cap-spawn` — the workers beside the 50s at a training's spawn (`world-2026-12-06-1027.json`, a Bandit Camp up):
-  the skins to weaponcrafting's gate (~3,700 kills) — First and Fifth first, then the three workers, the one with the most
-  kills first, each with its kills; 20 kills asked — the 50s alone, the workers "(the hunter)"; Third on the raid's kit's
+  the skins to weaponcrafting's gate (~3,700 kills) — First and Fifth first, then the three workers "after the fighters", the
+  one with the most kills first, each with its kills; 20 kills asked — the 50s alone, the workers "(the hunter)"; Third on the raid's kit's
   step (no Greater Health banked) — it stays, "on the raid's kit (dated)", Second and Fourth go; the raid opening before
-  the spawn ends — the 50s and its third stay, Second and Third go; the Cult of Darkness — the members as on 087 (pinned);
-  below the cap (`world-2026-12-03-0000.json`), a camp and a Portal — every member as on 087 (pinned).
+  the spawn ends — the 50s and its third stay, Second and Third go; the Cult of Darkness — the 50s, then Fourth after them (pinned);
+  below the cap (`world-2026-12-03-0000.json`), a camp and a Portal — every member as on 087 (pinned). The copy of 12-14 09:41, the
+  island's spawn of 13:03: at 13:04:50 the farm's step re-attached — First and Fifth members, Second not held by the farm; at
+  13:28:04 (22 of 32 won) "demand: 10", Fifth's "its second trip (after a loss)", Fourth after the fighters, Third held by the
+  gate; the emperor's spawn on the copy of 14:06 (`world-2026-12-14-1406.json`) — First and Fifth, then Second after them.
 - `check-on-hp` — a fight on the HP in hand and the kitchen at the cap (`world-2026-12-06-1503.json`, the journal's 24 h of
   rest and eating on its `merchants.heal`): First at the bandit lizard with Cooked Bass in the pool — a win is the fight plus
   the loss ÷ 300 × 4.5 s, the take the fights' whole loss in units; no food — the rest; planned at 85% — whole units, then
@@ -125,12 +130,12 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   from the mainland both fares once; a mainland step from the island on the pocket's fare; the fallback from the island
   its node; the forward model leaves the character there with the way back in its pocket. The copy of 12-14 09:41
   (`world-2026-12-14-0941.json`, 593 Greater Health, 32 kills left): First and Fifth back because their stacks ended go a second
-  time, "its second trip: ≈8 kills …", both trips 32.6 kills, 247 Greater Health left; back otherwise, not again; on the trip,
+  time on the demand their first trips left, "its second trip: ≈8 kills …", both trips 32.6 kills, 247 Greater Health left; back otherwise, not again; on the trip,
   no second take; the day's gold short of the fare, the line; the forward model's kills a spawn count the second trip.
 - `check-free-hours` — `world-2026-12-13-1257.json` (the copy of 12-13, its steps in flight): Second at its fallback's place
   takes its lone fight (rule `lone`, "worker, its free hours: combat 40 → 50: …; nothing asks its Maple Wood (… banked)",
   unfed: the cooked stock under the fighters' day); Third with its raw cooked keeps its Salmon (the kitchen's raw); Fourth with its
-  ore asked (`world-2026-12-12-2240.json`) its need; Second with its craft's batch banked the train step; Second at 50 the fallback.
+  ore asked (`world-2026-12-12-2240.json`) its need; Second with its craft's batch banked the train step; Second at 50 the capped fighter's kill (13b).
   The copy of 12-14 (`world-2026-12-14-0941.json`): Second's own Cooked Hellhound Meat (`World.own`) taken whole, said, out of the
   fighters' day and every other step's stock; its own still raw cooked by Third for it; Raw Salmon at 3 bought for its lone fight,
   at 13 refused, none on sale — "no food on the exchange under 0.03 gold a HP" in the wanted line and its lone why.
@@ -154,6 +159,17 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   the line as on 5f3d4f1 (`scripts/fixtures/lines-103.json`); the brewer's need for the plans' Minor Health, none done or
   unlisted; a bad field named and left out.
 - Scenario `island-alone` — on the fake, First, Third and Fifth of that World, the same stage: one spawn, both members by the
-  paid way with the Greater Health and the fare in their takes; a member that loses (First, its first fight) ends its trip on
-  the mainland — one fare, the way back's 1,000 banked again, no walk to the boat; one that fights to the end (Fifth) sails
-  home with its bag, two fare records; the Greater Health drunk within what the takes planned.
+  paid way with the Greater Health and the fare in their takes; a member that loses ends its trip on the mainland — one fare
+  that sailing, the way back's 1,000 banked again, to the boat again only as "its second trip (after a loss)"; one that
+  fights to the end sails home with its bag, two fare records (the fake's one random source: both may lose); the Greater
+  Health drunk within what the takes planned.
+- Scenario `island-again` — on the fake, Fourth and Third of the copy of 12-14 09:41, 32 kills left: Fourth's trip replayed (8
+  forced wins down to 6 Greater Health and 1 of its other potion) ends "ran dry … its stacks no longer pay a fight", no block;
+  the demand 24 after them (the echoes); "its second trip", a loss, "its third trip (after a loss)", a second loss ends its
+  spawn; no 483 after a loss; reads at the trips' ends, six an hour; a second spawn's 5 kills covered by its wins — "its demand
+  is covered, the trips end"; a third, its attack gone after its reset — the gate's block "with its take whole", 24 h.
+- `check-use-food` — the foods an achievement asks (`world-2026-12-14-1406.json`; `docs/arch/planner/food.md`): unlisted, the
+  five first decisions as on c879541; listed — each food a target with its input, priced, the needs (Fish Soup 300, Mushroom
+  Soup 121, Corrupted Fruit 100); the kitchen's Fish Soup "for gourmet_chef: 300 to eat, 0 held", then the Mushroom Soup; the
+  Cow's Milk Bucket a capped fighter's `objective`, the Mushmush's Mushroom, the fruit's trade; the trip's and the bite's food
+  the listed one first, none on a full bar; the forward model counts what is eaten.

@@ -47,6 +47,16 @@
 // On 7d6d959 (076) cases 1–4, 7 and 8 fail, 5 and 6 hold; on 3e16867 (077) cases 9, 10, 12 and 13 fail; on 5df7f45 case 15; on df060f7
 // (104) cases 16 and 17.
 // node --import tsx scripts/check-cap.mts [debug]
+// Task 110 (C): a worker at the cap — on the live copy of 12-14 14:06 UTC (scripts/fixtures/world-2026-12-14-1406.json: First and
+// Fifth 50, Second 43, the copy's steps in flight), Second at combat 50 as the cap leaves it:
+//  18. a worker's rules first: First's and Fifth's steps decided, the cook ahead due — the stage set's piece the bank feeds (rule
+//      `fed`); with the copy's steps in flight
+//      (First on the Bat Hearts, rule train-ahead) — "worker, at the cap: a training's kill ahead: …" on First's leaf, its short
+//      counting First's step; the Bat Hearts covered: the Dark Essence — First carries the bank's Cultist Cloak, Second its own,
+//      and Fifth has no way into the alchemist's house (stands outside);
+//  19. the farm with a listed drop open (life_lover's shards at the lich), Fourth away: Second at 50 is the farm's third;
+//  20. Second at 43 decides as on c879541 (its free hours: lone, lvl:combat:44, 58 now).
+// On c879541 cases 18 and 19 fail.
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
 import { loadCatalog } from "../src/catalog";
@@ -54,13 +64,16 @@ import { atlas, loadAtlas } from "../src/catalog/atlas";
 import { DEFAULTS } from "../src/plan/planner/config";
 import { rank } from "../src/plan/planner/decide";
 import { admitted } from "../src/plan/planner/reach";
+import * as R from "../src/plan/planner/reach";
+import * as C from "../src/plan/planner/consumables";
+import * as P from "../src/plan/planner/party";
 import { trainParents, trainPick, trainPlan } from "../src/plan/planner/train";
 import { eventMembers, eventOf, spawnOf } from "../src/plan/planner/events";
 import { item } from "../src/catalog";
 import { candidatesOf } from "../src/plan/planner/gear";
 import type { Ranking } from "../src/plan/planner/decide";
 import type { Character } from "../src/types/api";
-import type { Stage, World } from "../src/plan/planner/types";
+import type { Stage, Step, World } from "../src/plan/planner/types";
 import { toolsMade } from "./tools-made.mts";
 setDataReader(async (name) => JSON.parse(await readFile(`public/data/${name}.json`, "utf8")));
 await loadCatalog();
@@ -265,6 +278,30 @@ const gold = (r: Ranking): boolean => all(r).some((c) => c.target.key === "src:g
   cases.push(["17. D: one drop on two listed recipes — the axe's step leaves the Dark Essence the ring's level in hand holds; the ring's and the platelegs' batches as before",
     sec.step.work.kind !== "train" && four.step.work.kind === "train" && ring?.work.runs === 6 && legs?.work.runs === 27,
     `Second ${said(sec)} · Fourth ${said(four)} · the ring ${ring?.what ?? "none"} · the platelegs ${legs?.what ?? "none"}`]);
+}
+
+// ── task 110 (C): a worker at the cap ──
+{
+  const f110 = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-14-1406.json", "utf8")) as { world: World }).world;
+  const base = (o: Partial<World> = {}): World => { let w = { ...f110, config: { ...DEFAULTS, ...f110.config, on: { ...DEFAULTS.on, ...f110.config.on } }, ...o } as World; for (let i = 0; i < 2; i++) w = { ...w, stocks: C.stocksOf(w) }; return w; };
+  const at50 = f110.characters.map((c) => (c.name === "Second" ? { ...c, level: 50, xp: 0, max_xp: 56000 } : c));
+  const but = (w: World, n: string): World => ({ ...w, current: Object.fromEntries(Object.entries(w.current).filter(([k]) => k !== n)) });
+  const short = (s: Step): number => Number(/: (\d+) actions short/.exec(s.why)?.[1] ?? NaN);
+  const w0 = base({ characters: at50, current: {} }), f0 = rank("First", w0).step, w1 = { ...w0, current: { First: f0 } }, w2 = { ...w1, current: { ...w1.current, Fifth: rank("Fifth", w1).step } };
+  const idle = rank("Second", w2).step;
+  const live = base({ characters: at50 }), first = live.current.First!, sec = rank("Second", but(live, "Second")).step;
+  const bats = base({ characters: at50, current: {}, bank: [...f110.bank.filter((b) => b.code !== "bat_heart"), { code: "bat_heart", quantity: 20000 }] });
+  const fd = rank("First", bats).step, bw = { ...bats, current: { First: fd } }, sd = rank("Second", bw, false, true).capKill?.step;
+  const fifth = R.nearestSpot(R.placeOf(bw.characters.find((c) => c.name === "Fifth")!), "monster", "cultist_alchemist", sd ? { ...bw, current: { ...bw.current, Second: sd } } : bw, "Fifth");
+  cases.push(["18. C: Second at 50 — its own lane's work first; then the capped fighter's kill rules on First's leaf; the alchemist's cloaks: Fifth outside",
+    idle.reason?.role === "worker" && idle.reason?.rule === "fed" && !/at the cap/.test(idle.why) && sec.reason?.rule === "train-ahead" && /^worker, at the cap: a training's kill ahead: /.test(sec.why) && sec.target === first.target && short(sec) < short({ why: first.why } as Step)
+    && fd.target === "src:dark_essence" && sd?.target === "src:dark_essence" && fd.toll?.carried?.cultist_cloak === 1 && sd?.toll?.carried?.cultist_cloak === 1 && !fifth,
+    `its own first: ${said({ step: idle } as never)} · beside First (${first.target}, ${short({ why: first.why } as Step)} short): ${said({ step: sec } as never)} · the alchemist: First ${fd.target} cloak ${fd.toll?.carried?.cultist_cloak ?? 0}, Second ${sd?.target} cloak ${sd?.toll?.carried?.cultist_cloak ?? 0}, Fifth ${fifth ? "in" : "outside"}`]);
+  const pc = P.partyChoice(base({ characters: at50, current: {}, away: { Fourth: "event" } }), "First");
+  cases.push(["19. C: the farm with a listed drop open, Fourth away — Second at 50 is its third", !!pc?.farm?.drop && !!pc.members.some((m) => m.name === "Second"),
+    pc ? `${pc.boss}: ${pc.members.map((m) => m.name).join(", ")} (drop open: ${pc.farm?.drop ?? "none"}${pc.waits ? `; waits: ${pc.waits}` : ""})` : "no party"]);
+  const low = rank("Second", but(base(), "Second")).step;
+  cases.push(["20. C: Second at 43 decides as on c879541 — lone, lvl:combat:44, 58 now", low.reason?.rule === "lone" && low.target === "lvl:combat:44" && low.units === 58, said({ step: low } as never)]);
 }
 
 let failed = 0;

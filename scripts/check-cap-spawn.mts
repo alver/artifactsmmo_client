@@ -14,6 +14,18 @@
 //      77 → 154, the Portal's Third 100 → 110 and its second member Fourth (110) for Second (64); task 091, a craft's XP in its set:
 //      the smaller demand needs no Fourth).
 // On 40febf8 (087) cases 1, 3 and 4 fail; 2, 5 and 6 hold.
+// Task 110: a worker under the hunter says "after the fighters" (case 1); the emperor's spawn takes the workers after the fighters too
+// (its_malefic: Fourth after First and Fifth, case 5). On the live copy of 12-14 09:41 (scripts/fixtures/world-2026-12-14-0941.json),
+// an Attacking The Island spawn (13:03–14:03 UTC, 32 of secure_the_island's kills left):
+//   7. A.1 — 13:04:50, the farm's step re-attached (First, Second, Fifth in Rosenblood's, `farm`): First and Fifth are members, the
+//      worker Second "not needed" once the fighters' second trips bring the 32 (on c879541: "in a party's step" for all three);
+//   8. B — 13:28:04, 22 of the 32 won since the read: First on its second trip, Fourth back dry, Fifth back after a loss — "demand: 10",
+//      Fifth's second trip (after a loss), Fourth after the fighters; Third held by the gate;
+//  10. A.3 — the same, after Fifth's loss: the day's gold short of the fare — none, the line names the day's gold; its brake's block at
+//      the Sea Marauder — none;
+//   9. B — the emperor's spawn on today's World (scripts/fixtures/world-2026-12-14-1406.json, its_malefic 12 of 24): Fifth and First,
+//      then Second after the fighters.
+// On c879541 cases 1, 5, 7, 8, 9 and 10 fail.
 // node --import tsx scripts/check-cap-spawn.mts [debug]
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
@@ -23,7 +35,8 @@ import { DEFAULTS } from "../src/plan/planner/config";
 import { rank } from "../src/plan/planner/decide";
 import { eventDemand, eventMembers, eventOf, spawnOf } from "../src/plan/planner/events";
 import type { EventPlan } from "../src/plan/planner/events";
-import type { World } from "../src/plan/planner/types";
+import type { Step, World } from "../src/plan/planner/types";
+import type { ActiveEvent } from "../src/types/api";
 setDataReader(async (name) => JSON.parse(await readFile(`public/data/${name}.json`, "utf8")));
 await loadCatalog();
 await loadAtlas();
@@ -55,7 +68,7 @@ const cases: [string, boolean, string][] = [];
   // the most actions first, each on the pool the members before it left: the first worker brings the most of the three
   const order = ws.every((x) => (x.actions ?? 0) <= (ws[0].actions ?? 0) + 1e-9);
   cases.push(["1. the camp's demand: First and Fifth first, then the workers free to come, the most actions first, each with its kills",
-    fighters.length === 2 && firstW === 2 && ws.length === 3 && order && ws.every((x) => (x.actions ?? 0) >= 5 && /^≈\d+ kills in \d+ min/.test(x.why)) && p.demand.actions > 1000,
+    fighters.length === 2 && firstW === 2 && ws.length === 3 && order && ws.every((x) => (x.actions ?? 0) >= 5 && /^after the fighters: ≈\d+ kills in \d+ min/.test(x.why)) && p.demand.actions > 1000,
     `demand ${Math.round(p.demand.actions)} kills · ${tail(p)}`]);
 }
 {
@@ -76,7 +89,7 @@ const cases: [string, boolean, string][] = [];
     !m.some((n) => FIGHTERS.includes(n)) && !m.includes("Fourth") && /the raid/.test(why(p, "Fourth")) && ["Second", "Third"].every((n) => m.includes(n)), tail(p)]);
 }
 // pinned: 40febf8 (087) on these Worlds — the members in order, their kills rounded
-const PIN_EMP = "Fifth 16, First 13";
+const PIN_EMP = "Fifth 16, First 13, Fourth 9"; // task 110 (B): a listed objective's item left — Fourth after the fighters
 // task 091 (B): the demand counts the trainings' runs in their craft sets' wisdom (×1.3–1.45 fewer): two members bring it, Fourth
 // is "not needed" (090: Second 154, Third 151, Fourth 68 · Third 110, Fourth 110)
 const PIN_LOW: Record<string, string> = { bandit_camp: "Second 154, Third 151", portal_demon: "Third 110" };
@@ -88,6 +101,35 @@ const PIN_LOW: Record<string, string> = { bandit_camp: "Second 154, Third 151", 
   const ps = Object.keys(PIN_LOW).map((c) => [c, up(worldOf(low), c)] as const);
   cases.push(["6. below the cap (12-03): every member as on 091", ps.every(([c, p]) => kills(p) === PIN_LOW[c]), ps.map(([c, p]) => `${c}: ${kills(p) || "none"} (091: ${PIN_LOW[c] || "none"})`).join(" · ")]);
   if (debug) for (const [, p] of ps) console.log(p.line);
+}
+
+// ── task 110 (A.1, B): the island's spawn of 12-14 13:03–14:03 UTC on the copy of 09:41; the emperor's on today's ──
+{
+  const fy = await load("world-2026-12-14-0941.json"), ISLE = "attacking_the_island";
+  const ev = eventOf(ISLE)!, m0 = ev.maps[0], created = Date.parse("2026-12-14T13:03:04Z"), key = `${ISLE}@${new Date(created).toISOString()}`;
+  const e = { name: ev.name, code: ISLE, map: { map_id: 0, name: ev.name, skin: "", x: m0.x, y: m0.y, layer: m0.layer, access: { type: "standard", conditions: [] }, interactions: { content: ev.content, transition: null } }, previous_map: { x: m0.x, y: m0.y, layer: m0.layer, interactions: { content: null, transition: null } }, duration: 60, expiration: new Date(created + 3.6e6).toISOString(), created_at: new Date(created).toISOString() } as unknown as ActiveEvent;
+  const farm = (n: string): Step => ({ key: `party:rosenblood@${n}#1`, target: "party:rosenblood", character: n, as: "objective", work: { kind: "kill", monster: "rosenblood" }, units: 29, hours: 1.5, score: 0, why: "fighter, at the cap: the farm: Rosenblood", party: { key: "party:rosenblood@First#1", boss: "rosenblood", leader: "First", avg: 46, p: 0.94, turns: 70, members: ["First", "Fifth", "Second"].map((name) => ({ name, wear: {}, withdraw: {} })), farm: true } }) as Step;
+  const at = (t: string, o: Partial<World> = {}): World => ({ ...worldOf(fy), now: Date.parse(t), events: [e], blocked: {}, ...o });
+  const p7 = eventMembers(e, at("2026-12-14T13:04:50Z", { current: { First: farm("First"), Second: farm("Second"), Fifth: farm("Fifth") } }));
+  cases.push(["7. A.1: 13:04:50, the farm's step re-attached — First and Fifth are members, Second not held by the farm",
+    ["First", "Fifth"].every((n) => names(p7).includes(n)) && !/in a party's step/.test(p7.line) && /^not needed: /.test(why(p7, "Second")), tail(p7).slice(0, 520)]);
+  const left = (q: number): number => fy.bank.find((b) => b.code === "greater_health_potion")!.quantity - q;
+  const bank = fy.bank.map((b) => (b.code === "greater_health_potion" ? { ...b, quantity: left(94 + 92 + 70) } : b.code === "small_health_potion" ? { ...b, quantity: b.quantity - 73 } : b.code === "fire_res_potion" ? { ...b, quantity: b.quantity - 9 } : b));
+  const ach = fy.achievements.map((a) => (a.code === "secure_the_island" ? { ...a, objectives: a.objectives.map((o) => ({ ...o, progress: 18 + 22 })) } : a));
+  const p8 = eventMembers(e, at("2026-12-14T13:28:04Z", { bank, achievements: ach }), { First: key, Fourth: `again:${key}:1`, Fifth: `again:${key}:1:loss` }, undefined, { First: { take: { greater_health_potion: 89 }, reset: false } });
+  const w8 = (n: string): string => p8.members.find((x) => x.name === n)?.why ?? "";
+  cases.push(["8. B: 13:28:04, 22 of 32 won — demand 10; Fifth's second trip after a loss; Fourth after the fighters; Third held by the gate",
+    /demand: 10 Sea Marauder kills/.test(p8.line) && /^its second trip \(after a loss\): ≈\d+ kills/.test(w8("Fifth")) && /^after the fighters: /.test(w8("Fourth")) && /^gate: no admitted win/.test(why(p8, "Third")),
+    tail(p8).slice(0, 700)]);
+  const busy10 = { First: key, Fourth: `done:${key}`, Fifth: `again:${key}:1:loss` };
+  const short = eventMembers(e, at("2026-12-14T13:28:04Z", { bank, achievements: ach, config: { ...worldOf(fy).config, goldDay: 20000 }, spentDay: { day: "2026-12-14", gold: 19500 } }), busy10, undefined, { First: { take: { greater_health_potion: 89 }, reset: false } });
+  const brake = eventMembers(e, at("2026-12-14T13:28:04Z", { bank, achievements: ach, blocked: { "kill:sea_marauder@Fifth": { until: Date.parse("2026-12-15T13:28:04Z"), why: "forecast 94%, won 4 of 7" } } }), busy10, undefined, { First: { take: { greater_health_potion: 89 }, reset: false } });
+  cases.push(["10. A.3: after a loss — the day's gold short: none, the line; its brake's block: none",
+    !names(short).includes("Fifth") && /^the fare 2,000: the day's gold: [\d,]+ of 20,000 spent/.test(why(short, "Fifth")) && !names(brake).includes("Fifth"),
+    `gold short: Fifth — ${why(short, "Fifth")} · braked: Fifth — ${why(brake, "Fifth") || "member"}`]);
+  const today = await load("world-2026-12-14-1406.json"), p9 = up(worldOf(today), "cult_of_darkness");
+  cases.push(["9. B: the emperor's spawn today — the fighters, then Second after the fighters", names(p9).slice(0, 2).sort().join() === "Fifth,First".split(",").sort().join() && /^after the fighters: /.test(p9.members.find((x) => x.name === "Second")?.why ?? ""),
+    `${kills(p9)} · ${tail(p9).slice(0, 400)}`]);
 }
 
 let failed = 0;

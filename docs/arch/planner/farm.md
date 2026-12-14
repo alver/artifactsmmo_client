@@ -12,7 +12,7 @@ itself — its verdict, sets, step, runner and potions kept — is `docs/arch/pl
   fallback, today's rule, a need's, gate's or tool's gather or kill; a capped fighter's trainings, task, free pass; never
   `World.away` — a spawn's trip, another party — nor `World.inside`: one whose queue an interrupt heads, its offerings, a claim,
   the bank's, a merchant's errand, an event's trip), all reaching the boss, a third gaining XP (each, but with a listed drop
-  open), the plan "held" on the bank less a spawn's stock at the floor. A decider not in it takes its own next work.
+  open: then a third at the cap too, a worker at 50), the plan "held" on the bank less a spawn's stock at the floor. A decider not in it takes its own next work.
 - The way in: a carried item (the cloak at Rosenblood's door: `has_item`, "inventory or equipped" by the game's documents) one a
   member, its own (worn or in its bag) or the bank's less another running step's; a set that wears it takes no second
   (`reach.ts withToll`), so a reset takes what the plan counted. Short, the next party is tried; none passes, the party that
@@ -27,7 +27,7 @@ itself — its verdict, sets, step, runner and potions kept — is `docs/arch/pl
   boss is passed over, and with none playing the step says "the party (Rosenblood: First, Second, Fourth) waits: the potions: …".
 - Its place: rule `farm` (`docs/arch/planner/order.md`); its potions a need (`docs/arch/planner/needs.md`).
 - Under an event's order: the farm's step and its fight item carry `farm` (`PartyStep.farm`); a member a spawn asks is not busy
-  (`eventorders.ts busyOf`) and takes the spawn's order (`state/planner.ts interrupt`: a party member's only interrupt but the
+  (`eventorders.ts busyOf` reads the item, `events.ts` the step: a re-attached step keeps it; its third as its fighters) and takes the spawn's order (`state/planner.ts interrupt`: a party member's only interrupt but the
   group's); the others wait at the boss for it as for any member inside an interrupt — its time not the step's, at most 10 min,
   then the step ends for all with no block (`docs/arch/planner/party.md`, "The runner"). The forward model stretches the farm's
   leader's step for its spawns as any step's, its members' shares to the same end.
@@ -55,7 +55,8 @@ itself — its verdict, sets, step, runner and potions kept — is `docs/arch/pl
   exchange holds for it ("on the exchange: Salmon at 3 (0.008 gold a HP, cooked: Cooked Salmon)"), else "no food on the exchange
   under 0.03 gold a HP" (`docs/arch/planner/money.md`). No fare for filler: its pick sees no
   conditional transition (`config.tolls` 0 for it: no key or fare) and no teleport item of the bank's (`reach.ts wayIn`), and from the island side only a fight
-  its free route reaches there. At the cap, with no stage or none of that: the fallback.
+  its free route reaches there. With no stage or none of that: the fallback. At the cap, in this place: the capped fighter's kill
+  rules (`docs/arch/planner/order.md` 13b), fed as this fight is.
 - The farm pulls a listed third from that step as from its fallback.
 
 ## The workers' food bought (Alex, 12-14)

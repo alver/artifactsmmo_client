@@ -74,8 +74,8 @@
   item goes on — it heals at (0, 0), walks back and fights.
 - The gate stands before the walk: the worn set's p at the HP in hand (`exec.ts gateP`) under the floor ends the round
   `no-win`; its p is the brake's forecast of that fight.
-- A fighter under a quarter of its HP heals before any gear swap (`exec.ts recoverFirst`): at 1 HP the game refuses to
-  unequip (483 "not enough HP to unequip").
+- A fighter under a quarter of its HP heals before any gear swap (`exec.ts recoverFirst`; a bank reset too, `queue.ts` the gear
+  case): at 1 HP the game refuses to unequip (483 "not enough HP to unequip").
 - The brake (`exec.ts braking`) is play against the forecast that is not credibly above the floor.
 - Against the forecast (`exec.ts missesForecast`): at least `BRAKE_LOSSES` 3 losses, and that many or more in that many
   fights had a chance below `BRAKE_TAIL` 5% at the forecast's mean p (the binomial tail, `exec.ts lossTail`).
@@ -85,11 +85,17 @@
   `kill:<monster>@<name>` for 24 h (`planner.ts FIGHT_BLOCK_MS`) or until its level or its set's combat pieces
   (`bis.ts fightSig`) change; the why is "forecast N%, won W of F" (`exec.ts brakeWhy`).
 - Against the forecast but above the floor the item goes on, and one `miss` record an item keeps the tally.
-- A gate refusal ends the item and writes the same block with the gate's why (`queue.ts refusedFight`); an item whose
-  planned potions or food are gone (`queue.ts ranDry`) ends with no block; so does a raid's entry whose potions no longer
-  pay a fight (`queue.ts kitShort`, `docs/arch/planner/party.md`).
-- At boot a stored brake block the brake would not write now is dropped with a raw line (`planner.ts dropFloorBrakes`);
-  a gate's block stays.
+- An item whose planned potions or food are gone (`queue.ts ranDry`), or whose take's stacks in hand no longer pay a fight —
+  the gate refuses the worn set as it stands, the same set with its take whole passes (`queue.ts shortOf`, `withStacks`) — ends
+  dry with no block: "ran dry after 8 fights vs Sea Marauder: its stacks no longer pay a fight (6 Greater Health Potion, 1 Fire Res
+  Potion left) and the fresh forecast is no win — the step ends"; so does a raid's entry whose potions no longer pay a fight
+  (`queue.ts kitShort`, `docs/arch/planner/party.md`). A gate refusal of a set that fails with its take whole (or of an item
+  with no take) ends the item and writes the same block with the gate's why (`queue.ts refusedFight`; with a take "forecast N% at
+  the gate with its take whole vs …").
+- At boot a stored brake block the brake would not write now is dropped with a raw line (`planner.ts dropFloorBrakes`), and so
+  is a gate's block of the gate's why alone whose set holds a potion — a short stack's, written before it ended dry
+  (`dropShortStacks`; shortcut: an offering's or a hunt's such block goes too, written again at its next refusal); any other
+  gate's block stays.
 - The core reads a block through `reach.ts braked`, the executor through `exec.ts fightBlocked` (`canBeat`, an
   offering's dry run).
 - A fight step's `end` record carries `fight`: fights, wins, losses, p, pWon, sec, secWon (`docs/journal.md`).

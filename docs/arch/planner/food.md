@@ -33,6 +33,13 @@
 - The raw comes from the fishing lane (its holder's alone, `docs/arch/planner/order.md`) and from what other work drops
   beside it (beef with a need's cowhide, chicken with the eggs); nothing asks for more.
 - With less food a fighter's step rests, and its pick is priced with the food it has (below).
+- A food a listed `use` objective asks (gourmet_chef's Fish Soup and Mushroom Soup, eat_the_forbidden_fruit's Corrupted Fruit;
+  `targets.ts`: a food with its input, only where the stage lists it) is that objective's need, not food alone: its parent
+  (`supply.ts objectiveParents`) asks the units left less the banked and the bagged, its cook, trade (the Cultist Wizard's fruit
+  for a Corrupted Gem, a `mat:` leaf) and raw are the bill's leaves — a gather by the workers' rules (the fishing holder's fish),
+  a kill by a capped fighter's rule `objective` or a capped worker's (the Cow's Milk Bucket, the Mushmush's Mushroom), an
+  event's drop the event's (the gems); `cost.ts unitSec` prices it at the item's `codeSec` and its eating (`bis.ts USE_SEC`).
+  The potions' `use` (art_of_teleportation): no input yet, ∞.
 - `config.consumables` 0 (a replay row only) turns this file off: no need, no take, `reach.ts potionPrice`'s stock
   price and `KILL_LOG_013` (task 014).
 - `config.potionK` 0 (the free row, a replay row only: `consFree`): every consumable is free and at hand — no need,
@@ -133,6 +140,10 @@
   food), the best heal first, half the bag in all, a worker's only from the cooked food over the fighters' burn
   (`foodsTake`, `docs/arch/planner/events.md`), and a step's reset never puts more than half the bag of a food into it,
   whatever the item says (`queue.ts`, the gear case).
+- While a listed `use` objective is open its food goes first (`consumables.ts useFoods`): a step's take (`fedPlan`: where the
+  loss covers it and a unit a kill at least), a trip's (`foodsTake`, `poolFoods`' order) and the executor's bite (`exec.ts
+  setUseFirst`, the last decision's); none on a full bar. The count is the read's, between reads the `use` echoes'
+  (`docs/arch/planner/core.md`); the forward model counts what its steps eat (`forward.ts advance`).
 - The executor eats where the deficit covers a unit in hand — every unit it takes, of the food that heals the most in one
   `use` (`plan/consumables.ts biteOf`, `exec.ts healOnce`) — and between fights rests only where the next fight is not
   fought on the HP in hand (`exec.ts fightsOn`, `docs/arch/fight.md`); a fight item keeps every food in hand its take
@@ -153,7 +164,9 @@
   it would eat does not cover that in HP; each such food, the most healing first, with its fighters.
 - The cook step (`stockCook`): first a food a hungry fighter would eat; then a worker's own food (`World.own`, below) whose raw
   the bank holds beyond the cooked units of it, at most what its credits lack cooked ("Cooked Hellhound Meat ×30 from the bank's
-  raw for Second: its own food (its lone kills' drops, its purchases): not the fighters' day"); then, ahead, while the bank's cooked food in HP
+  raw for Second: its own food (its lone kills' drops, its purchases): not the fighters' day"); then a listed `use` objective's food
+  to its need ("the kitchen: Fish Soup ×51 from the bank's raw — for gourmet_chef: 300 to eat, 0 held", rule `cook` in the cook
+  ahead's place); then, ahead, while the bank's cooked food in HP
   (`Fed.cooked`) is under the fighters' burn of a day (`Fed.day`: `COOK_AHEAD_SEC` 24 h; Alex, 12-06), each food a
   fight of theirs eats (`Fed.eat`), the most healing first.
 - The cook ahead leaves out a food `stage.json`'s `noCookAhead` names (its raw stays in the bank); behind a hungry

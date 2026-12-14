@@ -221,6 +221,9 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
 13a. `lone` — "worker, its free hours: combat 40 → 50: Goblin Guard, 123 XP a kill …; nothing asks its Maple Wood (27,071
     banked); fed from the cooked stock above the fighters' day: 0k of 70k HP": in the fallback's place alone, under the cap, its
     fallback's lane at the stage's number and its product asked by nothing — its XP pick alone (`docs/arch/planner/farm.md`).
+13b. at the cap, in 13a's place (its test) — "worker, at the cap: a training's kill ahead: …": the capped fighter's kill rules in
+    their order (2, 3, 4, 4a, 4d; `decide.ts rank`'s `asCap` pass), never their gathers, coins or task; a leaf shared as theirs; a
+    way in as the farm counts it (no cloak left: no candidate there); fed as 13a. Still a worker (`farm.md`, `events.md`).
 - No fare for filler: a paid way is taken for what asks it — an objective, a need, a training, a stock. The fallback's
   node is one no fare stands before (the maples, not the island's palms: `pick.ts pickNode`); a filler achievement's step
   behind a fare is no candidate; a capped fighter's standing task (rule 5) whose monster is behind a fare is cancelled

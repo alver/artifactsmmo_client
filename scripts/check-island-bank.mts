@@ -27,7 +27,7 @@
 // On bab16f3 cases 3–6, 8, 11 and 12 fail (D:/Temp/ammo-095/red-check-island-bank.txt).
 // Task 108 (E), on the live copy of 12-14 09:41 UTC (scripts/fixtures/world-2026-12-14-0941.json: 593 Greater Health banked, the
 // stage's `alone` for the Sea Marauder, 32 of secure_the_island's 50 kills left), an Attacking The Island spawn of an hour:
-//  13. its first trips (First, Fifth: their stacks buy ≈8 kills each); 22 min in, both back because their stacks ended
+//  13. its first trips (First, Fifth: their stacks buy ≈8 kills each); 22 min in (task 110 A.4: the demand less their kills), both back because their stacks ended
 //      (`again:<key>:1`): each goes again, "its second trip: ≈N kills in M min with …"; the two trips pay the 32 kills, and the
 //      Greater Health left stays above what the raid's next window keeps;
 //  14. a trip ended otherwise (a loss, removed: `done:<key>`) — not sent again, "its trip to this spawn ended early";
@@ -168,7 +168,9 @@ const stay = (w: World, n: string): { bank: { x: number; y: number } } | undefin
   const kills = (p: ReturnType<typeof E.eventMembers>): number => p.members.reduce((t, m) => t + (m.actions ?? 0), 0);
   const p1 = E.eventMembers(e, base), took: Record<string, number> = {};
   for (const m of p1.members) for (const [c, q] of Object.entries(m.take ?? {})) took[c] = (took[c] ?? 0) + q;
-  const later = (o: Partial<World> = {}): World => ({ ...base, now: T + 22 * 60_000, bank: base.bank.map((b) => ({ ...b, quantity: b.quantity - (took[b.code] ?? 0) })).filter((b) => b.quantity > 0), ...o });
+  // task 110 (A.4): the demand counted as made — the read's progress plus the first trips' kills
+  const won = Math.floor(kills(p1)), achievements = base.achievements.map((a) => (a.code === ACH ? { ...a, objectives: a.objectives.map((x) => ({ ...x, progress: x.progress + won })) } : a));
+  const later = (o: Partial<World> = {}): World => ({ ...base, now: T + 22 * 60_000, achievements, bank: base.bank.map((b) => ({ ...b, quantity: b.quantity - (took[b.code] ?? 0) })).filter((b) => b.quantity > 0), ...o });
   const again = Object.fromEntries(["First", "Fifth"].map((n) => [n, `again:${key}:1`]));
   const w2 = later(), p2 = E.eventMembers(e, w2, again);
   const keep = (P as { aloneKept?: (w: World, m: string) => Map<string, number> }).aloneKept?.(w2, "sea_marauder").get("greater_health_potion") ?? 0;

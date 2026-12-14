@@ -547,7 +547,9 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
   // a raid stands unplayed in its window
   const due = (stageOf(world)?.party?.raids ?? []).map((r) => world.raids?.[r]).find((x) => !!x && (raidOpen(x, world.now) || (x.next > world.now && x.next < until)));
   const raidDue = !!due;
-  const free = (c: Character): boolean => { const b = busy[c.name]; return (!b || b === key || b.startsWith("again:") || (b.startsWith("done:") && b !== `done:${key}`)) && !world.current[c.name]?.party && !raidDue; };
+  // task 110 (A.1): the farm's step holds no member here (it takes a spawn's order, farm.md), after a restart as before one
+  const inParty = (c: Character): boolean => { const p = world.current[c.name]?.party; return !!p && !p.farm; };
+  const free = (c: Character): boolean => { const b = busy[c.name]; return (!b || b === key || b.startsWith("again:") || (b.startsWith("done:") && b !== `done:${key}`)) && !inParty(c) && !raidDue; };
   // task 095 (E2): a listed objective's item pays the fare of a spawn behind one (wayTo); its verdict there is the trip's (tripWin)
   const paid = fit.some((i) => i.key.startsWith("ach:"));
   const wins = (c: Character, w: World, toll?: Toll): boolean => (toll ? tripWin(c, w, content.code) : admitted(c, w, content.code));
@@ -557,7 +559,7 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
   const third = thirdOf(world), top = owned.some(capped);
   const holdOf = (c: Character): string | undefined => {
     const s = world.current[c.name];
-    if (s?.party) return `in ${s.party.raid ? "the raid's" : "a party's"} step`;
+    if (s?.party && inParty(c)) return `in ${s.party.raid ? "the raid's" : "a party's"} step`;
     if (due && (capped(c) || c.name === third)) return `the raid's member: ${due.code} ${raidOpen(due, world.now) ? "is open" : `opens at ${fmtUntil(due.next)}Z`}`;
     if (roleOf(c.name, world) !== "worker" || !s?.parent) return undefined;
     return s.parent.startsWith("stock:") ? "on a spawn's stock (dated)" : kitSoon(world, s.parent) ? "on the raid's kit (dated)" : undefined;
@@ -568,11 +570,13 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
   const after: { ch: Character; sec: number; toll?: Toll }[] = []; // task 088: the workers under the hunter, chosen after the fighters
   const HUNTER = "a worker: a fighter at the cap is admitted (the hunter)";
   const onTrip: Character[] = [];
-  // task 108 (E): back from this spawn because its stacks ended ("again:<key>:<trips>") — a candidate again, for SLIVER kills at least
-  const again = new Map<string, number>();
+  // task 108 (E): back from this spawn because its stacks ended ("again:<key>:<trips>") — a candidate again, for SLIVER kills at least;
+  // task 110 (A.3): or because a lost fight ended it ("again:<key>:<trips>:loss")
+  const again = new Map<string, number>(), afterLoss = new Set<string>();
   for (const ch of owned) {
-    const a = busy[ch.name]?.startsWith(`again:${key}:`) ? Number(busy[ch.name]!.slice(busy[ch.name]!.lastIndexOf(":") + 1)) : 0;
+    const ag = busy[ch.name]?.startsWith(`again:${key}:`) ? /:(\d+)(:loss)?$/.exec(busy[ch.name]!) : null, a = ag ? Number(ag[1]) : 0;
     if (a) again.set(ch.name, a);
+    if (ag?.[2]) afterLoss.add(ch.name);
     const b = a || ((busy[ch.name]?.startsWith("done:") || busy[ch.name]?.startsWith("again:")) && busy[ch.name] !== `done:${key}`) ? undefined : busy[ch.name]; // done elsewhere: free here
     if (b === `done:${key}`) { others.push({ name: ch.name, member: false, why: "its trip to this spawn ended early" }); continue; }
     if (b === key) { onTrip.push(ch); continue; }
@@ -620,34 +624,52 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
   type Pick = { i: number; n: number; s: number; time: number; paid: number; wm: World; perKill?: Record<string, number>; cap: (c: string) => number };
   const gate = new Map<string, string>();
   const sliver = world.config.sliver ?? SLIVER;
+  // task 014, settled point 7: the trip's reset takes what the hour drinks and eats (its set's potions, its pool's food)
+  // task 017, settled point 13: what the trip plans is what the bank holds for it — the stock this member may take (the
+  // others' running steps and the members before it off), a potion one stack, the food at most half the bag (task 029; the
+  // reset's cap); the full moon trip of 01:12 UTC on 11-21 planned 100 + 100 potions and 72 trout of a bank that held 54, 0 and 9
+  // task 023 (c): its kills are what the spawn's time gives and its take pays for, the lesser (consumables.ts fightTake)
+  const onOf = (x: { ch: Character; sec: number; toll?: Toll }, i: number, wm: World): Pick | undefined => {
+    const s = contentSec(content, x.ch, wm, x.ch.level, !!x.toll);
+    if (!Number.isFinite(s)) return undefined;
+    const perKill = content.type === "monster" ? useOf(wm, x.ch, content.code) : undefined;
+    const cap = (c: string): number => Math.floor(Math.min(available(c, wm, x.ch.name), item(c)?.type === "utility" ? STACK : x.ch.inventory_max_items / 2) + 1e-9);
+    const time = x.sec / s, paid = capOn ? paidKills(perKill, cap) : Infinity;
+    // task 095 (E2): behind a fare a lost fight ends the trip (tripWin) — the kills before the first loss, in expectation
+    const pw = x.toll && content.type === "monster" ? fightRec(x.ch, wm, content.code)?.p ?? 1 : 1, most = Math.min(time, paid);
+    return { i, n: pw < 1 ? Math.min(most, (pw * (1 - pw ** most)) / (1 - pw)) : most, s, time, paid, wm, perKill, cap };
+  };
+  // task 110 (B): a capped fighter's first trip whose stacks end its kills before the spawn's time — its second is counted before a worker
+  const firsts: { x: { ch: Character; sec: number; toll?: Toll }; b: Pick; set: Record<string, string>; take: Record<string, number> }[] = [];
+  let seconds = 0, afterF = false;
   for (const pool of [rest, after]) {
     if (pool === after && after.length) {
-      // task 088: the workers under the hunter come where all the fighters leave is a training's or a listed piece's drop (no
-      // objective's: the emperor's spawn stays the fighters'), while it exceeds what the members bring
+      // task 110 (B): the fighters' second trips first (events' `again:`: on the bank its first take left, in the time after it;
+      // shortcut: the walk home between the trips is not counted, as the forward model's; a fighter already on its trip gets none)
+      for (const f of firsts) {
+        const took = f.take, w1: World = { ...w, bank: w.bank.map((b) => ({ ...b, quantity: b.quantity - (took[b.code] ?? 0) })).filter((b) => b.quantity > 0) };
+        const p2 = onOf({ ...f.x, sec: f.x.sec - f.b.n * f.b.s }, 0, content.type === "monster" ? stockWorld(w1, f.x.ch, undefined, keep) : w1);
+        if (!p2 || p2.paid < sliver || p2.n < sliver || left <= 1e-9) continue;
+        const t2 = takeOf(p2.perKill, p2.n) ?? {}, both = { ...took };
+        for (const [c, q] of Object.entries(t2)) if (item(c)?.type === "utility") both[c] = (both[c] ?? 0) + Math.min(q, p2.cap(c));
+        w = withSet(w, f.x.ch, f.set, both);
+        left -= p2.n;
+        seconds += p2.n;
+      }
+      // task 088: the workers under the hunter come where all the fighters leave is a training's or a listed piece's drop, while it
+      // exceeds what the members bring; task 110 (B): or a listed objective's item (the island's kills, the emperor's shards)
       const brought = d.actions - left, open = fit.filter((i) => i.actions > brought + 1e-9);
-      if (!open.length || !open.every((i) => i.train || i.piece)) { for (const x of after.splice(0)) others.push({ name: x.ch.name, member: false, why: HUNTER }); break; }
+      const held = !open.length && seconds ? `not needed: the fighters bring the demand, their second trips counted (≈${f0(seconds)} ${unit})` : HUNTER;
+      if (!open.length || !open.every((i) => i.train || i.piece || i.key.startsWith("ach:"))) { for (const x of after.splice(0)) others.push({ name: x.ch.name, member: false, why: held }); break; }
       left = Math.max(...open.map((i) => i.actions)) - brought;
+      afterF = true;
     }
     while (pool.length && left > 1e-9) {
       let best: Pick | undefined;
       pool.forEach((x, i) => {
         // (c): the set, its kills and its take from one stock — what the take may draw after the reset
         const wm0 = content.type === "monster" ? stockWorld(w, x.ch, undefined, keep) : w;
-        // task 014, settled point 7: the trip's reset takes what the hour drinks and eats (its set's potions, its pool's food)
-        // task 017, settled point 13: what the trip plans is what the bank holds for it — the stock this member may take (the
-        // others' running steps and the members before it off), a potion one stack, the food at most half the bag (task 029; the
-        // reset's cap); the full moon trip of 01:12 UTC on 11-21 planned 100 + 100 potions and 72 trout of a bank that held 54, 0 and 9
-        // task 023 (c): its kills are what the spawn's time gives and its take pays for, the lesser (consumables.ts fightTake)
-        const on = (wm: World): Pick | undefined => {
-          const s = contentSec(content, x.ch, wm, x.ch.level, !!x.toll);
-          if (!Number.isFinite(s)) return undefined;
-          const perKill = content.type === "monster" ? useOf(wm, x.ch, content.code) : undefined;
-          const cap = (c: string): number => Math.floor(Math.min(available(c, wm, x.ch.name), item(c)?.type === "utility" ? STACK : x.ch.inventory_max_items / 2) + 1e-9);
-          const time = x.sec / s, paid = capOn ? paidKills(perKill, cap) : Infinity;
-          // task 095 (E2): behind a fare a lost fight ends the trip (tripWin) — the kills before the first loss, in expectation
-          const pw = x.toll && content.type === "monster" ? fightRec(x.ch, wm, content.code)?.p ?? 1 : 1, most = Math.min(time, paid);
-          return { i, n: pw < 1 ? Math.min(most, (pw * (1 - pw ** most)) / (1 - pw)) : most, s, time, paid, wm, perKill, cap };
-        };
+        const on = (wm: World): Pick | undefined => onOf(x, i, wm);
         // task 095 (E2): the fare inside the gold budget the members before it left
         if (x.toll && available("gold", w, x.ch.name) < x.toll.gold) return void gate.set(x.ch.name, `the fare ${gold(x.toll.gold)}: ${travel(placeOf(x.ch), at, mayOf(unbound(w), x.ch.name)) != null ? dayLine(w, x.ch.name) : `the gold budget (${gold(available("gold", w, x.ch.name))}) does not cover it`} after the members before it`);
         let p = on(wm0);
@@ -669,7 +691,7 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
       if (!best) break;
       const b = best as Pick;
       const x = pool.splice(b.i, 1)[0];
-      const trip = again.get(x.ch.name), nth = trip ? `its ${["second", "third"][trip - 1] ?? `trip ${trip + 1}`}${trip > 2 ? "" : " trip"}` : "";
+      const trip = again.get(x.ch.name), nth = trip ? `its ${["second", "third"][trip - 1] ?? `trip ${trip + 1}`}${trip > 2 ? "" : " trip"}${afterLoss.has(x.ch.name) ? " (after a loss)" : ""}` : "";
       if (b.paid < sliver) { others.push({ name: x.ch.name, member: false, why: `${trip ? `${nth}: ` : ""}its stacks buy ${f0(b.paid)} ${unit}` }); continue; }
       if (trip && b.n < sliver) { others.push({ name: x.ch.name, member: false, why: `${nth}: ≈${f0(b.n)} ${unit} in the spawn's time` }); continue; }
       const set = setOf(content, x.ch, b.wm);
@@ -687,9 +709,12 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
       const capped = b.paid < b.time ? ` (its stacks buy ${f0(b.paid)}; the spawn's time ${f0(b.time)})` : "";
       const word = aloneOf(world, content.code); // task 103 (A): a potion the stage's `alone` frees for this monster is named so
       const carried = take1 && Object.keys(take1).length ? ` with ${Object.entries(take1).map(([c, q]) => `${q} ${itemName(c)}${word.includes(c) ? ` (the stage's word for the ${monsterOf(content.code)?.name ?? content.code})` : ""}`).join(" and ")}` : "";
-      members.push({ name: x.ch.name, member: true, why: `${trip ? `${nth}: ` : ""}≈${f0(b.n)} ${unit} in ${Math.round(use / 60)} min${carried}${capped}${x.toll?.gold ? `; the fare ${gold(x.toll.gold)}` : ""}`, actions: b.n, use, set, perKill: b.perKill, take, ...(x.toll?.gold ? { fare: x.toll.gold } : {}) });
+      // task 110 (B): a worker under the hunter says it comes after the fighters (their second trips counted)
+      const afterWhy = afterF ? `after the fighters${seconds ? ` (their second trips ≈${f0(seconds)} ${unit})` : ""}: ` : "";
+      members.push({ name: x.ch.name, member: true, why: `${afterWhy}${trip ? `${nth}: ` : ""}≈${f0(b.n)} ${unit} in ${Math.round(use / 60)} min${carried}${capped}${x.toll?.gold ? `; the fare ${gold(x.toll.gold)}` : ""}`, actions: b.n, use, set, perKill: b.perKill, take, ...(x.toll?.gold ? { fare: x.toll.gold } : {}) });
       left -= b.n;
       w = withSet(w, x.ch, set, take);
+      if (pool === rest && !trip && b.paid < b.time) firsts.push({ x, b, set, take: take ?? {} });
     }
   }
   for (const x of [...rest, ...after]) others.push({ name: x.ch.name, member: false, why: gate.get(x.ch.name) ?? "not needed: the members bring the demand" });

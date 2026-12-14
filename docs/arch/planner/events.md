@@ -62,27 +62,35 @@
 
 ## The members of a live spawn
 - `eventMembers(event, world, busy, demand, trips)`: every owned character that is on and not busy — in a group or a
-  party (not the farm's: `docs/arch/planner/farm.md`), on another spawn's trip, after 22:00 UTC with its offering interrupt in its queue (`eventorders.ts busyOf`).
-- One whose trip to this spawn was removed, or ended otherwise (a brake, a loss behind a fare, covered), is not sent to it
-  again (`done:<key>`).
-- One whose every trip there ended because its stacks ended (`queue.ts dryTrips`: the fight item ran dry, not a loss) is a
-  candidate again (`again:<key>:<trips>`, `eventorders.ts`): it goes while the spawn's time left and the stock pay at least
-  `SLIVER` kills and the demand is open — a new take at its reset, the fare paid again inside the day's gold where the way is
-  paid; its line "its second trip: ≈8 kills in 8 min with 84 Greater Health Potion …", under the sliver "its second trip:
-  ≈3 kills in the spawn's time".
+  party (not the farm's, after a restart as before one: the queue's item and the step both carry `farm`,
+  `docs/arch/planner/farm.md`), on another spawn's trip, after 22:00 UTC with its offering interrupt in its queue (`eventorders.ts busyOf`).
+- One whose trip to this spawn was removed, or ended otherwise (a brake, covered, a second loss), is not sent to it again
+  (`done:<key>`).
+- One whose every trip there ended because its stacks ended or a lost fight ended it (`queue.ts tripEnds`: "dry" — the fight
+  item ran dry or its stacks no longer pay a fight, `docs/arch/fight.md`; "loss" — it woke on the mainland behind a fare and the
+  item skipped) is a candidate again (`again:<key>:<trips>`, `…:loss` after a loss, `eventorders.ts`): it goes while the
+  spawn's time left and the stock pay at least `SLIVER` kills and the demand is open — a new take at its reset (what it carried
+  home banked first; no second take while a trip runs), the fare paid again inside the day's gold where the way is paid (a fare in
+  its pocket counts toward it); its line "its second trip: ≈8 kills in 8 min with 84 Greater Health Potion …", after a loss "its
+  second trip (after a loss): …", under the sliver "its second trip: ≈3 kills in the spawn's time". One sailing after a loss a
+  spawn: a second loss, or the brake's block at that monster, ends its spawn.
 - A fighter below the cap is no member where every item that fits is a training's alone ("a fighter: the demand is a
   training's"): a training's drops are the workers' work; with an objective or a listed piece beside it the fighters go
   as below.
 - At the cap the fighters are the first members (the hunter's rule, `docs/arch/planner/order.md`): of a monster's spawn
   a fighter at the cap that is on is admitted to and reaches and is free to come, the workers are chosen after the
-  fighters, and only where all the demand the fighters leave is a training's or a listed piece's drop (`DemandItem.train`,
-  `.piece`), for what that drop still asks: "members: Fifth (≈111 kills …), First (≈111 …), Third (≈134 …), Fourth (≈71
-  …), Second (≈112 …)". Where the fighters alone bring the demand, or an objective's item is left (the emperor's spawn
-  stays the fighters'), no worker is a member ("a worker: a fighter at the cap is admitted (the hunter)"). A capped
-  fighter goes for a training's too. Free to come: on this spawn's trip or on none, in no party's or raid's step
-  (`Step.party`), and no raid the stage lists, read, open or opening before the spawn ends (shortcut: its plan not
-  asked). None free: the workers are members as below.
-- At the cap these stay, and the line says why: one in a party's or the raid's step ("in the raid's step"); the listed
+  fighters — the fighters' second trips counted first (a first trip whose stacks end its kills before the spawn's time:
+  on the bank its first take left, in the time after it; shortcut: no walk home, none for one already on its trip) —, where
+  the demand they leave is a listed objective's item (`ach:`), a training's or a listed piece's drop (`DemandItem.train`,
+  `.piece`), for what is left, the most kills first, on the pool the fighters left (the gate at the floor, the `alone`
+  potions and the fare as theirs): "members: Fifth (≈111 kills …), First (≈111 …), Third (after the fighters: ≈134 …),
+  …"; the emperor's spawn too ("Second (after the fighters: ≈72 kills …)"). Where the fighters bring the demand: "not needed:
+  the fighters bring the demand, their second trips counted (≈N kills)"; where another item is left (a piece's material):
+  "a worker: a fighter at the cap is admitted (the hunter)". A capped fighter goes for a training's too. Free to come: on
+  this spawn's trip or on none, in no party's or raid's step (`Step.party`, not the farm's: its third too), and no raid the
+  stage lists, read, open or opening before the spawn ends (shortcut: its plan not asked). None free: the workers are
+  members as below.
+- At the cap these stay, and the line says why: one in a party's or the raid's step but the farm's ("in the raid's step"); the listed
   raid's members (the capped fighters, the stage's `party.third`) while it is open or opens before the spawn ends ("the
   raid's member: enchanted_fairy opens at 21:00Z"); a worker on dated work, its step's parent a spawn's stock (`stock:`)
   or the raid's kit inside `RAID_SOON_H` (`market.ts kitSoon`): "on the raid's kit (dated)".
@@ -217,7 +225,8 @@
 - Checks: `check-lab`; scenario `lab-collars` (`docs/arch/checks-cap.md`, `docs/arch/scenarios.md`).
 
 ## A member stays until covered
-- A member stays until the event ends or its demand is covered.
+- A member stays until the event ends or its demand is covered: the demand is counted as it is made — the read's progress plus
+  the kills its trips won since (`docs/arch/planner/core.md`, the echoes), and a trip's end there asks a read.
 - A spawn nobody needs any more ends its members' trips (`eventorders.ts ownedEvents`): the reset and the fight go,
   `tripOf`'s way back stays, and a raw line says `plan: event <code> — its demand is covered, the trips end: …`.
 - Checks: scenario `event-covered` (`docs/arch/checks.md`).

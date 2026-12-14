@@ -16,9 +16,9 @@ import { IS_SERVER } from "../lib/remote";
 import { devlog } from "../lib/devlog";
 import { journal } from "../lib/journal";
 import { achievements, bankDetails, bankItems, characters, isOwned, pushLog } from "./store";
-import { dropItem, dryTrips, queues } from "./queue";
+import { dropItem, tripEnds, queues } from "./queue";
 import { setReservedOf } from "./exec";
-import { interrupt, planner, worldOf } from "./planner";
+import { achSpawns, interrupt, planner, worldOf } from "./planner";
 import { sellNow } from "./stage";
 import { letGoSales, soldKept } from "../plan/planner/bank";
 import { dayLeft, reserved } from "../plan/planner/stock";
@@ -146,9 +146,13 @@ function ownedEvents(live: ActiveEvent[], plans: Record<string, string>, seen: M
   if (!names.length || !field.length || !achievements.value) return; // the demand waits for the first achievements read
   const busy = busyOf(names);
   for (const k of [...sent.keys()]) if (!field.some((e) => eventKey(e) === k)) sent.delete(k);
-  // task 108 (E): one whose trip ended because its stacks ended goes again where the spawn and the stock pay (events.ts `again:`)
-  for (const k of field.map(eventKey)) for (const n of sent.get(k) ?? []) { const d = dryTrips.get(`${n}|${k}`) ?? 0; if (!busy[n]) busy[n] = d && d === sends.get(`${n}|${k}`) ? `again:${k}:${d}` : `done:${k}`; }
-  for (const m of [dryTrips, sends]) for (const d of [...m.keys()]) if (!field.some((e) => d.endsWith(`|${eventKey(e)}`))) m.delete(d);
+  // task 108 (E): one whose trip ended because its stacks ended goes again where the spawn and the stock pay (events.ts `again:`);
+  // task 110 (A.3): one a lost fight ended too ("…:loss"), once a spawn — a second loss ends its spawn
+  for (const k of field.map(eventKey)) for (const n of sent.get(k) ?? []) {
+    const ends = tripEnds.get(`${n}|${k}`) ?? [], lost = ends.filter((x) => x === "loss").length;
+    if (!busy[n]) busy[n] = ends.length && ends.length === sends.get(`${n}|${k}`) && lost < 2 ? `again:${k}:${ends.length}${ends.at(-1) === "loss" ? ":loss" : ""}` : `done:${k}`;
+  }
+  for (const m of [tripEnds, sends]) for (const d of [...m.keys()]) if (!field.some((e) => d.endsWith(`|${eventKey(e)}`))) m.delete(d);
   // a spawn nobody needs, or whose demand does not fit, stays so for its hour: not evaluated again (a gear-needs read)
   const open = field.filter((e) => !/^nothing to do — (nobody needs it|does not fit)/.test(plans[eventKey(e)] ?? ""));
   if (!open.length) return;
@@ -159,6 +163,8 @@ function ownedEvents(live: ActiveEvent[], plans: Record<string, string>, seen: M
     for (const n of ended) for (const it of (queues.value[n]?.items ?? []).filter((x) => x.id.startsWith(`${EVENT_PREFIX}${p.key}:`)).slice(0, -1)) dropItem(n, it.id); // the last: tripOf's `back`
     if (ended.length) devlog(`plan: event ${p.code} — its demand is covered, the trips end: ${ended.join(", ")}`);
     const joined: string[] = [];
+    // task 110 (A.4): a trip's end where the demand holds a listed objective's item asks an achievements read (planner.ts intsOver)
+    if (p.members.length && p.demand.items.some((i) => i.key.startsWith("ach:"))) { achSpawns.add(p.key); while (achSpawns.size > 20) achSpawns.delete(achSpawns.values().next().value!); }
     for (const m of p.members) {
       if (busy[m.name] === p.key) continue; // on the trip already
       if (interrupt(m.name, "event", tripOf(p.content, backTo(m.name), m.take, p.content.type === "monster" ? m.set : undefined), p.key)) { joined.push(`${m.name} (${m.why})`); sends.set(`${m.name}|${p.key}`, (sends.get(`${m.name}|${p.key}`) ?? 0) + 1); }

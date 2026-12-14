@@ -119,7 +119,15 @@ function staticOf(o: AchievementObjectiveProgress, coins: boolean): Static | str
     case "task": return { work: { kind: "task" }, gates: [] };
     case "recycling": return { work: { kind: "recycle" }, gates: [] };
     case "combat_level": return { work: { kind: "level", lane: "combat", to: o.total }, gates: [{ kind: "level", lane: "combat", level: o.total }] };
-    case "use": return { work: { kind: "use", code: t }, gates: [] };
+    case "use": {
+      // task 110 (D.1): a food is a target with its input — the food itself, by its recipe or its trade (a mat: step: the Cultist
+      // Wizard's fruit for a Corrupted Gem), else its field source; eaten by the fighters (exec.ts healOnce). The potions: none yet
+      const it = item(t);
+      if (it?.type !== "consumable" || !it.effects?.some((e) => e.code === "heal")) return { work: { kind: "use", code: t }, gates: [] };
+      const s = sourceFor(t);
+      const source: Work | undefined = typeof s !== "string" ? s.work : it.craft || tradeOf(t, coins) ? { kind: "craft", code: t } : undefined;
+      return { work: { kind: "use", code: t }, gates: [], ...(source ? { inputs: [{ code: t, per: 1, source, gates: typeof s !== "string" ? s.gates : [] }] } : {}) };
+    }
     case "combat_kill": {
       const g = killGates(t);
       return typeof g === "string" ? g : { work: { kind: "kill", monster: t }, gates: g };
@@ -210,8 +218,10 @@ function build(world: World, all = false): Built {
       const s = staticFor(o, !!(world.config.tolls ?? 1));
       if (typeof s === "string") return void unhandled.push({ key, achievement: a.code, points: a.points, why: s });
       const left = s.work.kind === "level" ? 1 : Math.ceil(o.total - o.progress); // the forward model's progress is fractional (expected drops)
-      targets.push({ key, achievement: a.code, objective: i, points: a.points, work: s.work, left, gates: s.gates, inputs: s.inputs, filler: world.config.filler.includes(a.code) });
-      for (const g of [...s.gates, ...(s.inputs ?? []).flatMap((x) => x.gates)]) {
+      // task 110 (D.1): a `use` food's input only where the stage lists its achievement (a World without stages decides as before)
+      const inputs = s.work.kind === "use" && !list ? undefined : s.inputs;
+      targets.push({ key, achievement: a.code, objective: i, points: a.points, work: s.work, left, gates: s.gates, inputs, filler: world.config.filler.includes(a.code) });
+      for (const g of [...s.gates, ...(inputs ?? []).flatMap((x) => x.gates)]) {
         if (g.kind === "level") levels.set(`${g.lane}:${g.level}`, g);
         if (g.kind === "win") levels.set(`combat:${g.level}`, { lane: "combat", level: g.level });
       }

@@ -26,8 +26,8 @@ const CRAFTS = ["weaponcrafting", "gearcrafting", "jewelrycrafting"];
 export const LEADS: [RegExp, string][] = [
   [/^fighter, (at the cap: )?the (party|raid)/, "party"], [/^fighter, (at the cap: )?first:/, "first"], [/^(fighter|worker), (at the cap: )?the market:/, "market"],
   // task 079 (C): a fighter at the cap (decide.ts ORDER.cap)
-  [/^fighter, at the cap: the kit's kill:/, "kit"], [/^fighter, at the cap: a listed objective's kill:/, "objective"],
-  [/^fighter, at the cap: a training's kill:/, "train-kill"], [/^fighter, at the cap: the gate's gather:/, "gate-gather"], [/^fighter, at the cap: its task:/, "task"],
+  [/^(fighter|worker), at the cap: the kit's kill:/, "kit"], [/^(fighter|worker), at the cap: a listed objective's kill:/, "objective"],
+  [/^(fighter|worker), at the cap: a training's kill:/, "train-kill"], [/^(fighter|worker), at the cap: a kill one gate ahead:/, "ahead"], [/^(fighter|worker), at the cap: a training's kill ahead:/, "train-ahead"], [/^fighter, at the cap: the gate's gather:/, "gate-gather"], [/^fighter, at the cap: its task:/, "task"],
   [/^fighter, at its wall/, "wall"], [/^fighter, forging:/, "forging"], [/^fighter, a need's kill:/, "need-kill"],
   [/^fighter, a training's kill:/, "train-kill"], [/^(fighter|worker), a batch from the bank:/, "train"],
   [/^fighter: the XP pick:/, "xp-pick"], [/^fighter, (at the level cap|no fight admitted):/, "free"],

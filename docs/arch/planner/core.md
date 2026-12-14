@@ -82,7 +82,8 @@
   ends with an `end` record (`gone`, or `dropped` when taken over) and no sample.
 - At boot a craft's stall block (`dropCraftStalls`: a block "stalled: its counter still" of a `mat:` craft, a `gear:`,
   a `cut:` or a crafting objective, with its strikes), a training's "— the fleet supplies it" block (with its strikes), a brake block whose tally play now holds above the floor
-  (`dropFloorBrakes`, `docs/arch/fight.md`) and a party's break that was no verdict on the boss (`dropPartyBlocks`: a `kill:`
+  (`dropFloorBrakes`, `docs/arch/fight.md`), a gate's block a short stack wrote (`dropShortStacks`: the gate's why alone, a
+  potion in its set — no verdict on the monster, `docs/arch/fight.md`) and a party's break that was no verdict on the boss (`dropPartyBlocks`: a `kill:`
   block whose why is a member gone — "… is not in the party any more", "… left the party" —, a `party:` block of a stall or of
   an empty end because a member left or could not come, with its strikes) are dropped, a raw line each.
 - A free character's first decision waits for the boot's achievements read (forced, retried every minute), at most
@@ -94,7 +95,12 @@
   head, no outage holds and, for a party's step, no other member is inside an interrupt: `queue.ts insideOf`), its counter
   and its units done.
 - A step ends when no `pl:<key>:` item is left: sampled (`stepSample`: a kill, gather, task or craft step's running
-  seconds ÷ units into `costs`), an achievements read after an objective's or a filler's step, then the next decision.
+  seconds ÷ units into `costs`), an achievements read after an objective's or a filler's step, then the next decision. A spawn's
+  trip whose demand held a listed objective's item (`planner.ts achSpawns`) asks one at its end too (`intsOver`).
+- Between reads the runtime's World counts what was made since the last one (`planner.ts echoed`, `exec.ts echoes`): a spawn
+  trip's won fight adds to its monster's `combat_kill` objectives, a food eaten (`healOnce`) to its `use` objectives — so a
+  live spawn's demand falls as its trips win and a covered one ends its trips (`docs/arch/planner/events.md`); the next read
+  replaces them.
 - A level step's level run whole (begun at an observed level-up) is one sample in hours (`level:<lane>:<L>`).
 - Achievements reads are at most `READS_AN_HOUR` (6) an hour, the forced ones aside (the boot's; `refreshAchievements`,
   once a minute, which nothing calls since the page lost its ↻).

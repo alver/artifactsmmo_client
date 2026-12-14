@@ -99,8 +99,19 @@ export function poolFoods(world: World, name: string): Food[] {
     const ch = world.characters.find((c) => c.name === name);
     // task 027g: a whole unit at least (the forward model banks fractions of a drop)
     out = ch ? healingFoods(ch).filter(({ it }) => (consFree(world) ? !!it.craft : available(it.code, world, name) >= 1)).map(({ it, heal }) => ({ code: it.code, hp: heal })) : [];
+    // task 110 (D.3): a listed `use` objective's food first (a trip's take, foodsTake), then the best heal
+    const first = useFoods(world);
+    if (first.size) out = [...out.filter((f) => first.has(f.code)), ...out.filter((f) => !first.has(f.code))];
     byName.set(name, out);
   }
+  return out;
+}
+const useMemo = new WeakMap<World, Set<string>>();
+/** Task 110 (D.3): the foods a listed open `use` objective asks (targets.ts: a food with its input) — the eaters take them ahead of
+ *  the others (a step's take, a trip's, the executor's bite: exec.ts healOnce). Memoised per World. */
+export function useFoods(world: World): Set<string> {
+  let out = useMemo.get(world);
+  if (!out) useMemo.set(world, (out = new Set(targetsOf(world).flatMap((t) => (t.work.kind === "use" && t.inputs?.length ? [t.work.code] : [])))));
   return out;
 }
 /** Task 015, settled point 7: the food in the plan of a fight that loses `lost` HP — the best-healing food of the pool the
@@ -1031,7 +1042,14 @@ export function stockCook(world: World, name: string, blocked: (key: string) => 
   // task 108 (D): a worker's own food (World.own) the bank holds raw beyond its cooked units — after a hungry fighter's, before the
   // cook ahead, its runs at most what the credits lack cooked
   const owed = [...new Set(Object.values(world.own ?? {}).flatMap((o) => Object.keys(o)))].sort().map((c) => ({ code: c, hp: foodHp(c), for: Object.keys(world.own!).filter((n) => ownOf(world, n, c) > 0), ahead: undefined as string | undefined, cap: Math.ceil(ownAll(world, c) - world.bank.reduce((t, b) => t + (b.code === c ? b.quantity : 0), 0)), own: true as const })).filter((f) => f.cap >= 1);
-  const list: { code: string; hp: number; for: string[]; ahead?: string; cap?: number; own?: true }[] = [...hungry(world).map((f) => ({ ...f, ahead: undefined as string | undefined })), ...owed, ...(ahead ? fed!.eat.filter((f) => !world.noCookAhead?.includes(f.code)).map((f) => ({ ...f, for: Object.keys(fed!.burn), ahead })) : [])];
+  // task 110 (D.2): a listed `use` objective's food (gourmet_chef's soups) to its counted need — the units left less the banked and the
+  // bagged —, after a worker's own food, before the cook ahead (its runs: a recipe's, Fish Soup 3 a run)
+  const held = (c: string): number => world.bank.reduce((t, b) => t + (b.code === c ? b.quantity : 0), 0) + (world.bags?.[c] ?? 0);
+  const uses = targetsOf(world).flatMap((t) => {
+    const c = t.work.kind === "use" && t.inputs?.length ? t.work.code : "", r = item(c)?.craft, h = held(c);
+    return r && t.left - h >= 1 ? [{ code: c, hp: foodHp(c), for: [t.achievement ?? t.key], ahead: `for ${t.achievement}: ${t.left} to eat, ${Math.floor(h)} held`, cap: Math.ceil((t.left - h) / Math.max(1, r.quantity)) }] : [];
+  });
+  const list: { code: string; hp: number; for: string[]; ahead?: string; cap?: number; own?: true }[] = [...hungry(world).map((f) => ({ ...f, ahead: undefined as string | undefined })), ...owed, ...uses, ...(ahead ? fed!.eat.filter((f) => !world.noCookAhead?.includes(f.code)).map((f) => ({ ...f, for: Object.keys(fed!.burn), ahead })) : [])];
   for (const f of list) {
     const r = item(f.code)?.craft;
     // task 050 (B): a food whose cook is blocked (cheese of 11-29) is passed over — the next of the list is cooked; task 090 (B): a raw an
@@ -1136,7 +1154,9 @@ export function fedPlan(world: World, ch: Character, monster: string, r: GearRec
     const share = foodShare(world, ch.name, food.code, rate), fedK = share / n;
     // the chunk: fed kills at secF, then the rest of CHUNK_SEC at secR
     const sec = fedK * secF >= CHUNK_SEC ? secF : CHUNK_SEC / (fedK + (CHUNK_SEC - fedK * secF) / secR);
-    if (sec < best.sec - 1e-9) best = { sec, secR, food, n, share, secF };
+    // task 110 (D.3): a listed `use` objective's food the loss covers goes ahead of a faster one (a unit a kill at least)
+    const pri = (f?: Food): number => (f && fedK >= 1 && useFoods(world).has(f.code) ? 1 : 0);
+    if (pri(food) > pri(best.food) || (pri(food) === pri(best.food) && sec < best.sec - 1e-9)) best = { sec, secR, food, n, share, secF };
   }
   return best;
 }

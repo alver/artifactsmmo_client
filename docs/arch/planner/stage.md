@@ -77,7 +77,7 @@
   lanes, `stageOf`'s fighters. A list of names: the farm's thirds (`stage.ts thirdsOf`, those that are on and workers, in
   its order: `docs/arch/planner/party.md`, the farm); the raid's third and a first kill's is `party.raidThird` (a name),
   else the list's first — `{ "third": ["Second", "Fourth"], "raidThird": "Fourth" }` keeps the raid's party as with
-  `"third": "Fourth"`. A name: no farm. A name that is none of these is ignored and named on the Stage card's left-out list
+  `"third": "Fourth"`. A name: no farm. An empty list (`[]`): no third — no farm, no raid's third but `raidThird`'s, no line. A name that is none of these is ignored and named on the Stage card's left-out list
   ("<stage>: party.third <name> (no worker that is on)", the raid's "party.raidThird <name>", `stage.ts thirdOff`); a
   `third` that is no name or list of names, a `raidThird` that is no name: "(not a name or a list of names)", "(not a name)".
 - `party.raids`: the raids the party attends every window while the stage is in force (`party.ts raidChoice`,

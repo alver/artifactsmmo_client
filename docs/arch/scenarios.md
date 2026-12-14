@@ -150,7 +150,7 @@
 - `transition-no-way-back` — on the isle with no fare: each item ends with a line, no pause.
 - `island-piece` — on the isle, a piece's material banked: it sails home once, makes it.
 - `transition-refused` — a fare at the gold floor: no step past the boat, none spent.
-- `gold-day`, `-rune`: `planner/gold.md`; `island-secured`, `-alone`, `-runs`, `cap-gather`, `free-hours-fight`: `checks-cap.md`.
+- `gold-day`, `-rune`: `planner/gold.md`; `island-secured`, `-alone`, `-runs`, `-again`, `cap-gather`, `free-hours-fight`: `checks-cap.md`.
 
 ## Scenarios: the bank
 - `bank-full-deposit` — a 462: the held code goes in a second deposit, the new one stays in the bag, the next resets do
@@ -210,8 +210,8 @@
 - `stall-bagful-more` — the same with a bagful more in the bank: three calls, the fourth bagful left.
 - `stall-craft-still` — a craft that never lands (499 for 50 minutes) is blocked as stalled at two of its longest calls
   with their trip.
-- `stall-boot-drop` — at boot a "stalled: its counter still" block on a craft target is dropped with its strikes, a
-  brake block the floor would not write now too; the other blocks stay.
+- `stall-boot-drop` — at boot a craft's "stalled: its counter still" block goes with its strikes; a brake block the floor
+  would not write now and a short stack's gate block too; the rest stay.
 
 ## Scenarios: consumables and food
 - `consumables-fight-takes` — a fight step's reset withdraws exactly its planned potions and food, the next tops them up
@@ -247,7 +247,7 @@
 
 ## Scenarios: events and merchants
 - `event-fleet-monster` — a monster spawn with demand: an `event` interrupt for each capable owned character, each
-  resuming its own step after; one `plan: event` line; no bounce.
+  back on its step after; one `plan: event` line.
 - `event-resource-skill` — a resource spawn: those at its skill level go, the one below stays with its reason.
 - `event-skips-unable` — only the member that wins the monster with the bank's set goes.
 - `event-enough` — a small demand takes one member; the others stay, "not needed".

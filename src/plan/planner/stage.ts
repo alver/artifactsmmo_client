@@ -73,7 +73,8 @@ export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULT
     if (s.party != null) for (const [k, v] of Object.entries(typeof s.party === "object" ? (s.party as Record<string, unknown>) : { "": s.party })) {
       if (k === "third" && typeof v === "string") party = { ...party, third: v };
       // task 107 (C.1): or a list of names — the farm's thirds (thirdsOf); `raidThird`, a name — the raid's third with a list
-      else if (k === "third" && Array.isArray(v) && v.length && v.every((x) => typeof x === "string")) party = { ...party, third: v as string[] };
+      // task 110 (A.5): an empty list is no third (no farm, no raid's third but `raidThird`)
+      else if (k === "third" && Array.isArray(v) && v.every((x) => typeof x === "string")) party = { ...party, third: v as string[] };
       else if (k === "raidThird" && typeof v === "string") party = { ...party, raidThird: v };
       else if (k === "raids" && Array.isArray(v)) party = { ...party, raids: v.filter((c): c is string => {
         const ok = typeof c === "string" && catalog().maps.some((m) => m.interactions?.content?.type === "raid" && m.interactions.content.code === c);

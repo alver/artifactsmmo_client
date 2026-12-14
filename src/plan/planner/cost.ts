@@ -7,6 +7,7 @@
 import { atlas } from "../../catalog/atlas";
 import { catalog, item, monster as monsterOf, resource as resourceOf } from "../../catalog";
 import { CRAFT_SEC, autoRecyclable, fightXp, gatherSec } from "../xp";
+import { USE_SEC } from "../bis";
 import { COINS_PER_TASK, GATHER_LANES, GATHER_LOG, GEAR_CRAFT, STEP_BANK_SEC, TASK_SEC, killLog } from "./config";
 import { craftXpOf } from "./xp";
 import { CITY, bankSec, bankSecOf, chAt, fightRec, fightSecOf, firstWin, gatherCut, nearestSpot, openOf, placeOf, planRec, setWisdom } from "./reach";
@@ -193,7 +194,9 @@ export function unitSec(t: Pick<Target, "work" | "inputs">, ch: Character, world
     }
     case "favor": return world.config.offeringMin * 60;
     case "sell": return 60;
-    default: return Infinity; // use (stage 5); recycle, level and train are priced in hours by their steps
+    // task 110 (D.1): a food an achievement asks eaten — its item from scratch (codeSec) and the eating; the potions' path: none yet
+    case "use": return t.inputs?.length ? codeSec(w.code, ch, world) + USE_SEC : Infinity;
+    default: return Infinity; // recycle, level and train are priced in hours by their steps
   }
 }
 

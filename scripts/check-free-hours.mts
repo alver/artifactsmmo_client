@@ -8,7 +8,8 @@
 //   2. Third with its raw cooked and the spawn's stock laid in: its fallback, the Salmon (the kitchen's raw: asked), as on d8c15d3;
 //   3. Fourth with its ore asked (the copy of 12-12 22:40, scripts/fixtures/world-2026-12-12-2240.json): the need, as on d8c15d3;
 //   4. Second with its craft's batch in the bank: the train step, as on d8c15d3;
-//   5. Second at 50: the fallback, as on d8c15d3.
+//   5. Second at 50: no lone fight — task 110 (C): the capped fighter's kill rules in its place ("worker, at the cap: …"; on c879541 the
+//      fallback).
 // On d8c15d3 case 1 fails (Second's fallback).
 // Task 108 (D), on the live copy of 12-14 09:41 UTC (scripts/fixtures/world-2026-12-14-0941.json: Second 42 on its lone fight at
 // the Hellhound, resting — the cooked stock 124k HP under the fighters' day 1,653k; 45 Raw Hellhound Meat banked):
@@ -65,7 +66,7 @@ const cases: [string, boolean, string][] = [];
 }
 {
   const s = rank("Second", worldOf(fx, { set: { Second: { level: 50, xp: 0, max_xp: 56000 } } })).step;
-  cases.push(["5. Second at 50: the fallback", s.reason?.rule === "fallback" && s.target === "fallback:woodcutting", said(s)]);
+  cases.push(["5. Second at 50: the capped fighter's kill rules in its lone fight's place", ["kit", "objective", "train-kill", "ahead", "train-ahead"].includes(s.reason?.rule ?? "") && s.reason?.role === "worker" && /^worker, at the cap: /.test(s.why) && s.work.kind === "kill", said(s)]);
 }
 
 // ── task 108 (D): the live copy of 12-14 09:41 ──

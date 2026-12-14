@@ -26,13 +26,13 @@ import { reservesOf } from "../plan/planner/party";
 import { incomeOf } from "./income";
 import { bankToNow, cutNow, dropNow, noCookAheadNow, potionsNow, sellNow, stageFile, stagePriorities, stageTick, stagesNow } from "./stage";
 import { raidSpent, raids, raidsOfWorld } from "./raids";
-import { aboveFloor, invCount, minWinNow, setFightBlocks, setMinWin, setStocks } from "./exec";
+import { aboveFloor, echoes, invCount, minWinNow, setFightBlocks, setMinWin, setStocks, setUseFirst } from "./exec";
 import { noSlotFor, setNoSlotHook } from "./loopkit";
 import { DEFAULTS, FIGHT_BLOCK_MS } from "../plan/planner/config";
 import { EXPAND_BELOW, TIDY_BELOW, bankFates, expansionLine, expansionOk, freeSlots, tidyLeft, tidyVerdicts, usedSlots, type Fate } from "../plan/planner/bank";
 import { bankAsk, withPriorities, type Priorities } from "../plan/planner/stage";
 import { bankSec, homed, minWinOf, placeOf, staticTiles } from "../plan/planner/reach";
-import { RUNE, cookedOf, eventWaits, foodHp, pieceWaits, runeOffer, runePays, runesHeld, stocksOf } from "../plan/planner/consumables";
+import { RUNE, cookedOf, eventWaits, foodHp, pieceWaits, runeOffer, runePays, runesHeld, stocksOf, useFoods } from "../plan/planner/consumables";
 import { partyRune, partyWants, raidChoice, raidKeep } from "../plan/planner/party";
 import { roleOf } from "../plan/planner/roles";
 import { foodBuy, kitBuy, stockBuy } from "../plan/planner/market";
@@ -124,7 +124,10 @@ const inParty = (name: string): boolean => (queues.value[name]?.items ?? []).som
 /** Task 107 (C.4): a member of the farm's party — it takes a spawn's order (eventorders.ts busyOf leaves it free). */
 const inFarm = (name: string): boolean => (queues.value[name]?.items ?? []).some((it) => it.kind === "fight" && !!it.party?.farm);
 const isStepId = (id: string): boolean => id.startsWith("pl:") && !id.startsWith("pl:int:");
-const stepItems = (name: string, key: string): QueueItem[] => (queues.value[name]?.items ?? []).filter((it) => it.id.startsWith(`pl:${key}:`));
+/** Task 110 (A.4): the spawns whose demand held a listed objective's item (eventorders.ts) — a trip's end there asks an achievements
+ *  read (intsOver), inside READS_AN_HOUR. The last few, in insertion order. */
+export const achSpawns = new Set<string>();
+const stepItems =(name: string, key: string): QueueItem[] => (queues.value[name]?.items ?? []).filter((it) => it.id.startsWith(`pl:${key}:`));
 const laneOf = (s: Step): Lane | undefined => (s.as === "level" ? (s.target.split(":")[1] as Lane) : undefined);
 
 const NONE: AccountAchievement[] = [];
@@ -166,6 +169,20 @@ function keepPieceWaits(ws: { piece: string; line: string }[]): void {
     plog("stage", `defect: ${w.piece} — ${w.line}`);
   }
 }
+/** Task 110 (A.4, D.3): the read's progress plus what was echoed since it (exec.ts `echoes`: a spawn trip's won fights, a food eaten),
+ *  so a live spawn's demand and a `use` count fall as the work is made; the same array while nothing new came (targets.ts memo). */
+let echoMemo: { a: AccountAchievement[]; n: number; out: AccountAchievement[] } | undefined;
+// task 110 (D.3): the executor's bite reads the listed open `use` foods of the World of now
+if (IS_SERVER) setUseFirst(() => useFoods(worldOf(Date.now())));
+function echoed(a: AccountAchievement[], since: number): AccountAchievement[] {
+  while (echoes.length && echoes[0].at <= since) echoes.shift();
+  if (!echoes.length) return a;
+  if (echoMemo?.a === a && echoMemo.n === echoes.length) return echoMemo.out;
+  const sum = (type: string, code: string | null): number => echoes.reduce((t, e) => t + (e.type === type && e.code === code ? e.n : 0), 0);
+  const out = a.map((x) => x.completed_at || !x.objectives.some((o) => sum(o.type, o.target)) ? x : { ...x, objectives: x.objectives.map((o) => ({ ...o, progress: Math.min(o.total, o.progress + sum(o.type, o.target)) })) });
+  echoMemo = { a, n: echoes.length, out };
+  return out;
+}
 /** The snapshot decide() reads. `now` is the only clock the core sees. */
 export function worldOf(now: number): World {
   const st = planner.value;
@@ -180,7 +197,7 @@ export function worldOf(now: number): World {
   const w: World = {
     now, characters: characterList(), bank: bankItems.value, bankGold: bankDetails.value?.gold ?? 0,
     // task 063 (C): a `noslot` end's block holds while the bank's codes and the character's bag are what they were
-    achievements: achievements.value ?? NONE, events: liveEvents(), current, costs: st.costs, config,
+    achievements: echoed(achievements.value ?? NONE, st.achievementsAt), events: liveEvents(), current, costs: st.costs, config,
     blocked: Object.values(st.blocked).some((b) => b.bank) ? Object.fromEntries(Object.entries(st.blocked).filter(([k, b]) => !b.bank || b.bank === bankSig(k.slice(k.lastIndexOf("@") + 1)))) : st.blocked,
     favors: favorsOf(now), bags: bagsOf(config),
     // task 015, settled point 2: the bank's slots and the next expansion's price
@@ -498,6 +515,7 @@ function intsOver(name: string): void {
     // task 108 (D.2): a food bought for a worker is its own — what the purchase banked of it (its cooked units, a raw's too)
     const fb = o.cls === "merchant" ? /^food-([^-]+)-([a-z0-9_]+?)\d+$/.exec(o.what) : undefined;
     if (fb && m?.dep?.[fb[2]]) credit(fb[1], fb[2], m.dep[fb[2]], "bought");
+    if (o.cls === "event" && achSpawns.has(o.what)) void readAchievements(); // task 110 (A.4)
   }
 }
 
@@ -1438,6 +1456,20 @@ function dropFloorBrakes(now: number): void {
   if (Object.keys(blocked).length !== Object.keys(planner.value.blocked).length) put({ blocked });
 }
 
+/** Task 110 (A.2): a gate's block written before a short stack ended an item dry — its why the gate's alone (not "with its take
+ *  whole"), its set holding a potion (12-14: Fourth's and First's Sea Marauder, 6 and 5 Greater Health left) — is dropped.
+ *  shortcut: an offering's or a hunt's gate block (no take) with a potion worn reads the same and goes too; it is written again at
+ *  its next refusal. */
+function dropShortStacks(now: number): void {
+  const blocked = { ...planner.value.blocked };
+  for (const [k, b] of Object.entries(blocked)) {
+    if (!k.startsWith("kill:") || b.until <= now || !/^forecast \d+% at the gate vs .+, below the floor \d+%$/.test(b.why) || !(b.set ?? "").split(",").some((c) => itemOf(c)?.type === "utility")) continue;
+    delete blocked[k];
+    devlog(`plan: block of ${k} dropped at boot — a short stack, no verdict on the monster (${b.why})`);
+  }
+  if (Object.keys(blocked).length !== Object.keys(planner.value.blocked).length) put({ blocked });
+}
+
 /** Task 108 (A.3): a block a party's break wrote that was no verdict on the boss — a `kill:` block whose why is a member gone
  *  ("First is not in the party any more", the runner's before 108), a `party:` block of a stall (its counter stands only while
  *  the party waits for a member) or of an empty end because a member left or could not come — is dropped, its strikes 0. */
@@ -1470,6 +1502,7 @@ export function resumePlanner(r: Reads): void {
   if (names.length) activate();
   dropCraftStalls(Date.now());
   dropFloorBrakes(Date.now());
+  dropShortStacks(Date.now());
   dropPartyBlocks(Date.now());
   for (const name of names) {
     const q = queues.value[name];
