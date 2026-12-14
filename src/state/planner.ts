@@ -18,7 +18,7 @@ import { IS_SERVER, expose, rpc } from "../lib/remote";
 import { RUN, devlog } from "../lib/devlog";
 import { journal, lastRecords, meterCut, meterWork, runInfo, setMeterKey, writeStatus, writeWorld } from "../lib/journal";
 import { achievements, achievementsError, bankDetails, bankItems, characterList, characters, isOwned, log as activity, offerings, pendingRewards, plannerOn, pushLog } from "./store";
-import { FLEET_SUPPLIES, OUTAGE_NOTE, dropItem, haltQueue, insertItem, offeringSkips, offeringsBanked, queues, resetQueue, runQueue } from "./queue";
+import { FLEET_SUPPLIES, LEFT_PARTY, OUTAGE_NOTE, dropItem, insideOf, partyLeft, haltQueue, insertItem, offeringSkips, offeringsBanked, queues, resetQueue, runQueue } from "./queue";
 import { categoryLevel, offeringSlots, todayOfferings } from "./offerings";
 import { liveEvents } from "./events";
 import { dayGold, dayRefused, marketOf, marketState, noteBids, noteOfferLines, noteOffers, noteReserves, spentToday, stockWanted, wantRefs } from "./market";
@@ -32,10 +32,10 @@ import { DEFAULTS, FIGHT_BLOCK_MS } from "../plan/planner/config";
 import { EXPAND_BELOW, TIDY_BELOW, bankFates, expansionLine, expansionOk, freeSlots, tidyLeft, tidyVerdicts, usedSlots, type Fate } from "../plan/planner/bank";
 import { bankAsk } from "../plan/planner/stage";
 import { bankSec, homed, minWinOf, placeOf, staticTiles } from "../plan/planner/reach";
-import { RUNE, eventWaits, pieceWaits, runeOffer, runePays, runesHeld, stocksOf } from "../plan/planner/consumables";
+import { RUNE, cookedOf, eventWaits, foodHp, pieceWaits, runeOffer, runePays, runesHeld, stocksOf } from "../plan/planner/consumables";
 import { partyRune, partyWants, raidChoice, raidKeep } from "../plan/planner/party";
 import { roleOf } from "../plan/planner/roles";
-import { kitBuy, stockBuy } from "../plan/planner/market";
+import { foodBuy, kitBuy, stockBuy } from "../plan/planner/market";
 import { SALMON } from "../plan/planner/train";
 import { PEARL, pearlBuy } from "../plan/planner/wears";
 import { achievement as achievementOf, item as itemOf, itemName } from "../catalog";
@@ -192,10 +192,13 @@ export function worldOf(now: number): World {
     ...((o) => (o.length ? { offerings: o } : {}))(offeringAsks(config)), // task 045 (C.2): the alchemy offerings' potions
     merchants: { ...incomeOf(now), spent: spentToday(now) }, // task 049: the fleet's income, the merchants' visits, the day's purchases
     ...((a) => (Object.keys(a).length ? { away: a } : {}))(awayOf()), // task 084 (D): who a spawn's trip or a party holds now
+    ...((i) => (Object.keys(i).length ? { inside: i } : {}))(Object.fromEntries(Object.keys(queues.value).flatMap((n) => { const x = insideOf(n); return x ? [[n, x]] : []; }))), // task 108 (B)
     ...((n) => (n ? { noCookAhead: n } : {}))(noCookAheadNow()), // task 049 (B.2): what the cook ahead does not make
     ...((r) => (r ? { raids: r } : {}))(raidsOfWorld()), // task 071 (A): the raids read, each with its window's spent purse
     ...(st.raidPlans ? { raidPlans: st.raidPlans } : {}), // task 075 (B): the raids' kept plans
     ...(lastStocks ? { stocks: lastStocks } : {}), // task 080 (C)
+    ...(st.own && Object.keys(st.own).length ? { own: st.own } : {}), // task 108 (D)
+    ...((d) => (d.size ? { dropAsks: Object.fromEntries(d) } : {}))(dropAsked()), // task 108 (C): any character's decision keeps a drop code
   };
   // task 096 (A): the day's gold the ceiling bounds — the journal's sum (the raid's apart) and the way-back fares the pockets hold
   if (!config.goldDay) return w;
@@ -387,6 +390,12 @@ function begin(name: string, step: Step, items: QueueItem[], now: number): void 
     setRunning(name, run);
     for (const it of items) insertItem(name, it, queues.value[name]?.items.length ?? 0);
   });
+  // task 108 (D): the food of its own a step takes is no longer owed it (its next reset banks what it leaves: the common stock's)
+  const mine = planner.value.own?.[name];
+  if (mine && Object.keys(step.withdraw ?? {}).some((c) => mine[c])) {
+    const left = Object.fromEntries(Object.entries(mine).map(([c, q]) => [c, q - Math.min(q, step.withdraw?.[c] ?? 0)]).filter(([, q]) => (q as number) > 0));
+    put({ own: { ...planner.value.own, [name]: left } });
+  }
   runQueue(name);
   plog(name, `${step.key} (${step.as}, ${step.units} units, ${fmtH(step.hours)} h) — ${step.why}`);
   journal("step", {
@@ -421,14 +430,28 @@ const reattached = new Set<string>(); // steps and interrupts re-attached at thi
 const bucketOf = (id: string | undefined): string => (id?.startsWith("pl:") ? id.slice(0, id.lastIndexOf(":")) : "");
 if (IS_SERVER) setMeterKey((name) => bucketOf(queues.value[name]?.items[0]?.id));
 
+/** Task 108 (D): a worker's own food (PlannerState.own, World.own) — `q` units of `code`, a raw counted as the food it cooks into. */
+function credit(name: string, code: string, q: number, why: string): void {
+  const c = foodHp(code) > 0 ? { code, per: 1 } : cookedOf(code), n = c ? Math.floor(q / c.per + 1e-9) : 0;
+  if (!c || n < 1 || roleOf(name, worldOf(Date.now())) !== "worker") return;
+  const mine = planner.value.own?.[name] ?? {};
+  put({ own: { ...planner.value.own, [name]: { ...mine, [c.code]: (mine[c.code] ?? 0) + n } } });
+  plog(name, `its own food: ${itemName(c.code)} +${n} (${why}), ${(mine[c.code] ?? 0) + n} owed it`);
+  journal("own", { who: name, code: c.code, q: n, why, held: (mine[c.code] ?? 0) + n });
+}
+
 /** A step is over: units done of planned, the wall, running and planned seconds, how it ended, and what its own items did. */
 function endRecord(name: string, r: Running, how: "done" | "blocked" | "empty" | "noslot" | "dropped" | "gone" | "braked", why?: string): void {
   const now = Date.now();
+  // task 108 (A.1): the party's other members say what took this one ("First left the party — called to the raid (…)")
+  if (r.step.party) partyLeft(r.step.party.key, name, how === "dropped" && why ? why : `its step ended (${how}${why ? `: ${why}` : ""})`);
   const m = meterCut(name, `pl:${r.step.key}`);
   // task 025, settled point 2: a fight step's fights, wins and losses, the forecast's p and seconds a win beside the measured
   // ones (the step's running seconds a win, its walks and bank trips in)
   const won = m?.won ?? 0, lost = m?.lost ?? 0, f = r.step.fight;
   const fight = f || won || lost ? { fights: won + lost, wins: won, losses: lost, p: f ? Math.round(f.p * 1000) / 1000 : undefined, pWon: won + lost ? Math.round((1000 * won) / (won + lost)) / 1000 : undefined, sec: f ? Math.round(f.sec) : undefined, secWon: won ? Math.round(r.run / won) : undefined } : undefined;
+  // task 108 (D.1): what a worker's lone kills drop that a cook of ours makes a food of is its own
+  if (r.step.reason?.rule === "lone") for (const [code, q] of Object.entries(m?.got ?? {})) credit(name, code, q, "its lone kills' drops");
   journal("end", {
     who: name, key: r.step.key, units: r.units, of: r.step.units, wall: Math.round((now - r.startedAt) / 1000), ran: Math.round(r.run),
     plan: Math.round(r.step.hours * 3600), how, why, partial: reattached.delete(`pl:${r.step.key}`) || undefined, fight, m,
@@ -463,10 +486,14 @@ function intsOver(name: string): void {
   for (const [bucket, o] of mine) {
     if (items.some((it) => it.id.startsWith(`${bucket}:`))) continue;
     mine.delete(bucket);
+    const m = meterCut(name, bucket);
     journal("int-end", {
       who: name, cls: o.cls, what: o.what, how: o.removed ? "removed" : "done", why: o.removed, s: Math.round((Date.now() - o.at) / 1000),
-      partial: reattached.delete(bucket) || undefined, off: o.cls === "offering" ? offeringOutcome(name) : undefined, m: meterCut(name, bucket),
+      partial: reattached.delete(bucket) || undefined, off: o.cls === "offering" ? offeringOutcome(name) : undefined, m,
     });
+    // task 108 (D.2): a food bought for a worker is its own — what the purchase banked of it (its cooked units, a raw's too)
+    const fb = o.cls === "merchant" ? /^food-([^-]+)-([a-z0-9_]+?)\d+$/.exec(o.what) : undefined;
+    if (fb && m?.dep?.[fb[2]]) credit(fb[1], fb[2], m.dep[fb[2]], "bought");
   }
 }
 
@@ -620,7 +647,9 @@ function observe(name: string, r: Running, now: number): Running {
   const ch = characters.value[name]!;
   const head = q?.items[0];
   const seen = lastSeen.get(name);
-  lastSeen.set(name, { at: now, counting: !!q?.running && !!head?.id.startsWith(`pl:${r.step.key}:`) && q.note !== OUTAGE_NOTE });
+  // task 108 (B): a party's step does not run its clock while a member it waits for is inside an interrupt
+  const held = !!r.step.party?.members.some((m) => m.name !== name && !!insideOf(m.name));
+  lastSeen.set(name, { at: now, counting: !!q?.running && !!head?.id.startsWith(`pl:${r.step.key}:`) && q.note !== OUTAGE_NOTE && !held });
   const dt = seen?.counting ? Math.max(0, (now - seen.at) / 1000) : 0;
   const { counter, units } = measure(r, ch);
   // task 027f, B.2: a level step's counter is the character's own work — its items' metered XP, kills, gathers, crafts
@@ -734,10 +763,17 @@ async function next(name: string, block?: string): Promise<void> {
       // task 025: a step the brake or the gate ended has its monster blocked already (setFightBlocks) — not blocked again
       const brake = brakedSteps.get(name);
       brakedSteps.delete(name);
+      // task 108 (A.2): a party's step that stalled waiting for a member names it and what held it (runParty's note)
+      const wait = r.step.party && !brake && block?.startsWith("stalled:") ? /^the party: (waiting for .*)$/.exec(queues.value[name]?.note ?? "")?.[1] : undefined;
+      if (wait) block = `${block} — ${wait}`;
       const empty = !block && !noSlot && !brake && r.units === 0;
       const ended = partyEnd(name, r.startedAt); // task 098 (C): a party's reason is kept — the record's why, an empty end's block
-      if (empty) block = `ended empty${skipReason(name, r.startedAt)}${ended ? `: ${ended}` : ""}`;
-      endRecord(name, r, noSlot ? "noslot" : brake && !block ? "braked" : empty ? "empty" : block ? "blocked" : "done", block ?? brake ?? ended);
+      const skip = skipReason(name, r.startedAt);
+      if (empty) block = `ended empty${skip}${ended ? `: ${ended}` : ""}`;
+      // …and that wait, or an end with no unit because a member left or could not come (its item skipped: no way to the boss), is
+      // not the boss's fault: no block, no strike
+      const free = !!r.step.party && !brake && (!!wait || (empty && (!!ended?.includes(LEFT_PARTY) || / is not reachable from /.test(skip))));
+      endRecord(name, r, noSlot ? "noslot" : brake && !block ? "braked" : empty || (free && !r.units) ? "empty" : block && !free ? "blocked" : "done", block ?? brake ?? ended);
       // task 063 (D2): a training whose material went between the decision and the craft waits for the fleet — no block, no strike
       if (empty && r.step.work.kind === "train" && block!.includes(FLEET_SUPPLIES)) {
         plog(name, `${r.step.key} ended with no unit${skipReason(name, r.startedAt)}; not blocked`);
@@ -749,7 +785,8 @@ async function next(name: string, block?: string): Promise<void> {
         put({ hunted: { ...planner.value.hunted, [sold]: (planner.value.hunted?.[sold] ?? 0) + r.units } });
         plog(name, `hunted ${sold}: ${planner.value.hunted![sold]} kills`);
       }
-      if (block) blockStep(name, r.step, block);
+      if (block && free) plog(name, `${r.step.key} ended: ${block} — not blocked: a member, not the boss`);
+      else if (block) blockStep(name, r.step, block);
       else {
         stepSample(name, r);
         if (planner.value.strikes[r.step.target]) put({ strikes: { ...planner.value.strikes, [r.step.target]: 0 } });
@@ -892,8 +929,8 @@ function raidPull(): void {
     if (cur && !cur.over) {
       for (const it of stepItems(name, cur.step.key)) dropItem(name, it.id);
       setRunning(name, { ...cur, over: true });
-      endRecord(name, cur, "dropped", `the raid's pull (${pc.raid.code})`);
-      plog(name, `${cur.step.key} dropped — the raid's pull (${pc.raid.code})`);
+      endRecord(name, cur, "dropped", `called to the raid (${pc.raid.code})`);
+      plog(name, `${cur.step.key} dropped — called to the raid (${pc.raid.code})`);
     }
     start(name);
     return;
@@ -960,13 +997,15 @@ function partyRuneCheck(): void {
  *  wanted lines of both on the page. */
 let stockOpen = false;
 function salmonCheck(): void {
-  if (owned().some((n) => queues.value[n]?.items.some((it) => /^pl:int:merchant:(salmon|kit)/.test(it.id)))) return;
+  if (owned().some((n) => queues.value[n]?.items.some((it) => /^pl:int:merchant:(salmon|kit|food)/.test(it.id)))) return;
   const world = worldOf(Date.now()), names = owned().filter((n) => !inParty(n));
-  const s = stockBuy(world, names, stockOpen), k = kitBuy(world, names);
+  const s = stockBuy(world, names, stockOpen), k = kitBuy(world, names), f = foodBuy(world, names); // task 108 (D.2): the food after them
   stockOpen = !!s?.want;
-  wantRefs([...(stockOpen ? [SALMON] : []), ...(k?.refs ?? [])]);
-  stockWanted([s?.line, ...(k?.lines ?? [])].filter(Boolean).join(" · ") || undefined);
-  const buy = s?.who && s.offer ? { who: s.who, o: s.offer, what: "the salmon's stock", tag: `salmon${s.held}` } : k?.who && k.offer ? { who: k.who, o: k.offer, what: "the raid's kit", tag: `kit-${k.offer.code}${world.bank.reduce((t, b) => t + (b.code === k.offer!.code ? b.quantity : 0), 0)}` } : undefined;
+  wantRefs([...(stockOpen ? [SALMON] : []), ...(k?.refs ?? []), ...(f?.refs ?? [])]);
+  stockWanted([s?.line, ...(k?.lines ?? []), ...(f?.lines ?? [])].filter(Boolean).join(" · ") || undefined);
+  const held = (code: string): number => world.bank.reduce((t, b) => t + (b.code === code ? b.quantity : 0), 0);
+  const buy = s?.who && s.offer ? { who: s.who, o: s.offer, what: "the salmon's stock", tag: `salmon${s.held}` } : k?.who && k.offer ? { who: k.who, o: k.offer, what: "the raid's kit", tag: `kit-${k.offer.code}${held(k.offer.code)}` }
+    : f?.who && f.offer ? { who: f.who, o: f.offer, what: `food for ${f.eater}`, tag: `food-${f.eater}-${f.offer.code}${held(f.offer.code)}` } : undefined;
   if (!buy) return;
   const { who, o } = buy;
   plog(who, `buys for ${buy.what} — ${o.why}`);
@@ -1346,6 +1385,23 @@ function dropFloorBrakes(now: number): void {
   if (Object.keys(blocked).length !== Object.keys(planner.value.blocked).length) put({ blocked });
 }
 
+/** Task 108 (A.3): a block a party's break wrote that was no verdict on the boss — a `kill:` block whose why is a member gone
+ *  ("First is not in the party any more", the runner's before 108), a `party:` block of a stall (its counter stands only while
+ *  the party waits for a member) or of an empty end because a member left or could not come — is dropped, its strikes 0. */
+function dropPartyBlocks(now: number): void {
+  const st = planner.value, blocked = { ...st.blocked }, strikes = { ...st.strikes };
+  for (const [k, b] of Object.entries(st.blocked)) {
+    const target = k.slice(0, k.lastIndexOf("@"));
+    const gone = / is not in the party any more$/.test(b.why) || b.why.includes(LEFT_PARTY);
+    const mine = target.startsWith("kill:") ? gone : target.startsWith("party:") && (b.why.startsWith("stalled:") || (b.why.startsWith("ended empty") && (gone || / is not reachable from /.test(b.why))));
+    if (b.until <= now || !mine) continue;
+    delete blocked[k];
+    if (target.startsWith("party:")) strikes[target] = 0;
+    devlog(`plan: block of ${k} dropped at boot — a party's break, no verdict on the boss (${b.why})`);
+  }
+  if (Object.keys(blocked).length !== Object.keys(st.blocked).length) put({ blocked, strikes });
+}
+
 /**
  * Called from boot()/login() after resumeQueue(). Per owned character: anything queued that
  * is not the planner's → taken over; the step's items still queued → re-attached (nothing written, the queue
@@ -1361,6 +1417,7 @@ export function resumePlanner(r: Reads): void {
   if (names.length) activate();
   dropCraftStalls(Date.now());
   dropFloorBrakes(Date.now());
+  dropPartyBlocks(Date.now());
   for (const name of names) {
     const q = queues.value[name];
     const r = planner.value.current[name];

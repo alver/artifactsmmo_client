@@ -16,7 +16,7 @@
   bought or in flight they close the raw's leaf (`decide.ts srcInFlight`).
 - Only a code with a sell order of another account is judged (`market.ts bestOrder`: the lowest ask, then the most
   units, then the id).
-- The market buys only for a need: nothing for stock but the salmon's and the raid's kit's (below); it sells only a code the
+- The market buys only for a need: nothing for stock but the salmon's, the raid's kit's and a worker's food (below); it sells only a code the
   stage's `offers` lists (`docs/arch/planner/bids.md`); a buy order is placed only for one its `bids` lists (below).
 - Rule 1: never a potion, a food or their ingredient — a consumables parent's leaf, the leaf of an objective that makes
   one, a leaf of the raid's way in (`offer:raid:`), an item of type utility or consumable.
@@ -34,18 +34,19 @@
   `state/planner.ts salmonCheck` on the five-minute tick, with the last ten-minute read: the `merchant` interrupt of that
   worker [deposit-all, the `ge-buy`, deposit-all], one at a time (a `spend` `market` record as any purchase); the salmon's
   reference read ahead while the stock is wanted (at most once an hour). Else the stock's wanted line, "Salmon ×50 wanted:
-  no sell order stands" or the refusing rule's why ("… ask 5 above 1.25 × 2 (…)", "… the ask 2 — the bank's gold after it
-  would not cover …"), in the synced `marketState.stock` (the Roadmap's season strip) and a raw line each time it changes.
+  no sell order stands" or the refusing rule's why ("… ask 5 above 1.25 × 2 (…)"), in the synced `marketState.stock` (the Roadmap's season strip) and a raw line each time it changes.
 - Its second (Alex, 12-04): the raid's kit (`market.ts kitBuy`, task 082) — each potion of a listed raid's kit the fleet
   brews, short of its window (`party.ts kitPotions`), and each leaf of its chain the fleet lacks for that shortfall
   (`supply.ts billOf`, the bank's first; today Greater Health, egg, glowstem, algae) is judged as any need's leaf
   (`MarketNeed.kit`: rule 1 lifted) under rules 2 to 4 — the potion against its whole chain's hours, the purse beside the
-  party's runes kept, the floor on worth (below) only while the raid's window is more than `RAID_SOON_H` away. The one of the most hours saved a gold is bought on the salmon's tick and pattern, after it (one purchase
-  at a time for both, the nearest free worker, a smaller order taken whole, the rest still wanted; its codes' references
-  read ahead). What it banks closes the same shortfall; the hunt, the gather and the brew never wait for it, and a step in
+  party's runes kept, the floor on worth (below) only while the raid's window is more than `RAID_SOON_H` away. The one of the most hours saved a gold is bought on the salmon's tick and pattern, after it, one
+  purchase at a time. What it banks closes the same shortfall; the hunt, the gather and the brew never wait for it, and a step in
   flight is not dropped. Else the wanted lines, a why each (codes with one why on one line: "Greater Health Potion ×419,
-  Egg ×203 wanted: no sell order stands"), after the salmon's in `marketState.stock`. No other potion's ingredient and no food moves: rule 1 holds for them. A raid piece's leaves
+  Egg ×203 wanted: no sell order stands"), after the salmon's in `marketState.stock`. No other potion's ingredient moves: rule 1 holds for them. A raid piece's leaves
   (`offer:kit:<raid>:<piece>`, the Snakeskin Armor's Jasper Crystal) are no potion's: a decision judges them as any need's.
+- Its third (Alex, 12-14): food for a worker's fight (`market.ts foodBuy`, `farm.md`): a need whose own chain is the rest it
+  saves (`MarketNeed.saves`, rule 1 lifted), at most `FOOD_GOLD_HP` 0.03 gold a HP, under rules 2–4 as any; on the salmon's
+  tick after the stock and the kit.
 - Rule 2, it pays where gold is faster (Alex, 11-29): the purchase's gold at the fleet's measured income
   (`World.merchants.income`, below; none, or 0: `config.goldPerHour`) plus the trip (bank → the exchange → bank,
   `cost.ts stepSec`) is at most `MARKET_PAYS` 1 × the hours the plan's own chain takes for the same units.
@@ -97,8 +98,7 @@
   own hours less the gold's, over the gold; no chain of ours first), the best first, whatever order they came in — at
   equal worth, with the stage's `gateOrder`, the first gate's line first (`MarketNeed.gate`, decide.ts's rank); each
   takes the gold of the ones before it, so a line is not bought while a better one on sale would then fail the purse.
-  One that no longer fits is wanted and names them: "Jasper Crystal ×3 at 5,000 wanted (7.7 h it would save, 0.51 h a
-  1,000 gold): … ; the purse serves first Lizard Skin ×25 at 175 (6.29 h a 1,000 gold)".
+  One that no longer fits is wanted and names them: "…; the purse serves first Lizard Skin ×25 at 175 (6.29 h a 1,000 gold)".
 - The floor on worth (Alex, 12-04): a line with a chain of ours is bought only where it saves at least `WORTH_FLOOR` 0.5
   hours a 1,000 gold (`config.ts`; a stage's `worthFloor` overrides it, 0 switches it off). Under it the line is wanted
   and takes no gold of the purse: "Jasper Crystal ×3 at 5,000 wanted (2.3 h it would save): saves 0.15 h a 1,000 gold,

@@ -123,11 +123,17 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   the forward model's share with its fares. The four master_ listed, the workers on the island: not done — the bag's round
   trip (2,000); done — Fourth's Adamantite step with no toll and no gold, its bank (−2, 19), the achievement's hours down;
   from the mainland both fares once; a mainland step from the island on the pocket's fare; the fallback from the island
-  its node; the forward model leaves the character there with the way back in its pocket.
+  its node; the forward model leaves the character there with the way back in its pocket. The copy of 12-14 09:41
+  (`world-2026-12-14-0941.json`, 593 Greater Health, 32 kills left): First and Fifth back because their stacks ended go a second
+  time, "its second trip: ≈8 kills …", both trips 32.6 kills, 247 Greater Health left; back otherwise, not again; on the trip,
+  no second take; the day's gold short of the fare, the line; the forward model's kills a spawn count the second trip.
 - `check-free-hours` — `world-2026-12-13-1257.json` (the copy of 12-13, its steps in flight): Second at its fallback's place
   takes its lone fight (rule `lone`, "worker, its free hours: combat 40 → 50: …; nothing asks its Maple Wood (… banked)",
   unfed: the cooked stock under the fighters' day); Third with its raw cooked keeps its Salmon (the kitchen's raw); Fourth with its
   ore asked (`world-2026-12-12-2240.json`) its need; Second with its craft's batch banked the train step; Second at 50 the fallback.
+  The copy of 12-14 (`world-2026-12-14-0941.json`): Second's own Cooked Hellhound Meat (`World.own`) taken whole, said, out of the
+  fighters' day and every other step's stock; its own still raw cooked by Third for it; Raw Salmon at 3 bought for its lone fight,
+  at 13 refused, none on sale — "no food on the exchange under 0.03 gold a HP" in the wanted line and its lone why.
 - Scenario `free-hours-fight` — on the fake, `cap-gather`'s World with woodcutting 50 on the stage and Second's set of 12-13 in the
   bank: while First mines and smelts the bars, Second fights alone by rule `lone` in pieces from the bank, banks, then takes its
   craft's batch (rule `train`) and crafts the axe.

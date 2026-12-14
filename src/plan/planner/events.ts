@@ -547,7 +547,7 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
   // a raid stands unplayed in its window
   const due = (stageOf(world)?.party?.raids ?? []).map((r) => world.raids?.[r]).find((x) => !!x && (raidOpen(x, world.now) || (x.next > world.now && x.next < until)));
   const raidDue = !!due;
-  const free = (c: Character): boolean => { const b = busy[c.name]; return (!b || b === key || (b.startsWith("done:") && b !== `done:${key}`)) && !world.current[c.name]?.party && !raidDue; };
+  const free = (c: Character): boolean => { const b = busy[c.name]; return (!b || b === key || b.startsWith("again:") || (b.startsWith("done:") && b !== `done:${key}`)) && !world.current[c.name]?.party && !raidDue; };
   // task 095 (E2): a listed objective's item pays the fare of a spawn behind one (wayTo); its verdict there is the trip's (tripWin)
   const paid = fit.some((i) => i.key.startsWith("ach:"));
   const wins = (c: Character, w: World, toll?: Toll): boolean => (toll ? tripWin(c, w, content.code) : admitted(c, w, content.code));
@@ -568,8 +568,12 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
   const after: { ch: Character; sec: number; toll?: Toll }[] = []; // task 088: the workers under the hunter, chosen after the fighters
   const HUNTER = "a worker: a fighter at the cap is admitted (the hunter)";
   const onTrip: Character[] = [];
+  // task 108 (E): back from this spawn because its stacks ended ("again:<key>:<trips>") — a candidate again, for SLIVER kills at least
+  const again = new Map<string, number>();
   for (const ch of owned) {
-    const b = busy[ch.name]?.startsWith("done:") && busy[ch.name] !== `done:${key}` ? undefined : busy[ch.name]; // done elsewhere: free here
+    const a = busy[ch.name]?.startsWith(`again:${key}:`) ? Number(busy[ch.name]!.slice(busy[ch.name]!.lastIndexOf(":") + 1)) : 0;
+    if (a) again.set(ch.name, a);
+    const b = a || ((busy[ch.name]?.startsWith("done:") || busy[ch.name]?.startsWith("again:")) && busy[ch.name] !== `done:${key}`) ? undefined : busy[ch.name]; // done elsewhere: free here
     if (b === `done:${key}`) { others.push({ name: ch.name, member: false, why: "its trip to this spawn ended early" }); continue; }
     if (b === key) { onTrip.push(ch); continue; }
     if (b === "group") { others.push({ name: ch.name, member: false, why: "in a group fight" }); continue; }
@@ -665,7 +669,9 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
       if (!best) break;
       const b = best as Pick;
       const x = pool.splice(b.i, 1)[0];
-      if (b.paid < sliver) { others.push({ name: x.ch.name, member: false, why: `its stacks buy ${f0(b.paid)} ${unit}` }); continue; }
+      const trip = again.get(x.ch.name), nth = trip ? `its ${["second", "third"][trip - 1] ?? `trip ${trip + 1}`}${trip > 2 ? "" : " trip"}` : "";
+      if (b.paid < sliver) { others.push({ name: x.ch.name, member: false, why: `${trip ? `${nth}: ` : ""}its stacks buy ${f0(b.paid)} ${unit}` }); continue; }
+      if (trip && b.n < sliver) { others.push({ name: x.ch.name, member: false, why: `${nth}: ≈${f0(b.n)} ${unit} in the spawn's time` }); continue; }
       const set = setOf(content, x.ch, b.wm);
       const want = takeOf(b.perKill, b.n);
       const take0 = want && capOn ? Object.fromEntries(Object.entries(want).map(([c, q]) => [c, Math.min(q, b.cap(c))]).filter(([, q]) => (q as number) > 0)) : want;
@@ -681,7 +687,7 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
       const capped = b.paid < b.time ? ` (its stacks buy ${f0(b.paid)}; the spawn's time ${f0(b.time)})` : "";
       const word = aloneOf(world, content.code); // task 103 (A): a potion the stage's `alone` frees for this monster is named so
       const carried = take1 && Object.keys(take1).length ? ` with ${Object.entries(take1).map(([c, q]) => `${q} ${itemName(c)}${word.includes(c) ? ` (the stage's word for the ${monsterOf(content.code)?.name ?? content.code})` : ""}`).join(" and ")}` : "";
-      members.push({ name: x.ch.name, member: true, why: `≈${f0(b.n)} ${unit} in ${Math.round(use / 60)} min${carried}${capped}${x.toll?.gold ? `; the fare ${gold(x.toll.gold)}` : ""}`, actions: b.n, use, set, perKill: b.perKill, take, ...(x.toll?.gold ? { fare: x.toll.gold } : {}) });
+      members.push({ name: x.ch.name, member: true, why: `${trip ? `${nth}: ` : ""}≈${f0(b.n)} ${unit} in ${Math.round(use / 60)} min${carried}${capped}${x.toll?.gold ? `; the fare ${gold(x.toll.gold)}` : ""}`, actions: b.n, use, set, perKill: b.perKill, take, ...(x.toll?.gold ? { fare: x.toll.gold } : {}) });
       left -= b.n;
       w = withSet(w, x.ch, set, take);
     }
@@ -762,9 +768,21 @@ export function sharesOf(name: string, world: World): Share[] {
     const e = spawnOf(ev, world.now);
     if (!e) continue;
     const w: World = { ...world, events: [...world.events, e] };
-    const me = eventMembers(e, w, {}, d).members.find((m) => m.name === name);
+    const all = eventMembers(e, w, {}, d), me = all.members.find((m) => m.name === name);
     if (!me?.actions || !me.use) continue;
-    out.push({ code: ev.code, content: c, share: me.use / gapSec(ev), sec: me.use / me.actions, actions: d.actions, perKill: me.perKill, ...(me.fare ? { fare: me.fare / me.use } : {}) });
+    // task 108 (E): its stacks ended its trip before the spawn — a second trip for what the spawn's time left, the stock after its first
+    // take and the demand the members left pay (alone a candidate; SLIVER kills at least: eventMembers)
+    // shortcut: the walk home between the trips is not counted, only the second trip's way out; upgrade if a spawn's road needs it
+    let { actions, use, fare = 0 } = me;
+    const left = d.actions - all.members.reduce((t, m) => t + (m.actions ?? 0), 0);
+    if (/its stacks buy/.test(me.why) && left >= 1) {
+      const key = `${e.code}@${e.created_at}`, took = me.take ?? {};
+      const w2: World = { ...w, now: w.now + me.use * 1000, bank: w.bank.map((b) => ({ ...b, quantity: b.quantity - (took[b.code] ?? 0) })).filter((b) => b.quantity > 0) };
+      const busy = Object.fromEntries(world.characters.map((ch) => [ch.name, ch.name === name ? `again:${key}:1` : `done:${key}`]));
+      const me2 = eventMembers(e, w2, busy, { ...d, actions: left }).members.find((m) => m.name === name);
+      if (me2?.actions && me2.use) { actions += me2.actions; use += me2.use; fare += me2.fare ?? 0; }
+    }
+    out.push({ code: ev.code, content: c, share: use / gapSec(ev), sec: use / actions, actions: d.actions, perKill: me.perKill, ...(fare ? { fare: fare / use } : {}) });
   }
   return out;
 }

@@ -26,7 +26,8 @@ import { atlas } from "../../catalog/atlas";
 import { CRAFT_SEC, fightXp, trainRecycles } from "../xp";
 import { BID_RAISE_H, MARKET_DAY_GOLD, OFFERS_MAX, OFFER_EVERY_H, OFFER_STALE_H, OFFER_TAX, MARKET_FAIR, MARKET_MIN_TRADES, MARKET_PAYS, MARKET_PIECE_GOLD, RAID_SOON_H, TRAIN_HUNT, WORTH_FLOOR } from "./config";
 import { GOLD_FLOOR } from "../events";
-import { bossWorld, stockPlans } from "./consumables";
+import { bossWorld, cookable, cookedOf, foodHp, stockPlans } from "./consumables";
+import { healingFoods } from "../consumables";
 import { codeSec, levelOf, stepSec } from "./cost";
 import { isOn } from "./gates";
 import { farmPotions, heldOf, kitPotions, reservesOf } from "./party";
@@ -38,14 +39,14 @@ import { billOf, fleetSec } from "./supply";
 import type { Parent } from "./supply";
 import { SALMON, craftTarget, salmonStock, stageGates, trainLanes, trainPick } from "./train";
 import { craftXpOf } from "./xp";
-import { stageBuy, stageOf, stageTrain } from "./stage";
+import { stageBuy, stageOf, stageTrain, thirdsOf } from "./stage";
 import { sourceFor } from "./targets";
 import type { Character } from "../../types/api";
 import type { Gate, Lane, MarketOrder, MarketRef, Place, Work, World } from "./types";
 
 /** A need as rank() hands it over: its key (gear:, mat:, src:), the units it is short of, its parent's label and score;
  *  `cons`: a potion, a food or their ingredient (rule 1). */
-export interface MarketNeed { key: string; code: string; units: number; label: string; fit: number; any: number; cons?: boolean; via?: string[]; bought?: boolean; /** Task 082 (D): the raid's kit — rule 1 lifted. */ kit?: boolean; /** Task 084 (B): its parent's chain, hours. */ chain?: number; /** Task 086: the listed piece whose bill lacks this leaf alone (lastOf). */ last?: string; /** Task 087 (C): with the stage's gateOrder, its gate's rank (decide.ts `Candidate.gate`): at equal worth the higher first. */ gate?: number; /** Task 091 (C): an intermediate's raw codes (rawOf) — its own chain is their gather and its craft: the bank's raw makes the units it covers, which are not judged. */ raw?: string[] }
+export interface MarketNeed { key: string; code: string; units: number; label: string; fit: number; any: number; /** Task 108 (D.2): a food's worth, the hours of rest a unit saves its eater — its "chain" (rule 1 lifted). */ saves?: number; cons?: boolean; via?: string[]; bought?: boolean; /** Task 082 (D): the raid's kit — rule 1 lifted. */ kit?: boolean; /** Task 084 (B): its parent's chain, hours. */ chain?: number; /** Task 086: the listed piece whose bill lacks this leaf alone (lastOf). */ last?: string; /** Task 087 (C): with the stage's gateOrder, its gate's rank (decide.ts `Candidate.gate`): at equal worth the higher first. */ gate?: number; /** Task 091 (C): an intermediate's raw codes (rawOf) — its own chain is their gather and its craft: the bank's raw makes the units it covers, which are not judged. */ raw?: string[] }
 
 /** Task 091 (C): an intermediate — a material one craft above a gather (a plank, a bar: a woodcutting or mining recipe whose every
  *  material is a gather); its raw codes, else undefined. */
@@ -222,6 +223,7 @@ export function marketOffers(world: World, name: string, needs: MarketNeed[], ru
     const base = { ...n, order, ask, ref: m.refs[n.code], place: spot?.place };
     const judge = (units: number): Judged => {
       const gold = ask * units, buyH = gold / gph + trip;
+      if (n.saves != null) return { units, gold, buyH, ownH: n.saves * units, pays: buyH <= MARKET_PAYS * n.saves * units }; // task 108 (D.2): the rest it saves
       if (n.bought) return { units, gold, buyH, ownH: Infinity, pays: true }; // 032c: never made
       const own = ownOf(world, name, n.code, units, !!n.via?.length && n.via.every((k) => k.startsWith("train:")), n.raw);
       // task 084 (B): the coins the chain lacks are the capped fighters' where they come in time — the chain without them
@@ -229,7 +231,7 @@ export function marketOffers(world: World, name: string, needs: MarketNeed[], ru
       return { units, gold, buyH, ownH, pays: buyH <= MARKET_PAYS * ownH, ...(cc ? { coins: cc.why } : {}) };
     };
     const at = (units: number): string => `${itemName(n.code)} ×${units} at ${g(ask)}`;
-    if (!n.kit && (n.cons || ["utility", "consumable"].includes(item(n.code)?.type ?? ""))) {
+    if (!n.kit && n.saves == null && (n.cons || ["utility", "consumable"].includes(item(n.code)?.type ?? ""))) {
       out.push({ ...base, ...judge(Math.min(n.units, order.quantity, 100)), rule: 1, why: `${itemName(n.code)}: a potion, food or their ingredient is never bought` });
       continue;
     }
@@ -239,7 +241,7 @@ export function marketOffers(world: World, name: string, needs: MarketNeed[], ru
     if (units0 < 1) continue;
     const j0 = judge(units0);
     // task 032b (B.2): no chain of ours to compare with — rule 2 has nothing to say (∞ passes it), the why says so
-    const hours = (j: Judged): string => `${g(j.gold)} gold is ${fmtH(j.buyH)} h with the trip ${Number.isFinite(j.ownH) ? `against ${fmtH(j.ownH)} h to make` : "— no source of ours"}${j.coins ? ` (${j.coins})` : ""}`;
+    const hours = (j: Judged): string => `${g(j.gold)} gold is ${fmtH(j.buyH)} h with the trip ${Number.isFinite(j.ownH) ? `against ${fmtH(j.ownH)} h ${n.saves != null ? "of rest it saves" : "to make"}` : "— no source of ours"}${j.coins ? ` (${j.coins})` : ""}`;
     if (!j0.pays) { out.push({ ...base, ...j0, rule: 2, why: `${at(units0)}: ${hours(j0)} — more than to make` }); continue; }
     const ref = base.ref;
     if (sb && ask > sb.max) { out.push({ ...base, ...j0, rule: 3, why: `ask ${g(ask)} above the stage's ${g(sb.max)}` }); continue; }
@@ -344,6 +346,63 @@ export function kitBuy(world: World, names: string[]): { lines: string[]; refs: 
     return [n, o ? o.why.replace(/^.+? ×\d+ at [\d,]+(?: wanted \([^)]*\))?: /, `the ask ${g(o.ask)} — `) : "no sell order stands"];
   }));
   return { lines, refs: offers.filter((o) => o.rule === 3 && o.ref === undefined).map((o) => o.code), ...(pass ? { who: who.name, offer: pass } : {}) };
+}
+
+/** Task 108 (D.2, Alex 12-14): the most a food is bought at, a HP (12 gold a Cooked Salmon). */
+export const FOOD_GOLD_HP = 0.03;
+/** Task 108 (D.2): the foods on the exchange `ch` may eat — cooked, or a raw a cook of ours cooks alone into one — at their lowest
+ *  ask, at most FOOD_GOLD_HP a HP of the cooked food; the cheapest a HP first. */
+export function foodsOnSale(world: World, ch: Character): { code: string; hp: number; ask: number; perHp: number; cooked?: string }[] {
+  const m = world.market;
+  if (!m) return [];
+  const eats = new Set(healingFoods(ch).map(({ it }) => it.code)), out: { code: string; hp: number; ask: number; perHp: number; cooked?: string }[] = [];
+  for (const code of new Set(m.orders.filter((o) => o.quantity > 0 && (!m.account || o.account !== m.account)).map((o) => o.code))) {
+    const c = eats.has(code) ? { code, per: 1 } : cookedOf(code), hp = c && eats.has(c.code) && (c.code === code || cookable(world, c.code)) ? foodHp(c.code) / c.per : 0;
+    const ask = hp > 0 ? bestOrder(world, code, ch.name)?.price : undefined;
+    if (ask != null && ask / hp <= FOOD_GOLD_HP) out.push({ code, hp, ask, perHp: ask / hp, ...(code !== c!.code ? { cooked: c!.code } : {}) });
+  }
+  return out.sort((a, b) => a.perHp - b.perHp || (a.code < b.code ? -1 : 1));
+}
+/** Task 108 (D.2): who food is bought for — a worker that is on, running its lone fight (rule `lone`) or a third's share of the
+ *  farm — and the HP it lacks: what it rested the last 24 h (World.merchants.heal, the journal's) less what it owns (World.own). */
+export function foodEaters(world: World): { name: string; hp: number; for: string }[] {
+  const thirds = thirdsOf(world), out: { name: string; hp: number; for: string }[] = [];
+  for (const c of world.characters) {
+    const s = world.current[c.name], rest = world.merchants?.heal?.[c.name]?.rest ?? 0;
+    const lone = s?.reason?.rule === "lone", farm = !!s?.party?.farm && thirds.includes(c.name);
+    if (!isOn(c.name, world) || roleOf(c.name, world) !== "worker" || !(lone || farm) || !(rest > 0)) continue;
+    const own = Object.entries(world.own?.[c.name] ?? {}).reduce((t, [code, q]) => t + q * foodHp(code), 0);
+    const hp = (rest * c.max_hp) / 100 - own;
+    if (hp >= 1) out.push({ name: c.name, hp, for: lone ? "its lone fight" : "its share of the farm" });
+  }
+  return out;
+}
+/**
+ * Task 108 (D.2, Alex 12-14: cooked food for the workers' fights may be bought inside the day's ceilings): for each eater
+ * (foodEaters) the foods on sale it may eat (foodsOnSale) as needs whose worth is the rest they save it — a unit's HP at its
+ * rest's 1% of its max HP a second (`saves`) against the gold at the engine's price of an hour (rule 2) and the floor on worth
+ * (rule 4) — under the market's other rules (a reference, the purse, the day's gold); the best bought by the nearest of `names`
+ * that is on and a worker, credited to its eater (World.own). Asked after the salmon's stock and the raid's kit and the farm's
+ * potions (state/planner.ts salmonCheck). Nothing on sale: the line "… no food on the exchange under 0.03 gold a HP".
+ * shortcut: an ask taken, no bid placed; upgrade if the exchange's food comes as bids.
+ */
+export function foodBuy(world: World, names: string[]): { lines: string[]; refs: string[]; who?: string; offer?: Offer; eater?: string } | undefined {
+  const eaters = foodEaters(world);
+  if (!eaters.length) return undefined;
+  const who = buyer(world, names), lines: string[] = [], refs: string[] = [];
+  let best: { o: Offer; eater: string } | undefined;
+  for (const e of eaters) {
+    const ch = world.characters.find((c) => c.name === e.name)!, sale = foodsOnSale(world, ch);
+    if (!sale.length) { lines.push(`food for ${e.name} (${e.for}): no food on the exchange under ${FOOD_GOLD_HP} gold a HP`); continue; }
+    if (!who) { lines.push(`food for ${e.name}: no worker that is on is free`); continue; }
+    const needs: MarketNeed[] = sale.map((f) => ({ key: `food:${f.code}@${e.name}`, code: f.code, units: Math.ceil(e.hp / f.hp), label: `food for ${e.name}'s ${e.for.replace(/^its /, "")}`, fit: 0, any: 0, saves: (f.hp * 100) / ch.max_hp / 3600 }));
+    const offers = marketOffers(world, who.name, needs);
+    refs.push(...offers.filter((o) => o.rule === 3 && o.ref === undefined).map((o) => o.code));
+    const pass = offers.filter((o) => o.rule === 0).sort((a, b) => worth(b) - worth(a) || (a.code < b.code ? -1 : 1))[0];
+    if (pass && (!best || worth(pass) > worth(best.o))) best = { o: pass, eater: e.name };
+    if (!pass) lines.push(`food for ${e.name} (${e.for}): ${offers.map((o) => o.why).join("; ") || "none bought"}`);
+  }
+  return { lines, refs: [...new Set(refs)], ...(best && who ? { who: who.name, offer: best.o, eater: best.eater } : {}) };
 }
 
 /** Task 089 (A): what the bid for a listed code (the stage's `bids`) does now — `act` place (`units` at `price`, `gold` locked),

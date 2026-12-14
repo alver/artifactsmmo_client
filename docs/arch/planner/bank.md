@@ -39,7 +39,8 @@
   shortfall and what its bills take from the bank (Fourth's jewelrycrafting at 32 asks 128 Gold Bars) —, with the needs the deciding
   character's decision does not carry: the raid's way in (the brewer's), the offerings (the alchemy holder's), the kit and a spawn's stock
   (a worker's, a capped fighter's), their bills on the bank as its own; and the way in's leaves to the deadline (`train.ts wayAhead`:
-  the Enchanted Mushroom a trip behind its fare gathers, `docs/arch/planner/party.md`). The banked copies count toward the need first:
+  the Enchanted Mushroom a trip behind its fare gathers, `docs/arch/planner/party.md`), and what any character's last decision asked
+  (`World.dropAsks`: First's Red Cloth for its cloak). The banked copies count toward the need first:
   no trip while they cover it. The need gone, it goes.
 - With such a code banked free to the character, `rank` decides the tidy, the delete and the cut after the needs, in that order; its
   Ranking carries `asked` (the Bank tab's fate, `state/planner.ts dropAsked`: the most any character's last decision asks).

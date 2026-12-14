@@ -10,9 +10,17 @@ itself — its verdict, sets, step, runner and potions kept — is `docs/arch/pl
 - Its party (`farmPlan`), the first that passes: a capped fighter and two thirds, then two capped fighters and a third (no pair) —
   members free to come (`pulled`: nothing running, the farm's own party, or a step it stands above: a worker's lone fight,
   fallback, today's rule, a need's, gate's or tool's gather or kill; a capped fighter's trainings, task, free pass; never
-  `World.away` or another party), all reaching the boss (a carried item, the cloak, its own or the bank's, counted together: short,
-  the next party is tried), a third gaining XP (each, but with a listed drop open), the plan "held" on the bank less a spawn's
-  stock at the floor. A decider not in it takes its own next work.
+  `World.away` — a spawn's trip, another party — nor `World.inside`: one whose queue an interrupt heads, its offerings, a claim,
+  the bank's, a merchant's errand, an event's trip), all reaching the boss, a third gaining XP (each, but with a listed drop
+  open), the plan "held" on the bank less a spawn's stock at the floor. A decider not in it takes its own next work.
+- The way in: a carried item (the cloak at Rosenblood's door: `has_item`, "inventory or equipped" by the game's documents) one a
+  member, its own (worn or in its bag) or the bank's less another running step's; a set that wears it takes no second
+  (`reach.ts withToll`), so a reset takes what the plan counted. Short, the next party is tried; none passes, the party that
+  lacked it waits, said: "the party (Rosenblood: First, Fifth, Fourth) waits: the cloaks: Cultist Cloak: First, Fifth take 2
+  from the bank, 1 there".
+- A listed third an interrupt or a trip holds is not pulled: the next party, its why naming it ("…; Second is inside its
+  offerings"), else the party with it waits, said ("the party (Lich: First, Second, Fourth) waits: Second is inside its
+  offerings, Fourth is on an event's trip") and the decider takes its own work; the farm is asked again at its next decision.
 - The boss paying its thirds the most XP a second (potions at their chain, shared; a capped member's XP and pick 0; a tie to a
   listed drop's); a chunk, capped by what it may drink (`farmKept`: less a raid's window, a spawn's stock and every potion the stage's `alone` names, the
   island's; its plan is solved on that bank too); none for a win: the
@@ -20,16 +28,45 @@ itself — its verdict, sets, step, runner and potions kept — is `docs/arch/pl
 - Its place: rule `farm` (`docs/arch/planner/order.md`); its potions a need (`docs/arch/planner/needs.md`).
 - Under an event's order: the farm's step and its fight item carry `farm` (`PartyStep.farm`); a member a spawn asks is not busy
   (`eventorders.ts busyOf`) and takes the spawn's order (`state/planner.ts interrupt`: a party member's only interrupt but the
-  group's); the others wait at the boss for it, the planner's stall bound ending the step for all. The forward model stretches
-  the farm's leader's step for its spawns as any step's, its members' shares to the same end.
+  group's); the others wait at the boss for it as for any member inside an interrupt — its time not the step's, at most 10 min,
+  then the step ends for all with no block (`docs/arch/planner/party.md`, "The runner"). The forward model stretches the farm's
+  leader's step for its spawns as any step's, its members' shares to the same end.
+
+## A member away (`queue.ts runParty`, any boss's party)
+- A member gone — its item off its queue: its step ended, dropped, taken over or handed back, its item skipped — or not on the
+  tile after a won fight ends the party for all with its why and no block of the boss: "First left the party — called to the
+  raid (enchanted_fairy)" (the planner's end of that member's step, `queue.ts partyLeft`; without one, "First left the party").
+  The members' empty ends are no 6 h block either (`docs/arch/planner/core.md`); the brake and the gate still block 24 h.
+- A member inside an interrupt (its queue's head a `pl:int:` item: its offerings, a claim, the bank's expansion, a merchant's
+  errand, an event's trip; `queue.ts insideOf`) is waited for, the leader's note naming it ("the party: waiting for Second
+  (inside its offerings)"), its time not the step's (the stall clock stands); past `INSIDE_WAIT_MS` (10 min) the step ends for
+  all, no block: "Second left the party — inside its offerings for 10 min". The raid's party waits for it to its window's end.
+- Any other wait names what holds the member (its own note); the stall that ends it names it too, no block.
 
 ## The workers' free hours (rule `lone`)
 - In the worker's order, in the fallback's place alone (`docs/arch/planner/order.md` 13a): a worker under the cap whose fallback's
   lane stands at the stage's number (`gathering`) and whose product nothing asks — no leaf of its decision's parents, no listed
   objective's gather, no `offers` line, no food the fighters eat (the cooking holder's fish keeps its fallback) — takes its own XP
-  pick alone (`pick.ts pickMonster`): its set from the bank at the step's reset, the fighters' floor, fed as a fighter's kill but from
-  the cooked stock above the fighters' day only (`consumables.ts fedNeed`: each food they eat scaled to what stands above `day`);
-  it calls no cook (`hungry` reads the fighters) and buys nothing; unfed it rests. No fare for filler: its pick sees no
+  pick alone (`pick.ts pickMonster`): its set from the bank at the step's reset, the fighters' floor, fed as a fighter's kill from
+  its own food whole (`World.own`, `docs/arch/planner/food.md`: its lone kills' drops, the food bought for it) and from the cooked
+  stock above the fighters' day only (`consumables.ts fedNeed`: each food they eat scaled to what stands above `day`); it calls no
+  cook for the fighters' foods (`hungry` reads the fighters; the kitchen cooks its own raw); unfed it rests. Its why: "…; its own:
+  Cooked Hellhound Meat ×40; fed from the cooked stock above the fighters' day: 0k of 124k HP", and sent with no food, what the
+  exchange holds for it ("on the exchange: Salmon at 3 (0.008 gold a HP, cooked: Cooked Salmon)"), else "no food on the exchange
+  under 0.03 gold a HP" (`docs/arch/planner/money.md`). No fare for filler: its pick sees no
   conditional transition (`config.tolls` 0 for it: no key or fare) and no teleport item of the bank's (`reach.ts wayIn`), and from the island side only a fight
   its free route reaches there. At the cap, with no stage or none of that: the fallback.
 - The farm pulls a listed third from that step as from its fallback.
+
+## The workers' food bought (Alex, 12-14)
+- `market.ts foodBuy`: for each worker that is on and runs its lone fight or a third's share of the farm (`foodEaters`), the HP
+  it lacks — what it rested the last 24 h (the journal's, `World.merchants.heal`) less what it owns (`World.own`). The foods on
+  sale it may eat (`foodsOnSale`): a cooked one of its level, or a raw a cook of ours cooks alone into one (its HP the food's over
+  the raw a unit takes), at most `FOOD_GOLD_HP` 0.03 gold a HP; each a market need whose worth is the rest it saves (its HP at
+  the rest's 1% of the eater's max HP a second) against the gold at the engine's price of an hour, the reference, the purse, the
+  day's gold and the floor on worth as any need's (`docs/arch/planner/money.md`).
+- The best bought on the salmon's tick after the salmon's stock and the kit (the raid's and the farm's potions: one purchase at
+  a time) by the nearest free worker [deposit-all, the `ge-buy`, deposit-all]; what it banked is its eater's own
+  (`state/planner.ts intsOver`, an `own` record), a raw cooked by the kitchen for it (`docs/arch/planner/food.md`).
+- Nothing on sale: "food for Second (its lone fight): no food on the exchange under 0.03 gold a HP" in the wanted lines, and the
+  lone fight's why says it; it rests as before. shortcut: asks are taken, no bid is placed.

@@ -17,6 +17,8 @@
 //      in covered to the deadline (222 potions): it goes;
 //   9. (B) none banked: Third's trip gathers what the 37 windows ask (6 a window, less the 6 held, 2 potions a mushroom: 108), one fare of
 //      5,000 for it, its why says so; with the four banked, the salmon's step (no fare) as on c747652.
+// Task 108 (C): 10. Gold Bar on drop, no need of Third's decision asks it but another character's last decision asked 128 (World.dropAsks,
+//    the runtime's dropAsked — 12-13's Red Cloth, First's cloak): kept, no delete; with no such ask, destroyed (case 3's).
 // The line "config.letGo: … not read" and the runner's side are the scenario's (bank-drop). On d9ccbcb every case but 7 fails; on c747652
 // 8 and 9.
 // npm run check -- check-drop
@@ -136,6 +138,11 @@ const MUSH = "enchanted_mushroom", POT = "enchanted_potion";
   cases.push(["9. (B) none banked: one trip behind the 5,000 fare for the 37 windows (108), its why says so; with the four banked the salmon's step (no fare) as on c747652",
     s.target === `src:${MUSH}` && s.units === 108 && s.toll?.gold === 5000 && s.why.includes("a bagful behind the fare: 108 for the 37 windows left") && `${t.target} ×${t.units}` === SALMON_STEP && !t.why.includes("bagful"),
     `${show(s)} · toll ${JSON.stringify(s.toll)} · with four banked: ${show(t)}`]);
+}
+
+{ // 10 (task 108)
+  const w = { ...W({ drop: ["gold_bar"] }), dropAsks: { gold_bar: 128 } }, r = rank("Third", w);
+  cases.push(["10. Gold Bar on drop, asked by another character's last decision (128): kept, no delete step", !del(r.step).gold_bar && asked(r).get("gold_bar") === 128, `${show(r.step)} asked ${JSON.stringify(Object.fromEntries(asked(r)))}`]);
 }
 
 let bad = 0;

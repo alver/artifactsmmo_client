@@ -42,10 +42,11 @@ export function reserved(world: World, except?: string): Map<string, number> {
 }
 
 /** Bank stock of a code this character may plan with: bank − what the others' steps reserved − the floor. Task 017,
- *  settled point 4: "gold" is the bank's gold — the gold budget. */
+ *  settled point 4: "gold" is the bank's gold — the gold budget. Task 108 (D): less the others' own food (World.own). */
 export function available(code: string, world: World, forName: string): number {
   const bank = code === "gold" ? world.bankGold : world.bank.reduce((t, b) => t + (b.code === code ? b.quantity : 0), 0);
-  const free = Math.max(0, bank - (reserved(world, forName).get(code) ?? 0) - floor(code));
+  const own = world.own ? Object.entries(world.own).reduce((t, [n, o]) => t + (n !== forName ? o[code] ?? 0 : 0), 0) : 0;
+  const free = Math.max(0, bank - (reserved(world, forName).get(code) ?? 0) - floor(code) - own);
   return code === "gold" ? Math.min(free, dayLeft(world, forName)) : free; // task 096 (A): never more than the day's ceiling leaves
 }
 

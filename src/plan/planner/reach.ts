@@ -373,11 +373,13 @@ export function fareShort(world: World, type: string, code: string): number | un
   return best == null ? undefined : best - available("gold", world, "");
 }
 
-/** Task 017: what a toll takes out of the bank — added to a step's `withdraw` (the reservation). */
-export function withToll(withdraw: Record<string, number> | undefined, toll: Toll | undefined): Record<string, number> | undefined {
+/** Task 017: what a toll takes out of the bank — added to a step's `withdraw` (the reservation). Task 108 (C): a carried item the
+ *  step's set wears is none more — the game's `has_item` reads "inventory or equipped" (docs.artifactsmmo.com, maps_and_movement). */
+export function withToll(withdraw: Record<string, number> | undefined, toll: Toll | undefined, wear?: Record<string, string>): Record<string, number> | undefined {
   if (!toll?.via.length) return withdraw;
   const out = { ...withdraw };
-  for (const [c, q] of [["gold", toll.gold] as [string, number], ...Object.entries(toll.keys), ...Object.entries(toll.carried)]) if (q > 0) out[c] = (out[c] ?? 0) + q;
+  const worn = (c: string): number => Object.values(wear ?? {}).filter((x) => x === c).length;
+  for (const [c, q] of [["gold", toll.gold] as [string, number], ...Object.entries(toll.keys), ...Object.entries(toll.carried).map(([c, q]) => [c, q - worn(c)] as [string, number])]) if (q > 0) out[c] = (out[c] ?? 0) + q;
   return out;
 }
 

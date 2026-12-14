@@ -87,10 +87,13 @@ wears and the expected seconds a win, a loss priced in; the core's `Step.fight`)
   - `blocked`, with `why`: a paused item, or "stalled";
   - `empty`, with `why`: it ended with no unit, and is blocked as such ("ended empty", then the skip's line and the
     reason its party ended with: "ended empty: Fourth's bag is full") — but a train step whose `why` ends "— the fleet
-    supplies it" (its material went), which is not;
+    supplies it" (its material went), and a party's step a member left or could not come to ("ended empty: First left the
+    party — called to the raid (enchanted_fairy)", "… is not reachable from …") or that stalled waiting for a member
+    ("stalled: … — waiting for Second (inside its offerings)", task 108), which are not;
   - `noslot`: it ended with no unit because the bank had no slot: not blocked, no candidate for its character for 10 min
     or until the bank or its bag changes;
-  - `dropped`, with `why`: a take-over, or a hand-back;
+  - `dropped`, with `why`: a take-over, a hand-back, a party joined ("joins the party vs lich") or the raid's pull ("called
+    to the raid (enchanted_fairy)");
   - `gone`: its items were gone at boot;
   - `braked` (task 025), with `why`: the brake or the gate ended it (`<monster>: forecast 75%, won 0 of 3`, or the gate's
     "forecast N% at the gate … below the floor"); the monster is blocked for the character already (a `block` record);
@@ -324,6 +327,11 @@ from play: whether each member rolls the drops, what a member that falls in a wo
   The purchase itself is the merchant interrupt's `buy` (a `spend` record with `what` `gold`) and a `gear` item that wears it.
 - A party's rune: `code` too, `why` "the party: <what it waits for>", `held` the bank's copies before it; the interrupt
   banks it (`deposit-all`) and the party's step wears it.
+
+### `own`: a worker's own food credited (task 108; `src/state/planner.ts credit`)
+- `who`, `code` (the cooked food), `q` (units credited), `why` ("its lone kills' drops" — a lone step's end, its raw drops
+  as the food they cook into —, or "bought": a food purchase's interrupt end, what it banked), `held` (its units owed after
+  it). No record for a debit: a step that takes it (its `step` record's `wd`).
 
 ### `stage`: the current stage changed (task 036; `src/state/stage.ts stageTick`, at a status)
 - `name`: the stage now in force (`stage.json`, CLAUDE.md "The stage"; `null`: none — no file, or every stage gone); `from`: the

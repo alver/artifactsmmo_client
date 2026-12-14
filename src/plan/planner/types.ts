@@ -251,6 +251,15 @@ export interface World {  // everything decide() reads — a snapshot, so it run
   /** Task 084 (D): the characters an interrupt holds now — a spawn's trip or a party (state/planner.ts worldOf, from the queues),
    *  so a capped fighter there is not the hunter (decide.ts). The runtime's World only: the forward model has none (road.ts). */
   away?: Record<string, string>;
+  /** Task 108 (B): the characters whose queue an interrupt heads now, and what it is ("its offerings", "an event's trip", …): the
+   *  farm's party pulls none of them (party.ts pulled). The runtime's World only (road.ts). */
+  inside?: Record<string, string>;
+  /** Task 108 (D): a worker's own food, cooked units by code — its lone kills' drops (cooked or still raw in the bank) and the food
+   *  bought for its lone fight or its farm's third's share; out of the fighters' day, its own whole (consumables.ts ownOf). The
+   *  runtime's World only (road.ts): credited at a lone step's end and a purchase's, debited by the steps that take it. */
+  own?: Record<string, Record<string, number>>;
+  /** Task 108 (C): the drop codes the characters' last decisions ask (state/planner.ts dropAsked): the tidy keeps them. Runtime only. */
+  dropAsks?: Record<string, number>;
 }
 /** Task 075 (B): an admitted raid plan kept in the planner's storage — each member's slots (its rune and potions with them), its
  *  p, its damage a won fight, when it was admitted (ms). */
@@ -330,4 +339,6 @@ export interface PlannerState {  // the synced, persisted signal of task 008 —
   hunted?: Record<string, number>;
   /** Task 075 (B): the raids' kept plans, one a raid (party.ts raidKeep). */
   raidPlans?: Record<string, KeptRaid>;
+  /** Task 108 (D): a worker's own food (World.own). */
+  own?: Record<string, Record<string, number>>;
 }

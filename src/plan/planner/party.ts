@@ -455,7 +455,7 @@ export interface PartyChoice {
    *  task 082 (B): `rides`, where the bags' room caps the entry's fights. */
   raid?: { code: string; opens: number; ends: number; open: boolean; left?: number; total?: number; rides?: string };
   /** Task 107 (C): the farm — a boss after its first kill with the stage's thirds; `drop`: a listed drop objective of it is open. */
-  farm?: { drop: boolean };
+  farm?: { drop: boolean; /** Task 108 (B): the listed thirds an interrupt or a trip holds now, not in it ("Second is inside its offerings"). */ held?: string };
 }
 /** Task 072 (A): the why's potions — each member's units a win (a raid's a fight) and their seconds at their price (potSec). */
 export function potsWhy(world: World, plan: PartyPlan): string {
@@ -509,9 +509,10 @@ export function partyGated(world: World, name: string): string[] {
  *  kills and gathers, its task and its free pass (a first kill, the kit, an objective go first). */
 const FARM_PULLS = new Set<Rule>(["lone", "fallback", "today", "need", "need-cons", "gate", "tool", "train-kill", "ahead", "gate-gather", "train-gather", "train-ahead", "task", "free"]);
 /** Task 107 (C.1): whether the farm may pull `n` — no step running, the farm's own party, or a running step it stands above; never
- *  one on a spawn's trip (World.away) or in another party. */
+ *  one on a spawn's trip (World.away) or in another party; task 108 (B): nor one an interrupt holds (World.inside: its offerings, a
+ *  claim, the bank's, a merchant's errand, an event's trip). */
 function pulled(world: World, n: string, boss: string): boolean {
-  if (world.away?.[n]) return false;
+  if (world.away?.[n] || world.inside?.[n]) return false;
   const s = world.current[n];
   if (!s) return true;
   if (s.party) return !s.party.raid && s.party.boss === boss;
@@ -535,7 +536,7 @@ function farmKept(world: World): Map<string, number> {
  *  fight: docs/strategy/107/solo.md) — the first whose members `ok` admits, all reach the boss (a carried item, the cloak, each its
  *  own or the bank's, one a member), a third gains XP there at the party's average (each third, but where a listed drop objective
  *  of the boss is open: the lich's shards at 0 XP) and whose plan in what they hold (partyPlan "held") passes the floor. */
-function farmPlan(world: World, boss: string, m: Monster, ts: Target[], thirds: string[], cap: number, ok: (c: Character) => boolean): PartyPlan | undefined {
+function farmPlan(world: World, boss: string, m: Monster, ts: Target[], thirds: string[], cap: number, ok: (c: Character) => boolean): (PartyPlan & { short?: string }) | undefined {
   const drop = ts.some((t) => t.work.kind === "kill" && !!t.work.drop && t.left > 0);
   const caps = world.characters.filter((c) => isOn(c.name, world) && roleOf(c.name, world) === "fighter" && c.level >= cap && ok(c));
   const ths = thirds.map((n) => world.characters.find((c) => c.name === n)!).filter((c) => c.level < cap && ok(c));
@@ -546,19 +547,24 @@ function farmPlan(world: World, boss: string, m: Monster, ts: Target[], thirds: 
   // its plan is solved on what the farm may drink: the bank less the island's (a raid's window is out already: stockOf)
   const isle = isleKept(world);
   const fw: World = isle.size ? { ...world, bank: world.bank.map((b) => ({ ...b, quantity: Math.max(0, b.quantity - (isle.get(b.code) ?? 0)) })).filter((b) => b.quantity > 0) } : world;
+  let short: { chs: Character[]; line: string } | undefined;
   for (const chs of tries) {
     const avg = Math.floor(chs.reduce((s, c) => s + c.level, 0) / chs.length);
     // every member gains at the one average or none does (the set's wisdom only multiplies)
     if (!chs.some((c) => c.level < cap) || !(drop || fightXp(m.level, m.hp, m.type, avg) > 0)) continue;
     const spots = chs.map((c) => nearestSpot(placeOf(c), "monster", boss, world, c.name));
     if (spots.some((s) => !s)) continue;
-    const carried = new Map<string, number>();
-    for (const [i, c] of chs.entries()) for (const [k, q] of Object.entries(spots[i]!.toll?.carried ?? {})) carried.set(k, (carried.get(k) ?? 0) + Math.max(0, q - (ownedQtyOf(c, []).get(k) ?? 0)));
-    if ([...carried].some(([k, q]) => q > available(k, world, chs[0].name))) continue; // a step that lacks its cloak is not taken
+    // a carried item (the cloak) one a member, its own or the bank's — worn or in the bag, the take one in all (reach.ts withToll)
+    const carried = new Map<string, string[]>();
+    for (const [i, c] of chs.entries()) for (const [k, q] of Object.entries(spots[i]!.toll?.carried ?? {})) for (let n = ownedQtyOf(c, []).get(k) ?? 0; n < q; n++) carried.set(k, [...(carried.get(k) ?? []), c.name]);
+    const lacks = [...carried].find(([k, who]) => who.length > available(k, world, chs[0].name)); // a step that lacks its cloak is not taken
+    if (lacks) { short ??= { chs, line: `${itemName(lacks[0])}: ${lacks[1].join(", ")} take${lacks[1].length === 1 ? "s" : ""} ${lacks[1].length} from the bank, ${Math.max(0, Math.floor(available(lacks[0], world, chs[0].name)))} there` }; continue; }
     const plan = partyPlan(fw, chs.map((c) => c.name), boss, {}, "held");
     if (plan?.admitted) return plan;
   }
-  return undefined;
+  // task 108 (C): none passes and one lacked its cloak — that party's plan, its line naming the cloak short (the farm waits, said)
+  const sp = short && partyPlan(fw, short.chs.map((c) => c.name), boss, {}, "held");
+  return sp?.admitted ? { ...sp, short: short!.line } : undefined;
 }
 export function partyChoice(world: World, name: string): PartyChoice | undefined {
   const rc = raidChoice(world, name); // task 071 (B): a listed raid's window first, whatever the members' picks say
@@ -585,9 +591,15 @@ export function partyChoice(world: World, name: string): PartyChoice | undefined
     const firstT = ts.find((t) => t.work.kind === "kill" && !t.work.drop && t.left - inFlight(t.key) > 0);
     const farm = !firstT && capName && thirds.length > 0;
     const may = (c: Character): boolean => ts.every((t) => t.gates.every((g) => g.kind === "group" || met(g, c, world))) && !((world.blocked[`kill:${boss}@${c.name}`]?.until ?? 0) > world.now);
-    let plan: PartyPlan | undefined;
-    if (farm) plan = farmPlan(world, boss, m, ts, thirds, cap, (c) => may(c) && (c.name === name || pulled(world, c.name, boss)));
-    else {
+    let plan: PartyPlan | undefined, held: string[] = [];
+    if (farm) {
+      plan = farmPlan(world, boss, m, ts, thirds, cap, (c) => may(c) && (c.name === name || pulled(world, c.name, boss)));
+      // task 108 (B): no party of members free to come — the one with a member an interrupt or a trip holds waits, said; the decider
+      // takes its own work and the farm is asked again at its next decision
+      const all: World = { ...world, inside: undefined, away: undefined };
+      const hp = (!plan || (plan as { short?: string }).short) && (world.inside || world.away) ? farmPlan(world, boss, m, ts, thirds, cap, (c) => may(c) && (c.name === name || pulled(all, c.name, boss))) : undefined;
+      if (hp && !hp.short) { plan = hp; held = hp.members.map((x) => x.name).filter((n) => n !== name && !pulled(world, n, boss)); }
+    } else {
       const able = world.characters.filter((c) => isOn(c.name, world) && (roleOf(c.name, world) === "fighter" || c.name === third) && may(c));
       if (!able.some((c) => c.name === name)) continue;
       // task 070 (B): else with runes bought; task 072 (A): each with its potions at their price
@@ -626,9 +638,13 @@ export function partyChoice(world: World, name: string): PartyChoice | undefined
       const potions = Object.fromEntries(Object.entries(x.use).filter(([, u]) => u > 0).map(([code, u]) => [code, Math.min(STACK, pool(code, c.name), Math.ceil(u * kills * MARGIN))]));
       const food = f && x.lost > 0 ? Math.min(Math.ceil((kills * x.lost) / f.hp), Math.floor(bagIn(c, x.slots) / 2), Math.floor(available(f.code, world, c.name))) : 0;
       const wear = Object.fromEntries(Object.entries(x.slots).filter(([g, code]) => !!code && WEAR_SLOTS.includes(g as GearSlot))) as Record<string, string>;
-      return { name: c.name, wear, withdraw: withToll({ ...potions, ...(food > 0 ? { [f!.code]: food } : {}) }, spots[i]!.toll) ?? {}, toll: spots[i]!.toll, place: spots[i]!.place, xp: xps[i], rate: rates[i], own: own[i] };
+      return { name: c.name, wear, withdraw: withToll({ ...potions, ...(food > 0 ? { [f!.code]: food } : {}) }, spots[i]!.toll, wear) ?? {}, toll: spots[i]!.toll, place: spots[i]!.place, xp: xps[i], rate: rates[i], own: own[i] };
     });
-    const pc: PartyChoice = { boss, plan, first: !!firstT, target: firstT?.key ?? `party:${boss}`, kills, cycle, avg, members, ...(farm ? { farm: { drop: ts.some((t) => t.work.kind === "kill" && !!t.work.drop && t.left - inFlight(t.key) > 0) } } : {}) };
+    const heldWhy = (ns: string[]): string => ns.map((n) => `${n} is ${world.inside?.[n] ? `inside ${world.inside[n]}` : `on ${world.away?.[n] === "the party" ? "another party" : "an event's trip"}`}`).join(", ");
+    const out = farm && !held.length ? thirds.filter((n) => n !== name && !plan!.members.some((x) => x.name === n) && (world.inside?.[n] || world.away?.[n])) : [];
+    const pc: PartyChoice = { boss, plan, first: !!firstT, target: firstT?.key ?? `party:${boss}`, kills, cycle, avg, members, ...(farm ? { farm: { drop: ts.some((t) => t.work.kind === "kill" && !!t.work.drop && t.left - inFlight(t.key) > 0), ...(out.length ? { held: heldWhy(out) } : {}) } } : {}) };
+    if (farm && (plan as { short?: string }).short) { farmWait ??= { ...pc, waits: `the cloaks: ${(plan as { short?: string }).short}` }; continue; }
+    if (held.length) { farmWait ??= { ...pc, waits: heldWhy(held) }; continue; }
     // task 070 (A): an entry's keys, every member's, against the bank's and the members' bags (each spot counts its own alone)
     const need = new Map<string, number>();
     for (const sp of spots) for (const [k, q] of Object.entries(sp!.toll?.keys ?? {})) need.set(k, (need.get(k) ?? 0) + q);
@@ -735,7 +751,7 @@ export function raidChoice(live: World, name: string): PartyChoice | undefined {
       const potions = Object.fromEntries(Object.entries(x.use).filter(([, u]) => u > 0).map(([c2, u]) => [c2, Math.min(available(c2, world, c.name), Math.ceil(u * kills * MARGIN))]));
       const food = foodOf(i, kills);
       const wear = Object.fromEntries(Object.entries(x.slots).filter(([sl, c2]) => !!c2 && WEAR_SLOTS.includes(sl as GearSlot))) as Record<string, string>;
-      const withdraw = withToll({ ...potions, ...(food > 0 ? { [f!.code]: food } : {}) }, spots[i]!.toll) ?? {};
+      const withdraw = withToll({ ...potions, ...(food > 0 ? { [f!.code]: food } : {}) }, spots[i]!.toll, wear) ?? {};
       if (byItem && spares[i] > 0) withdraw[way!] = (withdraw[way!] ?? 0) + spares[i];
       return { name: c.name, wear, withdraw, toll: spots[i]!.toll, place: spots[i]!.place, xp: xps[i], rate: (plan.p * xps[i]) / cycle, own: 0 };
     });

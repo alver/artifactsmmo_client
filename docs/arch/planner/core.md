@@ -74,15 +74,18 @@
   is taken over; a step whose items are still queued is re-attached and its queue started; a step whose items are gone
   ends with an `end` record (`gone`, or `dropped` when taken over) and no sample.
 - At boot a craft's stall block (`dropCraftStalls`: a block "stalled: its counter still" of a `mat:` craft, a `gear:`,
-  a `cut:` or a crafting objective, with its strikes), a training's "— the fleet supplies it" block (with its strikes) and a brake block whose tally play now holds above the floor
-  (`dropFloorBrakes`, `docs/arch/fight.md`) are dropped, a raw line each.
+  a `cut:` or a crafting objective, with its strikes), a training's "— the fleet supplies it" block (with its strikes), a brake block whose tally play now holds above the floor
+  (`dropFloorBrakes`, `docs/arch/fight.md`) and a party's break that was no verdict on the boss (`dropPartyBlocks`: a `kill:`
+  block whose why is a member gone — "… is not in the party any more", "… left the party" —, a `party:` block of a stall or of
+  an empty end because a member left or could not come, with its strikes) are dropped, a raw line each.
 - A free character's first decision waits for the boot's achievements read (forced, retried every minute), at most
   five minutes.
 - Every queue write schedules one microtask tick (`planner.ts tick`). The five-minute heartbeat (`TICK_MS`) ends a long
   block at a level-up of a lane in its gates, starts a queue found stopped, reads the achievements when none was read
   for `READ_EVERY` (30 min), and runs `catchUpOfferings`, `bankCheck`, `runeCheck`, `pearlCheck` and a tick.
 - The tick observes each running step (`observe`): its running seconds (only while one of its own items is the running
-  head and no outage holds), its counter and its units done.
+  head, no outage holds and, for a party's step, no other member is inside an interrupt: `queue.ts insideOf`), its counter
+  and its units done.
 - A step ends when no `pl:<key>:` item is left: sampled (`stepSample`: a kill, gather, task or craft step's running
   seconds ÷ units into `costs`), an achievements read after an objective's or a filler's step, then the next decision.
 - A level step's level run whole (begun at an observed level-up) is one sample in hours (`level:<lane>:<L>`).
@@ -97,6 +100,12 @@
   (`docs/arch/planner/bank.md`); a train step whose material went is not blocked either
   (`docs/arch/planner/training.md`); a fight's own block, `kill:<monster>@<name>` for 24 h, is the brake's or the gate's
   (`docs/arch/fight.md`).
+- A party's step is not blocked for a member's fault: a stall while its leader waits for a member (its why "stalled: … —
+  waiting for Second (…)", what held it from runParty's note) and an end with no unit because a member left the party
+  (runParty's "Second left the party — …") or could not come (its item skipped: "… is not reachable from …") end the step
+  with a raw line ("… not blocked: a member, not the boss"), no block, no strike, no sample.
+- A step's end tells the party it belonged to what took it (`queue.ts partyLeft`, from `endRecord`: a dropped step's why —
+  "called to the raid (enchanted_fairy)", "joins the party vs …", "handed back" —, else "its step ended (<how>: <why>)").
 - The stall: the counter still for the longest of `STALL_SEC` (20 min), 5 × the step's planned seconds a unit and two of
   its longest calls with their trip (`cost.ts callSec`: a bagful's craft or recycle, a training's half-bag batch; task
   047) of running time. A level step's counter is its own metered work (`journal.ts meterWork`: XP, kills, gathers,

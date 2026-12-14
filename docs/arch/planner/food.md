@@ -151,7 +151,9 @@
   loses HP a food heals faster than resting (one its loss covers; on the HP in hand any), while its take holds no food
   or less than its kills eat (a win's units × kills × `MARGIN`, at most half the bag), and its share of the bank's food
   it would eat does not cover that in HP; each such food, the most healing first, with its fighters.
-- The cook step (`stockCook`): first a food a hungry fighter would eat; then, ahead, while the bank's cooked food in HP
+- The cook step (`stockCook`): first a food a hungry fighter would eat; then a worker's own food (`World.own`, below) whose raw
+  the bank holds beyond the cooked units of it, at most what its credits lack cooked ("Cooked Hellhound Meat ×30 from the bank's
+  raw for Second: its own food (its lone kills' drops, its purchases): not the fighters' day"); then, ahead, while the bank's cooked food in HP
   (`Fed.cooked`) is under the fighters' burn of a day (`Fed.day`: `COOK_AHEAD_SEC` 24 h; Alex, 12-06), each food a
   fight of theirs eats (`Fed.eat`), the most healing first.
 - The cook ahead leaves out a food `stage.json`'s `noCookAhead` names (its raw stays in the bank); behind a hungry
@@ -175,6 +177,17 @@
   20, bass 30, salmon 40, swordfish 50).
 - `nextFoodTier`: the first tier above the lower of the holder's fishing and cooking — the kitchen's level target.
 
+## A worker's own food
+- `World.own` (the planner's `PlannerState.own`; the runtime's World alone, `road.ts`): a worker's food in cooked units by code —
+  credited by its lone fight's drops at the step's end (a raw a cook of ours cooks alone into a food, `consumables.ts cookedOf`:
+  its Raw Hellhound Meat, Cooked Hellhound Meat's), and by a food bought for it (`docs/arch/planner/money.md`: what the purchase
+  banked of it, a raw as its food); debited by a step of its that takes it (`state/planner.ts begin`: what the step withdraws).
+  Each credit is an `own` journal record.
+- No one else plans on it (`stock.ts available` leaves the others' own out): the fighters' day does not count it (`Fed.cooked`)
+  and no other step takes it; its own share is whole beside its part above the fighters' burn (`foodShare`, the lone fight's
+  World, `docs/arch/planner/farm.md`).
+- shortcut: a credit names a code, not the units — a step's leftover goes back to the common stock at its next reset.
+
 ## The fighters fight fed
 - The fighters' burn (`fedNeed`, memoised per World; `KITCHEN` on, consumables 1, every fighter that is on, at the cap
   too): what each fighter heals, by food and by rest together — the journal's 24 h where the World carries it
@@ -194,7 +207,8 @@
   is one more mouth — and an idle fighter's at its pick), at most the stock; nobody else burning, the stock. A fighter
   that decided first took the other's food (task 038).
 - A worker's share of a cooked food is at most what the bank holds over the fighters' burn (`fedOver`: `Fed.cooked` −
-  `Fed.total`): under it a worker's kill step is sent with none and priced resting (task 048).
+  `Fed.total`) and its own (`World.own`): under it a worker's kill step is sent with its own alone, else none and priced
+  resting (task 048).
 - The pick sees the food (`fedPlan`, `reach.ts fightSecOf`): a kill's seconds over a chunk — of the pool's foods the
   loss covers once (on the HP in hand every one) and that heal faster than resting, the one that leaves the least rest;
   its share feeds share ÷ n kills at the fed seconds, the rest of the chunk rests.

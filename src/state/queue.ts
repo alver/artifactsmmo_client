@@ -204,6 +204,9 @@ const wornQty = (ch: Character, c: string): number => (["utility1", "utility2"] 
 function ranDry(ch: Character, take: Record<string, number>): boolean {
   return Object.keys(take).filter(eaten).some((c) => invQty(ch, c) + wornQty(ch, c) === 0);
 }
+/** Task 108 (E): the spawn trips that ended because their stacks ended (ran dry, not a loss): `<name>|<spawn key>` → how many —
+ *  eventorders.ts sends such a member again while the spawn and the stock pay. */
+export const dryTrips = new Map<string, number>();
 /** Task 082 (B): the party items whose top-up the game refused (the slot rides as it is). */
 const noTopUp = new Set<string>();
 /** Task 082 (B): a take's potion whose slot is under SHORT_STACK (it might not pay the next fight) or empty, with units in the bag:
@@ -775,6 +778,8 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
       // task 014, settled point 5: running dry is the end of the step, not a failure
       if (out === "no-win" && it.take && ranDry(ch, it.take)) {
         log(name, `ran dry after ${it.done} fights vs ${m.name}: its potions or food are gone and the fresh forecast is no win — the step ends`, "info");
+        const trip = /^pl:int:event:(.+):\d+$/.exec(it.id)?.[1];
+        if (trip) dryTrips.set(`${name}|${trip}`, (dryTrips.get(`${name}|${trip}`) ?? 0) + 1); // task 108 (E)
         return true;
       }
       // task 025, settled point 2: a refusal at the gate or the brake ends the item and blocks the monster for this character
@@ -1810,6 +1815,17 @@ const restricted = (ch: Character): boolean => catalog().maps.some((t) => t.x ==
 /** Task 039c: a member's fight item of the party `key` (every member runs one). */
 const partyItemOf = (name: string, key: string): Extract<QueueItem, { kind: "fight" }> | undefined =>
   queues.value[name]?.items.find((x): x is Extract<QueueItem, { kind: "fight" }> => x.kind === "fight" && x.party?.key === key);
+/** Task 108 (A.1): why a member's step of the party `key` ended — the planner's end of it (state/planner.ts endRecord). */
+const leftWhy = new Map<string, string>();
+export const partyLeft = (key: string, name: string, why: string): void => void leftWhy.set(`${key}|${name}`, why);
+/** Task 108 (A.1): a party's end that is no verdict on the boss — a member left it (its why says what took it). */
+export const LEFT_PARTY = " left the party";
+/** Task 108 (B): the interrupt at the head of a character's queue — what holds it ("its offerings", "an event's trip", …). */
+const INSIDE: Record<string, string> = { offering: "its offerings", event: "an event's trip", merchant: "a merchant's errand", bank: "the bank's expansion", claim: "a claim", group: "a group" };
+export const insideOf = (name: string): string | undefined => { const c = /^pl:int:([a-z]+):/.exec(queues.value[name]?.items[0]?.id ?? "")?.[1]; return c ? INSIDE[c] ?? c : undefined; };
+/** Task 108 (B): a member inside an interrupt is waited for this long, then the step ends for all, no block (not the raid's). */
+const INSIDE_WAIT_MS = 10 * 60_000;
+const insideSince = new Map<string, number>();
 const r3 = (x: number): number => Math.round(x * 1000) / 1000;
 
 /**
@@ -1817,12 +1833,14 @@ const r3 = (x: number): number => Math.round(x * 1000) / 1000;
  * the item done (its fights made — the leader counts them on every member's item —, or the party `ended`) → true; recover; the
  * planned set; heal to full (the food in hand, else rest); walk to the boss (the key the reset took opens its transition); then
  * a member waits, and the leader — once every member stands on the tile, healed and off cooldown — gates the party's forecast on
- * the sets as worn and fights. A member gone (its item off its queue: off, skipped for no key, paused), a member not on the
- * tile after a won fight or the gate below the floor end the party for all (each member's item `ended`) with the boss blocked
- * for each, as a single fight's (exec.ts blockFight); a full bag ends it without. Each fight is a `party` record. Task 073 (C):
- * a lost fight is an outcome, as a raid's — every member wakes at (0, 0) and goes in again, its next entry's key from the bank
- * (none there: the step ends, no block); play not credibly above the floor (exec.ts braking) ends it with the boss blocked.
- * shortcut: a member that never comes is waited for — the planner's stall bound ends such a step; upgrade if that ever bites.
+ * the sets as worn and fights. The gate below the floor ends the party for all (each member's item `ended`) with the boss
+ * blocked for each, as a single fight's (exec.ts blockFight). Task 108 (A.1): a member gone (its item off its queue: its step
+ * ended, dropped or taken over, its item skipped) or not on the tile after a won fight ends it for all with its why ("First
+ * left the party — called to the raid (enchanted_fairy)") and no block; (B) one inside an interrupt is waited for
+ * INSIDE_WAIT_MS, then the same (the raid's party waits: its window ends it); a full bag ends it without. Each fight is a
+ * `party` record. Task 073 (C): a lost fight is an outcome, as a raid's — every member wakes at (0, 0) and goes in again, its
+ * next entry's key from the bank (none there: the step ends, no block); play not credibly above the floor (exec.ts braking)
+ * ends it with the boss blocked. A member that never comes otherwise is waited for — the planner's stall bound ends the step.
  */
 async function runParty(name: string, ch: Character, it: Extract<QueueItem, { kind: "fight" }>, m: Monster, tile: Place, ctx: StepCtx): Promise<boolean> {
   const p = it.party!;
@@ -1838,8 +1856,9 @@ async function runParty(name: string, ch: Character, it: Extract<QueueItem, { ki
     for (const n of p.members) log(n, `the party vs ${m.name} ends: ${why}`, block ? "bad" : "info"); // task 098 (C): each member's line — its end record's why
     return true;
   };
+  // task 108 (A.1): a member gone (its step ended, dropped or taken, its item skipped) ends the step for all, no block of the boss
   const gone = mates.find((n) => !partyItemOf(n, p.key));
-  if (gone) return end(`${gone} is not in the party any more`, true);
+  if (gone) { const w = leftWhy.get(`${p.key}|${gone}`); return end(`${gone}${LEFT_PARTY}${w ? ` — ${w}` : ""}`, false); }
   // task 071 (B): a raid's window over — its end passed, or the read says its instance has ended: the step ends for all, no block
   const raid = p.raid, rr = raid && raids.value[raid.code];
   if (raid && (Date.now() >= raid.ends || (rr?.start === raid.opens && !!rr.status && rr.status !== "active"))) return end(`the raid's window is over (${rr?.status ?? "its end"})`, false);
@@ -1910,8 +1929,15 @@ async function runParty(name: string, ch: Character, it: Extract<QueueItem, { ki
   }
   const ready = (n: string): boolean => { const c = characters.value[n], x = n === name ? it : partyItemOf(n, p.key); return !!c && isAt(c, tile) && c.hp >= c.max_hp && cooldownLeft(c, Date.now()) <= 0 && !(x && !noTopUp.has(x.id) && topUp(c, x.take)); };
   const waitFor = p.leader !== name ? p.leader : mates.find((n) => !ready(n));
+  // task 108 (B): a member inside an interrupt is waited for INSIDE_WAIT_MS (the raid's party: its window), then the step ends
+  const inside = waitFor && insideOf(waitFor), wk = `${p.key}|${waitFor}`;
+  if (!inside) insideSince.delete(wk);
+  else if (!insideSince.has(wk)) insideSince.set(wk, Date.now());
+  else if (!raid && Date.now() - insideSince.get(wk)! >= INSIDE_WAIT_MS) { insideSince.delete(wk); return end(`${waitFor}${LEFT_PARTY} — inside ${inside} for ${INSIDE_WAIT_MS / 60_000} min`, false); }
   if (waitFor) {
-    ctx.note(`the party: waiting for ${waitFor}${p.leader === name ? "" : ` to fight ${m.name}`}`);
+    // task 108 (A.2): what holds it, for the planner's stall line
+    const what = inside ? `inside ${inside}` : p.leader === name ? queues.value[waitFor]?.note : undefined;
+    ctx.note(`the party: waiting for ${waitFor}${p.leader === name ? "" : ` to fight ${m.name}`}${what ? ` (${what})` : ""}`);
     for (let i = 0; i < 5 && !stopFlags.has(name); i++) await sleep(1000);
     return false;
   }
@@ -1972,7 +1998,7 @@ async function runParty(name: string, ch: Character, it: Extract<QueueItem, { ki
   }
   for (const n of p.members) { const x = n === name ? it : partyItemOf(n, p.key); if (x) patchItem(n, x.id, { done: x.done + 1 }); }
   const away = p.members.find((n) => { const c = characters.value[n]; return !c || !isAt(c, tile); });
-  if (away && !raid) return end(`${away} is not on the tile after the fight`, true);
+  if (away && !raid) return end(`${away}${LEFT_PARTY} — not on the tile after the fight`, false); // task 108 (A.1): no verdict on the boss
   await step(name, () => Promise.resolve()); // wait out the fight's cooldown
   return false;
 }

@@ -178,20 +178,20 @@
 
 ## The runner
 - `queue.ts runParty`, each member's tick: recover, the planned set, heal to full (the food in hand, else rest), walk to
-  the boss (the key the reset took opens its transition); then a member waits.
+  the boss (the reset's key opens its transition); then a member waits.
 - The leader, once every member stands on the tile healed and off cooldown, gates the party's rolled verdict on the sets
   as worn (`partyRate` of `stats.ts currentFighter` and the API's `threat`) at the floor and fights with `participants`.
 - A win counts on every member's item; each fight is a `party` journal record (`docs/journal.md`): the forecast, the
   turns it took, each member's xp, gold, drops, final HP, cooldown and where it stands after.
-- A member gone (its item off its queue: off, no key, paused), a member not on the tile after a won fight or the gate
-  below the floor end the party for all (each item `ended`, its why kept) and block the boss for each member as a fight alone's.
-- A lost fight is an outcome, as a raid's: every member wakes at (0, 0) and goes in again — where no free route leads to
+- The gate below the floor ends the party for all (each item `ended`, its why kept), the boss blocked for each member as a
+  fight alone's. A member gone, off the tile after a won fight or 10 min inside an interrupt ends it for all, no block
+  (`farm.md`, "A member away"); one that never comes, the stall bound.
+- A lost fight is an outcome, as a raid's: each member wakes at (0, 0) and goes in again — where no free route leads to
   the boss and its bag holds no key, it takes its next entry's key from the bank (the boss's static tile stands in while
   no route opens); none there: the step ends for all, no block. The leader's tally is the brake's (`exec.ts braking`):
   play not credibly above the floor ends it with the boss blocked for each member ("the brake vs Lich: forecast 99%, won 0
   of 3").
 - A member that ran dry ends it with no block; a full bag with neither.
-- A member that never comes is waited for; the planner's stall bound ends such a step.
 
 ## The forward model
 - A party step pulls its members at once: each one's running step applied pro rata, its share of the party its step to
@@ -297,7 +297,7 @@
   expansion. With the purse at 0: "… waits: 3 Enchanted Potion an entry, 0 held".
 - The raid reads no day's ceiling: `docs/arch/planner/gold.md`.
 - The pull (`state/planner.ts raidPull`, the five-minute tick): a listed raid open or due and no member on its step — the
-  first of its fighters has its running step dropped (an `end` record `dropped`, "the raid's pull") and decides again; the
+  first of its fighters has its running step dropped (an `end` record `dropped`, "called to the raid") and decides again; the
   raid's step pulls the others (`joinParty`).
 - The runner (`queue.ts runParty` with `party.raid`): the raid's tile; the fight item has no count; before the opening the
   party waits on the tile, a 567 in the window's first two minutes is a wait; after them a 567, the end passed or a read

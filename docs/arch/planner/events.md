@@ -63,7 +63,13 @@
 ## The members of a live spawn
 - `eventMembers(event, world, busy, demand, trips)`: every owned character that is on and not busy — in a group or a
   party (not the farm's: `docs/arch/planner/farm.md`), on another spawn's trip, after 22:00 UTC with its offering interrupt in its queue (`eventorders.ts busyOf`).
-- One whose trip to this spawn was removed is not sent to it again (`done:<key>`).
+- One whose trip to this spawn was removed, or ended otherwise (a brake, a loss behind a fare, covered), is not sent to it
+  again (`done:<key>`).
+- One whose every trip there ended because its stacks ended (`queue.ts dryTrips`: the fight item ran dry, not a loss) is a
+  candidate again (`again:<key>:<trips>`, `eventorders.ts`): it goes while the spawn's time left and the stock pay at least
+  `SLIVER` kills and the demand is open — a new take at its reset, the fare paid again inside the day's gold where the way is
+  paid; its line "its second trip: ≈8 kills in 8 min with 84 Greater Health Potion …", under the sliver "its second trip:
+  ≈3 kills in the spawn's time".
 - A fighter below the cap is no member where every item that fits is a training's alone ("a fighter: the demand is a
   training's"): a training's drops are the workers' work; with an objective or a listed piece beside it the fighters go
   as below.
@@ -233,6 +239,9 @@
 - A member gives the share `use` ÷ the mean gap of its time; `use` is its kills × its seconds a kill, so the capped
   kills; a spawn behind a fare is assumed up at its tile too (`spawnOf`), and its share carries its fares (`Share.fare`,
   `eventStep`'s toll: paid, and counted in the day's gold, with the event's work).
+- A member whose stacks end its kills before the spawn's time goes a second time (as in play, above): the member rule again,
+  it alone a candidate (`again:`), on the bank less its first take, its first trip's fighting seconds later, for the demand the
+  first trips left — its kills, seconds and fares added to its share (the walk home between the trips not counted).
 - The step under it takes that much longer while the demand lasts, and the event's work is applied after it as a kill
   or gather step's (`eventStep`, `Played.events`): what it drinks and eats leaves the bank with it.
 - A party step attends no event.

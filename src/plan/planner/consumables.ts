@@ -1021,21 +1021,24 @@ export function hungry(world: World): { code: string; hp: number; for: string[] 
 }
 /** B.3: the stock first — the food a hungry fighter would eat that the bank's raw feeds and this worker may cook, the most
  *  healing first, a chunk of runs (CHUNK_SEC of crafts) at a time; never of an open parent's own material (foodFor's rule). */
-export function stockCook(world: World, name: string, blocked: (key: string) => boolean = () => false): { code: string; runs: number; for: string[]; ahead?: string } | undefined {
+export function stockCook(world: World, name: string, blocked: (key: string) => boolean = () => false): { code: string; runs: number; for: string[]; ahead?: string; own?: true } | undefined {
   const mats = parentMats(world, name);
   // task 048 (C.2): the cook runs ahead — due while the bank's cooked food, in HP, is under the fighters' burn (fedNeed), the bank's
   // raw of every food a fight of theirs eats, the most healing first (C.3), a chunk at a time; task 090 (B): of a day (COOK_AHEAD_SEC)
   const fed = fedNeed(world);
   const ahead = fed && fed.cooked < fed.day ? `the fighters' burn of a day ${Math.round(fed.day / 1000)}k HP, ${Math.round(fed.cooked / 1000)}k cooked` : undefined;
   // task 049 (B.2): but not a food stage.json's noCookAhead names (chicken, gudgeon) — its raw stays in the bank
-  const list = [...hungry(world).map((f) => ({ ...f, ahead: undefined as string | undefined })), ...(ahead ? fed!.eat.filter((f) => !world.noCookAhead?.includes(f.code)).map((f) => ({ ...f, for: Object.keys(fed!.burn), ahead })) : [])];
+  // task 108 (D): a worker's own food (World.own) the bank holds raw beyond its cooked units — after a hungry fighter's, before the
+  // cook ahead, its runs at most what the credits lack cooked
+  const owed = [...new Set(Object.values(world.own ?? {}).flatMap((o) => Object.keys(o)))].sort().map((c) => ({ code: c, hp: foodHp(c), for: Object.keys(world.own!).filter((n) => ownOf(world, n, c) > 0), ahead: undefined as string | undefined, cap: Math.ceil(ownAll(world, c) - world.bank.reduce((t, b) => t + (b.code === c ? b.quantity : 0), 0)), own: true as const })).filter((f) => f.cap >= 1);
+  const list: { code: string; hp: number; for: string[]; ahead?: string; cap?: number; own?: true }[] = [...hungry(world).map((f) => ({ ...f, ahead: undefined as string | undefined })), ...owed, ...(ahead ? fed!.eat.filter((f) => !world.noCookAhead?.includes(f.code)).map((f) => ({ ...f, for: Object.keys(fed!.burn), ahead })) : [])];
   for (const f of list) {
     const r = item(f.code)?.craft;
     // task 050 (B): a food whose cook is blocked (cheese of 11-29) is passed over — the next of the list is cooked; task 090 (B): a raw an
     // open parent asks keeps that count (parentMats), the rest is cooked
     if (!r || blocked(`mat:${f.code}`) || !mayCraft(r.skill as Lane, r.level, name, world)) continue;
-    const runs = Math.min(...r.items.map((g) => Math.floor((available(g.code, world, name) - (mats.get(g.code) ?? 0)) / g.quantity + 1e-9)), Math.floor(CHUNK_SEC / CRAFT_SEC));
-    if (runs >= 1) return { code: f.code, runs, for: f.for, ...(f.ahead ? { ahead: f.ahead } : {}) };
+    const runs = Math.min(...r.items.map((g) => Math.floor((available(g.code, world, name) - (mats.get(g.code) ?? 0)) / g.quantity + 1e-9)), Math.floor(CHUNK_SEC / CRAFT_SEC), f.cap ?? Infinity);
+    if (runs >= 1) return { code: f.code, runs, for: f.for, ...(f.ahead ? { ahead: f.ahead } : {}), ...(f.own ? { own: true as const } : {}) };
   }
   return undefined;
 }
@@ -1095,10 +1098,24 @@ export function foodShare(world: World, name: string, code: string, rate: number
   // task 048 (C.1): a worker takes cooked food only from what the bank holds over the fighters' burn of the kitchen's horizon
   const over = roleOf(name, world) === "worker" ? fedOver(world) : undefined;
   const hp = over != null ? foodHp(code) : 0;
-  return hp > 0 ? Math.max(0, Math.min(share, Math.floor(over! / hp + 1e-9))) : share;
+  // task 108 (D): its own food (World.own) is its whole, beside what stands above the fighters' burn
+  return hp > 0 ? Math.max(0, Math.min(share, Math.floor(Math.max(0, over!) / hp + 1e-9) + ownOf(world, name, code))) : share;
 }
 /** A food's heal (its `heal` effect), 0 for none. */
 export const foodHp = (code: string): number => item(code)?.effects?.find((e) => e.code === "heal")?.value ?? 0;
+/** Task 108 (D): a worker's own food — the cooked units of `code` the ledger credits it (World.own); `ownAll`, every worker's. */
+export const ownOf = (world: World, name: string, code: string): number => world.own?.[name]?.[code] ?? 0;
+export const ownAll = (world: World, code: string): number => Object.values(world.own ?? {}).reduce((t, o) => t + (o[code] ?? 0), 0);
+const cookedMemo = new Map<string, { code: string; per: number } | null>();
+/** Task 108 (D): the food a raw is cooked into alone (a cooking recipe of that one ingredient) and the raw units a food takes. */
+export function cookedOf(raw: string): { code: string; per: number } | undefined {
+  let hit = cookedMemo.get(raw);
+  if (hit === undefined) {
+    const it = [...catalog().items.values()].find((x) => x.craft?.skill === "cooking" && x.craft.items.length === 1 && x.craft.items[0].code === raw && foodHp(x.code) > 0);
+    cookedMemo.set(raw, (hit = it ? { code: it.code, per: it.craft!.items[0].quantity / Math.max(1, it.craft!.quantity) } : null));
+  }
+  return hit ?? undefined;
+}
 /** The expected seconds a win of `kills` kills of which `fedKills` are fed (`secF`) and the rest rest (`secR`). */
 const mix = (secF: number, secR: number, fedKills: number, kills: number): number =>
   kills > 0 && fedKills < kills ? (Math.max(0, fedKills) * secF + (kills - Math.max(0, fedKills)) * secR) / kills : secF;
@@ -1187,7 +1204,7 @@ function judgeFed(world: World): Fed | undefined {
   if (!(total > 0)) return undefined;
   // task 048 (C.2): the cooked part, of the foods a fight of theirs eats (one loses that much), the most healing first
   const eaten = eat.filter((x) => x.hp <= maxLost).sort((a, b) => b.hp - a.hp || (a.code < b.code ? -1 : 1));
-  const cooked = eaten.reduce((t, x) => t + Math.max(0, available(x.code, world, "")) * x.hp, 0);
+  const cooked = eaten.reduce((t, x) => t + Math.max(0, available(x.code, world, "")) * x.hp, 0); // task 108 (D): a worker's own out (stock.ts available)
   return { burn, total, cooked, eat: eaten, day: (total * COOK_AHEAD_SEC) / H };
 }
 /** A field action's seconds at the quickest worker that is on and meets its gates (a kill: admitted to it and reaching it). */

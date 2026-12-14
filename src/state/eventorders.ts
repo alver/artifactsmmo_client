@@ -16,7 +16,7 @@ import { IS_SERVER } from "../lib/remote";
 import { devlog } from "../lib/devlog";
 import { journal } from "../lib/journal";
 import { achievements, bankDetails, bankItems, characters, isOwned, pushLog } from "./store";
-import { dropItem, queues } from "./queue";
+import { dropItem, dryTrips, queues } from "./queue";
 import { setReservedOf } from "./exec";
 import { interrupt, planner, worldOf } from "./planner";
 import { sellNow } from "./stage";
@@ -128,6 +128,8 @@ function tripsOf(names: string[]): Trips {
 /** Spawn key → the owned characters sent there (this process): one whose trip was removed (a pause) is not sent to that
  *  spawn again — `done:<key>` to the core. */
 const sent = new Map<string, Set<string>>();
+/** Task 108 (E): `<name>|<spawn key>` → the trips sent there (this process): with as many ended dry (queue.ts dryTrips) it may go again. */
+const sends = new Map<string, number>();
 
 /** Settled point 5: the step underneath resumes in its own set — its own bank reset (the step's first item) ends the trip. */
 function backTo(name: string): QueueItemInput | undefined {
@@ -144,7 +146,9 @@ function ownedEvents(live: ActiveEvent[], plans: Record<string, string>, seen: M
   if (!names.length || !field.length || !achievements.value) return; // the demand waits for the first achievements read
   const busy = busyOf(names);
   for (const k of [...sent.keys()]) if (!field.some((e) => eventKey(e) === k)) sent.delete(k);
-  for (const k of field.map(eventKey)) for (const n of sent.get(k) ?? []) if (!busy[n]) busy[n] = `done:${k}`;
+  // task 108 (E): one whose trip ended because its stacks ended goes again where the spawn and the stock pay (events.ts `again:`)
+  for (const k of field.map(eventKey)) for (const n of sent.get(k) ?? []) { const d = dryTrips.get(`${n}|${k}`) ?? 0; if (!busy[n]) busy[n] = d && d === sends.get(`${n}|${k}`) ? `again:${k}:${d}` : `done:${k}`; }
+  for (const m of [dryTrips, sends]) for (const d of [...m.keys()]) if (!field.some((e) => d.endsWith(`|${eventKey(e)}`))) m.delete(d);
   // a spawn nobody needs, or whose demand does not fit, stays so for its hour: not evaluated again (a gear-needs read)
   const open = field.filter((e) => !/^nothing to do — (nobody needs it|does not fit)/.test(plans[eventKey(e)] ?? ""));
   if (!open.length) return;
@@ -157,7 +161,7 @@ function ownedEvents(live: ActiveEvent[], plans: Record<string, string>, seen: M
     const joined: string[] = [];
     for (const m of p.members) {
       if (busy[m.name] === p.key) continue; // on the trip already
-      if (interrupt(m.name, "event", tripOf(p.content, backTo(m.name), m.take, p.content.type === "monster" ? m.set : undefined), p.key)) joined.push(`${m.name} (${m.why})`);
+      if (interrupt(m.name, "event", tripOf(p.content, backTo(m.name), m.take, p.content.type === "monster" ? m.set : undefined), p.key)) { joined.push(`${m.name} (${m.why})`); sends.set(`${m.name}|${p.key}`, (sends.get(`${m.name}|${p.key}`) ?? 0) + 1); }
       (sent.get(p.key) ?? sent.set(p.key, new Set()).get(p.key)!).add(m.name);
     }
     if (!(p.key in plans)) devlog(`plan: ${p.line}`);

@@ -24,7 +24,17 @@
 //      on the mainland (096 B);
 //  12. the forward model: a tolled island step with the bank open leaves the character on the island, the way back's fare in its
 //      pocket, the day's sum up by the way in alone; its next island step pays nothing.
-// On bab16f3 cases 3–6, 8, 11 and 12 fail (D:/Temp/ammo-095/red-check-island-bank.txt). npm run check -- check-island-bank
+// On bab16f3 cases 3–6, 8, 11 and 12 fail (D:/Temp/ammo-095/red-check-island-bank.txt).
+// Task 108 (E), on the live copy of 12-14 09:41 UTC (scripts/fixtures/world-2026-12-14-0941.json: 593 Greater Health banked, the
+// stage's `alone` for the Sea Marauder, 32 of secure_the_island's 50 kills left), an Attacking The Island spawn of an hour:
+//  13. its first trips (First, Fifth: their stacks buy ≈8 kills each); 22 min in, both back because their stacks ended
+//      (`again:<key>:1`): each goes again, "its second trip: ≈N kills in M min with …"; the two trips pay the 32 kills, and the
+//      Greater Health left stays above what the raid's next window keeps;
+//  14. a trip ended otherwise (a loss, removed: `done:<key>`) — not sent again, "its trip to this spawn ended early";
+//  15. a trip running (`busy` its key, its reset still to run) — no second take: "on the trip, ≈N kills left" on its own take;
+//  16. the day's gold short of the fare — no second trip, the line names the day's gold;
+//  17. the forward model: a member's kills a spawn count its second trip (events.ts sharesOf), more than one stack's.
+// On 92cd44b cases 13, 16 and 17 fail (D:/Temp/ammo-108/red-island-bank.txt). npm run check -- check-island-bank
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
 import { catalog, loadCatalog } from "../src/catalog";
@@ -35,6 +45,7 @@ import * as E from "../src/plan/planner/events";
 import * as F from "../src/plan/planner/forward";
 import * as C from "../src/plan/planner/consumables";
 import * as R from "../src/plan/planner/reach";
+import * as P from "../src/plan/planner/party";
 import type { ActiveEvent, Character } from "../src/types/api";
 import type { Stage, Step, World } from "../src/plan/planner/types";
 setDataReader(async (name) => JSON.parse(await readFile(`public/data/${name}.json`, "utf8")));
@@ -146,6 +157,35 @@ const stay = (w: World, n: string): { bank: { x: number; y: number } } | undefin
   const w1 = F.advance({ ...w0, current: { Fourth: s } }, s), c = w1.characters.find((x) => x.name === "Fourth")!, s2 = rank("Fourth", { ...w1, current: {} }).step;
   cases.push(["12. E3: the forward model — the island step leaves it on the island, the way back in its pocket; the next bag pays nothing", s.toll?.gold === 2000 && R.travel({ x: 4, y: 1, layer: "overworld" }, R.placeOf(c)) == null && c.gold === 1000 && w1.spentDay?.gold === 1000 && w1.bankGold === w0.bankGold - 2000 && s2.target === "ach:master_miner:0" && !s2.toll,
     `after the step: Fourth at (${c.x}, ${c.y}) ${(c as { layer?: string }).layer}, pocket ${c.gold}, the day's sum ${w1.spentDay?.gold}, the bank ${w0.bankGold} → ${w1.bankGold}\n     next: ${said(s2)}`]);
+}
+
+// ── task 108 (E): a second trip inside a spawn — the live copy of 12-14 09:41 ──
+{
+  const fy = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-14-0941.json", "utf8")) as { world: World }).world;
+  const T = fy.now, e = { ...spawn(T), expiration: new Date(T + 60 * 60_000).toISOString(), created_at: new Date(T).toISOString() } as ActiveEvent, key = `${ISLE}@${e.created_at}`;
+  const base = { ...fy, current: {}, blocked: {}, events: [e], config: { ...DEFAULTS, ...fy.config, on: { ...DEFAULTS.on, ...fy.config.on } } } as World;
+  const gh = (w: World): number => w.bank.find((b) => b.code === "greater_health_potion")?.quantity ?? 0;
+  const kills = (p: ReturnType<typeof E.eventMembers>): number => p.members.reduce((t, m) => t + (m.actions ?? 0), 0);
+  const p1 = E.eventMembers(e, base), took: Record<string, number> = {};
+  for (const m of p1.members) for (const [c, q] of Object.entries(m.take ?? {})) took[c] = (took[c] ?? 0) + q;
+  const later = (o: Partial<World> = {}): World => ({ ...base, now: T + 22 * 60_000, bank: base.bank.map((b) => ({ ...b, quantity: b.quantity - (took[b.code] ?? 0) })).filter((b) => b.quantity > 0), ...o });
+  const again = Object.fromEntries(["First", "Fifth"].map((n) => [n, `again:${key}:1`]));
+  const w2 = later(), p2 = E.eventMembers(e, w2, again);
+  const keep = (P as { aloneKept?: (w: World, m: string) => Map<string, number> }).aloneKept?.(w2, "sea_marauder").get("greater_health_potion") ?? 0;
+  const took2 = p2.members.reduce((t, m) => t + (m.take?.greater_health_potion ?? 0), 0);
+  cases.push(["13. E: back because their stacks ended, each goes again — its second trip, said; the two trips pay the 32 kills", p1.members.length === 2 && p2.members.length === 2 && p2.members.every((m) => /^its second trip: ≈\d+ kills in \d+ min with /.test(m.why)) && kills(p1) + kills(p2) >= 32 && gh(w2) - took2 >= keep,
+    `first trips: ${kills(p1).toFixed(1)} kills (${p1.members.map((m) => `${m.name} ${m.take?.greater_health_potion ?? 0} GH`).join(", ")}); 22 min in: ${p2.members.map((m) => `${m.name} — ${m.why.slice(0, 120)}`).join(" | ")}\n     ${(kills(p1) + kills(p2)).toFixed(1)} kills of 32 left; Greater Health ${gh(base)} → ${gh(w2) - took2} after both trips, the raid's next window keeps ${keep}`]);
+  const p3 = E.eventMembers(e, w2, Object.fromEntries(["First", "Fifth"].map((n) => [n, `done:${key}`])));
+  const back = p3.others.filter((o) => ["First", "Fifth"].includes(o.name));
+  cases.push(["14. E: a trip ended otherwise (a loss, removed) — not sent again, as before", back.length === 2 && back.every((o) => o.why === "its trip to this spawn ended early") && !p3.members.some((m) => ["First", "Fifth"].includes(m.name)), back.map((o) => `${o.name} — ${o.why}`).join("; ")]);
+  const p4 = E.eventMembers(e, w2, { First: key, Fifth: key }, undefined, { First: { wear: p1.members.find((m) => m.name === "First")?.set, take: p1.members.find((m) => m.name === "First")?.take, reset: true } });
+  cases.push(["15. E: a trip running — no second take: on the trip", p4.members.find((m) => m.name === "First")?.why.startsWith("on the trip, ≈") === true && !p4.members.find((m) => m.name === "First")?.take, p4.members.map((m) => `${m.name}: ${m.why}`).join(" | ")]);
+  const p5 = E.eventMembers(e, later({ config: { ...w2.config, goldDay: 20000 }, spentDay: { day: new Date(T).toISOString().slice(0, 10), gold: 19500 } }), again);
+  const w5 = p5.others.find((o) => o.name === "First")?.why ?? "";
+  cases.push(["16. E: the day's gold short of the fare — no second trip, the line says the day's gold", !p5.members.length && /^the fare 2,000: the day's gold: [\d,]+ of 20,000 spent/.test(w5), `First — ${w5}`]);
+  const sh = E.sharesOf("First", { ...base, events: [] }).find((x) => x.code === ISLE) as { share: number; sec: number } | undefined;
+  const per = sh ? (sh.share * E.gapSec(catalog().events.get(ISLE)!)) / sh.sec : 0, one = p1.members.find((m) => m.name === "First")?.actions ?? 0;
+  cases.push(["17. E: the forward model's kills a spawn count the second trip", per > 1.5 * one, `First: ${per.toFixed(1)} kills a spawn in the model (its first trip ${one.toFixed(1)})`]);
 }
 
 let failed = 0;

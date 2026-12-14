@@ -49,7 +49,7 @@ import { actionSec, bagActions, craftTrips, craftsPerLevel, fareShare, hoursToLe
 import { achHours, bundleOf, bundleScore } from "./bundle";
 import { bagStep, bankStuck, cutStep, deleteStep, newCodes, tidyStep } from "./bank";
 import { isOn, met } from "./gates";
-import { consFree, consParents, consumableNeeds, eventStockParents, eventStocks, fedNeed, fightTake, gearWorld, kitchenOn, nextFoodTier, stockCook, stockPlans } from "./consumables";
+import { consFree, consParents, consumableNeeds, eventStockParents, eventStocks, fedNeed, fightTake, foodHp, gearWorld, kitchenOn, nextFoodTier, ownAll, ownOf, stockCook, stockPlans } from "./consumables";
 import type { Take } from "./consumables";
 import { candidatesOf, gearNeeds, gearPieces, pieceParent, wallText, wallsOf } from "./gear";
 import type { Need } from "./gear";
@@ -65,7 +65,7 @@ import { sourceFor, targetsOf } from "./targets";
 import { SALMON, WORKER_CRAFT, capHunters, craftTarget, farmKitParents, nextParents, offeringParents, oneGateAhead, raidKitParents, raidWayParents, salmonStock, stageGates, trainLanes, trainParents, trainPick, trainPlan, wayAhead } from "./train";
 import { dropOf, gateRank, raidPieces, stageBuy, stageCraft, stageOf, thirdOf, thirdsOf } from "./stage";
 import { BACKPACK, PEARL, kitOf, lacking } from "./wears";
-import { bestOrder, bidsOf, buyer, kitSoon, lastOf, marketOffers, offersOf, rawCovers, rawOf, worth } from "./market";
+import { FOOD_GOLD_HP, bestOrder, bidsOf, buyer, foodsOnSale, kitSoon, lastOf, marketOffers, offersOf, rawCovers, rawOf, worth } from "./market";
 import type { BidLine, MarketNeed, Offer, OfferLine } from "./market";
 import { GEAR_SLOTS, slotCode } from "../../types/api";
 import type { Parent } from "./supply";
@@ -420,7 +420,7 @@ export function rank(name: string, live: World, free = false): Ranking {
     // task 017, settled point 2: the toll of the round trip (fares, keys, the carried item) is withdrawn — and reserved — by the step
     const tw = p.toll ? ` — the round trip through ${p.toll.via.length} conditional transition${p.toll.via.length === 1 ? "" : "s"} takes ${[...(p.toll.gold ? [`${p.toll.gold} gold`] : []), ...Object.entries({ ...p.toll.keys, ...p.toll.carried }).map(([c, q]) => `${q} ${itemName(c)}`)].join(" and ")}` : "";
     const reason: Reason | undefined = pt && { rule: "today", ...pt, limits: tw ? [...pt.limits, tw.slice(3)] : pt.limits };
-    return { key: `${t.key}@${name}#${n}`, target: t.key, character: name, as, work: p.work, units: p.units, hours: p.hours, score, why: why + tw, place: p.place, sources: p.sources, withdraw: withToll(p.withdraw, p.toll), until: p.until, ...(p.wear ? { wear: p.wear } : {}), ...(p.toll ? { toll: p.toll } : {}), ...extra, ...(reason ? { reason } : {}) };
+    return { key: `${t.key}@${name}#${n}`, target: t.key, character: name, as, work: p.work, units: p.units, hours: p.hours, score, why: why + tw, place: p.place, sources: p.sources, withdraw: withToll(p.withdraw, p.toll, p.wear), until: p.until, ...(p.wear ? { wear: p.wear } : {}), ...(p.toll ? { toll: p.toll } : {}), ...extra, ...(reason ? { reason } : {}) };
   };
   /** Task 014, settled point 4: a kill plan's consumables — its `withdraw`, its kills capped at what the stock a work of
    *  this score may reserve covers (`per` kills a unit); a set without potions when they cannot be stocked; undefined: no
@@ -694,7 +694,7 @@ export function rank(name: string, live: World, free = false): Ranking {
     const ahead = wayAhead(world).leaves;
     for (const c of dropping) {
       const theirs = ls.filter((l) => l.code === c).reduce((t, l) => t + l.short, 0) + (vb.has(c) ? Math.max(0, available(c, world, name) + (world.bags?.[c] ?? 0) - vb.get(c)!) : 0);
-      dropAsked.set(c, Math.max(dropAsked.get(c)! + theirs, ahead.get(c) ?? 0));
+      dropAsked.set(c, Math.max(dropAsked.get(c)! + theirs, ahead.get(c) ?? 0, world.dropAsks?.[c] ?? 0)); // task 108: any character's last decision's ask
     }
   }
   const dropAsks = ((a) => (a.length ? Object.fromEntries(a) : undefined))([...dropAsked].filter(([, n]) => n > 0));
@@ -915,7 +915,7 @@ export function rank(name: string, live: World, free = false): Ranking {
     // no parent: it serves the fighters' running steps, not a need's demand (a chunk, whatever the horizon)
     // task 048 (C.2): ahead — the bank's cooked food under the fighters' burn — or behind, a fight step sent short; task 090 (B): ahead,
     // "the kitchen: <food> ×n from the bank's raw — the fighters' burn of a day …"
-    const why = c.ahead ?? "their fight steps rest or take too little food";
+    const why = c.ahead ?? (c.own ? `${c.for.length > 1 ? "their" : "its"} own food (its lone kills' drops, its purchases): not the fighters' day` : "their fight steps rest or take too little food"); // task 108 (D)
     const s = stepOf(t, p, "supply", 0, c.ahead ? `the kitchen: ${itemName(c.code)} ×${n} from the bank's raw — ${c.ahead}; ${n} made now (${fmt(p.hours)} h)` : `${itemName(c.code)} ×${n} from the bank's raw for ${c.for.join(", ")}: ${why}; ${n} made now (${fmt(p.hours)} h)`, {},
       parts(`${itemName(c.code)} ×${n}`, c.for.join(", "), [`the bank's raw food first: ${why}`, `${n} made now (${fmt(p.hours)} h)`]));
     return !stuck || !newCodes(s, world).length ? { ...s, why: `worker, the stock first: supply: ${s.why}` } : undefined;
@@ -1112,12 +1112,17 @@ export function rank(name: string, live: World, free = false): Ranking {
       // no fare for filler: its pick sees no conditional transition (a key, a fare) and no item's teleport (the raid's Enchanted
       // Potion, reach.ts wayIn: the bank's left out; shortcut: one in its own bag still counts, none is carried there today)
       const tp = new Set(teleports().map((t) => t.code));
-      const lw: World = { ...world, config: { ...world.config, tolls: 0 }, bank: world.bank.filter((b) => !tp.has(b.code)).map((b) => (fedK && eat.has(b.code) ? { ...b, quantity: Math.floor((b.quantity * over) / Math.max(1, fedK.cooked)) } : b)).filter((b) => b.quantity > 0) };
+      // task 108 (D): its own food (World.own: its lone kills' drops, its purchases) whole, beside its part of what stands above the day
+      const lw: World = { ...world, config: { ...world.config, tolls: 0 }, bank: world.bank.filter((b) => !tp.has(b.code)).map((b) => (fedK && eat.has(b.code) ? { ...b, quantity: Math.min(b.quantity, ownOf(world, name, b.code)) + Math.floor((Math.max(0, b.quantity - ownAll(world, b.code)) * over) / Math.max(1, fedK.cooked)) } : b)).filter((b) => b.quantity > 0) };
       const pk = pickMonster(ch, lw, bonus), c0 = pk && chunk({ kind: "kill", monster: pk.monster }, pk.sec, Infinity, lw, pk, ch), pl = c0 && fightPlan(c0, 1, 0, 0, Infinity, lw);
       // no fare for filler: from the island side (its bank open) only a fight its free route reaches there
       if (!pk || !pl || (stay && !(pl.place && travel(stay.at, pl.place) != null))) return undefined;
       const goal = `combat ${ch.level} → ${cap}`, what = `${monsterName(pk.monster)}, ${Math.round(pk.xp)} XP a kill (${(pk.xp / pk.sec).toFixed(2)} XP/s)`;
-      const why = `nothing asks its ${itemName(drop!)} (${available(drop!, world, name).toLocaleString("en-US")} banked)`, food = fedK ? `fed from the cooked stock above the fighters' day: ${kHP(over)} of ${kHP(fedK.cooked)} HP` : "";
+      const own = Object.entries(world.own?.[name] ?? {}).filter(([, q]) => q >= 1).map(([c, q]) => `${itemName(c)} ×${Math.floor(q)}`);
+      // task 108 (D.2): sent with no food, what the exchange holds for it (state/planner.ts salmonCheck buys it): "no food … under 0.03"
+      const sale = world.market && !Object.keys(pl.withdraw ?? {}).some((c) => foodHp(c) > 0) ? foodsOnSale(world, ch) : undefined;
+      const market = sale ? (sale.length ? `on the exchange: ${sale.slice(0, 2).map((f) => `${itemName(f.code)} at ${f.ask} (${f.perHp.toFixed(3)} gold a HP${f.cooked ? `, cooked: ${itemName(f.cooked)}` : ""})`).join(", ")}` : `no food on the exchange under ${FOOD_GOLD_HP} gold a HP`) : "";
+      const why = `nothing asks its ${itemName(drop!)} (${available(drop!, world, name).toLocaleString("en-US")} banked)`, food = [...(own.length ? [`its own: ${own.join(", ")}`] : []), ...(fedK ? [`fed from the cooked stock above the fighters' day: ${kHP(over)} of ${kHP(fedK.cooked)} HP`] : []), ...(market ? [market] : [])].join("; ");
       const t: Target = { key: `lvl:combat:${ch.level + 1}`, points: 0, work: { kind: "level", lane: "combat", to: ch.level + 1 }, left: 1, gates: [], filler: false };
       const s = stepOf(t, pl, "level", 0, `worker, its free hours: ${goal}: ${what}, ${pl.units} now (${fmt(pl.hours)} h)${pl.note}; ${why}${food ? `; ${food}` : ""}`, {}, parts(goal, name, [what, why, ...(food ? [food] : []), `${pl.units} now (${fmt(pl.hours)} h)`], pl.note));
       return !stuck || !newCodes(s, world).length ? s : undefined;
@@ -1156,7 +1161,7 @@ export function rank(name: string, live: World, free = false): Ranking {
       const rd = pc.raid, hm = (t: number): string => new Date(t).toISOString().slice(11, 16) + "Z";
       const raidWhy = rd && `the raid: ${rd.code.replace(/_/g, " ")} (${monsterName(pc.boss)}) with ${others.join(" and ")} (${pc.members[0].name} leads; wins ${Math.round(pc.plan.p * 100)}% of fights${pc.plan.from ? ` (${pc.plan.from})` : ""}, ${Math.round(pc.plan.dmg).toLocaleString("en-US")} damage a won fight, ${(3600 / pc.cycle).toFixed(1)} fights an hour), ${rd.open ? `open until ${hm(rd.ends)}${rd.left != null ? `, ${rd.left.toLocaleString("en-US")} of ${(rd.total ?? 0).toLocaleString("en-US")} left` : ""}` : `opens ${hm(rd.opens)}: on its tile ahead`}, ${pc.kills} fights now (${fmt(hours)} h)${rd.rides ? ` — ${rd.rides}` : ""}, ${potsWhy(world, pc.plan)}${kitWhy(world, rd.code)}; XP a fight at the party's level ${pc.avg}: ${pc.members.map((m) => `${m.name} ${Math.round(m.xp)}`).join(", ")}`;
       const s = stepOf(t, { work: { kind: "kill", monster: pc.boss }, units: pc.kills, hours, place: me.place, withdraw: me.withdraw, toll: me.toll }, "objective", t.points > 0 ? pts(t.achievement ?? "", t.points) / Math.max(hours, 1e-6) : 0,
-        raidWhy ?? `${pc.first ? "the party's first kill" : pc.farm ? `the farm${pc.farm.drop ? " (a listed drop open)" : ""}` : "the party, the boss every member's pick"}: ${monsterName(pc.boss)} with ${others.join(" and ")} (${pc.members[0].name} leads; ${verdict}), ${pc.kills} now (${fmt(hours)} h), ${potsWhy(world, pc.plan)}; XP an hour at the party's level ${pc.avg}: ${rates}`,
+        raidWhy ?? `${pc.first ? "the party's first kill" : pc.farm ? `the farm${pc.farm.drop ? " (a listed drop open)" : ""}` : "the party, the boss every member's pick"}: ${monsterName(pc.boss)} with ${others.join(" and ")} (${pc.members[0].name} leads; ${verdict}${pc.farm?.held ? `; ${pc.farm.held}` : ""}), ${pc.kills} now (${fmt(hours)} h), ${potsWhy(world, pc.plan)}; XP an hour at the party's level ${pc.avg}: ${rates}`,
         { wear: me.wear }, parts(`${monsterName(pc.boss)} ×${pc.kills}`, pc.members.map((m) => m.name).join(", "), rd ? [`the raid ${rd.code} ${rd.open ? "is open" : "opens"}`, `wins ${Math.round(pc.plan.p * 100)}% of fights, ${Math.round(pc.plan.dmg)} damage a won fight`] : [pc.first ? "the first kill a listed achievement asks" : pc.farm ? "the farm: the thirds' XP, a listed drop" : "the boss is every member's XP pick", verdict, `XP an hour: ${rates}`]));
       // task 071: its take is its share as the party wrote it — the toll in it once (stepOf adds the toll to a withdraw again)
       return { ...s, withdraw: me.withdraw, party: { key: s.key, boss: pc.boss, leader: pc.members[0].name, avg: pc.avg, p: pc.plan.p, turns: pc.plan.turns, members: pc.members.map((m) => ({ name: m.name, wear: m.wear, withdraw: m.withdraw, ...(m.toll ? { toll: m.toll } : {}) })), ...(rd ? { raid: { code: rd.code, opens: rd.opens, ends: rd.ends, gold: world.config.raidGold ?? 0 } } : {}), ...(pc.farm ? { farm: true as const } : {}) } };

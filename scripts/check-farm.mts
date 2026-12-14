@@ -15,6 +15,17 @@
 //      potions (rule `farm-kit`); the kitchen short (raw salmon banked) — the kitchen;
 //   8. D: a potion the farm's plan drinks under a win's worth (1 Fire Res Potion): the farm waits and the step taken says so.
 // On d8c15d3 cases 1, 3, 5 (a list is no name there: the raid loses Fourth), 7 and 8 fail (D:/Temp/ammo-107/red-farm.txt).
+// Task 108, on the live copy of 12-14 09:41 UTC (scripts/fixtures/world-2026-12-14-0941.json: First and Fifth 50 each wearing a
+// Cultist Cloak, Second 42, Fourth 40, one cloak banked), the stored blocks off (the boot drops them), nobody running:
+//   9. B: Second inside its offerings (World.inside) — the farm's next party, its why naming Second; Second inside and Fourth on
+//      an event's trip — First's own work, its why "the party (…) waits: Second is inside its offerings, Fourth is on an event's
+//      trip";
+//  10. C, 05:07's World (Fourth wears a cloak, two banked, First and Fifth none; the lich and the priestess blocked for First,
+//      Second and Fourth as then, Rosenblood for Second): First, Fifth and Fourth at Rosenblood — every member holds a cloak at
+//      the door and the bank's cloaks the resets take are the plan's count (2 of 2); with the cloak the best body armour at hand
+//      (a set wears it: Fifth's 05:07 set) the same — on 92cd44b each such set also withdrew one: 4 asked of 2;
+//  11. C, one cloak banked: no farm, the line "the party (Rosenblood: First, Fifth, Fourth) waits: the cloaks: Cultist Cloak:
+//      First, Fifth take 2 from the bank, 1 there".
 // node --import tsx scripts/check-farm.mts
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
@@ -25,6 +36,8 @@ import { rank } from "../src/plan/planner/decide";
 import { chAt } from "../src/plan/planner/reach";
 import { itemsOf } from "../src/plan/planner/compile";
 import * as P from "../src/plan/planner/party";
+import { item } from "../src/catalog";
+import type { Character } from "../src/types/api";
 import type { Step, Stage, World } from "../src/plan/planner/types";
 setDataReader(async (name) => JSON.parse(await readFile(`public/data/${name}.json`, "utf8")));
 await loadCatalog();
@@ -92,6 +105,42 @@ const cases: [string, boolean, string][] = [];
 {
   const s = rank("First", worldOf({ levels: { Second: 46, Fourth: 46 }, bank: { fire_res_potion: 1 } })).step;
   cases.push(["8. D: no potion for a win: the farm waits, said", s.reason?.rule !== "farm" && /the party \(Rosenblood: First, Second, Fourth\) waits: the potions: /.test(s.why), said(s)]);
+}
+
+// ── task 108 (B, C): the live copy of 12-14 09:41 ──
+const fy = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-14-0941.json", "utf8")) as { world: World }).world;
+const copy = (o: Partial<World> = {}): World => ({ ...fy, current: {}, away: undefined, events: [], blocked: {}, config: { ...DEFAULTS, ...fy.config, on: { ...DEFAULTS.on, ...fy.config.on } } as World["config"], ...o } as World);
+{
+  const s1 = rank("First", copy({ inside: { Second: "its offerings" } })).step;
+  const s2 = rank("First", copy({ inside: { Second: "its offerings" }, away: { Fourth: "an event" } })).step;
+  cases.push(["9. B: a third inside an interrupt — the farm's next party, said; both thirds held — First's own work, the farm waits, said", s1.reason?.rule === "farm" && !names(s1).includes("Second") && /; Second is inside its offerings\)/.test(s1.why)
+    && s2.reason?.rule !== "farm" && !s2.party && /the party \([^)]*\) waits: Second is inside its offerings, Fourth is on an event's trip/.test(s2.why), `${said(s1)}\n     ${said(s2)}`]);
+}
+const body = (c: Character, code: string): Character => ({ ...c, body_armor_slot: code });
+// 05:07: Fourth in a cloak, First and Fifth in their armour, the cloaks banked; the lich and the priestess blocked as then
+const at0507 = (cloaks: number): World => copy({
+  blocked: Object.fromEntries([...["lich", "goblin_priestess"].flatMap((b) => ["First", "Second", "Fourth"].map((n) => `kill:${b}@${n}`)), "kill:rosenblood@Second"].map((k) => [k, { until: fy.now + 864e5, why: "First is not in the party any more" }])),
+  bank: [...fy.bank.filter((b) => b.code !== "cultist_cloak"), ...(cloaks ? [{ code: "cultist_cloak", quantity: cloaks }] : [])],
+  characters: fy.characters.map((c) => (c.name === "Fourth" ? body(c, "cultist_cloak") : c.name === "First" ? body(c, "mithril_platebody") : c.name === "Fifth" ? body(c, "piggy_armor") : c)),
+});
+const cloakBest = (w: World): World => ({ ...w, bank: w.bank.filter((b) => b.code === "cultist_cloak" || item(b.code)?.type !== "body_armor"), characters: w.characters.map((c) => (["First", "Fifth"].includes(c.name) ? body(c, "") : c)) });
+/** Each member's cloaks at the door (its own, what its reset takes) and the bank's its reset takes. */
+const doors = (w: World, s: Step): { at: number[]; bank: number } => {
+  const own = (n: string): number => { const c = w.characters.find((x) => x.name === n)!; return (c.body_armor_slot === "cultist_cloak" ? 1 : 0) + (c.inventory ?? []).reduce((t, x) => t + (x.code === "cultist_cloak" ? x.quantity : 0), 0); };
+  const asks = (s.party?.members ?? []).map((m) => (m.withdraw.cultist_cloak ?? 0) + (m.wear.body_armor === "cultist_cloak" ? 1 : 0));
+  const ms = s.party?.members ?? [];
+  return { at: ms.map((m, i) => Math.max(own(m.name), asks[i])), bank: ms.reduce((t, m, i) => t + Math.max(0, asks[i] - own(m.name)), 0) };
+};
+{
+  const w1 = at0507(2), s1 = rank("First", w1).step, d1 = doors(w1, s1);
+  const w2 = cloakBest(at0507(2)), s2 = rank("First", w2).step, d2 = doors(w2, s2);
+  const ok = (s: Step, d: { at: number[]; bank: number }): boolean => s.reason?.rule === "farm" && s.party?.boss === "rosenblood" && names(s) === "First,Fifth,Fourth" && d.at.every((n) => n >= 1) && d.bank === 2;
+  cases.push(["10. C, 05:07: the party that can pass, each member a cloak at the door, the resets take the plan's two", ok(s1, d1) && ok(s2, d2) && s2.party!.members.some((m) => m.wear.body_armor === "cultist_cloak"),
+    `${said(s1)}\n     at the door ${d1.at.join(", ")}, from the bank ${d1.bank} of 2\n     the cloak worn: ${s2.party?.members.map((m) => `${m.name} wears ${m.wear.body_armor}, takes ${m.withdraw.cultist_cloak ?? 0}`).join("; ")} — at the door ${d2.at.join(", ")}, from the bank ${d2.bank} of 2`]);
+}
+{
+  const s = rank("First", at0507(1)).step;
+  cases.push(["11. C, one cloak banked: no farm, the line names the cloak short", !s.party && /the party \(Rosenblood: First, Fifth, Fourth\) waits: the cloaks: Cultist Cloak: First, Fifth take 2 from the bank, 1 there/.test(s.why), said(s)]);
 }
 
 let bad = 0;
