@@ -177,8 +177,9 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - A day's gold 30,000, the raid and an expansion apart [`goldDay`]; the market's purse 25,000 a day, 20,000 a
   purchase [`market`] · Alex · 11-30, 12-08 · tasks 051, 053, 096
 - Nothing is bought for potions, food or their ingredients · Alex · 11-23 · d56, d83
-- The exceptions, on the exchange: the Enchanted Potion's salmon (about 2 gold each; the raid's way in), the
-  raid's kit and a farmed boss's potions, and their ingredients · Alex · 12-02, 12-04, 12-13 · 072, 082, 107
+- The exceptions, on the exchange: the Enchanted Potion's salmon (the raid's way in), the raid's kit and a farmed
+  boss's potions with ingredients, and food for the workers' fights inside the day's ceilings · Alex ·
+  12-02, 12-04, 12-13, 12-14 · 072, 082, 107, 108
 - The exchange buys only a need's shortfall. A buy order only for a code `bids` lists, at most its price (Hellhound
   Collar 1,500 ×4; no skins, horns or planks past 40: Alex, 12-08), inside the day's purse and before a due
   expansion; no Jasper Crystal is bought for a training. Sold there: only a code `offers` lists, never under its
@@ -196,8 +197,8 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - A merchant's trade paid in items is a chain like a craft, not spending · the chat · 11-19 · d25
 - Only the codes on the `sell` list are sold, to the merchants, down to the count kept; sap is not sold; diamonds,
   small pearls, strange ore and wolf ears are kept [`sell`, `cut`] · Alex · 11-28 · 11-28 list, task 041
-- The gems are not spent, by the planner or by hand: no event is opened for gems (75 held) · Alex · 11-18, 12-06 ·
-  d15
+- The gems are not spent by the planner (75 held); by hand 50 open one Attacking The Island, 12-14 · Alex ·
+  12-06, 12-13
 - The bags of gold and of gems are opened at once, never sold or kept · Alex · 11-30 · 11-30 list, task 052
 - Keys and paid ways are open to the plan, fares from the bank's gold above the floor [`tolls`] · the chat · 11-21 ·
   d45
@@ -263,8 +264,8 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   [`party.third`]. It is for the first kills (the lich, the priestess), the drops and the workers' combat, not for
   the fighters' levels: they cap alone about 12-04 · Alex · 12-02 · tasks 068, 070 (11-28 list, task 043)
 - A party's Healing Aura Rune (25,000) is bought only where the party cannot pass without it, from income, beside
-  the fleet's 50,000 of healing runes; while one is wanted its gold is kept aside from the market's purse. One was
-  bought on 12-02 once the bosses had drunk the Greater Health · Alex, the chat · 12-01, 12-02 · tasks 068, 070
+  the fleet's 50,000 of healing runes; while one is wanted its gold is kept aside from the market's purse ·
+  Alex, the chat · 12-01, 12-02 · tasks 068, 070
 - The second aura rune is listed by the chat [`party.runes`]: with it the raid passes at 98% against 77% (each lost
   raid fight is three Enchanted Potions and the way back); Alex is told and may strike it · the chat · 12-02 ·
   tasks 072, 073
@@ -307,8 +308,8 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   11-18 · d15
 - All five are the planner's [`on`] · Alex · 11-19 · d24
 - The page's controls: 🧭 a character (off: its queue emptied and stopped, nobody writes it), the achievement knobs,
-  the fight floor, the market's purse, the two ↻ [`on`, `first`, `exclude`, `weight`, `risk`, `market`] · Alex ·
-  11-25 · d47, d49, d76
+  the two ↻ [`on`, `first`, `exclude`, `weight`]; the Priorities go to `stage.json` (task 109: the chat's, on
+  Alex's word) · Alex · 11-25, 12-14 · d47, d49, d76
 - `docs/ideas/` is Alex's pictures, kept out of git · Alex · 11-30 · 11-30 list, task 057
 
 ## The work

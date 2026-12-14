@@ -13,7 +13,7 @@
     "coal", "copper_ore", "iron_ore", "cowhide", "flying_wing", "green_cloth", "skeleton_skull", "pig_skin",
     "ogre_skin", "ogre_eye", "spider_leg", "wolf_bone", "rat_hide", "spruce_plank", "snakeskin",
     "hard_leather", "vermin_leather", "mushroom", "wool", "feather", "raw_beef", "raw_chicken",
-    "cooked_gudgeon", "cooked_chicken", "fried_eggs", "red_cloth"
+    "cooked_gudgeon", "cooked_chicken", "fried_eggs"
   ],
   "aboutBank": "Task 102 (C), written by the planning chat on 12-12 (Alex: the bank to 190 now, nothing more saved for it). bank.slots: while the bank has fewer slots, the next expansion is due at any number of free slots, under the Priorities' cap and above the floor, outside the day's gold. At the number or past it the old rule stands (under 10 free slots); the next, 448,000, is above the cap of 250,000.",
   "bank": { "slots": 190 },
@@ -101,7 +101,7 @@
     {
       "name": "5: every skill to the cap, then the walk",
       "fighters": 50,
-      "party": { "third": "Fourth", "raids": ["enchanted_fairy"], "runes": { "healing_aura_rune": 2, "burn_rune": 0, "lifesteal_rune": 0, "protection_rune": 0 }, "raidPieces": ["snakeskin_armor"] },
+      "party": { "third": ["Second", "Fourth"], "raidThird": "Fourth", "raids": ["enchanted_fairy"], "runes": { "healing_aura_rune": 2, "burn_rune": 0, "lifesteal_rune": 0, "protection_rune": 0 }, "raidPieces": ["snakeskin_armor"] },
       "crafts": { "weaponcrafting": 50, "gearcrafting": 50, "jewelrycrafting": 50 },
       "gateOrder": ["gearcrafting", "jewelrycrafting", "weaponcrafting"],
       "gathering": { "fishing": 50, "mining": 50, "woodcutting": 50, "alchemy": 50 },
@@ -125,7 +125,8 @@
         "expert_fisherman", "expert_alchemist",
         "professional_fisherman", "professional_lumberjack", "professional_miner",
         "grand_master", "secure_the_island",
-        "blood_of_the_cursed", "master_miner", "adamantite_mastery", "shining_secrets"
+        "blood_of_the_cursed", "master_miner", "adamantite_mastery", "shining_secrets",
+        "take_her_down", "life_lover"
       ],
       "alone": { "sea_marauder": ["greater_health_potion"] },
       "buy": { "mithril_ring": { "count": 2, "max": 20000, "when": "cultist_cloak" }, "mithril_platelegs": { "count": 2, "max": 5000, "when": "amulet_of_the_grand_master" } },
