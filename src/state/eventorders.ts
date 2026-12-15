@@ -24,7 +24,6 @@ import { letGoSales, soldKept } from "../plan/planner/bank";
 import { dayLeft, reserved } from "../plan/planner/stock";
 import { pearlKept } from "../plan/planner/wears";
 import { isOn } from "../plan/planner/gates";
-import { roleOf } from "../plan/planner/roles";
 import { eventKey, liveEvents } from "./events";
 import { merchantOrder, type EventOrder } from "../plan/events";
 import { itemsOf } from "../plan/planner/compile";
@@ -81,16 +80,16 @@ function orderFor(e: ActiveEvent, all: Character[]): EventOrder | "none" | undef
     const near = [...all].sort((a, b) => dist(a) - dist(b))[0];
     // task 041: stage.json's sell list, a gear code kept while a running step or a solve of today wants it, one bagful of the
     // character sent (nobody free: no bag, only whether there is something to do)
-    // task 044: small pearls kept while a perfect pearl is wanted (B.3); a backpack wished for each worker that is on (A.3)
+    // task 044: small pearls kept while a perfect pearl is wanted (B.3); task 113: a backpack wished for each character that is on
     const w = worldOf(Date.now());
     // task 062 (D): Alex's mark sells the small pearls too
     const keep = (code: string): boolean => !!soldKept(w, code) || (!w.config.letGo?.includes(code) && pearlKept(w, code));
-    const workers = w.characters.filter((ch) => isOn(ch.name, w) && roleOf(ch.name, w) === "worker");
+    const on = w.characters.filter((ch) => isOn(ch.name, w));
     // task 049 (A.2): and what the planner buys from it rather than hunts (supply.ts npcBuys, every parent of baseParents)
     // task 062 (C, D): and the outdated gear nobody recycles and the marked codes, whole (bank.ts letGoSales)
     // task 070 (B): the party's wanted runes keep their gold aside — the merchant's purchases do not spend it; task 084 (C): every
     // reserve by name (an expansion due, a stage's buy) too
-    const o = merchantOrder(c.code, bankItems.value, (bankDetails.value?.gold ?? 0) - reservedGold(w), Object.values(characters.value), sellNow(), keep, near?.inventory_max_items, workers, npcBuys(w, baseParents(w, ""), c.code), letGoSales(w), dayLeft(w));
+    const o = merchantOrder(c.code, bankItems.value, (bankDetails.value?.gold ?? 0) - reservedGold(w), Object.values(characters.value), sellNow(), keep, near?.inventory_max_items, on, npcBuys(w, baseParents(w, ""), c.code), letGoSales(w), dayLeft(w));
     if (!o) return "none";
     return near ? { ...o, character: near.name } : undefined;
   }

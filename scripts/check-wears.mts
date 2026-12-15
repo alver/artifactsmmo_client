@@ -6,8 +6,8 @@
 //   2. A.2: Third (gearcrafting) with the materials in the bank crafts it (rule `fed`, "worker, a bag"); without them a worker's
 //      step gets them (a step whose parent is the satchel);
 //   3. A.1: the bag is worn in every step — a gather's and a craft's set (jobGear) and a fighter's kill step (`wear`);
-//   4. A.3: the nomadic merchant's order asks a backpack for each worker, never for a fighter, inside the gold floor; a fighter's
-//      pool leaves the bank's backpacks out while a worker that is on wears none;
+//   4. A.3, task 113: the nomadic merchant's order asks a backpack for each character that is on, the fighters too, inside the gold
+//      floor; a fighter's pool leaves the bank's backpacks out while a worker that is on wears none;
 //   5. B.1: with 20 small pearls banked a perfect pearl is bought (pearlBuy), for a fighter first (by name: Fifth); not with 19, not
 //      when all wear one;
 //   6. B.2: a fighter's kill step wears the pearl in the doll's slot, a gather keeps the doll; a worker's pool leaves the pearl
@@ -90,16 +90,15 @@ const arts = (m: Partial<Record<string, string>> | undefined): string => ["artif
     `gather ${g?.bag || "-"}, craft ${c?.bag || "-"}; First ${said(k.seen)}: wear bag ${k.step.wear?.bag ?? "-"}, the fight item's ${fight?.wear?.bag ?? "-"}`]);
 }
 
-// ── 4. A.3: a backpack asked for each worker, never for a fighter ──
+// ── 4. A.3, task 113: a backpack asked for each character that is on, the fighters too ──
 {
   const w = worldOf();
-  const workers = w.characters.filter((c) => ["Second", "Third", "Fourth"].includes(c.name));
   const buys = (o: ReturnType<typeof merchantOrder>): string => (o?.items ?? []).filter((x) => x.kind === "buy").map((x) => `${(x as { code: string }).code}×${(x as { quantity: number }).quantity}`).join(",");
-  const rich = merchantOrder("nomadic_merchant", w.bank, 200_000, w.characters, {}, () => false, 100, workers);
-  const poor = merchantOrder("nomadic_merchant", w.bank, 80_000, w.characters, {}, () => false, 100, workers);
-  const none = merchantOrder("nomadic_merchant", w.bank, 200_000, w.characters, {}, () => false, 100, []);
-  cases.push(["4. the nomadic merchant: a backpack for each of the three workers at 200,000 gold, one at 80,000 (the 20,000 floor kept), none with no worker",
-    buys(rich) === "backpack×3" && buys(poor) === "backpack×1" && buys(none) === "", `200k: ${buys(rich) || "nothing"}; 80k: ${buys(poor) || "nothing"}; no worker: ${buys(none) || "nothing"}`]);
+  const rich = merchantOrder("nomadic_merchant", w.bank, 300_000, w.characters, {}, () => false, 100, w.characters);
+  const poor = merchantOrder("nomadic_merchant", w.bank, 80_000, w.characters, {}, () => false, 100, w.characters);
+  const none = merchantOrder("nomadic_merchant", w.bank, 300_000, w.characters, {}, () => false, 100, []);
+  cases.push(["4. the nomadic merchant: a backpack for each of the five that are on at 300,000 gold, one at 80,000 (the 5,000 floor kept), none with nobody on",
+    buys(rich) === "backpack×5" && buys(poor) === "backpack×1" && buys(none) === "", `300k: ${buys(rich) || "nothing"}; 80k: ${buys(poor) || "nothing"}; nobody on: ${buys(none) || "nothing"}`]);
   const lack = has(poolBank(worldOf({ bank: { backpack: 1 } }), "First"), "backpack");
   const full = has(poolBank(worldOf({ bank: { backpack: 1 }, patch: { Second: { bag_slot: "backpack" }, Third: { bag_slot: "backpack" }, Fourth: { bag_slot: "backpack" } } }), "First"), "backpack");
   const third = has(poolBank(worldOf({ bank: { backpack: 1 } }), "Third"), "backpack");

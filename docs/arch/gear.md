@@ -163,7 +163,10 @@
 - A kill step carries a bag and its artifacts in its `wear` (`planner/wears.ts kitOf`, on its pool, added after the
   step's verdict: neither moves the fight), so the reservations share them.
 - Who gets which (`decide.ts`'s pool hook, `wears.ts lacking`): a banked perfect pearl is out of a worker's pool while
-  a fighter that is on lacks one; a banked backpack is out of a fighter's pool while a worker that is on wears none.
+  a fighter that is on lacks one; a banked backpack is out of a fighter's pool while a worker that is on wears none —
+  with every worker in one, it goes to the first fighter whose kill step books it in its `wear` (worn at that step's
+  reset); the others' pools leave the booked copy out (`stock.ts reserved`). The Nomadic Merchant's order buys one for
+  each character that is on (`docs/arch/sync.md`).
 - The pearl (`wears.ts pearlBuy`, `state/planner.ts pearlCheck` on the five-minute tick): while the bank holds the
   archaeologist's 20 small pearls (less reservations) and a pearl is wanted (`pearlsWanted`: on, may wear one, wears
   or carries none, beyond the banked pearls; fighters first, then by name), the first it is wanted for gets the

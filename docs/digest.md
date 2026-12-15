@@ -34,8 +34,8 @@ one is "none".
    achievements. The bank's gold the same way, in (fights' gold less bags opened in them, merchants' purchases, bags,
    achievements) and out (the exchange, merchants, expansions, fares), and what the records do not split. Then the day's
    gold against its ceiling (`src/lib/goldday.ts`: "the day's gold: N of M — fares a, the exchange b, merchants c; the raid
-   d"; M today from the status, else the day's World's `config.goldDay`; "(no ceiling)" at 0). The bank's
-   slots, the next expansion, the stage and its change.
+   d; an expansion e; a backpack f", the last three outside the ceiling; M today from the status, else the day's World's
+   `config.goldDay`; "(no ceiling)" at 0). The bank's slots, the next expansion, the stage and its change.
 3. **Each hero.** Role and lanes; combat's and each lane's level start → end (the Worlds; today the status). XP by skill
    (the meter; the offerings' part named apart, ", of it offerings N", from their `int-end` meters); a fighter's combat XP an hour of fight+rest+eat and of the day's hours, a worker's lane XP an hour of the
    hours of its steps that gave it XP (0.1 h at least) and of the day's. The metered hours and the meter's groups in

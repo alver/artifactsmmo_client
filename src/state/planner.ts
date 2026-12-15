@@ -560,7 +560,7 @@ function statusOf(): void {
     events: liveEvents().map((e) => ({ code: e.code, at: [e.map.x, e.map.y, e.map.layer], until: e.expiration })),
     market: { ...marketState.value, budget: configOf(st.config).market }, // task 032 (B.7)
     // task 096 (A): the day's gold — the ceiling (0: none), the sum, what is left, the sum by kind, the raid's apart
-    gold: { day: ((cap, d) => ({ cap, spent: d.own, left: cap ? Math.max(0, cap - d.own) : null, by: d.by, raid: d.raid, expansion: d.expansion }))(configOf(st.config).goldDay ?? 0, dayGold(now)) },
+    gold: { day: ((cap, d) => ({ cap, spent: d.own, left: cap ? Math.max(0, cap - d.own) : null, by: d.by, raid: d.raid, expansion: d.expansion, backpack: d.backpack }))(configOf(st.config).goldDay ?? 0, dayGold(now)) },
     raids: Object.values(raids.value).map((r) => ({ code: r.code, next: iso(r.next), status: r.status ?? null, start: r.start != null ? iso(r.start) : null, end: r.end != null ? iso(r.ended ?? r.end) : null, left: r.left ?? null, total: r.total ?? null, spent: raidSpent(r.code, r.start) })), // task 071 (A)
     ...(stage ? { stage } : {}),
     last: lastRecords(),

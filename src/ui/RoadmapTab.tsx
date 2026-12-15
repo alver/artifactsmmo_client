@@ -369,7 +369,7 @@ function Priorities() {
       <div class="prio-row">⚔ fights admitted at a win rate of at least {Math.round(100 * (cfg.risk?.minWin ?? 0.75))}%{from(p?.minWin)}</div>
       <div class="prio-row">🪙 the market spends at most {purse.day ? `${g(purse.day)} gold a day` : "nothing (off)"}{from(p?.market?.day)}</div>
       <div class="prio-row">🪙 one purchase at most {g(purse.piece)} gold{from(p?.market?.piece)}</div>
-      <div class="prio-row">💰 a day's gold: the fleet spends at most {cfg.goldDay ? `${g(cfg.goldDay)} gold a day` : "anything (no ceiling)"} (fares, the exchange, merchants, runes; the raid and a bank expansion aside){from(p?.goldDay)}</div>
+      <div class="prio-row">💰 a day's gold: the fleet spends at most {cfg.goldDay ? `${g(cfg.goldDay)} gold a day` : "anything (no ceiling)"} (fares, the exchange, merchants, runes; the raid, a bank expansion and the merchant's backpacks aside){from(p?.goldDay)}</div>
       <div class="prio-row">🏦 a bank expansion may cost at most {g(cfg.expansionCap)} gold{from(p?.expansionCap)}</div>
       <div class="prio-row">🏰 a raid window's entries take at most {g(cfg.raidGold ?? 0)} gold{cfg.raidGold ? "" : " (none by the fare)"}{from(p?.raidGold)}</div>
     </section>

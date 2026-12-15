@@ -16,12 +16,14 @@ The purse, the floor and the reserves by name are `docs/arch/planner/money.md`'s
 ## The ceiling
 - `config.goldDay` (the stage's `priorities.goldDay`, else the stored config; 0, the default: no ceiling — nothing below reads anything): the most
   gold the fleet spends by its own decisions in one UTC day, every channel together — a fare, an exchange purchase, a
-  bid's lock, a merchant's purchase, a rune, a stage's `buy`. The raid and a bank expansion stand outside (below).
+  bid's lock, a merchant's purchase, a rune, a stage's `buy`. The raid, a bank expansion and the wishlist's backpack stand
+  outside (below).
 - It is one more bound: the floor, the reserves by name, `market`, `expansionCap`, `worthFloor` and `raidGold` stand as
   they are, the tightest wins.
 - The day's sum (`src/lib/goldday.ts goldOfDay`, one function for the runtime and the digest): the day's `spend` records
   of gold (a bid's fill aside) plus the bids' locks less their same-day cancels, by kind (`fare`, `market`, `gold`);
-  an expansion's apart (`DayGold.expansion`); the raid's records apart — a fare of the party's raid step (`pl:raid:…`), the merchant interrupt's
+  an expansion's apart (`DayGold.expansion`), a merchant's backpack too (`DayGold.backpack`: a `gold` record of the item
+  `backpack` — the wishlist is its one buyer); the raid's records apart — a fare of the party's raid step (`pl:raid:…`), the merchant interrupt's
   salmon and kit (`pl:int:merchant:salmon…`, `…kit…`), a decision's purchase marked `raid`.
 - In play `state/market.ts dayGold` reads the day's journal once and adds the records as they are written: a restart
   loses nothing, 00:00 UTC starts from none. `state/planner.ts worldOf` gives the fleet's sum to the World as
@@ -37,7 +39,7 @@ The purse, the floor and the reserves by name are `docs/arch/planner/money.md`'s
   bound of its own, so the refusal names what refused: the exchange's rule 4 and a bid's lock (`market.ts purseOf`'s
   `gold`: a batch is cut to what is left), a no-source material's quote (`askQuote`), the rune (`consumables.ts
   runePays`, judged last: a rune that does not pay names no day), the merchants' order (`events.ts merchantOrder`'s
-  `spend`).
+  `spend`; its backpack aside).
 - A step in flight ends as it is. A character behind a paid way keeps its way back: the fare is in its pocket, counted
   when the trip was taken, and no candidate is priced for it.
 
@@ -55,6 +57,13 @@ The purse, the floor and the reserves by name are `docs/arch/planner/money.md`'s
   the floor alone, due and reserving by name as any reserve (`docs/arch/planner/bank.md`, `docs/arch/planner/money.md`) — the
   stage's `bank` too (due at any number of free slots while the bank has fewer than it asks).
 - Its gold is counted and shown apart, takes nothing from what is left of the day and writes no `goldday` record.
+
+## The wishlist's backpack stands outside
+- The merchants' order (`events.ts merchantOrder`, `docs/arch/sync.md`) buys a backpack (50,000, the Nomadic Merchant's
+  alone) for each character that is on and may wear one, with the ceiling lifted (Alex, 12-15): bound by the floor and
+  the reserves by name (`party.ts reservedGold`), from what the sales, the planner's purchases and the maps leave.
+- Its gold is counted and shown apart and takes nothing from what is left of the day; the rest of the order stays
+  inside the ceiling.
 
 ## Never silent
 - Reached, the fleet does what costs no gold, by the order that stands.
@@ -74,9 +83,10 @@ The purse, the floor and the reserves by name are `docs/arch/planner/money.md`'s
   step's end, the way back when it sails home), a rune's price when it is bought; a raid's step adds nothing.
 
 ## Shown
-- The status's `gold.day`: `cap`, `spent`, `left` (null with no ceiling), `by` (the sum by kind), `raid`, `expansion`.
+- The status's `gold.day`: `cap`, `spent`, `left` (null with no ceiling), `by` (the sum by kind), `raid`, `expansion`,
+  `backpack`.
 - The synced `marketState.gold` and the Roadmap's line before the market's (`goldday.ts goldLine`): "the day's gold:
-  19,400 of 20,000 — fares 12,000, the exchange 7,400; the raid 1,200; an expansion 224,000".
+  19,400 of 20,000 — fares 12,000, the exchange 7,400; the raid 1,200; an expansion 224,000; a backpack 50,000".
 - The digest's fleet part, the same line (`docs/digest.md`).
 
 ## Checks
@@ -94,6 +104,11 @@ The purse, the floor and the reserves by name are `docs/arch/planner/money.md`'s
   first decision after 00:00 UTC sails again) and `gold-day-rune` (a rune that pays, above the ceiling: not bought,
   one `goldday` record); `bank-expand` runs under a day's gold of 10,000: its 28,000 expansion is bought, no `goldday`
   record, nothing in the day's own sum.
+- `check-backpack` (`world-2026-12-14-1406.json`: the fighters in satchels, the workers in backpacks, the maps held; a day's
+  gold 30,000 with 3,700 spent): 297,000 banked buy 2 Backpacks, the day's own sum and what is left unmoved, the 100,000
+  apart; 60,000 buy 1; a reserve by name (an expansion due, a stage's buy held) leaving under 50,000 buys none, the same
+  gold with no reserve one; `goldDay` 0 the same two; one banked, both fighters lacking: one kill step wears it, the
+  other's pool after that booking does not hold it.
 - `check-goldday` 15: a stage's purchase on sale with the expansion under its cap — the due question does not ask itself
   (`bank.ts dueKept`), with the ceiling lifted too; everyone has a step. 16: the stage's `bank.slots` 190 at 30 free — due, the
   day's gold unmoved (`world-2026-12-12-1918.json`).

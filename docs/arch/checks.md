@@ -85,7 +85,7 @@
   which; a piece with a chain in reach is no bought candidate; no market: every decision equals `bought-none-048.json`.
 - `check-cap`, `-emperor`, `-gate-order`, `-cap-spawn`, `-on-hp`, `-hunter`, `-craft-xp`, `-lab`, `-train-list`,
   `check-island`, `-island-bank`, `check-event-train`, `check-free-hours`, `check-use-food`: `docs/arch/checks-cap.md`.
-- `check-goldday`: `planner/gold.md`.
+- `check-goldday`, `check-backpack`: `planner/gold.md`.
 - `check-carries` — on `world-2026-11-28-1404.json`: a craft of three bagfuls is priced with three round trips bank ↔
   workshop, a bagful with one; the day's alchemy offerings others cannot brew are the alchemy holder's brew step (rule
   `fed`), before the tier's scored candidates, none when banked, none for another character; a fighter's XP pick takes
@@ -269,8 +269,8 @@
   line; a fighter at its wall works its piece's leaf, the workers not; no `pieces`, no wall; its banked sets ask no more.
 - `check-wears` — what the fleet wears (`world-2026-11-28-1404.json`): a satchel is a need of each character that is on
   with no bag beyond the bank's; the gearcrafter crafts it from banked materials (rule `fed`, a bag or a piece first), else a
-  worker gathers them; the bag worn in every set; the Nomadic Merchant's order a backpack per worker, none for a
-  fighter; 20 small pearls banked buy a perfect pearl, a fighter's first; a fighter's kill step wears the pearl in the
+  worker gathers them; the bag worn in every set; the Nomadic Merchant's order a backpack for each one that is
+  on; 20 small pearls banked buy a perfect pearl, a fighter's first; a fighter's kill step wears the pearl in the
   doll's slot, a gather keeps the doll; a worker's pool leaves the pearl while a fighter lacks one; small pearls kept
   from sale.
 
