@@ -37,10 +37,11 @@ itself — its verdict, sets, step, runner and potions kept — is `docs/arch/pl
   tile after a won fight ends the party for all with its why and no block of the boss: "First left the party — called to the
   raid (enchanted_fairy)" (the planner's end of that member's step, `queue.ts partyLeft`; without one, "First left the party").
   The members' empty ends are no 6 h block either (`docs/arch/planner/core.md`); the brake and the gate still block 24 h.
-- A member inside an interrupt (its queue's head a `pl:int:` item: its offerings, a claim, the bank's expansion, a merchant's
-  errand, an event's trip; `queue.ts insideOf`) is waited for, the leader's note naming it ("the party: waiting for Second
-  (inside its offerings)"), its time not the step's (the stall clock stands); past `INSIDE_WAIT_MS` (10 min) the step ends for
-  all, no block: "Second left the party — inside its offerings for 10 min". The raid's party waits for it to its window's end.
+- A member inside an interrupt (its queue's head a `pl:int:` item — its offerings, a claim, the bank's expansion, a merchant's
+  errand, an event's trip — but its own party's trip, a boss's spawn's: `docs/arch/planner/events.md`; `queue.ts insideOf`)
+  is waited for, the leader's note naming it ("the party: waiting for Second (inside its offerings)"), its time not the
+  step's (the stall clock stands); past `INSIDE_WAIT_MS` (10 min) the step ends for all, no block: "Second left the party —
+  inside its offerings for 10 min". The raid's party waits for it to its window's end.
 - Any other wait names what holds the member (its own note); the stall that ends it names it too, no block.
 
 ## The workers' free hours (rule `lone`)

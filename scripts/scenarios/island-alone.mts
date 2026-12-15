@@ -7,8 +7,10 @@
 // fake's fights: simulate(), rolled, the potions it drinks). A member that loses wakes on the mainland: its trip ends — one fare paid
 // that sailing, the way back's 1,000 banked again; task 110 (A.3): it sails once more only as "its second trip (after a loss)", while
 // the spawn's time and the stock pay; one that fights to the trip's end sails home on the
-// pocket's fare with its bag — two fare records. On this World First loses its first fight there and Fifth fights to the end (where
-// neither lost on its own, Fifth's third fight would be lost). The Greater Health drunk is within what the takes planned.
+// pocket's fare with its bag — two fare records, two more for its second trip where its stacks ended first (108 E). Where neither
+// loses on its own, Fifth's third fight there is lost. On this World (task 112) First fights to its stacks' end, home, and sails once
+// more; Fifth's third is lost (the fake's one random source follows Third's work too, which the island's belt moved: on f0d441b First
+// lost its first fight). The Greater Health drunk is within what the takes planned.
 // On 5f3d4f1 nobody goes (the Greater Health is the party's: "does not fit"). npm run check -- island-alone
 import { readFileSync } from "node:fs";
 import { achievement, fieldEvent, scenario } from "../harness/index.mts";
@@ -78,10 +80,12 @@ await scenario(
         home++;
         const deps = t.calls("bank/deposit/item", n).filter((c) => c.code === 200 && c.t > out);
         t.ok(won > 0 && out < Infinity, `${n}: ${won} kills between its two sails`);
-        t.eq(fares(n).reduce((x, r) => x + r.q, 0), 2000, `${n}: one fare each way`);
-        t.eq(fares(n).length, 2, `${n}: two fare records`);
+        // task 112: a member whose stacks end before the spawn does sails again (108 E: "its second trip: …") — a round trip a sailing
+        const trips = 1 + (t.devlog().some((l) => l.includes(`${n} (its second trip: `)) ? 1 : 0);
+        t.eq(fares(n).reduce((x, r) => x + r.q, 0), 2000 * trips, `${n}: one fare each way a sailing (${trips})`);
+        t.eq(fares(n).length, 2 * trips, `${n}: two fare records a sailing`);
         t.ok(deps.length >= 1, `${n}: home with its bag (${deps.length} deposits on the mainland)`);
-        said.push(`${n} ${won} kills to the trip's end: two fares, home with its bag`);
+        said.push(`${n} ${won} kills to the trip's end: two fares, home with its bag${trips > 1 ? ", then its second trip (dry)" : ""}`);
       }
     }
     const drops = t.bank("marauder_hand") + t.bank("sandwhisper_coin") - drops0;

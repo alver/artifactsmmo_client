@@ -22,7 +22,8 @@
   `docs/arch/planner/order.md`.
 - A fighter at the level cap takes it in its rules `kit` and `train-kill` wherever its task is, and with nothing asked
   works its monsters task as the standing work (rule `task`: the same step with no parent short, "its monsters task, the
-  standing work"), the cancel rule below holding — whether or not `tasks_coins_fan` is listed.
+  standing work"), the cancel rule below holding — whether or not `tasks_coins_fan` is listed. Its kills left are whole (the
+  forward model counts a drop's kills by expectation: 224.6 of 225 is one kill and the turn-in).
 - The others' steps that turn a task in count its coins in flight (`tasks.ts coinsInFlight`).
 - `COIN_FLOOR` 5: the coins the bank keeps from a purchase (`stock.ts floor`) — a cancel a character (task 046).
 

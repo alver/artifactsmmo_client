@@ -408,6 +408,10 @@ the one place every action's echo passes. It counts for every character; only th
   - `dep`, `wd`: deposited and withdrawn by code, `gold` for gold.
   - `gin`, `gout`: the character's own gold in and out. Bank gold moves are `dep` and `wd`; a sale on the exchange (a fill of a
     buy order, the claim of a sold order's gold: task 100) is no `gin` — the measured income leaves it out.
+- **A party's fight.** The leader alone acts; its echo carries every member, so each participant's share is metered as its
+  own fight under its own bucket (the bucket its head item names at the echo: the party's step, or a spawn's party's trip) —
+  its cooldown in `fight`, `won`/`lost`, its drops, `drunk`, `xp` (and its `level` record), its gold; a member's `wait` is the
+  slack (the walk's wait for the others, the leader's gate), never the fight. The page's and the digest's waiting read it so.
 - **Refused actions are not counted.** An action the game refuses (an error) has no echo: the meter counts nothing for
   it, and its time is `wait`.
 - **A restart.** The meter is in memory, so a restart loses what was metered. A step or interrupt re-attached at boot

@@ -65,7 +65,8 @@ task 065) has it read from its `why`'s lead-in (`digest.mts LEADS`, one a rule o
    the same way.
 2. **A row a day**, newest first: the last 14 whole days and today; older days a row a week, as means. Metered
    hero-hours of 120, minutes down, restarts, each fighter's level, combat XP gained and XP an hour of fight+rest+eat,
-   each named craft's level, fights won/lost, points, the bank's gold, free slots, blocks, the meter's `wait` in percent.
+   each named craft's level, fights won/lost (a party's fight on each member's meter), points, the bank's gold, free slots,
+   blocks, the meter's `wait` in percent (a party member's fights are its own, not `wait`: `docs/journal.md`).
    Today's XP is the day's World plus the meter's XP since, held inside the status's level.
 
 ## Asked longest

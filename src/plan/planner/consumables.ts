@@ -26,8 +26,8 @@
 // by the highest-level character that wins it with a potion; (d) the possible members at their level now.
 
 import { catalog, item, itemName, monster as monsterOf } from "../../catalog";
-import { soloKept, stageOf } from "./stage";
-import { aloneKept, brewerOf, heldOf, reservesOf } from "./party";
+import { aloneOf, soloKept, stageOf } from "./stage";
+import { aloneKept, brewerOf, farmPotions, heldOf, kitPotions, reservesOf } from "./party";
 import { SALMON, atCap, oneGateAhead, raidKitParents, raidWayParents, salmonStock } from "./train";
 import { atlas } from "../../catalog/atlas";
 import { canEquip, healSeconds, onHp } from "../bis";
@@ -41,7 +41,7 @@ import { CRAFT_SEC, fightXp, potionSec } from "../xp";
 import { CHUNK_SEC, COOK_AHEAD_SEC, HORIZON, KITCHEN, MARGIN, NEED_RATIO, POTIONS, SALMON_STOCK } from "./config";
 import { actionSec, killWalk, levelHoursEstimate, levelOf, perOf } from "./cost";
 import { achHours, bundleOf, bundleScore } from "./bundle";
-import { eventDemand, fareTiles, openLeaves, spawnOf, tripWin, usableSec } from "./events";
+import { contentSec, eventDemand, eventOf, fareTiles, openLeaves, spawnOf, tripWin, usableSec } from "./events";
 import type { DemandItem } from "./events";
 import { isOn, met } from "./gates";
 import { gearPieces, pieceParent } from "./gear";
@@ -378,7 +378,7 @@ export function levelNear(world: World, code: string): boolean {
 }
 /** Task 079 (A): an event's fight's stock — a potion the bank keeps for a spawn's hour of the capped fighters; task 093 (A): or for a
  *  monster always up (`event` ""), the hunter's. */
-export interface EventStock { event: string; monster: string; code: string; want: number; held: { bank: number; bags: number; worn: number }; brewer: string; fighters: string[]; kills: number; asks: DemandItem[] }
+export interface EventStock { event: string; monster: string; code: string; want: number; held: { bank: number; bags: number; worn: number }; brewer: string; fighters: string[]; kills: number; asks: DemandItem[]; /** Task 112 (B): a spawn's belt — each fighter's kills an hour, an hour's want (`per`), the listed count's want whole. */ belt?: { hour: Record<string, number>; per: number; count: number } }
 const evStockMemo = new WeakMap<World, EventStock[]>();
 /**
  * Task 079 (A): for an event's monster (no boss) whose kills or drop an open demand of a listed objective or a listed piece asks
@@ -404,6 +404,9 @@ export function eventStocks(world: World): EventStock[] {
     const asks = eventDemand(ev, world).items.filter((i) => i.key.startsWith("ach:") || (i.key.startsWith("gear:") && listed.has(i.key.slice(5))));
     const need = Math.max(0, ...asks.map((i) => i.actions));
     if (!(need > 0)) continue;
+    // task 112 (B): a listed objective's count at a monster the stage's `alone` names — its belt, laid up an hour at a time
+    const count = Math.max(0, ...asks.filter((i) => i.key.startsWith("ach:")).map((i) => i.actions));
+    if (count > 0 && aloneOf(world, m.code).length) { out.push(...beltOf(world, ev.code, m.code, capped, count, asks)); continue; }
     const plans = capped.map((ch) => ({ ch, plan: brewedPlan(ch, world, m.code) })).filter((x) => !!x.plan?.use.length);
     const hour = plans.reduce((t, x) => t + x.plan!.kills, 0), share = Math.min(1, need / Math.max(hour, 1e-9));
     const want = new Map<string, number>(), fighters = plans.map((x) => x.ch.name), kills = hour * share;
@@ -424,6 +427,40 @@ export function eventStocks(world: World): EventStock[] {
     if (!(need > 0)) continue;
     const kills = Math.min(need, ...sp.use.map(([, u]) => STACK / (u * MARGIN)));
     for (const [code, u] of [...sp.use].sort(([a], [b]) => (a < b ? -1 : 1))) out.push({ event: "", monster: m, code, want: Math.min(STACK, Math.ceil(need * u * MARGIN - 1e-9)), held: heldOf(world, code), brewer: brewerOf(world, code)!, fighters: [sp.hunter], kills, asks });
+  }
+  return out;
+}
+/**
+ * Task 112 (B): a spawn's belt — at an event's monster the stage's `alone` names, for a listed objective's count: the `alone` potions
+ * of each capped fighter's set as solved with them held (the bank holding plenty of each a brewer of ours makes: the members' set at
+ * the spawn once the belt is laid up), its units a win, and its kills an hour (events.ts contentSec: behind a fare a trip's seconds).
+ * Its want, a potion: the next hour of all its fighters first — and once the fleet holds that hour above the raid's next window
+ * (aloneKept), the one after — never past the count's (the kills left split as the fighters' hours, × each one's units, MARGIN kept).
+ * Nothing is bought; the stock is the spawn's (World.stocks), its need eventStockParents'.
+ */
+function beltOf(world: World, event: string, monster: string, capped: Character[], count: number, asks: DemandItem[]): EventStock[] {
+  const alone = aloneOf(world, monster).filter((c) => !!brewerOf(world, c));
+  if (!alone.length) return [];
+  // one quantity, whatever the bank holds: the solve's memo key stands while the stock moves (party.ts farmPotions' way)
+  // the spawn taken as up (eventWaits' way): the fight's way to its tile is read
+  const ev = eventOf(event), trip = !!ev && fareTiles(ev).length > 0, sp = ev && !world.events.some((e) => e.code === event) ? spawnOf(ev, world.now) : undefined;
+  const bw: World = { ...world, bank: [...world.bank.filter((b) => !alone.includes(b.code)), ...alone.map((code) => ({ code, quantity: 10_000 }))], ...(sp ? { events: [...world.events, sp] } : {}) };
+  const plans = capped.flatMap((ch) => {
+    const r = fightRec(ch, bw, monster), sec = contentSec({ type: "monster", code: monster }, ch, bw, ch.level, trip);
+    if (!r || !admits(r, bw) || !Number.isFinite(sec)) return [];
+    const use = perWin(r).filter(([c, u]) => alone.includes(c) && u > 0);
+    return use.length ? [{ ch, use, hour: 3600 / sec }] : [];
+  });
+  const H = plans.reduce((t, x) => t + x.hour, 0);
+  if (!(H > 0)) return [];
+  const keep = aloneKept(world, monster), out: EventStock[] = [];
+  const codes = [...new Set(plans.flatMap((x) => x.use.map(([c]) => c)))].sort();
+  for (const code of codes) {
+    const per = (kills: (x: (typeof plans)[number]) => number): number => plans.reduce((t, x) => t + Math.ceil(kills(x) * (x.use.find(([c]) => c === code)?.[1] ?? 0) * MARGIN - 1e-9), 0);
+    const hourWant = per((x) => x.hour), whole = per((x) => (count * x.hour) / H);
+    const h = heldOf(world, code), held = { ...h, bank: Math.max(0, h.bank - (keep.get(code) ?? 0)) }, n = held.bank + held.bags + held.worn;
+    const want = Math.min(whole, (Math.floor(n / Math.max(1, hourWant)) + 1) * hourWant);
+    out.push({ event, monster, code, want, held, brewer: brewerOf(world, code)!, fighters: plans.map((x) => x.ch.name), kills: H, asks, belt: { hour: Object.fromEntries(plans.map((x) => [x.ch.name, x.hour])), per: hourWant, count: whole } });
   }
   return out;
 }
@@ -450,8 +487,20 @@ export function eventStockParents(world: World, name: string): Parent[] {
   const by = new Map<string, EventStock[]>();
   for (const s of eventStocks(world)) by.set(s.code, [...(by.get(s.code) ?? []), s]);
   const out: Parent[] = [];
+  // task 112 (B): a spawn's belt is laid up after the raid's window and a day of the farm's potions (each held whole)
+  const ahead = (): boolean => (stageOf(world)?.party?.raids ?? []).some((r) => !!world.raids?.[r] && kitPotions(world, r).some((k) => !!k.brewer && k.held.bank + k.held.bags + k.held.worn < k.want))
+    || farmPotions(world).some((k) => !!k.brewer && k.held.bank + k.held.bags + k.held.worn < k.want);
   for (const [code, ss] of by) {
     const s = ss.reduce((a, b) => (b.want > a.want ? b : a)), key = `stock:${code}`, held = s.held.bank + s.held.bags + s.held.worn;
+    if (s.belt) {
+      // open while short of the hour it lays up (beltOf's want), never past the count
+      if (!(held < s.want) || ahead()) continue;
+      const G = making(world, s.brewer, code, s.want - held)?.G ?? Infinity;
+      const top = s.asks.filter((i) => i.fits).map((i) => ({ points: i.points, fit: i.points / Math.max(0.01, i.hours + G) })).reduce((a, b) => (b.fit > a.fit ? b : a), { points: 0, fit: 0 });
+      const hour = Object.entries(s.belt.hour).map(([n, k]) => `${n} ${Math.round(k)}`).join(", ");
+      out.push({ key, label: `a spawn's belt: ${itemName(code)} ×${s.want - held} for the ${monsterOf(s.monster)?.name ?? s.monster}'s next hour (${hour} kills) — ${held} held; for ${s.asks.filter((i) => i.key.startsWith("ach:")).map((i) => `${i.what} for ${i.for}`).join("; ")} (${s.belt.count} in all), brewed by ${s.brewer}`, points: top.points, fit: top.fit, any: top.fit, hours: G, demand: [[code, s.want - s.held.worn]], made: true });
+      continue;
+    }
     if (!(held < s.want / 2 || (Object.values(world.current).some((x) => x?.parent === key) && held < s.want))) continue;
     const G = making(world, s.brewer, code, s.want - held)?.G ?? Infinity;
     const top = ss.flatMap((x) => x.asks).filter((i) => i.fits).map((i) => ({ points: i.points, fit: i.points / Math.max(0.01, i.hours + G) })).reduce((a, b) => (b.fit > a.fit ? b : a), { points: 0, fit: 0 });
@@ -1050,12 +1099,17 @@ export function stockCook(world: World, name: string, blocked: (key: string) => 
     return r && t.left - h >= 1 ? [{ code: c, hp: foodHp(c), for: [t.achievement ?? t.key], ahead: `for ${t.achievement}: ${t.left} to eat, ${Math.floor(h)} held`, cap: Math.ceil((t.left - h) / Math.max(1, r.quantity)) }] : [];
   });
   const list: { code: string; hp: number; for: string[]; ahead?: string; cap?: number; own?: true }[] = [...hungry(world).map((f) => ({ ...f, ahead: undefined as string | undefined })), ...owed, ...uses, ...(ahead ? fed!.eat.filter((f) => !world.noCookAhead?.includes(f.code)).map((f) => ({ ...f, for: Object.keys(fed!.burn), ahead })) : [])];
+  // task 112: the cook ahead leaves the raw a listed food's runs ask (Fish Soup's Salmon while its Trout is short) — else it cooks the
+  // salmon the soup's bill fished, one at a time, for days (C's worm road, 12-16 → 12-24)
+  const usesRaw = new Map<string, number>();
+  for (const u of uses) for (const g of item(u.code)!.craft!.items) usesRaw.set(g.code, (usesRaw.get(g.code) ?? 0) + g.quantity * u.cap);
   for (const f of list) {
     const r = item(f.code)?.craft;
     // task 050 (B): a food whose cook is blocked (cheese of 11-29) is passed over — the next of the list is cooked; task 090 (B): a raw an
     // open parent asks keeps that count (parentMats), the rest is cooked
     if (!r || blocked(`mat:${f.code}`) || !mayCraft(r.skill as Lane, r.level, name, world)) continue;
-    const runs = Math.min(...r.items.map((g) => Math.floor((available(g.code, world, name) - (mats.get(g.code) ?? 0)) / g.quantity + 1e-9)), Math.floor(CHUNK_SEC / CRAFT_SEC), f.cap ?? Infinity);
+    const kept = (c: string): number => (mats.get(c) ?? 0) + (ahead && f.ahead === ahead ? usesRaw.get(c) ?? 0 : 0);
+    const runs = Math.min(...r.items.map((g) => Math.floor((available(g.code, world, name) - kept(g.code)) / g.quantity + 1e-9)), Math.floor(CHUNK_SEC / CRAFT_SEC), f.cap ?? Infinity);
     if (runs >= 1) return { code: f.code, runs, for: f.for, ...(f.ahead ? { ahead: f.ahead } : {}), ...(f.own ? { own: true as const } : {}) };
   }
   return undefined;

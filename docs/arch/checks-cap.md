@@ -8,7 +8,7 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   as on c879541) — a fighter at the cap (`world-2026-12-02-1848.json`, First and Fifth set to 50): with a gather, a smelt
   and a filler in its free pass it takes none ("fighter, at the cap: …"); a training's kill a worker is admitted to is
   the fighter's (rule `kit`) and no worker's; the listed pieces short of coins only: its task (`kit`); nothing asked: its
-  task (`task`); at 49 and with no fight admitted as before; at 49 with `TRAIN_HUNT` off the training's kill a worker's;
+  task (`task`), and a fraction of a kill short one kill and its turn-in; at 49 and with no fight admitted as before; at 49 with `TRAIN_HUNT` off the training's kill a worker's;
   a level's last run asks a whole run (8 Gold Bars with 7 banked: the 8th smelted, by a capped fighter); the Mithril
   Ring, made within the stage's number, is no bought candidate on sale with 100,000 gold. The swords listed:
   crystals banked — the train step a coin recipe; none — its coins a capped fighter's leaf; horns banked — the event
@@ -161,15 +161,31 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
 - Scenario `island-alone` — on the fake, First, Third and Fifth of that World, the same stage: one spawn, both members by the
   paid way with the Greater Health and the fare in their takes; a member that loses ends its trip on the mainland — one fare
   that sailing, the way back's 1,000 banked again, to the boat again only as "its second trip (after a loss)"; one that
-  fights to the end sails home with its bag, two fare records (the fake's one random source: both may lose); the Greater
+  fights to the end sails home with its bag, two fare records (two more for a second trip where its stacks ended first;
+  the fake's one random source: both may lose); the Greater
   Health drunk within what the takes planned.
 - Scenario `island-again` — on the fake, Fourth and Third of the copy of 12-14 09:41, 32 kills left: Fourth's trip replayed (8
   forced wins down to 6 Greater Health and 1 of its other potion) ends "ran dry … its stacks no longer pay a fight", no block;
   the demand 24 after them (the echoes); "its second trip", a loss, "its third trip (after a loss)", a second loss ends its
   spawn; no 483 after a loss; reads at the trips' ends, six an hour; a second spawn's 5 kills covered by its wins — "its demand
   is covered, the trips end"; a third, its attack gone after its reset — the gate's block "with its take whole", 24 h.
+- `check-party-event` — a party at an event's boss (`world-2026-12-14-2110.json`, the_worm_turns on a scratch stage, an Out Of
+  The Ground up): the trio First, Fourth, Fifth (First leads; Fourth the island's third, no fare; First and Fifth the fare 2,000),
+  each its set and belt, one win; too late — "too far: N min would be left, a win takes M"; covered — nobody; unlisted — nobody;
+  the listed raid opening before the spawn ends — its members stay, no party; a party on its trip left as it is; the forward
+  model's shares (First leads: its event step completes the_worm_turns, Fifth's counts no kill and gains its XP); no party step
+  at the live tile.
+- Scenario `party-at-event` — on the fake, First and Fifth at the mainland's bank, Fourth on the island, the_worm_turns listed:
+  the trio's trip (First and Fifth sail, Fourth walks), one win with `participants`, every trip ends; each member's fight
+  metered as its own; the next spawn nobody ("nobody needs it"); open again, a loss — every trip ends as a loss, "its second
+  trip (after a loss)", a second loss ends its spawn; no block.
+- `check-spawn-belt` — a spawn's belt (`world-2026-12-14-2110.json`, closing_the_gate and welcome_to_hell listed with 111 F's
+  `alone`): the efreet's Enhanced Health, Health Boost and Minor Health, an hour of First (~41) and Fifth (~46 kills), the
+  count's whole; an hour held → an hour more, the count held → none; Third's brew ("worker, a spawn's belt: …"), the leaves a
+  capped fighter's kit; a raid kit's potion short → it waits; the spawn after an hour's belt — both go with it; unlisted, none.
 - `check-use-food` — the foods an achievement asks (`world-2026-12-14-1406.json`; `docs/arch/planner/food.md`): unlisted, the
   five first decisions as on c879541; listed — each food a target with its input, priced, the needs (Fish Soup 300, Mushroom
-  Soup 121, Corrupted Fruit 100); the kitchen's Fish Soup "for gourmet_chef: 300 to eat, 0 held", then the Mushroom Soup; the
+  Soup 121, Corrupted Fruit 100); the kitchen's Fish Soup "for gourmet_chef: 300 to eat, 0 held", then the Mushroom Soup; its
+  Trout short, the cook ahead leaves its Salmon; the
   Cow's Milk Bucket a capped fighter's `objective`, the Mushmush's Mushroom, the fruit's trade; the trip's and the bite's food
   the listed one first, none on a full bar; the forward model counts what is eaten.

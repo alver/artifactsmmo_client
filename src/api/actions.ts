@@ -16,12 +16,15 @@ async function act(name: string, action: string, body?: unknown): Promise<Action
   if (!IS_SERVER) throw new Error("the tab plays no character (task 028)"); // the planner is the one player
   const key = meterStart(name); // task 016: the meter's slice of this action (lib/journal.ts)
   const prev = characters.value[name];
+  // task 112 (D): a party's fight — each participant's share is metered as its own fight (the leader alone acts)
+  const mates = action === "fight" ? ((body as { participants?: string[] } | undefined)?.participants ?? []).map((n) => [n, characters.value[n]] as const) : [];
   try {
     const data = await api<ActionResult>(`/my/${name}/action/${action}`, { method: "POST", body });
     noteEcho(name, data.cooldown?.started_at, Date.now()); // task 032 (E): the cooldown is waited by the game's clock
     applyActionResult(name, action, data);
     try {
       meterEcho(name, key, action, body, prev, data);
+      for (const [n, before] of mates) meterEcho(n, meterStart(n), action, body, before, data);
     } catch {
       /* the meter never breaks an action */
     }

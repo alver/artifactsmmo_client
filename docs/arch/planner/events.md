@@ -34,8 +34,8 @@
   names every piece it is for.
 - XP alone is no demand.
 - It can still pay: an achievement's item fits when it completes by the deadline at this event's calendar with
-  everybody that can ever be a member, is handled, has no layer or group gate, and its other event objectives fit at
-  their own events.
+  everybody that can ever be a member, is handled, has no layer gate and no group gate (a boss's: its party's, below), and
+  its other event objectives fit at their own events.
 - A material's item fits when its parent fits the deadline with the calendar in its hours, or the parent is a listed
   piece or a training (the stage's call).
 - One action serves every demand at once, so the demand in actions is the largest of the items that fit; its score is
@@ -54,6 +54,7 @@
   the Sea Marauder): a lost fight wakes on the mainland with the way back's fare alone, the runner sails only with both, so
   the trip ends there.
 - A node: its skill's level met, or the lane's role held.
+- A boss: the event's party on the fleet's gear (`events.ts eventParty`, below), each member a share of a win a cycle.
 - A monster that is no boss: admitted now or within ten levels (`reach.ts winLevel`), judged on the fleet's gear
   (`reach.ts openOf`), and with its potion set at its level now (`consumables.ts potionSet`) where the gear alone is not
   admitted; a fighter at the cap also with the potions the fleet brews (`consumables.ts brewedPlan`, the event's stock
@@ -94,7 +95,7 @@
   raid's members (the capped fighters, the stage's `party.third`) while it is open or opens before the spawn ends ("the
   raid's member: enchanted_fairy opens at 21:00Z"); a worker on dated work, its step's parent a spawn's stock (`stock:`)
   or the raid's kit inside `RAID_SOON_H` (`market.ts kitSoon`): "on the raid's kit (dated)".
-- A member meets the gate (an admitted win on its pool, a boss being nobody's; the node's skill level) and reaches the
+- A member meets the gate (an admitted win on its pool, a boss's spawn its party's: below; the node's skill level) and reaches the
   tile by a free route with `EVENT_MIN_SEC` 15 min of the spawn left after the walk (to a bank, then the tile) and the
   reset's bank moves (`STEP_BANK_SEC`). A character behind a fare with the way back in its pocket is judged from the
   bank its reset goes to, its walk the way back's too (`reach.ts homed`, `waySec`), never "no free route to the tile".
@@ -120,6 +121,30 @@
 - A fighter goes also where the content gives it no XP: the no-XP guard is a fighter's step's (`decide.ts noXp`), not a
   trip's — an event's hour is its one exception.
 - Checks: `check-cap-spawn`, `check-island-bank`; scenario `island-secured` (`docs/arch/checks-cap.md`).
+
+## A boss's spawn is a party's
+- A boss's spawn that a listed objective asks (its kill or a drop of it, an `ach:` item; a listed piece's leaf) is fought by a
+  party as the event's order (`events.ts bossParty`); with none, "a boss: group work". A boss only an event's spawn holds (no
+  static tile: the Duskworm) is no party step's (`party.ts partyChoice`): the event's order is its one writer.
+- Its members (`eventParty`): the fighters free to come (the spawn's member rule: a farm's step and a lone fight yield, a raid's
+  member and a worker on dated work stay) and one third of the stage's (`party.third`, a list or a name, and `raidThird`), the
+  one reached without a fare first (Fourth on the island), in the World's order; `smallestParty(…, "held")` — the bank's potions
+  and runes, nothing bought — admitted at the floor; else the next third; none: "a boss: no party of … passes the floor".
+- Inside the spawn's time: the slowest member's way (the sails: each fare inside the day's gold, the members before it counted;
+  short, that member is out and the party formed again), the reset's bank moves and one win's seconds (`partyCycle`) — else
+  "too far: N min would be left, a win takes M".
+- Its wins: the demand left, what the time leaves and what the potions pay (a boss's party's rule: the stock its wearers share,
+  a listed raid's window kept, a stack a wearer). Each member's share is a party step's: its set, its potions, the food its loss
+  covers and its fare; its trip (`tripOf`) is [the reset, the party's fight item for those wins (`party`: key `event:<spawn>`,
+  the leader the plan's first), the way back].
+- The line: "the party: First, Fourth, Fifth — 100% (the floor 75%), a win 181 s; potions a win: …; members: First (leads: ≈1 win
+  in 3 min, with …; the fare 2,000), Fourth (the third, no fare, with …), Fifth (a fighter, with …; the fare 2,000)".
+- A party on its trip is left as it is ("on the party's trip"); covered or the spawn over, its trips end as any member's.
+- The runner is a boss's party's (`queue.ts runParty`): a member at its own party's trip is not "inside" another interrupt; a
+  won fight echoes the kill (the demand counted as made); a loss marks every member's item — behind a fare each wakes on the
+  mainland with the way back's fare alone, its tile is gone, its trip ends as a loss, and the party sails once more ("its second
+  trip (after a loss): …"); a second loss ends its spawn. A fare's gold is no entry's key.
+- Checks: `check-party-event`; scenario `party-at-event` (`docs/arch/checks-cap.md`).
 
 ## One stock for a member's take
 - A member's set, kills and take come from one stock (`events.ts stockWorld`): of a potion or a food, the bank less the
@@ -187,6 +212,14 @@
 - The raid's kit and a spawn's stock that share a leaf (the egg of the Greater Health and of the Health Potion) are both
   served: the bank goes to the better-scoring parent first, the capped fighters' leaf is the kit's dated one (rule `kit`,
   `Candidate.kit` 2), and the stock stays asked.
+- A spawn's belt (`consumables.ts beltOf`): at a monster the stage's `alone` names, for a listed objective's count (its largest
+  `ach:` ask), the stock is the `alone` potions of each capped fighter's set as solved with them held (the efreet: Enhanced
+  Health, Health Boost and Minor Health), laid up an hour at a time — the next hour of all its fighters (First 41, Fifth 46
+  kills), and once the fleet holds it above the raid's next window, the one after — never past the count's (the kills left
+  split as the fighters' hours). Its need is open while short of that hour, after the raid's window and a day of the farm's
+  potions are held (each whole): "a spawn's belt: Minor Health Potion ×614 for the Efreet Sultan's next hour (First 41, Fifth
+  46 kills) — 0 held; for 500 Efreet Sultan kills for closing_the_gate; … (8448 in all), brewed by Third"; the brewer's why
+  "worker, a spawn's belt: …". Never bought; the spawn's take reads it as any stock. Check: `check-spawn-belt`.
 - A set that admits the emperor alone and pays no potion asks no stock; a stock banked asks nothing. At the spawn the
   members' take is the stock's (above: a potion whose stack ends the kills is left out); a capped fighter that wins at the
   floor with the potions held is a member for the kills its stack buys — a stock short of its number shortens the hour
@@ -253,7 +286,9 @@
   first trips left — its kills, seconds and fares added to its share (the walk home between the trips not counted).
 - The step under it takes that much longer while the demand lasts, and the event's work is applied after it as a kill
   or gather step's (`eventStep`, `Played.events`): what it drinks and eats leaves the bank with it.
-- A party step attends no event.
+- A party step attends no event. A boss's spawn's party does (`sharesOf`, a fighter's or a stage's third's only): each member's
+  share is the party's wins at its cycle, its potions and fare; the wins count once, on the leader's event step (its drops and
+  gold), every member's XP at the party's average level (`eventStep` with `party`).
 - The runtime's World counts a running `ach:` step in flight only for what it still has to do
   (`state/planner.ts worldOf`).
 

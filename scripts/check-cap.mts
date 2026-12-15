@@ -12,6 +12,7 @@
 //      standing (weaponcrafting and gearcrafting 40: below them a piece asks only its gate, task 080) → the fighter's step is its
 //      task, for a piece (rule `kit`);
 //   4. nothing asked (no piece, no achievement listed, the crafts at their levels) → its task (rule `task`), the standing work;
+//      4b (task 112) its task 224.59 of 225 (the forward model's expectation) → one kill, turned in;
 //   5. First at 49 decides as below the cap (no `cap`, an old rule), and with no fight admitted (the floor above 1) the free
 //      pass "fighter, no fight admitted: …";
 //   6. both fighters at 49, TRAIN_HUNT off: case 2's training kill is a worker's candidate, no fighter's step;
@@ -133,6 +134,11 @@ const imp = (o: O = {}): World => worldOf({ ...o, bank: { ...KIT_BANKED, demonia
   const w = worldOf({ stage: (s) => ({ ...s, pieces: [], achievements: [], crafts: { weaponcrafting: 32, gearcrafting: 36, jewelrycrafting: 37 }, gathering: {} }) }), r = rank("First", w);
   show("First", r);
   cases.push(["4. nothing asked: its task, the standing work", r.step.reason?.rule === "task" && fighting(r) && /its monsters task, the standing work/.test(r.step.why), said(r)]);
+  // task 112: the forward model counts a drop's kills by expectation — a task 0.41 kill short is one kill and its turn-in (112 C's worm
+  // road: First and Fifth at 224.6 of 225 mined their fallback for 11 days)
+  const f = { ...w, characters: w.characters.map((c) => (c.name === "First" ? { ...c, task: "chicken", task_type: "monsters", task_total: 225, task_progress: 224.59 } : c)) }, r2 = rank("First", f);
+  show("First, 0.41 kill short", r2);
+  cases.push(["4b. a task a fraction of a kill short (the model's): one kill, turned in", r2.step.reason?.rule === "task" && r2.step.units === 1 && /turned in at the master/.test(r2.step.why), said(r2)]);
 }
 {
   const a = rank("First", imp({ level: 49 })), b = rank("First", imp({ level: 49, config: { risk: { ...DEFAULTS.risk, ...fx.config.risk, minWin: 1.01 } } as Partial<World["config"]> }));

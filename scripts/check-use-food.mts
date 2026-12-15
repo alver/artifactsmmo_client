@@ -75,6 +75,11 @@ const L = worldOf({ list: true, current: {} });
   cases.push(["3. the kitchen: the Fish Soup for gourmet_chef from the bank's raw, in its order; the Mushroom Soup next; unlisted none",
     c1?.code === "fish_soup" && c1.ahead === "for gourmet_chef: 300 to eat, 0 held" && c2?.code === "mushroom_soup" && !/for gourmet_chef/.test(unl?.ahead ?? ""),
     `listed: ${JSON.stringify(c1)} · no milk: ${JSON.stringify(c2)} · unlisted: ${JSON.stringify(unl)}`]);
+  // task 112: the soup's trout short, its salmon banked — the cook ahead leaves the salmon (unlisted it cooks it)
+  const sal = { milk_bucket: 30, trout: 0, mushroom: 0, salmon: 30 };
+  const k1 = C.stockCook(worldOf({ list: true, current: {}, bank: sal }), "Third"), k2 = C.stockCook(worldOf({ current: {}, bank: sal }), "Third");
+  cases.push(["3b. the cook ahead leaves the raw the listed soup's runs ask: no Cooked Salmon while the Fish Soup's Trout is short; unlisted the salmon is cooked",
+    k1?.code !== "cooked_salmon" && k2?.code === "cooked_salmon", `listed: ${JSON.stringify(k1)} · unlisted: ${JSON.stringify(k2)}`]);
 }
 // ── 4. the leaves ──
 {

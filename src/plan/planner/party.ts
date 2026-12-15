@@ -576,11 +576,13 @@ export function partyChoice(world: World, name: string): PartyChoice | undefined
   const xpOf = (pc: PartyChoice): number => pc.members.reduce((t, x) => t + x.rate, 0);
   const inFlight = (key: string): number => Object.entries(world.current).reduce((s, [n, x]) => s + (n !== name && x && x.target === key ? x.units : 0), 0);
   const bosses = new Map<string, Target[]>();
-  for (const t of targetsOf(world)) if (t.work.kind === "kill" && t.achievement && !t.filler && t.gates.some((g) => g.kind === "group") && !t.gates.some((g) => g.kind === "raid") && t.left - inFlight(t.key) > 0) bosses.set(t.work.monster, [...(bosses.get(t.work.monster) ?? []), t]);
+  // task 112 (A): a boss that stands only at an event's spawn (the Duskworm) is the event's order's (events.ts bossParty), not a step's
+  const anchored = (boss: string): boolean => staticTiles("monster", boss).length > 0;
+  for (const t of targetsOf(world)) if (t.work.kind === "kill" && t.achievement && !t.filler && t.gates.some((g) => g.kind === "group") && !t.gates.some((g) => g.kind === "raid") && anchored(t.work.monster) && t.left - inFlight(t.key) > 0) bosses.set(t.work.monster, [...(bosses.get(t.work.monster) ?? []), t]);
   // task 070: a listed achievement's boss whose kill is done stays the party's while it is every member's pick (B.2 below)
   for (const code of stageOf(world)!.achievements!) {
     const a = world.achievements.find((x) => x.code === code);
-    if (a && isDone(a)) for (const o of achievement(code)?.objectives ?? []) if (o.type === "combat_kill" && o.target && monsterOf(o.target)?.type === "boss" && !bosses.has(o.target)) bosses.set(o.target, []);
+    if (a && isDone(a)) for (const o of achievement(code)?.objectives ?? []) if (o.type === "combat_kill" && o.target && monsterOf(o.target)?.type === "boss" && anchored(o.target) && !bosses.has(o.target)) bosses.set(o.target, []);
   }
   const objMonsters = targetsOf(world).flatMap((t) => (t.work.kind === "kill" ? [t.work.monster] : []));
   // task 107 (C.2): a capped fighter with the stage's thirds listed — a boss after its first kill is the farm's (below), not B.2's

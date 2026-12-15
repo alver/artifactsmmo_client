@@ -106,9 +106,10 @@ function busyOf(names: string[]): Record<string, string> {
   for (const n of names) {
     const items = queues.value[n]?.items ?? [];
     const trip = items.find((it) => it.id.startsWith(EVENT_PREFIX))?.id;
-    // task 039c: a party; task 107 (C.4): not the farm's — it stands under an event's order (its other members wait for one sent)
-    if (items.some((it) => it.id.startsWith("pl:int:group:") || (it.kind === "fight" && !!it.party && !it.party.farm))) out[n] = "group";
-    else if (trip) out[n] = trip.slice(EVENT_PREFIX.length, trip.lastIndexOf(":"));
+    // task 112 (A): a spawn's trip first — a boss's spawn's party is its trip; task 039c: a party; task 107 (C.4): not the farm's — it
+    // stands under an event's order (its other members wait for one sent)
+    if (trip) out[n] = trip.slice(EVENT_PREFIX.length, trip.lastIndexOf(":"));
+    else if (items.some((it) => it.id.startsWith("pl:int:group:") || (it.kind === "fight" && !!it.party && !it.party.farm))) out[n] = "group";
     else if (late && items.some((it) => it.id.startsWith("pl:int:offering:"))) out[n] = "offering";
   }
   return out;
@@ -167,7 +168,7 @@ function ownedEvents(live: ActiveEvent[], plans: Record<string, string>, seen: M
     if (p.members.length && p.demand.items.some((i) => i.key.startsWith("ach:"))) { achSpawns.add(p.key); while (achSpawns.size > 20) achSpawns.delete(achSpawns.values().next().value!); }
     for (const m of p.members) {
       if (busy[m.name] === p.key) continue; // on the trip already
-      if (interrupt(m.name, "event", tripOf(p.content, backTo(m.name), m.take, p.content.type === "monster" ? m.set : undefined), p.key)) { joined.push(`${m.name} (${m.why})`); sends.set(`${m.name}|${p.key}`, (sends.get(`${m.name}|${p.key}`) ?? 0) + 1); }
+      if (interrupt(m.name, "event", tripOf(p.content, backTo(m.name), m.take, p.content.type === "monster" ? m.set : undefined, m.party, Math.round(m.actions ?? 0)), p.key)) { joined.push(`${m.name} (${m.why})`); sends.set(`${m.name}|${p.key}`, (sends.get(`${m.name}|${p.key}`) ?? 0) + 1); }
       (sent.get(p.key) ?? sent.set(p.key, new Set()).get(p.key)!).add(m.name);
     }
     if (!(p.key in plans)) devlog(`plan: ${p.line}`);

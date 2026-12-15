@@ -89,6 +89,9 @@
 - An event's stock (`consumables.ts eventStockParents`, key `stock:<potion>`), in the same shape: the potions a fighter at
   the cap needs for an hour of an event's spawn, every worker's parent (and a capped fighter's, for its kills), never bought — but a need of the fighters' kit,
   rule `need`'s first tier, scored by the demand it is for (`docs/arch/planner/events.md`, an event's fight has its stock).
+  A spawn's belt (a listed objective's count at a monster the stage's `alone` names) is laid up an hour at a time to the count:
+  open while short of the hour it asks, and only once the raid's window and a day of the farm's potions are held whole — the
+  brewer's dated work ("worker, a spawn's belt: …") after them.
 
 ## The combat road and its wall
 - A combat level is priced by the character's own XP monster at that level (`cost.ts levelHoursEstimate`): the XP the

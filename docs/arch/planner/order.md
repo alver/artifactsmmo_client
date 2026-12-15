@@ -190,7 +190,7 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
 6. `tool` — "worker, a tool: …": a lane holder's tool — its `gear:` craft first, else every leaf of its chain (a
    material, a purchase, its coins, a kill the worker is admitted to: `Candidate.tool`); today's scoring.
 7. `fed` — the day's alchemy offerings' leaf first ("worker, the day's offerings: …", `Candidate.offer`, by its key; the
-   raid's kit's the same way), then, for the brewer of a spawn's stock, its brew and plants ("worker, a spawn's stock: …",
+   raid's kit's the same way), then, for the brewer of a spawn's stock, its brew and plants ("worker, a spawn's stock: …", "… a spawn's belt: …",
    `docs/arch/planner/events.md`: dated work, before its fishing lane);
    the cooking holder below the stage's fishing (`pick.ts noHunt`): its fishing to the stage's `gathering.fishing` on
    the node that gives it the most fishing XP an hour at its level (`pickNode`), a chunk a step, whatever the kitchen's

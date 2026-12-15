@@ -24,22 +24,23 @@ import { WEAR_SLOTS } from "./decide";
 import { isOn, raidOpen } from "./gates";
 import { atlas } from "../../catalog/atlas";
 import { gearPieces, pieceParent } from "./gear";
-import { CITY, bankSec, chAt, fareWay, fightRec, homeBankOf, homed, mayOf, openOf, placeOf, planRec, admitted, stayOf, tollOf, travel, wayBack, waySec, winLevel, admits, winSecOf } from "./reach";
+import { CITY, bankSec, chAt, fareWay, fightRec, homeBankOf, homed, mayOf, openOf, placeOf, planRec, admitted, stayOf, tollOf, travel, wayBack, waySec, winLevel, admits, winSecOf, withToll } from "./reach";
 import { crafterOf, roleOf, rolesFor } from "./roles";
-import { aloneOf, gateRank, stageCraft, stageOf, stageTrain, thirdOf } from "./stage";
-import { aloneKept } from "./party";
+import { aloneOf, gateRank, stageCraft, stageOf, stageTrain, thirdOf, thirdsOf } from "./stage";
+import { aloneKept, bagIn, partyCycle, potsWhy, raidKept, smallestParty } from "./party";
+import type { PartyPlan } from "./party";
 import { kitSoon } from "./market";
 import { trainLanes, trainParents, trainRoad } from "./train";
 import { available, dayLine, poolBank, reserved, unbound } from "./stock";
-import { STACK, brewedPlan, foodsTake, potionSet, takeOf, useOf, useOfSet } from "./consumables";
+import { STACK, brewedPlan, foodsTake, poolFood, potionSet, takeOf, useOf, useOfSet } from "./consumables";
 
 /** Task 014: a member's potions are the event's reserve, made before the trip — free inside the hour. */
 const FREE_POTION = (): number => 0;
 import { objectiveParents, supplyNeeds } from "./supply";
 import { perUnit, sourceFor, targetsOf, unhandledOf } from "./targets";
 import type { Parent } from "./supply";
-import type { QueueItemInput } from "../queue";
-import type { ActiveEvent, Character } from "../../types/api";
+import type { PartyItem, QueueItemInput } from "../queue";
+import type { ActiveEvent, Character, GearSlot } from "../../types/api";
 import type { Lane, Place, Step, Target, Toll, Work, World } from "./types";
 
 export interface Content { type: "monster" | "resource"; code: string }
@@ -119,7 +120,8 @@ export function possibleMembers(ev: GameEvent, world: World, fare = false): Memb
   const out: Member[] = [];
   const c = contentOf(ev);
   const fw = (world.config.consumables ?? 1) ? openOf(world) : world;
-  if (c && evOn(world) && (tilesOf(ev).length || paid)) {
+  if (c && evOn(world) && (tilesOf(ev).length || paid) && c.type === "monster" && monsterOf(c.code)?.type === "boss") out.push(...bossMembers(c.code, fw));
+  else if (c && evOn(world) && (tilesOf(ev).length || paid)) {
     for (const ch of world.characters) {
       if (!isOn(ch.name, world)) continue;
       if (c.type === "resource") {
@@ -145,6 +147,30 @@ export function possibleMembers(ev: GameEvent, world: World, fare = false): Memb
   }
   byCode.set(key, out);
   return out;
+}
+
+/** Task 112 (A): who can ever fight a boss's spawn — the event's party (eventParty) on the fleet's gear, each member bringing its
+ *  share of a win a cycle (the calendar sums the members: a win every partyCycle). */
+function bossMembers(boss: string, fw: World): Member[] {
+  const chs = fw.characters.filter((c) => isOn(c.name, fw) && (roleOf(c.name, fw) === "fighter" || partyThirds(fw).includes(c.name)));
+  const plan = eventParty(fw, boss, chs, partyThirds(fw));
+  if (!plan) return [];
+  const cyc = partyCycle(fw, plan);
+  return plan.members.map((x) => ({ name: x.name, sec: cyc * plan.members.length, level: x.level }));
+}
+/** Task 112 (A): the stage's thirds — `party.third` as a list or a name, and the raid's third. */
+const partyThirds = (world: World): string[] => [...new Set([...thirdsOf(world), thirdOf(world)].filter((n): n is string => !!n))];
+/** Task 112 (A): the event's party at a boss — the fighters of `chs` and one third, `thirds` tried in their order, in what they hold
+ *  (smallestParty "held": the bank's potions and runes, nothing bought), admitted at the floor; with no third the fighters alone.
+ *  Undefined: none passes. */
+function eventParty(world: World, boss: string, chs: Character[], thirds: string[]): PartyPlan | undefined {
+  const fighters = chs.filter((c) => roleOf(c.name, world) === "fighter"), ths = thirds.filter((n) => chs.some((c) => c.name === n));
+  for (const t of ths.length ? ths : [""]) {
+    const set = chs.filter((c) => fighters.includes(c) || c.name === t); // in the World's order, as every party's members are solved
+    const plan = set.length >= 2 ? smallestParty(world, boss, set, false, "held") : undefined;
+    if (plan?.admitted) return plan;
+  }
+  return undefined;
 }
 
 /** Settled point 7, a bundle's members: at `level` of `lane`, the role holders of a gathering lane, the fighters whose
@@ -314,7 +340,8 @@ function demandOf(ev: GameEvent, world: World, name: string): Demand {
     const actions = t.left * per;
     // task 095 (E2): an objective's item at an event behind a fare — its members come by the paid way, its layer gate is that fare
     const cal = behind ? calendar(ev, actions, possibleMembers(ev, world, true), true) : calendar(ev, actions, members());
-    const fits = cal.hours <= calH && !unhandled.has(t.achievement) && !t.gates.some((g) => (g.kind === "layer" && !behind) || g.kind === "group") && othersFit(t);
+    // task 112 (A): a boss's group gate is the event's party (membersOf)
+    const fits = cal.hours <= calH && !unhandled.has(t.achievement) && !t.gates.some((g) => (g.kind === "layer" && !behind) || (g.kind === "group" && m?.type !== "boss")) && othersFit(t);
     const pts = t.points * (world.config.weight[t.achievement] ?? 1);
     out.items.push({ what: `${t.left} ${unitOf(c, w)}`, for: t.achievement, key: t.key, actions, points: pts, hours: cal.hours, fits, spawns: cal.spawns });
   }
@@ -377,7 +404,7 @@ function demandOf(ev: GameEvent, world: World, name: string): Demand {
 
 /** A member with the actions it brings in the `use` seconds of the spawn it works and its set; any other owned character
  *  with why not (the line's words). */
-export interface Verdict { name: string; member: boolean; why: string; actions?: number; use?: number; set?: Record<string, string>; perKill?: Record<string, number>; take?: Record<string, number>; /** Task 095 (E2): the trip's fares (in `take` too). */ fare?: number }
+export interface Verdict { name: string; member: boolean; why: string; actions?: number; use?: number; set?: Record<string, string>; perKill?: Record<string, number>; take?: Record<string, number>; /** Task 095 (E2): the trip's fares (in `take` too). */ fare?: number; /** Task 112 (A): a boss's spawn — the party the member fights in (its fight item's), its average level. */ party?: PartyItem & { avg: number } }
 export interface EventPlan {
   key: string;        // code@created_at, as state/events.ts eventKey
   code: string;
@@ -570,6 +597,7 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
   const after: { ch: Character; sec: number; toll?: Toll }[] = []; // task 088: the workers under the hunter, chosen after the fighters
   const HUNTER = "a worker: a fighter at the cap is admitted (the hunter)";
   const onTrip: Character[] = [];
+  const boss = content.type === "monster" && monsterOf(content.code)?.type === "boss", cands: { ch: Character; sec: number; toll?: Toll }[] = [];
   // task 108 (E): back from this spawn because its stacks ended ("again:<key>:<trips>") — a candidate again, for SLIVER kills at least;
   // task 110 (A.3): or because a lost fight ended it ("again:<key>:<trips>:loss")
   const again = new Map<string, number>(), afterLoss = new Set<string>();
@@ -586,7 +614,9 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
     const hold = top ? holdOf(ch) : undefined;
     if (hold) { others.push({ name: ch.name, member: false, why: hold }); continue; }
     if (workers && roleOf(ch.name, world) === "fighter" && !capped(ch)) { others.push({ name: ch.name, member: false, why: "a fighter: the demand is a training's" }); continue; }
-    if (content.type === "monster" && ["boss", "raid_boss"].includes(monsterOf(content.code)?.type ?? "")) { others.push({ name: ch.name, member: false, why: "a boss: group work" }); continue; }
+    // task 112 (A): a boss's spawn is its party's (bossParty, below)
+    if (boss) { const way = wayTo(ch, at, world, paid); if ("why" in way) others.push({ name: ch.name, member: false, why: way.why }); else cands.push({ ch, sec: way.sec, ...(way.toll ? { toll: way.toll } : {}) }); continue; }
+    if (content.type === "monster" && monsterOf(content.code)?.type === "raid_boss") { others.push({ name: ch.name, member: false, why: "a boss: group work" }); continue; }
     if (content.type === "resource") {
       const r = resourceOf(content.code)!, lv = levelOf(ch, r.skill as Lane);
       if (lv < r.level) { others.push({ name: ch.name, member: false, why: `gate: ${r.skill} ${lv} < ${r.level}` }); continue; }
@@ -596,6 +626,13 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
     const sec = (until - world.now) / 1000 - way.sec - STEP_BANK_SEC;
     if (sec < EVENT_MIN_SEC) { others.push({ name: ch.name, member: false, why: `too far: ${Math.max(0, Math.floor(sec / 60))} min would be left` }); continue; }
     (hunter && roleOf(ch.name, world) === "worker" ? after : rest).push({ ch, sec, ...(way.toll ? { toll: way.toll } : {}) });
+  }
+  if (boss) {
+    // task 110 (A.3): a member back from its trip after a loss sails once more — its line says so
+    const nth = (n: string): string => (again.has(n) ? `its ${["second", "third"][again.get(n)! - 1] ?? `trip ${again.get(n)! + 1}`}${again.get(n)! > 2 ? "" : " trip"}${afterLoss.has(n) ? " (after a loss)" : ""}: ` : "");
+    const r = bossParty(world, key, content.code, at, until, d, cands, onTrip, others, nth);
+    const line = `${head} — demand: ${fit.map(what).join("; ")}${late.length ? `; ${late.join("; ")}` : ""} → ${f0(d.actions)} ${unit}; ${r.head}members: ${r.members.map((m) => `${m.name} (${m.why})`).join(", ") || "none"}${others.length ? `; not: ${others.map((o) => `${o.name} — ${o.why}`).join(", ")}` : ""}`;
+    return { plan: { key, code: e.code, content, at, until, demand: d, members: r.members, others, line }, world: r.world };
   }
   let w = world;
   const capOn = !!(world.config.tolls ?? 1);
@@ -722,6 +759,66 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
   return { plan: { key, code: e.code, content, at, until, demand: d, members, others, line }, world: w };
 }
 
+type Cand = { ch: Character; sec: number; toll?: Toll };
+/**
+ * Task 112 (A): a boss's spawn that a listed objective asks (its kill, a drop of it; a listed piece's leaf) — the party at its tile as
+ * an event's order. Its members: the fighters free to come and one third of the stage's (`party.third`, the raid's third), the one
+ * reached without a fare first (Fourth on the island), in what they hold (eventParty: admitted at the floor, nothing bought). Inside
+ * the spawn's time: the slowest member's way (the sails; each fare inside the day's gold, the members before it counted), the
+ * reset's bank moves and one win's seconds. Its wins: the demand left, what the time leaves and what the potions pay (a boss's
+ * party's rule: the stock its wearers share, a listed raid's window kept, a stack a wearer). A party already on its trip is left as
+ * it is. Each member's share is a party step's (party.ts partyChoice): its set, its potions over the wins, the food its loss
+ * covers and its fare; its fight item carries the party (`party`).
+ */
+function bossParty(world: World, key: string, boss: string, at: Place, until: number, d: Demand, cands: Cand[], onTrip: Character[], others: Verdict[], nth: (n: string) => string = () => ""): { members: Verdict[]; world: World; head: string } {
+  const asks = d.items.filter((i) => i.fits && (i.key.startsWith("ach:") || i.piece));
+  const none = (why: (x: Cand) => string): { members: Verdict[]; world: World; head: string } => { for (const x of cands) others.push({ name: x.ch.name, member: false, why: why(x) }); return { members: [], world, head: "" }; };
+  if (!asks.length) return none(() => "a boss: group work");
+  if (onTrip.length) return { ...none(() => "not needed: the party is on its trip"), members: onTrip.map((ch) => ({ name: ch.name, member: true, why: "on the party's trip" })) };
+  const of = (n: string): Cand => cands.find((x) => x.ch.name === n)!;
+  // a third reached without a fare first (on the boss's side: Fourth on the island), then the nearest
+  const thirds = partyThirds(world).filter((n) => cands.some((x) => x.ch.name === n)).sort((a, b) => +!!of(a).toll - +!!of(b).toll || of(a).sec - of(b).sec);
+  const out = new Map<string, string>(); // a member its fare keeps out, why
+  for (;;) {
+    const pool = cands.filter((x) => !out.has(x.ch.name)).map((x) => x.ch);
+    const plan = eventParty(world, boss, pool, thirds.filter((n) => !out.has(n)));
+    if (!plan) return none((x) => out.get(x.ch.name) ?? `a boss: no party of ${pool.map((c) => c.name).join(", ") || "nobody"} passes the floor in what it holds`);
+    const xs = plan.members.map((x) => of(x.name)), names = plan.members.map((x) => x.name), not = (x: Cand): string => out.get(x.ch.name) ?? `not in the party (${names.join(", ")})`;
+    const cycle = partyCycle(world, plan), left = (until - world.now) / 1000 - Math.max(...xs.map((x) => x.sec)) - STEP_BANK_SEC;
+    if (left < cycle) return none((x) => (names.includes(x.ch.name) ? `too far: ${Math.max(0, Math.floor(left / 60))} min would be left, a win takes ${Math.ceil(cycle / 60)}` : not(x)));
+    // its wins: the demand left, the time, and what the potions pay (the stock its wearers share, a raid's window kept, a stack each)
+    const kept = raidKept(world), drunk = (c: string): number => plan.members.reduce((t, x) => t + (x.use[c] ?? 0), 0);
+    const pool0 = (c: string, n: string): number => Math.max(0, available(c, world, n) - (kept.get(c) ?? 0));
+    let kills = Math.min(Math.ceil(Math.max(...asks.map((i) => i.actions)) - 1e-9), Math.floor(left / cycle));
+    for (const x of plan.members) for (const [c, u] of Object.entries(x.use)) if (u > 0) kills = Math.min(kills, Math.floor(pool0(c, x.name) / (drunk(c) * MARGIN)), Math.floor(STACK / (u * MARGIN)));
+    if (kills < 1) {
+      const dry = [...new Set(plan.members.flatMap((x) => Object.keys(x.use).filter((c) => x.use[c] > 0)))].map((c) => `${gold(pool0(c, names[0]))} ${itemName(c)} held, a win drinks ${drunk(c).toFixed(1)}`);
+      return none((x) => (names.includes(x.ch.name) ? `the party's potions pay no win: ${dry.join(", ")}` : not(x)));
+    }
+    const avg = Math.floor(plan.members.reduce((t, x) => t + x.level, 0) / plan.members.length);
+    const party: PartyItem & { avg: number } = { key: `event:${key}`, leader: names[0], members: names, p: plan.p, turns: plan.turns, avg };
+    let w = world;
+    const members: Verdict[] = [];
+    for (const [i, x] of plan.members.entries()) {
+      const c = xs[i].ch, toll = xs[i].toll, f = poolFood(w, c.name, x.lost);
+      // the sails: its fare inside the day's gold the members before it left
+      if (toll?.gold && available("gold", w, c.name) < toll.gold) { out.set(c.name, `the fare ${gold(toll.gold)}: ${travel(placeOf(c), at, mayOf(unbound(w), c.name)) != null ? dayLine(w, c.name) : `the gold budget (${gold(available("gold", w, c.name))}) does not cover it`} after the members before it`); break; }
+      const potions = Object.fromEntries(Object.entries(x.use).filter(([, u]) => u > 0).map(([code, u]) => [code, Math.min(STACK, Math.max(0, Math.floor(available(code, w, c.name) - (kept.get(code) ?? 0))), Math.ceil(u * kills * MARGIN))]));
+      const food = f && x.lost > 0 ? Math.min(Math.ceil((kills * x.lost) / f.hp), Math.floor(bagIn(c, x.slots) / 2), Math.floor(available(f.code, w, c.name))) : 0;
+      const wear = Object.fromEntries(Object.entries(x.slots).filter(([g, code]) => !!code && WEAR_SLOTS.includes(g as GearSlot))) as Record<string, string>;
+      const take = withToll({ ...potions, ...(food > 0 ? { [f!.code]: food } : {}) }, toll, wear) ?? {};
+      const carried = Object.entries(take).filter(([code]) => code !== "gold" && !toll?.keys[code] && !toll?.carried[code]).map(([code, q]) => `${q} ${itemName(code)}`);
+      const role = nth(c.name) + (i === 0 ? `leads: ≈${kills} win${kills === 1 ? "" : "s"} in ${Math.round((kills * cycle) / 60)} min` : partyThirds(world).includes(c.name) ? `the third${toll ? "" : ", no fare"}` : "a fighter");
+      members.push({ name: c.name, member: true, why: `${role}${carried.length ? `, with ${carried.join(" and ")}` : ""}${toll?.gold ? `; the fare ${gold(toll.gold)}` : ""}`, actions: kills, use: kills * cycle, set: wear, perKill: Object.fromEntries(Object.entries(x.use).filter(([, u]) => u > 0)), take, ...(toll?.gold ? { fare: toll.gold } : {}), party });
+      w = withSet(w, c, wear, take);
+    }
+    if (members.length < plan.members.length) continue; // a fare short: the party again without that member
+    for (const x of cands) if (!names.includes(x.ch.name)) others.push({ name: x.ch.name, member: false, why: not(x) });
+    const floor = world.config.risk.minWin;
+    return { members, world: w, head: `the party: ${names.join(", ")} — ${Math.round(plan.p * 1000) / 10}% (the floor ${Math.round(floor * 100)}%), a win ${Math.round(cycle)} s; ${potsWhy(world, plan)}; ` };
+  }
+}
+
 /** Task 048 (A.4): who would go to the event's spawn — its live spawn, else one assumed live now (sharesOf's) — by the rule of
  *  settled point 3, and whether it is up (the Stage card's "event: Portal (Demon), not up; would go: …"). */
 export function wouldGo(ev: GameEvent, world: World): { up: boolean; who: string[] } {
@@ -752,11 +849,13 @@ export function eventPlans(events: ActiveEvent[], world: World, busy: Record<str
  *  0: the missing map target skips it), everything banked: `back`, the step underneath's own bank reset (it banks the
  *  drops too and puts the step's set back on — a craft item has no gear self-heal and resumed in the trip's set, the
  *  event-fleet-monster scenario), else deposit-all. */
-export function tripOf(c: Content, back?: QueueItemInput, take?: Record<string, number>, wear?: Record<string, string>): QueueItemInput[] {
+export function tripOf(c: Content, back?: QueueItemInput, take?: Record<string, number>, wear?: Record<string, string>, party?: PartyItem, wins = 0): QueueItemInput[] {
   const end: QueueItemInput = back ?? { kind: "deposit-all" };
   // task 017, settled point 13: the member's planned set is the trip's (`wear`, the executor's own solve only as a fallback)
   const w = wear && Object.keys(wear).length ? { wear } : {};
-  if (c.type === "monster") return [{ kind: "gear", job: { kind: "fight", monster: c.code }, reset: true, ...w }, { kind: "fight", monster: c.code, times: 0, done: 0, gear: true, take: take ?? {}, ...w }, end];
+  // task 112 (A): a boss's spawn — the party's fight item, its wins (each counted on every member's: state/queue.ts runParty)
+  const pi = party ? { party: { key: party.key, leader: party.leader, members: party.members, p: party.p, turns: party.turns } } : {};
+  if (c.type === "monster") return [{ kind: "gear", job: { kind: "fight", monster: c.code }, reset: true, ...w }, { kind: "fight", monster: c.code, times: party ? wins : 0, done: 0, gear: true, take: take ?? {}, ...w, ...pi }, end];
   const r = resourceOf(c.code);
   const drop = [...(r?.drops ?? [])].sort((a, b) => a.rate - b.rate)[0]?.code ?? c.code;
   return [{ kind: "gear", job: { kind: "gather", skill: r?.skill ?? "" }, reset: true }, { kind: "gather", code: drop, resource: c.code, times: 0, done: 0, gear: true }, end];
@@ -765,7 +864,7 @@ export function tripOf(c: Content, back?: QueueItemInput, take?: Record<string, 
 // ── the forward model (settled point 8) ──────────────────────────────────────
 
 /** An event a character attends while its step runs: the share of its time, seconds an action, the demand's actions. */
-export interface Share { code: string; content: Content; share: number; sec: number; actions: number; perKill?: Record<string, number>; /** Task 095 (E2): a spawn's fares, gold a second of its work. */ fare?: number }
+export interface Share { code: string; content: Content; share: number; sec: number; actions: number; perKill?: Record<string, number>; /** Task 095 (E2): a spawn's fares, gold a second of its work. */ fare?: number; /** Task 112 (A): a boss's spawn — its party (the leader counts the wins). */ party?: PartyItem & { avg: number } }
 
 /** A spawn of the event assumed live now at its first tile the city reaches (task 095, E2: by gold fares where no free route does),
  *  seen half a poll late. */
@@ -788,6 +887,8 @@ export function sharesOf(name: string, world: World): Share[] {
   for (const ev of catalog().events.values()) {
     const c = contentOf(ev);
     if (!c) continue;
+    // task 112 (A): a boss's spawn has a party's members only — a fighter or a third of the stage's
+    if (c.type === "monster" && monsterOf(c.code)?.type === "boss" && roleOf(name, world) !== "fighter" && !partyThirds(world).includes(name)) continue;
     const d = eventDemand(ev, world, name);
     if (!(d.actions > 0)) continue;
     const e = spawnOf(ev, world.now);
@@ -800,40 +901,42 @@ export function sharesOf(name: string, world: World): Share[] {
     // shortcut: the walk home between the trips is not counted, only the second trip's way out; upgrade if a spawn's road needs it
     let { actions, use, fare = 0 } = me;
     const left = d.actions - all.members.reduce((t, m) => t + (m.actions ?? 0), 0);
-    if (/its stacks buy/.test(me.why) && left >= 1) {
+    if (!me.party && /its stacks buy/.test(me.why) && left >= 1) {
       const key = `${e.code}@${e.created_at}`, took = me.take ?? {};
       const w2: World = { ...w, now: w.now + me.use * 1000, bank: w.bank.map((b) => ({ ...b, quantity: b.quantity - (took[b.code] ?? 0) })).filter((b) => b.quantity > 0) };
       const busy = Object.fromEntries(world.characters.map((ch) => [ch.name, ch.name === name ? `again:${key}:1` : `done:${key}`]));
       const me2 = eventMembers(e, w2, busy, { ...d, actions: left }).members.find((m) => m.name === name);
       if (me2?.actions && me2.use) { actions += me2.actions; use += me2.use; fare += me2.fare ?? 0; }
     }
-    out.push({ code: ev.code, content: c, share: use / gapSec(ev), sec: use / actions, actions: d.actions, perKill: me.perKill, ...(fare ? { fare: fare / use } : {}) });
+    out.push({ code: ev.code, content: c, share: use / gapSec(ev), sec: use / actions, actions: d.actions, perKill: me.perKill, ...(fare ? { fare: fare / use } : {}), ...(me.party ? { party: me.party } : {}) });
   }
   return out;
 }
 
 /** The step under the shares takes that much longer: its work `hours`, plus per share its time while its demand lasts
  *  (the uncapped event time is hours × share ÷ (1 − Σ shares)). */
-export function stretch(hours: number, shares: Share[]): { hours: number; events: { code: string; share: number; actions: number; hours: number; perKill?: Record<string, number>; fare?: number }[] } {
+export function stretch(hours: number, shares: Share[]): { hours: number; events: { code: string; share: number; actions: number; hours: number; perKill?: Record<string, number>; fare?: number; party?: Share["party"] }[] } {
   const S = shares.reduce((s, x) => s + x.share, 0);
   if (!shares.length) return { hours, events: [] };
   const free = Math.max(1e-6, 1 - S);
   const events = shares.map((x) => {
     const actions = Math.min(x.actions, (hours * 3600 * x.share) / free / x.sec);
-    return { code: x.code, share: x.share, actions, hours: (actions * x.sec) / 3600, perKill: x.perKill, ...(x.fare ? { fare: x.fare * actions * x.sec } : {}) }; // task 095 (E2): the fares of the spawns' share it worked
+    return { code: x.code, share: x.share, actions, hours: (actions * x.sec) / 3600, perKill: x.perKill, ...(x.fare ? { fare: x.fare * actions * x.sec } : {}), ...(x.party ? { party: x.party } : {}) }; // task 095 (E2): the fares of the spawns' share it worked
   });
   return { hours: hours + events.reduce((s, x) => s + x.hours, 0), events };
 }
 
 /** The event's work as a step the forward model applies (advance): its actions, no hours (the step under it carries them). */
-export function eventStep(name: string, code: string, actions: number, perKill?: Record<string, number>, fare = 0): Step | undefined {
+export function eventStep(name: string, code: string, actions: number, perKill?: Record<string, number>, fare = 0, party?: Share["party"]): Step | undefined {
   const ev = eventOf(code), c = ev && contentOf(ev);
   if (!c) return undefined;
   const work: Work = c.type === "monster" ? { kind: "kill", monster: c.code } : { kind: "gather", resource: c.code, drop: "" };
   // task 014: what the hour drinks and eats leaves the bank with the trip (forward.ts drinksOf)
   const withdraw = takeOf(perKill, actions);
   // task 095 (E2): and its trips' fares (forward.ts advance pays a step's toll, the day's gold counts it)
-  return { key: `event:${code}@${name}`, target: `event:${code}`, character: name, as: "supply", work, units: actions, hours: 0, score: 0, why: "event", ...(withdraw ? { withdraw } : {}), ...(fare > 0 ? { toll: { gold: fare, keys: {}, carried: {}, sec: 0, via: ["fare"] } } : {}) };
+  // task 112 (A): a boss's spawn is a party's fight — its wins, drops and gold on the leader's step, every member's XP at the average
+  const ps = party ? { party: { key: party.key, boss: c.code, leader: party.leader, avg: party.avg, p: party.p, turns: party.turns, members: [] } } : {};
+  return { key: `event:${code}@${name}`, target: `event:${code}`, character: name, as: "supply", work, units: actions, hours: 0, score: 0, why: "event", ...(withdraw ? { withdraw } : {}), ...(fare > 0 ? { toll: { gold: fare, keys: {}, carried: {}, sec: 0, via: ["fare"] } } : {}), ...ps };
 }
 
 /** Whether any open objective or bill waits for an event's spawns (the poll's 2 minutes, settled point 6): an open

@@ -130,8 +130,8 @@
   the party waits.
 - A party whose plan wears a rune the fleet does not hold waits for it (the party's runes, below).
 - A waiting party is no step: the next boss is asked, and with none playing `partyChoice` answers the first waiting one
-  with `waits`; the fighter's step then says "the party (<boss>: <members>) waits: 3 Priestess’ Hideout Key an entry,
-  2 held".
+  with `waits` ("the party (<boss>: <members>) waits: 3 Priestess’ Hideout Key an entry, 2 held").
+- A boss only an event's spawn holds (no static tile: the Duskworm) is no step's: the event's order fights it (`events.md`).
 - shortcut: a key none of the fleet holds leaves each member without a spot — no party and no why.
 - Its place in a fighter's order is rule `party` (`docs/arch/planner/order.md`).
 - Each member's share (`Step.party.members`), the deciding member's step's too (its toll once): its set's slots (`wear`),
@@ -139,9 +139,9 @@
   its bag in that set, the stock at most) and its tile's toll.
 - An entry's kills are capped by what the plan really drinks: each potion's stock (less a listed raid's kept) over what all
   its wearers drink a win, `MARGIN` kept, and a stack a wearer.
-- Each member's rate in the why, its potions paid ("First 9763 (its pick 2775)", the third's "(the third)"), and its
-  potions (`party.ts potsWhy`: "potions a win: First 9.0 Health Splash Potion (1,863 s at their chain)", or "no potion").
-- The step (`Step.party`: key, boss, leader — the plan's first member —, the average level, p, turns, the members)
+- Each member's rate in the why, its potions paid ("First 9763 (its pick 2775)"), and its
+  potions (`party.ts potsWhy`: "potions a win: First 9.0 Health Splash Potion", or "no potion").
+- The step (`Step.party`: key, boss, leader — the plan's first —, the average level, p, turns, the members)
   compiles to [reset into the set with the take, the `fight` item with `party` (key, leader, members, p, turns),
   deposit-all] (`compile.ts`).
 - It has no tasks-master visit and no solo verdict: its why carries the party's.
@@ -165,8 +165,7 @@
 - In play `state/planner.ts partyRuneCheck` on the five-minute tick: the `merchant` interrupt of its wearer [buy it at the
   merchant, deposit-all], a `rune` record with `code`, one at a time, a member in a party aside; the party's step's reset
   wears it from the bank. A raw line "the party's runes wanted — …" each time the wanted runes or their gold change.
-- The forward model buys it before a decision, whoever decides (play's interrupt goes ahead of its wearer's step): the
-  bank pays, the rune is banked.
+- The forward model buys it before a decision, whoever decides: the bank pays, the rune is banked.
 
 ## The runtime
 - The deciding member's step is written as any step; every other member is pulled (`planner.ts joinParty`): its running
@@ -197,7 +196,7 @@
 - A party step pulls its members at once: each one's running step applied pro rata, its share of the party its step to
   the same end (`forward.ts partOf`).
 - Its kills, drops and gold count once, on the leader's step (one drop roll a win); every member gains XP at the party's
-  average level; a party attends no event.
+  average level; a party step attends no event (a boss's spawn's party does: `events.md`).
 
 ## The fake
 - `scripts/harness/fake.mts` answers a fight with `participants` (its rules and outcome: `docs/arch/scenarios.md`).
@@ -245,7 +244,7 @@
   its instance is active, its pool not empty, its end not passed); no decision takes it but the party's; it is never a
   source (`targets.ts killGates`).
 - The verdict: a member standing at turn 100 wins (`combat.ts simulateParty`); a restore or splash potion is one unit a
-  proc, as in every fight (12-03's stacks, report 082).
+  proc, as in every fight.
 - The XP: the boss's formula with the party's damage in the boss's HP's place — `xp.ts fightXp(level, dmg, …)` at the
   average level; `xp.ts raidDamage` turns a member's XP back into the damage.
 - The held search (`partyPlan` against a raid boss): a striker's share is a 5,000-HP Pixie with no attack (`RAID_SHARE`:

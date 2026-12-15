@@ -28,6 +28,7 @@ import { decide, met } from "./decide";
 import { achWaits, isOn } from "./gates";
 import { achHours } from "./bundle";
 import { calendar, eventOf, eventStep, eventWork, fareTiles, gapSec, materialCal, possibleMembers, sharesOf, stretch } from "./events";
+import type { Share } from "./events";
 import { consFree, consumed, potionSet, runeBought, runePays, stocksOf, useFoods } from "./consumables";
 import { partyRune } from "./party";
 import { bankSec, bankSecOf, craftWisdom, fareShort, fareWay, fightRec, homeBankOf, placeOf, winLevel } from "./reach";
@@ -303,7 +304,7 @@ function sales(w: World, due: Map<string, number>, t: number): World {
 }
 
 /** Task 013: an event the character attended while the step ran — its share of the time, the actions and hours it took. */
-export interface Attended { code: string; share: number; actions: number; hours: number; perKill?: Record<string, number>; fare?: number }
+export interface Attended { code: string; share: number; actions: number; hours: number; perKill?: Record<string, number>; fare?: number; /** Task 112 (A): a boss's spawn's party. */ party?: Share["party"] }
 export interface Played { at: number; step: Step; events?: Attended[] }
 export interface Forward { world: World; played: Played[]; steps: number; completed: { code: string; points: number; at: number }[] }
 
@@ -352,7 +353,7 @@ export function forward(world: World, until: number, onDecide?: (w: World, step:
       w = advance(prev, at ? { ...pending[name]!, hours: at.hours } : pending[name]!);
       onEnd?.(w, pending[name]!, prev);
       for (const e of at?.events ?? []) {
-        const s = eventStep(name, e.code, e.actions, e.perKill, e.fare);
+        const s = eventStep(name, e.code, e.actions, e.perKill, e.fare, e.party);
         if (!s) continue;
         prev = { ...w, current: { ...pending } };
         w = advance(prev, s);

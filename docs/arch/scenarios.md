@@ -150,7 +150,8 @@
 - `transition-no-way-back` — on the isle with no fare: each item ends with a line, no pause.
 - `island-piece` — on the isle, a piece's material banked: it sails home once, makes it.
 - `transition-refused` — a fare at the gold floor: no step past the boat, none spent.
-- `gold-day`, `-rune`: `planner/gold.md`; `island-secured`, `-alone`, `-runs`, `-again`, `cap-gather`, `free-hours-fight`: `checks-cap.md`.
+- `gold-day`, `-rune`: `planner/gold.md`; `island-secured`, `-alone`, `-runs`, `-again`, `cap-gather`, `free-hours-fight`, `party-at-event`:
+  `checks-cap.md`.
 
 ## Scenarios: the bank
 - `bank-full-deposit` — a 462: the held code goes in a second deposit, the new one stays in the bag, the next resets do
@@ -270,8 +271,7 @@
 - `market-counter` — the order's price moved or the order gone at the counter: nothing bought, the gold banked again, a
   `market` record, the order not taken again before the next read.
 - `market-bought-piece` — a piece with no recipe on sale is bought by a worker and worn by the fighter's next step.
-- `market-bid`, `market-bid-refused`, `market-offer`, `market-offer-fill`, `market-offer-refused`, `market-offer-stale` — bids and offers
-  (`planner/bids.md`).
+- `market-bid`, `-bid-refused`, `-offer`, `-offer-fill`, `-offer-refused`, `-offer-stale`: `planner/bids.md`.
 - `coins-own-material` — tasks coins above `COIN_FLOOR` buy an objective's crystal (a `spend` record); with none above
   the floor the objective waits, "tasks coins: 0 of 8".
 
@@ -317,11 +317,11 @@
 
 ## Scenarios: a party
 - `party-step` — three members reach the lich by its keyed door (a key each) and wait; the leader fights with
-  `participants` twice; every echo folded; a `party` record a fight; no other interrupt.
+  `participants` twice; every echo folded; a `party` record a fight; no other interrupt; each meters the fights.
 - `party-loss` — a lost boss fight is an outcome: every member at (0, 0) takes its next entry's key from the bank, walks
   back in and fights on to its kills; the boss blocked for nobody.
 - `party-brake` — three losses in a row against a forecast near a sure win: the first two are outcomes, the third is the
-  brake's — the step ends for all, the boss blocked for each member, the why "the brake vs Lich: forecast …, won 0 of 3".
+  brake's — the step ends for all, the boss blocked for each member, the why "the brake vs Lich: …".
 - `party-left`, `farm-offering`: `checks-party.md`.
 - `raid-window` — the raid's step: each member pays the 5,000 toll and stands on (−4, 10); no fight before the opening;
   a win, a loss (every member fetches its fare and walks in again), wins until the pool is empty, then the window's end

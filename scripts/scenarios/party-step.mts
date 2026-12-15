@@ -3,10 +3,12 @@
 // the lich through the keyed transition (9, 7) — one lich tomb key a member — and waits; once all three stand there healed and
 // off cooldown, Ann fights with `participants` [Ben, Cy], twice (forced wins); every member's echo is folded (the mirror check),
 // each fight is a `party` record, and while the party runs a member is given no other interrupt.
+// Task 112 (D): each member's share of a fight is metered as its own fight, under its own step's bucket — `wait` is the slack.
 import { scenario } from "../harness/index.mts";
 import { insertItem, queues, startQueue } from "../../src/state/queue";
 import { plannerOn } from "../../src/state/store";
 import { interrupt } from "../../src/state/planner";
+import { meterCut } from "../../src/lib/journal";
 import type { QueueItem } from "../../src/plan/queue";
 
 const NAMES = ["Ann", "Ben", "Cy"];
@@ -42,5 +44,9 @@ await scenario(
     t.eq(recs.map((r) => [r.result, r.members.map((m) => m.name).join(",")]), [["win", "Ann,Ben,Cy"], ["win", "Ann,Ben,Cy"]], "a `party` record a fight, every member in it");
     t.ok(recs.every((r) => r.members.every((m) => m.at && m.at.x === 9 && m.at.y === 8 && m.at.layer === "underground")), "each record says where each member stands after: the lich's tile");
     t.eq(t.inv("Ben", "life_crystal_shard") + t.bank("life_crystal_shard") >= 1, true, "a member's drops reach it (the echo folded)");
+    const m = Object.fromEntries(NAMES.map((n) => [n, meterCut(n, `pl:party:lich@${n}#1`)]));
+    const lead = m.Ann?.by.fight ?? 0;
+    t.ok(lead > 0 && ["Ben", "Cy"].every((n) => m[n]?.by.fight === lead && m[n]?.won === 2 && (m[n]?.n.fight ?? 0) === 2), `each member's meter holds the two fights as its own (Ann ${lead} s; ${["Ben", "Cy"].map((n) => `${n} ${m[n]?.by.fight ?? 0} s, won ${m[n]?.won ?? 0}`).join("; ")})`);
+    t.ok(["Ben", "Cy"].every((n) => (m[n]?.by.wait ?? 0) < lead), `a member's wait is the slack, not the fights (${["Ben", "Cy"].map((n) => `${n} wait ${m[n]?.by.wait ?? 0} s of ${m[n]?.s ?? 0}`).join("; ")})`);
   },
 );

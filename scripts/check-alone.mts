@@ -11,7 +11,8 @@
 //   3. B: the bank's Greater Health cut to the raid's next window — nobody, each line saying so;
 //   4. as before: the field without the listing, the listing without the field, neither — the event's line word for word as on
 //      5f3d4f1 (scripts/fixtures/lines-103.json, recorded there); the field read;
-//   5. C: no Minor Health banked — the brewer's need for the plans' potions, its units; the objective done, or unlisted: none;
+//   5. C: the island's stock — task 112 (B): its belt, the `alone` potion of First's and Fifth's sets (the Greater Health) for the
+//      next hour above what is held, after the raid's window (its kit short of Air Res: none yet); the objective done, or unlisted: none;
 //   6. a bad field: an unknown monster, a list that is none, `iron_bar` and an unknown code as potions — named, left out, the rest read.
 // On 5f3d4f1 cases 1–6 fail (D:/Temp/ammo-103/red-check-alone.txt). npm run check -- check-alone
 import { readFile } from "node:fs/promises";
@@ -88,10 +89,12 @@ const BOTH: O = { list: true, alone: true };
     `the field alone: ${tail(field.line).slice(0, 120)}\n     the listing alone: ${tail(listing.line).slice(0, 160)}\n     neither: ${tail(neither.line).slice(0, 120)}\n     read: ${JSON.stringify(read)}`]);
 }
 {
-  const label = (w: World): string[] => C.eventStockParents(w, "Third").map((x) => x.label).filter((l) => l.includes("the Sea Marauder's spawn"));
-  const on = label(worldOf(BOTH)), done = label(worldOf({ ...BOTH, done: true })), off = label(worldOf({ alone: true }));
-  const units = /^Minor Health Potion ×(\d+) for the Sea Marauder's spawn \(attacking the island: an hour of First and Fifth, ~\d+ kills\), brewed by Third — 0 held of \1; for 50 Sea Marauder kills for secure_the_island$/;
-  cases.push(["5. C: no Minor Health banked — the brewer's need for the plans' potions; done or unlisted, none", on.some((l) => units.test(l)) && !done.length && !off.length,
+  const label = (w: World): string[] => C.eventStockParents(w, "Third").map((x) => x.label).filter((l) => l.includes("the Sea Marauder"));
+  // after the raid's window: the copy's kit short of Air Res (10 of 12) holds it; the kit whole, it is asked
+  const air = (w: World): World => ({ ...w, bank: [...w.bank.filter((b) => b.code !== "air_res_potion"), { code: "air_res_potion", quantity: 40 }] });
+  const held = label(worldOf(BOTH)), on = label(air(worldOf(BOTH))), done = label(air(worldOf({ ...BOTH, done: true }))), off = label(air(worldOf({ alone: true })));
+  const units = /^a spawn's belt: Greater Health Potion ×\d+ for the Sea Marauder's next hour \(First \d+, Fifth \d+ kills\) — \d+ held; for 50 Sea Marauder kills for secure_the_island \(\d+ in all\), brewed by Third$/;
+  cases.push(["5. C: the island's belt — its Greater Health for the next hour; done or unlisted, none", !held.length && on.some((l) => units.test(l)) && !done.length && !off.length,
     `listed: ${on.join(" | ") || "none"}\n     done: ${done.length} · unlisted: ${off.length}`]);
 }
 {

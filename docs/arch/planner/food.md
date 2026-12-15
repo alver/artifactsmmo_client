@@ -166,7 +166,8 @@
   the bank holds beyond the cooked units of it, at most what its credits lack cooked ("Cooked Hellhound Meat ×30 from the bank's
   raw for Second: its own food (its lone kills' drops, its purchases): not the fighters' day"); then a listed `use` objective's food
   to its need ("the kitchen: Fish Soup ×51 from the bank's raw — for gourmet_chef: 300 to eat, 0 held", rule `cook` in the cook
-  ahead's place); then, ahead, while the bank's cooked food in HP
+  ahead's place; the cook ahead leaves the raw that food's runs ask: no Cooked Salmon while the Fish Soup waits for its Trout);
+  then, ahead, while the bank's cooked food in HP
   (`Fed.cooked`) is under the fighters' burn of a day (`Fed.day`: `COOK_AHEAD_SEC` 24 h; Alex, 12-06), each food a
   fight of theirs eats (`Fed.eat`), the most healing first.
 - The cook ahead leaves out a food `stage.json`'s `noCookAhead` names (its raw stays in the bank); behind a hungry
@@ -180,7 +181,7 @@
   <fighters>: their fight steps rest or take too little food"; ahead: "the kitchen: <food> ×n from the bank's raw — the
   fighters' burn of a day 472k HP, 15k cooked".
 - The cook ahead waits behind the worker's dated work — the day's offerings, the raid's kit and way in, a spawn's stock
-  (`docs/arch/planner/order.md`).
+  (its belt too, to a listed count: `docs/arch/planner/events.md`) (`docs/arch/planner/order.md`).
 - From the island (the worker's rule `isle`, its bank open) the cook ahead calls the cook home only while the bank's cooked
   food is under `COOK_HOME` (0.5) of `Fed.day` — its why ends "; sails home: the cooked stock 303k under 889k"; above it the
   cook stays on the island bag after bag. At home it cooks to the day (the cook ahead as above) before it sails out again.

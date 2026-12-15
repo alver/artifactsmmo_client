@@ -1905,7 +1905,8 @@ async function runParty(name: string, ch: Character, it: Extract<QueueItem, { ki
     return false;
   }
   // task 073 (C): a boss's loss woke the member at (0, 0) — its next entry's key (the take held one an entry) from the bank
-  const key = !raid && !isAt(ch, tile) && !route(placeOf(ch), tile, FREE) ? Object.keys(it.take ?? {}).find((c) => invQty(ch, c) < 1 && catalog().maps.some((x) => x.interactions?.transition?.conditions?.some((k) => k.operator === "cost" && k.code === c))) : undefined;
+  // task 112 (A): a fare's gold is no key (behind a fare a loss ends a spawn's party: below)
+  const key = !raid && !isAt(ch, tile) && !route(placeOf(ch), tile, FREE) ? Object.keys(it.take ?? {}).find((c) => c !== "gold" && invQty(ch, c) < 1 && catalog().maps.some((x) => x.interactions?.transition?.conditions?.some((k) => k.operator === "cost" && k.code === c))) : undefined;
   if (key) {
     if (bankQty(key) < 1) return end(`no ${itemName(key)} in the bank for ${name}'s way back in`, false);
     const bank = nearestBank(ch);
@@ -1952,7 +1953,9 @@ async function runParty(name: string, ch: Character, it: Extract<QueueItem, { ki
   const ready = (n: string): boolean => { const c = characters.value[n], x = n === name ? it : partyItemOf(n, p.key); return !!c && isAt(c, tile) && c.hp >= c.max_hp && cooldownLeft(c, Date.now()) <= 0 && !(x && !noTopUp.has(x.id) && topUp(c, x.take)); };
   const waitFor = p.leader !== name ? p.leader : mates.find((n) => !ready(n));
   // task 108 (B): a member inside an interrupt is waited for INSIDE_WAIT_MS (the raid's party: its window), then the step ends
-  const inside = waitFor && insideOf(waitFor), wk = `${p.key}|${waitFor}`;
+  // task 112 (A): a spawn's party is itself an event's interrupt — a member at its own party's trip is not inside another
+  const own = (n: string): boolean => { const id = partyItemOf(n, p.key)?.id ?? "", head = queues.value[n]?.items[0]?.id ?? ""; return id.startsWith("pl:int:") && head.slice(0, head.lastIndexOf(":")) === id.slice(0, id.lastIndexOf(":")); };
+  const inside = waitFor && !own(waitFor) ? insideOf(waitFor) : undefined, wk = `${p.key}|${waitFor}`;
   if (!inside) insideSince.delete(wk);
   else if (!insideSince.has(wk)) insideSince.set(wk, Date.now());
   else if (!raid && Date.now() - insideSince.get(wk)! >= INSIDE_WAIT_MS) { insideSince.delete(wk); return end(`${waitFor}${LEFT_PARTY} — inside ${inside} for ${INSIDE_WAIT_MS / 60_000} min`, false); }
@@ -2012,6 +2015,10 @@ async function runParty(name: string, ch: Character, it: Extract<QueueItem, { ki
   const t = S(name, it.id);
   t.fights++;
   t.pSum += gate;
+  // task 112 (A): behind a fare a loss wakes every member on the mainland with the way back's fare alone — each item's tile is gone
+  // then and its trip ends as a loss (the fight case: tripEnd), one sailing again (eventorders.ts)
+  for (const n of p.members) { const x = n === name ? it : partyItemOf(n, p.key); if (x) lostLast.set(n, won ? "" : x.id); }
+  if (won && it.id.startsWith("pl:int:event:")) echo("combat_kill", m.code); // task 112 (A): a spawn's demand counted as made (110 A.4)
   if (!won) {
     t.losses++;
     if (braking(t)) return end(`the brake vs ${m.name}: ${brakeWhy(t)}`, true);
