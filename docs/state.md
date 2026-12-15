@@ -56,23 +56,21 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - The code: `CLAUDE.md` (the rules and the map) and its reference `docs/arch/README.md`.
 - `docs/archive/rework-2026-11-30.md`: the old notes, not kept — a decision's text and reasons by its number.
 
-## Now (2026-12-14, 16:30 UTC)
-- `origin/rework`: 110 is live (`9c82e0a`, run `mlav` since 12-14 16:27 UTC; the five running, no error);
-  `stage.json` holds `priorities` (the page's numbers and `on`). 86 points; the bank 190 slots; gold ~249k;
+## Now (2026-12-15, 08:00 UTC)
+- `origin/rework`: 112 is live (`ea8735a`, run `xpmh` since 12-15 07:44 UTC; the five running, no error);
+  `stage.json` holds `priorities` (the page's numbers and `on`). 86 points; the bank 190 slots; gold ~295k;
   the next expansion 448,000, above the cap.
-- **The farm holds** (108): a party's break blocks no boss, a member inside an interrupt is not pulled, a set
-  wears the cloak it passes with (Rosenblood: 27 wins, 2 losses, Second ~13k XP an hour).
-- **secure_the_island is done** (12-14 13:41 UTC, +3: 86; the island's bank with it): Alex's spawn for 50 gems,
-  13:03–14:03 UTC — First 19 in two trips, Fourth 8, Fifth 6.
-- **A worker's food** (108 D; Alex 12-14): its own kills' drops are its own (Second: 9.9k XP an hour against
-  7.0k); raw food bought by asks under 0.03 gold a HP, cooked by the kitchen — under 1k gold a day.
-- **The fleet**: First and Fifth 50; Second 43 (50 about 12-17); Fourth 40 (combat XP from the farm only);
-  Third 36 (the kitchen, full).
-- **The crafts**: gearcrafting 48 (50 in ~1.5 days), weaponcrafting 46 (~5.6 days), jewelrycrafting 41, no XP
-  yet (the Mithril Ring ×21 a level, `train`; 82 Bat Hearts banked). **Mithril Ore is the neck** (Fourth and
-  Fifth mine it; gearcrafting, the mithril set and the rings ask it).
-- **The stage's lists** (12-13): `party.third` `["Second", "Fourth"]`, `raidThird` Fourth; life_lover (4 of 24),
-  master_miner (3,518 of 6,000; Fourth's trips, 2,000 of fares a round), adamantite_mastery, shining_secrets;
+- **secure_the_island is done** (12-14, +3: 86; the island's bank with it), on Alex's 50-gem spawn.
+- **Backpacks for First and Fifth** (Alex, 12-15): the merchant's 50,000 each, outside the day's gold — 113. The
+  Sandwhisper Bag (sandwhispers_hidden_treasure 4) is 230 coins: the empress's drop.
+- **A worker's food** (108 D; Alex 12-14): its own kills' drops are its own; raw food bought by asks under 0.03
+  gold a HP, cooked by the kitchen — under 1k gold a day.
+- **The fleet**: First and Fifth 50; Second 46; Fourth 42 (combat XP from the farm only); Third 36 (the kitchen).
+- **The crafts**: gearcrafting 49, weaponcrafting 46, jewelrycrafting 42 (the Mithril Ring, `train`; the Bat
+  Hearts the neck: 8,800 kills). **Mithril Ore is the other neck** (gearcrafting, the mithril set, the rings).
+- **The stage's lists**: `party.third` `["Second", "Fourth"]`, `raidThird` Fourth; life_lover (12 of 24),
+  master_miner (4,557 of 6,000), adamantite_mastery, shining_secrets, gourmet_chef (900 of 1,200),
+  eat_the_forbidden_fruit (51 of 100), the_worm_turns and around_the_world (12-15); `alone.grimlet`,
   `alone.sea_marauder`. Off stage 5: three master_ (lumberjack, fisherman, alchemist), the skins' and horns' bids.
   `drop` lost red_cloth on 12-14 (a fourth Cultist Cloak asks it; it was bought 5 times and destroyed 6).
 - **The page only shows** (109): no control, no call into the engine; the token is `.env`'s. Alex's numbers are
@@ -82,21 +80,22 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - **A spawn is used whole** (110): a farm's member goes, a short stack is dry (no block), one sailing again
   after a loss, the demand counted as it is made; the workers come after the fighters where a listed objective's
   item is left; `"third": []` is no farm. Fifth's 2 losses of 8 were chance (the sim matches play).
-- **A worker at the cap** (110) takes the capped fighter's kill rules after its own (Second 50 on 12-17: the Bat
-  Hearts). **A listed `use` food** (110) is the kitchen's need, eaten first. 110's rehearsal to 12-27: 108
-  points, 114 with gourmet_chef and eat_the_forbidden_fruit (the ring 50 on 12-20, weaponcrafting 12-21).
+- **A worker at the cap** (110) takes the capped fighter's kill rules after its own. **A listed `use` food**
+  (110) is the kitchen's need, eaten first; until 112 the cook ahead cooked its raw (12-14's night: 1,692 Cheese
+  from the soups' milk, no Fish Soup).
+- **112**: a party goes to an event's boss (the Duskworm, `out_of_the_ground`, ≈ every 56 h, the next ≈ 12-16
+  21:30 UTC: First, Fourth, Fifth, 100%); a spawn's belt is laid up an hour at a time for a listed count; a party
+  member's fight is metered as its own. Its roads to 01-03: base 122, with the worm 125, with the gate 122 — the
+  gate costs the worm, 2–7 days and Third's 250 h, and neither of its two falls in 21 days: not listed.
+- Seen 12-15, not repaired: the farm pulled Fourth five minutes after its fare to the island (04:20, 04:25:
+  2,000 for nothing); the Goblin Priestess's farm lost 6 of 13 at a forecast of 79% (the brake, to 12-16 01:37).
 - Not repaired, older: a kill step's hours carry the potions' chain (094); a raid step ended empty is blocked 6 h
   (098); a delete's "frees" can count a slot a running step holds (101).
 
 ## Next
-- gourmet_chef and eat_the_forbidden_fruit are listed (12-14; 111: the fruit first, a Skull next, the Crown last;
-  `alone.grimlet` for its 49 gems).
-- **111 is done** (read-only): with a belt (a restore potion alone, by `alone`) every "locked" fight but Flameche
-  opens in what is held. Cheap: the_worm_turns 3 (one Duskworm win, `out_of_the_ground`), half of
-  around_the_world 5. The empress (8 with it) asks the 50s' kit; the gate (7) ~490 h of potions and every
-  efreet's spawn; the island's and the dragons' 1,500–14,600 h.
-- **Task 112 is written, to run** (a restart after): a party at an event's boss, a spawn's belt for a listed
-  count, the gate priced for Alex, a party member's meter.
+- Watch: the soups (gourmet_chef), the grimlet's belt and the fruit's 49 gems, the next `out_of_the_ground`.
+- **The gate** (7) is not listed (Alex, 12-15: ok) — asked again once the worm is won and Second and Fourth
+  are 50. The empress (sands_of_power 3, around_the_world's last kill) asks the 50s' kit (111 C.4).
 - **The island's bank is open**: the lumberjack's two go on the list once weaponcrafting is 50 (52,708 of
   fares before, 2,024 then). The fisherman's, the alchemist's and the portal are left out (106).
 - **Then the second raid** (Alex, 12-12: what can be done there): a read-only task — what the game lists, its
@@ -107,10 +106,10 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - Left by the reports: 070 a pulled member's why; 063's half-bag threshold; 080.4. The rest: `docs/parked.md`.
 
 ## Waiting for an answer
-- Nothing is asked; the gate waits for 112's price. 12-14 (Alex): no gold for the kitchen now ("the money may be
-  needed"), looked at again in a few days; a spawn's take has no cap of its own; 108 yes; the workers'
-  food bought on the exchange inside the day's ceilings; the page's controls out (109). 12-13: the ring's road; the bank watch paused; the points beside the
-  crafts; a worker's free hours to its combat; the farm's potions bought. 12-12: then the second raid.
+- Nothing is asked. 12-15 (Alex): the backpacks (113); the gate not now; the next look 12-16. 12-14: no gold for
+  the kitchen now ("the money may be needed"), looked at again in a few days; a spawn's take has no cap of its own;
+  108 yes; the workers' food bought inside the day's ceilings; the page's controls out (109). 12-13: the ring's
+  road; the bank watch paused; the farm's potions bought. 12-12: then the second raid.
 - 12-08, 12-07 (Alex): the skins' and horns' bids off; the master_ off until the island's bank; the ring `buy`
   stays; no planks are bought. Earlier ones: `docs/decisions.md`.
 - 082's decisions are the chat's: 1 — `RAID_WAYS` stays 6 until the windows are read; 2 — no plan without a short

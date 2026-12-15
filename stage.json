@@ -136,7 +136,7 @@
         "grand_master", "secure_the_island",
         "blood_of_the_cursed", "master_miner", "adamantite_mastery", "shining_secrets",
         "take_her_down", "life_lover",
-        "gourmet_chef", "eat_the_forbidden_fruit"
+        "gourmet_chef", "eat_the_forbidden_fruit", "the_worm_turns", "around_the_world"
       ],
       "alone": { "sea_marauder": ["greater_health_potion"], "grimlet": ["enhanced_health_potion", "health_boost_potion"] },
       "buy": { "mithril_ring": { "count": 2, "max": 20000, "when": "cultist_cloak" }, "mithril_platelegs": { "count": 2, "max": 5000, "when": "amulet_of_the_grand_master" } },

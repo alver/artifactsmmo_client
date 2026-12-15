@@ -115,8 +115,8 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - The simple tools that speed gathering are made first: a lane's tool is the one that saves the most hours after its
   own cost; a tool is gated by its skill, not by the combat level · Alex · 11-28 · 11-28 list, task 046 (d69)
 - Tools are made by the weaponcrafter, whatever its role · Alex · 11-24 · d70
-- Every set wears the largest bag held; a satchel for each character · Alex · 11-28 · task 044
-- Backpacks go to the crafters first; the fighters do without for now · Alex · 11-28 · 11-28 list, task 044
+- Every set wears the largest bag held; a satchel for one with none, a backpack for each, the fighters too (bought
+  outside the day's gold, as an expansion) · Alex · 11-28, 12-15 · tasks 044, 113
 - A perfect pearl is bought when 20 small pearls are banked and one is wanted, fighters first; a fight's artifacts:
   the pinned ones, then wisdom, then prospecting · the chat · 11-28 · task 044
 - A healing rune is bought and worn where it pays for a character's fights; the fleet's runes within 50,000 gold ·
@@ -235,10 +235,10 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - A listed piece that needs an event-only drop waits for the event; its other materials are not hunted ahead · the
   chat · 11-29 · task 048
 - Stage 5's list: what the fleet takes in what it holds or in the kit; from 12-13 life_lover, master_miner,
-  adamantite_mastery, shining_secrets; from 12-14 the `use` foods gourmet_chef and
-  eat_the_forbidden_fruit (the gems: it, a Skull, a Crown). Left off: making_a_nether_portal, palm_paradise, tasks_coins_fan (the
-  filler), the counters, elementary_book, loktar_ogar, the level-45 ones, the `use` potions, three master_
-  (the lumberjack's two after weaponcrafting 50) [`achievements`] · the chat, Alex · 12-02, 12-13, 12-14 · 074, 110
+  adamantite_mastery, shining_secrets; 12-14 gourmet_chef, eat_the_forbidden_fruit (the gems: it, a Skull, a
+  Crown); 12-15 the_worm_turns, around_the_world. Left off: making_a_nether_portal, palm_paradise, the counters,
+  tasks_coins_fan (the filler), elementary_book, loktar_ogar, the level-45 ones, the `use` potions, three
+  master_, the gate's two (112) [`achievements`] · the chat, Alex · 12-02, 12-13 to 12-15 · 074, 110, 112
 - At a spawn a stage training's drop is the event's demand whenever a recipe of its lane takes it, and a training a
   listed piece waits on asks its whole road to the gate (391 Demon Horns for weaponcrafting 32 → 40): the members
   stay the hour. At the cap the fighters go first and, where a training's or a listed piece's drop is still short,
