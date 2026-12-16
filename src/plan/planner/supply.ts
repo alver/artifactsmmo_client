@@ -23,6 +23,10 @@
 // to hunt (048's hunter) or its event's calendar, within the market's budgets (the day's, a purchase's). Opt-in (`buys`): a
 // piece and an objective (the parent then waits for the merchant, as a piece waits for an event's drop), the page's needs and the merchant's order (npcBuys). The leaf
 // stays: an event that drops it (the demon's hour) still counts it first. With no World.merchants (the forward model), none.
+// Task 118 (Alex, 12-16: the portal's obsidian is bought): a code the current stage's `merchant` line names for a listed objective
+// (`named`) is bought at its merchant's next visit, outside the day's gold — no market budget, no hunt to beat (namedBuys: the merchants'
+// order and the reserve by name); nobody hunts it for that objective; above the line's `max` or `gold`, or with no merchant to come (the
+// forward model), it is out and the objective waits.
 
 import { catalog, item, itemName, npc as npcOf } from "../../catalog";
 import { CRAFT_SEC } from "../xp";
@@ -31,13 +35,14 @@ import { actionSec, codeSec, craftTrips, hoursToLevel, killWalk, levelOf, makePl
 import { isOn, met, outOfReach } from "./gates";
 import { cachesOn, fightSecOf, planRec, admits } from "./reach";
 import { crafterOf, roleOf } from "./roles";
-import { available } from "./stock";
+import { available, unbound } from "./stock";
 import { eventOf, gapSec, materialCal } from "./events";
 import { marketQuote } from "./market";
 import { bossWorld, stockPlans } from "./consumables";
 import { hunterSec } from "./pick";
 import { placeGates, sourceFor, targetsOf } from "./targets";
-import type { Gate, Lane, Target, Work, World } from "./types";
+import { namedFor } from "./stage";
+import type { Gate, Lane, MerchantLine, Target, Work, World } from "./types";
 
 export interface Leaf { key: string; code: string; kind: "src" | "mat"; qty: number; work: Work; gates: Gate[] }
 /** Task 012, settled point 8: a craft of the chain whose level nobody that may craft it meets — the road to it for the
@@ -58,7 +63,7 @@ export interface Bill {
 /** Task 049: a material bought from an event's merchant — `qty` items at `price`; its hours to buy (the gold the bank does not
  *  hold at the fleet's income; task 050: not the wait for the merchant) against its hours to hunt (048's hunter, else the bill's
  *  price) or its event's calendar. Task 050 (C.2): the merchant's last visit (ms) and its mean gap (s), where the journal has them. */
-export interface Buy { code: string; qty: number; npc: string; name: string; event: string; up: boolean; price: number; buyH: number; huntH: number; last?: number; gap?: number }
+export interface Buy { code: string; qty: number; npc: string; name: string; event: string; up: boolean; price: number; buyH: number; huntH: number; last?: number; gap?: number; /** Task 118: the stage's `merchant` line names it — bought outside the day's gold, never hunted (huntH ∞). */ named?: true }
 
 const sellerMemo = new Map<string, { npc: string; name: string; event: string; price: number } | null>();
 /** Task 049: the event's merchant that sells a code for gold (static per catalog).
@@ -186,7 +191,7 @@ export function priceOf(code: string, qty: number): string {
  * sources it; not an event's) is priced by the market (market.ts marketQuote) — else it is out with the market's answer;
  * false: the own chain alone (market.ts ownHours).
  */
-export function billOf(world: World, name: string, demand: [string, number][], vb = new Map<string, number>(), price = true, sec0: (w: Work, gates: Gate[], world: World) => number = fleetSec, market = true, buys: boolean | number = false, made = false): Bill {
+export function billOf(world: World, name: string, demand: [string, number][], vb = new Map<string, number>(), price = true, sec0: (w: Work, gates: Gate[], world: World) => number = fleetSec, market = true, buys: boolean | number = false, made = false, named?: Record<string, MerchantLine>): Bill {
   const bill: Bill = { leaves: new Map(), out: [], hours: 0, crafts: 0, gated: [], events: [], buys: [] };
   const laneTop = new Map<Lane, { code: string; level: number }>(); // settled point 8: per lane the highest craft level of the chain
   const evQty = new Map<string, number>(); // task 013: an event-only material's quantity, priced by its calendar at the end
@@ -220,6 +225,24 @@ export function billOf(world: World, name: string, demand: [string, number][], v
     vb.set("$spent", (vb.get("$spent") ?? 0) + gold);
     return { code, qty: n, npc: sel.npc, name: sel.name, event: sel.event, up, price: sel.price, buyH, huntH, ...(m.last?.[sel.event] ? { last: m.last[sel.event] } : {}), ...(gap > 0 ? { gap } : {}) };
   };
+  /** Task 118: `q` of a code the stage's `merchant` line names for this bill's achievement (`named`) — bought at its merchant's next visit
+   *  outside the day's gold (no market budget, no hunt to beat); above the line's `max` or `gold`, or with no merchant to come (the forward
+   *  model), it is out and the parent waits: nobody hunts it. */
+  const namedBuy = (code: string, q: number, ln: MerchantLine): void => {
+    const sel = sellerOf(code), n = Math.ceil(q - 1e-9), gold = n * (sel?.price ?? 0), m = world.merchants;
+    const f = (x: number): string => Math.round(x).toLocaleString("en-US");
+    if (!sel) return void bill.out.push(`${itemName(code)}: no event's merchant sells it`);
+    if (sel.price > ln.max) return void bill.out.push(`${itemName(code)}: the ${sel.name} sells it at ${f(sel.price)}, above the stage's ${f(ln.max)}`);
+    if (gold > ln.gold) return void bill.out.push(`${itemName(code)}: ${n} at ${f(sel.price)}, ${f(gold)} above the stage's ${f(ln.gold)}`);
+    if (!m) return void bill.out.push(`${itemName(code)}: the stage's purchase, ${n} at the ${sel.name}'s next visit (no merchant comes in the model)`);
+    const s = sourceFor(code);
+    if (typeof s !== "string") leaf(`src:${code}`, code, "src", s.work, s.gates, q);
+    const have = vb.get("$gold") ?? available("gold", unbound(world), name), short = Math.max(0, gold - have), gap = m.gaps[sel.event];
+    vb.set("$gold", have - Math.min(have, gold));
+    const b: Buy = { code, qty: n, npc: sel.npc, name: sel.name, event: sel.event, up: world.events.some((e) => e.code === sel.event), price: sel.price, buyH: short > 0 ? short / (m.income || world.config.goldPerHour) : 0, huntH: Infinity, named: true, ...(m.last?.[sel.event] ? { last: m.last[sel.event] } : {}), ...(gap > 0 ? { gap } : {}) };
+    bill.hours += b.buyH;
+    bill.buys.push(b);
+  };
   const need = (code: string, q: number, depth: number): void => {
     if (q <= 1e-9) return;
     // task 014, settled point 9: what lies in a bag is stock on its way (World.bags; feedable and a withdrawal stay the bank's)
@@ -228,6 +251,7 @@ export function billOf(world: World, name: string, demand: [string, number][], v
     vb.set(code, have - take);
     q -= take;
     if (q <= 1e-9) return;
+    if (named?.[code]) return namedBuy(code, q, named[code]);
     const s = made && depth === 0 && item(code)?.craft ? "made" : sourceFor(code); // task 072 (B): a made parent's code by its recipe
     if (typeof s !== "string") {
       // task 013, settled point 7: an event-only material is a calendar, not a wall (its other gates still decide)
@@ -332,6 +356,7 @@ export interface Parent {
   noField?: boolean;      // task 027g (B.4), 061: a food need — its bill opens no src: leaf (no gather or kill for food alone)
   waits?: string[];       // task 048 (A.4): a piece whose bill is short of an event's drop — the events it waits for (its other leaves wait too)
   buys?: boolean;         // task 049: a piece or an objective — its materials may be bought from an event's merchant (supplyNeeds)
+  named?: Record<string, MerchantLine>; // task 118: an objective's codes the stage's `merchant` names — bought, never hunted (billOf's `named`)
   made?: boolean;         // task 072 (B): its demand's own codes made by their recipe, never hunted (the Enchanted Potion is a dryad's drop too)
   copies?: number;        // task 054: a piece's copies — one purchase each inside the market's piece budget (billOf's `buys`)
 }
@@ -341,6 +366,7 @@ export const buysOf = (p: Parent): number | false => (p.buys ? p.copies ?? 1 : f
 /** One unit of an objective, with nothing in the bank, is all field work the fleet can do, at most three sources,
  *  inside 2 × CHUNK_SEC: the objective's own step sources it (Tanner's Exchange), no supply targets. */
 export function inStep(t: Target, world: World): boolean {
+  if (namedFor(world, t.achievement)) return false; // task 118 (B): a stage's purchase is no field work of the step — it waits for the merchant
   let sec = 0;
   for (const i of t.inputs ?? []) {
     // task 013, settled point 1: event work has one writer, the event interrupt — never a step's field source
@@ -348,6 +374,32 @@ export function inStep(t: Target, world: World): boolean {
     sec += i.per * perOf(i.source) * fleetSec(i.source, i.gates, world);
   }
   return (t.inputs ?? []).length <= 3 && sec <= 2 * CHUNK_SEC;
+}
+
+/** An objective's demand — its inputs for the units left. Task 118 (A): with a stage's `merchant` line (`net`), less the units the others'
+ *  steps in flight on it make (what they withdraw for them the bank no longer feeds: `available`). */
+function demandOf(world: World, t: Target, name: string, net = false): [string, number][] {
+  const fly = net ? Object.entries(world.current).reduce((u, [n, s]) => u + (s && n !== name && s.target === t.key ? s.units : 0), 0) : 0;
+  return (t.inputs ?? []).map((i) => [i.code, i.per * Math.max(0, t.left - fly)]);
+}
+const namedMemo = new WeakMap<World, { buys: Buy[]; out: string[] }>();
+/** Task 118: the stage's purchases — each listed objective's codes its `merchant` lines name, short of the bank and the bags and the steps in
+ *  flight: `buys` what its merchant's next visit buys (the merchants' order, outside the day's gold; party.ts reservesOf keeps its gold),
+ *  `out` a line stopped and why ("Piece of Obsidian: 410 at 350, 143,500 above the stage's 120,000"). Memoised per World. */
+export function namedBuys(world: World): { buys: Buy[]; out: string[] } {
+  let hit = namedMemo.get(world);
+  if (!hit) {
+    hit = { buys: [], out: [] };
+    for (const t of targetsOf(world)) {
+      const named = namedFor(world, t.achievement);
+      if (!named || t.filler || (t.work.kind !== "craft" && t.work.kind !== "buy")) continue;
+      const b = billOf(world, "", demandOf(world, t, "", true), new Map(), false, fleetSec, true, false, false, named);
+      hit.buys.push(...b.buys.filter((x) => x.named));
+      hit.out.push(...b.out.filter((o) => Object.keys(named).some((c) => o.startsWith(`${itemName(c)}: `))));
+    }
+    namedMemo.set(world, hit);
+  }
+  return hit;
 }
 
 const parentMemo = new WeakMap<World, Map<string, Parent[]>>();
@@ -367,8 +419,8 @@ export function objectiveParents(world: World, name: string, calH: number): Pare
     const use = t.work.kind === "use" && !!t.inputs?.length;
     if (!t.achievement || t.filler || (t.work.kind !== "craft" && t.work.kind !== "buy" && !sale && !use) || (!sale && !use && inStep(t, world))) continue;
     if (sale && (world.hunted?.[(t.work as { code: string }).code] ?? 0) >= huntStop(t)) continue; // waitingOf names it
-    const demand: [string, number][] = (t.inputs ?? []).map((i) => [i.code, i.per * t.left]);
-    const bill = billOf(world, name, demand);
+    const named = namedFor(world, t.achievement), demand = demandOf(world, t, name, !!named);
+    const bill = billOf(world, name, demand, undefined, true, fleetSec, true, false, false, named);
     if (bill.out.length) continue; // waits: waitingOf names it
     // Task 012, settled point 8: the objective's own craft gated too (diamond_in_the_sky: mining 35) — per lane the road
     // to the highest gated level of the chain; ∞ (no XP source on the way): the parent waits, waitingOf names it.
@@ -387,7 +439,7 @@ export function objectiveParents(world: World, name: string, calH: number): Pare
     const points = t.points * (world.config.weight[t.achievement] ?? 1);
     // task 027: a sale waits for its merchant's next spawn after the hunt — in the fit, not the price (nobody works it)
     const wait = sale ? saleWait(t) : 0;
-    out.push({ key: t.key, label: t.achievement, points, fit: hours + wait <= calH ? points / hours : 0, any: points / hours, hours, demand, gated, buys: true });
+    out.push({ key: t.key, label: t.achievement, points, fit: hours + wait <= calH ? points / hours : 0, any: points / hours, hours, demand, gated, buys: true, ...(named ? { named } : {}) });
   }
   byName.set(k, out);
   return [...out];
@@ -417,7 +469,7 @@ export interface SupplyNeed { key: string; kind: "src" | "mat"; code: string; sh
 export function supplyNeeds(world: World, name: string, parents: Parent[], inFlight: (key: string) => number, buys = false, vb = new Map<string, number>(), raw?: Map<string, number>): SupplyNeed[] {
   const out = new Map<string, SupplyNeed>();
   for (const p of [...parents].sort((a, b) => Number(!!b.reserve) - Number(!!a.reserve) || b.fit - a.fit || b.any - a.any || (a.key < b.key ? -1 : 1))) {
-    const bill = billOf(world, name, p.demand, vb, false, fleetSec, true, buys && buysOf(p), !!p.made);
+    const bill = billOf(world, name, p.demand, vb, false, fleetSec, true, buys && buysOf(p), !!p.made, p.named);
     if (bill.buys.length) continue; // task 049 (`buys`: a decision's): it waits for the merchant — none of its leaves is opened
     for (const l of bill.leaves.values()) {
       if (p.noField && l.kind === "src") continue;
@@ -437,8 +489,8 @@ export function supplyNeeds(world: World, name: string, parents: Parent[], inFli
 export function npcBuys(world: World, parents: Parent[], npc: string): { code: string; qty: number; price: number }[] {
   const vb = new Map<string, number>(), out = new Map<string, { code: string; qty: number; price: number }>();
   for (const p of [...parents].sort((a, b) => Number(!!b.reserve) - Number(!!a.reserve) || b.fit - a.fit || b.any - a.any || (a.key < b.key ? -1 : 1))) {
-    for (const b of billOf(world, "", p.demand, vb, false, fleetSec, true, buysOf(p)).buys) {
-      if (b.npc !== npc) continue;
+    for (const b of billOf(world, "", p.demand, vb, false, fleetSec, true, buysOf(p), false, p.named).buys) {
+      if (b.npc !== npc || b.named) continue; // task 118: the stage's purchase is namedBuys'
       const x = out.get(b.code) ?? out.set(b.code, { code: b.code, qty: 0, price: b.price }).get(b.code)!;
       x.qty += b.qty;
     }

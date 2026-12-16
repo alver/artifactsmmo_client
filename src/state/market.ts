@@ -22,7 +22,7 @@ import { ApiError, getAllPages } from "../api/client";
 import { RUN, devlog } from "../lib/devlog";
 import { journal, journalDay, marketDay, onRecord, writeMarket } from "../lib/journal";
 import type { Rec } from "../lib/journal";
-import { goldOfDay, goldRec } from "../lib/goldday";
+import { goldOfDay, goldRec, stageRec } from "../lib/goldday";
 import type { DayGold } from "../lib/goldday";
 import { BID_HOLD_H, MARKET_WINDOWS } from "../plan/planner/config";
 import { item } from "../catalog";
@@ -271,10 +271,10 @@ async function readRefs(): Promise<void> {
 
 // the day's purchases: today's `spend` records of the market (read from the day's journal once, then as they are written) —
 // task 049: and a material bought from a merchant for gold (a resource: the wishlist's maps and backpacks, the runes are none),
-// so the day's budget holds both
+// so the day's budget holds both; task 118: but the stage's purchase, outside every budget
 let spentDay = "";
 const buys: Rec[] = [];
-const isBuy = (r: Rec): boolean => r.k === "spend" && !r.bid && (r.what === "market" || (r.what === "gold" && item(String(r.item))?.type === "resource"));
+const isBuy = (r: Rec): boolean => r.k === "spend" && !r.bid && !stageRec(r) && (r.what === "market" || (r.what === "gold" && item(String(r.item))?.type === "resource"));
 function today(now: number): Rec[] {
   const day = dayOf(now);
   if (spentDay !== day) {

@@ -34,6 +34,7 @@ import { isDone, targetsOf } from "./targets";
 import { pickMonster } from "./pick";
 import { raidWayParents } from "./train";
 import { monstersTask } from "./tasks";
+import { namedBuys } from "./supply";
 import { STACK, eventStocks, poolFood } from "./consumables";
 import { available, dayLeft, unbound } from "./stock";
 import { WEAR_SLOTS } from "./decide";
@@ -1146,7 +1147,7 @@ export function partyWants(world: World): Wanted | undefined {
  *  (market.ts purseOf, consumables.ts runePays, the merchants' order) do not spend it. */
 export const partyGold = (world: World): number => (partyWants(world)?.runes ?? []).reduce((t, r) => t + r.price, 0);
 /** Task 084 (C): a reserve — gold the purse leaves alone beside the floor, by name; `code` a stage's buy's (not kept from itself). */
-export interface Reserve { name: string; gold: number; why: string; code?: string; /** Task 089 (C): the expansion's — the bids and the raid's kit inside its dated hours go before it. */ expansion?: true }
+export interface Reserve { name: string; gold: number; why: string; code?: string; /** Task 089 (C): the expansion's — the bids and the raid's kit inside its dated hours go before it. */ expansion?: true; /** Task 118: the stage's purchase from this merchant (not kept from its own order). */ npc?: string }
 /** Task 084 (C, Alex 12-04: the floor is 5,000; what waits for gold is reserved by name): an expansion due under its cap, the
  *  party's wanted runes (`runes` false: the salmon's stock, bought beside them — task 077, D), a stage's `buy` whose `when` is
  *  banked or worn, its copies short at its `max` each (gear.ts stageBuys). Every gold purchase keeps them: the exchange's
@@ -1164,13 +1165,18 @@ export function reservesOf(world: World, runes = true): Reserve[] {
     const when = heldOf(world, b.when), had = heldOf(world, code), short = b.count - had.bank - had.bags - had.worn;
     if (when.bank + when.worn >= 1 && short >= 1) out.push({ name: `${itemName(code)} ×${short}`, gold: short * b.max, why: `the stage's purchase, a ${itemName(b.when)} held`, code });
   }
+  // task 118 (D): the stage's purchases still short, each at its merchant's price — a line stopped (its `max`, its `gold`) of 0 gold by its why
+  const visit = (b: { up: boolean; last?: number; gap?: number }): string => (b.up ? "up" : `not up${b.last ? `, last came ${new Date(b.last).toISOString().slice(5, 16).replace("T", " ")} UTC` : ""}${b.gap ? `, every ${(b.gap / 3600).toFixed(1)} h` : ""}`);
+  const named = namedBuys(world);
+  for (const b of named.buys) out.push({ name: `${itemName(b.code)} ×${b.qty}`, gold: b.qty * b.price, why: `the stage's purchase at the ${b.name} (${visit(b)}), ${b.qty} at ${g(b.price)}`, npc: b.npc });
+  for (const o of named.out) out.push({ name: "the stage's purchase", gold: 0, why: o });
   // task 089 (A.5): our bids' gold is out of the bank already, locked on the exchange — named, of 0 gold here
   const m = world.market, bids = (m?.buys ?? []).filter((o) => m!.account && o.account === m!.account);
   if (bids.length) out.push({ name: "bids", gold: 0, why: `bids: ${bids.map((o) => `${itemName(o.code)} ×${o.quantity} at ${g(o.price)}`).join(", ")} — ${g(bids.reduce((t, o) => t + o.quantity * o.price, 0))} locked` });
   return out;
 }
-/** Task 084 (C): the gold of the reserves, `except` a stage's buy's own. */
-export const reservedGold = (world: World, except?: string, runes = true): number => reservesOf(world, runes).reduce((t, r) => t + (r.code && r.code === except ? 0 : r.gold), 0);
+/** Task 084 (C): the gold of the reserves, `except` a stage's buy's own (its code) or, task 118, the stage's purchases from a merchant (its code). */
+export const reservedGold = (world: World, except?: string, runes = true): number => reservesOf(world, runes).reduce((t, r) => t + ((r.code && r.code === except) || (r.npc && r.npc === except) ? 0 : r.gold), 0);
 /** Task 070 (B): the rune bought now — the first wanted, once the bank frees its gold; the second after it. Task 072 (B): the
  *  gold of the brewer's trip for the raid's way in (wayFare) first. */
 export function partyRune(world: World): Rune | undefined {

@@ -24,14 +24,16 @@
 //                (decide.ts; the day's count World.lone).
 //   short        task 117: hours — a worker's rule `short` (ahead of `need`) takes a listed objective whose achievement ends within
 //                them (decide.ts; left out: WORKER_SHORT_H).
+//   merchant     task 118: a code → { for, max, gold } — what `for`'s bill is short of it is bought at its event's merchant's next visit,
+//                outside the day's gold, and nobody hunts it for `for` (supply.ts billOf's `named`, events.ts merchantOrder).
 // Pure.
 
-import { achievement, catalog, item, monster as monsterOf } from "../../catalog";
+import { achievement, catalog, item, monster as monsterOf, npc as npcOf } from "../../catalog";
 import { npcForSell } from "../acquire";
 import { SLOTS_FOR_TYPE } from "../../types/api";
 import { DEFAULTS, GATHER_LANES, GEAR_CRAFT } from "./config";
 import { roleOfCh } from "./roles";
-import type { Lane, PlannerConfig, Stage, World } from "./types";
+import type { Lane, MerchantLine, PlannerConfig, Stage, World } from "./types";
 
 /** Task 109: the stage file's `priorities` — the planner's numbers and who it plays, in place of the stored config's (withPriorities);
  *  a key left out reads the stored config. */
@@ -117,6 +119,17 @@ export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULT
     // task 117 (B): `short` — hours from 0 up (another value named and left out)
     const sh = s.short, short = typeof sh === "number" && sh >= 0 ? sh : undefined;
     if (sh != null && short == null) unknown.push(`${s.name}: short (not hours from 0 up)`);
+    // task 118 (A): `merchant` — a code an event's merchant sells for gold → { for, max, gold }: bought for `for` at the merchant's next
+    // visit (a code no event's merchant sells, a `for` that is no achievement of the stage's list, a `max` or `gold` that is no number above
+    // 0 named and left out)
+    let merchant: Stage["merchant"];
+    if (s.merchant != null) for (const [c, v] of Object.entries(typeof s.merchant === "object" && !Array.isArray(s.merchant) ? (s.merchant as Record<string, unknown>) : { "": s.merchant })) {
+      const x = (v ?? {}) as { for?: unknown; max?: unknown; gold?: unknown };
+      const sold = [...catalog().events.values()].some((e) => e.content.type === "npc" && npcOf(e.content.code)?.items?.some((o) => o.code === c && o.currency === "gold" && o.buy_price != null));
+      const why = !sold ? "no event's merchant sells it for gold" : typeof x.for !== "string" || !achievement(x.for) ? "`for` not an achievement" : !achievements?.includes(x.for) ? `${x.for} not on the stage's achievements` : typeof x.max !== "number" || !(x.max > 0) ? "`max` not a price" : typeof x.gold !== "number" || !(x.gold > 0) ? "`gold` not a number above 0" : undefined;
+      if (why) unknown.push(`${s.name}: merchant${c ? `.${c}` : ""} (${why})`);
+      else merchant = { ...merchant, [c]: { for: x.for as string, max: x.max as number, gold: x.gold as number } };
+    }
     // task 087 (C): `gateOrder` — gear crafts, each once (one that is no gear craft named and left out)
     const gateOrder = s.gateOrder == null ? undefined : (Array.isArray(s.gateOrder) ? s.gateOrder : [s.gateOrder]).filter((c, j, a): c is string => {
       const why = typeof c !== "string" || !GEAR_CRAFT.includes(c as Lane) ? "not a gear craft" : a.indexOf(c) !== j ? "twice" : undefined;
@@ -173,7 +186,7 @@ export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULT
       if (typeof v === "number" && v >= 0) lone = { ...lone, [k]: v };
       else unknown.push(`${s.name}: lone${k ? `.${k}` : ""} (not a number)`);
     }
-    return { name: s.name, fighters: s.fighters, ...(lone ? { lone } : {}), ...(short != null ? { short } : {}), ...(alone ? { alone } : {}), ...(train ? { train } : {}), ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(party ? { party } : {}), ...(buy ? { buy } : {}), ...(worthFloor != null ? { worthFloor } : {}), ...(gateOrder?.length ? { gateOrder } : {}), ...(bids ? { bids } : {}), ...(offers ? { offers } : {}) };
+    return { name: s.name, fighters: s.fighters, ...(lone ? { lone } : {}), ...(short != null ? { short } : {}), ...(merchant ? { merchant } : {}), ...(alone ? { alone } : {}), ...(train ? { train } : {}), ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(party ? { party } : {}), ...(buy ? { buy } : {}), ...(worthFloor != null ? { worthFloor } : {}), ...(gateOrder?.length ? { gateOrder } : {}), ...(bids ? { bids } : {}), ...(offers ? { offers } : {}) };
   });
   let sell: Record<string, number> | undefined;
   if (raw.sell != null) {
@@ -353,6 +366,11 @@ export function gateRank(world: World, lane: string, count: number): number {
   if (!o) return count;
   const i = o.indexOf(lane);
   return i < 0 ? 1 : o.length - i + 1;
+}
+/** Task 118: the current stage's `merchant` lines bought for an achievement — a code → its line (undefined: none). */
+export function namedFor(world: World, ach: string | undefined): Record<string, MerchantLine> | undefined {
+  const out = Object.entries(stageOf(world)?.merchant ?? {}).filter(([, l]) => l.for === ach);
+  return out.length ? Object.fromEntries(out) : undefined;
 }
 /** Task 079 (D): the current stage's `buy` entry of a piece — bought, though its crafter makes it (gear.ts candidatesOf). */
 export const stageBuy = (world: World, code: string): { count: number; max: number; when: string } | undefined => stageOf(world)?.buy?.[code];

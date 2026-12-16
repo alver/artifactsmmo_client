@@ -220,7 +220,7 @@ function build(world: World, all = false): Built {
       const left = s.work.kind === "level" ? 1 : Math.ceil(o.total - o.progress); // the forward model's progress is fractional (expected drops)
       // task 110 (D.1): a `use` food's input only where the stage lists its achievement (a World without stages decides as before)
       const inputs = s.work.kind === "use" && !list ? undefined : s.inputs;
-      targets.push({ key, achievement: a.code, objective: i, points: a.points, work: s.work, left, gates: s.gates, inputs, filler: world.config.filler.includes(a.code) });
+      targets.push({ key, achievement: a.code, objective: i, points: a.points, work: s.work, left, gates: s.gates, inputs, filler: world.config.filler.includes(a.code) && !list?.includes(a.code) }); // task 118 (C): a listed one is no filler
       for (const g of [...s.gates, ...(inputs ?? []).flatMap((x) => x.gates)]) {
         if (g.kind === "level") levels.set(`${g.lane}:${g.level}`, g);
         if (g.kind === "win") levels.set(`combat:${g.level}`, { lane: "combat", level: g.level });

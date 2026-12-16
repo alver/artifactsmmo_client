@@ -16,14 +16,15 @@ The purse, the floor and the reserves by name are `docs/arch/planner/money.md`'s
 ## The ceiling
 - `config.goldDay` (the stage's `priorities.goldDay`, else the stored config; 0, the default: no ceiling — nothing below reads anything): the most
   gold the fleet spends by its own decisions in one UTC day, every channel together — a fare, an exchange purchase, a
-  bid's lock, a merchant's purchase, a rune, a stage's `buy`. The raid, a bank expansion and the wishlist's backpack stand
-  outside (below).
+  bid's lock, a merchant's purchase, a rune, a stage's `buy`. The raid, a bank expansion, the wishlist's backpack and a
+  stage's `merchant` purchase stand outside (below).
 - It is one more bound: the floor, the reserves by name, `market`, `expansionCap`, `worthFloor` and `raidGold` stand as
   they are, the tightest wins.
 - The day's sum (`src/lib/goldday.ts goldOfDay`, one function for the runtime and the digest): the day's `spend` records
   of gold (a bid's fill aside) plus the bids' locks less their same-day cancels, by kind (`fare`, `market`, `gold`);
   an expansion's apart (`DayGold.expansion`), a merchant's backpack too (`DayGold.backpack`: a `gold` record of the item
-  `backpack` — the wishlist is its one buyer); the raid's records apart — a fare of the party's raid step (`pl:raid:…`), the merchant interrupt's
+  `backpack` — the wishlist is its one buyer), a stage's purchase too (`DayGold.stage`, `goldday.ts stageRec`: a `gold` record of
+  its own interrupt, `pl:int:merchant:stage:…`); the raid's records apart — a fare of the party's raid step (`pl:raid:…`), the merchant interrupt's
   salmon and kit (`pl:int:merchant:salmon…`, `…kit…`), a decision's purchase marked `raid`.
 - In play `state/market.ts dayGold` reads the day's journal once and adds the records as they are written: a restart
   loses nothing, 00:00 UTC starts from none. `state/planner.ts worldOf` gives the fleet's sum to the World as
@@ -39,7 +40,7 @@ The purse, the floor and the reserves by name are `docs/arch/planner/money.md`'s
   bound of its own, so the refusal names what refused: the exchange's rule 4 and a bid's lock (`market.ts purseOf`'s
   `gold`: a batch is cut to what is left), a no-source material's quote (`askQuote`), the rune (`consumables.ts
   runePays`, judged last: a rune that does not pay names no day), the merchants' order (`events.ts merchantOrder`'s
-  `spend`; its backpack aside).
+  `spend`; its backpack and a stage's purchase aside).
 - A step in flight ends as it is. A character behind a paid way keeps its way back: the fare is in its pocket, counted
   when the trip was taken, and no candidate is priced for it.
 
@@ -65,6 +66,26 @@ The purse, the floor and the reserves by name are `docs/arch/planner/money.md`'s
 - Its gold is counted and shown apart and takes nothing from what is left of the day; the rest of the order stays
   inside the ceiling.
 
+## A stage's purchase stands outside
+- A stage's `merchant` line (`docs/arch/planner/stage.md`: a code → `for`, `max`, `gold`) names a code an event's
+  merchant sells for gold, bought for `for`, a listed achievement (Alex, 12-16: the portal's obsidian). Its shortfall
+  (`supply.ts namedBuys`): the objective's inputs for the units left less the units the others' steps in flight on it
+  make, the bank's and the bags' first, at the merchant's price — 410 Pieces of Obsidian at 350 on 12-16.
+- Bought at the merchant's next visit, whatever `market.piece`, `market.day`, `worthFloor`, the hours to hunt and the
+  day's gold: the merchants' order (`docs/arch/sync.md`) buys it first, with the bank's gold less the floor and the other
+  reserves; short of it, the units that fit, the rest at the next visit. Above `max` a unit, or the shortfall's gold above
+  `gold`: nothing is bought, and its reserve line of 0 gold says why ("Piece of Obsidian: 410 at 350, 143,500 above the
+  stage's 120,000").
+- While it is short its gold is a reserve by name (`party.ts reservesOf`: "Piece of Obsidian ×410 143,500 (the stage's
+  purchase at the Gemstone Merchant (not up, last came 12-13 06:47 UTC, every 27.7 h), 410 at 350)"), kept from the
+  exchange, a rune and the other merchants' orders (the backpacks wait behind it where both do not fit), not from its own.
+- Nobody hunts it for `for` (`docs/arch/planner/needs.md`); the bank's part is crafted meanwhile.
+- Its gold is counted and shown apart (a `spend` of its own interrupt), takes nothing from what is left of the day nor
+  from the market's day (`state/market.ts isBuy`).
+- The forward model has no merchant: the objective waits there, "the stage's purchase" on the waiting list
+  (`forward.ts waitingOf`: "Piece of Obsidian: the stage's purchase, 410 at the Gemstone Merchant's next visit (no
+  merchant comes in the model)"), after what the bank feeds.
+
 ## Never silent
 - Reached, the fleet does what costs no gold, by the order that stands.
 - A refusal says "the day's gold: 19,400 of 20,000 spent" (`stock.ts dayLine`: the sum as that decision counts it — spent, in flight, held): a
@@ -84,9 +105,10 @@ The purse, the floor and the reserves by name are `docs/arch/planner/money.md`'s
 
 ## Shown
 - The status's `gold.day`: `cap`, `spent`, `left` (null with no ceiling), `by` (the sum by kind), `raid`, `expansion`,
-  `backpack`.
+  `backpack`, `stage`.
 - The synced `marketState.gold` and the Roadmap's line before the market's (`goldday.ts goldLine`): "the day's gold:
-  19,400 of 20,000 — fares 12,000, the exchange 7,400; the raid 1,200; an expansion 224,000; a backpack 50,000".
+  19,400 of 20,000 — fares 12,000, the exchange 7,400; the raid 1,200; an expansion 224,000; a backpack 50,000; the
+  stage's purchase 143,500".
 - The digest's fleet part, the same line (`docs/digest.md`).
 
 ## Checks
@@ -109,6 +131,13 @@ The purse, the floor and the reserves by name are `docs/arch/planner/money.md`'s
   apart; 60,000 buy 1; a reserve by name (an expansion due, a stage's buy held) leaving under 50,000 buys none, the same
   gold with no reserve one; `goldDay` 0 the same two; one banked, both fighters lacking: one kill step wears it, the
   other's pool after that booking does not hold it.
+- `check-stage-merchant` (`world-2026-12-16-2029.json`: stage 5 lists the portal with its line; 30,000 a day, 9,080
+  spent): the merchant up buys 410 (Fourth's 217-item bag: two buys, the bag banked between), the day's own sum and what is
+  left unmoved, the line apart; none up, nobody hunts, gathers, buys or bids for the piece, Fourth smelts the bank's 38
+  bars under `short`, the 143,500 reserved (a purchase behind it waits, the backpacks fit); `max` 349 and `gold` 120,000
+  said; 105,000 banked buy 285; banked or done, nothing; with no line the portal's step hunts the imps; `goldDay` 0 the
+  same; the reader's warnings. Scenario `stage-merchant`: the merchant on the second day, 410 in five buys, +2; `stage-merchant-boot`: up at the boot,
+  the order waits for the first read and the smelt's end, then buys.
 - `check-goldday` 15: a stage's purchase on sale with the expansion under its cap — the due question does not ask itself
   (`bank.ts dueKept`), with the ceiling lifted too; everyone has a step. 16: the stage's `bank.slots` 190 at 30 free — due, the
   day's gold unmoved (`world-2026-12-12-1918.json`).

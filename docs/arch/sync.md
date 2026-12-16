@@ -85,6 +85,9 @@
 - A merchant spawn's order goes to the nearest free owned character by grid distance (owned, its queue running, its
   head no `group` or `event` interrupt), as the planner's `merchant` interrupt; the step underneath resumes after it.
 - Nobody free: retried at the next poll. Nothing worth doing: "nothing to do", and the spawn is not looked at again.
+- A merchant that sells a code the stage's `merchant` names is judged on a read that counts its objective's crafts:
+  before the first achievements read (a boot) and while a step on that objective is in flight (its end reads them), it
+  waits for the next poll.
 - Sell, with a `sell` list in `stage.json` (task 041; `docs/arch/planner/stage.md`): each listed code down to the
   count the bank keeps, to a merchant that buys it for gold; nothing off the list is sold.
 - Sell, with no list: the codes of `src/plan/events.ts SELL_FLOORS` above their floors, but never a code any recipe
@@ -97,17 +100,23 @@
   a perfect pearl is wanted and they are not marked (`wears.ts pearlKept`).
 - One bagful of the character sent a visit, the most gold a unit first; the rest waits for the next visit. A `sell`
   item is `partial`: it completes when the stock runs out. Each sale is a `sale` record.
+- First of the purchases, the stage's from this merchant (`supply.ts namedBuys`: a code a stage's `merchant` line names,
+  short for its listed achievement; `docs/arch/planner/gold.md`): with the gold its own reserve leaves in (`party.ts
+  reservedGold`'s `except`, the merchant's code), as many units as that gold pays; an interrupt of its own after the
+  order's (`stage:<spawn key>`, so its `spend` records count apart): `deposit-all`, then a buy of at most the bag of the
+  character sent and a `deposit-all` after each, then the step underneath's own reset (410 pieces in a 217-item bag: two
+  buys, three bank visits).
 - Then the planner's purchases from this merchant, the materials it buys rather than hunts (`supply.ts npcBuys` over
   `consumables.ts baseParents`; `docs/arch/planner/money.md`), each cut to the gold left.
 - Then the wishlist in order: one `lost_world_map` for each character that may wear it, one `backpack` for each
   character that is on and may wear one, the fighters too; counted against the copies the account holds (bank, bags,
   worn).
 - The budget is the bank's gold plus the sales less `GOLD_FLOOR` (5,000) and the reserves by name (`party.ts
-  reservedGold`: a due expansion, the party's wanted runes, a stage's `buy` whose `when` is held); the wishlist stops at
-  the first wish it cannot pay for whole.
+  reservedGold`: a due expansion, the party's wanted runes, a stage's `buy` whose `when` is held, the stage's purchases
+  from other merchants); the wishlist stops at the first wish it cannot pay for whole.
 - The sales' gold, the planner's purchases and the maps stay inside the day's ceiling (`spend`, `stock.ts dayLeft`); the
-  backpack stands outside it, as a bank expansion does: the floor and the reserves alone bound it
-  (`docs/arch/planner/gold.md`).
+  backpack and the stage's purchase stand outside it, as a bank expansion does: the floor and the reserves alone bound
+  them (`docs/arch/planner/gold.md`).
 - Under `MIN_SALE` (1,000) gold of sales and no purchase, no order — unless it sells an outdated or a marked code.
 - Nothing is hunted, gathered or made for the list; the golden egg's sale is a planner objective
   (`docs/arch/planner/needs.md`); the forward model plays no merchant's order.

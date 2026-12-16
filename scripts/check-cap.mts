@@ -3,8 +3,8 @@
 // Fourth jewelrycrafting 37; stage 5's lists of 12-02 17:00) with First and Fifth at combat 50 as the cap leaves them (XP 0,
 // max HP +5 a level, the Amulet of the Grand Master banked), stage 5 in force, the open tools made, nothing running:
 //   1. stage 5 with tasks_coins_fan and making_a_nether_portal listed beside its own: the free pass of a capped fighter has a
-//      gather, a smelt (a mat: craft) and a filler among its candidates — the fighter takes none: its step is a kill or its
-//      task, its why "fighter, at the cap: …";
+//      gather, a smelt (a mat: craft) and one of the two (config.ts FILLER's; task 118: listed, no filler — an objective) among its
+//      candidates — the fighter takes none: its step is a kill or its task, its why "fighter, at the cap: …";
 //   2. a training's kill leaf a worker is also admitted to (gearcrafting's, the kit's gate: the Demoniac Dust and the Owlbear
 //      Hair none banked, the kit's other drops and 500 coins banked; the picker on Gold Platelegs, the Rat's hide) → the capped
 //      fighter takes it (rule `kit`), no worker's candidate is a kill of that monster;
@@ -106,10 +106,10 @@ const KIT_BANKED = { goblin_tooth: 200, goblin_guard_foot: 200, wolfrider_hair: 
 {
   const w = worldOf({ stage: (s) => ({ ...s, achievements: [...(s.achievements ?? []), "tasks_coins_fan", "making_a_nether_portal"] }) });
   const free = rank("First", w, true), r = rank("First", w), f = rank("Fifth", w);
-  const kinds = all(free).map((c) => c.step.work.kind), gather = kinds.includes("gather"), smelt = all(free).some((c) => c.target.key.startsWith("mat:") && c.step.work.kind === "craft"), filler = free.fillers.length > 0;
+  const kinds = all(free).map((c) => c.step.work.kind), gather = kinds.includes("gather"), smelt = all(free).some((c) => c.target.key.startsWith("mat:") && c.step.work.kind === "craft"), FILL = /^ach:(tasks_coins_fan|making_a_nether_portal):/, filler = all(free).some((c) => c.target.filler || FILL.test(c.target.key));
   show("First (free pass)", free); show("First", r);
   // task 078 (C): but the gate's gathers (a listed piece's, a gating training's ore and bars)
-  const none = (x: Ranking): boolean => !all(x).some((c) => ((c.step.work.kind === "gather" || c.target.key.startsWith("mat:")) && !c.gate && !c.staged) || c.target.filler);
+  const none = (x: Ranking): boolean => !all(x).some((c) => ((c.step.work.kind === "gather" || c.target.key.startsWith("mat:")) && !c.gate && !c.staged) || c.target.filler || FILL.test(c.target.key));
   const works = (x: Ranking): boolean => fighting(x) || (x.step.reason?.rule === "gate-gather" && x.step.why.startsWith("fighter, at the cap: the gate's gather: "));
   cases.push(["1. a capped fighter with a gather, a smelt and a filler in its free pass takes none but the gate's", gather && smelt && filler && works(r) && works(f) && none(r) && none(f),
     `free pass: gather ${gather}, smelt ${smelt}, filler ${filler} · First ${said(r)} · Fifth ${said(f)}`]);

@@ -51,6 +51,9 @@ export interface EventOrder {
   character: string;
   items: QueueItemInput[];
   text: string;
+  /** Task 118: the stage's purchases — a bagful a buy, the bag banked before each and after the last (state/eventorders.ts: an interrupt
+   *  of its own, `stage:<spawn>`, so its `spend` records count apart: lib/goldday.ts). */
+  stage?: QueueItemInput[];
 }
 
 /**
@@ -64,9 +67,11 @@ export interface EventOrder {
  * planner's characters that are on, a backpack wished for each. Task 049 (A.2): `buys` — the planner's purchases from this merchant
  * (supply.ts npcBuys: the materials it buys rather than hunts, within the market's budgets), after the sales and before the
  * wishlist, each cut to the gold left. Task 062 (C, D): `go` — the codes that leave the bank whole (bank.ts letGoSales: outdated
- * gear nobody recycles, the marked codes), each kept at 0; MIN_SALE holds none of them back.
+ * gear nobody recycles, the marked codes), each kept at 0; MIN_SALE holds none of them back. Task 118: a purchase `outside` (the stage's
+ * `merchant` line: supply.ts namedBuys) comes first and reads the gold with the ceiling lifted, as the backpack does; `bankGold` leaves its
+ * reserve in (party.ts reservedGold's `except`), so the purchases after it read what it leaves.
  */
-export function merchantOrder(npc: string, bank: BankItem[], bankGold: number, fleet: Character[], sell?: Record<string, number>, keep: (code: string) => boolean = () => false, bag = Infinity, on: Character[] = [], buys: { code: string; qty: number; price: number }[] = [], go: string[] = [], spend = Infinity): Omit<EventOrder, "character"> | undefined {
+export function merchantOrder(npc: string, bank: BankItem[], bankGold: number, fleet: Character[], sell?: Record<string, number>, keep: (code: string) => boolean = () => false, bag = Infinity, on: Character[] = [], buys: { code: string; qty: number; price: number; outside?: true }[] = [], go: string[] = [], spend = Infinity): Omit<EventOrder, "character"> | undefined {
   const shop = npcOf(npc)?.items ?? [];
   const items: QueueItemInput[] = [];
   const text: string[] = [];
@@ -88,8 +93,17 @@ export function merchantOrder(npc: string, bank: BankItem[], bankGold: number, f
   }
   // task 096 (A): `spend` — the most its purchases take (what the day's ceiling leaves); task 113 (B): a wish `outside` reads `cash`
   let cash = budget + sales;
+  const stage: QueueItemInput[] = [];
+  for (const b of buys.filter((x) => x.outside)) {
+    const n = Math.min(b.qty, Math.floor(Math.max(0, cash) / b.price));
+    if (n < 1) continue;
+    for (let left = n; left > 0; left -= bag) stage.push({ kind: "deposit-all" }, { kind: "buy", code: b.code, quantity: Math.min(left, bag), npc });
+    text.push(`buy ${n} ${itemName(b.code)}`);
+    cash -= n * b.price;
+  }
+  if (stage.length) stage.push({ kind: "deposit-all" });
   budget = Math.min(cash, spend);
-  for (const b of buys) {
+  for (const b of buys.filter((x) => !x.outside)) {
     const n = Math.min(b.qty, Math.floor(Math.max(0, budget) / b.price));
     if (n < 1) continue;
     items.push({ kind: "buy", code: b.code, quantity: n, npc });
@@ -111,6 +125,6 @@ export function merchantOrder(npc: string, bank: BankItem[], bankGold: number, f
     }
     if (n < missing) break;
   }
-  if (sales < MIN_SALE && !items.some((it) => it.kind === "buy" || (it.kind === "sell" && go.includes(it.code)))) return undefined;
-  return { items, text: text.join(" · ") };
+  if (sales < MIN_SALE && !stage.length && !items.some((it) => it.kind === "buy" || (it.kind === "sell" && go.includes(it.code)))) return undefined;
+  return { items, text: text.join(" · "), ...(stage.length ? { stage } : {}) };
 }

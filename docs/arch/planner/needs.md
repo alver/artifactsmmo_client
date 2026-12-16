@@ -35,6 +35,11 @@
   else out with the market's answer; a kill's drop or an
   event's material an event's merchant sells is bought where that is as fast (`Bill.buys`), a purchase a copy of a
   piece inside the market's piece budget (`Parent.copies`, `supply.ts buysOf`) — `docs/arch/planner/money.md`.
+- A code the stage's `merchant` line names for a listed objective (`Parent.named`, `billOf`'s `named`) is a purchase of its
+  bill whatever its hours and the purse (`Buy.named`, priced at the gold the bank lacks; the objective's demand less the
+  others' steps in flight on it): it waits for the merchant — none of its leaves opens, in any rule, the event's demand
+  included —, and the objective's own step takes what the bank feeds (`supply.ts inStep` false). Above the line's `max`
+  or `gold`, or in the forward model, the code is out and the objective waits (`docs/arch/planner/gold.md`).
 - The day's alchemy offerings (`train.ts offeringParents`, key `offer:alchemy`) are the alchemy holder's parent: their
   potions, the bank's first, brewed into the bank; no points — a worker's rule `fed` takes it by its key.
 - The raid's way in (`train.ts raidWayParents`, key `offer:raid:<code>`), in the same shape: while a raid the stage lists

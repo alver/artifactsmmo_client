@@ -293,7 +293,11 @@ export interface Stage {
   bids?: Record<string, { max: number; count?: number }>; // task 089 (A): the codes a buy order may be placed for, at most `max` gold a unit (market.ts bidsOf); task 093 (C): `count`, the most units held and bid for together
   lone?: Record<string, number>;       // task 115: a worker → hours a UTC day its lone fight takes its fallback's place though the product is asked (stage.ts loneOf)
   short?: number;                      // task 117 (B): hours — a worker's rule `short` takes a listed objective whose achievement ends within them (decide.ts; left out: WORKER_SHORT_H)
+  merchant?: Record<string, MerchantLine>; // task 118: a code an event's merchant sells → its purchase for a listed achievement, outside the day's gold (supply.ts billOf's `named`)
 }
+/** Task 118: a stage's `merchant` line — its code bought for `for` (a listed achievement) at the merchant's next visit, at most `max` a unit and
+ *  `gold` in all; nobody hunts it for that achievement. */
+export interface MerchantLine { for: string; max: number; gold: number }
 
 /** Task 032: a sell order of the last read. */
 export interface MarketOrder { id: string; code: string; price: number; quantity: number; account?: string | null; /** Task 089: a buy order's creation (ms); task 102: and a sell order's. */ at?: number }

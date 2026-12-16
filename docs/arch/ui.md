@@ -72,7 +72,7 @@
 - Then **Priorities**: six lines of text, each number with where it comes from ("· stage.json", the field's key;
   "· the stored config" for a key it lacks): "⚔ fights admitted at a win rate of at least 75%" (`risk.minWin`), the
   market's gold a day and most a purchase (`market`), "a day's gold: the fleet spends at most" (`goldDay`, "no ceiling"
-  at 0, "the raid, a bank expansion and the merchant's backpacks aside"; `docs/arch/planner/gold.md`), "a bank expansion may cost at most"
+  at 0, "the raid, a bank expansion, the merchant's backpacks and the stage's purchase aside"; `docs/arch/planner/gold.md`), "a bank expansion may cost at most"
   (`expansionCap`), "a raid window's entries take at most" (`raidGold`, "none by the fare" at 0). The season strip's
   market line starts with the day's gold of every channel (`marketState.gold`: "the day's gold: 19,400 of 20,000 —
   fares …, the exchange …; the raid …").

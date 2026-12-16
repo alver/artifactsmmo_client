@@ -26,7 +26,9 @@
   units left in the bank; left out, nothing is sold there: "An offer" in `docs/arch/planner/bids.md`), `train`
   (`{ "<gear craft>": ["<recipe code>", …] }`: the only recipes the craft trains on), `alone` (`{ "<monster>": ["<potion
   code>", …] }`: potions a fight alone may drink against that monster though `potions` lists them), `lone` (`{ "<worker>":
-  <hours a UTC day> }`: its lone fight though its fallback's product is asked), `short` (hours: the workers' rule `short`'s window).
+  <hours a UTC day> }`: its lone fight though its fallback's product is asked), `short` (hours: the workers' rule `short`'s window),
+  `merchant` (`{ "<code>": { "for": "<achievement>", "max": <gold a unit>, "gold": <gold in all> } }`: a code an event's merchant
+  sells, bought for a listed achievement — `docs/arch/planner/gold.md`).
 - Left out and named: in `crafts` a key that is no gear craft (`config.ts GEAR_CRAFT`), in `gathering` one that is no
   gathering skill, or a value that is no number; in `pieces` a code the catalog lacks or that is no wearable (a tool,
   an item with no slot); in `achievements` an unknown code; in `party` a key other than `third`, `raidThird`, `raids` or `runes`
@@ -44,7 +46,10 @@
   train.<craft> <code> (no <craft> recipe)"); in `alone` a key the catalog has no monster for or a value that is no list
   ("<stage>: alone.<key> (not a monster)", "(not a list)"), a code that is unknown or no potion ("<stage>: alone.<monster>
   <code> (not a potion)"); in `lone` a value that is no number from 0 up ("<stage>: lone.<name> (not a number)"), the rest read;
-  a `short` that is no number from 0 up ("<stage>: short (not hours from 0 up)").
+  a `short` that is no number from 0 up ("<stage>: short (not hours from 0 up)"); in `merchant` a code no event's merchant sells
+  for gold, a `for` that is no achievement or not on the stage's `achievements`, a `max` or `gold` that is no number above 0
+  ("<stage>: merchant.<code> (no event's merchant sells it for gold)", "(`for` not an achievement)", "(<code> not on the stage's
+  achievements)", "(`max` not a price)", "(`gold` not a number above 0)").
   A `lone` name that is no worker that is on is the World's: the Stage card's line "<stage>: lone.<name> (not a worker)"
   (`stage.ts loneOff`), and it opens nothing.
 - A field a stage leaves out narrows nothing; a World without `stages` (the made-up worlds, the fixtures) decides as
@@ -75,7 +80,12 @@
 - `achievements`: `targets.ts targetsOf` makes an objective only of a listed achievement (the others are unhandled, "not
   in the stage"), so only a listed kill's monster joins the XP pick's bonus, and the bundles, the events' demand and the
   tools' lane roads read the list; every achievement still completes and is claimed; the tidy reads them all
-  (`targetsOf(world, true)`).
+  (`targetsOf(world, true)`). A listed achievement is no filler, whatever `config.filler` holds (the portal; the four
+  other fillers are not listed).
+- `merchant`: what the listed `for`'s bill is short of the code is bought at its event's merchant's next visit, outside the
+  day's gold, at most `max` a unit and `gold` in all (`stage.ts namedFor`, `supply.ts namedBuys`, the merchants' order:
+  `docs/arch/planner/gold.md`); nobody hunts, gathers, buys on the exchange or bids for it for `for`: its bill waits for
+  the merchant and its own step takes what the bank feeds (`supply.ts inStep` is false for it).
 - `party.third`: a worker that joins the fighters' party while the stage is in force (`stage.ts thirdOf`: a character
   of the World, on, of role worker; `docs/arch/planner/party.md`); it stays a worker for everything else — its role, its
   lanes, `stageOf`'s fighters. A list of names: the farm's thirds (`stage.ts thirdsOf`, those that are on and workers, in

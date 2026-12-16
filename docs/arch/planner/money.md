@@ -87,7 +87,8 @@
   `config.expansionCap`; else a line of 0 gold says why: "… not due — 15 slots free"); a due
   expansion's is not kept from the bids (below) nor from the raid's kit inside `RAID_SOON_H` (`market.ts keptFor`); the
   party's wanted runes (the stage's listed runes short of their count among them); a stage's
-  `buy` whose `when` is banked or worn, its copies short at its `max` each, not kept from its own purchase; our bids' locked gold, named, of 0 gold (it is out of the bank
+  `buy` whose `when` is banked or worn, its copies short at its `max` each, not kept from its own purchase; the stage's
+  `merchant` purchases still short (`docs/arch/planner/gold.md`), not kept from their merchant's order; our bids' locked gold, named, of 0 gold (it is out of the bank
   already): "bids: Lizard Skin ×100 at 158 — 15,800 locked". Nothing else is kept behind the floor. Every gold
   purchase keeps them: the exchange's, the healing rune's, the merchants' order (`reservedGold`); the salmon's stock all
   but the runes.
@@ -215,6 +216,8 @@
 - `state/income.ts hydrateIncome` reads every journal day at boot (`journal.ts journalDays`); records written after it
   feed it as they come.
 - The forward model has no `World.merchants` (`road.ts`), so it hunts; the page's needs keep the live one.
+- A code the stage's `merchant` line names for a listed objective is bought whatever its hours and the purse, never
+  hunted for it; the model has no merchant, so it waits there (`docs/arch/planner/gold.md`).
 - The Stage card says it (`needs.ts NeedShort.buy`, `state/stage.ts waitsOf`): "N <item> (buy: <merchant> (event),
   up|not up, last came <time> UTC, every N h — N at <price>; would go: <who>; N h to buy against N h to hunt)".
 - Who would go is the nearest character that is on.
@@ -271,9 +274,6 @@
 - A `pl:` fight step and an event trip wear their planned set (`wear` on the gear and fight items,
   `queue.ts plannedSet`); a planned piece the bank no longer holds: the executor's own solve, one raw line a step.
 - An unreachable bank in a reset or a bank-off is a `NoRouteError` (`exec.ts`): the item is skipped.
-- Past the brake's ceiling, a character whose steps end at once waits `SPIN_HOLD` (a minute) before its next decision
-  (`state/planner.ts`, a `flap` record with `spin`).
-- `bank.ts tidyLeft` counts a tidy step in flight, so no expansion is bought during a character's last tidy step.
 - The status is built inside a try: one that cannot be built is dropped, the next minute's goes through.
 
 ## Bosses as sources
@@ -298,8 +298,8 @@
 - Checks: scenario `coins-own-material` (`docs/arch/checks.md`).
 
 ## What is spent, and a day's gold
-- The `spend` records and `config.goldDay`, one ceiling on the gold of every channel in a UTC day (a fare, a purchase, a
-  bid, a rune; the raid and a bank expansion outside): `docs/arch/planner/gold.md`. The gold budget is never more than it leaves.
+- The `spend` records and `config.goldDay`, one ceiling on the gold of every channel in a UTC day, and what stands
+  outside it: `docs/arch/planner/gold.md`. The gold budget is never more than it leaves.
 
 ## The sliver
 - A potion the bank holds (the others' running steps off) for less than a third of a kill step's chunk and fewer than

@@ -12,8 +12,8 @@
   `t.journal(kind?)`, `t.files()` hold what the service would write under `logs/`; the catalog from `public/data/` (a
   missing file is a harness error, never the live API; only the atlas may be absent); the token `harness`; the world
   seeded, `setup()`, the planner's patch; then `boot()` — a failed boot sync is a harness error.
-- `ScenarioDef` (it extends `fake.mts WorldInit`): `known` (an audit reference: the scenario reproduces a recorded
-  defect and must fail; none carries one now), `bounces`, `expect598`, `limits` (default 500 actions and 180
+- `ScenarioDef` (it extends `fake.mts WorldInit`): `known` (an audit reference: it reproduces a recorded defect and
+  must fail; none has one), `bounces`, `expect598`, `limits` (default 500 actions and 180
   virtual minutes; passing either fails), `planner` (the planner's config patch, `setPlannerConfig` before boot),
   `setup`.
 - The handle `t`: `world` (the fake's truth and its fault injection), `boot` (1, or 2 after a restart), `carried`,
@@ -150,7 +150,7 @@
 - `transition-no-way-back` — on the isle with no fare: each item ends with a line, no pause.
 - `island-piece` — on the isle, a piece's material banked: it sails home once, makes it.
 - `transition-refused` — a fare at the gold floor: no step past the boat, none spent.
-- `gold-day`, `-rune`: `planner/gold.md`; `island-secured`, `-alone`, `-runs`, `-again`, `-near-end`, `cap-gather`, `free-hours-fight`, `lone-hours-day`, `party-at-event`:
+- `gold-day`, `-rune`, `stage-merchant`, `-boot`: `planner/gold.md`; `island-secured`, `-alone`, `-runs`, `-again`, `-near-end`, `cap-gather`, `free-hours-fight`, `lone-hours-day`, `party-at-event`:
   `checks-cap.md`.
 
 ## Scenarios: the bank
@@ -339,10 +339,10 @@
   pass — the step ends for all, "the kit: 4 Greater Health Potion left, a fight drinks 24", no block.
 - `raid-refused` — as `raid-rides`, every `equip` of First's refused (491) after the first fight: the top-up refused once, said,
   no pause; the slot rides as it is until it no longer pays, then the same end ("the kit: 0 … left"), no block.
-- `raid-brake` — the same trio with its potions in hand loses three raid fights (forced): each member back in by an
+- `raid-brake` — the same trio, its potions in hand, loses three raid fights (forced): each member back in by an
   Enchanted Potion from the bank after the first two, the third is the brake's — the Pixie blocked for each member
   ("the brake vs Pixie: …"), no "the kit:".
 - `salmon-stock` — the salmon's stock (the Enchanted Fairy listed, nobody fishing 40, none banked): no order — the page's
   line "Salmon ×50 wanted: no sell order stands"; an order of 100 at 2 laid between two reads — on the tick after the
-  read that shows it, Pia's (a gathering worker's) `merchant` interrupt: the exact gold withdrawn, 50 bought by the
+  read that shows it, Pia's (a gatherer's) `merchant` interrupt: the exact gold withdrawn, 50 bought by the
   order's id, a `spend` `market` record, 50 banked, the line gone; her gather step runs on.

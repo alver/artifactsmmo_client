@@ -45,7 +45,7 @@ export function needsOf(world: World): NeedRow[] {
   const bills = new Map<string, { leaves: Leaf[]; out: string[]; buys: Buy[] }>();
   const parents = [...baseParents(world, ""), ...consParents(world, "")];
   for (const p of parents.sort((a, b) => Number(!!b.reserve) - Number(!!a.reserve) || b.fit - a.fit || b.any - a.any || (a.key < b.key ? -1 : 1))) {
-    const b = billOf(world, "", p.demand, vb, false, undefined, true, buysOf(p));
+    const b = billOf(world, "", p.demand, vb, false, undefined, true, buysOf(p), false, p.named);
     bills.set(p.key, { leaves: [...b.leaves.values()].filter((l) => !(p.noField && l.kind === "src")), out: b.out, buys: b.buys });
   }
   const rows = new Map<string, NeedRow>();

@@ -12,8 +12,8 @@
 //   5. a batch from the bank open (the ring's materials banked), "short": 12 — the batch (rule `train`);
 //   6. Third at home, "short": 48 (master_fisherman ~38 h): the day's offerings due — they first (rule `fed`); the cooked stock under the
 //      fighters' day — the cook; neither — master_fisherman under `short`;
-//   7. a stage listing only a filler (making_a_nether_portal) and a kill objective, "short": 10000 — no `short` (master_miner listed beside
-//      them: `short`); Second, master_lumberjack not listed — no `short` (listed: `short`);
+//   7. a stage listing only a kill objective, "short": 10000 — no `short` (master_miner listed beside it: `short`); task 118 (C): the portal,
+//      a `config.ts FILLER` code, listed — no filler, `short` takes it; Second, master_lumberjack not listed — no `short` (listed: `short`);
 //   8. "short": "x" — left out, the reader's warning;
 // C. a craft the bank feeds in part (no field: master_miner outside 6 h) —
 //   9. 4,507 ore, no stones: adamantite_mastery under `short`, "450 of 500 Adamantite Bar from the bank now", nothing sourced;
@@ -104,13 +104,14 @@ const NO_C = { adamantite_ore: 0, alexandrite_stone: 0 };
 }
 {
   const only = (codes: string[]) => (s: Stage): Stage => ({ ...s, short: 10000, achievements: codes });
-  const f = step("Fourth", worldOf({ bank: NO_C, stage: only(["making_a_nether_portal", "take_her_down", "secure_the_island"]) }));
-  const fm = step("Fourth", worldOf({ bank: NO_C, stage: only(["making_a_nether_portal", "take_her_down", "secure_the_island", "master_miner"]) }));
+  const f = step("Fourth", worldOf({ bank: NO_C, stage: only(["take_her_down", "secure_the_island"]) }));
+  const fm = step("Fourth", worldOf({ bank: NO_C, stage: only(["take_her_down", "secure_the_island", "master_miner"]) }));
+  const fp = step("Fourth", worldOf({ bank: NO_C, stage: only(["making_a_nether_portal", "take_her_down", "secure_the_island"]) }));
   const at = { Second: { ...HOME, gold: 0 } };
   const sec = step("Second", worldOf({ at, stage: short(10000) })), secL = step("Second", worldOf({ at, stage: (s) => ({ ...s, short: 10000, achievements: [...(s.achievements ?? []), "master_lumberjack"] }) }));
-  cases.push(["7. B: a filler, a kill objective, an objective the stage does not list — no candidate of `short`; listed, it is",
-    f.reason?.rule !== "short" && fm.reason?.rule === "short" && fm.target === "ach:master_miner:0" && !(sec.reason?.rule === "short" && sec.target.startsWith("ach:master_lumberjack")) && secL.reason?.rule === "short" && secL.target === "ach:master_lumberjack:0",
-    `the portal and Take Her Down: ${said(f)}\n     with master_miner: ${said(fm)}\n     Second, unlisted: ${said(sec)}\n     listed: ${said(secL)}`]);
+  cases.push(["7. B: a kill objective, an objective the stage does not list — no candidate of `short`; listed, it is; 118 C: a listed filler code is one",
+    f.reason?.rule !== "short" && fm.reason?.rule === "short" && fm.target === "ach:master_miner:0" && fp.reason?.rule === "short" && fp.target === "ach:making_a_nether_portal:0" && !(sec.reason?.rule === "short" && sec.target.startsWith("ach:master_lumberjack")) && secL.reason?.rule === "short" && secL.target === "ach:master_lumberjack:0",
+    `Take Her Down: ${said(f)}\n     with master_miner: ${said(fm)}\n     the portal listed: ${said(fp)}\n     Second, unlisted: ${said(sec)}\n     listed: ${said(secL)}`]);
 }
 {
   const text = JSON.stringify({ stages: [{ name: "5", fighters: 50, short: "x" }, { name: "6", fighters: 50, short: 12 }] }), p = parseStages(text);

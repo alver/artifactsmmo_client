@@ -33,8 +33,8 @@ import { consFree, consumed, potionSet, runeBought, runePays, stocksOf, useFoods
 import { partyRune } from "./party";
 import { bankSec, bankSecOf, craftWisdom, fareShort, fareWay, fightRec, homeBankOf, placeOf, winLevel } from "./reach";
 import { available, dayLine, unbound, withSpent } from "./stock";
-import { loneStep, withLone } from "./stage";
-import { billOf, huntStop, saleWait } from "./supply";
+import { loneStep, namedFor, withLone } from "./stage";
+import { billOf, huntStop, namedBuys, saleWait } from "./supply";
 import { isDone, targetsOf, unhandledOf } from "./targets";
 import { playVisit } from "./tasks";
 import { craftXpOf, gatherXp } from "./xp";
@@ -454,6 +454,8 @@ export function waitingOf(world: World): { achievement: string; points: number; 
     // task 017, settled points 4 and 11: a fare the gold budget cannot pay, coins the bank is short of
     const fare = has("layer") ? gs.map((g) => (g.kind === "layer" ? fareShort(world, g.type, g.code) : undefined)).find((s) => s != null && s > 0) : undefined;
     const coins = ts.flatMap((t) => (t.work.kind === "craft" || t.work.kind === "buy" ? billOf(world, "", (t.inputs ?? []).map((i): [string, number] => [i.code, i.per * t.left]), undefined, false).out : [])).find((o) => o.startsWith("tasks coins:"));
+    // task 118 (E): a stage's purchase that waits — no merchant comes in the model; its `max` or `gold` in play
+    const named = namedFor(world, a.code), bought = named && namedBuys(world).out.find((o) => Object.keys(named).some((c) => o.startsWith(`${itemName(c)}: `)));
     // task 094 (B): a place behind an achievement the account has not done waits for it, whatever else stands in the way
     const ach = gs.find((g) => g.kind === "achievement");
     // task 103: an event behind a fare whose paid way has members (the island's) waits for its spawn, not for the layer
@@ -469,6 +471,7 @@ export function waitingOf(world: World): { achievement: string; points: number; 
       : paidEv ? (evStuck(ts) ? "an event" : `waits for ${paidEv.name} (a spawn every ~${Math.round(gapSec(paidEv) / 3600)} h; ${o?.progress ?? 0} of ${o?.total ?? "?"})`)
       : has("layer") ? "another layer" : has("event") && evStuck(ts) ? "an event" : has("raid") ? "a raid" : has("group") ? "a group"
       : coins ? coins
+      : bought ? "the stage's purchase"
       : ts.some((t) => t.work.kind === "use") ? "use" : ts.every((t) => t.work.kind === "favor") ? "offerings"
       // task 027: a sale — its item hunted (supply.ts huntStop), then the merchant's next spawn
       : sale ? sale.waits
@@ -477,7 +480,7 @@ export function waitingOf(world: World): { achievement: string; points: number; 
       : noRoad ? "a level with no XP source on the way"
       : gs.some((g) => g.kind === "level" && g.level > top(g.lane)) || has("win") ? "a level"
       : ts.some((t) => t.filler) ? "filler not reached" : fits() ? "in reach" : "does not fit";
-    out.push({ achievement: a.code, points: a.points, waits, ...(sale && waits === sale.waits ? { why: sale.why } : {}) });
+    out.push({ achievement: a.code, points: a.points, waits, ...(sale && waits === sale.waits ? { why: sale.why } : bought && waits === "the stage's purchase" ? { why: bought } : {}) });
   }
   return out;
 }

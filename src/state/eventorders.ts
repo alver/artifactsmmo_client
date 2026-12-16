@@ -24,10 +24,11 @@ import { letGoSales, soldKept } from "../plan/planner/bank";
 import { dayLeft, reserved } from "../plan/planner/stock";
 import { pearlKept } from "../plan/planner/wears";
 import { isOn } from "../plan/planner/gates";
+import { namedFor, stageOf } from "../plan/planner/stage";
 import { eventKey, liveEvents } from "./events";
 import { merchantOrder, type EventOrder } from "../plan/events";
 import { itemsOf } from "../plan/planner/compile";
-import { npcBuys } from "../plan/planner/supply";
+import { namedBuys, npcBuys, sellerOf } from "../plan/planner/supply";
 import { baseParents } from "../plan/planner/consumables";
 import { reservedGold } from "../plan/planner/party";
 import { eventDemandOpen, eventPlans as planEvents, tripOf } from "../plan/planner/events";
@@ -82,6 +83,11 @@ function orderFor(e: ActiveEvent, all: Character[]): EventOrder | "none" | undef
     // character sent (nobody free: no bag, only whether there is something to do)
     // task 044: small pearls kept while a perfect pearl is wanted (B.3); task 113: a backpack wished for each character that is on
     const w = worldOf(Date.now());
+    // task 118: a merchant that sells a code the stage names is judged on a read that counts its objective's crafts — before the first read (a
+    // boot) and while a step on that objective is in flight (its end reads them), the spawn waits for the next poll.
+    // shortcut: a read the hour's budget refuses at that step's end leaves the shortfall high until the next read; a craft echo if a visit is lost so
+    const sells = Object.keys(stageOf(w)?.merchant ?? {}).some((code) => sellerOf(code)?.npc === c.code);
+    if (sells && (!achievements.value || Object.values(w.current).some((s) => !!s && s.target.startsWith("ach:") && !!namedFor(w, s.target.split(":")[1])))) return undefined;
     // task 062 (D): Alex's mark sells the small pearls too
     const keep = (code: string): boolean => !!soldKept(w, code) || (!w.config.letGo?.includes(code) && pearlKept(w, code));
     const on = w.characters.filter((ch) => isOn(ch.name, w));
@@ -89,7 +95,9 @@ function orderFor(e: ActiveEvent, all: Character[]): EventOrder | "none" | undef
     // task 062 (C, D): and the outdated gear nobody recycles and the marked codes, whole (bank.ts letGoSales)
     // task 070 (B): the party's wanted runes keep their gold aside — the merchant's purchases do not spend it; task 084 (C): every
     // reserve by name (an expansion due, a stage's buy) too
-    const o = merchantOrder(c.code, bankItems.value, (bankDetails.value?.gold ?? 0) - reservedGold(w), Object.values(characters.value), sellNow(), keep, near?.inventory_max_items, on, npcBuys(w, baseParents(w, ""), c.code), letGoSales(w), dayLeft(w));
+    // task 118: the stage's purchases from it first, outside the day's ceiling — their own reserve left in the gold they read
+    const named = namedBuys(w).buys.filter((b) => b.npc === c.code).map((b) => ({ code: b.code, qty: b.qty, price: b.price, outside: true as const }));
+    const o = merchantOrder(c.code, bankItems.value, (bankDetails.value?.gold ?? 0) - reservedGold(w, c.code), Object.values(characters.value), sellNow(), keep, near?.inventory_max_items, on, [...named, ...npcBuys(w, baseParents(w, ""), c.code)], letGoSales(w), dayLeft(w));
     if (!o) return "none";
     return near ? { ...o, character: near.name } : undefined;
   }
@@ -196,7 +204,9 @@ export function reactToEvents(): void {
       if (!isField(e) || !Object.keys(characters.value).some(isOwned)) plans[k] = "nothing to do";
       continue;
     }
-    interrupt(o.character, "merchant", o.items, k);
+    if (o.items.length) interrupt(o.character, "merchant", o.items, k);
+    // task 118: the stage's purchase, its own interrupt after the order's (its `spend` counts apart), then the step underneath's own reset
+    if (o.stage) interrupt(o.character, "merchant", [...o.stage, ...((b) => (b ? [b] : []))(backTo(o.character))], `stage:${k}`);
     plans[k] = `${o.character}: ${o.text}`;
     candidates = candidates.filter((ch) => ch.name !== o.character);
     pushLog({ ts: Date.now(), character: o.character, action: "event", text: `${e.name}: ${o.text} — then back to the queue`, kind: "info" });
