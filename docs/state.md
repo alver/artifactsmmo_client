@@ -57,16 +57,15 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - `docs/archive/rework-2026-11-30.md`: the old notes, not kept — a decision's text and reasons by its number.
 
 ## Now (2026-12-16, 10:30 UTC)
-- `origin/rework`: 113 is live (`fe38192`, run `jt4c` since 12-15 10:02 UTC; the five running, no block on
-  12-16); `stage.json` holds `priorities`. 96 points (life_lover, gourmet_chef, eat_the_forbidden_fruit done);
-  the bank 190 slots, 33 free; gold ~396k, +75k a day; the next expansion 448,000, above the cap.
+- `origin/rework`: 115 is its top; 113 is live (`fe38192`, run `jt4c` since 12-15 10:02; the five running, no block
+  on 12-16); `stage.json` holds `priorities`. 96 points (life_lover, gourmet_chef, eat_the_forbidden_fruit done);
+  the bank 190 slots, 33 free; gold ~400k, +75k a day; the next expansion 448,000, above the cap.
 - **Backpacks for First and Fifth** (Alex, 12-15): the merchant's 50,000 each, outside the day's gold (113, live);
   not bought by 12-16 (no Nomadic Merchant yet).
 - **The fleet**: First and Fifth 50; Second 48 (its lone fights); Fourth 42; Third 36 (the kitchen: its fallback
   is the fighters' fish, 12 h of 12-15, so no lone fight until 115).
-- **The fisherman's two are listed** (12-16, on Alex's question; 106 B: +4 for 57 h of Third, ~50,000 of
-  fares): Third sailed 11:30 UTC (58 caught by 12:00); the swordfish's cook is blocked to 17:29 (tried
-  before a fish).
+- **The fisherman's two are listed** (12-16, on Alex's question; 115 E: both by 12-18): Third on the island since
+  11:30 UTC, 439 of 6,000 by 14:24, 2,000 of fares; the swordfish's cook blocked to 17:29.
 - **The crafts**: gearcrafting 50 (12-15); weaponcrafting 46 since 12-13 (the Mithril Axe, Dark Essence the neck);
   jewelrycrafting 43 (the Mithril Ring: Bat Hearts and Mithril Ore the necks, ~28 days at the pace).
 - **The stage's lists**: `party.third` `["Second", "Fourth"]`, `raidThird` Fourth; master_miner (4,557 of 6,000),
@@ -88,7 +87,7 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
   (098); a delete's "frees" can count a slot a running step holds (101).
 
 ## Next
-- Watch: tonight's `out_of_the_ground`; the Rosenblood farm with no potion (76%, 12-16 11:01); the backpacks.
+- Watch: tonight's `out_of_the_ground`; the backpacks. The Rosenblood farm with no potion won 29 of 37 (76%).
 - **The gate** (7) is not listed (Alex, 12-15: ok) — asked again once the worm is won and Second and Fourth
   are 50. The empress (sands_of_power 3, around_the_world's last kill) asks the 50s' kit (111 C.4).
 - **The island's bank is open**: the lumberjack's two go on the list once weaponcrafting is 50 (52,708 of
@@ -99,8 +98,8 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
   (Alex, 12-16) until the level-50 kit cuts the dragon's potions.
 - **What hangs, what gold buys** (Alex, 12-16): task 116 is written, not run (read-only) — master_miner stands at
   4,557 behind the ring's ore; the portal's obsidian is ~143,500 gold; potion_brewer, the teleports, the lumberjack.
-- **Third's combat** (Alex, 12-16: bit by bit): task 115 is written, not run — a stage's `lone` `{ "Third": 4 }`,
-  hours a day of its lone fight in its fallback's place; the chat writes the field after 115's restart.
+- **Third's combat** (Alex, 12-16: bit by bit): 115 is done, **not live until Alex restarts**; stage 5's `lone`
+  `{ "Third": 4 }` is written (115 E: Third 50 about 01-13, the points unmoved; 8 h: 01-01, a point later).
 - After them: at the cap the stage's `pieces` asked for themselves (080's decision 1), the raid's coins in the
   forward model (the fabric, the rune at 150); `RAID_WAYS` and the members' bags (082.1); the small pearls
   traded for perfect pearls.
