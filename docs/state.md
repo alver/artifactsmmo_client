@@ -56,15 +56,15 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - The code: `CLAUDE.md` (the rules and the map) and its reference `docs/arch/README.md`.
 - `docs/archive/rework-2026-11-30.md`: the old notes, not kept — a decision's text and reasons by its number.
 
-## Now (2026-12-16, 16:15 UTC)
-- `origin/rework`: 116 is its top; 115 is live (`915b020`, run `0kvl` since 12-16 14:32); `stage.json` holds
-  `priorities`. 96 points (37 open, 114); the bank 190 slots, 32 free; gold ~404k, +70k a day; the next
-  expansion 448,000, above the cap.
+## Now (2026-12-16, 20:30 UTC)
+- `origin/rework`: 117 is its top, **not live until Alex restarts** (told 12-16); 115 runs
+  (`915b020`, run `0kvl`). 98 points (catch_and_cook done; 36 open, 112); the bank 190 slots, 32 free; gold ~412k,
+  +70k a day; the next expansion 448,000, above the cap.
 - **Backpacks for First and Fifth** (Alex, 12-15): the merchant's 50,000 each, outside the day's gold (113, live);
   not bought by 12-16 (no Nomadic Merchant yet).
-- **The fleet**: First and Fifth 50; Second 48 (its lone fights); Fourth 42; Third 36 (the kitchen; `lone` 4 h a
+- **The fleet**: First and Fifth 50; Second 49 (its lone fights); Fourth 42; Third 36 (the kitchen; `lone` 4 h a
   day, 115).
-- **The fisherman's two are listed** (12-16, on Alex's question; both by 12-18): Third on the island since 11:30.
+- master_fisherman is listed (12-16; by 12-19): Third on the island's swordfish between its kitchen's hours.
 - **The crafts**: gearcrafting 50 (12-15); weaponcrafting 46 since 12-13 (the Mithril Axe, Dark Essence the neck);
   jewelrycrafting 43 (the Mithril Ring: Bat Hearts and Mithril Ore the necks, ~28 days at the pace).
 - **The stage's lists**: `party.third` `["Second", "Fourth"]`, `raidThird` Fourth; master_miner (4,557 of 6,000),
@@ -74,13 +74,14 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - Alex's numbers are `stage.json`'s `priorities` (a day's gold 30,000, the market 25,000, an expansion at most
   250,000), changed on his word only; a control ever needed is a field there (Alex, 12-14).
 - The exchange: the capes sell at 56 (163 left); the gold bars and bones stand stale. The bank watch is paused.
-- **110**: a spawn is used whole (a farm's member goes; the workers after the fighters); a worker at the cap
-  takes the capped fighter's kill rules; a listed `use` food is the kitchen's need, eaten first.
 - **112**: a party goes to an event's boss (the Duskworm, `out_of_the_ground`, ≈ every 56 h, the next ≈ 12-16
   21:30 UTC: First, Fourth, Fifth, 100%); a spawn's belt is laid up an hour at a time for a listed count; a party
   member's fight is metered as its own.
-- Seen 12-15, not repaired: the farm pulled Fourth five minutes after its fare to the island (2,000 for
-  nothing; 117 E); the Goblin Priestess's farm lost 6 of 13 at a forecast of 79% (the brake).
+- **117**: an island gather is priced from the island's open bank; `short` stands ahead of `need`, its window
+  stage 5's `short` 12 (written 20:20 UTC); a listed objective's craft the bank feeds in part is `short`'s;
+  `isle` holds its gather leaf; the farm pulls no third off a `short` or tolled step or the island. 117 G: the
+  miner's three by 12-18, the ring's craft a day later.
+- Seen 12-15, not repaired: the Goblin Priestess's farm lost 6 of 13 at a forecast of 79% (the brake).
 - Not repaired, older: a kill step's hours carry the potions' chain (094); a raid step ended empty is blocked 6 h
   (098); a delete's "frees" can count a slot a running step holds (101).
 
@@ -88,16 +89,15 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - Watch: tonight's `out_of_the_ground`; the backpacks. The Rosenblood farm with no potion won 29 of 37 (76%).
 - **The gate** (7) is not listed (Alex, 12-15: ok) — asked again once the worm is won and Second and Fourth
   are 50. The empress (sands_of_power 3, around_the_world's last kill) asks the 50s' kit (111 C.4).
-- **The stage's lines to write** (116 F: +6, 135 on 01-05 for 129): master_lumberjack and palm_paradise once
+- **The stage's lines to write** (116 F: +6): master_lumberjack and palm_paradise once
   Second is combat 50 (12-17; +4 by 12-19); master_alchemist once the fisherman's two are done (~12-18 21:00;
-  +2 by 12-20). 116's roads put both crafts at 50 on 12-21/22; live they stand: its dates lean.
+  +2 by 12-20). The roads put both crafts at 50 on 12-22; live they stand: their dates lean.
 - **The second raid** (114; king_of_the_sun 5, ultimate_rune 4) is put off (Alex, 12-16) until the level-50 kit
   cuts the dragon's potions: a `sonnengott_key` a member an entry, 40–55 h of potions a key (`decisions.md`).
-- **117 is written, not run** (116 B: the miner's three, +6 for ~35 h of Fourth, stand behind rule `need`; an
-  island gather is priced 5× its play): `short` ahead of `need`, its window the stage's `short`, written by the
-  chat after the restart (by 117 G). Then **118**: the portal's obsidian bought (116 C.2), then the potion
-  `use` path (art_of_teleportation, the Sandwhisper Potion as the island's way), the Sun's key as a way in
-  (potion_brewer; 114 E).
+- **118 is written, not run**: the portal's obsidian — the stage's `merchant` line (a merchant's purchase for a
+  listed objective, outside the day's gold, reserved by name), a listed code no filler; after its restart the
+  chat lists making_a_nether_portal with the line. Then the potion `use` path (art_of_teleportation, the
+  Sandwhisper Potion as the island's way), the Sun's key as a way in (potion_brewer; 114 E).
 - **Third's combat** (Alex, 12-16: bit by bit): 115 is live, stage 5's `lone` `{ "Third": 4 }` (115 E: Third 50
   about 01-13, the points unmoved; 8 h: 01-01, a point later).
 - After them: at the cap the stage's `pieces` asked for themselves (080's decision 1), the raid's coins in the
