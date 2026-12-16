@@ -45,7 +45,7 @@ import { achievement as achievementOf, item, itemName, monster as monsterOf, res
 import { CRAFT_SEC, fightXp } from "../xp";
 import { PINNED_ARTIFACTS, jobGear, ownedQtyOf } from "../jobgear";
 import { CHUNK_SEC, COOK_HOME, GATHER_LANES, GEAR_CRAFT, GEAR_FIRST, KITCHEN, TRAIN_HUNT, TRAIN_LANES } from "./config";
-import { actionSec, bagActions, craftTrips, craftsPerLevel, fareShare, hoursToLevel, levelOf, perOf, recycleLane, stepSec, unitSec } from "./cost";
+import { actionSec, bagActions, bagFare, craftTrips, craftsPerLevel, fareShare, hoursToLevel, levelOf, perOf, recycleLane, stepSec, unitSec } from "./cost";
 import { achHours, bundleOf, bundleScore } from "./bundle";
 import { bagStep, bankStuck, cutStep, deleteStep, newCodes, tidyStep } from "./bank";
 import { isOn, met } from "./gates";
@@ -81,6 +81,8 @@ const SLIVER = 5;
  *  hours of the worker's own work (cheap points first), and the craft it levels before the rest of its lanes. */
 export const WORKER_SHORT_H = 6;
 export { WORKER_CRAFT };
+/** Task 117 (B): rule `short`'s line on the page — the window in hours, the stage's or WORKER_SHORT_H. */
+export const shortLabel = (h: number, staged = false): string => `a listed objective done within ${h} h${staged ? " (the stage's short)" : ""}, ahead of the needs`;
 
 /** The lane a work levels: combat for a kill, the skill of a gather, a craft or a recycle; none for a task or a trade. */
 function laneOfWork(w: Work, ch: Character, world: World): Lane | undefined {
@@ -106,8 +108,8 @@ export const ORDER: Record<"fighter" | "cap" | "worker" | "none", [Rule, string]
   // task 038: a stage piece before the craft's batch; task 061: no step for food alone but the cook's
   // task 046 (B.1; Alex: the simple tools that speed gathering first): a lane holder's tool after the cook step, before the food
   // task 104 (C): a worker on the island with its bank open works there in runs
-  worker: [["isle", "on the island, its bank open: a listed objective's gather there, bag after bag, until dated work or the cooked stock calls it home"], ["market", "a need bought on the Grand Exchange, then a bid for a listed code, then an offer of one (the nearest free worker)"], ...(KITCHEN ? [["cook", "the bank's raw food, while a fighter rests"]] as [Rule, string][] : []), ["gate", "the craft level an asked piece waits on: its batches, its materials"], ["tool", "a lane holder's tool: its craft and its chain"], ["fed", "a piece of the fighters' stage set (one the bank feeds: right after the cook), the cooking holder's fishing lane, a bag, the day's offerings"], ["train", "its gear craft or the stage's alchemy: a batch from the bank"], ...(GEAR_FIRST === "off" ? [["need", "a need of the fighters' road"]] as [Rule, string][]
-    : [["need", `weapons and armour for the fighters' road${KITCHEN ? ", its food" : ""}${GEAR_FIRST === "pick" ? ", the XP pick's consumables" : ""}`], ["need-cons", `the road's ${GEAR_FIRST === "pick" || KITCHEN ? "other " : ""}consumables`]] as [Rule, string][]), ["farm-kit", "the farm's potions: a day's wins brewed ahead, in what the kitchen leaves"], ["short", `an objective done within ${WORKER_SHORT_H} h`], ["craft-ahead", KITCHEN ? "its gear craft ahead of the fighters, the kitchen's next food tier" : "its gear craft ahead of the fighters"], ["today", "today's rule in its lanes"], ["lone", "its free hours under combat 50: its XP pick alone, where nothing asks its fallback's product"], ...([["kit", "the kit's kills"], ["objective", "a listed objective's kills"], ["train-kill", "a training's kills"], ["ahead", "a kill one gate ahead"], ["train-ahead", "a training's kills ahead"]] as [Rule, string][]).map(([r, t]): [Rule, string] => [r, `at combat 50, its free hours: ${t}, as a capped fighter's`]), ["fallback", "the fallback: gather in its lanes"]],
+  worker: [["isle", "on the island, its bank open: a listed objective's gather there, bag after bag, until dated work or the cooked stock calls it home"], ["market", "a need bought on the Grand Exchange, then a bid for a listed code, then an offer of one (the nearest free worker)"], ...(KITCHEN ? [["cook", "the bank's raw food, while a fighter rests"]] as [Rule, string][] : []), ["gate", "the craft level an asked piece waits on: its batches, its materials"], ["tool", "a lane holder's tool: its craft and its chain"], ["fed", "a piece of the fighters' stage set (one the bank feeds: right after the cook), the cooking holder's fishing lane, a bag, the day's offerings"], ["train", "its gear craft or the stage's alchemy: a batch from the bank"], ["short", shortLabel(WORKER_SHORT_H)], ...(GEAR_FIRST === "off" ? [["need", "a need of the fighters' road"]] as [Rule, string][]
+    : [["need", `weapons and armour for the fighters' road${KITCHEN ? ", its food" : ""}${GEAR_FIRST === "pick" ? ", the XP pick's consumables" : ""}`], ["need-cons", `the road's ${GEAR_FIRST === "pick" || KITCHEN ? "other " : ""}consumables`]] as [Rule, string][]), ["farm-kit", "the farm's potions: a day's wins brewed ahead, in what the kitchen leaves"], ["craft-ahead", KITCHEN ? "its gear craft ahead of the fighters, the kitchen's next food tier" : "its gear craft ahead of the fighters"], ["today", "today's rule in its lanes"], ["lone", "its free hours under combat 50: its XP pick alone, where nothing asks its fallback's product"], ...([["kit", "the kit's kills"], ["objective", "a listed objective's kills"], ["train-kill", "a training's kills"], ["ahead", "a kill one gate ahead"], ["train-ahead", "a training's kills ahead"]] as [Rule, string][]).map(([r, t]): [Rule, string] => [r, `at combat 50, its free hours: ${t}, as a capped fighter's`]), ["fallback", "the fallback: gather in its lanes"]],
   none: [["first", "an achievement on ⭐ first"], ["today", "today's rule"], ["fallback", "the fallback: gather"]],
 };
 /** Task 028: a candidate's reason before the rule that takes it is known. */
@@ -137,7 +139,7 @@ interface Plan { work: Work; units: number; hours: number; place?: Place; until?
  *  holds the fare's price (the score's); the step's hours are its time, without it. */
 function chunk(work: Work, sec: number, left: number, world: World, spot: { place: Place; until?: number; toll?: Toll }, ch: Character, per = perOf(work)): Plan | undefined {
   if (!Number.isFinite(sec) || sec <= 0) return undefined;
-  const real = spot.toll ? Math.max(1e-6, sec - fareShare(ch, work, spot.toll.gold, world) * per) : sec;
+  const real = spot.toll ? Math.max(1e-6, sec - fareShare(ch, work, bagFare(work, spot, world), world) * per) : sec;
   let units = spot.toll ? Math.min(left, Math.floor(bagActions(ch, work) / per + 1e-9), Math.max(1, Math.floor((2 * CHUNK_SEC) / real))) : Math.min(left, Math.max(1, Math.round(CHUNK_SEC / sec)));
   if (spot.until) units = Math.min(units, Math.floor((spot.until - world.now) / 1000 / real));
   units = Math.floor(units);
@@ -1035,7 +1037,28 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
     // task 094 (A): or one whose step the bank feeds whole and that ends its achievement now (the two Diamonds of the banked stones:
     // achHours prices every stone from the field, 522 h for two crafts of a minute)
     const wholeNow = (c: Candidate): boolean => (c.step.work.kind === "craft" || c.step.work.kind === "buy") && !c.step.sources?.length && c.step.units >= c.target.left - inFlight(c.target.key) && targets.filter((t) => t.achievement === c.target.achievement).length === 1;
-    const short = objectives.filter((c) => fresh(c) && (achHours(c.target.achievement!, name, world) <= WORKER_SHORT_H || wholeNow(c)));
+    // task 117 (B): the window — the stage's `short`, else WORKER_SHORT_H
+    const shortH = stage?.short ?? WORKER_SHORT_H, listedAch = new Set(stage?.achievements ?? []);
+    const short0 = objectives.filter((c) => fresh(c) && (achHours(c.target.achievement!, name, world) <= shortH || wholeNow(c)));
+    // task 117 (C): beside them a listed objective's own craft the bank feeds now for a run at least — on what the needs of this decision
+    // leave of the bank (their bills on it, supplyNeeds' virtual bank) — for the runs it covers, a chunk a step; nothing is sourced for it
+    let needVb: Map<string, number> | undefined;
+    const needLeft = (code: string): number => {
+      if (!needVb) supplyNeeds(world, name, parents.filter((p) => needs.has(p.key) && !p.waits?.length), srcInFlight, true, (needVb = new Map()));
+      return needVb.has(code) ? needVb.get(code)! : available(code, world, name) + (world.bags?.[code] ?? 0);
+    };
+    const partC = objectives.flatMap((c): Candidate[] => {
+      const w = c.step.work, r = w.kind === "craft" ? item(w.code)?.craft : undefined;
+      if (!r || w.kind !== "craft" || !listedAch.has(c.target.achievement!) || !fresh(c) || short0.some((x) => x.target.key === c.target.key)) return [];
+      const left = c.target.left - inFlight(c.target.key), feeds = Math.min(left, Math.min(...r.items.map((g) => Math.floor(needLeft(g.code) / g.quantity + 1e-9))) * Math.max(1, r.quantity));
+      const p = feeds >= 1 ? planMake(w, c.target.inputs ?? [], ch, world, feeds, false) : undefined;
+      if (!p || p.sources?.length) return [];
+      const ach = achievementOf(c.target.achievement!)?.name ?? c.target.achievement!, h = achHours(c.target.achievement!, name, world);
+      const what = `${ach}: ${feeds} of ${left} ${itemName(w.code)} from the bank now`;
+      const cand: Candidate = { ...c, step: stepOf(c.target, p, "objective", c.fit, `${what}, +${c.target.points} pts in ~${fmt(h)} h; ${p.units} now (${fmt(p.hours)} h)`, {}, parts(what, undefined, [`+${c.target.points} pts in ~${fmt(h)} h`, `${p.units} now (${fmt(p.hours)} h)`])) };
+      return fresh(cand) ? [cand] : [];
+    });
+    const short = [...short0, ...partC];
     const buy = buyStep() ?? bidStep() ?? offerStep(); // task 032: a need bought on the Grand Exchange, before all else; 089 (A): then a bid; 100: an offer
     // task 031 (B.3): the stock's cook step first; task 061: no gather or kill for the fighters' food — the cook cooks what the
     // bank and the fishing lane bring; task 090 (B): the cook ahead (a day of the fighters' burn) after the worker's dated work — the
@@ -1084,20 +1107,23 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
     const fc = cook || gate || tool || fish ? undefined : offerC ?? top(fedC, "fit") ?? top(fedC, "any") ?? fedC.filter((c) => bagOnly(c) || stagedOnly(c)).sort(byKey)[0];
     const feed = fish ?? (fc && { ...fc.step, why: `worker, ${bagOnly(fc) ? "a bag" : fc === stockC ? (eventStocks(world).some((x) => !x.event && fc.step.parent === `stock:${x.code}`) ? "a kill's stock" : eventStocks(world).some((x) => !!x.belt && fc.step.parent === `stock:${x.code}`) ? "a spawn's belt" : "a spawn's stock") : offerOnly(fc) ? (fc.step.parent?.startsWith("offer:raid:") ? "the raid's way in" : fc.step.parent?.startsWith("offer:kit:") ? "the raid's kit" : "the day's offerings") : "a piece of the stage's set"}: ${fc.step.as}: ${fc.step.why}` });
     const batch = cook || gate || tool || feed ? undefined : tier(trainC.filter((c) => c.covered), "a batch from the bank");
+    // task 117 (B): a listed objective whose achievement ends within the window — after a batch from the bank, before the needs
+    const sh = batch || cook || gate || tool || feed ? undefined : tier(short, `done within ${shortH} h${stage?.short != null ? " (the stage's short)" : ""}`);
     // task 030 (A): GEAR_FIRST on — (1a) weapons and armour, its own train step last; (1b) the rest only when (1a) has none
     const needC = pool.filter((c) => c.need), off = gearFirst === "off";
-    const need = batch || cook || gate || tool || feed ? undefined : tier(off ? needC : needC.filter((c) => c.gear), "a need") ?? tier(trainC, "a need");
-    const cons = batch || cook || gate || tool || feed || need || off ? undefined : tier(needC.filter((c) => !c.gear), "a need (consumables)");
+    const need = batch || cook || gate || tool || feed || sh ? undefined : tier(off ? needC : needC.filter((c) => c.gear), "a need") ?? tier(trainC, "a need");
+    const cons = batch || cook || gate || tool || feed || sh || need || off ? undefined : tier(needC.filter((c) => !c.gear), "a need (consumables)");
     // task 107 (D): the farm's potions — a day's wins brewed ahead, their plants and their brew, by key: in what the kitchen leaves
-    const fk0 = batch || cook || gate || tool || feed || need || cons ? undefined : pool.filter((c) => c.farm).sort(byKey)[0];
+    const fk0 = batch || cook || gate || tool || feed || sh || need || cons ? undefined : pool.filter((c) => c.farm).sort(byKey)[0];
     const fk = fk0 && { ...fk0.step, why: `worker, the farm's potions: ${fk0.step.as}: ${fk0.step.why}` };
-    const sh = batch || cook || gate || tool || feed || need || cons || fk ? undefined : tier(short, `done within ${WORKER_SHORT_H} h`);
     const ca = batch || cook || gate || tool || feed || need || cons || fk || sh ? undefined : tier3();
     // task 104 (C): on the island, its bank open (stayOf), a listed objective's gather there — it stays bag after bag; it sails home for
     // dated work (`dated`: the day's offerings, the raid's kit and way in, a spawn's stock) or a cook while the bank's cooked food is
     // under COOK_HOME of the fighters' burn of a day; at home the cook ahead (to the day) goes before the objective as before
-    const stay = stayOf(world, name), listedAch = new Set(stage?.achievements ?? []);
-    const isleC = stay ? objectives.filter((c) => fresh(c) && !c.out && !!c.target.achievement && listedAch.has(c.target.achievement) && c.step.work.kind === "gather" && !c.step.toll && !!c.step.place && travel(stay.at, c.step.place) != null) : [];
+    // task 117 (D): and a src: gather leaf of a listed objective's bill (`Candidate.obj`: an `ach:` parent — the objectives are the listed
+    // ones), never one only a training, a piece or another parent asks
+    const stay = stayOf(world, name), there = (c: Candidate): boolean => fresh(c) && !c.out && c.step.work.kind === "gather" && !c.step.toll && !!c.step.place && travel(stay!.at, c.step.place) != null;
+    const isleC = stay ? [...objectives.filter((c) => there(c) && !!c.target.achievement && listedAch.has(c.target.achievement)), ...(listedAch.size ? supply.filter((c) => there(c) && !!c.obj && c.target.key.startsWith("src:")) : [])] : [];
     const fed = isleC.length && kitchen ? fedNeed(world) : undefined, kHP = (n: number): string => `${Math.round(n / 1000)}k`;
     const home = !!fed && !!cook0 && fed.cooked < COOK_HOME * fed.day;
     const ic = isleC.length && !dated && !home ? top(isleC, "fit") ?? top(isleC, "any") ?? [...isleC].sort(byKey)[0] : undefined;
@@ -1167,8 +1193,8 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
     const capS = ckS && { ...ckS, why: `worker, at the cap: ${ck!.label}: ${ckS.as}: ${ckS.why}${fhC!.asked ? `; ${loneDay} (the stage's lone)${ckS !== ck!.step ? `: ${ckS.units} now (${fmt(ckS.hours)} h)` : ""}` : ""}` };
     // task 115: the fallback of a worker whose lone hours are spent says so
     const spentWhy = spent && todayRule() === "fallback" ? `; its lone hours are spent (${loneDay})` : "";
-    step = isle ?? (buy && { ...buy, why: `worker, the market: ${buy.as}: ${buy.why}` }) ?? cookFirst ?? piece ?? cook ?? gate ?? tool ?? feed ?? batch ?? need ?? cons ?? fk ?? sh ?? ca ?? solo ?? capS ?? (({ why, ...s }) => ({ ...s, why: `worker: ${why}${spentWhy}` }))(today());
-    rule = isle ? "isle" : buy ? "market" : cookFirst ? "cook" : piece ? "fed" : cook ? "cook" : gate ? "gate" : tool ? "tool" : feed ? "fed" : batch ? "train" : need ? "need" : cons ? "need-cons" : fk ? "farm-kit" : sh ? "short" : ca ? "craft-ahead" : solo ? "lone" : capS ? ck!.rule : todayRule();
+    step = isle ?? (buy && { ...buy, why: `worker, the market: ${buy.as}: ${buy.why}` }) ?? cookFirst ?? piece ?? cook ?? gate ?? tool ?? feed ?? batch ?? sh ?? need ?? cons ?? fk ?? ca ?? solo ?? capS ?? (({ why, ...s }) => ({ ...s, why: `worker: ${why}${spentWhy}` }))(today());
+    rule = isle ? "isle" : buy ? "market" : cookFirst ? "cook" : piece ? "fed" : cook ? "cook" : gate ? "gate" : tool ? "tool" : feed ? "fed" : batch ? "train" : sh ? "short" : need ? "need" : cons ? "need-cons" : fk ? "farm-kit" : ca ? "craft-ahead" : solo ? "lone" : capS ? ck!.rule : todayRule();
   } else if (fighter) {
     // task 027e (Alex: a fighter's level is a goal in itself), an order of work: (1) an achievement on config.first; (2)
     // forging by need (027b: one weapon speeds every fighter); (3) a kill a need of a fighter's road asks (a src: kill or

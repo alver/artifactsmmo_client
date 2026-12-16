@@ -26,7 +26,7 @@
   units left in the bank; left out, nothing is sold there: "An offer" in `docs/arch/planner/bids.md`), `train`
   (`{ "<gear craft>": ["<recipe code>", …] }`: the only recipes the craft trains on), `alone` (`{ "<monster>": ["<potion
   code>", …] }`: potions a fight alone may drink against that monster though `potions` lists them), `lone` (`{ "<worker>":
-  <hours a UTC day> }`: its lone fight though its fallback's product is asked).
+  <hours a UTC day> }`: its lone fight though its fallback's product is asked), `short` (hours: the workers' rule `short`'s window).
 - Left out and named: in `crafts` a key that is no gear craft (`config.ts GEAR_CRAFT`), in `gathering` one that is no
   gathering skill, or a value that is no number; in `pieces` a code the catalog lacks or that is no wearable (a tool,
   an item with no slot); in `achievements` an unknown code; in `party` a key other than `third`, `raidThird`, `raids` or `runes`
@@ -43,7 +43,8 @@
   no list ("<stage>: train.<key> (…)"), a code the catalog lacks or that is no recipe of that craft ("<stage>:
   train.<craft> <code> (no <craft> recipe)"); in `alone` a key the catalog has no monster for or a value that is no list
   ("<stage>: alone.<key> (not a monster)", "(not a list)"), a code that is unknown or no potion ("<stage>: alone.<monster>
-  <code> (not a potion)"); in `lone` a value that is no number from 0 up ("<stage>: lone.<name> (not a number)"), the rest read.
+  <code> (not a potion)"); in `lone` a value that is no number from 0 up ("<stage>: lone.<name> (not a number)"), the rest read;
+  a `short` that is no number from 0 up ("<stage>: short (not hours from 0 up)").
   A `lone` name that is no worker that is on is the World's: the Stage card's line "<stage>: lone.<name> (not a worker)"
   (`stage.ts loneOff`), and it opens nothing.
 - A field a stage leaves out narrows nothing; a World without `stages` (the made-up worlds, the fixtures) decides as
@@ -117,6 +118,9 @@
   asked, until its lone steps of the UTC day have run that many hours (`World.lone`); then the fallback, which says so. A worker
   it does not name, a 0, or no field: rule `lone`'s own test alone (`docs/arch/planner/farm.md`). The count: the runtime's
   from the journal and the running step, the forward model's its own.
+- `short`: the hours within which a listed objective's achievement ends (`bundle.ts achHours`) for the workers' rule `short`,
+  after a batch from the bank and before the needs (`docs/arch/planner/order.md`); the why says "done within 12 h (the stage's
+  short)" and the hero card's order the number (`StageView.short`). Left out: `decide.ts WORKER_SHORT_H` 6.
 - `gathering` narrows no gathering lane: a worker's free hours go to its own lane's best node (the fallback,
   `pick.ts pickNode`; a listed gathering objective is that node). Three readings:
 - `gathering.alchemy` makes alchemy a lane with a holder, brewed in bulk to the number and not past it

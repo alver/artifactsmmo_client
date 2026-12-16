@@ -1580,13 +1580,17 @@ const BANK_NOW = bankWorld();
   cases.push(["…outside it (500 short): no step behind the boat, and waitingOf says \"gold: 500 short for the fare\"", pout.target !== "ach:made_up_palm:0" && wOut === "gold: 500 short for the fare"]);
   console.log(`  a fare inside the budget (22,000 gold): ${pin.key} withdraw ${JSON.stringify(pin.withdraw)} — ${pin.why}`);
   console.log(`  outside it (21,500): ${pout.key}; waits: ${wOut}`);
-  // the fare's hours in a score: an action behind the boat costs the round trip's fares ÷ goldPerHour ÷ a bag's actions more
-  const tgt = targetsOf(inW).find((x) => x.key === "ach:made_up_palm:0")!;
+  // the fare's hours in a score: an action behind the boat costs the round trip's fares ÷ goldPerHour ÷ a bag's actions more —
+  // task 117 (A): with the island's bank shut (only([]) has every achievement done: secure_the_island too, its bank open)
+  const shutW = { ...inW, achievements: inW.achievements.map((a) => (a.code === "secure_the_island" ? { ...a, completed_at: null, objectives: a.objectives.map((o) => ({ ...o, progress: 0 })) } : a)) };
+  const tgt = targetsOf(shutW).find((x) => x.key === "ach:made_up_palm:0")!;
   const cutterCh = inW.characters.find((c) => c.name === "First")!;
-  const freeGold = { ...inW, config: { ...inW.config, goldPerHour: 1e15 } };
-  const dSec = unitSec(tgt, cutterCh, inW) - unitSec(tgt, cutterCh, freeGold);
-  const want = (perOf(tgt.work) * fareSec(2000, inW)) / bagActions(cutterCh, tgt.work); // a bag's actions, floored: within 5%
+  const freeGold = (w: World): World => ({ ...w, config: { ...w.config, goldPerHour: 1e15 } });
+  const dSec = unitSec(tgt, cutterCh, shutW) - unitSec(tgt, cutterCh, freeGold(shutW));
+  const want = (perOf(tgt.work) * fareSec(2000, shutW)) / bagActions(cutterCh, tgt.work); // a bag's actions, floored: within 5%
   cases.push(["task 017: a fare has a price in the score — 2,000 gold at 300 an hour over a bag's actions", Math.abs(dSec - want) < 0.05 * want]);
+  const dOpen = unitSec(tgt, cutterCh, inW) - unitSec(tgt, cutterCh, freeGold(inW));
+  cases.push(["…task 117 (A): the island's bank open — its bags banked there, no fare in the score", Math.abs(dOpen) < 1e-9 && unitSec(tgt, cutterCh, inW) < unitSec(tgt, cutterCh, shutW)]);
   console.log(`  the fare's price: ${f1(dSec)} s more a palm wood (2,000 gold ÷ 300 an hour = ${f1(fareSec(2000, inW) / 3600)} h a trip, over ${bagActions(cutterCh, tgt.work)} gathers a bag); the step's score ${pin.score.toPrecision(3)}`);
   // a carried item: the Rosenblood House wants a cultist cloak carried (kept): the layer gate opens with one the plan may
   // take, the round trip carries it, nothing is paid

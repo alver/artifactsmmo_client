@@ -22,6 +22,8 @@
 //                the raid's sets may ask beside `pieces` (raidPieces below).
 //   lone         task 115: a worker → hours a UTC day its lone fight takes its fallback's place though its product is asked
 //                (decide.ts; the day's count World.lone).
+//   short        task 117: hours — a worker's rule `short` (ahead of `need`) takes a listed objective whose achievement ends within
+//                them (decide.ts; left out: WORKER_SHORT_H).
 // Pure.
 
 import { achievement, catalog, item, monster as monsterOf } from "../../catalog";
@@ -112,6 +114,9 @@ export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULT
     // task 086: `worthFloor` — hours a 1,000 gold, from 0 up
     const wf = s.worthFloor, worthFloor = typeof wf === "number" && wf >= 0 ? wf : undefined;
     if (wf != null && worthFloor == null) unknown.push(`${s.name}: worthFloor (not hours a 1,000 gold from 0 up)`);
+    // task 117 (B): `short` — hours from 0 up (another value named and left out)
+    const sh = s.short, short = typeof sh === "number" && sh >= 0 ? sh : undefined;
+    if (sh != null && short == null) unknown.push(`${s.name}: short (not hours from 0 up)`);
     // task 087 (C): `gateOrder` — gear crafts, each once (one that is no gear craft named and left out)
     const gateOrder = s.gateOrder == null ? undefined : (Array.isArray(s.gateOrder) ? s.gateOrder : [s.gateOrder]).filter((c, j, a): c is string => {
       const why = typeof c !== "string" || !GEAR_CRAFT.includes(c as Lane) ? "not a gear craft" : a.indexOf(c) !== j ? "twice" : undefined;
@@ -168,7 +173,7 @@ export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULT
       if (typeof v === "number" && v >= 0) lone = { ...lone, [k]: v };
       else unknown.push(`${s.name}: lone${k ? `.${k}` : ""} (not a number)`);
     }
-    return { name: s.name, fighters: s.fighters, ...(lone ? { lone } : {}), ...(alone ? { alone } : {}), ...(train ? { train } : {}), ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(party ? { party } : {}), ...(buy ? { buy } : {}), ...(worthFloor != null ? { worthFloor } : {}), ...(gateOrder?.length ? { gateOrder } : {}), ...(bids ? { bids } : {}), ...(offers ? { offers } : {}) };
+    return { name: s.name, fighters: s.fighters, ...(lone ? { lone } : {}), ...(short != null ? { short } : {}), ...(alone ? { alone } : {}), ...(train ? { train } : {}), ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(party ? { party } : {}), ...(buy ? { buy } : {}), ...(worthFloor != null ? { worthFloor } : {}), ...(gateOrder?.length ? { gateOrder } : {}), ...(bids ? { bids } : {}), ...(offers ? { offers } : {}) };
   });
   let sell: Record<string, number> | undefined;
   if (raw.sell != null) {

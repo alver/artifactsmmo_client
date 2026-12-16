@@ -37,6 +37,18 @@
 - An active offering favor multiplies its target's XP in `pick.ts pickMonster`, `pickNode` and `pickSource`
   (`World.favors`, from today's offerings cache); the forward model drops the favors.
 
+## A gather's walk
+- An action's seconds carry its share of the walk a bag (`cost.ts walkPerAction`): the round trip from its tile to the nearest
+  bank by a free route, an open bank behind an achievement among them (`reach.ts bankSecOf`); behind a paid way the toll's
+  round trip and its fares as hours (`docs/arch/planner/money.md`), one trip a bag.
+- A gather on the side of an open bank behind an achievement (the island, its bank open: `reach.ts openBanks`) is priced as the
+  runner plays it from there (`reach.ts stayOf`): its bags banked at that bank (twice the walk a bag), the paid way's seconds
+  once in and once back in the target's hours (`cost.ts hoursOf`), its fare no hours (`cost.ts bagFare` 0: the step's toll
+  pays it, as before); a measured mean adds nothing. One price reads it: `bundle.ts achHours`, today's score, the bundle, the
+  chains and the forward model. The island's bank shut: the round trip a bag as before. On 12-16: master_miner 54 → 9.5 h
+  (Fourth measured 10.8 h), master_lumberjack 177 → 36 h, master_fisherman and master_alchemist from home 235 → 38 h.
+  shortcut: a kill there keeps the round trip a bag; a craft's inputs carry no paid way's seconds.
+
 ## A step's fixed seconds
 - A craft, trade or gear step costs its fixed seconds (`cost.ts stepSec(place, from, trips)`): the walk from `from` to
   the bank, then `trips` times the round trip bank ↔ workshop or trader and `STEP_BANK_SEC` 42 s of bank moves.

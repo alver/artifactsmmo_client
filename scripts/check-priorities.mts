@@ -13,7 +13,7 @@
 //   6. on without Third: Third is off, the four's steps as with the stored config's Third switched off (the 🧭's way);
 //   7. a key left out reads the stored value (goldDay alone: the market, the floor, the cap, the raid's purse and who is played stored);
 //   8. a bad value and an unknown key — named, left out, the rest kept;
-//   9. no field: the config is the stored one and the five steps as on 494697d (108); today's numbers in the field: the same.
+//   9. no field: the config is the stored one and the five steps as on 494697d (108) but Fourth's (task 117: `short`); today's numbers in the field: the same.
 // The runtime's side (the file changed while the service runs, one `config` record, setPlannerConfig refused, a hero handed back, the
 // executor's floor) is the scenario's (stage-priorities). On 494697d every case but 9 fails. npm run check -- check-priorities
 import { createHash } from "node:crypto";
@@ -103,10 +103,11 @@ const steps = (w: World, names = ALL): string => names.map((n) => { const s = ra
     `left out: ${p.unknown.join("; ")} · kept ${JSON.stringify(p.priorities)}`]);
 }
 { // 9: 494697d's steps on this World (D:/Temp/ammo-109/red-check-priorities.txt)
-  const AS_108 = "5691e6c5dffd";
+  // task 117 (C): Fourth's step adamantite_mastery's bars the bank feeds in part (rule `short`) in its need's place — the other four's steps as on 494697d
+  const AS_108 = "57ef983ff8a6";
   const h = (w: World): string => createHash("sha1").update(ALL.map((n) => { const s = rank(n, w).step; return `${s.target}|${s.reason?.rule}|${s.units}|${s.why}`; }).join("\n")).digest("hex").slice(0, 12);
   const none = W(), today = W(TODAY), a = h(none), b = h(today);
-  cases.push(["9. no field: the stored config, the five steps as on 494697d; today's numbers in the field: the same config and steps",
+  cases.push(["9. no field: the stored config, the five steps as on 494697d but Fourth's (117's short); today's numbers in the field: the same config and steps",
     JSON.stringify(none.config) === JSON.stringify(stored) && JSON.stringify(today.config) === JSON.stringify(stored) && a === AS_108 && b === AS_108,
     `no field ${a}, today's numbers ${b} · ${steps(none)}`]);
 }

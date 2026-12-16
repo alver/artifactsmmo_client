@@ -80,6 +80,8 @@ export interface StageView {
   asks: { code: string; kind: "tool" | "bag"; for: string[]; waits: string }[];
   needsFrom?: string;
   achievements: { code: string; progress: number; total: number; done: boolean }[];
+  /** Task 117 (B): the current stage's `short` — the window of the workers' rule `short`, in hours. */
+  short?: number;
 }
 /** The card, in the tab a mirror of the server's (state/synced.ts). */
 export const stageView = signal<StageView | null>(null);
@@ -115,7 +117,7 @@ function viewOf(world: World, hand: Hand[], waits: { event: string; line: string
   }
   return {
     file: { at: iso(f.at), ...(f.error ? { error: f.error } : {}), unknown: [...f.unknown, ...(thirdOff(world) ? [thirdOff(world)!] : []), ...dropOff(world), ...bankOff(world), ...loneOff(world)] }, // task 070: a third that is no worker on; 101: a drop code the stage offers; 102: bank.slots under the bank's; 115: a lone name that is no worker on
-    ...(st ? { name: st.name, index: f.stages!.indexOf(st) + 1, fighters: st.fighters } : {}), of: f.stages?.length ?? 0,
+    ...(st ? { name: st.name, index: f.stages!.indexOf(st) + 1, fighters: st.fighters } : {}), of: f.stages?.length ?? 0, ...(st?.short != null ? { short: st.short } : {}),
     heroes: world.characters.filter((c) => roleOfCh(c, world.config) === "fighter").map((c) => ({ name: c.name, level: c.level })),
     skills,
     pieces: (st?.pieces ?? []).map((code) => {

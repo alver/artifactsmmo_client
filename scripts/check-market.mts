@@ -23,6 +23,7 @@ import { rank } from "../src/plan/planner/decide";
 import { itemsOf } from "../src/plan/planner/compile";
 import type { Market, MarketRef, Step, World } from "../src/plan/planner/types";
 import { toolsMade } from "./tools-made.mts"; // task 046: the open tools made — what this check tests is not the tool rule
+import { shortOff } from "./short-off.mts";
 // 038's roles (Second a worker): what this check tests is not Second's role (task 039b made it a fighter)
 const ROLES_038 = { ...DEFAULTS.roles, Second: { role: "worker", craft: ["weaponcrafting"], gather: ["woodcutting"] } } as World["config"]["roles"];
 setDataReader(async (name) => JSON.parse(await readFile(`public/data/${name}.json`, "utf8")));
@@ -32,7 +33,8 @@ await loadAtlas();
 const fx = JSON.parse(await readFile("scripts/fixtures/world-2026-11-26.json", "utf8")) as { world: World };
 // task 065 (E): the purse this check was written against (DEFAULTS: 50,000 and 20,000, Alex's live values)
 const config = { ...DEFAULTS, ...fx.world.config, on: { ...DEFAULTS.on, ...fx.world.config.on }, roles: ROLES_038, market: { day: 25_000, piece: 10_000 } } as World["config"];
-const w0: World = toolsMade({ ...fx.world, potions: [], config, /* task 045 (D): what this check tests is not the party's potions — a stage list that keeps none (044's solo pools) */ characters: fx.world.characters.map((c) => ({ ...c, bag_slot: "satchel" })) }); // task 044: a bag each (the bag need is check-wears')
+// task 117: Cabinet Maker's planks the bank ends now (the workers' rule `short`, ahead of the needs) — not this check's rule
+const w0: World = shortOff(toolsMade({ ...fx.world, potions: [], config, /* task 045 (D): what this check tests is not the party's potions — a stage list that keeps none (044's solo pools) */ characters: fx.world.characters.map((c) => ({ ...c, bag_slot: "satchel" })) }), ["Second", "Third", "Fourth"]); // task 044: a bag each (the bag need is check-wears')
 const NAMES = w0.characters.map((c) => c.name);
 const WORKERS = ["Second", "Third", "Fourth"], FIGHTERS = ["First", "Fifth"];
 const trades = (price: number, n = 11): MarketRef => ({ price, n, from: "trades" });

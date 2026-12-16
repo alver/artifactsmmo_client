@@ -68,6 +68,8 @@ const MOVED_091: Record<string, string> = { Fourth: "lvl:mining:50 [today]" };
 // task 093 (A): the hellhound's stock asked on that World (the cloak one gate ahead: gearcrafting 38 → 40 in hand) — Third brews it as
 // dated work, Fourth as a need of the fighters' kit
 const MOVED_093: Record<string, string> = { Third: "mat:small_health_potion [fed]", Fourth: "mat:small_health_potion [need]" };
+// task 117 (B): Fourth's need gives way to the two Diamonds the bank ends now (rule `short`, ahead of the needs)
+MOVED_093.Fourth = "ach:diamond_in_the_sky:0 [short]";
 const SMALL = { level: 39, xp: 34_700 - 24_200 }; // 20 Elderwood runs to 40: 80 skins (task 091 (B): 1,211 XP a run in its craft set's 395 wisdom, 870 on 089's 17,300)
 const OURS = (q: number, price = 158, ago = 5): MarketOrder => ({ id: "ours", code: SKIN, price, quantity: q, account: ME, at: fx.now - ago * H });
 
@@ -172,7 +174,7 @@ const OURS = (q: number, price = 158, ago = 5): MarketOrder => ({ id: "ours", co
     const w = at({ plank: false, asks: false }), got = Object.fromEntries(w.characters.map((c) => { const st = rank(c.name, w).step; return [c.name, `${st.target} [${st.reason?.rule}]`]; }));
     const PIN_090: Record<string, string> = PINS_090;
     const moved = Object.keys(PIN_090).filter((n) => got[n] !== PIN_090[n]);
-    cases.push(["14. no plank line, no plank on sale: every step as on 2ce7bb0 but 091's A and B and 093's A", moved.every((n) => (MOVED_093[n] ?? MOVED_091[n]) === got[n]), `${JSON.stringify(got)}; moved from 2ce7bb0: ${moved.map((n) => `${n} ${PIN_090[n]} → ${got[n]}`).join(", ") || "none"}`]);
+    cases.push(["14. no plank line, no plank on sale: every step as on 2ce7bb0 but 091's A and B, 093's A and 117's B", moved.every((n) => (MOVED_093[n] ?? MOVED_091[n]) === got[n]), `${JSON.stringify(got)}; moved from 2ce7bb0: ${moved.map((n) => `${n} ${PIN_090[n]} → ${got[n]}`).join(", ") || "none"}`]);
   }
 }
 

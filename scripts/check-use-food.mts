@@ -1,7 +1,7 @@
 // Task 110 (D): the foods an achievement asks — on the live copy of 12-14 14:06 UTC (scripts/fixtures/world-2026-12-14-1406.json:
 // gourmet_chef's Fish Soup 0 of 300 and Mushroom Soup 179 of 300, eat_the_forbidden_fruit's Corrupted Fruit 0 of 100, 51 Corrupted
 // Gems banked; the copy's steps in flight), the stage as it stands:
-//   1. unlisted: the five first decisions equal c879541's;
+//   1. unlisted: the five first decisions equal c879541's but Fourth's (task 117: `short`, adamantite_mastery's bars from the bank);
 //   2. listed (a scratch stage 5 adding gourmet_chef and eat_the_forbidden_fruit): each food a target with its input, priced
 //      (cost.ts unitSec finite: the item's codeSec and its eating); carnivore stays locked; the needs are objective parents — Fish Soup
 //      300, Mushroom Soup 121, Corrupted Fruit 100, less the banked and the bagged;
@@ -47,9 +47,10 @@ const NAMES = ["First", "Second", "Third", "Fourth", "Fifth"];
 
 // ── 1. unlisted: as on c879541 ──
 {
-  const PIN = "First|train-ahead|src:bat_heart|82 · Second|lone|lvl:combat:44|58 · Third|market|offer:magical_cure|3 · Fourth|need|mat:mithril_bar|5 · Fifth|train-gather|mat:mithril_bar|5";
+  // task 117 (C): Fourth's need gives way to adamantite_mastery's bars the bank feeds in part (rule `short`, ahead of the needs)
+  const PIN = "First|train-ahead|src:bat_heart|82 · Second|lone|lvl:combat:44|58 · Third|market|offer:magical_cure|3 · Fourth|short|ach:adamantite_mastery:0|346 · Fifth|train-gather|mat:mithril_bar|5";
   const w = worldOf(), got = NAMES.map((n) => { const s = rank(n, but(w, n)).step; return `${n}|${s.reason?.rule}|${s.target}|${s.units}`; }).join(" · ");
-  cases.push(["1. unlisted: the five first decisions as on c879541", got === PIN, `${got}${got === PIN ? "" : `\n     c879541: ${PIN}`}`]);
+  cases.push(["1. unlisted: the five first decisions as on c879541 but Fourth's (117's short)", got === PIN, `${got}${got === PIN ? "" : `\n     c879541: ${PIN}`}`]);
 }
 // ── 2. listed: the targets, their prices, the needs ──
 const L = worldOf({ list: true, current: {} });

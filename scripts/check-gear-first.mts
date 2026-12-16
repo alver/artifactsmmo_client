@@ -18,18 +18,19 @@ import { rank } from "../src/plan/planner/decide";
 import type { Candidate } from "../src/plan/planner/decide";
 import type { Step, World } from "../src/plan/planner/types";
 import { toolsMade } from "./tools-made.mts"; // task 046: the open tools made — what this check tests is not the tool rule
+import { shortOff } from "./short-off.mts"; // task 117: Cabinet Maker's planks and the Diamonds the bank ends now (rule `short`) — not this check's rule
 setDataReader(async (name) => JSON.parse(await readFile(`public/data/${name}.json`, "utf8")));
 await loadCatalog();
 
 const fx = JSON.parse(await readFile("scripts/fixtures/world-gear-first.json", "utf8")) as { world: World };
 const COIN_MATS = ["jasper_crystal", "magical_cure", "astralyte_crystal", "prime_fabric"];
-const of = (gearFirst: string, blocks: string[] = [], add: Record<string, number> = {}): World => toolsMade({
+const of = (gearFirst: string, blocks: string[] = [], add: Record<string, number> = {}): World => shortOff(toolsMade({
   // task 078: what this check tests is not the coin recipes (a craft trains on a cure or a crystal) — no cure or crystal banked
   ...fx.world, bank: [...fx.world.bank.filter((b) => !(b.code in add) && !COIN_MATS.includes(b.code)), ...Object.entries(add).map(([code, quantity]) => ({ code, quantity }))], potions: [], /* task 045 (D): 030's boosts are solo needs here — a stage list that keeps none (044's solo pools) */ characters: fx.world.characters.map((c) => ({ ...c, bag_slot: "satchel" })), // task 044: a bag each (the bag need is check-wears')
   // task 031: 030's potions and roles; task 061: fishing is its holder's alone — Second holds it here (its algae in 030's World)
   config: { ...fx.world.config, gearFirst, potions: true, kitchen: false, roles: { ...fx.world.config.roles, Second: { role: "worker", craft: ["weaponcrafting"], gather: ["woodcutting", "fishing"] } } } as World["config"],
   blocked: { ...fx.world.blocked, ...Object.fromEntries(blocks.map((k) => [k, { until: fx.world.now + 3.6e6, why: "check" }])) },
-});
+}), ["Second", "Fourth"]);
 const cands = (r: ReturnType<typeof rank>): Candidate[] => [...r.objectives, ...r.levels, ...r.supply];
 const said = (s: Step): string => `${s.target} [${s.reason?.rule}] — ${s.why.slice(0, 110)}`;
 const cases: [string, boolean, string][] = [];

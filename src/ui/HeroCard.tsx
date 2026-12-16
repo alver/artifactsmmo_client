@@ -6,14 +6,14 @@
 
 import { isOwned, PIN_SKILLS, skillKey } from "../state/store";
 import { configOf, planner } from "../state/planner";
-import { stagePriorities } from "../state/stage";
+import { stagePriorities, stageView } from "../state/stage";
 import { outlook } from "../state/outlook";
 import { last24, ACTIVITIES } from "../state/last24";
 import { queues } from "../state/queue";
 import { liveTileAt } from "../state/events";
 import { queueItemText } from "../plan/queue";
 import { roleOfCh } from "../plan/planner/roles";
-import { ORDER } from "../plan/planner/decide";
+import { ORDER, shortLabel } from "../plan/planner/decide";
 import { item, monster, npc, resource } from "../catalog";
 import { GEAR_SLOTS, slotCode } from "../types/api";
 import { asset, assetFallback, pct, slotLabel, titleCase } from "../lib/util";
@@ -151,7 +151,7 @@ function Why({ c }: { c: Character }) {
       {r?.over && <div class="muted">the last step's — it is over, the next decision is due</div>}
       {why.rule === "tidy" || why.rule === "cut" || why.rule === "bag" ? <div class="hero-rule on">{why.rule === "tidy" ? (step.work.kind === "delete" ? "tidy: a marked code with no way out, deleted for good" : "tidy: the bank is nearly full, so this goes before any other step") : why.rule === "bag" ? "bag: the full bank refuses what the bag holds, so it is crafted where it stands" : "cut: the bank's stones made gems, right after the tidy"}</div> : (
         <ol class="hero-order">
-          {order.map(([k, text]) => <li key={k} class={k === why.rule ? "on" : undefined}>{text}{k === why.rule ? " ◀" : ""}</li>)}
+          {order.map(([k, text]) => <li key={k} class={k === why.rule ? "on" : undefined}>{k === "short" && stageView.value?.short != null ? shortLabel(stageView.value.short, true) : text}{k === why.rule ? " ◀" : ""}</li>)}
         </ol>
       )}
       <dl class="hero-dl">

@@ -35,7 +35,7 @@
   worker [deposit-all, the `ge-buy`, deposit-all], one at a time (a `spend` `market` record as any purchase); the salmon's
   reference read ahead while the stock is wanted (at most once an hour). Else the stock's wanted line, "Salmon ×50 wanted:
   no sell order stands" or the refusing rule's why ("… ask 5 above 1.25 × 2 (…)"), in the synced `marketState.stock` (the Roadmap's season strip) and a raw line each time it changes.
-- Its second (Alex, 12-04): the raid's kit (`market.ts kitBuy`, task 082) — each potion of a listed raid's kit the fleet
+- Its second (Alex, 12-04): the raid's kit (`market.ts kitBuy`) — each potion of a listed raid's kit the fleet
   brews, short of its window (`party.ts kitPotions`), and each leaf of its chain the fleet lacks for that shortfall
   (`supply.ts billOf`, the bank's first; today Greater Health, egg, glowstem, algae) is judged as any need's leaf
   (`MarketNeed.kit`: rule 1 lifted) under rules 2 to 4 — the potion against its whole chain's hours, the purse beside the
@@ -193,10 +193,10 @@
 - Only an event's merchant is a seller: no standing NPC sells such a material, and its purchase rides the merchants'
   interrupt (a shortcut in `sellerOf`).
 - Hours to buy: the gold the bank does not hold (`available("gold")`) at the fleet's income (`World.merchants`); the
-  wait for the merchant is not counted — the need waits for the next visit and nobody hunts (task 050).
+  wait for the merchant is not counted — the need waits for the next visit and nobody hunts.
 - Hours to hunt: `pick.ts hunterSec` (the worker that is on and makes the drop in the fewest seconds, the cooking
   holder under the stage's fishing aside); with none, the bill's price.
-- A merchant the journal has not seen come twice is no seller while it is not up (task 050).
+- A merchant the journal has not seen come twice is no seller while it is not up.
 - The purse: a purchase at most `config.market`'s piece gold — a piece's purchase one a copy (`supply.ts buysOf`) —
   and all of them within the day's gold left (`World.merchants.spent`, and the bill's own `$gold` and `$spent` over its
   parents).
@@ -239,7 +239,8 @@
 - Its step is at most one bag and two chunks (`decide.ts chunk`, `cost.ts bagActions`), so one fare pays one trip.
 - It withdraws and so reserves the toll (`reach.ts withToll`) and carries it in `Step.toll`.
 - A fare's gold is hours at `config.goldPerHour` (`cost.ts fareSec`) in every score and chain — the estimate's
-  `walkPerAction`, a measured mean's `tollFare`; the step's own hours leave it out (`fareShare`).
+  `walkPerAction`, a measured mean's `tollFare`; the step's own hours leave it out (`fareShare`); none for an island gather
+  (`docs/arch/planner/prices.md`).
 - The reset is never skipped: the walk out carries the bag; the island's bank is a reset's only for who stands there, once
   open (`docs/arch/planner/order.md`).
 - `itemsOf`: a fight item's `take` holds the toll too (`gold`, the keys, the carried item); a gather item's `take` is
@@ -251,7 +252,7 @@
 - In play a tolled step ends at its place, where its character decides as at its reset's bank (`reach.ts homed`,
   `docs/arch/planner/order.md`); the forward model puts it there (`forward.ts advance`).
 - Checks: the `transition-*` scenarios, `island-piece`, `check-island` (`docs/arch/checks.md`).
-- An item's way in (task 072): a spot on restricted tiles that an item's `teleport` reaches (`reach.ts teleportsInto`: the
+- An item's way in: a spot on restricted tiles that an item's `teleport` reaches (`reach.ts teleportsInto`: the
   Enchanted Potion lands on (−5, 9), inside the Enchanted Forest) is reached by it where the stock pays the trip
   (`reach.ts wayIn`: the bank's, the others' reservations off, and the bag's, less the party's next window, `RAID_WAYS`
   6, for any trip but the raid's while a listed raid read is reached by it) — before the fare. Its toll is the item,
@@ -288,7 +289,7 @@
 ## Tasks coins as a trade
 - A material the Tasks Trader sells is a `mat:` buy step (`supply.ts tradeOf` with coins, `coinsOn`): an objective's
   own material (`targets.ts inputsOf`), a needed piece's (`billOf`).
-- Its coins come from the bank down to `COIN_FLOOR` 5, a cancel a character (task 046).
+- Its coins come from the bank down to `COIN_FLOOR` 5, a cancel a character.
 - With no fighter on, the coins short are out of the bill: "tasks coins: N of M" (`waitingOf` says it); with one,
   they are a `src:tasks_coin` leaf (`docs/arch/planner/tasks.md`).
 - A coin costs a task's seconds (measured, else `TASK_SEC`) ÷ `COINS_PER_TASK` 3.69 where a price needs one

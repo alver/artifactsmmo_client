@@ -137,3 +137,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | 114 | Read-only: the Sun opens on held gear + one Fire Shield (91–93%), but a key a member an entry (40 dragon kills) makes a window ~200–450 h for ~20 coins: not now | 2026-12-16 | no |
 | 115 | The stage's `lone` { worker: h a UTC day }: the cook's lone fight though its Salmon is asked, a day's count from the journal, a step cut to it; the table for the number | 2026-12-16 | yes |
 | 116 | Read-only: 37 open, 114 pts priced in hours and gold; the miner's three wait behind `need`; gold buys the portal (143,500, +2); F: the lumberjack's two, the alchemist | 2026-12-16 | no |
+| 117 | Stage `short` ahead of `need`; a listed craft from the bank in part; island gathers priced from its bank (54 → 9.5 h); `isle` on a listed leaf; no farm pull off a fare | 2026-12-16 | yes |

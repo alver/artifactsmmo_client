@@ -156,6 +156,18 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
 - Scenario `island-runs` — on the fake: `secure_the_island` done, the journal's burn of a day 400k, 300k cooked; Third
   sails out once (the way in paid, the way back in its pocket), banks three bags at the island's bank by rule `isle` and
   sails home once to cook when Master Fisherman is read done: two fares in all.
+- `check-near-end` — `world-2026-12-16-1624.json` (the island's bank open, Fourth at home on the ring's need, master_miner 1,443
+  ore short, 4,507 ore and 27 stones banked): master_miner from home within 15% of 10.8 h with the bank open, the round trip a bag
+  shut; no `short` field `need`, `"short": 12` master_miner under `short` ("done within 12 h (the stage's short): …"), 8 `need`;
+  a batch from the bank, the offerings, a cook step first; no candidate for a filler, a kill or an unlisted objective; `"x"` left
+  out with the warning; the bank's part of a craft ("450 of 500 Adamantite Bar from the bank now", 250 with another's step taking
+  2,000 ore, the first Alexandrite of 27 stones); `isle` on the second gem's stones' leaf (master_miner done), none with the bank
+  shut or the code unlisted, home for the day's offerings; the farm leaves Fourth on its sailed step ("Fourth is behind a fare
+  (master_miner)"), pulls it from `need`, the raid's read unmoved; the Magic Apparition of 12-14 14:37 (`world-2026-12-14-1406.json`):
+  Second its member beside the farm's step, not pulled back on its trip.
+- Scenario `island-near-end` — on the fake, `"short": 12`: Fourth sails once for master_miner (rule `short`), mines and stays for the
+  stones the second gem lacks (`isle` on the leaf), sails home on its pocket's fare, smelts the bars and cuts the gems from the
+  bank (`short`): two fares in all.
 - Scenario `island-secured` — on the fake: First's trips to the Sea Marauder's half-hour spawns (the fare in the fight item's
   take, a fare each way, 50 kills over two spawns), Jo's palm bags a round trip each until the achievement is read done;
   then its bags are banked at the island's bank, the way back's fare kept in its pocket through every deposit, no fare paid.

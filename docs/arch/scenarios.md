@@ -125,7 +125,7 @@
   slot the set leaves.
 - `swap-keeps-loot` — a tool swap on the bank tile leaves the carried ore in the bag; banked only when full.
 - `swap-makes-room` — a full bag at the bank: the swap banks exactly the room it needs, and completes.
-- `buy-head-changes` — a buy whose head changed in flight buys once: the purchase is recorded on the item.
+- `buy-head-changes` — a buy whose head changed in flight buys once, the purchase recorded on the item.
 - `buy-with-bank-gold` — the gold comes from the bank, one `npc/buy`, a `spend` record.
 - `buy-with-item-currency` — an offer priced in an item (wool for cloth) is bought once.
 - `task-visit` — the `task-visit` item: an items task cancelled with a coin from the bank and a monsters task taken; a
@@ -150,7 +150,7 @@
 - `transition-no-way-back` — on the isle with no fare: each item ends with a line, no pause.
 - `island-piece` — on the isle, a piece's material banked: it sails home once, makes it.
 - `transition-refused` — a fare at the gold floor: no step past the boat, none spent.
-- `gold-day`, `-rune`: `planner/gold.md`; `island-secured`, `-alone`, `-runs`, `-again`, `cap-gather`, `free-hours-fight`, `lone-hours-day`, `party-at-event`:
+- `gold-day`, `-rune`: `planner/gold.md`; `island-secured`, `-alone`, `-runs`, `-again`, `-near-end`, `cap-gather`, `free-hours-fight`, `lone-hours-day`, `party-at-event`:
   `checks-cap.md`.
 
 ## Scenarios: the bank

@@ -22,7 +22,7 @@ import { restSeconds } from "../../sim/cost";
 import { potionSec } from "../xp";
 import { ownedQtyOf } from "../jobgear";
 import { candidatesOf } from "./gear";
-import { MEMO_CAP, chAt, fightOptions, mayOf, minWinOf, nearestSpot, placeOf, potionPrice, staticTiles, teleportsInto, travel, wayBack, wayBackSec, withToll } from "./reach";
+import { MEMO_CAP, bankSec, chAt, fightOptions, mayOf, minWinOf, nearestSpot, placeOf, waySec, potionPrice, staticTiles, teleportsInto, travel, wayBack, wayBackSec, withToll } from "./reach";
 import { healSeconds } from "../bis";
 import { fightSec, fightXp, wisdomOf } from "../xp";
 import { CHUNK_SEC, MARGIN, RAID_STOCK, RAID_STOCK_MIN, RAID_STOCK_X, STEP_BANK_SEC } from "./config";
@@ -508,14 +508,28 @@ export function partyGated(world: World, name: string): string[] {
  *  gate's gather or kill (its train step, a craft, the kitchen, dated work and the market go first); a capped fighter's trainings'
  *  kills and gathers, its task and its free pass (a first kill, the kit, an objective go first). */
 const FARM_PULLS = new Set<Rule>(["lone", "fallback", "today", "need", "need-cons", "gate", "tool", "train-kill", "ahead", "gate-gather", "train-gather", "train-ahead", "task", "free"]);
+/** Task 117 (E): what holds `n` from the farm whatever its step's rule — a step of rule `short`, one that paid a way in (`Step.toll`), or
+ *  the island (a paid way back: `homed` moved it, or no free route leads to a bank): "behind a fare (master_miner)". */
+function fareHold(world: World, n: string): string | undefined {
+  if (kitWorlds.has(world)) return undefined; // the farm's potions (farmPotions): who would play, not who is free now
+  const s = world.current[n], c = world.characters.find((x) => x.name === n);
+  const what = s ? ` (${/^ach:([^:]+)/.exec(s.target)?.[1] ?? /^ach:([^:]+)/.exec(s.parent ?? "")?.[1] ?? s.target})` : "";
+  if (s?.toll || (c && (waySec(c) > 0 || !Number.isFinite(bankSec(placeOf(c)))))) return `behind a fare${what}`;
+  return s?.reason?.rule === "short" ? `on an objective near its end${what}` : undefined;
+}
+/** What holds a listed third the farm does not pull: an interrupt, a trip, another party, a fare, an objective near its end. */
+const holdOf = (world: World, n: string): string | undefined =>
+  world.inside?.[n] ? `inside ${world.inside[n]}` : world.away?.[n] ? `on ${world.away[n] === "the party" ? "another party" : "an event's trip"}` : fareHold(world, n);
 /** Task 107 (C.1): whether the farm may pull `n` — no step running, the farm's own party, or a running step it stands above; never
  *  one on a spawn's trip (World.away) or in another party; task 108 (B): nor one an interrupt holds (World.inside: its offerings, a
- *  claim, the bank's, a merchant's errand, an event's trip). */
-function pulled(world: World, n: string, boss: string): boolean {
-  if (world.away?.[n] || world.inside?.[n]) return false;
+ *  claim, the bank's, a merchant's errand, an event's trip); task 117 (E): nor one a fare or a `short` step holds (fareHold).
+ *  `held` false: those holds left out (the party that would play without them, which then waits). */
+function pulled(world: World, n: string, boss: string, held = true): boolean {
+  if (held && (world.away?.[n] || world.inside?.[n])) return false;
   const s = world.current[n];
+  if (s?.party) return !s.party.raid && s.party.boss === boss;
+  if (held && fareHold(world, n)) return false;
   if (!s) return true;
-  if (s.party) return !s.party.raid && s.party.boss === boss;
   return FARM_PULLS.has(s.reason?.rule as Rule) && (roleOf(n, world) === "fighter" || s.work.kind === "gather" || s.work.kind === "kill");
 }
 /** Task 107 (D): the potions the farm leaves in the bank beside a listed raid's window (raidKept): a spawn's stock (consumables.ts
@@ -598,9 +612,8 @@ export function partyChoice(world: World, name: string): PartyChoice | undefined
     if (farm) {
       plan = farmPlan(world, boss, m, ts, thirds, cap, (c) => may(c) && (c.name === name || pulled(world, c.name, boss)));
       // task 108 (B): no party of members free to come — the one with a member an interrupt or a trip holds waits, said; the decider
-      // takes its own work and the farm is asked again at its next decision
-      const all: World = { ...world, inside: undefined, away: undefined };
-      const hp = (!plan || (plan as { short?: string }).short) && (world.inside || world.away) ? farmPlan(world, boss, m, ts, thirds, cap, (c) => may(c) && (c.name === name || pulled(all, c.name, boss))) : undefined;
+      // takes its own work and the farm is asked again at its next decision; task 117 (E): or a fare, or a `short` step
+      const hp = (!plan || (plan as { short?: string }).short) && (world.inside || world.away || thirds.some((n) => n !== name && fareHold(world, n))) ? farmPlan(world, boss, m, ts, thirds, cap, (c) => may(c) && (c.name === name || pulled(world, c.name, boss, false))) : undefined;
       if (hp && !hp.short) { plan = hp; held = hp.members.map((x) => x.name).filter((n) => n !== name && !pulled(world, n, boss)); }
     } else {
       const able = world.characters.filter((c) => isOn(c.name, world) && (roleOf(c.name, world) === "fighter" || c.name === third) && may(c));
@@ -643,8 +656,8 @@ export function partyChoice(world: World, name: string): PartyChoice | undefined
       const wear = Object.fromEntries(Object.entries(x.slots).filter(([g, code]) => !!code && WEAR_SLOTS.includes(g as GearSlot))) as Record<string, string>;
       return { name: c.name, wear, withdraw: withToll({ ...potions, ...(food > 0 ? { [f!.code]: food } : {}) }, spots[i]!.toll, wear) ?? {}, toll: spots[i]!.toll, place: spots[i]!.place, xp: xps[i], rate: rates[i], own: own[i] };
     });
-    const heldWhy = (ns: string[]): string => ns.map((n) => `${n} is ${world.inside?.[n] ? `inside ${world.inside[n]}` : `on ${world.away?.[n] === "the party" ? "another party" : "an event's trip"}`}`).join(", ");
-    const out = farm && !held.length ? thirds.filter((n) => n !== name && !plan!.members.some((x) => x.name === n) && (world.inside?.[n] || world.away?.[n])) : [];
+    const heldWhy = (ns: string[]): string => ns.map((n) => `${n} is ${holdOf(world, n) ?? "held"}`).join(", ");
+    const out = farm && !held.length ? thirds.filter((n) => n !== name && !plan!.members.some((x) => x.name === n) && !!holdOf(world, n)) : [];
     const pc: PartyChoice = { boss, plan, first: !!firstT, target: firstT?.key ?? `party:${boss}`, kills, cycle, avg, members, ...(farm ? { farm: { drop: ts.some((t) => t.work.kind === "kill" && !!t.work.drop && t.left - inFlight(t.key) > 0), ...(out.length ? { held: heldWhy(out) } : {}) } } : {}) };
     if (farm && (plan as { short?: string }).short) { farmWait ??= { ...pc, waits: `the cloaks: ${(plan as { short?: string }).short}` }; continue; }
     if (held.length) { farmWait ??= { ...pc, waits: heldWhy(held) }; continue; }

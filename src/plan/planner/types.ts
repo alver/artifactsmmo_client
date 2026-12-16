@@ -292,6 +292,7 @@ export interface Stage {
   alone?: Record<string, string[]>;    // task 103 (A): a monster → potions a fight alone may drink against it though `potions` lists them (stage.ts aloneOf)
   bids?: Record<string, { max: number; count?: number }>; // task 089 (A): the codes a buy order may be placed for, at most `max` gold a unit (market.ts bidsOf); task 093 (C): `count`, the most units held and bid for together
   lone?: Record<string, number>;       // task 115: a worker → hours a UTC day its lone fight takes its fallback's place though the product is asked (stage.ts loneOf)
+  short?: number;                      // task 117 (B): hours — a worker's rule `short` takes a listed objective whose achievement ends within them (decide.ts; left out: WORKER_SHORT_H)
 }
 
 /** Task 032: a sell order of the last read. */

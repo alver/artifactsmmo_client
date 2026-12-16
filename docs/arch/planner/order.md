@@ -44,7 +44,7 @@
   chunks, the fallback's node among them; the runner banks at it and no deposit sweeps the way back's fare from the pocket
   (`docs/arch/runner.md`). A step on the other side is decided as at the mainland's bank, as above: the pocket pays the way
   back once. From the mainland a step there withdraws both fares (the way in, the way back for the pocket). So a fare is
-  paid when the work changes sides, never a bag.
+  paid when the work changes sides, never a bag (and priced so: `docs/arch/planner/prices.md`).
 - A fighter's candidates: no gathering, supply-gather or filler step; an objective only a kill; its supply leaves are
   `src:` kills; a level is combat, or its own gear craft where a need asks it; a `gear:` craft only of
   its own craft and of a piece a fighter needs or a tool.
@@ -129,21 +129,20 @@ leaf, no filler; it has no XP pick, so the no-XP guard has nothing to guard. Its
 4a. `ahead` — "fighter, at the cap: a kill one gate ahead: …": a listed piece whose only craft level short is the gate in
    hand (`train.ts oneGateAhead`: its lane the stage's first gate, its level the gate's; no other level of its chain short)
    offers its `src:` kill leaves — on a bank of their own, no craft, coin, purchase or gather of it — below rules 2–4: no
-   kill of a gate, a training or an objective waits for it, only the gathers and the task ("… Hellhound Collar: 24 actions
-   short for Cultist Cloak for Fifth (…) (gearcrafting 39 → 40 in hand) …"). Its monster's stock is asked with it
+   kill of a gate, a training or an objective waits for it, only the gathers and the task ("… (gearcrafting 39 → 40 in
+   hand) …"). Its monster's stock is asked with it
    (`docs/arch/planner/events.md`).
 4b. `gate-gather` — "fighter, at the cap: the gate's gather: …": a gather or a smelt (a bar, a plank: mining or
    woodcutting) leaf of a listed piece (`staged`) or of the training a listed piece waits on (`gate`) that its own
    skill allows; today's scoring. Never a lane's gather, an objective's, a cook's, fishing or a filler.
 4c. `train-gather` — "fighter, at the cap: a training's gather: …": a gather or a smelt (mining, woodcutting) leaf of a
-   training the stage's `train` names that its own skill allows ("… Mithril Ore: 761 actions short for weaponcrafting 45 → 46
-   …"), still short after its lane holder's step in flight (the leaf's short counts the others' steps); no gate's leaf (rule
+   training the stage's `train` names that its own skill allows, still short after its lane holder's step in flight (the leaf's short counts the others' steps); no gate's leaf (rule
    4b's), none behind a fare; today's scoring. The holder keeps its own leaf (the workers' guard below reads the gate's
    alone): the two gather the same need, the bank counts both. It levels no skill for it (mining 39 at the Mithril Rocks of
    40: no candidate). Never fishing, a cook's, a lane's fallback.
 4d. `train-ahead` — "fighter, at the cap: a training's kill ahead: …": a kill leaf of the levels after the one in hand of a
    training the stage's `train` names, to the stage's number, on its picked recipe (`train.ts nextParents`,
-   `docs/arch/planner/training.md`: "… Demoniac Dust: 688 actions short for gearcrafting 49 → 50 (Mithril Platelegs ×36) …"),
+   `docs/arch/planner/training.md`),
    on the bank every other parent of its decision leaves (the bank's units once across the levels); the stage's gateOrder
    first. Below every gather (4b, 4c): only the task waits for it. No gather, coin, purchase or fare; no event's drop (a
    spawn's demand asks it to the number, `docs/arch/planner/events.md`); a kill no capped fighter is admitted to: none.
@@ -156,8 +155,8 @@ leaf, no filler; it has no XP pick, so the no-XP guard has nothing to guard. Its
 ## A worker's order
 The why starts "worker"; the rules are applied in this order (`decide.ts rank`, the worker's branch).
 0. `isle` — "worker, on the island: …; stays on the island: 1389k of 1778k HP cooked, the next offering 00:00Z": on the
-   island with its bank open (`reach.ts stayOf`), a gather of a listed objective (the stage's `achievements`) whose tile its
-   free route reaches there — it stays bag after bag, banking at the island's bank, ahead of every rule below. It sails home
+   island with its bank open (`reach.ts stayOf`), a gather of a listed objective (the stage's `achievements`) or a `src:` gather
+   leaf of its bill (`Candidate.obj`: the second gem's stones; no training's or piece's alone) whose tile its free route reaches there — it stays bag after bag, banking at the island's bank, ahead of every rule below. It sails home
    for dated work (the day's offerings, the raid's kit and way in, a spawn's stock: rule 4's `dated`) or a cook while the
    bank's cooked food is under `config.ts COOK_HOME` (half) of the fighters' burn of a day (`Fed.day`; the cook's why ends
    "; sails home: the cooked stock 303k under 889k"); at home the cook ahead (rule 4) cooks to the day before it sails out. With
@@ -199,18 +198,19 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
    of the stage's set: …" / "worker, a bag: …"; today's scoring, the unscored by key.
 8. `train` — "worker, a batch from the bank: …": its gear craft's (or the stage's alchemy) train step whose batch the
    bank covers.
-9. `need` — "worker, a need: …": with `GEAR_FIRST` `all` or `pick`, weapons and armour of the fighters' road
-   (`Candidate.gear`: gear work (a) of a piece that is no tool, the craft level such a piece asks, a craft's training
-   and its leaves; an event's stock of potions for the capped fighters, `stock:<potion>`
-   (`docs/arch/planner/events.md`); with `KITCHEN`, the road's food need — the cook of the bank's raw, no field leaf; with `pick`, the
-   consumables of a fighter's XP pick of today), today's scoring, then its own train step the bank does not cover (it
-   sources what the bank lacks); with `off`, every need (`Candidate.need`) in this one tier.
-10. `need-cons` — "worker, a need (consumables): …": only when `need` has none (not with `off`) — the other needs of
+9. `short` — "worker, done within 12 h (the stage's short): objective: Master Miner: …": a listed objective (no filler, no
+   kill, a paid way as any) whose achievement ends within the stage's `short` (none: `WORKER_SHORT_H` 6; `bundle.ts achHours`),
+   or that the bank ends now (`wholeNow`), or whose own craft the bank feeds in part — the runs this decision's needs leave
+   (`supplyNeeds`' virtual bank), nothing sourced ("…: 450 of 500 Adamantite Bar from the bank now, …").
+10. `need` — "worker, a need: …": with `GEAR_FIRST` `all` or `pick`, weapons and armour of the fighters' road
+    (`Candidate.gear`: gear work (a) of a piece that is no tool, the craft level such a piece asks, a craft's training
+    and its leaves; an event's stock of potions for the capped fighters, `stock:<potion>`
+    (`docs/arch/planner/events.md`); with `KITCHEN`, the road's food need — the cook of the bank's raw, no field leaf; with `pick`, the
+    consumables of a fighter's XP pick of today), today's scoring, then its own train step the bank does not cover (it
+    sources what the bank lacks); with `off`, every need (`Candidate.need`) in this one tier.
+11. `need-cons` — "worker, a need (consumables): …": only when `need` has none (not with `off`) — the other needs of
     the road, its consumables.
-10a. `farm-kit` — "worker, the farm's potions: …": their brew and leaves (`docs/arch/planner/needs.md`), by key.
-11. `short` — "worker, done within 6 h: …": an objective whose achievement completes within `WORKER_SHORT_H` 6 h of
-    its work (`bundle.ts achHours`), any lane, never a kill — or whose one craft or purchase the bank feeds whole now
-    and ends it (`wholeNow`: the two Diamonds of the banked stones, which `achHours` prices from the field).
+11a. `farm-kit` — "worker, the farm's potions: …": their brew and leaves (`docs/arch/planner/needs.md`), by key.
 12. `craft-ahead` — "worker, craft to <N>: …" / "worker, the kitchen to <T>: …": its gear craft (or the stage's
     alchemy) to `train.ts craftTarget` (`docs/arch/planner/training.md`); with `KITCHEN` and its cooking lane, beside it
     its fishing and cooking to the next food tier (`consumables.ts nextFoodTier`); the lane whose level candidate scores
@@ -218,8 +218,8 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
 13. `today` — "worker: …": today's rule over its candidates inside its lanes (a work of no lane — a task, a trade —
     included; a kill or drop objective's needs and an event's rank here); `first` when an ⭐ achievement is what it
     takes; `fallback`: a gather in its own gathering lanes.
-13a. `lone` — "worker, its free hours: combat 40 → 50: Goblin Guard, 123 XP a kill …; nothing asks its Maple Wood (27,071
-    banked); fed from the cooked stock above the fighters' day: 0k of 70k HP": in the fallback's place alone, under the cap, its
+13a. `lone` — "worker, its free hours: combat 40 → 50: Goblin Guard, …; nothing asks its Maple Wood (27,071 banked); …": in
+    the fallback's place alone, under the cap, its
     fallback's lane at the stage's number and its product asked by nothing — or asked, inside the stage's `lone` hours of the
     day: "…; 1.5 of 4 h today (the stage's lone)" — its XP pick alone (`docs/arch/planner/farm.md`).
 13b. at the cap, in 13a's place (its test) — "worker, at the cap: a training's kill ahead: …": the capped fighter's kill rules in
@@ -230,10 +230,10 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
   behind a fare is no candidate; a capped fighter's standing task (rule 5) whose monster is behind a fare is cancelled
   for a bank coin as one it is not admitted to ("… is behind a fare, which the standing task does not pay"; no coin: no
   candidate) — the coins a bill asks still take the fare. A worker on the island, its way back held, takes its fallback as at its bank.
-- No step for food alone (task 061): no worker and no fighter takes a kill or a gather for the fighters' food, in any
+- No step for food alone: no worker and no fighter takes a kill or a gather for the fighters' food, in any
   rule — a food's parent opens no field leaf (`docs/arch/planner/food.md`); the cook steps (rules 2, 4, and the road's
   food need in 9) cook what the bank holds.
-- The cooking holder's lanes share its hours (task 061): below the stage's fishing, its fishing and each of its own
+- The cooking holder's lanes share its hours: below the stage's fishing, its fishing and each of its own
   trainings under the stage's numbers (the gearcrafting train step, the stage's alchemy: its batch and its plants) take a
   turn each by the chunk of the World's clock (`CHUNK_SEC`), in that order (fishing, then its trainings by name); in a
   lane's turn the other two lanes' steps — their train step, the gate's, their leaves, the fishing — are no candidates,
@@ -251,7 +251,7 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
 - A worker hunts a `src:` kill it is admitted for, but not a monster another fighter's XP pick fights now (`along`: each
   fighter's pick with its road kills in its bonus — the drops come along), nor, with `TRAIN_HUNT` on, a training's kill
   a fighter that is on is admitted to; it wears, drinks and eats as any fight step.
-- The capped fighter is the hunter (task 077): a worker takes no kill leaf of a capped fighter's rules 2–4 (a listed
+- The capped fighter is the hunter: a worker takes no kill leaf of a capped fighter's rules 2–4 (a listed
   piece's, a tool's, a training's, a listed objective's, the raid's kit's, a spawn's stock's) that a fighter at the cap
   that is on, free (in no party: no party step running; on no spawn's trip: `World.away`, the runtime's queues) is
   admitted to and reaches, whatever `TRAIN_HUNT` says, and no tasks coins while such a fighter is on (`train.ts
@@ -263,14 +263,14 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
 - The gate's gathers are the capped fighter's: a worker takes no gather or smelt leaf of a listed piece or of
   a gating training that the skill of a fighter at the cap that is on allows (`decide.ts capGather`); it goes back to its
   lane. A listed training's gather (rule 4c) is no gate's: its lane holder keeps it beside the capped fighter. At an event's spawn the capped fighters are the first members (`docs/arch/planner/events.md`).
-- One hunter at a stock's monster (task 093): a capped fighter takes no kill leaf at a monster of `consumables.ts
+- One hunter at a stock's monster: a capped fighter takes no kill leaf at a monster of `consumables.ts
   stockPlans` whose hunter is another that is on, in no party and on no trip — the stock is brewed for the hunter.
-- One hunter a drop (task 048): a worker's kill for a listed piece's drop (`Candidate.staged`) is the worker's that
+- One hunter a drop: a worker's kill for a listed piece's drop (`Candidate.staged`) is the worker's that
   makes the drop in the fewest seconds (`pick.ts dropSec`, its own `pickSource`; a tie to the name; the cooking holder
   below the stage's fishing aside); a slower one takes it only when each of its lanes stands at the stage's number.
 - The cooking holder hunts nothing (`pick.ts noHunt`; task 048): a worker that holds cooking, while the stage names a
   `gathering.fishing` level its fishing is below — no kill leaf, no tasks coins.
-- Fishing is its holder's alone (task 061): a worker without the fishing lane takes no fishing objective and no fishing
+- Fishing is its holder's alone: a worker without the fishing lane takes no fishing objective and no fishing
   leaf (`decide.ts fishOut`).
 - A worker takes the tasks coins (`coinCand`) only while no fighter's held task is that fighter's XP pick, and not the
   cooking holder.
@@ -289,4 +289,4 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
 - A hero card's Why (`HeroCard.tsx`) lists `decide.ts ORDER` of its role (a fighter at the cap: `ORDER.cap`), each rule
   with its label, and marks the rule that took the step; a tidy or a cut step shows one line instead.
 - `ORDER`'s worker list follows `KITCHEN` (the `cook` rule, `need`'s label) and `GEAR_FIRST` (`need` and `need-cons`,
-  or one `need`).
+  or one `need`); `short`'s line the stage's window (`StageView.short`).

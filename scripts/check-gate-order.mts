@@ -58,8 +58,9 @@ const cases: [string, boolean, string][] = [];
 // task 089 (B): d955b87's First and Fifth hunted eggs and Third gathered glowstem for "the raid's kit: Enhanced Health Potion ×539" —
 // a potion off the stage's `potions` the kit's asks no longer take (087's decision 4): their next kit work, the coins; Third's fishing
 // task 094 (A): Fourth's is the two Diamonds of the banked stones (rule `short`, the bank feeds them whole), ahead of 086's
-// Professional Miner (`today`)
-const PIN: [string, string, string][] = [["First", "src:tasks_coin", "kit"], ["Second", "ach:professional_lumberjack:0", "today"], ["Third", "lvl:fishing:50", "fed"], ["Fourth", "ach:diamond_in_the_sky:0", "short"], ["Fifth", "src:tasks_coin", "kit"]];
+// Professional Miner (`today`); task 117 (C): Second's is Cursed Wood, Blessed Victory's planks the bank feeds in part (25 of 34, rule
+// `short`), ahead of its Professional Lumberjack (`today`)
+const PIN: [string, string, string][] = [["First", "src:tasks_coin", "kit"], ["Second", "ach:cursed_wood_blessed_victory:0", "short"], ["Third", "lvl:fishing:50", "fed"], ["Fourth", "ach:diamond_in_the_sky:0", "short"], ["Fifth", "src:tasks_coin", "kit"]];
 {
   const w = worldOf({ order: false }), steps = PIN.map(([n]) => rank(n, w).step);
   const same = steps.every((s, i) => s.target === PIN[i][1] && s.reason?.rule === PIN[i][2]);

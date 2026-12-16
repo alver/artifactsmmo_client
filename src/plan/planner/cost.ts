@@ -10,14 +10,14 @@ import { CRAFT_SEC, autoRecyclable, fightXp, gatherSec } from "../xp";
 import { USE_SEC } from "../bis";
 import { COINS_PER_TASK, GATHER_LANES, GATHER_LOG, GEAR_CRAFT, STEP_BANK_SEC, TASK_SEC, killLog } from "./config";
 import { craftXpOf } from "./xp";
-import { CITY, bankSec, bankSecOf, chAt, fightRec, fightSecOf, firstWin, gatherCut, nearestSpot, openOf, placeOf, planRec, setWisdom } from "./reach";
+import { CITY, bankSec, bankSecOf, chAt, fightRec, fightSecOf, firstWin, gatherCut, nearestSpot, openBanks, openOf, placeOf, planRec, setWisdom, travel } from "./reach";
 import { hasNode, pickMonster, pickRecipe } from "./pick";
 import { crafterOf, roleOf, rolesFor } from "./roles";
 import { atlasKillSec, perUnit, sourceFor } from "./targets";
 import { available } from "./stock";
 import { coinsOn, tradeOf } from "./supply";
 import type { Character } from "../../types/api";
-import type { Costs, Lane, Place, Step, Target, Work, World } from "./types";
+import type { Costs, Lane, Place, Step, Target, Toll, Work, World } from "./types";
 
 export const levelOf = (ch: Character, lane: Lane): number =>
   lane === "combat" ? ch.level : ((ch as unknown as Record<string, number>)[`${lane}_level`] ?? 0);
@@ -55,14 +55,23 @@ export function sample(costs: Costs, key: string, sec: number, n: number, at = 0
 const itemsPerAction = (drops: { rate: number; min_quantity: number; max_quantity: number }[]): number =>
   drops.reduce((t, d) => t + (d.min_quantity + d.max_quantity) / 2 / d.rate, 0);
 
+/** Task 117 (A): a gather behind a paid way on the side of an open bank (the island, its bank open: reach.ts openBanks) is played
+ *  as the runner plays it — its bags banked there (reach.ts stayOf), the way walked once in and once back (`isleWay`) and paid by
+ *  the step's toll, never a bag. */
+const isleGather = (type: string, spot: { place: Place; toll?: Toll }, world: World): boolean =>
+  type === "resource" && !!spot.toll && openBanks(world).some((b) => travel(spot.place, b) != null);
+/** Task 117 (A): the fare a work's price shares over its bags at this spot (fareShare's gold): the toll's, none for an island gather. */
+export const bagFare = (w: Work, spot: { place: Place; toll?: Toll }, world: World): number =>
+  !spot.toll || isleGather(w.kind === "gather" ? "resource" : "", spot, world) ? 0 : spot.toll.gold;
+
 /** Walking per action: the round trip from the work's tile to the nearest bank, once per bagful. Task 017, settled points 3
  *  and 5: behind conditional transitions the round trip is the toll's (its seconds) and its fares are hours at
- *  config.goldPerHour — one trip a bagful, the step being at most one bag. */
+ *  config.goldPerHour — one trip a bagful, the step being at most one bag; an island gather (task 117) the island bank's. */
 function walkPerAction(ch: Character, world: World, type: string, code: string, drops: Parameters<typeof itemsPerAction>[0]): number {
   const spot = nearestSpot(placeOf(ch), type, code, world, ch.name) ?? nearestSpot(CITY, type, code, world);
   if (!spot) return 0;
   const perBag = Math.max(1, ch.inventory_max_items / Math.max(0.01, itemsPerAction(drops)));
-  if (spot.toll) return (spot.toll.sec + fareSec(spot.toll.gold, world)) / perBag;
+  if (spot.toll && !isleGather(type, spot, world)) return (spot.toll.sec + fareSec(spot.toll.gold, world)) / perBag;
   const bank = bankSecOf(spot.place, world); // task 095 (E3): an open bank behind an achievement on the spot's side too
   return Number.isFinite(bank) ? (2 * bank) / perBag : 0;
 }
@@ -73,11 +82,18 @@ export function fareShare(ch: Character, w: Work, gold: number, world: World): n
   const drops = w.kind === "kill" ? monsterOf(w.monster)?.drops : w.kind === "gather" ? resourceOf(w.resource)?.drops : undefined;
   return drops ? fareSec(gold, world) / Math.max(1, ch.inventory_max_items / Math.max(0.01, itemsPerAction(drops))) : 0;
 }
-/** Task 094 (A): the fare's share of one action at the spot this character does the work on (0: no fare on its round trip). */
+/** Task 094 (A): the fare's share of one action at the spot this character does the work on (0: no fare on its round trip, or an
+ *  island gather's, task 117). */
 function tollFare(w: Work, ch: Character, world: World): number {
   const [type, code] = w.kind === "kill" ? ["monster", w.monster] : w.kind === "gather" ? ["resource", w.resource] : ["", ""];
-  const gold = type ? (nearestSpot(placeOf(ch), type, code, world, ch.name) ?? nearestSpot(CITY, type, code, world))?.toll?.gold : 0;
+  const spot = type ? nearestSpot(placeOf(ch), type, code, world, ch.name) ?? nearestSpot(CITY, type, code, world) : undefined;
+  const gold = spot ? bagFare(w, spot, world) : 0;
   return gold ? fareShare(ch, w, gold, world) : 0;
+}
+/** Task 117 (A): the seconds of an island gather's paid way, walked once in and once back by the work — 0 from the island itself. */
+function isleWay(w: Work, ch: Character, world: World): number {
+  const spot = w.kind === "gather" ? nearestSpot(placeOf(ch), "resource", w.resource, world, ch.name) : undefined;
+  return spot?.toll && isleGather("resource", spot, world) ? spot.toll.sec : 0;
 }
 /** Task 017, settled point 3: the actions one bag carries of a kill or gather work (its every drop by its odds). */
 export function bagActions(ch: Character, w: Work): number {
@@ -300,8 +316,9 @@ export function hoursToLevel(lane: Lane, from: number, to: number, world: World,
   return h;
 }
 
-/** Character-hours a target still needs from this character at today's unit costs (no stock counted). */
+/** Character-hours a target still needs from this character at today's unit costs (no stock counted); an island gather's paid
+ *  way once (task 117). */
 export function hoursOf(t: Target, ch: Character, world: World): number {
   if (t.work.kind === "level") return hoursToLevel(t.work.lane, levelOf(ch, t.work.lane), t.work.to, world, ch);
-  return (t.left * unitSec(t, ch, world)) / 3600;
+  return (t.left * unitSec(t, ch, world) + isleWay(t.work, ch, world)) / 3600;
 }
