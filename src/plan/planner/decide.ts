@@ -63,7 +63,7 @@ import { available, dayLeft, dayLine, poolBank, setPoolOut, unbound } from "./st
 import { feedable, inStep, mayCraft, objectiveParents, recipeDemand, supplyNeeds } from "./supply";
 import { sourceFor, targetsOf } from "./targets";
 import { SALMON, WORKER_CRAFT, capHunters, craftTarget, farmKitParents, nextParents, offeringParents, oneGateAhead, raidKitParents, raidWayParents, salmonStock, stageGates, trainLanes, trainParents, trainPick, trainPlan, wayAhead } from "./train";
-import { dropOf, gateRank, raidPieces, stageBuy, stageCraft, stageOf, thirdOf, thirdsOf } from "./stage";
+import { dropOf, gateRank, loneOf, loneRan, raidPieces, stageBuy, stageCraft, stageOf, thirdOf, thirdsOf } from "./stage";
 import { BACKPACK, PEARL, kitOf, lacking } from "./wears";
 import { FOOD_GOLD_HP, bestOrder, bidsOf, buyer, foodsOnSale, kitSoon, lastOf, marketOffers, offersOf, rawCovers, rawOf, worth } from "./market";
 import type { BidLine, MarketNeed, Offer, OfferLine } from "./market";
@@ -142,6 +142,14 @@ function chunk(work: Work, sec: number, left: number, world: World, spot: { plac
   if (spot.until) units = Math.min(units, Math.floor((spot.until - world.now) / 1000 / real));
   units = Math.floor(units);
   return units >= 1 ? { work, units, hours: (units * real) / 3600, place: spot.place, until: spot.until, toll: spot.toll } : undefined;
+}
+
+/** Task 115: a plan or a step cut to `sec` seconds — whole units, its hours and its take scaled (a toll's gold and keys whole);
+ *  undefined where not one unit fits. */
+function cutTo<P extends { units: number; hours: number; withdraw?: Record<string, number>; toll?: Toll }>(p: P, sec: number): P | undefined {
+  if (p.hours * 3600 <= sec + 1e-6) return p;
+  const units = Math.floor((p.units * sec) / (p.hours * 3600) + 1e-9), whole = new Set(["gold", ...Object.keys(p.toll?.keys ?? {})]);
+  return units < 1 ? undefined : { ...p, units, hours: (p.hours * units) / p.units, ...(p.withdraw ? { withdraw: Object.fromEntries(Object.entries(p.withdraw).map(([c, q]) => [c, whole.has(c) ? q : Math.ceil((q * units) / p.units - 1e-9)])) } : {}) };
 }
 
 /**
@@ -1102,13 +1110,20 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
     // fighters eat), its own XP pick alone, its set from the bank, the floor the fighters', fed from the cooked stock above the
     // fighters' day only (fedNeed: it calls no cook and buys nothing; unfed it rests)
     // task 110 (C): its free hours — the fallback's lane at the stage's number and its product asked by nothing (rule `lone`'s test)
-    const freeHours = (): { drop: string; fedK?: ReturnType<typeof fedNeed> } | undefined => {
+    // task 115: or asked, while the stage's `lone` hours of this worker (stage.ts loneOf) stand above what its lone steps ran today
+    // (World.lone): `asked` — a step then cut to what is left of them; `spent` — a worker they name whose count is spent
+    const loneH = loneOf(world, name), loneS = loneRan(world, name), loneLeft = loneH * 3600 - loneS;
+    const loneDay = `${Math.round(loneS / 360) / 10} of ${loneH} h today`;
+    let spent = false;
+    const freeHours = (): { drop: string; fedK?: ReturnType<typeof fedNeed>; asked: boolean } | undefined => {
       if (!stage || isle || buy || cookFirst || piece || cook || gate || tool || feed || batch || need || cons || fk || sh || ca || todayRule() !== "fallback") return undefined;
       const fb = fallback(ch, world, last, lanes), skill = fb.target.slice("fallback:".length) as Lane, drop = fb.work.kind === "gather" ? fb.work.drop : undefined;
       const n = stage.gathering?.[skill], fedK = kitchen ? fedNeed(world) : undefined;
-      const asked = !drop || n == null || levelOf(ch, skill) < n || !!stage.offers?.[drop] || leaves.some((l) => l.code === drop)
+      if (!drop || n == null || levelOf(ch, skill) < n) return undefined;
+      const asked = !!stage.offers?.[drop] || leaves.some((l) => l.code === drop)
         || targets.some((t) => t.work.kind === "gather" && t.work.drop === drop) || !!fedK?.eat.some((f) => item(f.code)?.craft?.items.some((x) => x.code === drop));
-      return asked ? undefined : { drop: drop!, fedK };
+      if (asked && loneH > 0 && !(loneLeft > 0)) spent = true;
+      return asked && !(loneLeft > 0) ? undefined : { drop, fedK, asked };
     };
     // task 108 (D): its own food (World.own: its lone kills' drops, its purchases) whole, beside its part of what stands above the day
     // shortcut: each food the fighters eat scaled to the stock above their day, not their worst first; upgrade if a lone fight eats
@@ -1120,22 +1135,25 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
     const lone = (): Step | undefined => {
       const fh = ch.level >= cap ? undefined : freeHours();
       if (!fh || blocked(`lvl:combat:${ch.level + 1}`)) return undefined;
-      const { drop, fedK } = fh, over = fedK ? Math.max(0, fedK.cooked - fedK.day) : 0;
+      const { drop, fedK, asked } = fh, over = fedK ? Math.max(0, fedK.cooked - fedK.day) : 0;
       // no fare for filler: its pick sees no conditional transition (a key, a fare) and no item's teleport (the raid's Enchanted
       // Potion, reach.ts wayIn: the bank's left out; shortcut: one in its own bag still counts, none is carried there today)
       const tp = new Set(teleports().map((t) => t.code));
       const lw: World = { ...world, config: { ...world.config, tolls: 0 }, bank: fedBank({ ...world, bank: world.bank.filter((b) => !tp.has(b.code)) }, fedK) };
-      const pk = pickMonster(ch, lw, bonus), c0 = pk && chunk({ kind: "kill", monster: pk.monster }, pk.sec, Infinity, lw, pk, ch), pl = c0 && fightPlan(c0, 1, 0, 0, Infinity, lw);
+      const pk = pickMonster(ch, lw, bonus), c0 = pk && chunk({ kind: "kill", monster: pk.monster }, pk.sec, Infinity, lw, pk, ch), p0 = c0 && fightPlan(c0, 1, 0, 0, Infinity, lw);
       // no fare for filler: from the island side (its bank open) only a fight its free route reaches there
-      if (!pk || !pl || (stay && !(pl.place && travel(stay.at, pl.place) != null))) return undefined;
+      if (!pk || !p0 || (stay && !(p0.place && travel(stay.at, p0.place) != null))) return undefined;
+      const pl = asked ? cutTo(p0, loneLeft) : p0; // task 115: a chunk of at most what is left of the stage's lone hours
+      if (!pl) return void (spent = true);
       const goal = `combat ${ch.level} → ${cap}`, what = `${monsterName(pk.monster)}, ${Math.round(pk.xp)} XP a kill (${(pk.xp / pk.sec).toFixed(2)} XP/s)`;
       const own = Object.entries(world.own?.[name] ?? {}).filter(([, q]) => q >= 1).map(([c, q]) => `${itemName(c)} ×${Math.floor(q)}`);
       // task 108 (D.2): sent with no food, what the exchange holds for it (state/planner.ts salmonCheck buys it): "no food … under 0.03"
       const sale = world.market && !Object.keys(pl.withdraw ?? {}).some((c) => foodHp(c) > 0) ? foodsOnSale(world, ch) : undefined;
       const market = sale ? (sale.length ? `on the exchange: ${sale.slice(0, 2).map((f) => `${itemName(f.code)} at ${f.ask} (${f.perHp.toFixed(3)} gold a HP${f.cooked ? `, cooked: ${itemName(f.cooked)}` : ""})`).join(", ")}` : `no food on the exchange under ${FOOD_GOLD_HP} gold a HP`) : "";
-      const why = `nothing asks its ${itemName(drop!)} (${available(drop!, world, name).toLocaleString("en-US")} banked)`, food = [...(own.length ? [`its own: ${own.join(", ")}`] : []), ...(fedK ? [`fed from the cooked stock above the fighters' day: ${kHP(over)} of ${kHP(fedK.cooked)} HP`] : []), ...(market ? [market] : [])].join("; ");
+      const why = `${asked ? `its ${itemName(drop)} asked` : `nothing asks its ${itemName(drop)}`} (${available(drop, world, name).toLocaleString("en-US")} banked)`, food = [...(own.length ? [`its own: ${own.join(", ")}`] : []), ...(fedK ? [`fed from the cooked stock above the fighters' day: ${kHP(over)} of ${kHP(fedK.cooked)} HP`] : []), ...(market ? [market] : [])].join("; ");
       const t: Target = { key: `lvl:combat:${ch.level + 1}`, points: 0, work: { kind: "level", lane: "combat", to: ch.level + 1 }, left: 1, gates: [], filler: false };
-      const s = stepOf(t, pl, "level", 0, `worker, its free hours: ${goal}: ${what}, ${pl.units} now (${fmt(pl.hours)} h)${pl.note}; ${why}${food ? `; ${food}` : ""}`, {}, parts(goal, name, [what, why, ...(food ? [food] : []), `${pl.units} now (${fmt(pl.hours)} h)`], pl.note));
+      const count = asked ? `${loneDay} (the stage's lone)` : "";
+      const s = stepOf(t, pl, "level", 0, `worker, its free hours: ${goal}: ${what}, ${pl.units} now (${fmt(pl.hours)} h)${pl.note}; ${why}${food ? `; ${food}` : ""}${count ? `; ${count}` : ""}`, {}, parts(goal, name, [what, why, ...(food ? [food] : []), ...(count ? [count] : []), `${pl.units} now (${fmt(pl.hours)} h)`], pl.note));
       return !stuck || !newCodes(s, world).length ? s : undefined;
     };
     const solo = lone();
@@ -1143,8 +1161,13 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
     // from the bank at its reset, fed as its lone fight (its own food, the cooked stock above the fighters' day), a way in as the farm's
     const fhC = !solo && ch.level >= cap ? freeHours() : undefined;
     const ck = fhC ? rank(name, { ...live, bank: fedBank(live, fhC.fedK) }, false, true).capKill : undefined;
-    const capS = ck && { ...ck.step, why: `worker, at the cap: ${ck.label}: ${ck.step.as}: ${ck.step.why}` };
-    step = isle ?? (buy && { ...buy, why: `worker, the market: ${buy.as}: ${buy.why}` }) ?? cookFirst ?? piece ?? cook ?? gate ?? tool ?? feed ?? batch ?? need ?? cons ?? fk ?? sh ?? ca ?? solo ?? capS ?? (({ why, ...s }) => ({ ...s, why: `worker: ${why}` }))(today());
+    // task 115: inside the same count — cut to what is left of the stage's lone hours
+    const ckS = ck && (fhC!.asked ? cutTo(ck.step, loneLeft) : ck.step);
+    if (ck && !ckS) spent = true;
+    const capS = ckS && { ...ckS, why: `worker, at the cap: ${ck!.label}: ${ckS.as}: ${ckS.why}${fhC!.asked ? `; ${loneDay} (the stage's lone)${ckS !== ck!.step ? `: ${ckS.units} now (${fmt(ckS.hours)} h)` : ""}` : ""}` };
+    // task 115: the fallback of a worker whose lone hours are spent says so
+    const spentWhy = spent && todayRule() === "fallback" ? `; its lone hours are spent (${loneDay})` : "";
+    step = isle ?? (buy && { ...buy, why: `worker, the market: ${buy.as}: ${buy.why}` }) ?? cookFirst ?? piece ?? cook ?? gate ?? tool ?? feed ?? batch ?? need ?? cons ?? fk ?? sh ?? ca ?? solo ?? capS ?? (({ why, ...s }) => ({ ...s, why: `worker: ${why}${spentWhy}` }))(today());
     rule = isle ? "isle" : buy ? "market" : cookFirst ? "cook" : piece ? "fed" : cook ? "cook" : gate ? "gate" : tool ? "tool" : feed ? "fed" : batch ? "train" : need ? "need" : cons ? "need-cons" : fk ? "farm-kit" : sh ? "short" : ca ? "craft-ahead" : solo ? "lone" : capS ? ck!.rule : todayRule();
   } else if (fighter) {
     // task 027e (Alex: a fighter's level is a goal in itself), an order of work: (1) an achievement on config.first; (2)

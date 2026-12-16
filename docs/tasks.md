@@ -135,3 +135,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | 112 | A party at an event's boss (the Duskworm: the trio, two fares, one win); a spawn's belt laid up hourly to a listed count; the gate priced; party fights metered | 2026-12-15 | yes |
 | 113 | A backpack for each character that is on, the fighters too; the wishlist's backpack bought outside the day's gold, counted apart | 2026-12-15 | yes |
 | 114 | Read-only: the Sun opens on held gear + one Fire Shield (91–93%), but a key a member an entry (40 dragon kills) makes a window ~200–450 h for ~20 coins: not now | 2026-12-16 | no |
+| 115 | The stage's `lone` { worker: h a UTC day }: the cook's lone fight though its Salmon is asked, a day's count from the journal, a step cut to it; the table for the number | 2026-12-16 | yes |

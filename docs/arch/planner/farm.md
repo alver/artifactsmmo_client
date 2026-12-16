@@ -58,6 +58,18 @@ itself — its verdict, sets, step, runner and potions kept — is `docs/arch/pl
   conditional transition (`config.tolls` 0 for it: no key or fare) and no teleport item of the bank's (`reach.ts wayIn`), and from the island side only a fight
   its free route reaches there. With no stage or none of that: the fallback. At the cap, in this place: the capped fighter's kill
   rules (`docs/arch/planner/order.md` 13b), fed as this fight is.
+- The stage's `lone` hours (`{ "Third": 4 }`; `stage.ts loneOf`): for a worker it names, the test's "asked by nothing" is
+  lifted while its lone steps of the UTC day (`stage.ts loneStep`: rule `lone`, or 13b's "worker, at the cap:" steps) have run
+  less than the hours (`World.lone`, `stage.ts loneRan`): the lone fight though the product is asked ("its Salmon asked (…
+  banked)"), its why ending "1.5 of 4 h today (the stage's lone)", its chunk cut to what is left (`decide.ts cutTo`; 13b's
+  step too). Spent (or less left than a kill), the fallback: "…; its lone hours are spent (4 of 4 h today)". Every rule above
+  the fallback stands; on the island no lone fight. A product nothing asks: the test above, no count.
+- The count: the runtime's `World.lone` (`state/planner.ts worldOf`) — the journal's `end` records of the day's lone steps
+  (their `step` record's rule and why; `state/income.ts loneDay`, hydrated at boot), each its `ran` inside the day, and the
+  running step's kept `run`: a restart loses nothing. A step the count governs ends at the tick its day's seconds reach the
+  hours, one kill of its own done (`state/planner.ts loneOut`: the model's seconds a kill may be short). The forward model
+  adds each lone step's hours at its end, the part inside its end's UTC day (`forward.ts advance`, `stage.ts withLone`); the
+  outlook's World keeps the runtime's count.
 - The farm pulls a listed third from that step as from its fallback.
 
 ## The workers' food bought (Alex, 12-14)

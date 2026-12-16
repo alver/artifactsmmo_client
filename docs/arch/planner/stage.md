@@ -25,7 +25,8 @@
   (`{ "<code>": { "min": <gold a unit>, "keep": <units> } }`: the only codes sold on the exchange, never under `min`, `keep`
   units left in the bank; left out, nothing is sold there: "An offer" in `docs/arch/planner/bids.md`), `train`
   (`{ "<gear craft>": ["<recipe code>", …] }`: the only recipes the craft trains on), `alone` (`{ "<monster>": ["<potion
-  code>", …] }`: potions a fight alone may drink against that monster though `potions` lists them).
+  code>", …] }`: potions a fight alone may drink against that monster though `potions` lists them), `lone` (`{ "<worker>":
+  <hours a UTC day> }`: its lone fight though its fallback's product is asked).
 - Left out and named: in `crafts` a key that is no gear craft (`config.ts GEAR_CRAFT`), in `gathering` one that is no
   gathering skill, or a value that is no number; in `pieces` a code the catalog lacks or that is no wearable (a tool,
   an item with no slot); in `achievements` an unknown code; in `party` a key other than `third`, `raidThird`, `raids` or `runes`
@@ -42,7 +43,9 @@
   no list ("<stage>: train.<key> (…)"), a code the catalog lacks or that is no recipe of that craft ("<stage>:
   train.<craft> <code> (no <craft> recipe)"); in `alone` a key the catalog has no monster for or a value that is no list
   ("<stage>: alone.<key> (not a monster)", "(not a list)"), a code that is unknown or no potion ("<stage>: alone.<monster>
-  <code> (not a potion)"), the rest read.
+  <code> (not a potion)"); in `lone` a value that is no number from 0 up ("<stage>: lone.<name> (not a number)"), the rest read.
+  A `lone` name that is no worker that is on is the World's: the Stage card's line "<stage>: lone.<name> (not a worker)"
+  (`stage.ts loneOff`), and it opens nothing.
 - A field a stage leaves out narrows nothing; a World without `stages` (the made-up worlds, the fixtures) decides as
   before.
 
@@ -110,6 +113,10 @@
   brewed plan (`consumables.ts potionSet`, `brewedPlan`), so the event's members and stock (`docs/arch/planner/events.md`);
   the bank's copies above what a listed raid's next window keeps (`party.ts aloneKept`). Another monster, or no field:
   as before. The island: `{ "sea_marauder": ["greater_health_potion"] }`.
+- `lone`: a worker it names (`stage.ts loneOf`) takes its lone fight in its fallback's place though its fallback's product is
+  asked, until its lone steps of the UTC day have run that many hours (`World.lone`); then the fallback, which says so. A worker
+  it does not name, a 0, or no field: rule `lone`'s own test alone (`docs/arch/planner/farm.md`). The count: the runtime's
+  from the journal and the running step, the forward model's its own.
 - `gathering` narrows no gathering lane: a worker's free hours go to its own lane's best node (the fallback,
   `pick.ts pickNode`; a listed gathering objective is that node). Three readings:
 - `gathering.alchemy` makes alchemy a lane with a holder, brewed in bulk to the number and not past it

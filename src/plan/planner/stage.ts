@@ -20,6 +20,8 @@
 //                attends every window while the stage is in force (party.ts raidChoice). Task 073: `runes` — the count of a
 //                rune the party holds while the stage is in force (party.ts listedRunes). Task 083: `raidPieces` — wearables
 //                the raid's sets may ask beside `pieces` (raidPieces below).
+//   lone         task 115: a worker → hours a UTC day its lone fight takes its fallback's place though its product is asked
+//                (decide.ts; the day's count World.lone).
 // Pure.
 
 import { achievement, catalog, item, monster as monsterOf } from "../../catalog";
@@ -159,7 +161,14 @@ export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULT
       });
       if (list.length) alone = { ...alone, [k]: list };
     }
-    return { name: s.name, fighters: s.fighters, ...(alone ? { alone } : {}), ...(train ? { train } : {}), ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(party ? { party } : {}), ...(buy ? { buy } : {}), ...(worthFloor != null ? { worthFloor } : {}), ...(gateOrder?.length ? { gateOrder } : {}), ...(bids ? { bids } : {}), ...(offers ? { offers } : {}) };
+    // task 115: `lone` — a worker → hours a UTC day (a value that is no number from 0 up named and left out; a name that is no worker
+    // that is on is the World's: loneOff)
+    let lone: Stage["lone"];
+    if (s.lone != null) for (const [k, v] of Object.entries(typeof s.lone === "object" && !Array.isArray(s.lone) ? (s.lone as Record<string, unknown>) : { "": s.lone })) {
+      if (typeof v === "number" && v >= 0) lone = { ...lone, [k]: v };
+      else unknown.push(`${s.name}: lone${k ? `.${k}` : ""} (not a number)`);
+    }
+    return { name: s.name, fighters: s.fighters, ...(lone ? { lone } : {}), ...(alone ? { alone } : {}), ...(train ? { train } : {}), ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(party ? { party } : {}), ...(buy ? { buy } : {}), ...(worthFloor != null ? { worthFloor } : {}), ...(gateOrder?.length ? { gateOrder } : {}), ...(bids ? { bids } : {}), ...(offers ? { offers } : {}) };
   });
   let sell: Record<string, number> | undefined;
   if (raw.sell != null) {
@@ -282,6 +291,23 @@ const workerOn = (world: World, n: string | undefined): boolean => { const ch = 
 export function thirdsOf(world: World): string[] {
   const t = stageOf(world)?.party?.third;
   return Array.isArray(t) ? t.filter((n) => workerOn(world, n)) : [];
+}
+/** Task 115: the current stage's `lone` hours of a worker that is on — a UTC day's (0: none, a 0, no field, or no such worker). */
+export const loneOf = (world: World, name: string): number => (workerOn(world, name) && stageOf(world)?.lone?.[name]) || 0;
+/** Task 115: a name of the current stage's `lone` that is no worker that is on — the Stage card's lines. */
+export const loneOff = (world: World): string[] => Object.keys(stageOf(world)?.lone ?? {}).filter((n) => !workerOn(world, n)).map((n) => `${stageOf(world)!.name}: lone.${n} (not a worker)`);
+const dayOf = (t: number): string => new Date(t).toISOString().slice(0, 10);
+/** Task 115: the seconds `name`'s lone steps ran on the UTC day of the World's `now` (World.lone: another day's is none). */
+export const loneRan = (world: World, name: string): number => (world.lone?.day === dayOf(world.now) ? world.lone.sec[name] ?? 0 : 0);
+/** Task 115: a step of a worker's lone hours — its lone fight (rule `lone`), or at the cap the capped kill rules in that place (their
+ *  why's lead-in, decide.ts capS); a step's or a journal `step` record's rule and why. */
+export const loneStep = (rule: unknown, why: unknown): boolean => rule === "lone" || (typeof why === "string" && why.startsWith("worker, at the cap:"));
+/** Task 115: the part of `sec` running seconds that ended at `end` inside end's UTC day. */
+export const lonePart = (sec: number, end: number): number => Math.max(0, Math.min(sec, (end - Date.parse(dayOf(end))) / 1000));
+/** Task 115: the World with `name`'s lone step that ended at `end` after `sec` seconds counted (the forward model's count). */
+export function withLone(world: World, name: string, sec: number, end: number): World {
+  const day = dayOf(end), part = lonePart(sec, end), prev = world.lone?.day === day ? world.lone.sec : {};
+  return part > 0 ? { ...world, lone: { day, sec: { ...prev, [name]: (prev[name] ?? 0) + part } } } : world;
 }
 /** Task 101: the stage's `drop` less the current stage's `offers` (dropOff names those); undefined where the World has no `drop`
  *  field — Alex's marks (config.letGo) decide then. */

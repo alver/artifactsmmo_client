@@ -142,6 +142,14 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
 - Scenario `free-hours-fight` — on the fake, `cap-gather`'s World with woodcutting 50 on the stage and Second's set of 12-13 in the
   bank: while First mines and smelts the bars, Second fights alone by rule `lone` in pieces from the bank, banks, then takes its
   craft's batch (rule `train`) and crafts the axe.
+- `check-lone-hours` — `world-2026-12-13-1257.json`, Third at its Salmon fallback (`check-free-hours`'s case 2): no field or
+  `{ "Third": 0 }` the fallback; `{ "Third": 4 }` its lone fight ("its Salmon asked …; 0 of 4 h today (the stage's lone)"), 3.5 h
+  run a chunk of half an hour at most, 4 h the fallback "its lone hours are spent (4 of 4 h today)", 4 h yesterday the lone fight
+  again; a cook step, the day's offerings, the island (`check-island`'s World) that step; at 50 13b's kill inside the count;
+  `{ "Second": 2 }` Second's step as with no field; the reader's warnings; `advance` counts a lone step, its part past midnight.
+- Scenario `lone-hours-day` — on the fake: First (40) eats Cooked Salmon, Third (36, fishing 50) with `{ "Third": 4 }` and the
+  12-13 set in the bank fights alone 4 h ± a kill, each step within what was left, then fishes "…; its lone hours are spent";
+  the service restarts after its first lone step (the journal's files handed to the second boot): the count kept.
 - Scenario `cap-gather` — on the fake: First (50, mining 41) mines the Mithril Ore a listed training's run asks (Second's
   Mithril Axe; the kept first copy's too) by rule `train-gather`, banks it, smelts the bars, then takes its task; Second
   crafts the axe from the bank.

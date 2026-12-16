@@ -9,7 +9,7 @@ import { signal } from "@preact/signals";
 import { devlog } from "../lib/devlog";
 import { journal } from "../lib/journal";
 import { itemName } from "../catalog";
-import { bankOff, dropOff, parseStages, stageOf, thirdOff, type Priorities } from "../plan/planner/stage";
+import { bankOff, dropOff, loneOff, parseStages, stageOf, thirdOff, type Priorities } from "../plan/planner/stage";
 import { characters } from "./store";
 import { levelOf } from "../plan/planner/cost";
 import { crafterOf, roleOfCh, rolesFor } from "../plan/planner/roles";
@@ -114,7 +114,7 @@ function viewOf(world: World, hand: Hand[], waits: { event: string; line: string
     skills.push({ skill, kind, ...(holder ? { holder } : {}), ...(h ? { level: levelOf(h, skill as Lane) } : {}), to, ...(g ? { gate: g } : {}) });
   }
   return {
-    file: { at: iso(f.at), ...(f.error ? { error: f.error } : {}), unknown: [...f.unknown, ...(thirdOff(world) ? [thirdOff(world)!] : []), ...dropOff(world), ...bankOff(world)] }, // task 070: a third that is no worker on; 101: a drop code the stage offers; 102: bank.slots under the bank's
+    file: { at: iso(f.at), ...(f.error ? { error: f.error } : {}), unknown: [...f.unknown, ...(thirdOff(world) ? [thirdOff(world)!] : []), ...dropOff(world), ...bankOff(world), ...loneOff(world)] }, // task 070: a third that is no worker on; 101: a drop code the stage offers; 102: bank.slots under the bank's; 115: a lone name that is no worker on
     ...(st ? { name: st.name, index: f.stages!.indexOf(st) + 1, fighters: st.fighters } : {}), of: f.stages?.length ?? 0,
     heroes: world.characters.filter((c) => roleOfCh(c, world.config) === "fighter").map((c) => ({ name: c.name, level: c.level })),
     skills,

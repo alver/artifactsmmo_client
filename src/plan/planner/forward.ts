@@ -33,6 +33,7 @@ import { consFree, consumed, potionSet, runeBought, runePays, stocksOf, useFoods
 import { partyRune } from "./party";
 import { bankSec, bankSecOf, craftWisdom, fareShort, fareWay, fightRec, homeBankOf, placeOf, winLevel } from "./reach";
 import { available, dayLine, unbound, withSpent } from "./stock";
+import { loneStep, withLone } from "./stage";
 import { billOf, huntStop, saleWait } from "./supply";
 import { isDone, targetsOf, unhandledOf } from "./targets";
 import { playVisit } from "./tasks";
@@ -263,7 +264,8 @@ export function advance(world: World, step: Step): World {
   // task 027: the kills of a sale's hunt (supply.ts huntStop)
   const sold = step.target.startsWith("src:") && w.kind === "kill" ? step.target.slice(4) : "";
   const hunted = sold && targetsOf(world).some((t) => t.work.kind === "sell" && t.work.code === sold) ? { ...world.hunted, [sold]: (world.hunted?.[sold] ?? 0) + step.units } : world.hunted;
-  return withSpent({ ...world, characters, achievements, bank: bankPlus(world.bank, delta), clock: { ...world.clock, [ch.name]: end }, ...(gold ? { bankGold: world.bankGold + gold } : {}), ...(hunted ? { hunted } : {}), ...(drawn !== (world.drawn ?? 0) ? { drawn } : {}) }, fares, end);
+  const out = withSpent({ ...world, characters, achievements, bank: bankPlus(world.bank, delta), clock: { ...world.clock, [ch.name]: end }, ...(gold ? { bankGold: world.bankGold + gold } : {}), ...(hunted ? { hunted } : {}), ...(drawn !== (world.drawn ?? 0) ? { drawn } : {}) }, fares, end);
+  return loneStep(step.reason?.rule, step.why) ? withLone(out, ch.name, step.hours * 3600, end) : out; // task 115: the day's lone seconds
 }
 
 /** The achievements with `prog` ("<objective type>:<target>" → units) added; a combat_level objective by the top level. */

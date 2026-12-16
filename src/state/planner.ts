@@ -23,14 +23,14 @@ import { categoryLevel, offeringSlots, todayOfferings } from "./offerings";
 import { liveEvents } from "./events";
 import { dayGold, dayRefused, marketOf, marketState, noteBids, noteOfferLines, noteOffers, noteReserves, spentToday, stockWanted, wantRefs } from "./market";
 import { reservesOf } from "../plan/planner/party";
-import { incomeOf } from "./income";
+import { incomeOf, loneDay } from "./income";
 import { bankToNow, cutNow, dropNow, noCookAheadNow, potionsNow, sellNow, stageFile, stagePriorities, stageTick, stagesNow } from "./stage";
 import { raidSpent, raids, raidsOfWorld } from "./raids";
 import { aboveFloor, echoes, invCount, minWinNow, setFightBlocks, setMinWin, setStocks, setUseFirst } from "./exec";
 import { noSlotFor, setNoSlotHook } from "./loopkit";
 import { DEFAULTS, FIGHT_BLOCK_MS } from "../plan/planner/config";
 import { EXPAND_BELOW, TIDY_BELOW, bankFates, expansionLine, expansionOk, freeSlots, tidyLeft, tidyVerdicts, usedSlots, type Fate } from "../plan/planner/bank";
-import { bankAsk, withPriorities, type Priorities } from "../plan/planner/stage";
+import { bankAsk, loneOf, lonePart, loneStep, withPriorities, type Priorities } from "../plan/planner/stage";
 import { bankSec, homed, minWinOf, placeOf, staticTiles } from "../plan/planner/reach";
 import { RUNE, cookedOf, eventWaits, foodHp, pieceWaits, runeOffer, runePays, runesHeld, stocksOf, useFoods } from "../plan/planner/consumables";
 import { partyRune, partyWants, raidChoice, raidKeep } from "../plan/planner/party";
@@ -220,11 +220,20 @@ export function worldOf(now: number): World {
     ...(lastStocks ? { stocks: lastStocks } : {}), // task 080 (C)
     ...(st.own && Object.keys(st.own).length ? { own: st.own } : {}), // task 108 (D)
     ...((d) => (d.size ? { dropAsks: Object.fromEntries(d) } : {}))(dropAsked()), // task 108 (C): any character's decision keeps a drop code
+    lone: loneNow(now, st.current), // task 115: the day's lone seconds
   };
   // task 096 (A): the day's gold the ceiling bounds — the journal's sum (the raid's apart) and the way-back fares the pockets hold
   if (!config.goldDay) return w;
   const held = homed(w).wayHeld;
   return { ...w, spentDay: { day: dayGold(now).day, gold: dayGold(now).own }, ...(held ? { wayHeld: held } : {}) };
+}
+
+/** Task 115: the seconds each character's lone steps ran today — the journal's ended ones (income.ts loneDay) and the running one's
+ *  seconds inside the day (its `run`, kept across a restart). */
+function loneNow(now: number, current: PlannerState["current"]): NonNullable<World["lone"]> {
+  const { day, sec } = loneDay(now);
+  for (const [n, r] of Object.entries(current)) if (r && !r.over && loneStep(r.step.reason?.rule, r.step.why)) sec[n] = (sec[n] ?? 0) + lonePart(r.run, now);
+  return { day, sec };
 }
 
 /** Task 045 (C.2): today's alchemy offerings an owned character cannot brew itself (its alchemy under the recipe's level): the
@@ -874,6 +883,17 @@ const stalled = (r: Running): boolean => r.run - r.movedAt > stallBound(r);
 const stallWhy = (r: Running): string =>
   `stalled: ${r.step.as === "level" ? "no XP, kill, gather or craft of its own" : "its counter still"} for ${Math.round((r.run - r.movedAt) / 60)} min of running (${Math.round(r.run / 60)} min in all)`;
 
+/** Task 115: a lone step the stage's count governs (its why's "(the stage's lone)") whose day's seconds reached the stage's hours, a
+ *  unit of its own done — it ends there, so the day's lone steps sum to the hours ± a kill (its chunk was cut to what was left by the
+ *  model's seconds a kill, and the fights may run longer). */
+function loneOut(name: string, r: Running, now: number): boolean {
+  if (!r.units || !loneStep(r.step.reason?.rule, r.step.why) || !r.step.why.includes("(the stage's lone)")) return false;
+  const w = worldOf(now), h = loneOf(w, name), ran = w.lone?.sec[name] ?? 0;
+  if (ran < h * 3600) return false;
+  plog(name, `${r.step.key}: its lone hours are spent (${Math.round(ran / 360) / 10} of ${h} h today) — the step ends`);
+  return true;
+}
+
 let active = false; // someone is on and the runtime was started
 let ready = false; // free characters may decide: the first achievements read came back, or five minutes passed
 let tickQueued = false;
@@ -915,6 +935,7 @@ function tick(): void {
       if (!stepItems(name, r.step.key).length) { if (ready) void next(name); }
       else if (q && !q.running && head?.error && head.id.startsWith(`pl:${r.step.key}:`)) void next(name, head.error);
       else if (stalled(o)) void next(name, stallWhy(o));
+      else if (loneOut(name, o, now)) void next(name);
       continue;
     }
     if (ready) void next(name);

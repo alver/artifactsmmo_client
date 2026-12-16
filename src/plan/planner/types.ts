@@ -260,6 +260,9 @@ export interface World {  // everything decide() reads — a snapshot, so it run
   own?: Record<string, Record<string, number>>;
   /** Task 108 (C): the drop codes the characters' last decisions ask (state/planner.ts dropAsked): the tidy keeps them. Runtime only. */
   dropAsks?: Record<string, number>;
+  /** Task 115: the seconds each worker's lone steps (stage.ts loneStep) ran on the UTC `day` — the journal's ends and the running
+   *  step's seconds (state/income.ts), the forward model's own count (forward.ts advance). Another day's counts as none. */
+  lone?: { day: string; sec: Record<string, number> };
 }
 /** Task 075 (B): an admitted raid plan kept in the planner's storage — each member's slots (its rune and potions with them), its
  *  p, its damage a won fight, when it was admitted (ms). */
@@ -288,6 +291,7 @@ export interface Stage {
   offers?: Record<string, { min: number; keep?: number }>; // task 100: the codes sold on the exchange, never under `min` gold a unit, `keep` units left in the bank (market.ts offersOf)
   alone?: Record<string, string[]>;    // task 103 (A): a monster → potions a fight alone may drink against it though `potions` lists them (stage.ts aloneOf)
   bids?: Record<string, { max: number; count?: number }>; // task 089 (A): the codes a buy order may be placed for, at most `max` gold a unit (market.ts bidsOf); task 093 (C): `count`, the most units held and bid for together
+  lone?: Record<string, number>;       // task 115: a worker → hours a UTC day its lone fight takes its fallback's place though the product is asked (stage.ts loneOf)
 }
 
 /** Task 032: a sell order of the last read. */
