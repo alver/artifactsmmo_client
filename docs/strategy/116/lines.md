@@ -1,0 +1,28 @@
+# 116 C — the zero-call scratch service's lines
+
+Written by `docs/strategy/116/lines.mjs` from two runs of `svc.sh` (the service from a scratch copy of this tree at `915b020` in `D:/Temp/ammo-116/svc`, its own `node_modules` copy; the copy of `.ammo/storage.db` of 14:25 UTC with the token key removed, no step in flight and the queues empty, `clearcur.mjs`; `mock.mjs`: the copy's characters, bank and the 00:00 achievements, no events, no pending items, an empty exchange, every action refused; the journal of 12-10 → 12-16 14:25 copied for the merchants' income and visits; the project's `stage.json` of 14:35 with stage 5 patched; 240 s each). The service's clock was the day's (14:52–14:59 UTC), not the copy's.
+
+### The stage as it stands (run gs6u)
+
+Boot 2026-12-16T14:59:12.905Z (run `gs6u`); 0 `nostep` records.
+
+| hero | first decision: [rule] key — why | then, as each step was refused and blocked |
+|---|---|---|
+| First | [train-kill] src:dark_essence@First#1 — fighter, at the cap: a training's kill: supply: Dark Essence: 32 actions short for weaponcrafting 46 → 47 (Mithril Axe ×11) (+0 pts, chain ~1.8 h); Cultist Alchemist: 126 combat XP a kill, 67% of the lane's best; 12 kills now (0.3 h) with 101 Cheese from the bank; the bag caps it at 12 kills (6.99 Cheese a kill, 106 is half of 213) — the round trip through 1 conditional transition takes 1 Cultist Cloak; wins 100% of fights, 55 s a win | [train-ahead] src:bat_heart → [train-ahead] src:wolfrider_hair → [train-ahead] src:vampire_tooth → [task] src:tasks_coin |
+| Second | [lone] lvl:combat:49@Second#1 — worker, its free hours: combat 48 → 50: Hellhound, 115 XP a kill (1.52 XP/s), 72 now (1.5 h) with 5 Small Health Potion and 38 Cooked Hellhound Meat from the bank; nothing asks its Maple Wood (27,257 banked); its own: Cooked Hellhound Meat ×289, Cooked Salmon ×14, Cooked Chicken ×430; fed from the cooked stock above the fighters' day: 0k of 67k HP; wins 100% of fights, 75 s a win | [fallback] fallback:woodcutting |
+| Third | [today] ach:master_fisherman:0@Third#1 — worker: objective: Master Fisherman: 6000 Swordfish left, +2 pts in ~236 h; 202 now (1.3 h) — the round trip through 2 conditional transitions takes 2000 gold | [lone] lvl:combat:37 → [fallback] fallback:fishing |
+| Fourth | [need] mat:mithril_bar@Fourth#1 — worker, a need: supply: Mithril Bar: 132 short for jewelrycrafting 43 → 44 (Mithril Ring ×13) (+0 pts, chain ~2.6 h); 21 made now (0.1 h) | [need] src:mithril_ore → [need] lvl:jewelrycrafting:50 → [today] ach:master_miner:0 → [today] src:alexandrite_stone → [today] ach:shining_secrets:0 → [today] ach:adamantite_mastery:0 → [fallback] fallback:mining |
+| Fifth | [train-kill] src:dark_essence@Fifth#1 — fighter, at the cap: a training's kill: supply: Dark Essence: 20 actions short for weaponcrafting 46 → 47 (Mithril Axe ×11) (+0 pts, chain ~3.1 h); Cultist Alchemist: 126 combat XP a kill, 70% of the lane's best; 20 kills now (0.5 h) with 80 Cheese from the bank — the round trip through 1 conditional transition takes 1 Cultist Cloak; wins 100% of fights, 74 s a win | [train-gather] mat:mithril_bar → [train-gather] src:mithril_ore → [train-ahead] src:bat_heart → [train-ahead] src:wolfrider_hair → [train-ahead] src:vampire_tooth → [task] src:tasks_coin |
+
+### Stage 5 + making_a_nether_portal, potion_brewer, art_of_teleportation, master_lumberjack, palm_paradise, master_alchemist, carnivore (run ma0u)
+
+Boot 2026-12-16T14:52:11.654Z (run `ma0u`); 0 `nostep` records.
+
+| hero | first decision: [rule] key — why | then, as each step was refused and blocked |
+|---|---|---|
+| First | [objective] src:egg@First#1 — fighter, at the cap: a listed objective's kill: supply: Egg: 600 actions short for potion_brewer (+2 pts, chain ~1.0 h); Chicken: 0 combat XP a kill; 600 kills now (0.9 h); wins 100% of fights, 5 s a win | [train-kill] src:dark_essence → [train-ahead] src:bat_heart → [train-ahead] src:wolfrider_hair → [train-ahead] src:vampire_tooth → [task] src:tasks_coin |
+| Second | [today] ach:master_lumberjack:0@Second#1 — worker: objective: Master Lumberjack: 4605 Palm Wood left, +2 pts in ~177 h; 218 now (1.7 h) — the round trip through 2 conditional transitions takes 2000 gold | [today] ach:palm_paradise:0 → [lone] lvl:combat:49 → [fallback] fallback:woodcutting |
+| Third | [today] ach:master_alchemist:0@Third#1 — worker: objective: Master Alchemist: 6000 Torch Cactus Flower left, +2 pts in ~234 h; 205 now (1.3 h) — the round trip through 2 conditional transitions takes 2000 gold | [today] ach:master_fisherman:0 → [lone] lvl:combat:37 → [fallback] fallback:fishing |
+| Fourth | [need] mat:mithril_bar@Fourth#1 — worker, a need: supply: Mithril Bar: 132 short for jewelrycrafting 43 → 44 (Mithril Ring ×13) (+0 pts, chain ~2.6 h); 21 made now (0.1 h) | [need] src:mithril_ore → [need] lvl:jewelrycrafting:50 → [today] ach:master_miner:0 → [today] src:alexandrite_stone → [today] ach:shining_secrets:0 → [today] ach:adamantite_mastery:0 → [today] ach:making_a_nether_portal:0 → [fallback] fallback:mining |
+| Fifth | [train-kill] src:dark_essence@Fifth#1 — fighter, at the cap: a training's kill: supply: Dark Essence: 32 actions short for weaponcrafting 46 → 47 (Mithril Axe ×11) (+0 pts, chain ~3.1 h); Cultist Alchemist: 126 combat XP a kill, 71% of the lane's best; 13 kills now (0.3 h) with 104 Cheese from the bank; the bag caps it at 13 kills (6.65 Cheese a kill, 106 is half of 213) — the round trip through 1 conditional transition takes 1 Cultist Cloak; wins 100% of fights, 51 s a win | [objective] src:egg → [train-gather] mat:mithril_bar → [train-gather] src:mithril_ore → [train-ahead] src:bat_heart → [train-ahead] src:wolfrider_hair → [train-ahead] src:vampire_tooth → [task] src:tasks_coin |
+
