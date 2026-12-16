@@ -179,8 +179,11 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   purchase [`market`] · Alex · 11-30, 12-08 · tasks 051, 053, 096
 - Nothing is bought for potions, food or their ingredients · Alex · 11-23 · d56, d83
 - The exceptions, on the exchange: the Enchanted Potion's salmon (the raid's way in), the raid's kit and a farmed
-  boss's potions with ingredients, and food for the workers' fights inside the day's ceilings · Alex ·
-  12-02, 12-04, 12-13, 12-14 · 072, 082, 107, 108
+  boss's potions with ingredients, food for the workers' fights inside the day's ceilings, and the Recall and
+  Forest Bank Potions art_of_teleportation drinks (19,400) · Alex · 12-02, 12-04, 12-13, 12-14, 12-16 · 072, 082,
+  107, 108, 116
+- The portal's obsidian is bought: 410 pieces at the Gemstone Merchant, 143,500 for making_a_nether_portal's 2
+  points, one visit, outside the day's gold (as the backpacks) · Alex · 12-16 · task 116
 - The exchange buys only a need's shortfall. A buy order only for a code `bids` lists, at most its price (Hellhound
   Collar 1,500 ×4; no skins, horns or planks past 40: Alex, 12-08), inside the day's purse and before a due
   expansion; no Jasper Crystal is bought for a training. Sold there: only a code `offers` lists, never under its
@@ -238,8 +241,8 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   chat · 11-29 · task 048
 - Stage 5's list: what the fleet takes in what it holds or in the kit; from 12-13 life_lover, master_miner,
   adamantite_mastery, shining_secrets; 12-14 gourmet_chef, eat_the_forbidden_fruit (the gems: it, a Skull, a
-  Crown); 12-15 the_worm_turns, around_the_world; 12-16 master_fisherman, catch_and_cook (the island's bank is open,
-  398,000 gold idle; 106 B: +4 for 57 h of Third and ~50,000 of fares). Left off: making_a_nether_portal, palm_paradise, the counters,
+  Crown); 12-15 the_worm_turns, around_the_world; 12-16 master_fisherman, catch_and_cook (the island's bank is open).
+  Left off: making_a_nether_portal (until its obsidian is bought), palm_paradise, the counters,
   tasks_coins_fan (the filler), elementary_book, loktar_ogar, the level-45 ones, the `use` potions, two
   master_, the gate's two (112) [`achievements`] · the chat, Alex · 12-02, 12-13 to 12-16 · 074, 110, 112
 - At a spawn a stage training's drop is the event's demand whenever a recipe of its lane takes it, and a training a
