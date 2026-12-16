@@ -46,6 +46,8 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   the stage's number and not past it [`gathering.alchemy`] · Alex · 11-28 · 11-28 list, task 043
 - A worker's free hours go to its combat (the board's 30-point fleets have five at 50); its lane's work, the
   kitchen and the ore come first · Alex · 12-13 (11-24: not levelled) · tasks 106b, 107
+- The cook is levelled bit by bit: a few hours a day of its lone fight in its fallback's place, the rest the
+  fighters' fish; no bids for raw fish [`lone`] · Alex · 12-16 · task 115
 - The workers' first job is the key skills — the stage's crafts and gathering numbers — not the fighters' pace ("we
   lose time and the fleet does not develop"): no worker hunts or gathers for the fighters' food, the fighters rest
   for what the kitchen lacks · Alex · 11-30 · tasks 060, 061
@@ -236,9 +238,10 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   chat · 11-29 · task 048
 - Stage 5's list: what the fleet takes in what it holds or in the kit; from 12-13 life_lover, master_miner,
   adamantite_mastery, shining_secrets; 12-14 gourmet_chef, eat_the_forbidden_fruit (the gems: it, a Skull, a
-  Crown); 12-15 the_worm_turns, around_the_world. Left off: making_a_nether_portal, palm_paradise, the counters,
-  tasks_coins_fan (the filler), elementary_book, loktar_ogar, the level-45 ones, the `use` potions, three
-  master_, the gate's two (112) [`achievements`] · the chat, Alex · 12-02, 12-13 to 12-15 · 074, 110, 112
+  Crown); 12-15 the_worm_turns, around_the_world; 12-16 master_fisherman, catch_and_cook (the island's bank is open,
+  398,000 gold idle; 106 B: +4 for 57 h of Third and ~50,000 of fares). Left off: making_a_nether_portal, palm_paradise, the counters,
+  tasks_coins_fan (the filler), elementary_book, loktar_ogar, the level-45 ones, the `use` potions, two
+  master_, the gate's two (112) [`achievements`] · the chat, Alex · 12-02, 12-13 to 12-16 · 074, 110, 112
 - At a spawn a stage training's drop is the event's demand whenever a recipe of its lane takes it, and a training a
   listed piece waits on asks its whole road to the gate (391 Demon Horns for weaponcrafting 32 → 40): the members
   stay the hour. At the cap the fighters go first and, where a training's or a listed piece's drop is still short,
@@ -295,8 +298,10 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   waits for the Enchanted Potion as the way in; Third pays the toll once for the mushrooms. The toll's purse is 0
   unless Alex opens it [`raidGold`]; the raid is listed since 12-02 13:55 · Alex, the chat · 12-02 · task 072
 - The raids' schedule and pool are read by a standing public poll, no token · Alex · 12-02 · task 071
-- The God of the Sun is not attended: 0% for every trio of ours, and nobody else attends · the chat · 12-01 · task
-  069
+- The God of the Sun is put off (king_of_the_sun 5, ultimate_rune 4): one Fire Shield opens it in the sim (91–93%),
+  but an entry and each re-entry takes a `sonnengott_key` a member — the Baby Red Dragon's, 1 in 40, 40–55 h of
+  potions a key; the 9 points are 1,600–3,500 fleet-hours. Again once the level-50 kit cuts the dragon's potions ·
+  Alex · 12-16 (12-01: 0%, not attended) · tasks 069, 114
 
 ## The page and play by hand
 - Nothing is done by hand on the page: the chat steers the fleet (the bank's marks ended with task 101, the rest

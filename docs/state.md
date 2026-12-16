@@ -61,29 +61,24 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
   12-16); `stage.json` holds `priorities`. 96 points (life_lover, gourmet_chef, eat_the_forbidden_fruit done);
   the bank 190 slots, 33 free; gold ~396k, +75k a day; the next expansion 448,000, above the cap.
 - **Backpacks for First and Fifth** (Alex, 12-15): the merchant's 50,000 each, outside the day's gold (113, live);
-  not bought by 12-16 (no Nomadic Merchant yet). The Sandwhisper Bag (sandwhispers_hidden_treasure 4) is 230
-  coins: the empress's drop.
-- **A worker's food** (108 D; Alex 12-14): its own kills' drops are its own; raw food bought by asks under 0.03
-  gold a HP, cooked by the kitchen — under 1k gold a day.
+  not bought by 12-16 (no Nomadic Merchant yet).
 - **The fleet**: First and Fifth 50; Second 48 (its lone fights); Fourth 42; Third 36 (the kitchen: its fallback
   is the fighters' fish, 12 h of 12-15, so no lone fight until 115).
-- **The fisherman's two are listed** (12-16 10:50 UTC, on Alex's question; 106 B: +4 for 57 h of Third and ~50,000
-  of fares): Third's fish is the island's swordfish (rule `isle`). Not yet seen played.
+- **The fisherman's two are listed** (12-16, on Alex's question; 106 B: +4 for 57 h of Third, ~50,000 of
+  fares): Third sailed 11:30 UTC (58 caught by 12:00); the swordfish's cook is blocked to 17:29 (tried
+  before a fish).
 - **The crafts**: gearcrafting 50 (12-15); weaponcrafting 46 since 12-13 (the Mithril Axe, Dark Essence the neck);
   jewelrycrafting 43 (the Mithril Ring: Bat Hearts and Mithril Ore the necks, ~28 days at the pace).
 - **The stage's lists**: `party.third` `["Second", "Fourth"]`, `raidThird` Fourth; master_miner (4,557 of 6,000),
   adamantite_mastery, shining_secrets, the_worm_turns and around_the_world (4 of 6); `alone.grimlet`,
   `alone.sea_marauder`. Off stage 5: two master_ (lumberjack, alchemist), the skins' and horns' bids.
   `drop` lost red_cloth on 12-14 (a fourth Cultist Cloak asks it).
-- **The page only shows** (109). Alex's numbers are `stage.json`'s `priorities` (a day's gold 30,000, the market
-  25,000, an expansion at most 250,000), changed on his word only; a control ever needed is a field there (Alex,
-  12-14).
+- Alex's numbers are `stage.json`'s `priorities` (a day's gold 30,000, the market 25,000, an expansion at most
+  250,000), changed on his word only; a control ever needed is a field there (Alex, 12-14).
 - The exchange: the capes sell at 56 (163 left); the gold bars and bones stand stale. The bank watch is paused.
-- **A spawn is used whole** (110): a farm's member goes, a short stack is dry (no block), one sailing again
-  after a loss, the demand counted as it is made; the workers come after the fighters where a listed objective's
-  item is left; `"third": []` is no farm.
-- **A worker at the cap** (110) takes the capped fighter's kill rules after its own. **A listed `use` food**
-  (110) is the kitchen's need, eaten first.
+- **110**: a spawn is used whole (a farm's member goes, a short stack is dry, one sailing again after a loss; the
+  workers after the fighters); a worker at the cap takes the capped fighter's kill rules; a listed `use` food is
+  the kitchen's need, eaten first.
 - **112**: a party goes to an event's boss (the Duskworm, `out_of_the_ground`, ≈ every 56 h, the next ≈ 12-16
   21:30 UTC: First, Fourth, Fifth, 100%); a spawn's belt is laid up an hour at a time for a listed count; a party
   member's fight is metered as its own. The gate costs the worm, 2–7 days and Third's 250 h: not listed.
@@ -93,26 +88,31 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
   (098); a delete's "frees" can count a slot a running step holds (101).
 
 ## Next
-- Watch: tonight's `out_of_the_ground`; Rosenblood's party waits for its potions (1 Fire Res held); the backpacks.
+- Watch: tonight's `out_of_the_ground`; the Rosenblood farm with no potion (76%, 12-16 11:01); the backpacks.
 - **The gate** (7) is not listed (Alex, 12-15: ok) — asked again once the worm is won and Second and Fourth
   are 50. The empress (sands_of_power 3, around_the_world's last kill) asks the 50s' kit (111 C.4).
 - **The island's bank is open**: the lumberjack's two go on the list once weaponcrafting is 50 (52,708 of
   fares before, 2,024 then). The alchemist's and the portal are left out (106).
-- **The second raid** (Alex, 12-12, 12-16): task 114 is written, not run (read-only: the God of the Sun —
-  king_of_the_sun 5 and ultimate_rune 4; 111: ours pass only at 50/50/50; which pieces open it, a window, the day).
+- **The second raid** (114, 12-16; king_of_the_sun 5, ultimate_rune 4): in the sim one Fire Shield opens it
+  (91–93%, two auras), but an entry and each re-entry takes a `sonnengott_key` a member — the Baby Red Dragon's, 1
+  in 40: 40–55 h of potions a key, the 9 points are 1,600–3,500 fleet-hours. Put off
+  (Alex, 12-16) until the level-50 kit cuts the dragon's potions.
+- **What hangs, what gold buys** (Alex, 12-16): task 116 is written, not run (read-only) — master_miner stands at
+  4,557 behind the ring's ore; the portal's obsidian is ~143,500 gold; potion_brewer, the teleports, the lumberjack.
 - **Third's combat** (Alex, 12-16: bit by bit): task 115 is written, not run — a stage's `lone` `{ "Third": 4 }`,
   hours a day of its lone fight in its fallback's place; the chat writes the field after 115's restart.
 - After them: at the cap the stage's `pieces` asked for themselves (080's decision 1), the raid's coins in the
   forward model (the fabric, the rune at 150); `RAID_WAYS` and the members' bags (082.1); the small pearls
   traded for perfect pearls.
-- Left by the reports: 070 a pulled member's why; 063's half-bag threshold; 080.4. The rest: `docs/parked.md`.
+- Left by the reports: 070 a pulled member's why; 063's half-bag threshold; 080.4. Else: `parked.md`.
 
 ## Waiting for an answer
-- Nothing is asked. 12-16 (Alex): Third is levelled bit by bit (an hour of its fish saves the eaters about an
+- Asked 12-16: gold for points (the portal's obsidian, ~143,500 for 2)?
+- 12-16 (Alex): the Sun's raid put off; Third is levelled bit by bit (an hour of its fish saves the eaters about an
   hour of rest: the fighters rest for its lone hours; no bids for raw fish — none stands on the exchange).
 - 12-15 (Alex): the backpacks (113); the gate not now. 12-14: a spawn's take has no cap of its own; the workers'
   food bought inside the day's ceilings; the page's controls out (109). 12-13: the ring's road; the bank watch
   paused; the farm's potions bought.
-- Earlier ones: `docs/decisions.md`.
+- Earlier: `docs/decisions.md`.
 - 082's decisions are the chat's: 1 — `RAID_WAYS` stays 6 until the windows are read; 2 — no plan without a short
   potion is searched; 3 — `potSec` keeps 072's price.
