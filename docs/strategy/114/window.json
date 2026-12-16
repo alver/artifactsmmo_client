@@ -1,0 +1,304 @@
+{
+ "keys": {
+  "held, pool": {
+   "p": 1,
+   "sec": 6269.5,
+   "pots": {
+    "greater_health_potion": 14
+   },
+   "set": [
+    "mithril_sword",
+    "healing_rune",
+    "mithril_shield",
+    "mithril_helm",
+    "mithril_platebody",
+    "mithril_platelegs",
+    "mithril_boots",
+    "mithril_ring",
+    "mithril_ring",
+    "amulet_of_the_grand_master",
+    "novice_guide",
+    "lost_world_map",
+    "perfect_pearl",
+    "greater_health_potion",
+    "satchel"
+   ]
+  },
+  "held, brew": {
+   "p": 1,
+   "sec": 5119.5,
+   "pots": {
+    "enhanced_health_potion": 8,
+    "fire_res_potion": 1
+   },
+   "set": [
+    "mithril_sword",
+    "healing_rune",
+    "mithril_shield",
+    "jester_hat",
+    "mithril_platebody",
+    "mithril_platelegs",
+    "mithril_boots",
+    "mithril_ring",
+    "mithril_ring",
+    "amulet_of_the_grand_master",
+    "novice_guide",
+    "lost_world_map",
+    "perfect_pearl",
+    "enhanced_health_potion",
+    "fire_res_potion",
+    "satchel"
+   ]
+  },
+  "+ Fire Shield, pool": {
+   "p": 1,
+   "sec": 4934,
+   "pots": {
+    "greater_health_potion": 11
+   },
+   "set": [
+    "mithril_sword",
+    "healing_rune",
+    "fire_shield",
+    "jester_hat",
+    "mithril_platebody",
+    "mithril_platelegs",
+    "mithril_boots",
+    "mithril_ring",
+    "mithril_ring",
+    "amulet_of_the_grand_master",
+    "novice_guide",
+    "lost_world_map",
+    "perfect_pearl",
+    "greater_health_potion",
+    "satchel"
+   ]
+  },
+  "+ Fire Shield, brew": {
+   "p": 1,
+   "sec": 3491.5,
+   "pots": {
+    "enhanced_health_potion": 5,
+    "fire_res_potion": 1
+   },
+   "set": [
+    "mithril_sword",
+    "healing_rune",
+    "fire_shield",
+    "mithril_helm",
+    "piggy_armor",
+    "mithril_platelegs",
+    "mithril_boots",
+    "mithril_ring",
+    "mithril_ring",
+    "amulet_of_the_grand_master",
+    "novice_guide",
+    "lost_world_map",
+    "perfect_pearl",
+    "enhanced_health_potion",
+    "fire_res_potion",
+    "satchel"
+   ]
+  },
+  "the pool sequence's 16 pieces, pool": {
+   "p": 1,
+   "sec": 3168,
+   "pots": {
+    "greater_health_potion": 7
+   },
+   "set": [
+    "hell_reaper",
+    "healing_rune",
+    "fire_shield",
+    "mithril_helm",
+    "mithril_platebody",
+    "mithril_platelegs",
+    "adamantite_boots",
+    "mithril_ring",
+    "mithril_ring",
+    "heart_amulet",
+    "novice_guide",
+    "lost_world_map",
+    "perfect_pearl",
+    "greater_health_potion",
+    "small_health_potion",
+    "satchel"
+   ]
+  },
+  "the brew sequence's 17 pieces, brew": {
+   "p": 1,
+   "sec": 2930.5,
+   "pots": {
+    "enhanced_health_potion": 4,
+    "fire_res_potion": 1
+   },
+   "set": [
+    "hell_reaper",
+    "healing_rune",
+    "fire_shield",
+    "mithril_helm",
+    "mithril_platebody",
+    "red_dragon_legs_armor",
+    "adamantite_boots",
+    "mithril_ring",
+    "mithril_ring",
+    "amulet_of_the_grand_master",
+    "novice_guide",
+    "lost_world_map",
+    "perfect_pearl",
+    "enhanced_health_potion",
+    "fire_res_potion",
+    "satchel"
+   ]
+  }
+ },
+ "window": [
+  {
+   "party": "s48",
+   "belt": "pool",
+   "piece": "fire_shield",
+   "p": 0.913,
+   "fights": 14,
+   "won": 12.782,
+   "dmg": 197321.6344627193,
+   "coins": 19,
+   "bags": 3,
+   "want": {
+    "health_splash_potion": 454,
+    "greater_health_potion": 285,
+    "health_boost_potion": 14
+   },
+   "chainH": 62.562444626992814,
+   "keys": 6.7799999999999985,
+   "keyH": 54.82222222222222
+  },
+  {
+   "party": "s48",
+   "belt": "brew",
+   "piece": "held",
+   "p": 0.999,
+   "fights": 15,
+   "won": 14.985,
+   "dmg": 256664.38499999998,
+   "coins": 25,
+   "bags": 3,
+   "want": {
+    "enhanced_health_splash_potion": 51,
+    "greater_health_potion": 4,
+    "health_splash_potion": 188,
+    "fire_res_potion": 15,
+    "enhanced_health_potion": 356
+   },
+   "chainH": 79.36921504838172,
+   "keys": 3.8249999999999997,
+   "keyH": 38.794444444444444
+  },
+  {
+   "party": "s50",
+   "belt": "pool",
+   "piece": "fire_shield",
+   "p": 0.889,
+   "fights": 14,
+   "won": 12.446,
+   "dmg": 189353.97392174913,
+   "coins": 18,
+   "bags": 3,
+   "want": {
+    "greater_health_potion": 336,
+    "health_boost_potion": 14,
+    "health_splash_potion": 387
+   },
+   "chainH": 64.99689195100613,
+   "keys": 7.913999999999999,
+   "keyH": 54.82222222222222
+  },
+  {
+   "party": "s50",
+   "belt": "brew",
+   "piece": "held",
+   "p": 1,
+   "fights": 15,
+   "won": 15,
+   "dmg": 263324.89478957915,
+   "coins": 25,
+   "bags": 3,
+   "want": {
+    "enhanced_health_potion": 357,
+    "enhanced_health_splash_potion": 76,
+    "greater_health_potion": 4,
+    "health_splash_potion": 230,
+    "fire_res_potion": 15
+   },
+   "chainH": 87.73372916666668,
+   "keys": 3.435,
+   "keyH": 38.794444444444444
+  },
+  {
+   "party": "fourth",
+   "belt": "pool",
+   "piece": "fire_shield",
+   "p": 0.927,
+   "fights": 14,
+   "won": 12.978000000000002,
+   "dmg": 208693.4232379913,
+   "coins": 20,
+   "bags": 3,
+   "want": {
+    "health_boost_potion": 28,
+    "greater_health_potion": 338,
+    "health_splash_potion": 380
+   },
+   "chainH": 66.50391825482441,
+   "keys": 6.219999999999998,
+   "keyH": 54.82222222222222
+  },
+  {
+   "party": "fourth",
+   "belt": "brew",
+   "piece": "held",
+   "p": 1,
+   "fights": 15,
+   "won": 15,
+   "dmg": 236138.595,
+   "coins": 23,
+   "bags": 3,
+   "want": {
+    "health_splash_potion": 430,
+    "enhanced_health_splash_potion": 18,
+    "fire_res_potion": 15,
+    "enhanced_health_potion": 273
+   },
+   "chainH": 72.74255416666665,
+   "keys": 3,
+   "keyH": 38.794444444444444
+  }
+ ],
+ "pieceH": {
+  "fire_shield": 0.001388888888888889,
+  "hell_reaper": 146.42361111111111,
+  "enchanter_pants": 0.0125,
+  "malefic_ring": 0.24119704236610712,
+  "adamantite_boots": 103.64583333333333,
+  "celest_ring": 0.24119704236610712,
+  "heart_amulet": 355.55972222222226,
+  "mesh_legs_armor": 26.37638888888889,
+  "darkforged_boots": 38.299450439648275,
+  "vital_armor": 473.71972222222223,
+  "hell_ring": 128.84166666666667,
+  "greater_ruby_amulet": 0.25369704236610713,
+  "red_dragon_legs_armor": 674.7194444444444,
+  "malefic_armor": 0.0125,
+  "diamond_armor": 30.060277777777785,
+  "corrupted_stone_amulet": 0.001388888888888889,
+  "duskpants": 408.2152777777778,
+  "dust_sword": 378.5291666666667,
+  "darkforged_plate": 28.650277777777777,
+  "dark_horned_helmet": 364.5030555555556,
+  "dust_amulet": 331.3148148148148,
+  "medic_armor": null,
+  "hell_helmet": 43.97361111111111,
+  "hell_legs_armor": 35.18194444444444,
+  "sapphire_ring": 0.4180333333333334,
+  "greater_sapphire_amulet": 0.25369704236610713
+ }
+}

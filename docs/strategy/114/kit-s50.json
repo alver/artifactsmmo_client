@@ -1,0 +1,7235 @@
+{
+ "t": "2026-12-16T10:55:45.781Z",
+ "party": "s50",
+ "names": [
+  "First",
+  "Fifth",
+  "Second"
+ ],
+ "levels": {
+  "Second": 50
+ },
+ "floor": 0.75,
+ "brew": [
+  "enhanced_health_potion",
+  "enhanced_health_splash_potion",
+  "fire_boost_potion",
+  "fire_res_potion",
+  "greater_health_potion",
+  "health_boost_potion",
+  "health_splash_potion",
+  "water_boost_potion"
+ ],
+ "today": {
+  "weaponcrafting": 46,
+  "gearcrafting": 50,
+  "jewelrycrafting": 43
+ },
+ "rows": [
+  {
+   "kit": "111 held",
+   "stage": "held",
+   "added": [],
+   "belt": "111's belt",
+   "auras": 2,
+   "p": 0.954,
+   "dmg": 8312.791404612159,
+   "turns": 100,
+   "sec": 47285.96639442528,
+   "potSec": 18365.744234800837,
+   "used": [
+    {
+     "health_splash_potion": 23.9979035639413,
+     "health_boost_potion": 1
+    },
+    {
+     "health_boost_potion": 1,
+     "health_splash_potion": 5.129979035639413
+    },
+    {
+     "fire_res_potion": 1,
+     "enhanced_health_potion": 19.80922431865828
+    }
+   ],
+   "fell": [
+    0.0010482180293501049,
+    0,
+    0.0010482180293501049
+   ],
+   "lost": [
+    1.8553459119496856,
+    0,
+    748.4287211740042
+   ],
+   "hp": [
+    1520,
+    1505,
+    1740
+   ],
+   "slots": [
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_aura_rune",
+     "shield": "dreadful_shield",
+     "helmet": "gold_helm",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "flying_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "health_boost_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_aura_rune",
+     "shield": "dreadful_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "skeleton_armor",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "royal_skeleton_ring",
+     "ring2": "royal_skeleton_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "health_splash_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_rune",
+     "shield": "mithril_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "fire_res_potion",
+     "utility2": "enhanced_health_potion"
+    }
+   ],
+   "plan": "5.8%",
+   "search": {
+    "p": 0.98125,
+    "dps": 0.270261209891334
+   }
+  },
+  {
+   "kit": "111 fifty",
+   "stage": "fifty",
+   "added": [],
+   "belt": "111's belt",
+   "auras": 2,
+   "p": 1,
+   "dmg": 14211.021,
+   "turns": 100,
+   "sec": 10952.677660180223,
+   "potSec": 8482.0225,
+   "used": [
+    {
+     "health_splash_potion": 19.966,
+     "enhanced_health_potion": 0.391
+    },
+    {
+     "health_splash_potion": 10.983,
+     "enhanced_health_potion": 0
+    },
+    {
+     "enhanced_health_potion": 2.208,
+     "fire_res_potion": 1
+    }
+   ],
+   "fell": [
+    0.075,
+    0,
+    0
+   ],
+   "lost": [
+    119.296,
+    0,
+    1211.867
+   ],
+   "hp": [
+    1500,
+    2260,
+    2065
+   ],
+   "slots": [
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "adamantite_shield",
+     "helmet": "dark_horned_helmet",
+     "body_armor": "darkforged_plate",
+     "leg_armor": "mesh_legs_armor",
+     "boots": "darkforged_boots",
+     "ring1": "celest_ring",
+     "ring2": "celest_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "altar_doll",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_potion"
+    },
+    {
+     "weapon": "dust_sword",
+     "rune": "healing_aura_rune",
+     "shield": "adamantite_shield",
+     "helmet": "dust_helmet",
+     "body_armor": "vital_armor",
+     "leg_armor": "medic_skirt",
+     "boots": "darkforged_boots",
+     "ring1": "eternal_red_ring",
+     "ring2": "eternal_red_ring",
+     "amulet": "heart_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_potion"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "medic_armor",
+     "leg_armor": "enchanter_pants",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "eternal_red_ring",
+     "amulet": "heart_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "enhanced_health_potion",
+     "utility2": "fire_res_potion"
+    }
+   ],
+   "plan": "94.8%",
+   "search": {
+    "p": 1,
+    "dps": 1.4535298873004658
+   }
+  },
+  {
+   "kit": "held",
+   "stage": "held",
+   "added": [],
+   "belt": "pool",
+   "auras": 2,
+   "p": 0.014,
+   "dmg": 9575.92857142857,
+   "turns": 100,
+   "sec": 53950.32632461435,
+   "potSec": 17926.535714285717,
+   "used": [
+    {
+     "greater_health_potion": 13.928571428571429,
+     "health_boost_potion": 1
+    },
+    {
+     "health_splash_potion": 18.785714285714285,
+     "greater_health_potion": 5.142857142857143
+    },
+    {
+     "health_splash_potion": 23.071428571428573,
+     "health_boost_potion": 1
+    }
+   ],
+   "fell": [
+    0.42857142857142855,
+    0.14285714285714285,
+    0
+   ],
+   "lost": [
+    1513,
+    722,
+    55
+   ],
+   "hp": [
+    1775,
+    1625,
+    1560
+   ],
+   "slots": [
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_rune",
+     "shield": "mithril_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "piggy_armor",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "greater_health_potion",
+     "utility2": "health_boost_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "emerald_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "altar_doll",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "greater_health_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "flying_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "health_boost_potion"
+    }
+   ],
+   "plan": "0.0%",
+   "search": {
+    "p": 0.03125,
+    "dps": 0.005540292678465826
+   }
+  },
+  {
+   "kit": "+ Fire Shield",
+   "stage": "today (weaponcrafting 46, gearcrafting 50, jewelrycrafting 43)",
+   "piece": "fire_shield",
+   "added": [
+    "fire_shield"
+   ],
+   "belt": "pool",
+   "auras": 2,
+   "p": 0.889,
+   "dmg": 8310.395950506187,
+   "turns": 100,
+   "sec": 21199.714113024605,
+   "potSec": 16713.983127109113,
+   "used": [
+    {
+     "greater_health_potion": 23.98087739032621,
+     "health_boost_potion": 1
+    },
+    {
+     "health_splash_potion": 6.973003374578178
+    },
+    {
+     "greater_health_potion": 0.0011248593925759281,
+     "health_splash_potion": 20.6029246344207
+    }
+   ],
+   "fell": [
+    0.0011248593925759281,
+    0.019122609673790775,
+    0
+   ],
+   "lost": [
+    925.3082114735658,
+    31.67154105736783,
+    0.7896512935883014
+   ],
+   "hp": [
+    1700,
+    1305,
+    1465
+   ],
+   "slots": [
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "piggy_armor",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "masterful_necklace",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "greater_health_potion",
+     "utility2": "health_boost_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_aura_rune",
+     "shield": "mithril_shield",
+     "helmet": "wolf_ears",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "cultist_boots",
+     "ring1": "royal_skeleton_ring",
+     "ring2": "emerald_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_aura_rune",
+     "shield": "dreadful_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "emerald_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "altar_doll",
+     "utility1": "greater_health_potion",
+     "utility2": "health_splash_potion"
+    }
+   ],
+   "plan": "1.0%",
+   "search": {
+    "p": 0.95,
+    "dps": 0.41615216835248303
+   }
+  },
+  {
+   "kit": "+ Hell Reaper",
+   "stage": "today (weaponcrafting 46, gearcrafting 50, jewelrycrafting 43)",
+   "piece": "hell_reaper",
+   "added": [
+    "fire_shield",
+    "hell_reaper"
+   ],
+   "belt": "pool",
+   "auras": 2,
+   "p": 0.89,
+   "dmg": 10207.031460674158,
+   "turns": 100,
+   "sec": 21134.75030490056,
+   "potSec": 16733.708426966292,
+   "used": [
+    {
+     "greater_health_potion": 23.985393258426967,
+     "health_boost_potion": 1
+    },
+    {
+     "health_splash_potion": 20.304494382022472
+    },
+    {
+     "greater_health_potion": 0.0011235955056179776,
+     "health_splash_potion": 7.357303370786517
+    }
+   ],
+   "fell": [
+    0.0011235955056179776,
+    0.014606741573033709,
+    0
+   ],
+   "lost": [
+    923.7797752808989,
+    21.958426966292134,
+    0.7887640449438202
+   ],
+   "hp": [
+    1700,
+    1365,
+    1465
+   ],
+   "slots": [
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "piggy_armor",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "masterful_necklace",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "greater_health_potion",
+     "utility2": "health_boost_potion"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "slime_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "flying_boots",
+     "ring1": "royal_skeleton_ring",
+     "ring2": "emerald_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_aura_rune",
+     "shield": "dreadful_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "emerald_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "altar_doll",
+     "utility1": "greater_health_potion",
+     "utility2": "health_splash_potion"
+    }
+   ],
+   "plan": "1.3%",
+   "search": {
+    "p": 0.95,
+    "dps": 0.5148208084595278
+   }
+  },
+  {
+   "kit": "+ Hell Reaper",
+   "stage": "today (weaponcrafting 46, gearcrafting 50, jewelrycrafting 43)",
+   "piece": "hell_reaper",
+   "added": [
+    "fire_shield",
+    "hell_reaper",
+    "hell_reaper"
+   ],
+   "belt": "pool",
+   "auras": 2,
+   "p": 0.89,
+   "dmg": 11322.150561797753,
+   "turns": 100,
+   "sec": 21134.75030490056,
+   "potSec": 16733.708426966292,
+   "used": [
+    {
+     "greater_health_potion": 23.985393258426967,
+     "health_boost_potion": 1
+    },
+    {
+     "health_splash_potion": 20.304494382022472
+    },
+    {
+     "greater_health_potion": 0.0011235955056179776,
+     "health_splash_potion": 7.357303370786517
+    }
+   ],
+   "fell": [
+    0.0011235955056179776,
+    0.014606741573033709,
+    0
+   ],
+   "lost": [
+    923.7797752808989,
+    21.958426966292134,
+    0.7887640449438202
+   ],
+   "hp": [
+    1700,
+    1365,
+    1465
+   ],
+   "slots": [
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "piggy_armor",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "masterful_necklace",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "greater_health_potion",
+     "utility2": "health_boost_potion"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "slime_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "flying_boots",
+     "ring1": "royal_skeleton_ring",
+     "ring2": "emerald_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_aura_rune",
+     "shield": "dreadful_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "emerald_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "altar_doll",
+     "utility1": "greater_health_potion",
+     "utility2": "health_splash_potion"
+    }
+   ],
+   "plan": "2.0%",
+   "search": {
+    "p": 0.95,
+    "dps": 0.5703281146251592
+   }
+  },
+  {
+   "kit": "+ Hell Reaper",
+   "stage": "today (weaponcrafting 46, gearcrafting 50, jewelrycrafting 43)",
+   "piece": "hell_reaper",
+   "added": [
+    "fire_shield",
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper"
+   ],
+   "belt": "pool",
+   "auras": 2,
+   "p": 0.89,
+   "dmg": 12376.257303370787,
+   "turns": 100,
+   "sec": 21134.75030490056,
+   "potSec": 16733.708426966292,
+   "used": [
+    {
+     "greater_health_potion": 23.985393258426967,
+     "health_boost_potion": 1
+    },
+    {
+     "health_splash_potion": 20.304494382022472
+    },
+    {
+     "greater_health_potion": 0.0011235955056179776,
+     "health_splash_potion": 7.357303370786517
+    }
+   ],
+   "fell": [
+    0.0011235955056179776,
+    0.014606741573033709,
+    0
+   ],
+   "lost": [
+    923.7797752808989,
+    21.958426966292134,
+    0.7887640449438202
+   ],
+   "hp": [
+    1700,
+    1365,
+    1465
+   ],
+   "slots": [
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "piggy_armor",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "masterful_necklace",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "greater_health_potion",
+     "utility2": "health_boost_potion"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "slime_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "flying_boots",
+     "ring1": "royal_skeleton_ring",
+     "ring2": "emerald_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "dreadful_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "emerald_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "altar_doll",
+     "utility1": "greater_health_potion",
+     "utility2": "health_splash_potion"
+    }
+   ],
+   "plan": "2.3%",
+   "search": {
+    "p": 0.95,
+    "dps": 0.6232363235193839
+   }
+  },
+  {
+   "kit": "+ Enchanter Pants",
+   "stage": "today (weaponcrafting 46, gearcrafting 50, jewelrycrafting 43)",
+   "piece": "enchanter_pants",
+   "added": [
+    "fire_shield",
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants"
+   ],
+   "belt": "pool",
+   "auras": 2,
+   "p": 0.954,
+   "dmg": 11793.390985324948,
+   "turns": 100,
+   "sec": 17211.982218974226,
+   "potSec": 14980.70597484277,
+   "used": [
+    {
+     "health_boost_potion": 1,
+     "greater_health_potion": 18.167714884696018
+    },
+    {
+     "health_splash_potion": 7.79979035639413,
+     "greater_health_potion": 0.1530398322851153
+    },
+    {
+     "greater_health_potion": 0,
+     "health_splash_potion": 23.48637316561845
+    }
+   ],
+   "fell": [
+    0.0010482180293501049,
+    0.02620545073375262,
+    0
+   ],
+   "lost": [
+    847.5545073375262,
+    42.92138364779874,
+    0
+   ],
+   "hp": [
+    1620,
+    1325,
+    1455
+   ],
+   "slots": [
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "piggy_armor",
+     "leg_armor": "enchanter_pants",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "topaz_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "greater_health_potion"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "mithril_shield",
+     "helmet": "jester_hat",
+     "body_armor": "royal_skeleton_armor",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring2": "emerald_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "greater_health_potion",
+     "ring1": "emerald_ring"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "flying_boots",
+     "ring1": "mithril_ring",
+     "ring2": "royal_skeleton_ring",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "altar_doll",
+     "utility1": "greater_health_potion",
+     "utility2": "health_splash_potion",
+     "amulet": "greater_dreadful_amulet"
+    }
+   ],
+   "plan": "2.3%",
+   "search": {
+    "p": 0.98125,
+    "dps": 0.7272466229261532
+   }
+  },
+  {
+   "kit": "+ Malefic Ring",
+   "stage": "today (weaponcrafting 46, gearcrafting 50, jewelrycrafting 43)",
+   "piece": "malefic_ring",
+   "added": [
+    "fire_shield",
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "malefic_ring"
+   ],
+   "belt": "pool",
+   "auras": 2,
+   "p": 0.948,
+   "dmg": 12027.077004219409,
+   "turns": 100,
+   "sec": 17347.010518809057,
+   "potSec": 14959.53164556962,
+   "used": [
+    {
+     "health_boost_potion": 1,
+     "greater_health_potion": 18.12447257383966
+    },
+    {
+     "health_splash_potion": 7.84915611814346,
+     "greater_health_potion": 0.14135021097046413
+    },
+    {
+     "greater_health_potion": 0.0031645569620253164,
+     "health_splash_potion": 23.445147679324894
+    }
+   ],
+   "fell": [
+    0.0031645569620253164,
+    0.0189873417721519,
+    0
+   ],
+   "lost": [
+    849.2932489451476,
+    32.356540084388186,
+    2.6160337552742616
+   ],
+   "hp": [
+    1620,
+    1325,
+    1385
+   ],
+   "slots": [
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "piggy_armor",
+     "leg_armor": "enchanter_pants",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "topaz_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "greater_health_potion"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "mithril_shield",
+     "helmet": "jester_hat",
+     "body_armor": "royal_skeleton_armor",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring2": "emerald_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "greater_health_potion",
+     "ring1": "emerald_ring"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "flying_boots",
+     "ring1": "mithril_ring",
+     "ring2": "malefic_ring",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "altar_doll",
+     "utility1": "greater_health_potion",
+     "utility2": "health_splash_potion",
+     "amulet": "greater_dreadful_amulet"
+    }
+   ],
+   "plan": "1.5%",
+   "search": {
+    "p": 0.98125,
+    "dps": 0.7409441548833918
+   }
+  },
+  {
+   "kit": "+ Adamantite Boots",
+   "stage": "today (weaponcrafting 46, gearcrafting 50, jewelrycrafting 43)",
+   "piece": "adamantite_boots",
+   "added": [
+    "fire_shield",
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "malefic_ring",
+    "adamantite_boots"
+   ],
+   "belt": "pool",
+   "auras": 2,
+   "p": 0.975,
+   "dmg": 12427.812307692308,
+   "turns": 100,
+   "sec": 17025.25001083424,
+   "potSec": 15746.22512820513,
+   "used": [
+    {
+     "health_boost_potion": 1,
+     "greater_health_potion": 23.742564102564103
+    },
+    {
+     "health_splash_potion": 5.785641025641025
+    },
+    {
+     "health_splash_potion": 16.927179487179487,
+     "greater_health_potion": 0.32205128205128203
+    }
+   ],
+   "fell": [
+    0,
+    0,
+    0.010256410256410256
+   ],
+   "lost": [
+    872.0441025641026,
+    0,
+    27.53846153846154
+   ],
+   "hp": [
+    1640,
+    1520,
+    1440
+   ],
+   "slots": [
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "leg_armor": "enchanter_pants",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "greater_health_potion",
+     "body_armor": "piggy_armor"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "mithril_shield",
+     "helmet": "jester_hat",
+     "ring1": "mithril_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "leg_armor": "mithril_platelegs",
+     "body_armor": "bandit_armor",
+     "ring2": "emerald_ring",
+     "boots": "adamantite_boots"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "emerald_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "perfect_pearl",
+     "artifact2": "lost_world_map",
+     "artifact3": "altar_doll",
+     "utility1": "health_splash_potion",
+     "utility2": "greater_health_potion"
+    }
+   ],
+   "plan": "1.0%",
+   "search": {
+    "p": 0.99375,
+    "dps": 0.7576280801827059
+   }
+  },
+  {
+   "kit": "+ Mesh Legs Armor",
+   "stage": "today (weaponcrafting 46, gearcrafting 50, jewelrycrafting 43)",
+   "piece": "mesh_legs_armor",
+   "added": [
+    "fire_shield",
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "malefic_ring",
+    "adamantite_boots",
+    "mesh_legs_armor"
+   ],
+   "belt": "pool",
+   "auras": 2,
+   "p": 0.975,
+   "dmg": 12820.371282051283,
+   "turns": 100,
+   "sec": 17025.25001083424,
+   "potSec": 15746.22512820513,
+   "used": [
+    {
+     "health_boost_potion": 1,
+     "greater_health_potion": 23.742564102564103
+    },
+    {
+     "health_splash_potion": 5.785641025641025
+    },
+    {
+     "health_splash_potion": 16.927179487179487,
+     "greater_health_potion": 0.32205128205128203
+    }
+   ],
+   "fell": [
+    0,
+    0,
+    0.010256410256410256
+   ],
+   "lost": [
+    872.0441025641026,
+    0,
+    27.53846153846154
+   ],
+   "hp": [
+    1640,
+    1510,
+    1440
+   ],
+   "slots": [
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "leg_armor": "enchanter_pants",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "greater_health_potion",
+     "body_armor": "piggy_armor"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "mithril_shield",
+     "helmet": "jester_hat",
+     "ring1": "mithril_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "leg_armor": "mesh_legs_armor",
+     "body_armor": "mithril_platebody",
+     "ring2": "emerald_ring",
+     "boots": "adamantite_boots"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "emerald_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "perfect_pearl",
+     "artifact2": "lost_world_map",
+     "artifact3": "altar_doll",
+     "utility1": "health_splash_potion",
+     "utility2": "greater_health_potion"
+    }
+   ],
+   "plan": "0.0%",
+   "search": {
+    "p": 0.99375,
+    "dps": 0.7818632468462757
+   }
+  },
+  {
+   "kit": "+ Darkforged Plate",
+   "stage": "today (weaponcrafting 46, gearcrafting 50, jewelrycrafting 43)",
+   "piece": "darkforged_plate",
+   "added": [
+    "fire_shield",
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "malefic_ring",
+    "adamantite_boots",
+    "mesh_legs_armor",
+    "darkforged_plate"
+   ],
+   "belt": "pool",
+   "auras": 2,
+   "p": 0.977,
+   "dmg": 13078.904810644832,
+   "turns": 100,
+   "sec": 17020.090430223783,
+   "potSec": 15740.545547594676,
+   "used": [
+    {
+     "health_boost_potion": 1,
+     "greater_health_potion": 23.745138178096212
+    },
+    {
+     "health_splash_potion": 5.808597748208802
+    },
+    {
+     "health_splash_potion": 16.80040941658137,
+     "greater_health_potion": 0.35516888433981575
+    }
+   ],
+   "fell": [
+    0.0010235414534288639,
+    0,
+    0.015353121801432957
+   ],
+   "lost": [
+    875.1504605936541,
+    0,
+    33.52814738996929
+   ],
+   "hp": [
+    1640,
+    1510,
+    1440
+   ],
+   "slots": [
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "leg_armor": "enchanter_pants",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "greater_health_potion",
+     "body_armor": "piggy_armor"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "mithril_shield",
+     "helmet": "jester_hat",
+     "ring1": "mithril_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "leg_armor": "mesh_legs_armor",
+     "body_armor": "darkforged_plate",
+     "ring2": "emerald_ring",
+     "boots": "adamantite_boots"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "emerald_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "perfect_pearl",
+     "artifact2": "lost_world_map",
+     "artifact3": "altar_doll",
+     "utility1": "health_splash_potion",
+     "utility2": "greater_health_potion"
+    }
+   ],
+   "plan": "0.0%",
+   "search": {
+    "p": 0.99375,
+    "dps": 0.7985528937919187
+   }
+  },
+  {
+   "kit": "+ Adamantite Boots",
+   "stage": "today (weaponcrafting 46, gearcrafting 50, jewelrycrafting 43)",
+   "piece": "adamantite_boots",
+   "added": [
+    "fire_shield",
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "malefic_ring",
+    "adamantite_boots",
+    "mesh_legs_armor",
+    "darkforged_plate",
+    "adamantite_boots"
+   ],
+   "belt": "pool",
+   "auras": 2,
+   "p": 0.979,
+   "dmg": 13214.867211440245,
+   "turns": 100,
+   "sec": 16851.58595069224,
+   "potSec": 15717.148110316652,
+   "used": [
+    {
+     "health_boost_potion": 1,
+     "greater_health_potion": 23.730337078651687
+    },
+    {
+     "health_splash_potion": 5.693564862104188
+    },
+    {
+     "health_splash_potion": 16.870275791624106,
+     "greater_health_potion": 0.338100102145046
+    }
+   ],
+   "fell": [
+    0,
+    0,
+    0.010214504596527068
+   ],
+   "lost": [
+    875.4249233912155,
+    0,
+    28.136874361593463
+   ],
+   "hp": [
+    1640,
+    1510,
+    1450
+   ],
+   "slots": [
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "leg_armor": "enchanter_pants",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "greater_health_potion",
+     "body_armor": "piggy_armor"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "mithril_shield",
+     "helmet": "jester_hat",
+     "ring1": "mithril_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "leg_armor": "mesh_legs_armor",
+     "body_armor": "darkforged_plate",
+     "ring2": "emerald_ring",
+     "boots": "adamantite_boots"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "emerald_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "perfect_pearl",
+     "artifact2": "lost_world_map",
+     "artifact3": "altar_doll",
+     "utility1": "health_splash_potion",
+     "utility2": "greater_health_potion"
+    }
+   ],
+   "plan": "1.3%",
+   "search": {
+    "p": 0.99375,
+    "dps": 0.8070633652672293
+   }
+  },
+  {
+   "kit": "+ Celest Ring",
+   "stage": "today (weaponcrafting 46, gearcrafting 50, jewelrycrafting 43)",
+   "piece": "celest_ring",
+   "added": [
+    "fire_shield",
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "malefic_ring",
+    "adamantite_boots",
+    "mesh_legs_armor",
+    "darkforged_plate",
+    "adamantite_boots",
+    "celest_ring"
+   ],
+   "belt": "pool",
+   "auras": 2,
+   "p": 0.979,
+   "dmg": 13343.875383043922,
+   "turns": 100,
+   "sec": 16851.58595069224,
+   "potSec": 15717.148110316652,
+   "used": [
+    {
+     "health_boost_potion": 1,
+     "greater_health_potion": 23.730337078651687
+    },
+    {
+     "health_splash_potion": 5.693564862104188
+    },
+    {
+     "health_splash_potion": 16.870275791624106,
+     "greater_health_potion": 0.338100102145046
+    }
+   ],
+   "fell": [
+    0,
+    0,
+    0.010214504596527068
+   ],
+   "lost": [
+    875.4249233912155,
+    0,
+    28.136874361593463
+   ],
+   "hp": [
+    1640,
+    1510,
+    1450
+   ],
+   "slots": [
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "leg_armor": "enchanter_pants",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "greater_health_potion",
+     "body_armor": "piggy_armor"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "mithril_shield",
+     "helmet": "jester_hat",
+     "ring1": "mithril_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "leg_armor": "mesh_legs_armor",
+     "body_armor": "darkforged_plate",
+     "ring2": "celest_ring",
+     "boots": "adamantite_boots"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "emerald_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "perfect_pearl",
+     "artifact2": "lost_world_map",
+     "artifact3": "altar_doll",
+     "utility1": "health_splash_potion",
+     "utility2": "greater_health_potion"
+    }
+   ],
+   "plan": "0.3%",
+   "search": {
+    "p": 0.99375,
+    "dps": 0.8151859372404766
+   }
+  },
+  {
+   "kit": "+ Darkforged Boots",
+   "stage": "today (weaponcrafting 46, gearcrafting 50, jewelrycrafting 43)",
+   "piece": "darkforged_boots",
+   "added": [
+    "fire_shield",
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "malefic_ring",
+    "adamantite_boots",
+    "mesh_legs_armor",
+    "darkforged_plate",
+    "adamantite_boots",
+    "celest_ring",
+    "darkforged_boots"
+   ],
+   "belt": "pool",
+   "auras": 2,
+   "p": 0.979,
+   "dmg": 13526.835546475995,
+   "turns": 100,
+   "sec": 16851.58595069224,
+   "potSec": 15717.148110316652,
+   "used": [
+    {
+     "health_boost_potion": 1,
+     "greater_health_potion": 23.730337078651687
+    },
+    {
+     "health_splash_potion": 5.693564862104188
+    },
+    {
+     "health_splash_potion": 16.870275791624106,
+     "greater_health_potion": 0.338100102145046
+    }
+   ],
+   "fell": [
+    0,
+    0,
+    0.010214504596527068
+   ],
+   "lost": [
+    875.4249233912155,
+    0,
+    28.136874361593463
+   ],
+   "hp": [
+    1640,
+    1500,
+    1450
+   ],
+   "slots": [
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "leg_armor": "enchanter_pants",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "greater_health_potion",
+     "body_armor": "piggy_armor"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "mithril_shield",
+     "helmet": "jester_hat",
+     "ring1": "mithril_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "leg_armor": "mesh_legs_armor",
+     "body_armor": "darkforged_plate",
+     "ring2": "celest_ring",
+     "boots": "darkforged_boots"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "emerald_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "perfect_pearl",
+     "artifact2": "lost_world_map",
+     "artifact3": "altar_doll",
+     "utility1": "health_splash_potion",
+     "utility2": "greater_health_potion"
+    }
+   ],
+   "plan": "0.5%",
+   "search": {
+    "p": 0.99375,
+    "dps": 0.8256358904281175
+   }
+  },
+  {
+   "kit": "+ Celest Ring",
+   "stage": "weaponcrafting 50",
+   "piece": "celest_ring",
+   "added": [
+    "fire_shield",
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "malefic_ring",
+    "adamantite_boots",
+    "mesh_legs_armor",
+    "darkforged_plate",
+    "adamantite_boots",
+    "celest_ring",
+    "darkforged_boots",
+    "celest_ring"
+   ],
+   "belt": "pool",
+   "auras": 2,
+   "p": 0.979,
+   "dmg": 13629.996935648622,
+   "turns": 100,
+   "sec": 16851.58595069224,
+   "potSec": 15717.148110316652,
+   "used": [
+    {
+     "health_boost_potion": 1,
+     "greater_health_potion": 23.730337078651687
+    },
+    {
+     "health_splash_potion": 5.693564862104188
+    },
+    {
+     "health_splash_potion": 16.870275791624106,
+     "greater_health_potion": 0.338100102145046
+    }
+   ],
+   "fell": [
+    0,
+    0,
+    0.010214504596527068
+   ],
+   "lost": [
+    875.4249233912155,
+    0,
+    28.136874361593463
+   ],
+   "hp": [
+    1640,
+    1500,
+    1450
+   ],
+   "slots": [
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "leg_armor": "enchanter_pants",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "greater_health_potion",
+     "body_armor": "piggy_armor"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "mithril_shield",
+     "helmet": "jester_hat",
+     "ring1": "mithril_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "leg_armor": "mesh_legs_armor",
+     "body_armor": "darkforged_plate",
+     "ring2": "celest_ring",
+     "boots": "darkforged_boots"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "celest_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "perfect_pearl",
+     "artifact2": "lost_world_map",
+     "artifact3": "altar_doll",
+     "utility1": "health_splash_potion",
+     "utility2": "greater_health_potion"
+    }
+   ],
+   "plan": "2.5%",
+   "search": {
+    "p": 0.99375,
+    "dps": 0.8319167052533479
+   }
+  },
+  {
+   "kit": "+ Heart Amulet",
+   "stage": "jewelrycrafting 50",
+   "piece": "heart_amulet",
+   "added": [
+    "fire_shield",
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "malefic_ring",
+    "adamantite_boots",
+    "mesh_legs_armor",
+    "darkforged_plate",
+    "adamantite_boots",
+    "celest_ring",
+    "darkforged_boots",
+    "celest_ring",
+    "heart_amulet"
+   ],
+   "belt": "pool",
+   "auras": 2,
+   "p": 0.991,
+   "dmg": 14665.347124117054,
+   "turns": 100,
+   "sec": 13241.864938531287,
+   "potSec": 12220.662966700302,
+   "used": [
+    {
+     "greater_health_potion": 7.855701311806256,
+     "health_boost_potion": 1
+    },
+    {
+     "health_boost_potion": 1,
+     "health_splash_potion": 14.974772956609485
+    },
+    {
+     "greater_health_potion": 0.34611503531786075,
+     "health_splash_potion": 22.490413723511605
+    }
+   ],
+   "fell": [
+    0,
+    0,
+    0.03632694248234107
+   ],
+   "lost": [
+    1118.2976791120082,
+    0,
+    71.70332996972755
+   ],
+   "hp": [
+    1900,
+    1500,
+    1560
+   ],
+   "slots": [
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "leg_armor": "enchanter_pants",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "heart_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "greater_health_potion",
+     "utility2": "health_boost_potion",
+     "body_armor": "piggy_armor"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "mithril_shield",
+     "body_armor": "darkforged_plate",
+     "leg_armor": "mesh_legs_armor",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "health_splash_potion",
+     "helmet": "jester_hat",
+     "ring1": "mithril_ring",
+     "ring2": "celest_ring",
+     "boots": "darkforged_boots"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "ring1": "mithril_ring",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "greater_health_potion",
+     "utility2": "health_splash_potion",
+     "boots": "adamantite_boots",
+     "amulet": "amulet_of_the_grand_master",
+     "ring2": "celest_ring"
+    }
+   ],
+   "plan": "20.5%",
+   "search": {
+    "p": 1,
+    "dps": 1.1375193497086682
+   }
+  },
+  {
+   "kit": "+ Malefic Armor",
+   "stage": "jewelrycrafting 50",
+   "piece": "malefic_armor",
+   "added": [
+    "fire_shield",
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "malefic_ring",
+    "adamantite_boots",
+    "mesh_legs_armor",
+    "darkforged_plate",
+    "adamantite_boots",
+    "celest_ring",
+    "darkforged_boots",
+    "celest_ring",
+    "heart_amulet",
+    "malefic_armor"
+   ],
+   "belt": "pool",
+   "auras": 2,
+   "p": 0.989,
+   "dmg": 14913.880687563194,
+   "turns": 100,
+   "sec": 13253.058448662992,
+   "potSec": 12062.478260869564,
+   "used": [
+    {
+     "greater_health_potion": 7.601617795753286,
+     "health_boost_potion": 1
+    },
+    {
+     "health_boost_potion": 1,
+     "health_splash_potion": 14.784630940343781
+    },
+    {
+     "greater_health_potion": 0.41456016177957533,
+     "health_splash_potion": 22.311425682507583
+    }
+   ],
+   "fell": [
+    0.0010111223458038423,
+    0,
+    0.043478260869565216
+   ],
+   "lost": [
+    1126.8210313447928,
+    1.0010111223458038,
+    85.64206268958544
+   ],
+   "hp": [
+    1930,
+    1500,
+    1560
+   ],
+   "slots": [
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "leg_armor": "enchanter_pants",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "heart_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "greater_health_potion",
+     "utility2": "health_boost_potion",
+     "body_armor": "malefic_armor"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "mithril_shield",
+     "body_armor": "darkforged_plate",
+     "leg_armor": "mesh_legs_armor",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "health_splash_potion",
+     "helmet": "jester_hat",
+     "ring1": "mithril_ring",
+     "ring2": "celest_ring",
+     "boots": "darkforged_boots"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "ring1": "mithril_ring",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "greater_health_potion",
+     "utility2": "health_splash_potion",
+     "boots": "adamantite_boots",
+     "amulet": "amulet_of_the_grand_master",
+     "ring2": "celest_ring"
+    }
+   ],
+   "plan": "20.5%",
+   "search": {
+    "p": 1,
+    "dps": 1.1704772008335786
+   }
+  },
+  {
+   "kit": "+ Hell Ring",
+   "stage": "jewelrycrafting 50",
+   "piece": "hell_ring",
+   "added": [
+    "fire_shield",
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "malefic_ring",
+    "adamantite_boots",
+    "mesh_legs_armor",
+    "darkforged_plate",
+    "adamantite_boots",
+    "celest_ring",
+    "darkforged_boots",
+    "celest_ring",
+    "heart_amulet",
+    "malefic_armor",
+    "hell_ring"
+   ],
+   "belt": "pool",
+   "auras": 2,
+   "p": 0.989,
+   "dmg": 15161.726996966632,
+   "turns": 100,
+   "sec": 13253.058448662992,
+   "potSec": 12062.478260869564,
+   "used": [
+    {
+     "greater_health_potion": 7.601617795753286,
+     "health_boost_potion": 1
+    },
+    {
+     "health_boost_potion": 1,
+     "health_splash_potion": 14.784630940343781
+    },
+    {
+     "greater_health_potion": 0.41456016177957533,
+     "health_splash_potion": 22.311425682507583
+    }
+   ],
+   "fell": [
+    0.0010111223458038423,
+    0,
+    0.043478260869565216
+   ],
+   "lost": [
+    1126.8210313447928,
+    1.1122345803842264,
+    85.64206268958544
+   ],
+   "hp": [
+    1930,
+    1405,
+    1560
+   ],
+   "slots": [
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "leg_armor": "enchanter_pants",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "heart_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "greater_health_potion",
+     "utility2": "health_boost_potion",
+     "body_armor": "malefic_armor"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "mithril_shield",
+     "body_armor": "darkforged_plate",
+     "leg_armor": "mesh_legs_armor",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "health_splash_potion",
+     "helmet": "jester_hat",
+     "ring1": "hell_ring",
+     "ring2": "celest_ring",
+     "boots": "darkforged_boots"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "ring1": "mithril_ring",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "greater_health_potion",
+     "utility2": "health_splash_potion",
+     "boots": "adamantite_boots",
+     "amulet": "amulet_of_the_grand_master",
+     "ring2": "celest_ring"
+    }
+   ],
+   "plan": "9.0%",
+   "search": {
+    "p": 1,
+    "dps": 1.190006746382035
+   }
+  },
+  {
+   "kit": "+ Darkforged Plate",
+   "stage": "jewelrycrafting 50",
+   "piece": "darkforged_plate",
+   "added": [
+    "fire_shield",
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "malefic_ring",
+    "adamantite_boots",
+    "mesh_legs_armor",
+    "darkforged_plate",
+    "adamantite_boots",
+    "celest_ring",
+    "darkforged_boots",
+    "celest_ring",
+    "heart_amulet",
+    "malefic_armor",
+    "hell_ring",
+    "darkforged_plate"
+   ],
+   "belt": "pool",
+   "auras": 2,
+   "p": 0.981,
+   "dmg": 15408.859327217126,
+   "turns": 100,
+   "sec": 13695.413836125828,
+   "potSec": 12179.252803261978,
+   "used": [
+    {
+     "greater_health_potion": 7.90927624872579,
+     "health_boost_potion": 1
+    },
+    {
+     "health_boost_potion": 1,
+     "health_splash_potion": 14.932721712538227
+    },
+    {
+     "greater_health_potion": 0.28950050968399593,
+     "health_splash_potion": 22.338430173292558
+    }
+   ],
+   "fell": [
+    0,
+    0.0010193679918450561,
+    0.046890927624872576
+   ],
+   "lost": [
+    1133.1019367991846,
+    1.6870540265035678,
+    81.22324159021407
+   ],
+   "hp": [
+    1930,
+    1405,
+    1560
+   ],
+   "slots": [
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "leg_armor": "enchanter_pants",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "heart_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "greater_health_potion",
+     "utility2": "health_boost_potion",
+     "body_armor": "malefic_armor"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "mithril_shield",
+     "body_armor": "darkforged_plate",
+     "leg_armor": "mesh_legs_armor",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "health_splash_potion",
+     "helmet": "jester_hat",
+     "ring1": "hell_ring",
+     "ring2": "celest_ring",
+     "boots": "darkforged_boots"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "darkforged_plate",
+     "leg_armor": "mithril_platelegs",
+     "ring1": "mithril_ring",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "greater_health_potion",
+     "utility2": "health_splash_potion",
+     "boots": "adamantite_boots",
+     "amulet": "amulet_of_the_grand_master",
+     "ring2": "celest_ring"
+    }
+   ],
+   "plan": "9.0%",
+   "search": {
+    "p": 1,
+    "dps": 1.2069683809938478
+   }
+  },
+  {
+   "kit": "+ Dark Horned Helmet",
+   "stage": "jewelrycrafting 50",
+   "piece": "dark_horned_helmet",
+   "added": [
+    "fire_shield",
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "malefic_ring",
+    "adamantite_boots",
+    "mesh_legs_armor",
+    "darkforged_plate",
+    "adamantite_boots",
+    "celest_ring",
+    "darkforged_boots",
+    "celest_ring",
+    "heart_amulet",
+    "malefic_armor",
+    "hell_ring",
+    "darkforged_plate",
+    "dark_horned_helmet"
+   ],
+   "belt": "pool",
+   "auras": 2,
+   "p": 0.981,
+   "dmg": 15498.186544342507,
+   "turns": 100,
+   "sec": 13684.149299220397,
+   "potSec": 12180.123853211007,
+   "used": [
+    {
+     "greater_health_potion": 7.910295616717635,
+     "health_boost_potion": 1
+    },
+    {
+     "health_boost_potion": 1,
+     "health_splash_potion": 14.934760448521917
+    },
+    {
+     "greater_health_potion": 0.28950050968399593,
+     "health_splash_potion": 22.338430173292558
+    }
+   ],
+   "fell": [
+    0,
+    0,
+    0.046890927624872576
+   ],
+   "lost": [
+    1133.8532110091744,
+    0,
+    81.22324159021407
+   ],
+   "hp": [
+    1930,
+    1505,
+    1560
+   ],
+   "slots": [
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "leg_armor": "enchanter_pants",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "heart_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "greater_health_potion",
+     "utility2": "health_boost_potion",
+     "body_armor": "malefic_armor"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "mithril_shield",
+     "body_armor": "darkforged_plate",
+     "leg_armor": "mesh_legs_armor",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "health_splash_potion",
+     "helmet": "dark_horned_helmet",
+     "ring1": "hell_ring",
+     "ring2": "celest_ring",
+     "boots": "darkforged_boots"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "darkforged_plate",
+     "leg_armor": "mithril_platelegs",
+     "ring1": "mithril_ring",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "greater_health_potion",
+     "utility2": "health_splash_potion",
+     "boots": "adamantite_boots",
+     "amulet": "amulet_of_the_grand_master",
+     "ring2": "celest_ring"
+    }
+   ],
+   "plan": "0.3%",
+   "search": {
+    "p": 1,
+    "dps": 1.2139466035592101
+   }
+  },
+  {
+   "kit": "held",
+   "stage": "held",
+   "added": [],
+   "belt": "brew",
+   "auras": 2,
+   "p": 1,
+   "dmg": 9702.99,
+   "turns": 100,
+   "sec": 27243.647018779346,
+   "potSec": 21056.095,
+   "used": [
+    {
+     "enhanced_health_potion": 0.011,
+     "enhanced_health_splash_potion": 5.032
+    },
+    {
+     "greater_health_potion": 0.205,
+     "health_splash_potion": 15.287
+    },
+    {
+     "fire_res_potion": 1,
+     "enhanced_health_potion": 23.758
+    }
+   ],
+   "fell": [
+    0,
+    0.028,
+    0.001
+   ],
+   "lost": [
+    1.32,
+    55.268,
+    807.315
+   ],
+   "hp": [
+    1775,
+    1545,
+    1825
+   ],
+   "slots": [
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_aura_rune",
+     "shield": "dreadful_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "lizard_skin_armor",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "enhanced_health_potion",
+     "utility2": "enhanced_health_splash_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "cultist_boots",
+     "ring1": "emerald_ring",
+     "ring2": "royal_skeleton_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "greater_health_potion",
+     "utility2": "health_splash_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_rune",
+     "shield": "mithril_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "fire_res_potion",
+     "utility2": "enhanced_health_potion"
+    }
+   ],
+   "plan": "100.0%",
+   "search": {
+    "p": 1,
+    "dps": 0.4336234846108548
+   }
+  },
+  {
+   "kit": "+ Hell Reaper",
+   "stage": "today (weaponcrafting 46, gearcrafting 50, jewelrycrafting 43)",
+   "piece": "hell_reaper",
+   "added": [
+    "hell_reaper"
+   ],
+   "belt": "brew",
+   "auras": 2,
+   "p": 1,
+   "dmg": 10928.698,
+   "turns": 100,
+   "sec": 24874.18875821596,
+   "potSec": 19862.9435,
+   "used": [
+    {
+     "enhanced_health_potion": 20.231,
+     "fire_res_potion": 1
+    },
+    {
+     "health_splash_potion": 6.686,
+     "enhanced_health_splash_potion": 2.343
+    },
+    {
+     "health_splash_potion": 22.818,
+     "enhanced_health_potion": 0.212
+    }
+   ],
+   "fell": [
+    0,
+    0,
+    0.026
+   ],
+   "lost": [
+    793.759,
+    0,
+    53.229
+   ],
+   "hp": [
+    1825,
+    1550,
+    1490
+   ],
+   "slots": [
+    {
+     "rune": "healing_rune",
+     "shield": "mithril_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "enhanced_health_potion",
+     "utility2": "fire_res_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "cultist_boots",
+     "ring1": "mithril_ring",
+     "ring2": "emerald_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_splash_potion",
+     "weapon": "mithril_sword"
+    },
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "royal_skeleton_ring",
+     "amulet": "topaz_amulet",
+     "artifact1": "altar_doll",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_potion"
+    }
+   ],
+   "plan": "100.0%",
+   "search": {
+    "p": 1,
+    "dps": 0.5161844256758409
+   }
+  },
+  {
+   "kit": "+ Hell Reaper",
+   "stage": "today (weaponcrafting 46, gearcrafting 50, jewelrycrafting 43)",
+   "piece": "hell_reaper",
+   "added": [
+    "hell_reaper",
+    "hell_reaper"
+   ],
+   "belt": "brew",
+   "auras": 2,
+   "p": 1,
+   "dmg": 12298.655,
+   "turns": 100,
+   "sec": 24874.18875821596,
+   "potSec": 19862.9435,
+   "used": [
+    {
+     "enhanced_health_potion": 20.231,
+     "fire_res_potion": 1
+    },
+    {
+     "health_splash_potion": 6.686,
+     "enhanced_health_splash_potion": 2.343
+    },
+    {
+     "health_splash_potion": 22.818,
+     "enhanced_health_potion": 0.212
+    }
+   ],
+   "fell": [
+    0,
+    0,
+    0.026
+   ],
+   "lost": [
+    793.759,
+    0,
+    53.229
+   ],
+   "hp": [
+    1825,
+    1550,
+    1490
+   ],
+   "slots": [
+    {
+     "rune": "healing_rune",
+     "shield": "mithril_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "enhanced_health_potion",
+     "utility2": "fire_res_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "cultist_boots",
+     "ring1": "mithril_ring",
+     "ring2": "emerald_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_splash_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "royal_skeleton_ring",
+     "amulet": "topaz_amulet",
+     "artifact1": "altar_doll",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_potion"
+    }
+   ],
+   "plan": "99.5%",
+   "search": {
+    "p": 1,
+    "dps": 0.5807847947249666
+   }
+  },
+  {
+   "kit": "+ Hell Reaper",
+   "stage": "today (weaponcrafting 46, gearcrafting 50, jewelrycrafting 43)",
+   "piece": "hell_reaper",
+   "added": [
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper"
+   ],
+   "belt": "brew",
+   "auras": 2,
+   "p": 1,
+   "dmg": 13284.642,
+   "turns": 100,
+   "sec": 24874.18875821596,
+   "potSec": 19862.9435,
+   "used": [
+    {
+     "enhanced_health_potion": 20.231,
+     "fire_res_potion": 1
+    },
+    {
+     "health_splash_potion": 6.686,
+     "enhanced_health_splash_potion": 2.343
+    },
+    {
+     "health_splash_potion": 22.818,
+     "enhanced_health_potion": 0.212
+    }
+   ],
+   "fell": [
+    0,
+    0,
+    0.026
+   ],
+   "lost": [
+    793.759,
+    0,
+    53.229
+   ],
+   "hp": [
+    1825,
+    1550,
+    1490
+   ],
+   "slots": [
+    {
+     "rune": "healing_rune",
+     "shield": "mithril_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "enhanced_health_potion",
+     "utility2": "fire_res_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "cultist_boots",
+     "ring1": "mithril_ring",
+     "ring2": "emerald_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_splash_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "royal_skeleton_ring",
+     "amulet": "topaz_amulet",
+     "artifact1": "altar_doll",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_potion"
+    }
+   ],
+   "plan": "100.0%",
+   "search": {
+    "p": 1,
+    "dps": 0.6278370478260178
+   }
+  },
+  {
+   "kit": "+ Enchanter Pants",
+   "stage": "today (weaponcrafting 46, gearcrafting 50, jewelrycrafting 43)",
+   "piece": "enchanter_pants",
+   "added": [
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants"
+   ],
+   "belt": "brew",
+   "auras": 2,
+   "p": 0.999,
+   "dmg": 12491.857857857858,
+   "turns": 100,
+   "sec": 19398.514114396086,
+   "potSec": 16576.724724724725,
+   "used": [
+    {
+     "enhanced_health_splash_potion": 0.3073073073073073,
+     "fire_res_potion": 1
+    },
+    {
+     "health_splash_potion": 14.922922922922924,
+     "enhanced_health_splash_potion": 9.735735735735735
+    },
+    {
+     "health_splash_potion": 21.71271271271271,
+     "greater_health_potion": 0.08808808808808809
+    }
+   ],
+   "fell": [
+    0,
+    0,
+    0.013013013013013013
+   ],
+   "lost": [
+    695.015015015015,
+    0,
+    22.002002002002
+   ],
+   "hp": [
+    1700,
+    1550,
+    1420
+   ],
+   "slots": [
+    {
+     "rune": "healing_rune",
+     "shield": "mithril_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "enchanter_pants",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "masterful_necklace",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "enhanced_health_splash_potion",
+     "utility2": "fire_res_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "cultist_boots",
+     "ring1": "mithril_ring",
+     "ring2": "emerald_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_splash_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "emerald_ring",
+     "amulet": "topaz_amulet",
+     "artifact1": "altar_doll",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "greater_health_potion"
+    }
+   ],
+   "plan": "100.0%",
+   "search": {
+    "p": 1,
+    "dps": 0.7402451351027217
+   }
+  },
+  {
+   "kit": "+ Fire Shield",
+   "stage": "today (weaponcrafting 46, gearcrafting 50, jewelrycrafting 43)",
+   "piece": "fire_shield",
+   "added": [
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "fire_shield"
+   ],
+   "belt": "brew",
+   "auras": 2,
+   "p": 0.999,
+   "dmg": 12364.026026026026,
+   "turns": 100,
+   "sec": 14551.413439072876,
+   "potSec": 10076.312312312313,
+   "used": [
+    {
+     "health_boost_potion": 1,
+     "fire_res_potion": 1
+    },
+    {
+     "health_splash_potion": 8.942942942942944,
+     "enhanced_health_splash_potion": 3.745745745745746
+    },
+    {
+     "health_splash_potion": 19.046046046046047,
+     "greater_health_potion": 0.22022022022022023
+    }
+   ],
+   "fell": [
+    0,
+    0.001001001001001001,
+    0.03203203203203203
+   ],
+   "lost": [
+    864.1851851851852,
+    1.5515515515515514,
+    57.186186186186184
+   ],
+   "hp": [
+    1670,
+    1550,
+    1510
+   ],
+   "slots": [
+    {
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "enchanter_pants",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "topaz_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "fire_res_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "cultist_boots",
+     "ring1": "mithril_ring",
+     "ring2": "emerald_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_splash_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "royal_skeleton_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "altar_doll",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "greater_health_potion"
+    }
+   ],
+   "plan": "100.0%",
+   "search": {
+    "p": 1,
+    "dps": 1.1238534173776755
+   }
+  },
+  {
+   "kit": "+ Greater Ruby Amulet",
+   "stage": "today (weaponcrafting 46, gearcrafting 50, jewelrycrafting 43)",
+   "piece": "greater_ruby_amulet",
+   "added": [
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "fire_shield",
+    "greater_ruby_amulet"
+   ],
+   "belt": "brew",
+   "auras": 2,
+   "p": 0.998,
+   "dmg": 12747.711422845692,
+   "turns": 100,
+   "sec": 13866.680393933406,
+   "potSec": 9625.470440881763,
+   "used": [
+    {
+     "health_boost_potion": 1,
+     "fire_res_potion": 1
+    },
+    {
+     "health_splash_potion": 9.092184368737476,
+     "enhanced_health_splash_potion": 3.1513026052104207
+    },
+    {
+     "health_splash_potion": 19.01302605210421,
+     "greater_health_potion": 0.2575150300601202
+    }
+   ],
+   "fell": [
+    0,
+    0.001002004008016032,
+    0.027054108216432865
+   ],
+   "lost": [
+    900.9629258517034,
+    1.5531062124248498,
+    51.82865731462926
+   ],
+   "hp": [
+    1730,
+    1550,
+    1510
+   ],
+   "slots": [
+    {
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "enchanter_pants",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "greater_ruby_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "fire_res_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "cultist_boots",
+     "ring1": "mithril_ring",
+     "ring2": "emerald_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_splash_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "royal_skeleton_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "altar_doll",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "greater_health_potion"
+    }
+   ],
+   "plan": "100.0%",
+   "search": {
+    "p": 1,
+    "dps": 1.206345784492444
+   }
+  },
+  {
+   "kit": "+ Darkforged Boots",
+   "stage": "today (weaponcrafting 46, gearcrafting 50, jewelrycrafting 43)",
+   "piece": "darkforged_boots",
+   "added": [
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "fire_shield",
+    "greater_ruby_amulet",
+    "darkforged_boots"
+   ],
+   "belt": "brew",
+   "auras": 2,
+   "p": 0.998,
+   "dmg": 13028.961923847695,
+   "turns": 100,
+   "sec": 13866.680393933406,
+   "potSec": 9625.470440881763,
+   "used": [
+    {
+     "health_boost_potion": 1,
+     "fire_res_potion": 1
+    },
+    {
+     "health_splash_potion": 9.092184368737476,
+     "enhanced_health_splash_potion": 3.1513026052104207
+    },
+    {
+     "health_splash_potion": 19.01302605210421,
+     "greater_health_potion": 0.2575150300601202
+    }
+   ],
+   "fell": [
+    0,
+    0.001002004008016032,
+    0.027054108216432865
+   ],
+   "lost": [
+    900.9629258517034,
+    1.5531062124248498,
+    51.82865731462926
+   ],
+   "hp": [
+    1730,
+    1550,
+    1510
+   ],
+   "slots": [
+    {
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "enchanter_pants",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "greater_ruby_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "fire_res_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "darkforged_boots",
+     "ring1": "mithril_ring",
+     "ring2": "emerald_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_splash_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "royal_skeleton_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "altar_doll",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "greater_health_potion"
+    }
+   ],
+   "plan": "100.0%",
+   "search": {
+    "p": 1,
+    "dps": 1.2315012941613848
+   }
+  },
+  {
+   "kit": "+ Darkforged Plate",
+   "stage": "today (weaponcrafting 46, gearcrafting 50, jewelrycrafting 43)",
+   "piece": "darkforged_plate",
+   "added": [
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "fire_shield",
+    "greater_ruby_amulet",
+    "darkforged_boots",
+    "darkforged_plate"
+   ],
+   "belt": "brew",
+   "auras": 2,
+   "p": 0.998,
+   "dmg": 13331.420841683366,
+   "turns": 100,
+   "sec": 13866.680393933406,
+   "potSec": 9625.470440881763,
+   "used": [
+    {
+     "health_boost_potion": 1,
+     "fire_res_potion": 1
+    },
+    {
+     "health_splash_potion": 9.092184368737476,
+     "enhanced_health_splash_potion": 3.1513026052104207
+    },
+    {
+     "health_splash_potion": 19.01302605210421,
+     "greater_health_potion": 0.2575150300601202
+    }
+   ],
+   "fell": [
+    0,
+    0.001002004008016032,
+    0.027054108216432865
+   ],
+   "lost": [
+    900.9629258517034,
+    1.5531062124248498,
+    51.82865731462926
+   ],
+   "hp": [
+    1730,
+    1550,
+    1510
+   ],
+   "slots": [
+    {
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "enchanter_pants",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "greater_ruby_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "fire_res_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "darkforged_plate",
+     "leg_armor": "mithril_platelegs",
+     "boots": "darkforged_boots",
+     "ring1": "mithril_ring",
+     "ring2": "emerald_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_splash_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "royal_skeleton_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "altar_doll",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "greater_health_potion"
+    }
+   ],
+   "plan": "100.0%",
+   "search": {
+    "p": 1,
+    "dps": 1.2595871295071217
+   }
+  },
+  {
+   "kit": "+ Adamantite Boots",
+   "stage": "today (weaponcrafting 46, gearcrafting 50, jewelrycrafting 43)",
+   "piece": "adamantite_boots",
+   "added": [
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "fire_shield",
+    "greater_ruby_amulet",
+    "darkforged_boots",
+    "darkforged_plate",
+    "adamantite_boots"
+   ],
+   "belt": "brew",
+   "auras": 2,
+   "p": 0.998,
+   "dmg": 13484.739478957916,
+   "turns": 100,
+   "sec": 13476.158182468225,
+   "potSec": 9575.494989979961,
+   "used": [
+    {
+     "health_boost_potion": 1,
+     "fire_res_potion": 1
+    },
+    {
+     "health_splash_potion": 8.940881763527054,
+     "enhanced_health_splash_potion": 3.190380761523046
+    },
+    {
+     "health_splash_potion": 18.806613226452907,
+     "greater_health_potion": 0.23847695390781562
+    }
+   ],
+   "fell": [
+    0,
+    0.002004008016032064,
+    0.023046092184368736
+   ],
+   "lost": [
+    899.7414829659318,
+    3.1062124248496996,
+    46.92084168336673
+   ],
+   "hp": [
+    1740,
+    1550,
+    1510
+   ],
+   "slots": [
+    {
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "enchanter_pants",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "greater_ruby_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "fire_res_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "darkforged_plate",
+     "leg_armor": "mithril_platelegs",
+     "boots": "darkforged_boots",
+     "ring1": "mithril_ring",
+     "ring2": "emerald_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_splash_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "royal_skeleton_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "altar_doll",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "greater_health_potion"
+    }
+   ],
+   "plan": "100.0%",
+   "search": {
+    "p": 1,
+    "dps": 1.2738260363368168
+   }
+  },
+  {
+   "kit": "+ Adamantite Boots",
+   "stage": "today (weaponcrafting 46, gearcrafting 50, jewelrycrafting 43)",
+   "piece": "adamantite_boots",
+   "added": [
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "fire_shield",
+    "greater_ruby_amulet",
+    "darkforged_boots",
+    "darkforged_plate",
+    "adamantite_boots",
+    "adamantite_boots"
+   ],
+   "belt": "brew",
+   "auras": 2,
+   "p": 0.998,
+   "dmg": 13581.954909819638,
+   "turns": 100,
+   "sec": 13844.818470085713,
+   "potSec": 9590.008517034068,
+   "used": [
+    {
+     "health_boost_potion": 1,
+     "fire_res_potion": 1
+    },
+    {
+     "health_splash_potion": 9.08316633266533,
+     "enhanced_health_splash_potion": 3.1482965931863727
+    },
+    {
+     "health_splash_potion": 18.821643286573146,
+     "greater_health_potion": 0.27655310621242485
+    }
+   ],
+   "fell": [
+    0,
+    0.002004008016032064,
+    0.026052104208416832
+   ],
+   "lost": [
+    905.0711422845692,
+    3.1062124248496996,
+    53.133266533066134
+   ],
+   "hp": [
+    1740,
+    1550,
+    1520
+   ],
+   "slots": [
+    {
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "enchanter_pants",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "greater_ruby_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "fire_res_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "darkforged_plate",
+     "leg_armor": "mithril_platelegs",
+     "boots": "darkforged_boots",
+     "ring1": "mithril_ring",
+     "ring2": "emerald_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_splash_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "royal_skeleton_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "altar_doll",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "greater_health_potion"
+    }
+   ],
+   "plan": "100.0%",
+   "search": {
+    "p": 1,
+    "dps": 1.2843309894465038
+   }
+  },
+  {
+   "kit": "+ Celest Ring",
+   "stage": "today (weaponcrafting 46, gearcrafting 50, jewelrycrafting 43)",
+   "piece": "celest_ring",
+   "added": [
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "fire_shield",
+    "greater_ruby_amulet",
+    "darkforged_boots",
+    "darkforged_plate",
+    "adamantite_boots",
+    "adamantite_boots",
+    "celest_ring"
+   ],
+   "belt": "brew",
+   "auras": 2,
+   "p": 0.998,
+   "dmg": 13693.389779559118,
+   "turns": 100,
+   "sec": 13844.818470085713,
+   "potSec": 9590.008517034068,
+   "used": [
+    {
+     "health_boost_potion": 1,
+     "fire_res_potion": 1
+    },
+    {
+     "health_splash_potion": 9.08316633266533,
+     "enhanced_health_splash_potion": 3.1482965931863727
+    },
+    {
+     "health_splash_potion": 18.821643286573146,
+     "greater_health_potion": 0.27655310621242485
+    }
+   ],
+   "fell": [
+    0,
+    0.002004008016032064,
+    0.026052104208416832
+   ],
+   "lost": [
+    905.0711422845692,
+    3.1062124248496996,
+    53.133266533066134
+   ],
+   "hp": [
+    1740,
+    1550,
+    1520
+   ],
+   "slots": [
+    {
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "enchanter_pants",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "greater_ruby_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "fire_res_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "darkforged_plate",
+     "leg_armor": "mithril_platelegs",
+     "boots": "darkforged_boots",
+     "ring1": "mithril_ring",
+     "ring2": "celest_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_splash_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "royal_skeleton_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "altar_doll",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "greater_health_potion"
+    }
+   ],
+   "plan": "100.0%",
+   "search": {
+    "p": 1,
+    "dps": 1.294627472865126
+   }
+  },
+  {
+   "kit": "+ Dust Amulet",
+   "stage": "jewelrycrafting 50",
+   "piece": "dust_amulet",
+   "added": [
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "fire_shield",
+    "greater_ruby_amulet",
+    "darkforged_boots",
+    "darkforged_plate",
+    "adamantite_boots",
+    "adamantite_boots",
+    "celest_ring",
+    "dust_amulet"
+   ],
+   "belt": "brew",
+   "auras": 2,
+   "p": 0.998,
+   "dmg": 14108.243486973948,
+   "turns": 100,
+   "sec": 10492.933717983698,
+   "potSec": 9274.73496993988,
+   "used": [
+    {
+     "health_boost_potion": 1,
+     "fire_res_potion": 1
+    },
+    {
+     "health_splash_potion": 7.938877755511022,
+     "enhanced_health_splash_potion": 3.217434869739479
+    },
+    {
+     "health_splash_potion": 18.160320641282564,
+     "greater_health_potion": 0.2775551102204409
+    }
+   ],
+   "fell": [
+    0,
+    0.002004008016032064,
+    0.023046092184368736
+   ],
+   "lost": [
+    940.9318637274549,
+    4.478957915831663,
+    54.90380761523046
+   ],
+   "hp": [
+    1810,
+    1550,
+    1520
+   ],
+   "slots": [
+    {
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "enchanter_pants",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "dust_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "fire_res_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "darkforged_plate",
+     "leg_armor": "mithril_platelegs",
+     "boots": "darkforged_boots",
+     "ring1": "mithril_ring",
+     "ring2": "celest_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_splash_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "royal_skeleton_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "altar_doll",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "greater_health_potion"
+    }
+   ],
+   "plan": "99.3%",
+   "search": {
+    "p": 1,
+    "dps": 1.4505128931902826
+   }
+  },
+  {
+   "kit": "+ Heart Amulet",
+   "stage": "jewelrycrafting 50",
+   "piece": "heart_amulet",
+   "added": [
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "fire_shield",
+    "greater_ruby_amulet",
+    "darkforged_boots",
+    "darkforged_plate",
+    "adamantite_boots",
+    "adamantite_boots",
+    "celest_ring",
+    "dust_amulet",
+    "heart_amulet"
+   ],
+   "belt": "brew",
+   "auras": 2,
+   "p": 1,
+   "dmg": 13449.14,
+   "turns": 100,
+   "sec": 8961.696699530517,
+   "potSec": 7680.609,
+   "used": [
+    {
+     "health_boost_potion": 1,
+     "fire_res_potion": 1
+    },
+    {
+     "health_splash_potion": 6.08,
+     "enhanced_health_splash_potion": 1.952
+    },
+    {
+     "health_splash_potion": 17.312,
+     "greater_health_potion": 0.302
+    }
+   ],
+   "fell": [
+    0,
+    0,
+    0.033
+   ],
+   "lost": [
+    987.791,
+    0.913,
+    71.8
+   ],
+   "hp": [
+    1910,
+    1550,
+    1545
+   ],
+   "slots": [
+    {
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "piggy_armor",
+     "leg_armor": "enchanter_pants",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "heart_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "fire_res_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "darkforged_plate",
+     "leg_armor": "mithril_platelegs",
+     "boots": "darkforged_boots",
+     "ring1": "mithril_ring",
+     "ring2": "celest_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_splash_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "royal_skeleton_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "greater_health_potion"
+    }
+   ],
+   "plan": "100.0%",
+   "search": {
+    "p": 1,
+    "dps": 1.6289971361049909
+   }
+  },
+  {
+   "kit": "+ Malefic Armor",
+   "stage": "jewelrycrafting 50",
+   "piece": "malefic_armor",
+   "added": [
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "fire_shield",
+    "greater_ruby_amulet",
+    "darkforged_boots",
+    "darkforged_plate",
+    "adamantite_boots",
+    "adamantite_boots",
+    "celest_ring",
+    "dust_amulet",
+    "heart_amulet",
+    "malefic_armor"
+   ],
+   "belt": "brew",
+   "auras": 2,
+   "p": 1,
+   "dmg": 13581.823,
+   "turns": 100,
+   "sec": 8832.631140756377,
+   "potSec": 7564.013499999999,
+   "used": [
+    {
+     "health_boost_potion": 1,
+     "fire_res_potion": 1
+    },
+    {
+     "health_splash_potion": 5.97,
+     "enhanced_health_splash_potion": 1.921
+    },
+    {
+     "health_splash_potion": 16.99,
+     "greater_health_potion": 0.298
+    }
+   ],
+   "fell": [
+    0,
+    0,
+    0.033
+   ],
+   "lost": [
+    1008.647,
+    0.913,
+    70.534
+   ],
+   "hp": [
+    1930,
+    1550,
+    1545
+   ],
+   "slots": [
+    {
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "malefic_armor",
+     "leg_armor": "enchanter_pants",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "heart_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "fire_res_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "darkforged_plate",
+     "leg_armor": "mithril_platelegs",
+     "boots": "darkforged_boots",
+     "ring1": "mithril_ring",
+     "ring2": "celest_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_splash_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "royal_skeleton_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "greater_health_potion"
+    }
+   ],
+   "plan": "97.5%",
+   "search": {
+    "p": 1,
+    "dps": 1.663047834453363
+   }
+  },
+  {
+   "kit": "+ Duskpants",
+   "stage": "jewelrycrafting 50",
+   "piece": "duskpants",
+   "added": [
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "fire_shield",
+    "greater_ruby_amulet",
+    "darkforged_boots",
+    "darkforged_plate",
+    "adamantite_boots",
+    "adamantite_boots",
+    "celest_ring",
+    "dust_amulet",
+    "heart_amulet",
+    "malefic_armor",
+    "duskpants"
+   ],
+   "belt": "brew",
+   "auras": 2,
+   "p": 0.999,
+   "dmg": 13688.48048048048,
+   "turns": 100,
+   "sec": 8641.900135695352,
+   "potSec": 7465.871371371372,
+   "used": [
+    {
+     "health_boost_potion": 1,
+     "fire_res_potion": 1
+    },
+    {
+     "health_splash_potion": 5.914914914914915,
+     "enhanced_health_splash_potion": 1.7917917917917918
+    },
+    {
+     "health_splash_potion": 17.067067067067068,
+     "greater_health_potion": 0.3073073073073073
+    }
+   ],
+   "fell": [
+    0,
+    0,
+    0.02702702702702703
+   ],
+   "lost": [
+    1005.4044044044044,
+    0,
+    65.3983983983984
+   ],
+   "hp": [
+    1930,
+    1600,
+    1555
+   ],
+   "slots": [
+    {
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "malefic_armor",
+     "leg_armor": "enchanter_pants",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "heart_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "fire_res_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "darkforged_plate",
+     "leg_armor": "duskpants",
+     "boots": "darkforged_boots",
+     "ring1": "mithril_ring",
+     "ring2": "celest_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_splash_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "royal_skeleton_ring",
+     "amulet": "masterful_necklace",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "greater_health_potion"
+    }
+   ],
+   "plan": "100.0%",
+   "search": {
+    "p": 1,
+    "dps": 1.7313027959769562
+   }
+  },
+  {
+   "kit": "+ Corrupted Stone Amulet",
+   "stage": "jewelrycrafting 50",
+   "piece": "corrupted_stone_amulet",
+   "added": [
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "fire_shield",
+    "greater_ruby_amulet",
+    "darkforged_boots",
+    "darkforged_plate",
+    "adamantite_boots",
+    "adamantite_boots",
+    "celest_ring",
+    "dust_amulet",
+    "heart_amulet",
+    "malefic_armor",
+    "duskpants",
+    "corrupted_stone_amulet"
+   ],
+   "belt": "brew",
+   "auras": 2,
+   "p": 0.999,
+   "dmg": 13774.068068068069,
+   "turns": 100,
+   "sec": 8641.900135695352,
+   "potSec": 7465.871371371372,
+   "used": [
+    {
+     "health_boost_potion": 1,
+     "fire_res_potion": 1
+    },
+    {
+     "health_splash_potion": 5.914914914914915,
+     "enhanced_health_splash_potion": 1.7917917917917918
+    },
+    {
+     "health_splash_potion": 17.067067067067068,
+     "greater_health_potion": 0.3073073073073073
+    }
+   ],
+   "fell": [
+    0,
+    0,
+    0.02702702702702703
+   ],
+   "lost": [
+    1005.4044044044044,
+    0,
+    65.3983983983984
+   ],
+   "hp": [
+    1930,
+    1600,
+    1555
+   ],
+   "slots": [
+    {
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "malefic_armor",
+     "leg_armor": "enchanter_pants",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "heart_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "fire_res_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "darkforged_plate",
+     "leg_armor": "duskpants",
+     "boots": "darkforged_boots",
+     "ring1": "mithril_ring",
+     "ring2": "celest_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_splash_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "royal_skeleton_ring",
+     "amulet": "corrupted_stone_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "greater_health_potion"
+    }
+   ],
+   "plan": "100.0%",
+   "search": {
+    "p": 1,
+    "dps": 1.7422337530405814
+   }
+  },
+  {
+   "kit": "+ Fire Shield",
+   "stage": "today (weaponcrafting 46, gearcrafting 50, jewelrycrafting 43)",
+   "piece": "fire_shield",
+   "added": [
+    "fire_shield"
+   ],
+   "belt": "brew",
+   "auras": 2,
+   "p": 1,
+   "dmg": 9808.342,
+   "turns": 100,
+   "sec": 14356.140000000001,
+   "potSec": 14113.140000000001,
+   "used": [
+    {
+     "enhanced_health_potion": 13.894,
+     "fire_res_potion": 1
+    },
+    {
+     "health_boost_potion": 1,
+     "health_splash_potion": 23.753
+    },
+    {
+     "health_splash_potion": 2.511
+    }
+   ],
+   "fell": [
+    0,
+    0,
+    0
+   ],
+   "lost": [
+    760.115,
+    0,
+    0
+   ],
+   "hp": [
+    1775,
+    1540,
+    1785
+   ],
+   "slots": [
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "piggy_armor",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "enhanced_health_potion",
+     "utility2": "fire_res_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_aura_rune",
+     "shield": "mithril_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "flying_boots",
+     "ring1": "mithril_ring",
+     "ring2": "royal_skeleton_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "health_splash_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_aura_rune",
+     "shield": "mithril_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "bandit_armor",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion"
+    }
+   ],
+   "plan": "100.0%",
+   "search": {
+    "p": 1,
+    "dps": 0.6789848740413907
+   },
+   "of": "+ Fire Shield (pool)"
+  },
+  {
+   "kit": "+ Fire Shield",
+   "stage": "today (weaponcrafting 46, gearcrafting 50, jewelrycrafting 43)",
+   "piece": "fire_shield",
+   "added": [
+    "fire_shield"
+   ],
+   "belt": "pool",
+   "auras": 1,
+   "p": 0.576,
+   "dmg": 8084.809027777777,
+   "turns": 100,
+   "sec": 36045.3354450313,
+   "potSec": 20243.668402777777,
+   "used": [
+    {
+     "greater_health_potion": 23.671875,
+     "health_boost_potion": 1
+    },
+    {
+     "health_splash_potion": 17.15798611111111,
+     "greater_health_potion": 1.0260416666666667
+    },
+    {
+     "health_splash_potion": 23.890625,
+     "health_boost_potion": 1
+    }
+   ],
+   "fell": [
+    0.019097222222222224,
+    0.006944444444444444,
+    0.005208333333333333
+   ],
+   "lost": [
+    946.15625,
+    64.88888888888889,
+    22.109375
+   ],
+   "hp": [
+    1670,
+    1460,
+    1385
+   ],
+   "slots": [
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "piggy_armor",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "topaz_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "greater_health_potion",
+     "utility2": "health_boost_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_aura_rune",
+     "shield": "mithril_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "emerald_ring",
+     "ring2": "royal_skeleton_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "greater_health_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "shield": "slime_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "flying_boots",
+     "ring1": "mithril_ring",
+     "ring2": "emerald_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "health_boost_potion"
+    }
+   ],
+   "plan": "0.0%",
+   "search": {
+    "p": 0.66875,
+    "dps": 0.16529808999721066
+   },
+   "of": "+ Fire Shield (pool)"
+  },
+  {
+   "kit": "+ Fire Shield",
+   "stage": "today (weaponcrafting 46, gearcrafting 50, jewelrycrafting 43)",
+   "piece": "fire_shield",
+   "added": [
+    "fire_shield"
+   ],
+   "belt": "pool",
+   "auras": 0,
+   "p": 0.04,
+   "dmg": 8346,
+   "turns": 100,
+   "sec": 57566.850856807505,
+   "potSec": 22436.0625,
+   "used": [
+    {
+     "small_health_potion": 21.825,
+     "greater_health_potion": 21.8
+    },
+    {
+     "health_splash_potion": 22.1,
+     "health_boost_potion": 1
+    },
+    {
+     "health_splash_potion": 21.125,
+     "greater_health_potion": 5.475
+    }
+   ],
+   "fell": [
+    0.175,
+    0,
+    0.175
+   ],
+   "lost": [
+    990.75,
+    73.7,
+    893.35
+   ],
+   "hp": [
+    1670,
+    1375,
+    1600
+   ],
+   "slots": [
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "piggy_armor",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "topaz_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "small_health_potion",
+     "utility2": "greater_health_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "shield": "mithril_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "emerald_ring",
+     "ring2": "emerald_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "health_boost_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "shield": "goblin_guard_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "cultist_boots",
+     "ring1": "mithril_ring",
+     "ring2": "ring_of_the_adept",
+     "amulet": "masterful_necklace",
+     "artifact1": "altar_doll",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "greater_health_potion",
+     "rune": "healing_rune"
+    }
+   ],
+   "plan": "0.0%",
+   "search": {
+    "p": 0.0875,
+    "dps": 0.013048006405382954
+   },
+   "of": "+ Fire Shield (pool)"
+  },
+  {
+   "kit": "+ Fire Shield",
+   "stage": "today (weaponcrafting 46, gearcrafting 50, jewelrycrafting 43)",
+   "piece": "fire_shield",
+   "added": [
+    "fire_shield"
+   ],
+   "belt": "pool",
+   "auras": 2,
+   "extra": "+ Powerful Rune",
+   "p": 0.896,
+   "dmg": 18492.147321428572,
+   "turns": 100,
+   "sec": 22251.210006078134,
+   "potSec": 18177.268973214286,
+   "used": [
+    {
+     "health_boost_potion": 1,
+     "greater_health_potion": 23.735491071428573
+    },
+    {
+     "health_splash_potion": 9.987723214285714,
+     "health_boost_potion": 1
+    },
+    {
+     "health_splash_potion": 22.348214285714285,
+     "greater_health_potion": 0.35714285714285715
+    }
+   ],
+   "fell": [
+    0.0011160714285714285,
+    0,
+    0.004464285714285714
+   ],
+   "lost": [
+    897.9129464285714,
+    0.8225446428571429,
+    18.973214285714285
+   ],
+   "hp": [
+    1670,
+    1445,
+    1635
+   ],
+   "slots": [
+    {
+     "weapon": "mithril_sword",
+     "rune": "powerful_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "piggy_armor",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "topaz_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "greater_health_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_aura_rune",
+     "shield": "mithril_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "royal_skeleton_ring",
+     "ring2": "emerald_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "health_boost_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "cultist_boots",
+     "ring1": "mithril_ring",
+     "ring2": "royal_skeleton_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "greater_health_potion"
+    }
+   ],
+   "plan": "24.3%",
+   "search": {
+    "p": 0.9125,
+    "dps": 0.7809304228224181
+   },
+   "of": "+ Fire Shield (pool)"
+  },
+  {
+   "kit": "+ Fire Shield",
+   "stage": "today (weaponcrafting 46, gearcrafting 50, jewelrycrafting 43)",
+   "piece": "fire_shield",
+   "added": [
+    "fire_shield"
+   ],
+   "belt": "pool",
+   "auras": 2,
+   "extra": "+ Enchanted Rune",
+   "p": 0.882,
+   "dmg": 11366.357142857143,
+   "turns": 100,
+   "sec": 21335.42263868928,
+   "potSec": 16536.986394557825,
+   "used": [
+    {
+     "greater_health_potion": 19.965986394557824,
+     "health_boost_potion": 1
+    },
+    {
+     "health_splash_potion": 8.764172335600907,
+     "greater_health_potion": 0.18140589569160998
+    },
+    {
+     "health_splash_potion": 24.063492063492063,
+     "health_boost_potion": 1
+    }
+   ],
+   "fell": [
+    0.0011337868480725624,
+    0.024943310657596373,
+    0
+   ],
+   "lost": [
+    900.9739229024943,
+    41.600907029478456,
+    0
+   ],
+   "hp": [
+    1690,
+    1375,
+    1455
+   ],
+   "slots": [
+    {
+     "weapon": "mithril_sword",
+     "rune": "enchanted_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "piggy_armor",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "greater_health_potion",
+     "utility2": "health_boost_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_aura_rune",
+     "shield": "mithril_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "cultist_boots",
+     "ring1": "emerald_ring",
+     "ring2": "emerald_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "greater_health_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_aura_rune",
+     "shield": "dreadful_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "flying_boots",
+     "ring1": "mithril_ring",
+     "ring2": "royal_skeleton_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "altar_doll",
+     "utility1": "health_splash_potion",
+     "utility2": "health_boost_potion"
+    }
+   ],
+   "plan": "40.8%",
+   "search": {
+    "p": 0.9375,
+    "dps": 0.5495298452349271
+   },
+   "of": "+ Fire Shield (pool)"
+  },
+  {
+   "kit": "+ Fire Shield",
+   "stage": "today (weaponcrafting 46, gearcrafting 50, jewelrycrafting 43)",
+   "piece": "fire_shield",
+   "added": [
+    "fire_shield"
+   ],
+   "belt": "pool",
+   "auras": 2,
+   "extra": "+ Sonnengott Cloak",
+   "p": 0.889,
+   "dmg": 8310.395950506187,
+   "turns": 100,
+   "sec": 21199.714113024605,
+   "potSec": 16713.983127109113,
+   "used": [
+    {
+     "greater_health_potion": 23.98087739032621,
+     "health_boost_potion": 1
+    },
+    {
+     "health_splash_potion": 6.973003374578178
+    },
+    {
+     "greater_health_potion": 0.0011248593925759281,
+     "health_splash_potion": 20.6029246344207
+    }
+   ],
+   "fell": [
+    0.0011248593925759281,
+    0.019122609673790775,
+    0
+   ],
+   "lost": [
+    925.3082114735658,
+    31.67154105736783,
+    0.7896512935883014
+   ],
+   "hp": [
+    1700,
+    1305,
+    1465
+   ],
+   "slots": [
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "piggy_armor",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "masterful_necklace",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "greater_health_potion",
+     "utility2": "health_boost_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_aura_rune",
+     "shield": "mithril_shield",
+     "helmet": "wolf_ears",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "cultist_boots",
+     "ring1": "royal_skeleton_ring",
+     "ring2": "emerald_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_aura_rune",
+     "shield": "dreadful_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "emerald_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "altar_doll",
+     "utility1": "greater_health_potion",
+     "utility2": "health_splash_potion"
+    }
+   ],
+   "plan": "0.3%",
+   "search": {
+    "p": 0.95,
+    "dps": 0.41615216835248303
+   },
+   "of": "+ Fire Shield (pool)"
+  },
+  {
+   "kit": "+ Fire Shield",
+   "stage": "today (weaponcrafting 46, gearcrafting 50, jewelrycrafting 43)",
+   "piece": "fire_shield",
+   "added": [
+    "fire_shield"
+   ],
+   "belt": "pool",
+   "auras": 2,
+   "extra": "+ Powerful Rune + Sonnengott Cloak",
+   "p": 0.855,
+   "dmg": 18551.64912280702,
+   "turns": 100,
+   "sec": 23445.054208055353,
+   "potSec": 17901.231578947372,
+   "used": [
+    {
+     "greater_health_potion": 23.957894736842107,
+     "health_boost_potion": 1
+    },
+    {
+     "health_splash_potion": 10.178947368421053,
+     "greater_health_potion": 0.08654970760233918
+    },
+    {
+     "greater_health_potion": 0,
+     "health_splash_potion": 23.012865497076024
+    }
+   ],
+   "fell": [
+    0.0011695906432748538,
+    0.0035087719298245615,
+    0
+   ],
+   "lost": [
+    900.472514619883,
+    9.44795321637427,
+    0
+   ],
+   "hp": [
+    1670,
+    1305,
+    1465
+   ],
+   "slots": [
+    {
+     "weapon": "mithril_sword",
+     "rune": "powerful_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "piggy_armor",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "topaz_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "greater_health_potion",
+     "utility2": "health_boost_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_aura_rune",
+     "shield": "mithril_shield",
+     "helmet": "wolf_ears",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "cultist_boots",
+     "ring1": "royal_skeleton_ring",
+     "ring2": "emerald_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "greater_health_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_aura_rune",
+     "shield": "dreadful_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "emerald_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "altar_doll",
+     "utility1": "greater_health_potion",
+     "utility2": "health_splash_potion"
+    }
+   ],
+   "plan": "0.3%",
+   "search": {
+    "p": 0.86875,
+    "dps": 0.698582194457434
+   },
+   "of": "+ Fire Shield (pool)"
+  },
+  {
+   "kit": "+ Dark Horned Helmet",
+   "stage": "jewelrycrafting 50",
+   "piece": "dark_horned_helmet",
+   "added": [
+    "fire_shield",
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "malefic_ring",
+    "adamantite_boots",
+    "mesh_legs_armor",
+    "darkforged_plate",
+    "adamantite_boots",
+    "celest_ring",
+    "darkforged_boots",
+    "celest_ring",
+    "heart_amulet",
+    "malefic_armor",
+    "hell_ring",
+    "darkforged_plate",
+    "dark_horned_helmet"
+   ],
+   "belt": "brew",
+   "auras": 2,
+   "p": 0.999,
+   "dmg": 15220.075075075076,
+   "turns": 100,
+   "sec": 9536.440412467959,
+   "potSec": 8499.255755755756,
+   "used": [
+    {
+     "health_splash_potion": 9.08008008008008,
+     "health_boost_potion": 1
+    },
+    {
+     "fire_res_potion": 1,
+     "enhanced_health_potion": 2.1381381381381384
+    },
+    {
+     "health_splash_potion": 20.525525525525527,
+     "enhanced_health_potion": 0.21021021021021022
+    }
+   ],
+   "fell": [
+    0,
+    0,
+    0.023023023023023025
+   ],
+   "lost": [
+    0,
+    901.3933933933934,
+    41.82182182182182
+   ],
+   "hp": [
+    1505,
+    1905,
+    1660
+   ],
+   "slots": [
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "dark_horned_helmet",
+     "body_armor": "darkforged_plate",
+     "leg_armor": "mesh_legs_armor",
+     "boots": "darkforged_boots",
+     "ring1": "celest_ring",
+     "ring2": "hell_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "health_boost_potion"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "malefic_armor",
+     "leg_armor": "enchanter_pants",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "heart_amulet",
+     "artifact1": "altar_doll",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "fire_res_potion",
+     "utility2": "enhanced_health_potion"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "mithril_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "darkforged_plate",
+     "leg_armor": "mithril_platelegs",
+     "boots": "adamantite_boots",
+     "ring1": "celest_ring",
+     "ring2": "mithril_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_potion"
+    }
+   ],
+   "plan": "99.8%",
+   "search": {
+    "p": 1,
+    "dps": 1.6893179575625685
+   },
+   "of": "+ Dark Horned Helmet (pool)"
+  },
+  {
+   "kit": "+ Dark Horned Helmet",
+   "stage": "jewelrycrafting 50",
+   "piece": "dark_horned_helmet",
+   "added": [
+    "fire_shield",
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "malefic_ring",
+    "adamantite_boots",
+    "mesh_legs_armor",
+    "darkforged_plate",
+    "adamantite_boots",
+    "celest_ring",
+    "darkforged_boots",
+    "celest_ring",
+    "heart_amulet",
+    "malefic_armor",
+    "hell_ring",
+    "darkforged_plate",
+    "dark_horned_helmet"
+   ],
+   "belt": "pool",
+   "auras": 1,
+   "p": 0.966,
+   "dmg": 15387.403726708075,
+   "turns": 100,
+   "sec": 18341.34621292975,
+   "potSec": 16445.88198757764,
+   "used": [
+    {
+     "greater_health_potion": 14.030020703933747,
+     "health_boost_potion": 1
+    },
+    {
+     "health_boost_potion": 1,
+     "health_splash_potion": 21.631469979296067
+    },
+    {
+     "greater_health_potion": 0.34265010351966874,
+     "health_splash_potion": 23.10144927536232
+    }
+   ],
+   "fell": [
+    0,
+    0.0010351966873706005,
+    0.033126293995859216
+   ],
+   "lost": [
+    1247.3498964803312,
+    1.8167701863354038,
+    55.09316770186335
+   ],
+   "hp": [
+    1910,
+    1505,
+    1560
+   ],
+   "slots": [
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "leg_armor": "enchanter_pants",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "heart_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "greater_health_potion",
+     "utility2": "health_boost_potion",
+     "body_armor": "piggy_armor"
+    },
+    {
+     "weapon": "hell_reaper",
+     "shield": "mithril_shield",
+     "body_armor": "darkforged_plate",
+     "leg_armor": "mesh_legs_armor",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "health_splash_potion",
+     "helmet": "dark_horned_helmet",
+     "ring1": "hell_ring",
+     "ring2": "celest_ring",
+     "boots": "darkforged_boots",
+     "rune": "healing_aura_rune"
+    },
+    {
+     "weapon": "hell_reaper",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "darkforged_plate",
+     "leg_armor": "mithril_platelegs",
+     "ring1": "mithril_ring",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "greater_health_potion",
+     "utility2": "health_splash_potion",
+     "boots": "adamantite_boots",
+     "amulet": "amulet_of_the_grand_master",
+     "ring2": "celest_ring",
+     "rune": "healing_rune"
+    }
+   ],
+   "plan": "1.5%",
+   "search": {
+    "p": 0.975,
+    "dps": 0.8541843921935623
+   },
+   "of": "+ Dark Horned Helmet (pool)"
+  },
+  {
+   "kit": "+ Dark Horned Helmet",
+   "stage": "jewelrycrafting 50",
+   "piece": "dark_horned_helmet",
+   "added": [
+    "fire_shield",
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "malefic_ring",
+    "adamantite_boots",
+    "mesh_legs_armor",
+    "darkforged_plate",
+    "adamantite_boots",
+    "celest_ring",
+    "darkforged_boots",
+    "celest_ring",
+    "heart_amulet",
+    "malefic_armor",
+    "hell_ring",
+    "darkforged_plate",
+    "dark_horned_helmet"
+   ],
+   "belt": "pool",
+   "auras": 0,
+   "p": 0.243,
+   "dmg": 14907.59670781893,
+   "turns": 100,
+   "sec": 48438.24038717903,
+   "potSec": 20618.973251028805,
+   "used": [
+    {
+     "greater_health_potion": 19.897119341563787,
+     "small_health_potion": 13.312757201646091
+    },
+    {
+     "health_boost_potion": 1,
+     "health_splash_potion": 24.090534979423868
+    },
+    {
+     "greater_health_potion": 2.4238683127572016,
+     "health_splash_potion": 22.88477366255144
+    }
+   ],
+   "fell": [
+    0.02880658436213992,
+    0,
+    0.037037037037037035
+   ],
+   "lost": [
+    1187.7572016460906,
+    4.526748971193416,
+    245.14814814814815
+   ],
+   "hp": [
+    1930,
+    1505,
+    1635
+   ],
+   "slots": [
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "leg_armor": "enchanter_pants",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "heart_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "greater_health_potion",
+     "utility2": "small_health_potion",
+     "body_armor": "malefic_armor"
+    },
+    {
+     "weapon": "hell_reaper",
+     "shield": "mithril_shield",
+     "body_armor": "darkforged_plate",
+     "leg_armor": "mesh_legs_armor",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "health_splash_potion",
+     "helmet": "dark_horned_helmet",
+     "ring1": "hell_ring",
+     "ring2": "malefic_ring",
+     "boots": "darkforged_boots"
+    },
+    {
+     "weapon": "hell_reaper",
+     "shield": "goblin_guard_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "ring1": "mithril_ring",
+     "artifact1": "altar_doll",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "greater_health_potion",
+     "utility2": "health_splash_potion",
+     "boots": "adamantite_boots",
+     "amulet": "amulet_of_the_grand_master",
+     "ring2": "celest_ring",
+     "rune": "healing_rune"
+    }
+   ],
+   "plan": "0.0%",
+   "search": {
+    "p": 0.31875,
+    "dps": 0.10418635516323088
+   },
+   "of": "+ Dark Horned Helmet (pool)"
+  },
+  {
+   "kit": "+ Dark Horned Helmet",
+   "stage": "jewelrycrafting 50",
+   "piece": "dark_horned_helmet",
+   "added": [
+    "fire_shield",
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "malefic_ring",
+    "adamantite_boots",
+    "mesh_legs_armor",
+    "darkforged_plate",
+    "adamantite_boots",
+    "celest_ring",
+    "darkforged_boots",
+    "celest_ring",
+    "heart_amulet",
+    "malefic_armor",
+    "hell_ring",
+    "darkforged_plate",
+    "dark_horned_helmet"
+   ],
+   "belt": "pool",
+   "auras": 2,
+   "extra": "+ Powerful Rune",
+   "p": 0.952,
+   "dmg": 24694.513655462186,
+   "turns": 100,
+   "sec": 15824.728879847713,
+   "potSec": 13671.921743697478,
+   "used": [
+    {
+     "health_boost_potion": 1,
+     "greater_health_potion": 10.396008403361344
+    },
+    {
+     "health_splash_potion": 23.275210084033613,
+     "health_boost_potion": 1
+    },
+    {
+     "greater_health_potion": 0.3224789915966387,
+     "health_splash_potion": 15.83718487394958
+    }
+   ],
+   "fell": [
+    0,
+    0,
+    0.01365546218487395
+   ],
+   "lost": [
+    1128.327731092437,
+    0,
+    42.45903361344538
+   ],
+   "hp": [
+    1910,
+    1495,
+    1660
+   ],
+   "slots": [
+    {
+     "weapon": "hell_reaper",
+     "rune": "powerful_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "piggy_armor",
+     "leg_armor": "enchanter_pants",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "heart_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "greater_health_potion"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "mithril_shield",
+     "helmet": "jester_hat",
+     "body_armor": "darkforged_plate",
+     "leg_armor": "mesh_legs_armor",
+     "boots": "darkforged_boots",
+     "ring1": "hell_ring",
+     "ring2": "mithril_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "health_boost_potion"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "mithril_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "darkforged_plate",
+     "leg_armor": "mithril_platelegs",
+     "boots": "adamantite_boots",
+     "ring1": "celest_ring",
+     "ring2": "mithril_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "greater_health_potion",
+     "utility2": "health_splash_potion"
+    }
+   ],
+   "plan": "0.5%",
+   "search": {
+    "p": 0.98125,
+    "dps": 1.6457751709531392
+   },
+   "of": "+ Dark Horned Helmet (pool)"
+  },
+  {
+   "kit": "+ Dark Horned Helmet",
+   "stage": "jewelrycrafting 50",
+   "piece": "dark_horned_helmet",
+   "added": [
+    "fire_shield",
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "malefic_ring",
+    "adamantite_boots",
+    "mesh_legs_armor",
+    "darkforged_plate",
+    "adamantite_boots",
+    "celest_ring",
+    "darkforged_boots",
+    "celest_ring",
+    "heart_amulet",
+    "malefic_armor",
+    "hell_ring",
+    "darkforged_plate",
+    "dark_horned_helmet"
+   ],
+   "belt": "pool",
+   "auras": 2,
+   "extra": "+ Enchanted Rune",
+   "p": 0.981,
+   "dmg": 17730.73496432212,
+   "turns": 100,
+   "sec": 13684.149299220397,
+   "potSec": 12180.123853211007,
+   "used": [
+    {
+     "greater_health_potion": 7.910295616717635,
+     "health_boost_potion": 1
+    },
+    {
+     "health_boost_potion": 1,
+     "health_splash_potion": 14.934760448521917
+    },
+    {
+     "greater_health_potion": 0.28950050968399593,
+     "health_splash_potion": 22.338430173292558
+    }
+   ],
+   "fell": [
+    0,
+    0,
+    0.046890927624872576
+   ],
+   "lost": [
+    1133.8532110091744,
+    0,
+    81.22324159021407
+   ],
+   "hp": [
+    1930,
+    1505,
+    1560
+   ],
+   "slots": [
+    {
+     "weapon": "hell_reaper",
+     "rune": "enchanted_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "leg_armor": "enchanter_pants",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "heart_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "greater_health_potion",
+     "utility2": "health_boost_potion",
+     "body_armor": "malefic_armor"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "mithril_shield",
+     "body_armor": "darkforged_plate",
+     "leg_armor": "mesh_legs_armor",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "health_splash_potion",
+     "helmet": "dark_horned_helmet",
+     "ring1": "hell_ring",
+     "ring2": "celest_ring",
+     "boots": "darkforged_boots"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "darkforged_plate",
+     "leg_armor": "mithril_platelegs",
+     "ring1": "mithril_ring",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "greater_health_potion",
+     "utility2": "health_splash_potion",
+     "boots": "adamantite_boots",
+     "amulet": "amulet_of_the_grand_master",
+     "ring2": "celest_ring"
+    }
+   ],
+   "plan": "0.5%",
+   "search": {
+    "p": 1,
+    "dps": 1.390202115758074
+   },
+   "of": "+ Dark Horned Helmet (pool)"
+  },
+  {
+   "kit": "+ Dark Horned Helmet",
+   "stage": "jewelrycrafting 50",
+   "piece": "dark_horned_helmet",
+   "added": [
+    "fire_shield",
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "malefic_ring",
+    "adamantite_boots",
+    "mesh_legs_armor",
+    "darkforged_plate",
+    "adamantite_boots",
+    "celest_ring",
+    "darkforged_boots",
+    "celest_ring",
+    "heart_amulet",
+    "malefic_armor",
+    "hell_ring",
+    "darkforged_plate",
+    "dark_horned_helmet"
+   ],
+   "belt": "pool",
+   "auras": 2,
+   "extra": "+ Sonnengott Cloak",
+   "p": 0.979,
+   "dmg": 15684.219611848825,
+   "turns": 100,
+   "sec": 13720.135882835319,
+   "potSec": 12155.952502553628,
+   "used": [
+    {
+     "greater_health_potion": 7.756894790602656,
+     "health_boost_potion": 1
+    },
+    {
+     "health_splash_potion": 14.810010214504597,
+     "health_boost_potion": 1
+    },
+    {
+     "health_splash_potion": 22.21859039836568,
+     "greater_health_potion": 0.5025536261491318
+    }
+   ],
+   "fell": [
+    0,
+    0,
+    0.045965270684371805
+   ],
+   "lost": [
+    1130.4729315628192,
+    0,
+    87.33503575076608
+   ],
+   "hp": [
+    1930,
+    1555,
+    1560
+   ],
+   "slots": [
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "malefic_armor",
+     "leg_armor": "enchanter_pants",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "heart_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "greater_health_potion",
+     "utility2": "health_boost_potion"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "mithril_shield",
+     "helmet": "jester_hat",
+     "body_armor": "sonnengott_cloak",
+     "leg_armor": "mesh_legs_armor",
+     "boots": "darkforged_boots",
+     "ring1": "hell_ring",
+     "ring2": "celest_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "health_boost_potion"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "mithril_shield",
+     "helmet": "jester_hat",
+     "body_armor": "darkforged_plate",
+     "leg_armor": "mithril_platelegs",
+     "boots": "adamantite_boots",
+     "ring1": "malefic_ring",
+     "ring2": "mithril_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "greater_health_potion"
+    }
+   ],
+   "plan": "0.0%",
+   "search": {
+    "p": 1,
+    "dps": 1.2283858064997069
+   },
+   "of": "+ Dark Horned Helmet (pool)"
+  },
+  {
+   "kit": "+ Dark Horned Helmet",
+   "stage": "jewelrycrafting 50",
+   "piece": "dark_horned_helmet",
+   "added": [
+    "fire_shield",
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "malefic_ring",
+    "adamantite_boots",
+    "mesh_legs_armor",
+    "darkforged_plate",
+    "adamantite_boots",
+    "celest_ring",
+    "darkforged_boots",
+    "celest_ring",
+    "heart_amulet",
+    "malefic_armor",
+    "hell_ring",
+    "darkforged_plate",
+    "dark_horned_helmet"
+   ],
+   "belt": "pool",
+   "auras": 2,
+   "extra": "+ Powerful Rune + Sonnengott Cloak",
+   "p": 0.933,
+   "dmg": 26369.350482315112,
+   "turns": 100,
+   "sec": 16758.737117582234,
+   "potSec": 13688.565380493033,
+   "used": [
+    {
+     "greater_health_potion": 10.728831725616292,
+     "health_boost_potion": 1
+    },
+    {
+     "health_boost_potion": 1,
+     "health_splash_potion": 16.334405144694532
+    },
+    {
+     "small_health_potion": 0.37942122186495175,
+     "health_splash_potion": 22.7491961414791
+    }
+   ],
+   "fell": [
+    0.0021436227224008574,
+    0,
+    0.03215434083601286
+   ],
+   "lost": [
+    1154.4930332261522,
+    1.1789924973204715,
+    58.57770632368703
+   ],
+   "hp": [
+    1930,
+    1505,
+    1560
+   ],
+   "slots": [
+    {
+     "weapon": "hell_reaper",
+     "rune": "powerful_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "leg_armor": "enchanter_pants",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "heart_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "greater_health_potion",
+     "utility2": "health_boost_potion",
+     "body_armor": "malefic_armor"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "mithril_shield",
+     "body_armor": "darkforged_plate",
+     "leg_armor": "mesh_legs_armor",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "health_splash_potion",
+     "helmet": "dark_horned_helmet",
+     "ring1": "hell_ring",
+     "ring2": "celest_ring",
+     "boots": "darkforged_boots"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "darkforged_plate",
+     "leg_armor": "mithril_platelegs",
+     "ring1": "mithril_ring",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "small_health_potion",
+     "utility2": "health_splash_potion",
+     "boots": "adamantite_boots",
+     "amulet": "amulet_of_the_grand_master",
+     "ring2": "celest_ring"
+    }
+   ],
+   "plan": "0.0%",
+   "search": {
+    "p": 0.9625,
+    "dps": 1.6143693849314835
+   },
+   "of": "+ Dark Horned Helmet (pool)"
+  },
+  {
+   "kit": "held",
+   "stage": "held",
+   "added": [],
+   "belt": "pool",
+   "auras": 2,
+   "p": 0.019,
+   "dmg": 9850.052631578947,
+   "turns": 100,
+   "sec": 55269.31595749938,
+   "potSec": 19441.394736842107,
+   "used": [
+    {
+     "health_splash_potion": 16.789473684210527,
+     "fire_boost_potion": 1
+    },
+    {
+     "greater_health_potion": 4.157894736842105,
+     "health_splash_potion": 20.263157894736842
+    },
+    {
+     "greater_health_potion": 20.736842105263158,
+     "health_boost_potion": 1
+    }
+   ],
+   "fell": [
+    0,
+    0,
+    0.3684210526315789
+   ],
+   "lost": [
+    420.2631578947368,
+    97.78947368421052,
+    1484.4736842105262
+   ],
+   "hp": [
+    1750,
+    1720,
+    1800
+   ],
+   "slots": [
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "lizard_skin_armor",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "altar_doll",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "fire_boost_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "cultist_boots",
+     "ring1": "mithril_ring",
+     "ring2": "royal_skeleton_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "greater_health_potion",
+     "utility2": "health_splash_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_rune",
+     "shield": "mithril_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "altar_doll",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "greater_health_potion",
+     "utility2": "health_boost_potion"
+    }
+   ],
+   "plan": "0.0%",
+   "search": {
+    "p": 0.03125,
+    "dps": 0.005588709258976354
+   },
+   "of": "held (brew)"
+  },
+  {
+   "kit": "held",
+   "stage": "held",
+   "added": [],
+   "belt": "brew",
+   "auras": 1,
+   "p": 1,
+   "dmg": 9918.884,
+   "turns": 100,
+   "sec": 26389.089455399062,
+   "potSec": 23891.018,
+   "used": [
+    {
+     "health_splash_potion": 9.076,
+     "enhanced_health_splash_potion": 4.572
+    },
+    {
+     "health_splash_potion": 21.772,
+     "enhanced_health_potion": 0.083
+    },
+    {
+     "fire_res_potion": 1,
+     "enhanced_health_potion": 23.855
+    }
+   ],
+   "fell": [
+    0,
+    0.011,
+    0
+   ],
+   "lost": [
+    0,
+    19.554,
+    789.638
+   ],
+   "hp": [
+    1775,
+    1650,
+    1825
+   ],
+   "slots": [
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_aura_rune",
+     "shield": "mithril_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "lizard_skin_armor",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_splash_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "cultist_boots",
+     "ring1": "mithril_ring",
+     "ring2": "emerald_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "shield": "mithril_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "fire_res_potion",
+     "utility2": "enhanced_health_potion",
+     "rune": "healing_rune"
+    }
+   ],
+   "plan": "100.0%",
+   "search": {
+    "p": 1,
+    "dps": 0.4085766628861646
+   },
+   "of": "held (brew)"
+  },
+  {
+   "kit": "held",
+   "stage": "held",
+   "added": [],
+   "belt": "brew",
+   "auras": 0,
+   "p": 1,
+   "dmg": 9811.488,
+   "turns": 100,
+   "sec": 31230.795889671364,
+   "potSec": 27706.146500000003,
+   "used": [
+    {
+     "health_splash_potion": 16.772,
+     "enhanced_health_splash_potion": 7.335
+    },
+    {
+     "greater_health_potion": 0.147,
+     "health_splash_potion": 21.321
+    },
+    {
+     "fire_res_potion": 1,
+     "enhanced_health_potion": 23.884
+    }
+   ],
+   "fell": [
+    0,
+    0.016,
+    0
+   ],
+   "lost": [
+    0,
+    78.701,
+    822.675
+   ],
+   "hp": [
+    1775,
+    1720,
+    1825
+   ],
+   "slots": [
+    {
+     "weapon": "mithril_sword",
+     "shield": "dreadful_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "lizard_skin_armor",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_splash_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "shield": "goblin_guard_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "cultist_boots",
+     "ring1": "mithril_ring",
+     "ring2": "royal_skeleton_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "greater_health_potion",
+     "utility2": "health_splash_potion",
+     "rune": "healing_rune"
+    },
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_rune",
+     "shield": "mithril_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "fire_res_potion",
+     "utility2": "enhanced_health_potion"
+    }
+   ],
+   "plan": "100.0%",
+   "search": {
+    "p": 1,
+    "dps": 0.3341641237719393
+   },
+   "of": "held (brew)"
+  },
+  {
+   "kit": "held",
+   "stage": "held",
+   "added": [],
+   "belt": "brew",
+   "auras": 2,
+   "extra": "+ Powerful Rune",
+   "p": 1,
+   "dmg": 21975.536,
+   "turns": 100,
+   "sec": 23272.075955399057,
+   "potSec": 21311.124499999998,
+   "used": [
+    {
+     "enhanced_health_potion": 23.776,
+     "fire_res_potion": 1
+    },
+    {
+     "health_splash_potion": 7.196,
+     "enhanced_health_splash_potion": 2.553
+    },
+    {
+     "health_splash_potion": 19.176,
+     "enhanced_health_potion": 0.186
+    }
+   ],
+   "fell": [
+    0,
+    0,
+    0.011
+   ],
+   "lost": [
+    818.194,
+    0,
+    28.73
+   ],
+   "hp": [
+    1825,
+    1550,
+    1530
+   ],
+   "slots": [
+    {
+     "weapon": "mithril_sword",
+     "rune": "powerful_rune",
+     "shield": "mithril_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "enhanced_health_potion",
+     "utility2": "fire_res_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "cultist_boots",
+     "ring1": "mithril_ring",
+     "ring2": "emerald_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_splash_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "royal_skeleton_ring",
+     "ring2": "royal_skeleton_ring",
+     "amulet": "greater_dreadful_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "altar_doll",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_potion"
+    }
+   ],
+   "plan": "98.8%",
+   "search": {
+    "p": 1,
+    "dps": 1.0197460780665222
+   },
+   "of": "held (brew)"
+  },
+  {
+   "kit": "held",
+   "stage": "held",
+   "added": [],
+   "belt": "brew",
+   "auras": 2,
+   "extra": "+ Enchanted Rune",
+   "p": 1,
+   "dmg": 12319.987,
+   "turns": 100,
+   "sec": 23428.04832394366,
+   "potSec": 19798.941,
+   "used": [
+    {
+     "enhanced_health_potion": 20.285,
+     "fire_res_potion": 1
+    },
+    {
+     "health_splash_potion": 6.682,
+     "enhanced_health_splash_potion": 2.256
+    },
+    {
+     "health_splash_potion": 22.892,
+     "enhanced_health_potion": 0.146
+    }
+   ],
+   "fell": [
+    0,
+    0,
+    0.021
+   ],
+   "lost": [
+    801.403,
+    0,
+    43.612
+   ],
+   "hp": [
+    1825,
+    1650,
+    1595
+   ],
+   "slots": [
+    {
+     "weapon": "mithril_sword",
+     "rune": "enchanted_rune",
+     "shield": "mithril_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "enhanced_health_potion",
+     "utility2": "fire_res_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "cultist_boots",
+     "ring1": "mithril_ring",
+     "ring2": "emerald_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_splash_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "topaz_amulet",
+     "artifact1": "altar_doll",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_potion"
+    }
+   ],
+   "plan": "99.0%",
+   "search": {
+    "p": 1,
+    "dps": 0.5833300353861981
+   },
+   "of": "held (brew)"
+  },
+  {
+   "kit": "held",
+   "stage": "held",
+   "added": [],
+   "belt": "brew",
+   "auras": 2,
+   "extra": "+ Sonnengott Cloak",
+   "p": 1,
+   "dmg": 9997.476,
+   "turns": 100,
+   "sec": 25276.483171361506,
+   "potSec": 19894.593500000003,
+   "used": [
+    {
+     "health_splash_potion": 6.767,
+     "enhanced_health_splash_potion": 2.288
+    },
+    {
+     "greater_health_potion": 0.131,
+     "health_splash_potion": 22.907
+    },
+    {
+     "fire_res_potion": 1,
+     "enhanced_health_potion": 20.414
+    }
+   ],
+   "fell": [
+    0,
+    0.025,
+    0
+   ],
+   "lost": [
+    0,
+    50.824,
+    801.661
+   ],
+   "hp": [
+    1775,
+    1765,
+    1825
+   ],
+   "slots": [
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_aura_rune",
+     "shield": "dreadful_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "lizard_skin_armor",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_splash_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "sonnengott_cloak",
+     "leg_armor": "mithril_platelegs",
+     "boots": "cultist_boots",
+     "ring1": "royal_skeleton_ring",
+     "ring2": "royal_skeleton_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "greater_health_potion",
+     "utility2": "health_splash_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_rune",
+     "shield": "mithril_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "fire_res_potion",
+     "utility2": "enhanced_health_potion"
+    }
+   ],
+   "plan": "100.0%",
+   "search": {
+    "p": 1,
+    "dps": 0.4399458071337698
+   },
+   "of": "held (brew)"
+  },
+  {
+   "kit": "held",
+   "stage": "held",
+   "added": [],
+   "belt": "brew",
+   "auras": 2,
+   "extra": "+ Powerful Rune + Sonnengott Cloak",
+   "p": 1,
+   "dmg": 22781.136,
+   "turns": 100,
+   "sec": 25865.575518779344,
+   "potSec": 21122.0635,
+   "used": [
+    {
+     "health_splash_potion": 7.759,
+     "enhanced_health_splash_potion": 2.451
+    },
+    {
+     "greater_health_potion": 0.162,
+     "health_splash_potion": 23.103
+    },
+    {
+     "fire_res_potion": 1,
+     "enhanced_health_potion": 21.941
+    }
+   ],
+   "fell": [
+    0,
+    0.029,
+    0
+   ],
+   "lost": [
+    0,
+    57.177,
+    797.624
+   ],
+   "hp": [
+    1675,
+    1640,
+    1825
+   ],
+   "slots": [
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_aura_rune",
+     "shield": "dreadful_shield",
+     "helmet": "jester_hat",
+     "body_armor": "lizard_skin_armor",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_splash_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "flying_boots",
+     "ring1": "mithril_ring",
+     "ring2": "royal_skeleton_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "greater_health_potion",
+     "utility2": "health_splash_potion"
+    },
+    {
+     "weapon": "mithril_sword",
+     "rune": "powerful_rune",
+     "shield": "mithril_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "mithril_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "fire_res_potion",
+     "utility2": "enhanced_health_potion"
+    }
+   ],
+   "plan": "99.0%",
+   "search": {
+    "p": 1,
+    "dps": 0.9762375628829169
+   },
+   "of": "held (brew)"
+  },
+  {
+   "kit": "+ Corrupted Stone Amulet",
+   "stage": "jewelrycrafting 50",
+   "piece": "corrupted_stone_amulet",
+   "added": [
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "fire_shield",
+    "greater_ruby_amulet",
+    "darkforged_boots",
+    "darkforged_plate",
+    "adamantite_boots",
+    "adamantite_boots",
+    "celest_ring",
+    "dust_amulet",
+    "heart_amulet",
+    "malefic_armor",
+    "duskpants",
+    "corrupted_stone_amulet"
+   ],
+   "belt": "pool",
+   "auras": 2,
+   "p": 0.988,
+   "dmg": 13591.400809716599,
+   "turns": 100,
+   "sec": 12754.451545399252,
+   "potSec": 11649.080465587045,
+   "used": [
+    {
+     "health_boost_potion": 1,
+     "greater_health_potion": 7.645748987854251
+    },
+    {
+     "health_splash_potion": 14.739878542510121
+    },
+    {
+     "health_splash_potion": 22.530364372469634,
+     "greater_health_potion": 0.3299595141700405
+    }
+   ],
+   "fell": [
+    0,
+    0,
+    0.03441295546558704
+   ],
+   "lost": [
+    1126.7085020242914,
+    0,
+    63.37753036437247
+   ],
+   "hp": [
+    1930,
+    1575,
+    1515
+   ],
+   "slots": [
+    {
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "malefic_armor",
+     "leg_armor": "enchanter_pants",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "heart_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "weapon": "hell_reaper",
+     "utility2": "greater_health_potion"
+    },
+    {
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "darkforged_plate",
+     "leg_armor": "duskpants",
+     "boots": "darkforged_boots",
+     "ring1": "mithril_ring",
+     "ring2": "celest_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "altar_doll",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "bandit_armor",
+     "leg_armor": "mithril_platelegs",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "royal_skeleton_ring",
+     "amulet": "corrupted_stone_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "greater_health_potion"
+    }
+   ],
+   "plan": "2.8%",
+   "search": {
+    "p": 1,
+    "dps": 1.101512806496387
+   },
+   "of": "+ Corrupted Stone Amulet (brew)"
+  },
+  {
+   "kit": "+ Corrupted Stone Amulet",
+   "stage": "jewelrycrafting 50",
+   "piece": "corrupted_stone_amulet",
+   "added": [
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "fire_shield",
+    "greater_ruby_amulet",
+    "darkforged_boots",
+    "darkforged_plate",
+    "adamantite_boots",
+    "adamantite_boots",
+    "celest_ring",
+    "dust_amulet",
+    "heart_amulet",
+    "malefic_armor",
+    "duskpants",
+    "corrupted_stone_amulet"
+   ],
+   "belt": "brew",
+   "auras": 1,
+   "p": 0.999,
+   "dmg": 13973.651651651651,
+   "turns": 100,
+   "sec": 12582.112626258075,
+   "potSec": 11838.951951951953,
+   "used": [
+    {
+     "health_boost_potion": 1,
+     "fire_res_potion": 1
+    },
+    {
+     "health_splash_potion": 11.572572572572573,
+     "enhanced_health_splash_potion": 4.65065065065065
+    },
+    {
+     "health_splash_potion": 21.03103103103103,
+     "enhanced_health_potion": 0.2912912912912913
+    }
+   ],
+   "fell": [
+    0,
+    0,
+    0.013013013013013013
+   ],
+   "lost": [
+    967.4614614614615,
+    0,
+    35.02102102102102
+   ],
+   "hp": [
+    1930,
+    1600,
+    1585
+   ],
+   "slots": [
+    {
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "malefic_armor",
+     "leg_armor": "enchanter_pants",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "heart_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "fire_res_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "darkforged_plate",
+     "leg_armor": "duskpants",
+     "boots": "darkforged_boots",
+     "ring1": "mithril_ring",
+     "ring2": "celest_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_splash_potion",
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune"
+    },
+    {
+     "weapon": "hell_reaper",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "royal_skeleton_ring",
+     "amulet": "greater_ruby_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_potion"
+    }
+   ],
+   "plan": "100.0%",
+   "search": {
+    "p": 1,
+    "dps": 1.1429854199099772
+   },
+   "of": "+ Corrupted Stone Amulet (brew)"
+  },
+  {
+   "kit": "+ Corrupted Stone Amulet",
+   "stage": "jewelrycrafting 50",
+   "piece": "corrupted_stone_amulet",
+   "added": [
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "fire_shield",
+    "greater_ruby_amulet",
+    "darkforged_boots",
+    "darkforged_plate",
+    "adamantite_boots",
+    "adamantite_boots",
+    "celest_ring",
+    "dust_amulet",
+    "heart_amulet",
+    "malefic_armor",
+    "duskpants",
+    "corrupted_stone_amulet"
+   ],
+   "belt": "brew",
+   "auras": 0,
+   "p": 1,
+   "dmg": 14409.351,
+   "turns": 100,
+   "sec": 16002.5765,
+   "potSec": 15743.5765,
+   "used": [
+    {
+     "enhanced_health_potion": 10.063,
+     "fire_res_potion": 1
+    },
+    {
+     "health_splash_potion": 20.289,
+     "enhanced_health_potion": 0
+    },
+    {
+     "health_splash_potion": 24,
+     "health_boost_potion": 1
+    }
+   ],
+   "fell": [
+    0,
+    0,
+    0
+   ],
+   "lost": [
+    1033.144,
+    0,
+    0
+   ],
+   "hp": [
+    1780,
+    1805,
+    1550
+   ],
+   "slots": [
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "malefic_armor",
+     "leg_armor": "enchanter_pants",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "dust_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "enhanced_health_potion",
+     "utility2": "fire_res_potion"
+    },
+    {
+     "weapon": "hell_reaper",
+     "shield": "mithril_shield",
+     "helmet": "jester_hat",
+     "body_armor": "darkforged_plate",
+     "leg_armor": "mithril_platelegs",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "royal_skeleton_ring",
+     "amulet": "heart_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_potion"
+    },
+    {
+     "weapon": "hell_reaper",
+     "shield": "mithril_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "darkforged_boots",
+     "ring1": "celest_ring",
+     "ring2": "mithril_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "health_boost_potion"
+    }
+   ],
+   "plan": "100.0%",
+   "search": {
+    "p": 1,
+    "dps": 0.9052608065649129
+   },
+   "of": "+ Corrupted Stone Amulet (brew)"
+  },
+  {
+   "kit": "+ Corrupted Stone Amulet",
+   "stage": "jewelrycrafting 50",
+   "piece": "corrupted_stone_amulet",
+   "added": [
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "fire_shield",
+    "greater_ruby_amulet",
+    "darkforged_boots",
+    "darkforged_plate",
+    "adamantite_boots",
+    "adamantite_boots",
+    "celest_ring",
+    "dust_amulet",
+    "heart_amulet",
+    "malefic_armor",
+    "duskpants",
+    "corrupted_stone_amulet"
+   ],
+   "belt": "brew",
+   "auras": 2,
+   "extra": "+ Powerful Rune",
+   "p": 0.999,
+   "dmg": 22384.7007007007,
+   "turns": 100,
+   "sec": 9993.505142309838,
+   "potSec": 8977.601601601602,
+   "used": [
+    {
+     "health_boost_potion": 1,
+     "fire_res_potion": 1
+    },
+    {
+     "health_splash_potion": 7.235235235235235,
+     "enhanced_health_splash_potion": 2.815815815815816
+    },
+    {
+     "health_splash_potion": 19.001001001001,
+     "greater_health_potion": 0.2922922922922923
+    }
+   ],
+   "fell": [
+    0,
+    0,
+    0.022022022022022022
+   ],
+   "lost": [
+    999.8088088088089,
+    0,
+    54.067067067067065
+   ],
+   "hp": [
+    1930,
+    1600,
+    1585
+   ],
+   "slots": [
+    {
+     "rune": "powerful_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "malefic_armor",
+     "leg_armor": "enchanter_pants",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "heart_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "fire_res_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "darkforged_plate",
+     "leg_armor": "duskpants",
+     "boots": "darkforged_boots",
+     "ring1": "mithril_ring",
+     "ring2": "celest_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_splash_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "royal_skeleton_ring",
+     "amulet": "greater_ruby_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "greater_health_potion"
+    }
+   ],
+   "plan": "99.8%",
+   "search": {
+    "p": 1,
+    "dps": 2.3486518796849802
+   },
+   "of": "+ Corrupted Stone Amulet (brew)"
+  },
+  {
+   "kit": "+ Corrupted Stone Amulet",
+   "stage": "jewelrycrafting 50",
+   "piece": "corrupted_stone_amulet",
+   "added": [
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "fire_shield",
+    "greater_ruby_amulet",
+    "darkforged_boots",
+    "darkforged_plate",
+    "adamantite_boots",
+    "adamantite_boots",
+    "celest_ring",
+    "dust_amulet",
+    "heart_amulet",
+    "malefic_armor",
+    "duskpants",
+    "corrupted_stone_amulet"
+   ],
+   "belt": "brew",
+   "auras": 2,
+   "extra": "+ Enchanted Rune",
+   "p": 0.999,
+   "dmg": 15443.493493493494,
+   "turns": 100,
+   "sec": 8630.478977005176,
+   "potSec": 7465.871371371372,
+   "used": [
+    {
+     "health_boost_potion": 1,
+     "fire_res_potion": 1
+    },
+    {
+     "health_splash_potion": 5.914914914914915,
+     "enhanced_health_splash_potion": 1.7917917917917918
+    },
+    {
+     "health_splash_potion": 17.067067067067068,
+     "greater_health_potion": 0.3073073073073073
+    }
+   ],
+   "fell": [
+    0,
+    0,
+    0.02702702702702703
+   ],
+   "lost": [
+    1005.4044044044044,
+    0,
+    65.3983983983984
+   ],
+   "hp": [
+    1930,
+    1600,
+    1555
+   ],
+   "slots": [
+    {
+     "rune": "enchanted_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "malefic_armor",
+     "leg_armor": "enchanter_pants",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "heart_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_boost_potion",
+     "utility2": "fire_res_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "darkforged_plate",
+     "leg_armor": "duskpants",
+     "boots": "darkforged_boots",
+     "ring1": "mithril_ring",
+     "ring2": "celest_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_splash_potion",
+     "weapon": "hell_reaper"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "goblin_guard_shield",
+     "helmet": "jester_hat",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "royal_skeleton_ring",
+     "amulet": "corrupted_stone_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "greater_health_potion"
+    }
+   ],
+   "plan": "100.0%",
+   "search": {
+    "p": 1,
+    "dps": 1.9552195401015948
+   },
+   "of": "+ Corrupted Stone Amulet (brew)"
+  },
+  {
+   "kit": "+ Corrupted Stone Amulet",
+   "stage": "jewelrycrafting 50",
+   "piece": "corrupted_stone_amulet",
+   "added": [
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "fire_shield",
+    "greater_ruby_amulet",
+    "darkforged_boots",
+    "darkforged_plate",
+    "adamantite_boots",
+    "adamantite_boots",
+    "celest_ring",
+    "dust_amulet",
+    "heart_amulet",
+    "malefic_armor",
+    "duskpants",
+    "corrupted_stone_amulet"
+   ],
+   "belt": "brew",
+   "auras": 2,
+   "extra": "+ Sonnengott Cloak",
+   "p": 1,
+   "dmg": 15230.629,
+   "turns": 100,
+   "sec": 8552.788684663536,
+   "potSec": 7889.3904999999995,
+   "used": [
+    {
+     "fire_res_potion": 1,
+     "enhanced_health_splash_potion": 0.306
+    },
+    {
+     "health_splash_potion": 7.957,
+     "enhanced_health_splash_potion": 1.567
+    },
+    {
+     "health_splash_potion": 18.855,
+     "enhanced_health_potion": 0.243
+    }
+   ],
+   "fell": [
+    0,
+    0,
+    0.013
+   ],
+   "lost": [
+    1115.146,
+    0,
+    24.785
+   ],
+   "hp": [
+    1930,
+    1775,
+    1560
+   ],
+   "slots": [
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "malefic_armor",
+     "leg_armor": "enchanter_pants",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "heart_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "fire_res_potion",
+     "utility2": "enhanced_health_splash_potion"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "mithril_shield",
+     "helmet": "jester_hat",
+     "body_armor": "sonnengott_cloak",
+     "leg_armor": "duskpants",
+     "boots": "darkforged_boots",
+     "ring1": "mithril_ring",
+     "ring2": "emerald_ring",
+     "amulet": "dust_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_splash_potion"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "mithril_shield",
+     "helmet": "jester_hat",
+     "body_armor": "darkforged_plate",
+     "leg_armor": "mithril_platelegs",
+     "boots": "adamantite_boots",
+     "ring1": "celest_ring",
+     "ring2": "mithril_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_potion"
+    }
+   ],
+   "plan": "100.0%",
+   "search": {
+    "p": 1,
+    "dps": 1.8259122484930563
+   },
+   "of": "+ Corrupted Stone Amulet (brew)"
+  },
+  {
+   "kit": "+ Corrupted Stone Amulet",
+   "stage": "jewelrycrafting 50",
+   "piece": "corrupted_stone_amulet",
+   "added": [
+    "hell_reaper",
+    "hell_reaper",
+    "hell_reaper",
+    "enchanter_pants",
+    "fire_shield",
+    "greater_ruby_amulet",
+    "darkforged_boots",
+    "darkforged_plate",
+    "adamantite_boots",
+    "adamantite_boots",
+    "celest_ring",
+    "dust_amulet",
+    "heart_amulet",
+    "malefic_armor",
+    "duskpants",
+    "corrupted_stone_amulet"
+   ],
+   "belt": "brew",
+   "auras": 2,
+   "extra": "+ Powerful Rune + Sonnengott Cloak",
+   "p": 0.99,
+   "dmg": 24234.786868686868,
+   "turns": 100,
+   "sec": 9612.964639805306,
+   "potSec": 8398.475757575758,
+   "used": [
+    {
+     "fire_res_potion": 1,
+     "enhanced_health_splash_potion": 0.27474747474747474
+    },
+    {
+     "health_splash_potion": 13.631313131313131,
+     "enhanced_health_potion": 0
+    },
+    {
+     "health_splash_potion": 22.473737373737375,
+     "greater_health_potion": 0.09898989898989899
+    }
+   ],
+   "fell": [
+    0,
+    0,
+    0
+   ],
+   "lost": [
+    1113.1747474747474,
+    0,
+    5.390909090909091
+   ],
+   "hp": [
+    1930,
+    1775,
+    1635
+   ],
+   "slots": [
+    {
+     "weapon": "hell_reaper",
+     "rune": "powerful_rune",
+     "shield": "fire_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "malefic_armor",
+     "leg_armor": "enchanter_pants",
+     "boots": "adamantite_boots",
+     "ring1": "mithril_ring",
+     "ring2": "mithril_ring",
+     "amulet": "heart_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "fire_res_potion",
+     "utility2": "enhanced_health_splash_potion"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "mithril_shield",
+     "helmet": "jester_hat",
+     "body_armor": "sonnengott_cloak",
+     "leg_armor": "duskpants",
+     "boots": "darkforged_boots",
+     "ring1": "emerald_ring",
+     "ring2": "mithril_ring",
+     "amulet": "dust_amulet",
+     "artifact1": "novice_guide",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "enhanced_health_potion"
+    },
+    {
+     "weapon": "hell_reaper",
+     "rune": "healing_aura_rune",
+     "shield": "mithril_shield",
+     "helmet": "mithril_helm",
+     "body_armor": "mithril_platebody",
+     "leg_armor": "mithril_platelegs",
+     "boots": "adamantite_boots",
+     "ring1": "celest_ring",
+     "ring2": "mithril_ring",
+     "amulet": "amulet_of_the_grand_master",
+     "artifact1": "altar_doll",
+     "artifact2": "lost_world_map",
+     "artifact3": "perfect_pearl",
+     "utility1": "health_splash_potion",
+     "utility2": "greater_health_potion"
+    }
+   ],
+   "plan": "100.0%",
+   "search": {
+    "p": 1,
+    "dps": 2.809993271277152
+   },
+   "of": "+ Corrupted Stone Amulet (brew)"
+  }
+ ]
+}
