@@ -1,0 +1,820 @@
+# The rules' ledger (season 9)
+
+S10-01. 192 rows from the archive (d1–d89), the tasks 001–118 and their reports, the decisions' files' git history (`history.md`) and the journal's stored config. A row: its rule, whose word, its kind (`lasting`: Alex's standing preference; `season`: a level, a date or a stock of this season; `repair`: works around a defect), when it was set, what changed it (date, source, the cause quoted — in `rules.json`), in force today, the days it stood, where it lives. Today's `docs/decisions.md` bullets it maps to in brackets.
+
+## In numbers
+
+| subject | rows | lasting | season | repair | in force | changed or ended |
+|---|---|---|---|---|---|---|
+| The aim and the strategy | 15 | 12 | 2 | 1 | 13 | 10 |
+| The fleet's shape and roles | 14 | 4 | 10 | 0 | 11 | 12 |
+| Fights and risk | 13 | 8 | 3 | 2 | 11 | 12 |
+| Gear and tools | 31 | 14 | 17 | 0 | 28 | 22 |
+| Food and potions | 20 | 6 | 11 | 3 | 16 | 15 |
+| Gold, the market and the bank | 32 | 17 | 13 | 2 | 27 | 23 |
+| Tasks, offerings and events | 15 | 7 | 7 | 1 | 14 | 11 |
+| The party and bosses | 20 | 3 | 13 | 4 | 19 | 10 |
+| The page and play by hand | 8 | 6 | 2 | 0 | 6 | 6 |
+| The work | 24 | 18 | 5 | 1 | 22 | 17 |
+| **all** | 192 | 95 | 83 | 14 | 167 | 138 |
+
+A `season` rule stood a median 15 days (83 dated); one that ended, a median 6 days (20).
+
+Rules with three or more exceptions: `fights.no-xp` (4), `food.no-potion-need` (3), `gold.spend-by-itself` (5), `gold.day` (4), `gold.no-food-potions` (11), `page.by-hand` (4).
+
+Rules changed five times or more (a restatement counts): `aim.points-an-hour` (8), `stage5.list` (14), `fleet.workers` (5), `fleet.lanes` (7), `fleet.fed-first` (5), `work.tasks-filler` (7), `fights.workers-need-kills` (5), `fights.one-set` (5), `gear.craft-to-stage` (7), `gear.backpacks` (5), `food.kitchen` (6), `gold.day` (9), `gold.no-food-potions` (5), `gold.exchange-shortfall` (7), `gold.coins` (6), `bank.expansion` (19), `party.plays` (6), `party.aura` (6), `page.by-hand` (6), `work.reads` (6), `work.replay-diff` (5).
+
+## The aim and the strategy
+
+- **`aim.points`** The client plays the season by itself; the aim is the most achievement points by the season's end, the working deadline 2027-02-24 · Alex · lasting · set 2026-11-18 (d7) · in force, 29 days · lives in `deadline` (the config) · [D1]
+  - 2026-11-18 set (d7): the target is the most points by the season's end; the deadline 2027-02-24 — the API's start date 2026-10-24 plus the docs' "approximately 4 months"
+- **`aim.points-an-hour`** Work is ranked by points an hour; the planner aims at no number and works down the list (Alex's knobs first / exclude / weight) · Alex · lasting · set 2026-11-18 (archive: The goal) · ended 2026-11-27, 9 days · lives in the planner's ranking (`decide.ts` score), the documents
+  - 2026-11-18 change (d11): "Achievements first" is the goal, not the order; working guess: levelling is the main line. — 81 of the 195 open points need combat 41+ and 64 of them 46–50, so everything above about 110 points is a levelling plan
+  - 2026-11-18 set (task 005): Target: the most achievement points by the season's end (deadline 2027-02-24); points an hour against levelling first left to the design — Alex doubts that "achievements first" is the right order at all and proposes levelling first (2026-11-18).
+  - 2026-11-18 set (report 005): Design: one rule by points per character-hour, levelling only as a spine, not all-in — with the leaderboard's costs it beats the map's greedy order by 13–24 points
+  - 2026-11-23 change (d56): No first-tier policy (neither S25 nor S30); the rule stays; "invest first" is done through the gear. — "level first" does not pay; "invest first" is right, and the investment is the set, not the levels.
+  - 2026-11-23 exception (d63): Alex ends d56's "no first-tier policy" for the fighters: First, Fifth and probably Second level combat for good. — the fleet has to be rebuilt right now. First, Fifth and probably Second go to levelling combat for good and take risks on hard monsters for the rare materials
+  - 2026-11-23 set (task 023 preamble (decision 56, on report 022)): No first-tier policy (S, C, D, F3) is built — the order of work is not where the points are. Every policy that only reorders the same work moves the deadline by −8 to +3 points
+  - 2026-11-23 set (task 025 (decision 61)): Alex restates: the planner picks every step, he only moves priorities
+  - 2026-11-24 change (d68): The fleet concentrates on levelling the characters, not on achievements. — the wall is at about 40, three or four weeks away, so the fleet concentrates on levelling the characters, not on achievements
+  - 2026-11-24 change (d71): Decision 56 withdrawn: a fighter's level is a goal in itself even if points come slower. — the levels look fundamentally wrong — in the season's fourth week the game has characters at 50, and this fleet's road ends at 46 at the deadline
+  - 2026-11-24 change (task 027b preamble (Alex on report 027)): Until the wall at combat 39–41 the fleet levels its characters; the achievements come second — The wall is at combat 39–41, weeks away
+  - 2026-11-24 change (task 027e): A fighter's level is a goal in itself, even if points come slower; the workers level the crafts — fleet at 24–26, in the season's fourth week. Alex: the game already has characters at 50.
+  - 2026-11-25 change (task 028): Decision 71: the plan is levels first (fighters' combat, workers' gear crafts), achievements below it
+  - 2026-11-27 end (d89): Levels first, by a plan from the top; the goal of 11-18 (points per hour down the whole list) was put wrongly. — the work is buried in details, the main thing — strategic planning — is not solved; planning is done in place, from what the fleet does at the moment
+  - 2026-11-27 change (task 036): Accepted with the season plan: a clear way to level the characters, achievements closed on the way where the level allows; targets become the stage's data — Until now the planner derived its own targets — a craft to the fighters' level + 5, every wearable its road could use, every achievement by points an hour — and each oddity in play was answered by one more rule.
+  - 2026-11-27 end (task 036): The targets are data: the current stage's crafts, pieces, achievements and gathering levels narrow what is asked; the planner keeps deciding how — each oddity in play was answered by one more rule
+  - 2026-11-27 end (d89): levels first replaces points an hour as the order — "better lose a week, then fly there in two hours" (state.md, the goal)
+- **`aim.levels-first`** Levels first: the characters are levelled the way the board's fleets did; achievements on the way where the level allows · Alex · lasting · set 2026-11-24 (d71) · in force, 23 days · lives in `stage.json` `stages` (the fighters' numbers), the documents · [D2]
+  - 2026-11-25 change (d75): Restated by Alex; a fighter takes an achievement only on config.first, with no admitted XP fight, or at the cap. — concentrating on achievements now instead of levelling may cost time — a levelled hero completes them faster
+  - 2026-11-27 change (d89): A clear way to level the characters high, the achievements closed on the way where the level allows; written as docs/season-plan.md. — better lose a week and then fly there in two hours
+  - 2026-11-27 set (task 059 (the goal)): levels first — 'better lose a week, then fly there in two hours'
+  - 2026-11-28 change (task 059 (the goal)): the whole group to 50 in every category, then the achievements
+  - 2026-12-02 change (docs/decisions.md (task 074)): at the cap: first the level-40 kit, then the solo elites, the lab and Rosenblood — the board's capped accounts made 17 to 44 points in five to ten days in that kit
+- **`aim.all-50`** The whole group at 50 in every category (combat and the eight skills), then the achievements · Alex · lasting · set 2026-11-28 (archive: state of 11-28) · in force, 19 days · lives in `stage.json` `stages[5]` (`crafts`, `gathering`, `achievements`) · [D3]
+  - 2026-11-28 set (task 043): Every skill at 50 is the target; the party waits for it — Worker-hours are the scarce thing for his target (every skill at 50), and potions are what a party runs on
+  - 2026-11-28 set (docs/decisions.md): The target: the whole group at 50 in every category, the points after (stage 5: every skill to the cap, then the walk)
+  - 2026-12-13 change (task 106): The points worked beside the crafts' last levels, no longer after them; the chat writes the stage's list from 106's tables — The other 113 points stand as "unhandled: not in the stage" in the outlook's `waiting`.
+  - 2026-12-13 change (task 106's list): the points are worked beside the crafts' last levels, not after them — "The other 113 points stand as "unhandled: not in the stage" in the outlook's `waiting`" (tasks/106-points.md)
+- **`aim.cap-kit-first`** At the cap: first the level-40 kit (the crafts to 40), then the elites, the lab and Rosenblood; the crafts 40 → 50 and the workers' combat beside · the chat, Alex told · season · set 2026-12-02 (task 074, plan § 4) · in force, 15 days · lives in `stage.json` `stages[5]`, `gateOrder` · [D4]
+- **`aim.near-road`** The near road, not the season's: what the next levels need is taken from the others' path · Alex · lasting · set 2026-11-27 (d86) · in force, 20 days · lives in the documents · [D5]
+- **`aim.board-is-check`** Alex cannot re-check the chat's calculations: what other accounts did is the check; a plan line carries its count and named characters · Alex · lasting · set 2026-11-27 (task 059 (Alex's words)) · in force, 20 days · lives in the documents (each task's numbers) · [D6]
+  - 2026-12-04 change (task 085 (Alex, 12-04)): a 'map of development' of the board's characters, as tables and a page — In three months there is a whole season's log of the first 50 places, and from it: what this fleet did right and what it can do better.
+- **`aim.yardstick`** A reference fleet is a yardstick and a check on the planner, not a script; where the planner parts from the fastest fleet the task says why · Alex · lasting · set 2026-11-23 (d64) · in force, 24 days · lives in the documents · [D7]
+  - 2026-11-27 change (d86): The yardstick is what the accounts at 30–35 wear and complete; the targets at 30–35 taken from the board, not from a played season. — their path can be followed and ours fitted to it — it looks much the same for everyone.
+  - 2026-11-27 change (d89): The references to the board's accounts are Alex's check on the chat's reasoning. — He cannot re-check the chat's reasoning, so the references to the board's accounts are the check.
+- **`aim.tier`** The realistic aim is a tier of points (bronze 105, silver 158); the yardstick 41 points within four days, 50 within a week · the chat · season · set 2026-11-22 (d55) · ended 2026-11-27, 5 days · lives in the documents
+  - 2026-11-23 change (d56): Bronze becomes the realistic aim through the gear; no promise of silver. — Silver is out in every run.
+  - 2026-11-23 change (d63): The aim stays bronze (105) and silver (158), not the 25th place. — Reachable in weeks, not days
+  - 2026-11-23 set (d64): The yardstick for 025 and 026, from what the 25 did from 33 points. — they stood at 33 between 11-10 and 11-20
+  - 2026-11-27 end (d89): replaced by levels first
+- **`aim.stage-as-data`** The engine follows the current stage's targets as data; the chat changes the strategy by editing stage.json · the chat · lasting · set 2026-11-27 (d89) · in force, 20 days · lives in `stage.json` `stages` (re-read on change) · [D8]
+  - 2026-11-27 change (archive: state of 11-27): 034's check worked in: the floor 30k a fighter a day, the target 60k; Alex accepted the plan (late evening). — the target 60k is what First and Fifth made on 11-25 at the vampire
+- **`aim.stage-list-only`** No achievement is chased ahead of its stage: the stage's list is the only objectives · the chat · lasting · set 2026-11-24 (task 027) · in force, 23 days · lives in `stage.json` `achievements` · [D9]
+  - 2026-11-27 set (archive: state of 11-27): 036 (after Alex accepted the plan): stage.json narrows what is asked — only the listed achievements are objectives; a Stage card on the page.
+  - 2026-11-27 change (task 036): Only a listed achievement is an objective anyone chases; only a listed kill achievement's monster gets the XP pick's bonus — every achievement by points an hour — and each oddity in play was answered by one more rule
+- **`aim.listed-not-filler`** An achievement the current stage lists is never filler (a listed code is no filler) · a task's default · repair · set 2026-12-16 (task 118) · in force, 1 days · lives in `decide.ts` (118)
+- **`aim.counters-beside`** The counters that ask only time (favors, tasks, recycles, food and potions used) run beside the levelling where they cost a fighter nothing · the chat · lasting · set 2026-11-28 (d11, plan § 4) · in force, 19 days · lives in the documents · [D10]
+- **`aim.fix-in-batches`** What play shows goes to a list and is fixed in batches, only where it costs the stage its hours; small defects of features that may go are not fixed · Alex, the chat · lasting · set 2026-11-18 (d4) · in force, 29 days · lives in the documents · [D11]
+  - 2026-11-21 change (d48): The branches only an old item shape reaches are not cut now nor as a task of their own; each is cut when its function is next opened. — The harness writes several of these shapes by hand to test the runner
+- **`aim.daily-numbers`** Once a day four numbers against the plan: each fighter's combat XP (floor 30k, target 60k), the levels, the crafts' and gathering levels, the points · the chat · lasting · set 2026-11-27 (d89, plan § 2, § 7) · in force, 20 days · lives in the digest (`days.md`) · [D12]
+
+## The fleet's shape and roles
+
+- **`fleet.fighters`** First and Fifth are the fighters: no gathering or craft lane, fight work only · Alex · season · set 2026-11-23 (d63, d64, d66) · in force, 24 days · lives in `stage.json`/config `roles.First`, `roles.Fifth` · [D13]
+  - 2026-11-24 set (d66): 027, the roles: First and Fifth fighters with no lanes; a fighter takes fight work only. — First and Fifth fight from the first hour
+  - 2026-11-24 exception (d68): A fighter that holds a gear craft forges by need before its fights; a fighter with no admitted fight works by today's rule. — weapons are made as they are needed — otherwise the fleet sticks on weak monsters and loses levelling time
+  - 2026-11-24 change (d71): A fighter's order: config.first, forging by need, a kill a road's need asks, the XP pick; today's rule only with no admitted XP fight or at the cap. — the planner ranks by points an hour and a fighter takes its XP pick only when nothing ranks
+  - 2026-11-24 set (task 027): A fighter takes kill objectives, src: kills and its XP pick only; no gathering, crafting, supply or filler
+  - 2026-11-24 change (task 027b (on report 027)): A fighter holding a gear craft forges by need before its fights; a fighter with no admitted fight works by today's rule, not the gather fallback — No fight is admitted for its level, so it falls back to gathering
+  - 2026-11-24 change (task 027e): The fighter's order (1)–(5); the free pass (5) only with no admitted XP fight or at level 50 — First and Fifth, combat 24–25, fight the level-20 Spider for `arachnophobia_conquered`
+  - 2026-11-28 change (task 039b): A fighter that holds a gear craft trains it only from a whole batch the bank covers, after forging and before its XP pick
+- **`fleet.workers`** Second, Third and Fourth are workers; Second stays a worker while the party waits · Alex · season · set 2026-11-19 (task 009) · in force, 28 days · lives in config `roles` · [D14]
+  - 2026-11-24 change (task 027 (decisions 63, 64)): First and Fifth fight for good; Second, Third, Fourth workers, crafts to 30; Second fighter from weaponcrafting 30
+  - 2026-11-24 change (task 027b (Alex on report 027)): Second still turns fighter at weaponcrafting 30 and goes on forging by need — Weaponcrafting stops at 30. Second turns fighter on day 3 of the model.
+  - 2026-11-25 change (task 029): Second stays a worker (fighterFrom goes); two fighters until the chat says otherwise — The fighters wear a level-20 battlestaff at combat 28
+  - 2026-11-28 change (task 039b): Second becomes the third fighter now (Alex: the third fighter is for the group fights) — No boss falls to First and Fifth at any level up to 45; a trio takes the lich
+  - 2026-11-28 change (task 043): Alex: the party waits; Second goes back to the workers (woodcutting, weaponcrafting) — the price for our fleet now is two aura runes (50,000 gold), a level-30 set for three (200–260 worker-hours) and potions
+- **`fleet.lanes`** Third holds the kitchen (cooking, fishing) and gearcrafting; Fourth jewelrycrafting and mining (crafting roles pinned to the crafters) · the chat · season · set 2026-11-18 (d20) · in force, 29 days · lives in config `roles.Third`, `roles.Fourth`, `KITCHEN` · [D15]
+  - 2026-11-23 change (d62): The chat's aim for the fleet's shape: three fighters and two workers. — five sets at craft 30, five runes, five roads (report 023: obsidian for five sets 553 fleet-hours)
+  - 2026-11-23 change (d63): Alex: First, Fifth and probably Second level combat for good; Third and Fourth level the crafts. — We are not far from the 25th place and can catch up fairly fast.
+  - 2026-11-23 change (d64): Alex: First and Fifth fight; Second keeps wood and weapons until weaponcrafting 30, then the third fighter; Third alchemy and gear, Fourth mining and jewelry. — your variant, this is what to concentrate on.
+  - 2026-11-24 change (d66): Third also fishing and cooking; Fourth woodcutting once Second fights. — one owner a gathering skill, and the fighters do not fish
+  - 2026-11-25 change (d78): Second stays a worker (fighterFrom goes): two fighters until the chat says otherwise. — the fleet is plainly behind in weapons already, and armour is not to be forgotten
+  - 2026-11-27 change (d89): Two fighters now, Second the third at weaponcrafting 30, Third and Fourth workers for good. — Pischke: 78 points with four workers at combat 1
+  - 2026-11-28 change (archive: state of 11-28): Alex: Second goes back to the workers (043: Second a worker again).
+- **`fleet.first-cooks`** First cooks (the cooking role) · the chat · season · set 2026-11-18 (d20) · ended 2026-11-26, 8 days · lives in config `roles.First`
+  - 2026-11-24 change (d66): Third: fishing and cooking (one owner a gathering skill; the fighters do not fish).
+  - 2026-11-25 change (d78): Cooking is Fourth's. — who cooks is the chat's call
+  - 2026-11-26 change (d81): Third is the kitchen, fishing and cooking, instead of the alchemist. — 24 of 25 leading accounts keep a cook at 40+ and a fisher at 30+
+  - 2026-11-26 end (d81, d82): the kitchen goes to Third
+- **`fleet.lane-owner`** One owner a gathering skill; no craft changes hands (a move pays its levels again) · Alex, the chat · lasting · set 2026-11-19 (task 009) · in force, 28 days · lives in config `roles` · [D16]
+  - 2026-11-23 set (d63): The chat's proposal: no craft is moved; crafts in the order weapon, gear, jewelry. — a move pays levels 2 → 20 again
+  - 2026-11-23 change (d64): Alex takes it: no craft changes hands. — your variant, this is what to concentrate on.
+  - 2026-11-23 set (d62): The leader's fleet is one miner, one woodcutter, one fisher. — three role holders take one gated level for one parent's points
+  - 2026-11-24 exception (d68): A fighter that holds a gear craft forges by need. — "no craft changes hands" and "a fighter takes no craft step" together mean nobody forges after Second's switch
+  - 2026-11-24 change (d66): Fishing goes to Third; the fighters do not fish; woodcutting to Fourth once Second fights.
+  - 2026-11-24 set (task 027): One owner a gathering skill; no craft changes hands
+- **`fleet.alchemy`** Alchemy: Third's specialty → nobody's lane (11-26) → a lane while the stage names it, brewed in bulk to the stage's number (11-28) · Alex · season · set 2026-11-19 (task 009) · in force, 28 days · lives in `stage.json` `gathering.alchemy`, `POTIONS` · [D17]
+  - 2026-11-26 end (task 031): Alchemy is nobody's lane
+  - 2026-11-28 set (task 059 (Alex's words)): alchemy to 40
+  - 2026-11-28 change (tasks 042 E / 043): Alex: bring alchemy to 40 (stage.json gathering.alchemy 40/45/50); the holder brews in bulk from a stock, after the fighters' food — in bulk at the workshop from a stock — bursts of 10,000 to 70,000 XP an hour — against 5,000–6,500 gathering nettle or glowstem
+  - 2026-11-30 change (report 059 (a difference, not repaired)): stage.json has 40, 40, 45, 50 against 'alchemy to 40' — `gathering.alchemy` 40, 40, 45, 50 in `stage.json` against your "alchemy to 40"
+- **`fleet.no-worker-combat`** Workers are not levelled in combat and take no kill objective; they level the crafts · Alex · season · set 2026-11-24 (d66) · ended 2026-12-13, 19 days · lives in `decide.ts` (workers take no combat level step)
+  - 2026-11-24 change (d71): Alex agreed: the workers do not level combat — they level the crafts that make weapons and armour. — the roles changed who fights, not what for
+  - 2026-11-24 set (task 027): A worker takes no combat level step and no kill objective
+  - 2026-11-24 change (task 027e): Alex: the workers level the crafts that make weapons and armour, not combat; their first tier is the fighters' road — Alex: the game already has characters at 50.
+  - 2026-11-28 change (archive: state of 11-28): A tool asks its skill's level only, not the character's: a worker's combat is not worth 30 or 40 for the tools. — the board has gold pickaxes at combat 1 to 29
+  - 2026-12-13 end (tasks 106b, 107 (Alex, 12-13)): reversed: a worker's free hours go to its combat — "The fleets that took 30 points and more in the week brought all five to combat 50 in it, with the crafts barely moving" (tasks/106b-party-road.md)
+- **`fleet.worker-free-combat`** A worker's free hours go to its combat (alone at the floor, then as the farm's third); its lane, the kitchen and the ore first · Alex · lasting · set 2026-11-24 (task 106b (cites it)) · in force, 23 days · lives in `decide.ts` rule `lone` · [D18]
+  - 2026-12-13 change (task 107): Reversed (Alex, of Second's Maple Wood: 'better it levelled its combat'): a worker's fallback hours, its product asked by nothing, go to its own XP pick alone — the fleets that took 30 points and more in the week brought all five to combat 50 in it
+  - 2026-12-14 change (task 110): A worker at combat 50 stays a worker and takes the capped fighters' kill rules (never their gathers or the task) — nothing asks its Maple Wood (27,327 banked)
+- **`fleet.cook-lone`** The cook is levelled bit by bit: a few lone-fight hours a day in its fallback's place; no bids for raw fish · Alex · season · set 2026-12-13 (task 107) · in force, 4 days · lives in `stage.json` `stages[5].lone` (`{ "Third": 4 }`) · [D19]
+  - 2026-12-16 change (task 115): Alex: Third levelled bit by bit ('потихоньку'), not instead of the kitchen; stage lone {Third: 4} (the report's number) — An hour of the cook's fish is about an hour of the eaters' rest.
+- **`fleet.key-skills-first`** The workers' first job is the key skills, not the fighters' pace: no worker hunts or gathers for the fighters' food · Alex · lasting · set 2026-11-30 (task 090 (cites task 061)) · in force, 17 days · lives in `decide.ts` (no food step but the cook's; `KITCHEN`) · [D20]
+  - 2026-12-14 exception (task 108): What a worker's lone kills drop, cooked, is that worker's own food; the kitchen cooks it in its order — Its Hellhound kills drop Raw Hellhound Meat (23 in 34 fights; cooked 600 HP — about 40% of what a fight costs it)
+- **`fleet.fishing-third`** Fishing is Third's lane and Third's alone: no other worker fishes · the chat · season · set 2026-11-29 (report 048 (decision 3, its default)) · in force, 18 days · lives in config `roles.Third` (`gather: fishing`) · [D21]
+  - 2026-11-30 change (task 061 (B)): fishing its holder's alone; Third fishes as a miner mines, to the stage's 45 — Second (24) fished beside it: by the Worlds of 00:00 and 12:54 Second took 10.3k fishing XP and Third 2.6k.
+- **`fleet.third-turns`** Below the stage's fishing number Third's three lanes take a turn each by the World's clock · a task's default · season · set 2026-11-30 (report 061 (the share)) · ended 2026-12-11, 11 days · lives in `decide.ts` (a lane's turn by the clock)
+  - 2026-12-11 end (fishing 50 (the Worlds)): the condition ended: Third's fishing at the stage's number
+- **`fleet.one-hunter`** One hunter a drop: a listed piece's drop is hunted by the worker that gets it fastest · the chat · lasting · set 2026-11-29 (task 048 (B.1, B.2)) · in force, 18 days · lives in `decide.ts` (hunter by seconds) · [D22]
+- **`fleet.cook-hunts-nothing`** The cooking holder hunts nothing while its fishing is under the stage's: it cooks, fishes, makes its pieces from the bank, brews · the chat · season · set 2026-11-29 (task 048 (B.3)) · in force, 18 days · lives in `decide.ts` (`gathering.fishing`) · [D23]
+
+## Fights and risk
+
+- **`fights.safe-win`** A fight is taken only when it is a safe win (the pessimistic pass wins too) · the chat · lasting · set 2026-11-19 (d23) · ended 2026-11-23, 4 days · lives in `bis.ts` (the pessimistic pass)
+  - 2026-11-19 exception (d28): The offering's lost skeleton fights are not a defect; looked at again if a hunt loses more than one fight in five. — "only a safe win" would have skipped the combat offering for all five
+  - 2026-11-23 change (d61): The verdict is a win rate: admitted at p ≥ 0.75 over seeded rolled fights (config.risk.minWin); the price chooses; the pessimistic pass decides nothing. — the fleet has to level; small failures are no reason to stop; he would go into fights at 75–80%; rare materials have to come from somewhere; risk is part of the game — don't over-insure
+  - 2026-11-23 end (d61, task 025): the floor becomes a rolled win rate of 0.75 — "the safe rule refuses 16 of the 27 XP-giving fights they farm, fights that win 98.4%" (report 024)
+  - 2026-11-24 change (d65): Alex: the floor stays 0.75, a knob on the Roadmap. — with the floor 0.75 it reads 92, top combat 39 on day 14 and 45 on day 28
+- **`fights.floor`** A fight is taken at a 75–80% chance of winning, the floor 0.75 for the planner and the executor alike; no over-insurance · Alex · lasting · set 2026-11-19 (task 009) · in force, 28 days · lives in `stage.json` `priorities.minWin` (0.75) · [D24]
+  - 2026-11-19 exception (task 011): The offering's hunt keeps fighting by an expected win, not a safe one — It is the right trade: about ten minutes of walks against 2,550 XP an offering
+  - 2026-11-23 set (task 059 (Alex's words)): do not over-insure: a fight at 75–80%
+  - 2026-11-23 set (task 087 (cites it)): a fight at 75–80% is taken; no over-insurance
+  - 2026-11-23 change (task 025 (decision 61)): Admitted when p ≥ 0.75 (Alex: 75–80%); the pessimistic pass decides nothing; one verdict everywhere. Report 025 offered 0.9/0.98 as quieter; the floor stayed 75% (032b, 11-27) — the safe rule refuses 16 of the 27 XP-giving fights they farm, fights that win 98.4% of rolled
+  - 2026-12-14 change (task 109): The floor leaves the page's Priorities for stage.json priorities.minWin 0.75 — In `stage.json` a change is a commit, the rehearsals and the outlook read the same numbers as the service
+- **`fights.brake`** A loss is an outcome: a monster is braked (24 h) for a character only when play misses its forecast and is not credibly above the floor · the chat · lasting · set 2026-11-23 (d61) · in force, 24 days · lives in `exec.ts` (the brake), `reach.ts braked` · [D25]
+  - 2026-11-23 set (task 025 (decision 61)): A loss is priced (the way back, the rest from 1 HP) and played through; the brake is a binomial tail against the forecast, not three strikes — The fleet has to level, and rare materials have to come from somewhere. Small failures are no reason to stop
+  - 2026-11-23 set (docs/decisions.md): A loss is an outcome, not a stop (the chat, 11-23, 11-30)
+  - 2026-11-30 change (task 052 (A)): the brake also asks that play be not credibly above the floor (Alex, 11-23: small failures are no reason to stop); such stored blocks dropped at boot — On 11-30 at 03:24 UTC Fifth was blocked at the Cursed Tree: "forecast 99%, won 49 of 52" — 94% played.
+  - 2026-12-04 exception (task 082 (C)): a raid's entry ends with no block when the potions that ride no longer pay a fight — With 12 Greater Health left the gate's forecast was 56%: the brake at 21:06:30, `kill:pixie` blocked for each member until 12-04 21:06Z, the party home at 21:08.
+  - 2026-12-14 change (task 108): A party member called away ends the step with no block of the boss; such blocks dropped at boot — every listed boss is blocked for 24 h by a break that was no verdict
+  - 2026-12-14 change (task 110): A stack too short for one more fight is dry, not a verdict: no block, a candidate again — forecast 0% at the gate vs Sea Marauder, below the floor 75% — the item ends, Sea Marauder blocked
+- **`fights.no-xp`** A fighter's fight is for XP or for a key resource: no fight that gives it no XP, whoever asks for the drop · Alex · lasting · set 2026-11-27 (d88) · in force, 20 days · lives in `decide.ts` (035's guard) · [D26, D27]
+  - 2026-11-27 change (archive: state of 11-27): 035: no third filter on a path but a guard on the outcome — a fighter never takes a fight that gives it no XP. — at 17:38:32 Fifth was given the King Slime again, now "fighter, a need's kill … for jewelrycrafting 26 → 27 (Dreadful Amulet ×24)", 80 kills at 0 XP
+  - 2026-11-27 set (task 033b (season plan, section 6)): In stages 1–2 a fighter fights for XP or for a piece of its own stage set, nothing else
+  - 2026-11-27 change (task 035): The guard at the one place a fighter's step is chosen, whatever asked for the fight; no exception, not even a fighter's own piece — on 11-25 First and Fifth made about 60k combat XP each, 18 hours at the vampire; on 11-26 26k and 25k; on 11-27 by 16:00 2.4k and 4.3k
+  - 2026-11-27 exception (task 035): Rule (5) at the road's wall (no fight that gives XP admitted at all) stays
+  - 2026-11-28 change (task 039c): The guard holds for a party as for one fighter
+  - 2026-11-28 exception (task 043): Alex: the bosses' achievements are taken later, without XP (planned, not built)
+  - 2026-11-29 exception (task 048 (A.3)): an event's hour (the Portal's demon): the fighters go too, also at 0 XP — never for a monster that is always there — both verdicts: "nothing to do — nobody needs it: … no open parent is short of its drops"
+  - 2026-11-30 exception (task 053 (C)): a fighter at its wall takes its own wall pieces' drops first, at 0 XP (rule `wall`) — So a wall is solved only when the fighter stands at it — a merchant's gap and a craft away from the piece, with no XP source meanwhile.
+  - 2026-12-01 change (task 066 (A)): a training's demand at a spawn calls the workers only: a fighter is no member for a training's demand alone — A fighter's hour at an event at 0 XP: 3,000–3,400 combat XP each, for 1.6–1.7× the workers' drops, ~2.6 event-hours a day.
+  - 2026-12-02 end (task 077 (Why)): at the cap the rule ends: a 50 loses no XP by any fight — The rules that kept a fighter off these kills ("no fight without XP", "a training's kills are the workers'") were made for a fighter that loses XP by them.
+- **`fights.fighters-train-kills`** The whole fleet levels the crafts: a training's kills are a fighter's, before its XP pick (TRAIN_HUNT on) · the chat, Alex told · season · set 2026-11-25 (task 029) · ended 2026-11-27, 2 days · lives in `TRAIN_HUNT` (src/plan/planner/config.ts, false)
+  - 2026-11-25 set (d78): Yes, as a rule and not as a one-day sprint: a gear craft's next level is a parent of supply; a training's kill is a fighter's before its pick. — maybe send the whole fleet to level the crafts
+  - 2026-11-25 change (d80): The fighter hunts a training's drop whether or not it gives XP. — a gear craft gains 90–170k XP a day where an account trains it
+  - 2026-11-27 end (task 033): TRAIN_HUNT = false: a training's kill goes to an admitted worker — First: 9.5 h on a training's kills, 3.2 h on a need's kills, 2.3 h on the XP pick — 850 combat XP in the day
+  - 2026-11-27 change (task 033b): A leaf that serves only a craft's training is never a fighter's, whether or not a worker is admitted; else the market or the next recipe — 454 kills are eight to ten fighter-hours for one level of jewelrycrafting
+  - 2026-11-27 end (d88): TRAIN_HUNT = false (027g's workerHunts again). — They kill sheep, slimes, cows, highwaymen and flying snakes at 0 XP for the crafts' training
+  - 2026-11-27 end (archive: state of 11-27): 033b: a fighter takes no training's kill. — at 16:15:08 First was given a new King Slime step, "fighter, a training's kill", 67 kills (1.5 h) for jewelrycrafting 26 → 27
+  - 2026-11-27 end (tasks 033, 033b, 035): TRAIN_HUNT off: a training's kills are the workers' — "First: 9.5 h on a training's kills … 850 combat XP in the day" (tasks/033-fighters-fight.md)
+- **`fights.workers-need-kills`** A need's kills and a craft training's kills are the workers', never a fighter's below the cap · Alex · lasting · set 2026-11-24 (task 027) · in force, 23 days · lives in `TRAIN_HUNT` false, `decide.ts` (a need's kill is a worker's) · [D28]
+  - 2026-11-24 exception (task 027): a need's kill given to a fighter before its XP pick
+  - 2026-11-25 change (task 027g): Alex: the workers hunt the materials; any src: kill goes to an admitted worker; a road need's monster within 25% of the pick joins its bonus — 027e's road: the XP pick 387 h, a need's kills 2,037 h.
+  - 2026-11-25 set (d74): 027g A: a src: kill is a worker's where a worker that is on is admitted; the coins stay a fighter's. — A.3 (a road need's kill before the pick, the chat's rule) makes the fighters material hunters
+  - 2026-11-25 change (d75): A road need's monster joins the pick's bonus: what drops within 25% of the pick's rate stays with the fighter. — their craft hours are the next limit
+  - 2026-11-25 change (task 027g): moved to the workers — "027e's road: the XP pick 387 h, a need's kills 2,037 h" (task 027g)
+  - 2026-11-27 change (task 033b): A fighter takes a src: kill in (3) only for a need of its own road — 454 kills are eight to ten fighter-hours for one level of jewelrycrafting
+  - 2026-11-27 set (docs/decisions.md (d88, task 035)): a training's kills the workers'
+  - 2026-12-01 change (report 064 (reading)): kept: TRAIN_HUNT stays off though the fighters kill the training's monsters faster — The fighters kill the training's monsters faster (Fifth at the imp 63 s against Second's 82; at the cyclops 36 against 58), but every one gives them 0 XP: an hour costs 3,000–3,400 combat XP.
+  - 2026-12-02 end (task 077 (A)): at the cap the capped fighter takes the trainings' kills (rule `train-kill`) — Second got no weaponcrafting step at all.
+- **`fights.cap-hunter`** At the cap both rules end: a capped fighter is the fleet's hunter, an event's member, and works its monsters task as the standing work · the chat, Alex told · season · set 2026-12-02 (task 077 (A)) · in force, 15 days · lives in `decide.ts ORDER.cap` · [D29]
+  - 2026-12-02 change (task 078 (B, C)): at the cap the fighters are an event's members; rule 4b `gate-gather`: the gate's gathers and smelts before the task — Gearcrafting reaches 40 on 12-07, three days after HEAD's road: the 50s no longer mine its gold, Fourth does — 83 h at 0 mining XP, off its lane.
+  - 2026-12-02 exception (task 079 (B)): the workers are kept out of a spawn only while a capped fighter is free to come (no party's or raid's step, none about to start) — At a spawn it keeps the workers out even while the capped fighters are busy, for example in the raid's window, so that spawn goes unattended.
+  - 2026-12-03 change (task 080 (B)): first the level, then the bill: a listed piece whose craft level does not stand asks only its gate (an event's drop at its spawn excepted) — the 50s' coins for the Bloodblade and the Cultist Hat went before the gate's gold (93 h against 17 to 12-08).
+  - 2026-12-04 change (task 084 (D)): the raid kit's and an event stock's kills are a capped fighter's too, a raid's within 36 h before every other kit leaf (Alex, 12-04: the raid is first) — First, at the cap, works its task as the standing work (224 Skeletons, 191 Green Slimes, 395 Skeletons) while Second — the weaponcrafter, the longest lane, 6.3 days to 40 — hunts chickens
+- **`fights.tasks-xp`** A fighter works tasks coins only on a task whose monster gives it XP · the chat · lasting · set 2026-11-27 (d88) · in force, 20 days · lives in `decide.ts` · [D30]
+- **`fights.one-set`** An owned fight is chosen and admitted on one set with the same stacks; nothing is brewed, cooked or gathered inside it · the chat · lasting · set 2026-11-19 (task 010) · in force, 28 days · lives in `exec.ts fightSetFor`, `setMinWin` · [D31]
+  - 2026-11-20 set (d35): An owned character's fight item never brews, cooks or gathers an ingredient. — so for the fighters at alchemy 16-19 nobody brews a level-20 potion at all
+  - 2026-11-20 change (task 014): Consumables have one writer, the plan: needed by gear's rule, made through the bank by whoever is placed best, for the next two chunks plus a fifth — In play a fight item feeds itself: bank, else cook, else
+  - 2026-11-23 set (d57): One rule for the runner's four faults: a drained stack re-solves, no brew set, an event member's set, kills and take from one stock, no piece booked twice. — are a plan that judged a safe win and an executor's gate that did not; the gate solves for itself
+  - 2026-11-23 change (d61): One verdict on every path, the gear's drop sources included. — so the owlbear and the cyclops of report 023's section 5 get a price instead of "none safely"
+  - 2026-11-23 change (d57): No brew set for an owned character: a train loop's drop hunt holds what its set names or its recipe is not chosen. — a train loop's drop hunt adopts `jobGear`'s brew set and never brews
+  - 2026-11-23 change (d58): Nothing brewed, cooked or gathered inside an owned fight; an offering or a task fight that cannot win on what the bank may give ends at once. — the refusal at the spider was the brew set (minor potion and antidote nobody held)
+  - 2026-11-23 set (task 023): Restated: nothing is brewed, cooked or gathered inside an owned character's fight outside its step's plan
+  - 2026-11-27 change (d88): Next task proposed: one verdict, potion-free, for every monster (034). — a bill admits a kill with them where the step fights potion-free — 10 of the 32 kills behind today's needs
+  - 2026-11-27 exception (d89): The potion-free one verdict (034) is frozen.
+- **`fights.sliver`** No kill step for fewer than five kills or below a third of its chunk · a task's default · repair · set 2026-11-21 (d45) · in force, 26 days · lives in `SLIVER` (decide.ts, events.ts)
+  - 2026-11-21 change (d46): The sliver rule stays as shipped (SLIVER 5); read again from the journal after a day. — every sliver seen was an objective's kill step of 1–4 kills that paid about 110 s of reset and walk for a 40 s fight
+  - 2026-11-23 change (d57): Under SLIVER kills no event member.
+  - 2026-11-24 change (d71): 027e: the sliver fights without the potion. — a set that names a potion the bank holds a sliver of refuses the whole kill step (`decide.ts:262`) while no need asks for that potion
+- **`fights.pick-bonus`** The XP pick favours (×1.25) a monster an open kill objective or a road need asks; later only a listed kill · a task's default · season · set 2026-11-24 (task 027d) · in force, 23 days · lives in `decide.ts` (the XP pick's ×1.25)
+  - 2026-11-25 change (task 027g): A road need's src: kill monster joins the bonus (its drops come along within 25%)
+  - 2026-11-27 change (task 036): Only a listed kill achievement's monster gets the bonus
+  - not on file set (task 007): E's 1.25 bonus in pickMonster for a monster with an open kill or drop objective
+- **`fights.pick-set`** The XP pick's set is chosen by XP a second (wisdom counts), then by seconds a win (wisdom not chased) · the chat · lasting · set 2026-11-28 (task 044) · in force, 19 days · lives in `bis.ts` (the pick's set)
+  - 2026-12-01 set (report 067 (decision 1)): B not built; re-measure when the picks change — At today's picks every wisdom piece but one lowers the XP an hour; the one exception (Fifth's Piggy Armor) gains 1.5%.
+- **`fights.heal-in-hand`** Between fights a fighter does not heal while its win chance on the HP in hand is within a point of full HP · a task's default · repair · set 2026-12-06 (task 090) · in force, 11 days · lives in `exec.ts` (090)
+  - 2026-12-06 exception (report 090): A fight that drinks a potion is entered at full HP (not in the task) — a restore fires sooner from less (the harness's vampire trip lost a fight)
+
+## Gear and tools
+
+- **`gear.bank-first`** Gear goes through the bank; supply is made for open demand only, the cook ahead and the gem cut excepted · the chat · lasting · set 2026-11-19 (d23) · in force, 28 days · lives in `jobgear.ts` (a job's set from the bank) · [D32]
+  - 2026-11-19 set (task 009): A short material is a target of its own; supply is made for open demand only, never ahead
+  - 2026-11-20 change (d35): Consumables through the bank for a horizon: what the next two chunks drink and eat, plus a fifth.
+  - 2026-11-20 change (task 014): Consumables' demand is the next two chunks plus a fifth; nothing brewed for kills a month away — Row A of report 012 spent 35% of all hours on a road that fits no deadline, nine tenths of it potion making
+  - 2026-11-28 change (archive: state of 11-28): 043: alchemy a lane held by Third, brewed in bulk to the stage's number.
+- **`gear.stage-pieces`** A fighter's wearables come only from the stage's list, made or bought · the chat · season · set 2026-11-27 (task 036) · in force, 20 days · lives in `stage.json` `pieces` · [D33]
+  - 2026-11-28 change (task 039b): A party's pieces on the stage's list are needs of their own, cheapest chain first
+- **`gear.pays-for-itself`** A piece is made when it pays for itself in hours on the work it serves (at least 15% saved) · the chat · lasting · set 2026-11-19 (d23) · in force, 28 days · lives in `NEED_RATIO` 0.85 (config.ts)
+  - 2026-11-19 change (d29): An objective is the fleet's work: what is left less what is in flight; H0 the best-placed character's hours; one need per objective. — at 18:39 UTC Fifth hunts 62 skeleton bones for a Steel Battleaxe for Fourth for `i_want_bacon` (chain ~22 h) while Second wins pigs
+  - 2026-11-19 set (task 009): A craftable piece is needed when making it then working takes at most 85% of the hours without it
+  - 2026-11-24 exception (task 027c): Alex: the steel tools are made, one of each — a tool when it pays over the lane's whole work, one copy a lane holder — that ratio is 0.875, above `NEED_RATIO` 0.85: the need can never hold, whatever the tool
+  - 2026-11-24 change (task 027d (Alex agreed)): A tool's need is scored by its payback (points × share of hours saved ÷ hours to make) — the Steel Fishing Rod's Ogre Skins rank 12th of 12 (1.4e-3 against 8.3e-2) though the rod saves 93.5 h for 0.6 h
+  - 2026-11-27 change (archive: state of 11-27): 036: only the stage's listed pieces are gear needs. — at 28–32 the weapon decides and the fastest wear old armour with wisdom
+  - 2026-11-27 exception (task 037): Alex: a stage-listed piece is made when it pays for itself (G ≤ H0 − H1) — a piece that saves less than 15% can never be needed, however cheap
+- **`gear.own-set`** Each fighter its own set; a listed piece a fighter lacks is the fighter's (a worker's worn copy banked at its reset; worker to fighter only) · the chat · lasting · set 2026-11-18 (d20) · in force, 29 days · lives in `jobgear.ts` (the gear pool) · [D34]
+  - 2026-11-19 set (task 009): No gear is taken off a character for another: a piece worn by a character's current step is that character's
+  - 2026-11-23 change (d57): No piece booked twice (an event member on its trip is booked with its set and take). — `eventMembers` booked one Tromatising Mask twice
+  - 2026-11-24 change (task 027): A piece First wears is not Fifth's (openOf's shortcut repaired for fighters)
+  - 2026-11-24 change (d66): Each fighter its own set (openOf's shortcut repaired).
+  - 2026-11-27 change (task 033): A worker's fight step does not take from the bank a piece a fighter's XP-pick set holds — with them banked the workers wear the bows to the Imp (763 kills)
+  - 2026-11-27 exception (d87): 032c's decision left as built: a banked piece is anyone's.
+  - 2026-12-01 set (task 065 (B)): Second's Gold Boots → First; the two banked Stormforged Armors held for First and Fifth — `gold_boots`: worn by Second and Fifth, asked by First, "waits: 8 Gold bar" — a third pair is to be made (a magical cure, 3 lizard eyes).
+- **`gear.emerald-ring`** emerald_ring is off the stages' lists: none of the board's characters wears it · Alex · season · set 2026-11-29 (task 048 preamble) · in force, 18 days · lives in `stage.json` `pieces` · [D35]
+- **`gear.ancient-jean`** ancient_jean is off stages 3 and 4 until the fighters stand at the wolfrider and the lanes are at their numbers · Alex, the chat · season · set 2026-12-01 (stage.json about (09:35 UTC, Alex on the chat's proposal)) · in force, 16 days · lives in `stage.json` `stages[3,4].pieces` · [D36]
+- **`gear.wolfrider-set`** Stages 3 and 4 list the board's wolfrider set; conjurer_cloak off them · the chat · season · set 2026-11-30 (task 051 preamble) · ended 2026-12-04, 4 days · lives in `stage.json` `stages[3,4].pieces`
+  - 2026-11-30 change (task 053 preamble): the board's wolfrider set listed for stages 3 and 4 from 09:19 UTC — They are the fewest pieces that hold 4,000 from 45 to 50. Without the axe on stage 3's list the engine does not ask for it.
+  - 2026-11-30 set (report 055 (start)): conjurer_cloak off stages 3–4 (12:50 UTC) — none of the board's 30 wolfrider intervals wears it, and with the day's purse taken by the shields, axes and jean its 24 obsidian had fallen to a hunt at the Imp
+  - 2026-12-04 end (the Worlds): the fighters at 50: stages 3 and 4 passed
+- **`gear.stage3-no-lists`** Stage 3 ran with no lists (a field left out narrows nothing) · the chat · season · set 2026-11-29 (the stage file (stage 3 entered)) · ended 2026-11-30, 1 days · lives in `stage.json` `stages[3]`
+  - 2026-11-30 end (stage.json `about` (11-30 07:31)): stage 3 carries stage 2's lists as a stopgap — "in the night of 11-29/30 the fighters hunted cursed wood and goblin guard feet for level 35-40 pieces (Jester Hat, Malefic Ring, Ancient Jean) instead of XP, Fifth for 6 of 8.6 hours"
+- **`gear.cultist-hat`** cultist_hat is off stage 5's pieces · the chat · season · set 2026-12-04 (stage.json about (12:45 UTC)) · in force, 13 days · lives in `stage.json` `stages[5].pieces`
+- **`gear.no-30-helm`** No level-30 helmet or legs are chased in stage 1 · the chat · season · set 2026-11-27 (archive: state of 11-27) · ended 2026-11-28, 1 days · lives in `stage.json` `stages[1].pieces`
+  - 2026-11-28 exception (archive: state of 11-28): Seen in play: with level-30 pieces listed in stage 1 (Conjurer Skirt, Obsidian Helmet) the fighters hunt the Imp for obsidian. — the fighters take a need's kill at the Imp for obsidian at 42–72% of their best XP
+  - 2026-11-28 end (the Worlds): stage 1 passed
+- **`gear.wall-ahead`** A wall is solved ahead: the set that opens an XP source is asked now · the chat · lasting · set 2026-11-30 (task 053) · in force, 17 days · lives in `decide.ts` rule `wall` · [D37]
+- **`gear.wall-set`** A wall's set is the one that saves the most hours to the gate after its own cost; a craft level the stage trains anyway costs nothing · the chat · lasting · set 2026-11-30 (report 054 (decision 1)) · in force, 17 days · lives in `gear.ts` · [D38]
+  - 2026-11-30 change (task 054 (A)): least G → most hours saved after G; the Dreadful Shield asked by First and Fifth — a Dreadful Shield saves 109.3 h (First) and 105.5 h (Fifth) of the road to 50 — the Goblin Wolfrider from 42 and 41 — for a G of 61.3 h and 12 tasks coins. The card still reads `dreadful_shield`: "not asked by the road"
+- **`gear.gate-training`** An asked piece waiting on a craft level the stage trains to: that training ranks as the piece; a listed piece the bank feeds is made at once · the chat · lasting · set 2026-11-29 (task 049 (B.1)) · in force, 18 days · lives in `decide.ts` rule `gate` · [D39]
+  - 2026-11-30 set (task 054 (B)): worker rule `gate`: the holder's covered batch, else the training's leaves (any worker), else its train step — Third's steps on 11-30: the kitchen 7.6 h, alchemy 1 h, gearcrafting 2 min — the training's supply ranks as one more training
+  - 2026-11-30 change (task 055 (A)): while the fighters' stock is under its 3 h burn a worker's food step goes before `gate` and `tool` — Since 053 a wall's need rides the tools' rule, ahead of the fighters' food
+  - 2026-11-30 change (task 061 (A)): the food rule goes: `gate` and `tool` stand again ahead of every food step — all three workers' whole time on their best rows brings 63% of it, so the stock never passes the 3 h burn and since 055 the workers do food only
+  - 2026-11-30 change (task 055 (B)): any asked piece whose card reads 'it can be made now' is made at its crafter's next decision after `cook` — `royal_skeleton_ring`: the card has read "asked: First — nothing: it can be made now" since 09:20 UTC; at 12:44 it is still not made
+- **`gear.craft-to-stage`** A craft is trained only to the stage's level; no craft past 31 before the fighters pass 40 · the chat · season · set 2026-11-24 (task 027) · in force, 23 days · lives in `stage.json` `crafts` · [D40]
+  - 2026-11-24 change (task 027e): The tier the fighters wear next: highest fighter's level + 5, down to a multiple of 5, at least 30
+  - 2026-11-24 set (d66): A worker: a fighter's need, an objective within 6 hours, then its craft to 30. — Thirty in each is the entry.
+  - 2026-11-24 change (d71): The gear craft to the tier the fighters wear next (top fighter + 5, down to a multiple of 5, at least 30).
+  - 2026-11-27 set (docs/decisions.md (d89)): a craft trained only to the stage's level
+  - 2026-11-27 change (task 036): A gear craft is trained to the stage's number and not past it; a craft the stage does not name is not trained — a craft to the fighters' level + 5, every wearable its road could use
+  - 2026-11-27 change (d89): The crafts to 30 and no further before the fighters pass 40. — Zetark: top combat 39 on 30 / 31 / 25
+  - 2026-11-27 change (archive: state of 11-27): 036: the stage's craft numbers replace "fighters + 5".
+  - 2026-12-01 change (task 064 preamble (12:05 UTC)): weaponcrafting held at 31 in stages 3 and 4 — Weaponcrafting 31 → 35 costs about 1,519 h on today's World.
+  - 2026-12-01 change (stage.json about (~14:30 UTC)): raised to 35 in stage 3, 40 in stage 4 — Raise weaponcrafting in stage 3 to 35 after the restart (at 31 every spawn stays "nobody needs it").
+- **`gear.crafts-off-road`** The crafts are not on the fighters' road to 50: they rise in the background · Alex, the chat · season · set 2026-12-01 (task 066 (Alex, 12-01)) · in force, 16 days · lives in the documents (no crafts' package) · [D41]
+  - 2026-12-02 change (task 078 (B)): a stage training's drop is an event's demand whenever any recipe of the lane takes it; a gating training asks its whole road; at the cap the fighters are members — The exchange does not sell the way out (the book of 12-02): no sell order for a Demon Horn, an Echoless Bat Wing or a Malefic Cloth
+- **`gear.train-past-40`** Past 40 a craft trains on what the stage's `train` names, nothing bought · the chat, Alex · season · set 2026-12-08 (task 095) · in force, 9 days · lives in `stage.json` `stages[5].train` · [D42]
+  - 2026-12-13 change (report 104; task 105 preamble): jewelrycrafting [mithril_ring] added 08:30 UTC (Alex's yes to 104's decision 2) — (the board's three jewelers did the same)
+- **`gear.gates-one-at-a-time`** The crafts reach their gates one at a time, in gateOrder · Alex, the chat · season · set 2026-12-05 (task 087) · in force, 12 days · lives in `stage.json` `gateOrder` · [D43]
+  - not on file change (report 087; task 091 preamble): Gearcrafting first by 12-07 (091:28): gearcrafting, jewelrycrafting, weaponcrafting — the Mithril Ring needs Dark Essence (another layer), so jewelrycrafting 40 (12-06 in both roads) opens no piece before the lab
+- **`gear.weapons-as-needed`** Weapons are made as the fighters need them: a fighter must not stick on weak monsters for want of one · Alex · lasting · set 2026-11-24 (d68) · in force, 23 days · lives in `decide.ts` rule `forging` · [D44]
+  - 2026-11-26 change (d81): 030, weapons before potions: GEAR_FIRST stays all. — the fighters 50 / 50 on day 42 against 46 / 46 and 45 / 45
+- **`gear.gear-first`** A worker's needs: the fighters' weapons and armour before the rest · the chat · lasting · set 2026-11-24 (task 027) · in force, 23 days · lives in `GEAR_FIRST` "all" (config.ts) · [D45]
+  - 2026-11-24 change (task 027e): Tier (1) holds only the fighters' road (work (a)) and a lane holder's tool; a kill objective's and an event's needs drop to tier (4) — Second and Third supply 830 Minor Health Potions and 412 Cooked Trout for `the_reaper` (+3 points
+  - 2026-11-26 change (task 030 (the chat's call on report 029)): GEAR_FIRST all: weapons and armour (and the crafts' training) before the road's consumables and tools — on days 14–42 the workers rank the fighters' potions above the training
+  - 2026-11-26 change (task 031 preamble (on report 030)): GEAR_FIRST stays `all` (report 030 offered `pick`); food of the road joins (1a) — The replay's row A falls from 91 to 78 under `all`.
+- **`gear.pick-weapons-stay`** A worker's fight step leaves the fighters' XP-pick weapons in the bank · the chat · lasting · set 2026-11-27 (d88) · in force, 20 days · lives in `jobgear.ts` · [D46]
+- **`gear.tools-first`** The simple tools that speed gathering are made first; a lane's tool is the one that saves the most hours after its cost · Alex · lasting · set 2026-11-28 (task 046) · in force, 19 days · lives in `decide.ts` rule `tool` · [D47]
+  - 2026-11-28 change (report 046 (decision 2, its default)): a tool step goes before the day's alchemy offering's brew — An alchemy offering's brew is part of `fed`, so a tool step goes first.
+- **`gear.tools-weaponcrafter`** Tools are made by the weaponcrafter, whatever its role · Alex · lasting · set 2026-11-24 (d69) · in force, 23 days · lives in `decide.ts` · [D48]
+  - 2026-11-24 change (d70): Two rules Alex gave in Claude Code; a worker hunts its own lane's tool's kill materials where admitted; a tool is ranked by its own payback. — its score is the lane's bundle over 600 h, so its Ogre Skins rank last
+  - 2026-11-28 change (archive: state of 11-28): Alex: the simple tools that speed gathering are made first; the lane's need is the tool with the largest (H0 − H1) − G; a tool asks its skill's level only. — work (c) asks for the lowest tier first (027c's rule), so Fourth's need is the Steel Pickaxe
+- **`gear.backpacks`** Backpacks: not bought (11-18) → the crafters first (11-28) → each hero, the fighters too, outside the day's gold (12-15) · Alex · season · set 2026-11-18 (d15) · in force, 29 days · lives in `jobgear.ts` (the largest bag), the merchant's interrupt (113) · [D49]
+  - 2026-11-18 set (report 005, decision 2 (default A)): Backpacks no longer bought; the gold kept for boat fares; Lost World Maps for all five stay — 50,000 gold each for a few saved bank trips
+  - 2026-11-19 set (task 009): Utilities, bags, runes and artifacts are not planned
+  - 2026-11-23 change (task 025): The plan wears the healing rune; a reset does not strip it — nothing — while 36 of 40 leaders' fight sets wear a rune, 27 carry cooked food and 2 a restore potion.
+  - 2026-11-28 end (archive: state of 11-28): 044: a satchel for each of the five; two backpacks for workers at the merchant's next visit.
+  - 2026-11-28 change (task 040): Alex: a backpack for each craft holder, the crafters first, the fighters later (50,000 each)
+  - 2026-11-28 change (task 044): A backpack asked for each worker (three craft holders), bought at the nomadic merchant; never for a fighter — A bag at 30–39 holds a median 176 places, at 40–50 193; ours 148–160.
+  - 2026-11-28 set (task 059 (Alex's words)): backpacks to the crafters first
+  - 2026-11-28 set (task 113 (cites it)): the backpacks to the crafters first, the fighters do without for now
+  - 2026-12-15 change (docs/decisions.md (task 113)): a backpack for each, the fighters too, bought outside the day's gold
+  - 2026-12-15 change (task 113): Alex: buy the two, 100,000 gold, outside the day's 30,000; the rule of 11-28 ends — First's bag binds the raid's entry
+  - not on file set (task 006): The backpack wish removed from the Nomadic Merchant's WISHLIST
+- **`gear.pearl-artifacts`** A perfect pearl is bought when 20 small pearls are banked; a fight's artifacts: the pinned ones, then wisdom, then prospecting · the chat · season · set 2026-11-28 (task 044) · in force, 19 days · lives in `PINNED_ARTIFACTS` (jobgear.ts) · [D50]
+- **`gear.healing-rune`** A healing rune is bought and worn where it pays; the fleet's runes within 50,000 gold · Alex · season · set 2026-11-23 (d56) · in force, 24 days · lives in `planner.ts runeCheck` (50,000) · [D51]
+  - 2026-11-23 change (d61): The rune is part of a step's wear; bought inside 50,000 where a character's fight work gets 5% cheaper or crosses the floor. — 36 of 40 leaders' fight sets wear a rune (healing 25, burn 8)
+  - 2026-11-23 set (task 025): A healing rune for a character when it saves ≥5% of its fight's seconds or crosses the floor; up to 50,000 gold — nothing — while 36 of 40 leaders' fight sets wear a rune, 27 carry cooked food and 2 a restore potion.
+  - 2026-11-28 change (task 040): Burn runes at 40 (30,000 each) on the plan's spending list
+  - 2026-11-28 change (task 042): Alex: the aura rune is a yes — a party's rune bought when its hours saved outweigh its gold — on at least one member of nearly every party
+- **`gear.board-mass`** Where the mass of the board does not wear a thing, the fleet does not buy it; one pair of Mithril Rings once the Cultist Cloak is held · Alex · lasting · set 2026-11-30 (task 059 (Alex's words)) · in force, 17 days · lives in `stage.json` `buy` (mithril_ring) · [D52]
+  - 2026-12-02 change (report 077 (C)): a piece whose crafter makes it within the stage's craft number is never bought (it was a bought candidate when its bill was out) — the ring's Dark Essence (the alchemist, in the lab) made it a bought candidate, held back by the purse alone.
+  - 2026-12-02 exception (task 079 (D)): one pair of Mithril Rings, ≤ 20,000 each, once a Cultist Cloak is held (stage.json `buy`, written 12-03 07:30) — with the cloak a ring opens the lab at 95.8% (078 D), and the lab's Dark Essence makes the other rings.
+  - 2026-12-07 change (report 093): The stage's ring buy (when cultist_cloak) now buys the pair the day a cloak is banked, whatever the needs ask — an ask stood at 15,000 ×5 at 13:39 (30,000 gold)
+- **`gear.stage5-kit`** Stage 5's pieces are the board's level-40 kit and stage 4's list; a piece the crafter makes within the stage's number is made, not bought · the chat · season · set 2026-12-02 (task 074) · in force, 15 days · lives in `stage.json` `stages[5].pieces` · [D53]
+- **`gear.shared-objective`** An objective is the fleet's work: one fighter gets the piece for a shared kill objective · a task's default · lasting · set 2026-11-19 (task 011) · in force, 28 days · lives in `gear.ts`
+- **`gear.wisdom-craft`** A training's craft is made in the craft's wisdom set where the XP pays the swap · a task's default · lasting · set 2026-12-07 (task 091) · in force, 10 days · lives in `train.ts`
+- **`gear.corrupted-gems`** The Corrupted Gems go to the fruit, then a Corrupted Skull and the Crown · Alex · season · set 2026-12-14 (task 111) · in force, 3 days · lives in `stage.json` (the gems' order)
+  - not on file change (report 111): The 51 to the fruit (listed again), then a Skull (75), the Crown (220) after the gate
+- **`gear.fourth-cloak`** A fourth Cultist Cloak is made only on Alex's word: its enchanted coins are his · Alex · season · set 2026-12-13 (task 107) · in force, 4 days · lives in the documents
+  - 2026-12-14 change (task 108): A fourth is on its way (the kit asks its Red Cloth for First) — The fleet holds three cloaks
+
+## Food and potions
+
+- **`fleet.fed-first`** The fighters are fed first: the fighters' food is the workers' first job while their cooked stock is under the burn · the chat, Alex told · season · set 2026-11-24 (d66) · ended 2026-11-30, 6 days · lives in `decide.ts` rule `fed` (the fighters' food)
+  - 2026-11-24 change (d71): A worker's first tier is the fighters' road (work (a), its consumables, a tool); an objective's needs go to today's rule.
+  - 2026-11-25 set (task 027g): The cook cooks what the bank holds raw; no gather or kill step opened for food alone (FOOD_FISHING off)
+  - 2026-11-26 change (task 031): Food of the fighters' road is a (1a) need beside the gear work; cooking banked raw comes first — the cooked trout were gone by 06:00 UTC, and `lvl:combat:39@First#6` then rested 4,550 s against 3,475 s of fight
+  - 2026-11-28 change (task 038 (season plan, section 5)): Food first in a worker's order, ahead of training and tool coins; short of stock it asks for raw; both fighters fed in proportion — The difference is food, not the monster: First's steps rest 30–36% of their time
+  - 2026-11-28 change (archive: state of 11-28): 046: a worker's rule tool after cook and before fed; the day's offerings' potions are the alchemy holder's need under fed. — the three workers gave 19.7 hours to coin tasks that day; a tool is a worker's last rule (`need-cons`)
+  - 2026-11-29 set (task 055 preamble (Alex, 11-29)): the levels first — the fighters' food is the workers' first job — The kitchen cooks late and the workers eat the fighters' food.
+  - 2026-11-30 change (task 055 (A)): built as rule 5: the food step before `gate` and `tool`, the most HP a worker-second first — The stock: "the bank's cooked food 186k HP is under the fighters' burn of 3 h (314k)" (Third's why of 12:00).
+  - 2026-11-30 end (task 061 (Alex, 11-30, on 060's table)): the food rule goes; the fighters rest for what the kitchen lacks — all three workers' whole time on their best rows brings 63% of it, so the stock never passes the 3 h burn and since 055 the workers do food only
+  - 2026-11-30 end (task 061): no worker hunts or gathers for the fighters' food; the fighters rest for what the kitchen lacks — "of the three workers' 39 hours run, 23 went to the fighters' food" (tasks/060-food-table.md)
+- **`food.potion-price`** A consumed potion costs what it takes to make another — one price for the solver, the planner and the executor · the chat · lasting · set 2026-11-19 (d27) · in force, 28 days · lives in `xp.ts potionSec` (072's price)
+  - 2026-11-19 set (task 010): A consumed potion costs what making another takes, in the solver, the prices and the executor — Second, Third and Fifth level combat on pigs with Small Health Potions; a batch of 16 lasts four to six fights
+  - 2026-11-20 change (d35): One price, the chain's, by the best-placed maker with its tools; healing priced as eating or rest.
+  - 2026-11-23 change (d61): A potion costs its chain's seconds, stocked or not. — a stocked potion costs nothing (`consumables.ts:126`)
+  - 2026-11-23 change (task 025): A restore or boost potion costs its chain whether the pool holds it or not; a set is solved with no potion first — planner's best set of the bank drinks 1–3 potions a fight and the same solve with every potion taken out is safe too (30 of 30 pairs)
+  - not on file change (task 012): Stock is free: an ingredient costs nothing while the bank holds 100 runs of it — 78% of a minor health potion's price is that algae
+- **`food.stock-free`** Stock is free: an ingredient is free while the bank holds 100 runs of it · the chat · repair · set 2026-11-19 (d30) · ended 2026-11-23, 4 days · lives in the price model
+  - 2026-11-19 change (d31): Free while the bank holds 100 runs of it, all or nothing; the forward model drinks.
+  - 2026-11-23 end (d61): "Stock is free" ends for restore and boost potions. — the same solve with every potion taken out is safe too (30 of 30)
+- **`food.potions-for-fights`** Potions are brewed for fights (a fighter's own at an honest price, then supply through the bank) · the chat · season · set 2026-11-19 (d27) · ended 2026-11-26, 7 days · lives in `POTIONS` (config.ts, now false)
+  - 2026-11-20 change (d32): The consumables round — potions and food as supply through the bank — in service before the fighters pass 28. — In play nobody brews for a fighter whose alchemy is below the recipe
+  - 2026-11-20 change (d35): Consumables by need, as gear (NEED_RATIO), through the bank, by whoever is placed best; a fight step takes what it planned, running dry ends the step. — What is wrong is one thing: nobody plans consumables.
+  - 2026-11-20 set (task 014): A potion is a need when it pays (NEED_RATIO), brewed through the bank — 87% of row A's fight hours are potion making.
+  - 2026-11-23 change (d61): Food becomes a consumable a need can ask for, from the fleet's own fish. — 27 carry cooked food (median 37 units)
+  - 2026-11-26 end (d81): POTIONS off: no potion is a need. — about half of the fleet's whole season goes into potion and food ingredients
+  - 2026-11-26 end (task 031): Alex: the other players get next to nothing from potions — do not make them; POTIONS off; the bank's are drunk until gone — Of the 40 fight sets of the 25 leading accounts, 2 wear a potion; 36 wear a rune and 27 carry
+  - 2026-11-26 end (task 031 (d81)): no potions are made: POTIONS off — "sap and eggs for Health Potions took 6.1 of the workers' 9.1 h" (task 031)
+  - 2026-11-28 exception (task 042): For a party potions are allowed (splash, boosts, greater health) — potions in 58 of 199 character-reads at a boss, where plain farming wears none
+  - 2026-11-28 exception (task 043): The alchemy training brews the potions the fleet will use; they stay in the bank for a party
+  - 2026-11-28 change (task 045): A party's restore potions are not taken by a fight alone; the small ones stay as 031 left them — 043's road: 72 brewed Health Potions fell to 3, 45 Greater Health Potions to 0
+- **`food.no-potion-need`** No potion is a need: a fight alone is admitted on gear, rune and food; the bank's potions are drunk until gone · Alex · lasting · set 2026-11-26 (d81) · in force, 21 days · lives in `POTIONS` false (config.ts) · [D54]
+  - 2026-11-26 set (docs/decisions.md (d81)): no potion is a need
+  - 2026-11-27 exception (d85): Left open after the market: alchemy back as a lane for its own achievements only. — the alchemy levels' achievements (4–6 points: alchemy is nobody's lane)
+  - 2026-11-28 change (archive: state of 11-28): Alex: alchemy to 40; 043: alchemy a lane held by Third, brewed in bulk to the stage's number.
+  - 2026-12-02 exception (task 073 (A)): the raid's fight potions are the brewer's need, to a window's stock (`RAID_STOCK` 60 fights); 'no potion is a need' stays for a fight alone and a boss — And no raid plan passes without Greater Health: the bank holds 8 (the bosses drank the rest), 7–8 fights.
+  - 2026-12-02 exception (task 079 (A)): an event's monster a capped fighter passes only with a utility potion gets a stock for a spawn's hour, brewed ahead, nothing bought — But the road's 50s made about 10 emperor kills and 14 bat kills in 14 days: the stacks bought no more.
+  - 2026-12-03 change (task 080 (C)): a spawn's stock is the kills the demand still takes, at most an hour; a training's drop asks none; the stock not drunk in other fights — The stock costs more than its demand: Second gave 77 h to it (Maple Sap); 668 of 974 Small Health Potions brewed were drunk in other fights
+  - 2026-12-04 change (task 082 (B)): `RAID_STOCK` 60 → 33; the kit's need stays open while the stock is short of the whole — The window is short. 54 minutes on 12-03, 107 on 12-01 (the `raid` `status` records): 17 and 33 fights at 193 s, not `RAID_STOCK` 60 nor the step's 47.
+- **`food.party-potions-kept`** The party's fight potions are kept: no fight alone takes one (the minor and plain health it may), but against a monster the stage's `alone` names · the chat · season · set 2026-11-28 (task 045) · in force, 19 days · lives in `stage.json` `potions`, `alone` · [D55]
+  - 2026-12-12 exception (task 103): alone.sea_marauder: greater_health_potion; the next raid window's stock kept from it — The bank holds 757 Greater Health Potions (the World of 12-12 00:00 UTC) and the raid no longer drinks them
+  - not on file set (task 103 (cites task 045)): the party's potions are kept from fights alone
+  - not on file exception (report 111; report 112): alone.grimlet: enhanced_health, health_boost (stands by 12-15); the efreet's line waits for the gate's word
+- **`food.boss-potion-proc`** A boss's party fight drinks a restore or a splash a proc; its step pays for its potions at their chain's seconds · the chat · lasting · set 2026-12-02 (task 072 (A)) · in force, 15 days · lives in `party.ts` · [D56]
+- **`food.raid-potion-proc`** A raid's fight drinks one a proc too (12-03's window: 21–24 Greater Health a fight against the plan's one) · play · repair · set 2026-12-02 (report 071 (D)) · in force, 15 days · lives in `party.ts` (082) · [D57]
+  - 2026-12-04 end (task 082 (A)): `usedOf`'s raid rule goes: one a proc everywhere — Play, by the `party` records' `before` and `after`: First's Greater Health 57 → 36 → 12 (21 and 24 a fight)
+- **`food.raid-potions-need`** The raid's fight potions are the brewer's need to a whole window's stock — the one exception to "no potion is a need" · Alex · season · set 2026-12-04 (tasks 073, 082) · in force, 13 days · lives in `decide.ts` (the brewer's need), `stage.json` `potions` · [D58]
+  - 2026-12-06 set (task 089): RAID_STOCK from the played windows (was a fixed 33) — Minor Health Potion ×534 for the enchanted fairy … 200 held of 734
+- **`food.salmon`** The salmon is bought with a stock: 50 kept while the raid is listed and nobody fishes 40 · Alex, the chat · season · set 2026-12-02 (tasks 076, 077) · in force, 15 days · lives in `decide.ts` (076's stock) · [D59]
+- **`food.raid-kit`** The raid's kit is the stage's `potions`; the tank carries air res (Air Res Potion, Snakeskin Armor) · the chat · season · set 2026-12-04 (report 083 / stage.json (13:40 UTC)) · in force, 13 days · lives in `stage.json` `potions`, `party.raidPieces` · [D60]
+- **`food.kitchen`** The kitchen is on: the cook cooks the raw the bank holds; no gather or kill step for food alone · Alex, the chat · lasting · set 2026-11-24 (task 027) · in force, 23 days · lives in `KITCHEN` true (config.ts) · [D61]
+  - 2026-11-25 set (d74): 027g B, behind the switch FOOD_FISHING (off). — Third's algae step at the Trout Spot gives 186 trout and 18–21 algae per 186 gathers (1.5 h)
+  - 2026-11-25 change (d77): FOOD_FISHING stays off.
+  - 2026-11-25 change (task 029): Cooking is Fourth's; Third keeps gearcrafting, alchemy and fishing — 027g: Third cooked 328 h
+  - 2026-11-26 change (task 031): Alex: Third is the kitchen instead of the alchemist (gearcrafting, cooking, fishing) — This fleet has no cook at work.
+  - 2026-11-26 exception (report 031): Committed KITCHEN off by the task's own rule D.3 (one day later to combat 50) — with the kitchen the later fighter reaches combat 50 on road day 34
+  - 2026-11-26 exception (task 031 (its one-day rule)): the kitchen off for a day — "Play says the fighters starve" (task 031b)
+  - 2026-11-27 change (d82): 031b: KITCHEN on (the chat's call) — the bank's raw food is cooked before the rest of (1a) while a fighter rests. — shows the fighters resting 28% and 41% of their hours with 12,700 raw food and no cooked food in the bank
+  - 2026-11-27 change (task 031b): The chat's call: the kitchen is on (KITCHEN = true) — Both fighters' steps at 07:55 UTC read "rests (no food in the bank; raw for Cooked Rat Meat waits for the cook)"
+  - 2026-11-27 change (task 031b): the kitchen on again
+  - 2026-11-30 set (task 061 (A)): the kitchen's ask opens no field leaf, in no tier, for no character; only a cook step is food work — On the board the fighters at 45–48 carry no food in 295 of 467 reads, and every fleet of our shape holds a fisher at 38–50; ours stands at 24.
+- **`food.no-cook-ahead`** The kitchen cooks ahead only the filling foods, not chicken or gudgeon · Alex · season · set 2026-11-29 (task 049 (B.2)) · in force, 18 days · lives in `stage.json` `noCookAhead` · [D62]
+  - 2026-11-29 change (task 050 (D)): the kitchen's ask leaves out the raw of the foods `noCookAhead` names — the kitchen's ask counts the raw chicken and gudgeon (≈400k HP) as food, so no trout is fished while they wait.
+  - 2026-11-30 change (task 052 (E)): a road's food need names no `noCookAhead` food while another can be had — In the night of 11-29/30 all 3,052 chicken were cooked "as a need" of First's road
+- **`food.cook-ahead`** The cook runs ahead while the bank's cooked food is under a day of the fighters' burn, the rest counted (3 h before 090) · the chat, Alex · season · set 2026-11-29 (task 048 (C.2, C.3)) · in force, 18 days · lives in `consumables.ts` (a day of the burn) · [D63]
+  - 2026-11-29 set (task 090 (cites tasks 048, 050)): The cook runs ahead while the cooked food is under the fighters' burn of 3 h (what they ate)
+  - 2026-12-06 change (docs/decisions.md (task 090)): the horizon a day's burn (3 h before task 090)
+  - 2026-12-06 change (task 090): A day (24 h) of burn, the burn counted from food and rest together, every fighter that is on counted (the capped ones had counted none) — the two capped fighters' rest of 12-05 is about 272k HP — some 700 units of rat meat or salmon: under an hour of Third's cooking and under an hour of eating, for 15 fighter-hours of rest
+  - 2026-12-12 change (task 104): A cook on the island sails home only when the cooked stock falls under COOK_HOME, half a day's burn — Third's kitchen calls it home after every bag
+- **`food.worker-surplus`** A worker takes cooked food only from the stock over the fighters' burn; under it a worker's kill goes with none; no gold bids for raw food · Alex · season · set 2026-11-29 (task 048 (C.1)) · in force, 18 days · lives in `consumables.ts` · [D64]
+  - 2026-11-29 set (task 090 (cites it)): a worker takes cooked food only from the stock over the fighters' 3 h burn
+  - 2026-12-13 change (task 107): A worker's lone fight is fed from the cooked stock above the 50s' day only; unfed it rests
+  - 2026-12-14 exception (task 108): Cooked food (or raw the kitchen cooks) may be bought on the exchange for a worker's lone fight and the farm's thirds, inside the day's ceilings, at most 0.03 gold a HP, asks only — Second, 12-14 00:00 → 08:00: fight 27%, rest 49%
+- **`food.no-food-held`** No food is held back for an achievement or an event: the fighters eat what the bank holds when eating beats resting; a listed `use` food is cooked and eaten first · the chat · lasting · set 2026-11-25 (d74) · in force, 22 days · lives in `consumables.ts` · [D65]
+  - 2026-11-25 set (task 027g): reservable holds back no food for any work or event; a fight eats when eating beats resting and the bank holds the food — Third cooked 984 Cooked Trout (done 08:02 UTC, for `cons:cooked_trout:ach:the_reaper:2`)
+  - 2026-12-14 set (task 110): The use food path (gourmet_chef, eat_the_forbidden_fruit listed 12-14) — Listed, `cost.ts unitSec` prices a `use` target ∞
+- **`food.weak-food`** Weak food is worth nothing to keep: the leftovers are eaten, the raw chicken and gudgeon no merchant buys are dropped · Alex · season · set 2026-12-01 (task 063) · in force, 16 days · lives in `stage.json` `drop` (cooked_gudgeon, fried_eggs) · [D66]
+- **`food.bag-third`** A step's planned food is at most a third of the bag (then half), its kills capped by it · a task's default · repair · set 2026-11-20 (d40) · in force, 27 days · lives in `consumables.ts`
+  - 2026-11-20 set (task 015): A step's planned food is at most a third of its character's bag; kills capped by it — the step does nothing and its target is blocked for 6 hours
+  - 2026-11-25 change (d77): A step's food up to half the bag (into 029).
+  - 2026-11-25 change (task 029 (on report 027g, decision 2)): Up to half the bag — At the Rat, two trout a kill caps a step at 20 kills (0.4 h)
+- **`food.not-modelled`** Food is not modelled until the chat has measured what healing costs · the chat · season · set 2026-11-19 (d31) · ended 2026-11-25, 6 days · lives in the model
+  - 2026-11-20 change (d32): Food stays unmodelled; it goes into the consumables round with the potions. — healing and the food's whole making cost 19–33 s a fight against the 33–64 s of rest the price assumes
+  - 2026-11-20 end (d35): Food planned by need with the potions, healing priced as eating or rest.
+  - 2026-11-24 change (d71): Again: nothing about food is built before the table of where a fighter's seconds go. — the chat's estimate is that rest is most of a win's seconds
+  - 2026-11-25 end (d74): 027g: whoever fights eats; the cook cooks the by-products. — two cooked trout a win would give ×1.8 and ×1.6 XP/h for 1.2 and 1.0 worker-hours a fighter-hour
+- **`food.spawn-food`** A spawn's member takes every food its fight's loss covers, best heal first, up to half its bag · a task's default · lasting · set 2026-12-05 (task 087) · in force, 12 days · lives in `events.ts`
+
+## Gold, the market and the bank
+
+- **`bank.tidy`** The tidy runs under 40 free slots; gear of an old level nobody wears and no recipe uses goes, whatever it is made of · Alex, the chat · lasting · set 2026-11-19 (task 009) · in force, 28 days · lives in `TIDY_BELOW` 40 (bank.ts) · [D84]
+  - 2026-11-20 set (d39): Alex: outdated gear is recycled, "definitely". — The bank is nearly full: 103 of 110 slots
+  - 2026-11-20 change (task 015): Alex: outdated gear is recycled, "definitely" (ten levels under the lowest combat level, used by nothing); tidy first while < 15 slots free — About 45 of the 102 codes are gear, much of it level 1–10 pieces nobody wears
+  - 2026-11-21 change (d41): A slot is a code: outdated = ten levels below the lowest combat level, worn by nobody, picked by no solve, used by no recipe, asked by no bill; tidy below 15 free slots. — copper, wooden, leather and iron pieces of level 1-10 lie there in 5-24 copies each while the fleet wears adventurer and steel sets at combat 22-25
+  - 2026-11-21 set (task 059 (Alex's words)): gear with a rare ingredient is kept for now
+  - 2026-11-28 change (task 041): TIDY_BELOW 15 → 40 — with 19 free it never ran
+  - 2026-11-30 change (task 052 (C)): the margin is the lowest fighter's combat level (42/41 → gear of 31 and under goes) — So nothing of level 20 is ever outdated: the midnight snapshot of 11-30 holds 13 such codes, 120 pieces, kept by that clause alone
+  - 2026-12-01 end (task 062 (B; Alex, 12-01)): a rare ingredient, 'not recyclable' and 'nobody on may recycle it' keep nothing; sales wait for the merchants — the raw log holds 158 "bank full — … ends" lines in the hour of 03:00 alone, and the fighters rested 54–57% of their time.
+- **`bank.rare-kept`** Gear with a rare ingredient is not recycled · the chat · season · set 2026-11-20 (report 015, decision 1 (default: keep)) · ended 2026-12-01, 11 days · lives in `bank.ts` (a rare ingredient kept)
+  - 2026-11-21 set (d42): Report 015's decision 1 is Alex's (what is destroyed for good); its default "keep the rule" stands until he answers. — Today it holds one slot (the wooden staff ×2).
+  - 2026-11-21 change (d43): Alex: kept "for a while"; decided later.
+  - 2026-12-01 end (task 062): gear of an old level goes whatever it is made of — "That night Third's cook steps ended `noslot` from 02:17 to 07:21 (Apple Pie ×150, Cooked Beef ×213, Cooked Trout ×465 waited five hours)" (task 062)
+- **`gold.spend-by-itself`** The planner spends gold, tasks coins and event currency by itself where that earns points sooner than work: a budget, not approvals · the chat · lasting · set 2026-11-18 (d10) · in force, 29 days · lives in `market.ts`, `stock.ts` · [D67]
+  - 2026-11-18 change (d13): Spending in stage 1 is the static rule "Lost World Maps only". — the gold-per-hour table (D.2) waits until there is a second thing worth buying (tolls)
+  - 2026-11-18 set (report 005, decision 2): Lost World Maps for all five stay (the merchant's standing order)
+  - 2026-11-19 exception (d23): No spending yet in 009: no gold, no tasks coins. — the question comes to Alex only if the replay says it matters
+  - 2026-11-20 exception (task 015): A bank expansion under the cap — Nobody answers a full bank.
+  - 2026-11-21 change (d45): Fares from available("gold") (the 20,000 floor), priced at config.goldPerHour 300; buying a material for gold from an NPC stays out.
+  - 2026-11-21 exception (task 017): Fares of the conditional transitions; gold counts as hours at goldPerHour 300 — The planner also spends nothing but a bank expansion
+  - 2026-11-23 exception (task 025): Healing runes up to 50,000
+  - 2026-11-27 exception (task 032): The market, for a need's shortfall — about 30,000 a day, 1,250 an hour for five characters. Nothing spends it
+  - not on file set (task 007): No spending rule: the planner creates no purchase with gold
+- **`gold.floor`** The bank keeps 20,000 gold (5,000 from 12-04) and 5 tasks coins; what waits for gold is reserved by name · Alex · season · set 2026-11-18 (task 084 preamble (docs/decisions.md, 11-18)) · in force, 29 days · lives in the config (5,000), `stock.ts` (the reserves) · [D68]
+  - 2026-11-20 set (task 015): An expansion only while the bank keeps GOLD_FLOOR 20,000 after it
+  - 2026-11-21 change (task 017): The gold budget is bank gold less the others' reservations less GOLD_FLOOR; a fare refused below it
+  - 2026-12-02 exception (task 077 (D)): the salmon's stock is bought beside the runes' reservation (the floor, fares and a due expansion stay) — so 100 gold of salmon waits until about 45,000 is banked, and the raid's way in with it.
+  - 2026-12-04 change (task 084 (C; Alex, 12-04)): the floor 5,000; reserves by name — Lizard Skin ×25 at 175 — 4,375 gold that saves 26.2 h (6 h a 1,000 gold; the jasper saved 0.15) — and Wolf Bone ×46 for 1,196. The bank stood at 26.7k over a floor of 20,000.
+- **`gold.worth-floor`** The purse is served by hours saved a gold; nothing under 0.5 h a 1,000 · Alex · season · set 2026-12-04 (task 084 (A)) · in force, 13 days · lives in `worthFloor` (0.5 h a 1,000)
+  - 2026-12-04 set (task 086): Floor on worth 0.5 h a 1,000 gold for a line with a chain of ours; a stage's worthFloor overrides it, 0 switches it off — the lines under half an hour a 1,000 gold took 35,800 of that gold for 5.2 of the hours
+  - 2026-12-04 exception (task 086): Not judged: a line with no chain of ours (a stage's buy, the runes, the merchants' order), a stock, the raid's kit and a spawn's stock inside their dated hours, the last leaf a waiting listed piece lacks — A poor line that stands alone is still bought, and the gold is gone when a good one appears an hour later
+  - 2026-12-07 change (docs/decisions.md (on report 084's decision 2)): none under 0.5 h a 1,000 gold (`worthFloor`) — The exchange's lines with hours: 55,528 gold for 171.5 h (3.1 h a 1,000); the jasper 45% of the gold for 2% of the hours.
+  - 2026-12-16 exception (task 118): A stage's merchant purchase (the portal's obsidian) is not bound by worthFloor, market.piece, market.day or the day's gold
+- **`gold.coin-materials`** No ban on coin materials: a coin is priced at its earner · Alex · lasting · set 2026-12-04 (task 084 (B; Alex, 12-04)) · in force, 13 days · lives in `market.ts`
+  - 2026-12-04 set (task 086): Alex on a ban of coin materials: sense in it, but room for exceptions; built as no ban, the coin priced at its earner — there is sense in it, but it has to leave room for exceptions
+- **`gold.day`** A day's gold 30,000, the raid and an expansion apart; the market's purse 25,000 a day, 20,000 a purchase · Alex · season · set 2026-11-27 (d83) · in force, 20 days · lives in `stage.json` `priorities.goldDay`, `priorities.market` · [D69]
+  - 2026-11-29 set (task 049 / report 049): a purchase at most 10,000, all within the day's 25,000, now shared with the exchange
+  - 2026-11-30 change (task 051 preamble): the day's purse 50,000 (a purchase still 10,000)
+  - 2026-11-30 change (task 053 preamble): a purchase 20,000 from 09:13 UTC — or the four Mithril Rings at 80,000 (the purse: 10,000 a purchase, 50,000 a day)
+  - 2026-11-30 change (the stored config (journal)): market 0 → 50,000 → 100,000 → 50,000 a day (10,000 → 20,000 a purchase)
+  - 2026-12-01 change (task 065 (E)): DEFAULTS `market` { day: 50000, piece: 20000 }: the live values — what the storage holds now, so a lost storage changes nothing in play.
+  - 2026-12-08 set (task 096): goldDay 20,000 while Alex is away ('something surer — the fleet levels on quietly, slower if need be') — the exchange's purse went whole in 80 minutes (49,907 gold: skins and horns for a training nobody had agreed), and the island's bags cost 17,000 gold of fares by 08:15
+  - 2026-12-08 exception (task 096): The raid's way in, kit and raidGold stand outside the ceiling ('the raid aside')
+  - 2026-12-08 change (task 097): Alex sets a day's gold 30,000 in Priorities
+  - 2026-12-08 exception (task 097): A bank expansion stands outside the day's gold — 096 put the expansion inside the day's gold
+  - 2026-12-08 change (task 096): 20,000 a day while Alex is away (his, Priorities) — the exchange's purse went whole in 80 minutes
+  - 2026-12-08 change (stage.json about (Alex, 15:30)): the market 25,000 a day, a day's gold 30,000
+  - 2026-12-08 change (the stored config (journal)): market 25,000 / 20,000; goldDay 20,000 → 30,000
+  - 2026-12-14 change (task 109): goldDay 30,000 moves into stage.json priorities — A number set on the page has no history and no reader
+  - 2026-12-15 exception (task 113): The two backpacks (100,000) outside the day's 30,000 — at `goldDay` 30,000 a 50,000 backpack is never bought, so lifting the role rule alone buys nothing
+  - 2026-12-16 exception (task 118): The portal's obsidian (143,500) outside the day's gold, reserved by name — Inside `goldDay` 30,000 it would be ~75 pieces a visit, six visits, the day's whole gold on each.
+  - not on file set (task 089): config.market.day 50,000, config.market.piece 20,000
+- **`gold.no-food-potions`** Nothing is bought for potions, food or their ingredients, but for the exceptions Alex names · Alex · lasting · set 2026-11-20 (task 014) · in force, 27 days · lives in `market.ts` (no purchase for consumables), the exceptions by name · [D70, D71]
+  - 2026-11-22 set (report 022, decision 2): Recommended: spend nothing on consumables now — Potions are not on sale (0 Minor and 0 Health Potions sold
+  - 2026-11-23 set (d56): Alex's answer (2): nothing is spent on potions or ingredients. — the potions are not on sale, the ingredients' bill is 1.6–1.9 million gold against a bank of 146,000, and 37,000 algae bought cost points in the model
+  - 2026-11-23 change (d61): Restated in 025 with what Alex said before.
+  - 2026-11-23 set (task 025 (decision 61)): Alex: what he said before stands — nothing is spent on potions or their ingredients
+  - 2026-11-23 exception (task 025 (decision 61)): Healing runes may be bought, up to 50,000 gold
+  - 2026-11-23 set (docs/decisions.md (d56, d83)): rule 1 of the market
+  - 2026-11-23 set (report 116 (cites it)): nothing bought for potions
+  - 2026-11-27 change (d83): The market's rule B.1: never potions, food or their ingredients (decision 56 stands). — the one thing: be careful with prices
+  - 2026-11-27 set (task 032): The market's rule 1: never a potion, food or their ingredients
+  - 2026-12-02 exception (task 072 (B)): the salmon of the Enchanted Potion (the raid's way in), bought on the exchange while nobody fishes 40 — The salmon is fishing 40 (Third is 32) and stood on the exchange at about 2 gold (069).
+  - 2026-12-02 change (task 076 (Alex, 12-02: buy with a stock)): the salmon kept at `SALMON_STOCK` 50, bought at the first read that shows an order — each gone within tens of minutes; none has stood since about 13:00 UTC on 12-02.
+  - 2026-12-02 change (task 073 (A)): the raid's fight potions are brewed, nothing bought: the salmon stays the way-in potion's alone — And no raid plan passes without Greater Health: the bank holds 8 (the bosses drank the rest), 7–8 fights.
+  - 2026-12-02 exception (task 072): the Enchanted Potion's salmon (the raid's way in)
+  - 2026-12-04 exception (task 082 (D, Alex 12-04)): the raid kit's potions and their chain's leaves may be bought on the exchange; the hunt does not wait for the book — First's Greater Health 57 → 36 → 12 (21 and 24 a fight), Fourth's Health Splash 57 → 44 → 27 (13 and 17)
+  - 2026-12-04 change (report 084): the raid pieces' leaves (the Snakeskin Armor's Jasper) no longer refused as a potion's ingredient — since 083 the raid pieces' leaves (the Snakeskin Armor's Jasper) were refused as "a potion, food or their ingredient"; only the kit's potions are now (`decide.ts consK`).
+  - 2026-12-04 exception (task 082): the raid's kit
+  - 2026-12-13 exception (task 107): A farmed boss's potions or their leaves may be bought on the exchange as the raid's kit is, inside the day's ceilings (30,000 / the market 25,000), no food — The kitchen is full: Third cooks 2,744 Salmon a day of 2,361 caught, 329 h of 14 days.
+  - 2026-12-13 exception (task 107): a farmed boss's potions with their ingredients
+  - 2026-12-14 exception (task 108): Cooked food for the workers' fights may be bought inside the day's ceilings — fight 27%, rest 49%
+  - 2026-12-14 exception (task 108): food for the workers' fights inside the day's ceilings
+  - 2026-12-16 exception (report 116 (Alex's yes in docs/decisions.md)): The Recall and Forest Bank Potions art_of_teleportation drinks (19,400 gold) — They are no fight potions
+  - 2026-12-16 exception (task 116): the Recall and Forest Bank Potions art_of_teleportation drinks (19,400)
+- **`gold.obsidian`** The portal's obsidian is bought: 410 pieces at the Gemstone Merchant, 143,500, outside the day's gold · Alex · season · set 2026-12-16 (task 118 (report 116, decision 1)) · in force, 1 days · lives in `stage.json` `stages[5].merchant` (118) · [D72]
+- **`gold.no-exchange`** Nothing is bought or sold on the Grand Exchange: its orders are only read · Alex · lasting · set 2026-11-21 (d45) · ended 2026-11-27, 6 days · lives in the market read (no purchase)
+  - 2026-11-21 change (d46): Restated: the poll collects a few days, then the analysis, then Alex decides. — algae is on sale at 2 gold (3,205 traded in a week on the first page alone) against 253 s of the fleet's time a unit
+  - 2026-11-27 change (d82): Buying is put to Alex (what is spent). — gold: 101,962 at 11:23 UTC on 11-26, 127,544 at 07:55 UTC on 11-27 — about 30,000 a day, spent on nothing
+  - 2026-11-27 end (d83): Alex: try the market; a need may be bought under rules; still nothing is sold and no buy order is placed. — let us try the market — the leaders will be putting what we need there
+  - 2026-11-27 end (task 032c): a need is bought where gold is faster
+- **`gold.exchange-shortfall`** The exchange buys only a need's shortfall; a buy order only for a code `bids` lists; sold there only what `offers` lists · Alex, the chat · lasting · set 2026-11-21 (task 017) · in force, 26 days · lives in `market.ts`, `stage.json` `bids`, `offers` · [D73]
+  - 2026-11-27 set (d83): Rule B.1 of the market.
+  - 2026-11-27 change (d87): 032c (Alex: "yes, of course, let it buy"): a wearable on sale the fleet cannot make is a bought candidate, at most two a slot. — no candidate, since the recipe asks demon horns (an event nobody can join)
+  - 2026-11-27 change (task 032): Alex: try the market, be careful with prices — rules 1–5 (a need only, pays in hours, fair price, the purse, the counter) — about 30,000 a day, 1,250 an hour for five characters. Nothing spends it
+  - 2026-11-27 change (task 032b): With no source of ours a material is bought under rules 3–5
+  - 2026-11-27 change (task 032c): A piece on sale the fleet cannot make is a candidate (Alex on the bows: yes, let it buy); with no chain, ≥ 3 trades in 7 days — `perfect_bow` 2 × 1,750 (reference 1,750, 7 trades) — the XP pick becomes the Imp, XP a second +74% (First) and +66% (Fifth)
+  - 2026-11-28 set (task 041 (Alex on report 040)): Sell orders on the exchange and a gold lane for a worker are not built
+  - 2026-12-06 set (task 089): no Jasper Crystal from the exchange — the Greater Dreadful Staff a Jasper Crystal — 4,999, which 086's floor refuses (0.2–0.4 h a 1,000 gold)
+  - 2026-12-06 change (report 089): An order holds at most 100 units (the report's own cap, under 'be careful') — The buy order's schema names no maximum.
+  - 2026-12-07 change (task 093): A listed code nobody trades is bid for at its max; a bids line may carry count, which a training's runs never raise — no Hellhound Collar was ever on sale
+  - 2026-12-09 set (task 100): Alex: 'sell the bars today'; offers iron_bar 200, steel_bar 180, gold_bar 150 (was: nothing is sold there yet) — the bank is 163 codes of 170 slots
+  - 2026-12-12 change (task 102): No bid goes back on bids before bidsOf counts a recipe only for the levels it gives XP at — the Gold Mask and the Elderwood Staff give none from 41, yet 186 and 374 runs were bid for
+- **`gold.bids-trainings`** Buy orders for Lizard Skins, Demon Horns and Dead Wood Planks for weaponcrafting to 40 · Alex · season · set 2026-12-06 (task 089) · ended 2026-12-08, 2 days · lives in `stage.json` `bids`
+  - 2026-12-07 set (task 091): bids dead_wood_plank max 60 — The 116 planks of that wood are 5,916 gold: about 5 h at rule 2's rate against 7.5 h of gathers and their crafts.
+  - 2026-12-07 end (report 091; task 095 preamble): The floor on worth refused the plank and its bid; dead_wood_plank left stage 5's bids on 12-07 — At today's income a plank at 51 saves 0.42 h a 1,000 gold, and the bid at 54 saves 0.35–0.38 h.
+  - 2026-12-08 end (task 095 preamble): Off stage 5's bids at 08:55 UTC (Alex); no skins, horns or planks past 40 — 191 Lizard Skins and 40 Demon Horns, 49,907 gold, the day's purse gone by 01:20
+  - 2026-12-08 end (Alex (12-08)): no skins, horns or planks past 40
+- **`gold.gold-faster`** Bought where gold is faster: an exchange purchase pays when its gold at the measured income plus the trip is no more than its chain's hours; a fair ask · Alex, the chat · lasting · set 2026-11-27 (d83) · in force, 20 days · lives in `market.ts` (rules 1–3), `goldPerHour` · [D74]
+  - 2026-11-27 exception (d87): A piece the fleet cannot make has no chain to compare: rule 2 is void for it. — two perfect bows on sale (2 × 1,750, reference 1,750, 7 trades) make the Imp the pick and lift the fighters' XP a second by 74% and 66%
+  - 2026-11-27 change (d87): With no chain to compare, a purchase needs a reference from at least 3 trades. — an asks-only reference is the sellers' own price; with rule 2 void it was the only judge
+- **`gold.wearable-candidate`** A wearable on sale the fleet cannot make is a candidate where the mass of the board wears it · Alex · lasting · set 2026-11-27 (d87) · in force, 20 days · lives in `market.ts` · [D75]
+- **`gold.hard-material`** A hard-to-get material that can be bought is bought when its gold is earned as fast or faster than the hunt; nobody hunts it · Alex · lasting · set 2026-11-29 (task 049 (Alex's rule)) · in force, 18 days · lives in `market.ts` (the merchants) · [D76]
+  - 2026-11-29 change (task 050 (C)): the wait for the merchant leaves the hours to buy: they are the gold's alone — Second still hunts the Imp (`src:piece_of_obsidian@Second#2`, 101 s a win resting; the step before: 50 kills, 1 piece).
+  - 2026-12-01 change (task 065 (A)): the exchange too: a purchase's gold at the fleet's income, `MARKET_PAYS` 0.5 → 1 — 414 flying snakes at 0 XP for gearcrafting's hides, says: "market: Snake Hide ×100 at 5: 500 gold is 1.7 h with the trip against 1.5 h to make — more than half"
+- **`gold.trade-chain`** A merchant's trade paid in items is a chain like a craft, not spending · the chat · lasting · set 2026-11-19 (d25) · in force, 28 days · lives in `cost.ts` · [D77]
+- **`gold.sell-list`** Only the codes on the `sell` list are sold to the merchants, down to the count kept; sap not sold; some codes kept · Alex · season · set 2026-11-20 (d38) · in force, 27 days · lives in `stage.json` `sell` · [D78]
+  - 2026-11-20 set (task 015): The merchant order sells no code any recipe uses; floor is the gold floor alone — the bank holds 575 sap, and sap is a potion ingredient (Alex, 2026-11-20)
+  - 2026-11-21 change (d41): The standing order sells nothing a recipe uses; stock.ts floor is the gold floor alone. — 575 sap, of which the merchant's order would sell 275
+  - 2026-11-28 change (archive: state of 11-28): What is sold is the top-level sell of stage.json, kept by the gold chat.
+  - 2026-11-28 change (task 041 (Alex on report 040)): stage.json sell list replaces SELL_FLOORS and the recipe test; sap is not sold; orders under 1,000 gold not made — the bank has little room left and the next expansion already costs a lot
+  - 2026-11-28 set (task 059 (Alex's words)): sap is not sold
+  - 2026-12-01 exception (report 062): `KEPT` keeps the wolf ears by the word of 11-28, against 'everything outdated by level' — Second and Third wear them, so they stay anyway.
+- **`gold.gems`** The gems are not spent by the planner (Alex spends them by hand) · Alex · lasting · set 2026-11-18 (d15) · in force, 29 days · lives in the documents (no gem purchase in the planner) · [D79]
+  - 2026-11-18 set (report 005, decision 4 (default B)): No gems on spawning events; the first bag is reported and asked about — The docs do not say whether a non-member can, nor how many gems a bag holds.
+  - 2026-11-20 set (task 013): Restated: gems are never spent and no event is ever bought
+  - 2026-12-06 set (task 088): The 75 gems are not spent on a spawn
+  - 2026-12-14 exception (task 108 preamble; task 110): The chat advised it; Alex opened his one Attacking The Island by hand (50 gems, 13:03–14:03 UTC): 33 kills, secure_the_island done — 32 of 50 Sea Marauders are left: two spawns of 43 h each, or one spawn with a second trip.
+- **`gold.bags-opened`** The bags of gold and of gems are opened at once, never sold or kept · Alex · lasting · set 2026-11-30 (task 052 (B; Alex, 11-30)) · in force, 17 days · lives in `loopkit.ts deposit` · [D80]
+- **`gold.tolls`** Keys and paid ways are open to the plan, fares from the bank's gold above the floor · the chat · lasting · set 2026-11-21 (d45) · in force, 26 days · lives in config `tolls` · [D81]
+- **`gold.filler-no-fare`** Filler pays no fare: a worker's fallback and a fighter's filler never take a paid way · a task's default · lasting · set 2026-12-08 (task 096) · in force, 9 days · lives in `decide.ts` (096)
+  - 2026-12-08 change (report 096): A standing task behind a fare is cancelled for a bank coin, never fought for a fare — a capped fighter that draws the Sand Snake (the one island monster First is admitted to) cancels it for a coin instead of sailing
+- **`gold.coins`** Tasks coins are no limit: they buy an objective's or a needed piece's material; the bank keeps 5 (50 until 11-28) · Alex, the chat · season · set 2026-11-19 (d23) · in force, 28 days · lives in `COIN_FLOOR` 5 (config.ts) · [D82]
+  - 2026-11-19 change (d26): Tasks coins spent on an objective's own material. — crafted_with_honor: one astralyte crystal, 12 of 526 coins — decision 10 allows it
+  - 2026-11-19 set (task 009): No gold and no tasks coins are spent on gear or materials
+  - 2026-11-21 change (d45): Tasks coins on an objective's own material and on a needed gear piece's material, down to a floor of 50 coins; every unit a spend record. — `tasks_farmer` is done, so the Tasks Trader is open
+  - 2026-11-21 change (task 017): Coins buy an objective's own material at the Tasks Trader, down to 50 coins (a cancel's fee) — a material sold for tasks coins "comes from tasks" (`targets.ts`), with 584 coins in the bank.
+  - 2026-11-24 change (task 027d): Alex: coins are no limit — where a need's bill is short of coins, a fighter earns them on its held task — nothing earns them
+  - 2026-11-28 change (archive: state of 11-28): 046: COIN_FLOOR 5. — the steel tools wait for coins while `COIN_FLOOR` keeps 50 of the bank's 85
+  - 2026-11-28 change (task 046 (C)): COIN_FLOOR 50 → 5: 84 of the bank's 89 coins may be spent; no worker left on a coins step — On 11-28 to 20:37 the three workers gave 19.7 hours to `src:tasks_coin` steps (Third 9.0, Fourth 6.9, Second 3.8) for 52 coins banked
+- **`gold.coin-recipes`** A craft is trained on a coin recipe too: the coins are the capped fighters' tasks' · the chat · season · set 2026-12-02 (task 078 (A; on Alex's word of 11-24)) · in force, 15 days · lives in `train.ts` · [D83]
+- **`gold.drop`** What leaves the bank is the chat's to list in stage.json; the planner destroys nothing off `drop` · Alex · lasting · set 2026-12-09 (task 101) · in force, 8 days · lives in `stage.json` `drop`, `sell`, `offers` · [D85]
+  - 2026-12-12 change (task 102): A drop code stays while a need of any character asks it (the raid's way in too) and its banked copies count; enchanted_mushroom off drop at 18:59 UTC into watch/keep.json — 15,000 gold of fares for one batch of potions
+  - 2026-12-14 change (task 108): red_cloth off drop; the tidy keeps a drop code any character's decision asks — the tidy destroyed it six times
+- **`bank.watch`** The scheduled bank watch proposes the stage's drop entries · the chat · repair · set 2026-12-12 (task 102) · ended 2026-12-13, 1 days · lives in `watch/` (the scheduled bank watch)
+  - 2026-12-13 end (docs/decisions.md): The scheduled bank watch is paused
+  - 2026-12-13 end (decisions.md): the watch paused
+- **`gold.no-offering-stock`** No stock is kept for the offerings: an offering takes its item from the field · Alex · lasting · set 2026-12-09 (task 101) · in force, 8 days · lives in `decide.ts` · [D86]
+- **`bank.expansion`** An expansion only under 10 free slots with nothing to tidy, at most the cap, the floor kept, outside the day's gold; the bank to 190 at any free count · Alex · season · set 2026-11-20 (d39) · in force, 27 days · lives in `stage.json` `priorities.expansionCap` (250,000), `bank.slots` (190) · [D87]
+  - 2026-11-20 set (task 015): Below 10 free slots and nothing to tidy: one expansion if it costs ≤ 60,000 and leaves the gold floor — three expansions bought, the next costs 28,000 gold, 231,984 gold in the bank
+  - 2026-11-20 set (report 015, decision 2): Kept; the cap buys two of the four expansions the season needs; the question deferred to mid-December — The cap of 60,000 buys two expansions (28,000 and 56,000), and the season needs four.
+  - 2026-11-21 change (d41): Tidy below 15 free slots, buy below 10 when nothing is left to tidy; above the cap one line a day says so.
+  - 2026-11-21 change (d42): The answer to "at which point to stop": 60,000 buys two more (150 slots); the third costs 112,000. — the ladder doubles (3,500 · 7,000 · 14,000 · 28,000 · 56,000 · 112,000 · 224,000)
+  - 2026-11-24 change (d70): 027e: gold kept for fares before an expansion. — master_miner, adamantite_mastery and shining_secrets are lost at the deadline for 1,054 gold of fare
+  - 2026-11-27 change (d82): Restated: the cap 60,000 holds; the next expansion (112,000) is above it. — about 30,000 a day, spent on nothing
+  - 2026-11-28 change (task 041 (Alex on report 040)): No expansion at 112,000 — the bank is cleaned instead — 48 of its 128 codes are asked for by nothing in the plan
+  - 2026-11-28 set (task 062 preamble (his word of 11-28)): the cap 60,000
+  - 2026-12-01 change (task 062 (Alex, 12-01)): no expansion at 112,000: the bank is cleaned instead — That night Third's cook steps ended `noslot` from 02:17 to 07:21 (Apple Pie ×150, Cooked Beef ×213, Cooked Trout ×465 waited five hours)
+  - 2026-12-01 change (task 063 (F)): the cap is Alex's to set: a Priorities row writes `config.expansionCap`
+  - 2026-12-01 change (task 070 preamble; report 065 (decision 1)): the cap 112,000 and the expansion bought on 12-01; the next (224,000) over the cap — rule 4 (and the rune) keeps it aside while 18 slots are free, so nothing is bought below ~132,000 banked.
+  - 2026-12-01 change (the stored config (journal, 11:48)): expansionCap 60,000 → 112,000
+  - 2026-12-06 change (task 089; report 088): The page set expansionCap 250,000 at 09:44 UTC; the 224,000 expansion became due and its reserve held the evening's raid and every purchase — the raid (Pixie: First, Fifth, Fourth) waits: the raid's entry takes 0 gold; the bank frees -104,821
+  - 2026-12-06 change (report 089): The cap is back at 120,000 by 12:14 UTC (the chat had asked Alex for 112,000 before the window)
+  - 2026-12-06 change (task 089): Due only under 10 free slots, nothing to tidy, at most the cap; not kept from the bids or the raid's kit inside 36 h — Every purchase is refused, and the raid's step is held though its way in costs nothing
+  - 2026-12-06 change (the stored config (journal, 09:44)): expansionCap 112,000 → 250,000
+  - 2026-12-06 change (the stored config (journal, 11:58)): expansionCap 250,000 → 120,000 — "Every purchase is refused, and the raid's step is held though its way in costs nothing" (tasks/089-bids.md)
+  - 2026-12-08 change (stage.json about (Alex, 15:30)): the cap 250,000
+  - 2026-12-08 change (task 097): Alex sets the cap 250,000 (Priorities) so the 224,000 expansion is bought while he is away; it stands outside the day's gold — At a ceiling of 30,000 a 224,000 expansion is never due: nothing is saved for it and it is never bought.
+  - 2026-12-08 set (task 095 F; task 097): Alex: the bank to 190 slots (224,000) while he is away 12-10 → 12-14 — The bank is full: 170 codes of 170 slots since 12-08 09:06 UTC; with no slot free no step that brings a new code is a candidate.
+  - 2026-12-08 change (the stored config (journal, 15:29)): expansionCap 120,000 → 250,000; the expansion outside the day's gold (097)
+  - 2026-12-12 change (task 102): Alex: to 190 now; stage.json bank {slots: 190}; nothing more is saved for the bank, the gold is for other purchases — 340,655 gold banked, 26 of 170 slots free
+  - 2026-12-14 change (task 109): expansionCap 250,000 moves into stage.json priorities — on 12-06 the expansion's cap raised there held the evening's raid and every purchase until task 088's report found it
+  - not on file set (task 089 preamble): The decision in force: an expansion only under 10 free slots with nothing to tidy
+- **`bank.full-blocks-nobody`** A full bank blocks nobody: what has no slot stays in the bag · the chat · repair · set 2026-11-20 (d39) · in force, 27 days · lives in `queue.ts` (462), `noslot` · [D88]
+  - 2026-11-21 change (d41): For every character; the planner hears of it and never blocks a target for it.
+  - 2026-11-21 set (docs/decisions.md (d41)): a full bank blocks nobody
+  - 2026-12-01 change (task 063 (A–C)): the craft's batch sized beside the refused codes; rule `bag`; the 10-minute `noslot` block — Third's bag held 128 trout the bank had no stack of.
+- **`gold.lost-world-map`** The merchant buys a Lost World Map for each level-20+ character without one · the chat · season · set 2026-11-18 (archive: Known and parked) · ended 2026-11-24, 6 days · lives in the merchant's interrupt
+  - 2026-11-22 change (d52): Five maps bought for 75,000 by a merchant interrupt; a spend record for a merchant's gold rides along with 021. — The journal has no `spend` record for it
+  - 2026-11-24 end (the bank (all five hold one)): done
+- **`gold.cut`** Gem stones are cut into gems by the mining lane's holder · Alex · season · set 2026-11-28 (task 041 (on report 040)) · in force, 19 days · lives in `stage.json` `cut`
+- **`gold.plank-beside-leaf`** A plank or a bar on sale is judged beside its raw leaf · a task's default · lasting · set 2026-12-07 (task 091) · in force, 10 days · lives in `market.ts`
+- **`gold.held-back`** Gold is held back: nothing is bought but what Alex names · Alex · season · set 2026-12-14 (task 112) · in force, 3 days · lives in the documents (state.md)
+  - 2026-12-15 exception (task 113): Two backpacks, 100,000 — +20 items a fighter (213 → 233)
+  - 2026-12-16 exception (task 118): The portal's obsidian, 143,500 — The bank holds ~412,000, +70,000 a day
+
+## Tasks, offerings and events
+
+- **`stage5.list`** Stage 5's list: what the fleet takes in what it holds or in the kit · the chat, Alex · season · set 2026-12-02 (stage.json about (17:00 UTC, on 074)) · in force, 15 days · lives in `stage.json` `stages[5].achievements` · [D94]
+  - 2026-12-04 set (task 084 preamble (12:45 UTC; Alex)): three level-50 achievements off; the master_ kept until 084's E — a master_ achievement is held by 2 of 49 accounts, a professional_ one by 23 to 27
+  - 2026-12-04 change (report 084 (decision 1)): keep the master_ listed — off, those hours go to the fallback gather, the lanes reach 50 on the same days and the road ends 11 points lower (82 against 93).
+  - 2026-12-07 end (task 094 preamble): Off stage 5's list at 15:49 UTC as the stopgap — whose room opens on `clean_the_lab` (0 of 100)
+  - 2026-12-08 change (stage.json about (11:00 UTC, Alex)): the four master_ off until the island's bank is open — a bag there costs 2,000 gold of fares (17,000 gold on 12-08 by 08:15; report 094: about 190,000 gold in 7 days for 2 points each)
+  - 2026-12-08 end (task 095): The four master_ off stage 5's list at 10:56 UTC until the island's bank is open — about 60,000 a day with both there, against some 44,000 a day from the fights
+  - 2026-12-08 set (task 095): On stage 5's list once the count says the fighters win ('I think we manage')
+  - 2026-12-08 exception (report 095): Cannot be listed as things stand — the fighters win the Sea Marauder only on the raid's Greater Health Potions
+  - 2026-12-12 change (task 104 preamble): Listed at 22:14 UTC after the alone line (task 103)
+  - 2026-12-13 change (report 106): master_miner with adamantite_mastery and shining_secrets listed; fisherman and alchemist held — +6 by 12-23; 35,518 of fares in 21 days for the whole list, no day above 13,069
+  - 2026-12-13 change (report 106; task 107): Listed again by the chat (the first kill, then the workers' farm) — your hold was on farming a boss at the cap; the first kill is already built: +3 on the first day for about two potions
+  - 2026-12-13 change (history.md (stage.json)): + life_lover, master_miner, adamantite_mastery, shining_secrets
+  - 2026-12-14 end (task 110): Done: 51 of 50 by the fights' count in Alex's Attacking The Island
+  - 2026-12-14 change (history.md (stage.json)): + gourmet_chef, eat_the_forbidden_fruit
+  - 2026-12-15 change (history.md (stage.json)): + the_worm_turns, around_the_world
+  - 2026-12-16 change (stage.json about (10:50 UTC)): master_fisherman and catch_and_cook join stage 5 again — the island's bank is open since 12-14, his condition of 12-08 for the master_
+  - 2026-12-16 change (task 116; task 115): master_fisherman and catch_and_cook listed 10:44 UTC — catch_and_cook stood at two counters of three for a week because the fisherman's two were left off the list on 12-13 and nobody came back to it
+  - 2026-12-16 change (history.md (stage.json)): + master_fisherman, catch_and_cook (the island's bank is open)
+  - 2026-12-17 change (stage.json about (07:00 UTC)): palm_paradise and making_a_nether_portal join stage 5 (the obsidian bought) — Second stands at combat 50 since 12-17 01:54 UTC, the condition of 116's line 1
+  - 2026-12-17 change (report 116): master_lumberjack and palm_paradise listed when Second stands at combat 50; master_alchemist after the fisherman's two — +4 by 12-19; weaponcrafting 50 +11 to +19 h
+  - 2026-12-17 change (decisions.md (working tree)): + master_lumberjack, palm_paradise, making_a_nether_portal (its `merchant` line) — "(Second is 50)"
+  - not on file set (report 112): The gate's lines kept apart; the chat lists the_worm_turns and around_the_world only — listed now, it costs the_worm_turns (3) and 2–7 days of points, Third's 250 h, and 669 of the farm's wins
+- **`stage5.its_malefic`** its_malefic stays on stage 5's list although its 24 shards are about 30 spawns: with it off nothing asked the kit · the chat, Alex told · season · set 2026-12-03 (stage.json about (09:00 UTC, on 080's report)) · in force, 14 days · lives in `stage.json` `stages[5].achievements` · [D99]
+  - 2026-12-03 end (task 080 preamble (07:30 UTC); the words: stage.json `about`): its_malefic off stage 5's list — while it is listed the spawn's potions are brewed a full hour for every spawn (77 h of Second in 079's road)
+- **`gear.kit-order`** An event's monster a capped fighter passes only on a potion gets a spawn's stock, brewed; the kit's order platelegs (two bought) → collars (a bid) → cloak → lab → rings · the chat · season · set 2026-12-05 (task 087) · in force, 12 days · lives in `stage.json` `buy`, `bids` · [D97]
+  - 2026-12-07 change (task 093): Extended to a listed piece's drop at an always-up monster (the hellhound's collars): the brewed plan's stock and one hunter — Nobody of ours is the hellhound's hunter, and nothing says so.
+  - 2026-12-07 set (task 093): buy mithril_platelegs count 2 max 5,000 when amulet_of_the_grand_master; a collar bid — Hellhound Collar 0 of 4 (the hellhound, 1 in 6: about 24 kills)
+  - 2026-12-12 change (task 103): A listed objective's monster fought alone (the Sea Marauder): its potions are every worker's need while listed, bounded by the kills left, nothing bought
+  - 2026-12-15 change (task 112): A spawn's belt for a listed count: the potions its members drink are the objective's need, laid up a spawn's hour at a time, nothing bought — the bank holds no Minor or Enhanced Health Potion, and the alchemist brewed Health Boost and Health Potions, not the Minor Health First's set drinks.
+- **`events.offerings`** The daily offerings are a priority: all five every day, caught up after a boot · Alex, the chat · lasting · set 2026-11-19 (d24) · in force, 28 days · lives in the offerings' interrupt · [D89]
+  - 2026-11-19 change (d27): A removed interrupt comes back after an hour; an active favor counts in the pick.
+  - 2026-11-19 set (task 010): The planner owns the trigger per character and day and catches up — Offerings are issued once a day at 00:05 UTC and never caught up
+  - 2026-11-28 change (archive: state of 11-28): 045 C: an offering left open is tried again that day once its item is banked, at most once an hour.
+  - 2026-11-28 change (task 045): An offering left open is tried again that day when its item is banked or can be had within the hour — the daily round does 8 of 15 (11-28)
+- **`events.no-bracket`** No skill is trained only to open an offering's bracket · Alex · lasting · set 2026-11-18 (d17) · in force, 29 days · lives in `decide.ts` · [D90]
+  - 2026-11-19 change (d24): Proposed to Alex as a one-off target; dropped by Alex. — a craft offering must be crafted by the character itself, banked items do not count
+- **`events.offering-keeps`** An offering never gives away a code a recipe uses that is event-only, a boss's or raid's drop, or rare · the chat · lasting · set 2026-11-23 (d57) · in force, 24 days · lives in the offerings' interrupt · [D91]
+  - 2026-11-23 change (d58): Built: keptFromOfferings, 50 codes; the offering reads the bank less the running steps' reservations. — It would have kept exactly the 15 lizard eyes of 11-23.
+  - 2026-11-23 set (task 023): canObtainOffering closes the bank to such codes at any depth — Fifteen eyes for 9,250 combat XP.
+- **`events.open-demand`** An event is attended only for open demand; XP alone calls nobody; everyone admitted goes; before any step · the chat · lasting · set 2026-11-20 (d33) · in force, 27 days · lives in `eventorders.ts` · [D92]
+  - 2026-11-20 set (task 013): The event interrupt is the one writer; every on character that meets the gate and is needed goes; it goes before any step — Events are the one kind of work that cannot be made up later
+  - 2026-11-20 exception (task 013): XP alone is no demand; a spawn nobody needs is ignored; a boss event is group work — nobody — One character per spawn, and often none.
+  - 2026-11-23 change (d57): An event member's set, kills and take from one stock, its kills capped by its take; no second take inside a spawn. — Second's bandit camp trip of 20:54 on 11-22: "≈40 kills in 59 min" for a demand of 8, 12 fights.
+  - 2026-11-24 change (task 027e / report 027e): An event's (and a kill objective's) needs leave a worker's first tier for tier (4)
+- **`events.wait-for-event`** A listed piece that needs an event-only drop waits for the event; its other materials are not hunted ahead · the chat · lasting · set 2026-11-29 (task 048 (A)) · in force, 18 days · lives in `events.ts` · [D93]
+- **`events.cap-members`** At a spawn a stage training's drop is the event's demand; at the cap the fighters first, the workers beside where a drop is short · the chat, Alex · season · set 2026-12-06 (task 088) · in force, 11 days · lives in `eventorders.ts` · [D95]
+  - 2026-12-06 exception (report 088): A listed raid's members (the 50s and its third) stay off a spawn when the raid opens before the spawn ends — On 087 the 50s still went (the guard only lifted the bar on the workers).
+  - 2026-12-14 change (task 110): The workers also come after the fighters (their second trips counted) where a listed objective's item is left — Fourth, 40, sent at 13:04 only because no fighter was free, won 8 of 8.
+- **`events.spawn-to-end`** A spawn is used to its end: one more sailing after a loss, the workers after the fighters, uncapped · Alex, the chat · lasting · set 2026-12-14 (task 108) · in force, 3 days · lives in `eventorders.ts` (110) · [D96]
+  - 2026-12-14 change (task 110): Alex's word; one more sailing after a loss; the demand less the trips' wins — Alex restarted the service at 13:31 so that it went again
+  - 2026-12-14 change (report 110 (answer in docs/decisions.md)): Uncapped (the report asked: keep it, or cap it) — A whole spawn may ask six sailings (12,000 of the day's 30,000) and about 500 Greater Health
+- **`events.level-then-bill`** At the cap, first the level, then the bill; the stock for a spawn is as large as its demand and not drunk in other fights · the chat · season · set 2026-11-20 (d35) · in force, 27 days · lives in `decide.ts` (080) · [D98]
+  - 2026-11-25 change (d74): No food is held for an event; potions keep their rule. — the Death Knight is fought three at a time (its potions, 8 a kill), so the trout lies
+- **`events.member-caps`** An event member's kills are capped by its potions only; short of food it rests · a task's default · repair · set 2026-11-29 (report 048 (decision 4)) · in force, 18 days · lives in `eventorders.ts`
+- **`events.apparitions`** The apparitions' achievements listed on stage 4 for its last hour · the chat · season · set 2026-12-04 (stage.json about (12:45 UTC)) · ended 2026-12-05, 1 days · lives in `stage.json` `stages[4].achievements`
+  - 2026-12-05 end (the Worlds): stage 4 passed
+- **`events.fare-objective`** An event behind a fare has members for a listed objective's item, the fare inside the day's gold · a task's default · season · set 2026-12-08 (task 095) · in force, 9 days · lives in `eventorders.ts`
+- **`events.calendar`** A calendar is never sold for a level · Alex · lasting · set 2026-11-22 (d55) · in force, 25 days · lives in the documents
+
+## The party and bosses
+
+- **`fights.boss-source`** A boss a character wins alone at the floor is a source of its drops like any monster; the market beside it · Alex, the chat · lasting · set 2026-11-21 (task 017) · in force, 26 days · lives in `decide.ts` · [D109]
+  - 2026-11-27 set (d86): 032b: the piece that asks the drop is a candidate and a need; the market stands beside it. — would it not be better to kill the boss ourselves?
+  - 2026-11-27 change (task 032b): Alex: kill the boss ourselves — a boss a character is admitted against alone is a source of its drops (a need's kill) — a `slime_shield` (20) on 13 of 15 characters
+  - not on file set (task 007): decide never returns a step for events, group fights, use or raids
+- **`party.raids-last`** Raids are out of the planner's scope (11-18), to be looked into last (11-28) · Alex · season · set 2026-11-18 (d7) · ended 2026-12-01, 13 days · lives in the documents
+  - 2026-11-20 change (d33): Restated for 013: boss events and events behind a toll out too. — everything behind a paid or keyed transition wants gathering 50, combat 44–55, a boss group or a raid
+  - 2026-12-01 end (tasks 069, 071): the raid is attended
+- **`party.raid-attended`** The raid is attended by the party every window, every fight played · Alex · season · set 2026-11-28 (task 059 (Alex's words)) · in force, 19 days · lives in `stage.json` `party.raids` · [D110]
+  - 2026-12-01 change (task 069 (Alex, 12-01)): the raids are looked at now, not last — aropan's trio (45, 45, 46) stood on the tile at two reads running, 11-29 02:00 and 04:00 UTC, and gained 25,734, 26,192 and 24,593 combat XP in those two hours
+  - 2026-12-02 change (task 071; docs/decisions.md (listed 13:55)): `party.raids` ["enchanted_fairy"]: the raid as the party's step — ~3× the fighters' XP an hour alone for as long as the pool lasts (8.5 h on 11-29, ~1 h 50 min tonight), four evenings a week
+  - 2026-12-04 change (task 083 (Alex, 12-04)): the raid stays first; every fight of a window is played; read again after 12-10
+- **`party.plays`** The party plays (parked 11-28 → plays 12-02): the fighters and a worker as its third, for first kills, drops and the workers' combat · Alex · season · set 2026-11-18 (d9) · in force, 29 days · lives in `stage.json` `party.third` · [D100]
+  - 2026-11-25 change (d76): The manual group-fight panel goes with 028: boss fights wait for their task.
+  - 2026-11-27 change (d89): Frozen: the gear road and group bosses (the plan's stages).
+  - 2026-11-28 set (task 059 (Alex's words)): Second is a worker, the party waits — 042's table was a trio at 29–36, short of pieces, with potions the bottleneck at alchemy 37
+  - 2026-11-28 change (archive: state of 11-28): The party waits; it returns for rosenblood at 45–50 and for the bosses' points at the cap; Alex: the bosses' achievements later, without XP. — 042's price: two aura runes, a level-30 set of 200–260 worker-hours, potions by the hour
+  - 2026-11-28 set (task 039): A listed boss kill is a step for the smallest party of fighters that passes the floor — 43 of the season's 210 points stand behind it
+  - 2026-11-28 change (tasks 039b / 039c): After the first kill the party stays only while the boss is the pick of every member; party pieces are needs — an hour there gives First 12,449 against 3,625 at its own pick
+  - 2026-11-28 change (task 042): The party fights for XP: its kit (pieces, runes, potions) is a need scored by the XP it brings — A boss is the best XP a trio has
+  - 2026-11-28 end (task 043): Alex: the party waits; with two fighters no boss is in reach and nothing is asked for a party — the price for our fleet now is two aura runes (50,000 gold), a level-30 set for three (200–260 worker-hours) and potions
+  - 2026-12-02 change (task 070; stage.json about (Alex, 12-02)): the party plays; Fourth is its third — 97% · 74 turns · 9.7–10.7k XP an hour each against 2.7–3.5k alone
+- **`party.aura`** A party's Healing Aura Rune is bought only where the party cannot pass without it, its gold kept aside · Alex, the chat · season · set 2026-11-28 (task 059 (Alex's words)) · in force, 19 days · lives in `stage.json` `party.runes` · [D101]
+  - 2026-12-02 change (task 070 (B)): a rune bought where no party passes without it; its gold kept aside from the purse and the merchants — 50,000 gold for two aura runes before the 112,000 expansion (1,590 free over the floor and the due expansion; ~22 h of income).
+  - 2026-12-02 change (task 073 preamble (B)): `party.runes` { healing_aura_rune: 2 } on stages 4 and 5 — With it: 10 splash a win instead of 24, the raid 98%.
+  - 2026-12-02 change (stage.json about (15:20 UTC)): burn, lifesteal, protection runes listed at 0 — the raid's search in what is held fell under the floor on the live bank (49.5% where the kit's sets give 97%) and 070's rule kept 30,000 aside for a Burn Rune
+  - 2026-12-02 change (stage.json about (17:25 UTC)): the aura rune at 1 for a few hours — the 25,000 kept aside for the second rune made the purse refuse the salmon's stock (50 at 2 gold: the Enchanted Potion, the raid's way in on Thursday)
+  - 2026-12-02 change (stage.json about (20:05 UTC)): back to 2 — the salmon was bought at 17:43 (50 at 2 gold, Fourth) and 077's D is built.
+  - 2026-12-04 change (report 083 (decision 3)): the Protection Rune stays at 0 — 30,000 gold for 0.1 h a window and 4 points of p less.
+- **`party.second-aura`** The second aura rune is listed: the raid passes at 98% against 77% · the chat · season · set 2026-12-02 (tasks 072, 073) · in force, 15 days · lives in `stage.json` `party.runes.healing_aura_rune` 2 · [D102]
+- **`party.plan-kept`** The raid's plan is kept between decisions unless another is better; an Enchanted Potion of a way back is priced at its chain · the chat · repair · set 2026-12-02 (task 075) · in force, 15 days · lives in `party.ts` (075) · [D103]
+- **`party.other-runes`** The Rune Vendor's other gold runes are listed at 0 · the chat · season · set 2026-12-02 (tasks 073, 075) · in force, 15 days · lives in `stage.json` `party.runes` (0) · [D104]
+- **`party.boss-stays`** A listed boss stays the party's after its first kill while it is every member's pick · the chat · lasting · set 2026-12-02 (report 070 (two rules it added)) · in force, 15 days · lives in `party.ts` · [D105]
+- **`party.pick-pays`** A boss's pick pays for its potions; a lost boss fight is priced at its way back and keys; neither boss is farmed (lich, priestess off stage 4) · the chat · season · set 2026-12-02 (report 070 (decision 1); stage.json about) · in force, 15 days · lives in `party.ts` · [D106]
+  - 2026-12-02 change (task 073 (C)): the 24 h block leaves the loss's price; the pick test pays the plan's potions — So the priestess is planned at 100% on 24 Health Splash a win (5,830 s of brewing for a fight of 180 s)
+  - 2026-12-02 end (task 073 preamble (13:55 UTC)): off stage 4, both first kills done — the farm would drink the stock the raid stands on.
+  - 2026-12-02 change (stage.json about (on 073's report)): they stay off: under 073's pick test neither boss is farmed — with 073's pick test neither is farmed (the priestess needs 8-16 Health Splash a win, the lich gives no XP at the party's average of 41)
+- **`party.aura-before-backpacks`** When a party's kit is gathered, the healing aura rune comes before the crafters' backpacks · Alex · season · set 2026-11-28 (11-28 list) · in force, 19 days · lives in the documents · [D107]
+- **`party.third`** Fourth stays the third; Second in turn once its woodcutting is 50; Third never · the chat · season · set 2026-12-01 (report 068 (decision 4)) · in force, 16 days · lives in `stage.json` `party.third`, `raidThird` · [D108]
+  - 2026-12-02 change (task 070 (A)): the planning chat names Fourth — Fourth (94% / 96% with one / two auras; its mining stops for the window, 068's ~136 mithril an hour) or Second (92% / 97%)
+  - 2026-12-02 change (report 074 (D.3)): Fourth stays; Second after 12-07 as a rotation; Third never — Fourth's mining is 50 on 12-06 and its hours then go to the tasks filler (119 h); Second's woodcutting is 50 on 12-07, then palm planks (179 h)
+- **`party.no-toll`** The raid waits for the Enchanted Potion as the way in, not the toll; the toll's purse is 0 · Alex, the chat · season · set 2026-12-02 (report 071 (E, its default)) · in force, 15 days · lives in `stage.json` `priorities.raidGold` (0) · [D111]
+  - 2026-12-02 change (task 072 (Alex's word of 12-02)): `raidGold` 0; the Enchanted Potion brewed (13 held) and used; the fare paid once for the mushrooms, before a rune — On the toll alone at 78%, a window ends at the second loss: 15,000 to go in, 15,000 for the first re-entry, so the 30,000 purse is spent after about 9 fights.
+- **`party.raids-poll`** The raids' schedule and pool are read by a standing public poll · Alex · lasting · set 2026-12-02 (task 071 (A)) · in force, 15 days · lives in `raids.ts` (the standing poll) · [D112]
+- **`party.sun`** The God of the Sun is not attended (12-01), then put off until the level-50 kit cuts the dragon's potions (12-16) · Alex · season · set 2026-12-01 (report 069) · in force, 16 days · lives in `stage.json` `party.raids` (enchanted_fairy only) · [D113]
+  - 2026-12-01 set (task 114 (cites task 069)): 0% for every trio of ours; not attended — 069 counted 0% for every trio of ours on 12-01 (the fighters at 43–44) and saw nobody attend
+  - 2026-12-16 change (docs/decisions.md (task 114)): put off again: its key's potions — an entry and each re-entry takes a `sonnengott_key` a member — the Baby Red Dragon's, 1 in 40, 40–55 h of potions a key
+  - 2026-12-16 change (report 114 (Alex's answer in docs/decisions.md)): Put off again ('not now'): one Fire Shield opens it, but each entry takes a sonnengott_key; again once the level-50 kit cuts the dragon's potions — 0.003–0.006 points an hour, against 111 D's 0.90 for the Duskworm
+- **`party.farm-thirds`** A boss is farmed at the cap with the workers as its thirds · the chat · season · set 2026-12-13 (task 107) · in force, 4 days · lives in `stage.json` `party.third` [Second, Fourth]
+  - 2026-12-14 change (task 108): A member inside an interrupt is not free to come; the cloaks counted as the resets take them — So from 00:36 UTC no farm fight
+  - not on file set (task 106): Held by decision: no boss farmed at the cap (blood_of_the_cursed, life_lover, elementary_book)
+- **`party.event-boss`** A party goes to an event's boss a listed objective asks, inside the event's time · the chat · season · set 2026-12-15 (task 112) · in force, 2 days · lives in `stage.json`, `eventorders.ts` (112)
+- **`party.free-way`** A party's or the raid's way in that costs no gold never waits for the purse · a task's default · repair · set 2026-12-06 (task 089) · in force, 11 days · lives in `stock.ts` (089)
+- **`party.closed-room`** A room that opens on an achievement is no place until the achievement is done · a task's default · repair · set 2026-12-08 (task 094) · in force, 9 days · lives in `reach.ts` (094)
+- **`party.bag-take`** A party's take is sized by the bag in the set it fights in · a task's default · repair · set 2026-12-09 (task 098) · in force, 8 days · lives in `party.ts` (098)
+
+## The page and play by hand
+
+- **`page.marks`** Alex's mark on the page lets a banked code go — recycled, sold, or deleted · Alex · season · set 2026-12-01 (task 062 (D)) · ended 2026-12-09, 8 days · lives in the page's marks (`letGo`, the stored config)
+  - 2026-12-01 change (task 063 (E)): a marked code that can be neither recycled nor sold is deleted, only under his mark
+  - 2026-12-09 end (task 101): the stage's drop list replaces Alex's marks
+  - not on file end (docs/decisions.md (task 101)): the marks end; what leaves the bank is the chat's `drop` list
+- **`page.by-hand`** Nothing is done by hand: the chat steers the fleet; a control ever needed is a stage.json field · Alex · lasting · set 2026-11-18 (archive: The goal) · in force, 29 days · lives in the documents; `stage.json` (every control) · [D114]
+  - 2026-11-18 change (d15): Hive, pins, helpers, queue editor deleted at once; a planner defect is answered by a fix or git revert and a restart, not by handing a character back. — Alex: he does not plan to play by hand
+  - 2026-11-19 change (d30): Restated: the diamond chain is not stopped by hand; the rule is repaired in 012. — four of five characters at the copper rocks (0 mining XP, ore nobody asks for)
+  - 2026-11-20 exception (d39): If the free slots run out before 015 is in service, one expansion may be bought by hand in the game's own client. — Until then seven slots are free.
+  - 2026-11-23 set (task 025 (decision 61)): Nothing is queued by hand
+  - 2026-11-25 exception (d72): Alex told the 🧭 button (planner off and on) may free Fourth's looping step; it was dropped by hand at 09:17 UTC. — its train step of 11-23 22:23 UTC deposits and withdraws `skull_staff`, `skeleton_armor` and two `skull_ring` every 22 seconds
+  - 2026-11-25 change (d76): Every manual action goes from the page; Alex steers through the planning chat; the 🧭 switch, achievement knobs, fight floor and two ↻ stay. — he steers the fleet through the planning chat, and in the coming seasons there is to be no manual work at all
+  - 2026-11-25 change (task 028): Every manual action goes (action bar, queue editor, manual offerings and group fights, buy/sell/craft buttons); next season nothing by hand — the Roadmap shows the fleet's steps, plans and how decisions are made too modestly
+  - 2026-11-25 set (task 059 (Alex's words)): nothing by hand on the page
+  - 2026-11-27 exception (d84): Alex resyncs the PC's clock by hand (w32tm /resync); for good in 032's part E. — this machine's clock runs slow by about 0.1 s an hour between Windows' syncs
+  - 2026-11-28 change (archive: state of 11-28): A stall block lives in the service's storage and is not lifted by hand: repaired by task 047. — Third's `mat:cooked_trout` was ended as "stalled: its counter still for 20 min of running" at 13:31 and at 20:24 UTC
+  - 2026-12-01 exception (tasks 062, 063): Alex's mark on the bank's tiles and the expansion's cap as Priorities rows
+  - 2026-12-09 set (task 101): Alex's bank marks end; the stage's drop, sell and offers decide; the page only informs — he is out of the loop of marking what is sold or dropped
+  - 2026-12-14 change (task 109): The Priorities, who is played (on), the switches, the knobs, Refresh, Sign out and the ↻ leave the page; priorities in stage.json — on 12-06 the expansion's cap raised there held the evening's raid and every purchase until task 088's report found it
+- **`page.one-writer`** The planner is the only writer of the queues; the hive and the helpers are deleted for good · Alex · lasting · set 2026-11-18 (d3) · in force, 29 days · lives in `src/state/planner.ts` (the only writer) · [D115]
+  - 2026-11-19 change (d24): All five are the planner's since 2026-11-19 09:25 UTC. — they had stood idle since the hive was stopped on 11-18 21:03 UTC
+  - 2026-11-20 change (d33): Event work has one writer, the event interrupt; a target with an event gate is never a step.
+- **`page.fix-not-hand-back`** A planner defect is answered by a fix or a revert, never by handing a character back · Alex · lasting · set 2026-11-18 (d15) · in force, 29 days · lives in the documents · [D116]
+- **`page.all-five`** All five are the planner's; who is played and the Priorities are stage.json's · Alex · lasting · set 2026-11-18 (d13) · in force, 29 days · lives in `stage.json` `priorities.on` · [D117]
+  - 2026-11-18 change (d16): The runtime never leaves a character paused; a 598 is a vanished target — look again once, then skip. — A paused queue also misses the daily offerings
+  - 2026-11-19 change (report 009): All five characters are the planner's (decision 24)
+  - 2026-11-21 change (d41): With no slot, no tidy and no gold, a step that would bank a new code is no candidate and nobody is paused.
+  - 2026-11-25 change (report 028): A hero switched off has no buttons left and stands still
+  - not on file set (task 008): Fifth alone on the planner: a loop that never leaves it idle and never needs Alex
+- **`page.ideas`** docs/ideas/ is Alex's pictures, kept out of git · Alex · lasting · set 2026-11-30 (task 057) · in force, 17 days · lives in `.gitignore` · [D118]
+- **`page.lab`** The Lab: a thin first version, shaped by use · Alex · season · set 2026-11-20 (d36) · ended 2026-11-27, 7 days · lives in the page
+  - 2026-11-21 change (d50): The run's speed goes before the Lab. — A Lab whose run takes 36 minutes is not something to play with
+  - 2026-11-27 end (d89): Frozen: the Lab.
+- **`page.computes-nothing`** The page computes nothing · Alex · lasting · set 2026-11-21 (d49) · in force, 26 days · lives in `src/lib/remote.ts` (the tab runs no engine)
+  - 2026-11-24 change (d65): The fight floor 0.75 becomes a knob on the Roadmap. — looked at again on the `loss` records in three or four days
+  - 2026-11-25 change (d76): One page instead of Roadmap, Fleet and Character, with a chart of levels by day; the 🧭 switch, achievement knobs, fight floor and two ↻ stay. — the Roadmap shows the fleet's steps, plans and decisions too modestly
+
+## The work
+
+- **`work.tasks-filler`** Tasks are filler, not the fleet's default work; at the cap a fighter's monsters task is its standing work · the chat · lasting · set 2026-11-18 (d11) · in force, 29 days · lives in `decide.ts` (rule `task` at the cap)
+  - 2026-11-18 change (d12): Report 005 confirms it: a levelling spine, per-day and event work as interrupts, filler last. — confirms decision 11's working guess: a levelling spine, per-day and event work as interrupts, filler last
+  - 2026-11-18 set (d15): Report 005's decision (1), answered by Alex "as proposed": tasks become filler. — a character-hour of fights earns about 236 gold against 124 for tasks (design D.2), so less task work is not less gold
+  - 2026-11-18 set (report 005, decision 1 (default A)): Tasks stop being the default work; Tasks Coins Fan becomes filler, the tasks' gold mostly stops — They took 49% of the running hours so far
+  - 2026-11-19 change (d29): Filler that fits goes before a road that does not: first → real that fits → filler that fits → real by points per hour → filler by points per hour → fallback. — the road to `grand_master` (fit 0) outranks ecologist, tasks_coins_fan and pearl_fisher
+  - 2026-11-24 change (d69): Alex: tasks coins are earned by doing tasks; the handling of tasks and coins to be worked on (027d). — tasks coins are no limit, they are earned by doing tasks
+  - 2026-11-24 change (d70): 027d: a fighter always holds a monsters task; its monster joins the pick's bonus; a cancel only where a task is worked on purpose. — a cancel costs a coin and a task pays 3–5, so tasks are not chased
+  - 2026-11-24 change (task 027d): A fighter holds a monsters task (accepted at its kill step), its monster joins the pick's bonus; an items task is cancelled at the first visit — the bank is short the bill ends "tasks coins: X of Y" and the need waits — nothing earns them
+  - 2026-11-27 change (d88): No fighter's step for coins on a task whose monster gives it no XP. — First 9.5 h on a training's kills, 3.2 h on a need's kills (coins), 2.3 h on the pick: 850 combat XP
+  - 2026-11-27 change (task 033): A fighter takes no coins step on a task whose monster gives it no XP; coins are a worker's need otherwise — and a task's monsters for coins (224 skeletons, 390 spiders).
+  - 2026-12-12 set (task 105): Alex: the task hours are filler; rule train-ahead and trainRoads to the stage's number built 12-13 — once its kills are covered the fighters go back to their task until the holder has crafted the level — and the holder waits for bars
+- **`work.golden-egg`** The golden egg is hunted for turning_treasures_to_gold, with a hard stop at 3,000 kills · the chat · season · set 2026-11-24 (task 027 (agreed with Alex, report 025)) · ended 2026-12-17, 23 days · lives in `decide.ts`
+  - 2026-12-17 end (the Worlds): turning_treasures_to_gold completed
+- **`work.no-rewrite`** No rewrite from scratch; the solution may be reworked whole · Alex, the chat · lasting · set 2026-11-18 (d1) · in force, 29 days · lives in the documents · [D119]
+- **`work.ask-alex`** Alex is asked only what is his: what the game is played for, what is spent, what is deleted for good · Alex · lasting · set 2026-11-20 (d34) · in force, 27 days · lives in the documents (state.md "Waiting for an answer") · [D120]
+  - 2026-11-25 change (d78): Alex hands the roles' details to the chat: who cooks is the chat's call. — you steer this gang now
+  - not on file set (archive: How we work): Technical choices and estimates are settled in the planning chat; a report's "Decisions for Alex" that are not his get their default.
+- **`work.one-topic`** One topic a chat; planning in the desktop chat, work in Claude Code · Alex · lasting · set 2026-11-27 (archive: How we work) · in force, 20 days · lives in the documents · [D121]
+  - not on file set (archive: How we work): The chat writes task files into tasks/; Claude Code executes one task and writes its report; the report is discussed in the chat.
+- **`work.branch`** Work goes on the branch rework; main is not moved · Alex · lasting · set 2026-11-20 (d38) · in force, 27 days · lives in CLAUDE.md · [D122]
+  - 2026-11-30 change (archive: How we work): In CLAUDE.md since task 056: commits staged by path and pushed to origin/rework, never to main.
+- **`work.restart`** Alex restarts the service himself and is told each time one is due · Alex · lasting · set 2026-11-18 (d16) · in force, 29 days · lives in CLAUDE.md, `scripts/service/` · [D123]
+  - 2026-11-19 change (d28): Alex restarts when the report exists; a task writes its report last and does not wait for more log after it. — A restart while a task runs loads the working tree.
+  - 2026-11-20 change (d38): The service's own checkout waits (no hurry); "restart only when the report exists" stays; no alert is built. — if the service goes down, it goes down, I bring it up when I can
+  - 2026-11-21 change (d49): The report is written before the task commit and is part of it.
+  - 2026-11-28 exception (archive: state of 11-28): No restart while Third's step is "Craft … Cooked Trout" until 047 is in. — `mat:cooked_trout` stands at two, a third would end the cooking for the whole fleet until the UTC midnight
+  - 2026-12-03 change (task 081 (Alex, 12-03)): the service's console, a scheduled task at logon, its window visible — 12-03: Alex restarted the PC and the service stayed down 43 minutes (12:38 → 13:21 UTC) until he remembered to start it.
+  - not on file set (task 059 (how we work)): Alex restarts the service himself
+- **`work.processes`** A task may run many processes side by side, scratch in D:\Temp · Alex · lasting · set 2026-11-22 (d55) · in force, 25 days · lives in CLAUDE.md · [D124]
+- **`work.parallel-session`** A read-only task may run in a parallel Claude Code session · Alex · lasting · set 2026-11-25 (d79) · in force, 22 days · lives in the documents · [D125]
+- **`work.simpler`** Simpler and more direct: the plan first, the engine follows its stage; the roads do not choose between fine variants · Alex, the chat · lasting · set 2026-11-23 (d65) · in force, 24 days · lives in the documents · [D126]
+  - 2026-11-27 change (d89): The plan first (docs/season-plan.md), the engine follows its stage as data; play's findings fixed in batches; once a day four numbers against the plan. — planning is done in place, from what the fleet does at the moment
+  - 2026-11-27 change (archive: state of 11-27): 036: stage.json narrows what is asked and is re-read on change with no restart; the chat changes the strategy by editing stage.json.
+- **`work.no-far-end`** No task is judged by the far end: a task is proven by its checks and a road of at most 14 days · the chat · lasting · set 2026-11-27 (d86) · in force, 20 days · lives in the documents · [D127]
+- **`work.outlook`** The outlook plays 21 days; nothing waits for it · Alex · lasting · set 2026-11-21 (d49) · in force, 26 days · lives in `HORIZON_DAYS` (src/state/outlook.ts) · [D128]
+  - 2026-11-22 change (d54): HORIZON_DAYS is 21 again. — a live World whose fleet fights on is not played to the deadline in the child's thirty minutes
+  - 2026-11-24 change (d65): Alex: the outlook stays at 21 days, about twenty minutes — nothing waits for it.
+- **`work.reads`** The reads of the game past the service's own: the board watch every two hours, the exchange's poll; the leaders' read off · Alex · lasting · set 2026-11-22 (d55) · in force, 25 days · lives in the board watch, `LEADERS` (.env) · [D129]
+  - 2026-11-23 change (d59): The first 25 accounts with their whole fleets read once, kept on disk; 150 requests in all. — the leader has 81 points and fighters near 50, the accounts behind it are not far, and this fleet's model ends at 82 for the whole season
+  - 2026-11-23 change (d61): The leaders daily by the service at 12:22 UTC: 53 public requests, a cap of 60 a day. — the leaders' read goes on a schedule, once a day, and the trends are looked at in a week
+  - 2026-11-23 change (d63): Every four hours: 188 requests a day, cap 220. — The raw read every four hours instead of daily — more to analyse later.
+  - 2026-11-23 change (d64): Achievements every four hours too; the first 25, this account and its neighbours: about 530 a day, cap 600. — maybe find someone close to this fleet and repeat what they do.
+  - 2026-11-24 change (d65): The board watch every two hours as its own task; the service's daily read switched off (LEADERS=off).
+  - 2026-11-24 change (d67): Board watch every even UTC hour; 1.3 s a request, a cap of 150; a 429 or 5xx ends the read.
+- **`work.digest`** Of other players' tools only what the chat needs is taken: the digest · Alex · lasting · set 2026-11-30 (task 058) · in force, 17 days · lives in `scripts/digest.mts` (hourly) · [D130]
+- **`work.arch-docs`** A change of behaviour edits its area's docs/arch/ file; what was measured goes in the report · the chat · lasting · set 2026-11-30 (task 056) · in force, 17 days · lives in CLAUDE.md · [D131]
+- **`work.chat-files`** The planning chat keeps state, decisions, parked, season-plan and stage.json; a second chat kept gold and the bank · the chat · lasting · set 2026-11-28 (archive: state of 11-28) · in force, 19 days · lives in CLAUDE.md · [D132]
+  - 2026-11-30 set (task 059): four small files
+- **`work.replay-diff`** A replay's differences count more than its absolute points; exact before fast · the chat · lasting · set 2026-11-20 (d36) · in force, 27 days · lives in the documents
+  - 2026-11-21 change (d46): Differences of two or three points between reports are not read as results any more. — the solve caches make a row's path depend on what else is solved while it plays
+  - 2026-11-21 set (d51): Measure → make the run exact → fix the new reference → make it fast, every later change keeping every line equal. — a change that only saves time can still move a replay number, and "the line to the digit" proves nothing
+  - 2026-11-22 change (d53): Right first, then fast again (the fight solve).
+  - 2026-11-24 change (d65): The model is not used to choose between fine variants any more. — The rows differ by less than the road's own spread (86–100)
+  - 2026-11-24 exception (d66): 027's stop rule: more than 10 points below at the deadline stops the task for Alex.
+  - 2026-11-24 change (d68): Alex: the change is committed even if the road stays below (027b has no stop condition). — the wall is at about 40, three or four weeks away
+  - 2026-11-27 change (d86): No task is judged by the far end: the replay to the deadline and roads past 14 days are neither gate nor proof; check -- planner only when the invariants' code is touched. — playing the roadmap to the season's end is dear, slow and not to be trusted
+- **`work.cause`** A model's error is repaired at its cause, with no fitted factor · the chat · lasting · set 2026-11-19 (d29) · in force, 28 days · lives in the documents
+  - 2026-11-19 change (d31): A kill's seconds decomposed and repaired part by part; no factor per monster.
+  - 2026-11-20 exception (d34): SPAWN_LOG 1.64 stays, measured again at every log read. — It is a factor without a mechanism
+- **`work.live-service`** Working next to the live service: only this directory, scratch in D:\Temp, a copy of the storage, the token never printed; a worktree its own node_modules · Alex · lasting · set 2026-11-21 (archive: How we work) · in force, 26 days · lives in CLAUDE.md
+  - 2026-11-30 set (archive: How we work): The rules are in CLAUDE.md ("Working rules") since task 056, so every Claude Code session has them; a task's "Rules" names only its own rules and what it lifts.
+  - 2026-12-02 set (report 072 (D)): CLAUDE.md: the scratch worktree and its link — `CLAUDE.md`: the scratch worktree and its link (removed that way twice here; `node_modules` stayed whole).
+  - 2026-12-03 change (task 080 (A)): a worktree's link removed as a link before its tree is deleted; never a recursive delete through it — The likely cause is one: the working tree's `node_modules` was gone for the night (see A).
+- **`work.teleport`** Teleport potions replace a walk where they save more than they cost (set, not built) · the chat · season · set 2026-11-28 (task 045) · ended 2026-11-28, 0 days · lives in not built
+  - 2026-11-28 end (report 045): A is left: a task of its own
+- **`work.cap-capped-work`** At the cap: a crafter's train step hunts no drop a capped fighter hunts; a capped fighter hunts one gate ahead, gathers for a listed training before its task; nobody levels mining for the trainings' ore · a task's default · season · set 2026-12-07 (task 091) · in force, 10 days · lives in `decide.ts ORDER.cap`
+  - 2026-12-07 set (task 093): A kill one gate ahead (the hellhound's collars for the cloak while gearcrafting 39 → 40 is in hand) — First, 12-07: 74% of its hours gathering
+  - 2026-12-12 set (task 104): Rule 4c train-gather, below the gate gathers and above the task — why are the fighters kept in fights all day when they could be of use elsewhere — and the workers stand idle more than they do
+  - 2026-12-13 set (report 105): 105 B not built: A.3 showed no craft at 50 sooner — Second's 162 h, Third's 155 h, First's 8.4 h bring no craft to 50 sooner
+- **`work.paid-gather`** A gather behind a paid way takes a bagful a trip · a task's default · repair · set 2026-12-12 (task 102) · in force, 5 days · lives in `decide.ts` (102)
+- **`work.island-runs`** A worker on the island with its bank open works there in runs · a task's default · season · set 2026-12-12 (task 104) · in force, 5 days · lives in `decide.ts` rule `isle`
+  - 2026-12-16 change (task 117): isle also holds a listed objective's gather leaf (the Alexandrite Stones' ore); the farm pulls no third from a short step or one behind a fare — the farm pulled Fourth five minutes after its fare to the island (2,000 gold for nothing)
+- **`work.short-window`** A listed objective a worker ends within the stage's short window goes ahead of a training's need · the chat · season · set 2026-12-16 (task 117) · in force, 1 days · lives in `stage.json` `short` (12)
+  - not on file change (report 117): stage 5 short 12 — +6 five days sooner; 24 buys nothing more and costs the ring 4 h

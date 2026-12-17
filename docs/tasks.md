@@ -140,3 +140,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | 117 | Stage `short` ahead of `need`; a listed craft from the bank in part; island gathers priced from its bank (54 → 9.5 h); `isle` on a listed leaf; no farm pull off a fare | 2026-12-16 | yes |
 | 118 | Stage `merchant` { code: for, max, gold }: bought at the merchant's visit outside the day's gold, reserved by name, never hunted; a listed code no filler | 2026-12-16 | yes |
 | S10-02 | Read-only: `scripts/season/pace.mjs` → `docs/season10/board/`: the pace by season day (pace.json), points from day 1, the opening read back; ours 25 → 50 fastest of 26 | 2026-12-17 | no |
+| S10-01 | Read-only: `scripts/season/` decisions.mts, hours.mts → `docs/season10/own/`: 192 rules ledger; 3,135 hero-h: rules that turned 571, defects 35–385, waiting 204–279 | 2026-12-17 | no |
