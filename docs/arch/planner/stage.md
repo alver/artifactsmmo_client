@@ -4,7 +4,8 @@
 - `stage.json` at the repo's root holds the season plan's stages as data; the planning chat writes it, the service
   never does. The planner keeps deciding how; the stage narrows what is asked.
 - `src/server/main.ts` reads it once the catalog is loaded (its codes are checked against the catalog) and again on
-  every change (`watchFile`, every 2 s): no restart.
+  every change (`watchFile`, every 2 s): no restart. A re-read that changes a list or a number writes a `stage` record a
+  field with what it added and removed (`stage.ts stageChanges`, `planner.ts`; the run's first read is the base).
 - `state/stage.ts setStageText` parses it with `stage.ts parseStages`: no file, no stages — every target as before; a
   file that does not parse keeps the last good one (raw line `stage: stage.json does not parse (…)`); a code left out
   is named (`stage: stage.json read — …; left out: …`), on the Stage card and in the status.

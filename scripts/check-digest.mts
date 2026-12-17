@@ -158,6 +158,28 @@ ok(/gearcrafting [^\n]*, of it offerings 25/.test(rd), "the offerings' XP is not
 ok(rd.includes("| Bo | spinning |") && !rd.includes("undefined held"), "a spin's flap row says \"undefined held\"");
 ok(rd.includes("| copper_pickaxe (tool) | Ben |"), "Asked longest does not list the road's tool");
 
+// 8. S10-03 (H): a made-up day — Bo's 4 h of fallback at its lane's 50 (no XP) is ⚑ nothing asked; Cat's step re-attached at a boot
+// counts its last tick of the run before and its partial end; a spin is Trouble's, two holds the market's; days.md's `none` is the fleet's
+const na = logs("na", false, st0);
+appendFileSync(path.join(na, "journal", "2026-01-15.jsonl"), [
+  { t: "2026-01-15T00:30:00.000Z", run: "vaxg", k: "step", who: "Bo", key: "fallback:woodcutting@Bo#3", target: "fallback:woodcutting", as: "fallback", rule: "fallback", work: { kind: "gather", resource: "ash_tree" }, units: 500, h: 4, why: "worker: fallback (nothing else is open to Bo): Ash Wood at woodcutting 50, 500 now" },
+  { t: "2026-01-15T04:30:00.000Z", run: "vaxg", k: "end", who: "Bo", key: "fallback:woodcutting@Bo#3", units: 500, of: 500, wall: 14400, ran: 14400, plan: 14400, how: "done", m: { s: 14400, by: { gather: 14000, wait: 400 }, n: { gathering: 500 }, got: { ash_wood: 500 } } },
+  { t: "2026-01-15T01:00:00.000Z", run: "tk01", k: "step", who: "Cat", key: "src:copper_ore@Cat#7", target: "src:copper_ore", as: "supply", rule: "need", work: { kind: "gather", resource: "copper_rocks" }, units: 50, h: 0.7, why: "worker, a need: supply: Copper Ore" },
+  { t: "2026-01-15T01:15:00.000Z", run: "tk01", k: "tick", who: "Cat", key: "pl:src:copper_ore@Cat#7", m: { s: 900, by: { gather: 880, wait: 20 }, n: { gathering: 30 } } },
+  { t: "2026-01-15T01:40:00.000Z", run: "tk02", k: "end", who: "Cat", key: "src:copper_ore@Cat#7", units: 50, of: 50, wall: 2400, ran: 2300, plan: 2400, how: "done", partial: true, m: { s: 600, by: { gather: 600 }, n: { gathering: 20 } } },
+  { t: "2026-01-15T02:00:00.000Z", run: "vaxg", k: "spin", who: "Ben", key: "pl:src:copper_ore@Ben#2", actions: ["deposit_item", "withdraw_item"], n: 20 },
+  { t: "2026-01-15T02:05:00.000Z", run: "vaxg", k: "held", who: "Ben", code: "copper_bar", gold: 5400, by: "goldDay", why: "the day's gold: 19,000 of 20,000 spent — not taken" },
+  { t: "2026-01-15T02:06:00.000Z", run: "vaxg", k: "held", who: "Ben", code: "iron_bar", gold: 9000, by: "reserve:the next bank expansion", why: "…" },
+].map((r) => JSON.stringify(r)).join("\n") + "\n");
+run(na, "na", NOW);
+const nd8 = md("na", "2026-01-15.md"), heroOf = (w: string): string => nd8.split(`### ${w} `)[1]?.split("### ")[0] ?? "";
+ok(/moved nothing asked: 4\.0 h — fallback · fallback:woodcutting 4\.0 ⚑ nothing asked/.test(heroOf("Bo")), `Bo's 4 h of fallback is not ⚑ nothing asked: ${heroOf("Bo").split("\n").find((l) => l.startsWith("moved")) ?? "no line"}`);
+ok(!/⚑ nothing asked/.test(heroOf("Cat")), "Cat's need is marked nothing asked");
+ok(/metered 1\.4 h of/.test(heroOf("Cat")), `Cat's re-attached step is not its tick (0.25 h) and its partial end (0.17 h) beside its 1.0 h: ${heroOf("Cat").split("\n").find((l) => l.startsWith("metered"))}`);
+ok(/\| spin 1 \| Ben \| src:copper_ore@Ben#2 \| deposit_item \/ withdraw_item ×20 with no unit \|/.test(nd8), "the spin is not Trouble's");
+ok(nd8.includes("held by a cap or a reserve: 2 — goldDay 1, reserve:the next bank expansion 1 — copper_bar 5,400, iron_bar 9,000"), "the holds are not the market's");
+ok(/\| 01-15 so far \| \d+ \| 4\.\d \|/.test(md("na", "days.md")), "days.md's none is not the fleet's 4.x h");
+
 rmSync(root, { recursive: true, force: true });
 if (fails.length) { console.log(fails.map((f) => `FAIL ${f}`).join("\n")); process.exit(1); }
-console.log(`check-digest: the day's file ${chars(day)} / ${BUDGET_DAY}, days.md ${chars(days0)} / ${BUDGET_DAYS} characters; torn line, second run, DOWN, needs' age and drop, a crowded day, ${LEADS.length} lead-ins, a day with 065's records — all hold`);
+console.log(`check-digest: the day's file ${chars(day)} / ${BUDGET_DAY}, days.md ${chars(days0)} / ${BUDGET_DAYS} characters; torn line, second run, DOWN, needs' age and drop, a crowded day, ${LEADS.length} lead-ins, a day with 065's records, S10-03's hours that moved nothing asked, a tick, a spin, the holds — all hold`);

@@ -68,12 +68,26 @@ The working tree may differ from the commit: the service runs `src/` as it is.
 - `parent`: a supply step's parent; `for`: a gear step's fighter;
 - `wd`: what the step takes from the bank, by code (potions and food for a kill step);
 - `wear`: the set its job wears, slot → code;
-- `until`: the end of an event's tile.
+- `until`: the end of an event's tile;
+- `beat` (S10-03): the three candidates ranked just below it by today's scoring (the reason's `next`: what fits the
+  deadline first, then points an hour), each `{target, rule, score}` — `rule` the first rule of the role's order whose pool
+  holds it in this decision (`decide.ts rank`; left out where none does);
+- `cut` (S10-03): the candidates a filter removed before the ranking, a count by the filter's name; `cutTop`: the three of
+  highest score (those with one first) as `{target, by}`. A target counts once, by the first filter that removed it. The
+  names (`decide.ts CUTS`):
+  - `role`: what the role forbids — a fighter's work that is no kill, a worker's kill or combat level, a kill a fighter's
+    pick or a capped fighter's rule holds, a gate's gather a capped fighter takes, a listed drop a faster worker hunts;
+  - `outside`: a worker's filler outside its lanes; `fishing`: a worker without the fishing lane;
+  - `trainKill`: a training's kill the fighters hunt (`TRAIN_HUNT`);
+  - `noXp`: a fighter's kill that gives it no combat XP while it has an XP pick;
+  - `stage`: a gear craft past the stage's number; the cooking holder's hunt under the stage's fishing;
+  - `brake`: held by the brake ("flapping"); `block`: a block of the target;
+  - `goldDay`: the step the day's gold refused (task 096, `refused`).
 
 Task 025: a kill step's `why` ends with its verdict — "wins 96% of fights, 151 s a win" (the rolled win rate p of the set it
 wears and the expected seconds a win, a loss priced in; the core's `Step.fight`).
 ```json
-{"t":"2026-11-21T00:47:11.400Z","run":"tdhi","k":"step","who":"First","key":"ach:the_reaper:1@First#1","target":"ach:the_reaper:1","as":"objective","work":{"kind":"kill","monster":"vampire"},"units":11,"h":0.212,"score":0.1342,"why":"objective: the_reaper: 120 Vampire kills left, +3 pts in ~20 h; 11 now (0.2 h) with 14 Air Boost Potion and 93 Minor Health Potion and 12 Cooked Trout from the bank","wd":{"air_boost_potion":14,"minor_health_potion":93,"cooked_trout":12},"wear":{"weapon":"steel_battleaxe","body_armor":"skeleton_armor"}}
+{"t":"2026-11-21T00:47:11.400Z","run":"tdhi","k":"step","who":"First","key":"ach:the_reaper:1@First#1","target":"ach:the_reaper:1","as":"objective","work":{"kind":"kill","monster":"vampire"},"units":11,"h":0.212,"score":0.1342,"why":"objective: the_reaper: 120 Vampire kills left, +3 pts in ~20 h; 11 now (0.2 h) with 14 Air Boost Potion and 93 Minor Health Potion and 12 Cooked Trout from the bank","wd":{"air_boost_potion":14,"minor_health_potion":93,"cooked_trout":12},"wear":{"weapon":"steel_battleaxe","body_armor":"skeleton_armor"},"beat":[{"target":"lvl:combat:44","rule":"xp-pick","score":0.0611}],"cut":{"role":12,"block":1},"cutTop":[{"target":"src:ash_wood","by":"role"},{"target":"lvl:mining:35","by":"role"},{"target":"ach:the_reaper:0","by":"block"}]}
 ```
 
 ### `end`: a step is over (`planner.ts next`, `handBack`, `resumePlanner`)
@@ -102,7 +116,12 @@ wears and the expected seconds a win, a loss priced in; the core's `Step.fight`)
   bank left out) and `secWon` (the step's running seconds ÷ its wins: everything it did, walks and bank trips in);
 - `partial`: it was re-attached after a restart, so its meter holds only what this run saw;
 - `m`: the meter (below) for what the step's own items did, and nothing that an interrupt inside it did. `wall − m.s` is
-  the time in interrupts, plus the moment from the decision to the first action.
+  the time in interrupts, plus the moment from the decision to the first action;
+- `fed` (S10-03, a kill step not a party's): `rest` (its seconds of rest), `eat` (the units it ate), `short` (a food it was
+  sent with that it withdrew less of than planned while the bank held too little: left out when none);
+- `party` (S10-03, a party's step): `waited` (member → the seconds this member waited for it, `queue.ts runParty`) and
+  `for` (why, for the longest: that member's queue note, "inside <its interrupt>", "the leader's fight" or "not ready").
+  The meter is unchanged: a member's wait is its `wait`.
 ```json
 {"t":"2026-11-21T01:50:40.300Z","run":"tdhi","k":"end","who":"Fourth","key":"src:ash_wood@Fourth#1","units":104,"of":104,"wall":2439,"ran":2431,"plan":2410,"how":"done","m":{"s":2438.6,"by":{"bank":9,"walk":85,"gather":2246,"wait":98.6},"n":{"withdraw_item":1,"deposit_item":2,"movement":4,"gathering":104},"got":{"ash_wood":104,"sap":3},"dep":{"coal":178},"xp":{"woodcutting":2912}}}
 ```
@@ -136,6 +155,37 @@ wears and the expected seconds a win, a loss priced in; the core's `Step.fight`)
 ```json
 {"t":"2026-11-21T02:33:24.700Z","run":"tdhi","k":"block","who":"Third","target":"ach:alchemist:2","key":"ach:alchemist:2@Third#1","until":"2026-11-21T08:33:24.700Z","why":"no Nettle Leaf (need 2) for Health Splash Potion in bag + bank","strikes":1}
 {"t":"2026-11-21T03:10:00.000Z","run":"tdhi","k":"flap","who":"Fifth","target":"src:ogre_skin","n":6,"until":"2026-11-21T03:40:00.000Z"}
+```
+
+### `tick`: a meter so far (S10-03; `planner.ts meterTicks`, `src/lib/journal.ts meterPeek`)
+Every 15 minutes of a running step and of an open interrupt (from its start; from the boot for one re-attached), an owned
+character's bucket as metered so far, its open slice to now, read without cutting it — none while it did no action since its
+last tick. Keys: `who`, `key` (the bucket: `pl:<step key>`, `pl:int:<cls>:<what>`), `m` (the meter's shape, below).
+A restart loses only what came after a bucket's last tick: a reader adds, to a re-attached `end` (`partial`) or `int-end`, the
+last tick of each earlier run inside its span — `scripts/journal-read.mts withTicks`, which the digest and
+`scripts/season/hours.mts` read the meters through.
+```json
+{"t":"2026-01-15T12:50:00.000Z","run":"1x1x","k":"tick","who":"Pia","key":"pl:ach:chicken_hunt:0@Pia#1","m":{"s":900,"by":{"fight":732,"rest":140,"wait":28},"n":{"fight":22,"rest":5},"won":22,"got":{"raw_chicken":11,"feather":3,"egg":2}}}
+```
+
+### `spin`: a loop no meter sees (S10-03; `src/lib/journal.ts`, at the echo)
+Two actions (the cooldowns' reasons) alternating 20 times running in one bucket with no unit between them (no fight, gather,
+craft or recycle): `who`, `key` (the bucket; left out when no planner item is the head), `actions` (the two, sorted), `n` (20).
+Once a loop, with the raw line "spin <who>: a / b ×20 running with no unit (<key>) — nothing stops it here". Nothing stops it.
+```json
+{"t":"2026-01-15T12:02:02.900Z","run":"up5m","k":"spin","who":"Pia","actions":["deposit_item","withdraw_item"],"n":20}
+```
+
+### `held`: a purchase a cap or a reserve held back (S10-03; `src/state/market.ts held`)
+`who` (the deciding character; left out for the fleet's: the expansion), `code` (the item; for `goldDay` the refused step's
+target; `expansion` the bank's next), `gold`, `by`, `why`. Once a (`code`, `by`) a UTC day (the day's records read once, so a
+restart writes no second one), again when its gold moves by more than a tenth. Written where the hold is already said:
+- `goldDay`: the day's ceiling refused a decision's step (`dayRefused`, the line "— not taken: <target> (<gold> gold)");
+- a wanted line (`noteOffers`, the market's rule 4), by its why (`heldBy`): `market` (a purchase's cap, the day's purse),
+  `goldDay`, `reserve:<name>` (the first reserve it would not cover), `floor` (the bank's floor with the fares), `worthFloor`;
+- `expansionCap`: the next bank expansion's reserve line, above its cap (`noteReserves`).
+```json
+{"t":"2026-01-15T13:41:00.000Z","run":"hs4y","k":"held","who":"Jo","code":"ach:made_up_palm:0","gold":2000,"by":"goldDay","why":"the day's gold: 2,000 of 3,000 spent — not taken"}
 ```
 
 ### `int` and `int-end`: an interrupt (`planner.ts interrupt`, `intsOver`)
@@ -333,11 +383,19 @@ from play: whether each member rolls the drops, what a member that falls in a wo
   as the food they cook into —, or "bought": a food purchase's interrupt end, what it banked), `held` (its units owed after
   it). No record for a debit: a step that takes it (its `step` record's `wd`).
 
-### `stage`: the current stage changed (task 036; `src/state/stage.ts stageTick`, at a status)
+### `stage`: the current stage changed (task 036; `src/state/stage.ts stageTick`, at a status), or a list of it (S10-03)
 - `name`: the stage now in force (`stage.json`, CLAUDE.md "The stage"; `null`: none — no file, or every stage gone); `from`: the
   one before (`null` after a boot: the first record of a run names the stage in force); `fighters`: each fighter's combat level.
+- S10-03 (F), a record with `field`: a re-read of `stage.json` changed a list or a number (`planner.ts`, at the read;
+  `stage.ts stageChanges`), one record a field — `field` (a stage's as `<name> · <field>`: `achievements`, `pieces`, `crafts`,
+  `gathering`, `train`, `short`, `merchant`, `alone`, `lone`, `party`, `bids`, `offers`, `buy`, `fighters`, …; the file's
+  `drop`, `sell`, `cut`, `potions`, `noCookAhead`, `bank`; `stages`: a stage added or removed by name), `added` and `removed`
+  (a list's codes, a record's keys), `from` and `to` (a number; a record's kept keys whose value changed; a list only
+  reordered, whole). The run's first read is the base: a change while the service is down has no record. Its raw line:
+  "stage: <field> changed +a −b". A record with `field` is not the stage in force.
 ```json
 {"t":"2026-11-27T18:56:17.758Z","run":"nic0","k":"stage","name":"1: fighters to 35","from":null,"fighters":{"First":31,"Fifth":31}}
+{"t":"2026-01-15T12:00:00.000Z","run":"nfg9","k":"stage","field":"1: to 50 · achievements","added":["amateur_alchemist"]}
 ```
 
 ### `leaders`: the day's read of the leaders ended (task 025; `src/state/leaders.ts`)
@@ -414,8 +472,9 @@ the one place every action's echo passes. It counts for every character; only th
   slack (the walk's wait for the others, the leader's gate), never the fight. The page's and the digest's waiting read it so.
 - **Refused actions are not counted.** An action the game refuses (an error) has no echo: the meter counts nothing for
   it, and its time is `wait`.
-- **A restart.** The meter is in memory, so a restart loses what was metered. A step or interrupt re-attached at boot
-  says `partial`.
+- **A restart.** The meter is in memory, so a restart loses what was metered since the bucket's last `tick` (S10-03: every
+  15 minutes). A step or interrupt re-attached at boot says `partial`; its whole meter is its end's and the last tick of each
+  run before it (`scripts/journal-read.mts withTicks`).
 
 ## The status (`logs/status.json`)
 Written by `planner.ts statusNow`:

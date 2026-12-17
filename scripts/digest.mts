@@ -5,12 +5,14 @@
 // `<out>/days.json`; `<out>/needs.json` keeps since when each stage piece is asked; `<out>/runs.jsonl` a line a run.
 // Reads `<dir>/journal`, `<dir>/status.json`, `<dir>/world`, `<dir>/raw` (the runs' last lines, and the outage holds of a day
 // whose journal has no `hold` record), `stage.json` and `public/data/atlas.json`. Writes only under `<out>`, each file through a `.tmp`
-// and a rename. No request, no `.env`, nothing of the engine: the service may be down.
+// and a rename. No request, no `.env`, nothing of the engine: the service may be down. S10-03: the meters read through
+// journal-read's withTicks (a re-attached step's last tick before the restart added); a meter's hours classed by journal-read's
+// classifier (S10-01's: level, objective, need, none), the `stage` records of every day read for the stage in force.
 
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { GROUPS, dayOf, journalFiles, pairEnds, readJournal, sumMeters } from "./journal-read.mts";
+import { GROUPS, classifier, dayOf, journalFiles, liteOf, normTarget, pairEnds, readJournal, stageRecords, sumMeters, withTicks } from "./journal-read.mts";
 import type { Rec } from "./journal-read.mts";
 import { goldLine, goldOfDay } from "../src/lib/goldday.ts";
 
@@ -106,7 +108,7 @@ function rawOf(dir: string, day: string): Raw {
 interface Snap { t: string; w: any }
 interface Ctx {
   o: Opts; now: number; begin: number; recs: Rec[]; endOf: Map<Rec, Rec>; stepOf: Map<Rec, Rec>; status?: any; fresh: boolean;
-  cum: number[]; worlds: Map<string, Snap | undefined>; raws: Map<string, Raw>;
+  cum: number[]; worlds: Map<string, Snap | undefined>; raws: Map<string, Raw>; classOf?: ReturnType<typeof classifier>["classOf"];
 }
 const world = (c: Ctx, day: string): Snap | undefined => {
   if (!c.worlds.has(day)) { const j = readJson(path.join(c.o.dir, "world", `${day}.json`)); c.worlds.set(day, j?.world ? { t: j.t, w: j.world } : undefined); }
@@ -208,12 +210,12 @@ const bankOf = (w?: Snap): { used: number; slots: number; free: number; next: nu
 export interface DayRow {
   day: string; whole: boolean; h: number; down: number; rst: number; won: number; lost: number; pts?: number; gold?: number; free?: number;
   blocks: number; wait: number; xph: Record<string, number>; x0: Record<string, Record<string, number>>; x1: Record<string, Record<string, number>>;
-  lv: Record<string, Record<string, number>>;
+  lv: Record<string, Record<string, number>>; /** S10-03 (H.3): the fleet's metered hours that moved nothing asked. */ none?: number;
 }
 function rowOf(c: Ctx, D: Day): DayRow {
   const m = sumMeters(D.meters), sv = service(c, D);
   const r: DayRow = { day: D.day, whole: D.whole, h: m.s / 3600, down: sv.down, rst: sv.restarts, won: m.won, lost: m.lost, blocks: D.of("block").length,
-    wait: m.s ? m.by.wait / m.s : 0, xph: {}, x0: {}, x1: {}, lv: {}, ...fleetEnd(c, D) };
+    wait: m.s ? m.by.wait / m.s : 0, xph: {}, x0: {}, x1: {}, lv: {}, ...fleetEnd(c, D), none: sum(D.heroes.map((w) => nothingAsked(c, D, w).h)) };
   for (const who of D.heroes) {
     const x = xpOf(c, D, who), hm = sumMeters(D.meters.filter((q) => q.who === who));
     const fh = (hm.by.fight + hm.by.rest + hm.by.eat) / 3600;
@@ -232,6 +234,25 @@ function fleetEnd(c: Ctx, D: Day): { pts?: number; gold?: number; free?: number 
     free: bankOf(D.w1)?.free ?? st?.bank?.free ?? lastBank?.free,
   };
 }
+
+// ── S10-03 (H.2): the hours that moved nothing asked ─────────────────────────
+/** A hero's metered hours of the day (its meters' records, by the day each began) that moved nothing asked, and the heads by
+ *  rule · target (the step's, normTarget), the largest first. */
+function nothingAsked(c: Ctx, D: Day, who: string): { h: number; heads: [string, number][] } {
+  const heads = new Map<string, number>();
+  for (const r of D.meters.filter((x) => x.who === who)) {
+    const s = r.k === "end" ? c.stepOf.get(r) : undefined, t = startOf(c, r), h = (r.m.s ?? 0) / 3600;
+    const rule = r.k === "int-end" ? `int:${r.cls}` : s ? ruleIn(s) : "(no step)", target = r.k === "int-end" ? `int:${r.cls}` : String(s?.target ?? String(r.key).replace(/@.*/, ""));
+    // an offering moves an asked level by its XP only; the other interrupts serve a need or wait on the game (scripts/season/hours.mts)
+    const cls = r.k === "int-end" ? (r.cls === "offering" ? c.classOf!("int:offering", target, "", r.m.xp ?? {}, who, t) : "need") : c.classOf!(rule, target, String(s?.why ?? ""), r.m.xp ?? {}, who, t, String(s?.as ?? "?"));
+    if (cls !== "none" || h <= 0) continue;
+    const k = r.k === "int-end" ? `int:${r.cls} · ${r.cls}` : `${rule} · ${normTarget(target)}`;
+    heads.set(k, (heads.get(k) ?? 0) + h);
+  }
+  return { h: sum([...heads.values()]), heads: [...heads].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)) };
+}
+/** The mark's threshold: hours a hero's UTC day (today: so far) moved nothing asked. */
+export const NOTHING_ASKED_H = 3;
 
 // ── the day's file ───────────────────────────────────────────────────────────
 function dayFile(c: Ctx, D: Day, needs: NeedsView): string {
@@ -267,8 +288,8 @@ function dayFile(c: Ctx, D: Day, needs: NeedsView): string {
   if (gold0 != null && fe.gold != null) parts.push(`not split by the records (tasks, the characters' purses, meters lost at a restart): ${g(fe.gold - gold0 - net)}`);
   const bk = D.today && st?.bank ? { used: st.bank.codes, slots: st.bank.slots, free: st.bank.free, next: st.bank.next } : bankOf(D.w1) ?? D.of("bank").filter((b) => b.free != null).pop();
   parts.push(bk ? `bank: ${bk.used} codes of ${bk.slots} slots, ${bk.free} free; the next expansion ${g(bk.next)}` : "bank: ?");
-  const stages = c.recs.filter((r) => r.k === "stage" && Date.parse(r.t) < D.end);
-  const before = stages.filter((r) => Date.parse(r.t) < D.d0).pop()?.name, inDay = D.of("stage").map((r) => r.name as string);
+  const stages = c.recs.filter((r) => r.k === "stage" && !("field" in r) && Date.parse(r.t) < D.end); // S10-03: a `field` is a list's change
+  const before = stages.filter((r) => Date.parse(r.t) < D.d0).pop()?.name, inDay = D.of("stage").filter((r) => !("field" in r)).map((r) => r.name as string);
   const changes = inDay.filter((n, i) => n !== (i ? inDay[i - 1] : before ?? n));
   const now = (D.today ? st?.stage?.name : undefined) ?? inDay[inDay.length - 1] ?? before;
   parts.push(`stage: ${now ?? "none recorded"}${changes.length ? ` (changed today: ${[before ?? "?", ...changes].join(" → ")})` : ""}`);
@@ -293,6 +314,9 @@ function dayFile(c: Ctx, D: Day, needs: NeedsView): string {
     })()}`);
     parts.push(`XP: ${xps.join(" · ") || "none"}`);
     parts.push(`metered ${h1(m.s)} h of ${hours.toFixed(1)}: ${GROUPS.filter((q) => m.by[q] >= 0.005 * m.s && m.s).map((q) => `${q} ${pc(m.by[q], m.s)}`).join(" · ") || "—"} (%)`);
+    const na = nothingAsked(c, D, who); // S10-03 (H.2)
+    const big = na.heads.filter(([, x]) => x >= 0.05).slice(0, 3);
+    parts.push(`moved nothing asked: ${na.h.toFixed(1)} h${big.length ? ` — ${big.map(([k, x]) => `${k} ${x.toFixed(1)}`).join(", ")}` : ""}${na.h >= NOTHING_ASKED_H ? " ⚑ nothing asked" : ""}`);
     const byRule = new Map<string, { n: number; s: number; done: number; of: number }>();
     for (const r of [...D.steps.filter((s) => s.who === who), ...D.meters.filter((e) => e.who === who && e.k === "end" && !c.stepOf.has(e))]) {
       const s = r.k === "step" ? r : undefined, e = s ? c.endOf.get(s) : r;
@@ -346,6 +370,7 @@ function dayFile(c: Ctx, D: Day, needs: NeedsView): string {
     ["pause", D.of("pause"), (r) => [r.who, r.item, r.err]],
     ["server", D.of("server"), (r) => ["", r.what, cut(String(r.err ?? ""), 120)]],
     ["removed", D.of("int-end").filter((r) => r.how === "removed"), (r) => [r.who, `${r.cls} ${r.what}`, r.why]],
+    ["spin", D.of("spin"), (r) => [r.who, String(r.key ?? "").replace(/^pl:/, ""), `${(r.actions ?? []).join(" / ")} ×${r.n} with no unit`]], // S10-03 (G)
   ];
   const trows: string[] = [];
   for (const [kind, rs, line] of kinds) {
@@ -368,6 +393,10 @@ function dayFile(c: Ctx, D: Day, needs: NeedsView): string {
   const purse = D.today ? st?.market?.budget?.day : D.w0?.w.config?.market?.day;
   const nb = D.of("market").filter((r) => r.what === "not bought");
   parts.push(`gold on the exchange: ${g(sum(buys.map((b) => b.q ?? 0)))} of the day's purse ${purse != null ? g(purse) : "?"}${nb.length ? `; not bought ${nb.length}: ${nb.map((r) => `${r.code} (${r.why})`).join(", ")}` : ""}`);
+  // S10-03 (C): the purchases a cap or a reserve held back — `held` records by their holder
+  const hd = D.of("held"), hby = new Map<string, number>();
+  for (const r of hd) hby.set(String(r.by), (hby.get(String(r.by)) ?? 0) + 1);
+  parts.push(`held by a cap or a reserve: ${hd.length || "none"}${hd.length ? ` — ${[...hby].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([b, n]) => `${b} ${n}`).join(", ")} — ${[...new Map(hd.map((r) => [r.code, r])).values()].slice(0, 5).map((r) => `${r.code} ${g(r.gold ?? 0)}`).join(", ")}` : ""}`);
   const wanted = [...D.of("market").filter((r) => r.what === "wanted"), ...(D.today ? st?.market?.wanted ?? [] : [])];
   const wmap = new Map(wanted.map((w: any) => [w.code, w]));
   // task 089 (A.8): the bids — placed, filled, taken back, not placed (the day's records), what stands now (the status) and the gold it locks
@@ -453,9 +482,9 @@ function daysFile(c: Ctx, rows: DayRow[]): string {
   parts.push("", "## A row a day");
   const fighters = stage?.heroes.map((f) => f.name) ?? Object.keys(roles).filter((n) => roles[n].role === "fighter");
   const crafts = (stage?.skills ?? []).filter((s) => CRAFTS.includes(s.skill)).map((s) => [s.skill, s.holder]);
-  parts.push(`newest first; h: metered hero-hours of 120 · down: minutes · rst: restarts · a fighter: level, combat XP gained, XP an hour of fight+rest+eat · ${crafts.map(([s, h]) => `${s.slice(0, 2)}: ${s} (${h})`).join(" · ")} · won/lost: fights · gold: the bank's · free: bank slots · blk: blocks · wait: the meter's wait, %`);
+  parts.push(`newest first; h: metered hero-hours of 120 · none: of them, moved nothing asked · down: minutes · rst: restarts · a fighter: level, combat XP gained, XP an hour of fight+rest+eat · ${crafts.map(([s, h]) => `${s.slice(0, 2)}: ${s} (${h})`).join(" · ")} · won/lost: fights · gold: the bank's · free: bank slots · blk: blocks · wait: the meter's wait, %`);
   const fcell = (r: DayRow, n: string): string => `${r.lv[n]?.combat ?? "?"} ${r.x0[n] && r.x1[n] ? `+${k(r.x1[n].combat - r.x0[n].combat)}` : "?"} ${r.xph[n] != null ? `${k(r.xph[n])}/h` : ""}`.trim();
-  const line = (label: string, r: DayRow): string => row([label, Math.round(r.h), Math.round(r.down), r.rst, ...fighters.map((n) => fcell(r, n)), ...crafts.map(([s, h]) => r.lv[h]?.[s] ?? "?"),
+  const line = (label: string, r: DayRow): string => row([label, Math.round(r.h), r.none != null ? r.none.toFixed(1) : "—", Math.round(r.down), r.rst, ...fighters.map((n) => fcell(r, n)), ...crafts.map(([s, h]) => r.lv[h]?.[s] ?? "?"),
     `${r.won}/${r.lost}`, r.pts ?? "?", r.gold != null ? k(r.gold) : "?", r.free ?? "?", r.blocks, Math.round(100 * r.wait)]);
   const recent = rows.slice(-15), older = rows.slice(0, -15), weeks = new Map<string, DayRow[]>();
   for (const r of older) { const d = new Date(r.day), wk = dayOf(d.getTime() - ((d.getUTCDay() + 6) % 7) * DAY); weeks.set(wk, [...(weeks.get(wk) ?? []), r]); }
@@ -463,10 +492,10 @@ function daysFile(c: Ctx, rows: DayRow[]): string {
     const avg = (f: (r: DayRow) => number): number => sum(rs.map(f)) / rs.length, last = rs[rs.length - 1];
     const x0: DayRow["x0"] = {}, x1: DayRow["x1"] = {};
     for (const n of fighters) if (rs[0].x0[n] && last.x1[n]) { x0[n] = { combat: 0 }; x1[n] = { combat: (last.x1[n].combat - rs[0].x0[n].combat) / rs.length }; }
-    return { ...last, h: avg((r) => r.h), down: avg((r) => r.down), rst: avg((r) => r.rst), won: Math.round(avg((r) => r.won)), lost: Math.round(avg((r) => r.lost)), blocks: Math.round(avg((r) => r.blocks)), wait: avg((r) => r.wait),
+    return { ...last, h: avg((r) => r.h), none: rs.every((r) => r.none != null) ? avg((r) => r.none!) : undefined, down: avg((r) => r.down), rst: avg((r) => r.rst), won: Math.round(avg((r) => r.won)), lost: Math.round(avg((r) => r.lost)), blocks: Math.round(avg((r) => r.blocks)), wait: avg((r) => r.wait),
       xph: Object.fromEntries(fighters.map((n) => [n, avg((r) => r.xph[n] ?? 0)])), x0, x1 };
   };
-  parts.push(table(["day", "h", "down", "rst", ...fighters, ...crafts.map(([s]) => s.slice(0, 2)), "won/lost", "pts", "gold", "free", "blk", "wait"],
+  parts.push(table(["day", "h", "none", "down", "rst", ...fighters, ...crafts.map(([s]) => s.slice(0, 2)), "won/lost", "pts", "gold", "free", "blk", "wait"],
     [...recent.reverse().map((r) => line(r.whole ? r.day.slice(5) : `${r.day.slice(5)} ${dayOf(c.now) === r.day ? "so far" : "(open)"}`, r)),
       ...[...weeks].reverse().map(([wk, rs]) => line(`wk ${wk.slice(5)} (${rs.length} d, means)`, mean(rs)))]));
   return fit(parts, BUDGET_DAYS, "days.md");
@@ -486,7 +515,8 @@ export function digest(o: Opts): Record<string, number> {
   // the days to compute: today, yesterday until whole, a day asked for, every day of the journal with no whole row
   const want = new Set([today, ...(o.day ? [o.day] : []), ...[yesterday, ...all].filter((d) => d < today && !kept[d]?.whole)]);
   const oldest = [...want, ...Object.values(oldNeeds?.needs ?? {}).map((n) => n.first.slice(0, 10))].sort()[0];
-  const { recs } = existsSync(jdir) ? readJournal(jdir, journalFiles(jdir, nextDay(oldest, -1), nextDay(today, 1)), -Infinity, Infinity) : { recs: [] };
+  const { recs: read } = existsSync(jdir) ? readJournal(jdir, journalFiles(jdir, nextDay(oldest, -1), nextDay(today, 1)), -Infinity, Infinity) : { recs: [] };
+  const recs = withTicks(read); // S10-03 (H.4): a re-attached step's meter is its last tick before the restart and its partial end
   const { endOf } = pairEnds(recs);
   const atlas = readJson(path.join(o.data ?? "public/data", "atlas.json"));
   const cum = [0, 0];
@@ -494,6 +524,10 @@ export function digest(o: Opts): Record<string, number> {
   const status = readJson(path.join(o.dir, "status.json"));
   const first = all.length ? Date.parse(JSON.parse(readFileSync(path.join(jdir, `${all[0]}.jsonl`), "utf8").split("\n", 1)[0]).t) : -Infinity;
   const c: Ctx = { o, now, begin: first, recs, endOf, stepOf: new Map([...endOf].map(([s, e]) => [e, s])), status, fresh: !!status && now - Date.parse(status.t) <= 120_000, cum, worlds: new Map(), raws: new Map() };
+  // S10-03 (H.1): the classification — the stage in force from every day's `stage` records, the World in force a day, the next day's lists
+  const stageNow = readJson(o.stage ?? "stage.json")?.stages as any[] | undefined;
+  c.classOf = classifier([...(existsSync(jdir) ? stageRecords(jdir).filter((r) => Date.parse(r.t) < Date.parse(recs[0]?.t ?? "9999")) : []), ...recs], (d) => { const w = lastWorld(c, d); return w && liteOf(w.w); },
+    (d) => world(c, nextDay(d))?.w.stages ?? (d === today ? stageNow : undefined)).classOf;
   const needs = updateNeeds(c, oldNeeds);
   for (const day of [...want].sort()) {
     if (day > today || (!all.includes(day) && day !== today)) continue;

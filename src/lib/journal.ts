@@ -9,9 +9,10 @@
 // character, an action's slice runs from its request to the character's next request (or the cut); its echo's
 // cooldown seconds go to the group of the cooldown's reason, the rest of the slice is `wait` (retries, an outage hold,
 // the runtime's own time). A slice belongs to the bucket the runtime names at the request (setMeterKey: the head item's
-// step or interrupt); meterCut hands a bucket over and forgets it. In memory only: a restart loses what was metered.
+// step or interrupt); meterCut hands a bucket over and forgets it. In memory only: a restart loses what was metered since the
+// bucket's last `tick` (S10-03: meterPeek, written by the planner every 15 min).
 
-import { RUN } from "./devlog";
+import { RUN, devlog } from "./devlog";
 import type { ActionResult, Character } from "../types/api";
 import type { ItemStack } from "../types/catalog";
 
@@ -287,6 +288,7 @@ export function meterEcho(name: string, key: string, action: string, body: unkno
   if (action === "bank/deposit/gold") addTo(m, "dep", "gold", (body as { quantity: number }).quantity);
   if (action === "bank/withdraw/gold") addTo(m, "wd", "gold", (body as { quantity: number }).quantity);
   spent(name, key, action, data, prev);
+  spun(name, key, reason);
   if (!prev || !after) return;
   if ((!action.startsWith("bank/") || action === "bank/buy_expansion") && !sales.has(action)) {
     const d = after.gold - prev.gold;
@@ -331,16 +333,42 @@ export function meterWork(name: string, key: string): number {
 }
 
 const r1 = (x: number): number => Math.round(x * 10) / 10;
+/** A bucket's meter as a record says it, `extra` seconds of an open slice added: `wait` is the slices less the cooldowns. */
+function shaped(m: Meter, extra: number): Meter {
+  const busy = Object.values(m.by).reduce((s, v) => s + v, 0);
+  // a cut inside a cooldown (a removed interrupt, a take-over): the slice is the cooldown, nothing waited
+  const s = Math.max(m.s + extra, busy);
+  const by: Record<string, number> = {};
+  for (const g of GROUPS) if (g === "wait" ? s - busy > 0.05 : m.by[g]) by[g] = r1(g === "wait" ? s - busy : m.by[g]);
+  return { ...m, s: r1(s), by };
+}
 /** A bucket's meter, closed: its open slice ends now, `wait` is the slices less the cooldowns. The bucket is forgotten. */
 export function meterCut(name: string, key: string): Meter | undefined {
   if (open.get(name)?.key === key) closeSlice(name, Date.now());
   const m = buckets.get(name)?.get(key);
   if (!m) return undefined;
   buckets.get(name)!.delete(key);
-  const busy = Object.values(m.by).reduce((s, v) => s + v, 0);
-  // a cut inside a cooldown (a removed interrupt, a take-over): the slice is the cooldown, nothing waited
-  const s = Math.max(m.s, busy);
-  const by: Record<string, number> = {};
-  for (const g of GROUPS) if (g === "wait" ? s - busy > 0.05 : m.by[g]) by[g] = r1(g === "wait" ? s - busy : m.by[g]);
-  return { ...m, s: r1(s), by };
+  return shaped(m, 0);
+}
+/** S10-03 (A): a bucket's meter so far, in meterCut's shape (its open slice to now) — read, not cut, the bucket kept; a copy. */
+export function meterPeek(name: string, key: string): Meter | undefined {
+  const m = buckets.get(name)?.get(key), o = open.get(name);
+  return m && (JSON.parse(JSON.stringify(shaped(m, o?.key === key ? Math.max(0, Date.now() - o.at) / 1000 : 0))) as Meter);
+}
+
+// ── S10-03 (G): a loop no meter sees ─────────────────────────────────────────
+/** The actions that are a unit of a step's own (a fight, a gather, a craft, a recycle): an item that does one is no loop. */
+const UNIT = new Set(["fight", "raid_fight", "multi_fight", "gathering", "crafting", "recycling"]);
+export const SPIN_N = 20;
+const spins = new Map<string, { key: string; last: string; prev?: string; len: number }>(); // character → its run of two actions
+/** Two actions alternating SPIN_N times running in one bucket with no unit between them: one `spin` record and a raw line a loop. */
+function spun(name: string, key: string, reason: string): void {
+  const s = spins.get(name);
+  if (!s || s.key !== key || UNIT.has(reason) || reason === s.last) return void spins.set(name, { key, last: reason, len: 1 });
+  const len = reason === s.prev ? s.len + 1 : 2;
+  spins.set(name, { key, last: reason, prev: s.last, len });
+  if (len !== 2 * SPIN_N) return;
+  const actions = [s.last, reason].sort();
+  devlog(`spin ${name}: ${actions.join(" / ")} ×${SPIN_N} running with no unit${key ? ` (${key})` : ""} — nothing stops it here`);
+  journal("spin", { who: name, key: key || undefined, actions, n: SPIN_N });
 }

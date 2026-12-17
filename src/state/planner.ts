@@ -16,9 +16,9 @@
 import { batch, effect, signal, untracked } from "@preact/signals";
 import { IS_SERVER } from "../lib/remote";
 import { RUN, devlog } from "../lib/devlog";
-import { journal, lastRecords, meterCut, meterWork, runInfo, setMeterKey, writeStatus, writeWorld } from "../lib/journal";
+import { journal, lastRecords, meterCut, meterPeek, meterWork, runInfo, setMeterKey, writeStatus, writeWorld } from "../lib/journal";
 import { achievements, achievementsError, bankDetails, bankItems, characterList, characters, isOwned, log as activity, offerings, pendingRewards, plannerOn, pushLog } from "./store";
-import { FLEET_SUPPLIES, LEFT_PARTY, OUTAGE_NOTE, dropItem, insideOf, partyLeft, haltQueue, insertItem, offeringSkips, offeringsBanked, queues, resetQueue, runQueue } from "./queue";
+import { FLEET_SUPPLIES, LEFT_PARTY, OUTAGE_NOTE, dropItem, insideOf, partyLeft, partyWaited, haltQueue, insertItem, offeringSkips, offeringsBanked, queues, resetQueue, runQueue } from "./queue";
 import { categoryLevel, offeringSlots, todayOfferings } from "./offerings";
 import { liveEvents } from "./events";
 import { dayGold, dayRefused, marketOf, marketState, noteBids, noteOfferLines, noteOffers, noteReserves, spentToday, stockWanted, wantRefs } from "./market";
@@ -27,10 +27,10 @@ import { incomeOf, loneDay } from "./income";
 import { bankToNow, cutNow, dropNow, noCookAheadNow, potionsNow, sellNow, stageFile, stagePriorities, stageTick, stagesNow } from "./stage";
 import { raidSpent, raids, raidsOfWorld } from "./raids";
 import { aboveFloor, echoes, invCount, minWinNow, setFightBlocks, setMinWin, setStocks, setUseFirst } from "./exec";
-import { noSlotFor, setNoSlotHook } from "./loopkit";
+import { bankQty, noSlotFor, setNoSlotHook } from "./loopkit";
 import { DEFAULTS, FIGHT_BLOCK_MS } from "../plan/planner/config";
 import { EXPAND_BELOW, TIDY_BELOW, bankFates, expansionLine, expansionOk, freeSlots, tidyLeft, tidyVerdicts, usedSlots, type Fate } from "../plan/planner/bank";
-import { bankAsk, loneOf, lonePart, loneStep, withPriorities, type Priorities } from "../plan/planner/stage";
+import { bankAsk, loneOf, lonePart, loneStep, stageChanges, withPriorities, type Priorities } from "../plan/planner/stage";
 import { bankSec, homed, minWinOf, placeOf, staticTiles } from "../plan/planner/reach";
 import { RUNE, cookedOf, eventWaits, foodHp, pieceWaits, runeOffer, runePays, runesHeld, stocksOf, useFoods } from "../plan/planner/consumables";
 import { partyRune, partyWants, raidChoice, raidKeep } from "../plan/planner/party";
@@ -40,7 +40,7 @@ import { SALMON } from "../plan/planner/train";
 import { PEARL, pearlBuy } from "../plan/planner/wears";
 import { achievement as achievementOf, item as itemOf, itemName } from "../catalog";
 import { callSec, costKey, levelHoursEstimate, levelOf, perOf, sample, unitSec } from "../plan/planner/cost";
-import { BankWait, rank, refused } from "../plan/planner/decide";
+import { BankWait, CUTS, cutsOf, rank, refused } from "../plan/planner/decide";
 import { itemsOf } from "../plan/planner/compile";
 import { handOver } from "../plan/planner/gear";
 import { stepText } from "../plan/planner/road";
@@ -349,12 +349,16 @@ function start(name: string): void {
   let items: QueueItem[];
   let offers: ReturnType<typeof rank>["market"]; // task 032: the market's verdicts of the decision taken
   let hand: Hand[] | undefined; // task 065 (B): read once a decision, at its first rank
+  let said: Record<string, unknown> = {}; // S10-03 (B): what the decision taken refused — its step record's `beat`, `cut`, `cutTop`
   const decisionWorld = (): World => ({ ...worldOf(now), hand: (hand ??= handNow(now)) });
   const choose = (): Step => {
-    const w = decisionWorld(), r = rank(name, w); offers = r.market; noteBids(r.bids); noteDropAsks(name, r.asked); noteOfferLines(r.sales); keepStocks(stocksOf(w)); keepWaits(eventWaits(w)); keepPieceWaits(pieceWaits(w)); noteReserves(reservesOf(w));
+    const w = decisionWorld(), r = rank(name, w); offers = r.market; noteBids(r.bids); noteDropAsks(name, r.asked); noteOfferLines(r.sales); keepStocks(stocksOf(w)); keepWaits(eventWaits(w)); keepPieceWaits(pieceWaits(w)); noteReserves(reservesOf(w), w.nextExpansion);
     // task 096 (A): never silent — the step the day's ceiling refused is named in the line of the one taken, and once a day in the journal
     const no = refused(r.step, w);
     if (no) dayRefused(w.config.goldDay ?? 0, `${name}: ${no}`);
+    const gold = no && /not taken: (\S+) \(/.exec(no)?.[1];
+    const c = cutsOf([...(r.cutTop ?? []), ...(gold ? [{ target: gold, by: CUTS.goldDay }] : [])]);
+    said = { beat: r.beat, cut: r.cut || gold ? { ...r.cut, ...(gold ? { [CUTS.goldDay]: 1 } : {}) } : undefined, cutTop: c.cutTop?.map(({ target, by }) => ({ target, by })) };
     return no ? { ...r.step, why: `${r.step.why}; ${no}` } : r.step;
   }; // task 084 (C): the reserves on the page; 087 (A): the waits; 093 (D): a piece's
   const hold = (keys: string[]): void => {
@@ -399,14 +403,14 @@ function start(name: string): void {
   noteOffers(name, offers);
   starts.set(name, [...recent, { at: now, target: step.target, key: step.key }]);
   lastSeen.delete(name);
-  begin(name, step, items, now);
+  begin(name, step, items, now, said);
   // task 039c: a party's step pulls its other members — each one's running step dropped, its share written under the party's key
   if (step.party) for (const m of step.party.members) if (m.name !== name) joinParty(m, step, now);
   statusNow();
 }
 
 /** A decided step into the character's queue: its Running, its items, the queue started, its raw line and `step` record. */
-function begin(name: string, step: Step, items: QueueItem[], now: number): void {
+function begin(name: string, step: Step, items: QueueItem[], now: number, said: Record<string, unknown> = {}): void {
   const ch = characters.value[name]!;
   const prev = planner.value.current[name];
   const lane = laneOf(step);
@@ -431,6 +435,7 @@ function begin(name: string, step: Step, items: QueueItem[], now: number): void 
   journal("step", {
     who: name, key: step.key, target: step.target, as: step.as, rule: step.reason?.rule, work: step.work, units: step.units, h: Math.round(step.hours * 1000) / 1000,
     score: Number(step.score.toPrecision(4)), why: step.why, text: stepText(step, items), parent: step.parent, for: step.for, wd: some(step.withdraw), wear: some(step.wear), until: step.until && iso(step.until),
+    ...said,
   });
 }
 
@@ -482,9 +487,14 @@ function endRecord(name: string, r: Running, how: "done" | "blocked" | "empty" |
   const fight = f || won || lost ? { fights: won + lost, wins: won, losses: lost, p: f ? Math.round(f.p * 1000) / 1000 : undefined, pWon: won + lost ? Math.round((1000 * won) / (won + lost)) / 1000 : undefined, sec: f ? Math.round(f.sec) : undefined, secWon: won ? Math.round(r.run / won) : undefined } : undefined;
   // task 108 (D.1): what a worker's lone kills drop that a cook of ours makes a food of is its own
   if (r.step.reason?.rule === "lone") for (const [code, q] of Object.entries(m?.got ?? {})) credit(name, code, q, "its lone kills' drops");
+  // S10-03 (D): a kill step's rest and food — its seconds of rest, the units eaten, a food it was sent for that the bank lacked
+  const short = Object.entries(r.step.withdraw ?? {}).find(([c, q]) => foodHp(c) > 0 && (m?.wd?.[c] ?? 0) < q && bankQty(c) < q - (m?.wd?.[c] ?? 0))?.[0];
+  const fed = r.step.work.kind === "kill" && !r.step.party ? { rest: Math.round(m?.by.rest ?? 0), eat: Object.values(m?.used ?? {}).reduce((t, q) => t + q, 0), short } : undefined;
+  ticked.delete(`${name}|pl:${r.step.key}`);
   journal("end", {
     who: name, key: r.step.key, units: r.units, of: r.step.units, wall: Math.round((now - r.startedAt) / 1000), ran: Math.round(r.run),
     plan: Math.round(r.step.hours * 3600), how, why, partial: reattached.delete(`pl:${r.step.key}`) || undefined, fight, m,
+    fed, party: r.step.party ? partyWaited(r.step.party.key, name) : undefined, // S10-03 (E): a party member's wait
   });
   statusNow();
 }
@@ -516,6 +526,7 @@ function intsOver(name: string): void {
   for (const [bucket, o] of mine) {
     if (items.some((it) => it.id.startsWith(`${bucket}:`))) continue;
     mine.delete(bucket);
+    ticked.delete(`${name}|${bucket}`);
     const m = meterCut(name, bucket);
     journal("int-end", {
       who: name, cls: o.cls, what: o.what, how: o.removed ? "removed" : "done", why: o.removed, s: Math.round((Date.now() - o.at) / 1000),
@@ -589,8 +600,26 @@ function snapshotDue(): void {
   snapDay = day;
   writeWorld(day, () => snapshotOf(Date.now()));
 }
+/** S10-03 (A): a `tick` — each running step's and open interrupt's meter so far, every METER_TICK_MS from its start (from the boot
+ *  for one re-attached), none while it did no action since the last: a restart loses only what came after a bucket's last tick. */
+const METER_TICK_MS = 15 * 60_000;
+const ticked = new Map<string, { at: number; n: number }>(); // `<name>|<bucket>` → its last tick (or the last time nothing had changed)
+let bootAt = 0;
+function meterTicks(now: number): void {
+  for (const name of owned()) {
+    const r = planner.value.current[name];
+    for (const [key, from] of [...(r && !r.over ? [[`pl:${r.step.key}`, r.startedAt] as const] : []), ...[...(ints.get(name) ?? [])].map(([b, o]) => [b, o.at] as const)]) {
+      const k = `${name}|${key}`, last = ticked.get(k);
+      if (now - (last?.at ?? Math.max(from, bootAt)) < METER_TICK_MS) continue;
+      const m = meterPeek(name, key), n = m ? Object.values(m.n).reduce((t, x) => t + x, 0) : 0;
+      ticked.set(k, { at: now, n });
+      if (m && n !== (last?.n ?? 0)) journal("tick", { who: name, key, m });
+    }
+  }
+}
 function minute(): void {
   if (!owned().length) return;
+  meterTicks(Date.now());
   statusNow();
   bankViewNow();
   snapshotDue();
@@ -615,10 +644,14 @@ function dropDeletes(): void {
 }
 // Task 101: with the stage's drop Alex's marks are not read — a line at boot and at each read of the stage; a code off the list (or
 // the field gone: a code unmarked) stops its deletion at once
+let stageWas: typeof stageFile.value | undefined; // S10-03 (F): the last good read of this run
 if (IS_SERVER) effect(() => {
   const f = stageFile.value;
   if (f.at == null) return; // not read yet: a restart's delete item of a drop code waits for the list
   untracked(() => {
+    // S10-03 (F): a list or a number of the stage file that a re-read changed — a `stage` record each (the boot's read is the first)
+    if (stageWas && f.stages && !f.error) for (const c of stageChanges(stageWas, f)) { devlog(`stage: ${c.field} changed${c.added ? ` +${c.added.join(", ")}` : ""}${c.removed ? ` −${c.removed.join(", ")}` : ""}${c.to !== undefined ? ` ${JSON.stringify(c.from)} → ${JSON.stringify(c.to)}` : ""}`); journal("stage", { ...c }); }
+    if (f.stages && !f.error) stageWas = f;
     const marks = configOf(planner.peek().config).letGo ?? [];
     if (f.drop && marks.length) devlog(`config.letGo: ${marks.length} code${marks.length === 1 ? "" : "s"} not read — the stage's drop decides`);
     dropDeletes();
@@ -1515,6 +1548,7 @@ function dropPartyBlocks(now: number): void {
  */
 export function resumePlanner(r: Reads): void {
   reads = r;
+  bootAt = Date.now();
   const names = owned();
   const info = runInfo();
   // task 016: the boot record, then what ended at this boot (its own records come after it)

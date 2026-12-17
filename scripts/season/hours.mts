@@ -16,18 +16,12 @@
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { GROUPS, dayOf, journalFiles, pairEnds, readJournal } from "../journal-read.mts";
+import { GROUPS, SKILLS, classifier, dayOf, journalFiles, normTarget, pairEnds, readJournal, withTicks } from "../journal-read.mts";
 import type { Rec } from "../journal-read.mts";
 import { ruleOf } from "../digest.mts";
 
 const HOUR = 3600e3, DAY = 864e5;
-const SKILLS = ["combat", "mining", "woodcutting", "fishing", "weaponcrafting", "gearcrafting", "jewelrycrafting", "cooking", "alchemy"];
 const INTS = ["offering", "event", "merchant", "bank", "claim", "group"];
-/** The rules of decide.ts ORDER whose own text is a need of a level or of a listed objective (a piece, a tool, a training,
- *  the kit, the kitchen, a bought need, a boss); the others (fallback, today, task, free, lone, craft-ahead, short, xp-pick, the
- *  tidy) move something asked only by their XP or a listed objective. */
-const NEED_RULES = new Set(["first", "market", "party", "wall", "forging", "need-kill", "train-kill", "train", "kit", "objective", "farm",
-  "ahead", "gate-gather", "train-gather", "train-ahead", "isle", "cook", "gate", "tool", "fed", "need", "need-cons", "farm-kit"]);
 
 const arg = (name: string): string | undefined => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : undefined; };
 const r3 = (x: number): number => Math.round(x * 1000) / 1000;
@@ -144,7 +138,8 @@ export interface Opts { logs: string; out: string; from?: string; to?: string; f
 export async function hours(o: Opts): Promise<Record<string, string>> {
   const J = path.join(o.logs, "journal");
   const { recs: raw, bad } = readJournal(J, journalFiles(J, "0000", "9999"), -Infinity, Infinity);
-  const recs = raw.map((r, i) => [r, i] as const).sort((a, b) => (a[0].t < b[0].t ? -1 : a[0].t > b[0].t ? 1 : a[1] - b[1])).map(([r]) => r);
+  // S10-03 (A): a re-attached step's meter with the last tick of each run before it (none before S10-03: the same records)
+  const recs = withTicks(raw.map((r, i) => [r, i] as const).sort((a, b) => (a[0].t < b[0].t ? -1 : a[0].t > b[0].t ? 1 : a[1] - b[1])).map(([r]) => r));
   if (!recs.length) throw new Error(`no journal under ${J}`);
   const first = Date.parse(recs[0].t), now = Date.parse(recs[recs.length - 1].t);
   const W = worlds(path.join(o.logs, "world"));
@@ -162,57 +157,12 @@ export async function hours(o: Opts): Promise<Record<string, string>> {
   // the World in force on a day (the latest at or before it), a hero's level at a time (the day's World, then its level records)
   const wdays = [...W.keys()].sort();
   const worldOf = (day: string): World | undefined => { let w: World | undefined; for (const d of wdays) if (d <= day) w = W.get(d); return w ?? W.get(wdays[0]); };
-  const levels = new Map<string, [number, number][]>();
-  for (const r of recs) if (r.k === "level") { const k = `${r.who}:${r.skill}`; if (!levels.has(k)) levels.set(k, []); levels.get(k)!.push([Date.parse(r.t), r.lv]); }
-  const levelAt = (who: string, skill: string, t: number): number => {
-    let lv = worldOf(dayOf(t))?.lv[who]?.[skill] ?? 0;
-    for (const [x, l] of levels.get(`${who}:${skill}`) ?? []) if (x <= t && l > lv) lv = l;
-    return lv;
-  };
-  const heroes = [...new Set([...(worldOf(dayOf(now))?.heroes ?? []), ...recs.filter((r) => r.k === "step").map((r) => r.who as string)])];
-
-  // the stage in force (the journal's `stage` records) and its fields (the day's World's `stages`)
-  const stageRecs = recs.filter((r) => r.k === "stage").map((r) => [Date.parse(r.t), r.name as string | null] as const);
-  const stageAt = (t: number): any => {
-    let name: string | null | undefined;
-    for (const [x, n] of stageRecs) if (x <= t) name = n;
-    if (!name) return undefined;
-    const st = worldOf(dayOf(t))?.stages ?? [];
-    return st.find((s: any) => s.name === name) ?? st.find((s: any) => String(s.name).split(":")[0] === name!.split(":")[0]);
-  };
-  /** The skills a stage asked of a hero then: a fighter's combat under the stage's `fighters`, a lane's skill under the stage's
-   *  `crafts`/`gathering` number; with no stage (before 11-27), combat and the hero's lanes. */
-  const askedOf = (who: string, t: number): Set<string> => {
-    const st = stageAt(t), role = worldOf(dayOf(t))?.roles?.[who] ?? {}, lanes: string[] = [...(role.craft ?? []), ...(role.gather ?? [])];
-    if (!st) return new Set(["combat", ...lanes]);
-    const out = new Set<string>();
-    if (role.role === "fighter" && levelAt(who, "combat", t) < (st.fighters ?? 0)) out.add("combat");
-    for (const s of lanes) { const n = st.crafts?.[s] ?? st.gathering?.[s]; if (n && levelAt(who, s, t) < n) out.add(s); }
-    return out;
-  };
   // a list written during a day is in the next day's World: the day's list is both Worlds' (the newest day: stage.json's now)
   const nowStages = readJson(o.stage ?? "stage.json")?.stages as any[] | undefined;
-  const listedAt = (t: number): string[] | undefined => {
-    const st = stageAt(t);
-    if (!st) return undefined;
-    const d = dayOf(t), next = W.get(dayOf(Date.parse(d) + DAY))?.stages ?? (d === dayOf(now) ? nowStages : undefined);
-    const same = (x: any): boolean => String(x.name).split(":")[0] === String(st.name).split(":")[0];
-    return [...new Set([...(st.achievements ?? []), ...(next?.find(same)?.achievements ?? [])])];
-  };
-  /** What a step moved: an asked level's XP, a listed objective (its target, or a listed code its why names), a need by its
-   *  rule's own text; else nothing asked. A worker's `lone` step asks its combat (Alex, 12-13 and 12-16). */
-  const classOf = (rule: string, target: string, why: string, xp: Record<string, number>, who: string, t: number, as = ""): string => {
-    const asked = askedOf(who, t);
-    if (rule === "lone") asked.add("combat");
-    if ([...asked].some((s) => (xp[s] ?? 0) > 0)) return "level";
-    const listed = listedAt(t), code = /^ach:([^:]+)/.exec(target)?.[1];
-    if (code && (!listed || listed.includes(code))) return "objective";
-    if (listed?.some((c) => new RegExp(`\\b${c}\\b`).test(why))) return "objective";
-    if (NEED_RULES.has(rule) && !(rule === "fed" && /offerings/.test(why))) return "need";
-    // a why with no role (before task 028) names no rule: a supply is its parent's need
-    if (rule === "other" && as === "supply" && !/offerings/.test(why)) return "need";
-    return "none";
-  };
+  // the classification (scripts/journal-read.mts, S10-03 H.1): the stage in force (the journal's `stage` records) and its fields
+  // (the day's World's `stages`), a hero's level at a time (the day's World, then its level records)
+  const { levelAt, stageAt, classOf } = classifier(recs, worldOf, (d) => W.get(dayOf(Date.parse(d) + DAY))?.stages ?? (d === dayOf(now) ? nowStages : undefined));
+  const heroes = [...new Set([...(worldOf(dayOf(now))?.heroes ?? []), ...recs.filter((r) => r.k === "step").map((r) => r.who as string)])];
 
   // the days
   const from = o.from ?? dayOf(first), to = o.to ?? dayOf(now);
@@ -243,16 +193,16 @@ export async function hours(o: Opts): Promise<Record<string, string>> {
   const heads = new Map<string, Head>();
   const headsDay = new Map<string, Record<string, number>>(); // --full: day|who → head → h
   const ruleOfStep = (s?: Rec): string => (s ? (typeof s.rule === "string" ? s.rule : ruleOf(String(s.why ?? ""))) : "(no step)");
-  const normTarget = (t: string): string => t.replace(/#\d+$/, "").replace(/:\d+$/, (m) => (/^(ach|lvl):/.test(t) ? m : ""));
   const classTotals: Record<string, number> = {};
   const across: { who: string; key: string; from: number; to: number; before: number; metered: number; how: string; restarts: number }[] = [];
-  const measureable: { who: string; t0: number; a: number; b: number; m: any; rule: string; target: string; as: string; kind: string; why: string; cls: string }[] = [];
+  const measureable: { who: string; t0: number; a: number; b: number; m: any; rule: string; target: string; as: string; kind: string; why: string; cls: string; step?: Rec }[] = [];
 
   for (const e of recs.filter((r) => r.k === "end")) {
     const s = stepOf.get(e), b = Date.parse(e.t);
     let a = s ? Date.parse(s.t) : b - (e.wall ?? 0) * 1000;
-    if (e.partial || (s && s.run !== e.run)) {
-      // re-attached at a boot: its meter holds this run's part only; the part before the restart was lost with the old run
+    if ((e.partial || (s && s.run !== e.run)) && !e.ticks) {
+      // re-attached at a boot: its meter holds this run's part only; the part before the restart was lost with the old run (S10-03:
+      // unless a tick of the old run kept it — then its meter is whole but the minutes after that tick, "inside a step")
       const boot = bootOf(e.run);
       let before = 0;
       for (const [ra, rb] of runs.values()) { const x: [number, number] = [Math.max(a, ra), Math.min(boot, rb)]; if (x[1] > x[0]) { push(iv, e.who, x); push(lostIv, e.who, x); before += x[1] - x[0]; } }
@@ -263,7 +213,7 @@ export async function hours(o: Opts): Promise<Record<string, string>> {
     const rule = ruleOfStep(s), target = String(s?.target ?? e.key.replace(/@.*/, "")), as = String(s?.as ?? "?"), kind = String(s?.work?.kind ?? "?"), why = String(s?.why ?? "");
     const m = e.m ?? { s: 0, by: {}, xp: {} };
     const cls = classOf(rule, target, why, m.xp ?? {}, e.who, a, as);
-    measureable.push({ who: e.who, t0: a, a, b, m, rule, target, as, kind, why, cls });
+    measureable.push({ who: e.who, t0: a, a, b, m, rule, target, as, kind, why, cls, step: s });
     const ec = C(dayOf(a), e.who);
     if (ec) {
       const x = (ec.ends[e.how] ??= { n: 0, h: 0, wall: 0 });
@@ -490,7 +440,7 @@ export async function hours(o: Opts): Promise<Record<string, string>> {
   // ── E: what the engine never played; C: the ledger joined ───────────────────
   const files: Record<string, string> = { "hours.md": md.join("\n"), "hours.json": JSON.stringify(json, null, 1), "never.md": neverPart(recs, W, worldOf, levelAt, stageAt, heroes, o.logs).join("\n") };
   const rulesFile = path.join(o.out, "rules.json");
-  if (existsSync(rulesFile)) files["cost.md"] = costPart(readJson(rulesFile), measureable, season, heroes, days).join("\n");
+  if (existsSync(rulesFile)) files["cost.md"] = costPart(readJson(rulesFile), measureable, season, heroes, days, recs.filter((r) => r.k === "held")).join("\n");
   if (o.full) files["../heads.json"] = JSON.stringify(Object.fromEntries([...headsDay].sort().map(([k, v]) => [k, round(v)])));
   return files;
 }
@@ -567,7 +517,7 @@ function neverPart(recs: Rec[], W: Map<string, World>, worldOf: (d: string) => W
   // a stage field is played when a record shows it acting
   const FIELD: [string, (r: Rec) => boolean][] = [
     ["stages: a stage in force", (r) => r.k === "stage" && !!r.name],
-    ["fighters (a stage passed)", (r) => r.k === "stage" && !!r.from],
+    ["fighters (a stage passed)", (r) => r.k === "stage" && !!r.from && !r.field],
     ["achievements (a listed objective's step)", (r) => r.k === "step" && r.as === "objective" && !!stageAt(Date.parse(r.t))],
     ["crafts / gathering (a level step under a stage)", (r) => r.k === "step" && r.as === "level" && !!stageAt(Date.parse(r.t))],
     ["pieces (a gear step for a fighter under a stage)", (r) => r.k === "step" && !!r.for && !!stageAt(Date.parse(r.t))],
@@ -636,11 +586,17 @@ function neverPart(recs: Rec[], W: Map<string, World>, worldOf: (d: string) => W
 }
 
 // ── C: the ledger's turned rules against the hours ────────────────────────────
-interface Measure { from: string; to: string; who?: string[]; rule?: string[]; as?: string[]; kind?: string[]; target?: string; why?: string; moved?: string[]; group?: string }
+/** S10-03 (I): `cut` — only steps whose record's `cut` counts one of these filters; `beat` — only steps whose `beat` holds a target this
+ *  matches; `held` — only steps decided while a `held` of one of these `by` stood for their hero that UTC day. A measure that reads one
+ *  of them is measured from the first step record that carries `beat` or `cut` (S10-03); one wholly before it stays not measurable. */
+interface Measure { from: string; to: string; who?: string[]; rule?: string[]; as?: string[]; kind?: string[]; target?: string; why?: string; moved?: string[]; group?: string; cut?: string[]; beat?: string; held?: string[] }
 /** A ledger date: a day (its whole UTC day), or a UTC minute "YYYY-MM-DDTHH:MM". */
 const utc = (d: string, end: boolean): number => Date.parse(d.length === 10 ? `${d}T${end ? "23:59:59.999" : "00:00:00.000"}Z` : /Z$/.test(d) ? d : `${d}:00Z`);
-function costPart(ledger: any, ms: { who: string; a: number; b: number; m: any; rule: string; target: string; as: string; kind: string; why: string; cls: string }[], season: Cell,
-  heroes: string[], days: string[]): string[] {
+function costPart(ledger: any, ms: { who: string; a: number; b: number; m: any; rule: string; target: string; as: string; kind: string; why: string; cls: string; step?: Rec }[], season: Cell,
+  heroes: string[], days: string[], helds: Rec[]): string[] {
+  // S10-03 (I): the first step that says what its decision refused — a measure that reads it starts there
+  const said = Math.min(...ms.filter((x) => x.step && ("beat" in x.step || "cut" in x.step)).map((x) => Date.parse(x.step!.t)));
+  const reads = (x: Measure): boolean => !!(x.cut || x.beat || x.held);
   const rows: [number, unknown[]][] = [];
   let turned = 0, turnedLo = 0, turnedHi = 0;
   /** The metered hours (or one meter group's) of the steps a measure selects, the part of each inside its dates. */
@@ -648,10 +604,14 @@ function costPart(ledger: any, ms: { who: string; a: number; b: number; m: any; 
     let h = 0, n = 0;
     for (const x of [xs].flat()) {
       const a = utc(x.from, false), b = utc(x.to, true);
-      const tr = x.target ? new RegExp(x.target) : undefined, wr = x.why ? new RegExp(x.why) : undefined;
+      const tr = x.target ? new RegExp(x.target) : undefined, wr = x.why ? new RegExp(x.why) : undefined, br = x.beat ? new RegExp(x.beat) : undefined;
       for (const s of ms) {
         if ((x.who && !x.who.includes(s.who)) || (x.rule && !x.rule.includes(s.rule)) || (x.as && !x.as.includes(s.as)) || (x.kind && !x.kind.includes(s.kind))) continue;
         if ((x.moved && !x.moved.includes(s.cls)) || (tr && !tr.test(s.target)) || (wr && !wr.test(s.why))) continue;
+        if (reads(x) && !(s.step && Date.parse(s.step.t) >= said)) continue;
+        if (x.cut && !x.cut.some((k) => (s.step?.cut?.[k] ?? 0) > 0)) continue;
+        if (br && !(s.step?.beat ?? []).some((b: any) => br.test(String(b.target)))) continue;
+        if (x.held && !helds.some((h) => h.who === s.who && x.held!.includes(h.by) && h.t.slice(0, 10) === s.step?.t.slice(0, 10) && h.t <= s.step!.t)) continue;
         const len = s.b - s.a, ov = len > 0 ? overlap(s.a, s.b, a, b) / len : s.b >= a && s.b <= b ? 1 : 0;
         if (ov <= 0) continue;
         h += ((x.group ? s.m.by?.[x.group] ?? 0 : s.m.s ?? 0) * ov) / 3600; n++;
@@ -661,7 +621,9 @@ function costPart(ledger: any, ms: { who: string; a: number; b: number; m: any; 
   };
   for (const r of (ledger?.rows ?? []) as any[]) {
     if (!r.cost) continue;
-    if (r.cost.measure) {
+    if (r.cost.measure && [r.cost.measure].flat().some((x: Measure) => reads(x)) && [r.cost.measure].flat().every((x: Measure) => !reads(x) || !(utc(x.to, true) >= said))) {
+      rows.push([-1, [r.id, r.rule, "—", "—", "not measurable from the journal", "—", `its measure reads \`beat\`, \`cut\` or \`held\`, recorded from ${Number.isFinite(said) ? new Date(said).toISOString().slice(0, 10) : "S10-03's restart"}`]]);
+    } else if (r.cost.measure) {
       const { h, n } = measured(r.cost.measure), m0 = [r.cost.measure].flat()[0];
       const lo = r.cost.lo ? measured(r.cost.lo).h : h * (r.cost.share?.[0] ?? 1), hi = h * (r.cost.share?.[1] ?? 1);
       turned += (lo + hi) / 2; turnedLo += lo; turnedHi += hi;

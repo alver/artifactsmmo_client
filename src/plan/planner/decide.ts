@@ -330,7 +330,20 @@ function wearOf(w: Work, ch: Character, world: World): Record<string, string> | 
 /** Task 077 (A): `obj` — a leaf of an objective (an `ach:` parent): a capped fighter's rule `objective`. */
 export interface Candidate { target: Target; step: Step; fit: number; any: number; need?: boolean; out?: boolean; road?: boolean; train?: boolean; covered?: boolean; gear?: boolean; staged?: boolean; bag?: boolean; offer?: boolean; tool?: boolean; wall?: boolean; gate?: number; obj?: boolean; kit?: 1 | 2; ahead?: boolean; next?: boolean; stocked?: boolean; farm?: boolean } // gate: the listed pieces its gating craft holds back (task 080); kit: the raid's kit or a spawn's stock, 2 with a window within RAID_SOON_H (task 084)
 /** Task 032: `market` — every need with a sell order and the market's verdict (market.ts), with a market only. */
-export interface Ranking { step: Step; /** Task 110 (C): a capped worker's pass (rank's `asCap`) — the capped fighter's kill rule that took it. */ capKill?: { step: Step; rule: Rule; label: string }; objectives: Candidate[]; levels: Candidate[]; supply: Candidate[]; fillers: Candidate[]; lanes: Lane[]; market?: Offer[]; /** Task 089 (A): the lines of the bids (market.ts bidsOf). */ bids?: BidLine[]; /** Task 100: the offers' lines (market.ts offersOf). */ sales?: OfferLine[]; /** Task 101: the units a need of this decision asks of a code of the stage's drop (the Bank tab's fate). */ asked?: Record<string, number> }
+export interface Ranking { step: Step; /** Task 110 (C): a capped worker's pass (rank's `asCap`) — the capped fighter's kill rule that took it. */ capKill?: { step: Step; rule: Rule; label: string }; objectives: Candidate[]; levels: Candidate[]; supply: Candidate[]; fillers: Candidate[]; lanes: Lane[]; market?: Offer[]; /** Task 089 (A): the lines of the bids (market.ts bidsOf). */ bids?: BidLine[]; /** Task 100: the offers' lines (market.ts offersOf). */ sales?: OfferLine[]; /** Task 101: the units a need of this decision asks of a code of the stage's drop (the Bank tab's fate). */ asked?: Record<string, number>; /** S10-03 (B): the three candidates ranked just below the step (today's scoring), each with the first rule of the role's order whose pool holds it. */ beat?: Beat[]; /** S10-03 (B): the candidates a filter removed before the ranking, a count by the filter's name (CUTS), and the three of highest score. */ cut?: Record<string, number>; cutTop?: Cut[] }
+/** S10-03 (B): the names a filter removed a candidate by (the step record's `cut`, docs/journal.md). Records only: no filter reads them. */
+export const CUTS = { role: "role", outside: "outside", fishing: "fishing", trainKill: "trainKill", noXp: "noXp", stage: "stage", brake: "brake", block: "block", goldDay: "goldDay" } as const;
+export interface Beat { target: string; rule?: Rule; score: number }
+export interface Cut { target: string; by: string; score?: number }
+const score4 = (c: { fit: number; any: number }): number => Number((c.fit > 0 ? c.fit : c.any).toPrecision(4));
+/** S10-03 (B): the cuts by filter, and the three of highest score (those with one first, then by target). */
+export function cutsOf(xs: Cut[]): { cut?: Record<string, number>; cutTop?: Cut[] } {
+  if (!xs.length) return {};
+  const cut: Record<string, number> = {};
+  for (const x of xs) cut[x.by] = (cut[x.by] ?? 0) + 1;
+  const cutTop = [...xs].sort((a, b) => (b.score ?? -Infinity) - (a.score ?? -Infinity) || (a.target < b.target ? -1 : a.target > b.target ? 1 : 0)).slice(0, 3);
+  return { cut, cutTop };
+}
 
 /** Every candidate this character has now, scored, and the step decide() returns. */
 export function rank(name: string, live: World, free = false, asCap = false): Ranking {
@@ -424,6 +437,13 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
   const held = holder ? monstersTask(ch) : undefined; // task 027d: of near-equal fights, the held task's (its kills count)
   if (held) bonus.add(held);
   const blocked = (key: string): boolean => (world.blocked[`${key}@${name}`]?.until ?? 0) > world.now;
+  // S10-03 (B): what a filter removed — a target once, by the first filter that removed it (records only: nothing reads it back)
+  const cuts = new Map<string, Cut>();
+  const cutOff = (target: string, by: string, c?: { fit: number; any: number }): void => void (cuts.has(target) || cuts.set(target, { target, by, ...(c ? { score: score4(c) } : {}) }));
+  const blockBy = (key: string): string => (world.blocked[`${key}@${name}`]?.why === "flapping" ? CUTS.brake : CUTS.block);
+  // S10-03 (B): the first rule of the role's order whose pool holds a candidate (tagged in the order's precedence)
+  const pools = new Map<string, Rule>();
+  const tag = (rule: Rule, pool: Candidate[]): void => { for (const c of pool) if (!pools.has(c.target.key)) pools.set(c.target.key, rule); };
   const pts = (code: string, p: number): number => p * (cfg.weight[code] ?? 1);
   const boost = (key: string): number => (last?.target === key ? 1.1 : 1);
   const stepOf = (t: Target, p: Plan & { wear?: Record<string, string> }, as: Answer, score: number, why: string, extra: Partial<Step> = {}, pt?: Parts): Step => {
@@ -506,9 +526,12 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
   const fillers: Candidate[] = [];
   for (const t of targets) {
     // task 013, settled point 1: a target with an event gate is never a step, live or not — its work is the interrupt's
-    if (!t.achievement || blocked(t.key) || t.gates.some((g) => g.kind === "event")) continue;
+    if (!t.achievement || blocked(t.key) || t.gates.some((g) => g.kind === "event")) { if (t.achievement && blocked(t.key)) cutOff(t.key, blockBy(t.key)); continue; }
     // task 027: a fighter's objective is a kill, a worker's never; a worker's filler stays inside its lanes
-    if (fighter ? t.filler || t.work.kind !== "kill" : worker && (t.work.kind === "kill" || (t.filler && outside(t.work)) || fishOut(t.work))) continue;
+    if (fighter ? t.filler || t.work.kind !== "kill" : worker && (t.work.kind === "kill" || (t.filler && outside(t.work)) || fishOut(t.work))) {
+      cutOff(t.key, fighter || t.work.kind === "kill" ? CUTS.role : t.filler && outside(t.work) ? CUTS.outside : CUTS.fishing);
+      continue;
+    }
     const left = t.left - inFlight(t.key);
     if (left <= 0) continue;
     const p0 = planObjective(t, ch, world, left);
@@ -528,13 +551,14 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
   const levels: Candidate[] = [];
   const levelCand = (lane: Lane, to: number, fit: number, any: number, why: (what: string, p: Plan) => string, need: boolean, pt: (what: string) => Omit<Parts, "limits">, gear = false): void => {
     // task 027: a fighter's level is combat, a worker's never; 027b: and a fighter's own gear craft where a needed piece asks it
-    if (fighter ? lane !== "combat" && !(need && GEAR_CRAFT.includes(lane)) : worker && lane === "combat") return;
-    if (to > (stageCraft(world, lane) ?? Infinity)) return; // task 036 (A.1): a gear craft is trained to the stage's number, not past it
+    if (fighter ? lane !== "combat" && !(need && GEAR_CRAFT.includes(lane)) : worker && lane === "combat") return cutOff(`lvl:${lane}:${to}`, CUTS.role, { fit, any });
+    if (to > (stageCraft(world, lane) ?? Infinity)) return cutOff(`lvl:${lane}:${to}`, CUTS.stage, { fit, any }); // task 036 (A.1): a gear craft is trained to the stage's number, not past it
     const t = targets.find((x) => x.key === `lvl:${lane}:${to}`) ?? { key: `lvl:${lane}:${to}`, points: 0, work: { kind: "level", lane, to }, left: 1, gates: [], filler: false };
     const had = levels.find((c) => c.target.key === t.key);
     if (had && need) had.need = true;
     if (had && gear) had.gear = true;
-    if (blocked(t.key) || (had && had.fit >= fit * boost(t.key))) return;
+    if (blocked(t.key)) return cutOff(t.key, blockBy(t.key), { fit, any });
+    if (had && had.fit >= fit * boost(t.key)) return;
     let p0 = planLevel(lane, ch, world, bonus);
     let p = p0 && fightPlan(p0, 1, fit * boost(t.key), any * boost(t.key), Infinity);
     // task 014: the pick's potions are held for better works — the road goes on at the pick of the gear alone
@@ -734,14 +758,14 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
   for (const s of [...leaves, ...aheadLeaves, ...nextLeaves]) {
     const ah = aheadLeaves.has(s), nx = nextLeaves.has(s);
     // task 013, settled point 1: an event-only material is the event interrupt's work, never a step
-    if (blocked(s.key) || s.gates.some((g) => g.kind === "event")) continue;
+    if (blocked(s.key) || s.gates.some((g) => g.kind === "event")) { if (blocked(s.key)) cutOff(s.key, blockBy(s.key), s.parent); continue; }
     // task 078 (C): the gate's leaf — a listed piece's or a gating training's gather or smelt: a capped fighter's whose skill
     // allows it, then no worker's (it goes back to its lane)
     const gateLeaf = (staged(s.via) || s.via.some((k) => gateKeys.has(k))) && (s.kind === "src" || s.work.kind === "craft");
     // task 104 (B): a listed training's gather or smelt too — a capped fighter's beside its lane's holder (rule train-gather), never
     // taken from the holder: the workers' guard below reads gateLeaf alone
     const capLeaf = gateLeaf || (s.via.some((k) => k.startsWith("train:") && !!stageOf(world)?.train?.[k.slice(6)]) && (s.kind === "src" || s.work.kind === "craft"));
-    if (fighter && s.kind !== "src" && !(capped && capLeaf && capGather(s.work, ch))) continue; // task 027: a fighter's supply is a src: kill
+    if (fighter && s.kind !== "src" && !(capped && capLeaf && capGather(s.work, ch))) { cutOff(s.key, CUTS.role, s.parent); continue; } // task 027: a fighter's supply is a src: kill
     const par = s.parent;
     const t: Target = { key: s.key, points: 0, work: s.work, left: s.short, gates: s.gates, filler: false };
     if (s.code === "tasks_coin") { // task 027d: coins are a fighter's work — its held task's kills
@@ -764,18 +788,20 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
       // task 029 (A.3): a training's kill is the fighters' while one is admitted (TRAIN_HUNT) — the workers are the crafters
       // task 077 (A): and a kill of a capped fighter's rules (a listed piece's, a tool's, a training's, an objective's) is its own
       const fl = flags(s.via), capK = tr || !!fl.staged || !!fl.tool || !!fl.obj || !!fl.kit; // task 084 (D): the kit's and a spawn's stock's
-      if (fighter ? src.work.kind !== "kill" && !(capped && capLeaf && capGather(src.work, ch)) : worker && src.work.kind === "kill" && (along(src.work.monster) || (trainHunt && tr && fighterHunts(src.work.monster)) || (capK && fighterHunts(src.work.monster, true)))) continue;
+      const roleOut = fighter ? (src.work.kind !== "kill" && !(capped && capLeaf && capGather(src.work, ch)) ? CUTS.role : undefined)
+        : worker && src.work.kind === "kill" ? (along(src.work.monster) ? CUTS.role : trainHunt && tr && fighterHunts(src.work.monster) ? CUTS.trainKill : capK && fighterHunts(src.work.monster, true) ? CUTS.role : undefined) : undefined;
+      if (roleOut) { cutOff(s.key, roleOut, par); continue; }
       if ((ah || nx) && src.work.kind !== "kill") continue; // task 093 (B); 105 (D): a kill ahead alone
       if (nx && src.toll?.gold) continue; // task 105 (D): no fare for a level ahead
       // task 093 (A): one hunter a drop at a stock's monster — the plan's hunter, while it is free (on, in no party, on no trip)
       const sm = capped && src.work.kind === "kill" ? src.work.monster : undefined, sp = sm ? stockPlans(world).get(sm) : undefined;
       if (sp && sp.hunter !== name && isOn(sp.hunter, world) && !world.current[sp.hunter]?.party && !world.away?.[sp.hunter]) continue;
       stocked = !!sp && sp.hunter === name && !ah; // its stock brewed for it: the kill goes first in rule `kit`
-      if (worker && gateLeaf && src.work.kind === "gather" && capGather(src.work)) continue; // task 078 (C)
+      if (worker && gateLeaf && src.work.kind === "gather" && capGather(src.work)) { cutOff(s.key, CUTS.role, par); continue; } // task 078 (C)
       // task 048 (B.3): the cooking holder hunts nothing; (B.2): a listed piece's drop is the fastest worker's kill
       // task 073 (A): and the raid's kit's drop (the eggs) is one hunter's as a listed piece's
-      if (worker && src.work.kind === "kill" && (cookHold || ((staged(s.via) || s.via.some((k) => k.startsWith("offer:kit:"))) && !atStage() && outrun(s.code)))) continue;
-      if (fishOut(src.work)) continue; // task 061 (B): no fish leaf of a worker without the lane
+      if (worker && src.work.kind === "kill" && (cookHold || ((staged(s.via) || s.via.some((k) => k.startsWith("offer:kit:"))) && !atStage() && outrun(s.code)))) { cutOff(s.key, cookHold ? CUTS.stage : CUTS.role, par); continue; }
+      if (fishOut(src.work)) { cutOff(s.key, CUTS.fishing, par); continue; } // task 061 (B): no fish leaf of a worker without the lane
       const items = s.short / perOf(s.work); // short is in actions of the static source (supplyNeeds)
       // task 102 (B): a leaf of the raid's way in behind a fare — the trip gathers what the way in asks to the deadline (train.ts
       // wayAhead, less what the bank and the bags hold of it), a bagful at most (chunk), not the two windows' shortfall
@@ -1005,6 +1031,7 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
     const trainC: Candidate[] = [];
     for (const par of trains) {
       const lane = par.key.slice(6) as Lane, key = `lvl:${lane}:${target(lane)}`;
+      if (lanes.includes(lane) && blocked(key)) cutOff(key, blockBy(key), par);
       const p = lanes.includes(lane) && !blocked(key) ? planLevel(lane, ch, world, bonus) : undefined;
       if (!p) continue;
       const t: Target = targets.find((x) => x.key === key) ?? { key, points: 0, work: { kind: "level", lane, to: target(lane) }, left: 1, gates: [], filler: false };
@@ -1195,6 +1222,9 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
     const spentWhy = spent && todayRule() === "fallback" ? `; its lone hours are spent (${loneDay})` : "";
     step = isle ?? (buy && { ...buy, why: `worker, the market: ${buy.as}: ${buy.why}` }) ?? cookFirst ?? piece ?? cook ?? gate ?? tool ?? feed ?? batch ?? sh ?? need ?? cons ?? fk ?? ca ?? solo ?? capS ?? (({ why, ...s }) => ({ ...s, why: `worker: ${why}${spentWhy}` }))(today());
     rule = isle ? "isle" : buy ? "market" : cookFirst ? "cook" : piece ? "fed" : cook ? "cook" : gate ? "gate" : tool ? "tool" : feed ? "fed" : batch ? "train" : sh ? "short" : need ? "need" : cons ? "need-cons" : fk ? "farm-kit" : ca ? "craft-ahead" : solo ? "lone" : capS ? ck!.rule : todayRule();
+    // S10-03 (B): the pools in the order's precedence (ORDER.worker; today's rule last)
+    for (const [r, p] of [["isle", isleC], ["fed", pieceC], ["gate", [...gateT, ...gateL]], ["tool", toolC], ["fed", [...fedC, ...all.filter(offerOnly)]], ["train", trainC.filter((c) => c.covered)], ["short", short],
+      ["need", off ? needC : [...needC.filter((c) => c.gear), ...trainC]], ["need-cons", off ? [] : needC], ["farm-kit", pool.filter((c) => c.farm)], ["today", [...real, ...fillers]]] as [Rule, Candidate[]][]) tag(r, p);
   } else if (fighter) {
     // task 027e (Alex: a fighter's level is a goal in itself), an order of work: (1) an achievement on config.first; (2)
     // forging by need (027b: one weapon speeds every fighter); (3) a kill a need of a fighter's road asks (a src: kill or
@@ -1207,6 +1237,7 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
     // task 035 (docs/season-plan.md 6): with an XP pick, a fight that gives this fighter no combat XP is no candidate,
     // whatever asks for it — the next one by the order is taken, down to the pick (rule (5) without a pick stays as it is)
     const pays = (c: Candidate): boolean => !x || !noXp(ch, c.step.work);
+    if (x) for (const c of [...firsts, ...supply]) if (noXp(ch, c.step.work)) cutOff(c.target.key, CUTS.noXp, c); // S10-03 (B)
     const first = pick(firsts.filter(pays));
     // task 032: a fighter buys only while no worker is on
     const buy = world.characters.some((c) => isOn(c.name, world) && roleOf(c.name, world) === "worker") ? undefined : buyStep() ?? bidStep() ?? offerStep(); // 089 (A): a bid too; 100: an offer
@@ -1231,17 +1262,18 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
       // task 071: its take is its share as the party wrote it — the toll in it once (stepOf adds the toll to a withdraw again)
       return { ...s, withdraw: me.withdraw, party: { key: s.key, boss: pc.boss, leader: pc.members[0].name, avg: pc.avg, p: pc.plan.p, turns: pc.plan.turns, members: pc.members.map((m) => ({ name: m.name, wear: m.wear, withdraw: m.withdraw, ...(m.toll ? { toll: m.toll } : {}) })), ...(rd ? { raid: { code: rd.code, opens: rd.opens, ends: rd.ends, gold: world.config.raidGold ?? 0 } } : {}), ...(pc.farm ? { farm: true as const } : {}) } };
     })();
-    const forge = pick(all.filter((c) => c.step.work.kind !== "kill" && c.target.key !== "src:tasks_coin")); // 027d: a coins visit is fight work
+    const forgeP = all.filter((c) => c.step.work.kind !== "kill" && c.target.key !== "src:tasks_coin"), forge = pick(forgeP); // 027d: a coins visit is fight work
     // task 027g (A): a road need's kill whose monster is the pick comes along with it (the pick's step); another goes to a
     // worker that is on and admitted, to this fighter (before its pick) only when none is; 027d's coins stay a fighter's
     const mine = x?.work.kind === "kill" ? x.work.monster : undefined;
     // task 029 (A.3): a training's kill is a fighter's whoever else is admitted (TRAIN_HUNT); task 033b: off, never — only a
     // need of the road's gear work (a) or consumables is (`road`), whether or not a worker is admitted
     // task 033 (A.2): the coins only where the held task's monster is the pick (its ×1.25 among the bonus): they ride on it
-    const kill = pick(supply.filter((c) => pays(c) && (c.road || (trainHunt && c.train)) && (c.target.key === "src:tasks_coin" ? !!held && held === mine : c.step.work.kind === "kill" && c.step.work.monster !== mine && ((trainHunt && c.train) || !workerHunts(c.step.work.monster)))));
+    const killP = supply.filter((c) => pays(c) && (c.road || (trainHunt && c.train)) && (c.target.key === "src:tasks_coin" ? !!held && held === mine : c.step.work.kind === "kill" && c.step.work.monster !== mine && ((trainHunt && c.train) || !workerHunts(c.step.work.monster))));
+    const kill = pick(killP);
     const trainKill = trainHunt && !!kill?.train;
     // task 053 (C): at its wall, its wall piece's drops first — the merchant may sell them later; the workers still wait for it
-    const wallC = pick(supply.filter((c) => c.wall && c.step.work.kind === "kill"));
+    const wallP = supply.filter((c) => c.wall && c.step.work.kind === "kill"), wallC = pick(wallP);
     // task 077 (A): at the cap — no gather, smelt, craft or filler but its own task: after first, the market and the party, (2) the
     // kit's kills (a listed piece's, a tool's, the training a listed piece waits on: rule gate's leaves) and their coins, (3) a
     // listed objective's kills (a kill or drop objective, a kill leaf of one), (4) the other trainings' kills and the coins any
@@ -1261,17 +1293,26 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
     const kitAll = capKill.filter((c) => leafKill(c) && (!!c.staged || !!c.tool || !!c.gate || !!c.kit) && !(ordered && c.gate && c.gate < killTop && !c.staged && !c.tool));
     const byKey = (pool: Candidate[]): Candidate | undefined => pick(pool) ?? [...pool].sort((a, b) => (a.target.key < b.target.key ? -1 : 1))[0];
     const kitK = capped ? byKey(kitAll.filter((c) => c.kit === 2)) ?? byKey(kitAll.filter((c) => c.stocked)) ?? pick(kitAll) ?? byKey(kitAll.filter((c) => !!c.kit)) : undefined;
-    const objK = capped && !kitK ? pick(capKill.filter((c) => c.step.work.kind === "kill" && (c.target.key.startsWith("ach:") || (leafKill(c) && !!c.obj)))) : undefined;
-    const trainK = capped && !kitK && !objK ? pick(capKill.filter((c) => leafKill(c) && (!!c.train || c.target.key === "src:tasks_coin"))) : undefined;
+    const objP = capped ? capKill.filter((c) => c.step.work.kind === "kill" && (c.target.key.startsWith("ach:") || (leafKill(c) && !!c.obj))) : [];
+    const trainP = capped ? capKill.filter((c) => leafKill(c) && (!!c.train || c.target.key === "src:tasks_coin")) : [];
+    const objK = capped && !kitK ? pick(objP) : undefined;
+    const trainK = capped && !kitK && !objK ? pick(trainP) : undefined;
     // task 078 (C): (4b) the gate's gathers — a gather or smelt leaf of a listed piece or of a gating training its skill allows
     // task 093 (B): (4a) a kill one gate ahead — a listed piece's whose craft level is the gate in hand: only gathers and the task wait
-    const aheadK = capped && !kitK && !objK && !trainK ? byKey(all.filter((c) => c.ahead && leafKill(c))) : undefined;
-    const gateK = capped && !kitK && !objK && !trainK && !aheadK ? pick(capAll.filter((c) => (!!c.staged || !!c.gate) && (c.step.work.kind === "gather" || (c.target.key.startsWith("mat:") && c.step.work.kind === "craft")))) : undefined;
+    const aheadP = capped ? all.filter((c) => c.ahead && leafKill(c)) : [];
+    const gateP = capped ? capAll.filter((c) => (!!c.staged || !!c.gate) && (c.step.work.kind === "gather" || (c.target.key.startsWith("mat:") && c.step.work.kind === "craft"))) : [];
+    const aheadK = capped && !kitK && !objK && !trainK ? byKey(aheadP) : undefined;
+    const gateK = capped && !kitK && !objK && !trainK && !aheadK ? pick(gateP) : undefined;
     // task 104 (B): (4c) a listed training's gather or smelt its skill allows, still short after the holder's step in hand (the leaf's
     // short counts the others' steps in flight) — no gate's (rule 4b's), no fare, no fishing, cook or fallback
-    const trainG = capped && !kitK && !objK && !trainK && !aheadK && !gateK ? pick(all.filter((c) => c.train && !c.gate && !c.staged && !c.step.toll && (c.step.work.kind === "gather" || (c.target.key.startsWith("mat:") && c.step.work.kind === "craft")))) : undefined;
+    const trainGP = capped ? all.filter((c) => c.train && !c.gate && !c.staged && !c.step.toll && (c.step.work.kind === "gather" || (c.target.key.startsWith("mat:") && c.step.work.kind === "craft"))) : [];
+    const trainG = capped && !kitK && !objK && !trainK && !aheadK && !gateK ? pick(trainGP) : undefined;
     // task 105 (D): (4d) a listed training's kills of the levels ahead, to the stage's number — after every gather, before the task
-    const nextK = capped && !kitK && !objK && !trainK && !aheadK && !gateK && !trainG ? pick(all.filter((c) => c.next && leafKill(c))) : undefined;
+    const nextP = capped ? all.filter((c) => c.next && leafKill(c)) : [];
+    const nextK = capped && !kitK && !objK && !trainK && !aheadK && !gateK && !trainG ? pick(nextP) : undefined;
+    // S10-03 (B): the pools in the order's precedence (ORDER.fighter, ORDER.cap)
+    if (capped) for (const [r, p] of [["first", firsts], ["kit", kitAll], ["objective", objP], ["train-kill", trainP], ["ahead", aheadP], ["gate-gather", gateP], ["train-gather", trainGP], ["train-ahead", nextP]] as [Rule, Candidate[]][]) tag(r, p);
+    else for (const [r, p] of [["first", firsts.filter(pays)], ["wall", wallP], ["forging", forgeP], [trainHunt ? "train-kill" : "need-kill", killP.filter((c) => !!c.train)], ["need-kill", killP], ["xp-pick", levels.filter((c) => c.target.key.startsWith("lvl:combat:"))]] as [Rule, Candidate[]][]) tag(r, p);
     // task 110 (C): a capped worker's pass — the kit's kill, a listed objective's, a training's, one gate ahead, a training's kill ahead;
     // never their gathers (4b, 4c: its own lanes' are its rules already) nor the standing task
     if (asCap) {
@@ -1291,7 +1332,9 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
     const fw = capped ? "fighter, at the cap: " : "fighter, ";
     if (!c && !x && !task && !buy && !batch && !party) {
       const r = rank(name, world, true);
-      return { ...r, step: { ...r.step, why: `fighter, ${capped ? "at the level cap" : "no fight admitted"}: ${r.step.why}`, ...(r.step.reason ? { reason: { ...r.step.reason, role: "fighter", rule: "free", ...(capped ? { cap: true as const } : {}) } } : {}) } };
+      return { ...r, step: { ...r.step, why: `fighter, ${capped ? "at the level cap" : "no fight admitted"}: ${r.step.why}`, ...(r.step.reason ? { reason: { ...r.step.reason, role: "fighter", rule: "free", ...(capped ? { cap: true as const } : {}) } } : {}) },
+        // S10-03 (B): both passes' cuts — a filter's count the larger of the two (the free pass sees the same blocks again)
+        ...((m) => (m.cut || r.cut ? { cut: Object.fromEntries([...new Set([...Object.keys(m.cut ?? {}), ...Object.keys(r.cut ?? {})])].map((k) => [k, Math.max(m.cut?.[k] ?? 0, r.cut?.[k] ?? 0)])), cutTop: m.cutTop } : {}))(cutsOf([...cuts.values(), ...(r.cutTop ?? []).filter((x) => !cuts.has(x.target))])) };
     }
     step = party ? { ...ps!, why: `${fw}${ps!.why}` }
       : c && c === first ? { ...c.step, why: `${fw}first: ${c.step.as}: ${c.step.why}` } : buy ? { ...buy, why: `${fw}the market: ${buy.as}: ${buy.why}` }
@@ -1302,7 +1345,7 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
     if (pc?.waits) waits = `the ${pc.raid ? "raid" : "party"} (${monsterName(pc.boss)}: ${pc.members.map((m) => m.name).join(", ")}) waits: ${pc.waits}`; // task 070
     const shut = partyGated(world, name); // task 094 (B): a listed boss behind an achievement not done
     if (shut.length) waits = [...(waits ? [waits] : []), ...shut].join("; ");
-  } else { step = today(); rule = todayRule(); }
+  } else { step = today(); rule = todayRule(); tag("first", firsts); tag("today", [...real, ...fillers]); }
   const because: string[] = [], limits: string[] = []; // task 028: the clauses added below, beside the why's
   if (waits) { step = { ...step, why: `${step.why}; ${waits}` }; limits.push(waits); }
   // Task 027d: a fighter's kill step starts at the monsters master when it holds no task, a finished one or an items task
@@ -1360,9 +1403,10 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
   if (fight) because.push(`wins ${Math.round(fight.p * 100)}% of fights, ${Math.round(fight.sec)} s a win`);
   // task 028 (A.1): the reason in parts — the rule that took it, and the three candidates ranked next by today's scoring
   const base = step.reason ?? { goal: step.target, because: [], limits: [] };
-  const next = [...objectives, ...levels, ...supply, ...fillers].filter((c) => c.any > 0 && c.target.key !== step.target)
-    .sort((a, b) => Number(b.fit > 0) - Number(a.fit > 0) || (b.fit > 0 ? b.fit - a.fit : b.any - a.any) || (a.target.key < b.target.key ? -1 : 1))
-    .slice(0, 3).map((c) => ({ text: `${c.step.as}: ${c.step.reason?.goal ?? c.target.key}`, score: c.fit > 0 ? c.fit : c.any, fits: c.fit > 0 }));
+  const below = [...objectives, ...levels, ...supply, ...fillers].filter((c) => c.any > 0 && c.target.key !== step.target)
+    .sort((a, b) => Number(b.fit > 0) - Number(a.fit > 0) || (b.fit > 0 ? b.fit - a.fit : b.any - a.any) || (a.target.key < b.target.key ? -1 : 1)).slice(0, 3);
+  const next = below.map((c) => ({ text: `${c.step.as}: ${c.step.reason?.goal ?? c.target.key}`, score: c.fit > 0 ? c.fit : c.any, fits: c.fit > 0 }));
+  const beat = below.map((c): Beat => ({ target: c.target.key, ...(pools.has(c.target.key) ? { rule: pools.get(c.target.key) } : {}), score: score4(c) })); // S10-03 (B)
   const reason: Reason = { ...base, ...(realRole ? { role: realRole } : {}), rule, ...(capped && fighter ? { cap: true as const } : {}), because: [...base.because, ...because], limits: [...base.limits, ...limits], ...(next.length ? { next } : {}) };
   // task 044 (A.1, B.2): a kill step wears the largest bag of its pool and the artifacts by the fight (the pinned ones, then the
   // pearl before the doll) — after its verdict: neither moves a fight. The party's other members keep their artifacts and bag
@@ -1375,7 +1419,7 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
   // task 095 (E3): none where the step stays on its side (the island's bank open: its reset is there)
   const stay = stayOf(world, name), stays = !!stay && !!step.place && travel(stay.at, step.place) != null;
   const way = step.toll?.gold || stays ? 0 : waySec(ch) / 3600;
-  return { step: { ...step, ...(way ? { hours: step.hours + way } : {}), why, ...(worn ? { wear: worn } : {}), ...(fight ? { fight } : {}), ...(off.length ? { off } : {}), reason }, objectives, levels, supply, fillers, lanes, ...(offers.length ? { market: offers } : {}), ...(bids.length ? { bids } : {}), ...(sales.length ? { sales } : {}), ...(dropAsks ? { asked: dropAsks } : {}) };
+  return { step: { ...step, ...(way ? { hours: step.hours + way } : {}), why, ...(worn ? { wear: worn } : {}), ...(fight ? { fight } : {}), ...(off.length ? { off } : {}), reason }, objectives, levels, supply, fillers, lanes, ...(offers.length ? { market: offers } : {}), ...(bids.length ? { bids } : {}), ...(sales.length ? { sales } : {}), ...(dropAsks ? { asked: dropAsks } : {}), ...(beat.length ? { beat } : {}), ...cutsOf([...cuts.values()]) };
 }
 
 /** C.4: a gather chunk on the best node of the character's highest gathering skill — always possible. Task 009:

@@ -1864,6 +1864,15 @@ const r3 = (x: number): number => Math.round(x * 1000) / 1000;
  * next entry's key from the bank (none there: the step ends, no block); play not credibly above the floor (exec.ts braking)
  * ends it with the boss blocked. A member that never comes otherwise is waited for — the planner's stall bound ends the step.
  */
+/** S10-03 (E): a party member's wait on its fight item — seconds by the member waited for, and why (the longest's last reason). */
+const partyWaits = new Map<string, { waited: Record<string, number>; why: Record<string, string> }>();
+/** S10-03 (E): what a member waited in its party step (`partyKey`: the party's key), for its end record; forgotten once read. */
+export function partyWaited(partyKey: string, name: string): { waited: Record<string, number>; for: string } | undefined {
+  const w = partyWaits.get(`${partyKey}|${name}`);
+  partyWaits.delete(`${partyKey}|${name}`);
+  const top = w && Object.entries(w.waited).sort((a, b) => b[1] - a[1])[0];
+  return top ? { waited: Object.fromEntries(Object.entries(w.waited).map(([n, s]) => [n, Math.round(s)])), for: w.why[top[0]] } : undefined;
+}
 async function runParty(name: string, ch: Character, it: Extract<QueueItem, { kind: "fight" }>, m: Monster, tile: Place, ctx: StepCtx): Promise<boolean> {
   const p = it.party!;
   if (it.ended || (it.times > 0 && it.done >= it.times)) return true;
@@ -1963,7 +1972,12 @@ async function runParty(name: string, ch: Character, it: Extract<QueueItem, { ki
     // task 108 (A.2): what holds it, for the planner's stall line
     const what = inside ? `inside ${inside}` : p.leader === name ? queues.value[waitFor]?.note : undefined;
     ctx.note(`the party: waiting for ${waitFor}${p.leader === name ? "" : ` to fight ${m.name}`}${what ? ` (${what})` : ""}`);
+    const t0 = Date.now();
     for (let i = 0; i < 5 && !stopFlags.has(name); i++) await sleep(1000);
+    const w = partyWaits.get(`${p.key}|${name}`) ?? { waited: {}, why: {} };
+    w.waited[waitFor] = (w.waited[waitFor] ?? 0) + (Date.now() - t0) / 1000;
+    w.why[waitFor] = what ?? (p.leader === name ? "not ready" : "the leader's fight");
+    partyWaits.set(`${p.key}|${name}`, w);
     return false;
   }
   // task 071 (B): before the raid's opening the party waits on the tile (the game answers 567 until then)

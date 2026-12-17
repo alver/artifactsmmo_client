@@ -96,7 +96,8 @@ The purse, the floor and the reserves by name are `docs/arch/planner/money.md`'s
   taken: ach:master_miner:0 (2,000 gold)".
 - One `goldday` record a UTC day, the first time a candidate is refused — a decision's, a rune that pays
   (`state/market.ts dayRefused`: the ceiling, the sum, the first candidate; the day's journal is asked, so a restart
-  writes no second one) — and a raw line.
+  writes no second one) — and a raw line. A decision's refused step is also a `held` record (`by` goldDay), once a step a
+  day, and its step record's `cut` counts it (`goldDay`).
 
 ## The forward model
 - It spends by the same ceiling, a UTC day at a time (`stock.ts withSpent`): a step's fares and its expected losses' are

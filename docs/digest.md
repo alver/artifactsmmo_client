@@ -39,21 +39,32 @@ one is "none".
 3. **Each hero.** Role and lanes; combat's and each lane's level start → end (the Worlds; today the status). XP by skill
    (the meter; the offerings' part named apart, ", of it offerings N", from their `int-end` meters); a fighter's combat XP an hour of fight+rest+eat and of the day's hours, a worker's lane XP an hour of the
    hours of its steps that gave it XP (0.1 h at least) and of the day's. The metered hours and the meter's groups in
-   percent. The steps by rule and target (the six largest by hours run). What it is on (today: the status's queue head).
+   percent. S10-03: "moved nothing asked: N h — the three largest rule · target" — its metered hours classed `none` (below),
+   ⚑ **nothing asked** at 3 h or more in the day (today: so far). The steps by rule and target (the six largest by hours
+   run). What it is on (today: the status's queue head).
 4. **Fights.** A row a hero and monster, from the kill steps' ends (`fight`): the forecast's win rate and seconds a win
    (weighted) against what was won and run, XP a fight, XP an hour of the steps' running hours.
 5. **Trouble.** The steps' ends by `how`; blocks, flaps, stalls, `nostep`, `defect`, stopped queues, `slow`, pauses,
    server errors, removed interrupts: the count and the five most frequent lines (numbers aside), the latest's text; a
-   flap of the ceiling says how many targets it held, a spin "spinning".
+   flap of the ceiling says how many targets it held, a spin "spinning"; S10-03: a `spin` record (two actions looping with no
+   unit) is a row of its own.
 6. **Asked longest.** Below.
 7. **The market.** The exchange's purchases (`spend` `market`: code, units, price, the step's parent; a bid's fill aside),
    the gold against the day's purse, the refused orders; the bids (task 089: each `market` `bid`, `filled`, `cancelled`,
    `not placed` of the day, what stands now and the gold it locks); the offers (task 100: one line — each `market` `offer`,
-   `filled into`, `sold`, `not offered` of the day, the gold they brought in, ours standing now); the five most wanted by
-   hours saved.
+   `filled into`, `sold`, `not offered` of the day, the gold they brought in, ours standing now); S10-03: "held by a cap or a
+   reserve" — the day's `held` records by their `by`, and their codes; the five most wanted by hours saved.
 
 A meter's record (`end`, `int-end`) belongs to the day its step began (an end with no step: its `wall` before it; an
-interrupt: its `s` before it). A step's rule is its record's `rule` (the status's `step.rule`); a record without one (before
+interrupt: its `s` before it). S10-03: a re-attached step's meter is its partial end's and the last `tick` of each run before
+it (`scripts/journal-read.mts withTicks`).
+
+**What a meter moved** (S10-01's classification, `scripts/journal-read.mts classifier`, as `scripts/season/hours.mts` reads
+it): `level` — XP in a skill the stage in force asked of that hero (a fighter's combat under the stage's `fighters`, a lane's
+skill under its `crafts`/`gathering` number; with no stage, combat and its lanes; a worker's `lone` step its combat);
+`objective` — a listed achievement its target or its why names; `need` — a rule of `NEED_RULES` (a piece, a tool, a training,
+the kit, the kitchen, a bought need, a boss), an interrupt but an offering; `none` — the rest: work that moved nothing asked.
+The stage in force is read from every day's `stage` records. A step's rule is its record's `rule` (the status's `step.rule`); a record without one (before
 task 065) has it read from its `why`'s lead-in (`digest.mts LEADS`, one a rule of `decide.ts ORDER`; a fighter at the cap's
 "fighter, at the cap: …" by its own rule — `kit`, `objective`, `train-kill`, `gate-gather`, `task`, and its `first`,
 `market` and `party`); a why that matches none — the tidy, a why before task 028 — is "other".
@@ -66,6 +77,7 @@ task 065) has it read from its `why`'s lead-in (`digest.mts LEADS`, one a rule o
 2. **A row a day**, newest first: the last 14 whole days and today; older days a row a week, as means. Metered
    hero-hours of 120, minutes down, restarts, each fighter's level, combat XP gained and XP an hour of fight+rest+eat,
    each named craft's level, fights won/lost (a party's fight on each member's meter), points, the bank's gold, free slots,
+   S10-03's `none` (the fleet's metered hours that moved nothing asked; "—" for a whole day's row kept from before it),
    blocks, the meter's `wait` in percent (a party member's fights are its own, not `wait`: `docs/journal.md`).
    Today's XP is the day's World plus the meter's XP since, held inside the status's level.
 
@@ -86,10 +98,13 @@ their budgets; a torn last line changes nothing; a second run 20 s later changes
 "DOWN since"; a need asked on two runs a day apart is 1.0 d old and one no longer asked is dropped; a day of 300 fights
 fits by "… and N more"; every rule of `LEADS` is one of `decide.ts ORDER`, and `ruleOf` reads the planner's lead-ins (a
 capped fighter's by their own names); a
-day with `hold` records, steps' `rule`, a worker's 0-XP hunt, an offering's XP, a spin and the status's tools reads them.
+day with `hold` records, steps' `rule`, a worker's 0-XP hunt, an offering's XP, a spin and the status's tools reads them; a
+made-up day (S10-03) with 4 h of a worker's fallback at its lane's 50 shows ⚑ nothing asked, a step re-attached at a boot
+counts its tick and its partial end, a `spin` is Trouble's and two `held` the market's.
 
 ## The marks (⚑)
 - **no XP** (Fights): a fighter's row whose fights gave no combat XP (a worker's hunt for a drop is 0 XP by design).
 - **under forecast** (Fights): 20 fights or more, and the rate won more than 10 points under the forecast's.
 - **no step in 48 h** (Asked longest): asked for two days or more, and no step on it in the last 48 hours.
 - **made now, twice** (Asked longest): its `waits` was "nothing: it can be made now" at two sights in a row.
+- **nothing asked** (Each hero): 3 h or more of the hero's metered hours in the UTC day (today: so far) moved nothing asked.

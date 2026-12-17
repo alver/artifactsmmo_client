@@ -39,6 +39,35 @@ import type { Lane, MerchantLine, PlannerConfig, Stage, World } from "./types";
  *  a key left out reads the stored config. */
 export interface Priorities { minWin?: number; market?: { day?: number; piece?: number }; goldDay?: number; expansionCap?: number; raidGold?: number; on?: string[] }
 
+/** S10-03 (F): what a re-read of the stage file changed — a list's codes (or a record's keys) added and removed, a number's or a kept
+ *  key's value `from` → `to`; a list only reordered, whole. A stage's field is `<its name> · <field>`; a stage added or removed by
+ *  name is the field `stages`. */
+export interface StageChange { field: string; added?: string[]; removed?: string[]; from?: unknown; to?: unknown }
+type StageLists = { stages?: Stage[]; sell?: Record<string, number>; cut?: string[]; potions?: string[]; noCookAhead?: string[]; drop?: string[]; bank?: { slots: number } };
+export function stageChanges(a: StageLists, b: StageLists): StageChange[] {
+  const out: StageChange[] = [];
+  const same = (x: unknown, y: unknown): boolean => JSON.stringify(x) === JSON.stringify(y);
+  const keysOf = (v: unknown): string[] | undefined => (Array.isArray(v) ? v.map(String) : v && typeof v === "object" ? Object.keys(v) : undefined);
+  const diff = (field: string, x: unknown, y: unknown): void => {
+    if (same(x, y)) return;
+    const kx = keysOf(x), ky = keysOf(y);
+    if (!kx && !ky) return void out.push({ field, from: x ?? null, to: y ?? null }); // a number (a name: a stage's fighters, short, worthFloor)
+    const ax = kx ?? [], ay = ky ?? [], added = ay.filter((k) => !ax.includes(k)), removed = ax.filter((k) => !ay.includes(k));
+    const list = Array.isArray(x) || Array.isArray(y), kept = list ? [] : ay.filter((k) => ax.includes(k) && !same((x as Record<string, unknown>)[k], (y as Record<string, unknown>)[k]));
+    const of = (v: unknown, ks: string[]): Record<string, unknown> => Object.fromEntries(ks.map((k) => [k, (v as Record<string, unknown>)[k]]));
+    out.push({ field, ...(added.length ? { added } : {}), ...(removed.length ? { removed } : {}), ...(kept.length ? { from: of(x, kept), to: of(y, kept) } : {}),
+      ...(list && !added.length && !removed.length ? { from: x, to: y } : {}) });
+  };
+  for (const f of ["drop", "sell", "cut", "potions", "noCookAhead", "bank"] as const) diff(f, a[f], b[f]);
+  const as = a.stages ?? [], bs = b.stages ?? [];
+  diff("stages", as.map((s) => s.name), bs.map((s) => s.name));
+  for (const s of bs) {
+    const o = as.find((x) => x.name === s.name);
+    if (o) for (const k of [...new Set([...Object.keys(o), ...Object.keys(s)])].filter((k) => k !== "name")) diff(`${s.name} · ${k}`, (o as unknown as Record<string, unknown>)[k], (s as unknown as Record<string, unknown>)[k]);
+  }
+  return out;
+}
+
 /** The stages of a file's text, the codes the catalog does not know (or that cannot be what their field asks) left out and
  *  named. Throws where the text is no stage list (the caller keeps the last good one). Task 041: and the top-level `sell`
  *  (a code → the count the bank keeps; one no merchant buys for gold is left out) and `cut` (products of one material).

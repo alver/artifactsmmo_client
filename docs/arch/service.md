@@ -84,7 +84,8 @@
 - The journal (task 016): `logs/journal/<day>.jsonl`, one JSON record a line written by the runtime when the thing
   happens, never derived from the raw log (`src/lib/journal.ts journal`); a run's records start with its `boot`.
 - The meter sits in `act()`: per character the echoes' cooldown seconds by their reason's group, cut at every step
-  and interrupt boundary.
+  and interrupt boundary; every 15 minutes the planner writes a running bucket's meter so far as a `tick` (`meterPeek`), so a
+  restart loses only what came after it; two actions alternating 20 times with no unit write one `spin`.
 - Beside them: `logs/status.json`, rewritten every minute while anybody is on and at every step and end (older than
   two minutes = the service is down); `logs/world/<day>.json`, the day's World snapshot, on which `decide()` runs alone;
   `logs/market/<day>.jsonl` (`docs/arch/sync.md`); `logs/leaders/` (`docs/arch/data.md`).

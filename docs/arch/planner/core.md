@@ -8,6 +8,10 @@
 - `src/plan/planner/` is pure: it reads a World (`types.ts World`) and imports nothing of `src/state/`.
 - `decide.ts decide(name, world)` picks the next step for one free character, a chunk of about `CHUNK_SEC` (5,400 s) of
   work; `decide.ts rank` returns it with every candidate scored. The same World gives the same step.
+- `rank` also says what the decision refused, for the step record and nothing else: `beat`, the three candidates ranked just
+  below the step by today's scoring, each with the first rule of the role's order whose pool holds it; `cut`, the candidates a
+  filter removed before the ranking, a count by the filter's name (`CUTS`: the role's, `outside`, `fishing`, `trainKill`,
+  `noXp`, `stage`, `brake`, `block`), and `cutTop`, the three of highest score. No filter reads them back.
 - A role's order (`docs/arch/planner/order.md`) picks among the candidates; where it ends, and for a character with no
   role, today's rule: an achievement on `config.first` (by fit, else by points per hour), then a real candidate
   (objective, level, supply) that fits the deadline, a filler that fits, a real candidate by points per hour, a filler
@@ -136,7 +140,11 @@
 
 ## The dev log
 - The planner's lines go to the raw log (`docs/arch/service.md`); the journal records beside them are in
-  `docs/journal.md`.
+  `docs/journal.md`. A `step` record carries the decision's `beat` and `cut` (`start`: the day's gold's refusal is a
+  `goldDay` cut); a kill step's `end` its `fed`, a party step's its `party` wait (`queue.ts partyWaited`); every 15 minutes
+  (`minute`) a running step's and an open interrupt's meter so far is a `tick` (`meterTicks`); a re-read of `stage.json` that
+  changes a list is a `stage` record with `field` (`stage.ts stageChanges`); a purchase a cap or a reserve holds back is a
+  `held` record (`state/market.ts held`: the day's gold's refusal, a wanted line, the expansion above its cap).
 - A step: `plan <name>: <step.key> (<as>, <units> units, <h> h) — <why>`; an interrupt: `plan <name>: interrupt <cls> —
   …`.
 - Blocks: `blocked <target> 6 h — <why>`; `blocked <target> for everyone until <time>Z or a level-up of <lanes> — <why>

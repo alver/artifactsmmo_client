@@ -309,6 +309,8 @@ let refusedDay = "";
  *  first candidate refused; the day's journal is asked once, so a restart writes no second one), and a raw line. */
 export function dayRefused(cap: number, first: string): void {
   const now = Date.now(), day = dayOf(now);
+  const no = /^(\w+): (.*) — not taken: (\S+) \(([\d,]+) gold\)$/.exec(first); // S10-03 (C): the decision's line (decide.ts refused)
+  if (no) held(no[1], no[3], Number(no[4].replace(/,/g, "")), "goldDay", `${no[2]} — not taken`);
   if (refusedDay === day) return;
   refusedDay = day;
   if (journalDay(day).some((r) => r.k === "goldday")) return;
@@ -338,6 +340,33 @@ export interface MarketState {
   sold?: { t: string; code: string; units: number; gold: number }[];
   offerLines?: string[];
 }
+// S10-03 (C): a purchase a cap or a reserve held back — once a (code, by) a UTC day, again when its gold moves by more than a tenth; the
+// day's records read once (a restart writes no second one)
+let heldDay = "";
+const heldGold = new Map<string, number>(); // `<code>|<by>` → the gold of its last `held` today
+/** The holder of a wanted line by its why (plan/planner/market.ts marketOffers' rule 4; stock.ts dayLine): the purse's caps, the day's
+ *  gold, the reserves by name, the floor, the floor on worth. */
+export function heldBy(why: string): string {
+  if (/under the floor on worth/.test(why)) return "worthFloor";
+  if (/the day's gold: /.test(why)) return "goldDay";
+  const r = /would not cover the reserves?: (.+?) \([\d,]+: /.exec(why);
+  if (r) return `reserve:${r[1]}`;
+  if (/under the floor \(/.test(why)) return "floor";
+  return "market"; // a purchase's cap, the day's purse
+}
+export function held(who: string, code: string, gold: number, by: string, why: string): void {
+  const day = dayOf(Date.now());
+  if (heldDay !== day) {
+    heldDay = day;
+    heldGold.clear();
+    for (const r of journalDay(day)) if (r.k === "held") heldGold.set(`${r.code}|${r.by}`, Number(r.gold) || 0);
+  }
+  const k = `${code}|${by}`, was = heldGold.get(k);
+  if (was != null && Math.abs(gold - was) <= 0.1 * was) return;
+  heldGold.set(k, gold);
+  journal("held", { who: who || undefined, code, gold: Math.round(gold), by, why });
+}
+
 /** Task 032 (B.7): the day's gold spent, the purchases, the wanted list — the page's season strip and the status's `market`. */
 export const marketState = signal<MarketState>({ day: "", spent: 0, buys: [], wanted: [] });
 const offersBy = new Map<string, Offer[]>();
@@ -348,6 +377,7 @@ export function noteOffers(name: string, offers: Offer[] | undefined): void {
   offersBy.set(name, list);
   wantRefs(list.filter((o) => o.rule === 3 && o.ref === undefined).map((o) => o.code));
   const day = dayOf(Date.now());
+  for (const o of list) if (o.rule === 4) held(name, o.code, o.gold, heldBy(o.why), o.why); // S10-03 (C)
   for (const o of list) {
     if (o.rule !== 4 || said.has(`${day}|${o.code}`)) continue;
     said.add(`${day}|${o.code}`);
@@ -383,7 +413,9 @@ export function noteBids(lines: BidLine[] | undefined): void {
   publish();
 }
 /** Task 084 (C): the reserves by name — on the page and in the status; a raw line each time they change. */
-export function noteReserves(list: Reserve[]): void {
+export function noteReserves(list: Reserve[], next?: number): void {
+  // S10-03 (C): the next expansion held by its cap (its reserve's line of 0 gold)
+  for (const r of list) if (r.expansion && !r.gold && /above its cap/.test(r.why) && next != null) held("", "expansion", next, "expansionCap", r.why);
   if (JSON.stringify(list) === JSON.stringify(reserves)) return;
   reserves = list;
   devlog(`market: reserved — ${list.length ? list.map(reserveText).join("; ") : "nothing"}`);
