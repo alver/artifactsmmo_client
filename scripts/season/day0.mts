@@ -1,0 +1,345 @@
+// node --import tsx scripts/season/day0.mts [--world <file>] [--days N] [--shape <name>] [--out <dir>] [--json] [--report]
+//
+// S10-05 (docs/season10/README.md): a season's first minute played forward by the outlook's road (src/plan/planner/road.ts
+// `road`, the code as it is) in three fleet shapes, beside the board's pace and opening (docs/season10/board/).
+// - The day-0 World: the snapshot's (`--world`, the newest logs/world/<day>.json by default) catalog-side parts kept
+//   (achievements, maps, the account), everything of play reset (ASSUMED below, printed with their sources).
+// - Shapes: `defaults` (config.ts DEFAULTS.roles), `today` (the snapshot config's roles), `even` (all five fighters). A shape
+//   whose roles equal an earlier one's is that World again, not played twice (the road is exact).
+// - `--shape <name>`: plays that shape `--days` days (28) at below-normal priority, at most BUDGET_MIN minutes (a run cut there
+//   says so), and writes `<out>/<shape>.json` (its road lines, every step, the levels' changes, the bank's codes and gold a
+//   day) and `<out>/<shape>-last.json`, the World of its last decision (of a run that throws: the World it stopped on).
+//   `--json` prints the road's lines as they come.
+// - No `--shape`: one child a distinct shape, in parallel, then the report. `--report`: the report alone, from `<out>`.
+// - The report: docs/season10/own/day0.json (each run's day lines, made, picks, completions, stalls) and day0.md (its
+//   tables); day0.md's part below HAND is kept as written (the stalls' classes, what the model cannot say).
+// - Steps are watched without touching src/: a loader hook gives road.ts a `forward` that calls the real one with the
+//   road's callbacks and this script's (globalThis.__day0). Imports src/ as scripts/outlook.mts does: no request, no
+//   storage, nothing written under logs/ (`--out` defaults to the temp dir; it must be outside the repository).
+
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { registerHooks } from "node:module";
+import os from "node:os";
+import path from "node:path";
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import type { AccountAchievement, Character } from "../../src/types/api";
+import type { RoadLine } from "../../src/plan/planner/road";
+import type { RoleConfig, Step, World } from "../../src/plan/planner/types";
+
+(globalThis as { localStorage?: unknown }).localStorage ??= { getItem: () => null, setItem() {}, removeItem() {}, clear() {}, key: () => null, length: 0 };
+(globalThis as { fetch: unknown }).fetch = () => Promise.reject(new Error("day0 makes no request"));
+
+const DAY = 864e5, HOUR = 36e5, BUDGET_MIN = 90;
+const ROOT = fileURLToPath(new URL("../..", import.meta.url));
+const arg = (name: string): string | undefined => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : undefined; };
+const OUT = path.resolve(arg("out") ?? path.join(os.tmpdir(), "day0"));
+const rel = path.relative(ROOT, OUT);
+if (!rel.startsWith("..") && !path.isAbsolute(rel)) { console.error(`--out ${OUT} is inside the repository`); process.exit(1); }
+const DAYS = Number(arg("days") ?? 28);
+const SHAPE = arg("shape");
+const DOCS = path.join(ROOT, "docs/season10/own");
+const HAND = "<!-- by hand below: day0.mts keeps everything after this line -->";
+
+// the watch on road.ts's forward (see the header): registered before road.ts is imported
+const FWD = new URL("../../src/plan/planner/forward.ts", import.meta.url).href;
+const WRAP = `import * as real from ${JSON.stringify(FWD)}; export * from ${JSON.stringify(FWD)};
+export function forward(w, u, d, e, s, k) { const h = globalThis.__day0;
+  return real.forward(w, u, (a, b) => { h?.decide(a, b); d?.(a, b); }, (a, b, c) => { e?.(a, b, c); h?.end(a, b, c); }, s, k); }`;
+registerHooks({ resolve: (s, c, next) => (s === "./forward" && c.parentURL?.includes("/planner/road.ts") ? { url: "data:text/javascript," + encodeURIComponent(WRAP), shortCircuit: true } : next(s, c)) });
+
+const { setDataReader } = await import("../../src/catalog/load");
+const { loadCatalog, item, resource } = await import("../../src/catalog");
+const { road, LEVEL_KEYS } = await import("../../src/plan/planner/road");
+const { DEFAULTS } = await import("../../src/plan/planner/config");
+const { levelOf } = await import("../../src/plan/planner/cost");
+const { isDone } = await import("../../src/plan/planner/targets");
+const { SEASON0 } = (await import(new URL("../board/season.mjs", import.meta.url).href)) as { SEASON0: number };
+setDataReader(async (name) => JSON.parse(readFileSync(path.join(ROOT, `public/data/${name}.json`), "utf8")));
+await loadCatalog();
+
+// ── the day-0 World ─────────────────────────────────────────────────────────────────────────────────────────────────────
+const file = arg("world") ?? path.join(ROOT, "logs/world", readdirSync(path.join(ROOT, "logs/world")).filter((f) => /^\d{4}-\d\d-\d\d\.json$/.test(f)).sort().pop()!);
+const snap = JSON.parse(readFileSync(file, "utf8")) as { world: World; bankDetails?: { slots: number; expansions: number } };
+const spawnMap = (JSON.parse(readFileSync(path.join(ROOT, "public/data/maps.json"), "utf8")) as { map_id: number; x: number; y: number; layer: string }[]).find((m) => m.x === 0 && m.y === 0 && m.layer === "overworld");
+const bd = snap.bankDetails;
+const START_SLOTS = bd ? bd.slots - 20 * bd.expansions : 50;
+const ASSUMED: [string, string][] = [
+  [`now ${new Date(SEASON0).toISOString().slice(0, 16)}Z`, "scripts/board/season.mjs SEASON0 (day 1 = 10-31)"],
+  ["combat and every skill 1, XP 0, max_xp 150", "the atlas's xpNeeded[1]"],
+  ["max HP 120 (115 + 5 a level), HP full", "forward.ts's level-up rule; scripts/harness/fake.mts newCharacter"],
+  ["nothing worn", "assumed: domain-rules.md and openapi.json say nothing; the catalog's wooden_stick (not craftable, not tradeable, \"a start for budding adventurers\") hints it is the starting weapon"],
+  ["inventory empty, 20 slots, 100 items", "the snapshot: inventory_max_items less the bag = 98 + 2 a level on all five (level 1: 100); fake.mts guesses the same"],
+  ["0 gold on each character and in the bank", "assumed"],
+  [`the bank empty, ${START_SLOTS} slots`, bd ? `the snapshot's bankDetails: ${bd.slots} slots after ${bd.expansions} expansions of 20 (docs/game-actions.md)` : "assumed"],
+  ["base stats 0, initiative 100, threat 0, no effects; speed as the snapshot", "src/sim/stats.ts BASE_INITIATIVE (task 025); the rest assumed"],
+  [`at (0,0) in the overworld, map ${spawnMap?.map_id} (${(spawnMap as { name?: string } | undefined)?.name ?? "?"})`, "public/data/maps.json"],
+  ["every achievement at 0, none completed; no task, coins, events, stocks, runes, bags, step in flight, measured costs or blocks; stages [], no priorities", "the task"],
+  ["config: DEFAULTS with the shape's roles", "src/plan/planner/config.ts"],
+];
+const STATS = ["haste", "critical_strike", "wisdom", "prospecting", "threat", "dmg", ...["attack", "dmg", "res"].flatMap((p) => ["fire", "earth", "water", "air"].map((e) => `${p}_${e}`))];
+function fresh(c: Character): Character {
+  const ch: Record<string, unknown> = { ...c };
+  for (const k of Object.keys(ch)) {
+    if (/_slot$/.test(k)) ch[k] = "";
+    else if (/_slot_quantity$/.test(k)) ch[k] = 0;
+    else if (/_level$/.test(k)) ch[k] = 1;
+    else if (/_max_xp$/.test(k)) ch[k] = 150;
+    else if (/_xp$/.test(k)) ch[k] = 0;
+  }
+  for (const k of STATS) ch[k] = 0;
+  Object.assign(ch, { level: 1, xp: 0, max_xp: 150, gold: 0, max_hp: 120, hp: 120, initiative: 100, effects: [], x: 0, y: 0, layer: "overworld", map_id: spawnMap?.map_id ?? 0,
+    cooldown: 0, cooldown_expiration: new Date(SEASON0).toISOString(), task: "", task_type: "", task_progress: 0, task_total: 0, inventory_max_items: 100,
+    inventory: c.inventory.map((s) => ({ slot: s.slot, code: "", quantity: 0 })) });
+  return ch as unknown as Character;
+}
+const names = snap.world.characters.map((c) => c.name);
+const SHAPES: { name: string; roles: Record<string, RoleConfig> }[] = [
+  { name: "defaults", roles: DEFAULTS.roles },
+  { name: "today", roles: snap.world.config.roles },
+  { name: "even", roles: Object.fromEntries(names.map((n) => [n, { role: "fighter" as const }])) },
+];
+const sameAs = (s: (typeof SHAPES)[number]): string | undefined => SHAPES.slice(0, SHAPES.indexOf(s)).find((o) => JSON.stringify(o.roles) === JSON.stringify(s.roles))?.name;
+function day0(roles: Record<string, RoleConfig>): World {
+  const achievements: AccountAchievement[] = snap.world.achievements.map((a) => ({ ...a, completed_at: null, objectives: a.objectives.map((o) => ({ ...o, progress: 0 })) }));
+  return { now: SEASON0, characters: snap.world.characters.map(fresh), bank: [], bankGold: 0, achievements, events: [], current: {}, costs: {}, blocked: {},
+    config: { ...DEFAULTS, roles }, stages: [], bankSlots: START_SLOTS };
+}
+
+const roleText = (roles: Record<string, RoleConfig>): string => names.map((n) => { const r = roles[n]; return `${n} ${r?.role ?? "—"}${r?.craft?.length || r?.gather?.length ? ` (${[...(r.craft ?? []), ...(r.gather ?? [])].join(", ")})` : ""}`; }).join("; ");
+if (!SHAPE) {
+  const w = day0(DEFAULTS.roles);
+  console.log(`# The day-0 World from ${path.relative(ROOT, file)}\n`);
+  for (const c of w.characters) {
+    const worn = Object.entries(c).filter(([k, v]) => /_slot$/.test(k) && v).map(([k, v]) => `${k}=${v}`);
+    console.log(`- ${c.name}: ${LEVEL_KEYS.map((k) => `${k} ${levelOf(c, k)}`).join(", ")}; HP ${c.hp}/${c.max_hp}; worn ${worn.join(", ") || "nothing"}; inventory ${c.inventory.filter((s) => s.code).length} of ${c.inventory.length} slots used, max ${c.inventory_max_items} items; gold ${c.gold}; at (${c.x},${c.y}) ${(c as unknown as { layer: string }).layer} map ${(c as unknown as { map_id: number }).map_id}`);
+  }
+  console.log(`- the bank: ${w.bank.length} codes, ${w.bankSlots} slots, ${w.bankGold} gold`);
+  console.log(`- achievements completed: ${w.achievements.filter(isDone).map((a) => a.code).join(", ") || "none"} (of ${w.achievements.length}, ${w.achievements.reduce((s, a) => s + a.points, 0)} points)`);
+  for (const s of SHAPES) console.log(`- shape ${s.name}: ${roleText(s.roles)}${sameAs(s) ? ` — the same roles as ${sameAs(s)}: not played again` : ""}`);
+  console.log("\nAssumptions:");
+  for (const [a, src] of ASSUMED) console.log(`- ${a} — ${src}`);
+  console.log("");
+}
+
+// ── one shape played ────────────────────────────────────────────────────────────────────────────────────────────────────
+type Lv = number[];
+interface Rec { t: number; who: string; key: string; target: string; as: string; rule?: string; why: string; hours: number; units: number; work: Step["work"]; wear?: Record<string, string>; lv: Lv; end?: number }
+interface Run { shape: string; roles: Record<string, RoleConfig>; from: number; until: number; days: number; sec: number; cut?: string; error?: string; steps: Rec[]; changes: Record<string, { t: number; lv: Lv }[]>; completed: { code: string; points: number; at: number }[]; lines: RoadLine[]; /** a road day → the most codes in the bank, its gold at the day's last step end */ bank: { codes: number; gold: number }[] }
+const lvOf = (w: World, who: string): Lv => { const c = w.characters.find((x) => x.name === who); return c ? LEVEL_KEYS.map((k) => levelOf(c, k)) : []; };
+
+if (SHAPE) {
+  const shape = SHAPES.find((s) => s.name === SHAPE);
+  if (!shape) { console.error(`--shape: one of ${SHAPES.map((s) => s.name).join(", ")}`); process.exit(1); }
+  os.setPriority(os.constants.priority.PRIORITY_BELOW_NORMAL); // the live service runs on the same PC
+  mkdirSync(OUT, { recursive: true });
+  const world = day0(shape.roles), until = world.now + DAYS * DAY;
+  const run: Run = { shape: shape.name, roles: shape.roles, from: world.now, until, days: DAYS, sec: 0, steps: [], changes: {}, completed: [], lines: [], bank: [] };
+  const open = new Map<Step, Rec>();
+  let last: World = world;
+  const t0 = performance.now();
+  (globalThis as { __day0?: unknown }).__day0 = {
+    decide(w: World, step: Step): void {
+      last = w;
+      if (performance.now() - t0 > BUDGET_MIN * 6e4) throw new Error(`cut at the budget of ${BUDGET_MIN} min, the World of ${new Date(w.now).toISOString().slice(0, 16)}Z`);
+      const r: Rec = { t: w.now, who: step.character, key: step.key, target: step.target, as: step.as, rule: step.reason?.rule, why: step.why, hours: step.hours, units: step.units, work: step.work, wear: step.wear, lv: lvOf(w, step.character) };
+      run.steps.push(r);
+      open.set(step, r);
+    },
+    end(w: World, step: Step, before: World): void {
+      const at = w.clock?.[step.character] ?? w.now;
+      const r = open.get(step);
+      if (r) r.end = at;
+      const a = lvOf(before, step.character), b = lvOf(w, step.character);
+      if (a.join() !== b.join()) (run.changes[step.character] ??= []).push({ t: at, lv: b });
+      const was = new Set(before.achievements.filter(isDone).map((x) => x.code));
+      for (const x of w.achievements) if (isDone(x) && !was.has(x.code)) run.completed.push({ code: x.code, points: x.points, at });
+      const d = Math.floor((at - world.now) / DAY), codes = w.bank.filter((x) => x.quantity >= 1).length;
+      run.bank[d] = { codes: Math.max(codes, run.bank[d]?.codes ?? 0), gold: w.bankGold };
+    },
+  };
+  try {
+    road(world, {}, until, (l) => { if (l.k !== "needs" && l.k !== "waiting") run.lines.push(l); if (process.argv.includes("--json")) console.log(JSON.stringify(l)); });
+    if (!run.steps.length) throw new Error("the watch on forward saw no step: the loader hook did not take");
+  } catch (e) {
+    (String((e as Error).message).startsWith("cut at") ? (run.cut = (e as Error).message) : (run.error = (e as Error).stack ?? String(e)));
+  }
+  writeFileSync(path.join(OUT, `${shape.name}-last.json`), JSON.stringify(last));
+  run.sec = Math.round(performance.now() - t0) / 1000;
+  writeFileSync(path.join(OUT, `${shape.name}.json`), JSON.stringify(run));
+  const days = run.lines.filter((l) => l.k === "day").length;
+  console.error(`${shape.name}: ${run.steps.length} steps, ${days} day lines, ${run.sec} s, peak ${Math.round(process.resourceUsage().maxRSS / 1024)} MB${run.cut ? `; ${run.cut}` : ""}${run.error ? `; STOPPED: ${run.error.split("\n")[0]}` : ""}`);
+  process.exit(0);
+}
+
+if (!process.argv.includes("--report")) {
+  mkdirSync(OUT, { recursive: true });
+  await Promise.all(SHAPES.filter((s) => !sameAs(s)).map((s) => new Promise<void>((done) => {
+    const child = spawn(process.execPath, [...process.execArgv, process.argv[1], "--shape", s.name, "--days", String(DAYS), "--out", OUT, ...(arg("world") ? ["--world", file] : [])], { stdio: ["ignore", "ignore", "inherit"] });
+    child.on("exit", (code) => { if (code) console.error(`${s.name}: exit ${code}`); done(); });
+  })));
+}
+
+// ── the report ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+const runs: Run[] = SHAPES.filter((s) => !sameAs(s) && existsSync(path.join(OUT, `${s.name}.json`))).map((s) => JSON.parse(readFileSync(path.join(OUT, `${s.name}.json`), "utf8")));
+if (!runs.length) { console.error(`no run under ${OUT}`); process.exit(1); }
+const pace = JSON.parse(readFileSync(path.join(ROOT, "docs/season10/board/pace.json"), "utf8")) as { board: Record<string, ([number | null, number | null, number | null, number, number] | null)[]> };
+const opening = readFileSync(path.join(ROOT, "docs/season10/board/opening.md"), "utf8");
+/** A table of opening.md under `heading`: its rows' cells. */
+const tableOf = (heading: string): string[][] => {
+  const rest = opening.slice(opening.indexOf(heading));
+  const rows: string[][] = [];
+  for (const l of rest.split("\n").slice(1)) {
+    if (l.startsWith("#")) break;
+    if (l.startsWith("|") && !l.startsWith("|---")) rows.push(l.split("|").slice(1, -1).map((x) => x.trim()));
+  }
+  return rows.slice(1);
+};
+const dayOf = (t: number): number => 1 + (t - SEASON0) / DAY; // decimal season day: 12.5 = day 12, noon (pace.mjs)
+const d1 = (x: number): string => (Math.round(x * 10) / 10).toString();
+const board = (track: string, day: number): string => { const c = pace.board[track]?.[day - 1]; return c ? `${c[0] ?? "—"}/${c[1] ?? "—"}/${c[2] ?? "—"}` : "—"; };
+const boardDay = (track: string, level: number, col: number): string => { const i = (pace.board[track] ?? []).findIndex((c) => c != null && (c[col] ?? -1) >= level); return i < 0 ? "—" : String(i + 1); };
+const SKILLS = LEVEL_KEYS.slice(1);
+const fightersOf = (r: Run): string[] => names.filter((n) => r.roles[n]?.role === "fighter");
+const dayLines = (r: Run): Extract<RoadLine, { k: "day" }>[] => r.lines.filter((l): l is Extract<RoadLine, { k: "day" }> => l.k === "day");
+const doneOf = (r: Run): Extract<RoadLine, { k: "done" }> | undefined => r.lines.find((l): l is Extract<RoadLine, { k: "done" }> => l.k === "done");
+const kth = (lv: Record<string, number[]>, k: number): number => Object.values(lv).map((x) => x[0]).sort((a, b) => b - a)[k - 1];
+/** The decimal day the k-th character first stood at `level` in combat (the levels' changes), or undefined. */
+const crossing = (r: Run, k: number, level: number): number | undefined => {
+  const firsts = names.map((n) => (r.changes[n] ?? []).find((c) => c.lv[0] >= level)?.t).filter((t): t is number => t != null).sort((a, b) => a - b);
+  return firsts[k - 1] != null ? dayOf(firsts[k - 1]) : undefined;
+};
+const madeOf = (r: Run): { at: number; code: string; n: number; for?: string; by: string }[] => doneOf(r)?.made ?? r.steps.filter((s) => s.target.startsWith("gear:") && s.work.kind === "craft" && s.end != null && s.end <= r.until).map((s) => ({ at: s.end!, code: (s.work as { code: string }).code, n: s.units, by: s.who }));
+const picksOf = (r: Run): unknown[] => {
+  if (doneOf(r)) return doneOf(r)!.picks;
+  const pick: Record<string, string> = {}, out: unknown[] = []; // road.ts's rule, for a run with no `done`
+  for (const s of r.steps) if (s.rule === "xp-pick" && s.work.kind === "kill" && pick[s.who] !== s.work.monster) { out.push({ at: s.t, who: s.who, ...(pick[s.who] ? { from: pick[s.who] } : {}), to: s.work.monster }); pick[s.who] = s.work.monster; }
+  return out;
+};
+const band5 = (l: number): string => `${5 * Math.floor((l - 1) / 5) + 1}–${5 * Math.floor((l - 1) / 5) + 5}`;
+/** Hours by key, the largest first, as "key (h, share)". */
+const shares = (m: Map<string, number>, top = 4): string => { const all = [...m.values()].reduce((a, b) => a + b, 0); return [...m].sort((a, b) => b[1] - a[1]).slice(0, top).map(([k, h]) => `${k} (${d1(h)} h, ${Math.round((100 * h) / all)}%)`).join(" · "); };
+const add = (m: Map<string, Map<string, number>>, k: string, sub: string, h: number): void => { const x = m.get(k) ?? m.set(k, new Map()).get(k)!; x.set(sub, (x.get(sub) ?? 0) + h); };
+const ARMOUR = ["shield", "helmet", "body_armor", "leg_armor", "boots"];
+
+/** Spans of 6 h or more in which a character's levels do not move, and steps of 12 h or more (one inside a span is its holder). */
+function stallsOf(r: Run): { who: string; from: number; to: number; hours: number; kind: string; rule?: string; why: string; target: string; steps: number }[] {
+  const end = Math.min(r.until, r.steps.reduce((m, s) => Math.max(m, s.t), r.from));
+  const out: ReturnType<typeof stallsOf> = [];
+  for (const who of names) {
+    const mine = r.steps.filter((s) => s.who === who);
+    const ts = [r.from, ...(r.changes[who] ?? []).map((c) => c.t), end];
+    for (let i = 1; i < ts.length; i++) {
+      if (ts[i] - ts[i - 1] < 6 * HOUR) continue;
+      const inside = mine.filter((s) => s.t < ts[i] && (s.end ?? end) > ts[i - 1]);
+      // what held it: the rule and target of the most hours inside the span
+      const by = new Map<string, { h: number; s: Rec }>();
+      for (const s of inside) { const k = `${s.rule}|${s.target}`, h = Math.min(s.end ?? end, ts[i]) - Math.max(s.t, ts[i - 1]); const x = by.get(k); by.set(k, { h: (x?.h ?? 0) + h, s: x?.s ?? s }); }
+      const hold = [...by.values()].sort((a, b) => b.h - a.h)[0];
+      out.push({ who, from: ts[i - 1], to: ts[i], hours: (ts[i] - ts[i - 1]) / HOUR, kind: "no level", rule: hold?.s.rule, why: hold?.s.why ?? "no step", target: hold ? `${hold.s.target} (${d1(hold.h / HOUR)} h)` : "—", steps: inside.length });
+    }
+    for (const s of mine) if (s.hours >= 12 && !out.some((o) => o.who === who && o.from <= s.t && s.t + s.hours * HOUR <= o.to)) out.push({ who, from: s.t, to: s.t + s.hours * HOUR, hours: s.hours, kind: "long step", rule: s.rule, why: s.why, target: s.target, steps: 1 });
+  }
+  return out.sort((a, b) => b.hours - a.hours);
+}
+
+const md: string[] = [];
+const json: Record<string, unknown> = { v: 1, about: "S10-05 (scripts/season/day0.mts): the day-0 World played by road.ts in three shapes; the shape and the sources are in the script's header.", world: path.relative(ROOT, file).replace(/\\/g, "/"), assumed: ASSUMED, shapes: {} };
+md.push("# Day 0 in the outlook", "");
+md.push(`S10-05, written by \`scripts/season/day0.mts\` from \`${path.relative(ROOT, file).replace(/\\/g, "/")}\`'s day-0 World (assumptions at the end of the run table's notes). A probe, not a verdict: the forward model has no bank slots, market, merchants or offerings (\`docs/arch/outlook.md\`). Board cells: best/q1/median of \`board/pace.json\` for the same track and season day (day 1 = 10-31; "—": no cell — before day 23 the board dates only cb1 and the points); ours are the road's day lines (a day's end).`, "");
+md.push("## The runs", "", "| shape | roles | days asked | days played | steps | seconds | end |", "|---|---|---|---|---|---|---|");
+for (const s of SHAPES) {
+  const r = runs.find((x) => x.shape === s.name);
+  if (sameAs(s)) { md.push(`| ${s.name} | ${roleText(s.roles)} | | | | | the same roles as ${sameAs(s)}: the same World, its road |`); continue; }
+  if (!r) { md.push(`| ${s.name} | ${roleText(s.roles)} | | | | | not run |`); continue; }
+  md.push(`| ${s.name} | ${roleText(s.roles)} | ${r.days} | ${dayLines(r).length} | ${r.steps.length} | ${r.sec} | ${r.error ? `stopped: ${r.error.split("\n")[0].replace(/\|/g, "/")}` : r.cut ?? "whole"} |`);
+}
+md.push("", "Assumptions of the day-0 World:", "", ...ASSUMED.map(([a, s]) => `- ${a} — ${s}`), "");
+
+md.push("## B.1 The pace", "");
+for (const r of runs) {
+  md.push(`### ${r.shape}: by day`, "", "Combat of the 1st, 3rd and 5th character, the best in each skill, the points: ours, then the board's best/q1/median.", "");
+  md.push(`| day | cb1 | cb3 | cb5 | ${SKILLS.map((k) => k.slice(0, 5)).join(" | ")} | points |`, `|---|${"---|".repeat(4 + SKILLS.length)}`);
+  for (const l of dayLines(r)) {
+    const best = (i: number): number => Math.max(...Object.values(l.levels).map((x) => x[i]));
+    md.push(`| ${l.n} | ${[1, 3, 5].map((k) => `${kth(l.levels, k)} · ${board(`cb${k}`, l.n)}`).join(" | ")} | ${SKILLS.map((k, i) => `${best(i + 1)} · ${board(k, l.n)}`).join(" | ")} | ${l.points} · ${board("points", l.n)} |`);
+  }
+  md.push("");
+}
+md.push("### The day the 1st, 3rd and 5th pass a combat level", "", "Ours: the season day (decimal) the k-th character first stood at the level; the board's: the first day whose best, q1 and median stand there (a day's end).", "");
+const LEVELS = [10, 20, 25, 30, 40, 50];
+md.push(`| who | ${LEVELS.join(" | ")} |`, `|---|${"---|".repeat(LEVELS.length)}`);
+for (const k of [1, 3, 5]) {
+  for (const r of runs) md.push(`| ${r.shape} ${k}${k === 1 ? "st" : k === 3 ? "rd" : "th"} | ${LEVELS.map((L) => { const d = crossing(r, k, L); return d == null ? "—" : d1(d); }).join(" | ")} |`);
+  md.push(`| board cb${k} best/q1/med | ${LEVELS.map((L) => [0, 1, 2].map((c) => boardDay(`cb${k}`, L, c)).join("/")).join(" | ")} |`);
+}
+md.push("");
+
+md.push("## B.2 The opening's content", "");
+const boardBands = new Map(tableOf("### Which monsters each band of combat was made on").map((r) => [r[0], r[3]]));
+const boardWorn = new Map(tableOf("## C.3 The opening as the board played it").map((r) => [r[0], r[3]]));
+for (const r of runs) {
+  const fs = fightersOf(r);
+  const mon = new Map<string, Map<string, number>>(), weap = new Map<string, Map<string, number>>(), arm = new Map<string, number[]>();
+  for (const s of r.steps) {
+    if (!fs.includes(s.who) || s.work.kind !== "kill") continue;
+    const b = band5(s.lv[0]), k = `${b}|${s.who}`;
+    add(mon, k, s.work.monster, s.hours);
+    add(weap, k, s.wear?.weapon || "none", s.hours);
+    const a = ARMOUR.reduce((t, g) => t + (s.wear?.[g] ? item(s.wear[g])?.level ?? 0 : 0), 0) / ARMOUR.length;
+    const x = arm.get(k) ?? arm.set(k, [0, 0]).get(k)!; x[0] += a * s.hours; x[1] += s.hours;
+  }
+  const bands = [...new Set([...mon.keys()].map((k) => k.split("|")[0]))].sort((a, b) => parseInt(a) - parseInt(b));
+  md.push(`### ${r.shape}: what each fighter fought and wore, by band of combat`, "", "Monster (hours, share of the band's kill hours); worn: the weapon of most hours and the armour's mean level (shield, helmet, body, legs, boots; empty 0), hours-weighted.", "");
+  md.push(`| band | ${fs.map((f) => `${f}: fought`).join(" | ")} | board (opening.md) | ${fs.map((f) => `${f}: worn`).join(" | ")} | board worn |`, `|---|${"---|".repeat(2 * fs.length + 2)}`);
+  for (const b of bands) md.push(`| ${b} | ${fs.map((f) => (mon.get(`${b}|${f}`) ? shares(mon.get(`${b}|${f}`)!, 3) : "")).join(" | ")} | ${boardBands.get(b) ?? ""} | ${fs.map((f) => { const w = weap.get(`${b}|${f}`), a = arm.get(`${b}|${f}`); return w ? `${[...w].sort((x, y) => y[1] - x[1])[0][0]} · ${d1(a![0] / a![1])}` : ""; }).join(" | ")} | ${boardWorn.get(b) ?? ""} |`);
+  md.push("");
+  const made = madeOf(r);
+  md.push(`### ${r.shape}: the gear pieces and tools made (${made.length})`, "", made.map((m) => `d${d1(dayOf(m.at))} ${m.code}×${d1(m.n)}${m.for ? ` for ${m.for}` : ""} by ${m.by}`).join(" · ") || "none", "");
+  const gat = new Map<string, Map<string, number>>(), crafts = new Map<string, Map<string, number>>();
+  for (const s of r.steps) {
+    if (s.work.kind === "gather") { const sk = resource(s.work.resource)?.skill as string | undefined, i = LEVEL_KEYS.indexOf(sk as never); if (i > 0 && s.lv[i] <= 30) add(gat, `${sk}|${band5(s.lv[i])}`, s.work.resource, s.hours); }
+    if (s.work.kind === "craft" || (s.work.kind === "train" && s.work.code)) {
+      const code = s.work.code!, sk = (item(code)?.craft?.skill ?? (s.work.kind === "train" ? s.work.lane : "")) as string, i = LEVEL_KEYS.indexOf(sk as never);
+      if (i > 0 && s.lv[i] < 30 && !["mining", "woodcutting", "fishing"].includes(sk)) add(crafts, `${sk}|${10 * Math.floor(s.lv[i] / 10)}`, `${code} ${item(code)?.level ?? "?"}`, s.work.kind === "train" ? s.work.runs ?? s.units : s.units);
+    }
+  }
+  const boardGat = new Map(tableOf("### The gathering skills' road to 30").map((x) => [`${x[0]}|${x[1]}`, x[4]]));
+  md.push(`### ${r.shape}: the gathering skills' road to 30`, "", "Resource (hours, share) by the gatherer's band in the skill; the board's from opening.md.", "", "| skill | band | ours | board |", "|---|---|---|---|");
+  for (const k of [...gat.keys()].sort((a, b) => a.split("|")[0].localeCompare(b.split("|")[0]) || parseInt(a.split("|")[1]) - parseInt(b.split("|")[1]))) md.push(`| ${k.split("|")[0]} | ${k.split("|")[1]} | ${shares(gat.get(k)!)} | ${boardGat.get(k) ?? ""} |`);
+  const boardCraft = new Map(tableOf("### What each craft was trained on, 1 to 30").map((x) => [`${x[0]}|${x[1].split("-")[0]}`, x[5]]));
+  md.push("", `### ${r.shape}: what each craft trained on up to 30`, "", "Units made by craft and train steps, by the crafter's decade in the skill (\"code level (units, share)\"; the units are counted as hours in the share).", "", "| skill | decade | ours | board |", "|---|---|---|---|");
+  for (const k of [...crafts.keys()].sort()) md.push(`| ${k.split("|")[0]} | ${+k.split("|")[1] || 1}–${+k.split("|")[1] + 9} | ${shares(crafts.get(k)!).replace(/ h,/g, ",")} | ${boardCraft.get(`${k.split("|")[0]}|${+k.split("|")[1] || 1}`) ?? ""} |`);
+  md.push("");
+}
+const c1 = new Map(tableOf("## C.1 Dated: by achievement, the whole season").map((x) => [x[0], x]));
+const FOUR = ["feather_me_impressed", "in_every_color", "novice", "adept"];
+md.push("### Four achievements", "", "The season day (decimal) each completes on the road; the board's median and q1 day (opening.md C.1).", "", `| achievement | ${runs.map((r) => r.shape).join(" | ")} | board median | board q1 |`, `|---|${"---|".repeat(runs.length + 2)}`);
+for (const a of FOUR) md.push(`| ${a} | ${runs.map((r) => { const c = r.completed.find((x) => x.code === a); return c ? d1(dayOf(c.at)) : "—"; }).join(" | ")} | ${c1.get(a)?.[4] ?? ""} | ${c1.get(a)?.[5] ?? ""} |`);
+md.push("", "All completions on the road: " + runs.map((r) => `**${r.shape}** ${r.completed.map((c) => `${c.code} d${d1(dayOf(c.at))}`).join(", ") || "none"}`).join("; "), "");
+
+const SIZE_DAYS = [1, 3, 7, 14, 21, 28];
+md.push("## B.4 Sizes for what the model leaves out", "", "The most codes in the road's bank in the day (the game's bank starts at " + START_SLOTS + " slots; the road has none), its gold at the day's end, and the road's task steps and purchases.", "", `| shape | ${SIZE_DAYS.map((d) => `codes d${d}`).join(" | ")} | ${SIZE_DAYS.map((d) => `gold d${d}`).join(" | ")} | task steps (h) | buy steps (h) |`, `|---|${"---|".repeat(2 * SIZE_DAYS.length + 2)}`);
+for (const r of runs) {
+  const kind = (k: string): string => { const xs = r.steps.filter((s) => s.work.kind === k || (k === "task" && s.target.startsWith("ach:tasks_"))); return `${xs.length} (${d1(xs.reduce((t, s) => t + s.hours, 0))})`; };
+  md.push(`| ${r.shape} | ${SIZE_DAYS.map((d) => r.bank[d - 1]?.codes ?? "—").join(" | ")} | ${SIZE_DAYS.map((d) => (r.bank[d - 1] ? Math.round(r.bank[d - 1].gold) : "—")).join(" | ")} | ${kind("task")} | ${kind("buy")} |`);
+}
+md.push("");
+
+md.push("## B.3 Where it stalls", "", "Spans of 6 h or more in which a character's levels do not move (the rule and target of the most hours in it, its first step's why), and steps of 12 h or more outside one; the ten longest a shape. The class of each cause is in the part by hand below.", "");
+for (const r of runs) {
+  const st = stallsOf(r);
+  md.push(`### ${r.shape} (${st.length} in all)`, "", "| # | who | from (day) | hours | kind | steps | rule | target | why |", "|---|---|---|---|---|---|---|---|---|");
+  st.slice(0, 10).forEach((s, i) => md.push(`| ${i + 1} | ${s.who} | ${d1(dayOf(s.from))} | ${d1(s.hours)} | ${s.kind} | ${s.steps} | ${s.rule ?? "—"} | ${s.target} | ${s.why.replace(/\|/g, "/")} |`));
+  md.push("");
+  (json.shapes as Record<string, unknown>)[r.shape] = {
+    roles: r.roles, days: r.days, played: dayLines(r).length, sec: r.sec, steps: r.steps.length, ...(r.cut ? { cut: r.cut } : {}), ...(r.error ? { error: r.error.split("\n")[0] } : {}),
+    start: doneOf(r)?.start, days_lines: dayLines(r).map((l) => ({ n: l.n, points: l.points, levels: l.levels })), made: madeOf(r), picks: picksOf(r),
+    completed: r.completed.map((c) => ({ ...c, day: Math.round(dayOf(c.at) * 100) / 100 })), stalls: st.slice(0, 20).map((s) => ({ ...s, day: Math.round(dayOf(s.from) * 100) / 100, hours: Math.round(s.hours * 10) / 10 })),
+  };
+}
+const mdFile = path.join(DOCS, "day0.md");
+const kept = existsSync(mdFile) ? readFileSync(mdFile, "utf8").split(HAND)[1] : undefined;
+writeFileSync(mdFile, md.join("\n") + "\n" + HAND + (kept ?? "\n"));
+writeFileSync(path.join(DOCS, "day0.json"), JSON.stringify(json) + "\n");
+console.log(`wrote ${path.relative(ROOT, mdFile)} and day0.json from ${runs.map((r) => r.shape).join(", ")} under ${OUT}`);
