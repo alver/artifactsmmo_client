@@ -1,4 +1,4 @@
-// node --import tsx scripts/season/day0.mts [--world <file>] [--days N] [--shape <name>] [--core <name>] [--w <n>] [--out <dir>] [--json] [--report]
+// node --import tsx scripts/season/day0.mts [--world <file>] [--days N] [--shape <name>] [--core <name>] [--w <n>] [--shift] [--out <dir>] [--json] [--report]
 //
 // S10-05 (docs/season10/README.md): a season's first minute played forward by the outlook's road (src/plan/planner/road.ts
 // `road`, the code as it is) in three fleet shapes, beside the board's pace and opening (docs/season10/board/).
@@ -13,6 +13,8 @@
 //   and the run's line ends with the sha256 of its day lines (the `day` lines of `--json`, one a line, each ending \n).
 //   S10-08: `--w <n>` plays s10 at the book's weight W = n (src/plan/s10/book.ts); a step's `serves` is recorded, and for s10
 //   the run's line and its JSON (`none`) give each hero's hours a day of steps serving no goal (`none:<cause>`, P5).
+//   S10-10: `--shift` starts the day-0 World an hour later (its `now` and the cooldowns + 1 h): a second run of the same World
+//   that differs (the road is exact), W's plateau.
 // - No `--shape`: one child a distinct shape, in parallel, then the report. `--report`: the report alone, from `<out>`.
 // - The report: docs/season10/own/day0.json (each run's day lines, made, picks, completions, stalls) and day0.md (its
 //   tables); day0.md's part below HAND is kept as written (the stalls' classes, what the model cannot say).
@@ -44,6 +46,7 @@ const DAYS = Number(arg("days") ?? 28);
 const SHAPE = arg("shape");
 const CORE = arg("core") ?? "s9";
 const W = arg("w");
+const SHIFT = process.argv.includes("--shift") ? HOUR : 0;
 const DOCS = path.join(ROOT, "docs/season10/own");
 const HAND = "<!-- by hand below: day0.mts keeps everything after this line -->";
 
@@ -71,7 +74,7 @@ const spawnMap = (JSON.parse(readFileSync(path.join(ROOT, "public/data/maps.json
 const bd = snap.bankDetails;
 const START_SLOTS = bd ? bd.slots - 20 * bd.expansions : 50;
 const ASSUMED: [string, string][] = [
-  [`now ${new Date(SEASON0).toISOString().slice(0, 16)}Z`, "scripts/board/season.mjs SEASON0 (day 1 = 10-31)"],
+  [`now ${new Date(SEASON0 + SHIFT).toISOString().slice(0, 16)}Z`, `scripts/board/season.mjs SEASON0 (day 1 = 10-31)${SHIFT ? ", + 1 h (--shift)" : ""}`],
   ["combat and every skill 1, XP 0, max_xp 150", "the atlas's xpNeeded[1]"],
   ["max HP 120 (115 + 5 a level), HP full", "forward.ts's level-up rule; scripts/harness/fake.mts newCharacter"],
   ["nothing worn", "assumed: domain-rules.md and openapi.json say nothing; the catalog's wooden_stick (not craftable, not tradeable, \"a start for budding adventurers\") hints it is the starting weapon"],
@@ -95,7 +98,7 @@ function fresh(c: Character): Character {
   }
   for (const k of STATS) ch[k] = 0;
   Object.assign(ch, { level: 1, xp: 0, max_xp: 150, gold: 0, max_hp: 120, hp: 120, initiative: 100, effects: [], x: 0, y: 0, layer: "overworld", map_id: spawnMap?.map_id ?? 0,
-    cooldown: 0, cooldown_expiration: new Date(SEASON0).toISOString(), task: "", task_type: "", task_progress: 0, task_total: 0, inventory_max_items: 100,
+    cooldown: 0, cooldown_expiration: new Date(SEASON0 + SHIFT).toISOString(), task: "", task_type: "", task_progress: 0, task_total: 0, inventory_max_items: 100,
     inventory: c.inventory.map((s) => ({ slot: s.slot, code: "", quantity: 0 })) });
   return ch as unknown as Character;
 }
@@ -108,7 +111,7 @@ const SHAPES: { name: string; roles: Record<string, RoleConfig> }[] = [
 const sameAs = (s: (typeof SHAPES)[number]): string | undefined => SHAPES.slice(0, SHAPES.indexOf(s)).find((o) => JSON.stringify(o.roles) === JSON.stringify(s.roles))?.name;
 function day0(roles: Record<string, RoleConfig>): World {
   const achievements: AccountAchievement[] = snap.world.achievements.map((a) => ({ ...a, completed_at: null, objectives: a.objectives.map((o) => ({ ...o, progress: 0 })) }));
-  return { now: SEASON0, characters: snap.world.characters.map(fresh), bank: [], bankGold: 0, achievements, events: [], current: {}, costs: {}, blocked: {},
+  return { now: SEASON0 + SHIFT, characters: snap.world.characters.map(fresh), bank: [], bankGold: 0, achievements, events: [], current: {}, costs: {}, blocked: {},
     config: { ...DEFAULTS, roles }, stages: [], bankSlots: START_SLOTS };
 }
 
@@ -185,14 +188,14 @@ if (SHAPE) {
   const days = run.lines.filter((l) => l.k === "day");
   const sha = createHash("sha256").update(days.map((l) => JSON.stringify(l) + "\n").join("")).digest("hex");
   const noneDay = run.none ? `; none h a hero a day ${names.map((n) => `${n} ${(run.none![n].reduce((a, b) => a + b, 0) / Math.max(1, days.length)).toFixed(2)}`).join(", ")}` : "";
-  console.error(`${shape.name} (core ${CORE}${W != null ? `, W ${W}` : ""}): ${run.steps.length} steps, ${days.length} day lines, ${run.sec} s, peak ${Math.round(process.resourceUsage().maxRSS / 1024)} MB${run.cut ? `; ${run.cut}` : ""}${run.error ? `; STOPPED: ${run.error.split("\n")[0]}` : ""}${noneDay}; day lines sha256 ${sha}`);
+  console.error(`${shape.name} (core ${CORE}${W != null ? `, W ${W}` : ""}${SHIFT ? ", shifted 1 h" : ""}): ${run.steps.length} steps, ${days.length} day lines, ${run.sec} s, peak ${Math.round(process.resourceUsage().maxRSS / 1024)} MB${run.cut ? `; ${run.cut}` : ""}${run.error ? `; STOPPED: ${run.error.split("\n")[0]}` : ""}${noneDay}; day lines sha256 ${sha}`);
   process.exit(0);
 }
 
 if (!process.argv.includes("--report")) {
   mkdirSync(OUT, { recursive: true });
   await Promise.all(SHAPES.filter((s) => !sameAs(s)).map((s) => new Promise<void>((done) => {
-    const child = spawn(process.execPath, [...process.execArgv, process.argv[1], "--shape", s.name, "--days", String(DAYS), "--core", CORE, ...(W != null ? ["--w", W] : []), "--out", OUT, ...(arg("world") ? ["--world", file] : [])], { stdio: ["ignore", "ignore", "inherit"] });
+    const child = spawn(process.execPath, [...process.execArgv, process.argv[1], "--shape", s.name, "--days", String(DAYS), "--core", CORE, ...(W != null ? ["--w", W] : []), ...(SHIFT ? ["--shift"] : []), "--out", OUT, ...(arg("world") ? ["--world", file] : [])], { stdio: ["ignore", "ignore", "inherit"] });
     child.on("exit", (code) => { if (code) console.error(`${s.name}: exit ${code}`); done(); });
   })));
 }

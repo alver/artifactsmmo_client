@@ -149,3 +149,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | S10-07 | Phase 0 seams: the core a parameter (`Core`, `road.ts CORES`), `stage.json` `engine` (s9), builders exported, `s9-decisions.mts`; 215/215 same | 2026-12-18 | yes |
 | S10-08 | Phase 1 core `src/plan/s10/` (`s10`, scripts only): levels as goals × W 4, by capability, `serves`; 1st at 30 d9.7/15.1 (bar 8.5 missed, 15.5 met); s9 215/215 | 2026-12-18 | no |
 | S10-09 | Read-only: `scripts/season/walls.mjs` → `board/walls.*`: the board passed 30/36 alone in the crafted level-30 tier (85–89%), parties 0–1%; design part 12 | 2026-12-18 | no |
+| S10-10 | Phase 2 walls (`s10/walls.ts`: pool, chain, pooled score, cuts, food to milestone; seams gear/train/consumables); W 4; bar missed: 36 needs tasks; s9 215/215 | 2026-12-18 | no |

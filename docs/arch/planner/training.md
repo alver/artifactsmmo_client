@@ -8,6 +8,8 @@
 - No level candidate of a trained lane goes past the stage's number (`decide.ts levelCand`, `stage.ts stageCraft`).
 
 ## The training parent (`train.ts trainParents`)
+- `by` (season 10's walls, `docs/arch/s10.md`): the caller's target and score for a lane, its kills priced at whoever hunts
+  them (`trainPick`, `trainPlan`, `supplierSec`'s `any`); absent, `craftTarget` and `trainScore` as below.
 - A trained lane whose holder (`roles.ts crafterOf`, on, with a role) stands under the target has its next level as a
   parent of supply, `train:<lane>`: the picked recipe's materials for the runs the level still takes, recycling's
   return off (`xp.ts recycleReturn` ÷ the materials, by expectation), each at least one run's (the return comes after

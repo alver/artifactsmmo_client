@@ -69,11 +69,12 @@ const supMemo = new WeakMap<World, Map<string, number>>();
  *  with TRAIN_HUNT off no fighter hunts a training's kill): the hunters are the workers (the fighters with TRAIN_HUNT, A.3), and
  *  a kill none of them makes has no fleet price — billOf prices the drop at its fair ask inside the purse (market.ts
  *  marketQuote), else the recipe is no candidate and the picker takes its next. A World whose characters hold no role: as
- *  before. Task 077 (A): a kill a fighter at the cap that is on is admitted to and reaches is its alone, at its seconds. */
-export function supplierSec(w: Work, gates: Gate[], world: World): number {
+ *  before. Task 077 (A): a kill a fighter at the cap that is on is admitted to and reaches is its alone, at its seconds.
+ *  S10-10: `any` — a kill at whoever hunts it, whatever its role (season 10's P2). */
+export function supplierSec(w: Work, gates: Gate[], world: World, any = false): number {
   let m = supMemo.get(world);
   if (!m) supMemo.set(world, (m = new Map()));
-  const k = w.kind === "kill" ? `kill:${w.monster}` : w.kind === "gather" ? `gather:${w.resource}` : JSON.stringify(w);
+  const k = `${any ? "*" : ""}${w.kind === "kill" ? `kill:${w.monster}` : w.kind === "gather" ? `gather:${w.resource}` : JSON.stringify(w)}`;
   let s = m.get(k);
   if (s != null) return s;
   s = Infinity;
@@ -84,7 +85,7 @@ export function supplierSec(w: Work, gates: Gate[], world: World): number {
     const hunts = (c: Character): boolean => may(c) && admitted(c, bw, w.monster) && !!nearestSpot(placeOf(c), "monster", w.monster, world, c.name);
     // task 077 (A): a kill a fighter at the cap is admitted to is its (the workers leave it) — priced at its seconds
     const top = world.characters.filter((c) => c.level >= cap && roleOf(c.name, world) === "fighter" && hunts(c));
-    for (const c of top.length ? top : world.characters.filter((c) => roleOf(c.name, world) === hunter && hunts(c))) s = Math.min(s, actionSec(w, c, world));
+    for (const c of top.length ? top : world.characters.filter((c) => (any || roleOf(c.name, world) === hunter) && hunts(c))) s = Math.min(s, actionSec(w, c, world));
   } else if (w.kind === "gather") {
     const lane = resourceOf(w.resource)?.skill as Lane | undefined;
     const h = world.characters.find((c) => isOn(c.name, world) && !!lane && (rolesFor(world)[c.name] ?? []).includes(lane));
@@ -139,11 +140,12 @@ const freeOf = (code: string, lane: Lane, ch: Character, world: World): number =
 
 const pickMemo = new WeakMap<World, Map<string, TrainPick | null>>();
 /** A.2: the recipe `ch` trains `lane` on now (or `fixed`, a running step's), the bank as the crafter may plan with it. Task 078
- *  (B): `only` — among the recipes that take that material, its event taken as up (an event's drop at its spawn: trainRoad). */
-export function trainPick(lane: Lane, ch: Character, world: World, fixed?: string, only?: string): TrainPick | undefined {
+ *  (B): `only` — among the recipes that take that material, its event taken as up (an event's drop at its spawn: trainRoad).
+ *  S10-10: `any` — its kills priced at whoever hunts them (supplierSec's `any`). */
+export function trainPick(lane: Lane, ch: Character, world: World, fixed?: string, only?: string, any = false): TrainPick | undefined {
   let memo = pickMemo.get(world);
   if (!memo) pickMemo.set(world, (memo = new Map()));
-  const key = `${lane}|${ch.name}|${fixed ?? ""}|${only ?? ""}`;
+  const key = `${lane}|${ch.name}|${fixed ?? ""}|${only ?? ""}${any ? "|*" : ""}`;
   const hit = memo.get(key);
   if (hit !== undefined) return hit ?? undefined;
   const L = levelOf(ch, lane);
@@ -172,7 +174,7 @@ export function trainPick(lane: Lane, ch: Character, world: World, fixed?: strin
     // task 077 (B): at least one run's — the return comes after the craft (the last run of a level asked 7 of the 8 bars it takes:
     // no train step, no leaf, 13 days in 074's road)
     const demand = r.items.map((g): [string, number] => [g.code, Math.max(g.quantity, Math.ceil(g.quantity * runs * spentShare(it.code, g.code, listed) - 1e-9)) + keep * g.quantity]);
-    const bill = billOf(world, ch.name, demand, new Map(), true, supplierSec);
+    const bill = billOf(world, ch.name, demand, new Map(), true, any ? (w, g, wd) => supplierSec(w, g, wd, true) : supplierSec);
     const hours = bill.hours + (runs * runSec(it.code, listed)) / 3600;
     const covered = Math.min(...r.items.map((g) => Math.floor(freeOf(g.code, lane, ch, world) / g.quantity + 1e-9)));
     const batch = Math.max(1, Math.floor(ch.inventory_max_items / 2 / Math.max(1, n)));
@@ -441,11 +443,15 @@ export function farmKitParents(world: World, name: string): Parent[] {
 }
 
 /** A.1: the training parents — a gear craft's next level where its holder (a worker that is on; task 039b, A.2: or a fighter,
- *  which trains only a batch the bank covers — its materials stay the workers' needs) stands under the target. */
-export function trainParents(world: World, name: string, calH: number): Parent[] {
+ *  which trains only a batch the bank covers — its materials stay the workers' needs) stands under the target. S10-10: `by` —
+ *  the caller's target and score for a lane (season 10's walls), its kills priced at whoever hunts them (trainPick's `any`); a
+ *  lane it gives none has no parent. Absent: craftTarget and trainScore, as before. */
+export function trainParents(world: World, name: string, calH: number, by?: (lane: Lane) => { target: number; score: { points: number; fit: number; any: number } } | undefined): Parent[] {
   const out: Parent[] = [];
   for (const lane of trainLanes(world)) {
-    const target = craftTarget(world, lane);
+    const given = by?.(lane);
+    if (by && !given) continue;
+    const target = given?.target ?? craftTarget(world, lane);
     const holder = crafterOf(lane, world);
     const h = holder ? world.characters.find((c) => c.name === holder) : undefined;
     if (!h || !isOn(h.name, world) || !roleOf(h.name, world) || levelOf(h, lane) >= target) continue;
@@ -457,9 +463,9 @@ export function trainParents(world: World, name: string, calH: number): Parent[]
     // (for the deciding holder `current` is its last step: a fresh pick)
     const run = h.name !== name ? world.current[h.name] : undefined;
     const fixed = run?.work.kind === "train" && run.work.lane === lane && run.work.code ? run.work.code : undefined;
-    const p = (fixed && trainPick(lane, h, world, fixed)) || trainPick(lane, h, world);
+    const p = (fixed && trainPick(lane, h, world, fixed, undefined, !!by)) || trainPick(lane, h, world, undefined, undefined, !!by);
     if (!p) continue;
-    const s = trainScore(lane, h, world, calH, name);
+    const s = given?.score ?? trainScore(lane, h, world, calH, name);
     if (!(s.any > 0)) continue;
     const runs = p.runs - (fixed === p.code && run?.work.kind === "train" ? run.units : 0);
     if (runs < 1) continue; // the running step makes the level
@@ -528,9 +534,9 @@ export interface TrainPlan { work: Work & { kind: "train" }; units: number; hour
  *  batch or more (the crafts and a bank trip a batch), else a chunk (about CHUNK_SEC): the runs the bank covers free and those
  *  whose materials the crafter sources itself in the rest, at its own seconds (the loop's sourceOne) — so the fleet goes on
  *  supplying the rest of the level. Undefined: no recipe, no run the bank covers (task 063), or a shortfall the crafter cannot
- *  source itself (the fleet's). */
-export function trainPlan(lane: Lane, ch: Character, world: World): TrainPlan | undefined {
-  const p = trainPick(lane, ch, world);
+ *  source itself (the fleet's). S10-10: `any`, trainPick's. */
+export function trainPlan(lane: Lane, ch: Character, world: World, any = false): TrainPlan | undefined {
+  const p = trainPick(lane, ch, world, undefined, undefined, any);
   const here = placeOf(ch), spot = nearestSpot(here, "workshop", lane, world);
   // task 063 (D2): no train step without a run the bank covers — the supply is the fleet's (the training parent's leaves), and
   // the holder takes the training at its next decision once a run is covered

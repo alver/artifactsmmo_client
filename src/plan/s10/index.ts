@@ -3,6 +3,8 @@
 // In order: the mechanics rank runs before any rule (bank.ts: the bag, the tidy and the delete, the cut); the candidates and the
 // choice (order.ts), else the fallback; then the step as rank finishes it (the set worn, the fight's verdict on it, the bag and
 // the artifacts, the pieces handed over, the way back), its `reason.serves` the root goal (P5), `beat` and `cut` as rank fills them.
+// S10-10: a walled hero (a fighter at its wall, walls.ts) takes its own chain's work first, then another root's, then the rest;
+// its fallback is never in a lane another owns and serves `none:wall`. `Ranking.waits`: what the walls' chains cut (P7).
 
 import { item, itemName } from "../../catalog";
 import { PINNED_ARTIFACTS } from "../jobgear";
@@ -20,14 +22,16 @@ import { kitOf } from "../planner/wears";
 import { GEAR_SLOTS, slotCode } from "../../types/api";
 import { BOOK } from "./book";
 import { candidatesOf, choose } from "./order";
+import { chainsOf } from "./walls";
 import type { Book } from "./book";
 import type { Cand } from "./order";
 import type { Beat, Core, Cut, Lane, Ranking, Reason, Rule, Step, World } from "../planner/types";
 
 const score4 = (c: { fit: number; any: number }): number => Number((c.fit > 0 ? c.fit : c.any).toPrecision(4));
 
-/** No candidate: a chunk of its own gathering lanes (one it owns), else its combat pick, else any lane — `none:fallback`. */
-function fallback(name: string, world: World): Step {
+/** No candidate: a chunk of its own gathering lanes (one it owns), else its combat pick, else a lane nobody owns, else (not
+ *  `walled`) any lane — `none:fallback`, a walled hero's `none:wall`. */
+function fallback(name: string, world: World, walled: boolean): Step {
   const ch = world.characters.find((c) => c.name === name)!;
   const own = GATHER_LANES.filter((l) => crafterOf(l, world) === name).sort((a, b) => levelOf(ch, b) - levelOf(ch, a));
   const fight = fightPlanFor(world, ch);
@@ -35,7 +39,7 @@ function fallback(name: string, world: World): Step {
     const p0 = planLevel(lane, ch, world, new Set()), p = p0 && fight(p0, 1, 0, 0, Infinity);
     if (p0 && p) return fallStep(name, world, lane, p, p0.what);
   }
-  for (const lane of GATHER_LANES) { // shortcut: past its own, a lane another owns — upgrade if this is ever taken
+  for (const lane of [...GATHER_LANES.filter((l) => !crafterOf(l, world)), ...(walled ? [] : GATHER_LANES)]) { // shortcut: a lane another owns, but for a walled hero — upgrade if this is ever taken
     const n = pickNode(lane, levelOf(ch, lane), ch, world, true), w = n && { kind: "gather" as const, resource: n.resource, drop: n.drop };
     const c = n && w && chunk(w, n.sec * perOf(w), Infinity, world, n, ch);
     if (c) return fallStep(name, world, lane, c, itemName(n.drop));
@@ -75,9 +79,11 @@ export const rankOf = (book: Book): Core => (name: string, live: World): Ranking
   // no slot, nothing to tidy: a step that would bring a new code is no candidate (rank's)
   const stuck = bankStuck(world, name);
   const pool = stuck ? cands.filter((c) => !newCodes(c.step, world).length) : cands;
-  const pick = choose(pool);
-  let step: Step = pick ? { ...pick.c.step, why: `${pick.tier}: ${pick.c.step.as}: ${pick.c.step.why}` } : fallback(name, world);
-  const serves = !pick ? "none:fallback" : pick.c.filler ? "none:filler" : pick.c.serves;
+  // a walled hero: its own chain's work, then another fighter's road's, then the rest
+  const chains = chainsOf(world, book), own = chains.walled.get(name);
+  const pick = (own && (choose(pool.filter((c) => c.serves === own)) ?? choose(pool.filter((c) => /^lvl:[^:]+:combat:/.test(c.serves))))) || choose(pool);
+  let step: Step = pick ? { ...pick.c.step, why: `${pick.tier}: ${pick.c.step.as}: ${pick.c.step.why}` } : fallback(name, world, !!own);
+  const serves = !pick ? (own ? "none:wall" : "none:fallback") : pick.c.filler ? "none:filler" : pick.c.serves;
   // the step as rank finishes it: the set worn, the verdict on it with its potions, the bag and the artifacts, the hand, the way back
   const wear = step.wear ?? wearOf(step.work, ch, world);
   const pinned = GEAR_SLOTS.map((g) => slotCode(ch, g)).filter((c): c is string => !!c && PINNED_ARTIFACTS.has(c));
@@ -96,7 +102,7 @@ export const rankOf = (book: Book): Core => (name: string, live: World): Ranking
   const stay = stayOf(world, name), way = step.toll?.gold || (!!stay && !!step.place && travel(stay.at, step.place) != null) ? 0 : waySec(ch) / 3600;
   step = { ...step, ...(way ? { hours: step.hours + way } : {}), why: `${step.why}${won ? `; ${won}` : ""}; serves ${serves}`, ...(worn ? { wear: worn } : {}), ...(fight ? { fight } : {}), ...(off.length ? { off } : {}), reason };
   const of = (as: string): Cand[] => cands.filter((c) => c.step.as === as);
-  return { step, objectives: of("objective"), levels: of("level"), supply: of("supply"), fillers: of("filler"), lanes, ...(beat.length ? { beat } : {}), ...cutsOf([...cuts.values()]) };
+  return { step, objectives: of("objective"), levels: of("level"), supply: of("supply"), fillers: of("filler"), lanes, ...(beat.length ? { beat } : {}), ...cutsOf([...cuts.values()]), ...(chains.waits.length ? { waits: chains.waits } : {}) };
 };
 
 export { BOOK } from "./book";

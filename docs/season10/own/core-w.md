@@ -1,4 +1,66 @@
-# The weight W of season 10's core (S10-08)
+# The weight W of season 10's core (S10-10)
+
+Phase 2's core (the walls, `docs/arch/s10.md`) played by `scripts/season/day0.mts --core s10 --w <W>` from S10-05's day-0 World
+(`logs/world/2026-12-18.json`'s), 28 days, shapes `defaults` (First and Fifth fighters, three workers) and `even` (five
+fighters), W ∈ {3, 4, 5, 6, 8}, two runs a W: the second's day-0 World an hour later (`--shift`). Twenty runs, four at a time,
+below normal priority, on 12-18. W is what a level goal is worth in points against the achievements; every leaf it roots — a
+wall's chain included — scores today's score × W.
+
+## The curve
+Days are the run's (decimal, day 1 its start; season days for the first run); "—": not by day 28. Crafts are the best holder's
+weapon-, gear- and jewelrycrafting when the 1st first stood at 30. `none` is a hero's mean hours a day of steps serving no goal
+(Fi First, Se Second, Th Third, Fo Fourth, Fi Fifth). Seconds beside three other runs; the day lines' sha256, first 8.
+
+| W | shape | start | 1st 30 / 35 / 36 / 40 | 3rd 30 / 36 | 5th 30 / 36 | crafts at the 1st's 30 | points d7 / d14 / d28 | combat d28 | none h a hero a day: max (each) | steps | s | day lines |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 3 | defaults | 0 | 9.7 / 20.2 / 20.9 / — | — / — | — / — | 14/14/15 | 20 / 34 / 42 | 36/17/19/16/36 | 13.0 (Fi 13.0 Se 0.0 Th 0.0 Fo 0.0 Fi 10.5) | 3525 | 324.044 | 12c4edc3 |
+| 3 | defaults | +1 h | 9.7 / 20.2 / 20.9 / — | — / — | — / — | 14/14/15 | 20 / 34 / 42 | 36/17/19/16/36 | 13.0 (Fi 13.0 Se 0.0 Th 0.0 Fo 0.0 Fi 10.5) | 3522 | 326.763 | b70fab76 |
+| 3 | even | 0 | 12.9 / 22 / 22.7 / — | 13.3 / 27 | 15.4 / 27.6 | 10/16/3 | 15 / 20 / 34 | 36/36/36/36/36 | 8.0 (Fi 0.0 Se 0.0 Th 8.0 Fo 0.0 Fi 7.7) | 3847 | 618.186 | f3bc10f3 |
+| 3 | even | +1 h | 12.9 / 22 / 22.7 / — | 13.3 / 27 | 15.4 / 27.6 | 10/16/3 | 15 / 20 / 34 | 36/36/36/36/36 | 8.0 (Fi 0.0 Se 0.0 Th 8.0 Fo 0.0 Fi 7.7) | 3843 | 617.501 | 1f015fb2 |
+| 4 | defaults | 0 | 8.9 / 20.9 / 21.6 / — | — / — | — / — | 10/11/14 | 20 / 34 / 41 | 36/15/17/17/36 | 13.1 (Fi 12.4 Se 0.0 Th 0.0 Fo 0.0 Fi 13.1) | 3404 | 308.69 | df3c6b6e |
+| 4 | defaults | +1 h | 8.9 / 20.9 / 21.6 / — | — / — | — / — | 10/11/14 | 20 / 34 / 39 | 36/15/17/17/36 | 13.1 (Fi 12.4 Se 0.0 Th 0.0 Fo 0.0 Fi 13.1) | 3401 | 307.366 | 5becdbf4 |
+| 4 | even | 0 | 12.7 / 21.9 / 22.9 / — | 13.5 / 25.8 | 13.8 / 28 | 10/15/15 | 15 / 16 / 32 | 36/36/36/36/36 | 6.8 (Fi 0.0 Se 0.0 Th 6.8 Fo 6.3 Fi 0.0) | 3518 | 715.27 | 9e556a95 |
+| 4 | even | +1 h | 12.7 / 21.9 / 22.9 / — | 13.5 / 25.8 | 13.8 / 28 | 10/15/15 | 15 / 16 / 32 | 36/36/36/36/36 | 6.8 (Fi 0.0 Se 0.0 Th 6.8 Fo 6.3 Fi 0.0) | 3515 | 715.208 | 9282c33d |
+| 5 | defaults | 0 | 9.8 / — / — / — | — / — | — / — | 11/12/15 | 21 / 34 / 39 | 30/15/14/9/30 | 16.5 (Fi 16.5 Se 0.0 Th 0.0 Fo 0.0 Fi 16.4) | 2954 | 200.388 | 76d84173 |
+| 5 | defaults | +1 h | 9.8 / — / — / — | — / — | — / — | 11/12/15 | 21 / 34 / 39 | 30/15/13/9/30 | 16.5 (Fi 16.5 Se 0.0 Th 0.0 Fo 0.0 Fi 16.4) | 2951 | 199.715 | b4c84c78 |
+| 5 | even | 0 | 13.8 / 25.1 / 25.9 / — | 14.2 / 28.3 | 16.3 / — | 10/16/15 | 11 / 17 / 30 | 35/35/36/36/36 | 7.4 (Fi 0.0 Se 0.0 Th 7.4 Fo 4.7 Fi 0.0) | 3509 | 719.12 | 5a397522 |
+| 5 | even | +1 h | 13.8 / 25.1 / 25.9 / — | 14.2 / 28.3 | 16.3 / — | 10/16/15 | 11 / 17 / 30 | 35/35/36/36/36 | 7.4 (Fi 0.0 Se 0.0 Th 7.4 Fo 4.7 Fi 0.0) | 3506 | 721.861 | 208b41a2 |
+| 6 | defaults | 0 | 10.1 / 18.5 / 19.2 / — | — / — | — / — | 14/14/15 | 16 / 34 / 40 | 36/19/17/17/36 | 12.0 (Fi 11.2 Se 0.0 Th 0.0 Fo 0.0 Fi 12.0) | 3368 | 289.628 | f4f9ec01 |
+| 6 | defaults | +1 h | 10.1 / 18.5 / 19.2 / — | — / — | — / — | 14/14/15 | 16 / 34 / 40 | 36/19/17/17/36 | 12.0 (Fi 11.2 Se 0.0 Th 0.0 Fo 0.0 Fi 12.0) | 3364 | 290.819 | 2af275da |
+| 6 | even | 0 | 12.9 / 24.4 / 25.4 / — | 13.2 / 28.3 | 13.3 / — | 10/16/11 | 13 / 15 / 30 | 35/35/36/36/36 | 7.1 (Fi 0.0 Se 0.0 Th 7.1 Fo 5.8 Fi 0.0) | 3610 | 570.659 | c73e03fd |
+| 6 | even | +1 h | 12.9 / 24.4 / 25.4 / — | 13.2 / 28.3 | 13.3 / — | 10/16/11 | 13 / 15 / 30 | 35/35/36/36/36 | 7.1 (Fi 0.0 Se 0.0 Th 7.1 Fo 5.8 Fi 0.0) | 3603 | 568.1 | b0c844b2 |
+| 8 | defaults | 0 | 14.4 / 20.4 / 21.1 / — | — / — | — / — | 10/16/18 | 11 / 33 / 38 | 36/9/9/9/36 | 11.2 (Fi 11.2 Se 0.0 Th 0.0 Fo 0.0 Fi 10.5) | 3402 | 239.811 | aa326508 |
+| 8 | defaults | +1 h | 14.4 / 20.4 / 21.1 / — | — / — | — / — | 10/16/18 | 11 / 33 / 38 | 36/9/9/9/36 | 11.2 (Fi 11.2 Se 0.0 Th 0.0 Fo 0.0 Fi 10.5) | 3400 | 239.908 | 16354c9f |
+| 8 | even | 0 | 13.4 / 24 / 24.9 / — | 14.3 / 25.6 | 16.2 / 25.9 | 10/17/13 | 13 / 16 / 24 | 36/36/36/36/36 | 8.9 (Fi 0.0 Se 7.3 Th 8.9 Fo 6.3 Fi 0.0) | 3186 | 586.631 | 2dcd5225 |
+| 8 | even | +1 h | 13.4 / 24 / 24.9 / — | 14.3 / 25.6 | 16.2 / 25.9 | 10/17/13 | 13 / 16 / 24 | 36/36/36/36/36 | 8.9 (Fi 0.0 Se 7.3 Th 8.9 Fo 6.3 Fi 0.0) | 3185 | 591.257 | 62926570 |
+
+Beside it: s9 (S10-05) `defaults` 1st at 30 on 8.5, 36 on 13, no 40, 3rd and 5th under 30; `even` 1st at 30 on 15.5. S10-08 at W 4:
+`defaults` 30 on 9.7, then 30 to day 18 and 36 from 22; `even` 30 on 15.1, all five at 30 to day 28. The board's fastest quarter
+(`board/pace.json`): the 1st at 30 by day 11, 40 by 21, 50 by 36.
+
+## The two runs of a W
+They differ (2 to 7 steps a run, other day lines: the midnights move with the hour) but cross every combat level on the same
+tenth of a day, with the same crafts at 30 and the same `none` to the tenth of an hour: the forward model is nearly
+invariant under an hour's shift, so the second run says little more than the first. The plateau is read across the Ws.
+
+## The bar and the pick
+- No W passes part 12's bar. In both shapes at every W: the 1st reaches 36 on day 19–26 and nobody passes it (W 5 `defaults`
+  stays at 30), none at 40, the crafts at the 1st's 30 at 10–14 / 11–17 / 3–18 against the board's 30 / 30 / 25, and 7–17 h of
+  `none` a hero a day. `defaults`' 1st at 30 by day 8.5 at no W: 8.9 at W 4, 9.7 to 14.4 at the others.
+- **The pick: W = 4** (`book.ts BOOK.weight`, unchanged), the best: the nearest to day 8.5 (8.9), both shapes at 36 (W 5
+  `defaults` is not), the most points on day 28 after W 3 (41 and 32), and the least `none` in `even`. Not monotone: W 5 holds
+  `defaults` at 30 to day 28, W 8 delays its 30 to day 14.4.
+- The speed at W 4, alone: the 28-day `defaults` run 278.5 s (bar 15 min); `even` 715 s beside three runs.
+
+## The stalls that stop it (W 4)
+| shape | from | who | the goal | the cause | class |
+|---|---|---|---|---|---|
+| defaults | day 8.9 to 19.4 | First, Fifth at 30 | `lvl:*:combat:35` | their chain (the Tromatising Mask, Steel Ring, Skull Staff …) asks crafts 20, asked from day 12 and reached on 14.2 (weapon, jewelry) and 18.7 (gear): the workers' own lane goals (× W too: W cancels) and achievements outscore the chain's W ÷ (G + H1), H1 the road to 35 (~150 h); the fighters own no lane, so their chain's own leaves are kills alone — 12–13 h a day of `none:wall` | engine |
+| defaults | day 21.6 on | First, Fifth at 36 | `lvl:*:combat:40` | no set of the pool (≤ 35) the fleet can make: every one asks the Tasks Trader's jasper or astralyte crystal or magical cure (tasks are left out of the core), an event's demon horn, a boss's orb or crown, or a monster nobody wins (`wait:depth:*`, `wait:cycle:death_knight_sword:death_knight`, …) | engine (the core's scope); model (no market) |
+| even | day 12.7 to 18.4 | the five at 30 | `lvl:*:combat:35` | the same chain, First (a fighter) training weaponcrafting 20 and gearcrafting 25 at full weight, done by 17.9 | engine |
+| even | day 22.9 on | the five at 36 | `lvl:*:combat:40` | as `defaults` at 36 | engine (scope); model |
+
+## S10-08: phase 1's curve (history)
 
 Phase 1's core (`src/plan/s10/`, `docs/arch/s10.md`) played by `scripts/season/day0.mts --core s10 --w <W>` from S10-05's day-0
 World (`logs/world/2026-12-18.json`'s), 28 days, shapes `defaults` (First and Fifth fighters, three workers) and `even` (five
@@ -6,7 +68,7 @@ fighters), at W ∈ {0.5, 1, 2, 4, 8, 16}: twelve runs, four at a time, below no
 (a fighter's combat to the milestone, a holder's lane to its number) is worth in points against the achievements; every leaf it
 roots scores today's score × W.
 
-## The curve
+### The curve
 Days are season days (decimal, day 1 = 10-31), the first the k-th character stood at that combat level ("—": not by day 28);
 points at the end of days 7, 14 and 28; the five's combat on day 28; a hero's mean hours a day of steps serving no goal
 (`none:<cause>`: Fi First, Se Second, Th Third, Fo Fourth, Fi Fifth); seconds of each run beside three others.
@@ -29,7 +91,7 @@ points at the end of days 7, 14 and 28; the five's combat on day 28; a hero's me
 | s9 | even | 1.8/8.6/10.9/15.5 | 1.9/9.4/12.1/16.9 | 2.6/9.9/13.3/20.9 | 6 / 17 / 36 | 32/31/31/31/30 | not counted | | |
 | board q1 | | 25 by 8, 30 by 11 (`board/pace.json`) | | | 25 by 13, 50 by 24 (points) | | | | |
 
-## The bar and the pick
+### The bar and the pick
 - The bar (the 1st at combat 30 no later than s9's lines, 8.5 in `defaults` and 15.5 in `even`) is met in `even` at W 1 (14.8),
   4 (15.1) and 8 (15.1); in `defaults` at no W: the nearest are W 2 (9.3, `even` 17.7) and W 4 (9.7).
 - **No W meets it in both shapes.** The pick is the best: **W = 4** (`book.ts BOOK.weight`), which meets `even` and misses
@@ -41,13 +103,13 @@ points at the end of days 7, 14 and 28; the five's combat on day 28; a hero's me
   A small change of score reorders whole chains of steps, and walls are crossed or not on one piece. One run a W does not
   separate W 4 from W 8.
 
-## The `none` hours at W = 4
+### The `none` hours at W = 4
 `defaults`: First and Fifth 11.4 h a day each, the others 0. Every hour of it is the fighters' fallback (mining) at their
 walls: 30 from day 9.7 to 18, 36 from day 21–22 (no admitted fight that gives XP, nothing their capabilities serve).
 `even`: Third 10.6 h (the filler `the_planet_thanks_you`'s recycling, days 20–28), Fourth 9.8 h (the fallback), the others 0:
 the five stand at the wall at 30 from day 21.
 
-## The first stall: where `defaults` loses its 1.2 days
+### The first stall: where `defaults` loses its 1.2 days
 The fighters reach 20 on s9's day (3.7) and 25 a day earlier (5.4 against 5.5); then each level from 25 to 30 takes 20–25 h of
 the XP pick, against s9's 25 → 30 in three days. Their sets are the crafts' tier: on day 7 the crafts stand at weaponcrafting
 13, gearcrafting 15, jewelrycrafting 15 (s9's workers train theirs to `craftTarget` 30 in their rule `craft-ahead`). A craft's
@@ -55,7 +117,7 @@ lane goal is worth W over all its hours (13 → 30: 68–83 h by the atlas), whi
 `professional_*`) outscore. Class: **engine** (S10-05's B.3) — phase 2's propagation: the XP pick's rate → its set → the craft
 levels → the trainings.
 
-## The first stall past 30 (phase 2's input)
+### The first stall past 30 (phase 2's input)
 | shape | from | who | the goal | the cause | class |
 |---|---|---|---|---|---|
 | defaults | day 9.7 to 18 | First, Fifth at 30 | `lvl:First:combat:35`, `lvl:Fifth:combat:35` | no fight gives XP on their set at 30 (`bundleOf` wall 30); the pieces gear by need asks (Skull Staff, Tromatising Mask, Steel Ring: the crafts at 20; Snakeskin Legs Armor: gearcrafting 25) wait for crafts at 15/16/17 on day 10, 20/24/20 on day 14, gearcrafting 27 on day 18. Meanwhile `amateur_alchemist` (14 h), then the fallback | engine |

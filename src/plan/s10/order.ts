@@ -8,10 +8,13 @@
 // candidate that fits, a filler that fits, a real one by points an hour, a filler by points an hour; ties to the key.
 // Left out (the core returns no candidate of them): tasks and coins, the market (none in the forward model), parties, raids,
 // events' trips (an event-gated leaf is the interrupt's), offerings.
+// S10-10: the walls' chains (walls.ts) — a set's pieces and a craft level's training as parents of supply, the craft levels as
+// level candidates of their holders, each at its root's pooled score; the role's weight is 1 under a fighter's combat goal (P2:
+// a holder that fights trains at full weight); the roads' food sized to the milestone (consParents' horizon).
 
 import { achievement as achievementOf, item, itemName, resource as resourceOf } from "../../catalog";
 import { CRAFT_SEC } from "../xp";
-import { CHUNK_SEC, GATHER_LANES } from "../planner/config";
+import { CHUNK_SEC, GATHER_LANES, GEAR_CRAFT } from "../planner/config";
 import { achHours, bundleOf, bundleScore } from "../planner/bundle";
 import { baseParents, consParents, gearWorld } from "../planner/consumables";
 import { craftTrips, hoursToLevel, levelOf, perOf, stepSec } from "../planner/cost";
@@ -21,12 +24,13 @@ import { gearPieces } from "../planner/gear";
 import { monsterName, pickSource } from "../planner/pick";
 import { admitted, nearestSpot, placeOf } from "../planner/reach";
 import { crafterOf, roleOf, rolesFor } from "../planner/roles";
-import { feedable, recipeDemand, supplyNeeds } from "../planner/supply";
-import type { SupplyNeed } from "../planner/supply";
+import { billOf, feedable, recipeDemand, supplyNeeds } from "../planner/supply";
+import type { Parent, SupplyNeed } from "../planner/supply";
 import { sourceFor, targetsOf } from "../planner/targets";
-import { trainParents } from "../planner/train";
+import { trainParents, trainPlan } from "../planner/train";
 import { atlas } from "../../catalog/atlas";
 import { levelGoals, rootOf } from "./goals";
+import { chainsOf } from "./walls";
 import type { Book } from "./book";
 import type { Answer, Candidate, Lane, Reason, Target, Work, World } from "../planner/types";
 
@@ -57,14 +61,20 @@ export function candidatesOf(name: string, world: World, book: Book, cutOff: (ta
   const laneOf = (w: Work): string | undefined => (w.kind === "gather" ? resourceOf(w.resource)?.skill : w.kind === "craft" ? item(w.code)?.craft?.skill : undefined);
   /** A gathering lane's work by another than its owner. */
   const notMine = (w: Work): boolean => { const l = laneOf(w), o = l && GATHER_LANES.includes(l as Lane) ? crafterOf(l, world) : undefined; return !!o && o !== name; };
-  /** The weight of a candidate: W where a level goal roots it, the role's where its work is outside the shape's role, the last target's +10%. */
+  const chains = chainsOf(world, book), own = [...goals.values()].find((g) => g.who === name && g.lane === "combat")?.id;
+  /** The root a walls' node serves in this decision: this fighter's own where it is one of them, else the one of least hours. */
+  const rootIn = (rs: string[]): string => (own && rs.includes(own) ? own : rs[0]);
+  /** The weight of a candidate: W where a level goal roots it, the role's where its work is outside the shape's role (but under a
+   *  fighter's combat goal: 1), the last target's +10%. */
   const weight = (serves: string, w: Work, key: string): number =>
-    (goals.has(serves) ? book.weight : 1) * ((role === "fighter" && w.kind !== "kill") || (role === "worker" && w.kind === "kill") ? book.role : 1) * (last?.target === key ? 1.1 : 1);
+    (goals.has(serves) ? book.weight : 1) * (((role === "fighter" && w.kind !== "kill") || (role === "worker" && w.kind === "kill")) && !/^lvl:[^:]+:combat:/.test(serves) ? book.role : 1) * (last?.target === key ? 1.1 : 1);
   /** Tasks and coins are left out: a trade paid in tasks coins too (the Tasks Trader's crystals). */
   const coins = (w: Work): boolean => w.kind === "task" || (w.kind === "buy" && w.currency === "tasks_coin");
   const bonus = new Set(targetsOf(world, true).flatMap((t) => (t.work.kind === "kill" ? [t.work.monster] : [])));
   const planned = new Map<Lane, ReturnType<typeof planLevel>>(); // a lane's level work, planned once a decision
-  const planOf = (lane: Lane): ReturnType<typeof planLevel> => (planned.has(lane) ? planned.get(lane) : planned.set(lane, planLevel(lane, ch, world, bonus)).get(lane));
+  // a gear craft's level as planLevel plans it, its training's kills priced at whoever hunts them (P2; train.ts `any`)
+  const plan = (lane: Lane): ReturnType<typeof planLevel> => { if (!GEAR_CRAFT.includes(lane)) return planLevel(lane, ch, world, bonus); const t = trainPlan(lane, ch, world, true); return t && { work: t.work, units: t.units, hours: t.hours, place: t.place, withdraw: t.withdraw, what: t.what, covered: t.covered }; };
+  const planOf = (lane: Lane): ReturnType<typeof planLevel> => (planned.has(lane) ? planned.get(lane) : planned.set(lane, plan(lane)).get(lane));
   /** A kill of no combat XP, by a fighter under the cap while it has an XP pick (rank's guard: at a wall, with no pick, none). */
   const picks = role === "fighter" && ch.level < cap && planOf("combat")?.work.kind === "kill";
   const guard = (w: Work): boolean => picks && noXp(ch, w);
@@ -118,6 +128,8 @@ export function candidatesOf(name: string, world: World, book: Book, cutOff: (ta
     const any = (to - L) / (g.to - L) / Math.max(h, 0.01);
     levelCand(g.lane, g.to, h <= calH ? any : 0, any, g.id, `${g.id}: W ${book.weight} pts${to < g.to ? ` × ${to - L}/${g.to - L} levels (a wall at ${to})` : ""} in ~${fmt(h)} h`);
   }
+  // the walls' craft levels this character holds: at their roots' pooled score
+  for (const l of chains.levels) if (l.who === name) levelCand(l.lane, l.to, l.fit, l.any, rootIn(l.roots), `the set past the wall of ${l.roots.join(", ")} (${fmt(l.hours)} h pooled)`);
   // each lane's bundle: the achievements behind its next gate (rule 3)
   for (const lane of lanes) {
     const b = bundleOf(lane, name, world);
@@ -126,11 +138,18 @@ export function candidatesOf(name: string, world: World, book: Book, cutOff: (ta
     levelCand(lane, b.wall ?? b.next, s.fit, s.any, top ? `ach:${top.code}` : `none:lvl:${lane}`, `+${s.points} pts behind it (${b.behind.map((x) => x.code).join(", ")})`);
   }
 
-  // supply: the objectives' bills, the pieces of gear by need, the consumables, the trainings — their leaves
-  const parents = [...baseParents(world, name), ...consParents(world, name), ...trainParents(world, name, calH)].filter((p) => !p.waits?.length);
+  // supply: the objectives' bills, the pieces of gear by need and of the walls' sets, the consumables, the walls' trainings — their leaves
+  const walled = chains.pieces.flatMap((p): (Parent & { code: string })[] => {
+    const qty = p.copies - inFlight(p.key) - (world.bags?.[p.code] ?? 0), n = Math.ceil(qty - 1e-9);
+    if (n < 1) return [];
+    const demand: [string, number][] = item(p.code)?.craft ? recipeDemand(p.code, n) : [[p.code, n]]; // a drop: its kills
+    return [{ code: p.code, key: p.key, label: `${itemName(p.code)} ×${n} for the wall of ${p.roots.join(", ")}`, points: p.points, fit: p.fit, any: p.any, hours: p.hours, demand, gated: billOf(world, name, demand).gated, copies: n }];
+  });
+  const train = (lane: Lane) => { const l = chains.levels.find((x) => x.lane === lane); return l && { target: l.to, score: { points: l.points, fit: l.fit, any: l.any } }; };
+  const parents = [...baseParents(world, name).filter((p) => !chains.roots.has(p.key)), ...walled, ...consParents(world, name, chains.to), ...trainParents(world, name, calH, train)].filter((p) => !p.waits?.length);
   const leaves = supplyNeeds(world, name, parents, srcInFlight, true);
   const roots = new Map<string, string>();
-  const rootFor = (key: string): string => roots.get(key) ?? roots.set(key, rootOf(key, name, world, goals)).get(key)!;
+  const rootFor = (key: string): string => roots.get(key) ?? roots.set(key, chains.roots.has(key) ? rootIn(chains.roots.get(key)!) : rootOf(key, name, world, goals, chains.to)).get(key)!;
   for (const s of leaves) {
     if (s.code === "tasks_coin" || coins(s.work) || s.gates.some((g) => g.kind === "event")) continue;
     const par = s.parent, serves = rootFor(par.key);
@@ -167,10 +186,12 @@ export function candidatesOf(name: string, world: World, book: Book, cutOff: (ta
     push(t, p, "supply", par.fit * k, par.any * k, serves, `${goal} for ${par.label} (+${par.points} pts, chain ~${fmt(par.hours)} h); ${p.units} now (${fmt(p.hours)} h)${note}`, parts(goal, [`for ${par.label}: +${par.points} pts, chain ~${fmt(par.hours)} h`, `${p.units} now (${fmt(p.hours)} h)`], note), {}, par.key);
   }
   // the pieces themselves: made by whoever has the craft's level (P2); a holder under it levels the craft for the piece
-  for (const [code, piece] of gearPieces(world, name)) {
+  const pieces: [string, number, boolean][] = [...[...gearPieces(world, name)].filter(([code]) => !chains.roots.has(`gear:${code}`)).map(([code, piece]): [string, number, boolean] => [code, [...piece.copies.values()].reduce((s, x) => s + x, 0), !!piece.bought]),
+    ...chains.pieces.map((p): [string, number, boolean] => [p.code, p.copies, false])];
+  for (const [code, copies, bought] of pieces) {
     const key = `gear:${code}`, par = parents.find((x) => x.key === key), r = item(code)?.craft;
-    const qty = [...piece.copies.values()].reduce((s, x) => s + x, 0) - inFlight(key) - (world.bags?.[code] ?? 0);
-    if (piece.bought || !par || !r || qty <= 0) continue;
+    const qty = copies - inFlight(key) - (world.bags?.[code] ?? 0);
+    if (bought || !par || !r || qty <= 0) continue;
     const serves = rootFor(key);
     if (levelOf(ch, r.skill as Lane) < r.level) {
       if (crafterOf(r.skill, world) === name) levelCand(r.skill as Lane, r.level, par.fit, par.any, serves, `${itemName(code)} ×${Math.ceil(qty)} (${par.label})`);

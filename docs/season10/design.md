@@ -441,3 +441,18 @@ at a boss was 0–1% of them and 0–3% of the XP, though four to eleven times t
   - the 1st at 40 by day 21, the design's day, kept without phase 5's party: the board's mass did it alone (B), and Eloimaya
     reached 40 by day 21 (`pace.json`) with no lich, priestess or Rosenblood killed in the season;
   - no stall classed `engine`.
+- **Where the code differs (S10-10, `docs/arch/s10.md`):**
+  - `wallRoad` takes the milestone as its end besides the pool, and solves the first wall alone: H1 is the road to the milestone,
+    past the set's end at the pace before it (the next wall is the next World's chain).
+  - A piece the fleet cannot make alone (its G ∞: a trade behind a gate, an event's or a boss's drop, a monster nobody wins)
+    leaves the pool before the set is solved, and every such cut is named — not cut from the chosen set one round at a time:
+    at 36 the cuts are many (the Tasks Trader's crystals and cure, which the core leaves out) and four rounds found no set.
+  - A training's kills are priced at whoever hunts them (`train.ts`' `any`), not at the workers alone (`TRAIN_HUNT`): with
+    no worker, `even`'s gearcrafting had no recipe with a price at 18 (S10-05's `even` stall, not foreseen here).
+  - The role's weight is 1 for every candidate whose root is a fighter's combat goal, a chain's or not.
+  - A walled hero's second tier is any fighter's road (a combat goal), not only a chain's leaves.
+  - The food's horizon is the milestone; the road to it is priced on the pool as it is, not with the chain's set.
+  - Not built: the director's derived `Stage` (part 7, phase 2); the pool is the director's only part.
+  - The wall's solve keys on the pool, not on the bank (the character stripped of its gear, its pieces among the candidates),
+    and its monsters go in the order of the road their full set walks, the drop pass only while that bound beats the best
+    (a shortcut: a set of more wisdom that kills slower is not bounded so) — the speed bar's.

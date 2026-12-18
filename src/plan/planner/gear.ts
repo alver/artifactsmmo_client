@@ -63,7 +63,7 @@ import { achHours, bundleOf, bundleScore } from "./bundle";
 import { isOn, met } from "./gates";
 import { pickMonster } from "./pick";
 import { fightSecOf, gatherCut, nearestSpot, placeOf, planRec, admitted, setWisdom, toolCut, admits, chAt } from "./reach";
-import { bankPlus } from "./forward";
+import { bankPlus, wear } from "./forward";
 import { crafterOf, fights, roleOf, rolesOf } from "./roles";
 import { poolBank, reserved } from "./stock";
 import { billOf, fleetSec, recipeDemand } from "./supply";
@@ -75,7 +75,7 @@ import { bestOrder, marketQuote } from "./market";
 import { GEAR_SLOTS, SLOTS_FOR_TYPE, slotCode } from "../../types/api";
 import type { Character } from "../../types/api";
 import type { GearRecommendation } from "../types";
-import type { Hand, Lane, Target, World } from "./types";
+import type { Hand, Lane, Step, Target, World } from "./types";
 
 export interface Need {
   for: string;
@@ -199,8 +199,21 @@ function stageBuys(world: World, code: string, name: string): boolean {
   return (fs.find((c) => GEAR_SLOTS.some((g) => slotCode(c, g) === code) || (c.inventory ?? []).some((x) => x.code === code && x.quantity > 0)) ?? fs[0])?.name === name;
 }
 
-/** G: the hours to make these pieces — their bill (supply), the crafts, and each crafter's levels where its skill is short. */
-export function makeHours(pieces: Map<string, number>, ch: Character, world: World): { G: number; parts: Need["parts"]; offered: boolean } {
+/** G: the hours to make these pieces — their bill (supply), the crafts, and each crafter's levels where its skill is short.
+ *  S10-10: `drops` (a wall's pool, wallsOf) — a piece with no recipe is a monster's drop, its kills in the bill; a bill with
+ *  something out of reach (a trade behind a gate) is ∞. */
+export function makeHours(pieces: Map<string, number>, ch: Character, world: World, drops = false): { G: number; parts: Need["parts"]; offered: boolean } {
+  let memo = mkMemo.get(world); // S10-10: pure on the World, the name, the pieces and `drops` — the walls ask a piece many times
+  if (!memo) mkMemo.set(world, (memo = new Map()));
+  const key = `${ch.name}|${+drops}|${[...pieces].map(([c, n]) => `${c}:${n}`).join(",")}`;
+  const hit = memo.get(key);
+  if (hit) return hit;
+  const out = makeHours0(pieces, ch, world, drops);
+  memo.set(key, out);
+  return out;
+}
+const mkMemo = new WeakMap<World, Map<string, ReturnType<typeof makeHours0>>>();
+function makeHours0(pieces: Map<string, number>, ch: Character, world: World, drops: boolean): { G: number; parts: Need["parts"]; offered: boolean } {
   const demand: [string, number][] = [];
   let crafts = 0, offered = true;
   const lv = new Map<string, number>(); // crafter|skill → the highest recipe level asked
@@ -208,6 +221,7 @@ export function makeHours(pieces: Map<string, number>, ch: Character, world: Wor
   let gold = 0; // task 032c: a bought piece's gold at goldPerHour plus the trip — no bill, crafter or level road
   for (const [code, n] of pieces) {
     if (bought.has(code)) { gold += marketQuote(world, ch.name, code, n)?.hours ?? Infinity; continue; }
+    if (drops && !item(code)?.craft) { demand.push([code, n]); continue; }
     const r = item(code)!.craft!;
     demand.push(...recipeDemand(code, n));
     crafts += (n * CRAFT_SEC + stepSec(makePlace({ kind: "craft", code }, world), undefined, craftTrips(code, n, world))) / 3600; // task 012: once per piece code (045: a round trip a bagful)
@@ -225,12 +239,13 @@ export function makeHours(pieces: Map<string, number>, ch: Character, world: Wor
     // the piece's wait for it is the training's rank (decide.ts, rule `gate`)
     if (levelOf(c, skill as Lane) < L && !((stageCraft(world, skill as Lane) ?? 0) >= L)) levels += hoursToLevel(skill as Lane, levelOf(c, skill as Lane), L, world, c);
   }
-  return { G: bill.hours + crafts + levels + gold, parts: { supply: bill.hours - bill.crafts + gold, crafts: crafts + bill.crafts, levels }, offered };
+  // S10-10 (`drops`, a pool's piece): a bill with something out of reach is ∞ (candidatesOf leaves such a piece out before)
+  return { G: bill.hours + crafts + levels + gold + (drops && bill.out.length ? Infinity : 0), parts: { supply: bill.hours - bill.crafts + gold, crafts: crafts + bill.crafts, levels }, offered };
 }
 
 /** The new pieces of a solved set (codes the pool does not hold, with their copies); undefined: a copy short that no recipe makes
  *  (task 053: told apart from a set the pool holds whole). */
-function newPieces(r: GearRecommendation, ch: Character, world: World): Map<string, number> | undefined {
+function newPieces(r: GearRecommendation, ch: Character, world: World, drops = false): Map<string, number> | undefined {
   const pool = ownedQtyOf(ch, poolBank(world, ch.name));
   for (const h of world.hand ?? []) if (h.to === ch.name && h.from) pool.set(h.code, (pool.get(h.code) ?? 0) + 1); // task 065 (B): a worker's copy handed to it
   const used = new Map<string, number>();
@@ -240,7 +255,7 @@ function newPieces(r: GearRecommendation, ch: Character, world: World): Map<stri
   const out = new Map<string, number>();
   for (const [c, n] of used) if (n > (pool.get(c) ?? 0)) out.set(c, n - (pool.get(c) ?? 0));
   const bought = candidatesOf(ch, world).bought; // task 032c: or the market sells it
-  return [...out.keys()].every((c) => item(c)?.craft || bought.has(c)) ? out : undefined; // a copy short that no recipe makes: no set
+  return [...out.keys()].every((c) => item(c)?.craft || bought.has(c) || (drops && typeof sourceFor(c) !== "string")) ? out : undefined; // a copy short that no recipe makes: no set
 }
 
 /**
@@ -277,19 +292,26 @@ type Least = { pieces: Map<string, number>; mk: ReturnType<typeof makeHours>; r:
  *  piece of the set left out while the solve is still admitted (the solver may take another piece in its place), a piece it
  *  cannot lose kept. Task 054 (A): every admitted set the pass visits, the caller picks (053 took the cheapest). At most one
  *  solve a candidate. */
-function leastSets(ch: Character, world: World, monster: string, cands: string[]): Least[] {
+function leastSets(ch: Character, world: World, monster: string, cands: string[], drops = false, first = false): Least[] {
+  // S10-10 (a pool, `drops`): solved as a pool's set is — the character stripped of its gear (forward.ts wear: its stats with
+  // it), the bank empty, what it holds among the extras — so the solve's key (reach.ts solveKey: the owned pool is in it) holds
+  // still across Worlds while the pieces are made; newPieces still counts what it holds (the drop pass may leave a held one out)
+  const bare = drops ? { ...wear(world, { character: ch.name, wear: {} } as unknown as Step), bank: [] } : undefined;
+  const bareCh = bare?.characters.find((c) => c.name === ch.name);
+  if (bare) cands = [...new Set([...cands, ...[...ownedQtyOf(ch, poolBank(world, ch.name)).keys()].filter((c) => { const it = item(c); return !!it && !!SLOTS_FOR_TYPE[it.type] && it.type !== "utility"; })])];
   const at = (extra: string[]): Least | undefined => {
-    const r = solve(ch, world, monster, extra);
-    const pieces = r && admits(r, world) ? newPieces(r, ch, world) : undefined;
-    return r && pieces ? { pieces, mk: makeHours(pieces, ch, world), r } : undefined; // no new piece: what it holds opens it
+    const r = bare && bareCh ? solve(bareCh, bare, monster, extra) : solve(ch, world, monster, extra);
+    const pieces = r && admits(r, world) ? newPieces(r, ch, world, drops) : undefined;
+    return r && pieces ? { pieces, mk: makeHours(pieces, ch, world, drops), r } : undefined; // no new piece: what it holds opens it
   };
   let cur = at(cands), extra = cands;
   const seen = cur ? [cur] : [];
+  if (first) return seen; // S10-10: the set of every candidate alone
   const kept = new Set<string>();
   for (;;) {
     const left = cur && [...cur.pieces.keys()].filter((c) => !kept.has(c));
     if (!cur || !left?.length) return seen;
-    const dear = left.map((c) => ({ c, g: makeHours(new Map([[c, cur!.pieces.get(c)!]]), ch, world).G })).sort((a, b) => b.g - a.g || (a.c < b.c ? -1 : 1))[0].c;
+    const dear = left.map((c) => ({ c, g: makeHours(new Map([[c, cur!.pieces.get(c)!]]), ch, world, drops).G })).sort((a, b) => b.g - a.g || (a.c < b.c ? -1 : 1))[0].c;
     const next = at(extra.filter((c) => c !== dear));
     if (!next) { kept.add(dear); continue; }
     cur = next;
@@ -315,23 +337,30 @@ const wallMemo = new WeakMap<World, Map<string, Walled>>();
  *  neither pays: the next wall — its levels past a set's end at the pace before it, so a set that ends early is not charged the
  *  next wall's G. Not the road re-solved with the set banked: its capped solve can leave a banked piece out.
  *  shortcut: the candidates are the fighter's at its own level (every listed piece is of level 40 or less), and a wall's set is
- *  banked without its materials leaving the bank; upgrade when a listed piece is above a fighter's level. Memoised per World. */
-export const wallsOf = (ch: Character, world: World): Wall[] => walledOf(ch, world).walls;
+ *  banked without its materials leaving the bank; upgrade when a listed piece is above a fighter's level. Memoised per World.
+ *  S10-10: `pool` — the candidates given (season 10's director: every wearable to a level, drops included, a drop's kills in
+ *  its G), in place of the stage's listed pieces; `to` — the road ends there (a milestone), not at the bundle's gate: the first
+ *  wall is the first level under it with no XP source, H1 runs to it. Absent, as before. */
+export const wallsOf = (ch: Character, world: World, pool?: string[], to?: number): Wall[] => walledOf(ch, world, pool, to).walls;
 /** Task 054 (A.3): the road with the walls' sets, for gear work (a); undefined while no wall's set carries the road on. */
-export function wallRoad(ch: Character, world: World): Walled | undefined {
-  const r = walledOf(ch, world);
+export function wallRoad(ch: Character, world: World, pool?: string[], to?: number): Walled | undefined {
+  const r = walledOf(ch, world, pool, to);
   return r.walls.some((wl) => wl.monster && wl.pieces.size) ? r : undefined;
 }
-function walledOf(ch: Character, world: World): Walled {
+function walledOf(ch: Character, world: World, pool?: string[], to?: number): Walled {
   let byName = wallMemo.get(world);
   if (!byName) wallMemo.set(world, (byName = new Map()));
-  const hit = byName.get(ch.name);
+  const key = pool || to != null ? `${ch.name}|${to ?? ""}|${pool?.join(",") ?? ""}` : ch.name;
+  const hit = byName.get(key);
   if (hit) return hit;
   const out: Wall[] = [], road: number[] = [], codes = new Set<string>();
   const res: Walled = { walls: out, world, road, codes: [] };
-  byName.set(ch.name, res);
-  const fight = stageOf(world)?.pieces && fights(ch.name, world) ? candidatesOf(ch, world).wall : [];
-  const b = fight.length ? bundleOf("combat", ch.name, world) : undefined;
+  byName.set(key, res);
+  const fight = !fights(ch.name, world) ? [] : pool ?? (stageOf(world)?.pieces ? candidatesOf(ch, world).wall : []);
+  const b0 = fight.length ? bundleOf("combat", ch.name, world) : undefined;
+  let first: number | undefined; // S10-10 (`to`): the first level under `to` with no XP source
+  if (fight.length && to != null) for (let l = ch.level; l < to; l++) if (!Number.isFinite(hoursToLevel("combat", l, l + 1, world, ch))) { first = l; break; }
+  const b = to == null ? b0 : first != null ? { wall: first, next: to } : undefined;
   if (b?.wall == null || b.wall < ch.level) return res;
   const xpNeeded = atlas()?.xpNeeded ?? [];
   const rates: ((l: number) => number)[] = []; // XP a second at a level, of each wall's monster with its set
@@ -354,12 +383,21 @@ function walledOf(ch: Character, world: World): Walled {
     // the fighter as it will stand at the wall: its own pool, solved as play will solve it there (not a level above's fleet gear)
     const at = chAt(ch, W), wW: World = at === ch ? w : { ...w, characters: w.characters.map((c) => (c.name === ch.name ? at : c)) };
     let best: { monster: string; xp: number; n: Least; rate: (l: number) => number; walk: ReturnType<typeof walk>; score: number } | undefined;
-    for (const m of catalog().monsters.values()) {
+    const rateOf = (m: { level: number; hp: number; type: string; code: string }, r: GearRecommendation): ((l: number) => number) => {
+      const sec = killSec(at, wW, m.code, r), wis = setWisdom(at, r);
+      return (l: number): number => fightXp(m.level, m.hp, m.type, l, wis) / sec;
+    };
+    let ms = [...catalog().monsters.values()].filter((m) => !(m.type === "boss" || m.type === "raid_boss" || m.level > W + 2 || fightXp(m.level, m.hp, m.type, W) <= 0 || !nearestSpot(placeOf(ch), "monster", m.code, w)));
+    // S10-10 (a pool): the monsters by the road the set of every candidate walks — G + H1's bound, no fewer candidates kill faster
+    // (the solver's) — and the drop pass only while it may beat the best. shortcut: a set of more wisdom that kills slower is
+    // not bounded so; upgrade if the walls' sets ever turn on wisdom
+    const lb = new Map<string, number>();
+    if (pool) ms = ms.map((m) => { const n = leastSets(at, wW, m.code, fight, true, true)[0]; lb.set(m.code, n ? walk(rateOf(m, n.r)).H1 : Infinity); return m; }).sort((a, c) => lb.get(a.code)! - lb.get(c.code)! || (a.code < c.code ? -1 : 1));
+    for (const m of ms) {
       const xp = fightXp(m.level, m.hp, m.type, W);
-      if (m.type === "boss" || m.type === "raid_boss" || m.level > W + 2 || xp <= 0 || !nearestSpot(placeOf(ch), "monster", m.code, w)) continue;
-      for (const n of leastSets(at, wW, m.code, fight)) {
-        const sec = killSec(at, wW, m.code, n.r), wis = setWisdom(at, n.r);
-        const rate = (l: number): number => fightXp(m.level, m.hp, m.type, l, wis) / sec;
+      if (pool && (!Number.isFinite(lb.get(m.code)!) || (best && lb.get(m.code)! >= best.score))) break;
+      for (const n of leastSets(at, wW, m.code, fight, !!pool)) {
+        const rate = rateOf(m, n.r);
         const r = walk(rate), score = n.mk.G + r.H1;
         if (!best || score < best.score || (score === best.score && (n.mk.G < best.n.mk.G || (n.mk.G === best.n.mk.G && xp > best.xp)))) best = { monster: m.code, xp, n, rate, walk: r, score };
       }
@@ -373,6 +411,7 @@ function walledOf(ch: Character, world: World): Walled {
     const l = best.walk.l;
     out.push({ level: W, monster: best.monster, pieces: best.n.pieces, G: best.n.mk.G, mk: best.n.mk, H1: best.walk.H1, set: best.n.r.codes, ...(l < b.next ? { ends: l } : {}) });
     W = l;
+    if (to != null) break; // S10-10: the first wall alone — past its set's end the road goes at the pace before it
   }
   res.world = w;
   res.codes = [...codes];

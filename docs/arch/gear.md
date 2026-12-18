@@ -178,6 +178,8 @@
   set's cut less the held tool's, plus the new one's (`docs/arch/planner/needs.md`).
 
 ## Elsewhere
+- `gear.ts wallsOf`/`wallRoad` take an optional pool and end level (season 10's walls, `docs/arch/s10.md`); absent, the stage's
+  pieces and the bundle's gate as before (`docs/arch/planner/needs.md`, the walls ahead).
 - The Sim playground's 🏦 "Best in bank" button runs the same owned-pool solve as the gear reset, for a chosen monster.
 - `src/plan/acquire.ts` holds only the `npcForSell` catalog lookup.
 - Checks: `check-doll`, `check-food`, `check-wears`, `check-planner`; scenarios `train-hunt-verdict`,

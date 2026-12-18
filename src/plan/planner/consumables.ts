@@ -691,14 +691,17 @@ function parentMats(world: World, name: string): Map<string, number> {
 
 const needMemo = new WeakMap<World, Map<string, ConsNeed[]>>();
 /** Every consumable need of the World's works (characters that are on). `name` is the deciding character (in flight
- *  counts the others' steps, as gear.ts gearNeeds). Memoised per World and name. Nothing with consumables 0 or free. */
-export function consumableNeeds(world: World, name = ""): ConsNeed[] {
+ *  counts the others' steps, as gear.ts gearNeeds). Memoised per World, name and horizon. Nothing with consumables 0 or free.
+ *  S10-10: `horizon` — the combat level a fighter's road (a) is sized to (season 10's milestone): the road ends there, not at
+ *  the bundle's gate, and its food is the kills to it, not all the raw the bank holds. Absent: the gate, as before. */
+export function consumableNeeds(world: World, name = "", horizon?: number): ConsNeed[] {
   if (!cons(world) || consFree(world)) return [];
   let byName = needMemo.get(world);
   if (!byName) needMemo.set(world, (byName = new Map()));
-  const hit = byName.get(name);
+  const memoKey = horizon == null ? name : `${name}|${horizon}`;
+  const hit = byName.get(memoKey);
   if (hit) return hit;
-  byName.set(name, []); // re-entered: none for that turn
+  byName.set(memoKey, []); // re-entered: none for that turn
   const out: ConsNeed[] = [];
   const calH = calHOf(world);
   const xpNeeded = atlas()?.xpNeeded ?? [];
@@ -712,7 +715,8 @@ export function consumableNeeds(world: World, name = ""): ConsNeed[] {
   // the potions it holds, level by level; H1 per level the better of that and the potion monster's run
   const rawTaken = new Map<string, number>(); // task 027g (B.4): the bank's raw goes to one road's food need, not each fighter's
   for (const ch of byLevel) {
-    const b = fights(ch.name, world) ? bundleOf("combat", ch.name, world) : null; // task 027: a worker has no combat road
+    const b0 = fights(ch.name, world) ? bundleOf("combat", ch.name, world) : null; // task 027: a worker has no combat road
+    const b = b0 && horizon != null ? (horizon > ch.level ? { ...b0, next: Math.min(b0.next, horizon) } : null) : b0; // S10-10
     if (!b) continue;
     const L = ch.level, end = Math.min(b.next, L + 10);
     const w0 = bare; // the pool without its potions (one World a decision: its solves hold still while the stock moves)
@@ -793,7 +797,9 @@ export function consumableNeeds(world: World, name = ""): ConsNeed[] {
         for (let l = L; l < end; l++) { const h = ownF(l); if (Number.isFinite(h)) paceF = h; H0f += Number.isFinite(h) ? h : paceF; }
         const secF = freeSec(b1, ch, fed, p1.monster, f), r1 = road(p1.monster, secF, setWisdom(ch, b1), true, ownF);
         const n = needOf({ ...w, monster: p1.monster }, world, f.code, true, f.n, kills, H0f, r1.h, secF);
-        if (n) { out.push({ ...score(n), demand: available(f.code, world, name) + make }); rawTaken.set(f.code, (rawTaken.get(f.code) ?? 0) + make); }
+        // S10-10 (`horizon`): no more than the kills to it eat
+        const want = horizon == null ? make : Math.min(make, Math.max(0, Math.ceil(r1.kills * f.n - available(f.code, world, name))));
+        if (n && want >= 1) { out.push({ ...score(n), demand: available(f.code, world, name) + want }); rawTaken.set(f.code, (rawTaken.get(f.code) ?? 0) + want); }
       }
     }
   }
@@ -853,7 +859,7 @@ export function consumableNeeds(world: World, name = ""): ConsNeed[] {
     }
     out.push(...byCode.values());
   }
-  byName.set(name, out);
+  byName.set(memoKey, out);
   return out;
 }
 
@@ -876,9 +882,10 @@ export function baseParents(world: World, name: string): Parent[] {
 }
 
 /** Settled point 3: each need as a parent of supply — its demand (the horizon), its work's score on every link; an
- *  event's is a reserve (supply.ts supplyNeeds serves it first, as a floor comes off before any parent). */
-export function consParents(world: World, name: string): Parent[] {
-  return consumableNeeds(world, name).map((n) => ({
+ *  event's is a reserve (supply.ts supplyNeeds serves it first, as a floor comes off before any parent). S10-10: `to`, the
+ *  combat level the roads' needs are sized to (consumableNeeds' horizon). */
+export function consParents(world: World, name: string, to?: number): Parent[] {
+  return consumableNeeds(world, name, to).map((n) => ({
     key: n.key, label: `${itemName(n.code)} ×${Math.ceil(n.demand)} for ${n.work} (${monsterOf(n.monster)?.name ?? n.monster}, ${n.reserve ? "one spawn" : n.food ? "the raw in the bank" : `${HORIZON} chunks`})`,
     points: n.points, fit: n.fit, any: n.any, hours: n.hours, demand: [[n.code, n.demand]], gated: n.gated, reserve: n.reserve,
     ...(n.food ? { noField: true } : {}), // task 027g (B.4), 061: no gather or kill step for food alone

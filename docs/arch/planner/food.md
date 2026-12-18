@@ -73,6 +73,8 @@
 - A kill's log factor is `KILL_LOG` 1 with `config.consumables` 1, `KILL_LOG_013` 0.88 with 0 (`config.ts killLog`).
 
 ## Needs by work
+- `consumableNeeds`' `horizon` (`consParents`' `to`; season 10's milestone, `docs/arch/s10.md`): a fighter's road (a) ends
+  there and its food is the kills to it; absent, the gate and all the raw, as below.
 - `consumableNeeds(world, name)`: every consumable need of the World's works, memoised per World and deciding
   character; none with `config.consumables` 0 or in the free row.
 - A potion or food is needed for a work when G + H1 ≤ `NEED_RATIO` × H0 (`NEED_RATIO` 0.85): H0 the work's hours on
