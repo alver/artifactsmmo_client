@@ -241,10 +241,10 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   chat · 11-29 · task 048
 - Stage 5's list: what the fleet takes in what it holds or in the kit; from 12-13 life_lover, master_miner,
   adamantite_mastery, shining_secrets; 12-14 gourmet_chef, eat_the_forbidden_fruit (the gems: it, a Skull, a
-  Crown); 12-15 the_worm_turns, around_the_world; 12-16 master_fisherman, catch_and_cook (the island's bank is open).
-  Left off: making_a_nether_portal (until its obsidian is bought), palm_paradise, the counters,
-  tasks_coins_fan (the filler), elementary_book, loktar_ogar, the level-45 ones, the `use` potions, two
-  master_, the gate's two (112) [`achievements`] · the chat, Alex · 12-02, 12-13 to 12-16 · 074, 110, 112
+  Crown); 12-15 the_worm_turns, around_the_world; 12-16 master_fisherman, catch_and_cook; 12-17 master_lumberjack,
+  palm_paradise (Second is 50), making_a_nether_portal (with its `merchant` line). Left off: the counters,
+  tasks_coins_fan (the filler), elementary_book, loktar_ogar, the level-45 ones, the `use` potions,
+  master_alchemist, the gate's two (112) [`achievements`] · the chat, Alex · 12-02, 12-13 to 12-17 · 074 to 118
 - At a spawn a stage training's drop is the event's demand whenever a recipe of its lane takes it, and a training a
   listed piece waits on asks its whole road to the gate (391 Demon Horns for weaponcrafting 32 → 40): the members
   stay the hour. At the cap the fighters go first and, where a training's or a listed piece's drop is still short,
