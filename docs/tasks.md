@@ -142,3 +142,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | S10-02 | Read-only: `scripts/season/pace.mjs` → `docs/season10/board/`: the pace by season day (pace.json), points from day 1, the opening read back; ours 25 → 50 fastest of 26 | 2026-12-17 | no |
 | S10-01 | Read-only: `scripts/season/` decisions.mts, hours.mts → `docs/season10/own/`: 192 rules ledger; 3,135 hero-h: rules that turned 571, defects 35–385, waiting 204–279 | 2026-12-17 | no |
 | S10-03 | Records only: `tick` (meter across a restart), `step.beat`/`cut`, `held`, `end.fed`/`party`, `stage` lists, `spin`; digest: hours that moved nothing asked, ⚑ at 3 h | 2026-12-17 | yes |
+| S10-04 | Read-only: season 9's last read, `scripts/season/final-read.mjs`, `final-derive.mjs` → `docs/season10/s9/`; 1,674 GETs in 9.8 h (`/accounts/`: 300/h) | 2026-12-18 | no |
