@@ -300,7 +300,7 @@ Worlds against the `stage.json` of the same day.
 | 3 | The opening: tools, bags, expansions as goals; the gold of the first days; the harness from an empty account | the fake game, 7 days then 14, by part 6's bar | 3 | the harness (`scripts/harness/`) |
 | 4 | Rules as data: `book.json`, its parser and conditions, `check-s10-book`; the ledger's rules seeded (`own/rules.json`); the money rules read by the runtime's purchases; `Reason.rules`, `waits` | season 9's stages 1–5 written as a book, and the director's milestone matching the hand on the day's Worlds | 3 | the `events.ts` and `party.ts` seams, proven identical |
 | 5 | The end game: parties, raids and events through goals; the regression | M1–M3 on the 28 Worlds; the 21 invariants on the 42 fixtures | 2 | no |
-| 6 | Go / no-go for day 1, and the fallback | the bar below, on the beta's week if there is one | 1–2 | no |
+| 6 | Day 1: the switch to s10 and season 9's order deleted (Alex, 12-18: no fallback kept) | the bar below, on the beta's week if there is one | 1 | yes: the s9 order, its pinned checks and `stage.json`'s stages removed |
 
 **The calendar**, against a season 9 end around 2027-02-24 (not published; an announcement comes about 7 weeks ahead):
 
@@ -316,13 +316,12 @@ Worlds against the `stage.json` of the same day.
 
 About 17 tasks, one every 3–4 days; an earlier end shortens phase 5, not 6.
 
-**Go / no-go for day 1:**
-- Go when `day0.mts` meets part 6's bar in both shapes, the fake game holds for 14 days, M1–M3 hold on the 28 Worlds,
-  and, with the membership, the beta's 3 days show no engine defect.
-- Else no-go, with the fallback. The fallback is `"engine": "s9"`, one line in `stage.json`, with stages written for day 0.
-  S10-05 proposed them; the director can write them as a season 9 `Stage` list. The fallback itself is rehearsed in
-  `day0.mts` in phase 6.
-- After day 1, the switch back is the same one line, taking effect at the next decision.
+**Day 1 (Alex, 12-18: "if something does not fly, we refactor at once, as we do now; a day or two lost is not
+critical — this is for fun"):**
+- No fallback is kept. Season 9's core plays season 9 to its end; at season 10's day 1 the s10 core is the only one, and
+  season 9's order (`decide.ts`'s role tiers and `ORDER`), the checks that pin its rules and whys, and `stage.json`'s
+  stages are deleted in the same task. The shared mechanism stays (part 1).
+- Part 6's bar is the target before day 1, not a gate: what misses it is fixed in the season's first days, in play.
 
 **Phase 1 can run as written.** This is the probe, `D:\Temp\s10-06\core-hook.mjs`. It is a loader hook that hands
 `forward.ts` a `decide` chosen by an environment variable, with no file under `src/` changed. It is the same seam
@@ -370,16 +369,29 @@ measured against season 9's own lines; and it keeps `work.no-rewrite`: it replac
 policy functions of `train.ts`) and reuses the 0.97 MB of mechanism around them.
 
 ## 10. Open questions for Alex
-1. **The fleet's shape from day 1:** (a) even, five fighters with the crafts as capabilities; (b) season 9's, 2 fighters and
+1. **The fleet's shape from day 1** (12-18: decided after phase 2): (a) even, five fighters with the crafts as capabilities; (b) season 9's, 2 fighters and
    3 workers; (c) the outside research's, 3 and 2. Book data: no code waits for it. Recommended: decide after phase 2 plays
    (a) and (b) in `day0.mts` (mid-January); I lean to (a): 12 of the 16 fastest accounts are even (S10-02), and P2 makes it
    playable.
-2. **A month's membership for the beta server's week:** yes or no. Recommended: yes, the only run on season 10's content
+2. **A month's membership for the beta server's week** (12-18: Alex decides in February): yes or no. Recommended: yes, the only run on season 10's content
    before day 1; phase 6's bar runs there.
-3. **How much gold the opening may spend:** (a) expansions only until day 7; (b) expansions first, then the next tier's
+3. **How much gold the opening may spend** (12-18: (b), 10,000 a day to rehearse): (a) expansions only until day 7; (b) expansions first, then the next tier's
    pieces and a training's drops on the exchange inside a day's ceiling; (c) no ceiling. Recommended: (b), the ceiling Alex
    names, 10,000 a day to rehearse in phase 3 (58k lay unspent on the road's day 7, S10-05).
-4. **What may be thrown away:** (a) season 9's core kept as the fallback to season 10's day 14, then its order, the checks
-   that pin its rules and `stage.json`'s stages deleted; (b) both cores for good; (c) deleted at the go. Recommended: (a).
-5. **A live rehearsal:** `engine: s10` on the account at season 9's cap for a day in February, one character first, the
+4. **What may be thrown away:** answered 12-18 — nothing is kept as a fallback: season 9's order, its pinned checks and
+   `stage.json`'s stages are deleted at season 10's day 1 (phase 6).
+5. **A live rehearsal** (12-18: yes, after phase 5): `engine: s10` on the account at season 9's cap for a day in February, one character first, the
    fallback one line away. Recommended: yes, after phase 5.
+
+## 11. The review (12-18)
+Accepted by Alex with part 10 answered as marked there. Three points the phases' tasks take up before code:
+- **P1's propagation, specified first (phase 2's first part).** Cycles: a fighter waits on a set, the set on a drop, the
+  drop on that fighter's level — how a cycle is cut and what the cut names. Aggregation: a blocker that serves several
+  roots (one training under three fighters' walls) — the sum, the max, or the max plus a share, and why. Depth: how far a
+  chain is unrolled in one decision, and what is cached across decisions.
+- **A speed bar (phases 1 and 2).** Phase 0 measures today's: the milliseconds a decision takes on the 42 fixtures and the
+  seconds of `day0.mts`' 28-day `defaults` run (S10-05: 375 s). The s10 core keeps a decision within 3× of s9's median, and
+  the 28-day run within 15 minutes; a phase that breaks it says why and what it buys.
+- **The main knob: a milestone's level goal against the achievements** (the book's `weight`). Season 9 lost its first
+  weeks on this balance (`aim.points-an-hour` → `aim.levels-first`, 11-27). Phase 1 tunes it on `day0.mts` against the
+  board's pace and writes the value and the curve it gave.

@@ -1,7 +1,7 @@
 # Season 10 — the preparation
 
-The preparation chat's file. It is a chat apart from the fleet's planning chat, opened 2026-12-17 and run again at
-the end of January and of February 2027. A fresh preparation chat reads this first. It is not about what the fleet
+The preparation chat's file. It is a chat apart from the fleet's planning chat, opened 2026-12-17. Since 12-18 it is
+a standing line of work (a task every few days), not a monthly visit. A fresh preparation chat reads this first. It is not about what the fleet
 does today: `docs/state.md` is.
 
 ## The aim (Alex, 12-17)
@@ -27,6 +27,9 @@ does today: `docs/state.md` is.
   data and writes the same files.
 - The live engine and `stage.json` are the planning chat's. A preparation task that changes `src/` runs in turn with
   the numbered tasks, never beside one.
+- The season core (12-18): a new decision core beside season 9's, in `src/plan/s10/`. It shares the runner, sync,
+  the journal, the fight, the catalog, gear from the bank, the harness and the forward model. `stage.json` names which
+  core plays (`s9` by default). Its design is `docs/season10/design.md` (S10-06), reviewed before any code.
 
 ## What December found (S10-01, S10-02)
 - **The season was lost in days 1–21, not after.**
@@ -57,12 +60,39 @@ does today: `docs/state.md` is.
   Two or more characters took a gathering skill to 30 in most fleets. Cooking and alchemy reached 50 before the
   first combat 50.
 
+- **The request budget** (S10-04, probed 12-17): every `/accounts/{a}/…` path (achievements, characters, the card)
+  counts against the **account** bucket, 300 an hour per IP. The live service's account reads and the board watch
+  (about 124 a read) share it. The ladders, `/characters/{n}/stats`, raids and the catalog count against the data
+  bucket (2,000 an hour). So an hourly day-1 watch cannot read 60 accounts' characters every hour: levels by the hour
+  come from the characters' ladder (data bucket, 1,000 characters a sort), and the accounts more rarely.
+  `scripts/board/README.md` still says "all of it is the data bucket": to correct with February's watch task.
+- **Since S10-03** the journal holds `tick`, `step.beat`/`cut`, `held`, `end.fed`/`party`, `stage` and `spin`, and
+  the digest has each hero's "moved nothing asked" line (⚑ at 3 h). On 12-17 it was 0.1–0.3 h a hero: the cap's
+  leak was closed by then (tasks 107, 115).
+
+- **Day 0 in the outlook** (S10-05, `own/day0.md`; a probe: the model is calibrated on levels 22–50 and has no bank
+  slots, market or offerings). The code as it is, with no stage, plays 28 days from level 1 in about 6 minutes, with no
+  throw.
+  - The default roles reach the first character's 30 on day 8.5, at the board's best pace. Then a wall stands at
+    combat 36 from day 13. Nothing past 36 gives XP on the gear the crafts make. `train.ts trainScore` scores a
+    training only through a fighter's road with a gate, so once every road "ends at 36" no craft trains (26/31/24).
+    The fighters then fall to filler (tasks, algae: about 230 h each to day 28).
+  - In season 9 this loop never showed, because `stage.json`'s craft targets and `train` lists (written by hand in the
+    chat) did the scoring the engine lacks.
+  - An even fleet hits a wall at 30: a fighter holding a craft trains only from the bank, and nobody sources it
+    (rule `train`). The engine cannot play the board's most common fast shape yet.
+  - Smaller: the fighters wear the workers' tools on day 1 and the tools are remade ×4 (`reach.ts poolOf`); the food
+    need is sized to combat 50 (12,571 cooked gudgeon); the bank's 50 slots are full between days 3 and 7; 58k gold
+    lies unspent by day 7.
+  - `scripts/season/day0.mts` is the opening's regression run: an opening fix is proven by re-running it.
+
 ## The sessions
 | when | what |
 |---|---|
-| December 2026 | Done: S10-01, S10-02. Running: S10-03 (the records the review lacked, the "moved nothing asked" signal in the digest; restart), S10-04 (season 9's last read, as insurance). |
+| December 2026 | Done: S10-01, S10-02, S10-03 (the records; live since the restart of 12-17 17:15 UTC), S10-04 (season 9's last read of 12-17 → 12-18, in `docs/season10/s9/`), S10-05 (day 0 in the outlook, `own/day0.md`). |
+| from 12-18 | The season core: S10-06 (the design, accepted 12-18), S10-07 (phase 0: the seams), then phases 1–6 (`design.md` part 7), a task every few days. |
 | end of January 2027 | Re-run the scripts on six more weeks, now with S10-03's records. The opening book's first draft as data. A season-from-zero scenario in the harness: levels 1–25 from an empty bank. The registry of rules with conditions instead of dates, seeded from `own/rules.json`. The season-10 announcement, if it is out. |
-| end of February 2027 | Freeze the opening book. The watch's day-1 mode (S10-02 E 1, 3, 4). S10-04's read again, in the season's last 48 hours. The day-0 checklist. |
+| end of February 2027 | Freeze the opening book. The watch's day-1 mode (S10-02 E 1, 3, 4) within the account bucket (below). S10-04's read again in the season's last 48 hours (8–10 h, the PC awake). The day-0 checklist. |
 
 ## Decided
 - 12-17 (Alex): the scripts over our own material and the board are written now. The data collection is not rebuilt
@@ -73,6 +103,14 @@ does today: `docs/state.md` is.
 - 12-17 (Alex): S10-03 — the records (the meter across a restart, refused candidates, held purchases, a rest's cause,
   a party's wait, the stage's changes, loops) and the digest's "moved nothing asked" line. It changes `src/`, needs a
   restart, and runs in turn with the numbered tasks.
+- 12-18 (Alex): build a new decision core for season 10 beside today's, without touching what plays season 9; the
+  layout left to the chat (the core in the same repository, chosen by `stage.json`). A task every few days instead of
+  monthly. The design first (S10-06), no code before it is reviewed.
+- 12-18 (the chat): the wall's fix (`train.ts trainScore`) is not made in season 9's core. Season 9's fleet is at the
+  cap, so the fix would change nothing it plays; it becomes a principle of the new core instead.
+- 12-18 (Alex): `design.md` accepted, with part 10 answered there. No fallback is kept: season 9's order is deleted at
+  season 10's day 1. In his words: "if something does not fly, we refactor at once, as we do now; a day or two lost is not
+  critical — this is for fun". Part 6's bar is a target before day 1, not a gate.
 - 12-17 (Alex): S10-04 — season 9's last read (every ranked account's dated achievements, every member's counters, the
   skill ladders, the catalog; about 2,300 public requests) now, and again before the reset.
 
