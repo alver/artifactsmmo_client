@@ -147,3 +147,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | S10-05 | Read-only: `scripts/season/day0.mts` → `docs/season10/own/day0.*`: day 0 on the road, 28 d; fighters walled at 36 (defaults), 30 (even): crafts untrained (`trainScore`) | 2026-12-18 | no |
 | S10-06 | Read-only: the season core's design, `docs/season10/design.md`: a goal-driven core beside s9 (`engine`), 43 files, 31 rules + 33 fields mapped, 7 phases; probe | 2026-12-18 | no |
 | S10-07 | Phase 0 seams: the core a parameter (`Core`, `road.ts CORES`), `stage.json` `engine` (s9), builders exported, `s9-decisions.mts`; 215/215 same | 2026-12-18 | yes |
+| S10-08 | Phase 1 core `src/plan/s10/` (`s10`, scripts only): levels as goals × W 4, by capability, `serves`; 1st at 30 d9.7/15.1 (bar 8.5 missed, 15.5 met); s9 215/215 | 2026-12-18 | no |

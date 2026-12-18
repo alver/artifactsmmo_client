@@ -14,6 +14,7 @@ import { itemsOf } from "./compile";
 import { levelOf, perOf } from "./cost";
 import { bankPlus, forward, pointsOf, waitingOf } from "./forward";
 import { rank } from "./decide";
+import { rank10 } from "../s10";
 import { isOn } from "./gates";
 import { GEAR_CRAFT } from "./config";
 import { crafterOf } from "./roles";
@@ -24,7 +25,7 @@ import type { QueueItem } from "../queue";
 import type { Answer, Core, Lane, Running, Step, World } from "./types";
 
 export type Waiting = ReturnType<typeof waitingOf>[number];
-export interface NextStep { key: string; as: Answer; text: string; why: string; hours: number; at: number }
+export interface NextStep { key: string; as: Answer; text: string; why: string; hours: number; at: number; /** S10-08: the root goal (s10 alone). */ serves?: string }
 export interface Completion { code: string; points: number; at: number }
 /** Task 028: the order of a character's levels in a day line: combat, then the eight skills. */
 export const LEVEL_KEYS: Lane[] = ["combat", "mining", "woodcutting", "fishing", "weaponcrafting", "gearcrafting", "jewelrycrafting", "cooking", "alchemy"];
@@ -71,8 +72,8 @@ function textOf(step: Step, w: World): string {
 }
 
 /** S10-07: the decision cores by name — stage.json's `engine` (state/stage.ts), the outlook child's `engine`, the scripts' `--core`.
- *  Season 9's alone today. */
-export const CORES: Record<string, Core> = { s9: rank };
+ *  S10-08: and season 10's phase 1 (src/plan/s10/), played by the scripts alone. */
+export const CORES: Record<string, Core> = { s9: rank, s10: rank10 };
 /** The core a name names (none: s9); undefined for a name that is no core — its caller plays s9 and says so. */
 export const coreOf = (name = "s9"): Core | undefined => (Object.hasOwn(CORES, name) ? CORES[name] : undefined);
 
@@ -126,7 +127,7 @@ export function road(live: World, running: Record<string, Running | undefined>, 
     }
     const mine = next[step.character];
     if (sent || !mine || mine.length >= n) return;
-    mine.push({ key: step.key, as: step.as, text: textOf(step, w), why: step.why, hours: step.hours, at: w.now });
+    mine.push({ key: step.key, as: step.as, text: textOf(step, w), why: step.why, hours: step.hours, at: w.now, ...(step.reason?.serves ? { serves: step.reason.serves } : {}) });
     if (on.every((name) => next[name].length >= n)) sendNext();
   }, (w, step) => {
     // the step ends at its character's clock (forward.ts advance): a midnight before it ended with the World before it

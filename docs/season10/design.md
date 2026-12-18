@@ -183,7 +183,7 @@ Each principle comes with the finding that asks for it and the way the code woul
 | P2 | **Roles are capabilities, not monopolies.** | S10-05: an even fleet stops at 30. Rule `train` takes only batches already in the bank, and nobody sources a fighter's craft. S10-02: 12 of the 16 accounts with a 3rd character at 50 by day 45 are even fleets. `fleet.no-worker-combat` cost 191–195 h (`own/cost.md`), the costliest that turned. | A leaf is a candidate for any character that `reach.ts admitted`, `gates.ts met` and its levels allow. The book's shape adds a preference weight to the score, never a ban. What stays is one owner for each gathering lane, as shape data (`fleet.lane-owner`: a move pays its levels again). |
 | P3 | **The opening from an empty account:** tools, the first expansions, the first sets, the 50 slots, no gold. | `own/never.md`: levels 1–20, an empty bank and an empty exchange were never played. README: the 1st character reached 25 on day 21, against the board's median of 12. S10-05 B.4: the 50 slots are full between days 3 and 7, 58k gold sits unspent on day 7, and the tools are made ×4. | Tools, bags and expansions are goals worth the hours they save (`gear.ts` work (c); `bank.ts expansionDue` as a goal). A lane holder's tool stays out of the fighters' pools (`reach.ts poolOf`, the ×4). The checks start from a day-0 World (`day0.mts`, the harness from empty). |
 | P4 | **Every rule is data**, with its condition (a state, not a date), its reason and its owner. | S10-01: 571 h were lost to rules that turned. A `season` rule stood for a median of 15 days, and 347 of the 369 h that moved nothing asked came after the cap. README 12-17: a rule is tied to a state, not a date. | The book's `rules[]`: `{ id, when, until, does, why, owner }`. `when` and `until` come from a closed set of state predicates (part 4), and `does` from a closed set of effects. A rule whose condition fails does nothing, and the step's record says so. `check-s10-book` validates the codes against the catalog. |
-| P5 | **Every hour names what it serves.** A step that serves no goal is the exception, and it is counted. | S10-01 B: 369 h moved nothing asked (`src:tasks_coin` 127.6 h; fallbacks in lanes already at 50). S10-03's digest line flags 3 h or more (⚑). | `Reason.serves`: the root goal of the step's leaf, or `none` with its cause (filler, fallback). The road counts the `none` hours per hero and per day, and `check-s10-day0` sets a bar on them. |
+| P5 | **Every hour names what it serves.** A step that serves no goal is the exception, and it is counted. | S10-01 B: 369 h moved nothing asked (`src:tasks_coin` 127.6 h; fallbacks in lanes already at 50). S10-03's digest line flags 3 h or more (⚑). | `Reason.serves`: the root goal of the step's leaf, or `none` with its cause (filler, fallback). The road counts the `none` hours per hero and per day, and `check-s10-day0` sets a bar on them (S10-08: the road's steps carry `serves` and `day0.mts` counts them; the bar is 2 h a hero a day). |
 | P6 | **The cap.** A reached goal ends its rules. | S10-01: the two costliest turned rules ran after the cap: workers not levelled in combat (193 h) and the capped fighters' monsters task (96 h). | A rule's `until` is a reached goal (a lane at 50, a fighter at the cap). The tree drops a reached goal and every rule scoped to it. A character at the cap keeps its capabilities for the goals that are left. |
 | P7 | **Observable:** a step's why, what it beat, what a rule cut, what a purchase waited for. | S10-01 C: 7 of the 20 rows with a cost were not measurable for want of a record. S10-03 added `beat`, `cut`, `held`, `tick` and `spin`. | The core returns `Ranking`'s `beat`, `cut` and `cutTop` as season 9's does, plus `serves`, `rules` (the book rules that acted or cut, by id) and `waits`. The road emits them too, so `day0.mts` and the regression read the same fields as the journal. |
 
@@ -263,7 +263,9 @@ Worlds against the `stage.json` of the same day.
 | the raid's pull | `raidPull` → `party.ts raidChoice` | runtime timing, shared choice, the book's raids |
 | the World | `worldOf` | runtime, plus `book`; the director's milestone is computed in the core |
 
-- **Where the code lives:** `src/plan/s10/` (`book.ts`, `goals.ts`, `director.ts`, `order.ts`, `index.ts` exporting `rank10`).
+- **Where the code lives:** `src/plan/s10/` (`book.ts`, `goals.ts`, `director.ts`, `order.ts`, `index.ts` exporting `rank10`; S10-08,
+  phase 1: no `director.ts` yet — the milestone is `book.ts milestoneOf`, nothing is written into `World.stages`; the book is a typed
+  constant there).
   It is pure, imports `src/plan/planner/*` and `src/catalog`, and nothing of `src/state/`, which is CLAUDE.md's rule for
   `src/plan/`. Its checks are `scripts/check-s10-*.mts`, found by `npm run check` by their names. Its reference is
   `docs/arch/s10.md`, once there is code.
@@ -350,7 +352,7 @@ So a core can be measured in `day0.mts` before phase 0 lands, and phase 1's bar 
   not edit `src/plan/s10/`.
 - **`npm run check`'s time:** 251 checks in 880 s, four at a time (S10-03). The new checks add about 75 s of CPU, 20–40 s of
   wall: `check-s10-core` and `check-s10-book` (seconds), `check-s10-day0` (two shapes × 3 days, about 36 s each: the
-  probe). The 28-World regression and the 28-day runs are named runs only (`npm run check -- s10-regress`).
+  probe; S10-08 built it on `defaults` alone, about 40 s). The 28-World regression and the 28-day runs are named runs only (`npm run check -- s10-regress`).
 
 ## 9. The alternative, honestly
 |  | rewrite `ORDER` in place | a new core beside it (recommended) |

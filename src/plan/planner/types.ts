@@ -117,6 +117,7 @@ export interface Reason {
   because: string[];      // why this one: the rate, the win rate, the seconds a win, the points, what it saves
   limits: string[];       // rests and why, the potions and food it takes, a bag cap, a toll
   next?: { text: string; score: number; fits: boolean }[]; // up to three candidates that ranked next (fits: by the deadline's score)
+  serves?: string;        // S10-08 (P5): the root goal the step serves (`lvl:First:combat:30`, `ach:<code>`) or `none:<cause>`; set by s10 alone
 }
 
 /** `need` (task 027): for a fighter's gear by need, a lane holder's tool (027c) or a consumable need — a worker's first tier. `out`: a worker's objective

@@ -145,7 +145,9 @@ wears and the expected seconds a win, a loss priced in; the core's `Step.fight`)
 - `nostep`: no decision could be made. Keys: `who`, `why` (the exception); `until` when it waits for the bank (every
   step left ended `noslot`: the latest time of its next decision).
 - `defect`: a decision while a step item is queued; or (task 087) an event's fight that waits with nobody asking, once a
-  UTC day an event (`who` empty, `what` "event <code>: the <monster> waits for: …"). Keys: `who`, `what`.
+  UTC day an event (`who` empty, `what` "event <code>: the <monster> waits for: …"); or (S10-07) `stage.json`'s `engine` naming
+  no core, once a read of the file (`who` empty, `what` "stage.json engine <name>: not a core, s9 plays"; `state/stage.ts`).
+  Keys: `who`, `what`.
 - `stopped`: the heartbeat found an owned queue with items stopped, and started it. Keys: `who`, `head`.
 - Task 025: a fight block — `target` `kill:<monster>`, `who`, `until` (24 h), `why` (the brake's "forecast 75%, won 0 of 3",
   or the gate's refusal), `level` and `set` (the combat pieces worn, sorted: `bis.ts fightSig`). It holds until the 24 h

@@ -106,6 +106,7 @@ Rule files are in `.claude/rules/` and load with a file of their area; the refer
 | planner: crafts' training | `src/plan/planner/train.ts` | `planner.md` | `docs/arch/planner/training.md` |
 | planner: the stage | `src/plan/planner/stage.ts`, `stage.json` | `planner.md` | `docs/arch/planner/stage.md` |
 | planner: a party | `src/plan/planner/party.ts` | `fight.md` | `docs/arch/planner/party.md` |
+| season 10's core | `src/plan/s10/` | `planner.md` | `docs/arch/s10.md` |
 
 - `docs/journal.md` — the journal's records and the raw log, field by field.
 - `docs/digest.md` — the digest: a day of the journal in one small file, written every hour.
