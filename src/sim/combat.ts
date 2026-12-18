@@ -449,10 +449,6 @@ export function simulate(player: Fighter, monster: Monster, opts: SimOptions = {
   // Anything that changes a hit mid-fight; without it the opening hits hold all fight.
   const bubbles = !!rng && !!(P.bubble || M.bubble);
   const dynamic = bubbles || !!(P.greed || P.frenzy || M.greed || M.frenzy || P.corrupted || M.corrupted || (P.shell && P.boss));
-  if (bubbles) {
-    rollBubble(P, rng);
-    rollBubble(M, rng);
-  }
   refreshHit(P, M, !!rng);
   refreshHit(M, P, !!rng);
 
@@ -468,10 +464,7 @@ export function simulate(player: Fighter, monster: Monster, opts: SimOptions = {
     const actorIsPlayer = playerFirst ? turn % 2 === 1 : turn % 2 === 0;
     const actor = actorIsPlayer ? P : M;
     const defender = actorIsPlayer ? M : P;
-    if (bubbles && turn > 1) {
-      rollBubble(P, rng!);
-      rollBubble(M, rng!);
-    }
+    if (bubbles) rollBubble(actor, rng!); // task 119: at the start of the bearer's own turn (none before its first), held all round
     if (!startOfTurn(actor, defender)) {
       win = !actorIsPlayer; // actor died from a DoT → the other side wins
       opts.trace?.push({ turn, actor: actorIsPlayer ? "player" : "monster", dmg: 0, playerHp: Math.round(P.hp), monsterHp: Math.round(M.hp), note: "died to DoT" });
@@ -574,7 +567,6 @@ export function simulateParty(members: PartyMember[], monster: Monster, opts: Si
   const threat = members.map((m) => m.threat);
   const bubbles = roll && (!!M.bubble || P.some((p) => p.bubble));
   const dynamic = bubbles || !!(M.greed || M.frenzy || M.corrupted) || P.some((p) => p.greed || p.frenzy || p.corrupted || (p.shell && p.boss));
-  if (bubbles) { for (const p of P) rollBubble(p, rng!); rollBubble(M, rng!); }
   for (const p of P) refreshHit(p, M, roll);
   // the order: -1 the boss, i the i-th member; a full tie is shuffled (Fisher–Yates from its end, the boss first before it,
   // so a party of one draws as simulate() does)
@@ -592,7 +584,7 @@ export function simulateParty(members: PartyMember[], monster: Monster, opts: Si
   for (turn = 1; turn <= MAX_TURNS; turn++) {
     let a = order[k++ % order.length];
     while (a >= 0 && P[a].hp <= 0) a = order[k++ % order.length];
-    if (bubbles && turn > 1) { for (const p of P) rollBubble(p, rng!); rollBubble(M, rng!); }
+    if (bubbles) rollBubble(a < 0 ? M : P[a], rng!); // task 119: at the start of the bearer's own turn (none before its first)
     if (a < 0) {
       const t = targetOf(P, threat, rng);
       if (t !== last) { last = t; M.dirty = true; refreshHit(M, P[t], roll); }

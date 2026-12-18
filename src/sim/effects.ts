@@ -29,8 +29,9 @@ import { isCombatEffect } from "./types";
  *                     permanently (small antidote 20 erases a spider's 20)
  *  - corrupted      : after each attack taken, res −= value POINTS for every
  *                     element the attacker has attack in (can go negative)
- *  - protective_bubble: +value res on one element, re-rolled every fight turn,
- *                     never the previous one; EV mode = each element ¼ of the time
+ *  - protective_bubble: +value res on one element, rolled at the start of the bearer's
+ *                     own turn (none before its first) and held through the round, never
+ *                     the previous one; EV mode = each element ¼ of the time
  *  - sun_shield     : every hit the bearer takes −value% (solo: each is the turn's first)
  *  - greed          : +value dmg% (added to dmg, like a stat) per 10% of max HP
  *                     lost, counted over all damage taken (heals don't undo it)

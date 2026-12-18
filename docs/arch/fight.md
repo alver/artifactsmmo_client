@@ -185,10 +185,13 @@
   `effects.ts SOLO_NOOP` the effects that need allies, and `effects.ts unmodeledEffects` names any other.
 - Only `christmas_magic` is unmodeled: no item or monster carries it.
 - Where the docs leave an effect ambiguous, `effects.ts` records the reading taken: poison and burn land at the start of
-  the bearer's first turn; antipoison, corrupted, protective bubble, sun shield, greed, frenzy, enchanted mirror, void
-  drain and shell each have theirs.
+  the bearer's first turn; antipoison, corrupted, sun shield, greed, frenzy, enchanted mirror, void drain and shell each
+  have theirs.
 - `barrier` is set back to its value at the start of the bearer's 5th, 10th, 15th… own turn, as the King Slime's turn
   log shows (task 051).
+- `protective_bubble` rises at the start of the bearer's first own turn and shifts at the start of each own turn after,
+  never to the same element: every hit of a round meets one element, the hits before its first turn none (the Goblin
+  Priestess's 13 fights of 12-15, all 1,148 member hits; the expected pass: each element a quarter of the time).
 - A restore potion fires at the start of an own turn under half HP, one unit a proc; two restore potions fire in slot
   order, the second only while HP is still under half after the first; any other potion is one a fight
   (`FightForecast.used`). One a proc is play's count in every fight: alone (the journal's fights of 11-20 to 11-26), in a

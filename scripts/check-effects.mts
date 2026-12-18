@@ -74,6 +74,19 @@ const cases: [string, unknown, unknown][] = [
   const p = t.filter((e) => e.actor === "player").map((e) => e.dmg);
   cases.push(["bubble (roll) shields one element at a time: hits are 200 or 100", p.every((d) => d === 200 || d === 100), true]);
 }
+// Task 119: the bubble rises at the start of the bearer's own turn (the Goblin Priestess's turns 1–3 of 12-15 went in whole) —
+// a fighter striking first meets none on its first hit, whatever the seed; before 119 it was rolled at the fight's start.
+{
+  const first: number[] = [];
+  for (let s0 = 1; s0 <= 20; s0++) {
+    let s = s0;
+    const rng = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+    const t: TurnEvent[] = [];
+    simulate(fighter({ attack_earth: 100, critical_strike: 0 }), mon({ hp: 1e6 }, [{ code: "protective_bubble", value: 100 }]), { rng, trace: t });
+    first.push(t.find((e) => e.actor === "player")!.dmg);
+  }
+  cases.push(["bubble (roll): a fighter striking first meets none on its first hit (20 seeds)", first.every((d) => d === 200), true]);
+}
 // Task 119 (B.2): today's wording parsed ("<name> used <el> attack [against <name>] and dealt N damage"), each hit against its
 // own attacker's hit (a boss's on the member it names); a hit under the bubble's element left out, a wrong one named.
 {

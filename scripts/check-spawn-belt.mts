@@ -9,6 +9,8 @@
 //   4. after the raid's window and a day of the farm's potions: a raid kit's potion short, or the farm's day short — the belt waits;
 //   5. the efreet's spawn after it (an hour's belt banked): First and Fifth go, each with its take — the kills a spawn;
 //   6. unlisted (the stage as it stands): nothing laid up for the efreet.
+// Task 119: the Goblin Priestess's bubble read as the game plays it (from her own first turn) lifts her farm: on this copy its day of
+// Small Health Potion (1,127, 12 held) is short and the belt waits for it (case 4's rule) — Fourth's bag holds the farm's day.
 // On f0d441b (111): 1, 2, 4 fail (an hour's stock of brewedPlan's potions: Health Boost and Health Potion, opened under half).
 //   node --import tsx scripts/check-spawn-belt.mts
 import { readFile } from "node:fs/promises";
@@ -19,6 +21,7 @@ import { DEFAULTS } from "../src/plan/planner/config";
 import { eventStockParents, eventStocks } from "../src/plan/planner/consumables";
 import { rank } from "../src/plan/planner/decide";
 import { eventMembers, eventOf, spawnOf } from "../src/plan/planner/events";
+import { farmPotions } from "../src/plan/planner/party";
 import { stageOf } from "../src/plan/planner/stage";
 import type { World } from "../src/plan/planner/types";
 setDataReader(async (name) => JSON.parse(await readFile(`public/data/${name}.json`, "utf8")));
@@ -29,8 +32,10 @@ const fx = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-14-2110.js
 const base: World = { ...fx, current: {}, away: undefined, inside: undefined, market: undefined, config: { ...DEFAULTS, ...fx.config, on: { ...DEFAULTS.on, ...fx.config.on } } as World["config"] };
 const st = stageOf(base)!;
 const ALONE = { sea_marauder: ["greater_health_potion"], efreet_sultan: ["enhanced_health_potion", "health_boost_potion", "minor_health_potion"], grimlet: ["enhanced_health_potion", "health_boost_potion"] };
-const W: World = { ...base, stages: base.stages!.map((s) => (s.name === st.name ? { ...s, achievements: [...(s.achievements ?? []), "closing_the_gate", "welcome_to_hell"], alone: ALONE } : s)) };
+const W0: World = { ...base, stages: base.stages!.map((s) => (s.name === st.name ? { ...s, achievements: [...(s.achievements ?? []), "closing_the_gate", "welcome_to_hell"], alone: ALONE } : s)) };
 const withBank = (w: World, add: Record<string, number>): World => ({ ...w, bank: [...w.bank.filter((b) => !(b.code in add)), ...Object.entries(add).filter(([, q]) => q > 0).map(([code, quantity]) => ({ code, quantity }))] });
+// the farm's day held in Fourth's bag (twice over: the want moves with what is held), out of the efreet's solves of the bank
+const W: World = { ...W0, characters: W0.characters.map((c) => (c.name === "Fourth" ? { ...c, inventory: [...c.inventory, ...farmPotions(W0).map((k, i) => ({ slot: 900 + i, code: k.code, quantity: 2 * k.want }))] } : c)) };
 const belt = (w: World) => eventStocks(w).filter((s) => s.monster === "efreet_sultan");
 const label = (w: World, code: string): string => eventStockParents(w, "Third").find((p) => p.key === `stock:${code}`)?.label ?? "";
 const cases: [string, boolean, string][] = [];
@@ -49,7 +54,9 @@ const b0 = belt(W), minor = b0.find((s) => s.code === "minor_health_potion");
   const keep = (code: string): number => W.bank.reduce((t, b) => t + (b.code === code ? b.quantity : 0), 0) - (b0.find((x) => x.code === code)?.held.bank ?? 0);
   const h1 = withBank(W, Object.fromEntries(b0.map((s) => [s.code, s.want + keep(s.code)]))), b1 = belt(h1);
   const two = b1.every((s) => { const s0 = b0.find((x) => x.code === s.code)!; return s.want === Math.min(s0.belt!.count, s0.want + s0.belt!.per); });
-  const full = withBank(W, Object.fromEntries(b0.map((s) => [s.code, s.belt!.count + keep(s.code)]))), bf = belt(full);
+  // task 119: each code at its largest belt's count — the grimlet's Health Boost (1,160) stands above the efreet's (744) once the farm's day is held
+  const most = (code: string): number => Math.max(...eventStocks(W).filter((x) => x.code === code && x.belt).map((x) => x.belt!.count));
+  const full = withBank(W, Object.fromEntries(b0.map((s) => [s.code, most(s.code) + keep(s.code)]))), bf = belt(full);
   cases.push(["2. its size by hours: the next hour held → an hour more; the count held → no need", two && eventStockParents(full, "Third").every((p) => !b0.some((s) => p.key === `stock:${s.code}`)) && bf.every((s) => s.want === s.belt!.count),
     `held an hour: ${b1.map((s) => `${s.code} ${s.want}`).join(", ")}; held the count: ${bf.map((s) => `${s.code} want ${s.want}, held ${s.held.bank}`).join(", ")} — ${label(full, "minor_health_potion") || "no need"}`]);
 }
