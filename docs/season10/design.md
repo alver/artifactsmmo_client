@@ -395,3 +395,49 @@ Accepted by Alex with part 10 answered as marked there. Three points the phases'
 - **The main knob: a milestone's level goal against the achievements** (the book's `weight`). Season 9 lost its first
   weeks on this balance (`aim.points-an-hour` → `aim.levels-first`, 11-27). Phase 1 tunes it on `day0.mts` against the
   board's pace and writes the value and the curve it gave.
+
+## 12. P1's propagation (S10-09)
+Specified before phase 2's code. A is `board/walls.md`'s tables (the board's fighters through combat 25–44), B its answer:
+the board passed 30 and 36 mostly alone in the level-30 tier made at crafts of about 30 (85–89% of fighters at 30–39); a party
+at a boss was 0–1% of them and 0–3% of the XP, though four to eleven times the median rate alone where used.
+- **The chain.** A level goal whose fighter has no XP source on its set (`bundleOf`'s wall at its level) → the set past the
+  wall, `gear.ts wallRoad` (the least G + H1) → each piece's craft level, `lvl:<holder>:<craft>:<piece's level>` → its
+  training, `train.ts trainPick` → the materials, `supply.ts billOf` leaves. `wallsOf` is empty without a stage's `pieces`
+  (B: at 36 the engine asks no piece), so the director gives it the pool: every wearable of level ≤ the milestone − 5, its
+  drops included (`candidatesOf` keeps only crafted or offered pieces; A: 22–23% of the weapons worn at 30–39 were drops, the
+  death knight sword first). A piece above the holder's craft may be bought (A: 9–15% of fighters); the forward model has no
+  market, so the road's default is the craft. **The party's branch**, specified now and coded in phase 5 (B): where the
+  fighter and one or two others win at a boss at the floor of their mean (`party.ts partyPlan`), the party is a second XP
+  source of the same root, its rate `fightXp` at that floor with each member's wisdom (proven on two parties, S10-09).
+- **The score along the chain:** the root's, as `supply.ts` hands a parent's score to its leaves: the root's points (× W)
+  over the chain's hours, G (the set: trainings, materials, crafts) + H1 (the road to the milestone with it). The craft level
+  is not a root of its own: S10-08's craft lane goal, W over 68–83 h alone, lost to the workers' achievements; through the
+  chain it carries the fighter's W, its hours counted once in G.
+- **Aggregation: pooled.** A blocker serving roots r1…rn scores Σ points ÷ (its own hours once + each root's own hours). The
+  sum counts the shared hours n times too few; the max ignores that one training lifts every fighter behind it. A: one craft
+  tier serves the fleet (weapon- and gearcrafting 30 / 30 when the first fighter entered 30, 30 / 31 at 35, 31 / 33 at 40); S10-08: `even`'s
+  five fighters waited on one gearcrafting holder.
+- **Cycles.** A node already on the path (a fighter's level, a piece, a monster's kill at a level) is not unrolled again. The
+  cut leaf keeps only the sources outside the cycle (another character admitted, a drop the fighter already kills); with none,
+  the piece leaves the set, `wallRoad` takes the next set without it, and the decision records `wait:cycle:<piece>:<monster>`
+  in `Ranking.waits` (P7): what was cut and the level it waits for.
+- **Depth and caching.** One decision unrolls four steps (set, craft level, training, materials); a deeper need (a material
+  behind another wall) is a wait, as a cycle. Cached per World, as `wallMemo` and `needMemo` are: one unroll serves the five
+  decisions of a World. Across Worlds only what the catalog alone fixes (a tier's candidate recipes and craft levels): no
+  memo serves an unequal key (`planner.md`). § 11's speed bars stand (S10-08: 45.8 ms a decision, 243 s for 28 days).
+- **A holder that fights** (`even`): a leaf of a chain whose root is any fighter's takes the role's weight 1, never 0.5.
+  S10-08: `even`'s First held gearcrafting at 12–13 to day 28 under the 0.5; A: the even fleets passed 30–34 and 35–39 as
+  fast as the others (6.4 / 3.4 and 7.6 / 4.7 days against 5.6 / 4.7 and 8.8 / 5.0).
+- **A walled hero's hours:** its own leaves of the chain first (its craft's training, the chain's materials it gathers, the
+  wall's drops it kills: `noXp`'s exception), then another root's leaves it may do (P2); never a fallback in a lane another
+  owns. Hours with none of these count `none:wall` (S10-08: 10–11 h of `none` a walled hero a day, mining another's lane).
+- **The road's food sized to the road's end:** `consumableNeeds`' horizon is the current milestone with the chain's set, not
+  combat 50 (S10-05 B.3 #7: 12,571 cooked gudgeon; S10-08: Cooked Bass ×11,306 in `defaults`, days 10–18).
+- **`W` again, a plateau:** W ∈ {3, 4, 5, 6, 8}, both shapes, two runs a W (S10-08: one run did not tell 4 from 8, and one W
+  apart moved a milestone by days); the pick is the middle of the Ws that pass the bar below.
+- **Phase 2's bar, restated with B:**
+  - `defaults`: the 1st at 30 by day 8.5 (phase 1's debt: 9.7 at W 4);
+  - both shapes past 30 and 36; the crafts at the 1st's 30 within 5 of the board's (30 / 30 / 25, A: 12 accounts);
+  - the 1st at 40 by day 21, the design's day, kept without phase 5's party: the board's mass did it alone (B), and Eloimaya
+    reached 40 by day 21 (`pace.json`) with no lich, priestess or Rosenblood killed in the season;
+  - no stall classed `engine`.
