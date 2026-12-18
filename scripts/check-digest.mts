@@ -40,6 +40,12 @@ const RAW = [
   "2026-01-15T02:11:01.000Z [n8g0] api POST /my/Ann/action/fight -> 500 Fatal error (Get User).",
   "2026-01-15T02:11:01.100Z [n8g0] log[bad] Ann queue: network trouble — retrying in 60s (Fatal error (Get User).)",
   "2026-01-15T02:12:02.000Z [n8g0] api POST /my/Ann/action/fight -> ok",
+  // task 119: the client's retries — the transport's, a bad answer's, an older client's page that was no JSON
+  "2026-01-15T02:20:00.000Z [n8g0] api POST /my/Ann/action/fight network error — retry 1/6 in 2s",
+  "2026-01-15T02:20:02.000Z [n8g0] api POST /my/Ann/action/fight network error — retry 2/6 in 4s",
+  "2026-01-15T02:20:06.000Z [n8g0] api POST /my/Ann/action/fight bad answer 502: Bad Gateway — retry 3/6 in 8s",
+  "2026-01-15T02:20:14.000Z [n8g0] api POST /my/Ann/action/fight bad answer 502: Bad Gateway — retry 4/6 in 16s",
+  "2026-01-15T02:21:30.000Z [n8g0] plan: achievements read failed — Unexpected token 'B', \"Bad Gateway\" is not valid JSON",
   "2026-01-15T04:59:58.000Z [vaxg] note Pia: fighting 12/40",
 ].join("\n") + "\n";
 /** A scratch logs directory: the fixture's journal (with a torn last line or not), a day before it, two Worlds, a raw log. */
@@ -79,6 +85,7 @@ for (const [f, budget] of [["2026-01-15.md", BUDGET_DAY], ["days.md", BUDGET_DAY
 }
 const day = md("a", "2026-01-15.md");
 ok(day.includes("game outages (the raw log's holds): 1, 2 min held — 02:10–02:12; answers 500 ×2"), "the raw log's outage is not in the head");
+ok(day.includes(" · the client's retries: 2 network, 2 bad answers (502), 1 bad answer (not JSON), 02:20–02:21 · pauses"), "the client's retries are not in the head (task 119)");
 ok(!day.startsWith("**DOWN"), "a fresh status gave DOWN");
 
 // 2. a second run on the same input, 20 s later, changes no byte but "written at"

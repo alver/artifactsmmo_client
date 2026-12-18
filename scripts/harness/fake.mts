@@ -81,6 +81,8 @@ export interface Fault {
   n: number;
   code: number | "network";
   message?: string;
+  /** Task 119: the answer's body as sent, not the game's JSON (a gateway's "Bad Gateway", `{}`), `code` its status. */
+  body?: string;
 }
 export interface ForcedFight {
   result: "win" | "loss";
@@ -968,9 +970,13 @@ const reply = (payload: unknown, status = 200): Response =>
     ok: status < 400,
     headers: { get: (k: string) => (k.toLowerCase() === "retry-after" ? "1" : null) },
     json: async () => JSON.parse(JSON.stringify(payload)), // a copy: the engine never shares objects with the world
+    text: async () => JSON.stringify(payload), // task 119: the client reads the text, then parses it
     arrayBuffer: async () => new TextEncoder().encode(JSON.stringify(payload)).buffer, // task 071: a public read takes the bytes
   }) as unknown as Response;
 const refuse = (code: number, message: string): Response => reply({ error: { code, message } }, code);
+/** Task 119: an answer that is not the game's JSON — a gateway's page, an empty object — with its status. */
+const rawAnswer = (status: number, text: string): Response =>
+  ({ status, ok: status < 400, headers: { get: () => null }, text: async () => text, json: async () => JSON.parse(text) }) as unknown as Response;
 
 /** Task 025: the leaders' read, answered byte for byte from report 024's snapshot (its file names, docs/strategy/024/README.md). */
 const SNAP024 = new URL("../../docs/strategy/024/snapshot/2026-11-23T1222Z/", import.meta.url);
@@ -1002,7 +1008,7 @@ export async function fakeFetch(input: unknown, init: { method?: string; body?: 
   // refuses the next n reads (a failed poll)
   if (method === "GET" && url.pathname === "/grandexchange/orders") {
     world.geReads++;
-    if (world.geFail > 0) return world.geFail--, refuse(500, "injected fault 500");
+    if (world.geFail > 0) return world.geFail--, rawAnswer(502, "Bad Gateway"); // task 119: a gateway's page
     const size = Number(url.searchParams.get("size")) || 50, n = Number(url.searchParams.get("page")) || 1;
     const code = url.searchParams.get("code"), type = url.searchParams.get("type"); // task 089: a code's buy orders read again at the counter
     const all = world.ge.filter((o) => (!code || o.code === code) && (!type || o.type === type));
@@ -1041,6 +1047,7 @@ export async function fakeFetch(input: unknown, init: { method?: string; body?: 
     f.n--;
     call.code = f.code;
     if (f.code === "network") throw new TypeError("fetch failed (injected)");
+    if (f.body != null) return rawAnswer(f.code, f.body);
     return refuse(f.code, f.message ?? (f.code === 499 ? "The character is in cooldown: 2.00 seconds left." : `injected fault ${f.code}`));
   }
   try {

@@ -7,7 +7,6 @@
 
 import { devlog } from "../lib/devlog";
 import { IS_SERVER } from "../lib/remote";
-import type { Paginated } from "../types/api";
 
 export const API_BASE = "https://api.artifactsmmo.com";
 
@@ -63,23 +62,37 @@ function retryAfterMs(resp: Response): number {
 /** Transport-level retry budget, distinct from the API retries (429/499/461). */
 const NET_RETRIES = 6;
 
+/** The codes ≥ 500 that docs/api/openapi.json defines are the game's answers (598 "… not found on this map", 595 no path, 596
+ *  blocked, 574–577 offerings, 550–573 skins/gems/events/subscriptions); any other status ≥ 500 is no answer of the game. */
+export const GAME_CODES = new Set([550, 551, 552, 560, 561, 562, 563, 564, 565, 566, 567, 570, 571, 572, 573, 574, 575, 576, 577, 595, 596, 598]);
+
+type Payload<D> = { data?: D; error?: { code?: number; message?: string }; pages?: number };
+
 /**
- * fetch() that waits out transport failures — offline blip, DNS, connection
- * reset — with growing backoff (2s → 30s, ~90s total) before giving up with a
- * code-0 ApiError. Safe for actions: every echo is authoritative, and if the
- * lost response's action DID land, the retry just gets a 499 cooldown, which
- * the caller already waits out.
+ * fetch() and its body, waiting out what is no answer of the game — a transport failure (offline blip, DNS, connection
+ * reset) and, task 119, a bad answer: a status ≥ 500 the game does not define whatever its body (a gateway's 502), or a
+ * body that is not the game's JSON (no `data`, no `error`) — with growing backoff (2s → 30s, ~90s total) before giving up
+ * with a code-0 ApiError, which the runner holds. A 429 is returned as it came (its caller waits its Retry-After).
+ * Not safe twice: if a lost answer's action landed, the retry gets a 499, waits it out and sends the action again.
  */
-async function fetchRetrying(url: string, init: RequestInit, tag: string): Promise<Response> {
+async function fetchGame<T>(url: string, init: RequestInit, tag: string): Promise<{ resp: Response; pl: Payload<T> }> {
   for (let fails = 1; ; fails++) {
+    let why: string;
     try {
-      return await fetch(url, init);
+      const resp = await fetch(url, init);
+      if (resp.status === 429) return { resp, pl: {} };
+      const text = await resp.text();
+      let pl: Payload<T> | undefined;
+      try { pl = JSON.parse(text); } catch { /* not JSON */ }
+      if (!(resp.status >= 500 && !GAME_CODES.has(resp.status)) && pl && typeof pl === "object" && (pl.error || pl.data !== undefined)) return { resp, pl };
+      why = `bad answer ${resp.status}: ${text.slice(0, 40).replace(/\s+/g, " ")}`;
     } catch (e) {
-      if (fails > NET_RETRIES) throw new ApiError(`network error: ${(e as Error).message}`, 0);
-      const wait = Math.min(30, 2 ** fails);
-      devlog(`api ${tag} network error — retry ${fails}/${NET_RETRIES} in ${wait}s`);
-      await sleep(wait * 1000);
+      why = `network error: ${(e as Error).message}`;
     }
+    if (fails > NET_RETRIES) throw new ApiError(why, 0);
+    const wait = Math.min(30, 2 ** fails);
+    devlog(`api ${tag} ${why.startsWith("network") ? "network error" : why} — retry ${fails}/${NET_RETRIES} in ${wait}s`);
+    await sleep(wait * 1000);
   }
 }
 
@@ -126,7 +139,7 @@ async function apiOnce<T>(path: string, opts: ApiOptions): Promise<T> {
   const { method = "GET", body, retries = 4 } = opts;
   const url = API_BASE + path;
   for (let attempt = 0; attempt < retries; attempt++) {
-    const resp = await fetchRetrying(
+    const { resp, pl: payload } = await fetchGame<T>(
       url,
       {
         method,
@@ -139,10 +152,6 @@ async function apiOnce<T>(path: string, opts: ApiOptions): Promise<T> {
       await sleep(retryAfterMs(resp));
       continue;
     }
-    const payload = (await resp.json().catch(() => ({}))) as {
-      data?: T;
-      error?: { code?: number; message?: string };
-    };
     if (payload.error) {
       const code = payload.error.code || resp.status;
       const msg = payload.error.message || "API error";
@@ -157,7 +166,7 @@ async function apiOnce<T>(path: string, opts: ApiOptions): Promise<T> {
       throw new ApiError(msg, code);
     }
     devlog(`api ${method} ${path}${short(body)} -> ok`);
-    return (payload.data !== undefined ? payload.data : (payload as unknown)) as T;
+    return payload.data as T;
   }
   throw new ApiError("too many retries", 0);
 }
@@ -177,12 +186,11 @@ export async function getAllPages<T = unknown>(
       size: String(size),
       page: String(page),
     }).toString();
-    const resp = await fetchRetrying(`${API_BASE}${path}?${qs}`, { headers: authHeaders() }, `GET ${path}`);
+    const { resp, pl } = await fetchGame<T[]>(`${API_BASE}${path}?${qs}`, { headers: authHeaders() }, `GET ${path}`);
     if (resp.status === 429) {
       await sleep(retryAfterMs(resp));
       continue;
     }
-    const pl = (await resp.json()) as Paginated<T> & { error?: { code?: number; message?: string } };
     if (pl.error) throw new ApiError(pl.error.message || "API error", pl.error.code || resp.status);
     all.push(...(pl.data || []));
     if (page >= (pl.pages || 1)) return all;

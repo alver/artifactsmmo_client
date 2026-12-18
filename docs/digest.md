@@ -29,7 +29,9 @@ one is "none".
    last record or raw line (the status's run to now while the status is fresh); time before the journal's first record is
    not counted. The game's outages: the journal's `hold` records (who, from, to, the status), or for a day with none the
    raw log's holds (`queue: network trouble — retrying in 60s`); a gap over 3 min ends one; their minutes and the answers
-   that held them (a record each, or the raw log's answers); the pauses and the server errors.
+   that held them (a record each, or the raw log's answers); the client's retries of the day from the raw log, by kind
+   (`network`, a bad answer's status, `not JSON`: an older client's page read as no JSON) with their first and last
+   minute; the pauses and the server errors.
 2. **The fleet.** Points from the day's World (`logs/world/<day>.json`) to the next day's (today: the status); the
    achievements. The bank's gold the same way, in (fights' gold less bags opened in them, merchants' purchases, bags,
    achievements) and out (the exchange, merchants, expansions, fares), and what the records do not split. Then the day's
@@ -100,7 +102,8 @@ fits by "… and N more"; every rule of `LEADS` is one of `decide.ts ORDER`, and
 capped fighter's by their own names); a
 day with `hold` records, steps' `rule`, a worker's 0-XP hunt, an offering's XP, a spin and the status's tools reads them; a
 made-up day (S10-03) with 4 h of a worker's fallback at its lane's 50 shows ⚑ nothing asked, a step re-attached at a boot
-counts its tick and its partial end, a `spin` is Trouble's and two `held` the market's.
+counts its tick and its partial end, a `spin` is Trouble's and two `held` the market's; the raw log's client retries
+(network, a bad answer's status, an older client's "not JSON") are counted on the head's outages line with their minutes.
 
 ## The marks (⚑)
 - **no XP** (Fights): a fighter's row whose fights gave no combat XP (a worker's hunt for a drop is 0 XP by design).

@@ -20,7 +20,7 @@
 import { effect, signal } from "@preact/signals";
 import { IS_SERVER } from "../lib/remote";
 import * as actions from "../api/actions";
-import { ApiError, api } from "../api/client";
+import { ApiError, GAME_CODES, api } from "../api/client";
 import { catalog, item as itemOf, itemName, monster as monsterOf, resource as resourceOf } from "../catalog";
 import { npcForSell } from "../plan/acquire";
 import { RESET_UTILITY_STRIP, ownedFightForecast, stripAllMap, withOff } from "../plan/jobgear";
@@ -2088,11 +2088,8 @@ function braked(name: string, m: Monster): true {
 const BUSY_RETRIES = 6;
 const BUSY_WAIT_S = 5;
 
-// The codes ≥ 500 that docs/api/openapi.json defines are the game's answers
-// (598 "… not found on this map", 595 no path, 596 blocked, 574–577 offerings,
-// 550–573 skins/gems/events/subscriptions): the ordinary error path. Anything
-// else ≥ 500 (500 "Fatal error", 502, 503 …) and code 0 (transport) is an outage.
-const GAME_CODES = new Set([550, 551, 552, 560, 561, 562, 563, 564, 565, 566, 567, 570, 571, 572, 573, 574, 575, 576, 577, 595, 596, 598]);
+// The codes ≥ 500 the game defines (client.ts GAME_CODES) take the ordinary error path; code 0 (the transport, a bad answer:
+// the client gives up after its retries) and anything else ≥ 500 is an outage.
 const isOutage = (e: unknown): boolean => e instanceof ApiError && (e.code === 0 || (e.code >= 500 && !GAME_CODES.has(e.code)));
 
 /** The note of an outage hold — the planner does not count its time as the step's running seconds. */

@@ -139,10 +139,15 @@
 - The only `fetch` to the game. `api()` returns the unwrapped `data`; `getAllPages()` reads every page, 100 a page.
 - Inside `api()`: a 429 waits its `Retry-After`; a 499 (still on cooldown) and a 461 (another character's bank
   transaction) wait the seconds the message names, else 2 s; at most 4 attempts.
-- A transport failure (offline, DNS, a reset) is retried with a growing wait, 2 s to 30 s, six times (about 90 s), then
-  becomes a code-0 `ApiError`, which the queue runner holds and retries instead of pausing (`docs/arch/runner.md`).
-  Safe for an action: if the lost answer's action landed, the retry gets a 499.
-- `getAllPages()` retries a 429 and the transport alike, not a 499 or a 461.
+- What is no answer of the game is retried with a growing wait, 2 s to 30 s, six times (about 90 s), then becomes a
+  code-0 `ApiError`, which the queue runner holds and retries instead of pausing (`docs/arch/runner.md`): a transport
+  failure (offline, DNS, a reset), and a bad answer — a status ≥ 500 the game does not define (`client.ts GAME_CODES`)
+  whatever its body (a gateway's 502 "Bad Gateway"), or a body that is not the game's JSON (no `data`, no `error`). Its
+  raw line: `api <method> <path> bad answer <status>: <the body's first 40 characters> — retry n/6 in Ns`.
+- Not safe twice: if a lost answer's action landed, the retry gets a 499, waits it out and sends the action again.
+- `act()` folds and returns only an echo with what every action echoes: a `cooldown` and the `character` (a fight: the
+  `characters` and a `fight.result` of "win" or "loss"); any other answer is the code-0 error "an answer with no echo".
+- `getAllPages()` retries a 429, the transport and a bad answer alike, not a 499 or a 461.
 - `client.ts publicGet` (the leaders' read): no token, no `Authorization`, no retry. `client.ts accountIdle`: no
   `api()` call is in flight.
 - A new API call goes through `api()` or a typed wrapper in `src/api/actions.ts`, whose answers pass through

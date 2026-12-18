@@ -299,7 +299,11 @@ export async function scenario(def: ScenarioDef, body: (t: Scenario) => Promise<
     def.setup?.();
     if (def.planner) setPlannerConfig(def.planner); // no characters yet: only the patch is stored; boot() takes them
   }
-  await boot();
+  // task 119: a read the game answers badly is retried on the client's clock — the boot runs on the virtual one
+  let booted = false;
+  const booting = boot().finally(() => void (booted = true));
+  await advance(() => booted, Infinity);
+  await booting;
   if (lastError.value) die(`boot sync failed: ${lastError.value}`);
   effect(() => void (queues.value, queueWrites++));
   queueWrites = 0;

@@ -11,7 +11,8 @@
 - The boot: the fake as `globalThis.fetch`; the dev log and the journal's file sinks into memory — `t.devlog()`,
   `t.journal(kind?)`, `t.files()` hold what the service would write under `logs/`; the catalog from `public/data/` (a
   missing file is a harness error, never the live API; only the atlas may be absent); the token `harness`; the world
-  seeded, `setup()`, the planner's patch; then `boot()` — a failed boot sync is a harness error.
+  seeded, `setup()`, the planner's patch; then `boot()` on the virtual clock (a read the client retries waits there) — a
+  failed boot sync is a harness error.
 - `ScenarioDef` (it extends `fake.mts WorldInit`): `known` (an audit reference: it reproduces a recorded defect and
   must fail; none has one), `bounces`, `expect598`, `limits` (default 500 actions and 180
   virtual minutes; passing either fails), `planner` (the planner's config patch, `setPlannerConfig` before boot),
@@ -55,11 +56,12 @@
   `pending`, `offerings`, the bank's `slots` (default 500), `nextExpansion` (4,500) and `ladder`, the tasks' `draws`
   (default Chicken ×50), a `raid` (its code and boss, `opensIn` minutes, its hours and pool; `world.raid`).
 - Beside it: `world.ge` and `world.geHistory` (the exchange), `world.skew` (the game's clock less the engine's),
-  `world.yields` (a source's fixed yield), `world.geFail` and `world.publicFault` (refused public reads),
-  `world.readFail` (a path's next account reads answer 503; kept over a restart), and the
+  `world.yields` (a source's fixed yield), `world.geFail` (the market's next reads answer 502 "Bad Gateway") and
+  `world.publicFault` (refused public reads),
+  `world.readFail` (a path's next account reads answer 503; kept over a restart; the client retries each six times), and the
   counters `trace` (every action call), `reads` (account reads), `geReads`, `geHistoryReads`, `publicReads`.
-- Fault injection: `world.fault({ who?, action?, n, code, message? })` answers the next n matching calls with the code
-  (`"network"`: a transport failure); `world.forceFight(who, …)` fixes its next fights (result, HP lost, turns, gold,
+- Fault injection: `world.fault({ who?, action?, n, code, message?, body? })` answers the next n matching calls with the code
+  (`"network"`: a transport failure; `body`: that text as sent, not the game's JSON — a gateway's "Bad Gateway", `{}`); `world.forceFight(who, …)` fixes its next fights (result, HP lost, turns, gold,
   drops, potions drunk).
 - An action runs on a copy and is committed whole, so a refusal changes nothing; every cooldown is at least 3 s; a call
   inside the character's cooldown by the game's clock (`world.skew`) answers 499.
@@ -101,11 +103,15 @@
   scenario wrote, nothing the fake does moves them; the altar has no favor effects, XP reward or rotation.
 
 ## The scenarios
-- 115 scenarios, a family a section below, one line each; `potions: true` in a line: the scenario sets that switch.
+- 165 scenarios, a family a section below, one line each; `potions: true` in a line: the scenario sets that switch.
 
 ## Scenarios: the runner's answers
 - `transient-faults` — a transport failure, 499, 497 and 461, each once, ridden out; injection reaches every layer.
 - `486-after-500` — a server 500 then 486 on the retry: the 486 is held like the 500 and the queue goes on.
+- `bad-answer-fight` — a fight answered 502 "Bad Gateway" four times: sent again after the client's waits, fought once
+  the game answers; no `loss`, `miss` or block; the raw lines name the 502 (12-18's four losses that never were).
+- `bad-answer-actions` — a move 502, a gathering `{}`: retried, nothing folded or counted; seven 502s in a row and a
+  rest echoed `{"data":{}}` (no cooldown, no character): the runner's 60 s hold, a `hold` record each.
 - `486-keeps-coming` — a 486 that keeps coming is retried 6 times 5 s apart, then pauses, the code in the error.
 - `598-is-an-answer` — one 598 reruns the item on a tile picked anew, a second in a row skips it; never a pause.
 - `cooldown-skew` — the game's clock off the engine's: as many actions an hour as with none, no 499.
@@ -264,8 +270,8 @@
 - `merchant-keeps-sap` — with no `sell` list, nothing a recipe uses is sold: no trip.
 
 ## Scenarios: the market and coins
-- `market-poll` — the market read writes a whole line at boot, a changed code's line, nothing for a failed read, a
-  `gone` line.
+- `market-poll` — the market read writes a whole line at boot, a changed code's line, nothing for a read failed past
+  the client's six retries (502 "Bad Gateway"), a `gone` line.
 - `market-buy` — a material bought: one history read for its reference, then `buy:copper_bar` — deposit-all, the exact
   gold, the order read by its id, bought, deposit-all; a `spend` record; the day's gold counted.
 - `market-counter` — the order's price moved or the order gone at the counter: nothing bought, the gold banked again, a

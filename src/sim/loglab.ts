@@ -21,6 +21,12 @@ export interface ParsedHit {
   element: "fire" | "earth" | "water" | "air" | null;
   dmg: number;
   crit: boolean;
+  /** Task 119: today's wording names the attacker and a boss's target; `bubbled` the hit's element under the defender's
+   *  Protective Bubble, `afterCrit` the attacker's previous own attack a crit (a Frenzy's next attack). */
+  who?: string;
+  target?: string;
+  bubbled?: boolean;
+  afterCrit?: boolean;
 }
 
 export interface ParsedLog {
@@ -35,11 +41,37 @@ const CRIT_RE = /crit/i;
 // Lines we recognize as non-attack combat events — counted as parsed, not checked.
 const SKIP_RE = /poison|burn|heal|restor|lifesteal|barrier|shield|fight start|start of|hp:|xp|gold|drop|won|lost|died|reconstitut/i;
 
-/** Best-effort extraction of attack hits from a fight's text log. */
-export function parseFightLogs(logs: string[]): ParsedLog {
+// Today's wording (task 119; the logs of 12-15 to 12-18): "Turn 7: Fifth used air attack and dealt 12 damage (Critical strike).
+// Goblin Priestess HP: …", "Turn 4: Rosenblood used fire attack against Fifth and dealt 366 damage. Fifth HP: …", and a bubble's
+// "Turn 4: The monster's Protective Bubble activates, gaining 65% water resistance!" / "… shifts from water to fire, gaining …".
+const USED_RE = /^Turn (\d+): (.+?) used (fire|earth|water|air) attack(?: against (.+?))? and dealt (\d+) damage/;
+const BUBBLE_RE = /^Turn \d+: (.+?)'s Protective Bubble (?:activates|shifts from \w+ to \w+), gaining \d+% (fire|earth|water|air) resistance/;
+
+/** Best-effort extraction of attack hits from a fight's text log; `monster` the opponent's name (today's wording names every
+ *  actor: the opponent's hits are the monster's). */
+export function parseFightLogs(logs: string[], monster?: string): ParsedLog {
   const hits: ParsedHit[] = [];
   let parsed = 0;
+  const bubble = new Map<string, string>(); // a bearer's shielded element ("The monster": the opponent)
+  const last = new Map<string, { turn: number; crit: boolean; prev: boolean }>(); // an attacker's last own turn
   for (const line of logs) {
+    const u = monster ? USED_RE.exec(line) : null;
+    const b = monster ? BUBBLE_RE.exec(line) : null;
+    if (b) {
+      parsed++;
+      bubble.set(b[1] === "The monster" ? monster! : b[1], b[2]);
+      continue;
+    }
+    if (u) {
+      parsed++;
+      const turn = parseInt(u[1], 10), who = u[2], el = u[3] as NonNullable<ParsedHit["element"]>, crit = CRIT_RE.test(line);
+      const actor = who === monster ? "monster" : "character", target = u[4] ?? (actor === "character" ? monster : undefined);
+      let st = last.get(who);
+      if (!st || st.turn !== turn) last.set(who, (st = { turn, crit: false, prev: st?.crit ?? false }));
+      st.crit ||= crit;
+      hits.push({ turn, actor, element: el, dmg: parseInt(u[5], 10), crit, who, target, bubbled: !!target && bubble.get(target) === el, afterCrit: st.prev });
+      continue;
+    }
     const m = ATTACK_RE.exec(line);
     if (m) {
       parsed++;
@@ -89,20 +121,22 @@ function candidates(exp: Record<string, number>, hit: ParsedHit): number[] {
   return vals;
 }
 
-/** Check parsed hits against the exact expected per-element damage table. */
-export function checkHits(hits: ParsedHit[], expected: ExpectedHits): HitCheck {
+/** Check parsed hits against the exact expected per-element damage table — one for the fight, or (task 119, a party's) the
+ *  hit's own: undefined leaves the hit out. */
+export function checkHits(hits: ParsedHit[], expected: ExpectedHits | ((h: ParsedHit) => Record<string, number> | undefined)): HitCheck {
   let checked = 0;
   let matched = 0;
   let firstMismatch: string | undefined;
   for (const h of hits) {
-    const exp = h.actor === "character" ? expected.player : expected.monster;
+    const exp = typeof expected === "function" ? expected(h) : h.actor === "character" ? expected.player : expected.monster;
+    if (!exp) continue;
     const ok = candidates(exp, h).includes(h.dmg);
     checked++;
     if (ok) {
       matched++;
     } else if (!firstMismatch) {
       const want = candidates(exp, h).join("/") || "0";
-      firstMismatch = `turn ${h.turn ?? "?"}: ${h.actor}${h.element ? ` ${h.element}` : ""}${h.crit ? " crit" : ""} hit ${h.dmg} ≠ expected ${want}`;
+      firstMismatch = `turn ${h.turn ?? "?"}: ${h.who ?? h.actor}${h.target && h.actor === "monster" ? ` on ${h.target}` : ""}${h.element ? ` ${h.element}` : ""}${h.crit ? " crit" : ""} hit ${h.dmg} ≠ expected ${want}`;
     }
   }
   return { checked, matched, firstMismatch };

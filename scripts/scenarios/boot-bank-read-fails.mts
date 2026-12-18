@@ -28,7 +28,7 @@ await scenario(
       setPlannerConfig({ on: { Pia: false } });
       await t.run({ minutes: 1 }); // the debounced save lands (persist.ts saveState): the stored bank
       t.eq(t.calls().length, 0, "boot 1: no action before the restart");
-      t.world.readFail["/my/bank/items"] = 1;
+      t.world.readFail["/my/bank/items"] = 7; // task 119: a 503 is retried six times by the client, then the read fails
       return t.restart(c);
     }
     const c = t.carried as Carry;
@@ -37,6 +37,6 @@ await scenario(
     const s = await first();
     t.eq(s.step, c.step, "boot 2: Pia's first step is the one boot 1 took on the bank it read");
     await t.run({ minutes: 1 }); // the dev log's buffer flushes
-    t.ok(t.devlog().some((l) => l.includes("sync: /my/bank/items not read (injected fault 503) — the known bank kept: 2 codes")), "boot 2: a raw line says the stored bank was kept");
+    t.ok(t.devlog().some((l) => /sync: \/my\/bank\/items not read \(bad answer 503: .*\) — the known bank kept: 2 codes/.test(l)), "boot 2: a raw line says the stored bank was kept");
   },
 );

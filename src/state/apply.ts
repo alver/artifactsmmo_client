@@ -7,7 +7,7 @@
 import type { ActionResult, Character } from "../types/api";
 import { bankDetails, bankItems, characters, offerings, pendingRewards, pushLog, setCharacter } from "./store";
 import { mapAt, monster as monsterOf } from "../catalog";
-import { recordFight } from "../sim/validate";
+import { recordFight, recordParty } from "../sim/validate";
 import { saveState } from "./persist";
 import { devlog } from "../lib/devlog";
 
@@ -15,6 +15,8 @@ export function applyActionResult(name: string, action: string, data: ActionResu
   // Snapshot the PRE-fight character before we overwrite it — the sim validator
   // needs its position (to resolve the monster) and max HP to rebuild the fighter.
   const prevForFight: Character | undefined = data.fight ? characters.value[name] : undefined;
+  // task 119 (B.2): a party's members before the fight, the leader first
+  const prevParty = (data.fight?.characters?.length ?? 1) > 1 ? [name, ...data.fight!.characters!.map((c) => c.character_name).filter((n) => n !== name)].map((n) => characters.value[n]) : undefined;
 
   if (data.character) setCharacter(data.character);
   // The fight action echoes the updated fighter(s) under `characters` (plural),
@@ -39,6 +41,12 @@ export function applyActionResult(name: string, action: string, data: ActionResu
     const f = data.fight;
     devlog(`group fight ${name} vs ${f.opponent ?? "?"}: ${f.result} in ${f.turns ?? "?"} turns · ${f.characters!.map((c) => `${c.character_name} ${c.final_hp ?? "?"} hp`).join(", ")}`);
     for (const line of f.logs ?? []) devlog(`  ${line}`);
+    try {
+      const m = f.opponent ? monsterOf(f.opponent) : undefined;
+      if (m && prevParty?.every(Boolean)) recordParty(prevParty as Character[], m, f);
+    } catch {
+      /* diagnostics only — must not disturb state folding */
+    }
   } else if (data.fight && prevForFight) {
     try {
       const mcode = data.fight.opponent || mapAt(prevForFight.x, prevForFight.y)?.interactions.content?.code;

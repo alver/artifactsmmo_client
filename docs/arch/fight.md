@@ -72,6 +72,9 @@
 ## A loss in play
 - In the executor a lost fight is an outcome, not a fault (`exec.ts fightRound`): a `loss` record is written and the
   item goes on — it heals at (0, 0), walks back and fights.
+- A loss is a fight echo whose result is "loss": `act()` returns no fight echo without "win" or "loss" (a bad answer is
+  the code-0 error the runner holds), so nothing is written, counted or braked of a fight the game did not answer; a
+  party's fight (`queue.ts runParty`) the same.
 - The gate stands before the walk: the worn set's p at the HP in hand (`exec.ts gateP`) under the floor ends the round
   `no-win`; its p is the brake's forecast of that fight.
 - A fighter under a quarter of its HP heals before any gear swap (`exec.ts recoverFirst`; a bank reset too, `queue.ts` the gear
@@ -204,3 +207,9 @@
 - The fight-log check (`sim/validate.ts`, `validate.ts recordFight`) is the arbiter of the readings; `check-effects`
   pins each mechanic on synthetic fights; `docs/strategy/051/tools/forecast.mts` puts the journal's fight steps to the
   simulator.
+- The log's wording (`loglab.ts parseFightLogs`): "<name> used <el> attack [against <name>] and dealt N damage", the
+  opponent's by its name; a Protective Bubble's "gaining N% <el> resistance" line marks the element it shields.
+- A party's fight is checked at its echo (`apply.ts` → `validate.ts recordParty`, the members before the fight, the
+  leader first): each hit against its attacker's exact hit, a boss's on the member it names; a hit under the bubble's
+  element and a Frenzy bearer's next attack after a crit are left out; one raw line a fight, "sim check: the party vs
+  <boss>: N of M hits as the simulator reads them — first apart: …", and an entry of `simDeviations` (`party`).

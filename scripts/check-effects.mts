@@ -1,7 +1,8 @@
 // Self-check: the combat effects simulate() models, each on a synthetic 1v1 with round numbers
 // (no crits, no catalog), so a broken mechanic shows up as a wrong exact HP figure:
 //   node --import tsx scripts/check-effects.mts
-import { simulate } from "../src/sim/combat";
+import { expectedHits, simulate } from "../src/sim/combat";
+import { checkHits, parseFightLogs } from "../src/sim/loglab";
 import type { TurnEvent } from "../src/sim/combat";
 import type { EffectEntry, Fighter } from "../src/sim/types";
 import type { Monster } from "../src/types/catalog";
@@ -72,6 +73,21 @@ const cases: [string, unknown, unknown][] = [
   simulate(fighter({ attack_earth: 100, critical_strike: 0 }), mon({ hp: 1e6 }, [{ code: "protective_bubble", value: 100 }]), { rng, trace: t });
   const p = t.filter((e) => e.actor === "player").map((e) => e.dmg);
   cases.push(["bubble (roll) shields one element at a time: hits are 200 or 100", p.every((d) => d === 200 || d === 100), true]);
+}
+// Task 119 (B.2): today's wording parsed ("<name> used <el> attack [against <name>] and dealt N damage"), each hit against its
+// own attacker's hit (a boss's on the member it names); a hit under the bubble's element left out, a wrong one named.
+{
+  const ann = fighter({ attack_earth: 100 }), bob = fighter({ res_fire: 50 }), m = mon({ name: "Boss", attack_fire: 100 }, [{ code: "protective_bubble", value: 65 }]);
+  const exp: Record<string, ReturnType<typeof expectedHits>> = { Ann: expectedHits(ann, m), Bob: expectedHits(bob, m) };
+  const parsed = parseFightLogs([
+    `Turn 1: Ann used fire attack and dealt ${exp.Ann.player.fire} damage. Boss HP: 900/1000`,
+    "Turn 2: The monster's Protective Bubble activates, gaining 65% fire resistance!",
+    `Turn 2: Boss used fire attack against Bob and dealt ${exp.Bob.monster.fire} damage. Bob HP: 950/1000`,
+    "Turn 3: Ann used fire attack and dealt 35 damage. Boss HP: 865/1000",
+    `Turn 3: Ann used earth attack and dealt ${exp.Ann.player.earth + 1} damage. Boss HP: 764/1000`,
+  ], "Boss");
+  const c = checkHits(parsed.hits.filter((h) => !h.bubbled), (h) => (h.actor === "monster" ? exp[h.target ?? ""]?.monster : exp[h.who ?? ""]?.player));
+  cases.push(["a party's log: 4 hits, 3 checked (one under the bubble), 2 exact, Ann's earth 101 apart", `${parsed.hits.length} ${c.checked} ${c.matched} ${c.firstMismatch?.startsWith("turn 3: Ann earth hit 101 ≠")}`, "4 3 2 true"]);
 }
 let bad = 0;
 for (const [why, got, want] of cases) if (got !== want) { bad++; console.log(`MISMATCH ${why}: got ${got}, want ${want}`); }

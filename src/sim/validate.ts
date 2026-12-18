@@ -19,7 +19,8 @@ import { IS_SERVER } from "../lib/remote";
 import type { Character, FightResult } from "../types/api";
 import type { Monster } from "../types/catalog";
 import { currentFighter } from "./stats";
-import { expectedHits, simulate } from "./combat";
+import { expectedHits, simulate, simulateParty } from "./combat";
+import { devlog } from "../lib/devlog";
 import { checkHits, parseFightLogs } from "./loglab";
 
 export interface Deviation {
@@ -44,6 +45,8 @@ export interface Deviation {
   // with no potion worn.
   predPotions?: Record<string, number>;
   actualPotions?: Record<string, number>;
+  /** Task 119: a party's fight — its members, the leader first (`character`). */
+  party?: string[];
 }
 
 const STORE_KEY = "ammo:v1:simdev";
@@ -101,7 +104,7 @@ export function recordFight(prev: Character, monster: Monster, fight: FightResul
 
   // Exact per-hit formula check against the turn-by-turn log, when present.
   if (fight.logs?.length) {
-    const parsed = parseFightLogs(fight.logs);
+    const parsed = parseFightLogs(fight.logs, monster.name);
     if (parsed.hits.length > 0) {
       const check = checkHits(parsed.hits, expectedHits(fighter, monster));
       dev.hitsChecked = check.checked;
@@ -110,6 +113,34 @@ export function recordFight(prev: Character, monster: Monster, fight: FightResul
     }
   }
 
+  simDeviations.value = [dev, ...simDeviations.value].slice(0, WINDOW);
+}
+
+/**
+ * Task 119 (B.2): a party's fight against the simulator. `prevs` the members before the fight (the leader first): each hit of
+ * the fight's log against the exact hit the simulator reads — a member's on the boss, the boss's on the member it names (a
+ * hit under a Protective Bubble's element, or an attacker's next after its crit when it carries Frenzy, is left out) — and the
+ * expected pass's outcome against the game's. A raw line each fight: the next drift is a line, not a brake.
+ */
+export function recordParty(prevs: Character[], monster: Monster, fight: FightResult): void {
+  const members = prevs.map((c) => ({ fighter: currentFighter(c), threat: (c as { threat?: number }).threat ?? 0 }));
+  const exp = new Map(prevs.map((c, i) => [c.name, expectedHits(members[i].fighter, monster)]));
+  const frenzy = new Set([...(monster.effects?.some((e) => e.code === "frenzy") ? [monster.name] : []), ...prevs.filter((_, i) => members[i].fighter.effects.some((e) => e.code === "frenzy")).map((c) => c.name)]);
+  const f = simulateParty(members, monster);
+  const parsed = parseFightLogs(fight.logs ?? [], monster.name);
+  const hits = parsed.hits.filter((h) => !h.bubbled && !(h.afterCrit && frenzy.has(h.who ?? "")));
+  const check = checkHits(hits, (h) => (h.actor === "monster" ? exp.get(h.target ?? "")?.monster : exp.get(h.who ?? "")?.player));
+  const lead = prevs[0], mine = fight.characters?.find((c) => c.character_name === lead.name);
+  const dev: Deviation = {
+    ts: Date.now(), character: lead.name, monster: monster.code, party: prevs.map((c) => c.name),
+    predWin: f.win, actualWin: fight.result === "win", winMatch: f.win === (fight.result === "win"),
+    predTurns: f.turns, actualTurns: fight.turns ?? null, turnErr: fight.turns == null ? null : f.turns - fight.turns,
+    predHp: f.hp[0], actualHp: mine?.final_hp ?? null, hpErr: mine?.final_hp == null ? null : f.hp[0] - mine.final_hp,
+  };
+  if (check.checked) {
+    Object.assign(dev, { hitsChecked: check.checked, hitsMatched: check.matched, mismatch: check.firstMismatch });
+    devlog(`sim check: the party vs ${monster.code}: ${check.matched} of ${check.checked} hits as the simulator reads them${check.firstMismatch ? ` — first apart: ${check.firstMismatch}` : ""}`);
+  }
   simDeviations.value = [dev, ...simDeviations.value].slice(0, WINDOW);
 }
 

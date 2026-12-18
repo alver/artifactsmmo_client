@@ -117,7 +117,8 @@
   the local `bankItems` and re-plans next tick (`gearSwapStep`, `runStep`); 461 is waited out inside `api()`.
 - 486 "an action is already in progress" (the answer to the retry after a server 500) is held `BUSY_WAIT_S` 5 s and
   retried `BUSY_RETRIES` 6 times in a row before it pauses.
-- An outage is held 60 s and retried, never paused (`isOutage`): code 0 from the transport, or a code ≥ 500 that
+- An outage is held 60 s and retried, never paused (`isOutage`): code 0 (the client gave up on the transport or on a
+  bad answer, or `act()` refused an answer with no echo: `docs/arch/sync.md`), or a code ≥ 500 that
   `docs/api/openapi.json` does not define (500, 502, …); its note is `OUTAGE_NOTE`.
 - A code ≥ 500 the document defines (`GAME_CODES`: 550–552, 560–567, 570–577, 595, 596, 598) is the game's answer and
   takes the ordinary error path.

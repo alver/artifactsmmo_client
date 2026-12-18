@@ -85,10 +85,11 @@ function writeAtomic(file: string, text: string): number {
 }
 
 /** The raw log of a day: each run's first and last line, the outage holds (`queue.ts runLoop`'s "network trouble" line)
- *  and the answers that hold one (≥ 500 below the game's own codes, or no answer). */
-interface Raw { runs: Map<string, [number, number]>; holds: number[]; status: Map<string, number> }
+ *  and the answers that hold one (≥ 500 below the game's own codes, or no answer); task 119: the client's retries — the
+ *  transport's ("network"), a bad answer's by its status, an older client's page that was no JSON ("not JSON") — and when. */
+interface Raw { runs: Map<string, [number, number]>; holds: number[]; status: Map<string, number>; retries: Map<string, number>; retried: number[] }
 function rawOf(dir: string, day: string): Raw {
-  const raw: Raw = { runs: new Map(), holds: [], status: new Map() };
+  const raw: Raw = { runs: new Map(), holds: [], status: new Map(), retries: new Map(), retried: [] };
   const d = path.join(dir, "raw", day);
   if (!existsSync(d)) return raw;
   for (const f of readdirSync(d).filter((x) => x.endsWith(".log")).sort()) for (const l of readFileSync(path.join(d, f), "utf8").split("\n")) {
@@ -100,6 +101,9 @@ function rawOf(dir: string, day: string): Raw {
     // shortcut: 500–549 is "an outage" (the game's own codes ≥ 500 start at 550, queue.ts GAME_CODES); 578–599 not counted
     const c = / -> (\d{3}) /.exec(l)?.[1] ?? (l.includes("network error — retry") ? "0" : undefined);
     if (c && (c === "0" || (+c >= 500 && +c < 550))) raw.status.set(c, (raw.status.get(c) ?? 0) + 1);
+    // shortcut: "is not valid JSON" anywhere is an older client's bad answer (12-18's "Bad Gateway"); the client of 119 retries it
+    const rt = l.includes("network error — retry") ? "network" : / bad answer (\d{3}): .* — retry /.exec(l)?.[1] ?? (l.includes("is not valid JSON") ? "not JSON" : undefined);
+    if (rt) { raw.retries.set(rt, (raw.retries.get(rt) ?? 0) + 1); raw.retried.push(t); }
   }
   return raw;
 }
@@ -265,8 +269,9 @@ function dayFile(c: Ctx, D: Day, needs: NeedsView): string {
   parts.push(`written ${new Date(c.now).toISOString().slice(5, 19).replace("T", " ")} UTC · ${D.recs.length} records${first ? `, ${hm(first)} → ${hm(last!)}` : ""}`);
   parts.push(`service: ${sv.runs.length} run(s), ${sv.restarts} restart(s), ${Math.round(sv.down)} min down${D.start > D.d0 ? ` (the journal begins at ${hm(D.start)})` : ""}`);
   parts.push(table(["run", "commit", "from", "to"], sv.runs.map((x) => row([x.run, x.commit, hm(x.from), D.today && x.to >= c.now - 1000 ? "now" : hm(x.to)]))));
-  const ou = outages(c, D), held = sum(ou.spans.map(([a, b]) => b - a)) / 60000;
-  parts.push(`game outages (${ou.from}): ${ou.spans.length ? `${ou.spans.length}, ${Math.round(held)} min held — ${ou.spans.map(([a, b]) => `${hm(a)}–${hm(b)}`).join(", ")}; answers ${[...ou.status].map(([s, n]) => `${s === "0" ? "none" : s} ×${n}`).join(", ")}` : "none"} · pauses ${D.of("pause").length} · server errors ${D.of("server").length}`);
+  const ou = outages(c, D), held = sum(ou.spans.map(([a, b]) => b - a)) / 60000, rr = raw(c, D.day);
+  const retried = [...rr.retries].map(([k, n]) => (k === "network" ? `${n} network` : `${n} bad answer${n > 1 ? "s" : ""} (${k})`)).join(", ");
+  parts.push(`game outages (${ou.from}): ${ou.spans.length ? `${ou.spans.length}, ${Math.round(held)} min held — ${ou.spans.map(([a, b]) => `${hm(a)}–${hm(b)}`).join(", ")}; answers ${[...ou.status].map(([s, n]) => `${s === "0" ? "none" : s} ×${n}`).join(", ")}` : "none"}${retried ? ` · the client's retries: ${retried}, ${hm(Math.min(...rr.retried))}–${hm(Math.max(...rr.retried))}` : ""} · pauses ${D.of("pause").length} · server errors ${D.of("server").length}`);
 
   // 2. the fleet
   parts.push("", "## The fleet");

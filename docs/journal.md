@@ -412,8 +412,8 @@ Beside it, under `logs/leaders/`: every 200 body byte for byte in `<stamp>/` wit
 
 ### `pause`, `hold` and `server`: errors
 - `pause`: a queue paused on an error (`queue.ts runLoop`). Keys: `who`, `id`, `item`, `err`, `code` (the API's, when it was one).
-- `hold` (task 065): an outage's hold of a queue (`queue.ts runLoop`: code 0, or ≥ 500 and no game code), written when its
-  minute is over. Keys: `who`, `from`, `to`, `status` (the answer's code; 0: none).
+- `hold` (task 065): an outage's hold of a queue (`queue.ts runLoop`: code 0 — the client's retries spent on the transport
+  or a bad answer, or an answer with no echo — or ≥ 500 and no game code), written when its minute is over. Keys: `who`, `from`, `to`, `status` (the answer's code; 0: none).
 - `server`: an unhandled rejection or exception (`src/server/main.ts report`). Keys: `what`, `err` (the stack's first lines).
 ```json
 {"t":"2026-11-21T02:33:24.690Z","run":"tdhi","k":"pause","who":"Third","id":"pl:ach:alchemist:2@Third#1:3","item":"Craft 95× Health Splash Potion","err":"no Nettle Leaf (need 2) for Health Splash Potion in bag + bank"}

@@ -2,7 +2,7 @@
 // response through applyActionResult, so local state stays current with zero
 // extra reads. Throwing on error is left to callers (the UI shows it in the log).
 
-import { api } from "./client";
+import { ApiError, api } from "./client";
 import { IS_SERVER } from "../lib/remote";
 import { applyActionResult } from "../state/apply";
 import { characters, pushLog } from "../state/store";
@@ -20,6 +20,11 @@ async function act(name: string, action: string, body?: unknown): Promise<Action
   const mates = action === "fight" ? ((body as { participants?: string[] } | undefined)?.participants ?? []).map((n) => [n, characters.value[n]] as const) : [];
   try {
     const data = await api<ActionResult>(`/my/${name}/action/${action}`, { method: "POST", body });
+    // task 119: what every action echoes — its cooldown and the character (a fight: the characters and a result of "win" or
+    // "loss"); an answer without them is no outcome: nothing folded, the code-0 error the runner holds
+    const res = data?.fight?.result;
+    if (!data?.cooldown || !(action === "fight" ? data.characters?.length && (res === "win" || res === "loss") : data.character))
+      throw new ApiError(`an answer with no echo: ${JSON.stringify(data).slice(0, 40)}`, 0);
     noteEcho(name, data.cooldown?.started_at, Date.now()); // task 032 (E): the cooldown is waited by the game's clock
     applyActionResult(name, action, data);
     try {
