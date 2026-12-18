@@ -1,8 +1,9 @@
 // Task 019, settled point 3: the outlook's child process. The service (src/server/main.ts) starts it below normal priority,
-// writes one JSON document to its stdin — { world, running, until } — and reads one JSON line per road line back
-// (src/plan/planner/road.ts). It loads the catalog and the atlas from public/data as the service does, imports nothing of
-// src/state/*, opens no storage, writes no file and makes no request. It exits 0 after the `done` line; 2 when stdin closes
-// before the document is whole; 1 on anything else; at once when its parent is gone.
+// writes one JSON document to its stdin — { world, running, until, engine } — and reads one JSON line per road line back
+// (src/plan/planner/road.ts); `engine` names the core that decides (road.ts CORES; absent or no core: s9, S10-07). It loads
+// the catalog and the atlas from public/data as the service does, imports nothing of src/state/*, opens no storage, writes no
+// file and makes no request. It exits 0 after the `done` line; 2 when stdin closes before the document is whole; 1 on anything
+// else; at once when its parent is gone.
 //
 //   node --import tsx src/server/outlook-run.ts < input.json
 
@@ -31,7 +32,7 @@ const input = await new Promise<string>((ok) => {
   let s = "";
   process.stdin.setEncoding("utf8").on("data", (d: string) => (s += d)).on("end", () => ok(s));
 });
-let doc: { world: import("../plan/planner/types").World; running: Record<string, import("../plan/planner/types").Running>; until: number };
+let doc: { world: import("../plan/planner/types").World; running: Record<string, import("../plan/planner/types").Running>; until: number; engine?: string };
 try {
   doc = JSON.parse(input);
   if (!doc?.world?.characters || typeof doc.until !== "number") throw new Error("no world or no until");
@@ -41,7 +42,7 @@ try {
 
 const { setDataReader } = await import("../catalog/load");
 const { loadCatalog } = await import("../catalog");
-const { road } = await import("../plan/planner/road");
+const { road, coreOf, CORES } = await import("../plan/planner/road");
 setDataReader(async (name) => {
   try {
     return JSON.parse(await readFile(path.join(process.cwd(), "public/data", `${name}.json`), "utf8"));
@@ -55,5 +56,5 @@ await loadCatalog();
 road(doc!.world, doc!.running ?? {}, doc!.until, (line) => {
   if (!alive()) process.exit(0); // the service is gone: nobody reads this
   process.stdout.write(JSON.stringify(line) + "\n");
-});
+}, 3, coreOf(doc!.engine) ?? CORES.s9);
 process.exitCode = 0;

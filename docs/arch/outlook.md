@@ -3,8 +3,12 @@
 ## What it is
 - The live World played forward off the service's thread, so the page shows the road ahead: what waits, the needs, each
   character's next steps, the points and levels by day (task 019).
-- One pure function plays it, `road.ts road(world, running, until, emit)`: the service's child, `npm run outlook` and
+- One pure function plays it, `road.ts road(world, running, until, emit, n, core)`: the service's child, `npm run outlook` and
   the checks call it.
+- The core that decides is a parameter (S10-07): a `Core` (`types.ts`: a name and a World in, a `Ranking` out), season 9's
+  `decide.ts rank` by default; `road` hands it to `forward`. `road.ts CORES` names the cores (`s9` alone today) and
+  `coreOf(name)` finds one: the service's `stage.json` `engine`, the child's, `npm run outlook -- --core <name>` and
+  `scripts/season/day0.mts --core <name>` take a name.
 - A run is exact: the same World gives the same road in any process, whatever was solved before (the solve cache,
   `docs/arch/fight.md`; `check-road`).
 
@@ -43,7 +47,7 @@
   its monster) and `crafters` (the gear crafts' crafters).
 
 ## The forward model
-- `forward.ts forward` plays `decide` and `forward.ts advance` to a time, by the estimates: it wears sets, banks drops
+- `forward.ts forward` plays the core (`rank`'s `.step` unless another is given) and `forward.ts advance` to a time, by the estimates: it wears sets, banks drops
   and crafts (a run's XP in the craft set's wisdom, `docs/arch/planner/training.md`), and makes gear; each decision's stocks — the events' and a monster's always up, its hunter with it (`consumables.ts stocksOf`) — are the next World's `stocks`
   (`docs/arch/planner/events.md`).
 - The road's World has the bags banked and no bank slots (no tidy step, no expansion), no market, no cut, no offerings
@@ -52,7 +56,8 @@
   `docs/arch/planner/events.md`.
 
 ## The child
-- `src/server/outlook-run.ts` reads `{ world, running, until }` on stdin, loads the catalog and the atlas from
+- `src/server/outlook-run.ts` reads `{ world, running, until, engine }` on stdin (`engine`: the core `stage.json` names,
+  sent by `state/outlook.ts`; absent or no core, s9), loads the catalog and the atlas from
   `public/data/` as the service does, writes one JSON line per road line and exits 0 after `done`.
 - It exits 2 when stdin closes before the document is whole, 1 on anything else (a catalog file it cannot read), and at
   once when its parent is gone.

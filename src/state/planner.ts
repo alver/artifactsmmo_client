@@ -24,7 +24,7 @@ import { liveEvents } from "./events";
 import { dayGold, dayRefused, marketOf, marketState, noteBids, noteOfferLines, noteOffers, noteReserves, spentToday, stockWanted, wantRefs } from "./market";
 import { reservesOf } from "../plan/planner/party";
 import { incomeOf, loneDay } from "./income";
-import { bankToNow, cutNow, dropNow, noCookAheadNow, potionsNow, sellNow, stageFile, stagePriorities, stageTick, stagesNow } from "./stage";
+import { bankToNow, cutNow, dropNow, engineNow, noCookAheadNow, potionsNow, sellNow, stageFile, stagePriorities, stageTick, stagesNow } from "./stage";
 import { raidSpent, raids, raidsOfWorld } from "./raids";
 import { aboveFloor, echoes, invCount, minWinNow, setFightBlocks, setMinWin, setStocks, setUseFirst } from "./exec";
 import { bankQty, noSlotFor, setNoSlotHook } from "./loopkit";
@@ -43,7 +43,7 @@ import { callSec, costKey, levelHoursEstimate, levelOf, perOf, sample, unitSec }
 import { BankWait, CUTS, cutsOf, rank, refused } from "../plan/planner/decide";
 import { itemsOf } from "../plan/planner/compile";
 import { handOver } from "../plan/planner/gear";
-import { stepText } from "../plan/planner/road";
+import { CORES, coreOf, stepText } from "../plan/planner/road";
 import { isDone, targetsOf } from "../plan/planner/targets";
 import { queueItemText } from "../plan/queue";
 import type { QueueItem, QueueItemInput } from "../plan/queue";
@@ -351,10 +351,11 @@ function start(name: string): void {
   let hand: Hand[] | undefined; // task 065 (B): read once a decision, at its first rank
   let said: Record<string, unknown> = {}; // S10-03 (B): what the decision taken refused — its step record's `beat`, `cut`, `cutTop`
   const decisionWorld = (): World => ({ ...worldOf(now), hand: (hand ??= handNow(now)) });
+  const core = coreOf(engineNow()) ?? CORES.s9; // S10-07: the core stage.json names, read at each decision (a step in flight runs as issued)
   const choose = (): Step => {
-    const w = decisionWorld(), r = rank(name, w); offers = r.market; noteBids(r.bids); noteDropAsks(name, r.asked); noteOfferLines(r.sales); keepStocks(stocksOf(w)); keepWaits(eventWaits(w)); keepPieceWaits(pieceWaits(w)); noteReserves(reservesOf(w), w.nextExpansion);
+    const w = decisionWorld(), r = core(name, w); offers = r.market; noteBids(r.bids); noteDropAsks(name, r.asked); noteOfferLines(r.sales); keepStocks(stocksOf(w)); keepWaits(eventWaits(w)); keepPieceWaits(pieceWaits(w)); noteReserves(reservesOf(w), w.nextExpansion);
     // task 096 (A): never silent — the step the day's ceiling refused is named in the line of the one taken, and once a day in the journal
-    const no = refused(r.step, w);
+    const no = refused(r.step, w, core);
     if (no) dayRefused(w.config.goldDay ?? 0, `${name}: ${no}`);
     const gold = no && /not taken: (\S+) \(/.exec(no)?.[1];
     const c = cutsOf([...(r.cutTop ?? []), ...(gold ? [{ target: gold, by: CUTS.goldDay }] : [])]);
@@ -371,7 +372,7 @@ function start(name: string): void {
       // The ceiling, for what nobody foresaw: everything this character could do now is blocked for 30 minutes, so
       // the rule gives the fallback.
       plog(name, `flapping — ${recent.length} starts in 10 min, every candidate blocked 30 min (${recent.map((s) => s.key).join(", ")})`);
-      const r = rank(name, decisionWorld());
+      const r = core(name, decisionWorld());
       const all = [...r.objectives, ...r.levels, ...r.supply, ...r.fillers].map((c) => c.target.key);
       hold(all);
       journal("flap", { who: name, n: recent.length, until: iso(now + BRAKE_HOLD), keys: recent.map((s) => s.key), targets: all.length });

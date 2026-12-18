@@ -1,4 +1,4 @@
-// node --import tsx scripts/season/day0.mts [--world <file>] [--days N] [--shape <name>] [--out <dir>] [--json] [--report]
+// node --import tsx scripts/season/day0.mts [--world <file>] [--days N] [--shape <name>] [--core <name>] [--out <dir>] [--json] [--report]
 //
 // S10-05 (docs/season10/README.md): a season's first minute played forward by the outlook's road (src/plan/planner/road.ts
 // `road`, the code as it is) in three fleet shapes, beside the board's pace and opening (docs/season10/board/).
@@ -9,12 +9,13 @@
 // - `--shape <name>`: plays that shape `--days` days (28) at below-normal priority, at most BUDGET_MIN minutes (a run cut there
 //   says so), and writes `<out>/<shape>.json` (its road lines, every step, the levels' changes, the bank's codes and gold a
 //   day) and `<out>/<shape>-last.json`, the World of its last decision (of a run that throws: the World it stopped on).
-//   `--json` prints the road's lines as they come.
+//   `--json` prints the road's lines as they come. S10-07: `--core` names the core that decides (road.ts CORES; s9 by default),
+//   and the run's line ends with the sha256 of its day lines (the `day` lines of `--json`, one a line, each ending \n).
 // - No `--shape`: one child a distinct shape, in parallel, then the report. `--report`: the report alone, from `<out>`.
 // - The report: docs/season10/own/day0.json (each run's day lines, made, picks, completions, stalls) and day0.md (its
 //   tables); day0.md's part below HAND is kept as written (the stalls' classes, what the model cannot say).
 // - Steps are watched without touching src/: a loader hook gives road.ts a `forward` that calls the real one with the
-//   road's callbacks and this script's (globalThis.__day0). Imports src/ as scripts/outlook.mts does: no request, no
+//   road's callbacks and this script's (globalThis.__day0), and the road's core. Imports src/ as scripts/outlook.mts does: no request, no
 //   storage, nothing written under logs/ (`--out` defaults to the temp dir; it must be outside the repository).
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -22,6 +23,7 @@ import { registerHooks } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import type { AccountAchievement, Character } from "../../src/types/api";
 import type { RoadLine } from "../../src/plan/planner/road";
@@ -38,19 +40,20 @@ const rel = path.relative(ROOT, OUT);
 if (!rel.startsWith("..") && !path.isAbsolute(rel)) { console.error(`--out ${OUT} is inside the repository`); process.exit(1); }
 const DAYS = Number(arg("days") ?? 28);
 const SHAPE = arg("shape");
+const CORE = arg("core") ?? "s9";
 const DOCS = path.join(ROOT, "docs/season10/own");
 const HAND = "<!-- by hand below: day0.mts keeps everything after this line -->";
 
 // the watch on road.ts's forward (see the header): registered before road.ts is imported
 const FWD = new URL("../../src/plan/planner/forward.ts", import.meta.url).href;
 const WRAP = `import * as real from ${JSON.stringify(FWD)}; export * from ${JSON.stringify(FWD)};
-export function forward(w, u, d, e, s, k) { const h = globalThis.__day0;
-  return real.forward(w, u, (a, b) => { h?.decide(a, b); d?.(a, b); }, (a, b, c) => { e?.(a, b, c); h?.end(a, b, c); }, s, k); }`;
+export function forward(w, u, d, e, s, k, core) { const h = globalThis.__day0;
+  return real.forward(w, u, (a, b) => { h?.decide(a, b); d?.(a, b); }, (a, b, c) => { e?.(a, b, c); h?.end(a, b, c); }, s, k, core); }`;
 registerHooks({ resolve: (s, c, next) => (s === "./forward" && c.parentURL?.includes("/planner/road.ts") ? { url: "data:text/javascript," + encodeURIComponent(WRAP), shortCircuit: true } : next(s, c)) });
 
 const { setDataReader } = await import("../../src/catalog/load");
 const { loadCatalog, item, resource } = await import("../../src/catalog");
-const { road, LEVEL_KEYS } = await import("../../src/plan/planner/road");
+const { road, LEVEL_KEYS, coreOf, CORES } = await import("../../src/plan/planner/road");
 const { DEFAULTS } = await import("../../src/plan/planner/config");
 const { levelOf } = await import("../../src/plan/planner/cost");
 const { isDone } = await import("../../src/plan/planner/targets");
@@ -131,6 +134,8 @@ const lvOf = (w: World, who: string): Lv => { const c = w.characters.find((x) =>
 if (SHAPE) {
   const shape = SHAPES.find((s) => s.name === SHAPE);
   if (!shape) { console.error(`--shape: one of ${SHAPES.map((s) => s.name).join(", ")}`); process.exit(1); }
+  const core = coreOf(CORE);
+  if (!core) { console.error(`--core: one of ${Object.keys(CORES).join(", ")}`); process.exit(1); }
   os.setPriority(os.constants.priority.PRIORITY_BELOW_NORMAL); // the live service runs on the same PC
   mkdirSync(OUT, { recursive: true });
   const world = day0(shape.roles), until = world.now + DAYS * DAY;
@@ -159,7 +164,7 @@ if (SHAPE) {
     },
   };
   try {
-    road(world, {}, until, (l) => { if (l.k !== "needs" && l.k !== "waiting") run.lines.push(l); if (process.argv.includes("--json")) console.log(JSON.stringify(l)); });
+    road(world, {}, until, (l) => { if (l.k !== "needs" && l.k !== "waiting") run.lines.push(l); if (process.argv.includes("--json")) console.log(JSON.stringify(l)); }, 3, core);
     if (!run.steps.length) throw new Error("the watch on forward saw no step: the loader hook did not take");
   } catch (e) {
     (String((e as Error).message).startsWith("cut at") ? (run.cut = (e as Error).message) : (run.error = (e as Error).stack ?? String(e)));
@@ -167,15 +172,16 @@ if (SHAPE) {
   writeFileSync(path.join(OUT, `${shape.name}-last.json`), JSON.stringify(last));
   run.sec = Math.round(performance.now() - t0) / 1000;
   writeFileSync(path.join(OUT, `${shape.name}.json`), JSON.stringify(run));
-  const days = run.lines.filter((l) => l.k === "day").length;
-  console.error(`${shape.name}: ${run.steps.length} steps, ${days} day lines, ${run.sec} s, peak ${Math.round(process.resourceUsage().maxRSS / 1024)} MB${run.cut ? `; ${run.cut}` : ""}${run.error ? `; STOPPED: ${run.error.split("\n")[0]}` : ""}`);
+  const days = run.lines.filter((l) => l.k === "day");
+  const sha = createHash("sha256").update(days.map((l) => JSON.stringify(l) + "\n").join("")).digest("hex");
+  console.error(`${shape.name} (core ${CORE}): ${run.steps.length} steps, ${days.length} day lines, ${run.sec} s, peak ${Math.round(process.resourceUsage().maxRSS / 1024)} MB${run.cut ? `; ${run.cut}` : ""}${run.error ? `; STOPPED: ${run.error.split("\n")[0]}` : ""}; day lines sha256 ${sha}`);
   process.exit(0);
 }
 
 if (!process.argv.includes("--report")) {
   mkdirSync(OUT, { recursive: true });
   await Promise.all(SHAPES.filter((s) => !sameAs(s)).map((s) => new Promise<void>((done) => {
-    const child = spawn(process.execPath, [...process.execArgv, process.argv[1], "--shape", s.name, "--days", String(DAYS), "--out", OUT, ...(arg("world") ? ["--world", file] : [])], { stdio: ["ignore", "ignore", "inherit"] });
+    const child = spawn(process.execPath, [...process.execArgv, process.argv[1], "--shape", s.name, "--days", String(DAYS), "--core", CORE, "--out", OUT, ...(arg("world") ? ["--world", file] : [])], { stdio: ["ignore", "ignore", "inherit"] });
     child.on("exit", (code) => { if (code) console.error(`${s.name}: exit ${code}`); done(); });
   })));
 }

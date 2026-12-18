@@ -1,9 +1,10 @@
-// npm run outlook -- [--world <file>] [--days N] [--json]
+// npm run outlook -- [--world <file>] [--days N] [--json] [--core <name>]
 //
 // Task 019: the outlook from a file — a day's snapshot (logs/world/<day>.json, the newest by default: its `world` and the
 // `current` of its `planner`) played to the deadline (or N days) by the same function as the service's child
 // (src/plan/planner/road.ts). Prints the season line, the next steps per character, the waiting groups with their points
-// and the road; --json the road's lines as they come. Starts no child, needs no service, writes no file.
+// and the road; --json the road's lines as they come. Starts no child, needs no service, writes no file. S10-07: `--core` names
+// the core that decides (road.ts CORES; s9 by default).
 
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
@@ -25,7 +26,7 @@ const json = process.argv.includes("--json");
 
 const { setDataReader } = await import("../src/catalog/load");
 const { loadCatalog } = await import("../src/catalog");
-const { road } = await import("../src/plan/planner/road");
+const { road, coreOf, CORES } = await import("../src/plan/planner/road");
 type Line = import("../src/plan/planner/road").RoadLine;
 type World = import("../src/plan/planner/types").World;
 type Running = import("../src/plan/planner/types").Running;
@@ -40,6 +41,8 @@ const { DEFAULTS } = await import("../src/plan/planner/config");
 const { withPriorities } = await import("../src/plan/planner/stage");
 const patch = snap.planner?.config, pri = snap.planner?.priorities;
 if (patch || pri) world.config = withPriorities({ ...DEFAULTS, ...patch, on: { ...DEFAULTS.on, ...patch?.on } }, pri);
+const core = coreOf(arg("core"));
+if (!core) { console.error(`--core: one of ${Object.keys(CORES).join(", ")}`); process.exit(1); }
 const until = arg("days") ? world.now + Number(arg("days")) * 864e5 : Date.parse(world.config.deadline);
 if (!Number.isFinite(until)) { console.error("--days: a number"); process.exit(1); }
 
@@ -52,7 +55,7 @@ road(world, snap.planner?.current ?? {}, until, (l) => {
   if (l.k === "day" && l.n === 7) at.week = s;
   lines.push(l);
   if (json) console.log(JSON.stringify(l));
-});
+}, 3, core);
 if (json) process.exit(0);
 
 const day = (t: number): string => new Date(t).toISOString().slice(0, 10);

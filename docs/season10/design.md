@@ -43,7 +43,7 @@ change season 9's decisions (part 8).
 | `config.ts` | 17 | constants, `DEFAULTS`, switches | shared as is | the constants. Season 9's switches are set through their config keys (`kitchen`, `gearFirst`, `trainHunt`, `potions`). `DEFAULTS.roles` gives way to the book's shape |
 | `consumables.ts` | 113 | consumables by need, the take, the cook, stocks, runes | shared behind an interface | `fightTake`, `foodHp`, `burnOf`, `stockPlans`, `potionSet`, `runePays`; seam: the caller gives `consumableNeeds` its horizon |
 | `cost.ts` | 21 | unit costs, hours to a level | shared as is | `unitSec`, `hoursToLevel`, `levelOf`, `stepSec` |
-| `decide.ts` | 157 | `rank`: the candidates, the role orders, the why | replaced | the step builders (`chunk`, `cutTo`, `planMake`, `planObjective`, `fightPlan`, `stepOf`, `wearOf`, the plan of `levelCand`); the guards (`noXp`, `SLIVER`); `Ranking` and `refused`. Seam: the builders exported unchanged |
+| `decide.ts` | 157 | `rank`: the candidates, the role orders, the why | replaced | the step builders (`chunk`, `cutTo`, `planMake`, `planObjective`, `fightPlan`, `stepOf`, `wearOf`, the plan of `levelCand`); the guards (`noXp`, `SLIVER`); `Ranking` and `refused`. Seam (S10-07): the builders exported unchanged; `stepOf` and `fightPlan` lifted out of `rank` as `stepOfFor(name, last)` and `fightPlanFor(world, ch)`, `levelCand`'s plan is `planLevel` (`levelCand` stays in `rank`: role filters); `refused` takes the core |
 | `events.ts` | 78 | a spawn's demand, its members, the calendar | shared behind an interface | `eventMembers`, `calendar`, `tripOf`, `sharesOf`; seam: the demand's leaves become a parameter |
 | `forward.ts` | 36 | the forward model | shared behind an interface | `advance`, `forward`; seam: the core becomes a parameter |
 | `gates.ts` | 4 | whether a gate is met | shared as is | `met`, `unmetGates` |
@@ -53,7 +53,7 @@ change season 9's decisions (part 8).
 | `party.ts` | 101 | the party's solver, choice, raid, kit, runes | shared behind an interface | `partyPlan`, `smallestParty`, `raidPlan`, `kitPotions`; seam: the bosses, raids and thirds become arguments |
 | `pick.ts` | 13 | the XP pick, the node, the source | shared as is | `pickMonster`, `pickNode`, `pickSource`, `dropSec` |
 | `reach.ts` | 56 | reach, fares, fight verdicts | shared as is | `admitted`, `nearestSpot`, `fightRec`, `homed`, `stayOf`, `winLevel` |
-| `road.ts` | 9 | the outlook's road | shared behind an interface | `road`; seam: the core becomes a parameter, passed on to `forward` |
+| `road.ts` | 9 | the outlook's road | shared behind an interface | `road`; seam: the core becomes a parameter, passed on to `forward`. S10-07: `CORES` (the cores by name) and `coreOf` live here, read by the runtime, the child and the scripts |
 | `roles.ts` | 6 | roles and lanes | shared as is | `roleOfCh`, `crafterOf`, `rolesFor`, fed by the book's shape |
 | `stage.ts` | 36 | stage.json parsed, the current stage | shared as is | `stageOf`, which reads `World.stages`: the director writes its milestone there |
 | `stock.ts` | 8 | reservations, a day's gold | shared as is | `available`, `dayLeft`, `poolBank` |
@@ -61,7 +61,7 @@ change season 9's decisions (part 8).
 | `targets.ts` | 15 | objectives as targets, level gates | shared as is | `targetsOf(world, true)`, `unhandledOf` |
 | `tasks.ts` | 9 | tasks and coins | shared as is | `monstersTask`, `startVisit`, `cancelOf` |
 | `train.ts` | 47 | training: target, picker, parent, step | shared behind an interface | `trainPick`, `trainPlan`, `supplierSec`, `capHunters`; seam: the caller gives the target and the score |
-| `types.ts` | 32 | `World`, `Step`, `Reason`, … | shared as is | gains `Core`, `World.book` and `Reason.serves` (all optional) |
+| `types.ts` | 32 | `World`, `Step`, `Reason`, … | shared as is | gains `Core`, `World.book` and `Reason.serves` (all optional). S10-07: `Core` is `(name, world, free?, asCap?) => Ranking`, `rank`'s whole signature; `Ranking`, `Candidate`, `Beat`, `Cut` moved here |
 | `wears.ts` | 5 | the bag and the pearl | shared as is | `kitOf`, `lacking` |
 | `xp.ts` | 2 | gather and craft XP | shared as is | `gatherXp`, `craftXpOf` |
 | `src/state/planner.ts` | 105 | the runtime | shared behind an interface | seam: `start` calls the core that `engine` names; everything else is runtime (part 5) |

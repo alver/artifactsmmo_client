@@ -24,7 +24,7 @@ import { STAT_CODES } from "../../sim/types";
 import { GEAR_SLOTS, slotCode } from "../../types/api";
 import { fightXp, spentShare, trainRecycles } from "../xp";
 import { craftsPerLevel, hoursToLevel, levelOf, perOf } from "./cost";
-import { decide, met } from "./decide";
+import { met, rank } from "./decide";
 import { achWaits, isOn } from "./gates";
 import { achHours } from "./bundle";
 import { calendar, eventOf, eventStep, eventWork, fareTiles, gapSec, materialCal, possibleMembers, sharesOf, stretch } from "./events";
@@ -39,7 +39,7 @@ import { isDone, targetsOf, unhandledOf } from "./targets";
 import { playVisit } from "./tasks";
 import { craftXpOf, gatherXp } from "./xp";
 import type { AccountAchievement, BankItem, Character, GearSlot } from "../../types/api";
-import type { Gate, Lane, Step, Target, Work, World } from "./types";
+import type { Core, Gate, Lane, Step, Target, Work, World } from "./types";
 
 /** The slots the model wears (runes, artifacts, utilities and bags stay as they are). */
 const WORN: GearSlot[] = GEAR_SLOTS.filter((g) => !g.startsWith("artifact") && !g.startsWith("utility") && g !== "bag");
@@ -320,6 +320,7 @@ export interface Forward { world: World; played: Played[]; steps: number; comple
  * decide at its clock, its step ends first, its hours after the clock, and is applied like any other.
  * Task 020: a character that is off (config.on) is not played — no decision, no step, its gear stays on it; `keep` false
  * keeps no played step (`played` empty, `steps` counts them: road.ts reads the count only).
+ * S10-07: `core` decides — season 9's `rank` unless another is given (road.ts CORES).
  */
 /** Task 039c: a step cut to the share `f` of its run (units, hours, take, a train step's runs, its sources' actions). */
 const partOf = (s: Step, f: number): Step => (f >= 1 ? s : {
@@ -329,7 +330,7 @@ const partOf = (s: Step, f: number): Step => (f >= 1 ? s : {
   ...(s.sources ? { sources: s.sources.map((x) => ({ ...x, times: x.times * f })) } : {}),
 });
 
-export function forward(world: World, until: number, onDecide?: (w: World, step: Step) => void, onEnd?: (w: World, step: Step, before: World) => void, seed?: Record<string, Step>, keep = true): Forward {
+export function forward(world: World, until: number, onDecide?: (w: World, step: Step) => void, onEnd?: (w: World, step: Step, before: World) => void, seed?: Record<string, Step>, keep = true, core: Core = rank): Forward {
   const names = world.characters.map((c) => c.name).filter((n) => isOn(n, world));
   let w: World = { ...world, clock: { ...world.clock }, favors: undefined }; // the forward model ignores favors
   const free: Record<string, number> = Object.fromEntries(names.map((n) => [n, w.clock![n] ?? w.now]));
@@ -377,7 +378,7 @@ export function forward(world: World, until: number, onDecide?: (w: World, step:
     // wearer's step at once, so here at whoever's decision; one a decision, the second after it
     const pr = partyRune(w);
     if (pr) w = withSpent({ ...w, bankGold: w.bankGold - pr.price, bank: bankPlus(w.bank, new Map([[pr.code, 1]])) }, pr.price);
-    const step = decide(name, w);
+    const step = core(name, w).step;
     onDecide?.(w, step);
     // a party attends no event; task 107 (C.4): the farm's leader does (its members' shares wait to its end, as play's)
     const st = step.party && !step.party.farm ? { hours: step.hours, events: [] } : stretch(step.hours, sharesOf(name, w));

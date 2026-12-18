@@ -2,6 +2,7 @@
 // The runtime that uses it is src/state/planner.ts (task 008).
 
 import type { AccountAchievement, ActiveEvent, BankItem, Character, GearSlot } from "../../types/api";
+import type { BidLine, Offer, OfferLine } from "./market";
 
 export type Lane = "combat" | "mining" | "woodcutting" | "fishing" | "alchemy"
                  | "weaponcrafting" | "gearcrafting" | "jewelrycrafting" | "cooking";
@@ -117,6 +118,24 @@ export interface Reason {
   limits: string[];       // rests and why, the potions and food it takes, a bag cap, a toll
   next?: { text: string; score: number; fits: boolean }[]; // up to three candidates that ranked next (fits: by the deadline's score)
 }
+
+/** `need` (task 027): for a fighter's gear by need, a lane holder's tool (027c) or a consumable need — a worker's first tier. `out`: a worker's objective
+ *  outside its lanes — its second tier only. */
+/** Task 029: `train` — a leaf of a craft's training (train.ts); `covered` — a worker's train step whose batch the bank covers. */
+/** Task 030: `gear` — a need of weapons and armour (a worker's tier (1a), GEAR_FIRST): a piece of gear work (a), a craft's training. */
+/** Task 038: `staged` — a piece on the stage's list, or a leaf of one (a worker's rule `fed`). */
+/** Task 044: `bag` — a bag's piece, or a leaf of one (gear.ts work (e)): no points behind it, a worker's beside the food. */
+/** Task 045 (C.2): `offer` — a leaf of the day's alchemy offerings (train.ts offeringParents): no points, the holder's beside the food. */
+/** Task 054 (B): `gate` — a leaf of a craft's training whose level an asked piece waits on (a worker's rule `gate`). */
+/** Task 077 (A): `obj` — a leaf of an objective (an `ach:` parent): a capped fighter's rule `objective`. */
+export interface Candidate { target: Target; step: Step; fit: number; any: number; need?: boolean; out?: boolean; road?: boolean; train?: boolean; covered?: boolean; gear?: boolean; staged?: boolean; bag?: boolean; offer?: boolean; tool?: boolean; wall?: boolean; gate?: number; obj?: boolean; kit?: 1 | 2; ahead?: boolean; next?: boolean; stocked?: boolean; farm?: boolean } // gate: the listed pieces its gating craft holds back (task 080); kit: the raid's kit or a spawn's stock, 2 with a window within RAID_SOON_H (task 084)
+/** Task 032: `market` — every need with a sell order and the market's verdict (market.ts), with a market only. */
+export interface Ranking { step: Step; /** Task 110 (C): a capped worker's pass (rank's `asCap`) — the capped fighter's kill rule that took it. */ capKill?: { step: Step; rule: Rule; label: string }; objectives: Candidate[]; levels: Candidate[]; supply: Candidate[]; fillers: Candidate[]; lanes: Lane[]; market?: Offer[]; /** Task 089 (A): the lines of the bids (market.ts bidsOf). */ bids?: BidLine[]; /** Task 100: the offers' lines (market.ts offersOf). */ sales?: OfferLine[]; /** Task 101: the units a need of this decision asks of a code of the stage's drop (the Bank tab's fate). */ asked?: Record<string, number>; /** S10-03 (B): the three candidates ranked just below the step (today's scoring), each with the first rule of the role's order whose pool holds it. */ beat?: Beat[]; /** S10-03 (B): the candidates a filter removed before the ranking, a count by the filter's name (CUTS), and the three of highest score. */ cut?: Record<string, number>; cutTop?: Cut[] }
+export interface Beat { target: string; rule?: Rule; score: number }
+export interface Cut { target: string; by: string; score?: number }
+/** S10-07: a decision core — season 9's `decide.ts rank`, or another beside it (road.ts CORES): a World in, a Ranking out. The
+ *  forward model and the page read `.step`; the runtime also its market, bids, sales, asked, beat, cut and the four lists. */
+export type Core = (name: string, world: World, free?: boolean, asCap?: boolean) => Ranking;
 
 /** Task 025, settled point 2: what the verdict says of a kill step's set — p, the rolled win rate; `sec`, the expected seconds
  *  a win (the walks to the bank left out); `back`: the fares and keys a lost attempt's way back takes (none: free). */

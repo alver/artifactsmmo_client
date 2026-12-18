@@ -13,6 +13,7 @@
 import { itemsOf } from "./compile";
 import { levelOf, perOf } from "./cost";
 import { bankPlus, forward, pointsOf, waitingOf } from "./forward";
+import { rank } from "./decide";
 import { isOn } from "./gates";
 import { GEAR_CRAFT } from "./config";
 import { crafterOf } from "./roles";
@@ -20,7 +21,7 @@ import { needsOf } from "./needs";
 import { queueItemText } from "../queue";
 import type { NeedRow } from "./needs";
 import type { QueueItem } from "../queue";
-import type { Answer, Lane, Running, Step, World } from "./types";
+import type { Answer, Core, Lane, Running, Step, World } from "./types";
 
 export type Waiting = ReturnType<typeof waitingOf>[number];
 export interface NextStep { key: string; as: Answer; text: string; why: string; hours: number; at: number }
@@ -69,8 +70,14 @@ function textOf(step: Step, w: World): string {
   }
 }
 
-/** Plays `world` from `running` (the runtime's steps in flight) to `until`, calling `emit` with each line. */
-export function road(live: World, running: Record<string, Running | undefined>, until: number, emit: (line: RoadLine) => void, n = 3): void {
+/** S10-07: the decision cores by name — stage.json's `engine` (state/stage.ts), the outlook child's `engine`, the scripts' `--core`.
+ *  Season 9's alone today. */
+export const CORES: Record<string, Core> = { s9: rank };
+/** The core a name names (none: s9); undefined for a name that is no core — its caller plays s9 and says so. */
+export const coreOf = (name = "s9"): Core | undefined => (Object.hasOwn(CORES, name) ? CORES[name] : undefined);
+
+/** Plays `world` from `running` (the runtime's steps in flight) to `until`, calling `emit` with each line; `core` decides (S10-07). */
+export function road(live: World, running: Record<string, Running | undefined>, until: number, emit: (line: RoadLine) => void, n = 3, core: Core = rank): void {
   const t0 = performance.now();
   // The forward model's World (types.ts): no bank slots — no tidy step, no expansion (check-planner's invariant 21; advance
   // applies no recycle, so a tidy step would come back forever) — and no bags: it banks at a step's end.
@@ -127,7 +134,7 @@ export function road(live: World, running: Record<string, Running | undefined>, 
     pass(end, false);
     cur = w;
     if (step.target.startsWith("gear:") && step.work.kind === "craft" && end <= until) made.push({ at: end, code: step.work.code, n: step.units, ...(step.for ? { for: step.for } : {}), by: step.character });
-  }, seed, false);
+  }, seed, false, core);
   pts = pointsOf(r.world);
   cur = r.world;
   pass(until, true);

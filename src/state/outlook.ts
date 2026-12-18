@@ -151,7 +151,8 @@ function begin(restart: boolean): void {
     const deadline = Date.parse(world.config.deadline);
     const until = HORIZON_DAYS ? Math.min(deadline, now + HORIZON_DAYS * DAY) : deadline;
     const running = Object.fromEntries(Object.entries(planner.value.current).filter(([n, r]) => r && !r.over && world.config.on[n]));
-    const input = JSON.stringify({ world, running, until });
+    const engine = stageFile.peek().engine; // S10-07: the core stage.json names (the child plays s9 for none or no core)
+    const input = JSON.stringify({ world, running, until, ...(engine ? { engine } : {}) });
     put({ state: "running", startedAt: now, day: undefined, error: undefined });
     live = runner(input, heard((line: string) => {
       let l: RoadLine;

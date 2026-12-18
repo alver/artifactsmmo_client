@@ -142,6 +142,11 @@
   only when its own lanes stand at their numbers (`docs/arch/planner/order.md`).
 
 ## The other top-level fields
+- `engine` (a core's name; absent: `s9`): the core that decides, `plan/planner/road.ts CORES` (`s9`, season 9's `rank`, alone
+  today). `state/stage.ts` reads it (`engineNow`); `planner.ts start` decides through it at each decision, and the outlook's
+  child gets it (`docs/arch/planner/core.md`, `docs/arch/outlook.md`). A name that is no core plays s9, is named among
+  what was left out ("engine bogus (not a core: s9 plays)", on the card and in the read's line) and writes a `defect` record
+  at each read of the file that holds it. The read's line names a given one ("…, engine s9, …").
 - `sell` (code → the count the bank keeps): the merchants' standing order sells each listed code down to that count to
   the merchant that buys it, and nothing off the list but the bank's clean-up (`docs/arch/sync.md`); the tidy takes its
   codes last (`World.sell`, the runtime's World only); left out: an unknown code, a count that is no number ≥ 0, a code

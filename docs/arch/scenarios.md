@@ -200,6 +200,8 @@
   `flapping` line, and the same `start()` decides again (the fallback).
 - `planner-brake-target` — the brake is per target: different short supply steps are work; one kill target is blocked.
 - `planner-never-idle` — every target blocked: `decide()` returns the fallback gather chunk and it runs.
+- `stage-engine` — `stage.json`'s `engine` (`planner/core.md`): absent, `s9` and a name that is no core decide by s9 (that one: a
+  `defect` record a read, the card's line); a probe core set while a step runs takes the next decision, the step ends as issued.
 - `planner-inflight-left` — a running `ach:` step counts in the World only what it still has to do.
 - `planner-claims` — a completion read, one pending-rewards read, a `claim` interrupt on the character with the emptiest
   bag; a claimed bag of gems is opened before the deposit.

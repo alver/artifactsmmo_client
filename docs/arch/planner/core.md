@@ -24,11 +24,22 @@
   one whose block ends first; no node at all is an error (the runtime's `no step — …`).
 - A step's key is `<target>@<character>#<n>`, n counting the consecutive chunks of one target.
 - `compile.ts itemsOf(step, ch)` compiles a step into at most four queue items, ids `pl:<step.key>:<i>`.
-- `forward.ts forward` plays the rule to the deadline: each character that is on decides through `decide()`; one that is
-  off is not played (no decision, its gear stays on it). The outlook's child runs it through `road.ts`
-  (`docs/arch/outlook.md`).
+- `forward.ts forward` plays the rule to the deadline: each character that is on decides through the core it is given
+  (`rank` by default); one that is off is not played (no decision, its gear stays on it). The outlook's child runs it
+  through `road.ts` (`docs/arch/outlook.md`).
+- The core is a `types.ts Core`: `(name, world, free?, asCap?) => Ranking`, `rank`'s signature (`Ranking`, `Candidate`, `Beat`
+  and `Cut` live in `types.ts`; `decide.ts` re-exports them). `road.ts CORES` names the cores, `s9: rank` alone today, and
+  `coreOf(name)` finds one (undefined for a name that is none).
+- For a core beside `rank`, `decide.ts` exports its step builders and guards: `chunk`, `cutTo`, `planMake`, `planObjective`,
+  `planLevel` (`levelCand`'s plan), `wearOf`, `noXp`, `SLIVER`, `refused`, and `rank`'s two closures lifted with what they
+  captured as arguments, `stepOfFor(name, last)` (its `stepOf`) and `fightPlanFor(world, ch)` (its `fightPlan`); `Plan` and
+  `Parts` are their types.
 
 ## The runtime
+- The switch (S10-07): `planner.ts start` decides through `coreOf(engineNow()) ?? CORES.s9`, the core `stage.json`'s `engine`
+  names (`state/stage.ts`; absent: s9), for the decision, the day's ceiling (`refused`) and the flapping ceiling's candidates.
+  It is read at each decision: a change acts at the next one, a step in flight runs as issued. A name that is no core plays
+  s9, with a line on the Stage card and a `defect` record a read of the file (`docs/arch/planner/stage.md`).
 - `src/state/planner.ts`, server-only: the `planner` signal (in `SYNCED`), persisted under `ammo:v1:planner`
   (`types.ts PlannerState`): `current` (each character's running step), `costs` (measured means), `blocked`,
   `strikes`, `config` (the patch over `DEFAULTS`), `achievementsAt`, `offered`, `hunted`, `raidPlans` (the raids' kept
