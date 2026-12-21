@@ -30,8 +30,10 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   where they cost a fighter nothing · the chat · 11-28 · d11, plan § 4
 - What play shows goes to a list and is fixed in batches, only where it costs the stage its hours · Alex, the chat ·
   11-27 · d4, d89
-- Once a day four numbers against the plan: each fighter's combat XP of the day (floor 30k, target 60k), the levels,
-  the crafts' and gathering levels, the points · the chat · 11-27 · d89, plan § 2, § 7
+- From 12-21 the working target is silver (158; 125 held; 121: ~01-08). After stage 5 the phases of
+  `docs/strategy/121/road.md`: 6 the lines of 12-21; 7 the weapons, the gate, heartbound; 8 the Empress (its
+  diamonds bought, 100,000–150,000); 9 the Sun, its first window by 02-01, its Health Splash bought. A past
+  decision that blocks points is looked at again against what it costs · Alex, the chat · 12-21 · task 121
 
 ## The fleet's shape and roles
 - First and Fifth are the fighters: no gathering or craft lane, fight work only [`roles.First`, `roles.Fifth`] · Alex
@@ -85,10 +87,6 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - A listed piece a fighter's road set holds and the fighter lacks is the fighter's: a banked copy is held for it,
   else a worker's worn copy is banked at the worker's next reset; nothing is made for that copy; worker to fighter
   only · the chat · 12-01 · task 065 (053's decision 2)
-- emerald_ring is off the stages' lists: none of the board's characters wears it · Alex · 11-29 · `stage.json`
-- ancient_jean is off stages 3 and 4: the wall at 46 opens without it, a third of the board's wolfrider intervals
-  wear the gold platelegs the fleet holds, and its magical cures cost a worker's hours in tasks coins; it comes back
-  when the fighters stand at the wolfrider and the lanes are at their numbers · Alex, the chat · 12-01 · `stage.json`
 - A wall is solved ahead: when a fighter's road ends below its gate for want of an XP source, the set that opens one is
   asked now, ahead of a speed-up of the pick; then the next wall · the chat · 11-30 · task 053
 - A wall's set is the one that saves the most hours to the gate after its own cost; an event drop's wait counts in
@@ -96,12 +94,7 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - An asked piece waiting on a craft level the stage trains to: that training ranks as the piece (rule `gate`); a
   listed piece the bank feeds is made at its crafter's next decision, after the kitchen's stock cook · the chat ·
   11-29, 11-30 · tasks 049, 054, 055
-- A craft is trained only to the stage's level; no craft past 31 before the fighters pass 40 [`crafts`] · the chat ·
-  11-27 · d89, plan § 6
-- The crafts are not on the fighters' road to 50: of the board's 26 fighters at 46–49, 18 fight in a level-30 weapon,
-  in armour of level 25–35; only gearcrafting 35 (the
-  Dreadful Shield, the Jester Hat) is on it. No crafts' package: they rise in the background on the board's own
-  recipes · Alex, the chat · 12-01 · tasks 064, 066
+- A craft is trained only to the stage's level [`crafts`] · the chat · 11-27 · d89, plan § 6
 - Past 40 a craft trains on what the stage's `train` names, nothing bought: gearcrafting the Mithril Platelegs,
   weaponcrafting the Mithril Pickaxe and Axe, jewelrycrafting the Mithril Ring (≈14 days of the
   capped fighters' hours) [`train`] · the chat, Alex (the ring) · 12-08, 12-13 · tasks 095, 104
@@ -175,15 +168,14 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - The bank keeps 5,000 gold and 5 tasks coins. What waits for gold (a rune, a stage's `buy`, a due expansion) is
   reserved by name; the purse is served by hours saved a gold, none under 0.5 h a 1,000 [`worthFloor`]. No ban on coin materials: a coin is priced at its earner · Alex · 12-04, 12-07 · tasks
   084, 086, 091
-- A day's gold 30,000, the raid and an expansion apart [`goldDay`]; the market's purse 25,000 a day, 20,000 a
-  purchase [`market`] · Alex · 11-30, 12-08 · tasks 051, 053, 096
+- Gold is not saved: it is spent for achievement points as the chat sees best · Alex · 12-21. A day's gold 60,000,
+  the raid and an expansion apart [`goldDay`]; the market's purse 50,000 a day, 30,000 a purchase [`market`] · the
+  chat on Alex's word · 12-21 · tasks 051, 053, 096
 - Nothing is bought for potions, food or their ingredients · Alex · 11-23 · d56, d83
 - The exceptions, on the exchange: the Enchanted Potion's salmon (the raid's way in), the raid's kit and a farmed
   boss's potions with ingredients, food for the workers' fights inside the day's ceilings, and the Recall and
   Forest Bank Potions art_of_teleportation drinks (19,400) · Alex · 12-02, 12-04, 12-13, 12-14, 12-16 · 072, 082,
   107, 108, 116
-- The portal's obsidian is bought: 410 pieces at the Gemstone Merchant, 143,500 for making_a_nether_portal's 2
-  points, one visit, outside the day's gold (as the backpacks) · Alex · 12-16 · task 116
 - The exchange buys only a need's shortfall. A buy order only for a code `bids` lists, at most its price (Hellhound
   Collar 1,500 ×4; no skins, horns or planks past 40: Alex, 12-08), inside the day's purse and before a due
   expansion; no Jasper Crystal is bought for a training. Sold there: only a code `offers` lists, never under its
@@ -242,9 +234,11 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - Stage 5's list: what the fleet takes in what it holds or in the kit; from 12-13 life_lover, master_miner,
   adamantite_mastery, shining_secrets; 12-14 gourmet_chef, eat_the_forbidden_fruit (the gems: it, a Skull, a
   Crown); 12-15 the_worm_turns, around_the_world; 12-16 master_fisherman, catch_and_cook; 12-17 master_lumberjack,
-  palm_paradise (Second is 50), making_a_nether_portal (with its `merchant` line). Left off: the counters,
-  tasks_coins_fan (the filler), elementary_book, loktar_ogar, the level-45 ones, the `use` potions,
-  master_alchemist, the gate's two (112) [`achievements`] · the chat, Alex · 12-02, 12-13 to 12-17 · 074 to 118
+  palm_paradise (Second is 50), making_a_nether_portal (with its `merchant` line); 12-21 master_alchemist,
+  potion_brewer (its Lava Fish bought: task 122), elementary_book, corruption_eradicator. Left off: the counters,
+  tasks_coins_fan (the filler), the `use` potions; the gate's two and heartbound until 122 (the gate with no
+  `alone` for the efreet: fought only in the Adamantite Sword and the three from the bank, no potion — 121 E)
+  [`achievements`] · the chat, Alex · 12-02, 12-13 to 12-21 · 074 to 121
 - At a spawn a stage training's drop is the event's demand whenever a recipe of its lane takes it, and a training a
   listed piece waits on asks its whole road to the gate (391 Demon Horns for weaponcrafting 32 → 40): the members
   stay the hour. At the cap the fighters go first and, where a training's or a listed piece's drop is still short,
@@ -259,10 +253,6 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   an event's drop at its spawn is the exception. The stock for a spawn is as large as its demand and is not drunk
   in other fights (079's road: gearcrafting 40 six days later, 77 h of Second on the stocks) · the chat · 12-03 ·
   tasks 079, 080
-- its_malefic stays on stage 5's list although its 24 shards are about 30 spawns: a listed piece is asked only for
-  a listed objective's fight, and with it off nothing asked the kit once cult_destroyer was done (080's road: no
-  gear craft trained for 14 days). It may leave when the stage's pieces are asked for themselves at the cap · the
-  chat, Alex told · 12-03 · tasks 079, 080
 
 ## The party and bosses
 - The party plays (it waited from 11-28): the fighters and a worker as its third — Fourth, which stays a worker
@@ -301,10 +291,10 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   waits for the Enchanted Potion as the way in; Third pays the toll once for the mushrooms. The toll's purse is 0
   unless Alex opens it [`raidGold`]; the raid is listed since 12-02 13:55 · Alex, the chat · 12-02 · task 072
 - The raids' schedule and pool are read by a standing public poll, no token · Alex · 12-02 · task 071
-- The God of the Sun is put off (king_of_the_sun 5, ultimate_rune 4): one Fire Shield opens it in the sim (91–93%),
-  but an entry and each re-entry takes a `sonnengott_key` a member — the Baby Red Dragon's, 1 in 40, 40–55 h of
-  potions a key; the 9 points are 1,600–3,500 fleet-hours. Again once the level-50 kit cuts the dragon's potions ·
-  Alex · 12-16 (12-01: 0%, not attended) · tasks 069, 114
+- The God of the Sun comes after the last tier's weapons and the Empress (king_of_the_sun 5, ultimate_rune 4): one
+  Fire Shield opens it in the sim (91–93%), but an entry and each re-entry takes a `sonnengott_key` a member — the
+  Baby Red Dragon's, 1 in 40, 40–55 h of potions a key in the gear held. Its 100 wins are 8 windows at least: the
+  first no later than the end of January (121 F) · Alex · 12-21 (12-16: put off) · tasks 069, 114
 
 ## The page and play by hand
 - Nothing is done by hand on the page: the chat steers the fleet (the bank's marks ended with task 101, the rest

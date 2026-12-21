@@ -56,39 +56,49 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - The code: `CLAUDE.md` (the rules and the map) and its reference `docs/arch/README.md`.
 - `docs/archive/rework-2026-11-30.md`: the old notes, not kept — a decision's text and reasons by its number.
 
-## Now (2026-12-21, 13:00 UTC)
-- `origin/rework`: S10-10 its top; live run `b3g8` (`d9ab650`, up 12-21 12:38 UTC). 125 points since 12-19 (its_malefic);
+## Now (2026-12-21, 14:00 UTC)
+- `origin/rework`: 120 its top and live (run `ngv5`, `844a841`, up 12-21 13:45 UTC). 125 points since 12-19 (its_malefic);
   11th on the board. The bank 190 slots, 22 free; gold ~380k; the next expansion 448,000 (above the cap).
-- **The fleet stands (12-21)**: from 07:29 UTC every decision throws "Maximum call stack size exceeded" (each time
-  right after a Mithril Bar craft ended); 09:24–12:38 UTC nobody acted; Alex's restart did not cure it (First and
-  Fourth threw again at 12:41). The supervisor restarts on an exit only. **120** is its task.
+- **120** (live 12-21 13:45 UTC): the stack overflow of 12-21 07:29–13:45 UTC (the fleet stood up to 6 h) was
+  `consumables.ts emptyOf` making a new empty-bank World each call, so the per-World re-entry guards never fired;
+  repaired. A target whose scoring throws is left out as a `defect`, else the role's fallback; the timers guard their
+  throws; the watchdog writes `wedge` and exits (4) after 20 min with nobody acting, `serve.mjs` restarts it.
 - **The fleet**: First, Second, Fifth combat 50; Fourth 46; Third 43 (the kitchen; `lone` 8 h a day). Every skill at its
   holder's 50 but weaponcrafting (Second 48, ~5 days). Done since 12-18: master_fisherman, catch_and_cook,
   master_lumberjack, palm_paradise, making_a_nether_portal, its_malefic.
 - The outlook (12-21): 135 by 01-11 — tasks_coins_fan, pearl_fisher ~12-28, a_favored_champion ~01-01.
 - The raid of 12-20: success; the queen 52 of 75; next 12-22 21:00 UTC. The backpacks (113): First wears one.
-- Alex's numbers are `stage.json`'s `priorities` (a day's gold 30,000, the market 25,000, an expansion at most
-  250,000), changed on his word only; a control ever needed is a field there (Alex, 12-14).
+- Alex's numbers are `stage.json`'s `priorities` (since 12-21 a day's gold 60,000, the market 50,000 and 30,000 a
+  purchase; an expansion at most 250,000), changed on his word only; a control ever needed is a field there (12-14).
 - The exchange: the capes sell at 56; the gold bars and bones stand stale. The bank watch is paused.
 - Not repaired, older: a kill step's hours carry the potions' chain (094); a raid step ended empty is blocked 6 h
   (098); a delete's "frees" can count a slot a running step holds (101); 119 A.5 (a lost answer's action sent again).
 
 ## Next
-- **120** (urgent, 12-21): the stack overflow's cause; a throw in the decision never leaves a hero standing (a target
-  skipped as a `defect`, else the role's fallback); the timers catch their throws; the watchdog (no action 20 min →
-  exit → `serve.mjs` restarts). Restart after it, not inside 20:30–22:15 UTC on 12-22. Then the long holidays:
-  the service runs unattended.
-- **121** (read-only, run on Fable by Alex, 12-21): the rest of the season — every open achievement grouped, the phases
-  (stage 6, 7, …) with their `stage.json` lines and engine tasks, the forecast by date, Alex's decisions. The planning
-  chat writes the stages and the tasks from its report.
-- Waiting on 121: master_alchemist's line (116 F; Alex, 12-21: with the plan); the gate (7: closing_the_gate,
-  welcome_to_hell — asked again once Fourth is 50); the Sun's raid (114; put off 12-16); the potion `use` path and the
-  key as a way in (116's engine list); R3; the empress (111 C.4).
+- Watch after 120: no `nostep` storm, any `defect` / `wedge` / `server` "timer …" line read by its stack; the long
+  holidays follow, the service runs unattended.
+- **121** (done 12-21; `docs/strategy/121/`: `open.md`, `road.md`, `weapons.md`, `sun.md`): 25 open, 85 points. The
+  phases — 6 (now → ~12-30) the lines of 12-21, up to +25; 7 (→ ~01-10) the Adamantite Sword and the three from the
+  bank, then the gate with no potion, heartbound: +12; 8 (→ ~01-25) the Empress, art_of_teleportation: +10; 9 (→ 02-24)
+  the Sun from a window ≤ 02-01, magic_power, carnivore: +17. Forecast on time 140–143 / ~162 / ~172 / ~189 by 01-01 /
+  01-15 / 02-01 / 02-24 (135 / 148 / 162 / 168 if the gate, the Empress and the Sun slip); silver ~01-08.
+- Listed 12-21 (the plan's chat): master_alchemist (Third on the flowers), potion_brewer (the eggs; the Lava Fish is
+  not bought as the line stands — 122 C), elementary_book, corruption_eradicator (est. ~65 gems a day, never played:
+  to watch).
+- **122** (written 12-21, to run): the belt at a standing monster, a listed piece's own leaves, `bids` buying a listed
+  objective's leaf, the gate's lines with no `alone.efreet_sultan` proven on a copy. After its report the chat writes
+  phase 7's lines (its file holds them) — before the holidays, so that the gate starts by itself.
+- Then, in order (121 C): **E5** (the Life Crystal and the Enchanted Rune by an NPC trade) with **R3** (small) · **E6**
+  (the party's slot search: the Empress) · **E2** (the potion `use` path) · **E4** (the key as the way in: the Sun).
+- 121's decisions are taken (Alex, 12-21: the chat decides, the gold is spent): the Empress's diamonds bought in phase
+  8; the Sun after the Empress; its Health Splash bought at the exchange's ask; the corrupted gems kept.
 - This chat: small repairs and fixes (Alex, 12-21); the planning of the next steps goes to 121.
 
 ## Waiting for an answer
-- Nothing is asked. 12-21 (Alex): the service may restart itself when wedged (120 C); master_alchemist is decided with
-  121's plan; the plan of the rest is a separate task on Fable (121); small repairs stay in this chat.
+- Nothing is asked. 12-21, the plan's chat (Alex): the weapons and the Empress first, the Sun after; the gate is the
+  chat's to decide, past blocking decisions are looked at again; gold is not saved, it is spent for points as the chat
+  sees best. 12-21 (Alex): the service may restart itself when wedged (120 C); the plan of the rest is a separate
+  task on Fable (121); small repairs stay in this chat.
 - 12-18 (Alex): Third's `lone` 8 h. 12-16 (Alex): the portal's obsidian bought; the teleport potions may be bought
   (19,400); the Sun's raid put off; no bids for raw fish.
 - 12-15 (Alex): the backpacks (113); the gate not now. 12-14: a spawn's take has no cap of its own; the workers'
