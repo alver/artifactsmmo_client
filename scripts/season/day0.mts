@@ -1,4 +1,4 @@
-// node --import tsx scripts/season/day0.mts [--world <file>] [--days N] [--shape <name>] [--core <name>] [--w <n>] [--shift] [--out <dir>] [--json] [--report]
+// node --import tsx scripts/season/day0.mts [--world <file>] [--days N] [--shape <name>] [--core <name>] [--w <n>] [--ahead <L>] [--shift] [--out <dir>] [--json] [--report]
 //
 // S10-05 (docs/season10/README.md): a season's first minute played forward by the outlook's road (src/plan/planner/road.ts
 // `road`, the code as it is) in three fleet shapes, beside the board's pace and opening (docs/season10/board/).
@@ -14,7 +14,7 @@
 //   S10-08: `--w <n>` plays s10 at the book's weight W = n (src/plan/s10/book.ts); a step's `serves` is recorded, and for s10
 //   the run's line and its JSON (`none`) give each hero's hours a day of steps serving no goal (`none:<cause>`, P5).
 //   S10-10: `--shift` starts the day-0 World an hour later (its `now` and the cooldowns + 1 h): a second run of the same World
-//   that differs (the road is exact), W's plateau.
+//   that differs (the road is exact), W's plateau. S10-11: `--ahead <L>` plays s10 at the book's look-ahead L = n (with `--w`).
 // - No `--shape`: one child a distinct shape, in parallel, then the report. `--report`: the report alone, from `<out>`.
 // - The report: docs/season10/own/day0.json (each run's day lines, made, picks, completions, stalls) and day0.md (its
 //   tables); day0.md's part below HAND is kept as written (the stalls' classes, what the model cannot say).
@@ -46,6 +46,7 @@ const DAYS = Number(arg("days") ?? 28);
 const SHAPE = arg("shape");
 const CORE = arg("core") ?? "s9";
 const W = arg("w");
+const AHEAD = arg("ahead");
 const SHIFT = process.argv.includes("--shift") ? HOUR : 0;
 const DOCS = path.join(ROOT, "docs/season10/own");
 const HAND = "<!-- by hand below: day0.mts keeps everything after this line -->";
@@ -134,7 +135,7 @@ if (!SHAPE) {
 // ── one shape played ────────────────────────────────────────────────────────────────────────────────────────────────────
 type Lv = number[];
 interface Rec { t: number; who: string; key: string; target: string; as: string; rule?: string; serves?: string; why: string; hours: number; units: number; work: Step["work"]; wear?: Record<string, string>; lv: Lv; end?: number }
-interface Run { shape: string; roles: Record<string, RoleConfig>; from: number; until: number; days: number; sec: number; cut?: string; error?: string; core?: string; w?: number; /** S10-08: a hero's hours serving no goal, by road day (s10) */ none?: Record<string, number[]>; steps: Rec[]; changes: Record<string, { t: number; lv: Lv }[]>; completed: { code: string; points: number; at: number }[]; lines: RoadLine[]; /** a road day → the most codes in the bank, its gold at the day's last step end */ bank: { codes: number; gold: number }[] }
+interface Run { shape: string; roles: Record<string, RoleConfig>; from: number; until: number; days: number; sec: number; cut?: string; error?: string; core?: string; w?: number; ahead?: number; /** S10-08: a hero's hours serving no goal, by road day (s10) */ none?: Record<string, number[]>; steps: Rec[]; changes: Record<string, { t: number; lv: Lv }[]>; completed: { code: string; points: number; at: number }[]; lines: RoadLine[]; /** a road day → the most codes in the bank, its gold at the day's last step end */ bank: { codes: number; gold: number }[] }
 const lvOf = (w: World, who: string): Lv => { const c = w.characters.find((x) => x.name === who); return c ? LEVEL_KEYS.map((k) => levelOf(c, k)) : []; };
 
 if (SHAPE) {
@@ -142,12 +143,12 @@ if (SHAPE) {
   if (!shape) { console.error(`--shape: one of ${SHAPES.map((s) => s.name).join(", ")}`); process.exit(1); }
   const s10 = W != null ? await import("../../src/plan/s10") : undefined;
   if (s10 && (CORE !== "s10" || !(Number(W) > 0))) { console.error("--w: a positive weight, with --core s10"); process.exit(1); }
-  const core = s10 ? s10.rankOf({ ...s10.BOOK, weight: Number(W) }) : coreOf(CORE);
+  const core = s10 ? s10.rankOf({ ...s10.BOOK, weight: Number(W), ...(AHEAD != null ? { ahead: Number(AHEAD) } : {}) }) : coreOf(CORE);
   if (!core) { console.error(`--core: one of ${Object.keys(CORES).join(", ")}`); process.exit(1); }
   os.setPriority(os.constants.priority.PRIORITY_BELOW_NORMAL); // the live service runs on the same PC
   mkdirSync(OUT, { recursive: true });
   const world = day0(shape.roles), until = world.now + DAYS * DAY;
-  const run: Run = { shape: shape.name, roles: shape.roles, from: world.now, until, days: DAYS, sec: 0, steps: [], changes: {}, completed: [], lines: [], bank: [], core: CORE, ...(W != null ? { w: Number(W) } : {}) };
+  const run: Run = { shape: shape.name, roles: shape.roles, from: world.now, until, days: DAYS, sec: 0, steps: [], changes: {}, completed: [], lines: [], bank: [], core: CORE, ...(W != null ? { w: Number(W) } : {}), ...(AHEAD != null ? { ahead: Number(AHEAD) } : {}) };
   const open = new Map<Step, Rec>();
   let last: World = world;
   const t0 = performance.now();
@@ -188,14 +189,14 @@ if (SHAPE) {
   const days = run.lines.filter((l) => l.k === "day");
   const sha = createHash("sha256").update(days.map((l) => JSON.stringify(l) + "\n").join("")).digest("hex");
   const noneDay = run.none ? `; none h a hero a day ${names.map((n) => `${n} ${(run.none![n].reduce((a, b) => a + b, 0) / Math.max(1, days.length)).toFixed(2)}`).join(", ")}` : "";
-  console.error(`${shape.name} (core ${CORE}${W != null ? `, W ${W}` : ""}${SHIFT ? ", shifted 1 h" : ""}): ${run.steps.length} steps, ${days.length} day lines, ${run.sec} s, peak ${Math.round(process.resourceUsage().maxRSS / 1024)} MB${run.cut ? `; ${run.cut}` : ""}${run.error ? `; STOPPED: ${run.error.split("\n")[0]}` : ""}${noneDay}; day lines sha256 ${sha}`);
+  console.error(`${shape.name} (core ${CORE}${W != null ? `, W ${W}` : ""}${AHEAD != null ? `, L ${AHEAD}` : ""}${SHIFT ? ", shifted 1 h" : ""}): ${run.steps.length} steps, ${days.length} day lines, ${run.sec} s, peak ${Math.round(process.resourceUsage().maxRSS / 1024)} MB${run.cut ? `; ${run.cut}` : ""}${run.error ? `; STOPPED: ${run.error.split("\n")[0]}` : ""}${noneDay}; day lines sha256 ${sha}`);
   process.exit(0);
 }
 
 if (!process.argv.includes("--report")) {
   mkdirSync(OUT, { recursive: true });
   await Promise.all(SHAPES.filter((s) => !sameAs(s)).map((s) => new Promise<void>((done) => {
-    const child = spawn(process.execPath, [...process.execArgv, process.argv[1], "--shape", s.name, "--days", String(DAYS), "--core", CORE, ...(W != null ? ["--w", W] : []), ...(SHIFT ? ["--shift"] : []), "--out", OUT, ...(arg("world") ? ["--world", file] : [])], { stdio: ["ignore", "ignore", "inherit"] });
+    const child = spawn(process.execPath, [...process.execArgv, process.argv[1], "--shape", s.name, "--days", String(DAYS), "--core", CORE, ...(W != null ? ["--w", W] : []), ...(AHEAD != null ? ["--ahead", AHEAD] : []), ...(SHIFT ? ["--shift"] : []), "--out", OUT, ...(arg("world") ? ["--world", file] : [])], { stdio: ["ignore", "ignore", "inherit"] });
     child.on("exit", (code) => { if (code) console.error(`${s.name}: exit ${code}`); done(); });
   })));
 }

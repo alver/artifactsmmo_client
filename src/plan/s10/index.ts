@@ -5,6 +5,8 @@
 // the artifacts, the pieces handed over, the way back), its `reason.serves` the root goal (P5), `beat` and `cut` as rank fills them.
 // S10-10: a walled hero (a fighter at its wall, walls.ts) takes its own chain's work first, then another root's, then the rest;
 // its fallback is never in a lane another owns and serves `none:wall`. `Ranking.waits`: what the walls' chains cut (P7).
+// S10-11: a task step (an achievement's, not a coin leaf's) is cancelled at the master first where tasks.ts cancelOf says so,
+// as rank does.
 
 import { item, itemName } from "../../catalog";
 import { PINNED_ARTIFACTS } from "../jobgear";
@@ -18,6 +20,7 @@ import { fightRec, homed, stayOf, travel, verdictOf, waySec } from "../planner/r
 import { crafterOf, roleOf, rolesFor } from "../planner/roles";
 import { dropOf } from "../planner/stage";
 import { available } from "../planner/stock";
+import { cancelOf, taskText, visitSec } from "../planner/tasks";
 import { kitOf } from "../planner/wears";
 import { GEAR_SLOTS, slotCode } from "../../types/api";
 import { BOOK } from "./book";
@@ -84,6 +87,10 @@ export const rankOf = (book: Book): Core => (name: string, live: World): Ranking
   const pick = (own && (choose(pool.filter((c) => c.serves === own)) ?? choose(pool.filter((c) => /^lvl:[^:]+:combat:/.test(c.serves))))) || choose(pool);
   let step: Step = pick ? { ...pick.c.step, why: `${pick.tier}: ${pick.c.step.as}: ${pick.c.step.why}` } : fallback(name, world, !!own);
   const serves = !pick ? (own ? "none:wall" : "none:fallback") : pick.c.filler ? "none:filler" : pick.c.serves;
+  if (step.work.kind === "task" && step.as !== "supply") { // rank's: a task worked on purpose, cancelled first where rule 4 says so
+    const why = cancelOf(ch, world), sec = why ? visitSec(ch, world, ch.task) : Infinity;
+    if (why && Number.isFinite(sec)) step = { ...step, hours: step.hours + sec / 3600, visit: { at: "start", cancel: ch.task }, why: `${step.why}; task: cancels ${taskText(ch)} for a coin first (${why})` };
+  }
   // the step as rank finishes it: the set worn, the verdict on it with its potions, the bag and the artifacts, the hand, the way back
   const wear = step.wear ?? wearOf(step.work, ch, world);
   const pinned = GEAR_SLOTS.map((g) => slotCode(ch, g)).filter((c): c is string => !!c && PINNED_ARTIFACTS.has(c));

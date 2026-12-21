@@ -441,6 +441,23 @@ at a boss was 0–1% of them and 0–3% of the XP, though four to eleven times t
   - the 1st at 40 by day 21, the design's day, kept without phase 5's party: the board's mass did it alone (B), and Eloimaya
     reached 40 by day 21 (`pace.json`) with no lich, priestess or Rosenblood killed in the season;
   - no stall classed `engine`.
+- **The price of a wall (S10-11).** A root at its wall loses its goal's pace: each hour its chain is not done costs an hour of
+  its level goal, 1 ÷ H points (× W), H the goal's hours from the wall at the better of its rate before the wall (the XP an
+  hour of the level under it) and its rate with the chain's set. Its price is the hours it waits, the chain's G, at that rate:
+  P = G ÷ H points, over the chain's hours G: every node of the chain scores 1 ÷ H (× W), what its goal paid before the wall.
+  W ÷ (G + H1) charged the chain the root's own road, hours the fighter spends anyway; the chain's hours are the fleet's.
+- **A root not yet at its wall** (its road t hours from it): P × G ÷ (G + t), its hours given back t hours later, as a goal is
+  priced over the hours to it. A chain with no root at its wall is priced so, never as a waiting root's.
+- **Pooled:** a node scores the more of Σ P ÷ (its own hours once + Σ each root's G less its own) and each root's own rate
+  G ÷ (G + t) ÷ H: roots waiting on one chain add, and a root far off never lowers a waiting one's.
+- **The wall seen ahead:** while the fleet's 1st fighter stands within L levels of the milestone after the current one (M+),
+  each fighter with no wall before M is a root to M+: its chain on the pool ≤ M+ − 5, t its road to that wall. L = 10: the
+  board's crafts stood on a band's floor when its first fighter entered it (30 / 30 / 25 at 30), so they climbed in the band
+  before; the look-ahead opens when the 1st enters it.
+- **Tasks as a source:** the Tasks Trader stands behind `tasks_farmer` (100 tasks). A piece whose bill buys from it is solved on
+  the World with that gate met, its G with the gate's tasks and the coins; that set is taken where its G + the gate + H1 beats
+  the set without. The gate is a node of the chain (its task steps at the chain's score), the coins a leaf (the held monsters
+  task's kills, `tasks.ts`), the trade a buy step.
 - **Where the code differs (S10-10, `docs/arch/s10.md`):**
   - `wallRoad` takes the milestone as its end besides the pool, and solves the first wall alone: H1 is the road to the milestone,
     past the set's end at the pace before it (the next wall is the next World's chain).
@@ -456,3 +473,14 @@ at a boss was 0–1% of them and 0–3% of the XP, though four to eleven times t
   - The wall's solve keys on the pool, not on the bank (the character stripped of its gear, its pieces among the candidates),
     and its monsters go in the order of the road their full set walks, the drop pass only while that bound beats the best
     (a shortcut: a set of more wisdom that kills slower is not bounded so) — the speed bar's.
+- **Where the code differs (S10-11, `docs/arch/s10.md`):**
+  - What the fleet cannot make is judged once a World and pool, on its first fighter that is on, not once a root (the speed
+    bar's; a piece's G ∞ is the fleet's, not a fighter's).
+  - A piece both gear by need and a wall's set ask is the better-scored parent's: a look-ahead's discounted price took the
+    pieces of the road to 30 from it (one 10-day `defaults` run: 30 on 9.8, with the better parent 9.4).
+  - The gate's hours are `achHours` of its tasks at a task's measured hours (`TASK_SEC`), and the coins of the trade are in G
+    besides: the coins the gate's tasks pay are not credited (a shortcut, a few hours a crystal).
+  - A fighter with an XP pick takes no task step and no task's kill of no XP (`noXp`): a task is its monster's, not its pick.
+  - A node a fighter's own root asks serves that root in its decision (else the root of least G + t).
+  - Pooled as part 12 says, a node most of whose chain it is scores up to n × a root's rate and a small node of the same shared
+    chain about one: `tasks_farmer`'s 195 h outscored the trainings of the chain it gated (not corrected; the report).

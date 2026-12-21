@@ -153,3 +153,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | S10-10 | Phase 2 walls (`s10/walls.ts`: pool, chain, pooled score, cuts, food to milestone; seams gear/train/consumables); W 4; bar missed: 36 needs tasks; s9 215/215 | 2026-12-18 | no |
 | 121 | Read-only: 25 open, 85 pts grouped; sword + 3 bank pieces hold the efreet potion-free (the gate); phases 6–9: weapons, Empress, Sun; silver ~01-08; E1–E6 | 2026-12-21 | no |
 | 122 | Kill's belt at an `alone` monster always up (fight-time steps); listed objective's `bids` leaf bought; `alone: []`; heartbound 12-22; sword stalls a Marauder Hand short | 2026-12-21 | yes |
+| S10-11 | Wall priced by its roots' waiting hours, next wall seen ahead (L 10), tasks as a source (Trader gate); W 4; bar missed: lane goals outprice walls; s9 215/215 | 2026-12-21 | no |

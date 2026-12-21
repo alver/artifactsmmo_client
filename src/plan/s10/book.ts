@@ -17,9 +17,12 @@ export interface Book {
   weight: number;
   /** The shape's role as a weight, never a ban: work outside it (a fighter's gather or craft, a worker's kill) × this. */
   role: number;
+  /** S10-11 (L): while the 1st fighter stands within this many levels of the milestone after the current one, that milestone's
+   *  wall is unrolled ahead (walls.ts). */
+  ahead: number;
 }
 
-export const BOOK: Book = { milestones: [10, 20, 25, 30, 35, 40, 45, 50].map((level) => ({ id: `combat:${level}`, level })), weight: 4, role: 0.5 };
+export const BOOK: Book = { milestones: [10, 20, 25, 30, 35, 40, 45, 50].map((level) => ({ id: `combat:${level}`, level })), weight: 4, role: 0.5, ahead: 10 };
 
 /** The shape's fighters that are on. */
 export const fightersOf = (world: World): Character[] => world.characters.filter((c) => isOn(c.name, world) && roleOf(c.name, world) === "fighter");

@@ -1,4 +1,57 @@
-# The weight W of season 10's core (S10-10)
+# The weight W of season 10's core (S10-11)
+
+The walls priced by the hours their roots wait, the next milestone's wall seen ahead (L = 10) and the tasks as a source
+(`docs/arch/s10.md`, `design.md` part 12) played by `scripts/season/day0.mts --core s10 --w <W>` from S10-05's day-0 World
+(`logs/world/2026-12-18.json`'s), 28 days, shapes `defaults` and `even`, W ∈ {3, 4, 6}, one run each (S10-10: a run an hour later
+crosses every level on the same tenth of a day). Six runs at once, below normal priority, on 12-21; season 9's line played again
+beside them (its `defaults` day lines `d7d8af9e…`, `baseline.md`'s).
+
+## The curve
+Days are season days (decimal, day 1 = 10-31), the k-th character's first at that combat level ("—": not by day 28). Crafts:
+the best holder's weapon-, gear- and jewelrycrafting when the 1st first stood at 30. `none`: a hero's mean hours a day of steps
+serving no goal (Fi First, Se Second, Th Third, Fo Fourth, Fi Fifth). Seconds beside five other runs; the day lines' sha256.
+S10-10's rows from its table (n/r: not read there).
+
+| W | shape | 1st 25 / 30 / 35 / 36 / 40 | 3rd | 5th | crafts at the 1st's 30 | points d7 / d14 / d28 | combat d28 | none h a hero a day: max (each) | steps | s | day lines |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 3 | defaults | 10.4 / 13.7 / 19.8 / 20.7 / 26 | 21.2 / 28.9 / — / — / — | — | 18/18/19 | 13 / 31 / 53 | 44/30/26/19/43 | 3.0 (Fi 2.9 Se 0.0 Th 0.0 Fo 0.0 Fi 3.0) | 4633 | 1447 | f0defbd1 |
+| 3 | even | 13.5 / 17.2 / 24.9 / 25.9 / — | 13.5 / 17.5 / 27.9 / — / — | 13.6 / 19.4 / 28.5 / — / — | 11/16/26 | 8 / 21 / 38 | 35/35/35/38/39 | 2.3 (Fi 0.0 Se 0.0 Th 0.0 Fo 1.3 Fi 2.3) | 3854 | 1418 | ac180cf4 |
+| **4** | defaults | 6.3 / 9.4 / 17.2 / 17.7 / — | — | — | 19/17/17 | 20 / 31 / 45 | 39/19/18/20/39 | 6.1 (Fi 6.1 Se 0.0 Th 0.0 Fo 0.0 Fi 5.9) | 3640 | 584 | 797560fb |
+| **4** | even | 7.6 / 11.7 / 21.7 / 23 / — | 7.8 / 11.9 / 22.2 / 24.8 / — | 7.9 / 12.7 / 24.1 / 28.5 / — | 10/16/15 | 15 / 15 / 29 | 36/36/36/38/38 | 0.3 (Fi 0.0 Se 0.0 Th 0.3 Fo 0.2 Fi 0.0) | 3650 | 1134 | 0b4d3873 |
+| 6 | defaults | 6.5 / 9.9 / 18.8 / 19.4 / — | — | — | 10/10/13 | 18 / 28 / 43 | 39/22/18/20/39 | 6.1 (Fi 6.1 Se 0.0 Th 0.0 Fo 0.0 Fi 5.7) | 4010 | 529 | 6e73fac3 |
+| 6 | even | 7.8 / 12.8 / 26.1 / 26.9 / — | 8.6 / 12.9 / 26.7 / — / — | 8.7 / 18.5 / 28.2 / — / — | 14/16/12 | 15 / 16 / 29 | 35/35/36/35/36 | 2.9 (Fi 0.0 Se 0.0 Th 2.9 Fo 0.0 Fi 1.4) | 3710 | 938 | 5c6a9131 |
+| s9 | defaults | 5.5 / 8.5 / 12.9 / 13.7 / — | 17.9 / — / — / — / — | — | 20/24/17 | 16 / 23 / 44 | 36/24/21/25/36 | not counted | 3623 | 367 | d7d8af9e |
+| s9 | even | 10.9 / 15.5 / — / — / — | 12.1 / 16.9 / — / — / — | 13.3 / 20.9 / — / — / — | 13/18/12 | 6 / 17 / 36 | 30/31/32/31/31 | not counted | 2462 | 307 | 8d22cfcc |
+| S10-10, 4 | defaults | n/r / 8.9 / 20.9 / 21.6 / — | — | — | 10/11/14 | 20 / 34 / 41 | 36/15/17/17/36 | 13.1 | 3404 | 309 | df3c6b6e |
+| S10-10, 4 | even | n/r / 12.7 / 21.9 / 22.9 / — | n/r / 13.5 / n/r / 25.8 / — | n/r / 13.8 / n/r / 28 / — | 10/15/15 | 15 / 16 / 32 | 36/36/36/36/36 | 6.8 | 3518 | 715 | 9e556a95 |
+
+Beside them, on the code before two of its parts (the better parent of a shared piece and the fleet's cut, `design.md` part 12's
+differences): W 4 `defaults` 6.3 / 9.8 / 18.8 / 19.4 / **24.1** (44 on day 28, points 53, 1,855 s), `even` 8.8 / 13.0 / 22.9 /
+23.8 / — (points 27); and 10 days of `defaults` with no look-ahead (`--ahead 0`): 25 on 5.7, 30 on **8.4**, crafts at 30 10/15/10
+(L 10: 9.8, 14/15/15). One change of score moves a milestone by days (S10-08): 40 on 24.1 there, a stall at 39 here.
+
+## The bar and the pick
+- **No W meets the bar.** Season 9's line, level by level: every run trails it by hours at levels 6–11 (the opening, both shapes);
+  `defaults`' 1st at 25 / 30 / 35 / 36 trails at every W (W 4: 6.3 / 9.4 / 17.2 / 17.7 against 5.5 / 8.5 / 12.9 / 13.7), and its
+  3rd and 5th (workers, whom s9 fights to 24–25) stay under 20. `even` at W 4 and 6 is ahead of s9 at 25 and 30 for the 1st, 3rd and
+  5th (s9 reaches no 35); at W 3 behind (30 on 17.2).
+- Past 36 by day 28 in both shapes: W 3 (44; 39) and W 4 (39; 38); W 6 `even` stops at 36. 40: W 3 `defaults` alone (26.0).
+- The crafts at the 1st's 30: under season 9's 20 / 25 / 18 at every W (best W 4 `defaults` 19/17/17, W 3 18/18/19).
+- `none` ≤ 2 h: W 4 `even` alone (0.3); `defaults` W 4 and 6 at 6 h (the fighters at 39, below), W 3 at 3.
+- Points on day 28 ≥ 42 / 34: W 3 both (53 / 38); W 4 and 6 in `defaults` (45, 43), not in `even` (29).
+- **The pick: W = 4** (`book.ts BOOK.weight`, unchanged): the nearest to s9's line (the only W that meets it at 25 and 30 in `even`
+  and that is within a day of it at 30 in `defaults`), both shapes past 36, the least `none` in `even`. W 3 has the points and the
+  40, but is 4–5 days behind s9 to 30 in `defaults` and 1.7 in `even`.
+
+## The stalls (W 4)
+| shape | from | who | the goal | the cause | class |
+|---|---|---|---|---|---|
+| both | levels 6–11 | the 1st | `lvl:*:combat:10`, `:20` | a few hours behind s9 in the opening: phase 3's (tools, the first sets) | engine (phase 3) |
+| defaults | day 9.4 to 14.7 | First, Fifth at 30 | `lvl:*:combat:35` | the chain (Skull Staff, Steel Ring, Skeleton Armor …; crafts 20) waits on its trainings: the holders take their own lane goals (fishing, mining, woodcutting 30 → 35, W over ~35 h) and achievements before them, which pay more an hour than the walled pair's price (W ÷ their ~100 h goal, pooled); the fighters, their chain's kills done, do `tasks_farmer` (74 h each) | engine (part 12: a lane goal's W is the size of its own goal) |
+| defaults | day 22.3 on | First, Fifth at 39 | `lvl:*:combat:40` | no set of the pool ≤ 35: every level-30 piece waits on a level-24–30 monster's drop no fighter wins on its set (owlbear, cyclops, bandit lizard, the death knight's red cloth: `wait:depth`), the demon horn an event's; 24 h a day of the filler `tasks_coins_fan` (`none:filler`) | engine (depth: a drop's monster is a wall of its own) |
+| even | day 11.7 to 21.7 | the five at 30 | `lvl:*:combat:35` | five sets of the level-20 tier: 120–150 h of kills each for the materials (Steel Ring ×10, Snakeskin Legs ×5 …) | engine (the board wore the level-30 tier) |
+
+## S10-10: the walls' curve (history)
 
 Phase 2's core (the walls, `docs/arch/s10.md`) played by `scripts/season/day0.mts --core s10 --w <W>` from S10-05's day-0 World
 (`logs/world/2026-12-18.json`'s), 28 days, shapes `defaults` (First and Fifth fighters, three workers) and `even` (five
@@ -6,7 +59,7 @@ fighters), W ∈ {3, 4, 5, 6, 8}, two runs a W: the second's day-0 World an hour
 below normal priority, on 12-18. W is what a level goal is worth in points against the achievements; every leaf it roots — a
 wall's chain included — scores today's score × W.
 
-## The curve
+### The curve
 Days are the run's (decimal, day 1 its start; season days for the first run); "—": not by day 28. Crafts are the best holder's
 weapon-, gear- and jewelrycrafting when the 1st first stood at 30. `none` is a hero's mean hours a day of steps serving no goal
 (Fi First, Se Second, Th Third, Fo Fourth, Fi Fifth). Seconds beside three other runs; the day lines' sha256, first 8.
@@ -38,12 +91,12 @@ Beside it: s9 (S10-05) `defaults` 1st at 30 on 8.5, 36 on 13, no 40, 3rd and 5th
 `defaults` 30 on 9.7, then 30 to day 18 and 36 from 22; `even` 30 on 15.1, all five at 30 to day 28. The board's fastest quarter
 (`board/pace.json`): the 1st at 30 by day 11, 40 by 21, 50 by 36.
 
-## The two runs of a W
+### The two runs of a W
 They differ (2 to 7 steps a run, other day lines: the midnights move with the hour) but cross every combat level on the same
 tenth of a day, with the same crafts at 30 and the same `none` to the tenth of an hour: the forward model is nearly
 invariant under an hour's shift, so the second run says little more than the first. The plateau is read across the Ws.
 
-## The bar and the pick
+### The bar and the pick
 - No W passes part 12's bar. In both shapes at every W: the 1st reaches 36 on day 19–26 and nobody passes it (W 5 `defaults`
   stays at 30), none at 40, the crafts at the 1st's 30 at 10–14 / 11–17 / 3–18 against the board's 30 / 30 / 25, and 7–17 h of
   `none` a hero a day. `defaults`' 1st at 30 by day 8.5 at no W: 8.9 at W 4, 9.7 to 14.4 at the others.
@@ -52,7 +105,7 @@ invariant under an hour's shift, so the second run says little more than the fir
   `defaults` at 30 to day 28, W 8 delays its 30 to day 14.4.
 - The speed at W 4, alone: the 28-day `defaults` run 278.5 s (bar 15 min); `even` 715 s beside three runs.
 
-## The stalls that stop it (W 4)
+### The stalls that stop it (W 4)
 | shape | from | who | the goal | the cause | class |
 |---|---|---|---|---|---|
 | defaults | day 8.9 to 19.4 | First, Fifth at 30 | `lvl:*:combat:35` | their chain (the Tromatising Mask, Steel Ring, Skull Staff …) asks crafts 20, asked from day 12 and reached on 14.2 (weapon, jewelry) and 18.7 (gear): the workers' own lane goals (× W too: W cancels) and achievements outscore the chain's W ÷ (G + H1), H1 the road to 35 (~150 h); the fighters own no lane, so their chain's own leaves are kills alone — 12–13 h a day of `none:wall` | engine |
