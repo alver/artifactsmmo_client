@@ -41,7 +41,7 @@ import { marketQuote } from "./market";
 import { bossWorld, stockPlans } from "./consumables";
 import { hunterSec } from "./pick";
 import { placeGates, sourceFor, targetsOf } from "./targets";
-import { namedFor } from "./stage";
+import { namedFor, stageOf } from "./stage";
 import type { Gate, Lane, MerchantLine, Target, Work, World } from "./types";
 
 export interface Leaf { key: string; code: string; kind: "src" | "mat"; qty: number; work: Work; gates: Gate[] }
@@ -257,6 +257,9 @@ export function billOf(world: World, name: string, demand: [string, number][], v
       // task 013, settled point 7: an event-only material is a calendar, not a wall (its other gates still decide)
       const ev = evOn && s.gates.some((g) => g.kind === "event");
       const why = outOfReach(ev ? s.gates.filter((g) => g.kind !== "event") : s.gates, world);
+      // task 122 (C): a code the stage's `bids` lists, out of our reach (the Lava Fish's spot), is the market's — bought or bid for
+      const mb = why && market && stageOf(world)?.bids?.[code] ? marketQuote(world, name, code, q) : undefined;
+      if (mb?.hours != null) return void (leaf(`src:${code}`, code, "src", s.work, s.gates, q), (bill.hours += mb.hours));
       if (why) return void bill.out.push(`${itemName(code)}: ${why}`);
       const b = ev || s.work.kind === "kill" ? buyOf(code, q, ev, s) : undefined; // task 049: before the leaf's own price
       leaf(`src:${code}`, code, "src", s.work, s.gates, q);

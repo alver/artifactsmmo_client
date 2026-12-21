@@ -46,7 +46,7 @@ import type { Gate, Lane, MarketOrder, MarketRef, Place, Work, World } from "./t
 
 /** A need as rank() hands it over: its key (gear:, mat:, src:), the units it is short of, its parent's label and score;
  *  `cons`: a potion, a food or their ingredient (rule 1). */
-export interface MarketNeed { key: string; code: string; units: number; label: string; fit: number; any: number; /** Task 108 (D.2): a food's worth, the hours of rest a unit saves its eater — its "chain" (rule 1 lifted). */ saves?: number; cons?: boolean; via?: string[]; bought?: boolean; /** Task 082 (D): the raid's kit — rule 1 lifted. */ kit?: boolean; /** Task 084 (B): its parent's chain, hours. */ chain?: number; /** Task 086: the listed piece whose bill lacks this leaf alone (lastOf). */ last?: string; /** Task 087 (C): with the stage's gateOrder, its gate's rank (decide.ts `Candidate.gate`): at equal worth the higher first. */ gate?: number; /** Task 091 (C): an intermediate's raw codes (rawOf) — its own chain is their gather and its craft: the bank's raw makes the units it covers, which are not judged. */ raw?: string[] }
+export interface MarketNeed { key: string; code: string; units: number; label: string; fit: number; any: number; /** Task 108 (D.2): a food's worth, the hours of rest a unit saves its eater — its "chain" (rule 1 lifted). */ saves?: number; cons?: boolean; via?: string[]; bought?: boolean; /** Task 082 (D): the raid's kit — rule 1 lifted. */ kit?: boolean; /** Task 084 (B): its parent's chain, hours. */ chain?: number; /** Task 086: the listed piece whose bill lacks this leaf alone (lastOf). */ last?: string; /** Task 087 (C): with the stage's gateOrder, its gate's rank (decide.ts `Candidate.gate`): at equal worth the higher first. */ gate?: number; /** Task 091 (C): an intermediate's raw codes (rawOf) — its own chain is their gather and its craft: the bank's raw makes the units it covers, which are not judged. */ raw?: string[]; /** Task 122 (C): a listed objective's leaf the stage's `bids` lists — rule 1 lifted, its `max` the price's check (no reference), its `count` the most held. */ bid?: { max: number; count?: number } }
 
 /** Task 091 (C): an intermediate — a material one craft above a gather (a plank, a bar: a woodcutting or mining recipe whose every
  *  material is a gather); its raw codes, else undefined. */
@@ -215,7 +215,7 @@ export function marketOffers(world: World, name: string, needs: MarketNeed[], ru
   const gph = world.merchants?.income || cfg.goldPerHour; // task 065 (A): the gold at the fleet's income
   const out: Offer[] = [];
   type Judged = { units: number; gold: number; buyH: number; ownH: number; pays: boolean; coins?: string };
-  const admitted: { n: MarketNeed; base: Omit<Offer, keyof Judged | "rule" | "why">; units0: number; j0: Judged; sb?: ReturnType<typeof stageBuy>; judge: (u: number) => Judged; at: (u: number) => string; hours: (j: Judged) => string }[] = [];
+  const admitted: { n: MarketNeed; base: Omit<Offer, keyof Judged | "rule" | "why">; units0: number; j0: Judged; sb?: { max: number; count?: number }; judge: (u: number) => Judged; at: (u: number) => string; hours: (j: Judged) => string }[] = [];
   for (const n of needs) {
     const order = bestOrder(world, n.code, name);
     if (!order || n.units < 1) continue;
@@ -224,20 +224,22 @@ export function marketOffers(world: World, name: string, needs: MarketNeed[], ru
     const judge = (units: number): Judged => {
       const gold = ask * units, buyH = gold / gph + trip;
       if (n.saves != null) return { units, gold, buyH, ownH: n.saves * units, pays: buyH <= MARKET_PAYS * n.saves * units }; // task 108 (D.2): the rest it saves
-      if (n.bought) return { units, gold, buyH, ownH: Infinity, pays: true }; // 032c: never made
+      if (n.bought || n.bid) return { units, gold, buyH, ownH: Infinity, pays: true }; // 032c: never made; task 122 (C): the stage's max judges it
       const own = ownOf(world, name, n.code, units, !!n.via?.length && n.via.every((k) => k.startsWith("train:")), n.raw);
       // task 084 (B): the coins the chain lacks are the capped fighters' where they come in time — the chain without them
       const cc = capCoins(world, own.coins, (n.chain ?? 0) - own.hours), ownH = cc?.free ? own.hours - own.coinH : own.hours;
       return { units, gold, buyH, ownH, pays: buyH <= MARKET_PAYS * ownH, ...(cc ? { coins: cc.why } : {}) };
     };
     const at = (units: number): string => `${itemName(n.code)} ×${units} at ${g(ask)}`;
-    if (!n.kit && n.saves == null && (n.cons || ["utility", "consumable"].includes(item(n.code)?.type ?? ""))) {
+    if (!n.kit && !n.bid && n.saves == null && (n.cons || ["utility", "consumable"].includes(item(n.code)?.type ?? ""))) {
       out.push({ ...base, ...judge(Math.min(n.units, order.quantity, 100)), rule: 1, why: `${itemName(n.code)}: a potion, food or their ingredient is never bought` });
       continue;
     }
     // task 079 (D): a stage's buy (a bought piece) — up to its count held in the fleet; no reference asked: its max holds the ask
-    const sb = n.bought ? stageBuy(world, n.code) : undefined, had = sb ? heldOf(world, n.code) : undefined;
-    const units0 = Math.min(n.units, order.quantity, 100, sb ? sb.count - had!.bank - had!.bags - had!.worn : Infinity); // the GE's 100 a buy
+    // task 122 (C): a listed objective's leaf on the stage's `bids` the same way — up to its count less what is held or in flight
+    const sb = n.bought ? stageBuy(world, n.code) : n.bid, had = sb ? heldOf(world, n.code) : undefined;
+    const flying = n.bid ? Object.entries(world.current).reduce((t, [k, x]) => t + (k !== name && x?.target === `buy:${n.code}` ? x.units : 0), 0) : 0;
+    const units0 = Math.min(n.units, order.quantity, 100, sb?.count != null ? sb.count - had!.bank - had!.bags - had!.worn - flying : Infinity); // the GE's 100 a buy
     if (units0 < 1) continue;
     const j0 = judge(units0);
     // task 032b (B.2): no chain of ours to compare with — rule 2 has nothing to say (∞ passes it), the why says so
@@ -280,7 +282,7 @@ export function marketOffers(world: World, name: string, needs: MarketNeed[], ru
     if (!spared && under(j)) { out.push(low(j)); continue; } // the batch cut: its trip a larger share
     used += j.gold;
     served.push(`${at(units)} (${per1k(j)})`);
-    out.push({ ...base, ...j, rule: 0, ...(raidNeed(n) ? { raid: true as const } : {}), why: `${at(units)} (${sb ? `the stage's purchase, at most ${g(sb.max)} each` : `reference ${refText(base.ref!)}`}): ${hours(j)}${spared && under(j) ? `; ${per1k(j)}, under the floor on worth (${floor}): ${spared}` : ""}` });
+    out.push({ ...base, ...j, rule: 0, ...(raidNeed(n) ? { raid: true as const } : {}), why: `${at(units)} (${sb ? `the stage's ${n.bid ? "bids line" : "purchase"}, at most ${g(sb.max)} each` : `reference ${refText(base.ref!)}`}): ${hours(j)}${spared && under(j) ? `; ${per1k(j)}, under the floor on worth (${floor}): ${spared}` : ""}` });
   }
   return out;
 }
@@ -498,9 +500,11 @@ export function bidsOf(world: World, name: string, needs: MarketNeed[] = []): Bi
     const max = listed[code].max, u = useOf.get(code);
     const own = ours.filter((o) => o.code === code).sort((a, b) => b.price - a.price)[0];
     const pieceUnits = needs.filter((n) => n.code === code && n.via?.some((k) => k.startsWith("gear:") && pieces.has(k.slice(5))) && !n.via.some((k) => k.startsWith("train:"))).reduce((t, n) => Math.max(t, n.units), 0);
+    // task 122 (C): a listed objective's leaf of the code (the Lava Fish of potion_brewer) — its units, as a listed piece's
+    const objUnits = needs.filter((n) => n.code === code && !!n.bid).reduce((t, n) => Math.max(t, n.units), 0), asks = Math.max(pieceUnits, objUnits);
     if (u && !atFirst.has(u.recipe)) atFirst.set(u.recipe, (xpAll.get(u.lane) ?? 0) - (xpLeft.get(u.lane) ?? 0));
     const runs = u ? Math.ceil(walk(u, atFirst.get(u.recipe)!).runs - 1e-9) : 0;
-    const forOf = u ? `${u.lane} ${u.L} → ${u.gate} (${itemName(u.recipe)}: ${runs} runs to the gate)` : pieceUnits ? "a listed piece's bill" : "no training under its gate takes it";
+    const forOf = u ? `${u.lane} ${u.L} → ${u.gate} (${itemName(u.recipe)}: ${runs} runs to the gate)` : pieceUnits ? "a listed piece's bill" : objUnits ? "a listed objective's bill" : "no training under its gate takes it";
     const line = (x: Omit<BidLine, "code" | "max" | "for">): BidLine => ({ code, max, for: forOf, ...x });
     const covered = (units: number): void => {
       if (!u) return;
@@ -514,11 +518,11 @@ export function bidsOf(world: World, name: string, needs: MarketNeed[] = []): Bi
     const flying = Object.entries(world.current).reduce((t, [n, x]) => t + (n !== name && x?.target === `buy:${code}` ? x.units : 0), 0);
     // task 093 (C): a listed `count` — the most units held and bid for together, whatever asks them (a training's runs never raise it)
     const cap = listed[code].count != null ? listed[code].count! - have - flying : Infinity;
-    const want0 = Math.min(cap, runs * (u?.per ?? 0) + pieceUnits - have - flying);
-    // task 093 (C): a listed piece's units with no source of ours (no hunter, no stock's plan: ownHours ∞)
-    const ownP = pieceUnits > 0 ? ownHours(world, name, code, pieceUnits, false, raw) : undefined, nosrc = ownP != null && !Number.isFinite(ownP);
+    const want0 = Math.min(cap, runs * (u?.per ?? 0) + asks - have - flying);
+    // task 093 (C): a listed piece's units with no source of ours (no hunter, no stock's plan: ownHours ∞); task 122 (C): an objective's
+    const ownP = asks > 0 ? ownHours(world, name, code, asks, false, raw) : undefined, nosrc = ownP != null && !Number.isFinite(ownP);
     // a fair ask is bought first (the buy step): its units are in flight to this count; one that covers the whole, no bid
-    const o = want0 >= 1 ? marketOffers(world, name, [{ key: `bid:${code}`, code, units: Math.ceil(want0 - 1e-9), label: forOf, fit: 0, any: 0, via: u ? [`train:${u.lane}`] : [], ...(raw ? { raw } : {}) }])[0] : undefined;
+    const o = want0 >= 1 ? marketOffers(world, name, [{ key: `bid:${code}`, code, units: Math.ceil(want0 - 1e-9), label: forOf, fit: 0, any: 0, via: u ? [`train:${u.lane}`] : [], ...(raw ? { raw } : {}), ...(objUnits ? { bid: listed[code] } : {}) }])[0] : undefined;
     const fair = o?.rule === 0 ? o.units : 0, want = Math.ceil(want0 - fair - 1e-9);
     if (fair && want < 1) { covered(have + flying + fair); out.push(line({ units: own?.quantity ?? 0, price: own?.price ?? 0, gold: 0, why: `${itemName(code)}: a fair ask covers the ${Math.ceil(want0 - 1e-9)} wanted — bought first (${o!.why})${own ? `; ours ×${own.quantity} at ${g(own.price)} stands` : ""}` })); continue; }
     if (want < 1) { covered(have + flying); out.push(line({ ...(own ? { act: "cancel", cancel: own.id } : {}), units: own?.quantity ?? 0, price: own?.price ?? 0, gold: 0, why: `${itemName(code)}: the need has closed — ${have} held${rawHave ? ` (${rawHave} of them the bank's raw makes)` : ""}${flying ? `, ${flying} in flight` : ""}${cap <= 0 ? ` of the stage's count ${listed[code].count}` : u ? ` of the ${runs * u.per} the runs to the gate take` : ""}` })); continue; }
@@ -528,7 +532,7 @@ export function bidsOf(world: World, name: string, needs: MarketNeed[] = []): Bi
     const atMax = best == null && ref === null && nosrc && !fair;
     const price = best != null ? Math.min(best + 1, max) : ref ? Math.min(Math.round(ref.price), max) : atMax ? max : undefined;
     const priced = best != null ? (best + 1 > max ? `another's bid ${g(best)}, above the listed ${g(max)}: at the listed ${g(max)}` : `one above another's ${g(best)}, at most ${g(max)}`) : ref ? `the 7 days' ${refText(ref)}${ref.price > max ? `, above the listed ${g(max)}` : ""}` : atMax ? "no trade of 7 days, no ask: the stage's most" : "";
-    const wantB = atMax ? Math.min(Math.ceil(pieceUnits - flying - 1e-9), want) : want;
+    const wantB = atMax ? Math.min(Math.ceil(asks - flying - 1e-9), want) : want;
     const stands = (why: string): BidLine => (covered(have + flying + fair + own!.quantity), line({ units: own!.quantity, price: own!.price, gold: 0, why: `${itemName(code)} ×${own!.quantity} at ${g(own!.price)} stands${why ? `: ${why}` : ""}` }));
     const heldUntil = m.hold?.[code] ?? 0;
     if (heldUntil > world.now) { out.push(own ? stands(`the exchange refused a bid; none placed until ${hhmm(heldUntil)}`) : (covered(have + flying + fair), line({ units: 0, price: 0, gold: 0, why: `${itemName(code)} ×${want} wanted: the exchange refused a bid; none placed until ${hhmm(heldUntil)}` }))); continue; }
@@ -543,7 +547,7 @@ export function bidsOf(world: World, name: string, needs: MarketNeed[] = []): Bi
     }
     // task 093 (C): a listed piece's bid above the price read now (a reference read later, another's bid under it) — lowered, at most
     // once in BID_RAISE_H
-    const lower = !!own && pieceUnits > 0 && price != null && price < own.price;
+    const lower = !!own && asks > 0 && price != null && price < own.price;
     if (own && lower && world.now < (own.at ?? 0) + BID_RAISE_H * 3.6e6) { out.push(stands(`the price read now ${g(price!)} (${priced}); lowered at most once in ${BID_RAISE_H} h — at ${hhmm((own.at ?? 0) + BID_RAISE_H * 3.6e6)}`)); continue; }
     if (own && !lower) {
       // raised only when another's bid stands above ours and under the max, at most once in BID_RAISE_H
@@ -566,7 +570,7 @@ export function bidsOf(world: World, name: string, needs: MarketNeed[] = []): Bi
     const units = Math.min(wantB, ...caps.map(([k]) => k)), at = (n: number): string => `${itemName(code)} ×${n} at ${g(price)}`;
     if (units < 1) { if (own) { out.push(stands(`${lower ? "lowered" : "raised"} it would not fit: ${caps.find(([k]) => k < 1)![1]}`)); continue; } covered(have + flying + fair); out.push(line({ units: 0, price, gold: 0, why: `${at(wantB)} wanted: ${caps.find(([k]) => k < 1)![1]}` })); continue; }
     // judged as a purchase at that price: rule 2 and the floor on worth (a bid "wanted, not bought" is not placed)
-    const gold = units * price, buyH = gold / gph + trip, ownH = atMax ? Infinity : ownHours(world, name, code, units, !!u && !pieceUnits, raw), j = { ownH, buyH, gold };
+    const gold = units * price, buyH = gold / gph + trip, ownH = atMax ? Infinity : ownHours(world, name, code, units, !!u && !asks, raw), j = { ownH, buyH, gold };
     const hours = `${g(gold)} gold is ${fmtH(buyH)} h with the trip ${Number.isFinite(ownH) ? `against ${fmtH(ownH)} h to make` : "— no source of ours"}`;
     const refused = !(buyH <= MARKET_PAYS * ownH) ? `${hours} — more than to make` : worth(j) * 1000 < floor ? `saves ${per1k(j)}, under the floor on worth (${floor})` : undefined;
     if (refused) { if (own) { out.push(stands(`${lower ? "lowered" : "raised"}: ${refused}`)); continue; } covered(have + flying + fair); out.push(line({ units: 0, price, gold: 0, why: `${at(units)} not placed (${fmtH(ownH - buyH)} h it would save): ${refused}` })); continue; }

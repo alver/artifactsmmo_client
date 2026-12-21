@@ -706,7 +706,9 @@ export function strands(ch: Character, world: World, monster: string, r: GearRec
   const b = wayBack(world, ch.name, monster);
   if (!b) return true;
   if (!b.gold && !Object.keys(b.keys).length) return false;
-  const losses = Math.ceil(((1 - r.p) / Math.max(r.p, 1e-9)) * bagActions(ch, monster));
+  // task 122 (A): a kill's belt (the pass before's World.stocks) carries its step's kills, a stack — not a bag (1,864 dusk beetles)
+  const step = Math.min(Infinity, ...Object.values(world.stocks ?? {}).map((x) => x.steps?.[monster] ?? Infinity));
+  const losses = Math.ceil(((1 - r.p) / Math.max(r.p, 1e-9)) * Math.min(bagActions(ch, monster), step));
   if (losses <= 0) return false;
   return available("gold", world, ch.name) < losses * b.gold || Object.entries(b.keys).some(([c, q]) => available(c, world, ch.name) < losses * q);
 }

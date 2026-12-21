@@ -96,7 +96,9 @@
   rule `need`'s first tier, scored by the demand it is for (`docs/arch/planner/events.md`, an event's fight has its stock).
   A spawn's belt (a listed objective's count at a monster the stage's `alone` names) is laid up an hour at a time to the count:
   open while short of the hour it asks, and only once the raid's window and a day of the farm's potions are held whole — the
-  brewer's dated work ("worker, a spawn's belt: …") after them.
+  brewer's dated work ("worker, a spawn's belt: …") after them. A kill's belt (a listed piece's or objective's leaf at a monster
+  always up the stage's `alone` names: the dusk beetle's shells, the sandwarden's dust) the same way, a step at a time: the
+  potions of its hunter's step in hand ("worker, a kill's belt: …"; `docs/arch/planner/events.md`).
 
 ## The combat road and its wall
 - A combat level is priced by the character's own XP monster at that level (`cost.ts levelHoursEstimate`): the XP the

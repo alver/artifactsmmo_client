@@ -26,7 +26,7 @@
 // by the highest-level character that wins it with a potion; (d) the possible members at their level now.
 
 import { catalog, item, itemName, monster as monsterOf } from "../../catalog";
-import { aloneOf, soloKept, stageOf } from "./stage";
+import { aloneNone, aloneOf, soloKept, stageOf } from "./stage";
 import { aloneKept, brewerOf, farmPotions, heldOf, kitPotions, reservesOf } from "./party";
 import { SALMON, atCap, oneGateAhead, raidKitParents, raidWayParents, salmonStock } from "./train";
 import { atlas } from "../../catalog/atlas";
@@ -240,6 +240,21 @@ export function noStock(world: World, codes: string[]): World {
   return w;
 }
 
+const keptMemo = new WeakMap<World, Map<string, World>>();
+/** Task 122 (A): against a monster the stage's `alone` names, the bank above what a listed raid's next window keeps of those potions
+ *  (party.ts aloneKept) — the World a kill step's set is solved on (fightTake), as its take is reserved (reservable). The World itself
+ *  where nothing is kept. Memoised per World and the kept units. */
+function keptOf(world: World, monster: string): World {
+  const keep = aloneKept(world, monster);
+  if (!keep.size) return world;
+  let m = keptMemo.get(world);
+  if (!m) keptMemo.set(world, (m = new Map()));
+  const k = JSON.stringify([...keep].sort(([a], [b]) => (a < b ? -1 : 1)));
+  let w = m.get(k);
+  if (!w) m.set(k, (w = { ...world, bank: world.bank.map((b) => (keep.has(b.code) ? { ...b, quantity: Math.max(0, b.quantity - keep.get(b.code)!) } : b)).filter((b) => b.quantity > 0) }));
+  return w;
+}
+
 /** Seconds a kill with every consumable free (made already: G carries the making), eating `food` when given — task 025:
  *  the expected seconds a win of the set `r` (reach.ts winSecOf: a loss priced in). */
 const freeSec = (r: GearRecommendation, ch: Character, world: World, monster: string, food?: Food): number =>
@@ -294,6 +309,20 @@ export function brewedPlan(ch: Character, world: World, monster: string, fleet =
     cands = cands.filter((c) => c !== stack[0]);
   }
 }
+/** Task 122 (A): a belt's plan at a monster always up — the set solved as its step will solve it once the belt is laid up: the bank holding
+ *  plenty of every potion a fight alone there may drink (the stage's `alone` ones with the small ones, soloKept's) that a brewer of ours
+ *  makes from sources of ours (brewedPlan's candidates: not the Enhanced Health of the Magic Apparition's sap) and none of the others (one
+ *  quantity whatever the bank holds: beltOf's way); the potions it drinks, their units a win, and its kills a stack. Undefined: not
+ *  admitted so, or it drinks no potion. */
+function standPlan(ch: Character, world: World, monster: string): { r: GearRecommendation; use: [string, number][]; kills: number; bw: World } | undefined {
+  const kept = soloKept(world, monster), bare = emptyOf(world);
+  const cands = potionCands(ch).filter((c) => !kept.has(c) && !!brewerOf(world, c) && Number.isFinite(chainSec(bare, ch.name, c)) && !sourceless(world, c));
+  const bw: World = { ...world, bank: [...world.bank.filter((b) => item(b.code)?.type !== "utility"), ...cands.map((code) => ({ code, quantity: 10_000 }))] };
+  const r = cands.length ? fightRec(ch, bw, monster) : undefined;
+  if (!r || !admits(r, bw)) return undefined;
+  const use = perWin(r).filter(([c, u]) => item(c)?.type === "utility" && u > 0);
+  return use.length ? { r, use, kills: Math.min(...use.map(([, u]) => STACK / (u * MARGIN))), bw } : undefined;
+}
 const sourcelessMemo = new WeakMap<World, Map<string, string | undefined>>();
 /** Task 087 (A): the leaf of a potion's chain (its bill of one unit on the empty bank) that no source of ours gives now — an
  *  event's node or drop (the Magic Sap of the Magic Apparition's tree), a node or a level nobody that is on meets (a level-50
@@ -334,7 +363,7 @@ export function stockMonsters(world: World): Set<string> {
 }
 /** Task 093 (A): a monster's stock plan — its hunter, the potion and win seconds a kill (xp.ts potionSec, the walk), the potions' units
  *  a win and its kills a stack. */
-export interface StockPlan { hunter: string; sec: number; use: [string, number][]; kills: number }
+export interface StockPlan { hunter: string; sec: number; use: [string, number][]; kills: number; /** Task 122 (A): a belt's (the stage's `alone` names potions for the monster) — a kill's seconds with its potions free: the step's time, `sec` its price. */ time?: number; /** Task 122 (A): the hunter's way there pays a fare (a trip: two chunks). */ toll?: boolean }
 const plansMemo = new WeakMap<World, Map<string, StockPlan>>();
 let planning = false;
 /** Task 093 (A): of stockMonsters, each one no fighter at the cap that is on is admitted to on the gear alone and one is with the
@@ -358,16 +387,19 @@ export function stockPlans(world: World): Map<string, StockPlan> {
       // one hunter stays one: the pass before's (World.stocks) while it still has a plan — the fighters swap the bank's pieces
       const prev = Object.values(world.stocks ?? {}).find((x) => x.hunters?.[m])?.hunters?.[m];
       let best: (StockPlan & { win: number }) | undefined;
+      const belt = aloneOf(world, m).some((c) => !!brewerOf(world, c) && !sourceless(world, c)); // task 122 (A): the stage's `alone` names potions for it — a belt
       for (const ch of capped) {
         // A's stock never takes a spawn's: a potion an event's monster's stock holds (World.stocks, the pass before's) is no candidate
         // (another always-up monster's may be shared: excluding it too, two plans would swap potions at every pass)
-        const p = nearestSpot(placeOf(ch), "monster", m, world, ch.name) ? brewedPlan(ch, world, m, false, (c) => !!world.stocks?.[c]?.monsters.some((x) => !ms.has(x))) : undefined;
+        const spot = nearestSpot(placeOf(ch), "monster", m, world, ch.name);
+        const p = !spot ? undefined : belt ? standPlan(ch, world, m) : brewedPlan(ch, world, m, false, (c) => !!world.stocks?.[c]?.monsters.some((x) => !ms.has(x)));
         if (!p?.use.length) continue;
         // the hunter: the fewest potion and win seconds a kill (its walk from where it stands now no part of it: one hunter stays one)
-        const win = winSecOf(p.r, world, ch.name, m, potionSec), sec = win + killWalk(ch, world, m);
-        if (!best || (ch.name === prev ? -Infinity : win) < (best.hunter === prev ? -Infinity : best.win)) best = { hunter: ch.name, sec, use: p.use, kills: p.kills, win };
+        const pw = (p as { bw?: World }).bw ?? world, walk = killWalk(ch, pw, m), win = winSecOf(p.r, pw, ch.name, m, potionSec), sec = win + walk;
+        const time = belt ? winSecOf(p.r, pw, ch.name, m, () => 0) + walk : undefined; // task 122 (A): the potions laid up, not the step's time
+        if (!best || (ch.name === prev ? -Infinity : win) < (best.hunter === prev ? -Infinity : best.win)) best = { hunter: ch.name, sec, use: p.use, kills: p.kills, win, ...(time != null ? { time, toll: !!spot!.toll?.gold } : {}) };
       }
-      if (best) out.set(m, { hunter: best.hunter, sec: best.sec, use: best.use, kills: best.kills });
+      if (best) out.set(m, { hunter: best.hunter, sec: best.sec, use: best.use, kills: best.kills, ...(best.time != null ? { time: best.time, toll: best.toll } : {}) });
     }
   } finally { planning = false; }
   plansMemo.set(world, out);
@@ -429,6 +461,17 @@ export function eventStocks(world: World): EventStock[] {
     const need = Math.max(0, ...asks.map((i) => i.actions));
     if (!(need > 0)) continue;
     const kills = Math.min(need, ...sp.use.map(([, u]) => STACK / (u * MARGIN)));
+    if (sp.time != null) {
+      // task 122 (A): a belt — the potions of the hunter's step in hand (its kills: a chunk at its time, a trip's two behind a fare, a stack
+      // at most, the kills left at most), the bank's above the raid's next window held; the count's whole, for the why
+      const step = Math.floor(Math.min(kills, sp.toll ? Math.max(1, (2 * CHUNK_SEC) / sp.time) : Math.max(1, Math.round(CHUNK_SEC / sp.time))) + 1e-9);
+      const keep = aloneKept(world, m), above = (code: string): EventStock["held"] => { const h = heldOf(world, code); return { ...h, bank: Math.max(0, h.bank - (keep.get(code) ?? 0)) }; };
+      for (const [code, u] of [...sp.use].sort(([a], [b]) => (a < b ? -1 : 1))) {
+        const want = Math.ceil(step * u * MARGIN - 1e-9);
+        out.push({ event: "", monster: m, code, want, held: above(code), brewer: brewerOf(world, code)!, fighters: [sp.hunter], kills: step, asks, belt: { hour: { [sp.hunter]: step }, per: want, count: Math.ceil(need * u * MARGIN - 1e-9) } });
+      }
+      continue;
+    }
     for (const [code, u] of [...sp.use].sort(([a], [b]) => (a < b ? -1 : 1))) out.push({ event: "", monster: m, code, want: Math.min(STACK, Math.ceil(need * u * MARGIN - 1e-9)), held: heldOf(world, code), brewer: brewerOf(world, code)!, fighters: [sp.hunter], kills, asks });
   }
   return out;
@@ -477,6 +520,7 @@ export function stocksOf(world: World): World["stocks"] {
     o.want = Math.max(o.want, s.want);
     if (!o.monsters.includes(s.monster)) o.monsters.push(s.monster);
     if (!s.event) o.hunters = { ...o.hunters, [s.monster]: s.fighters[0] }; // task 093 (A)
+    if (!s.event && s.belt) o.steps = { ...o.steps, [s.monster]: s.kills }; // task 122 (A)
   }
   return out;
 }
@@ -499,9 +543,11 @@ export function eventStockParents(world: World, name: string): Parent[] {
       // open while short of the hour it lays up (beltOf's want), never past the count
       if (!(held < s.want) || ahead()) continue;
       const G = making(world, s.brewer, code, s.want - held)?.G ?? Infinity;
-      const top = s.asks.filter((i) => i.fits).map((i) => ({ points: i.points, fit: i.points / Math.max(0.01, i.hours + G) })).reduce((a, b) => (b.fit > a.fit ? b : a), { points: 0, fit: 0 });
-      const hour = Object.entries(s.belt.hour).map(([n, k]) => `${n} ${Math.round(k)}`).join(", ");
-      out.push({ key, label: `a spawn's belt: ${itemName(code)} ×${s.want - held} for the ${monsterOf(s.monster)?.name ?? s.monster}'s next hour (${hour} kills) — ${held} held; for ${s.asks.filter((i) => i.key.startsWith("ach:")).map((i) => `${i.what} for ${i.for}`).join("; ")} (${s.belt.count} in all), brewed by ${s.brewer}`, points: top.points, fit: top.fit, any: top.fit, hours: G, demand: [[code, s.want - s.held.worn]], made: true });
+      // task 122 (A): a kill's belt (a monster always up) — its asks' hours price the kills with their potions' chain already: not again
+      const top = s.asks.filter((i) => i.fits).map((i) => ({ points: i.points, fit: i.points / Math.max(0.01, i.hours + (s.event ? G : 0)) })).reduce((a, b) => (b.fit > a.fit ? b : a), { points: 0, fit: 0 });
+      const hour = Object.entries(s.belt.hour).map(([n, k]) => `${n} ${Math.round(k)}`).join(", "), mn = monsterOf(s.monster)?.name ?? s.monster;
+      const head = s.event ? `a spawn's belt: ${itemName(code)} ×${s.want - held} for the ${mn}'s next hour (${hour} kills)` : `a kill's belt: ${itemName(code)} ×${s.want - held} for the ${mn}'s next step (${hour} kills)`;
+      out.push({ key, label: `${head} — ${held} held; for ${s.asks.filter((i) => !s.event || i.key.startsWith("ach:")).map((i) => `${i.what} for ${i.for}`).join("; ")} (${s.belt.count} in all), brewed by ${s.brewer}`, points: top.points, fit: top.fit, any: top.fit, hours: G, demand: [[code, s.want - s.held.worn]], made: true });
       continue;
     }
     if (!(held < s.want / 2 || (Object.values(world.current).some((x) => x?.parent === key) && held < s.want))) continue;
@@ -543,7 +589,7 @@ export function eventWaits(world: World): { event: string; monster: string; line
       // the plan with every potion a brewer of ours makes, the party's and the sourceless ones in: what it would drink and why not
       const all = potionCands(capped[0]).filter((c) => item(c)?.craft?.skill === "alchemy");
       const r = capped.map((ch) => potionRec(ch, world, m.code, all, potionSec, false, "field")).find((x) => admits(x, world));
-      const kept = soloKept(world, m.code), why = (c: string): string => kept.has(c) ? "the party's" : !brewerOf(world, c) ? "nobody that is on brews it" : sourceless(world, c) ? `${sourceless(world, c)}: no source of ours` : !Number.isFinite(chainSec(bare, capped[0].name, c)) ? "no chain of ours" : "ours";
+      const kept = soloKept(world, m.code), why = (c: string): string => kept.has(c) ? (aloneNone(world, m.code) ? "the stage's word: no potion alone" : "the party's") : !brewerOf(world, c) ? "nobody that is on brews it" : sourceless(world, c) ? `${sourceless(world, c)}: no source of ours` : !Number.isFinite(chainSec(bare, capped[0].name, c)) ? "no chain of ours" : "ours";
       const outs = (r ? perWin(r).map(([c]) => c).filter((c) => item(c)?.type === "utility") : []).map((c) => `${itemName(c)} (${why(c)})`);
       what = outs.length ? `${outs.join(", ")} — no plan of ours admits ${who}` : `a potion that admits ${who} — none of ours does`;
     }
@@ -904,6 +950,8 @@ export function reservable(world: World, name: string, code: string, fit: number
   // task 080 (C): an event's stock is its spawn's — another fight takes only what the fleet holds above it
   const st = world.stocks?.[code];
   if (st && !(monster && st.monsters.includes(monster))) left = Math.max(0, left - st.want);
+  // task 122 (A): of a potion the stage's `alone` frees against this monster, what the raid's next window keeps (party.ts aloneKept)
+  if (monster) left = Math.max(0, left - (aloneKept(world, monster).get(code) ?? 0));
   for (const n of consumableNeeds(world, name)) {
     if (n.code !== code || !(n.reserve || n.fit > fit || (n.fit === fit && n.any > any))) continue;
     // task 025: a need of this very fight (its monster, this character) holds no stock back from it — the two price its
@@ -932,7 +980,7 @@ export function fightTake(world: World, ch: Character, monster: string, kills: n
   if (!cons(world) || consFree(world)) return { kills, note: "" };
   // task 027e (C.1): `without` — the potions the bank holds only a sliver of (decide.ts fightPlan): the set without them,
   // where it is still admitted; else no candidate
-  let w = without.length ? noStock(world, without) : world;
+  let w = keptOf(without.length ? noStock(world, without) : world, monster);
   let r = fightRec(ch, w, monster);
   if (without.length && (!r || !admits(r, w) || without.some((c) => (r!.forecast.used[c] ?? 0) > 0))) return undefined;
   if (!r) return { kills, note: "" };

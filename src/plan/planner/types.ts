@@ -269,7 +269,7 @@ export interface World {  // everything decide() reads — a snapshot, so it run
   /** Task 080 (C): the events' stocks of the pass before (consumables.ts stocksOf: the runtime's last decision, the forward model's
    *  previous one), by potion — its count and the monsters whose spawn it is for; a fight alone at another monster leaves the
    *  potion out of its pool while the fleet holds no more (reach.ts soloQty). */
-  stocks?: Record<string, { want: number; monsters: string[]; /** Task 093 (A): a monster's stock — its hunter (one hunter stays one). */ hunters?: Record<string, string> }>;
+  stocks?: Record<string, { want: number; monsters: string[]; /** Task 093 (A): a monster's stock — its hunter (one hunter stays one). */ hunters?: Record<string, string>; /** Task 122 (A): a kill's belt — the kills of its hunter's step, by monster (reach.ts strands budgets a loss's fares over them). */ steps?: Record<string, number> }>;
   /** Task 084 (D): the characters an interrupt holds now — a spawn's trip or a party (state/planner.ts worldOf, from the queues),
    *  so a capped fighter there is not the hunter (decide.ts). The runtime's World only: the forward model has none (road.ts). */
   away?: Record<string, string>;

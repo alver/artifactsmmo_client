@@ -197,7 +197,7 @@ export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULT
       if (list.length) train = { ...train, [k]: list };
     }
     // task 103 (A): `alone` — a monster → the potions a fight alone may drink against it though `potions` lists them (an unknown
-    // monster, a code that is no potion named and left out)
+    // monster, a code that is no potion named and left out); task 122 (D): an empty list kept — no potion at all against it
     let alone: Stage["alone"];
     if (s.alone != null) for (const [k, v] of Object.entries(typeof s.alone === "object" && !Array.isArray(s.alone) ? (s.alone as Record<string, unknown>) : { "": s.alone })) {
       if (!monsterOf(k) || !Array.isArray(v)) { unknown.push(`${s.name}: alone${k ? `.${k}` : ""} (${monsterOf(k) ? "not a list" : "not a monster"})`); continue; }
@@ -206,7 +206,7 @@ export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULT
         if (why) unknown.push(`${s.name}: alone.${k} ${String(c)} (${why})`);
         return !why;
       });
-      if (list.length) alone = { ...alone, [k]: list };
+      if (list.length || !v.length) alone = { ...alone, [k]: list };
     }
     // task 115: `lone` — a worker → hours a UTC day (a value that is no number from 0 up named and left out; a name that is no worker
     // that is on is the World's: loneOff)
@@ -303,8 +303,14 @@ export const partyPotions = (world: Pick<World, "potions">): Set<string> => new 
 /** Task 103 (A): the current stage's `alone` potions against a monster — a fight alone there may wear and drink them though the
  *  stage's `potions` lists them (the island: the Sea Marauder on the party's Greater Health). None: no field, another monster. */
 export const aloneOf = (world: World, monster?: string): string[] => (monster && stageOf(world)?.alone?.[monster]) || [];
-/** Task 103 (A): the party's potions a fight alone against `monster` leaves out — partyPotions less the stage's word for it. */
+/** Task 122 (D): the stage's `alone` names the monster with an empty list — a fight alone against it drinks no potion (the efreet before
+ *  the sword and the three: the gear alone decides it). */
+export const aloneNone = (world: World, monster?: string): boolean => !!monster && stageOf(world)?.alone?.[monster]?.length === 0;
+let utilities: Set<string> | undefined;
+/** Task 103 (A): the party's potions a fight alone against `monster` leaves out — partyPotions less the stage's word for it; task 122 (D):
+ *  every potion where that word is none. */
 export function soloKept(world: World, monster?: string): Set<string> {
+  if (aloneNone(world, monster)) return (utilities ??= new Set([...catalog().items.values()].filter((i) => i.type === "utility").map((i) => i.code)));
   const kept = partyPotions(world), free = aloneOf(world, monster);
   return free.length ? new Set([...kept].filter((c) => !free.includes(c))) : kept;
 }

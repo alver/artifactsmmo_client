@@ -124,8 +124,13 @@
 - Its potions: the units a win drinks (the forecast's ÷ p, `perWin`), out of what a work of its score may reserve; its
   kills are capped at what that covers, a potion at most a slot's `STACK`.
 - `reservable`: the stock the character may plan with (`stock.ts available`), less the demand of an event's reserve
-  and of every need of that code that scores better — never a need of this very fight (its monster, this character).
-  A food is held back for no work and no event.
+  and of every need of that code that scores better — never a need of this very fight (its monster, this character) —
+  and, of a potion the stage's `alone` frees against its monster, what a listed raid's next window keeps (`party.ts
+  aloneKept`); the set is solved on that bank too (`consumables.ts keptOf`: the raid's Greater Health is no candidate of a
+  step that may not take it). A food is held back for no work and no event.
+- A step's hours are its kills at the seconds its source is priced at (`pick.ts pickSource`, a kill's potions at their
+  chain): a step that drinks potions is cut to fewer kills than its time holds (task 094's hellhound: "4 kills (1.6 h)" ran
+  510 s) — but at a kill's belt (below).
 - `Take.stocks`: the kills each potion's bank stock covers, the others' running steps off — for the sliver test of
   `decide.ts fightPlan`, which plans the set without a sliver potion (`fightTake`'s `without`), else no candidate.
 - The take carries every potion of its set a fight may drink: one only the pessimistic pass drinks (a second restore
@@ -157,6 +162,30 @@
   a worker under the fighters' burn "the bank's cooked food is the fighters': …".
 - A combat level whose pick's potions are all held for better works goes on at the pick of the gear alone
   (`decide.ts levelCand`).
+
+## A kill's belt
+- A monster always up (`docs/arch/planner/events.md`: `stockMonsters`, `stockPlans`) that the stage's `alone` names with a potion
+  a brewer of ours makes from sources of ours (the dusk beetle, the sandwarden) — `consumables.ts standPlan` in `brewedPlan`'s
+  place: the set solved as its step will solve it once the belt is laid up, the bank holding plenty of every potion a fight alone
+  there may drink (the `alone` ones and the small ones, `soloKept`) that a brewer of ours makes, `sourceless` ones out (the
+  Enhanced Health of the Magic Apparition's sap: potion_brewer's), none of the others; the potions it drinks, their units a win.
+  `StockPlan.time`: its seconds a kill with them free (the step's time), `sec` with their chain (its price), `toll` its fare.
+- Its stock (`EventStock.belt`): the potions of the hunter's step in hand — its kills a chunk at `time` (two behind a fare), a
+  stack of each potion at most, the leaves' kills left at most — × its units a win, `MARGIN` kept; held, the bank's above what a
+  listed raid's next window keeps (`party.ts aloneKept`), the bags', the worn stacks; `belt.count` the leaves' whole, for the why.
+- Its parent is a spawn's belt's (`eventStockParents`: open while short of the step's want, after the raid's window and a day of
+  the farm's potions, each whole): "a kill's belt: Greater Health Potion ×96 for the Dusk Beetle's next step (First 8 kills) — 0
+  held; for 11 Dusk Beetle Shell for Adamantite Sword for … (1056 in all), brewed by Third"; scored by its asks' points over their
+  hours alone (they price the kills with the potions' chain once; a spawn's belt adds its making); the brewer's dated work
+  ("worker, a kill's belt: …"), its leaves the fleet's (the capped fighters' kit kills, the workers' gathers).
+- The kill (`decide.ts`, rule `kit`; the hunter's, another capped fighter's while it is in a party or on a trip, never a worker's
+  while a capped fighter is on): no candidate while its belt is short (`CUTS.belt`), the hunter's why says so ("the Dusk
+  Beetle's kill waits for its belt: Greater Health Potion 0 of 96, brewed by Third and Health Boost Potion 0 of 10, … (11 Dusk
+  Beetle Shell for the Adamantite Sword)"); held, a chunk at `time` (behind a fare its share on top, `cost.ts fareShare`): its
+  hours are its time — the potions' chain is the brewer's, laid up, and priced once, in the kill's price — its take the belt.
+- `stocksOf` carries its step's kills (`World.stocks.steps`): `reach.ts strands` budgets a loss's fares over them, not over a bag
+  (1,864 dusk beetles a bag at one shell in twelve).
+- Checks: `check-kill-belt`.
 
 ## The kitchen
 - `cookable`: a cook that is on may make the food at the recipe's level now (`supply.ts mayCraft`).

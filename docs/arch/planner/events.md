@@ -181,7 +181,8 @@
   fighter at the cap that is on has a plan naming a utility potion.
 - The plan (`brewedPlan`): the planning-grade set of its pool (`reach.ts potionRec`) with the potions a brewer of ours
   makes (`party.ts brewerOf`: the highest alchemy that is on and meets the recipe; the party's kept left out — the stage's
-  `potions`, the raid's Greater Health, Health Splash and Air Res, but the stage's `alone` for that monster; a potion whose chain has a leaf with no source of ours
+  `potions`, the raid's Greater Health, Health Splash and Air Res, but the stage's `alone` for that monster, and every potion
+  where that `alone` is an empty list (the efreet before its pieces: no stock, no belt); a potion whose chain has a leaf with no source of ours
   now left out too, `consumables.ts sourceless`: an event's node or drop, the Enhanced Health Potion's Magic Sap of the Magic
   Apparition's tree, or a node or level nobody that is on meets) as
   candidates at their chain from the field (`xp.ts potionSec`, as the party's kit is priced) — under the floor with the
@@ -229,7 +230,8 @@
   holds (the spawn taken as up) and no stock asked for it — its line says what the fight waits for: the stock nobody
   asks ("Minor Health Potion 0 of 200 — nobody asks it"), else the potions a plan would take and why none is ours ("the
   Cultist Emperor waits for: Earth Boost Potion (the party's), Enhanced Boost Potion (Magic Sap: no source of ours) — no
-  plan of ours admits First and Fifth"). The Stage card shows it, and a `defect` journal record says it once a UTC day an
+  plan of ours admits First and Fifth"; a monster the stage's `alone` names with an empty list: "(the stage's word: no potion
+  alone)"). The Stage card shows it, and a `defect` journal record says it once a UTC day an
   event (`state/planner.ts keepWaits`), so the digest's Trouble has it.
 - Checks: `check-emperor`, `check-level-first` (`docs/arch/checks-cap.md`).
 
@@ -243,6 +245,8 @@
   emperor's Minor Health stays the emperor's). The hunter: the fighter whose plan pays the fewest potion and win seconds a
   kill (`xp.ts potionSec`), the pass before's hunter kept while it still has a plan (`World.stocks.hunters`: the fighters
   swap the bank's pieces).
+- A monster the stage's `alone` names (the dusk beetle, the sandwarden) has a kill's belt in place of `brewedPlan`'s plan,
+  its stock and its step: `docs/arch/planner/food.md`, "A kill's belt".
 - Such a kill is a source of ours: `supply.ts fleetSec` prices it at the hunter's plan (its seconds and walk) where nobody is
   admitted, `market.ts huntedSec` counts it (not for a training's chain alone) — the piece stays a need, its leaf waits.
 - Its stock (`eventStocks`, `event` ""): the kills the open leaves of a listed piece or objective still take there (their
@@ -255,7 +259,7 @@
   admitted there, the capped fighters' why says it ("the Hellhound's kill waits for Small Health Potion 0 of 100, brewed by
   Third (4 Hellhound Collar for the Cultist Cloak, …)"); `docs/arch/planner/order.md`.
 - A set that admits it on the gear alone (the Mithril Platelegs: Fifth 83%) asks no stock.
-- Checks: `check-lab`; scenario `lab-collars` (`docs/arch/checks-cap.md`, `docs/arch/scenarios.md`).
+- Checks: `check-lab`, `check-kill-belt`; scenario `lab-collars` (`docs/arch/checks-cap.md`, `docs/arch/scenarios.md`).
 
 ## A member stays until covered
 - A member stays until the event ends or its demand is covered: the demand is counted as it is made — the read's progress plus

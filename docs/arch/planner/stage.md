@@ -22,11 +22,12 @@
   codes), `achievements` (achievement codes), `party` (`{ "third": "<name>", "raids": ["<raid code>"], "runes": { "<rune
   code>": <count> }, "raidThird": "<name>" }`; `third` a name or a list of names), `buy` (`{ "<wearable>": { "count": <copies>, "max": <gold>, "when": "<code held>" } }`),
   `worthFloor` (hours a 1,000 gold), `gateOrder` (gear crafts), `bids` (`{ "<code>": { "max": <gold a unit>, "count": <units> } }`: the codes
-  a buy order may be placed for — an event's drop or an intermediate, a plank —, `docs/arch/planner/bids.md`), `offers`
+  a buy order may be placed for — an event's drop or an intermediate, a plank —, and a listed objective's leaf bought at
+  `max` though a potion's ingredient, the Lava Fish: `docs/arch/planner/bids.md`, `money.md`), `offers`
   (`{ "<code>": { "min": <gold a unit>, "keep": <units> } }`: the only codes sold on the exchange, never under `min`, `keep`
   units left in the bank; left out, nothing is sold there: "An offer" in `docs/arch/planner/bids.md`), `train`
   (`{ "<gear craft>": ["<recipe code>", …] }`: the only recipes the craft trains on), `alone` (`{ "<monster>": ["<potion
-  code>", …] }`: potions a fight alone may drink against that monster though `potions` lists them), `lone` (`{ "<worker>":
+  code>", …] }`: potions a fight alone may drink against that monster though `potions` lists them; `[]`: none at all), `lone` (`{ "<worker>":
   <hours a UTC day> }`: its lone fight though its fallback's product is asked), `short` (hours: the workers' rule `short`'s window),
   `merchant` (`{ "<code>": { "for": "<achievement>", "max": <gold a unit>, "gold": <gold in all> } }`: a code an event's merchant
   sells, bought for a listed achievement — `docs/arch/planner/gold.md`).
@@ -124,7 +125,11 @@
   (`stage.ts aloneOf`, `soloKept`: the party's less these) — its pool (`reach.ts soloQty`), its need's potion set and the
   brewed plan (`consumables.ts potionSet`, `brewedPlan`), so the event's members and stock (`docs/arch/planner/events.md`);
   the bank's copies above what a listed raid's next window keeps (`party.ts aloneKept`). Another monster, or no field:
-  as before. The island: `{ "sea_marauder": ["greater_health_potion"] }`.
+  as before. The island: `{ "sea_marauder": ["greater_health_potion"] }`. A monster always up it names is a kill's belt
+  where a listed piece's or objective's leaf is its drop (the dusk beetle, the sandwarden: `docs/arch/planner/events.md`).
+  An empty list (`"efreet_sultan": []`) — no potion at all in a fight alone there (`stage.ts aloneNone`: `soloKept` keeps
+  every potion): no stock, no belt, the gear alone decides (the efreet before the Adamantite Sword and the three). A list
+  whose every code is left out is no line.
 - `lone`: a worker it names (`stage.ts loneOf`) takes its lone fight in its fallback's place though its fallback's product is
   asked, until its lone steps of the UTC day have run that many hours (`World.lone`); then the fallback, which says so. A worker
   it does not name, a 0, or no field: rule `lone`'s own test alone (`docs/arch/planner/farm.md`). The count: the runtime's

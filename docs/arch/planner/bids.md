@@ -17,7 +17,18 @@ orders for the trainings' event drops, "be careful with prices"; 12-09: the bars
   (units × max) first — what one code's held units and bid cover leaves its XP to the next; less the bank's and the bags'
   units, the others' purchases in flight (`buy:<code>`) and a fair ask's units: a sell order rules 1–4 pass is bought first by
   the buy step, and one that covers the whole count places no bid. A listed piece's leaf of the code (a decision's
-  `MarketNeed` with a listed `gear:` parent) adds its units. A listed `count` (`{ "max": 1500, "count": 4 }`) is the most
+  `MarketNeed` with a listed `gear:` parent) adds its units; so does a listed objective's (`MarketNeed.bid`: an `ach:` parent,
+  the Lava Fish of potion_brewer, "a listed objective's bill") — the larger of the two, one leaf — and its fair ask is judged
+  as below: the 50 fish on sale at 500 are bought, no bid; at 600 none, "a bid, Lava Fish ×50 at 9 (one above another's 8, at
+  most 500)".
+- A listed objective's leaf (Alex, 12-21: the gold is spent for points; `MarketNeed.bid`, from `decide.ts rank`: a leaf with an
+  `ach:` parent) is bought by the buy step though a potion's ingredient — market rule 1 lifted for that code alone, judged as the
+  stage's `buy` is (`docs/arch/planner/money.md`): its `max` the price's check (above it rule 3, "ask 600 above the stage's 500";
+  no reference asked), rule 2 void, up to its `count` less what the fleet holds and the others' buy steps carry; rule 4 as any
+  (the market's day, the purse, the day's gold): "Lava Fish ×50 at 500 (the stage's bids line, at most 500 each): 25,000 gold
+  is 19 h with the trip — no source of ours; for potion_brewer". A listed code no route of ours reaches (`gates.ts outOfReach`:
+  the Lava Fish's spot, another layer) is priced by the market in a bill (`supply.ts billOf`, `market.ts marketQuote`), its
+  `src:` leaf kept — the parent stands; without a market (the forward model) it is out, as before. Check: `check-listed-bid`. A listed `count` (`{ "max": 1500, "count": 4 }`) is the most
   units the fleet holds and bids for together, whatever asks them: the count is at most it less the held and the in flight
   — a training's runs never raise it (12-07: "Hellhound Collar ×1722 wanted", the jewelrycrafting runs past 40).
 - An intermediate may be listed (`"dead_wood_plank": { "max": 60 }`): its count is less the units the bank's raw makes too
@@ -32,7 +43,7 @@ orders for the trainings' event drops, "be careful with prices"; 12-09: the bars
 - The price: one above the best bid of another account, at most `max`; no other bid, the code's reference (the 7 days'
   median: read as rule 3's, `wantRefs`), at most `max`; none read yet: no bid ("no other bid and no reference read yet").
   A code nobody trades — no other bid, the reference read and none (no trade of 7 days, no ask of 24 h) — that a listed
-  piece's leaf lacks with no source of ours (no hunter, no monster's stock plan: `ownHours` ∞) and no fair ask: at the `max`,
+  piece's or a listed objective's leaf lacks with no source of ours (no hunter, no monster's stock plan: `ownHours` ∞) and no fair ask: at the `max`,
   for the piece's units alone ("a bid, Hellhound Collar ×4 at 1,500 (no trade of 7 days, no ask: the stage's most): 6,000
   gold is 4.9 h with the trip — no source of ours"). A training's leaf gets no bid at the `max`.
   Judged as a purchase at that price: rule 2 against the own chain (a training's), the floor on worth; refused, "… not

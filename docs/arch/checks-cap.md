@@ -203,6 +203,15 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   `alone`): the efreet's Enhanced Health, Health Boost and Minor Health, an hour of First (~41) and Fifth (~46 kills), the
   count's whole; an hour held → an hour more, the count held → none; Third's brew ("worker, a spawn's belt: …"), the leaves a
   capped fighter's kit; a raid kit's potion short → it waits; the spawn after an hour's belt — both go with it; unlisted, none.
+- `check-kill-belt` — a kill's belt (`copy-2026-12-21-1435.json`: the copy of 12-21 14:35, not a `world-` fixture, so season 9's
+  rows stay; 122's lines listed, the Fire Shields banked, the raid's window and the farm's day held): the beetle's belt is the
+  potions of First's step there (Minor and Small Health, 6 kills), Third brews it ("worker, a kill's belt: …"), First's kill
+  waits for it; banked — the beetle at once, 6 kills at the fight's 840 s, not its 4,790 s price; the shells banked and
+  weaponcrafting 50, the Adamantite Sword made; no `alone`, no belt; `alone.efreet_sultan: []` — no stock, nobody at the
+  portal, the sword and the three banked — First goes with no potion.
+- `check-listed-bid` — a listed objective's leaf on the stage's `bids` (the same copy and its book: potion_brewer, 207 Lava Fish
+  at 500): bought "Lava Fish ×50 at 500 (the stage's bids line, at most 500 each)", ×20 with 20 held and 10 in flight; at 600
+  refused (rule 3) and a bid at most 500; off `bids`, nothing (the half waits for its spot, as before).
 - `check-use-food` — the foods an achievement asks (`world-2026-12-14-1406.json`; `docs/arch/planner/food.md`): unlisted, the
   five first decisions as on c879541; listed — each food a target with its input, priced, the needs (Fish Soup 300, Mushroom
   Soup 121, Corrupted Fruit 100); the kitchen's Fish Soup "for gourmet_chef: 300 to eat, 0 held", then the Mushroom Soup; its

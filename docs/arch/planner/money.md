@@ -1,21 +1,21 @@
 # The planner: gold, the market, tolls
 
-- The market read (the standing poll of the Grand Exchange's orders) and the merchants' standing order (the sell list,
-  the wishlist, `npcBuys`) are told in `docs/arch/sync.md`.
+- The market read (the Grand Exchange's orders polled) and the merchants' standing order (the sell list, the wishlist,
+  `npcBuys`): `docs/arch/sync.md`.
 - Tasks coins earned by tasks are told in `docs/arch/planner/tasks.md`.
 
 ## The market: a need may be bought
 - The runtime's World carries the last read's sell orders (id, code, price, quantity, account) and the references read
   so far as `world.market` (`state/market.ts marketOf`); before the first read there is none.
 - The forward model's World has none (`road.ts` drops it): the outlook, the roads and the replay buy nothing, and a
-  World with no `world.market` decides as if there were no market.
-- `config.market`'s day at 0: nothing is bought (`market.ts marketOffers` and `marketQuote` answer nothing).
+  World with no `world.market` decides as with no market.
+- `config.market`'s day at 0: nothing is bought (`marketOffers`, `marketQuote` answer nothing).
 - The needs judged (`decide.ts rank` → `market.ts marketOffers`): a gear piece of the plan, one copy a wearer, less the
   units in flight; every supply leaf but the tasks coins, its shortfall in items; an intermediate (a plank, a bar: `market.ts
   rawOf`) for the units its stock and the bank's raw do not make (`rawCovers`), its own chain their gather and craft;
   bought or in flight they close the raw's leaf (`decide.ts srcInFlight`).
-- Only a code with a sell order of another account is judged (`market.ts bestOrder`: the lowest ask, then the most
-  units, then the id).
+- Only a code with a sell order of another account is judged (`market.ts bestOrder`: the lowest ask, the most units, the
+  id).
 - The market buys only for a need: nothing for stock but the salmon's, the raid's kit's and a worker's food (below); it sells only a code the
   stage's `offers` lists (`docs/arch/planner/bids.md`); a buy order is placed only for one its `bids` lists (below).
 - Rule 1: never a potion, a food or their ingredient — a consumables parent's leaf, the leaf of an objective that makes
@@ -47,6 +47,7 @@
 - Its third (Alex, 12-14): food for a worker's fight (`market.ts foodBuy`, `farm.md`): a need whose own chain is the rest it
   saves (`MarketNeed.saves`, rule 1 lifted), at most `FOOD_GOLD_HP` 0.03 gold a HP, under rules 2–4 as any; on the salmon's
   tick after the stock and the kit.
+- Its fourth: a listed objective's leaf on the stage's `bids` (the Lava Fish, `bids.md`); out of reach, priced so too.
 - Rule 2, it pays where gold is faster (Alex, 11-29): the purchase's gold at the fleet's measured income
   (`World.merchants.income`, below; none, or 0: `config.goldPerHour`) plus the trip (bank → the exchange → bank,
   `cost.ts stepSec`) is at most `MARKET_PAYS` 1 × the hours the plan's own chain takes for the same units.
@@ -88,7 +89,7 @@
   expansion's is not kept from the bids (below) nor from the raid's kit inside `RAID_SOON_H` (`market.ts keptFor`); the
   party's wanted runes (the stage's listed runes short of their count among them); a stage's
   `buy` whose `when` is banked or worn, its copies short at its `max` each, not kept from its own purchase; the stage's
-  `merchant` purchases still short (`docs/arch/planner/gold.md`), not kept from their merchant's order; our bids' locked gold, named, of 0 gold (it is out of the bank
+  `merchant` purchases still short (`gold.md`), not kept from their merchant's order; our bids' locked gold, named, of 0 gold (it is out of the bank
   already): "bids: Lizard Skin ×100 at 158 — 15,800 locked". Nothing else is kept behind the floor. Every gold
   purchase keeps them: the exchange's, the healing rune's, the merchants' order (`reservedGold`); the salmon's stock all
   but the runes.
@@ -217,7 +218,7 @@
   feed it as they come.
 - The forward model has no `World.merchants` (`road.ts`), so it hunts; the page's needs keep the live one.
 - A code the stage's `merchant` line names for a listed objective is bought whatever its hours and the purse, never
-  hunted for it; the model has no merchant, so it waits there (`docs/arch/planner/gold.md`).
+  hunted for it; the model has no merchant, so it waits there (`gold.md`).
 - The Stage card says it (`needs.ts NeedShort.buy`, `state/stage.ts waitsOf`): "N <item> (buy: <merchant> (event),
   up|not up, last came <time> UTC, every N h — N at <price>; would go: <who>; N h to buy against N h to hunt)".
 - Who would go is the nearest character that is on.
@@ -299,7 +300,7 @@
 
 ## What is spent, and a day's gold
 - The `spend` records and `config.goldDay`, one ceiling on the gold of every channel in a UTC day, and what stands
-  outside it: `docs/arch/planner/gold.md`. The gold budget is never more than it leaves.
+  outside it: `gold.md`. The gold budget is never more than it leaves.
 
 ## The sliver
 - A potion the bank holds (the others' running steps off) for less than a third of a kill step's chunk and fewer than
