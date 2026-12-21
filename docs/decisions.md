@@ -46,8 +46,8 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   the stage's number and not past it [`gathering.alchemy`] · Alex · 11-28 · 11-28 list, task 043
 - A worker's free hours go to its combat (the board's 30-point fleets have five at 50); its lane's work, the
   kitchen and the ore come first · Alex · 12-13 (11-24: not levelled) · tasks 106b, 107
-- The cook is levelled bit by bit: a few hours a day of its lone fight in its fallback's place, the rest the
-  fighters' fish; no bids for raw fish [`lone`] · Alex · 12-16 · task 115
+- The cook's combat: 8 h a day of its lone fight in its fallback's place (4 from 12-16), the rest the fighters'
+  fish; no bids for raw fish [`lone`] · Alex · 12-16, 12-18 · task 115
 - The workers' first job is the key skills — the stage's crafts and gathering numbers — not the fighters' pace ("we
   lose time and the fleet does not develop"): no worker hunts or gathers for the fighters' food, the fighters rest
   for what the kitchen lacks · Alex · 11-30 · tasks 060, 061
