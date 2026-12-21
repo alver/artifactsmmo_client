@@ -247,10 +247,13 @@ const freeSec = (r: GearRecommendation, ch: Character, world: World, monster: st
 
 const emptyMemo = new WeakMap<World, World>();
 /** The World with an empty bank: the chain's price with the stock ignored — a need's potion set is priced on it, so the
- *  stock coming and going changes none of its solves (the making of the stock is the need's G). */
+ *  stock coming and going changes none of its solves (the making of the stock is the need's G). Its own empty World is
+ *  itself: a brewed plan priced inside the empty bank's own pricing (a chain's market quote → the purse → the party's
+ *  reserves → an event's members → brewedPlan) re-enters the same World and meets its memos' guards (task 120: a new
+ *  empty World a round recursed without end). */
 function emptyOf(world: World): World {
   let w = emptyMemo.get(world);
-  if (!w) emptyMemo.set(world, (w = { ...world, bank: [] }));
+  if (!w) emptyMemo.set(world, (w = { ...world, bank: [] })), emptyMemo.set(w, w);
   return w;
 }
 

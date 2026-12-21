@@ -25,5 +25,13 @@ The scenarios of the journal's records (`docs/journal.md`), the files the servic
   most once a minute; a restart shows the stored road.
 - `cleanup-boot` — what deleted features stored is dropped at boot, a raw line each; the planner's step re-attaches; a
   kept item of a character that is off runs to its end.
+- `planner-defect-target` — the Ore Digger's weight throws (injected) in its scoring alone: the decision is taken without it,
+  one `defect` record (target, stack) and raw line, none more within the hour.
+- `planner-defect-fallback` — the deadline throws (injected): every decision throws whole; Pia gathers, Ben (a fighter) works
+  its monsters task, each why "fallback after a defect: …", one `defect` a hero, no `nostep`.
+- `planner-timer-throw` — the expansion cap throws (injected) in the bank's check at the boot and each heartbeat: one `server`
+  "timer the bank's check" in the hour, nothing uncaught; the heartbeat's claim check after it claims a reward.
+- `planner-wedge` — two heroes behind crafts that wait, the game answering: at 20 minutes one `wedge` record and the exit 4,
+  once. `planner-wedge-waits` — a hero in `noslot` bank waits, no action for 30 minutes: no wedge, no exit.
 - `boot-bank-read-fails` — a restart whose `/my/bank/items` read fails: the stored bank is kept, a raw line says so,
   and the planner's first step is the one it took on the bank read before.

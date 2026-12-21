@@ -138,16 +138,23 @@ wears and the expected seconds a win, a loss priced in; the core's `Step.fight`)
 {"t":"2026-11-21T02:38:45.110Z","run":"tdhi","k":"slow","key":"craft:hardwood_plank","mean":24,"est":5}
 ```
 
-### `block`, `flap`, `nostep`, `defect`, `stopped`: the planner's defensive lines (`planner.ts`)
+### `block`, `flap`, `nostep`, `defect`, `wedge`, `stopped`: the planner's defensive lines (`planner.ts`)
 - `block`: a target is blocked for a character (`blockStep`). Keys: `who`, `target`, `key` (the step), `until`, `why`, and `strikes` (the blocks in a row).
   The third strike blocks it for everyone (`all: true`) until the next UTC day or a level-up of `lanes`.
 - `flap`: the brake (`start`). Keys: `who`, `target`, `n` (starts in 10 min), `until`. The ceiling has no `target`; it has `targets` (how many were held) and `keys` (the recent starts). Task 017: `spin: true` — past the ceiling the last steps ended at once (every item skipped), and the next decision waits a minute (`until`).
-- `nostep`: no decision could be made. Keys: `who`, `why` (the exception); `until` when it waits for the bank (every
-  step left ended `noslot`: the latest time of its next decision).
+- `nostep`: no decision could be made — a bank wait, or a throw that left no step, the fallback after a defect's too. Keys:
+  `who`, `why` (the exception's message); `until` when it waits for the bank (every step left ended `noslot`: the latest
+  time of its next decision); `stack` (its frames, the paths cut to `src/…`) the first time a message is seen in an hour,
+  with `n` the repeats since the stack before.
 - `defect`: a decision while a step item is queued; or (task 087) an event's fight that waits with nobody asking, once a
   UTC day an event (`who` empty, `what` "event <code>: the <monster> waits for: …"); or (S10-07) `stage.json`'s `engine` naming
-  no core, once a read of the file (`who` empty, `what` "stage.json engine <name>: not a core, s9 plays"; `state/stage.ts`).
-  Keys: `who`, `what`.
+  no core, once a read of the file (`who` empty, `what` "stage.json engine <name>: not a core, s9 plays"; `state/stage.ts`);
+  or (task 120) a throw in a decision, once an hour a hero and target — `target`: a target's key (its scoring threw: left
+  out, the rest ranked), "the decision" (it threw whole: the hero took the fallback after a defect) or "the decision's
+  notes"; `what` "<target>: <error>", `stack`, `n` (the repeats since the record before). Keys: `who`, `what`.
+- `wedge` (task 120): no owned hero acted for 20 minutes while the game answered and no known wait explained it — the
+  service exits 4 and is restarted (`planner.ts watchdog`). Keys: `who` (`[{who, since, last}]`: each owned hero, its last
+  action, its last `nostep` or `defect` message), `exit`.
 - `stopped`: the heartbeat found an owned queue with items stopped, and started it. Keys: `who`, `head`.
 - Task 025: a fight block — `target` `kill:<monster>`, `who`, `until` (24 h), `why` (the brake's "forecast 75%, won 0 of 3",
   or the gate's refusal), `level` and `set` (the combat pieces worn, sorted: `bis.ts fightSig`). It holds until the 24 h
@@ -416,7 +423,9 @@ Beside it, under `logs/leaders/`: every 200 body byte for byte in `<stamp>/` wit
 - `pause`: a queue paused on an error (`queue.ts runLoop`). Keys: `who`, `id`, `item`, `err`, `code` (the API's, when it was one).
 - `hold` (task 065): an outage's hold of a queue (`queue.ts runLoop`: code 0 — the client's retries spent on the transport
   or a bad answer, or an answer with no echo — or ≥ 500 and no game code), written when its minute is over. Keys: `who`, `from`, `to`, `status` (the answer's code; 0: none).
-- `server`: an unhandled rejection or exception (`src/server/main.ts report`). Keys: `what`, `err` (the stack's first lines).
+- `server`: an unhandled rejection or exception (`src/server/main.ts report`), or (task 120) a timer's own catch, once an hour
+  (`what` "timer <name>": the events' orders, the status, the market's read, a heartbeat check, …; `lib/journal.ts guarded`).
+  Keys: `what`, `err` (the error's first line), `stack` the first time a message is seen in an hour (`n`: the repeats since).
 ```json
 {"t":"2026-11-21T02:33:24.690Z","run":"tdhi","k":"pause","who":"Third","id":"pl:ach:alchemist:2@Third#1:3","item":"Craft 95× Health Splash Potion","err":"no Nettle Leaf (need 2) for Health Splash Potion in bag + bank"}
 ```
@@ -488,6 +497,7 @@ Written by `planner.ts statusNow`:
   - `at`: `[x, y, layer]`; `hp`: `[hp, max]`;
   - `step`: `key`, `as`, `rule` (task 065), `why`, `since`, `units` (done), `of`, `h`, `ran`;
   - `head`: the queue's head; `note`; `running`; `error`;
+  - `stood` (task 120): an owned hero with no step for 30 minutes — `since`, `why` (its last `nostep` or `defect` message);
 - `blocked`: `[{k, until, why}]`;
 - `events`: the live events, `[{code, at, until}]`;
 - `market` (task 032): `day` (UTC), `spent` (the gold the day's purchases took), `budget` (`config.market`: `day`, `piece`),

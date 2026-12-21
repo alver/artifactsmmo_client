@@ -119,7 +119,8 @@
   retried `BUSY_RETRIES` 6 times in a row before it pauses.
 - An outage is held 60 s and retried, never paused (`isOutage`): code 0 (the client gave up on the transport or on a
   bad answer, or `act()` refused an answer with no echo: `docs/arch/sync.md`), or a code ≥ 500 that
-  `docs/api/openapi.json` does not define (500, 502, …); its note is `OUTAGE_NOTE`.
+  `docs/api/openapi.json` does not define (500, 502, …); its note is `OUTAGE_NOTE`, which the planner's watchdog reads as the
+  game not answering (no wedge while one holds: `docs/arch/planner/core.md`).
 - A code ≥ 500 the document defines (`GAME_CODES`: 550–552, 560–567, 570–577, 595, 596, 598) is the game's answer and
   takes the ordinary error path.
 - A `move` answered 595 or 596 where `route()` found a path pauses with "the map's regions are wrong".

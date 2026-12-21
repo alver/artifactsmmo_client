@@ -14,7 +14,7 @@
 import { signal } from "@preact/signals";
 import { publicGet } from "../api/client";
 import { devlog } from "../lib/devlog";
-import { journal, journalDay, journalDays, onRecord } from "../lib/journal";
+import { guarded, journal, journalDay, journalDays, onRecord } from "../lib/journal";
 import type { Rec } from "../lib/journal";
 import { IS_SERVER } from "../lib/remote";
 import { pendingRewards } from "./store";
@@ -141,10 +141,13 @@ export async function readRaid(code: string): Promise<void> {
 async function poll(): Promise<void> {
   if (timer) clearTimeout(timer);
   timer = undefined;
-  const now = Date.now();
-  for (const code of [...new Set(codesOf())]) if (due(raids.peek()[code], now)) await readRaid(code);
-  const t = Date.now(), rs = codesOf().map((c) => raids.peek()[c]).filter((r): r is RaidView => !!r);
-  const wait = rs.some((r) => hot(r, t)) ? HOT_MS : Math.min(IDLE_MS, ...rs.map((r) => Math.max(10_000, r.next - AHEAD_MS - t)));
+  let wait = HOT_MS; // task 120 (B.3): a read that threw is tried again in five minutes, a line an hour — never the last one
+  await guarded("the raids' read", async () => {
+    const now = Date.now();
+    for (const code of [...new Set(codesOf())]) if (due(raids.peek()[code], now)) await readRaid(code);
+    const t = Date.now(), rs = codesOf().map((c) => raids.peek()[c]).filter((r): r is RaidView => !!r);
+    wait = rs.some((r) => hot(r, t)) ? HOT_MS : Math.min(IDLE_MS, ...rs.map((r) => Math.max(10_000, r.next - AHEAD_MS - t)));
+  });
   timer = setTimeout(() => void poll(), wait);
 }
 

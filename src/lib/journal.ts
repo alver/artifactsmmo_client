@@ -90,6 +90,33 @@ export function journal(k: string, fields: Rec): void {
   }
 }
 
+// ── task 120: a throw's stack once an hour, the timers' own catch ────────────
+
+const HOUR_MS = 3_600_000;
+const stacks = new Map<string, { at: number; n: number }>();
+/** Task 120 (B.1): a throw's stack for its record — its frames (the project's paths cut to `src/…`) the first time `key` is seen in
+ *  an hour, with `n` the repeats of `key` since the stack before; undefined inside the hour (the repeat counted). */
+export function stackOnce(key: string, stack: string | undefined, now = Date.now()): { stack: string[]; n?: number } | undefined {
+  const s = stacks.get(key);
+  if (s && now - s.at < HOUR_MS) return void s.n++;
+  stacks.set(key, { at: now, n: 0 });
+  const frames = (stack ?? "").split("\n").filter((l) => /^\s+at /.test(l)).map((l) => l.trim().slice(3).replace(/[^\s(]*?[\\/](src|scripts|node_modules)[\\/]/, "$1/").replace(/\\/g, "/"));
+  return { stack: frames, ...(s?.n ? { n: s.n } : {}) };
+}
+/** Task 120 (B.3): a timer's work (the event refresh's orders, the status, the market's and the raids' reads, the heartbeat's checks)
+ *  with its own catch — a throw is a raw line and a `server` record ("timer <name>") with its stack once an hour, and stops nothing
+ *  else. A sync `fn` runs at the call, as before. */
+export async function guarded(name: string, fn: () => void | Promise<void>): Promise<void> {
+  try {
+    await fn();
+  } catch (e) {
+    const err = String(e), s = stackOnce(`timer|${name}|${err}`, (e as Error)?.stack);
+    if (!s) return;
+    devlog(`server timer ${name}: ${(e as Error)?.stack ?? err}${s.n ? `\n  (${s.n} more since the last line)` : ""}`);
+    journal("server", { what: `timer ${name}`, err, ...s });
+  }
+}
+
 const statusFields: Rec = {};
 /** Task 019: a field another module keeps in the status (the outlook's, src/state/outlook.ts), written with the next one. */
 export const statusField = (k: string, v: unknown): void => void (statusFields[k] = v);
@@ -243,8 +270,11 @@ function closeSlice(name: string, now: number): void {
 }
 
 /** An action of `name` is about to be sent: the last slice ends, this one starts. Returns its bucket key. */
+/** Task 120 (C): the time of each character's last action sent (a party mate's: its leader's), this process's — the watchdog reads it. */
+export const actedAt = new Map<string, number>();
 export function meterStart(name: string): string {
   const now = Date.now(), key = keyOf(name);
+  actedAt.set(name, now);
   closeSlice(name, now);
   open.set(name, { key, at: now });
   return key;

@@ -70,7 +70,7 @@ import type { MarketNeed } from "./market";
 import { GEAR_SLOTS, slotCode } from "../../types/api";
 import type { Parent } from "./supply";
 import type { Character, GearSlot } from "../../types/api";
-import type { Answer, Beat, Candidate, Core, Cut, Input, Lane, Place, Ranking, Reason, Rule, Source, Step, Target, Toll, Work, World } from "./types";
+import type { Answer, Beat, Candidate, Core, Cut, Defect, Input, Lane, Place, Ranking, Reason, Rule, Source, Step, Target, Toll, Work, World } from "./types";
 
 export { met } from "./gates";
 
@@ -319,7 +319,7 @@ export function wearOf(w: Work, ch: Character, world: World): Record<string, str
   return out;
 }
 
-export type { Beat, Candidate, Cut, Ranking } from "./types";
+export type { Beat, Candidate, Cut, Defect, Ranking } from "./types";
 /** S10-03 (B): the names a filter removed a candidate by (the step record's `cut`, docs/journal.md). Records only: no filter reads them. */
 export const CUTS = { role: "role", outside: "outside", fishing: "fishing", trainKill: "trainKill", noXp: "noXp", stage: "stage", brake: "brake", block: "block", goldDay: "goldDay" } as const;
 const score4 = (c: { fit: number; any: number }): number => Number((c.fit > 0 ? c.fit : c.any).toPrecision(4));
@@ -371,6 +371,48 @@ export const fightPlanFor = (world: World, ch: Character) => (p: Plan, per: numb
   const withdraw = tk.withdraw && Object.fromEntries(Object.entries(tk.withdraw).map(([c, q]) => [c, Math.min(q, Math.ceil(q * k - 1e-9))]));
   const wear = tk.rec && Object.fromEntries(WEAR_SLOTS.filter((g) => tk.rec!.slots[g]).map((g) => [g, tk.rec!.slots[g]!]));
   return { ...p, units, hours: units === p.units && tk.sec == null ? p.hours : (units * unit) / 3600, withdraw, note: tk.note, wear };
+};
+
+/** Task 027d: a fighter's step for `short` coins of a parent (scored as the parent, as any supply leaf) — kills of its held
+ *  monsters task, a chunk at a time, the step that finishes it turning it in at the master (`visit` end); a visit alone
+ *  where it holds no task to work (none, a finished one, an items task, or one rule 4 cancels — tasks.ts cancelOf). */
+// task 077 (A): `par` undefined — a capped fighter's monsters task as the standing work (its coins banked, no parent short)
+// S10-07's way (stepOfFor, fightPlanFor), task 120: lifted out of rank, what it captured as arguments — the defect's step reads it too
+export const coinCandFor = (world: World, ch: Character, last: Step | undefined, flags: (via: string[]) => Partial<Candidate>) => (short: number, par: Parent | undefined, t: Target, via: string[]): Candidate | undefined => {
+  const name = ch.name, boost = (key: string): number => (last?.target === key ? 1.1 : 1), stepOf = stepOfFor(name, last), fightPlan = fightPlanFor(world, ch);
+  const fit = (par?.fit ?? 0) * boost(t.key), any = (par?.any ?? 0) * boost(t.key);
+  const head = par ? `coins: ${fmt(short)} short for ${par.label} (+${par.points} pts, chain ~${fmt(par.hours)} h)` : "its monsters task, the standing work";
+  const cand = (p: Plan & { wear?: Record<string, string> }, why: string, pt: Parts, visit?: Step["visit"]): Candidate =>
+    ({ target: t, step: stepOf(t, p, "supply", fit, why, { ...(par ? { parent: par.key } : {}), ...(visit ? { visit } : {}) }, pt), fit, any, ...flags(via) });
+  const goal = par ? `tasks coins: ${fmt(short)} short` : "its monsters task", chain = par ? `+${par.points} pts, chain ~${fmt(par.hours)} h` : "the coins, banked at each turn-in";
+  // task 096 (B): the standing task pays no fare — one whose monster is behind a fare is cancelled for a bank coin, as one it is
+  // not admitted to (no coin: no candidate, below)
+  const held = par ? undefined : monstersTask(ch);
+  const fared = !!held && world.bank.some((b) => b.code === "tasks_coin" && b.quantity >= 1) && !!nearestSpot(placeOf(ch), "monster", held, world, name)?.toll?.gold;
+  const cancel = cancelOf(ch, world) ?? (fared ? `${monsterName(held!)} is behind a fare, which the standing task does not pay` : undefined);
+  const tk = cancel ? undefined : monstersTask(ch);
+  if (!tk) {
+    const v = cancel ? { cancel: ch.task } : startVisit(ch, world);
+    const sec = v ? visitSec(ch, world, v.cancel) : Infinity;
+    if (!v || !Number.isFinite(sec)) return undefined;
+    const what = v.cancel ? `cancels task ${taskText(ch)} for a coin (${cancel ?? "a fighter's items task"})` : ch.task ? `turns in task ${taskText(ch)}` : "holds no task";
+    return cand({ work: { kind: "task" }, units: 1, hours: sec / 3600 }, `${head}; ${what}, takes a monsters task at the master (${fmt(sec / 3600)} h)`, parts(goal, par?.label ?? name, [chain, `${what}, takes a monsters task at the master`]), { at: "start", ...v });
+  }
+  // whole kills: the forward model counts a drop's kills by expectation (224.6 of 225 is one kill left, not none)
+  const left = Math.ceil(ch.task_total - ch.task_progress - 1e-9), w: Work = { kind: "kill", monster: tk };
+  const spot = nearestSpot(placeOf(ch), "monster", tk, world, name);
+  const plan = (n: number) => { const c = spot && chunk(w, actionSec(w, ch, world), n, world, spot, ch); return c && fightPlan(c, 1, fit, any, n); };
+  let f = plan(left);
+  if (!f || !spot || (!par && spot.toll?.gold)) return undefined; // task 096 (B): the standing task pays no fare — only coins a bill asks
+  let end = f.units >= left, sec = end ? visitSec({ ...ch, ...spot.place } as Character, world) : 0;
+  // the walk to the master stays inside the step's two chunks (a tolled spot's bagful is two): short of it, the task's end
+  // is the next step's
+  if (end && f.hours * 3600 + sec > 2 * CHUNK_SEC) {
+    const g = plan(Math.min(left - 1, Math.floor((2 * CHUNK_SEC - sec) / ((f.hours * 3600) / f.units))));
+    if (g) { f = g; end = false; sec = 0; }
+  }
+  const hours = f.hours + (Number.isFinite(sec) ? sec : 0) / 3600;
+  return cand({ ...f, hours }, `${head}; task: ${taskText(ch)}, ${f.units} kills now${end ? ", turned in at the master" : ""} (${fmt(hours)} h)${f.note}`, parts(goal, par?.label ?? name, [chain, `task: ${taskText(ch)}, ${f.units} kills now${end ? ", turned in at the master" : ""}`], f.note), end ? { at: "end" } : undefined);
 };
 
 /** Every candidate this character has now, scored, and the step decide() returns. */
@@ -469,6 +511,9 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
   const cuts = new Map<string, Cut>();
   const cutOff = (target: string, by: string, c?: { fit: number; any: number }): void => void (cuts.has(target) || cuts.set(target, { target, by, ...(c ? { score: score4(c) } : {}) }));
   const blockBy = (key: string): string => (world.blocked[`${key}@${name}`]?.why === "flapping" ? CUTS.brake : CUTS.block);
+  // task 120 (B.2): a target whose scoring threw — left out of this decision, named (the runtime's `defect` record); the rest go on
+  const defects: Defect[] = [];
+  const flaw = (target: string, e: unknown): void => void defects.push({ target, why: String(e), ...((e as Error)?.stack ? { stack: (e as Error).stack } : {}) });
   // S10-03 (B): the first rule of the role's order whose pool holds a candidate (tagged in the order's precedence)
   const pools = new Map<string, Rule>();
   const tag = (rule: Rule, pool: Candidate[]): void => { for (const c of pool) if (!pools.has(c.target.key)) pools.set(c.target.key, rule); };
@@ -477,49 +522,11 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
   const stepOf = stepOfFor(name, last);
   const fightPlan = fightPlanFor(world, ch);
 
-  /** Task 027d: a fighter's step for `short` coins of a parent (scored as the parent, as any supply leaf) — kills of its held
-   *  monsters task, a chunk at a time, the step that finishes it turning it in at the master (`visit` end); a visit alone
-   *  where it holds no task to work (none, a finished one, an items task, or one rule 4 cancels — tasks.ts cancelOf). */
-  // task 077 (A): `par` undefined — a capped fighter's monsters task as the standing work (its coins banked, no parent short)
-  const coinCand = (short: number, par: Parent | undefined, t: Target, via: string[]): Candidate | undefined => {
-    const fit = (par?.fit ?? 0) * boost(t.key), any = (par?.any ?? 0) * boost(t.key);
-    const head = par ? `coins: ${fmt(short)} short for ${par.label} (+${par.points} pts, chain ~${fmt(par.hours)} h)` : "its monsters task, the standing work";
-    const cand = (p: Plan & { wear?: Record<string, string> }, why: string, pt: Parts, visit?: Step["visit"]): Candidate =>
-      ({ target: t, step: stepOf(t, p, "supply", fit, why, { ...(par ? { parent: par.key } : {}), ...(visit ? { visit } : {}) }, pt), fit, any, ...flags(via) });
-    const goal = par ? `tasks coins: ${fmt(short)} short` : "its monsters task", chain = par ? `+${par.points} pts, chain ~${fmt(par.hours)} h` : "the coins, banked at each turn-in";
-    // task 096 (B): the standing task pays no fare — one whose monster is behind a fare is cancelled for a bank coin, as one it is
-    // not admitted to (no coin: no candidate, below)
-    const held = par ? undefined : monstersTask(ch);
-    const fared = !!held && world.bank.some((b) => b.code === "tasks_coin" && b.quantity >= 1) && !!nearestSpot(placeOf(ch), "monster", held, world, name)?.toll?.gold;
-    const cancel = cancelOf(ch, world) ?? (fared ? `${monsterName(held!)} is behind a fare, which the standing task does not pay` : undefined);
-    const tk = cancel ? undefined : monstersTask(ch);
-    if (!tk) {
-      const v = cancel ? { cancel: ch.task } : startVisit(ch, world);
-      const sec = v ? visitSec(ch, world, v.cancel) : Infinity;
-      if (!v || !Number.isFinite(sec)) return undefined;
-      const what = v.cancel ? `cancels task ${taskText(ch)} for a coin (${cancel ?? "a fighter's items task"})` : ch.task ? `turns in task ${taskText(ch)}` : "holds no task";
-      return cand({ work: { kind: "task" }, units: 1, hours: sec / 3600 }, `${head}; ${what}, takes a monsters task at the master (${fmt(sec / 3600)} h)`, parts(goal, par?.label ?? name, [chain, `${what}, takes a monsters task at the master`]), { at: "start", ...v });
-    }
-    // whole kills: the forward model counts a drop's kills by expectation (224.6 of 225 is one kill left, not none)
-    const left = Math.ceil(ch.task_total - ch.task_progress - 1e-9), w: Work = { kind: "kill", monster: tk };
-    const spot = nearestSpot(placeOf(ch), "monster", tk, world, name);
-    const plan = (n: number) => { const c = spot && chunk(w, actionSec(w, ch, world), n, world, spot, ch); return c && fightPlan(c, 1, fit, any, n); };
-    let f = plan(left);
-    if (!f || !spot || (!par && spot.toll?.gold)) return undefined; // task 096 (B): the standing task pays no fare — only coins a bill asks
-    let end = f.units >= left, sec = end ? visitSec({ ...ch, ...spot.place } as Character, world) : 0;
-    // the walk to the master stays inside the step's two chunks (a tolled spot's bagful is two): short of it, the task's end
-    // is the next step's
-    if (end && f.hours * 3600 + sec > 2 * CHUNK_SEC) {
-      const g = plan(Math.min(left - 1, Math.floor((2 * CHUNK_SEC - sec) / ((f.hours * 3600) / f.units))));
-      if (g) { f = g; end = false; sec = 0; }
-    }
-    const hours = f.hours + (Number.isFinite(sec) ? sec : 0) / 3600;
-    return cand({ ...f, hours }, `${head}; task: ${taskText(ch)}, ${f.units} kills now${end ? ", turned in at the master" : ""} (${fmt(hours)} h)${f.note}`, parts(goal, par?.label ?? name, [chain, `task: ${taskText(ch)}, ${f.units} kills now${end ? ", turned in at the master" : ""}`], f.note), end ? { at: "end" } : undefined);
-  };
+  const coinCand = coinCandFor(world, ch, last, (via) => flags(via));
 
   const objectives: Candidate[] = [];
   const fillers: Candidate[] = [];
-  for (const t of targets) {
+  for (const t of targets) try {
     // task 013, settled point 1: a target with an event gate is never a step, live or not — its work is the interrupt's
     if (!t.achievement || blocked(t.key) || t.gates.some((g) => g.kind === "event")) { if (t.achievement && blocked(t.key)) cutOff(t.key, blockBy(t.key)); continue; }
     // task 027: a fighter's objective is a kill, a worker's never; a worker's filler stays inside its lanes
@@ -540,11 +547,11 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
     const why = `${achievementOf(t.achievement)?.name ?? t.achievement}: ${left} ${what} left, +${t.points} pts in ~${fmt(h)} h; ${p.units} now (${fmt(p.hours)} h)${p.note}`;
     const pt = parts(`${achievementOf(t.achievement)?.name ?? t.achievement}: ${left} ${what} left`, undefined, [`+${t.points} pts in ~${fmt(h)} h`, `${p.units} now (${fmt(p.hours)} h)`], p.note);
     (t.filler ? fillers : objectives).push({ target: t, step: stepOf(t, p, t.filler ? "filler" : "objective", any * fit, why, {}, pt), fit: any * fit, any, ...(outside(t.work) ? { out: true } : {}) });
-  }
+  } catch (e) { flaw(t.key, e); }
 
   // Rule 3: per lane, the next gate behind which open achievements sit, and the bundle up to it (bundle.ts).
   const levels: Candidate[] = [];
-  const levelCand = (lane: Lane, to: number, fit: number, any: number, why: (what: string, p: Plan) => string, need: boolean, pt: (what: string) => Omit<Parts, "limits">, gear = false): void => {
+  const levelCand = (lane: Lane, to: number, fit: number, any: number, why: (what: string, p: Plan) => string, need: boolean, pt: (what: string) => Omit<Parts, "limits">, gear = false): void => { try {
     // task 027: a fighter's level is combat, a worker's never; 027b: and a fighter's own gear craft where a needed piece asks it
     if (fighter ? lane !== "combat" && !(need && GEAR_CRAFT.includes(lane)) : worker && lane === "combat") return cutOff(`lvl:${lane}:${to}`, CUTS.role, { fit, any });
     if (to > (stageCraft(world, lane) ?? Infinity)) return cutOff(`lvl:${lane}:${to}`, CUTS.stage, { fit, any }); // task 036 (A.1): a gear craft is trained to the stage's number, not past it
@@ -563,7 +570,7 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
     if (i >= 0) levels.splice(i, 1);
     const lp = pt(p0.what);
     levels.push({ target: t, step: stepOf(t, p, "level", fit * boost(t.key), why(p0.what, p) + p.note, {}, { ...lp, because: [...lp.because, `${p.units} now (${fmt(p.hours)} h)`], limits: clauses(p.note) }), fit: fit * boost(t.key), any: any * boost(t.key), ...(need || had?.need ? { need: true } : {}), ...(gear || had?.gear ? { gear: true } : {}) });
-  };
+  } catch (e) { flaw(`lvl:${lane}:${to}`, e); } };
 
   // Gear by need (section 4) and supply through the bank (section 3).
   const parents: Parent[] = objectiveParents(world, name, calH);
@@ -612,7 +619,7 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
   const gateKeys = new Set([...gated.keys()].map((l) => `train:${l}`));
   const mneeds: MarketNeed[] = []; // task 032: the needs the market may serve — a piece one copy a wearer, a leaf's shortfall
   const aheadP: Parent[] = []; // task 093 (B): a capped fighter's listed pieces one gate ahead — their kill leaves alone (rule `ahead`)
-  for (const [code, piece] of gearPieces(world, name)) {
+  for (const [code, piece] of gearPieces(world, name)) try {
     const { copies, works, best: n } = piece;
     // task 063 (D.3): a copy in a bag (the bank had no slot for it) is on its way, not made a second time
     const qty = [...copies.values()].reduce((s, x) => s + x, 0) - inFlight(`gear:${code}`) - buying(code) - (world.bags?.[code] ?? 0);
@@ -652,7 +659,7 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
     const p: Plan = { work: t.work, units: runs, hours: (runs * CRAFT_SEC + stepSec(spot.place, placeOf(ch), craftTrips(code, runs, world, ch))) / 3600, place: spot.place, withdraw: Object.fromEntries(recipeDemand(code, runs)) };
     const pt = parts(`${itemName(code)} ×${qty}`, [...works.keys()].join(", "), [`the best: ${n.for}, ${n.work}: H0 ${fmt(n.H0)} h, with it ${fmt(n.H1)} h + ${fmt(n.G)} h to make`, `+${n.points} pts behind it`, `${runs} now`]);
     supply.push({ target: t, step: stepOf(t, p, "supply", n.fit * boost(key), `gear: ${why}; ${runs} now`, { parent: n.key, for: n.for }, pt), fit: n.fit * boost(key), any: n.any * boost(key), ...(needs.has(par.key) ? { need: true } : {}), ...(gearSide.has(par.key) ? { gear: true } : {}), ...(staged([key]) ? { staged: true } : {}), ...(bagged([key]) ? { bag: true } : {}), ...(tool ? { tool: true } : {}) });
-  }
+  } catch (e) { flaw(`gear:${code}`, e); }
   // task 093: a stage's `buy` whose `when` is met is bought for the fighters at the cap whatever gear by need asks — its copies short of
   // its count (Alex, 12-07: two Mithril Platelegs, the collars hunted while the gate is worked); the market judges it as a bought piece
   for (const [code, b] of cappedOn ? Object.entries(stageOf(world)?.buy ?? {}) : []) {
@@ -750,7 +757,7 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
   // task 030 (A, `pick`): the consumables of a fighter's XP pick of today rank with the weapons and armour (tier (1a))
   const gearFirst = cfg.gearFirst ?? GEAR_FIRST;
   if (worker && gearFirst === "pick") for (const n of consumableNeeds(world, name)) if (road.has(n.key) && picksNow().get(n.for[0]) === n.monster) gearSide.add(n.key);
-  for (const s of [...leaves, ...aheadLeaves, ...nextLeaves]) {
+  for (const s of [...leaves, ...aheadLeaves, ...nextLeaves]) try {
     const ah = aheadLeaves.has(s), nx = nextLeaves.has(s);
     // task 013, settled point 1: an event-only material is the event interrupt's work, never a step
     if (blocked(s.key) || s.gates.some((g) => g.kind === "event")) { if (blocked(s.key)) cutOff(s.key, blockBy(s.key), s.parent); continue; }
@@ -830,7 +837,7 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
     // task 013, settled point 9: the answer is prefixed once, where the chosen step's why is made ("supply: supply:")
     const pt = parts(`${itemName(s.code)}: ${fmt(s.short)}${s.kind === "src" ? " actions" : ""} short`, par.label, [`+${par.points} pts, chain ~${fmt(par.hours)} h`, node.slice(2), `${p.units} ${unit} now (${fmt(p.hours)} h)`], note);
     supply.push({ target: t, step: stepOf(t, p, "supply", par.fit * boost(s.key), why.replace("  ", " "), { parent: par.key }, pt), fit: par.fit * boost(s.key), any: par.any * boost(s.key), ...(ah ? { ahead: true } : nx ? { next: true } : flags(s.via)), ...(stocked ? { stocked: true } : {}), ...(outside(p.work) ? { out: true } : {}), ...(tr ? { train: true } : {}) });
-  }
+  } catch (e) { flaw(s.key, e); }
   // Task 012, settled point 8: a craft of a parent's chain gated at a level nobody that may craft it has — the level is
   // a candidate for this lane's role holders, carrying the parent's score (as a crafter's missing level for gear).
   for (const par of parents) for (const g of par.gated ?? []) {
@@ -841,7 +848,7 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
 
   // Rule 3: per lane, the next gate behind which open achievements sit, and the bundle up to it (bundle.ts) — task 027g: after
   // the supply loop, whose road kills join the pick's bonus
-  for (const lane of lanes) {
+  for (const lane of lanes) try {
     const b = bundleOf(lane, name, world);
     if (!b || !Number.isFinite(b.hGate)) continue; // section 2: no XP source up to the gate — no candidate
     const s = bundleScore(b, b.hGate, calH);
@@ -855,7 +862,7 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
     const evs = b.events.map((e) => `; ${e.code} behind it, by ${e.spawns} spawns of ${e.event}, about ${fmt(e.days)} days with ${e.members} ${e.members === 1 ? "member" : "members"}`).join("");
     levelCand(lane, to, s.fit, s.any, (what, p) => `${lane} ${L} → ${b.next}: +${s.points} pts behind it (${b.behind.map((x) => x.code).join(", ")}), ${road}${evs}; ${what}, ${p.units} now (${fmt(p.hours)} h)`, false,
       (what) => ({ goal: `${lane} ${L} → ${b.next}`, because: [`+${s.points} pts behind it (${b.behind.length} achievement${b.behind.length === 1 ? "" : "s"}), ${road}${evs}`, what] }));
-  }
+  } catch (e) { flaw(`lvl:${lane}`, e); }
 
   const byScore = (k: "fit" | "any") => (a: Candidate, b: Candidate): number => b[k] - a[k] || (a.target.key < b.target.key ? -1 : a.target.key > b.target.key ? 1 : 0);
   const top = (pool: Candidate[], k: "fit" | "any"): Candidate | undefined => {
@@ -1208,7 +1215,8 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
     // task 110 (C): at the cap, in rule `lone`'s place — the capped fighter's kill rules (rank's `asCap` pass: 2, 3, 4, 4a, 4d), its set
     // from the bank at its reset, fed as its lone fight (its own food, the cooked stock above the fighters' day), a way in as the farm's
     const fhC = !solo && ch.level >= cap ? freeHours() : undefined;
-    const ck = fhC ? rank(name, { ...live, bank: fedBank(live, fhC.fedK) }, false, true).capKill : undefined;
+    const cr = fhC ? rank(name, { ...live, bank: fedBank(live, fhC.fedK) }, false, true) : undefined, ck = cr?.capKill;
+    defects.push(...(cr?.defects ?? [])); // task 120 (B.2): its pass's defects are this decision's
     // task 115: inside the same count — cut to what is left of the stage's lone hours
     const ckS = ck && (fhC!.asked ? cutTo(ck.step, loneLeft) : ck.step);
     if (ck && !ckS) spent = true;
@@ -1314,7 +1322,7 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
       const k = kitK ?? objK ?? trainK ?? aheadK ?? nextK;
       const kr: Rule | undefined = !k ? undefined : k === kitK ? "kit" : k === objK ? "objective" : k === trainK ? "train-kill" : k === aheadK ? "ahead" : "train-ahead";
       const label = k === kitK ? "the kit's kill" : k === objK ? "a listed objective's kill" : k === trainK ? "a training's kill" : k === aheadK ? "a kill one gate ahead" : "a training's kill ahead";
-      return { step: k?.step as Step, objectives: [], levels: [], supply: [], fillers: [], lanes, ...(k && kr ? { capKill: { step: k.step, rule: kr, label } } : {}) };
+      return { step: k?.step as Step, objectives: [], levels: [], supply: [], fillers: [], lanes, ...(defects.length ? { defects } : {}), ...(k && kr ? { capKill: { step: k.step, rule: kr, label } } : {}) };
     }
     const task = capped && !kitK && !objK && !trainK && !aheadK && !gateK && !trainG && !nextK ? coinCand(0, undefined, { key: "src:tasks_coin", points: 0, work: { kind: "task" }, left: 1, gates: [], filler: false }, [])?.step : undefined;
     const c = capped ? first ?? kitK ?? objK ?? trainK ?? aheadK ?? gateK ?? trainG ?? nextK : first ?? wallC ?? forge ?? kill;
@@ -1326,8 +1334,8 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
     const party = !!ps && (!!pc!.raid || (!first && !buy && (pc!.first || (farm ? !kitK && !objK : !c && !batch))));
     const fw = capped ? "fighter, at the cap: " : "fighter, ";
     if (!c && !x && !task && !buy && !batch && !party) {
-      const r = rank(name, world, true);
-      return { ...r, step: { ...r.step, why: `fighter, ${capped ? "at the level cap" : "no fight admitted"}: ${r.step.why}`, ...(r.step.reason ? { reason: { ...r.step.reason, role: "fighter", rule: "free", ...(capped ? { cap: true as const } : {}) } } : {}) },
+      const r = rank(name, world, true), d = [...defects, ...(r.defects ?? [])]; // task 120 (B.2): both passes' defects
+      return { ...r, ...(d.length ? { defects: d } : {}), step: { ...r.step, why: `fighter, ${capped ? "at the level cap" : "no fight admitted"}: ${r.step.why}`, ...(r.step.reason ? { reason: { ...r.step.reason, role: "fighter", rule: "free", ...(capped ? { cap: true as const } : {}) } } : {}) },
         // S10-03 (B): both passes' cuts — a filter's count the larger of the two (the free pass sees the same blocks again)
         ...((m) => (m.cut || r.cut ? { cut: Object.fromEntries([...new Set([...Object.keys(m.cut ?? {}), ...Object.keys(r.cut ?? {})])].map((k) => [k, Math.max(m.cut?.[k] ?? 0, r.cut?.[k] ?? 0)])), cutTop: m.cutTop } : {}))(cutsOf([...cuts.values(), ...(r.cutTop ?? []).filter((x) => !cuts.has(x.target))])) };
     }
@@ -1414,7 +1422,7 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
   // task 095 (E3): none where the step stays on its side (the island's bank open: its reset is there)
   const stay = stayOf(world, name), stays = !!stay && !!step.place && travel(stay.at, step.place) != null;
   const way = step.toll?.gold || stays ? 0 : waySec(ch) / 3600;
-  return { step: { ...step, ...(way ? { hours: step.hours + way } : {}), why, ...(worn ? { wear: worn } : {}), ...(fight ? { fight } : {}), ...(off.length ? { off } : {}), reason }, objectives, levels, supply, fillers, lanes, ...(offers.length ? { market: offers } : {}), ...(bids.length ? { bids } : {}), ...(sales.length ? { sales } : {}), ...(dropAsks ? { asked: dropAsks } : {}), ...(beat.length ? { beat } : {}), ...cutsOf([...cuts.values()]) };
+  return { step: { ...step, ...(way ? { hours: step.hours + way } : {}), why, ...(worn ? { wear: worn } : {}), ...(fight ? { fight } : {}), ...(off.length ? { off } : {}), reason }, objectives, levels, supply, fillers, lanes, ...(offers.length ? { market: offers } : {}), ...(bids.length ? { bids } : {}), ...(sales.length ? { sales } : {}), ...(dropAsks ? { asked: dropAsks } : {}), ...(beat.length ? { beat } : {}), ...cutsOf([...cuts.values()]), ...(defects.length ? { defects } : {}) };
 }
 
 /** C.4: a gather chunk on the best node of the character's highest gathering skill — always possible. Task 009:
@@ -1449,6 +1457,24 @@ function fallback(ch: Character, world: World, last: Step | undefined, lanes?: L
     ...(o.c.toll ? { toll: o.c.toll, withdraw: withToll(undefined, o.c.toll) } : {}),
     reason: { rule: "fallback", goal: `${o.skill} ${levelOf(ch, o.skill)}`, because: [`nothing else is open to ${ch.name}${o.until ? "; every fallback is blocked, this one ends first" : ""}`, `${itemName(o.p.drop)}, ${o.c.units} now (${fmt(o.c.hours)} h)`], limits: [] },
   };
+}
+
+/** Task 120 (B.2): the step after a defect — the decision threw outside any one target — the role's fallback, built without the
+ *  decision's shared reads: a fighter's monsters task (its standing work, `coinCandFor`: a visit to the master where it holds none),
+ *  a worker's gather in its lanes (`fallback`); a fighter's task that cannot be planned, or throws too, the gather. Worn as rank
+ *  wears a step; its why "fallback after a defect: <message>". A BankWait or a character with no node throws, as the fallback's. */
+export function defectStep(name: string, live: World, message: string): Step {
+  const world = homed(live), ch = world.characters.find((c) => c.name === name);
+  if (!ch) throw new Error(`no character ${name}`);
+  const role = roleOf(name, world), last = world.current[name];
+  let step: Step | undefined;
+  if (role === "fighter") try {
+    step = coinCandFor(world, ch, last, () => ({}))(0, undefined, { key: "src:tasks_coin", points: 0, work: { kind: "task" }, left: 1, gates: [], filler: false }, [])?.step;
+  } catch { /* its task throws too: the gather */ }
+  step ??= fallback(ch, world, last, role === "worker" ? rolesFor(world)[name] : undefined);
+  const wear = step.wear ?? wearOf(step.work, ch, world), worn = wear && step.work.kind === "kill" ? { ...wear, ...kitOf(ch, world) } : wear;
+  const said = `fallback after a defect: ${message}`;
+  return { ...step, why: `${said}; ${step.why}`, ...(worn ? { wear: worn } : {}), reason: { ...(role ? { role } : {}), rule: "fallback", goal: step.reason?.goal ?? step.target, because: [said, ...(step.reason?.because ?? [])], limits: step.reason?.limits ?? [] } };
 }
 
 /** Task 035 (docs/season-plan.md 6: a fighter never takes a fight that gives it no XP): a kill of a monster that gives this

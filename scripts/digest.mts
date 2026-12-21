@@ -369,7 +369,8 @@ function dayFile(c: Ctx, D: Day, needs: NeedsView): string {
     ["flap", D.of("flap"), (r) => [r.who, r.target ?? (r.targets != null ? `the ceiling (${r.targets} held)` : r.spin ? "spinning" : "the ceiling"), `${r.n} starts in 10 min`]],
     ["stall", ends.filter((e) => /^stalled/.test(e.why ?? "")), (r) => [r.who, String(r.key).split("@")[0], r.why]],
     ["nostep", D.of("nostep"), (r) => [r.who, "", r.why]],
-    ["defect", D.of("defect"), (r) => [r.who, "", r.what]],
+    ["defect", D.of("defect"), (r) => [r.who, r.target ?? "", r.what]], // task 120: a target whose scoring threw, the decision, its notes
+    ["wedge", D.of("wedge"), (r) => ["", (r.who ?? []).map((w: Rec) => w.who).join(", "), (r.who ?? []).map((w: Rec) => `${w.who} since ${String(w.since).slice(11, 16)}${w.last ? `: ${w.last}` : ""}`).join("; ")]], // task 120 (C)
     ["stopped", D.of("stopped"), (r) => [r.who, "", r.head]],
     ["slow", D.of("slow"), (r) => ["", r.key, `mean ${r.mean} s against ${r.est} s`]],
     ["pause", D.of("pause"), (r) => [r.who, r.item, r.err]],

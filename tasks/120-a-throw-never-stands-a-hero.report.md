@@ -1,0 +1,29 @@
+# 120 — A throw never leaves a hero standing: report
+
+## Summary
+- **Start** `d9ab650` (S10-10, the top of `origin/rework`, the live run `b3g8`); the chat's files committed first as `Rework notes` (`1615ecf`). **The copy**: `.ammo/storage.db` + `-wal` of 13:48 local (12:48 UTC), the World built by `docs/strategy/118/world.mts` in `D:\Temp\ammo-120` (deleted at the end). No request to the game.
+- **A. The cause.** `consumables.ts emptyOf` made a new empty-bank World at every call, of a World already emptied too, so a brewed plan priced inside the empty bank's own pricing never met a memo twice. The loop (26 frames, whole stack, `Error.stackTraceLimit = Infinity`): `possibleMembers → brewedPlan → chainSec → billOf → need → need → marketQuote → askQuote → purseOf → reservesOf → partyWants → partyChoice → farmPlan → isleKept → eventStocks → eventDemand → demandOf → materialNeeds → openLeaves → gearPieces → gearNeeds → candidatesOf → billOf → materialCal → possibleMembers → brewedPlan` on `emptyOf(bare)`, a fresh World each round: `chainSec`'s re-entry guard, `partyWants`' and `eventStocks`' (all per World) never fired. It enters at `rank → wallsOf`: First (capped) cannot win the Bandit Lizard (`bandit_camp`) bare, so its members' brewed plan prices the Enhanced Antidote; Sand Snake Poison has no source of ours on the empty bank but is on sale, so the quote reads the purse. What opened it on 12-21: Second's fight stats with its gathering kit on (put back as at 00:00, any of `max_hp`, `attack_fire`, `attack_air`, `dmg_fire`: it decides) and the Bat Wing asks (left out: it decides); the bars were not it.
+- **A. The repair** (one line): `emptyOf` of an empty World is that World — the second round meets the guards. On the copy at `d9ab650`: 5 of 5 decisions throw (2,719–3,153 frames). After: First farm Rosenblood (with Fifth, Fourth), Second weaponcrafting 48 → 50 (Mithril Axe ×7), Third cooks Cooked Hellhound Meat ×23, Fourth offers Cyclops Eye ×70, Fifth the farm. `s9-decisions --compare` with A alone: 215 of 215.
+- **B.1** The service's `Error.stackTraceLimit` 50; `nostep`, `server` (uncaught, unhandled) and `defect` carry `stack` (frames, paths cut to `src/…`), a message's stack once an hour, `n` the repeats since (`lib/journal.ts stackOnce`).
+- **B.2** `rank` catches each target's scoring (objectives, level candidates, a lane's bundle, gear pieces, supply leaves): left out, named in the Ranking's `defects`; the runtime writes a `defect` (who, target, stack), once an hour a target. A throw outside any target: `decide.ts defectStep` — a fighter's monsters task (`coinCandFor`, lifted from `rank`), a worker's lane gather, why "fallback after a defect: <message>"; the decision's page notes throwing keep the step. No step even so: `nostep`, tried again within a minute. **On the copy with A reverted** every hero steps: First a task visit, Fifth its goblin task, Second/Third/Fourth their lane gathers (5 ms–0.6 s).
+- **B.3** `lib/journal.ts guarded`: the events' refresh's orders (a throw there ended the refresh for good), the minute's parts, each heartbeat check and its tick (12-21: the uncaught every five minutes skipped the rest of the heartbeat), the boot read's claims and bank check (a throw skipped the first minute and tick), the market's and raids' reads (a raids read that threw was never scheduled again): a `server` "timer <name>" with its stack once an hour.
+- **C.** `planner.ts watchdog` (the minute's last part): no owned hero acted for 20 min (`actedAt`, a party's fight counts for its members), no outage hold, no raid party's step, not all in bank waits → a `wedge` record and exit 4; `serve.mjs` restarts it with "[serve] wedged — restarting". 30 min without a step: the status's `stood`, the hero card's "no step since hh:mm UTC". The digest's Trouble counts `wedge` and `defect` (with its target).
+- **Scenarios, red on `d9ab650` → green**: `planner-defect-target` (red: no step in 60 min), `planner-defect-fallback` (red: no step), `planner-timer-throw` (red: the boot's throw kills the process), `planner-wedge`, `planner-wedge-waits` (red: no watchdog).
+- **D.** 12-14 → 12-21, the journal (a step's end to the next step) and the raw log (a hero's actions, a party fight its members'), gaps over 30 min:
+
+| kind | count | minutes | the longest |
+|---|---|---|---|
+| no step: the stack overflow | 5 heroes | 1,152 (to the 12:38 restart) | First 12-21 07:32–12:38 (306 min) |
+| anything else | 0 | 0 | — (no gap over 3 min between a step's end and the next; no service silence over 10 min) |
+
+  After the 12:38 restart the same throw: First and Fourth stand since 12:41, Second and Third since 12:44 (still at 13:21 UTC).
+- **Gate**: `npm run typecheck` ok; `npm run check` 261 checks, 260 ok (881 s) — `check-digest` held the Trouble's "none:" line without `wedge`: re-recorded (that line alone), by name ok with the 5 new scenarios and 10 neighbours after the last edit (the `nostep` retry, one timer pending); `check-docs` ok; the UI built into `D:\Temp` ok; `s9-decisions --compare` 215 of 215 (A alone, and the final code).
+- **Restart needed: yes — not inside 20:30–22:15 UTC on 12-22.**
+
+## Decisions for Alex: none
+
+## How Alex verifies
+After the restart: all five step on (the page: no "no step since"); the digest's Trouble has no `nostep` storm; a `defect`, `server` "timer …" or `wedge` line names its stack (`npm run journal`, the record's `stack`).
+
+## Files
+`src/plan/planner/{consumables,decide,types}.ts`, `src/state/{planner,sync,market,raids,synced}.ts`, `src/lib/journal.ts`, `src/server/main.ts`, `src/ui/HeroCard.tsx`, `scripts/serve.mjs`, `scripts/{digest,journal}.mts`, `scripts/scenarios/{planner-defect-target,planner-defect-fallback,planner-timer-throw,planner-wedge,planner-wedge-waits}.mts`; `docs/arch/{service,runner,checks-journal}.md`, `docs/arch/planner/core.md`, `docs/{journal,digest,tasks}.md`.

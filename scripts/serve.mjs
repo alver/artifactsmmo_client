@@ -2,7 +2,8 @@
 // Restarts it whenever it exits — crash, out-of-memory, the one-time browser
 // import — with a doubling delay (1s → 5min, reset after 5 healthy minutes):
 // every start does one boot sync (5 reads of the ~300/hr budget), so a crash
-// loop must not spin. Exit code 3 (port busy) is final.
+// loop must not spin. Exit code 3 (port busy) is final; exit code 4 is the service's watchdog
+// (src/state/planner.ts WEDGE_EXIT: no hero acted for 20 minutes) — restarted the same way, with its own line.
 //
 //   node scripts/serve.mjs          # npm start — serves the built dist/
 //   node scripts/serve.mjs --watch  # npm run dev — Vite inside + restart on engine .ts edits
@@ -43,7 +44,7 @@ function start() {
       return schedule(0);
     }
     if (Date.now() - startedAt > 5 * 60_000) delay = 1000; // it ran fine for a while — not a crash loop
-    console.error(`[serve] service exited (code ${code}) — restarting in ${delay / 1000}s`);
+    console.error(code === 4 ? "[serve] wedged — restarting" : `[serve] service exited (code ${code}) — restarting in ${delay / 1000}s`);
     schedule(delay);
     delay = Math.min(delay * 2, 5 * 60_000);
   });

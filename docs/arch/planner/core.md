@@ -22,6 +22,15 @@
 - The fallback (`decide.ts fallback`): a gather chunk on the best node of the highest gathering skill that no fare
   stands before (`pick.ts pickNode`'s `any`) — a worker's in its own gathering lanes, never alchemy the stage trains — passing over a blocked `fallback:<skill>`; all blocked, the
   one whose block ends first; no node at all is an error (the runtime's `no step — …`).
+- A target whose scoring throws — an objective, a level candidate, a lane's bundle, a gear piece, a supply leaf — is left
+  out of the decision and named in the Ranking's `defects` (its key, the message, the stack); the rest are ranked as
+  before. A throw outside any one target leaves `rank`: the runtime takes `decide.ts defectStep` — the role's fallback
+  built without the decision's shared reads: a fighter's monsters task (`coinCandFor`, a visit to the master where it
+  holds none), a worker's gather in its lanes (`fallback`; a fighter's task that cannot be planned or throws, the same),
+  worn as `rank` wears a step, its rule `fallback`, its why "fallback after a defect: <message>; …".
+- `consumables.ts emptyOf`: the World with an empty bank, one a World; an empty World is its own, so a brewed plan priced
+  inside the empty bank's pricing (a chain's market quote → the purse → the party's reserves → an event's members) meets
+  its memos' guards (12-21: a new empty World each round recursed without end).
 - A step's key is `<target>@<character>#<n>`, n counting the consecutive chunks of one target.
 - `compile.ts itemsOf(step, ch)` compiles a step into at most four queue items, ids `pl:<step.key>:<i>`.
 - `forward.ts forward` plays the rule to the deadline: each character that is on decides through the core it is given
@@ -50,6 +59,18 @@
   the live events, the others' steps in flight (a running `ach:` step and a named recipe's train step only for what is
   left), costs, blocks, the config, the favors, the bags, the market, the stage file's `stages`, `cut`, `sell`, `drop`,
   `bank` (`bankTo`), `potions` and `noCookAhead`, the day's alchemy offerings, the merchants. `now` is the only clock the core sees.
+- A throw in a decision never leaves a hero without a step while its fallback can be taken (`start`): a target's, from
+  the Ranking's `defects`, and one of the page's notes of the decision taken are a `defect` record (who, the target, the
+  message, the stack) and a raw line, once an hour a hero and target; the decision whole throwing is the same with the
+  target "the decision", and the hero takes `defectStep`. A throw that leaves no step at all (the fallback's too, or a
+  bank wait) is a `nostep` record, its stack once an hour a message; the next try is the next queue change or a minute.
+- The watchdog (`watchdog`, the minute's last part): no owned hero sent an action (a party's fight counts for its members;
+  `journal.ts actedAt`, since the boot at the most) for `WEDGE_MS` (20 min), no queue holds for an outage
+  (`OUTAGE_NOTE`), no hero's running step is a raid's party (its window's wait) and not every hero waits for the bank
+  (`noslot`) — a `wedge` record (each hero, its last action, its last `nostep` or `defect` message), a raw line, and the
+  service exits `WEDGE_EXIT` (4) two seconds later, once (`setWedgeExit`: the service's; the harness only records).
+- An owned hero with no running step for `STOOD_MS` (30 min) is in the synced `stood` (since when, its last message): the
+  status's `stood` and the hero card's "no step since hh:mm UTC".
 
 ## Who is on
 - `config.on` names the characters the planner plays (its default in the switches below). The config the planner reads is
@@ -168,7 +189,8 @@
   today)`, `offering interrupt not issued again — …`, `offering tried again: <categories> — its item is in the bank`.
 - Defects: `queue found stopped — started`, `defect: a decision while a step item is queued — none made`, `flapping —
   <target>: n starts in 10 min, blocked 30 min`, `flapping — n starts in 10 min, every candidate blocked 30 min (…)`,
-  `spinning — …`, `no step — <error>`.
+  `spinning — …`, `no step — <error>` (its stack once an hour), `defect: <target> threw — <error>` with its stack;
+  `server wedged — no owned hero acted for 20 min …` (`planner.ts watchdog`).
 - Achievements: `plan: completed …`, `plan: achievements read failed — …`; a claim's `claim <name>: …` (`queue.ts`).
 - The bank's, the events', the rune's and the pearl's lines are told in their files.
 

@@ -49,14 +49,20 @@
 ## The process
 - `scripts/serve.mjs` supervises: it runs the service with the storage flags and restarts it on exit with a doubling
   delay, 1 s to 5 min, reset after 5 minutes of running (every start costs a boot sync).
-- Exit code 3 (the port is busy) is final: the supervisor exits too.
+- Exit code 3 (the port is busy) is final: the supervisor exits too. Exit code 4 is the watchdog's (`planner.ts WEDGE_EXIT`:
+  no owned hero acted for 20 minutes, `docs/arch/planner/core.md`): restarted as any exit, its line `[serve] wedged — restarting`.
 - `--watch` (`npm run dev`) restarts the service 300 ms after a `src/**/*.ts` change; `.tsx` and `.css` are Vite's hot
   reload alone. In dev Vite runs inside the service as middleware; `npm start` serves the built `dist/` (a missing
   asset is a 404, any other path the page, no `dist/` a 500 that says to run `npm start`).
 - The service binds `127.0.0.1` on `PORT` (5173 by default) before `boot()`, so a second copy dies before it could run
   a second set of runners.
 - It exits when the supervisor's IPC channel closes (no orphan runners) and logs an unhandled rejection or uncaught
-  exception (a raw line and a `server` record) instead of dying.
+  exception (a raw line and a `server` record) instead of dying. `Error.stackTraceLimit` is 50; a message's stack is
+  written once an hour (`journal.ts stackOnce`), a repeat is its message alone and the next stack counts them.
+- Every timer catches its own throw (`journal.ts guarded`): the events' refresh and its orders, the minute's parts (the
+  meter's ticks, the status, the bank's view, the day's snapshot, the watchdog), each of the heartbeat's checks and its
+  tick, the boot read's claims and bank check, the market's and the raids' reads. A throw is a raw line and a `server`
+  record "timer <name>" with its stack once an hour; it stops nothing else, and the timer comes again.
 - `/events` and `/rpc` refuse a non-local `Host` or `Origin` (403); `/rpc` takes only a `POST` of `application/json`
   (415 otherwise), which a cross-site page cannot send without a preflight the service never answers.
 - At start `main.ts`, in order: installs the file sinks, watches `stage.json` (`docs/arch/planner/stage.md`), reads the

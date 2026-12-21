@@ -16,7 +16,7 @@
 import { batch, effect, signal, untracked } from "@preact/signals";
 import { IS_SERVER } from "../lib/remote";
 import { RUN, devlog } from "../lib/devlog";
-import { journal, lastRecords, meterCut, meterPeek, meterWork, runInfo, setMeterKey, writeStatus, writeWorld } from "../lib/journal";
+import { actedAt, guarded, journal, lastRecords, meterCut, meterPeek, meterWork, runInfo, setMeterKey, stackOnce, writeStatus, writeWorld } from "../lib/journal";
 import { achievements, achievementsError, bankDetails, bankItems, characterList, characters, isOwned, log as activity, offerings, pendingRewards, plannerOn, pushLog } from "./store";
 import { FLEET_SUPPLIES, LEFT_PARTY, OUTAGE_NOTE, dropItem, insideOf, partyLeft, partyWaited, haltQueue, insertItem, offeringSkips, offeringsBanked, queues, resetQueue, runQueue } from "./queue";
 import { categoryLevel, offeringSlots, todayOfferings } from "./offerings";
@@ -40,7 +40,7 @@ import { SALMON } from "../plan/planner/train";
 import { PEARL, pearlBuy } from "../plan/planner/wears";
 import { achievement as achievementOf, item as itemOf, itemName } from "../catalog";
 import { callSec, costKey, levelHoursEstimate, levelOf, perOf, sample, unitSec } from "../plan/planner/cost";
-import { BankWait, CUTS, cutsOf, rank, refused } from "../plan/planner/decide";
+import { BankWait, CUTS, cutsOf, defectStep, rank, refused } from "../plan/planner/decide";
 import { itemsOf } from "../plan/planner/compile";
 import { handOver } from "../plan/planner/gear";
 import { CORES, coreOf, stepText } from "../plan/planner/road";
@@ -71,6 +71,8 @@ export const planner = signal<PlannerState>(IS_SERVER ? load() : EMPTY);
 export const bankView = signal<Record<string, Fate>>({});
 /** Task 063 (F): the Season card's word on the next bank expansion (bank.ts expansionLine), rebuilt with bankView. */
 export const bankBuy = signal<string>("");
+/** Task 120 (C): an owned hero with no step for STOOD_MS — since when, and the last `nostep` or `defect` message (the status, the page). */
+export const stood = signal<Record<string, { since: string; why?: string }>>({});
 let saved = IS_SERVER ? localStorage.getItem(KEY) : null;
 if (IS_SERVER) effect(() => {
   const s = JSON.stringify(planner.value);
@@ -319,6 +321,33 @@ const SPIN_HOLD = 60_000; // task 017: a character whose steps end at once waits
 const holdUntil = new Map<string, number>();
 const waiting = new Map<string, { until: number; sig: string }>(); // task 063 (C): a character with nothing but `noslot` ends left
 
+/** Task 120 (B.2): a throw in a decision — a target's scoring (decide.ts rank's `defects`), the decision whole, its notes — a
+ *  `defect` record (who, the target, the message, the stack) and a raw line, once an hour a hero and target (the repeats counted). */
+function flaw(name: string, target: string, why: string, stack: string | undefined): void {
+  lastTrouble.set(name, `${target}: ${why}`);
+  const s = stackOnce(`defect|${name}|${target}`, stack);
+  if (!s) return;
+  journal("defect", { who: name, target, what: `${target}: ${why}`, ...s });
+  plog(name, `defect: ${target} threw — ${why}${s.n ? ` (${s.n} more since the last line)` : ""}\n  ${s.stack.join("\n  ")}`);
+}
+/** No step: a bank wait (task 063 (C): the decision when it runs out) or a throw even the fallback after a defect met — a `nostep`
+ *  record, its stack once an hour a message, and the next try within a minute (task 120 (B.2)). */
+function noStep(name: string, e: unknown, now: number): void {
+  if (e instanceof BankWait) {
+    const until = Math.min(now + NOSLOT_MS, ...Object.entries(planner.value.blocked).filter(([k, b]) => b.bank && k.endsWith(`@${name}`)).map(([, b]) => b.until));
+    waiting.set(name, { until, sig: bankSig(name) });
+    setTimeout(scheduleTick, until - now + 1000); // the decision when the wait runs out, not at the next heartbeat
+    journal("nostep", { who: name, why: e.message, until: iso(until) });
+    return void plog(name, `no step — ${e.message} (${new Date(until).toISOString().slice(11, 16)}Z at the latest)`);
+  }
+  const why = (e as Error)?.message ?? String(e), s = stackOnce(`nostep|${why}`, (e as Error)?.stack);
+  lastTrouble.set(name, why);
+  journal("nostep", { who: name, why, ...s });
+  plog(name, `no step — ${why}${s ? `\n  ${s.stack.join("\n  ")}` : ""}`);
+  retry ??= setTimeout(() => { retry = undefined; scheduleTick(); }, 60_000); // the next queue change, or a minute: never the heartbeat's five
+}
+let retry: ReturnType<typeof setTimeout> | undefined; // one pending: a tick decides for every hero without a step
+
 /** Decide for a character that has no step; its items go behind whatever is queued (interrupts), then run. */
 function start(name: string): void {
   const ch = characters.value[name];
@@ -353,7 +382,11 @@ function start(name: string): void {
   const decisionWorld = (): World => ({ ...worldOf(now), hand: (hand ??= handNow(now)) });
   const core = coreOf(engineNow()) ?? CORES.s9; // S10-07: the core stage.json names, read at each decision (a step in flight runs as issued)
   const choose = (): Step => {
-    const w = decisionWorld(), r = core(name, w); offers = r.market; noteBids(r.bids); noteDropAsks(name, r.asked); noteOfferLines(r.sales); keepStocks(stocksOf(w)); keepWaits(eventWaits(w)); keepPieceWaits(pieceWaits(w)); noteReserves(reservesOf(w), w.nextExpansion);
+    const w = decisionWorld(), r = core(name, w); offers = r.market;
+    for (const d of r.defects ?? []) flaw(name, d.target, d.why, d.stack); // task 120 (B.2): a target whose scoring threw, left out
+    // task 120 (B.2): the page's notes of the decision taken — a throw there is a defect, never the step's loss
+    try { noteBids(r.bids); noteDropAsks(name, r.asked); noteOfferLines(r.sales); keepStocks(stocksOf(w)); keepWaits(eventWaits(w)); keepPieceWaits(pieceWaits(w)); noteReserves(reservesOf(w), w.nextExpansion); }
+    catch (e) { flaw(name, "the decision's notes", String(e), (e as Error)?.stack); }
     // task 096 (A): never silent — the step the day's ceiling refused is named in the line of the one taken, and once a day in the journal
     const no = refused(r.step, w, core);
     if (no) dayRefused(w.config.goldDay ?? 0, `${name}: ${no}`);
@@ -391,15 +424,17 @@ function start(name: string): void {
     }
     items = itemsOf(step, ch);
   } catch (e) {
-    if (e instanceof BankWait) {
-      const until = Math.min(now + NOSLOT_MS, ...Object.entries(planner.value.blocked).filter(([k, b]) => b.bank && k.endsWith(`@${name}`)).map(([, b]) => b.until));
-      waiting.set(name, { until, sig: bankSig(name) });
-      setTimeout(scheduleTick, until - now + 1000); // the decision when the wait runs out, not at the next heartbeat
-      journal("nostep", { who: name, why: e.message, until: iso(until) });
-      return void plog(name, `no step — ${e.message} (${new Date(until).toISOString().slice(11, 16)}Z at the latest)`);
+    if (e instanceof BankWait) return noStep(name, e, now);
+    // task 120 (B.2): the decision threw outside any one target — a `defect` record with its stack, and the role's fallback (decide.ts
+    // defectStep: a fighter's task, a worker's gather), its line "fallback after a defect: <message>"; it failing too: no step
+    flaw(name, "the decision", String(e), (e as Error)?.stack);
+    try {
+      step = defectStep(name, decisionWorld(), (e as Error)?.message ?? String(e));
+      items = itemsOf(step, ch);
+      said = {};
+    } catch (f) {
+      return noStep(name, f, now);
     }
-    journal("nostep", { who: name, why: (e as Error).message });
-    return void plog(name, `no step — ${(e as Error).message}`); // the next queue change or tick tries again
   }
   noteOffers(name, offers);
   starts.set(name, [...recent, { at: now, target: step.target, key: step.key }]);
@@ -575,6 +610,7 @@ function statusOf(): void {
         gold: ch.gold, // task 065 (C)
         step: r && !r.over ? { key: r.step.key, as: r.step.as, rule: r.step.reason?.rule, why: r.step.why, since: iso(r.startedAt), units: r.units, of: r.step.units, h: Math.round(r.step.hours * 1000) / 1000, ran: Math.round(r.run) } : null,
         head: head ? `[${head.id}] ${queueItemText(head)}` : null, note: q?.note ?? null, running: !!q?.running, error: head?.error ?? null,
+        ...(stood.peek()[ch.name] ? { stood: stood.peek()[ch.name] } : {}), // task 120 (C): no step for 30 minutes — since when, the last message
       }];
     })),
     blocked: Object.entries(st.blocked).filter(([, b]) => b.until > now).map(([k, b]) => ({ k, until: iso(b.until), why: b.why })),
@@ -620,10 +656,48 @@ function meterTicks(now: number): void {
 }
 function minute(): void {
   if (!owned().length) return;
-  meterTicks(Date.now());
-  statusNow();
-  bankViewNow();
-  snapshotDue();
+  const now = Date.now();
+  // task 120 (B.3): each its own catch, a line an hour; (C) the watchdog last
+  void guarded("the meter's ticks", () => meterTicks(now));
+  void guarded("the status", statusNow);
+  void guarded("the bank's view", bankViewNow);
+  void guarded("the day's snapshot", snapshotDue);
+  void guarded("the watchdog", () => watchdog(now));
+}
+
+// ── task 120 (C): the watchdog ───────────────────────────────────────────────
+
+/** No owned hero sent an action this long, the game answering and no known wait explaining it: the fleet is wedged. */
+const WEDGE_MS = 20 * 60_000;
+/** An owned hero with no step this long shows on the status and the page (`stood`). */
+const STOOD_MS = 30 * 60_000;
+/** The service's exit code for a wedge: scripts/serve.mjs restarts it with one line, "[serve] wedged — restarting". */
+export const WEDGE_EXIT = 4;
+let wedgeExit: (code: number) => void = () => {}; // the service's (main.ts: process.exit); the harness's records only
+export const setWedgeExit = (fn: (code: number) => void): void => void (wedgeExit = fn);
+const freeSince = new Map<string, number>(); // an owned hero with no running step: since when (this process's)
+const lastTrouble = new Map<string, string>(); // a hero's last `nostep` or `defect` message
+let wedged = false;
+/** The minute's look: the heroes with no step for STOOD_MS (`stood`); a wedge — no owned hero acted for WEDGE_MS (lib/journal.ts
+ *  actedAt; since the boot at the most) while no queue holds for an outage, no hero's step is a raid's party (its window's wait) and not
+ *  every hero waits for the bank (`noslot`) — a `wedge` record and the exit `WEDGE_EXIT`, once. */
+function watchdog(now: number): void {
+  const names = owned();
+  for (const n of names) { const r = planner.value.current[n]; if (r && !r.over) freeSince.delete(n); else if (!freeSince.has(n)) freeSince.set(n, now); }
+  for (const n of [...freeSince.keys()]) if (!names.includes(n)) freeSince.delete(n);
+  const st = Object.fromEntries([...freeSince].filter(([, t]) => now - t >= STOOD_MS).map(([n, t]) => [n, { since: iso(t), ...(lastTrouble.has(n) ? { why: lastTrouble.get(n) } : {}) }]));
+  if (JSON.stringify(st) !== JSON.stringify(stood.peek())) stood.value = st;
+  if (wedged || !bootAt || !names.length) return;
+  const at = (n: string): number => Math.max(actedAt.get(n) ?? 0, bootAt);
+  if (names.some((n) => now - at(n) < WEDGE_MS)) return;
+  if (names.some((n) => queues.value[n]?.note === OUTAGE_NOTE)) return; // the game does not answer: the runners hold
+  if (names.some((n) => { const r = planner.value.current[n]; return !!r && !r.over && !!r.step.party?.raid; })) return; // a raid window's wait
+  if (names.every((n) => (waiting.get(n)?.until ?? 0) > now)) return; // every hero waits for the bank
+  wedged = true;
+  const who = names.map((n) => ({ who: n, since: iso(at(n)), ...(lastTrouble.has(n) ? { last: lastTrouble.get(n) } : {}) }));
+  journal("wedge", { who, exit: WEDGE_EXIT });
+  devlog(`server wedged — no owned hero acted for ${WEDGE_MS / 60_000} min while the game answers: ${who.map((w) => `${w.who} since ${w.since.slice(11, 16)}Z${w.last ? ` (${w.last})` : ""}`).join("; ")} — exit ${WEDGE_EXIT}, to be restarted`);
+  wedgeExit(WEDGE_EXIT);
 }
 /** Task 101: the drop codes a need of each character's last decision asks (decide.ts rank's `asked`) — the Bank tab's "kept: a need
  *  asks …"; the most any decision asks. */
@@ -1009,16 +1083,10 @@ function heartbeat(): void {
     runQueue(name);
   }
   if (Date.now() - lastRead >= READ_EVERY) void readAchievements();
-  catchUpOfferings();
-  bankCheck();
-  runeCheck();
-  partyRuneCheck();
-  salmonCheck();
-  raidKeepCheck();
-  raidPull();
-  claimRewards(); // task 071 (F): a pending row read while its claimers were in a party (a raid's rewards) is claimed after it
-  pearlCheck();
-  tick();
+  // task 120 (B.3): each check its own catch — a throw in one (12-21: the bank's check recursing every five minutes) stops no other, nor the tick
+  for (const [what, fn] of [["the offerings", catchUpOfferings], ["the bank's check", bankCheck], ["the rune's check", runeCheck], ["the party's runes", partyRuneCheck],
+    ["the salmon's stock", salmonCheck], ["the raid's kept plan", raidKeepCheck], ["the raid's pull", raidPull], ["the claims", claimRewards], ["the pearl's check", pearlCheck], ["the tick", tick]] as [string, () => void][])
+    void guarded(what, fn); // task 071 (F): the claims — a pending row read while its claimers were in a party (a raid's rewards) is claimed after it
 }
 
 /** Task 075 (B): the raids' kept plans — a listed raid's admitted plan in what is held kept in the planner's storage (party.ts
@@ -1469,11 +1537,11 @@ async function bootRead(first: boolean): Promise<void> {
   const ok = await readAchievements(true);
   if (first) {
     await reads?.loadPendingRewards();
-    claimRewards();
+    void guarded("the claims", claimRewards); // task 120 (B.3): a throw here, as in the heartbeat, stops no first decision
   }
   if (ok) ready = true;
   else if (!ready) setTimeout(() => void bootRead(false), 60_000);
-  if (ready) bankCheck(); // task 015: the bank's line at boot, and its answer
+  if (ready) void guarded("the bank's check", bankCheck); // task 015: the bank's line at boot, and its answer
   if (ok) minute(); // task 016: the status, and the day's snapshot if the day has none
   scheduleTick();
 }

@@ -5,7 +5,7 @@
 // reads the 4 Hz clock.
 
 import { isOwned, PIN_SKILLS, skillKey } from "../state/store";
-import { configOf, planner } from "../state/planner";
+import { configOf, planner, stood } from "../state/planner";
 import { stagePriorities, stageView } from "../state/stage";
 import { outlook } from "../state/outlook";
 import { last24, ACTIVITIES } from "../state/last24";
@@ -125,7 +125,9 @@ function Now({ c }: { c: Character }) {
       <div class="pills">
         {head?.id.startsWith("pl:int:") && <span class="pill info">interrupt: {head.id.split(":")[2]}</span>}
         {live ? <span class={`pill ${ANSWER[live.step.as] ?? ""}`}>{live.step.as}</span> : <span class="pill">deciding</span>}
+        {!live && stood.value[c.name] && <span class="pill bad">no step since {stood.value[c.name].since.slice(11, 16)} UTC</span>}
       </div>
+      {!live && stood.value[c.name]?.why && <div class="small bad-text">{stood.value[c.name].why}</div>}
       <div class="hero-step">{head ? queueItemText(head) : "nothing queued"}</div>
       {q?.running && q.note && <div class="small muted">{q.note}</div>}
       {head?.error && !q?.running && <div class="small bad-text">⏸ {head.error}</div>}

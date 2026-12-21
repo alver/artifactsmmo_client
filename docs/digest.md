@@ -46,8 +46,8 @@ one is "none".
    run). What it is on (today: the status's queue head).
 4. **Fights.** A row a hero and monster, from the kill steps' ends (`fight`): the forecast's win rate and seconds a win
    (weighted) against what was won and run, XP a fight, XP an hour of the steps' running hours.
-5. **Trouble.** The steps' ends by `how`; blocks, flaps, stalls, `nostep`, `defect`, stopped queues, `slow`, pauses,
-   server errors, removed interrupts: the count and the five most frequent lines (numbers aside), the latest's text; a
+5. **Trouble.** The steps' ends by `how`; blocks, flaps, stalls, `nostep`, `defect` (with its target), `wedge` (who stood since
+   when), stopped queues, `slow`, pauses, server errors (a timer's own catch among them), removed interrupts: the count and the five most frequent lines (numbers aside), the latest's text; a
    flap of the ceiling says how many targets it held, a spin "spinning"; S10-03: a `spin` record (two actions looping with no
    unit) is a row of its own.
 6. **Asked longest.** Below.

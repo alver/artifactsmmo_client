@@ -18,7 +18,7 @@ import path from "node:path";
 import { effect } from "@preact/signals";
 import { expose, handlerFor } from "../lib/remote";
 import { RUN, devlog, setDevlogSink } from "../lib/devlog";
-import { fileSinks, journal, runInfo, setRunInfo } from "../lib/journal";
+import { fileSinks, journal, runInfo, setRunInfo, stackOnce } from "../lib/journal";
 import { setDataReader } from "../catalog/load";
 import { hasToken, setToken } from "../api/client";
 import { SYNCED } from "../state/synced";
@@ -30,6 +30,7 @@ import { hydrateLast24 } from "../state/last24";
 import { hydrateIncome } from "../state/income";
 import { catalogReady, service } from "../state/store";
 import { setStageText } from "../state/stage";
+import { setWedgeExit } from "../state/planner";
 
 const PORT = Number(process.env.PORT) || 5173;
 const DEV = process.argv.includes("--dev");
@@ -41,11 +42,20 @@ process.on("disconnect", () => process.exit(0));
 // would cost a boot sync (5 reads of the ~300/hr budget) per restart.
 process.on("unhandledRejection", (e) => report("unhandled rejection", e));
 process.on("uncaughtException", (e) => report("uncaught exception", e));
+// Task 120 (B.1): a throw's record names where it came from — 10 frames (Node's default) end inside a recursion before its base
+Error.stackTraceLimit = 50;
+/** A throw nobody caught: a raw line and a `server` record, the stack once an hour a message (lib/journal.ts stackOnce), its repeats
+ *  the message alone. */
 function report(what: string, e: unknown): void {
-  console.error(`[server] ${what}:`, e);
-  devlog(`server ${what}: ${(e as Error)?.stack ?? e}`);
-  journal("server", { what, err: String((e as Error)?.stack ?? e).split("\n").slice(0, 4).join(" | ") });
+  const err = String(e), s = stackOnce(`server|${what}|${err}`, (e as Error)?.stack);
+  console.error(`[server] ${what}:`, s ? e : err);
+  devlog(`server ${what}: ${s ? `${(e as Error)?.stack ?? err}${s.n ? `\n  (${s.n} more since its stack)` : ""}` : `${err} (again: its stack within the hour)`}`);
+  journal("server", { what, err, ...s });
 }
+
+// Task 120 (C): the watchdog's wedge (state/planner.ts) exits with its own code once the raw log's buffer and the state's save are
+// written; scripts/serve.mjs restarts the service
+setWedgeExit((code) => void setTimeout(() => process.exit(code), 2000));
 
 // Task 016: the raw log into logs/raw/<day>/<HH>.log, the journal, the status and the day's World under logs/
 // (lib/journal.ts fileSinks decides which file; a failed write is dropped there). logs/dev.log gets no more lines.

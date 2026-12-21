@@ -20,7 +20,7 @@
 import { signal } from "@preact/signals";
 import { ApiError, getAllPages } from "../api/client";
 import { RUN, devlog } from "../lib/devlog";
-import { journal, journalDay, marketDay, onRecord, writeMarket } from "../lib/journal";
+import { guarded, journal, journalDay, marketDay, onRecord, writeMarket } from "../lib/journal";
 import type { Rec } from "../lib/journal";
 import { goldOfDay, goldRec, stageRec } from "../lib/goldday";
 import type { DayGold } from "../lib/goldday";
@@ -71,10 +71,15 @@ let last: Last | undefined;
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 async function poll(): Promise<void> {
-  let wait = MARKET_MS;
+  let wait = MARKET_MS, orders: Order[] | undefined;
+  const t0 = Date.now();
   try {
-    const t0 = Date.now();
-    const orders = await getAllPages<Order>("/grandexchange/orders");
+    orders = await getAllPages<Order>("/grandexchange/orders");
+  } catch {
+    /* a failed poll writes nothing; the next one retries */
+  }
+  // task 120 (B.3): what the read feeds (the line, the sells the planner reads) its own catch, a line an hour — the next poll comes
+  if (orders) await guarded("the market's read", () => {
     const pages = Math.max(1, Math.ceil(orders.length / PAGE));
     if (pages > MARKET_PAGES) wait = MARKET_SLOW_MS;
     const l = marketLine(orders, Date.now(), pages, last);
@@ -82,9 +87,7 @@ async function poll(): Promise<void> {
     last = l.last;
     keepSells(orders.filter((o) => o.type === "sell").map(toOrder), t0); // task 102 (D): with its creation (its age)
     keepBuys(orders.filter((o) => o.type === "buy"));
-  } catch {
-    /* a failed poll writes nothing; the next one retries */
-  }
+  });
   timer = setTimeout(() => void poll(), wait);
 }
 

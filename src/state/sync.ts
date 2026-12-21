@@ -28,6 +28,7 @@ import { loadPersisted, saveState } from "./persist";
 import { droppedAtLoad, resumeQueue } from "./queue";
 import { claimPending, resumePlanner } from "./planner";
 import { devlog } from "../lib/devlog";
+import { guarded } from "../lib/journal";
 import { eventKey } from "./events";
 import { eventPollMs, reactToEvents } from "./eventorders";
 import { startMarket } from "./market";
@@ -97,7 +98,7 @@ let eventsTimer: ReturnType<typeof setTimeout> | undefined;
 
 function watchEvents(): void {
   clearTimeout(eventsTimer);
-  reactToEvents();
+  void guarded("the events' orders", reactToEvents); // task 120 (B.3): a throw in the orders stops no next refresh
   eventsTimer = setTimeout(() => void refreshEvents(), eventPollMs());
 }
 
@@ -154,7 +155,7 @@ export async function reconcile(): Promise<void> {
     await syncAccount(chars[0]?.account);
     syncedAt.value = Date.now();
     saveState();
-    reactToEvents(); // an event the read reveals is acted on now
+    void guarded("the events' orders", reactToEvents); // an event the read reveals is acted on now (task 120: its throw, its own line)
   } catch (e) {
     lastError.value = (e as Error).message;
   } finally {
