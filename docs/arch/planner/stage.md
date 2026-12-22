@@ -78,6 +78,9 @@
 - With a stage's `pieces`, gear by need's works (a) and (b) take the tools' rule, a piece needed when it pays for itself
   (`gear.ts ratioOf`, `docs/arch/planner/needs.md`; task 037).
 - The tidy keeps a banked piece the current stage or a later one lists (`docs/arch/planner/bank.md`).
+- The Shattered Star (to 2027-01-17): rule `star` trades the dust and makes the stars with no line (`docs/arch/planner/order.md`)
+  and a banked star is in every fight's pool; `new_year_star` on `pieces` shows it on the Stage card and, with `bids.star_dust`,
+  opens the dust's bid (`docs/arch/planner/bids.md`). No need asks the star (`docs/arch/planner/needs.md`).
 - The listed pieces are also the walls' sets, the pieces a worker makes first from the bank (rule `fed`), the drops one
   hunter takes and the materials an event's demand counts (`docs/arch/planner/needs.md`,
   `docs/arch/planner/order.md`, `docs/arch/planner/events.md`).

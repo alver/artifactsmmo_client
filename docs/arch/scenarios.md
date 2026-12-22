@@ -194,6 +194,7 @@
 - `planner-ends-empty` — a target gone before the first unit (598 twice): blocked as a stall (`expect598`).
 - `loss-behind-fare` — the Sandwarden's trip lost: a loss, no block; the third in a row is the brake's.
 - `traded-worn` — a listed rune and artifact traded at their NPCs by a worker, worn from the bank by the fighter.
+- `star-dust` — 517 dust traded a bagful a trip (2, 2, 1 fragments), then the star of six, worn by the fighter at its next reset.
 - `planner-stalled` — a counter still past max(20 min, 5 × the unit) of running: replaced and blocked "stalled".
 - `planner-stall-hunt` — a level step hunting with kills and no unit is work, not a stall.
 - `planner-stall-level` — a level step with no XP, kill, gather or craft of its own (483 injected) is blocked at 60

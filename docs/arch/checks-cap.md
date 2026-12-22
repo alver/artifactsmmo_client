@@ -212,6 +212,10 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
 - `check-traded` — a rune and artifacts as pieces, a trip behind a fare (`copy-2026-12-21-1435.json`): the Life Crystal listed — a
   worker trades 24 shards; the Enchanted Rune — 150 of 160 coins, not asked of 121; unlisted, neither; three Altar Totems banked —
   worn by First and the farm's members with no trade, the pinned left on; the Sandwarden's belt banked — 5 kills a trip, one fare.
+- `check-star` — the Shattered Star (`copy-2026-12-22-1056.json`: 517 dust, no fragment): Fourth's trips for five fragments (2, 2, 1,
+  a bagful each), none for 99 dust, five stars held or a day past the event; six fragments — the star; the Magic Apparition's only
+  member takes none, another does; a banked star worn by First, out of the workers' pools, then the thirds' before Third's; no need
+  asks it, the dust no field source; `bids.star_dust` — ×81 at 41, taken back when covered and on 01-17; no merchant sale.
 - `check-only-hand` — the same copy: the Magic Apparition up, the farm leaves Second, its only member, and plays with Fifth (a second
   woodcutter of 35: as before); the sword's Marauder Hands — the island's spawn attended with the belt and the fare, a bid beside
   it, nobody without the `alone` line; Second's fallback a monsters task while the counter is open, none once done, where an

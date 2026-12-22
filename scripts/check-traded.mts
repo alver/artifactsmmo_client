@@ -29,7 +29,7 @@ const withBank = (w: World, add: Record<string, number>): World => ({ ...w, bank
 const base: World = withBank({ ...fx, current: {}, blocked: {}, away: undefined, inside: undefined, bankSlots: 500, market: undefined, events: [], raids: undefined, raidPlans: undefined, config: { ...DEFAULTS, ...fx.config, on: { ...DEFAULTS.on, ...fx.config.on } } as World["config"],
   characters: fx.characters.map((c) => (c.name === "Second" ? { ...c, weaponcrafting_level: 50 } : c)),
   achievements: fx.achievements.map((a) => (a.code === "clean_the_lab" ? { ...a, completed_at: "2026-12-20T00:00:00Z", objectives: a.objectives.map((o) => ({ ...o, progress: o.total })) } : a)) },
-  { feather: 0, cultist_cloak: 3, greater_health_potion: 400, health_boost_potion: 400, fire_res_potion: 400, health_splash_potion: 600 });
+  { feather: 0, cultist_cloak: 3, greater_health_potion: 400, health_boost_potion: 400, fire_res_potion: 400, health_splash_potion: 600, star_dust: 0 }); // task 124: no dust, no star trip ahead of the rules tested
 const last = fx.stages!.at(-1)!;
 const staged = (w: World, f: Record<string, unknown>): World => ({ ...w, stages: w.stages!.map((s) => (s.name === last.name ? { ...s, alone: {}, bids: {}, offers: {}, party: { ...last.party!, raids: [] }, ...f } as Stage : s)) });
 const passed = (w: World): World => ({ ...w, stocks: stocksOf(w) });

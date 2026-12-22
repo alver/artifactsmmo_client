@@ -42,6 +42,7 @@ import { craftXpOf } from "./xp";
 import { stageBuy, stageOf, stageTrain, thirdsOf } from "./stage";
 import { eventOf, paidDrop } from "./events";
 import { sourceFor } from "./targets";
+import { DUST, starDust } from "./star";
 import type { Character } from "../../types/api";
 import type { Gate, Lane, MarketOrder, MarketRef, Place, Work, World } from "./types";
 
@@ -502,10 +503,12 @@ export function bidsOf(world: World, name: string, needs: MarketNeed[] = []): Bi
     const own = ours.filter((o) => o.code === code).sort((a, b) => b.price - a.price)[0];
     const pieceUnits = needs.filter((n) => n.code === code && n.via?.some((k) => k.startsWith("gear:") && pieces.has(k.slice(5))) && !n.via.some((k) => k.startsWith("train:"))).reduce((t, n) => Math.max(t, n.units), 0);
     // task 122 (C): a listed objective's leaf of the code (the Lava Fish of potion_brewer) — its units, as a listed piece's
-    const objUnits = needs.filter((n) => n.code === code && !!n.bid).reduce((t, n) => Math.max(t, n.units), 0), asks = Math.max(pieceUnits, objUnits);
+    const objUnits = needs.filter((n) => n.code === code && !!n.bid).reduce((t, n) => Math.max(t, n.units), 0);
+    // task 124 (E): the stars' dust — what the stars short take less the fragments held (the held dust comes off below); none on the last day
+    const starUnits = code === DUST ? starDust(world)?.gross ?? 0 : 0, asks = Math.max(pieceUnits, objUnits, starUnits);
     if (u && !atFirst.has(u.recipe)) atFirst.set(u.recipe, (xpAll.get(u.lane) ?? 0) - (xpLeft.get(u.lane) ?? 0));
     const runs = u ? Math.ceil(walk(u, atFirst.get(u.recipe)!).runs - 1e-9) : 0;
-    const forOf = u ? `${u.lane} ${u.L} → ${u.gate} (${itemName(u.recipe)}: ${runs} runs to the gate)` : pieceUnits ? "a listed piece's bill" : objUnits ? "a listed objective's bill" : "no training under its gate takes it";
+    const forOf = u ? `${u.lane} ${u.L} → ${u.gate} (${itemName(u.recipe)}: ${runs} runs to the gate)` : starUnits ? "the New Year's Star" : pieceUnits ? "a listed piece's bill" : objUnits ? "a listed objective's bill" : "no training under its gate takes it";
     const line = (x: Omit<BidLine, "code" | "max" | "for">): BidLine => ({ code, max, for: forOf, ...x });
     const covered = (units: number): void => {
       if (!u) return;

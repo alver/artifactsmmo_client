@@ -159,8 +159,9 @@
 - A rune or an artifact only where the stage's `pieces` lists it, whatever its level (no ten-level window). One an NPC trades
   for another item (`gear.ts traded`: the Life Crystal, 24 shards at the Archaeologist; the Enchanted Rune, 150 Enchanted
   Coins at the Beastmaster) is made by the trade: its bill is its price, its leaf `mat:<code>` a worker's buy step from the
-  bank; more coins than are held are no source of ours, and it is not asked. A banked one needs no asking: every fight's pool
-  holds it. Two of one artifact are never worn together (the game's 485), and the pinned Novice Guide and Lost World Map stay
+  bank; more coins than are held are no source of ours, and it is not asked. An event's (`subtype` "event": the New Year's
+  Star) is no trade of a need: rule `star` makes it from the dust (`docs/arch/planner/order.md`), and no need asks it. A banked
+  one needs no asking: every fight's pool holds it (the star's precedence: `docs/arch/gear.md`). Two of one artifact are never worn together (the game's 485), and the pinned Novice Guide and Lost World Map stay
   on: one slot is left a hero.
 - With a stage's `pieces`, only a listed wearable; tools are not narrowed (`docs/arch/planner/stage.md`).
 - At most ten levels below the character; lower only where its slot has none inside the ten levels and it beats the

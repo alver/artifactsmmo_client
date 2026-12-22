@@ -188,8 +188,9 @@ export function candidatesOf(ch: Character, world: World): Cands {
   return res;
 }
 
-/** A piece an NPC trades for another item and nobody makes (the Life Crystal for its shards, the Enchanted Rune for the raid's coins). */
-export const traded = (code: string, world: World): boolean => !item(code)?.craft && !!tradeOf(code, coinsOn(world));
+/** A piece an NPC trades for another item and nobody makes (the Life Crystal for its shards, the Enchanted Rune for the raid's coins). Task
+ *  124: never an event's (the New Year's Star: the dust's own rule makes it, star.ts). */
+export const traded = (code: string, world: World): boolean => !item(code)?.craft && item(code)?.subtype !== "event" && !!tradeOf(code, coinsOn(world));
 /** What `qty` more copies of a piece ask: its recipe's materials, or for one an NPC trades itself — its trade a leaf of the bill, past the
  *  copies the bill would find in the bank and the bags. */
 function pieceDemand(code: string, qty: number, world: World, name: string): [string, number][] {

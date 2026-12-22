@@ -57,11 +57,12 @@ export function pearlBuy(world: World): { who: string; npc: string; currency: st
 export const pearlKept = (world: World, code: string): boolean => code === pearlOffer()?.currency && pearlsWanted(world).length > 0;
 
 /** A.3, B.2: the characters of a role that are on, may wear `code`, and wear, carry or have booked (their running step's set)
- *  none — the bank's copies kept for them out of the other role's pool (decide.ts's pool hook, stock.ts poolBank). */
-export function lacking(world: World, code: string, role: "fighter" | "worker"): number {
+ *  none — the bank's copies kept for them out of the other role's pool (decide.ts's pool hook, stock.ts poolBank). Task 124 (C): of
+ *  `only`, when given (the party's thirds). */
+export function lacking(world: World, code: string, role: "fighter" | "worker", only?: string[]): number {
   const it = item(code);
   if (!it) return 0;
-  return world.characters.filter((c) => isOn(c.name, world) && roleOf(c.name, world) === role && canEquip(c, it) && !holds(c, code)
+  return world.characters.filter((c) => isOn(c.name, world) && roleOf(c.name, world) === role && (!only || only.includes(c.name)) && canEquip(c, it) && !holds(c, code)
     && !Object.values(world.current[c.name]?.wear ?? {}).includes(code)).length;
 }
 

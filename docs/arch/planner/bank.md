@@ -194,7 +194,8 @@
 ## What is sold
 - The merchants' order — what is sold, kept and bought — is told in `docs/arch/sync.md`; `soldKept` keeps a gear
   code of the sell list by the tidy's own tests (a running step's `wear`, a solve of today: `solvePicks`), a marked code
-  only while a running step holds banked copies of it (`stock.ts reserved`), a code of the stage's `drop` always.
+  only while a running step holds banked copies of it (`stock.ts reserved`), a code of the stage's `drop` always, and the
+  Shattered Star's dust and fragments while stars are short (`star.ts starPlan`: never the merchant's 600 gold a fragment).
 - `letGoSales`: the codes the merchants sell whole — the outdated gear with no recycler and the marked codes but the
   gear somebody recycles (no drop code: its way is never a sale).
 - Every buyer for gold in today's catalog is an event's merchant (the Nomadic, Fish, Gemstone, Timber and Herbal

@@ -65,6 +65,8 @@ import { isDone, sourceFor, targetsOf } from "./targets";
 import { SALMON, WORKER_CRAFT, capHunters, craftTarget, farmKitParents, nextParents, offeringParents, oneGateAhead, raidKitParents, raidWayParents, salmonStock, stageGates, trainLanes, trainParents, trainPick, trainPlan, wayAhead } from "./train";
 import { dropOf, gateRank, loneOf, loneRan, raidPieces, stageBuy, stageCraft, stageOf, thirdOf, thirdsOf } from "./stage";
 import { BACKPACK, PEARL, kitOf, lacking } from "./wears";
+import { DUST, STAR, starDust, starOut, starTrip } from "./star";
+import { onlyMembers } from "./events";
 import { FOOD_GOLD_HP, bestOrder, bidsOf, buyer, foodsOnSale, kitSoon, lastOf, marketOffers, offersOf, rawCovers, rawOf, worth } from "./market";
 import type { MarketNeed } from "./market";
 import { GEAR_SLOTS, slotCode } from "../../types/api";
@@ -108,10 +110,12 @@ export const ORDER: Record<"fighter" | "cap" | "worker" | "none", [Rule, string]
   // task 038: a stage piece before the craft's batch; task 061: no step for food alone but the cook's
   // task 046 (B.1; Alex: the simple tools that speed gathering first): a lane holder's tool after the cook step, before the food
   // task 104 (C): a worker on the island with its bank open works there in runs
-  worker: [["isle", "on the island, its bank open: a listed objective's gather there, bag after bag, until dated work or the cooked stock calls it home"], ["market", "a need bought on the Grand Exchange, then a bid for a listed code, then an offer of one (the nearest free worker)"], ...(KITCHEN ? [["cook", "the bank's raw food, while a fighter rests"]] as [Rule, string][] : []), ["gate", "the craft level an asked piece waits on: its batches, its materials"], ["tool", "a lane holder's tool: its craft and its chain"], ["fed", "a piece of the fighters' stage set (one the bank feeds: right after the cook), the cooking holder's fishing lane, a bag, the day's offerings"], ["train", "its gear craft or the stage's alchemy: a batch from the bank"], ["short", shortLabel(WORKER_SHORT_H)], ...(GEAR_FIRST === "off" ? [["need", "a need of the fighters' road"]] as [Rule, string][]
+  worker: [["isle", "on the island, its bank open: a listed objective's gather there, bag after bag, until dated work or the cooked stock calls it home"], ["market", "a need bought on the Grand Exchange, then a bid for a listed code, then an offer of one (the nearest free worker)"], ...(KITCHEN ? [["cook", "the bank's raw food, while a fighter rests"]] as [Rule, string][] : []), ["star", "the New Year's Star: the bank's dust traded for fragments, six for the star — the nearest free worker, behind its dated work, while the event runs"], ["gate", "the craft level an asked piece waits on: its batches, its materials"], ["tool", "a lane holder's tool: its craft and its chain"], ["fed", "a piece of the fighters' stage set (one the bank feeds: right after the cook), the cooking holder's fishing lane, a bag, the day's offerings"], ["train", "its gear craft or the stage's alchemy: a batch from the bank"], ["short", shortLabel(WORKER_SHORT_H)], ...(GEAR_FIRST === "off" ? [["need", "a need of the fighters' road"]] as [Rule, string][]
     : [["need", `weapons and armour for the fighters' road${KITCHEN ? ", its food" : ""}${GEAR_FIRST === "pick" ? ", the XP pick's consumables" : ""}`], ["need-cons", `the road's ${GEAR_FIRST === "pick" || KITCHEN ? "other " : ""}consumables`]] as [Rule, string][]), ["farm-kit", "the farm's potions: a day's wins brewed ahead, in what the kitchen leaves"], ["craft-ahead", KITCHEN ? "its gear craft ahead of the fighters, the kitchen's next food tier" : "its gear craft ahead of the fighters"], ["today", "today's rule in its lanes"], ["hand", "its free hours: a gathering skill it does not hold, to the level the stage's `hands` names"], ["lone", "its free hours under combat 50: its XP pick alone, where nothing asks its fallback's product"], ...([["kit", "the kit's kills"], ["objective", "a listed objective's kills"], ["train-kill", "a training's kills"], ["ahead", "a kill one gate ahead"], ["train-ahead", "a training's kills ahead"]] as [Rule, string][]).map(([r, t]): [Rule, string] => [r, `at combat 50, its free hours: ${t}, as a capped fighter's`]), ["task", "a monsters task it can finish, while the tasks' achievement is open and nothing asks its fallback's product"], ["fallback", "the fallback: gather in its lanes"]],
   none: [["first", "an achievement on ⭐ first"], ["today", "today's rule"], ["fallback", "the fallback: gather"]],
 };
+/** Task 124 (B): the rules after the star's in a worker's order — a worker that runs one takes the star's at its next decision. */
+const STAR_FREE = new Set(ORDER.worker.slice(ORDER.worker.findIndex(([r]) => r === "star") + 1).map(([r]) => r));
 /** Task 028: a candidate's reason before the rule that takes it is known. */
 export type Parts = Omit<Reason, "rule" | "role" | "next">;
 /** The why's own clauses of a note (fightTake's), cut at "; " outside parentheses. */
@@ -300,7 +304,9 @@ setPoolOut((world, name) => {
     return out.size ? out : undefined;
   }
   if (role !== "worker") return undefined;
-  if (pickHold.has(world)) return pickHold.get(world);
+  // task 124 (C): the banked stars, the fighters' first, then the party's thirds' (star.ts starOut) — by name, beside the memo
+  const stars = (o: Map<string, number> | null | undefined): Map<string, number> | null | undefined => { const n = o && starOut(world, name); return n ? new Map([...o!, [STAR, (o!.get(STAR) ?? 0) + n]]) : o; };
+  if (pickHold.has(world)) return stars(pickHold.get(world));
   pickHold.set(world, null); // a pool asked while the sets are solved is the pool without them, and is not kept
   const out = raid();
   for (const h of world.hand ?? []) if (banked(h)) out.set(h.code, (out.get(h.code) ?? 0) + 1);
@@ -319,7 +325,7 @@ setPoolOut((world, name) => {
   const pearls = lacking(world, PEARL, "fighter");
   if (pearls) out.set(PEARL, (out.get(PEARL) ?? 0) + pearls);
   pickHold.set(world, out);
-  return out;
+  return stars(out);
 });
 /** The set a step's job wears from the character's pool: the fight solve's, else the gather argmax; none for the rest. */
 export function wearOf(w: Work, ch: Character, world: World): Record<string, string> | undefined {
@@ -739,6 +745,9 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
     const bid = bidCodes?.[l.code] && l.via.some((k) => k.startsWith("ach:")) ? bidCodes[l.code] : undefined;
     mneeds.push({ key: l.key, code: l.code, units, label: l.parent.label, fit: l.parent.fit, any: l.parent.any, chain: l.parent.hours, via: l.via, ...(l.via.some(consK) ? { cons: true } : {}), ...(last ? { last } : {}), ...(gate ? { gate } : {}), ...(raw ? { raw } : {}), ...(bid ? { bid } : {}) });
   }
+  // task 124 (E): the stars' dust a listed piece's leaf the stage's `bids` lists — its fair ask bought at the line's max at most (star.ts)
+  const sd = world.market ? starDust(world) : undefined;
+  if (sd && sd.net >= 1) mneeds.push({ key: `star:${DUST}`, code: DUST, units: Math.ceil(sd.net - 1e-9), label: "the New Year's Star", fit: 0, any: 0, via: [`gear:${STAR}`], bid: stageOf(world)!.bids![DUST] });
   const offers = world.market ? marketOffers(world, name, mneeds) : [];
   // task 089 (A): the bids of the stage's listed codes (market.ts bidsOf) — a step of the market rule, after a purchase
   const bids = world.market ? bidsOf(world, name, mneeds) : [];
@@ -1043,6 +1052,21 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
     const s = stepOf(t, p, "supply", 0, o.why, {}, parts(`${itemName(o.code)}: an offer`, "the stage's offers", [o.why]));
     return !stuck || !newCodes(s, world).length ? s : undefined;
   };
+  // task 124 (B): the New Year's Star — the bank's dust traded for fragments as it comes, six banked the star (star.ts starTrip), by the
+  // nearest free worker: not on the island, not a live spawn's only member; another whose running step is its free hours' (it takes this
+  // rule at its next decision) and stands nearer the Archaeologist takes it; one such step at a time in the fleet
+  const starStep = (): Step | undefined => {
+    const t = worker && !stayOf(world, name) && !onlyMembers(world).has(name) ? starTrip(world, ch) : undefined;
+    const spot = t && nearestSpot(placeOf(ch), "npc", t.work.npc, world);
+    if (!t || !spot || blocked(`star:${t.work.code}`) || Object.entries(world.current).some(([n, s]) => n !== name && s?.target.startsWith("star:"))) return undefined;
+    const sec = (c: Character): number => nearestSpot(placeOf(c), "npc", t.work.npc, world)?.sec ?? Infinity;
+    if (world.characters.some((c) => c.name !== name && isOn(c.name, world) && roleOf(c.name, world) === "worker" && !world.away?.[c.name] && !stayOf(world, c.name)
+      && !!world.current[c.name]?.reason && STAR_FREE.has(world.current[c.name]!.reason!.rule) && (sec(c) < spot.sec || (sec(c) === spot.sec && c.name < name)))) return undefined;
+    const tg: Target = { key: `star:${t.work.code}`, points: 0, work: t.work, left: t.units, gates: [], filler: false };
+    const p: Plan = { work: t.work, units: t.units, hours: (stepSec(spot.place, placeOf(ch)) + 5) / 3600, place: spot.place, withdraw: t.withdraw };
+    const s = stepOf(tg, p, "supply", 0, t.why, {}, parts(`${itemName(t.work.code)} ×${t.units}`, "the New Year's Star", [t.why]));
+    return !stuck || !newCodes(s, world).length ? s : undefined;
+  };
   const xpPick = (): Step | undefined => {
     // the combat level's candidate: the same pick — task 038: a fresh one (no slot, nothing to tidy: no new code), as every tier
     const c = levels.find((x) => x.target.key.startsWith("lvl:combat:") && fresh(x));
@@ -1129,6 +1153,7 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
     const brewer = eventStocks(world).some((x) => x.brewer === name);
     const dated = all.some(offerOnly) || (brewer && all.some((c) => c.kit && !c.offer && !(c.step.work.kind === "kill")));
     const cook0 = !kitchen ? undefined : cookStep(), held = !!cook0 && cookAhead && dated, cook = held ? undefined : cook0;
+    const star = cook || dated ? undefined : starStep(); // task 124 (B): after the kitchen, behind its dated work (the belts among it)
     const byKey = (a: Candidate, b: Candidate): number => (a.target.key < b.target.key ? -1 : 1);
     // task 054 (B): the craft level an asked piece waits on ranks as the piece — after the kitchen's stock rule, before the other
     // trainings and gathering targets: the holder's batch from the bank, else the training's materials (any worker that can),
@@ -1284,8 +1309,8 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
     })();
     // task 115: the fallback of a worker whose lone hours are spent says so
     const spentWhy = spent && todayRule() === "fallback" ? `; its lone hours are spent (${loneDay})` : "";
-    step = isle ?? (buy && { ...buy, why: `worker, the market: ${buy.as}: ${buy.why}` }) ?? cookFirst ?? piece ?? cook ?? gate ?? tool ?? feed ?? batch ?? sh ?? need ?? cons ?? fk ?? ca ?? hand ?? solo ?? capS ?? tasked ?? (({ why, ...s }) => ({ ...s, why: `worker: ${why}${spentWhy}` }))(today());
-    rule = isle ? "isle" : buy ? "market" : cookFirst ? "cook" : piece ? "fed" : cook ? "cook" : gate ? "gate" : tool ? "tool" : feed ? "fed" : batch ? "train" : sh ? "short" : need ? "need" : cons ? "need-cons" : fk ? "farm-kit" : ca ? "craft-ahead" : hand ? "hand" : solo ? "lone" : capS ? ck!.rule : tasked ? "task" : todayRule();
+    step = isle ?? (buy && { ...buy, why: `worker, the market: ${buy.as}: ${buy.why}` }) ?? cookFirst ?? piece ?? cook ?? (star && { ...star, why: `worker, the New Year's Star: ${star.as}: ${star.why}` }) ?? gate ?? tool ?? feed ?? batch ?? sh ?? need ?? cons ?? fk ?? ca ?? hand ?? solo ?? capS ?? tasked ?? (({ why, ...s }) => ({ ...s, why: `worker: ${why}${spentWhy}` }))(today());
+    rule = isle ? "isle" : buy ? "market" : cookFirst ? "cook" : piece ? "fed" : cook ? "cook" : star ? "star" : gate ? "gate" : tool ? "tool" : feed ? "fed" : batch ? "train" : sh ? "short" : need ? "need" : cons ? "need-cons" : fk ? "farm-kit" : ca ? "craft-ahead" : hand ? "hand" : solo ? "lone" : capS ? ck!.rule : tasked ? "task" : todayRule();
     // S10-03 (B): the pools in the order's precedence (ORDER.worker; today's rule last)
     for (const [r, p] of [["isle", isleC], ["fed", pieceC], ["gate", [...gateT, ...gateL]], ["tool", toolC], ["fed", [...fedC, ...all.filter(offerOnly)]], ["train", trainC.filter((c) => c.covered)], ["short", short],
       ["need", off ? needC : [...needC.filter((c) => c.gear), ...trainC]], ["need-cons", off ? [] : needC], ["farm-kit", pool.filter((c) => c.farm)], ["today", [...real, ...fillers]]] as [Rule, Candidate[]][]) tag(r, p);

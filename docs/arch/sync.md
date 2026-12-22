@@ -96,8 +96,8 @@
   (`bank.ts letGoSales`, `docs/arch/planner/bank.md`; no mark is read with the stage's `drop`), as a listed code kept at 0.
   A code of the stage's `drop` is never sold: it is destroyed (`soldKept`).
 - Kept from a sale: a gear code a running step's `wear` names or a solve of today picks (`bank.ts soldKept`, the
-  tidy's own test), a marked code only while a running step holds banked copies, and the small pearls while
-  a perfect pearl is wanted and they are not marked (`wears.ts pearlKept`).
+  tidy's own test), a marked code only while a running step holds banked copies, the small pearls while
+  a perfect pearl is wanted and they are not marked (`wears.ts pearlKept`), and the star's dust and fragments while stars are short.
 - One bagful of the character sent a visit, the most gold a unit first; the rest waits for the next visit. A `sell`
   item is `partial`: it completes when the stock runs out. Each sale is a `sale` record.
 - First of the purchases, the stage's from this merchant (`supply.ts namedBuys`: a code a stage's `merchant` line names,

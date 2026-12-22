@@ -35,7 +35,7 @@ const withBank = (w: World, add: Record<string, number>): World => ({ ...w, bank
 const done = (w: World, code: string): World => ({ ...w, achievements: w.achievements.map((a) => (a.code === code ? { ...a, completed_at: "2026-12-20T00:00:00Z", objectives: a.objectives.map((o) => ({ ...o, progress: o.total })) } : a)) });
 const who = (w: World, name: string, f: Record<string, unknown>): World => ({ ...w, characters: w.characters.map((c) => (c.name === name ? { ...c, ...f } : c)) });
 const base = withBank(who(done({ ...fx, current: {}, blocked: {}, away: undefined, inside: undefined, bankSlots: 500, market: undefined, events: [], raids: undefined, raidPlans: undefined, config: { ...DEFAULTS, ...fx.config, on: { ...DEFAULTS.on, ...fx.config.on } } as World["config"] }, "clean_the_lab"), "Second", { weaponcrafting_level: 50 }),
-  { feather: 0, cultist_cloak: 3, greater_health_potion: 400, health_boost_potion: 400, fire_res_potion: 400, health_splash_potion: 600 });
+  { feather: 0, cultist_cloak: 3, greater_health_potion: 400, health_boost_potion: 400, fire_res_potion: 400, health_splash_potion: 600, star_dust: 0 }); // task 124: no dust, no star trip ahead of the rules tested
 const last = fx.stages!.at(-1)!, quiet: Partial<Stage> = { pieces: [], alone: {}, bids: {}, offers: {}, party: { ...last.party!, raids: [] } };
 const staged = (w: World, f: Record<string, unknown>): World => ({ ...w, stages: w.stages!.map((s) => (s.name === last.name ? { ...s, ...quiet, ...f } as Stage : s)) });
 const passed = (w: World): World => ({ ...w, stocks: stocksOf(w) });

@@ -32,6 +32,11 @@ orders for the trainings' event drops, "be careful with prices"; 12-09: the bars
   `src:` leaf kept — the parent stands; without a market (the forward model) it is out, as before. Check: `check-listed-bid`. A listed `count` (`{ "max": 1500, "count": 4 }`) is the most
   units the fleet holds and bids for together, whatever asks them: the count is at most it less the held and the in flight
   — a training's runs never raise it (12-07: "Hellhound Collar ×1722 wanted", the jewelrycrafting runs past 40).
+- The stars' dust (`star.ts starDust`: `bids.star_dust` with `new_year_star` on `pieces`, while stars are short, before the event's
+  last day): the dust the stars short take less the fragments held, 100 a fragment — the held dust comes off as for any code,
+  the line's `count` caps it; its leaf beside the decision's (`MarketNeed.bid`: a fair ask at the line's `max` at most is bought);
+  "a bid, Star Dust ×81 at 41 (one above another's 40, at most 50): … — no source of ours; for the New Year's Star". Taken back
+  ("the need has closed") once the fragments and dust held cover the stars short, and from 2027-01-17 00:00 UTC: the gold comes back.
 - An intermediate may be listed (`"dead_wood_plank": { "max": 60 }`): its count is less the units the bank's raw makes too
   (`market.ts rawCovers`: its Dead Wood ÷ 10), and its own chain, for rule 2 and the floor, is their gather and craft
   (`rawOf`, as a decision judges it: `docs/arch/planner/money.md`).

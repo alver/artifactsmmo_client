@@ -34,6 +34,7 @@ import { mayCraft, supplyNeeds } from "./supply";
 import { bankAsk, dropOf, raidPieces, stageOf } from "./stage";
 import { sourceFor, targetsOf } from "./targets";
 import { SALMON, salmonStock } from "./train";
+import { DUST, FRAGMENT, starPlan } from "./star";
 import { GEAR_SLOTS, slotCode } from "../../types/api";
 import type { Character } from "../../types/api";
 import type { Lane, Step, World } from "./types";
@@ -354,6 +355,7 @@ export const tidyLeft = (world: World): boolean =>
  *  while a running step holds banked copies of it (its `withdraw`, a `wear` its character does not own yet: stock.ts reserved).
  *  Task 101: a code of the stage's drop is never sold — it is destroyed. */
 export function soldKept(world: World, code: string): string | undefined {
+  if ((code === DUST || code === FRAGMENT) && starPlan(world)) return "the New Year's Star's, while stars are short"; // task 124: never the 600 gold
   if (dropOf(world)?.has(code)) return "the stage's drop: destroyed, never sold";
   if (code === SALMON && salmonStock(world)) return "the salmon's stock for the raid's way in"; // task 076 (A)
   if (letGoOf(world).includes(code)) return (reserved(world).get(code) ?? 0) > 0 ? "a running step holds it" : undefined;

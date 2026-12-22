@@ -170,6 +170,11 @@
   with every worker in one, it goes to the first fighter whose kill step books it in its `wear` (worn at that step's
   reset); the others' pools leave the booked copy out (`stock.ts reserved`). The Nomadic Merchant's order buys one for
   each character that is on (`docs/arch/sync.md`).
+- The New Year's Star (the Shattered Star's artifact, made by rule `star`: `docs/arch/planner/order.md`): a combat artifact
+  with prospecting — a fight's solve takes it in the free slot beside the pinned two, a gather's set by its prospecting as the
+  pearl, a craft's set none (it goes back to the bank, as any combat artifact). A banked one (`star.ts starOut`) is out of a
+  worker's pool while a fighter that is on lacks one, and out of a worker that is none of the party's thirds (`party.third`, the
+  raid's third) while one of them lacks one: the fighters first, then the thirds, then Third.
 - The pearl (`wears.ts pearlBuy`, `state/planner.ts pearlCheck` on the five-minute tick): while the bank holds the
   archaeologist's 20 small pearls (less reservations) and a pearl is wanted (`pearlsWanted`: on, may wear one, wears
   or carries none, beyond the banked pearls; fighters first, then by name), the first it is wanted for gets the

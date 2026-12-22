@@ -98,7 +98,7 @@ leaf, no filler; it has no XP pick, so the no-XP guard has nothing to guard. Its
 2. `kit` — "fighter, at the cap: the kit's kill: …": a `src:` kill leaf, and the tasks coins, of a listed piece
    (`Candidate.staged`), of a tool (`tool`), of the training a listed piece waits on (`gate`, rule `gate`'s leaves), of
    the raid's kit and of a spawn's stock (`kit`: `train.ts raidKitParents` and `consumables.ts eventStockParents` are a
-   capped fighter's parents too, their kills alone its candidates — the chicken for the eggs); today's scoring, the
+   capped fighter's parents too, their kills alone its candidates); today's scoring, the
    kit's unscored leaves by key. The coins rule 2 asks are its own leaf: they wait for nothing below.
    - The kit is dated: a raid's leaf whose window is open or opens within `RAID_SOON_H` 36 h (`Candidate.kit` 2) goes
      before every other leaf of the rule; further off it stands with them, after a scored one. Next, a kill at a monster
@@ -121,7 +121,7 @@ leaf, no filler; it has no XP pick, so the no-XP guard has nothing to guard. Its
      2 a later gate's leaf waits though it serves a listed objective too (rule 3 takes it).
 3. `objective` — "fighter, at the cap: a listed objective's kill: …": a kill or drop objective it is admitted to, and a
    kill leaf of a listed objective (`Candidate.obj`: an `ach:` parent); today's scoring.
-3a. `farm` — "fighter, at the cap: the farm: Goblin Priestess with Second and Fourth (First leads; …)": with the stage's
+3a. `farm` — "fighter, at the cap: the farm: …": with the stage's
    thirds listed, a listed boss after its first kill farmed with them (`docs/arch/planner/farm.md`) — under the kit and a
    listed objective, above every rule below.
 4. `train-kill` — "fighter, at the cap: a training's kill: …": the other trainings' kill leaves (`Candidate.train`), and
@@ -129,8 +129,7 @@ leaf, no filler; it has no XP pick, so the no-XP guard has nothing to guard. Its
 4a. `ahead` — "fighter, at the cap: a kill one gate ahead: …": a listed piece whose only craft level short is the gate in
    hand (`train.ts oneGateAhead`: its lane the stage's first gate, its level the gate's; no other level of its chain short)
    offers its `src:` kill leaves — on a bank of their own, no craft, coin, purchase or gather of it — below rules 2–4: no
-   kill of a gate, a training or an objective waits for it, only the gathers and the task ("… (gearcrafting 39 → 40 in
-   hand) …"). Its monster's stock is asked with it
+   kill of a gate, a training or an objective waits for it, only the gathers and the task. Its monster's stock is asked with it
    (`docs/arch/planner/events.md`).
 4b. `gate-gather` — "fighter, at the cap: the gate's gather: …": a gather or a smelt (a bar, a plank: mining or
    woodcutting) leaf of a listed piece (`staged`) or of the training a listed piece waits on (`gate`) that its own
@@ -138,8 +137,7 @@ leaf, no filler; it has no XP pick, so the no-XP guard has nothing to guard. Its
 4c. `train-gather` — "fighter, at the cap: a training's gather: …": a gather or a smelt (mining, woodcutting) leaf of a
    training the stage's `train` names that its own skill allows, still short after its lane holder's step in flight (the leaf's short counts the others' steps); no gate's leaf (rule
    4b's), none behind a fare; today's scoring. The holder keeps its own leaf (the workers' guard below reads the gate's
-   alone): the two gather the same need, the bank counts both. It levels no skill for it (mining 39 at the Mithril Rocks of
-   40: no candidate). Never fishing, a cook's, a lane's fallback.
+   alone): the two gather the same need, the bank counts both. It levels no skill for it. Never fishing, a cook's, a lane's fallback.
 4d. `train-ahead` — "fighter, at the cap: a training's kill ahead: …": a kill leaf of the levels after the one in hand of a
    training the stage's `train` names, to the stage's number, on its picked recipe (`train.ts nextParents`,
    `docs/arch/planner/training.md`),
@@ -154,12 +152,11 @@ leaf, no filler; it has no XP pick, so the no-XP guard has nothing to guard. Its
 
 ## A worker's order
 The why starts "worker"; the rules are applied in this order (`decide.ts rank`, the worker's branch).
-0. `isle` — "worker, on the island: …; stays on the island: 1389k of 1778k HP cooked, the next offering 00:00Z": on the
+0. `isle` — "worker, on the island: …": on the
    island with its bank open (`reach.ts stayOf`), a gather of a listed objective (the stage's `achievements`) or a `src:` gather
    leaf of its bill (`Candidate.obj`: the second gem's stones; no training's or piece's alone) whose tile its free route reaches there — it stays bag after bag, banking at the island's bank, ahead of every rule below. It sails home
    for dated work (the day's offerings, the raid's kit and way in, a spawn's stock: rule 4's `dated`) or a cook while the
-   bank's cooked food is under `config.ts COOK_HOME` (half) of the fighters' burn of a day (`Fed.day`; the cook's why ends
-   "; sails home: the cooked stock 303k under 889k"); at home the cook ahead (rule 4) cooks to the day before it sails out. With
+   bank's cooked food is under `config.ts COOK_HOME` (half) of the fighters' burn of a day (`Fed.day`); at home the cook ahead (rule 4) cooks to the day before it sails out. With
    the island's bank shut, or no such objective: the order below as it was. Such a worker is no buyer of the market's bids
    and offers (`market.ts buyer`).
 - The stage's third (`stage.json` `party.third`) takes the party's step only when a fighter member's decision pulls it
@@ -179,6 +176,10 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
    eats, the most healing first, not a food `stage.json`'s `noCookAhead` names; a food whose `mat:` cook is blocked is
    passed over for the next. With dated work of its own (the day's offerings, the raid's kit or way in, a spawn's stock:
    rule 7's), that goes first, and the gate (5) and the tool (6) wait behind it as behind the cook.
+4a. `star` — "worker, the New Year's Star: …": to 2027-01-17, while the fleet holds fewer than five stars (`star.ts starTrip`): the
+   stars six banked fragments make, else the fragments its dust makes (100 each, a bagful a trip, what the stars short take) at
+   the Archaeologist; not with dated work, nor on the island or as a live spawn's only member (`events.ts onlyMembers`); one in
+   the fleet, the nearest free worker's (another nearer, running a rule after this one, takes it next).
 5. `gate` — "worker, <lane> <level> → <level> for the <piece>: …": no cook — the craft level an asked piece (made, not
    bought) waits on, up to the stage's number: the holder's train step whose batch the bank covers, else the
    training's leaves (any worker), else the holder's own train step; the why names every piece it gates
@@ -242,7 +243,7 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
 ## The guards
 - No XP, no fight (`decide.ts noXp`; task 035): while a fighter has an XP pick, a candidate whose work is a kill this
   fighter gets no combat XP from (fight XP's gap rule: more than 10 levels above the monster) is no candidate of rule
-  `first` or `need-kill` / `train-kill`, whatever asked — a training, a need, an objective, a task; the next rule is
+  `first` or `need-kill` / `train-kill`, whatever asked; the next rule is
   taken, down to the XP pick, which never fights such a monster (`pickMonster`). The wall rule's drops are exempt,
   the free pass and a fighter at the cap (no XP pick) are not guarded, and a party counts its XP at its average level
   (`docs/arch/planner/party.md`).
@@ -259,7 +260,7 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
   inside its loop (`docs/arch/planner/training.md`). At an event's spawn it goes first while it is free to come,
   and the workers follow it only for a training's or a listed piece's drop it leaves (`docs/arch/planner/events.md`). The road's other consumables' and the bags' kills stay the workers', as do
   the cooking holder's rule and one hunter a drop, among the workers, for what no capped fighter takes; so do the kit's
-  gathers (the glowstem, the algae, the nettle, the sunflower) and its brews.
+  gathers and its brews.
 - The gate's gathers are the capped fighter's: a worker takes no gather or smelt leaf of a listed piece or of
   a gating training that the skill of a fighter at the cap that is on allows (`decide.ts capGather`); it goes back to its
   lane. A listed training's gather (rule 4c) is no gate's: its lane holder keeps it beside the capped fighter. At an event's spawn the capped fighters are the first members (`docs/arch/planner/events.md`).
@@ -277,7 +278,7 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
 - A fighter's weapon stays a fighter's (`stock.ts setPoolOut`, set in `decide.ts`; task 033): a worker's pool leaves out
   every piece that an on fighter's (below the cap) solved set for its XP pick holds and the fighter does not own, and a
   banked pearl while a fighter lacks one; a fighter's pool leaves out a banked backpack while a worker that is on wears
-  none (`wears.ts lacking`). Shortcut: a road need's kill monster is not in that pick's bonus. The executor's own solves
+  none (`wears.ts lacking`). The executor's own solves
   (`exec.ts freeQty`) do not read it.
 - A fighter's copy of a listed piece stays the fighter's (`World.hand`, `docs/arch/planner/needs.md`): a worker's pool
   leaves out the copy it hands over (its fights solved without it; one admitted only with it is no candidate) and the
