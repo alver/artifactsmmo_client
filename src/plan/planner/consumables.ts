@@ -46,7 +46,7 @@ import type { DemandItem } from "./events";
 import { isOn, met } from "./gates";
 import { gearPieces, pieceParent } from "./gear";
 import { pickMonster } from "./pick";
-import { fightRec, nearestSpot, placeOf, planRec, potionPrice, potionRec, admitted, setWisdom, admits, minWinOf, winSecOf } from "./reach";
+import { fightRec, nearestSpot, placeOf, planRec, potionPrice, potionRec, admitted, setWisdom, admits, minWinOf, wayBack, winSecOf } from "./reach";
 import { crafterOf, fights, roleOf } from "./roles";
 import { available, dayLeft, dayLine, unbound } from "./stock";
 import { billOf, feedable, mayCraft, objectiveParents, recipeDemand, supplyNeeds } from "./supply";
@@ -967,6 +967,7 @@ export interface Take {
   kills: number;                     // what the reservable stock covers (the kills asked when no potion is in the set)
   stocks?: Record<string, number>;   // task 017: the kills each potion's bank stock covers, the others' running steps off (none: no potion in the set)
   sec?: number;                    // a kill's seconds when the set changed (its potions could not be stocked)
+  time?: number;                   // a kill's own seconds: its potions free, a loss's way back its walk without the fare (none: the set drinks no potion)
   rec?: GearRecommendation;          // that set
   withdraw?: Record<string, number>; // the potions and food the step takes from the bank (its expected units + MARGIN)
   note: string;                      // for the why
@@ -1041,7 +1042,7 @@ export function fightTake(world: World, ch: Character, monster: string, kills: n
   const why = (): string => `; rests (${restWhy(world, ch, lost, r.forecast.maxHp, part)})`;
   const note = took.length ? ` with ${took.join(" and ")} from the bank` + (withdraw[food?.code ?? ""] ? bagNote : lost > 0 ? why() : "")
     : lost > 0 ? why() : "";
-  return { kills: K, stocks, ...(changed ? { sec: fedPlan(world, ch, monster, r).sec + killWalk(ch, w, monster), rec: r } : {}), withdraw: took.length ? withdraw : undefined, note };
+  return { kills: K, stocks, ...(used.length ? { time: winSecOf(r, w, ch.name, monster, () => 0, food && n > 0 ? undefined : () => undefined, wayBack(w, ch.name, monster)?.sec ?? 0) + killWalk(ch, w, monster) } : {}), ...(changed ? { sec: fedPlan(world, ch, monster, r).sec + killWalk(ch, w, monster), rec: r } : {}), withdraw: took.length ? withdraw : undefined, note };
 }
 /** Task 027g (C): whether the set without `codes` (its potions the take cannot carry) is still admitted — the step's verdict. */
 function admittedWithout(ch: Character, world: World, monster: string, r: GearRecommendation, codes: string[]): boolean {

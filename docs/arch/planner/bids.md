@@ -17,7 +17,8 @@ orders for the trainings' event drops, "be careful with prices"; 12-09: the bars
   (units × max) first — what one code's held units and bid cover leaves its XP to the next; less the bank's and the bags'
   units, the others' purchases in flight (`buy:<code>`) and a fair ask's units: a sell order rules 1–4 pass is bought first by
   the buy step, and one that covers the whole count places no bid. A listed piece's leaf of the code (a decision's
-  `MarketNeed` with a listed `gear:` parent) adds its units; so does a listed objective's (`MarketNeed.bid`: an `ach:` parent,
+  `MarketNeed` with a listed `gear:` parent) adds its units — an event's drop the island's fare pays for too
+  (`events.ts paidDrop`, the Marauder Hand: bid for beside its spawns; nobody trading it, at the line's `max`); so does a listed objective's (`MarketNeed.bid`: an `ach:` parent,
   the Lava Fish of potion_brewer, "a listed objective's bill") — the larger of the two, one leaf — and its fair ask is judged
   as below: the 50 fish on sale at 500 are bought, no bid; at 600 none, "a bid, Lava Fish ×50 at 9 (one above another's 8, at
   most 500)".

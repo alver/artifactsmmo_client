@@ -20,7 +20,7 @@ import type { GameEvent } from "../../catalog";
 import { jobGear, ownedQtyOf } from "../jobgear";
 import { EVENT_MIN_SEC, EVENT_SEEN_SEC, MARGIN, SPAWN_LOG, STEP_BANK_SEC } from "./config";
 import { actionSec, killWalk, levelOf, perOf } from "./cost";
-import { WEAR_SLOTS } from "./decide";
+import { wornAs } from "./decide";
 import { isOn, raidOpen } from "./gates";
 import { atlas } from "../../catalog/atlas";
 import { gearPieces, pieceParent } from "./gear";
@@ -40,7 +40,7 @@ import { objectiveParents, supplyNeeds } from "./supply";
 import { perUnit, sourceFor, targetsOf, unhandledOf } from "./targets";
 import type { Parent } from "./supply";
 import type { PartyItem, QueueItemInput } from "../queue";
-import type { ActiveEvent, Character, GearSlot } from "../../types/api";
+import type { ActiveEvent, Character } from "../../types/api";
 import type { Lane, Place, Step, Target, Toll, Work, World } from "./types";
 
 export interface Content { type: "monster" | "resource"; code: string }
@@ -201,13 +201,19 @@ export function eventWork(t: Target): { ev: GameEvent; content: Content; actions
   return e && { ...e, actions: t.left * perOf(t.work) };
 }
 
+/** An event's drop behind a fare that a bill may count on: its monster is one the stage's `alone` names, so a hero sails for it with that
+ *  belt as for a listed objective's kills — the fare is its way (supply.ts billOf leaves its layer gate out). */
+export function paidDrop(ev: GameEvent, world: World): boolean {
+  const c = contentOf(ev);
+  return c?.type === "monster" && !!stageOf(world)?.alone?.[c.code] && fareTiles(ev).length > 0;
+}
 /** Settled point 7, a bill: `qty` of an event-only material at its source's content, with everybody that can ever be a
  *  member (supply.ts billOf). ∞ hours: nobody can. */
 export function materialCal(code: string, qty: number, world: World): { event: string; hours: number; spawns: number } {
   const s = sourceFor(code);
   const e = typeof s === "string" ? undefined : eventGateOf(s);
   if (typeof s === "string" || !e) return { event: "?", hours: Infinity, spawns: Infinity };
-  const c = calendar(e.ev, qty * perOf(s.work), possibleMembers(e.ev, world));
+  const paid = paidDrop(e.ev, world), c = calendar(e.ev, qty * perOf(s.work), possibleMembers(e.ev, world, paid), paid);
   return { event: e.ev.code, hours: c.hours, spawns: c.spawns };
 }
 
@@ -354,7 +360,7 @@ function demandOf(ev: GameEvent, world: World, name: string): Demand {
     const per = own ? perOf(sw) : drops.some((x) => x.code === s.code) ? perUnit(drops, s.code) : 0;
     if (!per || !Number.isFinite(per)) continue;
     const items = s.short / perOf(sw), actions = items * per;
-    const cal = calendar(ev, actions, members());
+    const cal = paidDrop(ev, world) ? calendar(ev, actions, possibleMembers(ev, world, true), true) : calendar(ev, actions, members());
     // task 048: every piece it is for; task 066 (A): and every training
     const more = s.via.filter((k) => k !== s.parent.key && /^(gear|train):/.test(k)).map((k) => (k.startsWith("gear:") ? itemName(k.slice(5)) : k.slice(6)));
     const train = s.via.every((k) => k.startsWith("train:")), piece = s.via.some((k) => k.startsWith("gear:") && listed.has(k.slice(5)));
@@ -456,9 +462,7 @@ const gold = (n: number): string => Math.round(n).toLocaleString("en-US");
 /** The set a member's trip wears (decide.ts wearOf's slots): the fight solve's, or the gather argmax. */
 function setOf(c: Content, ch: Character, world: World): Record<string, string> {
   const set = c.type === "monster" ? fightRec(ch, world, c.code)?.slots : jobGear(ch, poolBank(world, ch.name), { kind: "gather", skill: resourceOf(c.code)?.skill ?? "" });
-  const out: Record<string, string> = {};
-  for (const g of WEAR_SLOTS) if (set?.[g]) out[g] = set[g]!;
-  return out;
+  return wornAs(ch, set ?? {});
 }
 /** The world with a member's set out of the others' pool (its step underneath waits: its own reservations stay). Task 023,
  *  settled point 2 (d): the set is booked beside the step underneath's `wear`, never over it (the trip's reset banks the
@@ -577,8 +581,9 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
   // task 110 (A.1): the farm's step holds no member here (it takes a spawn's order, farm.md), after a restart as before one
   const inParty = (c: Character): boolean => { const p = world.current[c.name]?.party; return !!p && !p.farm; };
   const free = (c: Character): boolean => { const b = busy[c.name]; return (!b || b === key || b.startsWith("again:") || (b.startsWith("done:") && b !== `done:${key}`)) && !inParty(c) && !raidDue; };
-  // task 095 (E2): a listed objective's item pays the fare of a spawn behind one (wayTo); its verdict there is the trip's (tripWin)
-  const paid = fit.some((i) => i.key.startsWith("ach:"));
+  // task 095 (E2): a listed objective's item pays the fare of a spawn behind one (wayTo); its verdict there is the trip's (tripWin) —
+  // a listed piece's drop too, of a monster the stage's `alone` names
+  const paid = fit.some((i) => i.key.startsWith("ach:") || (i.piece && !!stageOf(world)?.alone?.[content.code]));
   const wins = (c: Character, w: World, toll?: Toll): boolean => (toll ? tripWin(c, w, content.code) : admitted(c, w, content.code));
   const hunter = content.type === "monster" && owned.some((c) => { const way = wayTo(c, at, world, paid); return capped(c) && free(c) && !("why" in way) && wins(c, world, way.toll); });
   // task 088: at the cap a member of a party's step, or of the listed raid due before the spawn ends (the 50s, the third), stays,
@@ -805,7 +810,7 @@ function bossParty(world: World, key: string, boss: string, at: Place, until: nu
       if (toll?.gold && available("gold", w, c.name) < toll.gold) { out.set(c.name, `the fare ${gold(toll.gold)}: ${travel(placeOf(c), at, mayOf(unbound(w), c.name)) != null ? dayLine(w, c.name) : `the gold budget (${gold(available("gold", w, c.name))}) does not cover it`} after the members before it`); break; }
       const potions = Object.fromEntries(Object.entries(x.use).filter(([, u]) => u > 0).map(([code, u]) => [code, Math.min(STACK, Math.max(0, Math.floor(available(code, w, c.name) - (kept.get(code) ?? 0))), Math.ceil(u * kills * MARGIN))]));
       const food = f && x.lost > 0 ? Math.min(Math.ceil((kills * x.lost) / f.hp), Math.floor(bagIn(c, x.slots) / 2), Math.floor(available(f.code, w, c.name))) : 0;
-      const wear = Object.fromEntries(Object.entries(x.slots).filter(([g, code]) => !!code && WEAR_SLOTS.includes(g as GearSlot))) as Record<string, string>;
+      const wear = wornAs(c, x.slots);
       const take = withToll({ ...potions, ...(food > 0 ? { [f!.code]: food } : {}) }, toll, wear) ?? {};
       const carried = Object.entries(take).filter(([code]) => code !== "gold" && !toll?.keys[code] && !toll?.carried[code]).map(([code, q]) => `${q} ${itemName(code)}`);
       const role = nth(c.name) + (i === 0 ? `leads: ≈${kills} win${kills === 1 ? "" : "s"} in ${Math.round((kills * cycle) / 60)} min` : partyThirds(world).includes(c.name) ? `the third${toll ? "" : ", no fare"}` : "a fighter");
@@ -826,6 +831,27 @@ export function wouldGo(ev: GameEvent, world: World): { up: boolean; who: string
   const e = live ?? spawnOf(ev, world.now);
   if (!e) return { up: false, who: [] };
   return { up: !!live, who: eventMembers(e, live ? world : { ...world, events: [...world.events, e] }).members.map((m) => m.name) };
+}
+
+const onlyMemo = new WeakMap<World, Map<string, string>>();
+/** Who is the only one that can go to a live spawn a listed objective or a listed piece asks — without that hero it has no member:
+ *  name → "the Magic Apparition's only member until 15:37Z". The farm and a party's step leave it there (party.ts); a listed raid
+ *  does not ask. Whatever step runs now: one on dated work (a spawn's stock) goes there after it, not to the farm. A spawn to come holds nobody: the game gives no time for one, and its order takes a member of the farm.
+ *  shortcut: a member whose trip there ended early (two losses) stays held to the spawn's end, an hour at most; upgrade if it costs a farm. */
+export function onlyMembers(world: World): Map<string, string> {
+  let out = onlyMemo.get(world);
+  if (out) return out;
+  onlyMemo.set(world, (out = new Map()));
+  const idle: World = { ...world, current: {} };
+  for (const e of world.events) {
+    const ev = eventOf(e.code), key = `${e.code}@${e.created_at}`;
+    if (!ev || !["monster", "resource"].includes(e.map.interactions?.content?.type ?? "") || !(Date.parse(e.expiration) > world.now)) continue;
+    const d = eventDemand(ev, world);
+    if (!d.items.some((i) => i.fits && (i.key.startsWith("ach:") || i.piece))) continue;
+    const m = eventMembers(e, idle, {}, d).members;
+    if (m.length === 1 && !eventMembers(e, idle, { [m[0].name]: `done:${key}` }, d).members.length) out.set(m[0].name, `the ${ev.name}'s only member until ${fmtUntil(Date.parse(e.expiration))}Z`);
+  }
+  return out;
 }
 
 /** Settled point 3, two spawns at once: the demand with the better score takes its members first. */

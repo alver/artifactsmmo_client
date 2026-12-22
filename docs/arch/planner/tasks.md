@@ -7,8 +7,17 @@
   (`tasks.ts startVisit`) — the walk in the step's hours (`tasks.ts visitSec`). A party's step makes no visit.
 - Its kills count for the task whatever the fight is for; the held task's monster joins `pickMonster`'s ×1.25 bonus,
   so of near-equal fights the task's wins.
-- A worker holds no task by this rule, only one whose step works the coins (below); `startVisit` does not ask the
-  role, its callers do.
+- A worker holds no task by this rule, only one whose step works the coins (below) or its free hours' (next); `startVisit`
+  does not ask the role, its callers do.
+
+## A worker's task (rule `task`, `decide.ts rank`'s `tasked`)
+- In the fallback's place, nothing wanting its product (`docs/arch/planner/farm.md`), while an achievement whose objective is
+  tasks done is open: the capped fighter's standing step (`coinCand` with no parent) — a visit to the master where it holds none
+  or a finished one, else the held task's kills, turned in at the step's end — "worker, its free hours: its monsters task, …;
+  nothing asks its Maple Wood". Fed from the cooked stock above the fighters' day, as its lone fight.
+- It pays nothing: no cancel and no fare. A task it is not admitted to, one behind a fare or one of more than `TASK_FREE_H` (12 h:
+  the potions' monsters) is left alone — the fallback then, as long as it is held; a held items task likewise. Items tasks are
+  taken by nobody.
 
 ## Coins a bill lacks
 - They are one supply leaf, `src:tasks_coin` (`supply.ts billOf`), priced as `cost.ts codeSec`'s coin: a task's seconds
@@ -42,4 +51,4 @@
 - The runner's `task-visit` (`state/queue.ts`): a finished task turned in, the step's cancel while it is the task held,
   a monsters task taken when none is held; `cancelTask` is shared with the dead-end cancel (`docs/arch/runner.md`).
 - Neither reads a role.
-- Checks: `check-tasks`, `check-cap`, scenario `task-visit`.
+- Checks: `check-tasks`, `check-cap`, `check-only-hand`, scenario `task-visit`.

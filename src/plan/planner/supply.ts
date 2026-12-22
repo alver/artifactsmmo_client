@@ -36,7 +36,7 @@ import { isOn, met, outOfReach } from "./gates";
 import { cachesOn, fightSecOf, planRec, admits } from "./reach";
 import { crafterOf, roleOf } from "./roles";
 import { available, unbound } from "./stock";
-import { eventOf, gapSec, materialCal } from "./events";
+import { eventOf, gapSec, materialCal, paidDrop } from "./events";
 import { marketQuote } from "./market";
 import { bossWorld, stockPlans } from "./consumables";
 import { hunterSec } from "./pick";
@@ -256,9 +256,12 @@ export function billOf(world: World, name: string, demand: [string, number][], v
     if (typeof s !== "string") {
       // task 013, settled point 7: an event-only material is a calendar, not a wall (its other gates still decide)
       const ev = evOn && s.gates.some((g) => g.kind === "event");
-      const why = outOfReach(ev ? s.gates.filter((g) => g.kind !== "event") : s.gates, world);
-      // task 122 (C): a code the stage's `bids` lists, out of our reach (the Lava Fish's spot), is the market's — bought or bid for
-      const mb = why && market && stageOf(world)?.bids?.[code] ? marketQuote(world, name, code, q) : undefined;
+      const eg = ev ? s.gates.find((g) => g.kind === "event") : undefined, from = eg?.kind === "event" ? eventOf(eg.code) : undefined;
+      const sail = !!from && paidDrop(from, world); // behind a fare the stage's `alone` pays: the fare is its way, no wall
+      const why = outOfReach(ev ? s.gates.filter((g) => g.kind !== "event" && !(sail && g.kind === "layer")) : s.gates, world);
+      // task 122 (C): a code the stage's `bids` lists, out of our reach (the Lava Fish's spot), is the market's — bought or bid for; such
+      // an event's drop too, the spawn up or not (attended all the same: events.ts demandOf), so the piece's other leaves do not wait
+      const mb = (why || sail) && market && stageOf(world)?.bids?.[code] ? marketQuote(world, name, code, q) : undefined;
       if (mb?.hours != null) return void (leaf(`src:${code}`, code, "src", s.work, s.gates, q), (bill.hours += mb.hours));
       if (why) return void bill.out.push(`${itemName(code)}: ${why}`);
       const b = ev || s.work.kind === "kill" ? buyOf(code, q, ev, s) : undefined; // task 049: before the leaf's own price

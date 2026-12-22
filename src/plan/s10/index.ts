@@ -104,7 +104,7 @@ export const rankOf = (book: Book): Core => (name: string, live: World): Ranking
   const base = step.reason ?? { goal: step.target, because: [], limits: [] };
   const reason: Reason = { ...base, ...(realRole ? { role: realRole } : {}), rule: pick ? "today" : "fallback", because: [...base.because, ...(won ? [won] : [])], ...(below.length ? { next: below.map((c) => ({ text: `${c.step.as}: ${c.step.reason?.goal ?? c.target.key}`, score: c.fit > 0 ? c.fit : c.any, fits: c.fit > 0 })) } : {}), serves };
   const beat = below.map((c): Beat => ({ target: c.target.key, score: score4(c) }));
-  const worn = wear && monster ? { ...wear, ...kitOf(ch, world) } : wear;
+  const worn = wear && monster ? { ...wear, ...kitOf(ch, world, wear) } : wear;
   const off = [...new Set((world.hand ?? []).filter((h) => h.from === name || (!h.from && realRole === "worker" && !GEAR_SLOTS.some((g) => slotCode(ch, g) === h.code))).map((h) => h.code))];
   const stay = stayOf(world, name), way = step.toll?.gold || (!!stay && !!step.place && travel(stay.at, step.place) != null) ? 0 : waySec(ch) / 3600;
   step = { ...step, ...(way ? { hours: step.hours + way } : {}), why: `${step.why}${won ? `; ${won}` : ""}; serves ${serves}`, ...(worn ? { wear: worn } : {}), ...(fight ? { fight } : {}), ...(off.length ? { off } : {}), reason };

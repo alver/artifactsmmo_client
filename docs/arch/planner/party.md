@@ -109,14 +109,14 @@
 ## The party's step
 - `party.ts partyChoice(world, name)`, only with a stage's `achievements`: for a boss a listed achievement asks, the
   smallest party of the fighters that are on and the stage's third (`stage.ts thirdOf`), that meet its other gates (a
-  room behind an achievement not done: none, `partyGated`), are not blocked (`kill:<boss>@<name>`), reach its tile and are
+  room behind an achievement not done: none, `partyGated`), are not blocked (`kill:<boss>@<name>`) nor a live spawn's only
+  member (`planner/farm.md`), reach its tile and are
   admitted in what they hold (`smallestParty(…, false, "held")`: no piece to make, the bank's potions priced) — none, the
   smallest admitted with the merchants' runes (`smallestParty(…, "runes")`) — with `name` among them.
 - The third (`stage.json` `party.third`, `docs/arch/planner/stage.md`) is a worker that is on; here it is a member like
   any other (the verdict, the gate, the runner), its own pick is not asked, and the party's XP counts its level in the
   average; everywhere else it stays a worker (its role, its lanes, `stageOf`'s fighters, a fighter's road).
-- Every member must get XP at the party's average level, or there is no party (the no-XP guard,
-  `docs/arch/planner/order.md`).
+- Every member must get XP at the party's average level (the no-XP guard).
 - While a listed kill objective of the boss is open, the step is its kills left: the first kill, as soon as the party
   passes.
 - After it, only while the boss is every member's XP pick: its rate there (the fight XP at the average level with its

@@ -183,9 +183,13 @@
   Beetle's kill waits for its belt: Greater Health Potion 0 of 96, brewed by Third and Health Boost Potion 0 of 10, … (11 Dusk
   Beetle Shell for the Adamantite Sword)"); held, a chunk at `time` (behind a fare its share on top, `cost.ts fareShare`): its
   hours are its time — the potions' chain is the brewer's, laid up, and priced once, in the kill's price — its take the belt.
+- Behind a paid way — its toll, or the way back in for a hero already on the island (`decide.ts paidWay`) — any fight that drinks
+  potions, a belt's or not, takes as many kills a trip as its potions held (a stack each), the bag and `CHUNK_SEC` of play carry
+  by the fight's own seconds (`Take.time`: its potions free, a loss's walk without its fare): the Sandwarden 5 a trip, not one.
+  Its hours are those seconds, its score the price with the chain and the fare; a fight with no potion is sized as before.
 - `stocksOf` carries its step's kills (`World.stocks.steps`): `reach.ts strands` budgets a loss's fares over them, not over a bag
   (1,864 dusk beetles a bag at one shell in twelve).
-- Checks: `check-kill-belt`.
+- Checks: `check-kill-belt`, `check-traded`; scenario `loss-behind-fare`.
 
 ## The kitchen
 - `cookable`: a cook that is on may make the food at the recipe's level now (`supply.ts mayCraft`).

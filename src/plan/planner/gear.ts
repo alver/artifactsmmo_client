@@ -65,8 +65,8 @@ import { pickMonster } from "./pick";
 import { fightSecOf, gatherCut, nearestSpot, placeOf, planRec, admitted, setWisdom, toolCut, admits, chAt } from "./reach";
 import { bankPlus, wear } from "./forward";
 import { crafterOf, fights, roleOf, rolesOf } from "./roles";
-import { poolBank, reserved } from "./stock";
-import { billOf, fleetSec, recipeDemand } from "./supply";
+import { available, poolBank, reserved } from "./stock";
+import { billOf, coinsOn, fleetSec, recipeDemand, tradeOf } from "./supply";
 import type { Parent } from "./supply";
 import { perUnit, sourceFor, targetsOf } from "./targets";
 import { heldOf, smallestParty } from "./party";
@@ -129,11 +129,13 @@ export function candidatesOf(ch: Character, world: World): Cands {
   const buyIn = new Map<string, OnSale[]>(), buyLow = new Map<string, OnSale[]>(); // task 032c: bought, inside and below the window
   const listed = stageOf(world)?.pieces; // task 036 (A.2): with a stage's pieces, only a wearable on the list (made or bought)
   for (const it of catalog().items.values()) {
-    if (!SLOTS_FOR_TYPE[it.type] || ["utility", "bag", "rune", "artifact"].includes(it.type)) continue;
+    const stone = it.type === "rune" || it.type === "artifact"; // a candidate only on the stage's list, whatever its level: its level says nothing of its worth
+    if (!SLOTS_FOR_TYPE[it.type] || it.type === "utility" || it.type === "bag" || (stone && !listed)) continue;
     if (listed && it.subtype !== "tool" && !listed.includes(it.code)) continue;
     const order = world.market && it.subtype !== "tool" ? bestOrder(world, it.code, ch.name) : undefined; // task 032c: never a tool
-    if (!it.craft && !order) continue;
-    const below = it.level < ch.level - 10;
+    const trade = traded(it.code, world);
+    if (!it.craft && !order && !trade) continue;
+    const below = !stone && it.level < ch.level - 10;
     // task 053: a listed piece below the window is still a wall's candidate (wall), never (a)'s or (b)'s
     const out = below && (it.subtype === "tool" || !(it.level > worn(it.type)) || !(worn(it.type) > 0));
     if (!canEquip(ch, it) || (out && (!listed || it.subtype === "tool"))) continue;
@@ -147,15 +149,14 @@ export function candidatesOf(ch: Character, world: World): Cands {
       const m = below ? buyLow : buyIn;
       m.set(it.type, [...(m.get(it.type) ?? []), { code: it.code, level: it.level, ask: order!.price }]);
     };
-    if (!it.craft) { buy("no recipe"); continue; }
+    if (!it.craft && !trade) { buy("no recipe"); continue; }
     // task 079 (D): a stage's `buy` — bought, though its crafter makes it (stageBuys)
     if (stageBuys(world, it.code, ch.name)) { buy(`${itemName(it.code)}: the stage's purchase`); continue; }
-    const crafter = crafterOf(it.craft.skill, world);
-    if (!crafter) { buy(`no crafter of ${it.craft.skill}`); continue; }
+    if (it.craft && !crafterOf(it.craft.skill, world)) { buy(`no crafter of ${it.craft.skill}`); continue; }
     // in reach = nothing in its tree out of reach (bank stock counts), and someone that is on can source every leaf
     // task 077 (C): a piece its crafter makes within the stage's number is made, never bought (only what the fleet cannot make)
-    const made = (stageCraft(world, it.craft.skill as Lane) ?? 0) >= it.craft.level, miss = made ? reject : buy;
-    const bill = billOf(world, ch.name, recipeDemand(it.code, 1));
+    const made = !it.craft || (stageCraft(world, it.craft.skill as Lane) ?? 0) >= it.craft.level, miss = made ? reject : buy;
+    const bill = billOf(world, ch.name, pieceDemand(it.code, 1, world, ch.name));
     if (bill.out.length) { miss(bill.out.join("; ")); continue; }
     if (!Number.isFinite(bill.hours)) {
       const who = [...bill.leaves.values()].filter((l) => l.kind === "src" && !l.gates.some((g) => g.kind === "event") && !Number.isFinite(fleetSec(l.work, l.gates, world))).map((l) => itemName(l.code));
@@ -185,6 +186,14 @@ export function candidatesOf(ch: Character, world: World): Cands {
   const res = { fight, tools, rejected, bought, wall: [...wall, ...bought] };
   byName.set(ch.name, res);
   return res;
+}
+
+/** A piece an NPC trades for another item and nobody makes (the Life Crystal for its shards, the Enchanted Rune for the raid's coins). */
+export const traded = (code: string, world: World): boolean => !item(code)?.craft && !!tradeOf(code, coinsOn(world));
+/** What `qty` more copies of a piece ask: its recipe's materials, or for one an NPC trades itself — its trade a leaf of the bill, past the
+ *  copies the bill would find in the bank and the bags. */
+function pieceDemand(code: string, qty: number, world: World, name: string): [string, number][] {
+  return traded(code, world) ? [[code, qty + available(code, world, name) + (world.bags?.[code] ?? 0)]] : recipeDemand(code, qty);
 }
 
 /** Task 079 (D): a piece the stage's `buy` names is a bought candidate of `name` — while a copy of its `when` is banked or worn, the
@@ -221,6 +230,7 @@ function makeHours0(pieces: Map<string, number>, ch: Character, world: World, dr
   let gold = 0; // task 032c: a bought piece's gold at goldPerHour plus the trip — no bill, crafter or level road
   for (const [code, n] of pieces) {
     if (bought.has(code)) { gold += marketQuote(world, ch.name, code, n)?.hours ?? Infinity; continue; }
+    if (traded(code, world)) { demand.push(...pieceDemand(code, n, world, ch.name)); continue; }
     if (drops && !item(code)?.craft) { demand.push([code, n]); continue; }
     const r = item(code)!.craft!;
     demand.push(...recipeDemand(code, n));
@@ -255,7 +265,7 @@ function newPieces(r: GearRecommendation, ch: Character, world: World, drops = f
   const out = new Map<string, number>();
   for (const [c, n] of used) if (n > (pool.get(c) ?? 0)) out.set(c, n - (pool.get(c) ?? 0));
   const bought = candidatesOf(ch, world).bought; // task 032c: or the market sells it
-  return [...out.keys()].every((c) => item(c)?.craft || bought.has(c) || (drops && typeof sourceFor(c) !== "string")) ? out : undefined; // a copy short that no recipe makes: no set
+  return [...out.keys()].every((c) => item(c)?.craft || bought.has(c) || traded(c, world) || (drops && typeof sourceFor(c) !== "string")) ? out : undefined; // a copy short that no recipe makes: no set
 }
 
 /**
@@ -609,7 +619,7 @@ export function gearNeeds(world: World, name = ""): { needs: Need[]; rejected: R
           const have = Math.max(0, (stock.get(code) ?? 0) - (took.get(code) ?? 0));
           const worn = GEAR_SLOTS.filter((g) => slotCode(c, g) === code).length;
           took.set(code, (took.get(code) ?? 0) + Math.max(0, Math.min(n, have) - worn));
-          if (n <= have || (listed && !listed.includes(code)) || !(item(code)?.craft || cands.bought.has(code))) continue;
+          if (n <= have || (listed && !listed.includes(code)) || !(item(code)?.craft || cands.bought.has(code) || traded(code, world))) continue;
           const pieces = new Map([[code, n - have]]), mk = makeHours(pieces, c, world), hours = mk.G + H1;
           needs.push({ for: c.name, work, key: ts[0].key, monster: boss, pieces, H0: Infinity, H1, G: mk.G, parts: mk.parts, points: pts, fit: hours <= calH ? pts / hours : 0, any: pts / hours, hours, offered: mk.offered, ...boughtOf(pieces, cands) });
         }
@@ -702,7 +712,7 @@ export function gearPieces(world: World, name = ""): Map<string, Piece> {
 /** A piece as a parent of supply: its copies less `inFlight` (the others' gear steps on it), its recipe's materials (task 032c:
  *  none for a piece bought on the market). */
 export function pieceParent(code: string, p: Piece, qty: number, world: World, name: string): Parent {
-  const demand = p.bought ? [] : recipeDemand(code, qty);
+  const demand = p.bought ? [] : pieceDemand(code, qty, world, name);
   const b = billOf(world, name, demand);
   // task 048 (A.4): the events whose drop the bill is short of — the piece waits for them; task 049: its materials may be bought
   const waits = [...new Set(b.events.map((e) => e.event))];

@@ -40,6 +40,7 @@ import type { Parent } from "./supply";
 import { SALMON, craftTarget, salmonStock, stageGates, trainLanes, trainPick } from "./train";
 import { craftXpOf } from "./xp";
 import { stageBuy, stageOf, stageTrain, thirdsOf } from "./stage";
+import { eventOf, paidDrop } from "./events";
 import { sourceFor } from "./targets";
 import type { Character } from "../../types/api";
 import type { Gate, Lane, MarketOrder, MarketRef, Place, Work, World } from "./types";
@@ -521,6 +522,9 @@ export function bidsOf(world: World, name: string, needs: MarketNeed[] = []): Bi
     const want0 = Math.min(cap, runs * (u?.per ?? 0) + asks - have - flying);
     // task 093 (C): a listed piece's units with no source of ours (no hunter, no stock's plan: ownHours ∞); task 122 (C): an objective's
     const ownP = asks > 0 ? ownHours(world, name, code, asks, false, raw) : undefined, nosrc = ownP != null && !Number.isFinite(ownP);
+    // or whose source is an event's drop behind a fare (events.ts paidDrop): its spawns are days apart, the bid is laid beside them
+    const s0 = pieceUnits > 0 ? sourceFor(code) : undefined, eg = s0 && typeof s0 !== "string" ? s0.gates.find((x) => x.kind === "event") : undefined;
+    const ev = eg?.kind === "event" ? eventOf(eg.code) : undefined, far = !!ev && paidDrop(ev, world);
     // a fair ask is bought first (the buy step): its units are in flight to this count; one that covers the whole, no bid
     const o = want0 >= 1 ? marketOffers(world, name, [{ key: `bid:${code}`, code, units: Math.ceil(want0 - 1e-9), label: forOf, fit: 0, any: 0, via: u ? [`train:${u.lane}`] : [], ...(raw ? { raw } : {}), ...(objUnits ? { bid: listed[code] } : {}) }])[0] : undefined;
     const fair = o?.rule === 0 ? o.units : 0, want = Math.ceil(want0 - fair - 1e-9);
@@ -529,7 +533,7 @@ export function bidsOf(world: World, name: string, needs: MarketNeed[] = []): Bi
     const others = (m.buys ?? []).filter((b) => b.code === code && b.quantity > 0 && !mine(b)), best = others.length ? Math.max(...others.map((b) => b.price)) : undefined, ref = m.refs[code];
     // task 093 (C): a code nobody trades (no other bid, no trade of 7 days and no ask: the reference read and none) that a listed piece
     // with no source of ours lacks — the stage's most, for the piece's units alone
-    const atMax = best == null && ref === null && nosrc && !fair;
+    const atMax = best == null && ref === null && (nosrc || far) && !fair;
     const price = best != null ? Math.min(best + 1, max) : ref ? Math.min(Math.round(ref.price), max) : atMax ? max : undefined;
     const priced = best != null ? (best + 1 > max ? `another's bid ${g(best)}, above the listed ${g(max)}: at the listed ${g(max)}` : `one above another's ${g(best)}, at most ${g(max)}`) : ref ? `the 7 days' ${refText(ref)}${ref.price > max ? `, above the listed ${g(max)}` : ""}` : atMax ? "no trade of 7 days, no ask: the stage's most" : "";
     const wantB = atMax ? Math.min(Math.ceil(asks - flying - 1e-9), want) : want;
@@ -570,7 +574,7 @@ export function bidsOf(world: World, name: string, needs: MarketNeed[] = []): Bi
     const units = Math.min(wantB, ...caps.map(([k]) => k)), at = (n: number): string => `${itemName(code)} ×${n} at ${g(price)}`;
     if (units < 1) { if (own) { out.push(stands(`${lower ? "lowered" : "raised"} it would not fit: ${caps.find(([k]) => k < 1)![1]}`)); continue; } covered(have + flying + fair); out.push(line({ units: 0, price, gold: 0, why: `${at(wantB)} wanted: ${caps.find(([k]) => k < 1)![1]}` })); continue; }
     // judged as a purchase at that price: rule 2 and the floor on worth (a bid "wanted, not bought" is not placed)
-    const gold = units * price, buyH = gold / gph + trip, ownH = atMax ? Infinity : ownHours(world, name, code, units, !!u && !asks, raw), j = { ownH, buyH, gold };
+    const gold = units * price, buyH = gold / gph + trip, ownH = atMax && nosrc ? Infinity : ownHours(world, name, code, units, !!u && !asks, raw), j = { ownH, buyH, gold };
     const hours = `${g(gold)} gold is ${fmtH(buyH)} h with the trip ${Number.isFinite(ownH) ? `against ${fmtH(ownH)} h to make` : "— no source of ours"}`;
     const refused = !(buyH <= MARKET_PAYS * ownH) ? `${hours} — more than to make` : worth(j) * 1000 < floor ? `saves ${per1k(j)}, under the floor on worth (${floor})` : undefined;
     if (refused) { if (own) { out.push(stands(`${lower ? "lowered" : "raised"}: ${refused}`)); continue; } covered(have + flying + fair); out.push(line({ units: 0, price, gold: 0, why: `${at(units)} not placed (${fmtH(ownH - buyH)} h it would save): ${refused}` })); continue; }

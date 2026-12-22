@@ -106,7 +106,7 @@ export interface PartyStep {
  *  the XP pick · the free pass; a worker's need · short · craft ahead · today · fallback; anyone's tidy. Task 029: a fighter's
  *  training's kill (`train-kill`), a worker's batch from the bank (`train`). Task 077: a capped fighter's kit's kill, a listed
  *  objective's kill, its task (`kit`, `objective`, `task`). */
-export type Rule = "first" | "party" | "forging" | "need-kill" | "train-kill" | "xp-pick" | "free" | "train" | "need" | "need-cons" | "short" | "craft-ahead" | "today" | "fallback" | "tidy" | "cook" | "market" | "fed" | "cut" | "tool" | "wall" | "gate" | "bag" | "kit" | "objective" | "ahead" | "gate-gather" | "train-gather" | "train-ahead" | "task" | "isle" | "lone" | "farm" | "farm-kit";
+export type Rule = "first" | "party" | "forging" | "need-kill" | "train-kill" | "xp-pick" | "free" | "train" | "need" | "need-cons" | "short" | "craft-ahead" | "today" | "fallback" | "tidy" | "cook" | "market" | "fed" | "cut" | "tool" | "wall" | "gate" | "bag" | "kit" | "objective" | "ahead" | "gate-gather" | "train-gather" | "train-ahead" | "task" | "isle" | "lone" | "hand" | "farm" | "farm-kit";
 /** Task 028 (A.1): a step's reason in parts. */
 export interface Reason {
   role?: "fighter" | "worker";
@@ -314,6 +314,7 @@ export interface Stage {
   alone?: Record<string, string[]>;    // task 103 (A): a monster → potions a fight alone may drink against it though `potions` lists them (stage.ts aloneOf)
   bids?: Record<string, { max: number; count?: number }>; // task 089 (A): the codes a buy order may be placed for, at most `max` gold a unit (market.ts bidsOf); task 093 (C): `count`, the most units held and bid for together
   lone?: Record<string, number>;       // task 115: a worker → hours a UTC day its lone fight takes its fallback's place though the product is asked (stage.ts loneOf)
+  hands?: Record<string, Record<string, number>>; // a worker → a gathering skill it does not hold → the level its free hours train it to (a second hand at an event's node: decide.ts)
   short?: number;                      // task 117 (B): hours — a worker's rule `short` takes a listed objective whose achievement ends within them (decide.ts; left out: WORKER_SHORT_H)
   merchant?: Record<string, MerchantLine>; // task 118: a code an event's merchant sells → its purchase for a listed achievement, outside the day's gold (supply.ts billOf's `named`)
 }

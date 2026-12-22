@@ -37,7 +37,8 @@ import { monstersTask } from "./tasks";
 import { namedBuys } from "./supply";
 import { STACK, eventStocks, poolFood } from "./consumables";
 import { available, dayLeft, unbound } from "./stock";
-import { WEAR_SLOTS } from "./decide";
+import { WEAR_SLOTS, wornAs } from "./decide";
+import { onlyMembers } from "./events";
 import { aloneOf, partyPotions, raidPieces, stageOf, thirdOf, thirdsOf } from "./stage";
 import { atlas } from "../../catalog/atlas";
 import { poolBank } from "./stock";
@@ -508,7 +509,7 @@ export function partyGated(world: World, name: string): string[] {
 /** Task 107 (C.1, C.4): the running steps the farm stands above — a worker's lone fight, fallback, today's rule and a need's or a
  *  gate's gather or kill (its train step, a craft, the kitchen, dated work and the market go first); a capped fighter's trainings'
  *  kills and gathers, its task and its free pass (a first kill, the kit, an objective go first). */
-const FARM_PULLS = new Set<Rule>(["lone", "fallback", "today", "need", "need-cons", "gate", "tool", "train-kill", "ahead", "gate-gather", "train-gather", "train-ahead", "task", "free"]);
+const FARM_PULLS = new Set<Rule>(["lone", "hand", "fallback", "today", "need", "need-cons", "gate", "tool", "train-kill", "ahead", "gate-gather", "train-gather", "train-ahead", "task", "free"]);
 /** Task 117 (E): what holds `n` from the farm whatever its step's rule — a step of rule `short`, one that paid a way in (`Step.toll`), or
  *  the island (a paid way back: `homed` moved it, or no free route leads to a bank): "behind a fare (master_miner)". */
 function fareHold(world: World, n: string): string | undefined {
@@ -518,15 +519,18 @@ function fareHold(world: World, n: string): string | undefined {
   if (s?.toll || (c && (waySec(c) > 0 || !Number.isFinite(bankSec(placeOf(c)))))) return `behind a fare${what}`;
   return s?.reason?.rule === "short" ? `on an objective near its end${what}` : undefined;
 }
-/** What holds a listed third the farm does not pull: an interrupt, a trip, another party, a fare, an objective near its end. */
+/** The live spawn `n` alone can work (events.ts onlyMembers) — no farm and no party's step takes it from there. */
+const spawnHold = (world: World, n: string): string | undefined => (kitWorlds.has(world) ? undefined : onlyMembers(world).get(n));
+/** What holds a listed third the farm does not pull: an interrupt, a trip, another party, a spawn it alone works, a fare, an objective
+ *  near its end. */
 const holdOf = (world: World, n: string): string | undefined =>
-  world.inside?.[n] ? `inside ${world.inside[n]}` : world.away?.[n] ? `on ${world.away[n] === "the party" ? "another party" : "an event's trip"}` : fareHold(world, n);
+  world.inside?.[n] ? `inside ${world.inside[n]}` : world.away?.[n] ? `on ${world.away[n] === "the party" ? "another party" : "an event's trip"}` : spawnHold(world, n) ?? fareHold(world, n);
 /** Task 107 (C.1): whether the farm may pull `n` — no step running, the farm's own party, or a running step it stands above; never
  *  one on a spawn's trip (World.away) or in another party; task 108 (B): nor one an interrupt holds (World.inside: its offerings, a
  *  claim, the bank's, a merchant's errand, an event's trip); task 117 (E): nor one a fare or a `short` step holds (fareHold).
  *  `held` false: those holds left out (the party that would play without them, which then waits). */
 function pulled(world: World, n: string, boss: string, held = true): boolean {
-  if (held && (world.away?.[n] || world.inside?.[n])) return false;
+  if (held && (world.away?.[n] || world.inside?.[n] || spawnHold(world, n))) return false;
   const s = world.current[n];
   if (s?.party) return !s.party.raid && s.party.boss === boss;
   if (held && fareHold(world, n)) return false;
@@ -585,7 +589,7 @@ function farmPlan(world: World, boss: string, m: Monster, ts: Target[], thirds: 
 export function partyChoice(world: World, name: string): PartyChoice | undefined {
   const rc = raidChoice(world, name); // task 071 (B): a listed raid's window first, whatever the members' picks say
   if (rc && !rc.waits) return rc;
-  if (!stageOf(world)?.achievements) return rc;
+  if (!stageOf(world)?.achievements || spawnHold(world, name)) return rc;
   const third = thirdOf(world); // task 070 (A): the stage's worker that joins the fighters, a member like any other here
   let waiting: PartyChoice | undefined, pick: PartyChoice | undefined;
   const xpOf = (pc: PartyChoice): number => pc.members.reduce((t, x) => t + x.rate, 0);
@@ -614,10 +618,10 @@ export function partyChoice(world: World, name: string): PartyChoice | undefined
       plan = farmPlan(world, boss, m, ts, thirds, cap, (c) => may(c) && (c.name === name || pulled(world, c.name, boss)));
       // task 108 (B): no party of members free to come — the one with a member an interrupt or a trip holds waits, said; the decider
       // takes its own work and the farm is asked again at its next decision; task 117 (E): or a fare, or a `short` step
-      const hp = (!plan || (plan as { short?: string }).short) && (world.inside || world.away || thirds.some((n) => n !== name && fareHold(world, n))) ? farmPlan(world, boss, m, ts, thirds, cap, (c) => may(c) && (c.name === name || pulled(world, c.name, boss, false))) : undefined;
+      const hp = (!plan || (plan as { short?: string }).short) && (world.inside || world.away || thirds.some((n) => n !== name && (spawnHold(world, n) || fareHold(world, n)))) ? farmPlan(world, boss, m, ts, thirds, cap, (c) => may(c) && (c.name === name || pulled(world, c.name, boss, false))) : undefined;
       if (hp && !hp.short) { plan = hp; held = hp.members.map((x) => x.name).filter((n) => n !== name && !pulled(world, n, boss)); }
     } else {
-      const able = world.characters.filter((c) => isOn(c.name, world) && (roleOf(c.name, world) === "fighter" || c.name === third) && may(c));
+      const able = world.characters.filter((c) => isOn(c.name, world) && (roleOf(c.name, world) === "fighter" || c.name === third) && may(c) && !spawnHold(world, c.name));
       if (!able.some((c) => c.name === name)) continue;
       // task 070 (B): else with runes bought; task 072 (A): each with its potions at their price
       plan = smallestParty(world, boss, able, false, "held") ?? smallestParty(world, boss, able, false, "runes");
@@ -654,7 +658,7 @@ export function partyChoice(world: World, name: string): PartyChoice | undefined
       const x = plan.members[i], f = poolFood(world, c.name, x.lost);
       const potions = Object.fromEntries(Object.entries(x.use).filter(([, u]) => u > 0).map(([code, u]) => [code, Math.min(STACK, pool(code, c.name), Math.ceil(u * kills * MARGIN))]));
       const food = f && x.lost > 0 ? Math.min(Math.ceil((kills * x.lost) / f.hp), Math.floor(bagIn(c, x.slots) / 2), Math.floor(available(f.code, world, c.name))) : 0;
-      const wear = Object.fromEntries(Object.entries(x.slots).filter(([g, code]) => !!code && WEAR_SLOTS.includes(g as GearSlot))) as Record<string, string>;
+      const wear = wornAs(c, x.slots);
       return { name: c.name, wear, withdraw: withToll({ ...potions, ...(food > 0 ? { [f!.code]: food } : {}) }, spots[i]!.toll, wear) ?? {}, toll: spots[i]!.toll, place: spots[i]!.place, xp: xps[i], rate: rates[i], own: own[i] };
     });
     const heldWhy = (ns: string[]): string => ns.map((n) => `${n} is ${holdOf(world, n) ?? "held"}`).join(", ");
@@ -767,7 +771,7 @@ export function raidChoice(live: World, name: string): PartyChoice | undefined {
       const x = plan.members[i], f = poolFood(world, c.name, x.lost);
       const potions = Object.fromEntries(Object.entries(x.use).filter(([, u]) => u > 0).map(([c2, u]) => [c2, Math.min(available(c2, world, c.name), Math.ceil(u * kills * MARGIN))]));
       const food = foodOf(i, kills);
-      const wear = Object.fromEntries(Object.entries(x.slots).filter(([sl, c2]) => !!c2 && WEAR_SLOTS.includes(sl as GearSlot))) as Record<string, string>;
+      const wear = wornAs(c, x.slots);
       const withdraw = withToll({ ...potions, ...(food > 0 ? { [f!.code]: food } : {}) }, spots[i]!.toll, wear) ?? {};
       if (byItem && spares[i] > 0) withdraw[way!] = (withdraw[way!] ?? 0) + spares[i];
       return { name: c.name, wear, withdraw, toll: spots[i]!.toll, place: spots[i]!.place, xp: xps[i], rate: (plan.p * xps[i]) / cycle, own: 0 };

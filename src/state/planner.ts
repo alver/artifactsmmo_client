@@ -512,7 +512,7 @@ function credit(name: string, code: string, q: number, why: string): void {
 }
 
 /** A step is over: units done of planned, the wall, running and planned seconds, how it ended, and what its own items did. */
-function endRecord(name: string, r: Running, how: "done" | "blocked" | "empty" | "noslot" | "dropped" | "gone" | "braked", why?: string): void {
+function endRecord(name: string, r: Running, how: "done" | "blocked" | "empty" | "lost" | "noslot" | "dropped" | "gone" | "braked", why?: string): void {
   const now = Date.now();
   // task 108 (A.1): the party's other members say what took this one ("First left the party — called to the raid (…)")
   if (r.step.party) partyLeft(r.step.party.key, name, how === "dropped" && why ? why : `its step ended (${how}${why ? `: ${why}` : ""})`);
@@ -947,14 +947,18 @@ async function next(name: string, block?: string): Promise<void> {
       // task 108 (A.2): a party's step that stalled waiting for a member names it and what held it (runParty's note)
       const wait = r.step.party && !brake && block?.startsWith("stalled:") ? /^the party: (waiting for .*)$/.exec(queues.value[name]?.note ?? "")?.[1] : undefined;
       if (wait) block = `${block} — ${wait}`;
-      const empty = !block && !noSlot && !brake && r.units === 0;
+      // a step whose only fights were lost (behind a paid way the item is skipped after the death: no way back in) is a loss, not an
+      // empty end: no block and no strike — the fight's own brake judges it (queue.ts cutTally); a party's keeps its own rules (below)
+      const met = meterPeek(name, `pl:${r.step.key}`), lost = !block && !noSlot && !brake && !r.step.party && r.units === 0 && (met?.lost ?? 0) > 0 && !met?.won;
+      const empty = !block && !noSlot && !brake && !lost && r.units === 0;
       const ended = partyEnd(name, r.startedAt); // task 098 (C): a party's reason is kept — the record's why, an empty end's block
       const skip = skipReason(name, r.startedAt);
       if (empty) block = `ended empty${skip}${ended ? `: ${ended}` : ""}`;
       // …and that wait, or an end with no unit because a member left or could not come (its item skipped: no way to the boss), is
       // not the boss's fault: no block, no strike
       const free = !!r.step.party && !brake && (!!wait || (empty && (!!ended?.includes(LEFT_PARTY) || / is not reachable from /.test(skip))));
-      endRecord(name, r, noSlot ? "noslot" : brake && !block ? "braked" : empty || (free && !r.units) ? "empty" : block && !free ? "blocked" : "done", block ?? brake ?? ended);
+      endRecord(name, r, noSlot ? "noslot" : brake && !block ? "braked" : lost ? "lost" : empty || (free && !r.units) ? "empty" : block && !free ? "blocked" : "done", block ?? brake ?? (lost ? `its only fights were lost${skip}` : ended));
+      if (lost) plog(name, `${r.step.key} ended with its fights lost${skip} — not blocked: the brake judges it`);
       // task 063 (D2): a training whose material went between the decision and the craft waits for the fleet — no block, no strike
       if (empty && r.step.work.kind === "train" && block!.includes(FLEET_SUPPLIES)) {
         plog(name, `${r.step.key} ended with no unit${skipReason(name, r.startedAt)}; not blocked`);
@@ -968,7 +972,7 @@ async function next(name: string, block?: string): Promise<void> {
       }
       if (block && free) plog(name, `${r.step.key} ended: ${block} — not blocked: a member, not the boss`);
       else if (block) blockStep(name, r.step, block);
-      else {
+      else if (!lost) {
         stepSample(name, r);
         if (planner.value.strikes[r.step.target]) put({ strikes: { ...planner.value.strikes, [r.step.target]: 0 } });
         if (r.step.as === "objective" || r.step.as === "filler") await readAchievements();

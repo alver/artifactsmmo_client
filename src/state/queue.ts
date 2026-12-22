@@ -23,7 +23,7 @@ import * as actions from "../api/actions";
 import { ApiError, GAME_CODES, api } from "../api/client";
 import { catalog, item as itemOf, itemName, monster as monsterOf, resource as resourceOf } from "../catalog";
 import { npcForSell } from "../plan/acquire";
-import { RESET_UTILITY_STRIP, ownedFightForecast, stripAllMap, withOff } from "../plan/jobgear";
+import { RESET_UTILITY_STRIP, combatArtifact, ownedFightForecast, stripAllMap, withOff } from "../plan/jobgear";
 import { QUEUE_KINDS, queueItemText } from "../plan/queue";
 import { CRAFT_SEC, FIGHT_SEC, autoRecyclable, craftXp, gatherSec, raidDamage, recycleReturn, trainRecycles, wisdomOf } from "../plan/xp";
 import { GOLD_FLOOR } from "../plan/events";
@@ -247,11 +247,11 @@ function plannedSet(name: string, ch: Character, it: QueueItem & { wear?: Record
   if (!it.wear || !Object.keys(it.wear).length) return undefined;
   const have = (c: string): number => invQty(ch, c) + bankQty(c) + GEAR_SLOTS.filter((g) => slotCode(ch, g) === c).length;
   // task 044 (A.1, B.2): the step's bag and artifacts are worn where they are to be had — another took the bank's copy: the slot
-  // is left as it is, never the set given up (they do not move the fight)
-  const kit = (g: string): boolean => g === "bag" || g.startsWith("artifact");
-  const wear = Object.fromEntries(Object.entries(it.wear).filter(([g, c]) => !kit(g) || have(c) > 0));
+  // is left as it is, never the set given up (they do not move the fight); a combat artifact is a piece of the set
+  const kit = (g: string, c: string): boolean => g === "bag" || (g.startsWith("artifact") && !combatArtifact(c));
+  const wear = Object.fromEntries(Object.entries(it.wear).filter(([g, c]) => !kit(g, c) || have(c) > 0));
   const want = new Map<string, number>();
-  for (const [g, c] of Object.entries(wear)) if (!kit(g)) want.set(c, (want.get(c) ?? 0) + 1);
+  for (const [g, c] of Object.entries(wear)) if (!kit(g, c)) want.set(c, (want.get(c) ?? 0) + 1);
   const missing = [...want].filter(([c, n]) => have(c) < n).map(([c]) => c);
   if (missing.length) {
     const stepOf = it.id.slice(0, it.id.lastIndexOf(":")); // one line a step (its reset and its fight item)
@@ -775,7 +775,10 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
       const tile = m ? (it.party?.raid ? catalog().maps.find((t) => t.interactions?.content?.type === "raid" && t.interactions.content.code === it.party!.raid!.code) : nearest("monster", it.monster, ch) ?? (it.party ? catalog().maps.find((t) => t.interactions?.content?.type === "monster" && t.interactions.content.code === it.monster) : undefined)) : undefined;
       if (!m || !tile) {
         // task 110 (A.3): behind a fare a lost fight wakes on the mainland with the way back's fare alone — the trip ended by the loss
-        if (lostLast.get(name) === it.id) tripEnd(name, it.id, "loss");
+        if (lostLast.get(name) === it.id) {
+          tripEnd(name, it.id, "loss");
+          keepTally(name, it.id, it.monster);
+        }
         return skipItem(name, it, missingText(it.party?.raid ? "raid" : "monster", it.party?.raid?.code ?? it.monster, ch));
       }
       if (it.party) return runParty(name, ch, it, m, tile, ctx); // task 039c: a boss fought by the party
@@ -792,13 +795,14 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
         if (!it.take && desired && (await provisionPotions(name, ch, desired, ctx)) === "acted") return false;
       }
       ctx.note(`fighting ${it.done + 1}${it.times > 0 ? `/${it.times}` : ""}`);
-      const out = await fightRound(name, ch, m, tile, S(name, it.id), ctx);
+      const out = await fightRound(name, ch, m, tile, tripTally(name, it.id, it.monster), ctx);
       // task 014, settled point 5: running dry is the end of the step, not a failure; task 110 (A.2): so is a stack too short for one
       // more fight where the same set with its take whole passes (12-14: Fourth's 6 Greater Health of 92, "forecast 0% at the gate")
       const dry = out === "no-win" && it.take ? (ranDry(ch, it.take) ? "its potions or food are gone" : shortOf(ch, it.take, m)) : undefined;
       if (dry) {
         log(name, `ran dry after ${it.done} fights vs ${m.name}: ${dry} and the fresh forecast is no win — the step ends`, "info");
         tripEnd(name, it.id, "dry"); // task 108 (E)
+        if (lostLast.get(name) === it.id) keepTally(name, it.id, it.monster);
         return true;
       }
       // task 025, settled point 2: a refusal at the gate or the brake ends the item and blocks the monster for this character
@@ -1826,6 +1830,19 @@ const S = (name: string, item: string): FightTally => {
   if (!s || s.item !== item) { s = { item, fights: 0, losses: 0, pSum: 0 }; tallies.set(name, s); }
   return s;
 };
+/** An item that ends on a lost fight before its count is done — behind a paid way (no way back in), or its stacks dry after it: the
+ *  fights' count goes on in the next item at that monster, so the brake judges the trips as it judges one item. In memory. */
+const cutTally = new Map<string, FightTally & { monster: string }>();
+const keepTally = (name: string, item: string, monster: string): void => {
+  const t = tallies.get(name);
+  if (t?.item === item) cutTally.set(name, { ...t, monster });
+};
+function tripTally(name: string, item: string, monster: string): FightTally {
+  const s = S(name, item), c = cutTally.get(name);
+  if (c && !s.fights && c.monster === monster) Object.assign(s, { fights: c.fights, losses: c.losses, pSum: c.pSum, missed: c.missed });
+  cutTally.delete(name);
+  return s;
+}
 /** The line a lost fight leaves: the step goes on (task 025). */
 const lostLine = (name: string, item: string): string => { const t = S(name, item); return `lost a fight (${t.losses} of ${t.fights}; ${brakeWhy(t)}) — back, recover, fight on`; };
 /** The gate's refusal as a why: the worn set's p against the floor. */

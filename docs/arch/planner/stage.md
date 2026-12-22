@@ -28,7 +28,8 @@
   units left in the bank; left out, nothing is sold there: "An offer" in `docs/arch/planner/bids.md`), `train`
   (`{ "<gear craft>": ["<recipe code>", …] }`: the only recipes the craft trains on), `alone` (`{ "<monster>": ["<potion
   code>", …] }`: potions a fight alone may drink against that monster though `potions` lists them; `[]`: none at all), `lone` (`{ "<worker>":
-  <hours a UTC day> }`: its lone fight though its fallback's product is asked), `short` (hours: the workers' rule `short`'s window),
+  <hours a UTC day> }`: its lone fight though its fallback's product is asked), `hands` (`{ "<worker>": { "<gathering skill>": <level> } }`:
+  a skill it does not hold, trained in its free hours to that level), `short` (hours: the workers' rule `short`'s window),
   `merchant` (`{ "<code>": { "for": "<achievement>", "max": <gold a unit>, "gold": <gold in all> } }`: a code an event's merchant
   sells, bought for a listed achievement — `docs/arch/planner/gold.md`).
 - Left out and named: in `crafts` a key that is no gear craft (`config.ts GEAR_CRAFT`), in `gathering` one that is no
@@ -47,7 +48,8 @@
   no list ("<stage>: train.<key> (…)"), a code the catalog lacks or that is no recipe of that craft ("<stage>:
   train.<craft> <code> (no <craft> recipe)"); in `alone` a key the catalog has no monster for or a value that is no list
   ("<stage>: alone.<key> (not a monster)", "(not a list)"), a code that is unknown or no potion ("<stage>: alone.<monster>
-  <code> (not a potion)"); in `lone` a value that is no number from 0 up ("<stage>: lone.<name> (not a number)"), the rest read;
+  <code> (not a potion)"); in `lone` a value that is no number from 0 up ("<stage>: lone.<name> (not a number)"), in `hands` a skill
+  that is no gathering skill or a value that is no level ("<stage>: hands.<name>.<skill> (…)"), the rest read;
   a `short` that is no number from 0 up ("<stage>: short (not hours from 0 up)"); in `merchant` a code no event's merchant sells
   for gold, a `for` that is no achievement or not on the stage's `achievements`, a `max` or `gold` that is no number above 0
   ("<stage>: merchant.<code> (no event's merchant sells it for gold)", "(`for` not an achievement)", "(<code> not on the stage's
@@ -137,6 +139,8 @@
 - `short`: the hours within which a listed objective's achievement ends (`bundle.ts achHours`) for the workers' rule `short`,
   after a batch from the bank and before the needs (`docs/arch/planner/order.md`); the why says "done within 12 h (the stage's
   short)" and the hero card's order the number (`StageView.short`). Left out: `decide.ts WORKER_SHORT_H` 6.
+- `hands`: a second hand at an event's node — `{ "Fourth": { "woodcutting": 35 } }` makes Fourth a member of the Magic Apparition
+  beside Second; the lane stays its one holder's (rule `hand`, `docs/arch/planner/farm.md`).
 - `gathering` narrows no gathering lane: a worker's free hours go to its own lane's best node (the fallback,
   `pick.ts pickNode`; a listed gathering objective is that node). Three readings:
 - `gathering.alchemy` makes alchemy a lane with a holder, brewed in bulk to the number and not past it

@@ -45,10 +45,10 @@
 ## Who can ever be a member
 - `possibleMembers` (memoised per World): every character that is on, with a free route from the city to one of the
   event's tiles (an event behind a toll or a key carries a layer gate: `targets.ts placeGates`).
-- An event behind a fare (`events.ts fareTiles`: no free route to any tile, gold fares alone open one — the island's boat) has
-  members by its paid way where a listed objective's item asks them (`possibleMembers(…, fare)`: an `ach:` item of the
-  demand, an achievement's bundle, the waiting list): the item's layer gate is that fare, its calendar the paid walk's
-  (`usableSec(ev, fare)`). A training's or a piece's drop there asks nobody.
+- An event behind a fare (`events.ts fareTiles`: gold fares alone open a tile — the island's boat) has members by its paid way
+  (`possibleMembers(…, fare)`, `usableSec(ev, fare)`) where a listed objective's item asks them, or a listed piece's drop of a
+  monster the stage's `alone` names (`paidDrop`: the Marauder Hand; in a bill the fare is then its way, no wall, the spawn up
+  or not). Another piece's or a training's drop there asks nobody.
 - Behind a fare the verdict is the trip's (`events.ts tripWin`, `reach.ts admitted(…, trip)`: no fare kept for losses —
   `strands` budgets a bag of kills — and the full solve alone, no capped look first: on 12-12 it lost Fifth's 96.5% set at
   the Sea Marauder): a lost fight wakes on the mainland with the way back's fare alone, the runner sails only with both, so
@@ -99,7 +99,7 @@
   tile by a free route with `EVENT_MIN_SEC` 15 min of the spawn left after the walk (to a bank, then the tile) and the
   reset's bank moves (`STEP_BANK_SEC`). A character behind a fare with the way back in its pocket is judged from the
   bank its reset goes to, its walk the way back's too (`reach.ts homed`, `waySec`), never "no free route to the tile".
-- A spawn behind a fare (`events.ts wayTo`): where the demand that fits holds a listed objective's item (`ach:`), a member
+- A spawn behind a fare (`events.ts wayTo`): where the demand that fits holds such an item, a member
   comes by the route a tolled step takes (`reach.ts mayOf`: both fares inside the gold budget and what is left of the day's
   gold, the members before it counted); its trip's take holds the round trip's toll (`gold`, the reset withdraws it, the way
   back's half stays in the pocket) and its line names it ("… ≈5 kills in 7 min with …; the fare 2,000"). Its seconds a kill

@@ -192,6 +192,8 @@
 - `planner-restart` — a restart mid-step: re-attached by ids, counter and running seconds kept, no new decision.
 - `planner-step-pauses` — a paused item blocks target@character 6 h with its error; another step runs at once.
 - `planner-ends-empty` — a target gone before the first unit (598 twice): blocked as a stall (`expect598`).
+- `loss-behind-fare` — the Sandwarden's trip lost: a loss, no block; the third in a row is the brake's.
+- `traded-worn` — a listed rune and artifact traded at their NPCs by a worker, worn from the bank by the fighter.
 - `planner-stalled` — a counter still past max(20 min, 5 × the unit) of running: replaced and blocked "stalled".
 - `planner-stall-hunt` — a level step hunting with kills and no unit is work, not a stall.
 - `planner-stall-level` — a level step with no XP, kill, gather or craft of its own (483 injected) is blocked at 60

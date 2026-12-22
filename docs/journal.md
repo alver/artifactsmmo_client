@@ -104,6 +104,8 @@ wears and the expected seconds a win, a loss priced in; the core's `Step.fight`)
     supplies it" (its material went), and a party's step a member left or could not come to ("ended empty: First left the
     party — called to the raid (enchanted_fairy)", "… is not reachable from …") or that stalled waiting for a member
     ("stalled: … — waiting for Second (inside its offerings)", task 108), which are not;
+  - `lost`, with `why`: its only fights were lost and no way led back in ("its only fights were lost: Fight 5× Sandwarden — …"):
+    not blocked, no strike — the brake's count goes on in the next trip;
   - `noslot`: it ended with no unit because the bank had no slot: not blocked, no candidate for its character for 10 min
     or until the bank or its bag changes;
   - `dropped`, with `why`: a take-over, a hand-back, a party joined ("joins the party vs lich") or the raid's pull ("called

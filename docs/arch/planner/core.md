@@ -144,6 +144,8 @@
   blocks `<target>@<name>` for `BLOCK_MS` (6 h); the third block in a row of a target (`strikes`) blocks it for every
   owned character until the next UTC day or a level-up of a lane in its gates; a step that ends unblocked clears its
   target's strikes.
+- A step whose only fights were lost (behind a paid way the item is skipped after the death: no way back in) is a loss, `end`'s
+  `lost`: no block, no strike — the fight's own brake judges it, its count going on from trip to trip (`queue.ts cutTally`).
 - A step that ended empty because the bank had no slot is not blocked: it is no candidate for that character for 10 min
   or until the bank or its bag changes, and its start counts for neither the brake nor the ceiling
   (`docs/arch/planner/bank.md`); a train step whose material went is not blocked either

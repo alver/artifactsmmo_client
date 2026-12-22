@@ -20,6 +20,7 @@
 //                attends every window while the stage is in force (party.ts raidChoice). Task 073: `runes` — the count of a
 //                rune the party holds while the stage is in force (party.ts listedRunes). Task 083: `raidPieces` — wearables
 //                the raid's sets may ask beside `pieces` (raidPieces below).
+//   hands        a worker → a gathering skill it does not hold → the level its free hours train it to (decide.ts rule `hand`).
 //   lone         task 115: a worker → hours a UTC day its lone fight takes its fallback's place though its product is asked
 //                (decide.ts; the day's count World.lone).
 //   short        task 117: hours — a worker's rule `short` (ahead of `need`) takes a listed objective whose achievement ends within
@@ -215,7 +216,18 @@ export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULT
       if (typeof v === "number" && v >= 0) lone = { ...lone, [k]: v };
       else unknown.push(`${s.name}: lone${k ? `.${k}` : ""} (not a number)`);
     }
-    return { name: s.name, fighters: s.fighters, ...(lone ? { lone } : {}), ...(short != null ? { short } : {}), ...(merchant ? { merchant } : {}), ...(alone ? { alone } : {}), ...(train ? { train } : {}), ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(party ? { party } : {}), ...(buy ? { buy } : {}), ...(worthFloor != null ? { worthFloor } : {}), ...(gateOrder?.length ? { gateOrder } : {}), ...(bids ? { bids } : {}), ...(offers ? { offers } : {}) };
+    // `hands` — a worker → { a gathering skill → a level } (another skill or a value that is no level named and left out)
+    let hands: Stage["hands"];
+    if (s.hands != null) for (const [k, v] of Object.entries(typeof s.hands === "object" && !Array.isArray(s.hands) ? (s.hands as Record<string, unknown>) : { "": s.hands })) {
+      const to = Object.entries(v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {}).filter(([l, n]) => {
+        const ok = GATHER_LANES.includes(l as Lane) && typeof n === "number" && n >= 1;
+        if (!ok) unknown.push(`${s.name}: hands.${k}.${l} (${GATHER_LANES.includes(l as Lane) ? "not a level" : "not a gathering skill"})`);
+        return ok;
+      });
+      if (to.length) hands = { ...hands, [k]: Object.fromEntries(to) as Record<string, number> };
+      else if (!v || typeof v !== "object") unknown.push(`${s.name}: hands${k ? `.${k}` : ""} (not a skill and its level)`);
+    }
+    return { name: s.name, fighters: s.fighters, ...(lone ? { lone } : {}), ...(hands ? { hands } : {}), ...(short != null ? { short } : {}), ...(merchant ? { merchant } : {}), ...(alone ? { alone } : {}), ...(train ? { train } : {}), ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(party ? { party } : {}), ...(buy ? { buy } : {}), ...(worthFloor != null ? { worthFloor } : {}), ...(gateOrder?.length ? { gateOrder } : {}), ...(bids ? { bids } : {}), ...(offers ? { offers } : {}) };
   });
   let sell: Record<string, number> | undefined;
   if (raw.sell != null) {

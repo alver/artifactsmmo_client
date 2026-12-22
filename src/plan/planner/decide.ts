@@ -43,7 +43,7 @@
 
 import { achievement as achievementOf, item, itemName, monster as monsterOf, resource as resourceOf } from "../../catalog";
 import { CRAFT_SEC, fightXp } from "../xp";
-import { PINNED_ARTIFACTS, jobGear, ownedQtyOf } from "../jobgear";
+import { PINNED_ARTIFACTS, combatArtifact, jobGear, ownedQtyOf } from "../jobgear";
 import { CHUNK_SEC, COOK_HOME, GATHER_LANES, GEAR_CRAFT, GEAR_FIRST, KITCHEN, TRAIN_HUNT, TRAIN_LANES } from "./config";
 import { actionSec, bagActions, bagFare, craftTrips, craftsPerLevel, fareShare, hoursToLevel, levelOf, perOf, recycleLane, stepSec, unitSec } from "./cost";
 import { achHours, bundleOf, bundleScore } from "./bundle";
@@ -56,12 +56,12 @@ import type { Need } from "./gear";
 import { atlas } from "../../catalog/atlas";
 import { dropSec, monsterName, noHunt, pickMonster, pickNode, pickRecipe, pickSource } from "./pick";
 import { heldOf, kitWhy, partyChoice, partyGated, potsWhy } from "./party";
-import { admitted, fightRec, homed, nearestSpot, placeOf, stayOf, teleports, travel, waySec, withToll, verdictOf } from "./reach";
+import { admitted, fightRec, homed, nearestSpot, placeOf, stayOf, teleports, travel, wayBack, waySec, withToll, verdictOf } from "./reach";
 import { crafterOf, fights, roleOf, rolesFor } from "./roles";
 import { cancelOf, coinsInFlight, monstersTask, startVisit, taskText, visitSec } from "./tasks";
 import { available, dayLeft, dayLine, poolBank, setPoolOut, unbound } from "./stock";
 import { feedable, inStep, mayCraft, objectiveParents, recipeDemand, supplyNeeds } from "./supply";
-import { sourceFor, targetsOf } from "./targets";
+import { isDone, sourceFor, targetsOf } from "./targets";
 import { SALMON, WORKER_CRAFT, capHunters, craftTarget, farmKitParents, nextParents, offeringParents, oneGateAhead, raidKitParents, raidWayParents, salmonStock, stageGates, trainLanes, trainParents, trainPick, trainPlan, wayAhead } from "./train";
 import { dropOf, gateRank, loneOf, loneRan, raidPieces, stageBuy, stageCraft, stageOf, thirdOf, thirdsOf } from "./stage";
 import { BACKPACK, PEARL, kitOf, lacking } from "./wears";
@@ -109,7 +109,7 @@ export const ORDER: Record<"fighter" | "cap" | "worker" | "none", [Rule, string]
   // task 046 (B.1; Alex: the simple tools that speed gathering first): a lane holder's tool after the cook step, before the food
   // task 104 (C): a worker on the island with its bank open works there in runs
   worker: [["isle", "on the island, its bank open: a listed objective's gather there, bag after bag, until dated work or the cooked stock calls it home"], ["market", "a need bought on the Grand Exchange, then a bid for a listed code, then an offer of one (the nearest free worker)"], ...(KITCHEN ? [["cook", "the bank's raw food, while a fighter rests"]] as [Rule, string][] : []), ["gate", "the craft level an asked piece waits on: its batches, its materials"], ["tool", "a lane holder's tool: its craft and its chain"], ["fed", "a piece of the fighters' stage set (one the bank feeds: right after the cook), the cooking holder's fishing lane, a bag, the day's offerings"], ["train", "its gear craft or the stage's alchemy: a batch from the bank"], ["short", shortLabel(WORKER_SHORT_H)], ...(GEAR_FIRST === "off" ? [["need", "a need of the fighters' road"]] as [Rule, string][]
-    : [["need", `weapons and armour for the fighters' road${KITCHEN ? ", its food" : ""}${GEAR_FIRST === "pick" ? ", the XP pick's consumables" : ""}`], ["need-cons", `the road's ${GEAR_FIRST === "pick" || KITCHEN ? "other " : ""}consumables`]] as [Rule, string][]), ["farm-kit", "the farm's potions: a day's wins brewed ahead, in what the kitchen leaves"], ["craft-ahead", KITCHEN ? "its gear craft ahead of the fighters, the kitchen's next food tier" : "its gear craft ahead of the fighters"], ["today", "today's rule in its lanes"], ["lone", "its free hours under combat 50: its XP pick alone, where nothing asks its fallback's product"], ...([["kit", "the kit's kills"], ["objective", "a listed objective's kills"], ["train-kill", "a training's kills"], ["ahead", "a kill one gate ahead"], ["train-ahead", "a training's kills ahead"]] as [Rule, string][]).map(([r, t]): [Rule, string] => [r, `at combat 50, its free hours: ${t}, as a capped fighter's`]), ["fallback", "the fallback: gather in its lanes"]],
+    : [["need", `weapons and armour for the fighters' road${KITCHEN ? ", its food" : ""}${GEAR_FIRST === "pick" ? ", the XP pick's consumables" : ""}`], ["need-cons", `the road's ${GEAR_FIRST === "pick" || KITCHEN ? "other " : ""}consumables`]] as [Rule, string][]), ["farm-kit", "the farm's potions: a day's wins brewed ahead, in what the kitchen leaves"], ["craft-ahead", KITCHEN ? "its gear craft ahead of the fighters, the kitchen's next food tier" : "its gear craft ahead of the fighters"], ["today", "today's rule in its lanes"], ["hand", "its free hours: a gathering skill it does not hold, to the level the stage's `hands` names"], ["lone", "its free hours under combat 50: its XP pick alone, where nothing asks its fallback's product"], ...([["kit", "the kit's kills"], ["objective", "a listed objective's kills"], ["train-kill", "a training's kills"], ["ahead", "a kill one gate ahead"], ["train-ahead", "a training's kills ahead"]] as [Rule, string][]).map(([r, t]): [Rule, string] => [r, `at combat 50, its free hours: ${t}, as a capped fighter's`]), ["task", "a monsters task it can finish, while the tasks' achievement is open and nothing asks its fallback's product"], ["fallback", "the fallback: gather in its lanes"]],
   none: [["first", "an achievement on ⭐ first"], ["today", "today's rule"], ["fallback", "the fallback: gather"]],
 };
 /** Task 028: a candidate's reason before the rule that takes it is known. */
@@ -261,9 +261,23 @@ export function planLevel(lane: Lane, ch: Character, world: World, bonus: Set<st
   return undefined;
 }
 
-/** The slots a step's set is worn in (task 009: artifacts, utilities and bags are not planned; task 025, settled point 5:
- *  the rune is — the healing rune a fight's solve wears). */
+/** The slots a step's set is worn in (task 009: utilities and bags are not planned; task 025, settled point 5: the rune is — the
+ *  one a fight's solve wears); of the artifacts only the combat ones a solve picked (wornAs). */
 export const WEAR_SLOTS: GearSlot[] = GEAR_SLOTS.filter((g) => !g.startsWith("artifact") && !g.startsWith("utility") && g !== "bag");
+const ARTIFACTS: GearSlot[] = ["artifact1", "artifact2", "artifact3"];
+/** A solved set as its step wears it: WEAR_SLOTS, and the solve's combat artifacts in the slots no worn pinned one holds (play never
+ *  takes one off) — one the character wears in its own. */
+export function wornAs(ch: Character, slots: Partial<Record<GearSlot, string>>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const g of WEAR_SLOTS) if (slots[g]) out[g] = slots[g]!;
+  const arts = ARTIFACTS.map((g) => slots[g]).filter((c): c is string => combatArtifact(c));
+  if (!arts.length) return out;
+  const free = ARTIFACTS.filter((g) => !PINNED_ARTIFACTS.has(slotCode(ch, g) ?? ""));
+  for (const g of free) if (arts.includes(slotCode(ch, g) ?? "")) out[g] = slotCode(ch, g)!;
+  const rest = arts.filter((c) => !Object.values(out).includes(c));
+  for (const g of free) if (!out[g] && rest.length) out[g] = rest.shift()!;
+  return out;
+}
 
 /** Task 033 (A.3): a fighter's weapon stays a fighter's — the pieces each fighter's solved set for its XP pick holds (it does
  *  not wear or hold them yet) are out of a worker's pool, as a piece a running step booked is (stock.ts poolBank). The
@@ -299,7 +313,7 @@ setPoolOut((world, name) => {
     const set = p && fightRec(f, world, p.monster)?.slots;
     if (!set) continue;
     const has = ownedQtyOf(f, []), want = new Map<string, number>();
-    for (const g of WEAR_SLOTS) if (set[g]) want.set(set[g]!, (want.get(set[g]!) ?? 0) + 1);
+    for (const c of Object.values(wornAs(f, set))) want.set(c, (want.get(c) ?? 0) + 1);
     for (const [c, n] of want) if (n > (has.get(c) ?? 0)) out.set(c, (out.get(c) ?? 0) + n - (has.get(c) ?? 0));
   }
   const pearls = lacking(world, PEARL, "fighter");
@@ -313,10 +327,7 @@ export function wearOf(w: Work, ch: Character, world: World): Record<string, str
     w.kind === "kill" ? fightRec(ch, world, w.monster)?.slots
     : w.kind === "gather" ? jobGear(ch, poolBank(world, ch.name), { kind: "gather", skill: resourceOf(w.resource)?.skill ?? "" })
     : undefined;
-  if (!set) return undefined;
-  const out: Record<string, string> = {};
-  for (const g of WEAR_SLOTS) if (set[g]) out[g] = set[g]!;
-  return out;
+  return set && wornAs(ch, set);
 }
 
 export type { Beat, Candidate, Cut, Defect, Ranking } from "./types";
@@ -342,6 +353,11 @@ export const stepOfFor = (name: string, last: Step | undefined) => (t: Target, p
   return { key: `${t.key}@${name}#${n}`, target: t.key, character: name, as, work: p.work, units: p.units, hours: p.hours, score, why: why + tw, place: p.place, sources: p.sources, withdraw: withToll(p.withdraw, p.toll, p.wear), until: p.until, ...(p.wear ? { wear: p.wear } : {}), ...(p.toll ? { toll: p.toll } : {}), ...extra, ...(reason ? { reason } : {}) };
 };
 
+/** A kill behind a paid way, wherever the hero stands now (on the island with its bank open too): its toll, or the way back in from where
+ *  a beaten character wakes, takes gold or a key. */
+const paidWay = (world: World, ch: Character, p: Plan): boolean =>
+  p.work.kind === "kill" && [p.toll, wayBack(world, ch.name, p.work.monster)].some((t) => !!t && (t.gold > 0 || Object.keys(t.keys).length > 0));
+
 /** Task 014, settled point 4: a kill plan's consumables — its `withdraw`, its kills capped at what the stock a work of
  *  this score may reserve covers (`per` kills a unit); a set without potions when they cannot be stocked; undefined: no
  *  candidate. The note goes into the why. */
@@ -362,15 +378,20 @@ export const fightPlanFor = (world: World, ch: Character) => (p: Plan, per: numb
   if (!tk) return undefined;
   // task 017: a step behind a toll is timed without the fare's price (in tk.sec through killWalk) and stays one bag
   const fare = p.toll ? fareShare(ch, p.work, p.toll.gold, world) * per : 0;
-  const unit = tk.sec != null ? Math.max(1e-6, tk.sec * per - fare) : (p.hours * 3600) / p.units;
-  const asked = tk.sec != null && !p.toll ? Math.max(1, Math.min(left, Math.round(CHUNK_SEC / unit))) : p.toll ? Math.min(p.units, Math.max(1, Math.floor((2 * CHUNK_SEC) / unit))) : p.units;
+  // behind a paid way a trip with potions is as many kills as its belt, its bag and a chunk of play carry, by the fight's own seconds:
+  // the potions' chain is the score's, laid up by the brewer, and one fare pays the trip
+  const own = tk.time != null && paidWay(world, ch, p) ? Math.max(1e-6, tk.time * per - fare) : undefined;
+  const trip = own ? Math.min(left, Math.floor(bagActions(ch, p.work) / per + 1e-9), Math.floor(CHUNK_SEC / own)) : 0;
+  if (trip > p.units) tk = fightTake(fw, ch, p.work.monster, trip * per, fit, any, slivers) ?? tk;
+  const unit = own ?? (tk.sec != null ? Math.max(1e-6, tk.sec * per - fare) : (p.hours * 3600) / p.units);
+  const asked = own ? Math.max(p.units, trip) : tk.sec != null && !p.toll ? Math.max(1, Math.min(left, Math.round(CHUNK_SEC / unit))) : p.toll ? Math.min(p.units, Math.max(1, Math.floor((2 * CHUNK_SEC) / unit))) : p.units;
   const units = Math.min(asked, Math.max(Math.floor(tk.kills / per + 1e-9), tk.kills >= 1 ? 1 : 0));
   if (units < 1) return undefined;
   if (tk.sec == null && units === p.units && !tk.withdraw) return { ...p, note: tk.note }; // nothing changed (consumables 0: always)
   const k = (units * per) / Math.max(1, tk.kills); // the withdrawal was sized for tk.kills
   const withdraw = tk.withdraw && Object.fromEntries(Object.entries(tk.withdraw).map(([c, q]) => [c, Math.min(q, Math.ceil(q * k - 1e-9))]));
-  const wear = tk.rec && Object.fromEntries(WEAR_SLOTS.filter((g) => tk.rec!.slots[g]).map((g) => [g, tk.rec!.slots[g]!]));
-  return { ...p, units, hours: units === p.units && tk.sec == null ? p.hours : (units * unit) / 3600, withdraw, note: tk.note, wear };
+  const wear = tk.rec && wornAs(ch, tk.rec.slots);
+  return { ...p, units, hours: units === p.units && tk.sec == null && !own ? p.hours : (units * unit) / 3600, withdraw, note: tk.note, wear };
 };
 
 /** Task 027d: a fighter's step for `short` coins of a parent (scored as the parent, as any supply leaf) — kills of its held
@@ -414,6 +435,10 @@ export const coinCandFor = (world: World, ch: Character, last: Step | undefined,
   const hours = f.hours + (Number.isFinite(sec) ? sec : 0) / 3600;
   return cand({ ...f, hours }, `${head}; task: ${taskText(ch)}, ${f.units} kills now${end ? ", turned in at the master" : ""} (${fmt(hours)} h)${f.note}`, parts(goal, par?.label ?? name, [chain, `task: ${taskText(ch)}, ${f.units} kills now${end ? ", turned in at the master" : ""}`], f.note), end ? { at: "end" } : undefined);
 };
+
+/** The longest monsters task a worker's free hours take on, hours (of a level-50 pool's 38 the 30-odd it wins end within 4, five take 68 to
+ *  480: their potions). guess. */
+const TASK_FREE_H = 12;
 
 /** Every candidate this character has now, scored, and the step decide() returns. */
 export function rank(name: string, live: World, free = false, asCap = false): Ranking {
@@ -642,8 +667,8 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
     if (fighter ? need : tool || roadPieces.has(code)) needs.add(par.key);
     if (roadPieces.has(code)) road.add(par.key);
     if (roadPieces.has(code) && !tool) gearSide.add(par.key);
-    if (piece.bought) continue; // task 032c: bought by the market's step, never made — no craft step, no craft level
-    const r = item(code)!.craft!;
+    const r = item(code)!.craft;
+    if (piece.bought || !r) continue; // task 032c: bought by the market's step, never made — no craft step, no craft level; one an NPC trades is its bill's trade step
     if (crafterOf(r.skill, world) !== name || (fighter && !need)) continue; // task 027b: a fighter forges only what a fighter needs (027c: or a tool)
     const why = `${itemName(code)} ×${qty} for ${[...works].map(([who, w]) => `${who} (${w})`).join(", ")} — the best: ${n.for}, ${n.work}: H0 ${fmt(n.H0)} h, with it ${fmt(n.H1)} h + ${fmt(n.G)} h to make; +${n.points} pts behind it`;
     if (levelOf(ch, r.skill as Lane) < r.level) {
@@ -1177,15 +1202,21 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
     const loneH = loneOf(world, name), loneS = loneRan(world, name), loneLeft = loneH * 3600 - loneS;
     const loneDay = `${Math.round(loneS / 360) / 10} of ${loneH} h today`;
     let spent = false;
-    const freeHours = (): { drop: string; fedK?: ReturnType<typeof fedNeed>; asked: boolean } | undefined => {
+    /** The fallback's place: its lane at the stage's number. `asked`: something asks its product; `wanted`: more than the kitchen's day,
+     *  which the cook and the fishing rules above keep covered. */
+    const idle = (): { drop: string; fedK?: ReturnType<typeof fedNeed>; asked: boolean; wanted: boolean } | undefined => {
       if (!stage || isle || buy || cookFirst || piece || cook || gate || tool || feed || batch || need || cons || fk || sh || ca || todayRule() !== "fallback") return undefined;
       const fb = fallback(ch, world, last, lanes), skill = fb.target.slice("fallback:".length) as Lane, drop = fb.work.kind === "gather" ? fb.work.drop : undefined;
       const n = stage.gathering?.[skill], fedK = kitchen ? fedNeed(world) : undefined;
       if (!drop || n == null || levelOf(ch, skill) < n) return undefined;
-      const asked = !!stage.offers?.[drop] || leaves.some((l) => l.code === drop)
-        || targets.some((t) => t.work.kind === "gather" && t.work.drop === drop) || !!fedK?.eat.some((f) => item(f.code)?.craft?.items.some((x) => x.code === drop));
-      if (asked && loneH > 0 && !(loneLeft > 0)) spent = true;
-      return asked && !(loneLeft > 0) ? undefined : { drop, fedK, asked };
+      const wanted = !!stage.offers?.[drop] || leaves.some((l) => l.code === drop) || targets.some((t) => t.work.kind === "gather" && t.work.drop === drop);
+      const eaten = !!fedK?.eat.some((f) => item(f.code)?.craft?.items.some((x) => x.code === drop));
+      return { drop, fedK, asked: wanted || eaten, wanted: wanted || (eaten && fedK!.cooked < fedK!.day) };
+    };
+    const freeHours = (): ReturnType<typeof idle> => {
+      const at = idle();
+      if (at?.asked && loneH > 0 && !(loneLeft > 0)) spent = true;
+      return at?.asked && !(loneLeft > 0) ? undefined : at;
     };
     // task 108 (D): its own food (World.own: its lone kills' drops, its purchases) whole, beside its part of what stands above the day
     // shortcut: each food the fighters eat scaled to the stock above their day, not their worst first; upgrade if a lone fight eats
@@ -1218,20 +1249,43 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
       const s = stepOf(t, pl, "level", 0, `worker, its free hours: ${goal}: ${what}, ${pl.units} now (${fmt(pl.hours)} h)${pl.note}; ${why}${food ? `; ${food}` : ""}${count ? `; ${count}` : ""}`, {}, parts(goal, name, [what, why, ...(food ? [food] : []), ...(count ? [count] : []), `${pl.units} now (${fmt(pl.hours)} h)`], pl.note));
       return !stuck || !newCodes(s, world).length ? s : undefined;
     };
-    const solo = lone();
+    // the stage's second hand (`hands`): the skill trained at its best node, before its own fight, where nothing asks its product
+    const hand = ((): Step | undefined => {
+      const to = Object.entries(stage?.hands?.[name] ?? {}).find(([l, n]) => levelOf(ch, l as Lane) < n && !blocked(`lvl:${l}:${levelOf(ch, l as Lane) + 1}`));
+      if (!to || idle()?.wanted !== false) return undefined;
+      const lane = to[0] as Lane, L = levelOf(ch, lane), p = pickNode(lane, L, ch, world);
+      const w: Work | undefined = p && { kind: "gather", resource: p.resource, drop: p.drop }, pl = p && !p.toll && chunk(w!, p.sec * perOf(w!), Infinity, world, p, ch);
+      if (!p || !pl) return undefined;
+      const t: Target = { key: `lvl:${lane}:${L + 1}`, points: 0, work: { kind: "level", lane, to: L + 1 }, left: 1, gates: [], filler: false };
+      const goal = `${lane} ${L} → ${to[1]}`, what = `${itemName(p.drop)}, ${Math.round(p.xp)} XP a gather`;
+      const s = stepOf(t, pl, "level", 0, `worker, its free hours: ${goal} (the stage's hands): ${what}, ${pl.units} now (${fmt(pl.hours)} h)`, {}, parts(goal, name, ["the stage's hands", what, `${pl.units} now (${fmt(pl.hours)} h)`]));
+      return !stuck || !newCodes(s, world).length ? s : undefined;
+    })();
+    const solo = hand ? undefined : lone();
     // task 110 (C): at the cap, in rule `lone`'s place — the capped fighter's kill rules (rank's `asCap` pass: 2, 3, 4, 4a, 4d), its set
     // from the bank at its reset, fed as its lone fight (its own food, the cooked stock above the fighters' day), a way in as the farm's
-    const fhC = !solo && ch.level >= cap ? freeHours() : undefined;
+    const fhC = !hand && !solo && ch.level >= cap ? freeHours() : undefined;
     const cr = fhC ? rank(name, { ...live, bank: fedBank(live, fhC.fedK) }, false, true) : undefined, ck = cr?.capKill;
     defects.push(...(cr?.defects ?? [])); // task 120 (B.2): its pass's defects are this decision's
     // task 115: inside the same count — cut to what is left of the stage's lone hours
     const ckS = ck && (fhC!.asked ? cutTo(ck.step, loneLeft) : ck.step);
     if (ck && !ckS) spent = true;
     const capS = ckS && { ...ckS, why: `worker, at the cap: ${ck!.label}: ${ckS.as}: ${ckS.why}${fhC!.asked ? `; ${loneDay} (the stage's lone)${ckS !== ck!.step ? `: ${ckS.units} now (${fmt(ckS.hours)} h)` : ""}` : ""}` };
+    // while an achievement of tasks is open, listed or not, a monsters task it can finish in the place of a gather nothing asks: no fare
+    // and no cancel (the World it is planned on holds no tasks coin), fed from the cooked stock above the fighters' day
+    const tasked = ((): Step | undefined => {
+      const at = hand || solo || capS || !world.achievements.some((a) => !isDone(a) && achievementOf(a.code)?.objectives.some((o) => o.type === "task")) || blocked("src:tasks_coin") ? undefined : idle();
+      if (!at || at.wanted) return undefined;
+      const tw: World = { ...world, bank: fedBank(world, at.fedK).filter((b) => b.code !== "tasks_coin") };
+      const s = coinCandFor(tw, ch, last, flags)(0, undefined, { key: "src:tasks_coin", points: 0, work: { kind: "task" }, left: 1, gates: [], filler: false }, [])?.step;
+      const long = !!s && s.work.kind === "kill" && (s.hours / s.units) * (ch.task_total - ch.task_progress) > TASK_FREE_H; // never ended in the season's free hours
+      return !s || long || s.toll?.gold || (stay && !(s.place && travel(stay.at, s.place) != null)) || (stuck && newCodes(s, world).length) ? undefined
+        : { ...s, why: `worker, its free hours: ${s.why}; nothing asks its ${itemName(at.drop)}` };
+    })();
     // task 115: the fallback of a worker whose lone hours are spent says so
     const spentWhy = spent && todayRule() === "fallback" ? `; its lone hours are spent (${loneDay})` : "";
-    step = isle ?? (buy && { ...buy, why: `worker, the market: ${buy.as}: ${buy.why}` }) ?? cookFirst ?? piece ?? cook ?? gate ?? tool ?? feed ?? batch ?? sh ?? need ?? cons ?? fk ?? ca ?? solo ?? capS ?? (({ why, ...s }) => ({ ...s, why: `worker: ${why}${spentWhy}` }))(today());
-    rule = isle ? "isle" : buy ? "market" : cookFirst ? "cook" : piece ? "fed" : cook ? "cook" : gate ? "gate" : tool ? "tool" : feed ? "fed" : batch ? "train" : sh ? "short" : need ? "need" : cons ? "need-cons" : fk ? "farm-kit" : ca ? "craft-ahead" : solo ? "lone" : capS ? ck!.rule : todayRule();
+    step = isle ?? (buy && { ...buy, why: `worker, the market: ${buy.as}: ${buy.why}` }) ?? cookFirst ?? piece ?? cook ?? gate ?? tool ?? feed ?? batch ?? sh ?? need ?? cons ?? fk ?? ca ?? hand ?? solo ?? capS ?? tasked ?? (({ why, ...s }) => ({ ...s, why: `worker: ${why}${spentWhy}` }))(today());
+    rule = isle ? "isle" : buy ? "market" : cookFirst ? "cook" : piece ? "fed" : cook ? "cook" : gate ? "gate" : tool ? "tool" : feed ? "fed" : batch ? "train" : sh ? "short" : need ? "need" : cons ? "need-cons" : fk ? "farm-kit" : ca ? "craft-ahead" : hand ? "hand" : solo ? "lone" : capS ? ck!.rule : tasked ? "task" : todayRule();
     // S10-03 (B): the pools in the order's precedence (ORDER.worker; today's rule last)
     for (const [r, p] of [["isle", isleC], ["fed", pieceC], ["gate", [...gateT, ...gateL]], ["tool", toolC], ["fed", [...fedC, ...all.filter(offerOnly)]], ["train", trainC.filter((c) => c.covered)], ["short", short],
       ["need", off ? needC : [...needC.filter((c) => c.gear), ...trainC]], ["need-cons", off ? [] : needC], ["farm-kit", pool.filter((c) => c.farm)], ["today", [...real, ...fillers]]] as [Rule, Candidate[]][]) tag(r, p);
@@ -1401,7 +1455,7 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
   const wear = step.wear ?? wearOf(step.work, ch, world); // task 014: a kill whose potions could not be stocked wears the set without them
   // task 025, settled point 2: the verdict on the very set the step wears (its wear and its take's potions) — the why states
   // its win rate; the runtime's end record and the forward model's losses read it
-  // `wear` leaves the artifact slots out: play keeps the worn pinned ones on (the Novice Guide's 25 HP decides initiative ties)
+  // `wear` leaves the pinned artifacts out: play keeps the worn ones on (the Novice Guide's 25 HP decides initiative ties)
   const pinned = GEAR_SLOTS.map((g) => slotCode(ch, g)).filter((c): c is string => !!c && PINNED_ARTIFACTS.has(c));
   // consumables free or 0 (the replay's rows B and C): no take — the solve's potions are at hand
   const noTake = !(cfg.consumables ?? 1) || consFree(world);
@@ -1423,7 +1477,7 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
   // task 044 (A.1, B.2): a kill step wears the largest bag of its pool and the artifacts by the fight (the pinned ones, then the
   // pearl before the doll) — after its verdict: neither moves a fight. The party's other members keep their artifacts and bag
   // (planner.ts joinParty: shortcut, upgrade if a party fights often)
-  const worn = wear && step.work.kind === "kill" ? { ...wear, ...kitOf(ch, world) } : wear;
+  const worn = wear && step.work.kind === "kill" ? { ...wear, ...kitOf(ch, world, wear) } : wear;
   // task 065 (B): its reset banks the pieces it hands over and takes none of a fighter's banked copies (one it wears and keeps stays)
   const off = [...new Set((world.hand ?? []).filter((h) => h.from === name || (!h.from && roleOf(name, world) === "worker" && !GEAR_SLOTS.some((g) => slotCode(ch, g) === h.code))).map((h) => h.code))];
   // task 094 (A): from behind a paid way the step's reset walks back first — its seconds in the step's hours (a tolled step's round
@@ -1481,7 +1535,7 @@ export function defectStep(name: string, live: World, message: string): Step {
     step = coinCandFor(world, ch, last, () => ({}))(0, undefined, { key: "src:tasks_coin", points: 0, work: { kind: "task" }, left: 1, gates: [], filler: false }, [])?.step;
   } catch { /* its task throws too: the gather */ }
   step ??= fallback(ch, world, last, role === "worker" ? rolesFor(world)[name] : undefined);
-  const wear = step.wear ?? wearOf(step.work, ch, world), worn = wear && step.work.kind === "kill" ? { ...wear, ...kitOf(ch, world) } : wear;
+  const wear = step.wear ?? wearOf(step.work, ch, world), worn = wear && step.work.kind === "kill" ? { ...wear, ...kitOf(ch, world, wear) } : wear;
   const said = `fallback after a defect: ${message}`;
   return { ...step, why: `${said}; ${step.why}`, ...(worn ? { wear: worn } : {}), reason: { ...(role ? { role } : {}), rule: "fallback", goal: step.reason?.goal ?? step.target, because: [said, ...(step.reason?.because ?? [])], limits: step.reason?.limits ?? [] } };
 }

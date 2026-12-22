@@ -3,13 +3,14 @@
 //   A.3: a banked backpack is the workers' first — out of a fighter's pool while a worker that is on wears none (lacking).
 //   B.1: a perfect pearl is bought at the archaeologist with the bank's 20 small pearls while one is wanted (pearlBuy; the
 //        runtime's merchant interrupt, state/planner.ts pearlCheck), one at a time.
-//   B.2: a kill step's artifacts by the fight — the pinned wisdom ones, then prospecting: the pearl before the doll (kitOf);
+//   B.2: a kill step's artifacts by the fight — the pinned wisdom ones, the solve's combat ones, then prospecting: the pearl
+//        before the doll (kitOf);
 //        a banked pearl is the fighters' first — out of a worker's pool while a fighter lacks one.
 //   B.3: small pearls are kept from the merchants while a pearl is wanted (pearlKept).
 
 import { catalog, item } from "../../catalog";
 import { canEquip } from "../bis";
-import { artifactsFor, bestBag, ownedQtyOf } from "../jobgear";
+import { artifactsFor, bestBag, combatArtifact, ownedQtyOf } from "../jobgear";
 import { isOn } from "./gates";
 import { roleOf } from "./roles";
 import { available, poolBank } from "./stock";
@@ -65,12 +66,13 @@ export function lacking(world: World, code: string, role: "fighter" | "worker"):
 }
 
 /** A.1, B.2: what a kill step wears beside its fight set, from its pool — the largest bag, and the artifacts by the fight (the
- *  pinned ones, then wisdom, then prospecting; a worn one worth nothing to the fight stays). Neither moves the fight: decide.ts
- *  adds it after the step's verdict. */
-export function kitOf(ch: Character, world: World): Record<string, string> {
-  const qty = ownedQtyOf(ch, poolBank(world, ch.name));
+ *  pinned ones, then the combat ones its set `wear` holds, then wisdom, then prospecting; a worn one worth nothing to the fight
+ *  stays). Decide.ts adds it after the step's verdict, which counts the set's combat artifacts already; the rest moves no fight. */
+export function kitOf(ch: Character, world: World, wear: Record<string, string> = {}): Record<string, string> {
+  const qty = ownedQtyOf(ch, poolBank(world, ch.name)), first = Object.values(wear).filter(combatArtifact);
+  for (const c of first) if (!qty.get(c)) qty.set(c, 1); // a raid piece: out of the pool, the raid's plan has it
   const out: Record<string, string> = {};
-  for (const [g, c] of Object.entries(artifactsFor(ch, qty, "fight"))) if (c) out[g] = c;
+  for (const [g, c] of Object.entries(artifactsFor(ch, qty, "fight", "", first))) if (c) out[g] = c;
   const bag = bestBag(ch, qty);
   if (bag) out.bag = bag;
   return out;

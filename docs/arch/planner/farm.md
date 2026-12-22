@@ -12,15 +12,16 @@ itself — its verdict, sets, step, runner and potions kept — is `docs/arch/pl
   fallback, today's rule, a need's, gate's or tool's gather or kill; a capped fighter's trainings, task, free pass; never
   `World.away` — a spawn's trip, another party — nor `World.inside`: one whose queue an interrupt heads, its offerings, a claim,
   the bank's, a merchant's errand, an event's trip; nor, whatever its rule, one on a step of rule `short`, a step that paid a way
-  in (`Step.toll`) or one behind a paid way, on the island (`party.ts fareHold`)), all reaching the boss, a third gaining XP (each, but with a listed drop
+  in (`Step.toll`) or one behind a paid way, on the island (`party.ts fareHold`); nor the only member of a live spawn that a
+  listed objective or a listed piece asks (`events.ts onlyMembers`: with it away nobody goes)), all reaching the boss, a third gaining XP (each, but with a listed drop
   open: then a third at the cap too, a worker at 50), the plan "held" on the bank less a spawn's stock at the floor. A decider not in it takes its own next work.
 - The way in: a carried item (the cloak at Rosenblood's door: `has_item`, "inventory or equipped" by the game's documents) one a
   member, its own (worn or in its bag) or the bank's less another running step's; a set that wears it takes no second
   (`reach.ts withToll`), so a reset takes what the plan counted. Short, the next party is tried; none passes, the party that
   lacked it waits, said: "the party (Rosenblood: First, Fifth, Fourth) waits: the cloaks: Cultist Cloak: First, Fifth take 2
   from the bank, 1 there".
-- A listed third an interrupt, a trip or a fare holds is not pulled: the next party, its why naming it ("…; Second is inside its
-  offerings"), else the party with it waits, said ("the party (Lich: First, Second, Fourth) waits: Second is inside its
+- A listed third an interrupt, a trip, a spawn or a fare holds is not pulled: the next party, its why naming it ("…; Second is inside its
+  offerings", "Second is the Magic Apparition's only member until 15:37Z"), else the party with it waits, said ("the party (Lich: First, Second, Fourth) waits: Second is inside its
   offerings, Fourth is on an event's trip"; "…: Fourth is behind a fare (master_miner)"; "…: Fourth is on an objective near
   its end (master_miner)") and the decider takes its own work; the farm is asked again at its next decision. The raid's pull,
   a spawn's order and a boss's spawn's party read none of it.
@@ -74,6 +75,15 @@ itself — its verdict, sets, step, runner and potions kept — is `docs/arch/pl
   adds each lone step's hours at its end, the part inside its end's UTC day (`forward.ts advance`, `stage.ts withLone`); the
   outlook's World keeps the runtime's count.
 - The farm pulls a listed third from that step as from its fallback.
+
+## The free hours' other work (`decide.ts rank`: `idle`, `hand`, `tasked`)
+- All in the fallback's place, its lane at the stage's number, where nothing wants its product: no leaf, listed objective or
+  offer, and — for food the fighters eat — the cooked stock not under their day (the cook and the fishing rules above keep it).
+- Rule `hand`, before the lone fight: a worker the stage's `hands` names trains the gathering skill it does not hold to the level
+  named, at its best node no fare stands before — "worker, its free hours: woodcutting 29 → 35 (the stage's hands): Birch Wood,
+  …". At the level it is a member of the event whose node asks it (`events.ts`: a level, not a lane).
+- Rule `task`, after the lone fight and the capped worker's kills, right before the fallback: while an achievement of tasks
+  (tasks_coins_fan) is open, listed or not, its monsters task — `docs/arch/planner/tasks.md`, "A worker's task".
 
 ## The workers' food bought (Alex, 12-14)
 - `market.ts foodBuy`: for each worker that is on and runs its lone fight or a third's share of the farm (`foodEaters`), the HP

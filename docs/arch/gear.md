@@ -151,8 +151,9 @@
 - `artifactsFor(ch, qty, kind)` fills the three artifact slots: the pinned ones first, then (a fight) the solve's combat
   artifacts, then wisdom, then prospecting — the `perfect_pearl` before the `altar_doll`, which does nothing in a fight;
   (a gather) drops, a 10% cooldown cut counted as 100 PP, the cut first on a tie; (a craft) wisdom and the cut.
-- A worn artifact worth nothing to the job stays (no swap for nothing); a chosen code already worn keeps its slot, so a
-  worn pinned artifact is never displaced.
+- A worn artifact worth nothing to the job stays (no swap for nothing) — but a combat one (`jobgear.ts combatArtifact`: it moves a
+  fight and is not pinned), which goes back to the bank for the next fight that asks it; a chosen code already worn keeps its
+  slot, so a worn pinned artifact is never displaced.
 - `bestBag`: the largest bag (`inventory_space`) the bank or the character holds that it may wear; a tie keeps the worn
   one.
 - `jobGear`'s gather and craft sets and every executor fight set (`jobSetFromRecommendation`) use both.
@@ -160,7 +161,9 @@
   another rune takes it off (`docs/arch/planner/money.md`).
 
 ## What a planner's kill step wears beside its set
-- A kill step carries a bag and its artifacts in its `wear` (`planner/wears.ts kitOf`, on its pool, added after the
+- The combat artifacts a solve picked are pieces of its set (`decide.ts wornAs`: a lone fight's, a party member's, an event
+  trip's), in the slots no worn pinned one holds; one the bank lacks at the reset is a missing piece of the set as any.
+- A kill step carries a bag and its other artifacts in its `wear` (`planner/wears.ts kitOf`, on its pool, added after the
   step's verdict: neither moves the fight), so the reservations share them.
 - Who gets which (`decide.ts`'s pool hook, `wears.ts lacking`): a banked perfect pearl is out of a worker's pool while
   a fighter that is on lacks one; a banked backpack is out of a fighter's pool while a worker that is on wears none —

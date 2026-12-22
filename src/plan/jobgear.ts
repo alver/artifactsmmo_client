@@ -44,6 +44,9 @@ const isUtility = (g: GearSlot): boolean => g.startsWith("utility");
 export const PINNED_ARTIFACTS = new Set(["novice_guide", "lost_world_map"]);
 /** Task 025, settled point 5: the rune the plan wears and buys; worn, no swap or reset takes it off (nextGearAction). */
 export const PINNED_RUNE = "healing_rune";
+/** An artifact a fight's solve picks for its stats (the Life Crystal, a totem), none of the pinned: worn from the bank and back as gear
+ *  is — the wisdom and drop ones stay on whoever wears them. */
+export const combatArtifact = (code: string | undefined): boolean => !!code && item(code)?.type === "artifact" && !PINNED_ARTIFACTS.has(code) && !!fightSig([code]);
 
 /** Task 065 (B): a reset's set with `off` left out — a slot that would wear such a code, or that the set leaves alone while
  *  the character wears one, is stripped (the reset banks it; the job's own solve may keep a prospecting piece). */
@@ -111,7 +114,8 @@ export function bestBag(ch: Character, qty: Map<string, number>): string {
  * Task 044 (B.2): the artifact slots chosen by the job, all three named ("" strips). The pinned ones first (owned, wearable),
  * then `first` (a fight set's combat artifacts), then by the job: a fight — wisdom, then prospecting (the pearl before the doll,
  * which does nothing there); a gather — drops, a cooldown cut as 100 PP a 10% (task 2026-11: the doll), the cut first on a tie;
- * a craft — wisdom and the cut. An artifact worth nothing to the job stays only where it is worn (no swap for nothing). Distinct
+ * a craft — wisdom and the cut. An artifact worth nothing to the job stays only where it is worn (no swap for nothing), but a combat
+ * one goes back to the bank for whoever fights next. Distinct
  * (the game's 485); a chosen code worn keeps its slot, the others fill the rest in order — so a worn pinned one is never
  * displaced (nextGearAction drops a slot whose pinned artifact a set would replace). It replaces the pin overlay, which wrote a
  * worn pinned code over the job's pick in its slot (a second copy: novice_guide twice in the executor's fight sets).
@@ -123,7 +127,7 @@ export function artifactsFor(ch: Character, qty: Map<string, number>, kind: "fig
     return kind === "fight" ? w * 1e3 + p : kind === "gather" ? (p + 10 * fast) * 1e6 + w : w + fast;
   };
   const cands = [...qty.keys()].filter((c) => (qty.get(c) ?? 0) > 0).map((c) => item(c)).filter((it): it is Item => !!it && it.type === "artifact" && canEquip(ch, it));
-  const rank = (it: Item): number => (PINNED_ARTIFACTS.has(it.code) ? 0 : first.includes(it.code) ? 1 : score(it) > 0 ? 2 : worn.has(it.code) ? 3 : 4);
+  const rank = (it: Item): number => (PINNED_ARTIFACTS.has(it.code) ? 0 : first.includes(it.code) ? 1 : score(it) > 0 ? 2 : worn.has(it.code) && !combatArtifact(it.code) ? 3 : 4);
   const fast = (it: Item): number => (toolEffect ? -effectValue(it, toolEffect) : 0);
   const chosen = cands.filter((it) => rank(it) < 4)
     .sort((a, b) => rank(a) - rank(b) || score(b) - score(a) || fast(b) - fast(a) || b.level - a.level || Number(worn.has(b.code)) - Number(worn.has(a.code)) || a.code.localeCompare(b.code))
