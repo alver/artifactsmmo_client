@@ -18,14 +18,17 @@
 //   9. (B) none banked: Third's trip gathers what the 37 windows ask (6 a window, less the 6 held, 2 potions a mushroom: 108), one fare of
 //      5,000 for it, its why says so; with the four banked, the salmon's step (no fare) as on c747652.
 // Task 108 (C): 10. Gold Bar on drop, no need of Third's decision asks it but another character's last decision asked 128 (World.dropAsks,
-//    the runtime's dropAsked — 12-13's Red Cloth, First's cloak): kept, no delete; with no such ask, destroyed (case 3's).
+//    the runtime's dropAsked — 12-13's Red Cloth, First's cloak; task 125 (E): any decision of the last day's): kept, no delete; with no
+//    such ask, destroyed (case 3's).
+// Task 125 (E): 3 and 10 with the listed pieces whose tree holds a Gold Bar made (a copy banked); 11. none made (the fixture as it is):
+//    a leaf of a listed piece nobody has made — kept, no delete (on 89b1d64 destroyed).
 // The line "config.letGo: … not read" and the runner's side are the scenario's (bank-drop). On d9ccbcb every case but 7 fails; on c747652
 // 8 and 9.
 // npm run check -- check-drop
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
-import { loadCatalog } from "../src/catalog";
+import { item, loadCatalog } from "../src/catalog";
 import { loadAtlas } from "../src/catalog/atlas";
 import { DEFAULTS } from "../src/plan/planner/config";
 import { rank } from "../src/plan/planner/decide";
@@ -74,8 +77,11 @@ const cases: [string, boolean, string][] = [];
       && f.cowhide?.text === "goes: destroyed (drop)" && f.highwayman_dagger?.text === "goes: destroyed (drop)" && f.elderwood_staff?.text === "goes: recycled by Second (drop)",
     `Third: ${show(d)} · Second: ${show(t)} · the Nomadic Merchant sells ${JSON.stringify(nomad)} · fates ${["cowhide", "highwayman_dagger", "elderwood_staff"].map((c) => `${c}: ${f[c]?.text}`).join("; ")}`]);
 }
+// task 125 (E): the listed pieces whose recipe tree holds a Gold Bar, a copy banked (made)
+const tree = (c: string, leaf: string, d = 0): boolean => d < 8 && (item(c)?.craft?.items ?? []).some((g) => g.code === leaf || tree(g.code, leaf, d + 1));
+const MADE = Object.fromEntries((S.stageOf(W())?.pieces ?? []).filter((c) => tree(c, "gold_bar")).map((c) => [c, 1]));
 { // 3
-  const wj = W({ drop: ["gold_bar"], jc: 32 }), rj = rank("Third", wj), w = W({ drop: ["gold_bar"] }), r = rank("Third", w);
+  const wj = W({ drop: ["gold_bar"], jc: 32, bank: MADE }), rj = rank("Third", wj), w = W({ drop: ["gold_bar"], bank: MADE }), r = rank("Third", w);
   const fj = fates(wj, asked(rj)).gold_bar?.text, f = fates(w, asked(r)).gold_bar?.text;
   cases.push(["3. Gold Bar on drop, Fourth at jewelrycrafting 32 (its training asks 128): kept, the fate says so; the need gone: destroyed",
     asked(rj).get("gold_bar") === 128 && !del(rj.step).gold_bar && fj === "kept: a need asks 128 (on drop)" && del(r.step).gold_bar === 37 && f === "goes: destroyed (drop)",
@@ -141,8 +147,12 @@ const MUSH = "enchanted_mushroom", POT = "enchanted_potion";
 }
 
 { // 10 (task 108)
-  const w = { ...W({ drop: ["gold_bar"] }), dropAsks: { gold_bar: 128 } }, r = rank("Third", w);
-  cases.push(["10. Gold Bar on drop, asked by another character's last decision (128): kept, no delete step", !del(r.step).gold_bar && asked(r).get("gold_bar") === 128, `${show(r.step)} asked ${JSON.stringify(Object.fromEntries(asked(r)))}`]);
+  const w = { ...W({ drop: ["gold_bar"], bank: MADE }), dropAsks: { gold_bar: 128 } }, r = rank("Third", w);
+  cases.push(["10. Gold Bar on drop, asked by a decision of the last day (128): kept, no delete step", !del(r.step).gold_bar, `${show(r.step)} asked ${JSON.stringify(Object.fromEntries(asked(r)))}`]);
+}
+{ // 11 (task 125, E)
+  const r = rank("Third", W({ drop: ["gold_bar"] }));
+  cases.push([`11. Gold Bar on drop, a leaf of a listed piece nobody has made (${Object.keys(MADE).join(", ")}): kept, no delete step`, Object.keys(MADE).length > 0 && !del(r.step).gold_bar, show(r.step)]);
 }
 
 let bad = 0;

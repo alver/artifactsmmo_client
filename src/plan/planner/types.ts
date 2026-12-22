@@ -280,11 +280,18 @@ export interface World {  // everything decide() reads — a snapshot, so it run
    *  bought for its lone fight or its farm's third's share; out of the fighters' day, its own whole (consumables.ts ownOf). The
    *  runtime's World only (road.ts): credited at a lone step's end and a purchase's, debited by the steps that take it. */
   own?: Record<string, Record<string, number>>;
-  /** Task 108 (C): the drop codes the characters' last decisions ask (state/planner.ts dropAsked): the tidy keeps them. Runtime only. */
+  /** Task 108 (C): the drop codes the characters' decisions ask (state/planner.ts dropAsked), task 125 (E): each kept a day after the last
+   *  decision that asked it: the tidy and the delete keep them. Runtime only. */
   dropAsks?: Record<string, number>;
+  /** Task 125 (B): the brews (consumables.ts brewsOf: a parent's key → its potion and demand) a decision of the last 24 h had open — their
+   *  raw stays the brew's (the cook takes what is over). Runtime only (road.ts). */
+  brews?: Record<string, { code: string; q: number }>;
   /** Task 115: the seconds each worker's lone steps (stage.ts loneStep) ran on the UTC `day` — the journal's ends and the running
    *  step's seconds (state/income.ts), the forward model's own count (forward.ts advance). Another day's counts as none. */
   lone?: { day: string; sec: Record<string, number> };
+  /** Task 125 (D): the tasks each character cancelled on the UTC `day` — the journal's step records (state/income.ts), the forward
+   *  model's own count (forward.ts advance). Another day's counts as none. */
+  cancels?: { day: string; by: Record<string, number> };
 }
 /** Task 075 (B): an admitted raid plan kept in the planner's storage — each member's slots (its rune and potions with them), its
  *  p, its damage a won fight, when it was admitted (ms). */
@@ -373,4 +380,8 @@ export interface PlannerState {  // the synced, persisted signal of task 008 —
   raidPlans?: Record<string, KeptRaid>;
   /** Task 108 (D): a worker's own food (World.own). */
   own?: Record<string, Record<string, number>>;
+  /** Task 125 (B): the brews the decisions had open, each with its last decision's time (World.brews: a day). */
+  brews?: Record<string, { code: string; q: number; at: number }>;
+  /** Task 125 (E): the drop codes the decisions asked, each its last ask and when (World.dropAsks: a day). */
+  dropAsked?: Record<string, { n: number; at: number }>;
 }

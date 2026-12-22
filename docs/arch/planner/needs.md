@@ -83,9 +83,11 @@
   kit: Greater Health Potion ×419 for the enchanted fairy, brewed by Third — 14 held of 433 (a window of 33 fights), for
   the window of 12-03 21:00Z"; while it is open its recipe's inputs are no cook's (the eggs).
 - The farm's potions (`train.ts farmKitParents`, key `farm:<boss>:<potion>`), in the same shape, not dated: while the stage lists
-  its thirds and the farm has a boss (`party.ts farmPotions`: the farm the first capped fighter would take on a bank that holds the
-  stage's brewed potions, nobody running, no raid), each potion its plan drinks that the fleet brews is its brewer's parent alone
-  (the highest alchemy that is on: Third): a day's wins of it (86,400 s over the cycle × its units a win) above what the farm leaves in the bank (a listed
+  its thirds and the farm has a boss (`party.ts farmPotions`: the farm the first capped fighter would take on the bank as it is,
+  nobody running, no raid played — its window kept, `raidKept` of the live World), the plan it plays (with fewer potions where the
+  pool pays no win of them: `docs/arch/planner/farm.md`), else the one waiting for its potions (not for its cloaks). Each potion that plan drinks that the fleet brews is a parent of every worker that is on — the brew its brewer's (the
+  highest alchemy that is on: Third; `supply.ts mayCraft`), its leaves any worker's (the Fire Res Potion's Maple Sap from its tree,
+  by the woodcutter): a day's wins of it (86,400 s over the cycle × its units a win) above what the farm leaves in the bank (a listed
   raid's window, a spawn's stock: so the raid's window is laid in first; the stage's `alone` potions are none of it) less the bank's, the bags' and the worn stacks. Its leaves
   are a worker's rule `farm-kit`, by key, below the kitchen and the road's needs (`docs/arch/planner/order.md`): the brewer brews
   in what the kitchen leaves. `market.ts kitBuy` buys them and their chain's leaves as the raid's kit, after it, inside the day's

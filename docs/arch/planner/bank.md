@@ -225,8 +225,13 @@
 - `check-gold`, `check-tidy`, `check-full-bank`; scenarios `bank-tidy`, `bank-expand`, `bank-full-craft`, `bank-noslot-once`,
   `bank-delete`, `bank-drop`, `bank-full-deposit`, `bank-full-stuck`, `bank-not-owned`,
   `bank-462-read`, `bag-opened`, `planner-claims`, `planner-merchant`, `merchant-keeps-sap` (`docs/arch/checks.md`).
+- The drop waits (task 125): a code a need asked in a decision of the last 24 h (`World.dropAsks`: the runtime's
+  `PlannerState.dropAsked`, each code's last ask kept a day — `bank.ts keepDay`, a restart loses none), or a code of the recipe tree
+  of a piece the stage lists that the fleet holds none of (`bank.ts unmadeLeaves`), is not destroyed; its fate says so ("kept: a
+  listed piece nobody has made asks it (on drop)").
 - `check-drop` (`world-2026-12-09-1345.json`, a scratch `drop`): Copper Ore deleted, not sold; Cowhide and the Highwayman Dagger
-  destroyed, the Elderwood Staff recycled by Second; Gold Bar kept while Fourth's jewelrycrafting at 32 asks 128, destroyed without;
+  destroyed, the Elderwood Staff recycled by Second; Gold Bar kept while Fourth's jewelrycrafting at 32 asks 128, destroyed without
+  (the listed pieces it makes held), kept with one of them nobody has made or a decision of the day's ask;
   the worn and the held copies stay; a code also on `sell` or the stage's `offers`, an unknown code named and left out; an empty
   `drop` leaves the marked Wool alone; no `drop` field: every step and fate as on d9ccbcb. Scenario `bank-drop`: Copper Ore ×5,526,
   Cowhide ×215 and two Elderwood Staffs gone — one recycle, a `delete` record a call, nothing sold with the Gemstone Merchant up,

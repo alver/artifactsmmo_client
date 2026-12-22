@@ -432,11 +432,12 @@ export function raidKitParents(world: World, name: string): Parent[] {
   return out;
 }
 
-/** Task 107 (D): the farm's potions (party.ts farmPotions), each its brewer's parent alone ("by Third in what the kitchen leaves") — not
+/** Task 107 (D): the farm's potions (party.ts farmPotions), a parent of every worker that is on — the brew is its brewer's (supply.ts
+ *  mayCraft), task 125 (A.3): its leaves any worker's (the Maple Sap of the Fire Res Potion from its tree, by the woodcutter) — not
  *  dated: the worker's rule `farm-kit`, in what the kitchen and its other rules leave (key `farm:<boss>:<potion>`). */
 export function farmKitParents(world: World, name: string): Parent[] {
   if (!isOn(name, world) || roleOf(name, world) !== "worker") return [];
-  return farmPotions(world).filter((k) => k.brewer === name && k.held.bank + k.held.bags + k.held.worn < k.want).map((k) => {
+  return farmPotions(world).filter((k) => !!k.brewer && k.held.bank + k.held.bags + k.held.worn < k.want).map((k) => {
     const held = k.held.bank + k.held.bags + k.held.worn;
     return { key: `farm:${k.boss}:${k.code}`, label: `the farm's potions: ${itemName(k.code)} ×${k.want - held} for the ${k.boss.replace(/_/g, " ")}, brewed by ${k.brewer} — ${held} held of ${k.want} (a day's wins, the raid's window and a spawn's stock kept first)`, points: 0, fit: 0, any: 0, hours: 0, demand: [[k.code, k.want - k.held.worn]], made: true };
   });

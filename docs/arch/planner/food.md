@@ -173,8 +173,12 @@
 - Its stock (`EventStock.belt`): the potions of the hunter's step in hand — its kills a chunk at `time` (two behind a fare), a
   stack of each potion at most, the leaves' kills left at most — × its units a win, `MARGIN` kept; held, the bank's above what a
   listed raid's next window keeps (`party.ts aloneKept`), the bags', the worn stacks; `belt.count` the leaves' whole, for the why.
+- A belt once begun is filled (`consumables.ts keptBelt`, a kill's and a spawn's): the potions the pass before laid up for it
+  (`World.stocks`) stay while the fight passes the floor with them alone; the plan on every candidate replaces them only where it
+  drinks others and is ready sooner — the making hours of what it lacks (its kills × units a win, `MARGIN` kept, less the fleet's
+  held and the brews running).
 - Its parent is a spawn's belt's (`eventStockParents`: open while short of the step's want, after the raid's window and a day of
-  the farm's potions, each whole): "a kill's belt: Greater Health Potion ×96 for the Dusk Beetle's next step (First 8 kills) — 0
+  the farm's potions, each whole — a belt begun, some held or a step on it in flight, not after the farm's): "a kill's belt: Greater Health Potion ×96 for the Dusk Beetle's next step (First 8 kills) — 0
   held; for 11 Dusk Beetle Shell for Adamantite Sword for … (1056 in all), brewed by Third"; scored by its asks' points over their
   hours alone (they price the kills with the potions' chain once; a spawn's belt adds its making); the brewer's dated work
   ("worker, a kill's belt: …"), its leaves the fleet's (the capped fighters' kit kills, the workers' gathers).
@@ -189,7 +193,7 @@
   Its hours are those seconds, its score the price with the chain and the fare; a fight with no potion is sized as before.
 - `stocksOf` carries its step's kills (`World.stocks.steps`): `reach.ts strands` budgets a loss's fares over them, not over a bag
   (1,864 dusk beetles a bag at one shell in twelve).
-- Checks: `check-kill-belt`, `check-traded`; scenario `loss-behind-fare`.
+- Checks: `check-kill-belt`, `check-traded`, `check-farm-raw`; scenario `loss-behind-fare`.
 
 ## The kitchen
 - `cookable`: a cook that is on may make the food at the recipe's level now (`supply.ts mayCraft`).
@@ -208,7 +212,10 @@
 - The cook ahead leaves out a food `stage.json`'s `noCookAhead` names (its raw stays in the bank); behind a hungry
   fighter it still counts.
 - A food is cooked when the bank's raw feeds a run and the worker may cook it; a raw an open parent asks keeps that count
-  (`parentMats` by code: a parent's demand, the raid's ways' and kit's potions' inputs, the salmon's stock; an open
+  (`parentMats` by code: a parent's demand, the salmon's stock, every brew's inputs — `brewMats`: the raid's way in and kit, the
+  farm's potions, a spawn's or a kill's belt (`brewsOf`, one a parent's key), each open now or in a decision of the last 24 h
+  (`World.brews`, the runtime's `PlannerState.brews`: a brew whose parent flickered for a decision keeps the eggs its hunt banked),
+  one recipe level at what its potion is short of the parent's demand (bank and bags), so a brewed potion frees its raw; an open
   objective's own input all of it) and only the raw over it is cooked; a food whose cook is blocked for the worker
   (`mat:<food>`) is passed over and the next one cooked (task 050).
 - The step: target `mat:<food>`, a craft from the bank's raw, a chunk (`CHUNK_SEC` of crafts at `xp.ts CRAFT_SEC`) or

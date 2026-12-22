@@ -31,7 +31,7 @@ The checks of a boss fought by two or three of ours and of the raid (`docs/arch/
   third's XP an hour, Fifth on its training; the thirds at 50, no listed drop: none; the thirds at 45 and life_lover listed: the
   lich at 0 XP; Second on a spawn's trip: left out; the raid's window: the raid's party as with `"third": "Fourth"`; a name: no
   farm; the farm's potions (`farmPotions`) a need of Third's after the raid's kit and the kitchen (rule `farm-kit`); a potion
-  under a win's worth: "the party (Rosenblood: …) waits: the potions: …". The copy of 12-14 09:41 (`world-2026-12-14-0941.json`,
+  under a win's worth (1 Fire Res Potion): the farm plays with fewer, its potions asked those of the plan it left. The copy of 12-14 09:41 (`world-2026-12-14-0941.json`,
   the stored blocks off): Second inside its offerings (`World.inside`) — the next party, its why naming it; Second inside and
   Fourth on a spawn's trip — First's own work, "the party (…) waits: Second is inside its offerings, Fourth is on an event's
   trip"; 05:07's World (Fourth in a cloak, two banked, the lich and the priestess blocked as then): First, Fifth and Fourth at
@@ -44,6 +44,10 @@ The checks of a boss fought by two or three of ours and of the raid (`docs/arch/
   for each, 24 h.
 - Scenario `farm-offering` — Ann leads Ben and Cy at the lich while the day's offerings hold Ben and Cy (about 4 and 8 min):
   the leader's stall clock stands while a member is inside, no stall, no block; three wins once Cy is back, every step done.
+- `check-farm-raw` — the copy of 12-22 12:55 (`copy-2026-12-22-1255.json`: three Cultist Cloaks on two gatherers and a fighter,
+  none banked): each gatherer's next set does without its cloak (a banked Mithril Platebody), then the farm plays Fifth (its own),
+  Second and Fourth; 124 eggs and a brew kept a day (`World.brews`): the kitchen cooks only what is over it (39 runs, not 62); a
+  begun belt at the Sandwarden (Greater + Small) stays, one ready sooner replaces it; a drop ask kept a day (`bank.ts keepDay`).
 - `check-party-third` — `world-2026-12-02-0900.json`, Fourth the stage's third: the trio, Fourth a worker pulled on the
   road; no third, no party (without the party's restore and boost potions); 2 keys: it waits; without the splash and
   boost potions, at a floor of 99.9% (below it the bank's potions carry the trio, task 072), the runes bought one by one,

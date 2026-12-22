@@ -68,6 +68,7 @@ The working tree may differ from the commit: the service runs `src/` as it is.
 - `parent`: a supply step's parent; `for`: a gear step's fighter;
 - `wd`: what the step takes from the bank, by code (potions and food for a kill step);
 - `wear`: the set its job wears, slot → code;
+- `cancel` (task 125): the task its visit cancels for a coin (the day's count, `state/income.ts cancelDay`);
 - `until`: the end of an event's tile;
 - `beat` (S10-03): the three candidates ranked just below it by today's scoring (the reason's `next`: what fits the
   deadline first, then points an hour), each `{target, rule, score}` — `rule` the first rule of the role's order whose pool

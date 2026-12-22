@@ -35,6 +35,7 @@ import { bankAsk, dropOf, raidPieces, stageOf } from "./stage";
 import { sourceFor, targetsOf } from "./targets";
 import { SALMON, salmonStock } from "./train";
 import { DUST, FRAGMENT, starPlan } from "./star";
+import { heldOf } from "./party";
 import { GEAR_SLOTS, slotCode } from "../../types/api";
 import type { Character } from "../../types/api";
 import type { Lane, Step, World } from "./types";
@@ -380,9 +381,23 @@ export function letGoSales(world: World): string[] {
  *  Second (drop)", "kept: a need asks 128 (on drop)" (`asked`: decide.ts rank's, the last decisions'), "goes: 12 sold to … (sell)",
  *  "offered on the exchange from 200 (offers)". */
 export interface Fate { go: "recycle" | "sell" | "kept" | "none" | "delete"; text: string; uses: number; top: number }
+/** Task 125 (E): every code of the recipe tree of a piece the stage lists that the fleet holds none of (banked, in a bag or worn) — the
+ *  drop keeps them (the orc skins of a Fire Shield nobody has). */
+/** Task 125 (B, E): a record kept a day — the entries asked within 24 h of `now` (the runtime's drop asks and brews: PlannerState). */
+export const KEPT_MS = 864e5;
+export const keptDay = <T extends { at: number }>(m: Record<string, T> | undefined, now: number): Record<string, T> => Object.fromEntries(Object.entries(m ?? {}).filter(([, x]) => x.at > now - KEPT_MS));
+/** Task 125 (B, E): `m` with this decision's entries stamped `now`, the ones older than a day dropped. */
+export const keepDay = <T extends object>(m: Record<string, T & { at: number }> | undefined, asked: Record<string, T>, now: number): Record<string, T & { at: number }> =>
+  ({ ...keptDay(m, now), ...Object.fromEntries(Object.entries(asked).map(([k, x]) => [k, { ...x, at: now }])) });
+export function unmadeLeaves(world: World): Set<string> {
+  const out = new Set<string>();
+  const walk = (c: string, d: number): void => { for (const g of item(c)?.craft?.items ?? []) if (d < 8 && !out.has(g.code)) { out.add(g.code); walk(g.code, d + 1); } };
+  for (const p of stageOf(world)?.pieces ?? []) { const h = heldOf(world, p); if (h.bank + h.bags + h.worn < 1) walk(p, 0); }
+  return out;
+}
 export function bankFates(world: World, asked?: Map<string, number>): Record<string, Fate> {
   const vs = new Map(tidyVerdicts(world).map((v) => [v.code, v]));
-  const letGo = new Set(letGoOf(world)), drop = dropOf(world), offers = drop ? stageOf(world)?.offers ?? {} : {};
+  const letGo = new Set(letGoOf(world)), drop = dropOf(world), offers = drop ? stageOf(world)?.offers ?? {} : {}, unmade = drop ? unmadeLeaves(world) : new Set<string>();
   // shortcut: every gold buyer of today's catalog is an event's merchant (the merchants' order); a standing one would sell now
   const sold = (code: string, n?: number): string | undefined => {
     const b = npcForSell(code);
@@ -395,7 +410,7 @@ export function bankFates(world: World, asked?: Map<string, number>): Record<str
     const f = { uses: rs.length, top: Math.max(0, ...rs.map((r) => item(r.code)?.craft?.level ?? 0)) };
     const v = vs.get(b.code), keep = world.sell?.[b.code], ask = asked?.get(b.code) ?? 0, offer = offers[b.code];
     const text = (go: Fate["go"], t: string): Fate => ({ go, text: t, ...f });
-    if (drop?.has(b.code)) out[b.code] = ask > 0 ? text("kept", `kept: a need asks ${Math.ceil(ask - 1e-9).toLocaleString("en-US")} (on drop)`) : v?.way === "recycle" ? text("recycle", `goes: recycled by ${v.by} (drop)`) : text("delete", "goes: destroyed (drop)");
+    if (drop?.has(b.code)) out[b.code] = ask > 0 ? text("kept", `kept: a need asks ${Math.ceil(ask - 1e-9).toLocaleString("en-US")} (on drop)`) : unmade.has(b.code) ? text("kept", "kept: a listed piece nobody has made asks it (on drop)") : v?.way === "recycle" ? text("recycle", `goes: recycled by ${v.by} (drop)`) : text("delete", "goes: destroyed (drop)");
     // task 063 (E): a marked code with no way out is deleted (deleteStep); an unmarked one is only named
     else if (v) out[b.code] = v.way === "recycle" ? text("recycle", `goes: recycled by ${v.by}`) : v.way === "sell" ? text("sell", sold(b.code)!) : v.way === "none" ? (v.marked ? text("delete", "goes: deleted") : text("none", "no way out")) : text("kept", `kept: ${v.why}`);
     else if (letGo.has(b.code)) out[b.code] = sold(b.code) ? text("sell", sold(b.code)!) : text("delete", "goes: deleted");

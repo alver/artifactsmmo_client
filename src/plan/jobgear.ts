@@ -16,7 +16,7 @@
 //
 // Pure module: catalog lookups only — no signals, no API.
 
-import { item, tileAt } from "../catalog";
+import { catalog, item, tileAt } from "../catalog";
 import { MIN_WIN, bestInSlot, canEquip, fightSig, killSeconds, lossSeconds, winSeconds } from "./bis";
 import { brewablePotions } from "./consumables";
 import { potionPriceOf } from "./xp";
@@ -164,6 +164,16 @@ export function ownedFightRec(ch: Character, bank: BankItem[], monster: string, 
   const qty = ownedQtyOf(ch, bank);
   return bestInSlot(ch, monster, { owned: new Set(qty.keys()), ownedQty: qty, includeCraftable: false, potionPrice: potionPrice(bank), minWin })[0];
 }
+
+const wayInMemo = new WeakMap<object, Set<string>>();
+/** Task 125 (A.2): the items a conditional transition asks carried (`has_item`, "inventory or equipped": the Cultist Cloak at Rosenblood's
+ *  door) — a way in, which a gather's or a craft's set gives back to the bank where another piece does as well. */
+export function wayIns(): Set<string> {
+  const maps = catalog().maps;
+  let s = wayInMemo.get(maps);
+  if (!s) wayInMemo.set(maps, (s = new Set(maps.flatMap((m) => (m.interactions?.transition?.conditions ?? []).filter((k) => k.operator === "has_item").map((k) => k.code)))));
+  return s;
+}
 /** Task 012: the price of a potion a fight drinks in the executor's solves — xp.ts potionPriceOf over the bank given
  *  (an ingredient it holds for 100 runs is free), as the planner's core prices it. */
 const potionPrice = (bank: BankItem[]): ((code: string) => number) =>
@@ -286,14 +296,15 @@ export function jobGear(ch: Character, bank: BankItem[], job: GearJob, planned?:
   const take = (code: string): void => {
     remaining.set(code, (remaining.get(code) ?? 0) - 1);
   };
-  // The artifacts (distinct: the game's 485) are artifactsFor's, below.
+  // The artifacts (distinct: the game's 485) are artifactsFor's, below. Task 125 (A.2): of equal scores a way-in item (the cloak) last
+  const ways = wayIns(), way = (c: string): number => (ways.has(c) ? 1 : 0);
   const pick = (g: GearSlot): string => {
     const worn = slotCode(ch, g);
-    // Score, then best-in-class (item level), then worn, then code — same tie
-    // order as the fight evaluator.
+    // Score, then a way-in item last, then best-in-class (item level), then
+    // worn, then code — the fight evaluator's tie order.
     const top = (bySlot.get(g) ?? [])
       .filter((c) => (remaining.get(c.code) ?? 0) > 0)
-      .sort((a, b) => b.s - a.s || (item(b.code)?.level ?? 0) - (item(a.code)?.level ?? 0) || (b.code === worn ? 1 : 0) - (a.code === worn ? 1 : 0) || a.code.localeCompare(b.code))[0];
+      .sort((a, b) => b.s - a.s || way(a.code) - way(b.code) || (item(b.code)?.level ?? 0) - (item(a.code)?.level ?? 0) || (b.code === worn ? 1 : 0) - (a.code === worn ? 1 : 0) || a.code.localeCompare(b.code))[0];
     if (!top) return "";
     take(top.code);
     return top.code;

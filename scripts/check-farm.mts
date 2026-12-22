@@ -13,7 +13,8 @@
 //   7. D: the thirds at 46 (Rosenblood the farm's): its potions the workers' parents (party.ts farmPotions); Third with the
 //      kitchen and the spawn's stock done and the raid's kit short (Air Res, its brew banked) — the raid's kit first; the raid's kit covered — the farm's
 //      potions (rule `farm-kit`); the kitchen short (raw salmon banked) — the kitchen;
-//   8. D: a potion the farm's plan drinks under a win's worth (1 Fire Res Potion): the farm waits and the step taken says so.
+//   8. D: a potion the farm's plan drinks under a win's worth (1 Fire Res Potion): task 125 (A.1) — the farm plays with fewer (none of
+//      it in the take), and (A.3) its potions asked are the played plan's: no Fire Res Potion (on 89b1d64 the farm waits).
 // On d8c15d3 cases 1, 3, 5 (a list is no name there: the raid loses Fourth), 7 and 8 fail (D:/Temp/ammo-107/red-farm.txt).
 // Task 108, on the live copy of 12-14 09:41 UTC (scripts/fixtures/world-2026-12-14-0941.json: First and Fifth 50 each wearing a
 // Cultist Cloak, Second 42, Fourth 40, one cloak banked), the stored blocks off (the boot drops them), nobody running:
@@ -103,8 +104,10 @@ const cases: [string, boolean, string][] = [];
     `farm's potions: ${pots.map((k) => `${k.code} ${k.held.bank} of ${k.want} (${k.brewer ?? "nobody"})`).join(", ")}\n     raid's kit short: ${said(raidShort)}\n     covered: ${said(covered)}\n     kitchen: ${said(kitchen)}`]);
 }
 {
-  const s = rank("First", worldOf({ levels: { Second: 46, Fourth: 46 }, bank: { fire_res_potion: 1 } })).step;
-  cases.push(["8. D: no potion for a win: the farm waits, said", s.reason?.rule !== "farm" && /the party \(Rosenblood: First, Second, Fourth\) waits: the potions: /.test(s.why), said(s)]);
+  const w = worldOf({ levels: { Second: 46, Fourth: 46 }, bank: { fire_res_potion: 1 } }), s = rank("First", w).step, pots = farmPotions(w);
+  cases.push(["8. A.1: no Fire Res Potion for a win: the farm plays with fewer; its potions asked are the played plan's", s.reason?.rule === "farm" && names(s) === "First,Second,Fourth"
+    && !(s.party?.members ?? []).some((m) => m.withdraw.fire_res_potion) && !pots.some((k) => k.code === "fire_res_potion"),
+    `${said(s)}\n     farm's potions: ${pots.map((k) => `${k.code} ${k.held.bank} of ${k.want}`).join(", ")}`]);
 }
 
 // ── task 108 (B, C): the live copy of 12-14 09:41 ──

@@ -32,7 +32,10 @@
   wins; whether to fight is the gate's call.
 - A gather or a craft: a per-slot argmax over the non-combat effects. A gather wants drops first (prospecting, and a
   non-tool cooldown cut such as the `altar_doll`'s counted as 100 PP a 10%), wisdom second; a craft wants wisdom and
-  the cut. A slot that scores nothing is stripped, so combat gear goes back to the bank.
+  the cut. A slot that scores nothing is stripped, so combat gear goes back to the bank. Of equal scores a way-in item
+  (`jobgear.ts wayIns`: a conditional transition's `has_item`, the Cultist Cloak at Rosenblood's door) goes last — its reset
+  sends it back to the bank for the farm (`docs/arch/planner/farm.md`) —, then the higher item level, then the worn one, then
+  the code. A fight's solve keeps what it picks.
 - The weapon slot of a gather or a craft takes the tool with the largest `<skill>_gathering` or `<skill>_crafting` cut;
   ties go to the higher item level, then the worn one, then the code — never map order.
 - A craft's set: a planner's craft or train step starts in it (its reset's job is the craft); a run's XP counts its

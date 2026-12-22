@@ -157,3 +157,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | S10-11 | Wall priced by its roots' waiting hours, next wall seen ahead (L 10), tasks as a source (Trader gate); W 4; bar missed: lane goals outprice walls; s9 215/215 | 2026-12-21 | no |
 | S10-12 | Read-only: `scripts/season/book.mjs` → `docs/season10/book.*`: the fastest passed 30–40 unread (null, bounds); `walls.mjs` to the cap; part 13: milestone scheduler | 2026-12-22 | no |
 | 124 | Catalog 9.1.1 (dust unread); the dust traded to fragments as it comes, six the New Year's Star, banked to fighters, thirds, Third; `bids.star_dust`; D left out; s9 215/215 | 2026-12-22 | yes |
+| 125 | The farm plays with fewer potions, asks the played plan's; gathers bank the cloak; brews keep their raw a day; a begun belt filled; dead task cancelled; drop waits | 2026-12-22 | yes |

@@ -11,8 +11,9 @@
 //      spawns; the spawn up, the bid stays wanted;
 //   6. without the `alone` line for it: no fare, nobody goes — as before;
 //   7. a worker at its fallback (Second, nothing asks its maple) with tasks_coins_fan open: its monsters task instead, turned in at the
-//      master; 8. none once the counter is done; 9. none where a listed objective asks the lane's product; 10. none that a coin must
-//      cancel (a task it cannot win): the fallback, no visit;
+//      master; 8. none once the counter is done; 9. none where a listed objective asks the lane's product; 10. task 125 (D): a
+//      dead task (one it is not admitted to) cancelled for one coin at the master, a monsters task taken; 10b. the bank at COIN_FLOOR, or
+//      10c. three cancels today: the fallback, no visit (on 89b1d64 10 is the fallback);
 //   11. the stage's `hands` (Fourth: woodcutting 35): Fourth's free hours train it; without the line its lone fight, as before.
 // On d8ee112: 2, 2b, 4, 5, 7 and 11 fail.
 //   npm run check -- check-only-hand
@@ -77,7 +78,12 @@ const party = (s: ReturnType<typeof step>): string[] => (s.party?.members ?? [])
   const n = step(F(lum, { achievements: ["professional_lumberjack"] }), "Second");
   cases.push(["9. a listed objective asks the lane's product: its gather", n.target !== "src:tasks_coin" && n.work.kind === "gather", `${n.key} — ${n.why.slice(0, 120)}`]);
   const f = step(F(who(base, "Second", { task: "fennec", task_type: "monsters", task_progress: 0, task_total: 93 })), "Second");
-  cases.push(["10. a task only a coin would end: left alone, the fallback", f.reason?.rule === "fallback" && !f.visit, f.key]);
+  cases.push(["10. a dead task: cancelled for a coin at the master, another taken", f.reason?.rule === "task" && f.work.kind === "task" && f.visit?.cancel === "fennec" && /1 of 3 cancels today/.test(f.why), `${f.key} — ${f.why.slice(0, 220)}`]);
+  const dead = F(who(base, "Second", { task: "fennec", task_type: "monsters", task_progress: 0, task_total: 93 }));
+  const floor = step({ ...dead, bank: [...dead.bank.filter((b) => b.code !== "tasks_coin"), { code: "tasks_coin", quantity: 5 }] }, "Second");
+  const three = step({ ...dead, cancels: { day: new Date(dead.now).toISOString().slice(0, 10), by: { Second: 3 } } }, "Second");
+  cases.push(["10b. the bank at COIN_FLOOR: the fallback, no visit", floor.reason?.rule === "fallback" && !floor.visit, floor.key]);
+  cases.push(["10c. three cancels today: the fallback, no visit", three.reason?.rule === "fallback" && !three.visit, three.key]);
   const h = step(F(base, { hands: { Fourth: { woodcutting: 35 } } }), "Fourth"), l = step(F(base), "Fourth");
   cases.push(["11. the stage's `hands`: Fourth's free hours train woodcutting; without it its lone fight", h.reason?.rule === "hand" && h.target === "lvl:woodcutting:30" && h.work.kind === "gather" && l.reason?.rule === "lone", `${h.key} — ${h.why.slice(0, 140)} | ${l.key}`]);
 }

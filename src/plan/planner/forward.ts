@@ -36,7 +36,7 @@ import { available, dayLine, unbound, withSpent } from "./stock";
 import { loneStep, namedFor, withLone } from "./stage";
 import { billOf, huntStop, namedBuys, saleWait } from "./supply";
 import { isDone, targetsOf, unhandledOf } from "./targets";
-import { playVisit } from "./tasks";
+import { playVisit, withCancel } from "./tasks";
 import { craftXpOf, gatherXp } from "./xp";
 import type { AccountAchievement, BankItem, Character, GearSlot } from "../../types/api";
 import type { Core, Gate, Lane, Step, Target, Work, World } from "./types";
@@ -265,7 +265,8 @@ export function advance(world: World, step: Step): World {
   const sold = step.target.startsWith("src:") && w.kind === "kill" ? step.target.slice(4) : "";
   const hunted = sold && targetsOf(world).some((t) => t.work.kind === "sell" && t.work.code === sold) ? { ...world.hunted, [sold]: (world.hunted?.[sold] ?? 0) + step.units } : world.hunted;
   const out = withSpent({ ...world, characters, achievements, bank: bankPlus(world.bank, delta), clock: { ...world.clock, [ch.name]: end }, ...(gold ? { bankGold: world.bankGold + gold } : {}), ...(hunted ? { hunted } : {}), ...(drawn !== (world.drawn ?? 0) ? { drawn } : {}) }, fares, end);
-  return loneStep(step.reason?.rule, step.why) ? withLone(out, ch.name, step.hours * 3600, end) : out; // task 115: the day's lone seconds
+  const out2 = step.visit?.cancel ? withCancel(out, ch.name, end - step.hours * 3.6e6) : out; // task 125 (D): the day's cancels
+  return loneStep(step.reason?.rule, step.why) ? withLone(out2, ch.name, step.hours * 3600, end) : out2; // task 115: the day's lone seconds
 }
 
 /** The achievements with `prog` ("<objective type>:<target>" → units) added; a combat_level objective by the top level. */

@@ -110,6 +110,16 @@ export function cancelOf(ch: Character, world: World): string | undefined {
   return h > fresh + coinH ? `${h.toFixed(1)} h left, a fresh draw ${fresh.toFixed(1)} h + a coin ${coinH.toFixed(1)} h` : undefined;
 }
 
+/** Task 125 (D): the most tasks a worker's rule `task` cancels in a UTC day (then the fallback). */
+export const MAX_CANCELS = 3;
+/** Task 125 (D): the tasks `name` cancelled on the World's UTC day (World.cancels). */
+export const cancelsOf = (world: World, name: string): number => (world.cancels?.day === new Date(world.now).toISOString().slice(0, 10) ? world.cancels.by[name] ?? 0 : 0);
+/** Task 125 (D): the World with a cancel of `name` at `t` counted (the forward model's). */
+export function withCancel(world: World, name: string, t: number): World {
+  const day = new Date(t).toISOString().slice(0, 10), by = world.cancels?.day === day ? world.cancels.by : {};
+  return { ...world, cancels: { day, by: { ...by, [name]: (by[name] ?? 0) + 1 } } };
+}
+
 /** What the others' running src:tasks_coin steps bank: the coins of each task such a step turns in. */
 export const coinsInFlight = (others: Step[]): number =>
   others.reduce((t, s) => t + (s.target === "src:tasks_coin" && s.visit?.at === "end" && s.work.kind === "kill" ? coinsOf(s.work.monster) : 0), 0);

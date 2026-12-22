@@ -23,16 +23,16 @@ import { categoryLevel, offeringSlots, todayOfferings } from "./offerings";
 import { liveEvents } from "./events";
 import { dayGold, dayRefused, marketOf, marketState, noteBids, noteOfferLines, noteOffers, noteReserves, spentToday, stockWanted, wantRefs } from "./market";
 import { reservesOf } from "../plan/planner/party";
-import { incomeOf, loneDay } from "./income";
+import { cancelDay, incomeOf, loneDay } from "./income";
 import { bankToNow, cutNow, dropNow, engineNow, noCookAheadNow, potionsNow, sellNow, stageFile, stagePriorities, stageTick, stagesNow } from "./stage";
 import { raidSpent, raids, raidsOfWorld } from "./raids";
 import { aboveFloor, echoes, invCount, minWinNow, setFightBlocks, setMinWin, setStocks, setUseFirst } from "./exec";
 import { bankQty, noSlotFor, setNoSlotHook } from "./loopkit";
 import { DEFAULTS, FIGHT_BLOCK_MS } from "../plan/planner/config";
-import { EXPAND_BELOW, TIDY_BELOW, bankFates, expansionLine, expansionOk, freeSlots, tidyLeft, tidyVerdicts, usedSlots, type Fate } from "../plan/planner/bank";
+import { EXPAND_BELOW, TIDY_BELOW, bankFates, expansionLine, expansionOk, freeSlots, keepDay, keptDay, tidyLeft, tidyVerdicts, usedSlots, type Fate } from "../plan/planner/bank";
 import { bankAsk, loneOf, lonePart, loneStep, stageChanges, withPriorities, type Priorities } from "../plan/planner/stage";
 import { bankSec, homed, minWinOf, placeOf, staticTiles } from "../plan/planner/reach";
-import { RUNE, cookedOf, eventWaits, foodHp, pieceWaits, runeOffer, runePays, runesHeld, stocksOf, useFoods } from "../plan/planner/consumables";
+import { RUNE, brewsOf, cookedOf, eventWaits, foodHp, pieceWaits, runeOffer, runePays, runesHeld, stocksOf, useFoods } from "../plan/planner/consumables";
 import { partyRune, partyWants, raidChoice, raidKeep } from "../plan/planner/party";
 import { roleOf } from "../plan/planner/roles";
 import { foodBuy, kitBuy, stockBuy } from "../plan/planner/market";
@@ -221,8 +221,10 @@ export function worldOf(now: number): World {
     ...(st.raidPlans ? { raidPlans: st.raidPlans } : {}), // task 075 (B): the raids' kept plans
     ...(lastStocks ? { stocks: lastStocks } : {}), // task 080 (C)
     ...(st.own && Object.keys(st.own).length ? { own: st.own } : {}), // task 108 (D)
-    ...((d) => (d.size ? { dropAsks: Object.fromEntries(d) } : {}))(dropAsked()), // task 108 (C): any character's decision keeps a drop code
+    ...((d) => (d.size ? { dropAsks: Object.fromEntries(d) } : {}))(dropAsked(now)), // task 108 (C), 125 (E): a decision of the last day keeps a drop code
+    ...((b) => (b.length ? { brews: Object.fromEntries(b) } : {}))(Object.entries(keptDay(st.brews, now)).map(([k, x]) => [k, { code: x.code, q: x.q }])), // task 125 (B)
     lone: loneNow(now, st.current), // task 115: the day's lone seconds
+    cancels: cancelDay(now), // task 125 (D): the day's cancels
   };
   // task 096 (A): the day's gold the ceiling bounds — the journal's sum (the raid's apart) and the way-back fares the pockets hold
   if (!config.goldDay) return w;
@@ -385,7 +387,7 @@ function start(name: string): void {
     const w = decisionWorld(), r = core(name, w); offers = r.market;
     for (const d of r.defects ?? []) flaw(name, d.target, d.why, d.stack); // task 120 (B.2): a target whose scoring threw, left out
     // task 120 (B.2): the page's notes of the decision taken — a throw there is a defect, never the step's loss
-    try { noteBids(r.bids); noteDropAsks(name, r.asked); noteOfferLines(r.sales); keepStocks(stocksOf(w)); keepWaits(eventWaits(w)); keepPieceWaits(pieceWaits(w)); noteReserves(reservesOf(w), w.nextExpansion); }
+    try { noteBids(r.bids); noteDropAsks(r.asked, now); noteBrews(brewsOf(w), now); noteOfferLines(r.sales); keepStocks(stocksOf(w)); keepWaits(eventWaits(w)); keepPieceWaits(pieceWaits(w)); noteReserves(reservesOf(w), w.nextExpansion); }
     catch (e) { flaw(name, "the decision's notes", String(e), (e as Error)?.stack); }
     // task 096 (A): never silent — the step the day's ceiling refused is named in the line of the one taken, and once a day in the journal
     const no = refused(r.step, w, core);
@@ -471,6 +473,7 @@ function begin(name: string, step: Step, items: QueueItem[], now: number, said: 
   journal("step", {
     who: name, key: step.key, target: step.target, as: step.as, rule: step.reason?.rule, work: step.work, units: step.units, h: Math.round(step.hours * 1000) / 1000,
     score: Number(step.score.toPrecision(4)), why: step.why, text: stepText(step, items), parent: step.parent, for: step.for, wd: some(step.withdraw), wear: some(step.wear), until: step.until && iso(step.until),
+    ...(step.visit?.cancel ? { cancel: step.visit.cancel } : {}), // task 125 (D): the day's cancels (state/income.ts)
     ...said,
   });
 }
@@ -699,17 +702,17 @@ function watchdog(now: number): void {
   devlog(`server wedged — no owned hero acted for ${WEDGE_MS / 60_000} min while the game answers: ${who.map((w) => `${w.who} since ${w.since.slice(11, 16)}Z${w.last ? ` (${w.last})` : ""}`).join("; ")} — exit ${WEDGE_EXIT}, to be restarted`);
   wedgeExit(WEDGE_EXIT);
 }
-/** Task 101: the drop codes a need of each character's last decision asks (decide.ts rank's `asked`) — the Bank tab's "kept: a need
- *  asks …"; the most any decision asks. */
-const dropAsks = new Map<string, Record<string, number>>();
-function noteDropAsks(name: string, asked: Record<string, number> | undefined): void {
-  if (asked) dropAsks.set(name, asked);
-  else dropAsks.delete(name);
+/** Task 101: the drop codes a need of the decisions asks (decide.ts rank's `asked`) — the Bank tab's "kept: a need asks …"; task 125 (E):
+ *  each code's last ask, kept a day after it (PlannerState.dropAsked: a restart loses none). */
+function noteDropAsks(asked: Record<string, number> | undefined, now: number): void {
+  if (asked && Object.keys(asked).length) put({ dropAsked: keepDay(planner.value.dropAsked, Object.fromEntries(Object.entries(asked).map(([c, n]) => [c, { n }])), now) });
 }
-function dropAsked(): Map<string, number> {
-  const m = new Map<string, number>();
-  for (const a of dropAsks.values()) for (const [c, n] of Object.entries(a)) m.set(c, Math.max(m.get(c) ?? 0, n));
-  return m;
+function dropAsked(now = Date.now()): Map<string, number> {
+  return new Map(Object.entries(keptDay(planner.value.dropAsked, now)).map(([c, x]) => [c, x.n]));
+}
+/** Task 125 (B): the brews a decision had open (consumables.ts brewsOf), each kept a day after the last one (PlannerState.brews). */
+function noteBrews(brews: Record<string, { code: string; q: number }>, now: number): void {
+  if (Object.keys(brews).length) put({ brews: keepDay(planner.value.brews, brews, now) });
 }
 /** Task 063 (E), 101: a `delete` item of a code no longer to delete — off the stage's drop, or with no drop field unmarked — is dropped
  *  at once. */

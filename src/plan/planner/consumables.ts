@@ -28,7 +28,7 @@
 import { catalog, item, itemName, monster as monsterOf } from "../../catalog";
 import { aloneNone, aloneOf, soloKept, stageOf } from "./stage";
 import { aloneKept, brewerOf, farmPotions, heldOf, kitPotions, reservesOf } from "./party";
-import { SALMON, atCap, oneGateAhead, raidKitParents, raidWayParents, salmonStock } from "./train";
+import { SALMON, atCap, farmKitParents, oneGateAhead, raidKitParents, raidWayParents, salmonStock } from "./train";
 import { atlas } from "../../catalog/atlas";
 import { canEquip, healSeconds, onHp } from "../bis";
 import { applyGear, baseStats } from "../../sim/stats";
@@ -317,11 +317,30 @@ export function brewedPlan(ch: Character, world: World, monster: string, fleet =
 function standPlan(ch: Character, world: World, monster: string): { r: GearRecommendation; use: [string, number][]; kills: number; bw: World } | undefined {
   const kept = soloKept(world, monster), bare = emptyOf(world);
   const cands = potionCands(ch).filter((c) => !kept.has(c) && !!brewerOf(world, c) && Number.isFinite(chainSec(bare, ch.name, c)) && !sourceless(world, c));
-  const bw: World = { ...world, bank: [...world.bank.filter((b) => item(b.code)?.type !== "utility"), ...cands.map((code) => ({ code, quantity: 10_000 }))] };
-  const r = cands.length ? fightRec(ch, bw, monster) : undefined;
-  if (!r || !admits(r, bw)) return undefined;
-  const use = perWin(r).filter(([c, u]) => item(c)?.type === "utility" && u > 0);
-  return use.length ? { r, use, kills: Math.min(...use.map(([, u]) => STACK / (u * MARGIN))), bw } : undefined;
+  const plan = (codes: string[]) => {
+    const bw: World = { ...world, bank: [...world.bank.filter((b) => item(b.code)?.type !== "utility"), ...codes.map((code) => ({ code, quantity: 10_000 }))] };
+    const r = codes.length ? fightRec(ch, bw, monster) : undefined;
+    if (!r || !admits(r, bw)) return undefined;
+    const use = perWin(r).filter(([c, u]) => item(c)?.type === "utility" && u > 0);
+    return use.length ? { r, use, kills: Math.min(...use.map(([, u]) => STACK / (u * MARGIN))), bw } : undefined;
+  };
+  // task 125 (C): the belt laid up at it the pass before (World.stocks' steps) keeps its potions
+  return keptBelt(world, cands.filter((c) => world.stocks?.[c]?.steps?.[monster] != null), cands, plan);
+}
+/** Task 125 (C): a belt once begun is filled — the plan on the potions the belt laid up the pass before (`prev`, World.stocks) stands while
+ *  the fight passes the floor with them alone; the plan on every candidate replaces it only where it drinks other potions and is ready
+ *  sooner: the making hours of what it lacks (its kills × its units a win, MARGIN kept, less the fleet's held and the brews running). */
+function keptBelt<P extends { use: [string, number][]; kills: number }>(world: World, prev: string[], cands: string[], plan: (codes: string[]) => P | undefined): P | undefined {
+  const fresh = plan(cands);
+  if (!prev.length || prev.length === cands.length) return fresh;
+  const kept = plan(prev);
+  if (!kept || !fresh || fresh.use.every(([c]) => prev.includes(c))) return kept ?? fresh;
+  const ready = (p: P): number => p.use.reduce((t, [c, u]) => {
+    const h = heldOf(world, c), running = Object.values(world.current).reduce((n, s) => n + (s?.target === `mat:${c}` ? s.units : 0), 0);
+    const short = Math.ceil(p.kills * u * MARGIN - 1e-9) - h.bank - h.bags - h.worn - running, b = brewerOf(world, c);
+    return t + (short > 0 ? (b ? making(world, b, c, short)?.G ?? Infinity : Infinity) : 0);
+  }, 0);
+  return ready(fresh) < ready(kept) ? fresh : kept;
 }
 const sourcelessMemo = new WeakMap<World, Map<string, string | undefined>>();
 /** Task 087 (A): the leaf of a potion's chain (its bill of one unit on the empty bank) that no source of ours gives now — an
@@ -490,15 +509,22 @@ function beltOf(world: World, event: string, monster: string, capped: Character[
   // one quantity, whatever the bank holds: the solve's memo key stands while the stock moves (party.ts farmPotions' way)
   // the spawn taken as up (eventWaits' way): the fight's way to its tile is read
   const ev = eventOf(event), trip = !!ev && fareTiles(ev).length > 0, sp = ev && !world.events.some((e) => e.code === event) ? spawnOf(ev, world.now) : undefined;
-  const bw: World = { ...world, bank: [...world.bank.filter((b) => !alone.includes(b.code)), ...alone.map((code) => ({ code, quantity: 10_000 }))], ...(sp ? { events: [...world.events, sp] } : {}) };
-  const plans = capped.flatMap((ch) => {
-    const r = fightRec(ch, bw, monster), sec = contentSec({ type: "monster", code: monster }, ch, bw, ch.level, trip);
-    if (!r || !admits(r, bw) || !Number.isFinite(sec)) return [];
-    const use = perWin(r).filter(([c, u]) => alone.includes(c) && u > 0);
-    return use.length ? [{ ch, use, hour: 3600 / sec }] : [];
-  });
-  const H = plans.reduce((t, x) => t + x.hour, 0);
-  if (!(H > 0)) return [];
+  const plansOf = (codes: string[]) => {
+    const bw: World = { ...world, bank: [...world.bank.filter((b) => !alone.includes(b.code)), ...codes.map((code) => ({ code, quantity: 10_000 }))], ...(sp ? { events: [...world.events, sp] } : {}) };
+    const plans = capped.flatMap((ch) => {
+      const r = fightRec(ch, bw, monster), sec = contentSec({ type: "monster", code: monster }, ch, bw, ch.level, trip);
+      if (!r || !admits(r, bw) || !Number.isFinite(sec)) return [];
+      const use = perWin(r).filter(([c, u]) => codes.includes(c) && u > 0);
+      return use.length ? [{ ch, use, hour: 3600 / sec }] : [];
+    });
+    const H = plans.reduce((t, x) => t + x.hour, 0), use = new Map<string, number>();
+    for (const x of plans) for (const [c, u] of x.use) use.set(c, (use.get(c) ?? 0) + (u * x.hour) / H);
+    return H > 0 ? { plans, H, use: [...use], kills: H } : undefined;
+  };
+  // task 125 (C): the belt laid up for this spawn the pass before (World.stocks) keeps its potions
+  const kb = keptBelt(world, alone.filter((c) => world.stocks?.[c]?.monsters.includes(monster)), alone, plansOf);
+  if (!kb) return [];
+  const { plans, H } = kb;
   const keep = aloneKept(world, monster), out: EventStock[] = [];
   const codes = [...new Set(plans.flatMap((x) => x.use.map(([c]) => c)))].sort();
   for (const code of codes) {
@@ -535,13 +561,14 @@ export function eventStockParents(world: World, name: string): Parent[] {
   for (const s of eventStocks(world)) by.set(s.code, [...(by.get(s.code) ?? []), s]);
   const out: Parent[] = [];
   // task 112 (B): a spawn's belt is laid up after the raid's window and a day of the farm's potions (each held whole)
-  const ahead = (): boolean => (stageOf(world)?.party?.raids ?? []).some((r) => !!world.raids?.[r] && kitPotions(world, r).some((k) => !!k.brewer && k.held.bank + k.held.bags + k.held.worn < k.want))
-    || farmPotions(world).some((k) => !!k.brewer && k.held.bank + k.held.bags + k.held.worn < k.want);
+  const raidAhead = (): boolean => (stageOf(world)?.party?.raids ?? []).some((r) => !!world.raids?.[r] && kitPotions(world, r).some((k) => !!k.brewer && k.held.bank + k.held.bags + k.held.worn < k.want));
+  const farmAhead = (): boolean => farmPotions(world).some((k) => !!k.brewer && k.held.bank + k.held.bags + k.held.worn < k.want);
   for (const [code, ss] of by) {
     const s = ss.reduce((a, b) => (b.want > a.want ? b : a)), key = `stock:${code}`, held = s.held.bank + s.held.bags + s.held.worn;
     if (s.belt) {
-      // open while short of the hour it lays up (beltOf's want), never past the count
-      if (!(held < s.want) || ahead()) continue;
+      // open while short of the hour it lays up (beltOf's want), never past the count; task 125 (C): a belt begun (some of it held, or a
+      // step on it in flight) is filled whatever the farm's day asks
+      if (!(held < s.want) || raidAhead() || (farmAhead() && !(held > 0 || Object.values(world.current).some((x) => x?.parent === key)))) continue;
       const G = making(world, s.brewer, code, s.want - held)?.G ?? Infinity;
       // task 122 (A): a kill's belt (a monster always up) — its asks' hours price the kills with their potions' chain already: not again
       const top = s.asks.filter((i) => i.fits).map((i) => ({ points: i.points, fit: i.points / Math.max(0.01, i.hours + (s.event ? G : 0)) })).reduce((a, b) => (b.fit > a.fit ? b : a), { points: 0, fit: 0 });
@@ -721,20 +748,49 @@ function h0Without(w: Work0, world: World, p: string, kills: number, h0: number)
 
 const matMemo = new WeakMap<World, Map<string, Map<string, number>>>();
 /** What the open parents (objectives, gear pieces) ask for: a food made of one is no candidate (settled point 2). Task 090 (B): by
- *  code the count they keep — a parent's demand, the raid's ways' and kit's potions' inputs, the salmon's stock; an objective's own
- *  input all of it — so the cook cooks only the raw over it (stockCook). */
+ *  code the count they keep — a parent's demand, the salmon's stock; an objective's own input all of it — so the cook cooks only the raw
+ *  over it (stockCook). Task 125 (B): and every brew's raw (brewMats). */
 function parentMats(world: World, name: string): Map<string, number> {
   let byName = matMemo.get(world);
   if (!byName) matMemo.set(world, (byName = new Map()));
   let out = byName.get(name);
-  // the parents' demand and every open objective's own inputs (one sourced inside its own step is no parent); task 072 (B): the
-  // inputs of the raid's way in while its need is open, whoever brews it (the salmon is no cook's); task 073 (A): and of the raid's
-  // kit (the eggs are no cook's); task 076 (A): and the salmon's stock, the need open or not
-  const way = (): [string, number][] => [...world.characters.flatMap((c) => [...raidWayParents(world, c.name), ...raidKitParents(world, c.name)]).flatMap((p) => p.demand.flatMap(([c, q]) => item(c)?.craft?.items.map((g): [string, number] => [g.code, g.quantity * q]) ?? [])), ...(salmonStock(world) ? [[SALMON, SALMON_STOCK] as [string, number]] : [])];
+  // the parents' demand and every open objective's own inputs (one sourced inside its own step is no parent); task 076 (A): the salmon's
+  // stock, the need open or not
   if (!out) {
     byName.set(name, (out = new Map()));
-    for (const [c, q] of [...baseParents(world, name).flatMap((p) => p.demand), ...targetsOf(world).flatMap((t) => (t.achievement ? (t.inputs ?? []).map((i): [string, number] => [i.code, Infinity]) : [])), ...way()]) out.set(c, (out.get(c) ?? 0) + q);
+    for (const [c, q] of [...baseParents(world, name).flatMap((p) => p.demand), ...targetsOf(world).flatMap((t) => (t.achievement ? (t.inputs ?? []).map((i): [string, number] => [i.code, Infinity]) : [])), ...brewMats(world), ...(salmonStock(world) ? [[SALMON, SALMON_STOCK] as [string, number]] : [])]) out.set(c, (out.get(c) ?? 0) + q);
   }
+  return out;
+}
+/** Task 125 (B): a brew a parent of the fleet's asks — its key, the potion and the parent's demand. */
+export interface Brew { code: string; q: number }
+const brewsMemo = new WeakMap<World, Record<string, Brew>>();
+/** Task 125 (B): the brews open now, one a parent's key, whoever's parent it is — the raid's way in (task 072 B) and kit (073 A), the farm's
+ *  potions, a spawn's or a kill's belt (stock:) — the runtime keeps each a day after its last decision (World.brews). Memoised per World. */
+export function brewsOf(world: World): Record<string, Brew> {
+  let out = brewsMemo.get(world);
+  if (out) return out;
+  brewsMemo.set(world, (out = {}));
+  for (const c of world.characters) for (const p of [...raidWayParents(world, c.name), ...raidKitParents(world, c.name), ...farmKitParents(world, c.name), ...eventStockParents(world, c.name)]) {
+    if (out[p.key]) continue;
+    const [code, q] = p.demand[0] ?? [];
+    if (code && item(code)?.craft?.skill === "alchemy") out[p.key] = { code, q };
+  }
+  return out;
+}
+const brewMatMemo = new WeakMap<World, [string, number][]>();
+/** Task 125 (B): the raw every brew asks — the open brews (brewsOf) and those the runtime kept a day (World.brews: a parent that flickered
+ *  for a decision), one recipe level, each at what its potion is short (the parent's demand less the fleet's bank and bags): the eggs a
+ *  brew's hunt banked stay the brew's until it is brewed or no decision of a day asks it; the cook takes what is over. */
+function brewMats(world: World): [string, number][] {
+  let out = brewMatMemo.get(world);
+  if (out) return out;
+  const m = new Map<string, number>();
+  for (const b of Object.values({ ...world.brews, ...brewsOf(world) })) {
+    const r = item(b.code)?.craft, h = heldOf(world, b.code), short = b.q - h.bank - h.bags;
+    if (r && short > 0) for (const g of r.items) m.set(g.code, (m.get(g.code) ?? 0) + g.quantity * Math.ceil(short / Math.max(1, r.quantity) - 1e-9));
+  }
+  brewMatMemo.set(world, (out = [...m]));
   return out;
 }
 

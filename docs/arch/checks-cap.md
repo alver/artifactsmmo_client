@@ -219,7 +219,8 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
 - `check-only-hand` — the same copy: the Magic Apparition up, the farm leaves Second, its only member, and plays with Fifth (a second
   woodcutter of 35: as before); the sword's Marauder Hands — the island's spawn attended with the belt and the fare, a bid beside
   it, nobody without the `alone` line; Second's fallback a monsters task while the counter is open, none once done, where an
-  objective asks its wood, or for a task only a coin ends; the stage's `hands` — Fourth's woodcutting.
+  objective asks its wood; a dead task (not admitted) cancelled for a coin, none with the bank at `COIN_FLOOR` or three cancels
+  today; the stage's `hands` — Fourth's woodcutting.
 - `check-listed-bid` — a listed objective's leaf on the stage's `bids` (the same copy and its book: potion_brewer, 207 Lava Fish
   at 500): bought "Lava Fish ×50 at 500 (the stage's bids line, at most 500 each)", ×20 with 20 held and 10 in flight; at 600
   refused (rule 3) and a bid at most 500; off `bids`, nothing (the half waits for its spot, as before).

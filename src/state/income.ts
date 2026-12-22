@@ -3,7 +3,8 @@
 //   each event's mean gap between visits: its `event` records' keys (code@created_at), (last − first) ÷ (visits − 1), two
 //   visits at least; task 084 (B): the tasks coins each character's steps banked over the last 24 h (`m.dep.tasks_coin`); task 090
 //   (B): what each character healed over the last 24 h — its rest's seconds (`m.by.rest`) and the units it ate (`m.used`); task 115:
-//   the seconds each character's lone steps ran (plan/planner/stage.ts loneStep: its `step` record's rule and why; the `end`'s `ran`).
+//   the seconds each character's lone steps ran (plan/planner/stage.ts loneStep: its `step` record's rule and why; the `end`'s `ran`);
+//   task 125 (D): the tasks each character's steps cancelled (a `step` record's `cancel`).
 // Hydrated at boot from every journal day (src/server/main.ts, beside last24, before any record of the run), then fed as
 // records are written. Server-only; the harness's records feed it too.
 
@@ -18,6 +19,7 @@ const healIn: { t: number; who: string; rest: number; used: Record<string, numbe
 const visits = new Map<string, Set<number>>(); // event code → its spawns' created_at
 const loneKeys = new Set<string>(); // task 115: the keys of the lone steps decided and not ended yet
 const loneIn: { t: number; who: string; ran: number }[] = [];
+const cancelIn: { t: number; who: string }[] = []; // task 125 (D): the step records that cancel a task (`cancel`)
 
 function take(r: Rec): void {
   const t = Date.parse(String(r.t));
@@ -32,6 +34,7 @@ function take(r: Rec): void {
   // task 115: a step's key is a lone step's until its end (a key may come back later under another rule)
   if (r.k === "step" && typeof r.key === "string") void (loneStep(r.rule, r.why) ? loneKeys.add(r.key) : loneKeys.delete(r.key));
   if (r.k === "end" && typeof r.key === "string" && loneKeys.delete(r.key) && typeof r.who === "string" && Number.isFinite(t)) loneIn.push({ t, who: r.who, ran: Number(r.ran) || 0 });
+  if (r.k === "step" && typeof r.cancel === "string" && typeof r.who === "string" && Number.isFinite(t)) cancelIn.push({ t, who: r.who });
   if (r.k === "event" && typeof r.key === "string" && typeof r.code === "string") {
     const at = Date.parse(r.key.slice(r.key.indexOf("@") + 1));
     if (Number.isFinite(at)) (visits.get(r.code) ?? visits.set(r.code, new Set()).get(r.code)!).add(at);
@@ -51,6 +54,14 @@ export function loneDay(now: number): { day: string; sec: Record<string, number>
   const day = new Date(now).toISOString().slice(0, 10), sec: Record<string, number> = {};
   for (const x of loneIn) if (x.t <= now && new Date(x.t).toISOString().slice(0, 10) === day) sec[x.who] = (sec[x.who] ?? 0) + lonePart(x.ran, x.t);
   return { day, sec };
+}
+
+/** Task 125 (D): the tasks each character's steps cancelled on the UTC day of `now` (World.cancels): its step records with a `cancel`. */
+export function cancelDay(now: number): { day: string; by: Record<string, number> } {
+  while (cancelIn.length && cancelIn[0].t <= now - DAY) cancelIn.shift();
+  const day = new Date(now).toISOString().slice(0, 10), by: Record<string, number> = {};
+  for (const x of cancelIn) if (x.t <= now && new Date(x.t).toISOString().slice(0, 10) === day) by[x.who] = (by[x.who] ?? 0) + 1;
+  return { day, by };
 }
 
 /** The fleet's gold an hour over the 24 h before `now`, each event's mean gap between visits (seconds) and its last visit (ms);

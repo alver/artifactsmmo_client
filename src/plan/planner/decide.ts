@@ -47,7 +47,7 @@ import { PINNED_ARTIFACTS, combatArtifact, jobGear, ownedQtyOf } from "../jobgea
 import { CHUNK_SEC, COOK_HOME, GATHER_LANES, GEAR_CRAFT, GEAR_FIRST, KITCHEN, TRAIN_HUNT, TRAIN_LANES } from "./config";
 import { actionSec, bagActions, bagFare, craftTrips, craftsPerLevel, fareShare, hoursToLevel, levelOf, perOf, recycleLane, stepSec, unitSec } from "./cost";
 import { achHours, bundleOf, bundleScore } from "./bundle";
-import { bagStep, bankStuck, cutStep, deleteStep, newCodes, tidyStep } from "./bank";
+import { bagStep, bankStuck, cutStep, deleteStep, newCodes, tidyStep, unmadeLeaves } from "./bank";
 import { isOn, met } from "./gates";
 import { consFree, consParents, consumableNeeds, eventStockParents, eventStocks, fedNeed, fightTake, foodHp, gearWorld, kitchenOn, nextFoodTier, ownAll, ownOf, stockCook, stockPlans } from "./consumables";
 import type { Take } from "./consumables";
@@ -58,7 +58,7 @@ import { dropSec, monsterName, noHunt, pickMonster, pickNode, pickRecipe, pickSo
 import { heldOf, kitWhy, partyChoice, partyGated, potsWhy } from "./party";
 import { admitted, fightRec, homed, nearestSpot, placeOf, stayOf, teleports, travel, wayBack, waySec, withToll, verdictOf } from "./reach";
 import { crafterOf, fights, roleOf, rolesFor } from "./roles";
-import { cancelOf, coinsInFlight, monstersTask, startVisit, taskText, visitSec } from "./tasks";
+import { MAX_CANCELS, cancelOf, cancelsOf, coinsInFlight, monstersTask, startVisit, taskText, visitSec } from "./tasks";
 import { available, dayLeft, dayLine, poolBank, setPoolOut, unbound } from "./stock";
 import { feedable, inStep, mayCraft, objectiveParents, recipeDemand, supplyNeeds } from "./supply";
 import { isDone, sourceFor, targetsOf } from "./targets";
@@ -405,7 +405,8 @@ export const fightPlanFor = (world: World, ch: Character) => (p: Plan, per: numb
  *  where it holds no task to work (none, a finished one, an items task, or one rule 4 cancels — tasks.ts cancelOf). */
 // task 077 (A): `par` undefined — a capped fighter's monsters task as the standing work (its coins banked, no parent short)
 // S10-07's way (stepOfFor, fightPlanFor), task 120: lifted out of rank, what it captured as arguments — the defect's step reads it too
-export const coinCandFor = (world: World, ch: Character, last: Step | undefined, flags: (via: string[]) => Partial<Candidate>) => (short: number, par: Parent | undefined, t: Target, via: string[]): Candidate | undefined => {
+// task 125 (D): `dead` — the worker's dead task, cancelled at the master whatever rule 4 says (rule `task`)
+export const coinCandFor = (world: World, ch: Character, last: Step | undefined, flags: (via: string[]) => Partial<Candidate>) => (short: number, par: Parent | undefined, t: Target, via: string[], dead?: string): Candidate | undefined => {
   const name = ch.name, boost = (key: string): number => (last?.target === key ? 1.1 : 1), stepOf = stepOfFor(name, last), fightPlan = fightPlanFor(world, ch);
   const fit = (par?.fit ?? 0) * boost(t.key), any = (par?.any ?? 0) * boost(t.key);
   const head = par ? `coins: ${fmt(short)} short for ${par.label} (+${par.points} pts, chain ~${fmt(par.hours)} h)` : "its monsters task, the standing work";
@@ -416,7 +417,7 @@ export const coinCandFor = (world: World, ch: Character, last: Step | undefined,
   // not admitted to (no coin: no candidate, below)
   const held = par ? undefined : monstersTask(ch);
   const fared = !!held && world.bank.some((b) => b.code === "tasks_coin" && b.quantity >= 1) && !!nearestSpot(placeOf(ch), "monster", held, world, name)?.toll?.gold;
-  const cancel = cancelOf(ch, world) ?? (fared ? `${monsterName(held!)} is behind a fare, which the standing task does not pay` : undefined);
+  const cancel = dead ?? cancelOf(ch, world) ?? (fared ? `${monsterName(held!)} is behind a fare, which the standing task does not pay` : undefined);
   const tk = cancel ? undefined : monstersTask(ch);
   if (!tk) {
     const v = cancel ? { cancel: ch.task } : startVisit(ch, world);
@@ -768,10 +769,13 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
     const ahead = wayAhead(world).leaves;
     for (const c of dropping) {
       const theirs = ls.filter((l) => l.code === c).reduce((t, l) => t + l.short, 0) + (vb.has(c) ? Math.max(0, available(c, world, name) + (world.bags?.[c] ?? 0) - vb.get(c)!) : 0);
-      dropAsked.set(c, Math.max(dropAsked.get(c)! + theirs, ahead.get(c) ?? 0, world.dropAsks?.[c] ?? 0)); // task 108: any character's last decision's ask
+      dropAsked.set(c, Math.max(dropAsked.get(c)! + theirs, ahead.get(c) ?? 0));
     }
   }
   const dropAsks = ((a) => (a.length ? Object.fromEntries(a) : undefined))([...dropAsked].filter(([, n]) => n > 0));
+  // task 108: any character's decision's ask, 125 (E): of the last day (World.dropAsks); and a leaf of a listed piece nobody has made yet
+  const unmade = dropping.length ? unmadeLeaves(world) : new Set<string>();
+  for (const c of dropping) dropAsked.set(c, Math.max(dropAsked.get(c)!, world.dropAsks?.[c] ?? 0, unmade.has(c) ? Infinity : 0));
   if (dropping.length) {
     const t = tidyStep(world, name, dropAsked) ?? deleteStep(world, name, dropAsked);
     if (t) return tidied(t, dropAsks);
@@ -1297,15 +1301,24 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
     if (ck && !ckS) spent = true;
     const capS = ckS && { ...ckS, why: `worker, at the cap: ${ck!.label}: ${ckS.as}: ${ckS.why}${fhC!.asked ? `; ${loneDay} (the stage's lone)${ckS !== ck!.step ? `: ${ckS.units} now (${fmt(ckS.hours)} h)` : ""}` : ""}` };
     // while an achievement of tasks is open, listed or not, a monsters task it can finish in the place of a gather nothing asks: no fare
-    // and no cancel (the World it is planned on holds no tasks coin), fed from the cooked stock above the fighters' day
+    // and no cancel by rule 4 (the World it is planned on holds no tasks coin), fed from the cooked stock above the fighters' day
     const tasked = ((): Step | undefined => {
       const at = hand || solo || capS || !world.achievements.some((a) => !isDone(a) && achievementOf(a.code)?.objectives.some((o) => o.type === "task")) || blocked("src:tasks_coin") ? undefined : idle();
       if (!at || at.wanted) return undefined;
+      const tk = { key: "src:tasks_coin", points: 0, work: { kind: "task" as const }, left: 1, gates: [], filler: false };
       const tw: World = { ...world, bank: fedBank(world, at.fedK).filter((b) => b.code !== "tasks_coin") };
-      const s = coinCandFor(tw, ch, last, flags)(0, undefined, { key: "src:tasks_coin", points: 0, work: { kind: "task" }, left: 1, gates: [], filler: false }, [])?.step;
+      const s = coinCandFor(tw, ch, last, flags)(0, undefined, tk, [])?.step;
       const long = !!s && s.work.kind === "kill" && (s.hours / s.units) * (ch.task_total - ch.task_progress) > TASK_FREE_H; // never ended in the season's free hours
-      return !s || long || s.toll?.gold || (stay && !(s.place && travel(stay.at, s.place) != null)) || (stuck && newCodes(s, world).length) ? undefined
-        : { ...s, why: `worker, its free hours: ${s.why}; nothing asks its ${itemName(at.drop)}` };
+      const ok = (x: Step): boolean => !(stay && !(x.place && travel(stay.at, x.place) != null)) && !(stuck && newCodes(x, world).length);
+      if (s && !long && !s.toll?.gold) return ok(s) ? { ...s, why: `worker, its free hours: ${s.why}; nothing asks its ${itemName(at.drop)}` } : undefined;
+      // task 125 (D): a dead task — one it is not admitted to, one behind a fare, one over TASK_FREE_H — cancelled for one coin at the master
+      // and another taken, the visit a capped fighter's; the bank keeps COIN_FLOOR (stock.ts available) and what the needs ask of the coins,
+      // at most MAX_CANCELS a UTC day; a task it can finish never
+      const held = monstersTask(ch), spot = held && nearestSpot(placeOf(ch), "monster", held, world, name);
+      const dead = !held ? undefined : !admitted(ch, world, held) || !spot ? `not admitted to ${monsterName(held)}` : spot.toll?.gold ? `${monsterName(held)} is behind a fare` : long ? `${fmt((s!.hours / s!.units) * (ch.task_total - ch.task_progress))} h of kills left, over ${TASK_FREE_H}` : undefined;
+      if (!dead || available("tasks_coin", world, name) - askedOf("tasks_coin") < 1 || cancelsOf(world, name) >= MAX_CANCELS) return undefined;
+      const v = coinCandFor(world, ch, last, flags)(0, undefined, tk, [], dead)?.step;
+      return v && v.visit?.cancel && ok(v) ? { ...v, why: `worker, its free hours: ${v.why}; nothing asks its ${itemName(at.drop)}; ${cancelsOf(world, name) + 1} of ${MAX_CANCELS} cancels today` } : undefined;
     })();
     // task 115: the fallback of a worker whose lone hours are spent says so
     const spentWhy = spent && todayRule() === "fallback" ? `; its lone hours are spent (${loneDay})` : "";

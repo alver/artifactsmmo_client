@@ -9,7 +9,7 @@ itself — its verdict, sets, step, runner and potions kept — is `docs/arch/pl
   XP there at the party's average. A name: no farm.
 - Its party (`farmPlan`), the first that passes: a capped fighter and two thirds, then two capped fighters and a third (no pair) —
   members free to come (`pulled`: nothing running, the farm's own party, or a step it stands above: a worker's lone fight,
-  fallback, today's rule, a need's, gate's or tool's gather or kill; a capped fighter's trainings, task, free pass; never
+  fallback, today's rule, a need's, gate's or tool's gather or kill, the farm's potions' own work (`farm-kit`); a capped fighter's trainings, task, free pass; never
   `World.away` — a spawn's trip, another party — nor `World.inside`: one whose queue an interrupt heads, its offerings, a claim,
   the bank's, a merchant's errand, an event's trip; nor, whatever its rule, one on a step of rule `short`, a step that paid a way
   in (`Step.toll`) or one behind a paid way, on the island (`party.ts fareHold`); nor the only member of a live spawn that a
@@ -19,7 +19,12 @@ itself — its verdict, sets, step, runner and potions kept — is `docs/arch/pl
   member, its own (worn or in its bag) or the bank's less another running step's; a set that wears it takes no second
   (`reach.ts withToll`), so a reset takes what the plan counted. Short, the next party is tried; none passes, the party that
   lacked it waits, said: "the party (Rosenblood: First, Fifth, Fourth) waits: the cloaks: Cultist Cloak: First, Fifth take 2
-  from the bank, 1 there".
+  from the bank, 1 there". A member with none held and none banked has no way to the boss (`reach.ts mayOf`): its parties are
+  no candidates, no line.
+- A gather's or a craft's set where another piece does as well gives the way-in item back to the bank at its wearer's reset
+  (`docs/arch/gear.md`), so the farm asked while one is out that way finds it banked after that hero's next decision; a fight's
+  set keeps what its solve picks (a capped fighter in one is a member with its own). Three cloaks are a trio's, one a member: a
+  fourth is no need of the farm.
 - A listed third an interrupt, a trip, a spawn or a fare holds is not pulled: the next party, its why naming it ("…; Second is inside its
   offerings", "Second is the Magic Apparition's only member until 15:37Z"), else the party with it waits, said ("the party (Lich: First, Second, Fourth) waits: Second is inside its
   offerings, Fourth is on an event's trip"; "…: Fourth is behind a fare (master_miner)"; "…: Fourth is on an objective near
@@ -27,8 +32,10 @@ itself — its verdict, sets, step, runner and potions kept — is `docs/arch/pl
   a spawn's order and a boss's spawn's party read none of it.
 - The boss paying its thirds the most XP a second (potions at their chain, shared; a capped member's XP and pick 0; a tie to a
   listed drop's); a chunk, capped by what it may drink (`farmKept`: less a raid's window, a spawn's stock and every potion the stage's `alone` names, the
-  island's; its plan is solved on that bank too); none for a win: the
-  boss is passed over, and with none playing the step says "the party (Rosenblood: First, Second, Fourth) waits: the potions: …".
+  island's; its plan is solved on that bank too, `farmBank`). A plan whose potions that pool cannot pay a win of (less than a win's
+  units × `MARGIN`: "1 Fire Res Potion held, a win drinks 1.00") is played with fewer — solved again on the bank without them, the
+  same members, while it passes the floor (no potion is asked for the plan left); none for a win even so: the boss is passed over,
+  and with none playing the step says "the party (Rosenblood: First, Second, Fourth) waits: the potions: …".
 - Its place: rule `farm` (`docs/arch/planner/order.md`); its potions a need (`docs/arch/planner/needs.md`).
 - Under an event's order: the farm's step and its fight item carry `farm` (`PartyStep.farm`); a member a spawn asks is not busy
   (`eventorders.ts busyOf` reads the item, `events.ts` the step: a re-attached step keeps it; its third as its fighters) and takes the spawn's order (`state/planner.ts interrupt`: a party member's only interrupt but the
