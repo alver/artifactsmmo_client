@@ -13,7 +13,7 @@
     "coal", "copper_ore", "iron_ore", "cowhide", "flying_wing", "green_cloth", "skeleton_skull", "pig_skin",
     "ogre_skin", "ogre_eye", "spider_leg", "wolf_bone", "rat_hide", "spruce_plank", "snakeskin",
     "hard_leather", "vermin_leather", "mushroom", "wool", "feather", "raw_beef", "cooked_gudgeon",
-    "fried_eggs", "birch_wood", "gold_ore", "goblin_guard_foot", "goblin_tooth", "orc_skin", "snake_hide",
+    "fried_eggs", "birch_wood", "gold_ore",
     "wolf_hair"
   ],
   "aboutBank": "Task 102 (C), written by the planning chat on 12-12 (Alex: the bank to 190 now, nothing more saved for it). bank.slots: while the bank has fewer slots, the next expansion is due at any number of free slots, under the Priorities' cap and above the floor, outside the day's gold. At the number or past it the old rule stands (under 10 free slots); the next, 448,000, is above the cap of 250,000.",
@@ -33,7 +33,7 @@
     "greater_health_potion", "health_boost_potion", "forest_bank_potion", "recall_potion", "air_res_potion"
   ],
   "aboutKitchen": "Task 049 (Alex, 11-29, on 048's report). noCookAhead: cooked foods the kitchen's cook ahead does not make; their raw stays in the bank. Chicken (80 HP) and gudgeon (75) heal less a cook-second than the fighters burn, and the cook's hours are needed for pieces; beef, shrimp, cheese, wolf meat and trout are cooked. With the field left out everything is cooked. Until task 049 is in, the service ignores it.",
-  "noCookAhead": ["cooked_chicken", "cooked_gudgeon"],
+  "noCookAhead": ["cooked_chicken", "cooked_gudgeon", "fried_eggs", "apple_pie", "maple_syrup", "cheese"],
   "stages": [
     {
       "name": "1: fighters to 35",
@@ -127,7 +127,8 @@
         "obsidian_battleaxe", "stormforged_armor", "topaz_amulet", "gold_boots", "royal_skeleton_ring",
         "dreadful_shield", "jester_hat",
         "adamantite_sword", "white_knight_pants", "greater_emerald_amulet", "heart_amulet", "adamantite_boots",
-        "fire_shield"
+        "fire_shield",
+        "life_crystal", "enchanted_rune", "altar_totem", "moonlight_staff", "new_year_star"
       ],
       "achievements": [
         "queen_of_the_enchanted_forest", "king_of_the_goblins", "crafted_with_honor",
@@ -156,7 +157,7 @@
       "short": 12,
       "merchant": { "piece_of_obsidian": { "for": "making_a_nether_portal", "max": 350, "gold": 150000 } },
       "buy": { "mithril_ring": { "count": 2, "max": 20000, "when": "cultist_cloak" }, "mithril_platelegs": { "count": 2, "max": 5000, "when": "amulet_of_the_grand_master" } },
-      "bids": { "hellhound_collar": { "max": 1500, "count": 4 }, "lava_fish": { "max": 500, "count": 50 } },
+      "bids": { "hellhound_collar": { "max": 1500, "count": 4 }, "lava_fish": { "max": 500, "count": 50 }, "marauder_hand": { "max": 150, "count": 8 }, "star_dust": { "max": 50, "count": 600 } },
       "offers": { "iron_bar": { "min": 200 }, "steel_bar": { "min": 180 }, "gold_bar": { "min": 150 }, "skeleton_bone": { "min": 50 }, "dead_wood_plank": { "min": 40 }, "full_moon_vampire_cape": { "min": 45 }, "lizard_skin": { "min": 95 }, "cyclops_eye": { "min": 7 }, "magical_cure": { "min": 2572 } },
       "train": { "gearcrafting": ["mithril_platelegs"], "jewelrycrafting": ["mithril_ring"], "weaponcrafting": ["mithril_pickaxe", "mithril_axe"] }
     }

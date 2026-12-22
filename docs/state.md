@@ -56,12 +56,11 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - The code: `CLAUDE.md` (the rules and the map) and its reference `docs/arch/README.md`.
 - `docs/archive/rework-2026-11-30.md`: the old notes, not kept — a decision's text and reasons by its number.
 
-## Now (2026-12-22, 10:30 UTC)
-- Live: run `3fs2`, `8786a2a` (123), up 12-22 10:25 UTC. 127 points (potion_brewer 12-21). The bank 190 slots, 23 free;
-  gold 325k. The expansion (448,000): not now — after the
+## Now (2026-12-22, 12:40 UTC)
+- Live: run `duh2`, `89b1d64` (124), up 12-22 12:07 UTC. 127 points (potion_brewer 12-21). The bank 190 slots, 25 free;
+  gold 322k. The expansion (448,000): not now — after the
   Empress's diamonds, or sooner when under 5 slots stay free (Alex, 12-22: planned if needed).
-- **120** (live 12-21): the stack overflow repaired. A target whose scoring throws is left out as a `defect`, else the
-  role's fallback; the watchdog writes `wedge` and exits (4) after 20 min with nobody acting, `serve.mjs` restarts it.
+- 120's guards (live 12-21): a throwing target is left out as a `defect`; 20 min with nobody acting: `wedge`, restart.
 - **The fleet**: First, Second, Fifth combat 50; Fourth 47; Third 43 (the kitchen; `lone` 8 h a day). Every skill at its
   holder's 50.
 - The outlook (12-22): 149 by 01-12 — heartbound 12-23, master_alchemist 12-24, elementary_book 12-25,
@@ -69,8 +68,7 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - The raid of 12-20: success; the queen 52 of 75; next 12-22 21:00 UTC. The backpacks (113): First wears one.
 - Alex's numbers are `stage.json`'s `priorities` (since 12-22 a day's gold 80,000, the market 50,000 and 30,000 a
   purchase; an expansion at most 250,000), changed on his word only; a control ever needed is a field there (12-14).
-- The exchange: the capes sell at 56; the gold bars and bones stand stale. The bank watch is paused.
-- The outlook run of 12-22 08:05 was killed at 90 min (123's checks ran beside it): see that the next one ends.
+- The outlook runs of 12-22 08:05 and 10:27 were killed at 90 min (tasks' checks beside both): see that the next ends.
 - Not repaired, older: a raid step ended empty is blocked 6 h
   (098); a delete's "frees" can count a slot a running step holds (101); 119 A.5 (a lost answer's action sent again).
 
@@ -90,15 +88,19 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
   the Magic Shield 4): the Sea Marauder's, an event's drop.
 - **123** (live 12-22 10:25 UTC): runes and artifacts as pieces; a spawn's only hero kept; the hands sailed and bid
   for; a task before a fallback; 5 Sandwardens a trip; a lost trip no block. Listed 10:30 UTC: `pieces` + life_crystal,
-  enchanted_rune (150 coins, 121 held), altar_totem, moonlight_staff (all banked; the boots wait for dust anyway);
+  enchanted_rune (150 coins, 121 held), altar_totem, moonlight_staff (banked whole, asked by no work yet at 10:31);
   `bids` + marauder_hand 150 × 8. **`hands` for Fourth's woodcutting 35 when Fourth is combat 50** (magic_harvester 93%
-  without, 99% with). A dead task cancelled for a coin: not made, no point in it. The next efreet portal: Fifth, 95%.
-- After 124: **E6** (the Empress's search) · **E2** (`use`) · **E4** (the key).
-- **124** (written 12-22, next): the New Year event to 01-17 — 100 Star Dust = a fragment, 6 = the star (dmg +25,
-  crit +8), one a hero; 517 dust, ~116 a day. The server's goal (2,027 fragments, 221 on 12-22): a badge, double XP and
-  drops 01-22 → 01-24.
-- 121's decisions are taken (Alex, 12-21: the chat decides, the gold is spent): the Empress's diamonds bought in phase
-  8; the Sun after the Empress; its Health Splash bought at the exchange's ask; the corrupted gems kept.
+  without, 99% with). The next efreet portal: Fifth, 95%.
+- **124** (live 12-22 12:07 UTC): the New Year event to 01-17 — 100 Star Dust = a fragment, 6 = the star, one a hero;
+  534 dust, ~120 a day; the nearest free worker trades it. Listed 12:40: `pieces` + new_year_star, `bids` + star_dust
+  50 × 600. Its D (a capped fighter's three artifact slots) left out. The server's goal: 2,027 fragments.
+- **125** (written 12-22, to run): the Rosenblood farm stands since 12-18 (cloaks on gatherers, Fire Res never asked);
+  the kitchen ate the potions' eggs and sap; the belts flicker; Second's dead task. Stopgap: `noCookAhead` + 4 foods.
+- **126, to write**: 124's D (a capped fighter's slots) · **E6** (the Empress's search; a Champagne each 98.5%). Then
+  **E2** (`use`), **E4** (the key).
+- `drop` (12-22): orc_skin, goblin teeth and feet, snake_hide off again: a listed piece's leaf never goes there.
+- 121 (Alex, 12-21: the chat decides): the Empress's diamonds bought in phase 8; the Sun after the Empress; its Health
+  Splash bought at the ask; the corrupted gems kept.
 - This chat: small repairs and fixes (Alex, 12-21); the planning of the next steps goes to 121.
 
 ## Waiting for an answer (earlier: `docs/decisions.md`)
@@ -108,8 +110,6 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
   task on Fable (121); small repairs stay in this chat.
 - 12-18 (Alex): Third's `lone` 8 h. 12-16 (Alex): the teleport potions may be bought
   (19,400); no bids for raw fish.
-- 12-15 (Alex): the backpacks (113). 12-14: a spawn's take has no cap of its own; the workers'
-  food bought inside the day's ceilings; the page's controls out (109). 12-13: the ring's road; the bank watch
-  paused; the farm's potions bought.
+- 12-14 (Alex): a spawn's take has no cap of its own; the workers' food bought inside the day's ceilings.
 - 082's decisions are the chat's: 1 — `RAID_WAYS` stays 6 until the windows are read; 2 — no plan without a short
   potion is searched; 3 — `potSec` keeps 072's price.
