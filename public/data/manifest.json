@@ -1,26 +1,35 @@
 {
-  "fetched_at": "2026-11-04T12:14:09Z",
+  "fetched_at": "2026-12-22T10:27:25Z",
   "base_url": "https://api.artifactsmmo.com",
   "counts": {
-    "items": 531,
+    "items": 535,
     "monsters": 58,
     "resources": 26,
     "maps": 1428,
     "npcs": 13,
-    "npc_items": 105,
+    "npc_items": 109,
     "tasks": 85,
     "task_rewards": 12,
     "effects": 67,
-    "badges": 35,
+    "badges": 36,
     "achievements": 91,
     "events": 20
   },
   "server": {
-    "version": "9.0.0",
-    "server_time": "2026-11-04T12:14:11.072Z",
+    "community_event": {
+      "code": "new_year_2027",
+      "name": "The Shattered Star",
+      "target": 2027,
+      "progress": 221,
+      "contributors": 24,
+      "completed": false,
+      "reward": "new_year_2027"
+    },
+    "version": "9.1.1",
+    "server_time": "2026-12-22T10:27:25.841Z",
     "max_level": 50,
     "max_skill_level": 50,
-    "characters_online": 327,
+    "characters_online": 434,
     "season": {
       "name": "Altar of Sacrifice",
       "number": 9,

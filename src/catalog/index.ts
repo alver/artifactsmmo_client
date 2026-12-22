@@ -46,6 +46,13 @@ let _catalog: Catalog | null = null;
 const byCode = <T extends { code: string }>(arr: T[]): Map<string, T> =>
   new Map(arr.map((x) => [x.code, x]));
 
+/** Task 124: a drop no table holds — the Shattered Star's dust, which every monster and resource drops while the event runs (1 in 100
+ *  a fight, 1 in 200 a gather): nobody hunts it, no bag's room counts it, no fixture of before it moves; the event's own rule spends
+ *  what comes (plan/planner/star.ts). */
+const UNREAD_DROPS = new Set(["star_dust"]);
+const unread = <T extends { drops: { code: string }[] }>(arr: T[]): T[] =>
+  arr.map((x) => (x.drops?.some((d) => UNREAD_DROPS.has(d.code)) ? { ...x, drops: x.drops.filter((d) => !UNREAD_DROPS.has(d.code)) } : x));
+
 export async function loadCatalog(): Promise<Catalog> {
   if (_catalog) return _catalog;
   const [items, monsters, resources, maps, effects, achievements, tasks, npcs, events] = await Promise.all([
@@ -71,8 +78,8 @@ export async function loadCatalog(): Promise<Catalog> {
 
   _catalog = {
     items: byCode(items),
-    monsters: byCode(monsters),
-    resources: byCode(resources),
+    monsters: byCode(unread(monsters)),
+    resources: byCode(unread(resources)),
     maps,
     mapsByCoord,
     effects: byCode(effects),

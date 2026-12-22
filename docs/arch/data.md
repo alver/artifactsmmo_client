@@ -8,6 +8,10 @@
   `monster()`, `mapAt()`, `tileAt()`, `itemName()`, …) that return `undefined` before the load.
 - The tab fetches `/data/<name>.json`; the service reads the disk (`load.ts setDataReader`, set by `main.ts`), so the
   shared loader needs no Vite.
+- A drop `catalog/index.ts UNREAD_DROPS` names is left out of every monster's and resource's drop table at load: the Shattered
+  Star's `star_dust` (9.1, to 2027-01-17), which every monster and resource drops (1 in 100 a fight, 1 in 200 a gather) — nobody
+  hunts it, no bag's room or fare share counts it, no World of before the event moves; the event's own rule spends what comes
+  (`docs/arch/planner/order.md`, rule `star`). The file keeps it; the page lists no such drop.
 - A missing catalog file falls back to the API's paginated read (`load.ts loadCatalogFile`); a generated file with no
   API counterpart (the atlas, the manifest) is `null` when missing (`load.ts loadOptionalFile`).
 - `public/assets/` (map tiles and icons, committed) is served locally. Most `<img>`s fall back to the CDN
@@ -15,7 +19,10 @@
 
 ## A new season
 - `node scripts/fetch-data.mjs [outDir]` re-snapshots `public/data/*.json` and `manifest.json` from the API's public
-  data endpoints (no token; a 429 is retried five times).
+  data endpoints (no token; a 429 is retried five times). The maps come as they stand: an event up at the fetch puts its tile in
+  (12-22: the Nomadic Merchant at (3, 2), map 382); such a tile is put back to the committed one, the event's own map is
+  `events.json`'s. Fetch into a temp directory and read the diff first. Inside a season a file keeps the committed order, its new codes
+  after it: the catalog's order breaks ties (9.1.1 reordered the items, and a why's list of pieces moved).
 - `node scripts/fetch-map-assets.mjs` fetches the map tile art, one PNG a distinct `skin` of `maps.json`, into
   `public/assets/maps/`; files already there are skipped.
 - `npm run assets` (`scripts/download-assets.sh`) downloads every icon the catalogs name into
