@@ -56,40 +56,46 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - The code: `CLAUDE.md` (the rules and the map) and its reference `docs/arch/README.md`.
 - `docs/archive/rework-2026-11-30.md`: the old notes, not kept — a decision's text and reasons by its number.
 
-## Now (2026-12-21, 14:00 UTC)
-- `origin/rework`: 120 its top and live (run `ngv5`, `844a841`, up 12-21 13:45 UTC). 125 points since 12-19 (its_malefic);
-  11th on the board. The bank 190 slots, 22 free; gold ~380k; the next expansion 448,000 (above the cap).
-- **120** (live 12-21 13:45 UTC): the stack overflow of 12-21 07:29–13:45 UTC (the fleet stood up to 6 h) was
-  `consumables.ts emptyOf` making a new empty-bank World each call, so the per-World re-entry guards never fired;
-  repaired. A target whose scoring throws is left out as a `defect`, else the role's fallback; the timers guard their
-  throws; the watchdog writes `wedge` and exits (4) after 20 min with nobody acting, `serve.mjs` restarts it.
+## Now (2026-12-22, 08:10 UTC)
+- Live: run `oj4d`, `b3bb47f` (122), up 12-21 18:45 UTC. 127 points (potion_brewer 12-21). The bank 190 slots, 10 free
+  before today's `drop` (+7 codes) and `sell` (Holey Boot); gold 331k. The expansion (448,000): not now — after the
+  Empress's diamonds, or sooner when under 5 slots stay free (Alex, 12-22: planned if needed).
+- **120** (live 12-21): the stack overflow repaired. A target whose scoring throws is left out as a `defect`, else the
+  role's fallback; the watchdog writes `wedge` and exits (4) after 20 min with nobody acting, `serve.mjs` restarts it.
 - **The fleet**: First, Second, Fifth combat 50; Fourth 46; Third 43 (the kitchen; `lone` 8 h a day). Every skill at its
-  holder's 50 but weaponcrafting (Second 48, ~5 days). Done since 12-18: master_fisherman, catch_and_cook,
+  holder's 50 (weaponcrafting 12-22 03:40). Done since 12-18: master_fisherman, catch_and_cook,
   master_lumberjack, palm_paradise, making_a_nether_portal, its_malefic.
-- The outlook (12-21): 135 by 01-11 — tasks_coins_fan, pearl_fisher ~12-28, a_favored_champion ~01-01.
+- The outlook (12-22): 149 by 01-12 — heartbound 12-23, master_alchemist 12-24, elementary_book 12-25,
+  a_favored_champion and pearl_fisher 01-01.
 - The raid of 12-20: success; the queen 52 of 75; next 12-22 21:00 UTC. The backpacks (113): First wears one.
-- Alex's numbers are `stage.json`'s `priorities` (since 12-21 a day's gold 60,000, the market 50,000 and 30,000 a
+- Alex's numbers are `stage.json`'s `priorities` (since 12-22 a day's gold 80,000, the market 50,000 and 30,000 a
   purchase; an expansion at most 250,000), changed on his word only; a control ever needed is a field there (12-14).
 - The exchange: the capes sell at 56; the gold bars and bones stand stale. The bank watch is paused.
-- Not repaired, older: a kill step's hours carry the potions' chain (094); a raid step ended empty is blocked 6 h
+- Not repaired, older: a kill step's hours carry the potions' chain (094; 123 G); a raid step ended empty is blocked 6 h
   (098); a delete's "frees" can count a slot a running step holds (101); 119 A.5 (a lost answer's action sent again).
 
 ## Next
-- Watch after 120: no `nostep` storm, any `defect` / `wedge` / `server` "timer …" line read by its stack; the long
-  holidays follow, the service runs unattended.
+- Watch after 120: any `nostep` storm, `defect`, `wedge`, `server` line; the holidays follow, the service unattended.
 - **121** (done 12-21; `docs/strategy/121/`: `open.md`, `road.md`, `weapons.md`, `sun.md`): 25 open, 85 points. The
   phases — 6 (now → ~12-30) the lines of 12-21, up to +25; 7 (→ ~01-10) the Adamantite Sword and the three from the
   bank, then the gate with no potion, heartbound: +12; 8 (→ ~01-25) the Empress, art_of_teleportation: +10; 9 (→ 02-24)
   the Sun from a window ≤ 02-01, magic_power, carnivore: +17. Forecast on time 140–143 / ~162 / ~172 / ~189 by 01-01 /
   01-15 / 02-01 / 02-24 (135 / 148 / 162 / 168 if the gate, the Empress and the Sun slip); silver ~01-08.
-- Listed 12-21 (the plan's chat): master_alchemist (Third on the flowers), potion_brewer (the eggs; the Lava Fish is
-  not bought as the line stands — 122 C), elementary_book, corruption_eradicator (est. ~65 gems a day, never played:
-  to watch).
-- **122** (written 12-21, to run): the belt at a standing monster, a listed piece's own leaves, `bids` buying a listed
-  objective's leaf, the gate's lines with no `alone.efreet_sultan` proven on a copy. After its report the chat writes
-  phase 7's lines (its file holds them) — before the holidays, so that the gate starts by itself.
-- Then, in order (121 C): **E5** (the Life Crystal and the Enchanted Rune by an NPC trade) with **R3** (small) · **E6**
-  (the party's slot search: the Empress) · **E2** (the potion `use` path) · **E4** (the key as the way in: the Sun).
+- **122** (live 12-21 18:45 UTC): a kill's belt at a monster always up that `alone` names; a `bids` code bought for a
+  listed objective (the Lava Fish bought 19:31); `alone` with an empty list = no potion alone there.
+- Listed 12-21 (the plan's chat): master_alchemist, potion_brewer, elementary_book,
+  corruption_eradicator (to watch); **phase 7 at 19:00 UTC** — `pieces` + the
+  Adamantite Sword, White Knight Pants, Greater Emerald Amulet, Heart Amulet, Adamantite Boots, Fire Shield;
+  heartbound, closing_the_gate; `alone` + dusk_beetle, sandwarden, `efreet_sultan: []`. One sword, the Pants and the
+  Amulet stand since 12-22: watch who goes to the next efreet portal.
+- **welcome_to_hell and the Hell Reaper off the list (12-22)**: the market bought 2 Pages from Hell (35,000) for a book
+  the gate gives. Listed again the day closing_the_gate is done.
+- **The Darkforged Shield is off the list** (5 hands). The plan needs 12 Marauder Hands, 4 held (two Moonlight Staffs 8,
+  the Magic Shield 4): the Sea Marauder's, an event's drop — 123 C.
+- **123** (to run 12-22; G added: the Sandwarden's one-kill trips, a loss blocked 6 h):
+  the rune and the artifacts as pieces (E5), R3, a listed piece's event drop (the
+  hands), a task before a fallback (tasks_coins_fan: 122's road leaves it at 946 on 01-04), a second hand at the
+  magic tree (magic_harvester). Then **E6** (the Empress's search) · **E2** (`use`) · **E4** (the key).
 - 121's decisions are taken (Alex, 12-21: the chat decides, the gold is spent): the Empress's diamonds bought in phase
   8; the Sun after the Empress; its Health Splash bought at the exchange's ask; the corrupted gems kept.
 - This chat: small repairs and fixes (Alex, 12-21); the planning of the next steps goes to 121.

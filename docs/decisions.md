@@ -30,9 +30,9 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   where they cost a fighter nothing · the chat · 11-28 · d11, plan § 4
 - What play shows goes to a list and is fixed in batches, only where it costs the stage its hours · Alex, the chat ·
   11-27 · d4, d89
-- From 12-21 the working target is silver (158; 125 held; 121: ~01-08). After stage 5 the phases of
+- From 12-21 the working target is silver (158; 121: ~01-08). After stage 5 the phases of
   `docs/strategy/121/road.md`: 6 the lines of 12-21; 7 the weapons, the gate, heartbound; 8 the Empress (its
-  diamonds bought, 100,000–150,000); 9 the Sun, its first window by 02-01, its Health Splash bought. A past
+  diamonds bought); 9 the Sun, its first window by 02-01. A past
   decision that blocks points is looked at again against what it costs · Alex, the chat · 12-21 · task 121
 
 ## The fleet's shape and roles
@@ -168,9 +168,10 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - The bank keeps 5,000 gold and 5 tasks coins. What waits for gold (a rune, a stage's `buy`, a due expansion) is
   reserved by name; the purse is served by hours saved a gold, none under 0.5 h a 1,000 [`worthFloor`]. No ban on coin materials: a coin is priced at its earner · Alex · 12-04, 12-07 · tasks
   084, 086, 091
-- Gold is not saved: it is spent for achievement points as the chat sees best · Alex · 12-21. A day's gold 60,000,
-  the raid and an expansion apart [`goldDay`]; the market's purse 50,000 a day, 30,000 a purchase [`market`] · the
-  chat on Alex's word · 12-21 · tasks 051, 053, 096
+- Gold is not saved: it is spent for achievement points as the chat sees best · Alex · 12-21, 12-22. A day's gold 80,000,
+  the raid and an expansion apart [`goldDay`]; the market's purse 50,000 a day, 30,000 a purchase
+  [`market`] · the chat · tasks 051, 053, 096
+- No Page from Hell is bought: the gate gives the Book; welcome_to_hell waits for it · the chat · 12-22
 - Nothing is bought for potions, food or their ingredients · Alex · 11-23 · d56, d83
 - The exceptions, on the exchange: the Enchanted Potion's salmon (the raid's way in), the raid's kit and a farmed
   boss's potions with ingredients, food for the workers' fights inside the day's ceilings, and the Recall and
@@ -207,7 +208,7 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   wears, no recipe uses as a component and no stage lists goes, whatever it is made of: recycled, or sold where it
   cannot be; a piece needed again is made again · Alex, the chat · 11-21, 11-28, 12-01 · d39, d41, tasks 041, 052,
   062
-- What leaves the bank is the chat's to list in `stage.json`; the page only informs: `drop` — destroyed (gear
+- What leaves the bank is the chat's to list in `stage.json`: `drop` — destroyed (gear
   recycled where somebody may), never sold, kept while a need asks it; `sell` — the merchants; `offers` — the
   exchange. The planner destroys nothing off `drop`; Alex's marks ended with task 101. The scheduled bank
   watch (`watch/README.md`) is paused (12-13); never a code gathered behind a fare on `drop`
@@ -215,9 +216,8 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
 - No stock is kept for the offerings: what the road needs nowhere and a hero gets again in minutes is dropped, an
   offering takes its item from the field · Alex · 12-09 · task 101
 - An expansion only under 10 free slots with nothing to tidy, at most the cap [`expansionCap`], the gold floor kept,
-  outside the day's gold. The bank goes to 190 now, at any number of free slots [`bank.slots`]; nothing more is
-  saved for it (the next: 448,000, above his cap): the gold is for other purchases · Alex · 11-20, 12-01,
-  12-08, 12-12 · d39, d42, tasks 062, 063, 097, 102
+  outside the day's gold. The next [`bank.slots`] (448,000) after the Empress's diamonds, or
+  when 5 slots no longer stay free · Alex · 11-20, 12-08, 12-12, 12-22 · d39, d42, tasks 062, 063, 097, 102
 - A full bank blocks nobody: what has no slot stays in the bag · the chat · 11-21 · d41
 
 ## Tasks, offerings and events
@@ -236,9 +236,10 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   Crown); 12-15 the_worm_turns, around_the_world; 12-16 master_fisherman, catch_and_cook; 12-17 master_lumberjack,
   palm_paradise (Second is 50), making_a_nether_portal (with its `merchant` line); 12-21 master_alchemist,
   potion_brewer (its Lava Fish bought: task 122), elementary_book, corruption_eradicator. Left off: the counters,
-  tasks_coins_fan (the filler), the `use` potions; the gate's two and heartbound until 122 (the gate with no
-  `alone` for the efreet: fought only in the Adamantite Sword and the three from the bank, no potion — 121 E)
-  [`achievements`] · the chat, Alex · 12-02, 12-13 to 12-21 · 074 to 121
+  tasks_coins_fan (the filler), the `use` potions. Phase 7 (12-21): heartbound and the gate's two, the efreet
+  with no potion alone (`alone`: `[]`) — fought only once the Adamantite Sword stands; the Darkforged Shield is
+  not listed (its Marauder Hands and Diamond go to the sword, staffs, boots)
+  [`achievements`, `pieces`, `alone`] · the chat, Alex · 12-02, 12-13 to 12-21 · 074 to 122
 - At a spawn a stage training's drop is the event's demand whenever a recipe of its lane takes it, and a training a
   listed piece waits on asks its whole road to the gate (391 Demon Horns for weaponcrafting 32 → 40): the members
   stay the hour. At the cap the fighters go first and, where a training's or a listed piece's drop is still short,
@@ -292,9 +293,9 @@ listed them, dated or not), `plan` (`docs/season-plan.md`). `[…]` names the sw
   unless Alex opens it [`raidGold`]; the raid is listed since 12-02 13:55 · Alex, the chat · 12-02 · task 072
 - The raids' schedule and pool are read by a standing public poll, no token · Alex · 12-02 · task 071
 - The God of the Sun comes after the last tier's weapons and the Empress (king_of_the_sun 5, ultimate_rune 4): one
-  Fire Shield opens it in the sim (91–93%), but an entry and each re-entry takes a `sonnengott_key` a member — the
+  Fire Shield opens it in the sim, but an entry and each re-entry takes a `sonnengott_key` a member — the
   Baby Red Dragon's, 1 in 40, 40–55 h of potions a key in the gear held. Its 100 wins are 8 windows at least: the
-  first no later than the end of January (121 F) · Alex · 12-21 (12-16: put off) · tasks 069, 114
+  first no later than the end of January (121 F) · Alex · 12-21 · tasks 069, 114
 
 ## The page and play by hand
 - Nothing is done by hand on the page: the chat steers the fleet (the bank's marks ended with task 101, the rest
