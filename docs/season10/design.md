@@ -196,6 +196,8 @@ fighter's gated road. Alone the scoring does not level the fighters (the probe, 
 
 ## 4. The season book
 ### Its format: `book.json` at the repo's root, owned by the season line
+S10-12 derives its data from the board (`docs/season10/book.json`, played by part 13): the milestones, the shape's roles, each one's levels, set, XP sources and achievements. By hand stay `rules` (the money policy), `exclude` (what is dropped), the bosses and raids attended, the names behind the roles, the season's dates.
+
 ```jsonc
 { "season": 10, "deadline": "2027-06-…",
   "shape": { "First": "fighter", "Fifth": "fighter", "Second": { "craft": ["weaponcrafting"], "gather": ["woodcutting"] }, … },
@@ -292,6 +294,8 @@ Worlds against the `stage.json` of the same day.
   `check-gate-order`, `check-third`, …): season 9's alone.
 
 ## 7. The build order
+S10-12: phases 2–4 are re-ordered by part 13's build order (the milestone scheduler), where they differ.
+
 | phase | what it builds | its proof | tasks | shared code |
 |---|---|---|---|---|
 | 0 | The seams: `Core` in `types.ts`; `forward`/`road` take a core; the step builders exported from `decide.ts`; `engine` read and dispatched; `day0.mts --core`; `scripts/season/s9-decisions.mts` | 215 of 215 `rank(name, world).step` identical on the 42 fixtures (S10-03's method); `npm run check` green; `check-onepage` unchanged | 2 | yes, proven identical |
@@ -484,3 +488,92 @@ at a boss was 0–1% of them and 0–3% of the XP, though four to eleven times t
   - A node a fighter's own root asks serves that root in its decision (else the root of least G + t).
   - Pooled as part 12 says, a node most of whose chain it is scores up to n × a root's rate and a small node of the same shared
     chain about one: `tasks_farmer`'s 195 h outscored the trainings of the chain it gated (not corrected; the report).
+
+## 13. The milestone scheduler (S10-12)
+Plan A (Alex, 12-22): the road is read from the data, not derived from prices. The data is the derived book, `book.json` and
+`book.md` beside this file (`scripts/season/book.mjs`; B below): the fastest quarter of the board, 6 even fleets and 10 of
+fighters and workers. What it can and cannot say decides the choices:
+- **B1.** The fastest passed 30, 35 and 40 on days 11, 14–15 and 19–21, before the watch. Their crafts there are bounds:
+  medians of 31 / 35 / 31 (fighters and workers) and 36 / 39.5 / 37 (even) on days 23–25, the 1st at 40–49 by then: at most
+  this earlier.
+- **B2.** `walls.md`'s 30 / 30 / 25 "at the first fighter's 30" are not the fastest fleets', nor mostly a first fighter's: in
+  10 of its 13 accounts another fighter stood past 30. Truly first: 24 / 26 / 22 (3 accounts, day 33: thin).
+- **B3.** Season 9's own crafts were level with the book at our 30–40 (D of S10-12); it lost days 1–27, 3–5 days a band to
+  30.
+
+**The goals.**
+- The milestone is the first whose goals are not all done; when they are, the next. A goal past its number counts nothing.
+- A goal's number: the reference's read (`v`). Where it is null: a gear craft min(`seen`, `most`); a gathering skill,
+  cooking and alchemy `least`, what the reference's dated achievements ask; a fighter's combat min(`seen`, `most`); a
+  worker's none. `seen` is never a gathering goal: slower fleets had three times the days (43 / 47 / 40 at 30, on day 33;
+  the reference had 41 / 43 / 46 on day 24, its 1st past 40), and as a gate it would hold the fighters.
+- To 25 the book has the fighters' combat, the XP sources and the achievements alone: the crafts there are the sets' inputs.
+- The mapping: the shape names the fighters; the k-th by combat takes the book's k-th role. The gear crafts go to one
+  character under fighters and workers (8 of 10 accounts), one each under even (3 of 6: a tie, the hours spread). Which rank
+  holds a lane is weak in the data (`share` 0.3–0.4, half the crafters fight): it is the day-0 deal only, then the holder is
+  the highest in the skill (`fleet.lane-owner`: a move pays its levels again).
+
+**The estimate**, in hours, one graph a World:
+- A node is a goal or an input: a level (`cost.ts hoursToLevel`; a fighter's by `bundleOf`'s road on the band's set; a
+  craft's by `trainPick`), a piece (`makeHours`), a material (`billOf`'s leaves × `unitSec`), a gate (`achHours`). A drop
+  whose monster no fighter wins on its set asks that win as a node, its set or level: S10-11's stall at 39 was this step,
+  cut at depth four. No depth limit; part 12's cycles stay (a node on the path is not unrolled, `wait:cycle` names it).
+- A character does one thing at a time, so the longest chain alone is too short: one crafter's three crafts add up. The ETA
+  is a list schedule: a node starts after its inputs and its doer's earlier nodes, the longest tail first (tail: the hours
+  from its start to the milestone's end). The milestone's ETA is the last end; the critical path is the chain that ends
+  there.
+- The monster is the engine's pick on that set; the book's sources check it, they do not choose. A set enters only if it
+  pays: the goal's hours without it against its chain's plus those with it (`wallRoad`'s comparison).
+
+**The choice.**
+- A character takes the ready node of the longest tail among those it may do (P2: capability, the holder for a lane), its
+  own goal at a tie. That is its own critical goal first, then the inputs others' critical goals wait on. A node another
+  could take goes to the one that ends it sooner. Role weight and `W` are not needed: S10-11's short lane goal outpriced a
+  100-hour wall because each was worth `W`; here it has a short tail.
+- **The slack** of a character: the least float (latest start less now) over its nodes not yet done, less a margin of one
+  chunk (1.5 h, `CHUNK_SEC`: the estimate is not exact); no node, the ETA less now. A slack step is cut (`cutTo`) to the
+  least of the chunk and the slack, so a re-plan always comes before its critical node must start. Under 15 minutes it is no
+  slack.
+- It is filled in this order: (1) the next milestone's goals and inputs, longest tail first (the look-ahead; `L` goes); (2)
+  the achievements the book lists by this milestone and not done, by points an hour; (3) any achievement, by points an hour.
+  S10-08's W 0.5 let achievements lead and the 1st stood at 20 on day 24: they lead nothing here.
+
+**The sets.** The target is the band's `set`, slot by slot (`seen`'s where the reference's is thin: the band 30–35). A piece
+out of the fleet's scope (an event's or a boss's drop, a gate past the milestone) gives way to the slot's second and third,
+then to `wallRoad`'s pool (part 12, S10-10's chain). Under 25 no set was read: gear by need, as now. Tasks stay a source
+(S10-11: the Trader's crystals).
+
+**What goes:** `book.ts weight`, `role`, `ahead`; `walls.ts rateOf`, `pooled` and the discount; a craft lane goal's own
+worth.
+**What stays:** `goals.ts`' leaves, `decide.ts`' exported builders, `chainOf` and `poolOf` as the fallback, the tasks, the
+food's horizon (the milestone), `serves` (now `<milestone>:<goal>`; slack `ahead:`, `ach:`) and `none:*`.
+
+**The speed.** One graph and ETA a World and milestone, cached as `wallMemo` is; a book's set needs no solve, the fallback's
+does. § 11's bars stand: the first decision 21.3 s, the rest 147 ms (S10-11: 133.6), the 28-day run 15 minutes.
+
+**What the book cannot say, and the core decides:**
+
+| what | why the book is silent | phase |
+|---|---|---|
+| the first hours: tools, bags, the sets to 25 | nothing was read before day 23 | 3 |
+| the bank's expansions | the count alone (reference members: 5–11 by day 48), no day | 3 |
+| the market, the gold's use | banks are private; 9–15% of fighters wore mostly bought pieces (S10-09), no price | 4 |
+| events | the calendar is the season's | 5 |
+| parties and raids | bosses gave 0–15% of the XP past 35; whom to bring is ours to solve | 5 |
+| the cap's achievements | listed with days, not how | 5 |
+
+**The bar for S10-13**, `day0.mts`, 28 days, both shapes:
+1. No worse than season 9's line at each level to 36: the 1st at 25 / 30 / 35 / 36 by day 5.5 / 8.5 / 12.9 / 13.7
+   (`defaults`), at 25 / 30 by 10.9 / 15.5 (`even`), its 3rd by 12.1 / 16.9. The book's 1st: 8.2 / 10.8 / 14.9 and 8.3 /
+   10.7 / 14.2 — the model's `defaults` line outruns the board's fastest, so this bar is a model's, not a forecast.
+2. Past 36 by day 28 (the book's 40: day 20.7 and 19.1).
+3. The crafts at the 1st's entry at least the book's less 5: at 30 19 / 21 / 17 in both; at 35 24 / 21 / 17 (`defaults`), 25
+   / 26 / 25 (`even`); at 40 25 / 26 / 23 and 26 / 28 / 25. It replaces part 12's 30 / 30 / 25 (B2), and at 30 it is thin.
+4. Points on day 28 ≥ 44 (`defaults`), 36 (`even`); `none` ≤ 2 h a hero a day; the speed bars.
+
+**The build order**, in place of part 7's phases 2–4 where they differ:
+- S10-13: `World.book` (day0 gives it the file), the goals, the graph, the ETA and the choice; `W` out; slack (1)–(3).
+- S10-14: the book's sets, a drop's monster as a node; the bar in both shapes. Not at season 9's line to 36 by then: the
+  fallback of 12-22 (season 9's core, stages written from this book).
+- Phase 3, as in part 7: the opening's tools, bags and expansions as inputs; the fake game from an empty account.
+- Phase 4: the root's `book.json`, the derived book merged with the hand's part; conditions, `rules[]`, `check-s10-book`.

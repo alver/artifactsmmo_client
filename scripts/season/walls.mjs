@@ -1,4 +1,4 @@
-// Task S10-09: the walls as the board passed them — how the board's fighters went through combat 25–44: what they wore,
+// Task S10-09: the walls as the board passed them — how the board's fighters went through combat 25–49, and the cap: what they wore,
 // whether the account could have made it, where they fought (a boss in a party or alone), how long a band took, and how far
 // the crafts stood ahead. Offline, plain Node, no dependency, no request; logs/ is only read.
 //   node scripts/season/walls.mjs [--out <dir>]          (--out: docs/season10/board)
@@ -13,8 +13,9 @@
 // - The board: every account the watch read, less this fleet (alverus, listed apart). Reads: the board's only (src board, from
 //   2026-11-24 = season day 25); derive's two earlier snapshots are replayed for the state, not counted. Season day N runs from
 //   SEASON0 + (N − 1) days (scripts/board/season.mjs); a time is written as a decimal day (12.5 = day 12, noon).
-// - A level comes from the combat XP by the atlas curve (derive's). A band: 25–29, 30–34, 35–39, 40–44. Its entry and exit
-//   are roads.mjs's crossings (interpolated by XP inside the interval that crossed the level).
+// - A level comes from the combat XP by the atlas curve (derive's). A band: 25–29, 30–34, 35–39, 40–44, 45–49 and
+//   50, the cap (S10-12; never left, no XP: an interval counts its hours on a monster's tile, wherever XP is said, and has no
+//   rate; worn: at every read on a monster's tile). Its entry and exit are roads.mjs's crossings (interpolated by XP inside the interval that crossed the level).
 // - A fighter (roads.mjs's shape, 034's rule) at an account read: an account with a character 12+ combat levels under its
 //   top is "fighters and workers", its fighters within 8 of the top; else "even", all fighters. A row is a fighter's band: the
 //   character is a fighter at its first read at or above the band's floor (its entry read); its shape is the account's there.
@@ -56,7 +57,7 @@ const inside = (base, p) => { const r = relative(base, p); return !r.startsWith(
 if (inside(join(ROOT, "logs"), OUT)) { console.error("--out: nothing is written under logs/"); process.exit(1); }
 
 const ME = "alverus", H = 3.6e6, DAY = 864e5, MAX_H = 6, THIN = 5, PARTY = 0.5, MB2 = 2 * 1024 * 1024;
-const BANDS = [25, 30, 35, 40], SLOTS = ["weapon", "shield", "helmet", "body_armor", "leg_armor", "boots", "ring1", "ring2", "amulet"];
+const CAP = 50, BANDS = [25, 30, 35, 40, 45, CAP], SLOTS = ["weapon", "shield", "helmet", "body_armor", "leg_armor", "boots", "ring1", "ring2", "amulet"];
 const CRAFTS = ["weaponcrafting", "gearcrafting", "jewelrycrafting"], CT = [4, 5, 6]; // their index in derive's nine tracks
 const ASKED = { 30: ["skull_staff", "tromatising_mask", "steel_ring", "snakeskin_legs_armor"] }; // S10-08: gear by need at 30
 const HAND = "<!-- by hand below: walls.mjs keeps everything after this line -->";
@@ -73,6 +74,9 @@ for (const e of D("events")) for (const m of e.maps) evAt.set(m.map_id, e.conten
 const monAt = (id) => { const c = maps.get(id)?.interactions?.content ?? evAt.get(id); return c?.type === "monster" ? c.code : null; };
 const ilv = (c) => (c ? items.get(c)?.level ?? 0 : 0);
 const isBoss = (c) => monsters.get(c)?.type === "boss";
+const bandName = (lo, dash = "–") => (lo === CAP ? `${CAP}` : `${lo}${dash}${lo + 4}`);
+/** What the interval that ends at read k gained: combat XP; at the cap, its hours on a monster's tile. */
+const gain = (C, k, lo) => (lo < CAP ? C.X[k][0] - C.X[k - 1][0] : monAt(C.m[k]) ?? monAt(C.m[k - 1]) ? (C.t[k] - C.t[k - 1]) / H : 0);
 
 // ---- derive's reads; rebuilt in TMP when the newest whole read has no file
 function readsDir() {
@@ -194,7 +198,7 @@ for (const A of [...ACC.values()].sort(by((a) => a.name))) {
       let xpAll = 0, xpParty = 0;
       for (let k = 1; k < n; k++) {
         if (!inBand(k - 1)) continue;
-        const g = C.X[k][0] - C.X[k - 1][0], dh = (C.t[k] - C.t[k - 1]) / H;
+        const g = gain(C, k, lo), dh = (C.t[k] - C.t[k - 1]) / H;
         if (g <= 0 || dh > MAX_H) continue;
         fights.push(k);
         const mon = monAt(C.m[k]) ?? monAt(C.m[k - 1]) ?? C.f[k] ?? "?", same = C.m[k] === C.m[k - 1] && monAt(C.m[k]) != null;
@@ -205,13 +209,13 @@ for (const A of [...ACC.values()].sort(by((a) => a.name))) {
           const mean = ms.reduce((s, x) => s + x, 0) / ms.length;
           party = { size: ms.length, levels: ms, floor: Math.floor(mean), spread: ms.at(-1) - ms[0] };
           if (ms.length >= 2) xpParty += g;
-          PARTIES.push({ account: A.name, character: C.name, me: A.name === ME, boss: mon, band: lo, read: READS.find((x) => x.t === C.t[r]).id, level: clOf(C, r), ...party, xph: same ? Math.round(g / dh) : null });
+          PARTIES.push({ account: A.name, character: C.name, me: A.name === ME, boss: mon, band: lo, read: READS.find((x) => x.t === C.t[r]).id, level: clOf(C, r), ...party, xph: same && lo < CAP ? Math.round(g / dh) : null });
         }
-        if (same) RATES.push({ band: lo, mon, party: party?.size >= 2, me: A.name === ME, xph: g / dh });
+        if (same && lo < CAP) RATES.push({ band: lo, mon, party: party?.size >= 2, me: A.name === ME, xph: g / dh });
         xpAll += g;
         places.set(mon, (places.get(mon) ?? 0) + g);
       }
-      const onTile = fights.filter((k) => monAt(C.m[k]) != null), reads = onTile.length ? onTile : fights.length ? fights : ks, worn = {};
+      const onTile = (lo < CAP ? fights : ks).filter((k) => monAt(C.m[k]) != null), reads = onTile.length ? onTile : fights.length ? fights : ks, worn = {};
       SLOTS.forEach((slot, i) => {
         const cnt = new Map();
         for (const k of reads) { const c = C.s[k]?.[i]; if (c) cnt.set(c, (cnt.get(c) ?? 0) + 1); }
@@ -226,7 +230,7 @@ for (const A of [...ACC.values()].sort(by((a) => a.name))) {
       ROWS.push({ account: A.name, character: C.name, me: A.name === ME ? 1 : 0, band: lo, shape: st.shape, ends,
         entered: enter === BEFORE ? null : r2(sday(enter.t)), left: leave ? r2(sday(leave.t)) : null, days: ends === "complete" ? r2((leave.t - enter.t) / DAY) : null,
         entry_read: READS.find((x) => x.t === C.t[ke]).id, crafts_entry: CT.map((T) => bestCraft(A, C.j0 + ke, T)),
-        reads: ks.length, fights: fights.length, level_med: med(levels), xp: xpAll, party_share: r2(partyShare), way,
+        reads: ks.length, fights: fights.length, level_med: med(levels), xp: lo < CAP ? xpAll : r1(xpAll), party_share: r2(partyShare), way,
         places: [...places].sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1)).slice(0, 3).map(([p, x]) => `${p} ${Math.round((100 * x) / xpAll)}%`).join("; "),
         worn, _ke: ke, _C: C, _A: A, _enter: enter });
     }
@@ -238,7 +242,7 @@ const board = ROWS.filter((r) => !r.me), shapes = ["even", "fighters and workers
 const dd = (a) => (a.length ? `${r1(med(a))} / ${r1(quant(a, 0.25))}` : "—");
 const nThin = (n) => `${n}${n < THIN ? " thin" : ""}`;
 const pc = (x, n) => (n ? `${Math.round((100 * x) / n)}%` : "—");
-const json = { v: 1, about: "S10-09: the board's fighters through combat 25–44 (scripts/season/walls.mjs; definitions in its header)", newest: NEWEST.id,
+const json = { v: 1, about: "S10-09: the board's fighters through combat 25–49 and at the cap, 50 (scripts/season/walls.mjs; definitions in its header)", newest: NEWEST.id,
   season0: new Date(SEASON0).toISOString().slice(0, 10), board_accounts: [...ACC.keys()].filter((a) => a !== ME).length, bands: {}, parties: [], members: {}, rows: [] };
 const md = ["# The walls as the board passed them (S10-09)", "",
   `Written by \`scripts/season/walls.mjs\` from the board's reads to ${NEWEST.id} (season day 1 = ${json.season0}, the watch from day 25): ${json.board_accounts} accounts besides this fleet, ${board.length} fighter-bands. Definitions: the script's header. Days a band took: median / fastest quarter (count; thin under ${THIN}).`, ""];
@@ -246,7 +250,7 @@ const counters = [...KILLS.keys()].filter((a) => a !== ME).sort();
 md.push(`Members' counters (newest bodies): ${counters.length} accounts — ${counters.join(", ")}. They decide \`made\` and \`not made\` for those accounts only.`, "");
 
 for (const lo of BANDS) {
-  const B = `${lo}-${lo + 4}`, rows = board.filter((r) => r.band === lo), done = rows.filter((r) => r.ends === "complete"), passed = PASSED.filter((p) => p.band === lo && p.account !== ME);
+  const B = bandName(lo, "-"), xpOr = lo < CAP ? "fight XP" : "hours on a monster's tile", rows = board.filter((r) => r.band === lo), done = rows.filter((r) => r.ends === "complete"), passed = PASSED.filter((p) => p.band === lo && p.account !== ME);
   const b = (json.bands[B] = {});
   b.counts = { rows: rows.length, accounts: new Set(rows.map((r) => r.account)).size, ...Object.fromEntries(["complete", "open-left", "open-right", "open-both"].map((e) => [e, rows.filter((r) => r.ends === e).length])), passed_before: passed.length };
   md.push(`## Combat ${B}`, "", `${rows.length} fighters of ${b.counts.accounts} accounts stood in the band in a read: ${b.counts.complete} complete, ${b.counts["open-left"]} entered before the watch (not seen), ${b.counts["open-right"]} still inside, ${b.counts["open-both"]} both; ${passed.length} more passed it before the watch (not seen).`, "");
@@ -306,14 +310,14 @@ for (const lo of BANDS) {
   for (const r of rows) {
     const C = r._C;
     for (let k = 1; k < C.X.length; k++) {
-      const L = clOf(C, k - 1), g = C.X[k][0] - C.X[k - 1][0];
+      const L = clOf(C, k - 1), g = gain(C, k, lo);
       if (L < lo || L >= lo + 5 || g <= 0 || (C.t[k] - C.t[k - 1]) / H > MAX_H) continue;
       const mon = monAt(C.m[k]) ?? monAt(C.m[k - 1]) ?? C.f[k] ?? "?";
       xpBy.set(mon, (xpBy.get(mon) ?? 0) + g);
     }
   }
   const rates = RATES.filter((x) => x.band === lo && !x.me);
-  md.push(`Where they fought (${r1(total / 1e6)}M combat XP in fight intervals):`, "", "| monster | level | share of XP | clean intervals | XP an hour, median / best |", "|---|---|---|---|---|");
+  md.push(lo < CAP ? `Where they fought (${r1(total / 1e6)}M combat XP in fight intervals):` : `Where they stood (${Math.round(total)} hours on a monster's tile):`, "", `| monster | level | share of ${lo < CAP ? "XP" : "the hours"} | clean intervals | XP an hour, median / best |`, "|---|---|---|---|---|");
   b.where = [];
   for (const [mon, x] of [...xpBy].sort((p, q) => q[1] - p[1] || (p[0] < q[0] ? -1 : 1)).slice(0, 10)) {
     const rs = rates.filter((y) => y.mon === mon).map((y) => y.xph);
@@ -322,7 +326,7 @@ for (const lo of BANDS) {
   }
   const pxp = rows.reduce((s, r) => s + r.xp * r.party_share, 0);
   b.party_xp = r2(pxp / total);
-  md.push("", `At a boss with 2+ of the account on its tile: ${pc(pxp, total)} of the band's fight XP; ${rows.filter((r) => r.party_share > 0).length} fighters had some, ${rows.filter((r) => r.party_share >= 0.25).length} a quarter or more, ${rows.filter((r) => r.party_share >= PARTY).length} half or more. \`?\`: on no monster's tile at either read.`);
+  md.push("", `At a boss with 2+ of the account on its tile: ${pc(pxp, total)} of the band's ${xpOr}; ${rows.filter((r) => r.party_share > 0).length} fighters had some, ${rows.filter((r) => r.party_share >= 0.25).length} a quarter or more, ${rows.filter((r) => r.party_share >= PARTY).length} half or more. \`?\`: on no monster's tile at either read.`);
   const solo = rates.filter((y) => !isBoss(y.mon)).map((y) => y.xph), party = rates.filter((y) => y.party).map((y) => y.xph);
   const rt = (a) => ({ n: a.length, median: a.length ? Math.round(med(a)) : null, q3: a.length ? Math.round(quant(a, 0.75)) : null });
   b.rates = { alone: rt(solo), party: rt(party) };
@@ -338,7 +342,7 @@ for (const boss of [...new Set(PARTIES.map((p) => p.boss))].sort((x, y) => monst
     if (!ps.length) continue;
     const fl = ps.map((p) => p.floor), sp = ps.map((p) => p.spread), x = ps.map((p) => p.xph).filter((v) => v != null);
     json.parties.push({ boss, band: lo, n: ps.length, accounts: new Set(ps.map((p) => p.account)).size, floor: med(fl), spread: med(sp), xph: med(x), best: x.length ? Math.max(...x) : null, clean: x.length });
-    md.push(`| ${boss} ${monsters.get(boss).level} | ${lo}–${lo + 4} | ${ps.length} | ${new Set(ps.map((p) => p.account)).size} | ${ps.filter((p) => p.size === 2).length} / ${ps.filter((p) => p.size === 3).length} | ${med(fl)} (${Math.min(...fl)}–${Math.max(...fl)}) | ${med(sp)} (${Math.max(...sp)}) | ${x.length ? `${Math.round(med(x))} / ${Math.max(...x)} (${x.length})` : "—"} |`);
+    md.push(`| ${boss} ${monsters.get(boss).level} | ${bandName(lo)} | ${ps.length} | ${new Set(ps.map((p) => p.account)).size} | ${ps.filter((p) => p.size === 2).length} / ${ps.filter((p) => p.size === 3).length} | ${med(fl)} (${Math.min(...fl)}–${Math.max(...fl)}) | ${med(sp)} (${Math.max(...sp)}) | ${x.length ? `${Math.round(med(x))} / ${Math.max(...x)} (${x.length})` : "—"} |`);
   }
 }
 const alone = PARTIES.filter((p) => p.size < 2 && !p.me);
@@ -356,7 +360,7 @@ md.push("");
 
 // ---- this fleet, apart
 md.push("## This fleet (alverus), apart", "", "| character | band | ends | entered | days | way | party share | weapon | places |", "|---|---|---|---|---|---|---|---|---|");
-for (const r of ROWS.filter((r) => r.me)) md.push(`| ${r.character} | ${r.band}–${r.band + 4} | ${r.ends} | ${r.entered ?? "—"} | ${r.days ?? "—"} | ${r.way} | ${r.party_share} | ${r.worn.weapon?.code ?? "—"} | ${r.places} |`);
+for (const r of ROWS.filter((r) => r.me)) md.push(`| ${r.character} | ${bandName(r.band)} | ${r.ends} | ${r.entered ?? "—"} | ${r.days ?? "—"} | ${r.way} | ${r.party_share} | ${r.worn.weapon?.code ?? "—"} | ${r.places} |`);
 md.push("");
 
 json.rows = ROWS.map(({ _ke, _C, _A, _enter, ...r }) => ({ ...r, worn: Object.fromEntries(Object.entries(r.worn).map(([s, w]) => [s, w && [w.code, w.level, w.cls]])) }));
