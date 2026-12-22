@@ -86,11 +86,28 @@ does today: `docs/state.md` is.
     lies unspent by day 7.
   - `scripts/season/day0.mts` is the opening's regression run: an opening fix is proven by re-running it.
 
+## What the book found (S10-12, `book.md`)
+- **The reference** is the board's fastest quarter: 16 of 62 accounts, 6 even fleets and 10 of fighters and workers
+  (the shape at their first read). The book gives each milestone (10, 20, 25, 30, 35, 40, 45, 50, the cap): the levels,
+  the sets, the XP sources, the points and the achievements, each with its count.
+- **Their 30, 35 and 40 came before the watch.** They passed them on days 11, 14–15 and 19–21, and the first read is
+  day 23. Their crafts there are bounds. The book shows the slower fleets' values beside them, marked apart.
+- **`board/walls.md`'s 30 / 30 / 25 is not a first fighter's.** It is the slower fleets' value, and in 10 of its 13
+  accounts another fighter already stood past 30. Truly first: 24 / 26 / 22 (3 accounts, day 33).
+  - S10-09 to S10-11's craft bar at 30 rested on it.
+  - S10-13's bar is the book's less 5: 19 / 21 / 17.
+- **Season 9 against the book.**
+  - Our crafts at the 1st's 30–40 were level with the book's.
+  - We lost days 1–27, 3–5 days a band to 30.
+  - Then we were 1–6 days faster than the reference in each band to 50.
+- **The book does not know** the sets, crafts and tools below 25, the bank, the gold, or whom a party brings. These
+  stay the core's (`design.md` part 13, its last table).
+
 ## The sessions
 | when | what |
 |---|---|
 | December 2026 | Done: S10-01, S10-02, S10-03 (the records; live since the restart of 12-17 17:15 UTC), S10-04 (season 9's last read of 12-17 → 12-18, in `docs/season10/s9/`), S10-05 (day 0 in the outlook, `own/day0.md`). |
-| from 12-18 | The season core: S10-06 (the design, accepted 12-18), S10-07 (phase 0: the seams), then phases 1–6 (`design.md` part 7), a task every few days. |
+| from 12-18 | The season core: S10-06 (the design), S10-07 (the seams), S10-08 (the smallest core), S10-09/10/11 (the walls: priced, missed the bar). From 12-22, plan A: S10-12 (the book from the board, `book.md`; `design.md` part 13: the milestone scheduler); S10-13 (its code) parked the same day. Then the simpler plan: S10-14 (the watch from day one). |
 | end of January 2027 | Re-run the scripts on six more weeks, now with S10-03's records. The opening book's first draft as data. A season-from-zero scenario in the harness: levels 1–25 from an empty bank. The registry of rules with conditions instead of dates, seeded from `own/rules.json`. The season-10 announcement, if it is out. |
 | end of February 2027 | Freeze the opening book. The watch's day-1 mode (S10-02 E 1, 3, 4) within the account bucket (below). S10-04's read again in the season's last 48 hours (8–10 h, the PC awake). The day-0 checklist. |
 
@@ -111,13 +128,37 @@ does today: `docs/state.md` is.
 - 12-18 (Alex): `design.md` accepted, with part 10 answered there. No fallback is kept: season 9's order is deleted at
   season 10's day 1. In his words: "if something does not fly, we refactor at once, as we do now; a day or two lost is not
   critical — this is for fun". Part 6's bar is a target before day 1, not a gate.
+- 12-22 (Alex), at S10-11's checkpoint: plan A. The road is read from the data, not derived from prices. In his words:
+  build the fleet's strategy for each stage and level from the data collected; do not repeat today's engine, "a system
+  rebuilt every day with small fixes by the situation, not a global engine"; think from the original data and redo it
+  fully. The book is derived from the board (S10-12), and the core becomes a scheduler of the book's milestones: the
+  common unit is hours to the milestone, and `W` goes. If plan A does not reach season 9's line to 36 within two code
+  tasks, fall back to season 9's core with stages written from the same book (`design.md` part 9's cheaper variant).
+- 12-22 (Alex), the same day, after S10-12: plan A is too heavy. The simpler plan replaces it: at season 10's start we
+  watch what the fastest fleets do and repeat their best steps a day or two later. Our 25→50 in season 9 was the
+  fastest of 26 accounts on levels the board had already walked; days 1–21, where nobody was copied, lost the season.
+  - Season 9's core (`s9`) with `stage.json` plays season 10. Part 6's "season 9's order deleted at day 1" no longer
+    holds. The s10 core stays in the repository, unused (`engine` defaults to `s9`).
+  - S10-13 (the scheduler's code) is parked.
+  - The work before the reset:
+    - the watch from the reset (S10-14): every two hours as now (the ladder itself is updated every 120 minutes), a
+      list of the leaders kept from season 9's data and followed from the first read, each season's data apart;
+    - a daily "the leaders against us" report with a proposed stage change, rehearsed on season 9's board reads;
+    - the opening from an empty account on `s9` (S10-05's defects, a first stage from `board/opening.md`).
+  - Rules in the stages get conditions, not dates.
+- 12-22 (the chat, checked): the public site's leaderboard pages are rendered on the site's server from the same API;
+  the browser makes no API call. The watch reads that API directly and keeps every body raw, which is more than the
+  pages show. The site's new layout of 12-22 does not touch it.
 - 12-17 (Alex): S10-04 — season 9's last read (every ranked account's dated achievements, every member's counters, the
   skill ladders, the catalog; about 2,300 public requests) now, and again before the reset.
 
 ## Open
-- The fleet's shape from day 1. Of the 16 accounts whose third character was at 50 by day 45, 12 are even fleets and
-  4 are fighters-and-workers; how they started is not dated. The outside research proposed three fighters and two
-  workers. To decide in January.
+- The fleet's shape from day 1.
+  - Of the 16 accounts whose third character was at 50 by day 45, 12 are even fleets. That is the shape at the newest
+    read, after the workers caught up.
+  - At the first read it is 10 fighters-and-workers and 6 even (S10-12). The book's reference is these 16, both shapes.
+  - The outside research proposed three fighters and two workers.
+  - To decide before the reset, from the leaders' first hours in the watch if not sooner.
 - A month of membership for the beta server's week before season 10, the only rehearsal on the new season's data:
   Alex's call, asked in February.
 - The outside research of 12-17 (season mechanics, XP formulas, other players' clients) is in the Claude project's

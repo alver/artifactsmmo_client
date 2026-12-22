@@ -35,8 +35,12 @@ Read first:
 - The top of `origin/rework`: name it.
 - **Not beside a numbered task that changes `src/plan/planner/` or `src/state/`.** If `tasks/` holds a numbered task
   without its report, or the tree has uncommitted changes there, stop and say so in one line. Stage only your own paths.
-- First, `day0.mts --core s9 --shape defaults --days 3`: the sha256 must still be `b2da5c1c…ed4e762`. Then
-  `s9-decisions.mts`, as the compare's base.
+- First, `day0.mts --core s9 --shape defaults --days 3`. Its sha256 was `b2da5c1c…ed4e762` at S10-10.
+  - If it differs, look at the numbered tasks committed since S10-10 (task 122 changes `decide.ts`,
+    `consumables.ts` and `market.ts`). If one of them explains the difference, write the new sha256 into
+    `docs/season10/own/baseline.md`, with the commit that changed it, and go on.
+  - Stop only if nothing explains it.
+  - Then run `s9-decisions.mts` and keep its output as the compare's base, at this task's starting commit.
 
 ## The work, in this order
 A. **The price of a wall** (cause 1). Amend `design.md` part 12 first, at most 2 KB, then code it.
@@ -91,7 +95,7 @@ F. **The checks and the reference.**
 
 ## Rules
 - **Season 9's decisions stay the same.** `s9-decisions.mts --compare` against this task's starting commit: every row
-  identical. The 3-day sha256 `b2da5c1c…ed4e762` at the end.
+  identical. The 3-day sha256 at the end equals the one taken at the start.
 - Files this task may change:
   - `src/plan/s10/**`;
   - `src/plan/planner/{tasks,forward,types}.ts`, only for C's seam;
