@@ -56,19 +56,17 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - The code: `CLAUDE.md` (the rules and the map) and its reference `docs/arch/README.md`.
 - `docs/archive/rework-2026-11-30.md`: the old notes, not kept — a decision's text and reasons by its number.
 
-## Now (2026-12-22, 12:40 UTC)
-- Live: run `duh2`, `89b1d64` (124), up 12-22 12:07 UTC. 127 points (potion_brewer 12-21). The bank 190 slots, 25 free;
-  gold 322k. The expansion (448,000): not now — after the
-  Empress's diamonds, or sooner when under 5 slots stay free (Alex, 12-22: planned if needed).
+## Now (2026-12-22, 17:00 UTC)
+- Live: run `7gyd`, `d3094bb` (125), up 12-22 16:53 UTC. 127 points (potion_brewer 12-21). The bank 190 slots, 22 free;
+  gold 334k. The expansion (448,000): after the Empress's diamonds, or under 5 free slots (12-22).
 - 120's guards (live 12-21): a throwing target is left out as a `defect`; 20 min with nobody acting: `wedge`, restart.
 - **The fleet**: First, Second, Fifth combat 50; Fourth 47; Third 43 (the kitchen; `lone` 8 h a day). Every skill at its
   holder's 50.
-- The outlook (12-22): 149 by 01-12 — heartbound 12-23, master_alchemist 12-24, elementary_book 12-25,
-  a_favored_champion and pearl_fisher 01-01.
-- The raid of 12-20: success; the queen 52 of 75; next 12-22 21:00 UTC. The backpacks (113): First wears one.
+- The raid of 12-20: success; the queen 52 of 75; next 12-22 21:00 UTC.
 - Alex's numbers are `stage.json`'s `priorities` (since 12-22 a day's gold 80,000, the market 50,000 and 30,000 a
   purchase; an expansion at most 250,000), changed on his word only; a control ever needed is a field there (12-14).
-- The outlook runs of 12-22 08:05 and 10:27 were killed at 90 min (tasks' checks beside both): see that the next ends.
+- The outlook: 142 on 01-01, 146 by 01-12 — heartbound 12-23, elementary_book 12-24, tasks_coins_fan 12-30. It takes
+  ~78 min alone, killed at 90 beside a task's checks: 126 cuts `partyWants` (parties are 81% of it).
 - Not repaired, older: a raid step ended empty is blocked 6 h
   (098); a delete's "frees" can count a slot a running step holds (101); 119 A.5 (a lost answer's action sent again).
 
@@ -77,27 +75,29 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - **121** (done 12-21; `docs/strategy/121/`: `open.md`, `road.md`, `weapons.md`, `sun.md`): 25 open, 85 points. The
   phases — 6 (now → ~12-30) the lines of 12-21, up to +25; 7 (→ ~01-10) the Adamantite Sword and the three from the
   bank, then the gate with no potion, heartbound: +12; 8 (→ ~01-25) the Empress, art_of_teleportation: +10; 9 (→ 02-24)
-  the Sun from a window ≤ 02-01, magic_power, carnivore: +17. Forecast on time 140–143 / ~162 / ~172 / ~189 by 01-01 /
-  01-15 / 02-01 / 02-24 (135 / 148 / 162 / 168 if the gate, the Empress and the Sun slip); silver ~01-08.
+  the Sun from a window ≤ 02-01, magic_power, carnivore: +17. On time ~162 / ~172 / ~189 by 01-15 /
+  02-01 / 02-24 (148 / 162 / 168 if they slip); silver ~01-08.
 - Listed 12-21: master_alchemist, elementary_book, corruption_eradicator (to watch); **phase 7** — `pieces` + the
   Adamantite Sword, White Knight Pants, Greater Emerald Amulet (made), Heart Amulet, Adamantite Boots, Fire Shield;
-  heartbound, closing_the_gate (1,132 of 2,000); `alone` + dusk_beetle, sandwarden, `efreet_sultan: []`.
+  heartbound, closing_the_gate (1,210 of 2,000); `alone` + dusk_beetle, sandwarden, `efreet_sultan: []`.
 - **welcome_to_hell and the Hell Reaper off the list (12-22)**: the market bought 2 Pages from Hell (35,000) for a book
   the gate gives. Listed again the day closing_the_gate is done.
-- **The Darkforged Shield is off the list** (5 hands). The plan needs 12 Marauder Hands, 4 held (two Moonlight Staffs 8,
-  the Magic Shield 4): the Sea Marauder's, an event's drop.
+- **The Darkforged Shield is off the list** (5 hands). 8 Marauder Hands to get, 0 held (a second Moonlight Staff 4, the
+  Magic Shield 4): the Sea Marauder's, an event's drop.
 - **123** (live 12-22 10:25 UTC): runes and artifacts as pieces; a spawn's only hero kept; the hands sailed and bid
   for; a task before a fallback; 5 Sandwardens a trip; a lost trip no block. Listed 10:30 UTC: `pieces` + life_crystal,
-  enchanted_rune (150 coins, 121 held), altar_totem, moonlight_staff (banked whole, asked by no work yet at 10:31);
+  enchanted_rune (150 coins, 121 held), altar_totem, moonlight_staff (one made 10:37);
   `bids` + marauder_hand 150 × 8. **`hands` for Fourth's woodcutting 35 when Fourth is combat 50** (magic_harvester 93%
-  without, 99% with). The next efreet portal: Fifth, 95%.
+  without, 99% with).
 - **124** (live 12-22 12:07 UTC): the New Year event to 01-17 — 100 Star Dust = a fragment, 6 = the star, one a hero;
   534 dust, ~120 a day; the nearest free worker trades it. Listed 12:40: `pieces` + new_year_star, `bids` + star_dust
   50 × 600. Its D (a capped fighter's three artifact slots) left out. The server's goal: 2,027 fragments.
-- **125** (written 12-22, to run): the Rosenblood farm stands since 12-18 (cloaks on gatherers, Fire Res never asked);
-  the kitchen ate the potions' eggs and sap; the belts flicker; Second's dead task. Stopgap: `noCookAhead` + 4 foods.
-- **126, to write**: 124's D (a capped fighter's slots) · **E6** (the Empress's search; a Champagne each 98.5%). Then
-  **E2** (`use`), **E4** (the key).
+- **125** (live 12-22 16:53 UTC): the farm plays with no potion where it passes, cloaks off the gatherers; the brews' raw
+  kept a day; a begun belt filled; a worker's dead task cancelled. Watch: the first Rosenblood since 12-18, Second's cancel.
+  The first Golden Dust 12-22 (Fifth, 7 Sandwardens of 7 in one trip).
+- **126, to write after the night**: the road's `partyWants` · a paid leaf waits while its pieces wait for a closed source
+  (125 F.2) · 124's D (a capped fighter's slots) · **E6** (the Empress's search). Then **E2** (`use`), **E4** (the key).
+- **A task asks no whole-road run** (125 took 3 h 50, ~2 h of it measuring): the live outlook gives the road.
 - `drop` (12-22): orc_skin, goblin teeth and feet, snake_hide off again: a listed piece's leaf never goes there.
 - 121 (Alex, 12-21: the chat decides): the Empress's diamonds bought in phase 8; the Sun after the Empress; its Health
   Splash bought at the ask; the corrupted gems kept.

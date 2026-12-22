@@ -12,8 +12,7 @@
   "drop": [
     "coal", "copper_ore", "iron_ore", "cowhide", "flying_wing", "green_cloth", "skeleton_skull", "pig_skin",
     "ogre_skin", "ogre_eye", "spider_leg", "wolf_bone", "rat_hide", "spruce_plank", "snakeskin",
-    "hard_leather", "vermin_leather", "mushroom", "wool", "feather", "raw_beef", "cooked_gudgeon",
-    "fried_eggs", "birch_wood", "gold_ore",
+    "hard_leather", "vermin_leather", "mushroom", "wool", "feather", "raw_beef", "cooked_gudgeon", "birch_wood", "gold_ore",
     "wolf_hair"
   ],
   "aboutBank": "Task 102 (C), written by the planning chat on 12-12 (Alex: the bank to 190 now, nothing more saved for it). bank.slots: while the bank has fewer slots, the next expansion is due at any number of free slots, under the Priorities' cap and above the floor, outside the day's gold. At the number or past it the old rule stands (under 10 free slots); the next, 448,000, is above the cap of 250,000.",
@@ -33,7 +32,7 @@
     "greater_health_potion", "health_boost_potion", "forest_bank_potion", "recall_potion", "air_res_potion"
   ],
   "aboutKitchen": "Task 049 (Alex, 11-29, on 048's report). noCookAhead: cooked foods the kitchen's cook ahead does not make; their raw stays in the bank. Chicken (80 HP) and gudgeon (75) heal less a cook-second than the fighters burn, and the cook's hours are needed for pieces; beef, shrimp, cheese, wolf meat and trout are cooked. With the field left out everything is cooked. Until task 049 is in, the service ignores it.",
-  "noCookAhead": ["cooked_chicken", "cooked_gudgeon", "fried_eggs", "apple_pie", "maple_syrup", "cheese"],
+  "noCookAhead": ["cooked_chicken", "cooked_gudgeon"],
   "stages": [
     {
       "name": "1: fighters to 35",
