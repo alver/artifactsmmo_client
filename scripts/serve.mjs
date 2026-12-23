@@ -82,7 +82,9 @@ async function hung(c) {
   const out = `${LOGS}/hang/${stamp}.txt`;
   const limit = beat ? HANG_MS : FIRST_MS;
   console.error(`[serve] hung — no beat for ${limit % 60_000 ? `${limit / 1000} s` : `${limit / 60_000} min`} — restarting`);
-  hang = { beat: beat ? iso(beat.beat) : undefined, hung: beat?.run, ...(beat?.who ? { who: beat.who, since: iso(beat.beat) } : {}) };
+  // its own name for the facts: a service that dies by itself during the look (an endless loop out of heap) is restarted by the exit
+  // handler, which hands `hang` on and clears it — a write to null here would end this supervisor
+  const h = (hang = { beat: beat ? iso(beat.beat) : undefined, hung: beat?.run, ...(beat?.who ? { who: beat.who, since: iso(beat.beat) } : {}) });
   // the look holds the restart 60 s at most, and its failure never stops it
   try {
     mkdirSync(`${LOGS}/hang`, { recursive: true });
@@ -93,16 +95,17 @@ async function hung(c) {
     ]);
     if (end === "60 s: stopped") look.kill();
     const text = readFileSync(out, "utf8");
-    hang.stack = out;
-    hang.top = /^the loop: (.+)$/m.exec(text)?.[1];
-    if (!hang.top) hang.look = `${end}: ${text.trim().split("\n").pop()}`;
+    h.stack = out;
+    h.top = /^the loop: (.+)$/m.exec(text)?.[1];
+    if (!h.top) h.look = `${end}: ${text.trim().split("\n").pop()}`;
   } catch (e) {
-    hang.look = `failed: ${e.message}`;
+    h.look = `failed: ${e.message}`;
   }
+  if (child !== c) return; // gone already: its exit restarted it
   // the whole tree: a hard kill runs none of the service's exit handlers, so the outlook's child would live on
   if (process.platform === "win32") spawnSync("taskkill", ["/PID", String(c.pid), "/T", "/F"], { stdio: "ignore" });
   else spawnSync("pkill", ["-KILL", "-P", String(c.pid)], { stdio: "ignore" });
-  hang.killed = iso(Date.now());
+  h.killed = iso(Date.now());
   c.kill("SIGKILL");
 }
 
