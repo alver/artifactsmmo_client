@@ -1,19 +1,21 @@
 # The checks
 
 ## Running them
-- `npm run check` (`scripts/check.mts`) finds every `scripts/check-*.mts` and every `scripts/scenarios/*.mts` by name
-  and runs each in its own Node process:
+- `npm run check` (`scripts/check.mts`) runs the typecheck (`tsc --noEmit`), then every `scripts/check-*.mts` and every
+  `scripts/scenarios/*.mts`, found by name, each in its own Node process:
   `node --import tsx --experimental-webstorage --localstorage-file=<scratch>/<name>.db`, so the engine's module state
   and storage are fresh for each and no check sees `.ammo/storage.db`.
 - The scratch directory is `ammo-check-*` in the temp dir (`AMMO_CHECK_DB`), removed at the end.
-- Four at a time (`check.mts PARALLEL`), printed in listing order.
-- A real-time backstop kills a check still running: 300 s each, 900 s for `check-planner` in the plain run, 4,500 s for a
-  named check (`check.mts timeoutOf`).
-- `npm run check -- <name>` runs `<name>` or `check-<name>` with its whole output (`AMMO_CHECK_VERBOSE` "1"); an unknown
-  name lists the known, exit 1.
+- `check.mts PARALLEL` at a time (`AMMO_CHECK_PARALLEL` overrides), below normal priority; `check.mts FIRST` (the
+  longest) start first; printed in listing order.
+- A real-time backstop kills a check still running: 600 s each, 900 s for `check-onepage` and 1,200 s for `check-planner`
+  in the plain run (`check.mts LIMIT`), 4,500 s for a named check (`check.mts timeoutOf`).
+- `npm run check -- <name>` runs `<name>` or `check-<name>` with its whole output (`AMMO_CHECK_VERBOSE` "1");
+  `-- <a> <b> …` runs those as the whole run does, without the typecheck; an unknown name lists the known, exit 1.
 - A check's verdict is its last line, printed beside its name: `ok` (exit 0), `known` (exit 3: a scenario marked `known`
   failed as it should), `FAIL` (any other exit; in the plain run its output follows).
-- The run ends with `N checks: a ok, b known defects reproduced, c failed — s`; anything failed: exit 1.
+- The run ends with `N checks: a ok, b known defects reproduced, c failed — s, P at a time`; anything failed: exit 1.
+- The whole run holds the heavy lock and notes a green clean commit for `npm run land`: `docs/arch/work.md`.
 - The harness, the fake game and every scenario: `docs/arch/scenarios.md`.
 
 ## `check-planner`
@@ -101,12 +103,7 @@
   at the stage's levels, its kill step at its own seconds; the cooking holder fishes, hunts nothing; under the fighters'
   burn the cook cooks the most healing raw and a worker's fight step goes with no food, over it with its share.
 - `check-digest` — the digest on fixtures: what it holds is in `docs/digest.md` ("The check").
-- `check-docs` — budgets: `CLAUDE.md` 150 lines and 12,000 characters, no `@` import; a rule file 40 lines and 4,000
-  (no frontmatter); a `docs/arch/` file 30,000. There a backticked name with an extension of `check-docs.mts EXT` is a
-  repo file by path or tail, a symbol after it in that file (skipped: names with `<`, `*` or `{`, under `logs/`,
-  `.ammo/`, `dist/`, `node_modules/`, outside the repo); `paths:` match, a rule file ends on a reference,
-  `docs/arch/README.md` lists every file, the map's paths exist; `docs/tasks.md` has a row ≤ 200 characters a report.
-  `docs/state.md`, `docs/decisions.md`, `docs/parked.md` over budget: a `NOTE` only.
+- `check-docs`, `check-land`: `docs/arch/work.md`.
 - `check-doll` — `jobgear.ts jobGear` wears the `altar_doll` in a gather set (mining) and a craft set (cooking).
 - `check-effects` — every combat effect `simulate()` models, on synthetic 1v1 fights with round numbers (no crits, no
   catalog): poison and who strikes first, antipoison, corrupted, sun shield, greed, enchanted mirror, void drain,

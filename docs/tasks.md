@@ -160,3 +160,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | 125 | The farm plays with fewer potions, asks the played plan's; gathers bank the cloak; brews keep their raw a day; a begun belt filled; dead task cancelled; drop waits | 2026-12-22 | yes |
 | 126 | A hang seen from outside: no beat for 3 min → its stacks (`stack.mjs`), the tree killed, restarted, a `hang` record; the cause not found; D left out | 2026-12-23 | yes |
 | 127 | Draw value counts give-backs (V ~0.9 h); coins kept from standing cancels; partyWants solves nothing while off-list runes held; farm loop ended; tasks asked; C not found | 2026-12-23 | yes |
+| W-01 | Copies `fleet`/`season` (Herdr), `npm run land` on the gate's mark, check 8 at a time longest first: 508 s (4: 865), heavy lock, `task` skill | 2026-12-23 | no |

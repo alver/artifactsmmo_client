@@ -7,3 +7,5 @@
 *.png binary
 *.webp binary
 *.db binary
+# W-01: two copies each add a row at its end
+docs/tasks.md merge=union

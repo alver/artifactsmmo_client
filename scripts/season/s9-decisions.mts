@@ -16,12 +16,14 @@
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { heavy } from "../work/heavy.mjs";
 
 (globalThis as { localStorage?: unknown }).localStorage ??= { getItem: () => null, setItem() {}, removeItem() {}, clear() {}, key: () => null, length: 0 };
 (globalThis as { fetch: unknown }).fetch = () => Promise.reject(new Error("s9-decisions makes no request"));
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const arg = (name: string): string | undefined => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : undefined; };
+await heavy("s9-decisions.mts"); // W-01: one heavy run at a time
 
 const { setDataReader } = await import("../../src/catalog/load");
 const { loadCatalog } = await import("../../src/catalog");

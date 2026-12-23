@@ -47,6 +47,8 @@
   second import.
 
 ## The process
+- The live folder (`G:\alex\projects\artifactsmmo`, on `rework`) is where all of this runs; code reaches it only by
+  `npm run land` from a copy (`docs/arch/work.md`).
 - `scripts/serve.mjs` supervises: it runs the service with the storage flags and restarts it on exit with a doubling
   delay, 1 s to 5 min, reset after 5 minutes of running (every start costs a boot sync).
 - Exit code 3 (the port is busy) is final: the supervisor exits too. Exit code 4 is the watchdog's (`planner.ts WEDGE_EXIT`:

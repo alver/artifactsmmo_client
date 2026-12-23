@@ -14,8 +14,10 @@
   the scheduled task `ArtifactsMMO service` opens it at logon (`scripts/service/README.md`).
 - `npm run build` — the UI into `dist/` (`vite build`).
 - `npm run typecheck` — `tsc --noEmit` over `src/` and `scripts/`.
-- `npm run check` — every `scripts/check-*.mts` and `scripts/scenarios/*.mts`, offline, four at a time: about 6 min.
-- `npm run check -- <name>` — one of them with its whole output (a scenario prints its action trace).
+- `npm run check` — the typecheck, then every `scripts/check-*.mts` and `scripts/scenarios/*.mts`, offline, eight at a
+  time below normal priority, one whole run on the machine at a time: about 9 min.
+- `npm run check -- <name>` — one of them with its whole output (a scenario prints its action trace); `-- <a> <b> …`
+  several, as the whole run prints them.
 - `npm run check -- planner` — the planner's replay rows to the deadline: over an hour.
 - `npm run journal` — the journal's tables, the last 24 h by default (`-- --from <ISO> --to <ISO> --file <f>`).
 - `npm run digest` — the digest into `logs/digest/`, as the hourly task runs it (`-- --day <YYYY-MM-DD> --rebuild`).
@@ -28,21 +30,25 @@
 - `npm run board:roads` — the derived reads as tables (levels, bands, checkpoints, styles) into `logs/board/roads/`.
 - `npm run board:counters` — the members' counters (kills, gathers, crafts, actions) as tables into `logs/board/counters/`.
 - `npm run assets` — re-download the icons and map tiles into `public/assets/`.
-- The gate: `npm run typecheck`, `npm run check`, and for a UI change a build into a temp directory
-  (`npm run build -- --outDir <temp>`), never into `dist/`.
+- `npm run land` — in a copy: its branch into the live folder's `rework`, pushed; a refusal says why in one line
+  (`-- --dry-run`; `docs/arch/work.md`).
+- The gate: `npm run check` (the typecheck first; green on a clean tree it notes the commit for `npm run land`), and for
+  a UI change a build into a temp directory (`npm run build -- --outDir <temp>`), never into `dist/`.
 
 ## Working rules
-- Only this directory is changed; scratch goes to `D:\Temp`, a scratch worktree too, with its own copy of
-  `node_modules`, never a link to the project's (task 071: a recursive delete through a junction emptied it).
-- The working tree's `node_modules` is the running service's, the outlook's child's and the hourly digest's: never
-  removed, reinstalled or rebuilt in place (12-02: gone for a night, every outlook and digest run failed at start).
+- A task changes its copy, `fleet` or `season` under `D:\Herdr\worktrees\artifactsmmo\` (the `task` skill), never the
+  live folder `G:\alex\projects\artifactsmmo` but by `npm run land` (and the chats' notes committed there). Scratch
+  goes to `D:\Temp`, a scratch worktree too, with its own copy of `node_modules`, never a link to another's (task 071: a
+  recursive delete through a junction emptied it).
+- The live folder's `node_modules` is the running service's, the outlook's child's and the hourly digest's: as it
+  stands, never removed, reinstalled or rebuilt (12-02: gone for a night, every outlook and digest run failed at start).
 - The live service on port 5173 is Alex's: no start, stop or restart, no build into `dist/`; nothing you run writes
   under `logs/` or `.ammo/`. A report says whether its change needs a restart.
 - No request to the game unless the task allows it (its public documentation may be read). A smoke test is the
   `verify` skill's: a spare port, throwaway storage, the zero-call mock.
 - The planning chat's files are read, not edited: `tasks/*.md` (the reports are yours), `docs/state.md`,
   `docs/decisions.md`, `docs/parked.md`, `docs/season-plan.md`, `stage.json`. `docs/tasks.md` is yours.
-- Commits are staged by path and pushed to `origin/rework`, never `main`.
+- Commits are staged by path in the copy; `npm run land` pushes them to `origin/rework`, never `main`.
 - No new dependency. Everything is written in English.
 - Text files are LF (`.gitattributes`; the Task Scheduler's `.ps1`/`.vbs` CRLF on disk): a script that edits a file writes
   its bytes (Python's text mode on Windows writes CRLF).
@@ -92,6 +98,7 @@ Rule files are in `.claude/rules/` and load with a file of their area; the refer
 | the outlook | `src/state/outlook.ts`, `src/plan/planner/road.ts` | `planner.md` | `docs/arch/outlook.md` |
 | data, atlas, leaders | `public/data/`, `src/catalog/`, `scripts/atlas.mts` | — | `docs/arch/data.md` |
 | the checks | `scripts/check.mts`, `scripts/check-*.mts` | `checks.md` | `docs/arch/checks.md` |
+| the copies, the landing | `scripts/work/` | — | `docs/arch/work.md` |
 | the scenarios, the fake | `scripts/harness/`, `scripts/scenarios/` | `checks.md` | `docs/arch/scenarios.md` |
 | planner: core, switches | `src/plan/planner/`, `src/state/planner.ts` | `planner.md` | `docs/arch/planner/core.md` |
 | planner: the two orders | `src/plan/planner/decide.ts` | `planner.md` | `docs/arch/planner/order.md` |

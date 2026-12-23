@@ -4,10 +4,13 @@
 // `current` of its `planner`) played to the deadline (or N days) by the same function as the service's child
 // (src/plan/planner/road.ts). Prints the season line, the next steps per character, the waiting groups with their points
 // and the road; --json the road's lines as they come. Starts no child, needs no service, writes no file. S10-07: `--core` names
-// the core that decides (road.ts CORES; s9 by default).
+// the core that decides (road.ts CORES; s9 by default). W-01: the newest snapshot is the live folder's (the main worktree's
+// logs/world, read only), so a copy finds it too; the run waits for the machine's heavy lock (scripts/work/heavy.mjs).
 
+import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
+import { heavy } from "./work/heavy.mjs";
 
 // api/client.ts reads the token from localStorage at import: a store that keeps nothing (no file is opened)
 (globalThis as { localStorage?: unknown }).localStorage ??= { getItem: () => null, setItem() {}, removeItem() {}, clear() {}, key: () => null, length: 0 };
@@ -18,10 +21,13 @@ const arg = (name: string): string | undefined => {
   return i > 0 ? process.argv[i + 1] : undefined;
 };
 const file = arg("world") ?? (() => {
-  const days = readdirSync("logs/world").filter((f) => /^\d{4}-\d\d-\d\d\.json$/.test(f)).sort();
-  if (!days.length) { console.error("no snapshot under logs/world — give one with --world <file>"); process.exit(1); }
-  return path.join("logs/world", days[days.length - 1]);
+  const live = path.dirname(execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { encoding: "utf8" }).trim());
+  const dir = path.join(live, "logs/world");
+  const days = readdirSync(dir).filter((f) => /^\d{4}-\d\d-\d\d\.json$/.test(f)).sort();
+  if (!days.length) { console.error(`no snapshot under ${dir} — give one with --world <file>`); process.exit(1); }
+  return path.join(dir, days[days.length - 1]);
 })();
+await heavy("npm run outlook");
 const json = process.argv.includes("--json");
 
 const { setDataReader } = await import("../src/catalog/load");

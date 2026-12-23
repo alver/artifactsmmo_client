@@ -29,6 +29,7 @@ import path from "node:path";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
+import { heavy } from "../work/heavy.mjs";
 import type { AccountAchievement, Character } from "../../src/types/api";
 import type { RoadLine } from "../../src/plan/planner/road";
 import type { RoleConfig, Step, World } from "../../src/plan/planner/types";
@@ -42,6 +43,7 @@ const arg = (name: string): string | undefined => { const i = process.argv.index
 const OUT = path.resolve(arg("out") ?? path.join(os.tmpdir(), "day0"));
 const rel = path.relative(ROOT, OUT);
 if (!rel.startsWith("..") && !path.isAbsolute(rel)) { console.error(`--out ${OUT} is inside the repository`); process.exit(1); }
+if (!process.argv.includes("--report")) await heavy("day0.mts"); // W-01: one heavy run at a time (its shapes' children run under it)
 const DAYS = Number(arg("days") ?? 28);
 const SHAPE = arg("shape");
 const CORE = arg("core") ?? "s9";

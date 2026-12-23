@@ -10,6 +10,7 @@
     "build": "vite build",
     "typecheck": "tsc --noEmit",
     "check": "node --import tsx scripts/check.mts",
+    "land": "node scripts/work/land.mjs",
     "journal": "node --import tsx scripts/journal.mts",
     "digest": "node --import tsx scripts/digest.mts",
     "market": "node --import tsx scripts/market.mts",

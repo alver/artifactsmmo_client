@@ -12,6 +12,7 @@ A task that changes behaviour replaces the statement here; what was measured or 
 - `outlook.md` — how is the World played forward, and what does the page get from it?
 - `data.md` — the static catalog, the atlas, the leaders' reads: where they come from and how to refresh them.
 - `checks.md` — how does `npm run check` run, and what does each `check-*.mts` hold, on which fixture?
+- `work.md` — the live folder and its two copies, the gate's mark, `npm run land`, the heavy lock.
 - `checks-party.md` — the party's and the raid's checks.
 - `checks-cap.md` — the checks of a fighter at the cap and of an event's stock.
 - `checks-journal.md` — the scenarios of the journal's records, the files the service writes and the boot.
