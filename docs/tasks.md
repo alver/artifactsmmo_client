@@ -158,3 +158,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | S10-12 | Read-only: `scripts/season/book.mjs` → `docs/season10/book.*`: the fastest passed 30–40 unread (null, bounds); `walls.mjs` to the cap; part 13: milestone scheduler | 2026-12-22 | no |
 | 124 | Catalog 9.1.1 (dust unread); the dust traded to fragments as it comes, six the New Year's Star, banked to fighters, thirds, Third; `bids.star_dust`; D left out; s9 215/215 | 2026-12-22 | yes |
 | 125 | The farm plays with fewer potions, asks the played plan's; gathers bank the cloak; brews keep their raw a day; a begun belt filled; dead task cancelled; drop waits | 2026-12-22 | yes |
+| 126 | A hang seen from outside: no beat for 3 min → its stacks (`stack.mjs`), the tree killed, restarted, a `hang` record; the cause not found; D left out | 2026-12-23 | yes |
