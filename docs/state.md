@@ -53,20 +53,19 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
   market); `logs/board/derived/summary.json` (the board in one file; its page `logs/board/view/index.html`); the
   storage's copy (above); a night's detail in `logs/journal/<day>.jsonl` and `logs/raw/<day>/<hour>.log`; the
   catalog in `public/data/` (`items.json`, `npc_items.json`, `monsters.json`: recipes, buyers, drops).
-- The code: `CLAUDE.md` (the rules and the map) and its reference `docs/arch/README.md`.
+- The code: `CLAUDE.md` and its reference `docs/arch/README.md`. How tasks run: `docs/process.md`.
 - `docs/archive/rework-2026-11-30.md`: the old notes, not kept — a decision's text and reasons by its number.
 
-## Now (2026-12-23, 11:00 UTC)
-- 127 points. The bank 190 slots, 20 free; gold 348k. The expansion (448,000): after the Empress's
+## Now (2026-12-23, 16:30 UTC)
+- Live: run `rkcf`, `f2d46b8`. 130 points (heartbound 12-23). The bank 190 slots, 19 free; gold 347k. The expansion (448,000): after the Empress's
   diamonds, or under 5 free slots.
-- **12-23 00:55 → 09:00 UTC the service hung** (no exit; the cause not found in 126). Since 126: no beat for
-  3 min → its stack in `logs/hang/`, killed, restarted, a `hang` record.
-- **The fleet**: First, Second, Fifth combat 50; Fourth 48; Third 44 (the kitchen; `lone` 8 h). Every skill 50.
+- **12-23 00:55 → 09:00 UTC the service hung.** Very likely 125's endless loop in the farm's party (`party.ts choiceOf`),
+  found and ended in 127, not proven. Since 126 a hang is killed and restarted, its stack in `logs/hang/`.
+- **The fleet**: First, Second, Fifth combat 50; Fourth 49; Third 44 (the kitchen; `lone` 8 h). Every skill 50.
 - The raid of 12-22: success; the queen 56 of 75; next 12-24 21:00 UTC.
 - Alex's numbers are `stage.json`'s `priorities` (since 12-22 a day's gold 80,000, the market 50,000 and 30,000 a
   purchase; an expansion at most 250,000), changed on his word only; a control ever needed is a field there (12-14).
-- The outlook: 142 on 01-01, 146 by 01-12 — heartbound 12-23, elementary_book 12-24, tasks_coins_fan 12-30. It takes
-  ~78 min alone, killed at 90 four times of eight 12-22/23: 127 B.
+- The outlook (12-23 11:06): 154 by 01-13. Killed at 90 min four times of eight; the loop may be two of them.
 - Not repaired, older: a raid step ended empty is blocked 6 h
   (098); a delete's "frees" can count a slot a running step holds (101); 119 A.5 (a lost answer's action sent again).
 
@@ -79,7 +78,7 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
   02-01 / 02-24 (148 / 162 / 168 if they slip); silver ~01-08.
 - Listed 12-21: master_alchemist, elementary_book, corruption_eradicator (to watch); **phase 7** — `pieces` + the
   Adamantite Sword, White Knight Pants, Greater Emerald Amulet (made), Heart Amulet, Adamantite Boots, Fire Shield;
-  heartbound, closing_the_gate (1,210 of 2,000); `alone` + dusk_beetle, sandwarden, `efreet_sultan: []`.
+  closing_the_gate (1,275 of 2,000); `alone` + dusk_beetle, sandwarden, `efreet_sultan: []`.
 - **welcome_to_hell and the Hell Reaper off the list (12-22)**: the market bought 2 Pages from Hell (35,000) for a book
   the gate gives. Listed again the day closing_the_gate is done.
 - **The Darkforged Shield is off the list** (5 hands). 8 Marauder Hands to get, 0 held (a second Moonlight Staff 4, the
@@ -94,12 +93,12 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
   50 × 600. Its D left out. The server's goal: 2,027 fragments.
 - **125** (live 12-22 16:53 UTC): the farm plays with no potion where it passes, cloaks off the gatherers; the brews' raw
   kept a day; a begun belt filled; a worker's dead task cancelled.
-- **126** (done 12-23, live 11:04 UTC as `fm0t` with the chat's repair in `serve.mjs hung()`; 127 commits it).
-- **127** (written 12-23): First's long tasks given back (a fresh draw's hours), the road's `partyWants`, the Marauder
-  Hand bid that flickers. The fighters' tasks are tasks_coins_fan's (660 of 1,000 on 12-23, +22 a day), not idle.
+- **126, 127** (live 12-23 16:28 UTC): a task over ~1.5 h is given back for a coin; tasks_coins_fan (660 of 1,000 on
+  12-23) by ~12-31 est. The Marauder Hand bid's flicker: cause not found in 2 h, left (the flap brake bounds it).
 - **128, after the holidays**: 124's D (a capped fighter's slots) · **E6** (the Empress's search) · a paid leaf whose
   pieces wait for a closed source (125 F.2). Then **E2** (`use`), **E4** (the key).
-- **A task asks no whole-road run** (125 took 3 h 50, ~2 h of it measuring): the live outlook gives the road.
+- **A task asks no whole-road run** (125 took 3 h 50, ~2 h of it measuring): the live outlook gives the road. A hunt for a
+  cause gets a cap in hours (127 ran ~5 h, 2 of them on the bid).
 - `drop` (12-22): orc_skin, goblin teeth and feet, snake_hide off again: a listed piece's leaf never goes there.
 - 121 (Alex, 12-21: the chat decides): the Empress's diamonds bought in phase 8; the Sun after the Empress; its Health
   Splash bought at the ask; the corrupted gems kept.
