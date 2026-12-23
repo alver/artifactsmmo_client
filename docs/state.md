@@ -56,22 +56,22 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - The code: `CLAUDE.md` (the rules and the map) and its reference `docs/arch/README.md`.
 - `docs/archive/rework-2026-11-30.md`: the old notes, not kept — a decision's text and reasons by its number.
 
-## Now (2026-12-23, 09:15 UTC)
-- Live: run `xm0u`, `c7f59ea`, up 12-23 09:00 UTC. 127 points. The bank 190 slots, 22 free; gold 351k. The expansion
-  (448,000): after the Empress's diamonds, or under 5 free slots (12-22).
-- **12-23 00:55 → 09:00 UTC the service hung** (alive, no exit, its watchdog hung with it; Third's decision the
-  likely place, not proven): **126**, today.
+## Now (2026-12-23, 11:00 UTC)
+- 127 points. The bank 190 slots, 20 free; gold 348k. The expansion (448,000): after the Empress's
+  diamonds, or under 5 free slots.
+- **12-23 00:55 → 09:00 UTC the service hung** (no exit; the cause not found in 126). Since 126: no beat for
+  3 min → its stack in `logs/hang/`, killed, restarted, a `hang` record.
 - **The fleet**: First, Second, Fifth combat 50; Fourth 48; Third 44 (the kitchen; `lone` 8 h). Every skill 50.
 - The raid of 12-22: success; the queen 56 of 75; next 12-24 21:00 UTC.
 - Alex's numbers are `stage.json`'s `priorities` (since 12-22 a day's gold 80,000, the market 50,000 and 30,000 a
   purchase; an expansion at most 250,000), changed on his word only; a control ever needed is a field there (12-14).
 - The outlook: 142 on 01-01, 146 by 01-12 — heartbound 12-23, elementary_book 12-24, tasks_coins_fan 12-30. It takes
-  ~78 min alone, killed at 90 beside a task's checks: 127 cuts `partyWants` (parties are 81% of it).
+  ~78 min alone, killed at 90 four times of eight 12-22/23: 127 B.
 - Not repaired, older: a raid step ended empty is blocked 6 h
   (098); a delete's "frees" can count a slot a running step holds (101); 119 A.5 (a lost answer's action sent again).
 
 ## Next
-- Watch: any `nostep` storm, `defect`, `wedge`, `server` line.
+- Watch: any `hang`, `nostep`, `defect`, `wedge`, `server`.
 - **121** (done 12-21; `docs/strategy/121/`: `open.md`, `road.md`, `weapons.md`, `sun.md`): 25 open, 85 points. The
   phases — 6 (now → ~12-30) the lines of 12-21, up to +25; 7 (→ ~01-10) the Adamantite Sword and the three from the
   bank, then the gate with no potion, heartbound: +12; 8 (→ ~01-25) the Empress, art_of_teleportation: +10; 9 (→ 02-24)
@@ -91,12 +91,14 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
   without, 99% with).
 - **124** (live 12-22 12:07 UTC): the New Year event to 01-17 — 100 Star Dust = a fragment, 6 = the star, one a hero;
   534 dust, ~120 a day; the nearest free worker trades it. Listed 12:40: `pieces` + new_year_star, `bids` + star_dust
-  50 × 600. Its D (a capped fighter's three artifact slots) left out. The server's goal: 2,027 fragments.
+  50 × 600. Its D left out. The server's goal: 2,027 fragments.
 - **125** (live 12-22 16:53 UTC): the farm plays with no potion where it passes, cloaks off the gatherers; the brews' raw
-  kept a day; a begun belt filled; a worker's dead task cancelled. Rosenblood 20 of 23 that night. Golden Dust 1 of 9.
-- **126** (written 12-23): the supervisor restarts a hang, its stack kept, the cause. Before the holidays.
-- **127, to write**: First and Fifth 9–10 h a day on tasks nothing asks (12-22) · the road's `partyWants` · a paid leaf waits while its pieces wait for a closed source
-  (125 F.2) · 124's D (a capped fighter's slots) · **E6** (the Empress's search). Then **E2** (`use`), **E4** (the key).
+  kept a day; a begun belt filled; a worker's dead task cancelled.
+- **126** (done 12-23, live 11:04 UTC as `fm0t` with the chat's repair in `serve.mjs hung()`; 127 commits it).
+- **127** (written 12-23): First's long tasks given back (a fresh draw's hours), the road's `partyWants`, the Marauder
+  Hand bid that flickers. The fighters' tasks are tasks_coins_fan's (660 of 1,000 on 12-23, +22 a day), not idle.
+- **128, after the holidays**: 124's D (a capped fighter's slots) · **E6** (the Empress's search) · a paid leaf whose
+  pieces wait for a closed source (125 F.2). Then **E2** (`use`), **E4** (the key).
 - **A task asks no whole-road run** (125 took 3 h 50, ~2 h of it measuring): the live outlook gives the road.
 - `drop` (12-22): orc_skin, goblin teeth and feet, snake_hide off again: a listed piece's leaf never goes there.
 - 121 (Alex, 12-21: the chat decides): the Empress's diamonds bought in phase 8; the Sun after the Empress; its Health
