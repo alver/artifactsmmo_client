@@ -51,6 +51,16 @@
   delay, 1 s to 5 min, reset after 5 minutes of running (every start costs a boot sync).
 - Exit code 3 (the port is busy) is final: the supervisor exits too. Exit code 4 is the watchdog's (`planner.ts WEDGE_EXIT`:
   no owned hero acted for 20 minutes, `docs/arch/planner/core.md`): restarted as any exit, its line `[serve] wedged — restarting`.
+- A hang is seen from outside (task 126; the watchdog runs on the event loop that hangs). The service sends the supervisor a
+  beat over the IPC channel every 15 s from a plain timer (`main.ts`), and one at each decision's start naming its hero
+  (`planner.ts setDecideHook`). The supervisor counts its own 5-second ticks since the last beat, not the clock's
+  difference (a computer that slept wakes to no kill): 3 minutes of them (5 before a run's first beat: the imports, the
+  catalog; `AMMO_HANG_SEC` shortens it for a test) is a hang. It says `[serve] hung — no beat for 3 min — restarting`, runs
+  the look (`scripts/service/stack.mjs --pid`: the stacks into `logs/hang/<stamp>.txt`, `.ammo`'s files into
+  `.ammo/hang/<stamp>/`, the last three kept; killed after 60 s, and its failure stops nothing), kills the whole tree
+  (`taskkill /T /F`: a hard kill runs none of the service's exit handlers, so the outlook's child would live on) and
+  restarts it with the doubling delay. The next run gets the hang's facts in `AMMO_HANG` and writes the `hang` record
+  (`docs/journal.md`). A spare port's look writes under `logs/port-<N>/hang/`.
 - `--watch` (`npm run dev`) restarts the service 300 ms after a `src/**/*.ts` change; `.tsx` and `.css` are Vite's hot
   reload alone. In dev Vite runs inside the service as middleware; `npm start` serves the built `dist/` (a missing
   asset is a 404, any other path the page, no `dist/` a 500 that says to run `npm start`).

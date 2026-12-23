@@ -10,6 +10,7 @@ output and the prompt. Nothing here reaches the network.
 | `console.mjs` | The console: the build and the supervisor in a loop, the prompt between; it ignores Ctrl+C itself |
 | `console.cmd` | A double click opens the console: `start` gives node a window of its own titled `ArtifactsMMO service` (no cmd.exe in it, so no "Terminate batch job (Y/N)?") |
 | `register.ps1` | Registers, re-registers, removes (`-Remove`) or shows (`-Show`) the scheduled task |
+| `stack.mjs` | Task 126: where a hung service stands — attaches to it by `--pid` (or the one on `PORT`), pauses it eight times and writes the JavaScript stacks with their source lines and the top frames' locals, then "the loop:" (the innermost function every sample holds), into `logs/hang/<stamp>.txt`; copies `.ammo`'s files (not the `-shm`) into `.ammo/hang/<stamp>/`, the last three kept. `serve.mjs` runs it on a hang; by hand: `node scripts/service/stack.mjs` |
 
 ## The task
 `ArtifactsMMO service`, for the current user: at that user's logon, 30 seconds after it. Its action:

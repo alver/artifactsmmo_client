@@ -16,6 +16,8 @@ paths:
   whoever can call `/rpc` plays the account.
 - `scripts/serve.mjs` restarts the service with a doubling delay (1 s to 5 min): every start costs a boot sync,
   so a crash loop must not spin. Exit code 3 (port busy) is final.
+- The service's beat to `serve.mjs` (`main.ts`) stays a plain 15-s timer: 3 minutes with none is a hang — its
+  stacks taken, its whole tree killed, restarted (task 126).
 - The page computes nothing of the plan: the Roadmap is drawn from synced signals only.
 - Nothing on the page reads the 4 Hz clock (`now`) but the cooldown ring and the event timer.
 - The Monsters tab runs the bank's set solve for one monster on demand, never for every row.

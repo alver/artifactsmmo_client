@@ -267,7 +267,8 @@ function dayFile(c: Ctx, D: Day, needs: NeedsView): string {
   parts.push(`# ${D.day} — ${D.today ? `so far, to ${hm(D.end)}` : D.whole ? "the whole day" : "not whole yet: steps begun in it are running"}`);
   const first = D.recs[0]?.t, last = D.recs[D.recs.length - 1]?.t;
   parts.push(`written ${new Date(c.now).toISOString().slice(5, 19).replace("T", " ")} UTC · ${D.recs.length} records${first ? `, ${hm(first)} → ${hm(last!)}` : ""}`);
-  parts.push(`service: ${sv.runs.length} run(s), ${sv.restarts} restart(s), ${Math.round(sv.down)} min down${D.start > D.d0 ? ` (the journal begins at ${hm(D.start)})` : ""}`);
+  const hangs = D.of("hang"); // task 126: a hung run the supervisor killed, from its last beat to the kill
+  parts.push(`service: ${sv.runs.length} run(s), ${sv.restarts} restart(s), ${Math.round(sv.down)} min down${hangs.length ? `, ${hangs.length} hung (${hangs.map((r) => `${r.beat ? hm(r.beat) : "its start"} → ${hm(r.killed)}${r.who ? ` in ${r.who}'s decision` : ""}`).join(", ")})` : ""}${D.start > D.d0 ? ` (the journal begins at ${hm(D.start)})` : ""}`);
   parts.push(table(["run", "commit", "from", "to"], sv.runs.map((x) => row([x.run, x.commit, hm(x.from), D.today && x.to >= c.now - 1000 ? "now" : hm(x.to)]))));
   const ou = outages(c, D), held = sum(ou.spans.map(([a, b]) => b - a)) / 60000, rr = raw(c, D.day);
   const retried = [...rr.retries].map(([k, n]) => (k === "network" ? `${n} network` : `${n} bad answer${n > 1 ? "s" : ""} (${k})`)).join(", ");
@@ -370,6 +371,7 @@ function dayFile(c: Ctx, D: Day, needs: NeedsView): string {
     ["stall", ends.filter((e) => /^stalled/.test(e.why ?? "")), (r) => [r.who, String(r.key).split("@")[0], r.why]],
     ["nostep", D.of("nostep"), (r) => [r.who, "", r.why]],
     ["defect", D.of("defect"), (r) => [r.who, r.target ?? "", r.what]], // task 120: a target whose scoring threw, the decision, its notes
+    ["hang", D.of("hang"), (r) => [r.who ?? "", r.top ?? r.look ?? "", `no beat since ${r.beat ? hm(r.beat) : "its start"}, killed ${hm(r.killed)}${r.stack ? ` (${r.stack})` : ""}`]], // task 126: the supervisor killed a hung run
     ["wedge", D.of("wedge"), (r) => ["", (r.who ?? []).map((w: Rec) => w.who).join(", "), (r.who ?? []).map((w: Rec) => `${w.who} since ${String(w.since).slice(11, 16)}${w.last ? `: ${w.last}` : ""}`).join("; ")]], // task 120 (C)
     ["stopped", D.of("stopped"), (r) => [r.who, "", r.head]],
     ["slow", D.of("slow"), (r) => ["", r.key, `mean ${r.mean} s against ${r.est} s`]],

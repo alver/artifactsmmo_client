@@ -69,6 +69,9 @@
   (`OUTAGE_NOTE`), no hero's running step is a raid's party (its window's wait) and not every hero waits for the bank
   (`noslot`) — a `wedge` record (each hero, its last action, its last `nostep` or `defect` message), a raw line, and the
   service exits `WEDGE_EXIT` (4) two seconds later, once (`setWedgeExit`: the service's; the harness only records).
+- A hang of the event loop stops the watchdog with it: the supervisor sees it from outside (`docs/arch/service.md`). Each
+  decision's start calls the service's hook (`setDecideHook`, `main.ts`): its beat names the hero, so a hang's record says
+  whose decision never returned.
 - An owned hero with no running step for `STOOD_MS` (30 min) is in the synced `stood` (since when, its last message): the
   status's `stood` and the hero card's "no step since hh:mm UTC".
 

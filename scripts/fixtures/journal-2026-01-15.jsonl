@@ -82,6 +82,7 @@
 {"t":"2026-01-15T03:12:00.500Z","run":"0vwu","k":"end","who":"Pia","key":"tidy:copper_dagger@Pia#1","units":5,"of":5,"wall":52,"ran":52,"plan":87,"how":"done","m":{"s":51.5,"by":{"bank":6,"walk":20,"craft":25,"wait":0.5},"n":{"withdraw_item":1,"movement":2,"recycling":1,"deposit_item":1},"wd":{"copper_dagger":5},"made":{"copper_bar":10},"dep":{"copper_bar":10}}}
 {"t":"2026-01-15T03:12:00.500Z","run":"0vwu","k":"step","who":"Pia","key":"fallback:mining@Pia#1","target":"fallback:mining","as":"fallback","work":{"kind":"gather","resource":"copper_rocks","drop":"copper_ore"},"units":170,"h":1.499,"score":0,"why":"fallback (nothing else is open to Pia): Copper Ore at mining 1, 170 now"}
 {"t":"2026-01-15T03:22:00.500Z","run":"jm5n","k":"boot","chars":{"Pia":{}}}
+{"t":"2026-01-15T03:22:00.600Z","run":"jm5n","k":"hang","beat":"2026-01-15T03:15:02.000Z","hung":"0vwu","who":"Pia","since":"2026-01-15T03:15:02.000Z","stack":"logs/hang/20260115T031802.txt","top":"need  src/plan/planner/supply.ts:412","killed":"2026-01-15T03:18:40.000Z"}
 {"t":"2026-01-15T03:22:00.500Z","run":"jm5n","k":"config","patch":{"on":{"Pia":true}}}
 {"t":"2026-01-15T03:22:00.500Z","run":"jm5n","k":"int","who":"Pia","cls":"offering","what":"2026-01-15","items":["Today's seasonal offerings"]}
 {"t":"2026-01-15T03:22:00.500Z","run":"jm5n","k":"bank","what":"boot","used":10,"slots":18,"free":8,"next":28000,"gold":100000,"cap":60000,"outdated":{}}

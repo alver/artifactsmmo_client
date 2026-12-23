@@ -27,7 +27,8 @@ one is "none".
 1. **Head.** "**DOWN since hh:mm**" first when the status is more than two minutes old (today's file). The runs (id, the
    commit's first 7, from, to) and the minutes down: the day's time no run covers, a run lasting from its first to its
    last record or raw line (the status's run to now while the status is fresh); time before the journal's first record is
-   not counted. The game's outages: the journal's `hold` records (who, from, to, the status), or for a day with none the
+   not counted; a run the supervisor killed hung (task 126, its `hang` record): its last beat → the kill, in whose decision.
+   The game's outages: the journal's `hold` records (who, from, to, the status), or for a day with none the
    raw log's holds (`queue: network trouble — retrying in 60s`); a gap over 3 min ends one; their minutes and the answers
    that held them (a record each, or the raw log's answers); the client's retries of the day from the raw log, by kind
    (`network`, a bad answer's status, `not JSON`: an older client's page read as no JSON) with their first and last
@@ -46,8 +47,8 @@ one is "none".
    run). What it is on (today: the status's queue head).
 4. **Fights.** A row a hero and monster, from the kill steps' ends (`fight`): the forecast's win rate and seconds a win
    (weighted) against what was won and run, XP a fight, XP an hour of the steps' running hours.
-5. **Trouble.** The steps' ends by `how`; blocks, flaps, stalls, `nostep`, `defect` (with its target), `wedge` (who stood since
-   when), stopped queues, `slow`, pauses, server errors (a timer's own catch among them), removed interrupts: the count and the five most frequent lines (numbers aside), the latest's text; a
+5. **Trouble.** The steps' ends by `how`; blocks, flaps, stalls, `nostep`, `defect` (with its target), `hang` (in whose decision, the loop's function, the
+   last beat and the kill), `wedge` (who stood since when), stopped queues, `slow`, pauses, server errors (a timer's own catch among them), removed interrupts: the count and the five most frequent lines (numbers aside), the latest's text; a
    flap of the ceiling says how many targets it held, a spin "spinning"; S10-03: a `spin` record (two actions looping with no
    unit) is a row of its own.
 6. **Asked longest.** Below.
@@ -100,7 +101,7 @@ their budgets; a torn last line changes nothing; a second run 20 s later changes
 "DOWN since"; a need asked on two runs a day apart is 1.0 d old and one no longer asked is dropped; a day of 300 fights
 fits by "… and N more"; every rule of `LEADS` is one of `decide.ts ORDER`, and `ruleOf` reads the planner's lead-ins (a
 capped fighter's by their own names); a
-day with `hold` records, steps' `rule`, a worker's 0-XP hunt, an offering's XP, a spin and the status's tools reads them; a
+day with `hold` records, steps' `rule`, a worker's 0-XP hunt, an offering's XP, a spin, a `hang` and the status's tools reads them; a
 made-up day (S10-03) with 4 h of a worker's fallback at its lane's 50 shows ⚑ nothing asked, a step re-attached at a boot
 counts its tick and its partial end, a `spin` is Trouble's and two `held` the market's; the raw log's client retries
 (network, a bad answer's status, an older client's "not JSON") are counted on the head's outages line with their minutes.

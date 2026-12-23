@@ -81,12 +81,13 @@ for (const who of whos) {
 
 // ── the notable lines ────────────────────────────────────────────────────────
 console.log("## Blocks, flaps, no step, defects, stopped queues, pauses, removed interrupts");
-const notable = recs.filter((r) => ["block", "flap", "nostep", "defect", "wedge", "stopped", "pause"].includes(r.k) || (r.k === "int-end" && r.how === "removed"));
+const notable = recs.filter((r) => ["block", "flap", "nostep", "defect", "wedge", "hang", "stopped", "pause"].includes(r.k) || (r.k === "int-end" && r.how === "removed"));
 table(["time", "who", "kind", "what"], notable.map((r) => [hm(r.t), r.who ?? "", r.k,
   r.k === "block" ? `${r.target}${r.all ? ` for everyone (lanes ${r.lanes?.join(", ") || "—"})` : ""} until ${hm(r.until)} — ${r.why} (strike ${r.strikes})`
   : r.k === "flap" ? `${r.target ?? `the ceiling, ${r.targets} targets`}: ${r.n} starts in 10 min, until ${hm(r.until)}`
   : r.k === "pause" ? `${r.item} [${r.id}]: ${r.err}`
   : r.k === "int-end" ? `${r.cls} ${r.what}: ${r.why}`
+  : r.k === "hang" ? `no beat since ${r.beat ? hm(r.beat) : "its start"}, killed ${hm(r.killed)}: ${r.top ?? r.look ?? ""}`
   : r.k === "stopped" ? r.head : r.why ?? r.what]));
 
 // ── the interrupts ───────────────────────────────────────────────────────────

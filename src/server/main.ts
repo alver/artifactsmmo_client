@@ -30,7 +30,7 @@ import { hydrateLast24 } from "../state/last24";
 import { hydrateIncome } from "../state/income";
 import { catalogReady, service } from "../state/store";
 import { setStageText } from "../state/stage";
-import { setWedgeExit } from "../state/planner";
+import { setDecideHook, setWedgeExit } from "../state/planner";
 
 const PORT = Number(process.env.PORT) || 5173;
 const DEV = process.argv.includes("--dev");
@@ -74,6 +74,32 @@ setDevlogSink(fileSinks({
   list: (p) => (existsSync(p) ? readdirSync(p) : []),
   read: (p) => (existsSync(p) ? readFileSync(p, "utf8") : undefined),
 }, LOGS));
+
+// Task 126 (A): the supervisor looks from outside (scripts/serve.mjs) — a beat over the IPC channel every 15 s from a plain timer,
+// and one at each decision's start naming its hero (state/planner.ts setDecideHook) with a plain one as soon as the tick that decides returns (a
+// microtask), so the last beat names a hero only when its decision never returned: the hang's record says who was being decided.
+// A beat that cannot be sent is dropped: the channel is closing, and the `disconnect` handler exits.
+const beat = (who?: string): void => {
+  try {
+    process.send?.({ beat: Date.now(), run: RUN, ...(who ? { who } : {}) }, undefined, {}, () => {});
+  } catch {
+    /* the channel is closing */
+  }
+};
+setInterval(beat, 15_000);
+setDecideHook((who) => (beat(who), queueMicrotask(beat)));
+beat();
+// the run before hung and was killed (serve.mjs passes its facts): the `hang` record, held until this run's `boot` (lib/journal.ts)
+if (process.env.AMMO_HANG) {
+  try {
+    const h = JSON.parse(process.env.AMMO_HANG) as Record<string, string | undefined>;
+    journal("hang", h);
+    devlog(`server the run before (${h.hung ?? "?"}) hung — no beat since ${h.beat ?? "its start"}${h.who ? `, ${h.who}'s decision begun ${h.since}` : ""}; killed ${h.killed}; ${h.top ?? h.look ?? ""}${h.stack ? ` (${h.stack})` : ""}`);
+  } catch {
+    /* not JSON: nothing to record */
+  }
+  delete process.env.AMMO_HANG; // not the outlook's child's
+}
 
 // Task 036: the stage file (stage.json at the root, the planning chat's) — read once the catalog is loaded (its codes are checked
 // against it) and again whenever it changes, no restart; the service never writes it (state/stage.ts)

@@ -15,6 +15,7 @@ All of them are under `logs/` (ignored by git), and all times are UTC.
 | `logs/status.json` | what each character is on now | rewritten whole every minute and at every `step` and `end`, through `status.json.tmp` and a rename |
 | `logs/world/<YYYY-MM-DD>.json` | the day's snapshot of the World | once a day: at the first minute after 00:00 UTC, and at boot when the day has none (after the first achievements read) |
 | `logs/market/<YYYY-MM-DD>.jsonl` | task 017: the market read, the Grand Exchange's orders summed per code (below, "The market") | a line a poll: at boot, then every 10 minutes (20 when the orders take more than 10 pages) |
+| `logs/hang/<stamp>.txt` | task 126: a hung service's stacks (`scripts/service/stack.mjs`), its `hang` record's `stack` | by the supervisor, before it kills a run that sent no beat for 3 minutes |
 
 - `logs/dev.log` gets no more lines. It is the archive from 2026-11-13 to the restart of task 016.
 - A service on any port other than 5173 (a smoke test with throwaway storage) writes under `logs/port-<N>/` instead.
@@ -141,7 +142,7 @@ wears and the expected seconds a win, a loss priced in; the core's `Step.fight`)
 {"t":"2026-11-21T02:38:45.110Z","run":"tdhi","k":"slow","key":"craft:hardwood_plank","mean":24,"est":5}
 ```
 
-### `block`, `flap`, `nostep`, `defect`, `wedge`, `stopped`: the planner's defensive lines (`planner.ts`)
+### `block`, `flap`, `nostep`, `defect`, `wedge`, `stopped`: the planner's defensive lines (`planner.ts`); `hang`: the supervisor's (`main.ts`)
 - `block`: a target is blocked for a character (`blockStep`). Keys: `who`, `target`, `key` (the step), `until`, `why`, and `strikes` (the blocks in a row).
   The third strike blocks it for everyone (`all: true`) until the next UTC day or a level-up of `lanes`.
 - `flap`: the brake (`start`). Keys: `who`, `target`, `n` (starts in 10 min), `until`. The ceiling has no `target`; it has `targets` (how many were held) and `keys` (the recent starts). Task 017: `spin: true` — past the ceiling the last steps ended at once (every item skipped), and the next decision waits a minute (`until`).
@@ -158,6 +159,11 @@ wears and the expected seconds a win, a loss priced in; the core's `Step.fight`)
 - `wedge` (task 120): no owned hero acted for 20 minutes while the game answered and no known wait explained it — the
   service exits 4 and is restarted (`planner.ts watchdog`). Keys: `who` (`[{who, since, last}]`: each owned hero, its last
   action, its last `nostep` or `defect` message), `exit`.
+- `hang` (task 126): the run before hung — no beat reached the supervisor for 3 minutes, so it looked at the process,
+  killed its tree and restarted it (`scripts/serve.mjs`); this run writes the record at its boot. Keys: `beat` (the last beat,
+  none if it never beat), `hung` (that run's id), `who` and `since` (when the last beat was a decision's start: the hero and
+  its time), `stack` (the look's file, `logs/hang/<stamp>.txt`), `top` (its "the loop:" line: the innermost function every
+  sample holds, and its source line), `look` (with no `top`: how the look ended), `killed`.
 - `stopped`: the heartbeat found an owned queue with items stopped, and started it. Keys: `who`, `head`.
 - Task 025: a fight block — `target` `kill:<monster>`, `who`, `until` (24 h), `why` (the brake's "forecast 75%, won 0 of 3",
   or the gate's refusal), `level` and `set` (the combat pieces worn, sorted: `bis.ts fightSig`). It holds until the 24 h

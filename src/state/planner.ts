@@ -376,6 +376,7 @@ function start(name: string): void {
     journal("flap", { who: name, n: recent.length, until: iso(now + SPIN_HOLD), spin: true });
     return;
   }
+  decideHook(name);
   let step: Step;
   let items: QueueItem[];
   let offers: ReturnType<typeof rank>["market"]; // task 032: the market's verdicts of the decision taken
@@ -678,6 +679,8 @@ const STOOD_MS = 30 * 60_000;
 export const WEDGE_EXIT = 4;
 let wedgeExit: (code: number) => void = () => {}; // the service's (main.ts: process.exit); the harness's records only
 export const setWedgeExit = (fn: (code: number) => void): void => void (wedgeExit = fn);
+let decideHook: (who: string) => void = () => {}; // task 126 (A.4): the service's beat (main.ts) names the hero a decision begins for
+export const setDecideHook = (fn: (who: string) => void): void => void (decideHook = fn);
 const freeSince = new Map<string, number>(); // an owned hero with no running step: since when (this process's)
 const lastTrouble = new Map<string, string>(); // a hero's last `nostep` or `defect` message
 let wedged = false;
