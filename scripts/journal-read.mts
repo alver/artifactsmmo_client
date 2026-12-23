@@ -122,9 +122,11 @@ export const NEED_RULES = new Set(["first", "market", "party", "wall", "forging"
 export const SKILLS = ["combat", "mining", "woodcutting", "fishing", "weaponcrafting", "gearcrafting", "jewelrycrafting", "cooking", "alchemy"];
 /** A step's target as a head names it: its `#n` and a source's count left out. */
 export const normTarget = (t: string): string => t.replace(/#\d+$/, "").replace(/:\d+$/, (m) => (/^(ach|lvl):/.test(t) ? m : ""));
-/** What the classification reads of a day's World: each hero's levels, the roles, the stages. */
-export interface WorldLite { lv: Record<string, Record<string, number>>; roles: Record<string, any>; stages?: any[] }
-export const liteOf = (w: any): WorldLite => ({ lv: Object.fromEntries((w?.characters ?? []).map((c: any) => [c.name, Object.fromEntries(SKILLS.map((s) => [s, s === "combat" ? c.level : c[`${s}_level`]]))])), roles: w?.config?.roles ?? {}, stages: w?.stages });
+/** What the classification reads of a day's World: each hero's levels, the roles, the stages; task 127 (D): whether an achievement
+ *  of tasks done (tasks_coins_fan) is open. */
+export interface WorldLite { lv: Record<string, Record<string, number>>; roles: Record<string, any>; stages?: any[]; tasks?: boolean }
+export const liteOf = (w: any): WorldLite => ({ lv: Object.fromEntries((w?.characters ?? []).map((c: any) => [c.name, Object.fromEntries(SKILLS.map((s) => [s, s === "combat" ? c.level : c[`${s}_level`]]))])), roles: w?.config?.roles ?? {}, stages: w?.stages,
+  tasks: (w?.achievements ?? []).some((a: any) => !a.completed_at && (a.objectives ?? []).some((o: any) => o.type === "task")) });
 /**
  * The classification of S10-01: a meter's hours are `level` (XP in a skill the stage in force asked of that hero: a fighter's combat under
  * the stage's `fighters`, a lane's skill under its `crafts`/`gathering` number; with no stage, combat and the hero's lanes; a worker's
@@ -176,6 +178,9 @@ export function classifier(recs: Rec[], worldOf: (day: string) => WorldLite | un
     if (NEED_RULES.has(rule) && !(rule === "fed" && /offerings/.test(why))) return "need";
     // a why with no role (before task 028) names no rule: a supply is its parent's need
     if (rule === "other" && as === "supply" && !/offerings/.test(why)) return "need";
+    // task 127 (D): a task's kills and visits move tasks_coins_fan's count while it is open (shortcut: the day's World says so — a counter
+    // done during a day counts that day's tasks too)
+    if (target.startsWith("src:tasks_coin") && worldOf(dayOf(t))?.tasks) return "objective";
     return "none";
   };
   return { levelAt, stageAt, askedOf, listedAt, classOf };

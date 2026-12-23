@@ -42,10 +42,19 @@
 
 ## Cancel (`tasks.ts cancelOf`)
 - Only where a task is worked on purpose (`src:tasks_coin`, the filler `tasks_coins_fan`, a capped fighter's standing
-  task), at the master before the work: the character is not admitted to its monster, or its hours left exceed a fresh draw's mean hours plus a coin's.
-- A fresh draw: the monsters tasks at or below its combat level (the game's rule as read: its docs state none), each
-  at its mean quantity and the character's seconds a win; a draw it is not admitted to costs a coin's hours more.
-- Asked only with a coin in the bank; the runner pays with one in the bag, else withdraws one (`queue.ts cancelTask`).
+  task), at the master before the work: the character is not admitted to its monster, or its hours left exceed a fresh draw's
+  hours V plus a coin's ("cancels task 0 of 298 Orc for a coin (2.2 h left, a fresh draw 0.9 h + a coin 0.5 h)").
+- A fresh draw (`tasks.ts drawHours`): the monsters tasks at or below its combat level (the game's rule as read: its docs
+  state none), each at its mean quantity and the character's seconds a win, a bad draw given back as this rule gives it back —
+  V = the pool's mean of min(its hours, a coin's + V), one it is not admitted to given back; solved as the least over k of
+  (the k shortest's hours + (n − k) coins) ÷ k. A pool with a few draws of hundreds of hours (the potions' monsters) keeps
+  V near the short tasks' (a level-50 fighter's: about 0.9 h, given back over about 1.4 h).
+- Its coin (`tasks.ts coinFor`): for a need's coins short (its own `src:tasks_coin` step) any coin in the bank; for the
+  standing task and the filler one above `COIN_FLOOR` and the coins the decision's needs ask (`decide.ts askedOf`), as a
+  worker's dead task's — the draws never eat a listed piece's coins; kept so, the step says it ("kept though 9.0 h left, …:
+  the coins are kept (63 banked: 5 the floor, 58 the needs ask)"). A running cancel holds its coin from the others'
+  decisions (`stock.ts reserved`), so two decisions in a row spend one. The runner pays with one in the bag, else withdraws one
+  (`queue.ts cancelTask`). A capped fighter has no count a day (a worker's `MAX_CANCELS`).
 - A held task nobody works is never cancelled.
 
 ## The forward model and the runner
@@ -55,4 +64,4 @@
 - The runner's `task-visit` (`state/queue.ts`): a finished task turned in, the step's cancel while it is the task held,
   a monsters task taken when none is held; `cancelTask` is shared with the dead-end cancel (`docs/arch/runner.md`).
 - Neither reads a role.
-- Checks: `check-tasks`, `check-cap`, `check-only-hand`, scenario `task-visit`.
+- Checks: `check-tasks`, `check-draw` (V on the copy of 12-22, the coins kept), `check-cap`, `check-only-hand`, scenario `task-visit`.

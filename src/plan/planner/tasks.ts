@@ -8,7 +8,8 @@
 //      Task 033 (A.2): a fighter's only where its held task's monster is its XP pick (the ×1.25 of the held task: the coins
 //      ride on the pick), else a worker's — one that holds no task takes one at the master for it.
 //   3. A task worked on purpose (src:tasks_coin, the filler) is cancelled at the master before the work when the character
-//      is not admitted to its monster or its hours left exceed a fresh draw's mean hours plus one coin's (`cancelOf`).
+//      is not admitted to its monster or its hours left exceed a fresh draw's hours plus one coin's (`cancelOf`); task 127 (A):
+//      a fresh draw's hours count that a bad draw is given back (`drawHours`).
 //   4. The forward model has no dice: a draw is the pool in a fixed rotation at its mean quantity (`drawOf`).
 // The draw's pool is the game's rule as read here: docs/api/openapi.json states none for `task/new` ("Accepting a new task.");
 // a task has a `level` (TaskFullSchema) and `/tasks/list` filters by `max_level`, so a draw is any monsters task at or below
@@ -17,6 +18,8 @@
 import { catalog, monster as monsterOf, task as taskOf } from "../../catalog";
 import { codeSec } from "./cost";
 import { admitted, bankSec, fightRec, nearestSpot, placeOf, winSecOf } from "./reach";
+import { available, reserved } from "./stock";
+import { COIN_FLOOR } from "./config";
 import { MIN_COOLDOWN } from "../../sim/cost";
 import type { Character } from "../../types/api";
 import type { Task } from "../../types/catalog";
@@ -53,6 +56,10 @@ export function drawOf(level: number, n: number): { code: string; total: number 
 
 /** A coin in the bank pays a cancel (the dead-end cancel's rule: any coin; COIN_FLOOR keeps coins from purchases). */
 const coinIn = (world: World): boolean => world.bank.some((b) => b.code === "tasks_coin" && b.quantity >= 1);
+/** Task 127 (A): the coin a rule-4 cancel spends — `keep` undefined (a need's coins short: its own supply step), any in the bank;
+ *  else (the standing work, the filler) one above COIN_FLOOR and the `keep` coins the decision's needs ask (stock.ts available), as
+ *  a worker's dead task's (decide.ts rule `task`): the draws never eat a listed piece's coins. */
+export const coinFor = (ch: Character, world: World, keep?: number): boolean => (keep == null ? coinIn(world) : available("tasks_coin", world, ch.name) - keep >= 1);
 
 /**
  * What a visit to the tasks master does before a fighter's kill step: nothing (it works an unfinished monsters task), turn
@@ -83,24 +90,34 @@ function killH(ch: Character, world: World, monster: string, n: number): number 
   return r ? (n * winSecOf(r, world, ch.name, monster)) / 3600 : Infinity;
 }
 
-/** A fresh draw's mean hours: each task of the pool at its mean quantity and this character's seconds a win; one it is not
- *  admitted to costs a coin's hours more than the mean of the others (it is cancelled again). ∞: no draw it is admitted to. */
+/** Task 127 (A): a fresh draw's hours V, a bad draw given back as rule 4 gives it back — V = the pool's mean of min(its hours,
+ *  a coin's + V), each task at its mean quantity and this character's seconds a win, one it is not admitted to given back. Of the
+ *  hours sorted, keeping the k shortest gives V_k = (their sum + (n − k) coins) ÷ k; V is the least V_k (there each kept draw is
+ *  at most a coin + V and each given back over it: the rule's own fixed point). ∞: no draw it is admitted to. */
 function drawHours(ch: Character, world: World, coinH: number): number {
-  const p = poolOf(ch.level);
-  const hs = p.map((t) => killH(ch, world, t.code, meanQty(t))).filter(Number.isFinite);
-  if (!hs.length) return Infinity;
-  const sum = hs.reduce((a, b) => a + b, 0);
-  return (sum + (p.length - hs.length) * (coinH + sum / hs.length)) / p.length;
+  const p = poolOf(ch.level), hs = p.map((t) => killH(ch, world, t.code, meanQty(t))).filter(Number.isFinite).sort((a, b) => a - b);
+  let v = Infinity, sum = 0;
+  for (const [k, h] of hs.entries()) v = Math.min(v, ((sum += h) + (p.length - k - 1) * coinH) / (k + 1));
+  return v;
 }
 
 /**
  * Rule 4: why a task worked on purpose (src:tasks_coin, the filler) is cancelled at the master before the work — the
- * character is not admitted to its monster, or its hours left exceed a fresh draw's mean hours plus one coin's hours
- * (codeSec's tasks coin). Undefined: kept — no task, a finished one, no coin in the bank, or no draw it is admitted to.
+ * character is not admitted to its monster, or its hours left exceed a fresh draw's hours plus one coin's hours
+ * (codeSec's tasks coin). Undefined: kept — no task, a finished one, no coin for it (`coinFor`), or no draw it is admitted to.
  * A held task nobody works is never asked.
  */
-export function cancelOf(ch: Character, world: World): string | undefined {
-  if (!ch.task || ch.task_progress >= ch.task_total || !coinIn(world)) return undefined;
+export function cancelOf(ch: Character, world: World, keep?: number): string | undefined {
+  return coinFor(ch, world, keep) ? giveBack(ch, world) : undefined;
+}
+/** Task 127 (A): where only the coins keep a task rule 4 gives back, the line that says so. */
+export function coinsKeep(ch: Character, world: World, keep: number): string | undefined {
+  const why = coinFor(ch, world, keep) ? undefined : giveBack(ch, world), n = world.bank.reduce((t, b) => t + (b.code === "tasks_coin" ? b.quantity : 0), 0);
+  const held = reserved(world, ch.name).get("tasks_coin") ?? 0;
+  return why && `kept though ${why}: the coins are kept (${n} banked: ${COIN_FLOOR} the floor, ${keep} the needs ask${held ? `, ${held} the others' steps hold` : ""})`;
+}
+function giveBack(ch: Character, world: World): string | undefined {
+  if (!ch.task || ch.task_progress >= ch.task_total) return undefined;
   const coinH = codeSec("tasks_coin", ch, world) / 3600;
   const fresh = drawHours(ch, world, coinH);
   if (!Number.isFinite(fresh)) return undefined;

@@ -3,7 +3,8 @@
 // Fifth 50; 7 Mithril Bars and 8,168 ore banked, no Dark Essence, no Cultist Cloak; the bank full, 170 of 170), nothing running:
 //   0. the stage as it stands (no `train`): every character's step and why, the market's offers, the bids' lines and every event's
 //      line assumed up, on three Worlds (as it is; a slot free; a day's gold of 20,000 with none spent) — as recorded on bab16f3
-//      (scripts/fixtures/whys-095.json; `--record` writes it: run on the start's commit only);
+//      (scripts/fixtures/whys-095.json; `--record` writes it: run on the start's commit only); task 127: a capped fighter's task now
+//      given back by the draw's value (12-08 15:07's Fifth: a Goblin Wolfrider task, 2.5 h left) moves alone;
 //   1. `train.gearcrafting ["mithril_platelegs"]`: the picker's recipe is the platelegs (listed), the training has its parent
 //      ("gearcrafting 40 → 41 (Mithril Platelegs ×14)": past the gates no piece waits on a level, so no training has one on the
 //      start's commit), the capped fighters take its kills (rule `train-kill`) and Fourth its bars (rule `need`);
@@ -94,7 +95,10 @@ if (process.argv.includes("--record")) {
     const got = linesOf(worldOf(o)) as Record<string, Record<string, unknown>>, want = rec[tag] as Record<string, Record<string, unknown>>;
     // an event's line where the start's commit has one (it assumed no spawn behind a fare: check-island-bank holds those)
     // task 107 (B): a worker whose recorded fallback is now its lone fight (rule `lone`) is that move alone — its step is not compared
-    const lone = (k: string): boolean => got[k]?.rule === "lone" && want?.[k]?.rule === "fallback";
+    // task 127 (A): a capped fighter whose recorded task kills are now that task given back (a fresh draw's hours count a bad draw given
+    // back) is that move alone
+    const lone = (k: string): boolean => (got[k]?.rule === "lone" && want?.[k]?.rule === "fallback")
+      || (got[k]?.rule === "task" && want?.[k]?.rule === "task" && /cancels task .* a fresh draw [\d.]+ h \+ a coin/.test(String(got[k]?.why)) && !/cancels task/.test(String(want?.[k]?.why)));
     // task 110 (B): a spawn whose listed objective's item the fighters leave takes the workers after them — the line's demand and its
     // fighters' members as recorded; the workers "after the fighters", or held after them (no more "the hunter"), move alone
     const fighters = (l: unknown): string => { const s = String(l), m = /members: (.*?)(; not: |$)/.exec(s)?.[1] ?? ""; return s.slice(0, s.indexOf("members:")) + m.split(/, (?=[A-Z][a-z]+ \()/).filter((x) => !x.includes("(after the fighters")).join(", "); };

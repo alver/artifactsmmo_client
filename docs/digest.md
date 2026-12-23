@@ -66,7 +66,9 @@ it (`scripts/journal-read.mts withTicks`).
 it): `level` — XP in a skill the stage in force asked of that hero (a fighter's combat under the stage's `fighters`, a lane's
 skill under its `crafts`/`gathering` number; with no stage, combat and its lanes; a worker's `lone` step its combat);
 `objective` — a listed achievement its target or its why names; `need` — a rule of `NEED_RULES` (a piece, a tool, a training,
-the kit, the kitchen, a bought need, a boss), an interrupt but an offering; `none` — the rest: work that moved nothing asked.
+the kit, the kitchen, a bought need, a boss), an interrupt but an offering; `objective` too — a task's hours (`src:tasks_coin`)
+while the day's World holds an achievement of tasks done open (`tasks_coins_fan`, listed or not: its count moves with them;
+the whole days' rows kept from before stay as they were); `none` — the rest: work that moved nothing asked.
 The stage in force is read from every day's `stage` records. A step's rule is its record's `rule` (the status's `step.rule`); a record without one (before
 task 065) has it read from its `why`'s lead-in (`digest.mts LEADS`, one a rule of `decide.ts ORDER`; a fighter at the cap's
 "fighter, at the cap: …" by its own rule — `kit`, `objective`, `train-kill`, `gate-gather`, `task`, and its `first`,

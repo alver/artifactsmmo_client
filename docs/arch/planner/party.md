@@ -155,10 +155,10 @@
   force (`party.ts listedRunes`). Short of it — worn, in the bags and banked — each copy is wanted, bought by the member
   the raid's kit plan (below) gives it to and that holds none (the bank's copies to the first of them), else by the first
   fighter that is on; 070's rule (a passing plan's runes) stays for a rune no stage lists.
-- `party.ts partyWants` (`Wanted`): the listed runes short of their count first, then the party that waits for runes now —
-  the choice of the first fighter that is on whose party wants a rune no stage lists; once a World (a call made while it is
-  being found answers none). Its `waits`: "the stage lists 2 Healing Aura Rune, 1 held: 1 Healing Aura Rune: 25,000 gold;
-  the bank frees 6,561"; with no listed rune short, the party's as before.
+- `party.ts partyWants` (`Wanted`): the listed runes short of their count first, then the choice of the first fighter that is on
+  whose party wants a rune no stage lists — none solved while each such gold rune is held (worn, in a bag) by every fighter on and
+  third but as many as the bank holds free; once a World (`partyChoice` once a World and name). `waits`: "the stage
+  lists 2 Healing Aura Rune, 1 held: 1 Healing Aura Rune: 25,000 gold; the bank frees 6,561".
 - `party.ts partyGold`: their gold, kept aside as a due expansion's — the exchange's rule 4, the merchants' order and the
   healing rune do not spend it (`docs/arch/planner/money.md`).
 - `party.ts partyRune`: the first wanted, once the bank frees its gold; the second after it.

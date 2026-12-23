@@ -30,6 +30,7 @@ export function reserved(world: World, except?: string): Map<string, number> {
   for (const [name, step] of Object.entries(world.current)) {
     if (!step || name === except) continue;
     for (const [code, q] of Object.entries(step.withdraw ?? {})) add(code, q);
+    if (step.visit?.cancel) add("tasks_coin", 1); // task 127 (A): a cancel in flight holds its coin — two decisions in a row spend one
     if (!step.wear) continue;
     const ch = world.characters.find((c) => c.name === name);
     const has = ch ? ownedQtyOf(ch, []) : new Map<string, number>();

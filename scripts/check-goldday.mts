@@ -31,7 +31,8 @@
 //  12. the four master_ off stage 5's list (the working tree's stage.json): no step of any character pays a fare;
 //  13. Fourth on the island with its way back held, the master_ off: its step is taken as at its bank, no toll, the walk back in
 //      its hours — with the day's ceiling reached too;
-//  14. a capped fighter's standing task whose monster is behind a fare (the first such monster First is admitted to): cancelled
+//  14. a capped fighter's standing task whose monster is behind a fare (the first such monster First is admitted to; one kill, under a
+//      fresh draw's hours since task 127): cancelled
 //      for a bank coin, never a fare; with no coin in the bank it is no candidate; the coins a bill asks keep the fare.
 // C. task 102, on the live World of 12-12 19:18 (world-2026-12-12-1918.json: 140 codes of 170, 344,365 gold, the next 224,000, the cap 250,000):
 //  16. the stage's bank.slots 190: due at 30 free, may be bought, the reserve and the Season card's line name the stage, the day's gold
@@ -254,7 +255,7 @@ built("14. B: First's standing task behind a fare — cancelled for a coin, no f
   const w0 = worldOf({ gph: GPH }), first = R.homed(w0).characters.find((c) => c.name === "First")!;
   const m = [...catalog().monsters.values()].filter((x) => x.type !== "boss" && x.type !== "raid_boss").find((x) => !!R.nearestSpot(R.placeOf(first), "monster", x.code, w0, "First")?.toll?.gold && R.admitted(first, w0, x.code));
   if (!m) return [false, "no monster behind a fare First is admitted to on this World"];
-  const hold = (w: World): World => ({ ...w, characters: w.characters.map((c) => (c.name === "First" ? ({ ...c, task: m.code, task_type: "monsters", task_progress: 0, task_total: 5 } as Character) : c)) });
+  const hold = (w: World): World => ({ ...w, characters: w.characters.map((c) => (c.name === "First" ? ({ ...c, task: m.code, task_type: "monsters", task_progress: 0, task_total: 1 } as Character) : c)) });
   const a = rank("First", hold(worldOf({ gph: GPH, bank: { tasks_coin: 9 } }))).step, b = rank("First", hold(worldOf({ gph: GPH, bank: { tasks_coin: 0 } }))).step;
   return [a.target === "src:tasks_coin" && a.work.kind === "task" && !a.toll && /is behind a fare, which the standing task does not pay/.test(a.why) && !b.toll?.gold && !(b.work.kind === "kill" && b.work.monster === m.code),
     `${m.name}, a coin banked: ${said(a)} — ${a.why.slice(0, 190)}

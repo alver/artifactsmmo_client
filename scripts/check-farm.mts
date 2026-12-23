@@ -27,6 +27,8 @@
 //      (a set wears it: Fifth's 05:07 set) the same — on 92cd44b each such set also withdrew one: 4 asked of 2;
 //  11. C, one cloak banked: no farm, the line "the party (Rosenblood: First, Fifth, Fourth) waits: the cloaks: Cultist Cloak:
 //      First, Fifth take 2 from the bank, 1 there".
+// Task 127 (B), on the 12-13 copy:
+//  12. case 8 with 20 Fire Res Potions in First's bag, none banked: the farm's lean rounds end (on 7fa4e4a they never did).
 // node --import tsx scripts/check-farm.mts
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
@@ -108,6 +110,11 @@ const cases: [string, boolean, string][] = [];
   cases.push(["8. A.1: no Fire Res Potion for a win: the farm plays with fewer; its potions asked are the played plan's", s.reason?.rule === "farm" && names(s) === "First,Second,Fourth"
     && !(s.party?.members ?? []).some((m) => m.withdraw.fire_res_potion) && !pots.some((k) => k.code === "fire_res_potion"),
     `${said(s)}\n     farm's potions: ${pots.map((k) => `${k.code} ${k.held.bank} of ${k.want}`).join(", ")}`]);
+  // 12. task 127 (B): the same, 20 of the potion in First's bag and none banked (a running party withdrew them) — the plan solved without the bank's drinks it
+  // again from the bag; the lean rounds end (on 7fa4e4a they never ended: check.mts kills it at 300 s)
+  const b = { ...w, bank: w.bank.filter((x) => x.code !== "fire_res_potion"), characters: w.characters.map((c) => (c.name === "First" ? { ...c, inventory: [...(c.inventory ?? []), { slot: 99, code: "fire_res_potion", quantity: 20 }] } : c)) };
+  const t0 = performance.now(), s2 = rank("First", b).step, sec = (performance.now() - t0) / 1000;
+  cases.push(["12. B: the farm's potion only in a member's bag: the decision ends", !!s2.key, `${sec.toFixed(1)} s: ${said(s2)}`]);
 }
 
 // ── task 108 (B, C): the live copy of 12-14 09:41 ──

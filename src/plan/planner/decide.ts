@@ -58,7 +58,7 @@ import { dropSec, monsterName, noHunt, pickMonster, pickNode, pickRecipe, pickSo
 import { heldOf, kitWhy, partyChoice, partyGated, potsWhy } from "./party";
 import { admitted, fightRec, homed, nearestSpot, placeOf, stayOf, teleports, travel, wayBack, waySec, withToll, verdictOf } from "./reach";
 import { crafterOf, fights, roleOf, rolesFor } from "./roles";
-import { MAX_CANCELS, cancelOf, cancelsOf, coinsInFlight, monstersTask, startVisit, taskText, visitSec } from "./tasks";
+import { MAX_CANCELS, cancelOf, cancelsOf, coinFor, coinsInFlight, coinsKeep, monstersTask, startVisit, taskText, visitSec } from "./tasks";
 import { available, dayLeft, dayLine, poolBank, setPoolOut, unbound } from "./stock";
 import { feedable, inStep, mayCraft, objectiveParents, recipeDemand, supplyNeeds } from "./supply";
 import { isDone, sourceFor, targetsOf } from "./targets";
@@ -406,7 +406,8 @@ export const fightPlanFor = (world: World, ch: Character) => (p: Plan, per: numb
 // task 077 (A): `par` undefined — a capped fighter's monsters task as the standing work (its coins banked, no parent short)
 // S10-07's way (stepOfFor, fightPlanFor), task 120: lifted out of rank, what it captured as arguments — the defect's step reads it too
 // task 125 (D): `dead` — the worker's dead task, cancelled at the master whatever rule 4 says (rule `task`)
-export const coinCandFor = (world: World, ch: Character, last: Step | undefined, flags: (via: string[]) => Partial<Candidate>) => (short: number, par: Parent | undefined, t: Target, via: string[], dead?: string): Candidate | undefined => {
+// task 127 (A): `keep` — the coins the decision's needs ask, which the standing task's cancel leaves with COIN_FLOOR (tasks.ts coinFor)
+export const coinCandFor = (world: World, ch: Character, last: Step | undefined, flags: (via: string[]) => Partial<Candidate>, keep?: number) => (short: number, par: Parent | undefined, t: Target, via: string[], dead?: string): Candidate | undefined => {
   const name = ch.name, boost = (key: string): number => (last?.target === key ? 1.1 : 1), stepOf = stepOfFor(name, last), fightPlan = fightPlanFor(world, ch);
   const fit = (par?.fit ?? 0) * boost(t.key), any = (par?.any ?? 0) * boost(t.key);
   const head = par ? `coins: ${fmt(short)} short for ${par.label} (+${par.points} pts, chain ~${fmt(par.hours)} h)` : "its monsters task, the standing work";
@@ -415,9 +416,9 @@ export const coinCandFor = (world: World, ch: Character, last: Step | undefined,
   const goal = par ? `tasks coins: ${fmt(short)} short` : "its monsters task", chain = par ? `+${par.points} pts, chain ~${fmt(par.hours)} h` : "the coins, banked at each turn-in";
   // task 096 (B): the standing task pays no fare — one whose monster is behind a fare is cancelled for a bank coin, as one it is
   // not admitted to (no coin: no candidate, below)
-  const held = par ? undefined : monstersTask(ch);
-  const fared = !!held && world.bank.some((b) => b.code === "tasks_coin" && b.quantity >= 1) && !!nearestSpot(placeOf(ch), "monster", held, world, name)?.toll?.gold;
-  const cancel = dead ?? cancelOf(ch, world) ?? (fared ? `${monsterName(held!)} is behind a fare, which the standing task does not pay` : undefined);
+  const held = par ? undefined : monstersTask(ch), k = par ? undefined : keep;
+  const fared = !!held && coinFor(ch, world, k) && !!nearestSpot(placeOf(ch), "monster", held, world, name)?.toll?.gold;
+  const cancel = dead ?? cancelOf(ch, world, k) ?? (fared ? `${monsterName(held!)} is behind a fare, which the standing task does not pay` : undefined);
   const tk = cancel ? undefined : monstersTask(ch);
   if (!tk) {
     const v = cancel ? { cancel: ch.task } : startVisit(ch, world);
@@ -440,7 +441,8 @@ export const coinCandFor = (world: World, ch: Character, last: Step | undefined,
     if (g) { f = g; end = false; sec = 0; }
   }
   const hours = f.hours + (Number.isFinite(sec) ? sec : 0) / 3600;
-  return cand({ ...f, hours }, `${head}; task: ${taskText(ch)}, ${f.units} kills now${end ? ", turned in at the master" : ""} (${fmt(hours)} h)${f.note}`, parts(goal, par?.label ?? name, [chain, `task: ${taskText(ch)}, ${f.units} kills now${end ? ", turned in at the master" : ""}`], f.note), end ? { at: "end" } : undefined);
+  const kept = k == null ? "" : ((x) => (x ? `; ${x}` : ""))(coinsKeep(ch, world, k)); // task 127 (A): a long task the coins keep, said
+  return cand({ ...f, hours }, `${head}; task: ${taskText(ch)}, ${f.units} kills now${end ? ", turned in at the master" : ""} (${fmt(hours)} h)${f.note}${kept}`, parts(goal, par?.label ?? name, [chain, `task: ${taskText(ch)}, ${f.units} kills now${end ? ", turned in at the master" : ""}`], f.note + kept), end ? { at: "end" } : undefined);
 };
 
 /** The longest monsters task a worker's free hours take on, hours (of a level-50 pool's 38 the 30-odd it wins end within 4, five take 68 to
@@ -553,8 +555,6 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
   const boost = (key: string): number => (last?.target === key ? 1.1 : 1);
   const stepOf = stepOfFor(name, last);
   const fightPlan = fightPlanFor(world, ch);
-
-  const coinCand = coinCandFor(world, ch, last, (via) => flags(via));
 
   const objectives: Candidate[] = [];
   const fillers: Candidate[] = [];
@@ -756,6 +756,7 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
   // and what their bills take from the bank (the virtual bank as supplyNeeds left it)
   const askedOf = (c: string): number => leaves.filter((l) => l.code === c).reduce((t, l) => t + l.short, 0) + (vbank.has(c) ? Math.max(0, available(c, world, name) + (world.bags?.[c] ?? 0) - vbank.get(c)!) : 0);
   const asked = new Map(Object.keys(stageOf(world)?.offers ?? {}).map((c): [string, number] => [c, askedOf(c)]));
+  const coinCand = coinCandFor(world, ch, last, (via) => flags(via), askedOf("tasks_coin")); // task 127 (A): the coins the needs ask kept
   // task 101: the drop codes this decision's needs ask (the same test) — kept; the tidy, the delete and the cut now, as above
   const dropAsked = new Map(dropping.map((c): [string, number] => [c, askedOf(c)]));
   // task 102 (A): and what a need of another character's decision asks that this one does not carry — the raid's way in (the brewer's),
@@ -1458,8 +1459,9 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
     const said = `task: ${v?.cancel ? `cancels ${taskText(ch)} for a coin, then takes` : ch.task ? `turns in ${taskText(ch)}, then takes` : "takes"} a monsters task at the master first`;
     if (v && Number.isFinite(sec)) { step = { ...step, hours: step.hours + sec / 3600, visit: { at: "start", ...v }, why: `${step.why}; ${said}` }; limits.push(said); }
   } else if (step.work.kind === "task" && step.as !== "supply") {
-    const why = cancelOf(ch, world), sec = why ? visitSec(ch, world, ch.task) : Infinity;
+    const keep = askedOf("tasks_coin"), why = cancelOf(ch, world, keep), sec = why ? visitSec(ch, world, ch.task) : Infinity, kept = coinsKeep(ch, world, keep);
     if (why && Number.isFinite(sec)) { step = { ...step, hours: step.hours + sec / 3600, visit: { at: "start", cancel: ch.task }, why: `${step.why}; task: cancels ${taskText(ch)} for a coin first (${why})` }; limits.push(`task: cancels ${taskText(ch)} for a coin first (${why})`); }
+    else if (kept) { step = { ...step, why: `${step.why}; task: ${kept}` }; limits.push(`task: ${kept}`); } // task 127 (A)
   }
   if (held && step.work.kind === "kill" && step.work.monster === held && step.target !== "src:tasks_coin") { step = { ...step, why: `${step.why}; task: ${taskText(ch)}` }; because.push(`task: ${taskText(ch)}`); }
   // task 032 (B.6): a need the market refused for its price or its purse says so in its own step's why; task 032b (B.1): one it

@@ -41,7 +41,7 @@ import { WEAR_SLOTS, wornAs } from "./decide";
 import { onlyMembers } from "./events";
 import { aloneOf, partyPotions, raidPieces, stageOf, thirdOf, thirdsOf } from "./stage";
 import { atlas } from "../../catalog/atlas";
-import { poolBank } from "./stock";
+import { poolBank, reserved } from "./stock";
 import type { BisOptions } from "../bis";
 import { SLOTS_FOR_TYPE, slotCode } from "../../types/api";
 import type { Character, GearSlot } from "../../types/api";
@@ -592,32 +592,49 @@ function farmPlan(world: World, boss: string, m: Monster, ts: Target[], thirds: 
   const sp = short && partyPlan(fw, short.chs.map((c) => c.name), boss, {}, "held");
   return sp?.admitted ? { ...sp, short: short!.line } : undefined;
 }
+/** Task 127 (B): the bosses `name`'s party choice weighs — a listed achievement's group-gated kill open (no raid's, a boss that stands on
+ *  the map), and a listed boss whose kill is done — each with its targets, its first kill's target open and whether it is the farm's (a
+ *  capped fighter with the stage's thirds listed, after the first kill). Pure on the World and the name. */
+function bossesOf(world: World, name: string): { boss: string; ts: Target[]; firstT?: Target; farm: boolean }[] {
+  const inFlight = inFlightOf(world, name), bosses = new Map<string, Target[]>();
+  // task 112 (A): a boss that stands only at an event's spawn (the Duskworm) is the event's order's (events.ts bossParty), not a step's
+  const anchored = (boss: string): boolean => staticTiles("monster", boss).length > 0;
+  for (const t of targetsOf(world)) if (t.work.kind === "kill" && t.achievement && !t.filler && t.gates.some((g) => g.kind === "group") && !t.gates.some((g) => g.kind === "raid") && anchored(t.work.monster) && t.left - inFlight(t.key) > 0) bosses.set(t.work.monster, [...(bosses.get(t.work.monster) ?? []), t]);
+  // task 070: a listed achievement's boss whose kill is done stays the party's while it is every member's pick (B.2 below)
+  for (const code of stageOf(world)?.achievements ?? []) {
+    const a = world.achievements.find((x) => x.code === code);
+    if (a && isDone(a)) for (const o of achievement(code)?.objectives ?? []) if (o.type === "combat_kill" && o.target && monsterOf(o.target)?.type === "boss" && anchored(o.target) && !bosses.has(o.target)) bosses.set(o.target, []);
+  }
+  // task 107 (C.2): a capped fighter with the stage's thirds listed — a boss after its first kill is the farm's (below), not B.2's
+  const cap = atlas()?.xpNeeded.length ?? Infinity, capName = (world.characters.find((c) => c.name === name)?.level ?? 0) >= cap, thirds = thirdsOf(world).length > 0;
+  return [...bosses].map(([boss, ts]) => { const firstT = ts.find((t) => t.work.kind === "kill" && !t.work.drop && t.left - inFlight(t.key) > 0); return { boss, ts, firstT, farm: !firstT && capName && thirds }; });
+}
+/** The units the others' running steps on a target carry. */
+const inFlightOf = (world: World, name: string) => (key: string): number => Object.entries(world.current).reduce((s, [n, x]) => s + (n !== name && x && x.target === key ? x.units : 0), 0);
+/** Task 127 (B): one answer a World and a name (the road asks the same World's choice of partyWants, of its rank and of its checks). */
+const choices = new WeakMap<World, Map<string, PartyChoice | null>>();
 export function partyChoice(world: World, name: string): PartyChoice | undefined {
+  let byName = choices.get(world);
+  if (!byName) choices.set(world, (byName = new Map()));
+  if (byName.has(name)) return byName.get(name) ?? undefined;
+  const out = choiceOf(world, name);
+  byName.set(name, out ?? null);
+  return out;
+}
+function choiceOf(world: World, name: string): PartyChoice | undefined {
   const rc = kitWorlds.has(world) ? undefined : raidChoice(world, name); // task 071 (B): a listed raid's window first, whatever the members' picks say; 125 (A.3): not the farm's potions' World's
   if (rc && !rc.waits) return rc;
   if (!stageOf(world)?.achievements || spawnHold(world, name)) return rc;
   const third = thirdOf(world); // task 070 (A): the stage's worker that joins the fighters, a member like any other here
   let waiting: PartyChoice | undefined, pick: PartyChoice | undefined;
   const xpOf = (pc: PartyChoice): number => pc.members.reduce((t, x) => t + x.rate, 0);
-  const inFlight = (key: string): number => Object.entries(world.current).reduce((s, [n, x]) => s + (n !== name && x && x.target === key ? x.units : 0), 0);
-  const bosses = new Map<string, Target[]>();
-  // task 112 (A): a boss that stands only at an event's spawn (the Duskworm) is the event's order's (events.ts bossParty), not a step's
-  const anchored = (boss: string): boolean => staticTiles("monster", boss).length > 0;
-  for (const t of targetsOf(world)) if (t.work.kind === "kill" && t.achievement && !t.filler && t.gates.some((g) => g.kind === "group") && !t.gates.some((g) => g.kind === "raid") && anchored(t.work.monster) && t.left - inFlight(t.key) > 0) bosses.set(t.work.monster, [...(bosses.get(t.work.monster) ?? []), t]);
-  // task 070: a listed achievement's boss whose kill is done stays the party's while it is every member's pick (B.2 below)
-  for (const code of stageOf(world)!.achievements!) {
-    const a = world.achievements.find((x) => x.code === code);
-    if (a && isDone(a)) for (const o of achievement(code)?.objectives ?? []) if (o.type === "combat_kill" && o.target && monsterOf(o.target)?.type === "boss" && anchored(o.target) && !bosses.has(o.target)) bosses.set(o.target, []);
-  }
+  const inFlight = inFlightOf(world, name);
   const objMonsters = targetsOf(world).flatMap((t) => (t.work.kind === "kill" ? [t.work.monster] : []));
-  // task 107 (C.2): a capped fighter with the stage's thirds listed — a boss after its first kill is the farm's (below), not B.2's
-  const cap = atlas()?.xpNeeded.length ?? Infinity, thirds = thirdsOf(world), capName = (world.characters.find((c) => c.name === name)?.level ?? 0) >= cap;
+  const cap = atlas()?.xpNeeded.length ?? Infinity, thirds = thirdsOf(world);
   let farmWait: PartyChoice | undefined;
-  for (const [boss, ts] of bosses) {
+  for (const { boss, ts, firstT, farm } of bossesOf(world, name)) {
     const m = monsterOf(boss);
     if (!m) continue;
-    const firstT = ts.find((t) => t.work.kind === "kill" && !t.work.drop && t.left - inFlight(t.key) > 0);
-    const farm = !firstT && capName && thirds.length > 0;
     const may = (c: Character): boolean => ts.every((t) => t.gates.every((g) => g.kind === "group" || met(g, c, world))) && !((world.blocked[`kill:${boss}@${c.name}`]?.until ?? 0) > world.now);
     let plan: PartyPlan | undefined, held: string[] = [];
     if (farm) {
@@ -642,7 +659,9 @@ export function partyChoice(world: World, name: string): PartyChoice | undefined
     // same members, while it passes the floor
     for (const off = new Set<string>(); farm && !(plan as { short?: string }).short;) {
       const dry = plan.members.flatMap((x, i) => Object.entries(x.use).filter(([c, u]) => u > 0 && pool(c, plan!.members[i].name) < drunk(c) * MARGIN).map(([c]) => c));
-      if (!dry.length) break;
+      // task 127 (B): none new — a member's bag or worn slot still holds it (a running party withdrew it), so the bank without it solves
+      // the same plan again: the loop ends there (it never ended)
+      if (!dry.length || dry.every((c) => off.has(c))) break;
       for (const c of dry) off.add(c);
       const lean = partyPlan(farmBank(world, off), plan.members.map((x) => x.name), boss, {}, "held");
       if (!lean?.admitted) break;
@@ -1144,10 +1163,18 @@ export function partyWants(world: World): Wanted | undefined {
   const st = stageOf(world), codes = st?.party?.runes ?? {};
   const unlisted = (pc?: PartyChoice): Rune[] => (pc?.runes ?? []).filter((r) => !(r.code in codes));
   let pc: PartyChoice | undefined;
-  if (st?.achievements || st?.party?.raids?.length) for (const c of world.characters) {
+  // task 127 (B): a plan's runes are those its members hold none of, past the bank's copies (missingRunes) — while each gold rune off the
+  // stage's list is held, worn or in the bag, by every character a party may take (the fighters that are on, the stage's thirds) but as
+  // many as the bank holds free of every running step, no plan wants one: none is solved
+  const may = new Set([...thirdsOf(world), thirdOf(world)]), who = world.characters.filter((c) => isOn(c.name, world) && (roleOf(c.name, world) === "fighter" || may.has(c.name)));
+  const lack = (code: string): number => who.filter((c) => c.rune_slot !== code && !(c.inventory ?? []).some((s) => s.code === code && s.quantity > 0)).length;
+  const held = kitOf(world).filter((c) => item(c)?.type === "rune" && !(c in codes)).every((code) => lack(code) <= world.bank.reduce((t, b) => t + (b.code === code ? b.quantity : 0), 0) - (reserved(world).get(code) ?? 0));
+  if ((st?.achievements || st?.party?.raids?.length) && !held) for (const c of world.characters) {
     if (!isOn(c.name, world) || roleOf(c.name, world) !== "fighter") continue;
     const rc = raidChoice(world, c.name); // task 071 (B): a listed raid's runes are bought ahead, whatever a boss's party plays
-    const x = unlisted(rc).length ? rc : partyChoice(world, c.name);
+    // task 127 (B): a farm's plan is solved in what the fleet holds (farmPlan's "held": no rune it lacks) — the choice's runes are a first
+    // kill's or a B.2 boss's plan's (smallestParty "runes") or the raid's (rc), so a fighter whose bosses are all the farm's solves none here
+    const x = unlisted(rc).length ? rc : bossesOf(world, c.name).some((b) => !b.farm) ? partyChoice(world, c.name) : undefined;
     if (unlisted(x).length) { pc = x; break; }
   }
   const listed = listedRunes(world), others = unlisted(pc), runes = [...listed, ...others];

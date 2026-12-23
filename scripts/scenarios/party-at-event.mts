@@ -8,6 +8,8 @@
 //   3. a loss: the achievement open again, a spawn, a lost fight — every member wakes on the mainland with the way back's fare alone,
 //      each trip ends as a loss, and the party sails once more ("its second trip (after a loss)"); a second loss ends its spawn;
 //   4. a member's meter (D): its fights metered as its own under its trip's bucket.
+// Task 127: the bank's coins at COIN_FLOOR, so no standing task is given back and Fifth keeps its Cyclops task (18 of 382) as before:
+// with 87 coins it gives it back (1.6 h left), takes Chicken, and the pair Fourth + Fifth passes alone (91.3%).
 // On f0d441b: "a boss: group work" — nobody goes.  npm run check -- party-at-event
 import { readFileSync } from "node:fs";
 import { achievement, fieldEvent, scenario } from "../harness/index.mts";
@@ -22,6 +24,7 @@ const STATS = /^(max_hp|hp|haste|critical_strike|wisdom|prospecting|initiative|s
 const at: Record<string, { x: number; y: number; layer: string; gold: number }> = { First: { x: 4, y: 1, layer: "overworld", gold: 0 }, Fifth: { x: 4, y: 1, layer: "overworld", gold: 0 }, Fourth: { x: -2, y: 19, layer: "overworld", gold: 1000 } };
 const characters = fx.characters.filter((c) => ON.includes(c.name)).map((c) => ({ ...Object.fromEntries(Object.entries(c).filter(([k]) => !STATS.test(k) && k !== "inventory" && k !== "cooldown_expiration")), ...at[c.name], cooldown: 0 }) as unknown as Partial<Character> & { name: string });
 const bank: Record<string, number> = Object.fromEntries(fx.bank.filter((b) => b.quantity >= 1).map((b) => [b.code, Math.floor(b.quantity)]));
+bank.tasks_coin = 5; // task 127: COIN_FLOOR — no cancel of a standing task (the draws are check-draw's); Fifth keeps its Cyclops task as before
 const stage = { stages: [{ name: "5", fighters: 50, achievements: ["master_miner", "the_worm_turns"], party: { third: ["Second", "Fourth"], raidThird: "Fourth" } }], potions: fx.potions };
 // the fake's achievements: the_worm_turns counts First's won party fights after `counted` (the game's do)
 let counted = 0, won = (): number => 0;

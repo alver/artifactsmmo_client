@@ -187,6 +187,21 @@ ok(/\| spin 1 \| Ben \| src:copper_ore@Ben#2 \| deposit_item \/ withdraw_item ×
 ok(nd8.includes("held by a cap or a reserve: 2 — goldDay 1, reserve:the next bank expansion 1 — copper_bar 5,400, iron_bar 9,000"), "the holds are not the market's");
 ok(/\| 01-15 so far \| \d+ \| 4\.\d \|/.test(md("na", "days.md")), "days.md's none is not the fleet's 4.x h");
 
+// 9. task 127 (D): Bo's 3.5 h of its monsters task (rule task, src:tasks_coin) — asked while the day's World holds tasks_coins_fan open,
+// ⚑ nothing asked once it is done
+for (const [dir, done] of [["tk", false], ["tkd", true]] as const) {
+  const d = logs(dir, false, st0), w = worldOf("2026-01-15T00:00:30.000Z", true, 0) as { world: { achievements: unknown[] } };
+  w.world.achievements.push({ code: "tasks_coins_fan", points: 5, completed_at: done ? "2026-01-10T00:00:00Z" : null, objectives: [{ type: "task", target: null, progress: done ? 1000 : 660, total: 1000 }] });
+  json(path.join(d, "world", "2026-01-15.json"), w);
+  appendFileSync(path.join(d, "journal", "2026-01-15.jsonl"), [
+    { t: "2026-01-15T00:30:00.000Z", run: "vaxg", k: "step", who: "Bo", key: "src:tasks_coin@Bo#3", target: "src:tasks_coin", as: "supply", rule: "task", work: { kind: "kill", monster: "chicken" }, units: 200, h: 3.5, why: "worker, its free hours: supply: its monsters task, the standing work; task: 0 of 200 Chicken" },
+    { t: "2026-01-15T04:00:00.000Z", run: "vaxg", k: "end", who: "Bo", key: "src:tasks_coin@Bo#3", units: 200, of: 200, wall: 12600, ran: 12600, plan: 12600, how: "done", m: { s: 12600, by: { fight: 12000, wait: 600 }, n: { fights: 200 } } },
+  ].map((r) => JSON.stringify(r)).join("\n") + "\n");
+  run(d, dir, NOW);
+  const bo = md(dir, "2026-01-15.md").split("### Bo ")[1]?.split("### ")[0] ?? "";
+  ok(done ? /⚑ nothing asked/.test(bo) : !/⚑ nothing asked/.test(bo), `${done ? "tasks_coins_fan done" : "tasks_coins_fan open"}: Bo's task hours ${done ? "are not" : "are"} ⚑ nothing asked: ${bo.split("\n").find((l) => l.startsWith("moved")) ?? "no line"}`);
+}
+
 rmSync(root, { recursive: true, force: true });
 if (fails.length) { console.log(fails.map((f) => `FAIL ${f}`).join("\n")); process.exit(1); }
 console.log(`check-digest: the day's file ${chars(day)} / ${BUDGET_DAY}, days.md ${chars(days0)} / ${BUDGET_DAYS} characters; torn line, second run, DOWN, needs' age and drop, a crowded day, ${LEADS.length} lead-ins, a day with 065's records, S10-03's hours that moved nothing asked, a tick, a spin, the holds — all hold`);

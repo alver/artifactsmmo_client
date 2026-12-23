@@ -34,7 +34,8 @@ itself — its verdict, sets, step, runner and potions kept — is `docs/arch/pl
   listed drop's); a chunk, capped by what it may drink (`farmKept`: less a raid's window, a spawn's stock and every potion the stage's `alone` names, the
   island's; its plan is solved on that bank too, `farmBank`). A plan whose potions that pool cannot pay a win of (less than a win's
   units × `MARGIN`: "1 Fire Res Potion held, a win drinks 1.00") is played with fewer — solved again on the bank without them, the
-  same members, while it passes the floor (no potion is asked for the plan left); none for a win even so: the boss is passed over,
+  same members, while it passes the floor and each round leaves a potion more out (one a member still holds in its bag or worn — a
+  running party withdrew it — solves the same plan again: it ends there); no potion is asked for the plan left; none for a win even so: the boss is passed over,
   and with none playing the step says "the party (Rosenblood: First, Second, Fourth) waits: the potions: …".
 - Its place: rule `farm` (`docs/arch/planner/order.md`); its potions a need (`docs/arch/planner/needs.md`).
 - Under an event's order: the farm's step and its fight item carry `farm` (`PartyStep.farm`); a member a spawn asks is not busy
