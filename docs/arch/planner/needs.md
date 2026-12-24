@@ -79,7 +79,8 @@
   Baby Red Dragon, 1 in 40), a capped fighter's (rule `kit`), fought on its kill's belt where the stage's `alone` names potions for
   it (`docs/arch/planner/food.md`) — that belt is the raid's kit, dated, by key: each potion of it on top of what the next window
   keeps ("… 1 held of 131 (a window of 33 fights; the keys' belt 98)"); no kill past the keys short, and a key that drops elsewhere
-  counts: "the raid's way in:
+  counts. A leaf behind the keyed door (the Lava Fish, the flameche) spends a key a trip: cut (`keys`) while the keys held would
+  fall under the window's: "the raid's way in:
   Sonnengott Key ×5 for the god of the sun — 1 held of 6 (an entry and 1 way back for each of 3), for the window of 12-28 21:00Z".
 - Its chain is a need's (`Parent.made`): the bank's materials, the gather (the glowstem, alchemy 40: the brewer's), a kill
   for a drop — a fighter at the cap's that is on and free (rule `kit`, its window within 36 h first; the parent is its too,

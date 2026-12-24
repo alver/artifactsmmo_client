@@ -563,7 +563,8 @@ export function stocksOf(world: World): World["stocks"] {
 export function eventStockParents(world: World, name: string): Parent[] {
   if (!isOn(name, world) || !(roleOf(name, world) === "worker" || atCap(name, world))) return []; // task 084 (D): a capped fighter's kills too
   const by = new Map<string, EventStock[]>();
-  for (const s of eventStocks(world)) by.set(s.code, [...(by.get(s.code) ?? []), s]);
+  // task 128 (B): a belt for a listed raid's keys alone is that raid's kit (train.ts raidKitParents), dated, by key — not asked here
+  for (const s of eventStocks(world)) if (!(s.belt && s.asks.length && s.asks.every((i) => i.key.startsWith("offer:kit:")))) by.set(s.code, [...(by.get(s.code) ?? []), s]);
   const out: Parent[] = [];
   // task 112 (B): a spawn's belt is laid up after the raid's window and a day of the farm's potions (each held whole)
   const raidAhead = (): boolean => (stageOf(world)?.party?.raids ?? []).some((r) => !!world.raids?.[r] && kitPotions(world, r).some((k) => !!k.brewer && k.held.bank + k.held.bags + k.held.worn < k.want));
@@ -573,8 +574,6 @@ export function eventStockParents(world: World, name: string): Parent[] {
     if (s.belt) {
       // open while short of the hour it lays up (beltOf's want), never past the count; task 125 (C): a belt begun (some of it held, or a
       // step on it in flight) is filled whatever the farm's day asks
-      // task 128 (B): a belt for a listed raid's keys alone is the raid's kit (train.ts raidKitParents), dated, by key — not again here
-      if (ss.every((x) => x.asks.every((i) => i.key.startsWith("offer:kit:")))) continue;
       if (!(held < s.want) || raidAhead() || (farmAhead() && !(held > 0 || Object.values(world.current).some((x) => x?.parent === key)))) continue;
       const G = making(world, s.brewer, code, s.want - held)?.G ?? Infinity;
       // task 122 (A): a kill's belt (a monster always up) — its asks' hours price the kills with their potions' chain already: not again

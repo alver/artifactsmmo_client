@@ -272,12 +272,12 @@
   are on and the stage's third (three at most, two at least; `party.ts raidMembers`), `name` among them, none blocked for
   the boss (`kill:<boss>@<name>`) or the raid (`raid:<code>@<name>`) now or, the window shut, at its next opening (its kit
   too); the raid's plan (`raidParty`, above) at the floor;
-  each member on the raid's tile (`reach.ts nearestSpot` "raid"); every member's XP over 0.
+  each member on the raid's tile (`reach.ts nearestSpot` "raid"); every member's XP over 0; one that plays first.
 - The way in: the item whose `teleport` lands on the raid's tiles (the Enchanted Potion, `reach.ts teleportsInto`) where
   the stock — the bank's (`available`) and the members' bags — pays every member's entry; else the fare
   (`nearestSpot(…, true)`). Behind a keyed transition (`reach.ts keyInto`: the Sun's, a Sonnengott Key a member) the key, as
-  a boss's room's ("… waits: 3 Sonnengott Key an entry, 1 held"); each take holds its entry's and its ways back as the potion's,
-  no gold; the keys sourced: `party.ts keyWants`, `needs.md`.
+  a boss's room's ("… waits: 3 Sonnengott Key an entry, 1 held"); each take its entry's and its ways back as the potion's,
+  no gold; sourced: `party.ts keyWants`.
 - By the potion each member's take holds its entry's potion and its ways back — the window's expected losses at p
   (`round(fights × (1 − p))`), one to three, the stock shared round by round — and no gold; the toll is the potion (`via` "use:enchanted_potion").
 - It plays while the instance is open and from the pull — `PULL_SEC` 10 minutes, the reset's bank moves and the slowest

@@ -10,8 +10,10 @@
 //      step is the kill at once (rule `kit`), its kills the belt's, its take the belt;
 //   2. the window's keys held: no such need, no belt asked, no key kill for anyone;
 //   3. the Sun off the list: no such need, no key kill;
-//   4. E: both listed — the Fairy plays its window, the Sun its own (never one night: at the Fairy's opening the Sun's choice is none,
-//      at the Sun's the Fairy's); the kit's potions per raid (`kitPotions`); `raidKept` the sum of both raids' windows.
+//   4. E: both listed — the Fairy plays its window, the Sun its own; the kit's potions per raid (`kitPotions`); `raidKept` the sum of
+//      both raids' windows;
+//   5. A at the Sun's pull: six keys — each take its entry's key and its way back, no gold; one key — "3 Sonnengott Key an entry, 1 held";
+//   6. the door: a leaf behind the keyed door (the Lava Fish) is cut while the keys held pay only the window (6), not past it (20).
 // On ab09b4e (127): 1 fails (nothing asks for the key).
 //   npm run check -- check-sun-keys
 import { readFile } from "node:fs/promises";
@@ -94,6 +96,23 @@ const dragon = (w: World) => eventStocks(w).filter((s) => s.monster === "baby_re
     && kp.fairy.length > 0 && kp.sun.length > 0 && [...want].every(([c, q]) => kept.get(c) === q) && kept.size === want.size;
   cases.push(["4. E: two raids listed — each plays its own window, its kit per raid, raidKept the sum of both windows", ok,
     `at the Fairy's: ${cf?.target ?? "none"}${cf?.waits ? ` (waits: ${cf.waits.slice(0, 80)})` : ""}; at the Sun's: ${cs?.target ?? "none"}${cs?.waits ? ` (waits: ${cs.waits.slice(0, 80)})` : ""} | kit fairy ${kp.fairy.map((k) => `${k.code} ${k.want}`).join(", ")} | kit sun ${kp.sun.map((k) => `${k.code} ${k.want}`).join(", ")} | kept ${JSON.stringify([...kept])} vs ${JSON.stringify([...want])}`]);
+}
+{
+  // 5. A's planner side at the Sun's pull: six keys — each take its entry's key and its ways back (one at p 100%), no gold; one key — the
+  // raid waits and says it
+  const pull = (keys: number): World => ({ ...withBank(both, { [KEY]: keys }), now: sunNext - 5 * 60_000 });
+  const c6 = raidChoice(pull(6), "First"), c1 = raidChoice(pull(1), "First");
+  const ok = c6?.target === `raid:${SUN}` && c6.members.every((m) => m.withdraw[KEY] === 2 && !m.withdraw.gold && m.toll?.keys?.[KEY] === 1)
+    && /3 Sonnengott Key an entry, 1 held/.test(c1?.waits ?? "");
+  cases.push(["5. A: at the pull each take holds its entry's key and its way back, no gold; short of an entry the raid waits and says it", ok,
+    `six: ${c6?.members.map((m) => `${m.name} ${JSON.stringify(m.withdraw)}`).join(" | ")} | one: ${c1?.waits}`]);
+}
+{
+  // 6. the door: a leaf behind the Sun's keyed door (the Lava Fish of its Enhanced Health Splash, Third's) spends a key a trip — cut while
+  // the keys held pay the window and no more, taken past it
+  const cut = (keys: number): number => rank("Third", passed(withBank(both, { [KEY]: keys }))).cut?.keys ?? 0;
+  const at6 = cut(6), at20 = cut(20);
+  cases.push(["6. the door: a leaf behind the keyed door is cut while the keys pay only the window, not past it", at6 >= 1 && at20 === 0, `cut keys: at 6 ${at6}, at 20 ${at20}`]);
 }
 let bad = 0;
 for (const [why, ok, got] of cases) { if (!ok) bad++; console.log(`${ok ? "ok  " : "FAIL"} ${why}\n     ${got}`); }

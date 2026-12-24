@@ -35,7 +35,7 @@ import { CRAFT_TRAIN_SKILLS, bankDetails, bankItems, characters, isOwned, pendin
 import { devlog } from "../lib/devlog";
 import { journal, notIncome } from "../lib/journal";
 import { BankFullError, NoRouteError, bankQty, deposit, depositAll, fareInto, isAt, isInventoryFull, missingText, moveTo, nearest, nearestBank, noSlotFor, placeOf, sleep, step, teleportFor, walkTo, wayBackFare } from "./loopkit";
-import { teleportsInto } from "../plan/planner/reach";
+import { keyInto, teleportsInto } from "../plan/planner/reach";
 import { bankOff, blockFight, brakeWhy, braking, echo, healOnce, craftableTimes, desiredForJob, fightBlocked, fightRound, fightSetFor, foodInHand, freeQty, freeSpace, gateP, gearSwapStep, goToMaster, invCount, invQty, minWinNow, provisionPotions, recoverFirst, runStep, stackCaps, otherCargo } from "./exec";
 import { categoryLevel, loadOfferings, offeringMayTake, offeringSlots, todayOfferings } from "./offerings";
 import { bidGone, bidOf, bidPlaced, bidsFor, dropOrder, isOurs, sellGone, sellOf, sellPlaced, setBook, soldFrom } from "./market";
@@ -1935,12 +1935,12 @@ async function runParty(name: string, ch: Character, it: Extract<QueueItem, { ki
   // task 112 (A): a fare's gold is no key (behind a fare a loss ends a spawn's party: below); task 128 (A): a raid behind a key the same
   // (the Sun's): a key in its bag walks in again, else one from the bank, none there: the step ends for all, no block
   const keyWay = (!raid || out) && !tp && !isAt(ch, tile) && !route(placeOf(ch), tile, FREE) ? Object.keys(it.take ?? {}).find((c) => c !== "gold" && catalog().maps.some((x) => x.interactions?.transition?.conditions?.some((k) => k.operator === "cost" && k.code === c))) : undefined;
+  // the party's way back in at once (the fare's rule, below): every member outside with no key in its bag takes one from the bank — the
+  // bank short of them all ends the step now, before a key is spent or withdrawn and put back (task 128)
+  const need = keyWay ? p.members.filter((n) => { const c = characters.value[n]; return !!c && !isAt(c, tile) && !route(placeOf(c), tile, FREE) && invQty(c, keyWay) < 1; }).length : 0;
+  if (keyWay && bankQty(keyWay) < need) return end(bankQty(keyWay) < 1 ? `no ${itemName(keyWay)} in the bank for ${name}'s way back in` : `${bankQty(keyWay)} ${itemName(keyWay)} in the bank for ${need} ways back in`, false);
   const key = keyWay && invQty(ch, keyWay) < 1 ? keyWay : undefined;
   if (key) {
-    // the party's way back in at once (the fare's rule, below): every member outside with no key in its bag takes one from the bank —
-    // the bank short of them all ends the step now, before a key is withdrawn and put back (task 128)
-    const need = p.members.filter((n) => { const c = characters.value[n]; return !!c && !isAt(c, tile) && !route(placeOf(c), tile, FREE) && invQty(c, key) < 1; }).length;
-    if (bankQty(key) < need) return end(bankQty(key) < 1 ? `no ${itemName(key)} in the bank for ${name}'s way back in` : `${bankQty(key)} ${itemName(key)} in the bank for ${need} ways back in`, false);
     const bank = nearestBank(ch);
     if (!bank) return end(`no bank for ${name}'s ${itemName(key)}`, false);
     if (!isAt(ch, bank)) { ctx.note(`→ bank (the party's ${itemName(key)})`); await moveTo(name, bank); return false; }
@@ -1968,7 +1968,8 @@ async function runParty(name: string, ch: Character, it: Extract<QueueItem, { ki
     return false;
   }
   if (!isAt(ch, tile)) { ctx.note(`→ ${m.name} (the ${raid ? "raid" : "party"})`); await moveTo(name, tile); return false; }
-  if (raid) { const e = entryFare.get(name); raidEntry(raid.code, raid.opens, name, e === -1 || typeof e === "string" ? 0 : fare, e === -1 ? teleportsInto(tile)[0]?.code : typeof e === "string" ? e : undefined); entryFare.delete(name); } // an entry, once until it leaves the raid's tiles
+  // an entry, once until it leaves the raid's tiles; a key marker counts only where this tile stands behind that key (a step ended on its way)
+  if (raid) { const e = entryFare.get(name), byKey = typeof e === "string" && keyInto(tile) === e; raidEntry(raid.code, raid.opens, name, e === -1 || byKey ? 0 : fare, e === -1 ? teleportsInto(tile)[0]?.code : byKey ? e : undefined); entryFare.delete(name); }
   // task 082 (B): between fights a slot that might not pay the next one is topped up from the bag (a take past a stack rides there);
   // the game refusing it, the slot rides as it is and the gate ends the entry when it no longer pays (kitShort: no block)
   const top = noTopUp.has(it.id) ? undefined : topUp(ch, it.take);

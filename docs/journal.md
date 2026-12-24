@@ -384,7 +384,7 @@ from play: whether each member rolls the drops, what a member that falls in a wo
   `total`, `next` (the next opening).
 - `what` `window`: after an instance of ours ended and its rewards were read — `code`, `start`, `fights`, `won`, `lost`,
   `dmg` (the won fights' damage), `xp` (each member's), `potions` (the units drunk), `tolls` (the entries' gold), `ways` (task 072: the entries by an item, by code), `coins`
-  and `bags` (the enchanted coins and small bags of gold in the pending rows; the claim interrupt takes them).
+  and `bags` (the raid's coins — Enchanted, Sonnengott — and small bags of gold in the pending rows; the claim interrupt takes them).
 ```json
 {"t":"2026-01-15T12:55:00.000Z","run":"rbtm","k":"raid","what":"window","code":"enchanted_fairy","start":"2026-01-15T12:20:00.000Z","fights":5,"won":4,"lost":1,"dmg":40000,"xp":{"Ann":3360,"Ben":3360,"Cy":3360},"potions":{"greater_health_potion":15},"tolls":30000,"coins":8,"bags":1}
 ```

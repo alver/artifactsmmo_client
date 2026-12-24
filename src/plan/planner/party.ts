@@ -757,6 +757,7 @@ export function raidChoice(live: World, name: string): PartyChoice | undefined {
   // task 096 (A): the raid stands outside the day's ceiling — its plan, its way in, its fights' seconds and its entry's gold read
   // the World with it lifted (a rune its plan wears is bought inside it: `free` below)
   const world = unbound(live);
+  let waiting: PartyChoice | undefined; // task 128 (E): a raid that waits never hides another's playable night
   for (const code of stageOf(world)?.party?.raids ?? []) {
     const rp = raidParty(world, code);
     if (!rp || !rp.chs.some((c) => c.name === name)) continue;
@@ -833,9 +834,9 @@ export function raidChoice(live: World, name: string): PartyChoice | undefined {
     for (const r of runes) counts.set(r.code, (counts.get(r.code) ?? 0) + 1);
     const gold = runes.reduce((t, r) => t + r.price, 0);
     const waits = [...(runes.length ? [`${[...counts].map(([c, n]) => `${n} ${itemName(c)}`).join(", ")}: ${g(gold)} gold; the bank frees ${g(free)}${free >= runes[0].price ? ` (${runes[0].name} buys one now)` : ""}`] : []), ...(short ? [short] : []), ...(dryWhy ? [dryWhy] : [])].join("; ");
-    return { ...pc, ...(runes.length ? { runes, free: Math.min(free, dayLeft(live, name)) } : {}), waits };
+    waiting ??= { ...pc, ...(runes.length ? { runes, free: Math.min(free, dayLeft(live, name)) } : {}), waits };
   }
-  return undefined;
+  return waiting;
 }
 
 /** Task 071 (B): a listed raid's members — the fighters that are on and the stage's third (three at most, the fighters first; two

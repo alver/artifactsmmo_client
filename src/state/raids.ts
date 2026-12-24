@@ -176,7 +176,8 @@ async function rewardsRead(key: string): Promise<void> {
   if (!w || w.done) return;
   await loadPending();
   w.reads = (w.reads ?? 0) + 1;
-  const rows = pendingRewards.peek().filter((p) => p.items.some((x) => x.code === "enchanted_coin" || x.code === "small_bag_of_gold"));
+  const COINS = ["enchanted_coin", "sonnengott_coin"]; // task 128: the Fairy's and the Sun's
+  const rows = pendingRewards.peek().filter((p) => p.items.some((x) => COINS.includes(x.code) || x.code === "small_bag_of_gold"));
   const count = (c: string): number => rows.reduce((t, p) => t + p.items.reduce((s, x) => s + (x.code === c ? x.quantity : 0), 0), 0);
   if (!rows.length && w.reads < 2) {
     save();
@@ -186,6 +187,6 @@ async function rewardsRead(key: string): Promise<void> {
   }
   w.done = true;
   save();
-  journal("raid", { what: "window", code: w.code, start: iso(w.start), fights: w.fights, won: w.won, lost: w.lost, dmg: w.dmg, xp: w.xp, potions: w.potions, tolls: w.tolls, ...(w.ways ? { ways: w.ways } : {}), coins: count("enchanted_coin"), bags: count("small_bag_of_gold") });
-  devlog(`raids: ${w.code}'s window of ${iso(w.start)} — ${w.won} of ${w.fights} fights won, ${w.dmg.toLocaleString("en-US")} damage, ${w.tolls.toLocaleString("en-US")} gold in tolls, ${count("enchanted_coin")} coins to claim`);
+  journal("raid", { what: "window", code: w.code, start: iso(w.start), fights: w.fights, won: w.won, lost: w.lost, dmg: w.dmg, xp: w.xp, potions: w.potions, tolls: w.tolls, ...(w.ways ? { ways: w.ways } : {}), coins: COINS.reduce((t, c) => t + count(c), 0), bags: count("small_bag_of_gold") });
+  devlog(`raids: ${w.code}'s window of ${iso(w.start)} — ${w.won} of ${w.fights} fights won, ${w.dmg.toLocaleString("en-US")} damage, ${w.tolls.toLocaleString("en-US")} gold in tolls, ${COINS.reduce((t, c) => t + count(c), 0)} coins to claim`);
 }

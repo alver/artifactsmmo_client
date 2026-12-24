@@ -55,7 +55,7 @@ import { candidatesOf, gearNeeds, gearPieces, pieceParent, wallText, wallsOf } f
 import type { Need } from "./gear";
 import { atlas } from "../../catalog/atlas";
 import { dropSec, monsterName, noHunt, pickMonster, pickNode, pickRecipe, pickSource } from "./pick";
-import { heldOf, kitWhy, partyChoice, partyGated, potsWhy } from "./party";
+import { heldOf, keyWants, kitWhy, partyChoice, partyGated, potsWhy } from "./party";
 import { admitted, fightRec, homed, nearestSpot, placeOf, stayOf, teleports, travel, wayBack, waySec, withToll, verdictOf } from "./reach";
 import { crafterOf, fights, roleOf, rolesFor } from "./roles";
 import { MAX_CANCELS, cancelOf, cancelsOf, coinFor, coinsInFlight, coinsKeep, monstersTask, startVisit, taskText, visitSec } from "./tasks";
@@ -338,7 +338,7 @@ export function wearOf(w: Work, ch: Character, world: World): Record<string, str
 
 export type { Beat, Candidate, Cut, Defect, Ranking } from "./types";
 /** S10-03 (B): the names a filter removed a candidate by (the step record's `cut`, docs/journal.md). Records only: no filter reads them. */
-export const CUTS = { role: "role", outside: "outside", fishing: "fishing", trainKill: "trainKill", noXp: "noXp", stage: "stage", brake: "brake", block: "block", goldDay: "goldDay", belt: "belt" } as const;
+export const CUTS = { role: "role", outside: "outside", fishing: "fishing", trainKill: "trainKill", noXp: "noXp", stage: "stage", brake: "brake", block: "block", goldDay: "goldDay", belt: "belt", keys: "keys" } as const;
 const score4 = (c: { fit: number; any: number }): number => Number((c.fit > 0 ? c.fit : c.any).toPrecision(4));
 /** S10-03 (B): the cuts by filter, and the three of highest score (those with one first, then by target). */
 export function cutsOf(xs: Cut[]): { cut?: Record<string, number>; cutTop?: Cut[] } {
@@ -834,6 +834,9 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
       const roleOut = fighter ? (src.work.kind !== "kill" && !(capped && capLeaf && capGather(src.work, ch)) ? CUTS.role : undefined)
         : worker && src.work.kind === "kill" ? (along(src.work.monster) ? CUTS.role : trainHunt && tr && fighterHunts(src.work.monster) ? CUTS.trainKill : capK && (fighterHunts(src.work.monster, true) || (cappedOn && stockPlans(world).get(src.work.monster)?.time != null)) ? CUTS.role : undefined) : undefined; // task 122 (A): a kill's belt is a capped fighter's, its belt short or not
       if (roleOut) { cutOff(s.key, roleOut, par); continue; }
+      // task 128: a leaf behind a listed raid's keyed door (the lava fish, the flameche) spends one of its keys a trip — none while the keys
+      // held would fall under the raid's next window (party.ts keyWants), as a teleport's trip leaves the window's potions (reach.ts wayIn)
+      if (src.toll && keyWants(world).some((k) => (src.toll!.keys[k.key] ?? 0) > 0 && k.held - src.toll!.keys[k.key] < k.want)) { cutOff(s.key, CUTS.keys, par); continue; }
       if ((ah || nx) && src.work.kind !== "kill") continue; // task 093 (B); 105 (D): a kill ahead alone
       if (nx && src.toll?.gold) continue; // task 105 (D): no fare for a level ahead
       // task 093 (A): one hunter a drop at a stock's monster — the plan's hunter, while it is free (on, in no party, on no trip)
