@@ -132,7 +132,8 @@ wears and the expected seconds a win, a loss priced in; the core's `Step.fight`)
 ```
 
 ### `sample` and `slow`: what a step's end measured (`planner.ts addSample`)
-- `sample`: `who`, `key` (`gather:<node>`, `kill:<monster>`, `craft:<code>`, `level:<lane>:<L>`), and:
+- `sample`: `who`, `key` (`gather:<node>`, `kill:<monster>`, `craft:<code>`, `level:<lane>:<L>`, `task`, `task:items` — an items step's
+  seconds a task done), and:
   - `s`: this step's seconds a unit (a level's in seconds too);
   - `units`;
   - `n`: the samples so far; `mean`: their mean;

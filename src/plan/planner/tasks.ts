@@ -15,15 +15,16 @@
 // a task has a `level` (TaskFullSchema) and `/tasks/list` filters by `max_level`, so a draw is any monsters task at or below
 // the character's combat level — the World of 11-24 agrees (Second at combat 26 holds Yellow Slime, a level-2 task).
 
-import { catalog, monster as monsterOf, task as taskOf } from "../../catalog";
-import { codeSec } from "./cost";
+import { catalog, item, monster as monsterOf, task as taskOf } from "../../catalog";
+import { codeSec, levelOf } from "./cost";
 import { admitted, bankSec, fightRec, nearestSpot, placeOf, winSecOf } from "./reach";
+import { CRAFT_SEC } from "../xp";
 import { available, reserved } from "./stock";
 import { COIN_FLOOR } from "./config";
 import { MIN_COOLDOWN } from "../../sim/cost";
 import type { Character } from "../../types/api";
 import type { Task } from "../../types/catalog";
-import type { Step, World } from "./types";
+import type { Lane, Step, World } from "./types";
 
 /** The monsters task a character works now: held, of monsters, not finished. */
 export const monstersTask = (ch: Character): string | undefined =>
@@ -153,3 +154,55 @@ export function playVisit(ch: Character, drawn: number, cancel?: string, take = 
   }
   return { coins, done, drawn };
 }
+
+// ── task 129 (A): items tasks from the bank ──────────────────────────────────
+
+const itemPools = new Map<string, Task[]>();
+/** Task 129 (A): the items tasks a draw may give `ch` — guess (the game's docs state none for `task/new` at the items master): each items
+ *  task of public/data/tasks.json whose `skill` the character holds at the task's `level` or above, as a monsters draw is one at or below
+ *  its combat level. By level then code. */
+export function itemsPool(ch: Character): Task[] {
+  const skills = ["mining", "woodcutting", "fishing", "alchemy", "cooking"] as Lane[], k = skills.map((l) => levelOf(ch, l)).join(",");
+  let p = itemPools.get(k);
+  if (!p) itemPools.set(k, (p = [...catalog().tasks.values()].filter((t) => t.type === "items" && !!t.skill && levelOf(ch, t.skill as Lane) >= t.level).sort((a, b) => a.level - b.level || (a.code < b.code ? -1 : 1))));
+  return p;
+}
+
+/** Task 129 (A): the units of each code of `ch`'s items pool the bank fills — the code itself, then one craft of a skill in its `lanes` (at the
+ *  recipe's level) from the bank's materials (the plank, the bar) — each above `kept` (what the needs and the stage keep; the floors and the
+ *  others' steps are `available`'s). A material shared by two codes counts for each: a step works one task at a time. */
+export function itemsFill(ch: Character, world: World, lanes: string[], kept: (code: string) => number): Record<string, number> {
+  const free = (c: string): number => Math.max(0, Math.floor(available(c, world, ch.name) - kept(c) + 1e-9));
+  const out: Record<string, number> = {};
+  for (const t of itemsPool(ch)) {
+    const r = item(t.code)?.craft;
+    const made = r && r.items.length && lanes.includes(r.skill) && levelOf(ch, r.skill as Lane) >= r.level ? Math.min(...r.items.map((g) => Math.floor(free(g.code) / g.quantity))) * Math.max(1, r.quantity) : 0;
+    const n = free(t.code) + made;
+    if (n >= 1) out[t.code] = n;
+  }
+  return out;
+}
+
+/** Task 129 (A): `ch`'s items tasks as the bank fills them (`fill`) — `share`: the pool's draws it fills at their mean quantity; `sec`: a task
+ *  done, its bagfuls (a withdrawal, the walk to the items master and back, the trade; a craft's runs and the workshop's walk) and its
+ *  turn-in and next draw, plus the draws given back ((1 − share) ÷ share a task: a coin fetched, the cancel and the next draw), else the
+ *  measured mean (`task:items`, cost.ts) where three steps ran; `coins`: a task's coins less the draws given back. */
+export function itemsRate(ch: Character, world: World, fill: Record<string, number>): { share: number; sec: number; coins: number; filled: Task[] } {
+  const pool = itemsPool(ch), filled = pool.filter((t) => (fill[t.code] ?? 0) >= meanQty(t)), share = pool.length ? filled.length / pool.length : 0;
+  const m = nearestSpot(placeOf(ch), "tasks_master", "items", world, ch.name), walk = m ? bankSec(m.place) : Infinity;
+  if (!filled.length || !Number.isFinite(walk)) return { share: 0, sec: Infinity, coins: 0, filled };
+  const room = Math.max(1, ch.inventory_max_items - 1), back = (1 - share) / share;
+  const one = (t: Task): number => {
+    const q = meanQty(t), r = item(t.code)?.craft, stock = Math.min(q, Math.max(0, available(t.code, world, ch.name))), runs = Math.ceil(Math.max(0, q - stock) / Math.max(1, r?.quantity ?? 1));
+    const mats = stock + runs * (r?.items.reduce((u, g) => u + g.quantity, 0) ?? 0), shop = runs && r ? 2 * (nearestSpot(m!.place, "workshop", r.skill, world, ch.name)?.sec ?? walk) : 0;
+    return Math.ceil(mats / room) * (2 * walk + 2 * MIN_COOLDOWN) + runs * CRAFT_SEC + shop + 2 * MIN_COOLDOWN;
+  };
+  const est = filled.reduce((u, t) => u + one(t), 0) / filled.length + back * (2 * walk + 3 * MIN_COOLDOWN);
+  const c = world.costs["task:items"];
+  return { share, sec: c && c.n >= 3 ? c.sec : est, coins: filled.reduce((u, t) => u + coinsOf(t.code), 0) / filled.length - back, filled };
+}
+
+/** Task 129 (A): the hours a monsters task takes `ch` — a fresh draw's (drawHours, a bad draw given back for a coin). */
+export const monstersHours = (ch: Character, world: World): number => drawHours(ch, world, codeSec("tasks_coin", ch, world) / 3600);
+/** Task 129 (A): the hours of the kills left of the held monsters task (∞: none held, or not admitted). */
+export const heldHours = (ch: Character, world: World): number => (monstersTask(ch) ? killH(ch, world, ch.task, ch.task_total - ch.task_progress) : Infinity);

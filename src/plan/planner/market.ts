@@ -34,7 +34,7 @@ import { farmPotions, heldOf, kitPotions, reservesOf } from "./party";
 import type { Reserve } from "./party";
 import { CITY, admitted, craftWisdom, nearestSpot, placeOf, stayOf } from "./reach";
 import { crafterOf, roleOf } from "./roles";
-import { available, dayLeft, dayLine, unbound } from "./stock";
+import { available, dayLeft, dayLine, ownLive, unbound } from "./stock";
 import { billOf, fleetSec } from "./supply";
 import type { Parent } from "./supply";
 import { SALMON, craftTarget, salmonStock, stageGates, trainLanes, trainPick } from "./train";
@@ -375,7 +375,7 @@ export function foodEaters(world: World): { name: string; hp: number; for: strin
     const s = world.current[c.name], rest = world.merchants?.heal?.[c.name]?.rest ?? 0;
     const lone = s?.reason?.rule === "lone", farm = !!s?.party?.farm && thirds.includes(c.name);
     if (!isOn(c.name, world) || roleOf(c.name, world) !== "worker" || !(lone || farm) || !(rest > 0)) continue;
-    const own = Object.entries(world.own?.[c.name] ?? {}).reduce((t, [code, q]) => t + q * foodHp(code), 0);
+    const own = Object.entries(ownLive(world)[c.name] ?? {}).reduce((t, [code, q]) => t + q * foodHp(code), 0);
     const hp = (rest * c.max_hp) / 100 - own;
     if (hp >= 1) out.push({ name: c.name, hp, for: lone ? "its lone fight" : "its share of the farm" });
   }

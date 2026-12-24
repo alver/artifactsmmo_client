@@ -80,6 +80,10 @@ export type QueueItem = { id: string; error?: string } & (
   // Task 027d (the planner's): one visit to the tasks master — turn a finished task in, cancel `cancel` while it is the
   // task held (a coin from the bag or the bank; with none, kept), take a monsters task when none is held. `done` 1 at the end.
   | { kind: "task-visit"; done: number; cancel?: string }
+  // Task 129 (A, the planner's): items tasks from the bank — a finished task turned in, `cancel` (a held monsters task) given back, an items
+  // task taken at the items master; one `fill` holds units of worked [withdrawn (or crafted from the bank's materials), traded] to its count,
+  // one it does not given back while `coins` last. `done` counts the tasks turned in; it ends at `times`, a coin short or a monsters task.
+  | { kind: "task-bank"; times: number; done: number; fill: Record<string, number>; coins: number; cancel?: string }
   // Today's seasonal offerings at the Seasonal Altar: accept each category's
   // offering for the character's level bracket first (its favor boosts the
   // farming), then get each requirement (bank → favored target → field) and
@@ -121,7 +125,7 @@ export type QueueItemKind = QueueItem["kind"];
 // typecheck (task 032c: `claim` and `expand` were missing, so a stored one was dropped at a restart).
 const KINDS: Record<QueueItemKind, true> = {
   fight: true, gather: true, craft: true, withdraw: true, "deposit-all": true, buy: true, sell: true, recycle: true, train: true, gear: true,
-  "task-loop": true, offering: true, "task-visit": true, claim: true, expand: true, "ge-buy": true, "ge-bid": true, "ge-sell": true, delete: true,
+  "task-loop": true, offering: true, "task-visit": true, "task-bank": true, claim: true, expand: true, "ge-buy": true, "ge-bid": true, "ge-sell": true, delete: true,
 };
 export const QUEUE_KINDS = Object.keys(KINDS) as QueueItemKind[];
 
@@ -159,6 +163,7 @@ export function queueItemText(it: QueueItem): string {
     }
     case "task-loop": return `Complete ${it.times > 0 ? `${it.times}× ` : "(∞) "}tasks (${it.master})`;
     case "task-visit": return `Tasks master: ${it.cancel ? `cancel ${monsterOf(it.cancel)?.name ?? itemName(it.cancel)}, ` : ""}turn in, take a monsters task`;
+    case "task-bank": return `Items tasks from the bank: ${it.times}× (${it.done} done)`;
     case "offering": return "Today's seasonal offerings";
     case "claim": return "Claim pending rewards";
     case "expand": return `Buy a bank expansion (${it.price.toLocaleString("en-US")} gold)`;
@@ -172,5 +177,5 @@ export const queueItemIcon: Record<QueueItemKind, string> = {
   "fight": "⚔", "gather": "⛏", "craft": "⚙",
   "withdraw": "🏦", "deposit-all": "📦", "buy": "🪙", "sell": "💰", "recycle": "♻", "delete": "🗑",
   "train": "🎓", "gear": "🧰",
-  "task-loop": "🔁", "task-visit": "📜", "offering": "🛐", "claim": "🎁", "expand": "🏦", "ge-buy": "🪙", "ge-bid": "🪙", "ge-sell": "💰",
+  "task-loop": "🔁", "task-visit": "📜", "task-bank": "📦", "offering": "🛐", "claim": "🎁", "expand": "🏦", "ge-buy": "🪙", "ge-bid": "🪙", "ge-sell": "💰",
 };

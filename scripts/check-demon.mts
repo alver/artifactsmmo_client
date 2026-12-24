@@ -130,7 +130,7 @@ const WALL44 = { greater_dreadful_staff: 1, conjurer_skirt: 1 };
 // ── C2. a worker's food: none under the burn, its share over it ──
 {
   const food = (s: Step): string[] => Object.keys(s.withdraw ?? {}).filter((c) => COOKED.has(c));
-  const under = rank("Second", worldOf({ bank: { ...WALL44, piece_of_obsidian: 0 } })).step, over = rank("Second", worldOf({ bank: { ...WALL44, piece_of_obsidian: 0, cooked_beef: 3000 } })).step;
+  const under = rank("Second", worldOf({ bank: { ...WALL44, piece_of_obsidian: 0 } })).step, over = rank("Second", worldOf({ bank: { ...WALL44, piece_of_obsidian: 0, cooked_beef: 30_000 } })).step; // task 129 (B): over the fighters' day (was 3,000: over their 3 h)
   cases.push(["C2. a worker's fight: the cooked stock under the burn → no food; over it → its share",
     mon(under) === "imp" && !food(under).length && mon(over) === "imp" && food(over).length > 0,
     `under: ${said(under)}; over: ${said(over)} (${food(over).map(itemName).join(", ") || "no food"})`]);

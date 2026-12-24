@@ -73,6 +73,12 @@
 - `task-visit`: one visit to the tasks master — a finished task turned in, `cancel` cancelled while it is the task
   held (a coin from the bag or the bank; with none, the task is kept), a monsters task taken when none is held
   (`docs/arch/planner/tasks.md`).
+- `task-bank` (the planner's items tasks from the bank, `docs/arch/planner/tasks.md`), one action a tick (`queue.ts runTaskBank`): a
+  finished task turned in at its master (`done` counts them, the item ends at `times`), an items task taken at the items master; the
+  held monsters task the step names (`cancel`) given back for a coin, any other monsters task ends the item. An items task `fill`
+  holds units of: its units in the bag traded at the items master once they make its count (or fill the bag), else a withdrawal
+  of it, else its recipe's materials withdrawn and crafted at the workshop — `fill` counting down what the bank may still give; one
+  it does not hold enough of is given back for a coin while `coins` last (no coin left: the task is kept and the item ends).
 - Cancelling fetches the coin, walks and cancels in one call (`cancelTask`, every leg with `walkTo`): a no-win
   verdict exists only on the monster's tile, so returning between the legs walked straight back there.
 - `offering`: today's seasonal offerings (below).

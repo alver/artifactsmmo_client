@@ -23,7 +23,7 @@
   unknown monster"); outside a reset a job with no set keeps the current gear.
 - An owned step's reset puts exactly its planned potions into the utility slots (`nextGearAction` opts `utility`: a
   worn stack of the same potion topped up or trimmed, the top-up kept out of the stash), its planned food into the bag
-  (at most half the bag), and its fares into the pocket; the gear item of a `pl:` step reads the `take` of the fight
+  (what the plan sized in the bag's room after the drops: `docs/arch/planner/food.md`), and its fares into the pocket; the gear item of a `pl:` step reads the `take` of the fight
   or gather item right behind it (`queue.ts takeOf`). Keys and carried items ride `keep` (`docs/arch/planner/money.md`).
 
 ## A set for a job (`jobGear`)
@@ -70,7 +70,7 @@
 
 ## Mid-job trips and self-heal
 - A full bag mid-job goes to the bank (`exec.ts bankOff`): loot and pocket gold are deposited (a trip's fares stay),
-  worn gear stays, `keep` stays, and so does the gear a swap has just withdrawn to wear and not worn yet (`exec.ts
+  then a planner fight item's food is topped back up to its take (`StepCtx.refill`, a unit of room kept); worn gear stays, `keep` stays, and so does the gear a swap has just withdrawn to wear and not worn yet (`exec.ts
   toWear`, cleared when the swap converges; in memory, so a restart costs one withdrawal at most) (task 027f).
 - `otherCargo` applies the same test to the train item's and the task loop's own full-bag checks, so the next tick
   equips the gear instead of banking it.

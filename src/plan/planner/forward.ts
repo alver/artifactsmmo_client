@@ -36,7 +36,7 @@ import { available, dayLine, unbound, withSpent } from "./stock";
 import { loneStep, namedFor, withLone } from "./stage";
 import { billOf, huntStop, namedBuys, saleWait } from "./supply";
 import { isDone, targetsOf, unhandledOf } from "./targets";
-import { playVisit, withCancel } from "./tasks";
+import { itemsRate, playVisit, withCancel } from "./tasks";
 import { craftXpOf, gatherXp } from "./xp";
 import type { AccountAchievement, BankItem, Character, GearSlot } from "../../types/api";
 import type { Core, Gate, Lane, Step, Target, Work, World } from "./types";
@@ -224,6 +224,14 @@ export function advance(world: World, step: Step): World {
     }
   }
   if (step.visit?.at === "end") visit();
+  // task 129 (A): an items step — its tasks and their coins (tasks.ts itemsRate: a task's, less the draws given back) only where the
+  // measured mean of its tasks stands (`task:items`, three steps); before that none: its hours pass. A held task it gives back costs its
+  // coin, and it ends holding none (shortcut: the bank's traded units are not taken off — its codes are the bank's big stocks)
+  if (w.kind === "task" && w.items) {
+    if (w.items.cancel && ch.task === w.items.cancel) put("tasks_coin", -1);
+    if ((world.costs["task:items"]?.n ?? 0) >= 3) { add("task:", step.units); put("tasks_coin", step.units * itemsRate(ch as Character, world, w.items.fill).coins); }
+    Object.assign(ch, { task: "", task_type: "", task_progress: 0, task_total: 0 });
+  }
   if (w.kind === "task" && step.as !== "supply") { // the filler's task-loop: the task held (else a draw) worked and turned in
     if (!ch.task) visit();
     ch.task_progress = ch.task_total;

@@ -668,8 +668,8 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
   const sliver = world.config.sliver ?? SLIVER;
   // task 014, settled point 7: the trip's reset takes what the hour drinks and eats (its set's potions, its pool's food)
   // task 017, settled point 13: what the trip plans is what the bank holds for it — the stock this member may take (the
-  // others' running steps and the members before it off), a potion one stack, the food at most half the bag (task 029; the
-  // reset's cap); the full moon trip of 01:12 UTC on 11-21 planned 100 + 100 potions and 72 trout of a bank that held 54, 0 and 9
+  // others' running steps and the members before it off), a potion one stack, the food in the bag's room (foodsTake; task 129); the
+  // full moon trip of 01:12 UTC on 11-21 planned 100 + 100 potions and 72 trout of a bank that held 54, 0 and 9
   // task 023 (c): its kills are what the spawn's time gives and its take pays for, the lesser (consumables.ts fightTake)
   const onOf = (x: { ch: Character; sec: number; toll?: Toll }, i: number, wm: World): Pick | undefined => {
     const s = contentSec(content, x.ch, wm, x.ch.level, !!x.toll);
@@ -739,9 +739,11 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
       const set = setOf(content, x.ch, b.wm);
       const want = takeOf(b.perKill, b.n);
       const take0 = want && capOn ? Object.fromEntries(Object.entries(want).map(([c, q]) => [c, Math.min(q, b.cap(c))]).filter(([, q]) => (q as number) > 0)) : want;
-      // task 087 (B): its food from every food the stock holds that a fight's loss covers, the best heal first, half the bag in all;
-      // task 090 (B): foodsTake's alone (a worker's capped at the stock over the fighters' burn: none under it)
-      const fed = content.type === "monster" && capOn, foods = fed ? foodsTake(b.wm, x.ch, content.code, b.n) : {};
+      // task 087 (B): its food from every food the stock holds that a fight's loss covers, the best heal first; task 129 (B): in the bag's
+      // room after its keys and carried way in and the drops of its kills; task 090 (B): foodsTake's alone (a worker's capped at the
+      // stock over the fighters' day: none under it)
+      const rides = Object.values({ ...x.toll?.keys, ...x.toll?.carried }).reduce((t, q) => t + q, 0);
+      const fed = content.type === "monster" && capOn, foods = fed ? foodsTake(b.wm, x.ch, content.code, b.n, rides) : {};
       const pots = take0 && Object.fromEntries(Object.entries(take0).filter(([c]) => !(fed && item(c)?.type === "consumable")));
       const take1 = fed ? { ...pots, ...foods } : take0;
       // task 095 (E2): the trip withdraws its toll and carries it (the reset takes the fares, tripOf's fight item keeps them)

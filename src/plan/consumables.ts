@@ -8,7 +8,7 @@
 // blocks a queue.
 
 import { catalog, itemUses } from "../catalog";
-import { canEquip } from "./bis";
+import { USE_SEC, canEquip } from "./bis";
 import { gatherSec } from "./xp";
 import { restSeconds } from "../sim/cost";
 import type { BankItem, Character } from "../types/api";
@@ -100,6 +100,14 @@ export function biteOf(ch: Character, deficit: number, exclude?: string, first?:
     if (n > 0 && (!best || pri(it.code) > pri(best.code) || (pri(it.code) === pri(best.code) && n * heal > best.n * best.heal))) best = { code: it.code, heal, n };
   }
   return best;
+}
+
+/** Task 129 (B): on a stay, where the next fight is not fought on the HP in hand and no unit fits the deficit, the one unit in hand that tops
+ *  it off — the least heal that covers it, where a use beats resting it (a 600 HP meat over 550 missing: one use, not ~110 s of rest). The
+ *  bag's room, not the HP, is what a stay runs short of: two meats a fight carry more fights than a meat and five chickens. */
+export function topOffOf(ch: Character, deficit: number, exclude?: string): (FoodSpec & { n: number }) | undefined {
+  const f = healingFoods(ch, exclude).filter(({ it, heal }) => heal >= deficit && invQty(ch, it.code) > 0).sort((a, b) => a.heal - b.heal)[0];
+  return f && restSeconds(deficit, ch.max_hp) > USE_SEC ? { code: f.it.code, heal: f.heal, n: 1 } : undefined;
 }
 
 /**

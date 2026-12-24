@@ -62,7 +62,10 @@
   the next fight is fought on the HP in hand (`exec.ts fightsOn`): no boss, no potion drunk (a take counts a full-HP fight's;
   a restore fires sooner from less), its p at full HP at least `bis.ts ON_HP_P` 0.9, and its p at the HP in hand — the gate's own roll, the fighter entered there (`Fighter.hp`, `combat.ts
   playerSide`, part of `monte.ts fightKey`) — not under it by more than `ON_HP_SLACK` 0.01, at the floor, and drinking
-  nothing there either. Else it rests.
+  nothing there either. Else it rests — but on a stay (a spawn's trip, a tolled one: `StepCtx.stay`; a party member before its fight,
+  `queue.ts runParty`), with no unit for the deficit, it eats the one unit in hand that covers it with the least heal where a use beats
+  resting it (`plan/consumables.ts topOffOf`: 550 HP missing, a 600-HP meat — one use, not ~110 s of rest; the bag's room, not the HP,
+  is what a stay runs short of).
 - A fight under 90%, a boss's or one that drinks a potion is entered at full HP; a party's and a raid's are `queue.ts runParty`'s (full HP).
 - A step's last fight leaves the character as it is: the item ends before its next round; a bank visit, a craft or a
   gather never waits for HP (a fighter under a quarter of its HP heals before a gear swap, below).

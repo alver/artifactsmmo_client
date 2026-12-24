@@ -9,9 +9,9 @@
 - `state/stage.ts setStageText` parses it with `stage.ts parseStages`: no file, no stages — every target as before; a
   file that does not parse keeps the last good one (raw line `stage: stage.json does not parse (…)`); a code left out
   is named (`stage: stage.json read — …; left out: …`), on the Stage card and in the status.
-- `planner.ts worldOf` puts `stages`, `cut`, `sell`, `drop`, `bank` (`bankTo`), `potions` and `noCookAhead` into the runtime's World, and
+- `planner.ts worldOf` puts `stages`, `cut`, `sell`, `taskKeep`, `drop`, `bank` (`bankTo`), `potions` and `noCookAhead` into the runtime's World, and
   `configOf` the `priorities` into its config (below), so the next decision uses them; `sell` goes to the merchants' order too (`state/stage.ts sellNow`, read by `eventorders.ts`).
-- The forward model keeps `stages`, `potions` and `noCookAhead` (a road moves from stage to stage as its fighters level)
+- The forward model keeps `stages`, `taskKeep`, `potions` and `noCookAhead` (a road moves from stage to stage as its fighters level)
   and has no `cut`, `sell`, `drop` or `bank` (`road.ts`); a new file reruns the outlook as a config change does (`state/outlook.ts`).
 - A top-level field the parser does not name (`about`, `aboutGold`, …) is not read.
 
@@ -163,6 +163,9 @@
   the merchant that buys it, and nothing off the list but the bank's clean-up (`docs/arch/sync.md`); the tidy takes its
   codes last (`World.sell`, the runtime's World only); left out: an unknown code, a count that is no number ≥ 0, a code
   no merchant buys for gold.
+- `taskKeep` (code → the units the bank keeps from an items task): an items task trades a code only above it, on top of what the needs
+  keep (`World.taskKeep`, `docs/arch/planner/tasks.md`); left out and named as `sell`'s: an unknown code ("taskKeep <code>
+  (unknown)"), a count that is no number ≥ 0 ("(not a count)"). The chat writes it.
 - `cut` (products made of one material): the mining holder cuts the bank's stones into them (`bank.ts cutStep`,
   `docs/arch/planner/bank.md`); left out: a code not made of one material. The runtime's World only.
 - `noCookAhead` (cooked foods): the cook ahead does not make them, their raw stays (`consumables.ts stockCook`,

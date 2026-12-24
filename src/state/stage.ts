@@ -23,7 +23,7 @@ import type { NeedRow } from "../plan/planner/needs";
 import type { Hand, Lane, Stage, World } from "../plan/planner/types";
 
 /** Task 041: `sell` and `cut`, the file's top level (task 045: and `potions`, World.potions) — the merchants' sell list (eventorders.ts) and the cut (planner.ts worldOf). Task 101: and `drop` (World.drop). */
-export interface StageFile { stages?: Stage[]; engine?: string; sell?: Record<string, number>; cut?: string[]; potions?: string[]; noCookAhead?: string[]; drop?: string[]; bank?: { slots: number }; at?: number; error?: string; unknown: string[] }
+export interface StageFile { stages?: Stage[]; engine?: string; sell?: Record<string, number>; taskKeep?: Record<string, number>; cut?: string[]; potions?: string[]; noCookAhead?: string[]; drop?: string[]; bank?: { slots: number }; at?: number; error?: string; unknown: string[] }
 /** The file as last read (server-only; not synced: the card carries what the page needs). */
 export const stageFile = signal<StageFile>({ unknown: [] });
 /** Task 109: the file's `priorities` as last read (null: no field) — state/planner.ts configOf puts them over the stored config, in the
@@ -42,15 +42,15 @@ export function setStageText(text: string | null, at = Date.now()): void {
   }
   try {
     const heroes = Object.keys(characters.peek()); // task 109: the account's characters (the stored ones at boot), else DEFAULTS' five
-    const { stages, unknown, sell, cut, potions, noCookAhead, drop, bank, priorities } = parseStages(text, heroes.length ? heroes : undefined);
+    const { stages, unknown, sell, taskKeep, cut, potions, noCookAhead, drop, bank, priorities } = parseStages(text, heroes.length ? heroes : undefined);
     setPriorities(priorities ?? null);
     const e = (JSON.parse(text) as { engine?: unknown }).engine, engine = e == null ? undefined : String(e);
     if (engine != null && !coreOf(engine)) {
       unknown.push(`engine ${engine} (not a core: s9 plays)`);
       journal("defect", { who: "", what: `stage.json engine ${engine}: not a core, s9 plays` });
     }
-    stageFile.value = { stages, unknown, at, ...(engine != null ? { engine } : {}), ...(sell ? { sell } : {}), ...(cut ? { cut } : {}), ...(potions ? { potions } : {}), ...(noCookAhead ? { noCookAhead } : {}), ...(drop ? { drop } : {}), ...(bank ? { bank } : {}) };
-    devlog(`stage: stage.json read — ${stages.length} stages${engine != null ? `, engine ${engine}` : ""}${sell ? `, sell ${Object.keys(sell).length} codes` : ""}${cut ? `, cut ${cut.length}` : ""}${potions ? `, potions ${potions.length}` : ""}${noCookAhead ? `, noCookAhead ${noCookAhead.length}` : ""}${drop ? `, drop ${drop.length} codes` : ""}${bank ? `, bank ${bank.slots} slots` : ""}${priorities ? `, priorities ${Object.keys(priorities).join(", ") || "(none)"}` : ""}${unknown.length ? `; left out: ${unknown.join(", ")}` : ""}`);
+    stageFile.value = { stages, unknown, at, ...(engine != null ? { engine } : {}), ...(sell ? { sell } : {}), ...(taskKeep ? { taskKeep } : {}), ...(cut ? { cut } : {}), ...(potions ? { potions } : {}), ...(noCookAhead ? { noCookAhead } : {}), ...(drop ? { drop } : {}), ...(bank ? { bank } : {}) };
+    devlog(`stage: stage.json read — ${stages.length} stages${engine != null ? `, engine ${engine}` : ""}${sell ? `, sell ${Object.keys(sell).length} codes` : ""}${taskKeep ? `, taskKeep ${Object.keys(taskKeep).length} codes` : ""}${cut ? `, cut ${cut.length}` : ""}${potions ? `, potions ${potions.length}` : ""}${noCookAhead ? `, noCookAhead ${noCookAhead.length}` : ""}${drop ? `, drop ${drop.length} codes` : ""}${bank ? `, bank ${bank.slots} slots` : ""}${priorities ? `, priorities ${Object.keys(priorities).join(", ") || "(none)"}` : ""}${unknown.length ? `; left out: ${unknown.join(", ")}` : ""}`);
   } catch (e) {
     const prev = stageFile.peek();
     stageFile.value = { ...prev, at, error: (e as Error).message };
@@ -62,6 +62,8 @@ export const stagesNow = (): Stage[] | undefined => stageFile.peek().stages;
 export const engineNow = (): string | undefined => stageFile.peek().engine;
 export const sellNow = (): Record<string, number> | undefined => stageFile.peek().sell;
 export const cutNow = (): string[] | undefined => stageFile.peek().cut;
+/** Task 129 (A): what the bank keeps from an items task (World.taskKeep; undefined: no `taskKeep` field). */
+export const taskKeepNow = (): Record<string, number> | undefined => stageFile.peek().taskKeep;
 /** Task 101: the codes the stage drops (World.drop; undefined: no `drop` field — Alex's marks decide). */
 export const dropNow = (): string[] | undefined => stageFile.peek().drop;
 /** Task 102 (C): the bank's slots the stage asks for (World.bankTo; undefined: no `bank` field). */

@@ -39,7 +39,7 @@ import type { Food } from "../bis";
 import { gearMaterial, healingFoods } from "../consumables";
 import { CRAFT_SEC, fightXp, potionSec } from "../xp";
 import { CHUNK_SEC, COOK_AHEAD_SEC, HORIZON, KITCHEN, MARGIN, NEED_RATIO, POTIONS, SALMON_STOCK } from "./config";
-import { actionSec, killWalk, levelHoursEstimate, levelOf, perOf } from "./cost";
+import { actionSec, itemsPerAction, killWalk, levelHoursEstimate, levelOf, perOf } from "./cost";
 import { achHours, bundleOf, bundleScore } from "./bundle";
 import { contentSec, eventDemand, eventOf, fareTiles, openLeaves, spawnOf, tripWin, usableSec } from "./events";
 import type { DemandItem } from "./events";
@@ -48,7 +48,7 @@ import { gearPieces, pieceParent } from "./gear";
 import { pickMonster } from "./pick";
 import { fightRec, keyInto, nearestSpot, placeOf, planRec, potionPrice, potionRec, admitted, setWisdom, admits, minWinOf, staticTiles, wayBack, winSecOf } from "./reach";
 import { crafterOf, fights, roleOf } from "./roles";
-import { available, dayLeft, dayLine, unbound } from "./stock";
+import { available, dayLeft, dayLine, ownLive, unbound } from "./stock";
 import { billOf, feedable, mayCraft, objectiveParents, recipeDemand, supplyNeeds } from "./supply";
 import { bestOrder } from "./market";
 import type { Gated, Parent } from "./supply";
@@ -756,7 +756,7 @@ const matMemo = new WeakMap<World, Map<string, Map<string, number>>>();
 /** What the open parents (objectives, gear pieces) ask for: a food made of one is no candidate (settled point 2). Task 090 (B): by
  *  code the count they keep — a parent's demand, the salmon's stock; an objective's own input all of it — so the cook cooks only the raw
  *  over it (stockCook). Task 125 (B): and every brew's raw (brewMats). */
-function parentMats(world: World, name: string): Map<string, number> {
+export function parentMats(world: World, name: string): Map<string, number> {
   let byName = matMemo.get(world);
   if (!byName) matMemo.set(world, (byName = new Map()));
   let out = byName.get(name);
@@ -1078,8 +1078,8 @@ export function fightTake(world: World, ch: Character, monster: string, kills: n
     for (const c of spare) delete insure[c];
   }
   // Task 015, settled point 7: the food is the best-healing one of the stock a work of this score may reserve that the
-  // fight's loss covers at least once; at most half the bag (task 029, B.3; a third before), and the kills are capped by it as
-  // by a potion stack
+  // fight's loss covers at least once; task 129 (B): in the bag's room after the drops of its kills (foodRoom; half the bag before),
+  // and the kills are capped by it as by a potion stack
   const lost = lostOf(r.forecast);
   // task 025, settled point 5: the food the price chooses (eating beats resting at its chain), when this work may reserve it —
   // task 038 (A.3, B): the one that leaves the step the least rest, out of this fighter's share of it (fedPlan)
@@ -1087,12 +1087,13 @@ export function fightTake(world: World, ch: Character, monster: string, kills: n
   const food = plan.food && plan.share >= 1 ? plan.food : undefined;
   const share = plan.share;
   const part = partOf(r, monster), n = food ? foodPerWin(r, food, part) : 0;
-  const bag = Math.floor(ch.inventory_max_items / 2);
+  const drop = itemsPerAction(monsterOf(monster)?.drops ?? []);
   let capped = false;
-  if (food && n > 0 && Math.min(Math.ceil(n * K * MARGIN - 1e-9), Math.floor(share + 1e-9)) > bag) {
-    const Kf = Math.floor(bag / (n * MARGIN) + 1e-9);
+  if (food && n > 0 && Math.min(Math.ceil(n * K * MARGIN - 1e-9), Math.floor(share + 1e-9)) > foodRoom(ch.inventory_max_items, monster, K)) {
+    const Kf = Math.floor((ch.inventory_max_items - 1) / (n * MARGIN + drop) + 1e-9);
     if (Kf >= 1 && Kf < K) { K = Kf; capped = true; }
   }
+  const bag = foodRoom(ch.inventory_max_items, monster, K);
   const withdraw: Record<string, number> = { ...insure };
   for (const [p, u] of used) withdraw[p] = Math.min(Math.ceil(u * K * MARGIN - 1e-9), Math.floor((res.get(p) ?? Infinity) + 1e-9)); // whole units the stock holds
   if (food && n > 0) {
@@ -1100,7 +1101,7 @@ export function fightTake(world: World, ch: Character, monster: string, kills: n
     if (q > 0) withdraw[food.code] = q;
   }
   const took = Object.entries(withdraw).map(([c, q]) => `${q} ${itemName(c)}`);
-  const bagNote = capped && food ? `; the bag caps it at ${K} kills (${+n.toFixed(2)} ${itemName(food.code)} a kill, ${bag} is half of ${ch.inventory_max_items})` : "";
+  const bagNote = capped && food ? `; the bag caps it at ${K} kills (${+n.toFixed(2)} ${itemName(food.code)} a kill, room for ${bag} of ${ch.inventory_max_items} beside the drops)` : "";
   const why = (): string => `; rests (${restWhy(world, ch, lost, r.forecast.maxHp, part)})`;
   const note = took.length ? ` with ${took.join(" and ")} from the bank` + (withdraw[food?.code ?? ""] ? bagNote : lost > 0 ? why() : "")
     : lost > 0 ? why() : "";
@@ -1133,7 +1134,7 @@ function restWhy(world: World, ch: Character, lost: number, maxHp: number, part 
   const held = poolFoods(world, ch.name).find((f) => part || f.hp <= lost);
   // task 048 (C.1): a worker is sent with none while the bank's cooked food is under the fighters' burn
   const fed = held && roleOf(ch.name, world) === "worker" ? fedNeed(world) : undefined;
-  if (fed && fed.cooked - fed.total < held!.hp) return `the bank's cooked food is the fighters': ${Math.round(fed.cooked / 1000)}k HP against their ${Math.round(fed.total / 1000)}k over ${HORIZON * CHUNK_SEC / 3600} h`;
+  if (fed && fed.cooked - fed.day < held!.hp) return `the bank's cooked food is the fighters': ${Math.round(fed.cooked / 1000)}k HP against their day's ${Math.round(fed.day / 1000)}k`;
   if (held) return `eating is not faster: ${itemName(held.code)} ${Math.round(healSeconds(lost, maxHp, () => 0, held, part))} s against ${restSeconds(lost, maxHp)} s of rest`;
   if (poolFoods(world, ch.name).length) return "the bank's food heals more than a fight loses";
   const cands = foodCands(ch).filter((f) => part || f.hp <= lost);
@@ -1190,7 +1191,7 @@ export function hungry(world: World): { code: string; hp: number; for: string[] 
     if (!eat.length) continue;
     const took = Object.entries(s.withdraw ?? {}).find(([c]) => isFood(c));
     const kills = s.as === "supply" ? s.units : s.units * perOf(s.work);
-    const want = (f: Food): number => Math.min(Math.ceil(foodPerWin({ forecast: fo, p } as GearRecommendation, f, part) * kills * MARGIN - 1e-9), Math.floor(ch.inventory_max_items / 2));
+    const want = (f: Food): number => Math.min(Math.ceil(foodPerWin({ forecast: fo, p } as GearRecommendation, f, part) * kills * MARGIN - 1e-9), foodRoom(ch.inventory_max_items, m.code, kills));
     const hp = took && healingFoods(ch).find((f) => f.it.code === took[0])?.heal;
     if (took && hp && took[1] >= want({ code: took[0], hp })) continue;
     // what it would eat already waits in the bank (its next step takes it): no cook step for it — task 038: its share of it
@@ -1211,7 +1212,7 @@ export function stockCook(world: World, name: string, blocked: (key: string) => 
   // task 049 (B.2): but not a food stage.json's noCookAhead names (chicken, gudgeon) — its raw stays in the bank
   // task 108 (D): a worker's own food (World.own) the bank holds raw beyond its cooked units — after a hungry fighter's, before the
   // cook ahead, its runs at most what the credits lack cooked
-  const owed = [...new Set(Object.values(world.own ?? {}).flatMap((o) => Object.keys(o)))].sort().map((c) => ({ code: c, hp: foodHp(c), for: Object.keys(world.own!).filter((n) => ownOf(world, n, c) > 0), ahead: undefined as string | undefined, cap: Math.ceil(ownAll(world, c) - world.bank.reduce((t, b) => t + (b.code === c ? b.quantity : 0), 0)), own: true as const })).filter((f) => f.cap >= 1);
+  const owed = [...new Set(Object.values(ownLive(world)).flatMap((o) => Object.keys(o)))].sort().map((c) => ({ code: c, hp: foodHp(c), for: Object.keys(ownLive(world)).filter((n) => ownOf(world, n, c) > 0), ahead: undefined as string | undefined, cap: Math.ceil(ownAll(world, c) - world.bank.reduce((t, b) => t + (b.code === c ? b.quantity : 0), 0)), own: true as const })).filter((f) => f.cap >= 1);
   // task 110 (D.2): a listed `use` objective's food (gourmet_chef's soups) to its counted need — the units left less the banked and the
   // bagged —, after a worker's own food, before the cook ahead (its runs: a recipe's, Fish Soup 3 a run)
   const held = (c: string): number => world.bank.reduce((t, b) => t + (b.code === c ? b.quantity : 0), 0) + (world.bags?.[c] ?? 0);
@@ -1288,7 +1289,7 @@ export function foodShare(world: World, name: string, code: string, rate: number
   let held = 0, others = 0;
   for (const [n, b] of burns(world)) if (n !== name) { held += world.current[n]?.withdraw?.[code] ?? 0; others += b.rate; }
   const share = others > 0 && rate > 0 ? Math.min(free, ((free + held) * rate) / (rate + others)) : free;
-  // task 048 (C.1): a worker takes cooked food only from what the bank holds over the fighters' burn of the kitchen's horizon
+  // task 048 (C.1), 129 (B): a worker takes cooked food only from what the bank holds over the fighters' day (fedOver)
   const over = roleOf(name, world) === "worker" ? fedOver(world) : undefined;
   const hp = over != null ? foodHp(code) : 0;
   // task 108 (D): its own food (World.own) is its whole, beside what stands above the fighters' burn
@@ -1297,8 +1298,8 @@ export function foodShare(world: World, name: string, code: string, rate: number
 /** A food's heal (its `heal` effect), 0 for none. */
 export const foodHp = (code: string): number => item(code)?.effects?.find((e) => e.code === "heal")?.value ?? 0;
 /** Task 108 (D): a worker's own food — the cooked units of `code` the ledger credits it (World.own); `ownAll`, every worker's. */
-export const ownOf = (world: World, name: string, code: string): number => world.own?.[name]?.[code] ?? 0;
-export const ownAll = (world: World, code: string): number => Object.values(world.own ?? {}).reduce((t, o) => t + (o[code] ?? 0), 0);
+export const ownOf = (world: World, name: string, code: string): number => ownLive(world)[name]?.[code] ?? 0;
+export const ownAll = (world: World, code: string): number => Object.values(ownLive(world)).reduce((t, o) => t + (o[code] ?? 0), 0);
 const cookedMemo = new Map<string, { code: string; per: number } | null>();
 /** Task 108 (D): the food a raw is cooked into alone (a cooking recipe of that one ingredient) and the raw units a food takes. */
 export function cookedOf(raw: string): { code: string; per: number } | undefined {
@@ -1363,12 +1364,16 @@ export function fedNeed(world: World): Fed | undefined {
   fedMemo.set(world, out ?? null);
   return out;
 }
-/** Task 048 (C.1, C.2): the HP the bank holds cooked over the fighters' burn of the kitchen's horizon (negative: under it);
- *  undefined with no kitchen's ask to read (fedNeed). */
+/** Task 048 (C.1, C.2): the HP the bank holds cooked over the fighters' burn — task 129 (B): of a day (Fed.day), what a worker's fight
+ *  eats from (negative: under it); undefined with no kitchen's ask to read (fedNeed). */
 export function fedOver(world: World): number | undefined {
   const n = fedNeed(world);
-  return n && n.cooked - n.total;
+  return n && n.cooked - n.day;
 }
+/** Task 129 (B): the room a stay's food has in a bag of `bag` units — less what rides beside it (`rides`: potions past their slot's stack,
+ *  keys, a carried item), the drops its `kills` of `monster` bring (each at its odds and mean quantity), one unit kept. */
+export const foodRoom = (bag: number, monster: string, kills: number, rides = 0): number =>
+  Math.max(0, Math.floor(bag - rides - kills * itemsPerAction(monsterOf(monster)?.drops ?? []) - 1 + 1e-9));
 function judgeFed(world: World): Fed | undefined {
   if (!cons(world) || consFree(world) || !kitchenOn(world)) return undefined;
   const cap = atlas()?.xpNeeded.length ?? Infinity, H = HORIZON * CHUNK_SEC;
@@ -1458,14 +1463,15 @@ export function useOfSet(world: World, ch: Character, monster: string, codes: st
 }
 /** Task 087 (B): a member's food at a spawn — of every food its stock World holds that a fight's loss covers once (the executor
  *  eats a unit only under a deficit of its heal: exec.ts healOnce), the best heal first (a covered unit heals its whole value in one
- *  use), each for the kills the ones before it leave, MARGIN kept, half the bag in all. None where no food beats resting (Price.food). */
-export function foodsTake(world: World, ch: Character, monster: string, kills: number): Record<string, number> {
+ *  use), each for the kills the ones before it leave, MARGIN kept; task 129 (B): in the bag's room after what rides (`rides`) and the
+ *  drops (foodRoom). None where no food beats resting (Price.food). */
+export function foodsTake(world: World, ch: Character, monster: string, kills: number, rides = 0): Record<string, number> {
   const out: Record<string, number> = {};
   if (!cons(world) || consFree(world)) return out;
   const r = fightRec(ch, world, monster), lost = r ? lostOf(r.forecast) : 0, part = !!r && partOf(r, monster);
   if (!r || !potionPrice(world, ch.name).food?.(lost, r.forecast.maxHp, part)) return out;
-  let room = Math.floor(ch.inventory_max_items / 2), left = kills;
-  // task 090 (B): a worker's take only from the cooked food over the fighters' burn of the kitchen's horizon (fedOver, in HP)
+  let room = foodRoom(ch.inventory_max_items, monster, kills, rides), left = kills;
+  // task 090 (B), 129 (B): a worker's take only from the cooked food over the fighters' day (fedOver, in HP)
   let over = roleOf(ch.name, world) === "worker" ? fedOver(world) ?? Infinity : Infinity;
   for (const f of poolFoods(world, ch.name)) {
     const u = part || f.hp <= lost ? foodPerWin(r, f, part) : 0;

@@ -267,7 +267,7 @@ function keepOf(it: QueueItem, ch: Character): string[] | undefined {
     it.kind === "fight" || it.kind === "gear" ? it.keep
     // The task deliverable and its recipe materials are working stock — neither
     // an overflow bank-off nor the job-start gear reset may stash them.
-    : it.kind === "task-loop" ? (ch.task ? [ch.task, ...(itemOf(ch.task)?.craft?.items.map((g) => g.code) ?? [])] : undefined)
+    : it.kind === "task-loop" || it.kind === "task-bank" ? (ch.task ? [ch.task, ...(itemOf(ch.task)?.craft?.items.map((g) => g.code) ?? [])] : undefined)
     // A withdrawal/sale/recycle protects its own item — otherwise an overflow
     // bank-off would deposit exactly what was just withdrawn and the item would
     // spin forever.
@@ -306,6 +306,8 @@ function ctxOf(name: string, ch: Character, it: QueueItem): StepCtx {
     ...(ownTrain ? { room: trainRoom(ch, it as Extract<QueueItem, { kind: "train" }>) } : {}),
     keep: keepOf(it, ch),
     gold: (it.kind === "fight" || it.kind === "gather") ? it.take?.gold : undefined, // task 017: the fares stay in the pocket
+    ...(it.kind === "fight" && it.take ? { refill: Object.fromEntries(Object.entries(it.take).filter(([c]) => itemOf(c)?.type === "consumable")) } : {}), // task 129 (B)
+    ...(it.kind === "fight" && (it.id.startsWith("pl:int:event:") || Object.keys(it.take ?? {}).some((c) => !eaten(c))) ? { stay: true } : {}), // task 129 (B): a spawn's trip, a tolled one
     food: fed,
     fightsLeft:
       it.kind === "fight" ? (it.times > 0 ? Math.max(1, it.times - it.done) : 50)
@@ -841,8 +843,7 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
         const total = withOff(ch, { ...RESET_UTILITY_STRIP, ...(desired ?? stripAllMap()) }, it.off);
         if ((await gearSwapStep(name, ch, total, ctx, { reset: true, utility: take, gold: take?.gold })) === "acted") return false;
         // task 014, settled point 4: an owned step's reset puts exactly its planned potions on (utility, above) and its
-        // planned food into the bag — task 015, settled point 7: never more than a third of the bag, whatever the item says
-        // (task 029, B.3: half)
+        // planned food into the bag — task 129 (B): as much as the plan sized in the bag's room after the drops (half the bag before)
         // task 098 (B): the toll first — what the member cannot fight without: its way in and back (a teleport), its key, a carried
         // item — then the potions and the food; a withdrawal keeps a unit of room, so a bag short of the plan costs the last
         // potions and never fills (a full bag fights nothing)
@@ -860,7 +861,7 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
             continue;
           }
           // task 082 (B): a potion's take past its slot's stack rides in the bag (runParty tops the slot up from it)
-          const short = itemOf(code)?.type === "utility" ? q - wornQty(ch, code) - invQty(ch, code) : Math.min(q, Math.floor(ch.inventory_max_items / 2)) - invQty(ch, code), banked = bankQty(code), bank = nearestBank(ch);
+          const short = itemOf(code)?.type === "utility" ? q - wornQty(ch, code) - invQty(ch, code) : q - invQty(ch, code), banked = bankQty(code), bank = nearestBank(ch);
           if (short > 0 && banked > 0 && freeSpace(ch) > 1 && bank) {
             await runStep(name, ch, { kind: "withdraw", code, quantity: Math.min(short, banked, freeSpace(ch) - 1), at: bank }, ctx);
             return false;
@@ -993,7 +994,70 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
       patchItem(name, it.id, { done: 1 });
       return true;
     }
+    case "task-bank":
+      return runTaskBank(name, ch, it, ctx);
   }
+}
+
+/** Task 129 (A): one action of the planner's items tasks from the bank (plan/queue.ts `task-bank`). A finished task turned in at its master,
+ *  an items task taken at the items master; the held monsters task the step names given back for a coin; an items task `fill` holds units
+ *  of: its units in the bag traded at the items master once they make its count (or fill the bag), else a withdrawal of it, else its
+ *  recipe's materials withdrawn and crafted at the workshop — `fill` counting down what the bank may still give; one it does not hold
+ *  enough of given back for a coin while `coins` last. A monsters task the step does not name, or no coin, ends the item. */
+async function runTaskBank(name: string, ch: Character, it: Extract<QueueItem, { kind: "task-bank" }>, ctx: StepCtx): Promise<boolean> {
+  if (it.done >= it.times) return true;
+  const fin = !!ch.task && ch.task_progress >= ch.task_total;
+  if (fin || !ch.task) {
+    const type = fin && ch.task_type === "monsters" ? "monsters" : "items";
+    const at = await goToMaster(name, ch, type, ctx.note);
+    if (at === "missing") return skipItem(name, it, `no ${type} tasks master on the map`);
+    if (at === "there") {
+      ctx.note(fin ? "turning in the task" : "taking an items task");
+      if (fin) log(name, `task ${ch.task} turned in — rewards collected`, "ok");
+      await step(name, () => (fin ? actions.taskComplete(name) : actions.taskNew(name)));
+      if (fin) patchItem(name, it.id, { done: it.done + 1 });
+    }
+    return false;
+  }
+  const giveBack = async (why: string): Promise<boolean> => {
+    if (it.coins < 1) { log(name, `task ${ch.task} kept — no coin left to give it back (${why})`, "info"); return true; }
+    const r = await cancelTask(name, ch, ctx, why);
+    if (r !== "done") { log(name, `task ${ch.task} kept — ${r} to cancel it`, "bad"); return true; }
+    patchItem(name, it.id, { coins: it.coins - 1, cancel: undefined });
+    return false;
+  };
+  if (ch.task_type !== "items") return it.cancel === ch.task ? giveBack("an items task gives more") : true;
+  const code = ch.task, left = ch.task_total - ch.task_progress, held = invQty(ch, code), fill = it.fill[code] ?? 0;
+  if (held + fill < left) return giveBack(`the bank does not fill ${itemName(code)}`);
+  if (held >= left || (held > 0 && freeSpace(ch) <= 1)) return handOver(name, ch, it, ctx);
+  const bank = nearestBank(ch), need = Math.min(left - held, fill);
+  if (!bank) return skipItem(name, it, "no bank on the map");
+  if (freeSpace(ch) <= 1) { await bankOff(name, keepOf(it, ch), ctx.note); return false; }
+  const n = Math.min(need, bankQty(code), freeSpace(ch) - 1);
+  if (n > 0) {
+    ctx.note(`task: withdraw ${itemName(code)}`);
+    await runStep(name, ch, { kind: "withdraw", code, quantity: n, at: bank }, ctx);
+    patchItem(name, it.id, { fill: { ...it.fill, [code]: fill - n } });
+    return false;
+  }
+  // its one craft from the bank's materials (the plank, the bar)
+  const r = itemOf(code)?.craft;
+  if (!r) return giveBack(`the bank holds no ${itemName(code)}`);
+  const per = Math.max(1, r.quantity), mats = Math.max(1, r.items.reduce((t, g) => t + g.quantity, 0));
+  const runs = Math.max(1, Math.min(Math.ceil(need / per), Math.floor((freeSpace(ch) - 1 + r.items.reduce((t, g) => t + Math.min(invQty(ch, g.code), g.quantity * Math.ceil(need / per)), 0)) / mats)));
+  if (craftableTimes(ch, code, runs * per) >= runs * per) {
+    const shop = nearest("workshop", r.skill, ch);
+    if (!shop) return skipItem(name, it, `no ${r.skill} workshop on the map`);
+    ctx.note(`task: craft ${itemName(code)}`);
+    await runStep(name, ch, { kind: "craft", code, quantity: runs * per, skill: r.skill, level: 0, at: shop }, ctx);
+    if (isAt(ch, shop)) patchItem(name, it.id, { fill: { ...it.fill, [code]: Math.max(0, fill - runs * per) } });
+    return false;
+  }
+  const short = r.items.find((g) => invQty(ch, g.code) < g.quantity * runs)!, q = Math.min(short.quantity * runs - invQty(ch, short.code), bankQty(short.code), freeSpace(ch) - 1);
+  if (q < 1) return giveBack(`the bank holds no ${itemName(short.code)} for ${itemName(code)}`);
+  ctx.note(`task: withdraw ${itemName(short.code)} for ${itemName(code)}`);
+  await runStep(name, ch, { kind: "withdraw", code: short.code, quantity: q, at: bank }, ctx);
+  return false;
 }
 
 // ── work-task: work the current task in the field, no bank stock ─────────────
@@ -1917,7 +1981,7 @@ async function runParty(name: string, ch: Character, it: Extract<QueueItem, { ki
     const round = desired && Object.fromEntries(Object.entries(desired).filter(([g]) => !g.startsWith("utility")));
     if (round && (await gearSwapStep(name, ch, round, ctx)) === "acted") return false;
   }
-  if (ch.hp < ch.max_hp) { await healOnce(name, ch, foodInHand(ch), ctx.note); return false; }
+  if (ch.hp < ch.max_hp) { await healOnce(name, ch, foodInHand(ch), ctx.note, true); return false; } // task 129 (B): a party fights at full HP: the last unit tops it off
   if (invCount(ch) >= ch.inventory_max_items) return end(`${name}'s bag is full`, false);
   // task 072 (C): out of the raid's tiles (its entry, or a loss woke it at (0, 0)): its way in — a teleport in its bag (moveTo uses
   // it), else one from the bank

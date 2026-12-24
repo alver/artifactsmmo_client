@@ -24,7 +24,7 @@ import { liveEvents } from "./events";
 import { dayGold, dayRefused, marketOf, marketState, noteBids, noteOfferLines, noteOffers, noteReserves, spentToday, stockWanted, wantRefs } from "./market";
 import { reservesOf } from "../plan/planner/party";
 import { cancelDay, incomeOf, loneDay } from "./income";
-import { bankToNow, cutNow, dropNow, engineNow, noCookAheadNow, potionsNow, sellNow, stageFile, stagePriorities, stageTick, stagesNow } from "./stage";
+import { bankToNow, cutNow, dropNow, engineNow, noCookAheadNow, potionsNow, sellNow, stageFile, stagePriorities, stageTick, stagesNow, taskKeepNow } from "./stage";
 import { raidSpent, raids, raidsOfWorld } from "./raids";
 import { aboveFloor, echoes, invCount, minWinNow, setFightBlocks, setMinWin, setStocks, setUseFirst } from "./exec";
 import { bankQty, noSlotFor, setNoSlotHook } from "./loopkit";
@@ -209,6 +209,7 @@ export function worldOf(now: number): World {
     ...((s) => (s ? { stages: s } : {}))(stagesNow()), // task 036: the plan's stages (stage.json, state/stage.ts)
     ...((c) => (c ? { cut: c } : {}))(cutNow()), // task 041: what the bank's stones are cut into (bank.ts cutStep)
     ...((s) => (s ? { sell: s } : {}))(sellNow()), // task 062: the sell list, which the tidy takes last (bank.ts tidyStep)
+    ...((k) => (k ? { taskKeep: k } : {}))(taskKeepNow()), // task 129 (A): what an items task leaves in the bank
     ...((d) => (d ? { drop: d } : {}))(dropNow()), // task 101: the codes destroyed (bank.ts); with it the marks are not read
     ...((n) => (n != null ? { bankTo: n } : {}))(bankToNow()), // task 102 (C): the bank's slots the stage asks for (bank.ts expansionDue)
     ...((p) => (p ? { potions: p } : {}))(potionsNow()), // task 045 (D): the potions the fleet will use (stage.ts usedPotions)

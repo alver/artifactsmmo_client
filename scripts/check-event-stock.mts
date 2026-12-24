@@ -14,6 +14,7 @@ import { loadCatalog } from "../src/catalog";
 import { loadAtlas } from "../src/catalog/atlas";
 import { DEFAULTS, MARGIN } from "../src/plan/planner/config";
 import { eventOf, eventPlans, spawnOf } from "../src/plan/planner/events";
+import { foodRoom } from "../src/plan/planner/consumables";
 import { item } from "../src/catalog";
 import { carriedFood, healingFoods } from "../src/plan/consumables";
 import type { Character } from "../src/types/api";
@@ -77,11 +78,11 @@ else if (third?.take && (onTrip?.actions ?? 0) > (third.actions ?? 0) + 1e-9) fa
 
 // ── task 087 (B): a member's food at the Corrupted Ogre's spawn, on the live World of 12-05 11:19 UTC
 // (scripts/fixtures/world-2026-12-05-1119.json; First and Fifth at 50, their ogre fight loses 213 HP of 1,255):
-//   B1. 16 Cooked Wolf Meat, 7 Cooked Beef, 2 Cheese and 200 Cooked Bass banked — the 50s take every food, the best heal first, half
-//       a bag at most: task 090, a fight on the HP in hand eats any food as its deficit grows — the bass (300) first, though a fight
+//   B1. 16 Cooked Wolf Meat, 7 Cooked Beef, 2 Cheese and 200 Cooked Bass banked — the 50s take every food, the best heal first, the
+//       bag's room after the drops of its kills at most (task 129; half a bag before): task 090, a fight on the HP in hand eats any food as its deficit grows — the bass (300) first, though a fight
 //       loses 213 (on 089 none: a fight never covered it);
 //   B2. no weapon in the pool (a fight loses 377 HP), 200 Cooked Bass banked, First's step underneath reserving 100 — First's take
-//       is bass, up to half its bag (its own step's reservation is its own);
+//       is bass, up to its bag's room (its own step's reservation is its own);
 //   B3. no food banked — both 50s still go; First rests, Fifth takes the 60 Cooked Bass of its own bag (task 090: any food);
 //   B4. the executor eats the best food in hand a deficit covers (plan/consumables.ts carriedFood): 213 → wolf meat, 377 → bass.
 const live = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-05-1119.json", "utf8")) as { world: World }).world;
@@ -95,20 +96,20 @@ const liveOf = (food: Record<string, number>, o: { noWeapon?: boolean; current?:
 const ogre = (w: World): EventPlan => { const e = spawnOf(eventOf("corrupted_ogre")!, w.now)!; return eventPlans([e], { ...w, events: [e] }, {})[0]; };
 const foodsOf = (m: EventPlan["members"][number]): [string, number][] => Object.entries(m.take ?? {}).filter(([c]) => FOODS.has(c));
 const FIFTIES = ["First", "Fifth"];
-const half = (n: string): number => Math.floor(live.characters.find((c) => c.name === n)!.inventory_max_items / 2);
+const room = (m: EventPlan["members"][number]): number => foodRoom(live.characters.find((c) => c.name === m.name)!.inventory_max_items, "corrupted_ogre", m.actions ?? 0);
 {
   const p = ogre(liveOf({ cooked_wolf_meat: 16, cooked_beef: 7, cheese: 2, cooked_bass: 200 })), taken = new Map<string, number>(), fifties = p.members.filter((m) => FIFTIES.includes(m.name));
   for (const m of fifties) for (const [c, q] of foodsOf(m)) taken.set(c, (taken.get(c) ?? 0) + q);
   const ok = (taken.get("cooked_bass") ?? 0) > 0 && fifties.every((m) => foodsOf(m)[0]?.[0] === "cooked_bass")
-    && fifties.every((m) => foodsOf(m).reduce((t, [, q]) => t + q, 0) <= half(m.name) && foodsOf(m).every(([c], i, a) => !i || (item(a[i - 1][0])?.effects?.find((e) => e.code === "heal")?.value ?? 0) >= (item(c)?.effects?.find((e) => e.code === "heal")?.value ?? 0)));
-  if (!ok) fail(`B1: the 50s take every food, the best heal first (the bass), half a bag at most — ${p.line.slice(p.line.indexOf("members:"))}`);
+    && fifties.every((m) => foodsOf(m).reduce((t, [, q]) => t + q, 0) <= room(m) && foodsOf(m).every(([c], i, a) => !i || (item(a[i - 1][0])?.effects?.find((e) => e.code === "heal")?.value ?? 0) >= (item(c)?.effects?.find((e) => e.code === "heal")?.value ?? 0)));
+  if (!ok) fail(`B1: the 50s take every food, the best heal first (the bass), the bag's room at most — ${p.line.slice(p.line.indexOf("members:"))}`);
   else if (VERBOSE) console.log(`B1 — ${p.line.slice(p.line.indexOf("members:"), p.line.indexOf("members:") + 220)}`);
 }
 {
   const STEP = { key: "src:wolf_bone@First#1", target: "src:wolf_bone", character: "First", as: "supply", work: { kind: "kill", monster: "wolf" }, units: 100, hours: 1, score: 0, why: "", withdraw: { cooked_bass: 100 } } as unknown as Step;
   const p = ogre(liveOf({ cooked_bass: 200 }, { noWeapon: true, current: { First: STEP } })), first = p.members.find((m) => m.name === "First");
   const bass = first?.take?.cooked_bass ?? 0;
-  if (!(bass > 0 && bass <= half("First") && /Cooked Bass/.test(first?.why ?? ""))) fail(`B2: First's take is bass up to half its bag (${half("First")}) — ${p.line.slice(p.line.indexOf("members:"))}`);
+  if (!(first && bass > 0 && bass <= room(first) && /Cooked Bass/.test(first.why ?? ""))) fail(`B2: First's take is bass up to its bag's room (${first && room(first)}) — ${p.line.slice(p.line.indexOf("members:"))}`);
   else if (VERBOSE) console.log(`B2 — ${p.line.slice(p.line.indexOf("members:"), p.line.indexOf("members:") + 220)}`);
 }
 {

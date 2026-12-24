@@ -61,8 +61,8 @@ itself — its verdict, sets, step, runner and potions kept — is `docs/arch/pl
   lane stands at the stage's number (`gathering`) and whose product nothing asks — no leaf of its decision's parents, no listed
   objective's gather, no `offers` line, no food the fighters eat (the cooking holder's fish keeps its fallback) — takes its own XP
   pick alone (`pick.ts pickMonster`): its set from the bank at the step's reset, the fighters' floor, fed as a fighter's kill from
-  its own food whole (`World.own`, `docs/arch/planner/food.md`: its lone kills' drops, the food bought for it) and from the cooked
-  stock above the fighters' day only (`consumables.ts fedNeed`: each food they eat scaled to what stands above `day`); it calls no
+  its own food whole (`stock.ts ownLive`, `docs/arch/planner/food.md`: its lone kills' drops, the food bought for it) and from the
+  cooked stock above the fighters' day only (`consumables.ts foodShare`, `fedOver`: a worker's fight eats no more); it calls no
   cook for the fighters' foods (`hungry` reads the fighters; the kitchen cooks its own raw); unfed it rests. Its why: "…; its own:
   Cooked Hellhound Meat ×40; fed from the cooked stock above the fighters' day: 0k of 124k HP", and sent with no food, what the
   exchange holds for it ("on the exchange: Salmon at 3 (0.008 gold a HP, cooked: Cooked Salmon)"), else "no food on the exchange
@@ -91,7 +91,8 @@ itself — its verdict, sets, step, runner and potions kept — is `docs/arch/pl
   named, at its best node no fare stands before — "worker, its free hours: woodcutting 29 → 35 (the stage's hands): Birch Wood,
   …". At the level it is a member of the event whose node asks it (`events.ts`: a level, not a lane).
 - Rule `task`, after the lone fight and the capped worker's kills, right before the fallback: while an achievement of tasks
-  (tasks_coins_fan) is open, listed or not, its monsters task — `docs/arch/planner/tasks.md`, "A worker's task".
+  (tasks_coins_fan) is open, listed or not — the items tasks the bank fills, for the one worker whose pool it fills best, where they beat
+  its monsters task (`docs/arch/planner/tasks.md`, "Items tasks from the bank"); else its monsters task ("A worker's task").
 
 ## The workers' food bought (Alex, 12-14)
 - `market.ts foodBuy`: for each worker that is on and runs its lone fight or a third's share of the farm (`foodEaters`), the HP

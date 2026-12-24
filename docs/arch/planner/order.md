@@ -221,8 +221,8 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
     takes; `fallback`: a gather in its own gathering lanes.
 13a. `lone` — "worker, its free hours: combat 40 → 50: …": in the fallback's place alone, under the cap, its fallback's lane at
     the stage's number and its product asked by nothing — or asked, inside the stage's `lone` hours of the day — its XP pick
-    alone (`docs/arch/planner/farm.md`); before it `hand` (the stage's `hands`), after 13b `task` (a monsters task while
-    tasks_coins_fan is open), where nothing wants the product.
+    alone (`docs/arch/planner/farm.md`); before it `hand` (the stage's `hands`), after 13b `task` (`docs/arch/planner/tasks.md`), where
+    nothing wants the product.
 13b. at the cap, in 13a's place (its test) — "worker, at the cap: a training's kill ahead: …": the capped fighter's kill rules in
     their order (2, 3, 4, 4a, 4d; `decide.ts rank`'s `asCap` pass), never their gathers, coins or task; a leaf shared as theirs; a
     way in as the farm counts it (no cloak left: no candidate there); fed as 13a; inside 13a's count.

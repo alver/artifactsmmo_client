@@ -9,6 +9,8 @@ import { item } from "../../catalog";
 import { GOLD_FLOOR } from "../events";
 import { COIN_FLOOR } from "./config";
 import { ownedQtyOf } from "../jobgear";
+import { atlas } from "../../catalog/atlas";
+import { loneOf, loneRan } from "./stage";
 import { SLOTS_FOR_TYPE } from "../../types/api";
 import type { BankItem } from "../../types/api";
 import type { World } from "./types";
@@ -42,11 +44,22 @@ export function reserved(world: World, except?: string): Map<string, number> {
   return out;
 }
 
+const ownMemo = new WeakMap<World, NonNullable<World["own"]>>();
+/** Task 129 (B): the workers' own food that holds (World.own) — a worker's while its lone fights run: under the combat cap, and the stage's
+ *  `lone` names hours for it (stage.ts loneOf: a worker that is on) or a lone step of its ran today or runs now; at the cap, or with its
+ *  `lone` off and no lone fight of the day, it is the fleet's. Memoised per World. */
+export function ownLive(world: World): NonNullable<World["own"]> {
+  let out = ownMemo.get(world);
+  const runs = (n: string): boolean => loneOf(world, n) > 0 || loneRan(world, n) > 0 || world.current[n]?.reason?.rule === "lone";
+  if (!out) ownMemo.set(world, (out = Object.fromEntries(Object.entries(world.own ?? {}).filter(([n]) => (world.characters.find((c) => c.name === n)?.level ?? Infinity) < (atlas()?.xpNeeded.length ?? Infinity) && runs(n)))));
+  return out;
+}
+
 /** Bank stock of a code this character may plan with: bank − what the others' steps reserved − the floor. Task 017,
- *  settled point 4: "gold" is the bank's gold — the gold budget. Task 108 (D): less the others' own food (World.own). */
+ *  settled point 4: "gold" is the bank's gold — the gold budget. Task 108 (D): less the others' own food (ownLive). */
 export function available(code: string, world: World, forName: string): number {
   const bank = code === "gold" ? world.bankGold : world.bank.reduce((t, b) => t + (b.code === code ? b.quantity : 0), 0);
-  const own = world.own ? Object.entries(world.own).reduce((t, [n, o]) => t + (n !== forName ? o[code] ?? 0 : 0), 0) : 0;
+  const own = world.own ? Object.entries(ownLive(world)).reduce((t, [n, o]) => t + (n !== forName ? o[code] ?? 0 : 0), 0) : 0;
   const free = Math.max(0, bank - (reserved(world, forName).get(code) ?? 0) - floor(code) - own);
   return code === "gold" ? Math.min(free, dayLeft(world, forName)) : free; // task 096 (A): never more than the day's ceiling leaves
 }

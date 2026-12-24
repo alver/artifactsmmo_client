@@ -44,7 +44,7 @@ export interface Priorities { minWin?: number; market?: { day?: number; piece?: 
  *  key's value `from` → `to`; a list only reordered, whole. A stage's field is `<its name> · <field>`; a stage added or removed by
  *  name is the field `stages`. */
 export interface StageChange { field: string; added?: string[]; removed?: string[]; from?: unknown; to?: unknown }
-type StageLists = { stages?: Stage[]; sell?: Record<string, number>; cut?: string[]; potions?: string[]; noCookAhead?: string[]; drop?: string[]; bank?: { slots: number } };
+type StageLists = { stages?: Stage[]; sell?: Record<string, number>; taskKeep?: Record<string, number>; cut?: string[]; potions?: string[]; noCookAhead?: string[]; drop?: string[]; bank?: { slots: number } };
 export function stageChanges(a: StageLists, b: StageLists): StageChange[] {
   const out: StageChange[] = [];
   const same = (x: unknown, y: unknown): boolean => JSON.stringify(x) === JSON.stringify(y);
@@ -59,7 +59,7 @@ export function stageChanges(a: StageLists, b: StageLists): StageChange[] {
     out.push({ field, ...(added.length ? { added } : {}), ...(removed.length ? { removed } : {}), ...(kept.length ? { from: of(x, kept), to: of(y, kept) } : {}),
       ...(list && !added.length && !removed.length ? { from: x, to: y } : {}) });
   };
-  for (const f of ["drop", "sell", "cut", "potions", "noCookAhead", "bank"] as const) diff(f, a[f], b[f]);
+  for (const f of ["drop", "sell", "taskKeep", "cut", "potions", "noCookAhead", "bank"] as const) diff(f, a[f], b[f]);
   const as = a.stages ?? [], bs = b.stages ?? [];
   diff("stages", as.map((s) => s.name), bs.map((s) => s.name));
   for (const s of bs) {
@@ -75,8 +75,8 @@ export function stageChanges(a: StageLists, b: StageLists): StageChange[] {
  *  Task 045 (D): and `potions` (the potions the fleet will use, usedPotions; one that is no potion left out). Task 101: and `drop`
  *  (the codes destroyed: dropOf; one the catalog lacks or that stands on `sell` left out). Task 109: and `priorities` (prioritiesOf; `heroes`
  *  the account's characters, a name in `on` that is none of them left out). */
-export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULTS.on)): { stages: Stage[]; unknown: string[]; sell?: Record<string, number>; cut?: string[]; potions?: string[]; noCookAhead?: string[]; drop?: string[]; bank?: { slots: number }; priorities?: Priorities } {
-  const raw = JSON.parse(text) as { stages?: unknown; sell?: Record<string, unknown>; cut?: unknown; potions?: unknown; noCookAhead?: unknown; drop?: unknown; bank?: { slots?: unknown }; priorities?: unknown };
+export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULTS.on)): { stages: Stage[]; unknown: string[]; sell?: Record<string, number>; taskKeep?: Record<string, number>; cut?: string[]; potions?: string[]; noCookAhead?: string[]; drop?: string[]; bank?: { slots: number }; priorities?: Priorities } {
+  const raw = JSON.parse(text) as { stages?: unknown; sell?: Record<string, unknown>; taskKeep?: Record<string, unknown>; cut?: unknown; potions?: unknown; noCookAhead?: unknown; drop?: unknown; bank?: { slots?: unknown }; priorities?: unknown };
   if (!Array.isArray(raw?.stages) || !raw.stages.length) throw new Error("no `stages` list");
   const unknown: string[] = [];
   const stages = raw.stages.map((s: Record<string, unknown>, i: number): Stage => {
@@ -238,6 +238,17 @@ export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULT
       else sell[c] = n as number;
     }
   }
+  // task 129 (A): `taskKeep` — a code → the units the bank keeps from an items task (tasks.ts itemsFill); an unknown code or a count that
+  // is no number from 0 up left out and named, as `sell`'s
+  let taskKeep: Record<string, number> | undefined;
+  if (raw.taskKeep != null) {
+    taskKeep = {};
+    for (const [c, n] of Object.entries(raw.taskKeep)) {
+      const why = !item(c) ? "unknown" : typeof n !== "number" || !(n >= 0) ? "not a count" : undefined;
+      if (why) unknown.push(`taskKeep ${c} (${why})`);
+      else taskKeep[c] = n as number;
+    }
+  }
   const cut = raw.cut == null ? undefined : (Array.isArray(raw.cut) ? raw.cut : []).filter((c): c is string => {
     const it = typeof c === "string" ? item(c) : undefined;
     const why = typeof c !== "string" ? "not a code" : !it ? "unknown" : it.craft?.items.length !== 1 ? "not made of one material" : undefined;
@@ -264,7 +275,7 @@ export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULT
   const n = raw.bank?.slots, bankOk = typeof n === "number" && Number.isInteger(n) && n > 0;
   if (raw.bank != null && !bankOk) unknown.push(`bank.slots ${JSON.stringify(n ?? null)} (not a number of slots)`);
   const priorities = raw.priorities == null ? undefined : prioritiesOf(raw.priorities, heroes, unknown);
-  return { stages, unknown, ...(sell ? { sell } : {}), ...(cut ? { cut } : {}), ...(potions ? { potions } : {}), ...(noCookAhead ? { noCookAhead } : {}), ...(drop ? { drop } : {}), ...(raw.bank != null && bankOk ? { bank: { slots: n as number } } : {}), ...(priorities ? { priorities } : {}) };
+  return { stages, unknown, ...(sell ? { sell } : {}), ...(taskKeep ? { taskKeep } : {}), ...(cut ? { cut } : {}), ...(potions ? { potions } : {}), ...(noCookAhead ? { noCookAhead } : {}), ...(drop ? { drop } : {}), ...(raw.bank != null && bankOk ? { bank: { slots: n as number } } : {}), ...(priorities ? { priorities } : {}) };
 }
 
 /** Task 109: the field `priorities` — named and left out: a value that is no number, a `minWin` outside 0.5–0.99, a negative gold, a name

@@ -54,7 +54,7 @@
 - The world (`WorldInit`): characters (any Character field, `bag`, `layer`; a new one has the naked base HP 115 + 5 ×
   level, initiative 100, every skill at 1, a bag of 100 + 2 × (level − 1)), `bank`, `gold`, `events`, `achievements`,
   `pending`, `offerings`, the bank's `slots` (default 500), `nextExpansion` (4,500) and `ladder`, the tasks' `draws`
-  (default Chicken ×50), a `raid` (its code and boss, `opensIn` minutes, its hours and pool; `world.raid`).
+  (default Chicken ×50) and `itemDraws` (then a model of the pool), a `raid` (its code and boss, `opensIn` minutes, its hours and pool; `world.raid`).
 - Beside it: `world.ge` and `world.geHistory` (the exchange), `world.skew` (the game's clock less the engine's),
   `world.yields` (a source's fixed yield), `world.geFail` (the market's next reads answer 502 "Bad Gateway") and
   `world.publicFault` (refused public reads),
@@ -81,7 +81,7 @@
   into a pending item); `use` heals with a food, opens a bag (its gold into
   the pocket, gems not kept) and takes a teleport to its map, the item consumed (a walk onto restricted tiles
   stays refused); any other consumable ends the scenario; `offering/accept` and `offering` from the
-  scenario's list; `task/new`, `task/complete`, `task/cancel` (monsters tasks; a cancel takes a tasks coin);
+  scenario's list; `task/new`, `task/complete`, `task/cancel` (a cancel takes a tasks coin), `task/trade`;
   `claim_item/{id}`.
 - `fight` alone: `simulate()` with a fixed random source (circular on purpose — it tests the runner, not the simulator)
   or the forced outcome; it drinks the worn potions it uses; a won kill of the held task's monster counts for the task;
@@ -134,8 +134,8 @@
 - `buy-head-changes` — a buy whose head changed in flight buys once, the purchase recorded on the item.
 - `buy-with-bank-gold` — the gold comes from the bank, one `npc/buy`, a `spend` record.
 - `buy-with-item-currency` — an offer priced in an item (wool for cloth) is bought once.
-- `task-visit` — the `task-visit` item: an items task cancelled with a coin from the bank and a monsters task taken; a
-  finished task turned in and a new one taken; no coin anywhere, the task kept; a fight item's kills count for its task.
+- `task-visit` — an items task cancelled for a bank coin, a monsters task taken; a finished one turned in; no coin: kept; a
+  fight's kills count for its task. `items-task`, `-floor`: `planner/tasks.md`; `spawn-stay-eats`: `food.md`.
 
 ## Scenarios: crafts and recycling
 - `craft-fits-products` — a craft's batch takes the room of its products: cheese, 95 milk a trip in a bag of 191.

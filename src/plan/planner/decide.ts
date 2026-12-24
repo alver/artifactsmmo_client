@@ -49,7 +49,7 @@ import { actionSec, bagActions, bagFare, craftTrips, craftsPerLevel, fareShare, 
 import { achHours, bundleOf, bundleScore } from "./bundle";
 import { bagStep, bankStuck, cutStep, deleteStep, newCodes, tidyStep, unmadeLeaves } from "./bank";
 import { isOn, met } from "./gates";
-import { consFree, consParents, consumableNeeds, eventStockParents, eventStocks, fedNeed, fightTake, foodHp, gearWorld, kitchenOn, nextFoodTier, ownAll, ownOf, stockCook, stockPlans } from "./consumables";
+import { consFree, consParents, consumableNeeds, eventStockParents, eventStocks, fedNeed, fightTake, foodHp, gearWorld, kitchenOn, nextFoodTier, parentMats, stockCook, stockPlans } from "./consumables";
 import type { Take } from "./consumables";
 import { candidatesOf, gearNeeds, gearPieces, pieceParent, wallText, wallsOf } from "./gear";
 import type { Need } from "./gear";
@@ -58,12 +58,12 @@ import { dropSec, monsterName, noHunt, pickMonster, pickNode, pickRecipe, pickSo
 import { heldOf, keyWants, kitWhy, partyChoice, partyGated, potsWhy } from "./party";
 import { admitted, fightRec, homed, nearestSpot, placeOf, stayOf, teleports, travel, wayBack, waySec, withToll, verdictOf } from "./reach";
 import { crafterOf, fights, roleOf, rolesFor } from "./roles";
-import { MAX_CANCELS, cancelOf, cancelsOf, coinFor, coinsInFlight, coinsKeep, monstersTask, startVisit, taskText, visitSec } from "./tasks";
-import { available, dayLeft, dayLine, poolBank, setPoolOut, unbound } from "./stock";
+import { MAX_CANCELS, cancelOf, cancelsOf, coinFor, coinsInFlight, coinsKeep, heldHours, itemsFill, itemsPool, itemsRate, monstersHours, monstersTask, startVisit, taskText, visitSec } from "./tasks";
+import { available, dayLeft, dayLine, ownLive, poolBank, setPoolOut, unbound } from "./stock";
 import { feedable, inStep, mayCraft, objectiveParents, recipeDemand, supplyNeeds } from "./supply";
 import { isDone, sourceFor, targetsOf } from "./targets";
 import { SALMON, WORKER_CRAFT, capHunters, craftTarget, farmKitParents, nextParents, offeringParents, oneGateAhead, raidKitParents, raidWayParents, salmonStock, stageGates, trainLanes, trainParents, trainPick, trainPlan, wayAhead } from "./train";
-import { dropOf, gateRank, loneOf, loneRan, raidPieces, stageBuy, stageCraft, stageOf, thirdOf, thirdsOf } from "./stage";
+import { dropOf, gateRank, loneOf, loneRan, raidPieces, stageBuy, stageCraft, stageOf, thirdOf, thirdsOf, usedPotions } from "./stage";
 import { BACKPACK, PEARL, kitOf, lacking } from "./wears";
 import { DUST, STAR, starDust, starOut, starTrip } from "./star";
 import { onlyMembers } from "./events";
@@ -448,6 +448,33 @@ export const coinCandFor = (world: World, ch: Character, last: Step | undefined,
 /** The longest monsters task a worker's free hours take on, hours (of a level-50 pool's 38 the 30-odd it wins end within 4, five take 68 to
  *  480: their potions). guess. */
 const TASK_FREE_H = 12;
+
+const neverMemo = new WeakMap<World, Set<string>>();
+/** Task 129 (A): the codes an items task never trades — a leaf of a listed piece nobody has made yet (bank.ts unmadeLeaves: the palm planks and
+ *  adamantite bars of the staffs, boots and shields) and an input of a potion on the stage's list (the glowstem leaf, the algae). */
+function neverTraded(world: World): Set<string> {
+  let out = neverMemo.get(world);
+  if (!out) neverMemo.set(world, (out = new Set([...unmadeLeaves(world), ...usedPotions(world).flatMap((p) => item(p)?.craft?.items.map((g) => g.code) ?? [])])));
+  return out;
+}
+/** Task 129 (A): the units of a code an items task leaves in the bank — all of a code it never trades, else the stage's `taskKeep` on top of
+ *  what the open parents, the brews and the objectives' inputs keep (consumables.ts parentMats) or this decision's needs ask (`asked`). */
+const taskKept = (world: World, name: string, asked: (c: string) => number = () => 0) => (c: string): number =>
+  neverTraded(world).has(c) ? Infinity : (world.taskKeep?.[c] ?? 0) + Math.max(parentMats(world, name).get(c) ?? 0, asked(c));
+const holderMemo = new WeakMap<World, string | null>();
+/** Task 129 (A): the one worker that holds the items rule — one whose running step works items tasks, else the worker that is on whose pool
+ *  the bank fills best (tasks.ts itemsRate's share; a tie by name); none where the bank fills no draw of any. */
+function itemsHolder(world: World): string | undefined {
+  let h = holderMemo.get(world);
+  if (h === undefined) {
+    const ws = world.characters.filter((c) => isOn(c.name, world) && roleOf(c.name, world) === "worker");
+    const run = ws.find((c) => { const w = world.current[c.name]?.work; return w?.kind === "task" && !!w.items; });
+    const share = (c: Character): number => itemsRate(c, world, itemsFill(c, world, rolesFor(world)[c.name] ?? [], taskKept(world, ""))).share;
+    h = run?.name ?? ws.map((c): [string, number] => [c.name, share(c)]).filter(([, x]) => x > 0).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0]?.[0] ?? null;
+    holderMemo.set(world, h);
+  }
+  return h ?? undefined;
+}
 
 /** Every candidate this character has now, scored, and the step decide() returns. */
 export function rank(name: string, live: World, free = false, asCap = false): Ranking {
@@ -1251,13 +1278,8 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
       if (at?.asked && loneH > 0 && !(loneLeft > 0)) spent = true;
       return at?.asked && !(loneLeft > 0) ? undefined : at;
     };
-    // task 108 (D): its own food (World.own: its lone kills' drops, its purchases) whole, beside its part of what stands above the day
-    // shortcut: each food the fighters eat scaled to the stock above their day, not their worst first; upgrade if a lone fight eats
-    // the food a fighter's kill then lacks
-    const fedBank = (w: World, fedK: ReturnType<typeof fedNeed> | undefined): World["bank"] => {
-      const over = fedK ? Math.max(0, fedK.cooked - fedK.day) : 0, eat = new Set(fedK?.eat.map((f) => f.code) ?? []);
-      return w.bank.map((b) => (fedK && eat.has(b.code) ? { ...b, quantity: Math.min(b.quantity, ownOf(world, name, b.code)) + Math.floor((Math.max(0, b.quantity - ownAll(world, b.code)) * over) / Math.max(1, fedK.cooked)) } : b)).filter((b) => b.quantity > 0);
-    };
+    // task 108 (D), 129 (B): its own food (stock.ts ownLive) whole, beside what stands above the fighters' day — consumables.ts foodShare
+    // gives a worker's fight no more (fedOver), so its World is the bank as it stands
     const lone = (): Step | undefined => {
       const fh = ch.level >= cap ? undefined : freeHours();
       if (!fh || blocked(`lvl:combat:${ch.level + 1}`)) return undefined;
@@ -1265,14 +1287,14 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
       // no fare for filler: its pick sees no conditional transition (a key, a fare) and no item's teleport (the raid's Enchanted
       // Potion, reach.ts wayIn: the bank's left out; shortcut: one in its own bag still counts, none is carried there today)
       const tp = new Set(teleports().map((t) => t.code));
-      const lw: World = { ...world, config: { ...world.config, tolls: 0 }, bank: fedBank({ ...world, bank: world.bank.filter((b) => !tp.has(b.code)) }, fedK) };
+      const lw: World = { ...world, config: { ...world.config, tolls: 0 }, bank: world.bank.filter((b) => !tp.has(b.code)) };
       const pk = pickMonster(ch, lw, bonus), c0 = pk && chunk({ kind: "kill", monster: pk.monster }, pk.sec, Infinity, lw, pk, ch), p0 = c0 && fightPlan(c0, 1, 0, 0, Infinity, lw);
       // no fare for filler: from the island side (its bank open) only a fight its free route reaches there
       if (!pk || !p0 || (stay && !(p0.place && travel(stay.at, p0.place) != null))) return undefined;
       const pl = asked ? cutTo(p0, loneLeft) : p0; // task 115: a chunk of at most what is left of the stage's lone hours
       if (!pl) return void (spent = true);
       const goal = `combat ${ch.level} → ${cap}`, what = `${monsterName(pk.monster)}, ${Math.round(pk.xp)} XP a kill (${(pk.xp / pk.sec).toFixed(2)} XP/s)`;
-      const own = Object.entries(world.own?.[name] ?? {}).filter(([, q]) => q >= 1).map(([c, q]) => `${itemName(c)} ×${Math.floor(q)}`);
+      const own = Object.entries(ownLive(world)[name] ?? {}).filter(([, q]) => q >= 1).map(([c, q]) => `${itemName(c)} ×${Math.floor(q)}`);
       // task 108 (D.2): sent with no food, what the exchange holds for it (state/planner.ts salmonCheck buys it): "no food … under 0.03"
       const sale = world.market && !Object.keys(pl.withdraw ?? {}).some((c) => foodHp(c) > 0) ? foodsOnSale(world, ch) : undefined;
       const market = sale ? (sale.length ? `on the exchange: ${sale.slice(0, 2).map((f) => `${itemName(f.code)} at ${f.ask} (${f.perHp.toFixed(3)} gold a HP${f.cooked ? `, cooked: ${itemName(f.cooked)}` : ""})`).join(", ")}` : `no food on the exchange under ${FOOD_GOLD_HP} gold a HP`) : "";
@@ -1298,7 +1320,7 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
     // task 110 (C): at the cap, in rule `lone`'s place — the capped fighter's kill rules (rank's `asCap` pass: 2, 3, 4, 4a, 4d), its set
     // from the bank at its reset, fed as its lone fight (its own food, the cooked stock above the fighters' day), a way in as the farm's
     const fhC = !hand && !solo && ch.level >= cap ? freeHours() : undefined;
-    const cr = fhC ? rank(name, { ...live, bank: fedBank(live, fhC.fedK) }, false, true) : undefined, ck = cr?.capKill;
+    const cr = fhC ? rank(name, live, false, true) : undefined, ck = cr?.capKill;
     defects.push(...(cr?.defects ?? [])); // task 120 (B.2): its pass's defects are this decision's
     // task 115: inside the same count — cut to what is left of the stage's lone hours
     const ckS = ck && (fhC!.asked ? cutTo(ck.step, loneLeft) : ck.step);
@@ -1310,10 +1332,34 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
       const at = hand || solo || capS || !world.achievements.some((a) => !isDone(a) && achievementOf(a.code)?.objectives.some((o) => o.type === "task")) || blocked("src:tasks_coin") ? undefined : idle();
       if (!at || at.wanted) return undefined;
       const tk = { key: "src:tasks_coin", points: 0, work: { kind: "task" as const }, left: 1, gates: [], filler: false };
-      const tw: World = { ...world, bank: fedBank(world, at.fedK).filter((b) => b.code !== "tasks_coin") };
+      const tw: World = { ...world, bank: world.bank.filter((b) => b.code !== "tasks_coin") };
       const s = coinCandFor(tw, ch, last, flags)(0, undefined, tk, [])?.step;
       const long = !!s && s.work.kind === "kill" && (s.hours / s.units) * (ch.task_total - ch.task_progress) > TASK_FREE_H; // never ended in the season's free hours
       const ok = (x: Step): boolean => !(stay && !(x.place && travel(stay.at, x.place) != null)) && !(stuck && newCodes(x, world).length);
+      // task 129 (A): items tasks from the bank — the holder's (itemsHolder), where its tasks an hour beat its monsters task's: a draw the bank
+      // fills worked [a bagful, (a craft), the items master's trade] to its count, turned in, the next taken; one it does not fill given back
+      // for a coin above COIN_FLOOR and the coins the needs ask (the coins bound the draws: MAX_CANCELS counts none of them). A held monsters
+      // task whose kills left take less than an items task is finished first (the items step turns it in), else given back for a coin.
+      if (!stay && itemsHolder(world) === name) {
+        const fill = itemsFill(ch, world, lanes, taskKept(world, name, askedOf)), r = itemsRate(ch, world, fill);
+        const coins = Math.max(0, Math.floor(available("tasks_coin", world, name) - askedOf("tasks_coin") + 1e-9));
+        const fin = !!ch.task && ch.task_progress >= ch.task_total, left = ch.task_total - ch.task_progress;
+        const filled = ch.task_type === "items" && !fin && (fill[ch.task] ?? 0) >= left;
+        const iH = r.sec / 3600, mH = monstersHours(ch, world), hH = heldHours(ch, world);
+        if (r.share > 0 && iH < mH && (filled || coins >= 1)) {
+          const rate = `${(1 / iH).toFixed(1)} tasks an hour against its monsters task's ${(1 / mH).toFixed(1)}`;
+          if (Number.isFinite(hH) && hH < iH) {
+            if (s?.work.kind === "kill" && ok(s)) return { ...s, visit: undefined, why: `worker, its free hours: ${s.why.replace(", turned in at the master", "")} — finished first: ${fmt(hH)} h of kills left against an items task's ${fmt(iH)} h (${rate}), the items step turns it in; nothing asks its ${itemName(at.drop)}` };
+          } else {
+            const cancel = monstersTask(ch) ? ch.task : undefined, units = Math.max(1, Math.floor(CHUNK_SEC / r.sec)), hours = (units * r.sec) / 3600;
+            const held = fin ? `turns in ${taskText(ch)}` : !ch.task ? "holds no task" : filled ? `holds ${taskText(ch)}, the bank fills it` : cancel ? `gives back ${taskText(ch)} for a coin (${fmt(hH)} h of kills left)` : `gives back ${taskText(ch)} for a coin: the bank does not fill it`;
+            const fills = r.filled.slice(0, 4).map((t) => `${itemName(t.code)} ${fill[t.code].toLocaleString("en-US")}`).join(", ");
+            const why = `worker, its free hours: items tasks from the bank: ${units} now (${fmt(hours)} h): ${held}; the bank fills ${r.filled.length} of its pool's ${itemsPool(ch).length} (${fills}${r.filled.length > 4 ? ", …" : ""}), a draw it does not fill given back for a coin (${coins} above the floor and the needs); ${rate}, ${r.coins.toFixed(1)} coins a task; nothing asks its ${itemName(at.drop)}`;
+            const x = stepOf(tk, { work: { kind: "task", items: { fill, coins, ...(cancel ? { cancel } : {}) } }, units, hours }, "supply", 0, why, {}, parts("items tasks from the bank", name, [held, rate, `${units} now (${fmt(hours)} h)`]));
+            if (ok(x)) return x;
+          }
+        }
+      }
       if (s && !long && !s.toll?.gold) return ok(s) ? { ...s, why: `worker, its free hours: ${s.why}; nothing asks its ${itemName(at.drop)}` } : undefined;
       // task 125 (D): a dead task — one it is not admitted to, one behind a fare, one over TASK_FREE_H — cancelled for one coin at the master
       // and another taken, the visit a capped fighter's; the bank keeps COIN_FLOOR (stock.ts available) and what the needs ask of the coins,

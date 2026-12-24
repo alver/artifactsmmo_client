@@ -5,7 +5,7 @@
 //   1. Cooked Bass in the pool: a win's seconds are the fight plus the loss ÷ 300 × 4.5 s (bis.ts healSeconds' share of a unit), the
 //      lost attempts too; no rest;
 //   2. no food in the pool: the rest, as before (sim/cost.ts restSeconds);
-//   3. the take: the fights' whole loss in units (kills × the units a win, MARGIN), up to half the bag;
+//   3. the take: the fights' whole loss in units (kills × the units a win, MARGIN), up to the bag's room after the drops (task 129);
 //   4. a fight planned under 90%: whole units the loss covers, then rest (a bass is bigger than the loss: rest), as before.
 // B, the kitchen (Third, nothing running, the raid's kit and the emperor's stock banked so no dated work is left):
 //   5. the burn is what the journal's 24 h healed (rest at 1% of max HP a second, units × heal) over 3 h, and a day of it;
@@ -15,7 +15,7 @@
 //   8. the salmon a listed need keeps (nobody fishes at 40: the raid's way in keeps 50): 40 held — the next food (Apple Pie, 320) is
 //      cooked; 300 — 250 of it;
 //   9. Third on the raid's kit (the fixture's: Health Splash short) while the cook ahead is due: the kit first;
-//  10. a spawn member's food (foodsTake) at the lizard: a worker's only from the bank's cooked food over the fighters' burn of 3 h —
+//  10. a spawn member's food (foodsTake) at the lizard: a worker's only from the bank's cooked food over the fighters' day (task 129; 3 h before) —
 //      under it none; a fighter's whatever;
 //  11. without the journal: a capped fighter's running kill step is the model's burn (Fifth's coins at its task's monster); nothing
 //      running, no burn.
@@ -28,7 +28,7 @@ import { item, loadCatalog } from "../src/catalog";
 import { loadAtlas } from "../src/catalog/atlas";
 import { DEFAULTS, MARGIN, killLog } from "../src/plan/planner/config";
 import { rank } from "../src/plan/planner/decide";
-import { fedNeed, fightTake, foodsTake, stockCook } from "../src/plan/planner/consumables";
+import { fedNeed, fightTake, foodRoom, foodsTake, stockCook } from "../src/plan/planner/consumables";
 import { fightRec, wayBackSec, winSecOf } from "../src/plan/planner/reach";
 import { fightSec } from "../src/plan/xp";
 import { restSeconds } from "../src/sim/cost";
@@ -64,8 +64,8 @@ const near = (a: number, b: number, e = 1e-6): boolean => Math.abs(a - b) <= e *
   const want0 = ((r0.p * won0 + (1 - r0.p) * lostA0) / r0.p) * killLog(w0), got0 = winSecOf(r0, w0, "First", "bandit_lizard");
   cases.push(["2. no food in the pool: the rest, as before", near(got0, want0), `${got0.toFixed(2)} s a win, want ${want0.toFixed(2)} (${fightSec(f0.turns)} + ${restSeconds(lost0, f0.maxHp)} s of rest)`]);
   const t = fightTake(w, ch, "bandit_lizard", 100, 1, 1), u = lost / 300 + ((1 - p) / p) * ((f.maxHp - 1) / 300);
-  const q = t?.withdraw?.cooked_bass ?? 0, wantQ = Math.min(Math.ceil(u * 100 * MARGIN - 1e-9), Math.floor(ch.inventory_max_items / 2));
-  cases.push(["3. the take: the fights' whole loss in units, MARGIN kept, half the bag at most", q === wantQ && q > 0, `100 kills: ${q} Cooked Bass (want ${wantQ}: ${u.toFixed(3)} a win) — ${t?.note}`]);
+  const q = t?.withdraw?.cooked_bass ?? 0, wantQ = Math.min(Math.ceil(u * 100 * MARGIN - 1e-9), foodRoom(ch.inventory_max_items, "bandit_lizard", 100));
+  cases.push(["3. the take: the fights' whole loss in units, MARGIN kept, the bag's room at most", q === wantQ && q > 0, `100 kills: ${q} Cooked Bass (want ${wantQ}: ${u.toFixed(3)} a win) — ${t?.note}`]);
   const r8 = { ...r, p: 0.85 }, w8 = winSecOf(r8, w, "First", "bandit_lizard");
   const won8 = fightSec(f.turns) + restSeconds(lost, f.maxHp), lost8 = fightSec(f.turns) + 4.5 + restSeconds((f.maxHp - 1) % 300, f.maxHp) + wayBackSec(w, "First", "bandit_lizard");
   const want8 = ((0.85 * won8 + 0.15 * lost8) / 0.85) * killLog(w);
@@ -104,13 +104,14 @@ const third = (o: O = {}) => rank("Third", worldOf({ ...o, bank: { ...BANKED, ..
 }
 {
   // a spawn member's food (foodsTake, the camp's take): Third's fight at the lizard covers a bass; the bank's cooked food N bass and the
-  // 33 Maple Syrup against the fighters' 3 h burn
-  const take = (name: string, n: number) => { const w = worldOf({ bank: { cooked_bass: n } }), ch = w.characters.find((c) => c.name === name)!; return { q: foodsTake(w, ch, "bandit_lizard", 1000).cooked_bass ?? 0, fed: fedNeed(w), room: Math.floor(ch.inventory_max_items / 2) }; };
-  const over = (x: ReturnType<typeof take>): number => (x.fed ? Math.max(0, Math.floor((x.fed.cooked - x.fed.total) / 300 + 1e-9)) : Infinity);
-  const [a, b, c, f] = [take("Third", 140), take("Third", 160), take("Third", 300), take("Fifth", 140)];
-  cases.push(["10. a worker's take at a spawn only from the cooked food over the fighters' 3 h burn; under it none (a fighter's whatever)",
+  // 33 Maple Syrup against the fighters' day (task 129; their 3 h burn before) — N set from it: under it by 10 bass, over it by 20 and 200
+  const take = (name: string, n: number) => { const w = worldOf({ bank: { cooked_bass: n } }), ch = w.characters.find((c) => c.name === name)!; return { n, q: foodsTake(w, ch, "bandit_lizard", 400).cooked_bass ?? 0, fed: fedNeed(w), room: foodRoom(ch.inventory_max_items, "bandit_lizard", 400) }; }; // 400 kills: their drops leave the bag room
+  const over = (x: ReturnType<typeof take>): number => (x.fed ? Math.max(0, Math.floor((x.fed.cooked - x.fed.day) / 300 + 1e-9)) : Infinity);
+  const z = take("Third", 0), n0 = z.fed ? Math.ceil((z.fed.day - z.fed.cooked) / 300) : 0;
+  const [a, b, c, f] = [take("Third", n0 - 10), take("Third", n0 + 20), take("Third", n0 + 200), take("Fifth", n0 - 10)];
+  cases.push(["10. a worker's take at a spawn only from the cooked food over the fighters' day; under it none (a fighter's whatever)",
     a.q === 0 && b.q === Math.min(over(b), b.room) && b.q > 0 && c.q === Math.min(over(c), c.room) && c.q > b.q && f.q > 0,
-    `the 3 h burn ${Math.round((a.fed?.total ?? 0) / 1000)}k HP; Third: 140 bass (${Math.round((a.fed?.cooked ?? 0) / 1000)}k cooked) → ${a.q}, 160 → ${b.q} (over ${over(b)}), 300 → ${c.q} (over ${over(c)}, half the bag ${c.room}); Fifth at 140 → ${f.q}`]);
+    `the day ${Math.round((a.fed?.day ?? 0) / 1000)}k HP; Third: ${a.n} bass (${Math.round((a.fed?.cooked ?? 0) / 1000)}k cooked) → ${a.q}, ${b.n} → ${b.q} (over ${over(b)}), ${c.n} → ${c.q} (over ${over(c)}, the room ${c.room}); Fifth at ${a.n} → ${f.q}`]);
 }
 {
   const run = fedNeed(worldOf({ heal: false, current: { Fifth: fx.current.Fifth } })), none = fedNeed(worldOf({ heal: false }));

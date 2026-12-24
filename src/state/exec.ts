@@ -17,7 +17,7 @@ import { winRate } from "../sim/monte";
 import { MIN_WIN, ON_HP_SLACK, fightSig, onHp } from "../plan/bis";
 import { journal } from "../lib/journal";
 import { fightWinSeconds, jobGear, jobSetFromRecommendation, nextGearAction, ownedFightRec } from "../plan/jobgear";
-import { biteOf, carriedFood, foodPlan, foodQuantity, gatherSourceFor } from "../plan/consumables";
+import { biteOf, carriedFood, foodPlan, foodQuantity, gatherSourceFor, topOffOf } from "../plan/consumables";
 import { bankDetails, bankItems, characters, isOwned } from "./store";
 import { potionsNow, stagesNow } from "./stage";
 import { partyPotions } from "../plan/planner/stage";
@@ -52,6 +52,8 @@ export interface StepCtx {
   fightsLeft?: number; // fights the current item still owes — sizes the food restock
   room?: number; // task 029 (B.1): a train loop's hunt — the most of each potion stack and of the food it may bag beside its batch
   gold?: number; // task 017: a trip's fares — pocket gold no bank-off sweeps
+  refill?: Record<string, number>; // task 129 (B): a planner fight item's food — topped back up to these units at each bank-off
+  stay?: boolean; // task 129 (B): a spawn's trip or a tolled one — a deficit no unit fits is topped off where the next fight needs full HP
   bought?: () => void; // called the moment an npc/buy succeeds, before its cooldown is waited out
   crafted?: (produced: number) => void; // task 047b: likewise a craft's units, so a restart inside its cooldown loses none
   note: (text: string) => void; // short human status shown on the card
@@ -64,7 +66,7 @@ export interface StepCtx {
  * leg away takes several calls: each walks one leg, the one that arrives
  * deposits (callers re-check the full bag first thing every tick).
  */
-export async function bankOff(name: string, keep0: string[] | undefined, note: StepCtx["note"], gold = 0): Promise<void> {
+export async function bankOff(name: string, keep0: string[] | undefined, note: StepCtx["note"], gold = 0, refill?: Record<string, number>): Promise<void> {
   const ch = characters.value[name];
   const bank = ch && nearestBank(ch);
   // task 017: no bank reachable (behind a transition it cannot pay) ends the item (runLoop skips it), never a pause
@@ -83,7 +85,13 @@ export async function bankOff(name: string, keep0: string[] | undefined, note: S
     throw new BankFullError(`the bag is full and the bank has no slot for ${stuck.map(itemName).join(", ")}`);
   }
   note("→ bank (full)");
-  if (await moveTo(name, bank)) await depositAll(name, keep?.length ? new Set(keep) : undefined, gold);
+  if (!(await moveTo(name, bank))) return;
+  await depositAll(name, keep?.length ? new Set(keep) : undefined, gold);
+  // task 129 (B): the stay's food topped back up at the bank — each food of its take to its units, a unit of room kept
+  for (const [code, q] of Object.entries(refill ?? {})) {
+    const c = characters.value[name] ?? ch, n = Math.min(q - invQty(c, code), bankQty(code), freeSpace(c) - 1);
+    if (n > 0) { note(`top up ${itemName(code)}`); await step(name, () => actions.withdrawItems(name, [{ code, quantity: n }])); }
+  }
 }
 
 /** Task 110 (A.4, D.3): the work an achievement counts since its last read — a spawn trip's won fight, a food eaten — folded into
@@ -98,8 +106,9 @@ export const setUseFirst = (f: () => Set<string>): void => void (useFirst = f);
 /** One healing action: with food in hand (`food0`), eat — every unit the deficit takes in one `use`, of the food in hand that heals
  *  the most in it (task 090 (A): plan/consumables.ts biteOf, the best heal a second; task 087 (B): a spawn's take carries several);
  *  the deficit under every unit, or no food: rest. */
-export async function healOnce(name: string, ch: Character, food0: FoodSpec | undefined, note: StepCtx["note"]): Promise<void> {
-  const bite = food0 && biteOf(ch, ch.max_hp - ch.hp, foodExclude(ch), useFirst());
+// task 129 (B): `topOff` — the next fight is not fought on the HP in hand: with no whole unit for the deficit, one that covers it (topOffOf)
+export async function healOnce(name: string, ch: Character, food0: FoodSpec | undefined, note: StepCtx["note"], topOff = false): Promise<void> {
+  const bite = food0 && (biteOf(ch, ch.max_hp - ch.hp, foodExclude(ch), useFirst()) ?? (topOff ? topOffOf(ch, ch.max_hp - ch.hp, foodExclude(ch)) : undefined));
   if (bite) {
     note(`eat ${itemName(bite.code)}`);
     await step(name, () => actions.use(name, bite.code, bite.n));
@@ -683,9 +692,9 @@ export async function fightRound(
     if (!food && ctx.food && (await provisionFood(name, ch, m, ctx)) === "acted") return "acted";
     // task 090 (A): a deficit a unit in hand covers is eaten; under every unit the fight is fought on the HP in hand where its
     // chance there holds (fightsOn), else it rests
-    if (biteOf(ch, ch.max_hp - ch.hp, foodExclude(ch)) || !fightsOn(ch, m)) { await healOnce(name, ch, food, ctx.note); return "acted"; }
+    if (biteOf(ch, ch.max_hp - ch.hp, foodExclude(ch)) || !fightsOn(ch, m)) { await healOnce(name, ch, food, ctx.note, !!ctx.stay); return "acted"; }
   }
-  if (invCount(ch) >= ch.inventory_max_items) { await bankOff(name, ctx.keep, ctx.note, ctx.gold); return "acted"; }
+  if (invCount(ch) >= ch.inventory_max_items) { await bankOff(name, ctx.keep, ctx.note, ctx.gold, ctx.refill); return "acted"; }
   // Task 025: the gate before the walk — a beaten character wakes at (0, 0), and the log of 11-20 to 11-22 walked back eight
   // times to a fight the gate then refused. The worn set's p at the floor (gateP), not "a win"; task 090 (A): at the HP in hand.
   const p = gateP(ch, m, true);

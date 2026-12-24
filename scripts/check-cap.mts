@@ -247,8 +247,9 @@ const gold = (r: Ranking): boolean => all(r).some((c) => c.target.key === "src:g
   const w = at(), fifth = rank("Fifth", w), bare = rank("Fifth", at({ bank: { mithril_ore: 0 } })), kill = rank("Fifth", at({ bank: { dark_essence: 0 } }));
   const first = rank("First", w), done = rank("Fifth", at({ skill: { Second: { weaponcrafting: 50 } } }));
   const WORKERS: Record<string, string> = {
-    // task 107 (B): its fallback is its lone fight now (check-free-hours); 108 (D.2): sent with no food, what the exchange holds for it
-    Second: "[lone] lvl:combat:41 — worker, its free hours: combat 40 → 50: Goblin Guard, 123 XP a kill (1.41 XP/s), 62 now (1.5 h) with 8 Small Health Potion from the bank; rests (no food in the bank; raw for Cooked Salmon waits for the cook); nothing asks its Maple Wood (25,019 banked); fed from the cooked stock above the fighters' day: 0k of 279k HP; no food on the exchange under 0.03 gold a HP; wins 100% of fights, 87 s a win",
+    // task 107 (B): its fallback is its lone fight now (check-free-hours); 108 (D.2): sent with no food, what the exchange holds for it;
+    // task 129 (B): its rest says the stock is the fighters' day's (it read "no food in the bank" on a World the worker's share had emptied)
+    Second: "[lone] lvl:combat:41 — worker, its free hours: combat 40 → 50: Goblin Guard, 123 XP a kill (1.41 XP/s), 62 now (1.5 h) with 8 Small Health Potion from the bank; rests (the bank's cooked food is the fighters': 279k HP against their day's 1778k); nothing asks its Maple Wood (25,019 banked); fed from the cooked stock above the fighters' day: 0k of 279k HP; no food on the exchange under 0.03 gold a HP; wins 100% of fights, 87 s a win",
     Third: "[cook] mat:cooked_salmon — worker, the stock first: supply: the kitchen: Cooked Salmon ×213 from the bank's raw — the fighters' burn of a day 1778k HP, 279k cooked; 213 made now (0.3 h)",
     Fourth: "[need] src:mithril_ore — worker, a need: supply: Mithril Ore: 805 actions short for weaponcrafting 45 → 46 (Mithril Axe ×16) (+0 pts, chain ~5.2 h); Mithril Rocks: 34 mining XP a gather, the lane's best; 249 gathers now (1.5 h)",
   };

@@ -61,6 +61,8 @@ export interface WorldInit {
   ladder?: number[];
   /** Task 027d: the monsters tasks `task/new` hands out, in order (default: Chicken ×50). */
   draws?: { code: string; total: number }[];
+  /** Task 129 (A): the items tasks the items master's `task/new` hands out, in order; then the model of the pool (itemDraw). */
+  itemDraws?: { code: string; total: number }[];
   /** Task 071: a raid — its code and boss, its opening `opensIn` minutes after the start, its hours, its pool (left of total). */
   raid?: { code: string; monster: string; opensIn: number; hours?: number; total?: number; left?: number };
 }
@@ -108,6 +110,8 @@ export const world = {
   nextCost: 4500,
   ladder: [] as number[],
   draws: [] as { code: string; total: number }[],
+  itemDraws: [] as { code: string; total: number }[],
+  itemDrawn: 0,
   events: [] as ActiveEvent[],
   achievements: [] as AccountAchievement[],
   pending: [] as PendingItem[],
@@ -237,6 +241,8 @@ export function seedWorld(init: WorldInit): void {
   world.nextCost = init.nextExpansion ?? 4500;
   world.ladder = [...(init.ladder ?? [])];
   world.draws = [...(init.draws ?? [])];
+  world.itemDraws = [...(init.itemDraws ?? [])];
+  world.itemDrawn = 0;
   const r = init.raid;
   if (r) { const opens = Date.now() + r.opensIn * 60_000; world.raid = { code: r.code, monster: r.monster, opens, ends: opens + (r.hours ?? 12) * 3_600_000, total: r.total ?? 1_200_000, left: r.left ?? r.total ?? 1_200_000, dealt: 0 }; }
 }
@@ -247,9 +253,10 @@ export const saveWorld = (): unknown => ({
   chars: [...world.chars], bank: [...world.bank], gold: world.gold, events: world.events, achievements: world.achievements,
   pending: world.pending, offerings: world.offerings, altar: [...world.altar], trace: world.trace, counts: [...counts], raid: world.raid,
   slots: world.slots, expansions: world.expansions, nextCost: world.nextCost, ladder: world.ladder, draws: world.draws, readFail: world.readFail,
+  itemDraws: world.itemDraws, itemDrawn: world.itemDrawn,
 });
 export function loadWorld(s: ReturnType<typeof JSON.parse>): void {
-  Object.assign(world, { chars: new Map(s.chars), bank: new Map(s.bank), gold: s.gold, events: s.events, achievements: s.achievements, pending: s.pending, offerings: s.offerings, altar: new Map(s.altar), trace: s.trace, slots: s.slots, expansions: s.expansions, nextCost: s.nextCost, ladder: s.ladder, draws: s.draws ?? [], readFail: s.readFail ?? {}, raid: s.raid ?? null });
+  Object.assign(world, { chars: new Map(s.chars), bank: new Map(s.bank), gold: s.gold, events: s.events, achievements: s.achievements, pending: s.pending, offerings: s.offerings, altar: new Map(s.altar), trace: s.trace, slots: s.slots, expansions: s.expansions, nextCost: s.nextCost, ladder: s.ladder, draws: s.draws ?? [], readFail: s.readFail ?? {}, raid: s.raid ?? null, itemDraws: s.itemDraws ?? [], itemDrawn: s.itemDrawn ?? 0 });
   for (const [k, v] of s.counts as [string, number][]) counts.set(k, v);
 }
 
@@ -323,6 +330,16 @@ function standingOn(ch: Char, type: string, what: string, code?: string): MapCon
   const c = tileOf(ch.x, ch.y, ch.layer)?.interactions.content;
   if (!c || c.type !== type || (code != null && c.code !== code)) throw new GameError(598, `${what} not found on this map.`);
   return c;
+}
+
+/** Task 129 (A): the items master's draw when the scenario names none — guess, the planner's model (plan/planner/tasks.ts itemsPool): an
+ *  items task of public/data/tasks.json whose skill the character holds at its level, the n-th draw the pool's task n × 0.618… (mod 1)
+ *  of the way through it, at its mean quantity — no dice, as the forward model's monsters draw. */
+function itemDraw(ch: Character): { code: string; total: number } | undefined {
+  const lv = (s: string): number => Number((ch as unknown as Record<string, number>)[`${s}_level`] ?? 0);
+  const pool = [...catalog().tasks.values()].filter((t) => t.type === "items" && !!t.skill && lv(t.skill) >= t.level).sort((a, b) => a.level - b.level || (a.code < b.code ? -1 : 1));
+  const t = pool[Math.floor(((world.itemDrawn++ * 0.6180339887498949) % 1) * pool.length)];
+  return t && { code: t.code, total: Math.round((t.min_quantity + t.max_quantity) / 2) };
 }
 
 /**
@@ -699,8 +716,14 @@ const ACTIONS: Record<string, (d: Draft, body: never) => Done> = {
   // scenario's next `draws` entry (default Chicken ×50), the reward the task's coins of public/data/tasks.json and no gold,
   // 3 s cooldowns; the master's type must match the task's ("All require the Tasks Master tile matching the task type").
   "task/new"(d) {
-    standingOn(d.ch, "tasks_master", "Tasks Master", "monsters");
+    const master = standingOn(d.ch, "tasks_master", "Tasks Master").code;
     if (d.ch.task) throw new GameError(489, "The character already has an assigned task.");
+    if (master === "items") { // task 129 (A)
+      const t = world.itemDraws.shift() ?? itemDraw(d.ch);
+      if (!t) throw new GameError(598, "No items task for this character.");
+      Object.assign(d.ch, { task: t.code, task_type: "items", task_progress: 0, task_total: t.total });
+      return { seconds: 3, reason: "task", data: { task: { code: t.code, type: "items", total: t.total, rewards: { items: [], gold: 0 } } } };
+    }
     const t = world.draws.shift() ?? { code: "chicken", total: 50 };
     Object.assign(d.ch, { task: t.code, task_type: "monsters", task_progress: 0, task_total: t.total });
     return { seconds: 3, reason: "task", data: { task: { code: t.code, type: "monsters", total: t.total, rewards: { items: [], gold: 0 } } } };
@@ -714,6 +737,17 @@ const ACTIONS: Record<string, (d: Draft, body: never) => Done> = {
     for (const x of items) give(d.ch, x.code, x.quantity);
     Object.assign(d.ch, { task: "", task_type: "", task_progress: 0, task_total: 0 });
     return { seconds: 3, reason: "task", data: { rewards: { items, gold: 0 } } };
+  },
+  // Task 129 (A): the items master's trade — `quantity` of the held items task's code from the bag (474: not the task's item; 475: more
+  // than it still asks; 478: not in the bag); its progress counts them.
+  "task/trade"(d, body: { code: string; quantity: number }) {
+    standingOn(d.ch, "tasks_master", "Tasks Master", "items");
+    if (!d.ch.task || d.ch.task_type !== "items") throw new GameError(487, "The character has no items task assigned.");
+    if (body.code !== d.ch.task) throw new GameError(474, "This item is not the task's.");
+    if (body.quantity > d.ch.task_total - d.ch.task_progress) throw new GameError(475, "The task is already completed or the quantity is too high.");
+    take(d.ch, body.code, body.quantity);
+    d.ch.task_progress += body.quantity;
+    return { seconds: 3, reason: "task", data: { trade: { code: body.code, quantity: body.quantity } } };
   },
   "task/cancel"(d) {
     standingOn(d.ch, "tasks_master", "Tasks Master", d.ch.task_type);

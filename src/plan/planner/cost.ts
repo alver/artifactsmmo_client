@@ -27,7 +27,7 @@ export function costKey(w: Work): string | undefined {
   switch (w.kind) {
     case "kill": return `kill:${w.monster}`;
     case "gather": return `gather:${w.resource}`;
-    case "task": return "task";
+    case "task": return w.items ? "task:items" : "task"; // task 129 (A): an items step's task done, apart
     case "craft": return `craft:${w.code}`;
     default: return undefined;
   }
@@ -52,7 +52,7 @@ export function sample(costs: Costs, key: string, sec: number, n: number, at = 0
 }
 
 /** Items one action rolls into the bag (every drop, by its odds). */
-const itemsPerAction = (drops: { rate: number; min_quantity: number; max_quantity: number }[]): number =>
+export const itemsPerAction = (drops: { rate: number; min_quantity: number; max_quantity: number }[]): number =>
   drops.reduce((t, d) => t + (d.min_quantity + d.max_quantity) / 2 / d.rate, 0);
 
 /** Task 117 (A): a gather behind a paid way on the side of an open bank (the island, its bank open: reach.ts openBanks) is played
@@ -200,7 +200,7 @@ export function unitSec(t: Pick<Target, "work" | "inputs">, ch: Character, world
       for (const i of t.inputs ?? []) s += i.per * (i.source.kind === "craft" ? codeSec(i.code, ch, world) : actionSec(i.source, ch, world) * perOf(i.source));
       return s;
     }
-    case "task": return measured(world.costs, "task") ?? TASK_SEC;
+    case "task": return measured(world.costs, costKey(w)) ?? TASK_SEC;
     case "recycle": {
       const lane = recycleLane(ch, world);
       if (!lane) return Infinity;

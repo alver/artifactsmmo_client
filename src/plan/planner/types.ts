@@ -22,7 +22,7 @@ export type Work =
   | { kind: "craft"; code: string; codes?: Record<string, number> } // task 041: a cut step's products and their counts (`code` the first)
   | { kind: "buy"; code: string; npc: string; currency: string; price: number; order?: string; ref?: number; bid?: true; cancel?: string; max?: number; /** Task 096 (A): the raid's purchase (its kit, its way in's stock) — outside the day's ceiling, its `spend` record says so. */ raid?: true } // task 032: `order` — a Grand Exchange sell order (npc "grand_exchange", gold), `ref` its reference; task 089 (A): `bid` — a buy order placed at `price` (units the step's; 0: none, a cancel alone) at most the listed `max`, `cancel` our standing one taken back first
   | { kind: "sell"; code: string; npc: string; /** Task 100: npc "grand_exchange" — an offer: never under `min`, a sell order at `price` (0: fills only), priced anew at the exchange against `ref`. */ min?: number; price?: number; ref?: number; /** Task 102 (D): a stale order of ours taken back first (its id) and the code offered under `under` (ours' price). */ cancel?: string; under?: number }
-  | { kind: "task" } | { kind: "favor" }
+  | { kind: "task"; /** Task 129 (A): items tasks from the bank — `fill` the units of each code the bank fills (stock, one craft), `coins` the draws it may give back for a coin, `cancel` a held monsters task given back first. */ items?: { fill: Record<string, number>; coins: number; cancel?: string } } | { kind: "favor" }
   | { kind: "recycle"; codes?: Record<string, number> } // the recycling objective; task 015: a tidy step's codes and copies
   | { kind: "use"; code: string }
   | { kind: "delete"; codes: Record<string, number> } // task 063: a marked code with no way out, its banked copies deleted
@@ -236,6 +236,8 @@ export interface World {  // everything decide() reads — a snapshot, so it run
   /** Task 062: stage.json's `sell` (code → the count the bank keeps) — the tidy takes these codes last (bank.ts tidyStep). The
    *  runtime's World only; the forward model has none (road.ts). */
   sell?: Record<string, number>;
+  /** Task 129 (A): stage.json's top-level `taskKeep` — code → the units the bank keeps from an items task (tasks.ts itemsFill). */
+  taskKeep?: Record<string, number>;
   /** Task 101: stage.json's `drop` — the codes destroyed, a gear code recycled where somebody that is on may (bank.ts); with it, even
    *  empty, Alex's marks (config.letGo) are not read. The runtime's World only; the forward model has none (road.ts). */
   drop?: string[];

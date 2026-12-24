@@ -65,7 +65,8 @@ const party = (s: ReturnType<typeof step>): string[] => (s.party?.members ?? [])
   cases.push(["4. the island's spawn attended for the listed piece's hands: the stage's belt, the fare — up or not, the piece asked", asked.every(Boolean) && !!first && (first.take?.greater_health_potion ?? 0) > 0 && (first.fare ?? 0) > 0 && p.demand.items.some((i) => i.key === "gear:adamantite_sword" && !!i.piece),
     `asked ${asked} | ${p.line.slice(p.line.indexOf("demand"), p.line.indexOf("demand") + 330)}`]);
   const B = H({ bids: { marauder_hand: { max: 500, count: 12 } } }), bid = [B, up(B, "attacking_the_island")].map((w) => (rank("Second", passed(w)).bids ?? []).find((b) => b.code === "marauder_hand"));
-  cases.push(["5. its bid at the line's max beside the spawns, the spawn up or not", bid.every((b) => b?.act === "place" && b.price === 500 && b.units === 3), bid.map((b) => `${b?.act ?? "-"} ×${b?.units} at ${b?.price}: ${b?.why}`).join(" | ").slice(0, 420)]);
+  // task 129 (B): the hands short are the sword's wearer's — First's 6 since the workers' own food is the fleet's (Fifth's 3 before)
+  cases.push(["5. its bid at the line's max beside the spawns, the spawn up or not", bid.every((b) => b?.act === "place" && b.price === 500 && (b.units ?? 0) >= 3 && b.units === bid[0]?.units), bid.map((b) => `${b?.act ?? "-"} ×${b?.units} at ${b?.price}: ${b?.why}`).join(" | ").slice(0, 420)]);
   const { sea_marauder: _, ...rest } = alone, n = goes(H({ alone: rest }));
   cases.push(["6. no `alone` line for the Sea Marauder: nobody sails", !n.members.length, n.line.slice(n.line.indexOf(" — "), n.line.indexOf(" — ") + 160)]);
 }
