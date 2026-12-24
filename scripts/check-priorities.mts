@@ -104,7 +104,8 @@ const steps = (w: World, names = ALL): string => names.map((n) => { const s = ra
 }
 { // 9: 494697d's steps on this World (D:/Temp/ammo-109/red-check-priorities.txt)
   // task 117 (C): Fourth's step adamantite_mastery's bars the bank feeds in part (rule `short`) in its need's place — the other four's steps as on 494697d
-  const AS_108 = "57ef983ff8a6";
+  // task 129 (B): Second's lone fight rests "the bank's cooked food is the fighters': 133k HP against their day's 1754k" (was "no food in the bank")
+  const AS_108 = "184084efaee5";
   const h = (w: World): string => createHash("sha1").update(ALL.map((n) => { const s = rank(n, w).step; return `${s.target}|${s.reason?.rule}|${s.units}|${s.why}`; }).join("\n")).digest("hex").slice(0, 12);
   const none = W(), today = W(TODAY), a = h(none), b = h(today);
   cases.push(["9. no field: the stored config, the five steps as on 494697d but Fourth's (117's short); today's numbers in the field: the same config and steps",

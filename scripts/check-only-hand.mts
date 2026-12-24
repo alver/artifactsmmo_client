@@ -19,7 +19,7 @@
 //   npm run check -- check-only-hand
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
-import { loadCatalog } from "../src/catalog";
+import { catalog, loadCatalog } from "../src/catalog";
 import { loadAtlas } from "../src/catalog/atlas";
 import { DEFAULTS } from "../src/plan/planner/config";
 import { stocksOf } from "../src/plan/planner/consumables";
@@ -71,15 +71,17 @@ const party = (s: ReturnType<typeof step>): string[] => (s.party?.members ?? [])
 }
 {
   const F = (w: World, f: Record<string, unknown> = {}): World => staged(w, { achievements: ["professional_miner"], ...f });
-  const t = step(F(base), "Second"), d = step(F(done(base, "tasks_coins_fan")), "Second");
+  // task 129 (A): the bank's items kept from the items tasks (`taskKeep` every code), so rule `task` takes its monsters task as before
+  const noItems = (w: World): World => ({ ...w, taskKeep: Object.fromEntries([...catalog().tasks.values()].filter((x) => x.type === "items").map((x) => [x.code, 1e9])) });
+  const t = step(F(noItems(base)), "Second"), d = step(F(done(base, "tasks_coins_fan")), "Second");
   cases.push(["7. a worker at its fallback, the counter open: its monsters task, turned in at the master", t.reason?.rule === "task" && t.target === "src:tasks_coin" && t.visit?.at === "end" && !t.toll, `${t.key} ×${t.units} — ${t.why.slice(0, 200)}`]);
   cases.push(["8. the counter done: the fallback", d.reason?.rule === "fallback", d.key]);
   const lum: World = { ...base, achievements: base.achievements.map((a) => (a.code === "professional_lumberjack" ? { ...a, completed_at: null, objectives: a.objectives.map((o) => ({ ...o, progress: 0 })) } : a)) };
   const n = step(F(lum, { achievements: ["professional_lumberjack"] }), "Second");
   cases.push(["9. a listed objective asks the lane's product: its gather", n.target !== "src:tasks_coin" && n.work.kind === "gather", `${n.key} — ${n.why.slice(0, 120)}`]);
-  const f = step(F(who(base, "Second", { task: "fennec", task_type: "monsters", task_progress: 0, task_total: 93 })), "Second");
+  const f = step(F(noItems(who(base, "Second", { task: "fennec", task_type: "monsters", task_progress: 0, task_total: 93 }))), "Second");
   cases.push(["10. a dead task: cancelled for a coin at the master, another taken", f.reason?.rule === "task" && f.work.kind === "task" && f.visit?.cancel === "fennec" && /1 of 3 cancels today/.test(f.why), `${f.key} — ${f.why.slice(0, 220)}`]);
-  const dead = F(who(base, "Second", { task: "fennec", task_type: "monsters", task_progress: 0, task_total: 93 }));
+  const dead = F(noItems(who(base, "Second", { task: "fennec", task_type: "monsters", task_progress: 0, task_total: 93 })));
   const floor = step({ ...dead, bank: [...dead.bank.filter((b) => b.code !== "tasks_coin"), { code: "tasks_coin", quantity: 5 }] }, "Second");
   const three = step({ ...dead, cancels: { day: new Date(dead.now).toISOString().slice(0, 10), by: { Second: 3 } } }, "Second");
   cases.push(["10b. the bank at COIN_FLOOR: the fallback, no visit", floor.reason?.rule === "fallback" && !floor.visit, floor.key]);

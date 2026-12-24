@@ -5,6 +5,7 @@
 //      line assumed up, on three Worlds (as it is; a slot free; a day's gold of 20,000 with none spent) — as recorded on bab16f3
 //      (scripts/fixtures/whys-095.json; `--record` writes it: run on the start's commit only); task 127: a capped fighter's task now
 //      given back by the draw's value (12-08 15:07's Fifth: a Goblin Wolfrider task, 2.5 h left) moves alone;
+//      task 129: a spawn member's food take (the bag's room, the capped workers' own the fleet's) moves alone;
 //   1. `train.gearcrafting ["mithril_platelegs"]`: the picker's recipe is the platelegs (listed), the training has its parent
 //      ("gearcrafting 40 → 41 (Mithril Platelegs ×14)": past the gates no piece waits on a level, so no training has one on the
 //      start's commit), the capped fighters take its kills (rule `train-kill`) and Fourth its bars (rule `need`);
@@ -102,10 +103,15 @@ if (process.argv.includes("--record")) {
     // task 110 (B): a spawn whose listed objective's item the fighters leave takes the workers after them — the line's demand and its
     // fighters' members as recorded; the workers "after the fighters", or held after them (no more "the hunter"), move alone
     const fighters = (l: unknown): string => { const s = String(l), m = /members: (.*?)(; not: |$)/.exec(s)?.[1] ?? ""; return s.slice(0, s.indexOf("members:")) + m.split(/, (?=[A-Z][a-z]+ \()/).filter((x) => !x.includes("(after the fighters")).join(", "); };
+    // task 129 (B): a member's food take (the bag's room, the capped workers' own the fleet's) moves alone — the line without its takes the same
+    const untaken = (l: unknown): string => String(l).replace(/ with [^;()]*?(?= \(|\)|, [A-Z][a-z]+ \(|; |$)/g, "");
+    const eats = (k: string, f: string): boolean => k === "events" && (untaken(got[k]?.[f]) === untaken(want?.[k]?.[f])
+      || (String(want?.[k]?.[f]).includes("(the hunter)") && !String(got[k]?.[f]).includes("(the hunter)") && fighters(untaken(got[k]?.[f])) === fighters(untaken(want?.[k]?.[f])))); // and 110's move with it
     const after = (k: string, f: string): boolean => k === "events" && String(want?.[k]?.[f]).includes("(the hunter)") && !String(got[k]?.[f]).includes("(the hunter)") && fighters(got[k]?.[f]) === fighters(want?.[k]?.[f]);
     for (const k of new Set([...Object.keys(got), ...Object.keys(want ?? {})].filter((k) => !lone(k) || !moved.push(`${tag} · ${k}`)))) for (const f of k === "events" ? Object.keys(want?.[k] ?? {}) : new Set([...Object.keys(got[k] ?? {}), ...Object.keys(want?.[k] ?? {})])) {
       n++;
       if (after(k, f)) moved.push(`${tag} · ${f}: the workers after the fighters (110)`);
+      else if (JSON.stringify(got[k]?.[f]) !== JSON.stringify(want?.[k]?.[f]) && eats(k, f)) moved.push(`${tag} · ${f}: a member's food take (129)`);
       else if (JSON.stringify(got[k]?.[f]) !== JSON.stringify(want?.[k]?.[f])) diffs.push(`${tag} · ${k}.${f}: ${JSON.stringify(got[k]?.[f])?.slice(0, 200)} ≠ ${JSON.stringify(want?.[k]?.[f])?.slice(0, 200)}`);
     }
   }
