@@ -37,7 +37,7 @@ import { crafterOf, roleOf } from "./roles";
 import { available, dayLeft, dayLine, ownLive, unbound } from "./stock";
 import { billOf, fleetSec } from "./supply";
 import type { Parent } from "./supply";
-import { SALMON, craftTarget, salmonStock, stageGates, trainLanes, trainPick } from "./train";
+import { SALMON, craftTarget, kitWaits, salmonStock, stageGates, trainLanes, trainPick } from "./train";
 import { craftXpOf } from "./xp";
 import { stageBuy, stageOf, stageTrain, thirdsOf } from "./stage";
 import { eventOf, paidDrop } from "./events";
@@ -325,6 +325,7 @@ export function kitBuy(world: World, names: string[]): { lines: string[]; refs: 
     const short = k.want - k.held.bank - k.held.bags - k.held.worn;
     if (!k.brewer || short < 1) continue;
     add(k.code, short, `the raid's kit: ${itemName(k.code)} for the ${raid.replace(/_/g, " ")}`, raid, k.code);
+    if (kitWaits(world, raid, k.code)) continue; // task 130 (B): its leaves wait for the one behind the cut door (the potion itself may be bought)
     for (const l of billOf(world, k.brewer, [[k.code, short]]).leaves.values()) if (l.kind === "src") add(l.code, l.qty, `the raid's kit: ${itemName(l.code)} for ${itemName(k.code)}`, raid, k.code);
   }
   // task 107 (D): the farm's potions the same way, after the raid's (party.ts farmPotions: its want counts the raid's window first)

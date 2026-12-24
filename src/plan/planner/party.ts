@@ -149,7 +149,7 @@ export function raidStock(world: World, code: string): { n: number; why: string 
   const r = world.raids?.[code], played = (r?.played ?? []).slice(-3);
   const bound = (x: number): number => Math.min(RAID_STOCK, Math.max(RAID_STOCK_MIN, Math.ceil(x * RAID_STOCK_X - 1e-9)));
   if (!played.length) {
-    const end = r?.ended ?? r?.end, min = r?.start != null && end != null && r.status !== "active" && !lastInstance ? (end - r.start) / 60_000 : 0;
+    const min = r?.start != null && r.ended != null && r.status !== "active" && !lastInstance ? (r.ended - r.start) / 60_000 : 0; // its real end: a World before it has none
     let fight = 0;
     if (min > 0) { lastInstance = true; try { const plan = raidKit(world, code)?.plan; fight = plan?.admitted ? partyCycle(world, plan) / 60 : 0; } finally { lastInstance = false; } }
     if (!(fight > 0)) return { n: RAID_STOCK, why: `a window of ${RAID_STOCK} fights` };

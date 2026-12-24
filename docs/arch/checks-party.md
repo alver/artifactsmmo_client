@@ -47,7 +47,8 @@ The checks of a boss fought by two or three of ours and of the raid (`docs/arch/
 - `check-farm-raw` — the copy of 12-22 12:55 (`copy-2026-12-22-1255.json`: three Cultist Cloaks on two gatherers and a fighter,
   none banked): each gatherer's next set does without its cloak (a banked Mithril Platebody), then the farm plays Fifth (its own),
   Second and Fourth; 124 eggs and a brew kept a day (`World.brews`): the kitchen cooks only what is over it (39 runs, not 62); a
-  begun belt at the Sandwarden (Greater + Small) stays, one ready sooner replaces it; a drop ask kept a day (`bank.ts keepDay`).
+  begun belt at the Sandwarden (Greater + Small) gives way to one sooner by more than its own making (40 or 400 each held: its
+  trips behind the fare are the slower); a drop ask kept a day (`bank.ts keepDay`).
 - `check-party-third` — `world-2026-12-02-0900.json`, Fourth the stage's third: the trio, Fourth a worker pulled on the
   road; no third, no party (without the party's restore and boost potions); 2 keys: it waits; without the splash and
   boost potions, at a floor of 99.9% (below it the bank's potions carry the trio, task 072), the runes bought one by one,

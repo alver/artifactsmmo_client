@@ -6,11 +6,12 @@
 //      decision: Rosenblood, Fifth (its own cloak, its wolves' set keeps it) + Second + Fourth;
 //   2. (B) 124 eggs banked, the Sandwarden's belt's Enhanced Health brew closed this decision but open within the day (World.brews: 98
 //      asked, 7 held): the kitchen's Fried Eggs take only what is over the brew's 46 eggs — 39 runs, not 62; with no brew kept, 62;
-//   3. (C) a belt begun at the Sandwarden (Greater + Small Health, 40 each held, World.stocks the pass before's) stays while the fight
-//      passes with it, though the solve on every potion drinks Greater + Minor (none held); with the Minor held to that belt's want the
-//      other is ready sooner: it replaces it;
+//   3. (C, task 130 A) a belt begun at the Sandwarden (Greater + Small Health, World.stocks the pass before's) gives way only to one that
+//      brings its kills sooner by more than the making of what it holds: with 40 each held, to Greater + Minor (none held: 2.2 h against
+//      6.0 h, its own 1.35 h); with 400 each too (2.3 h against 5.5 h, its own 2.2 h: the Small Health's trips behind the fare); with the
+//      Minor held, Greater + Minor;
 //   4. (E) a drop code's ask kept a day (bank.ts keepDay, the runtime's PlannerState.dropAsked): an hour on it stands, 25 h on it is gone.
-// On 89b1d64: 1 (the sets keep the cloaks: no farm), 2 (62 runs), 3 (Greater + Minor) and 4 (no keepDay) fail.
+// On 89b1d64: 1 (the sets keep the cloaks: no farm), 2 (62 runs), 3 (Greater + Minor) and 4 (no keepDay) fail. On 8e99888 (129): 3 (40 each: kept).
 //   npm run check -- check-farm-raw
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
@@ -71,7 +72,9 @@ const CLOAK = "cultist_cloak";
   const belt = (w: World): string => C.eventStocks(w).filter((s) => s.belt && !s.event && s.monster === "sandwarden").map((s) => s.code).sort().join("+");
   const begun = belt(W({ current: {}, stocks: stock(["greater_health_potion", "small_health_potion"]) }, { greater_health_potion: 40, small_health_potion: 40, minor_health_potion: 0 }));
   const sooner = belt(W({ current: {}, stocks: stock(["greater_health_potion", "small_health_potion"]) }, { greater_health_potion: 300, small_health_potion: 40, minor_health_potion: 300 }));
-  cases.push(["3. a belt half full is filled, not replaced; one ready sooner replaces it", begun === "greater_health_potion+small_health_potion" && sooner === "greater_health_potion+minor_health_potion", `begun: ${begun} · minor held: ${sooner}`]);
+  // task 130 (A): its want held (400 each) too — the Small Health's trips behind the fare (2,822 s a kill against 1,148) outrun its making
+  const full = belt(W({ current: {}, stocks: stock(["greater_health_potion", "small_health_potion"]) }, { greater_health_potion: 400, small_health_potion: 400, minor_health_potion: 0 }));
+  cases.push(["3. a belt begun gives way to one sooner by more than its own making: 40 each, 400 each and the Minor held — Greater + Minor", begun === "greater_health_potion+minor_health_potion" && full === "greater_health_potion+minor_health_potion" && sooner === "greater_health_potion+minor_health_potion", `40 each: ${begun} · 400 each: ${full} · minor held: ${sooner}`]);
 }
 { // 4
   const keepDay = (B as Record<string, unknown>).keepDay as typeof B.keepDay | undefined, keptDay = (B as Record<string, unknown>).keptDay as typeof B.keptDay | undefined;

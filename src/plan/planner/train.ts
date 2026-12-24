@@ -423,6 +423,8 @@ function kitWait(world: World, raid: string, code: string, kw: KeyWant | undefin
   const tiles = s.work.kind === "gather" ? staticTiles("resource", s.work.resource) : s.work.kind === "kill" ? staticTiles("monster", s.work.monster) : [];
   return tiles.length && tiles.every((t) => keyInto({ x: t.x, y: t.y, layer: t.layer }) === kw.key) ? code : undefined;
 }
+/** Task 130 (B): kitWait for a listed raid's kit potion, its keys read (market.ts kitBuy: the waiting potion's leaves are not bought). */
+export const kitWaits = (world: World, raid: string, code: string): string | undefined => kitWait(world, raid, code, keyWants(world).find((k) => k.raid === raid));
 export function raidKitParents(world: World, name: string): Parent[] {
   const out: Parent[] = [];
   if (!isOn(name, world) || !(roleOf(name, world) === "worker" || atCap(name, world))) return out; // task 084 (D): a capped fighter's kills too
