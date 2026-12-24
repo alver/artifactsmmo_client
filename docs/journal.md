@@ -84,7 +84,8 @@ The working tree may differ from the commit: the service runs `src/` as it is.
   - `noXp`: a fighter's kill that gives it no combat XP while it has an XP pick;
   - `stage`: a gear craft past the stage's number; the cooking holder's hunt under the stage's fishing;
   - `brake`: held by the brake ("flapping"); `block`: a block of the target;
-  - `goldDay`: the step the day's gold refused (task 096, `refused`).
+  - `goldDay`: the step the day's gold refused (task 096, `refused`);
+  - `keys`: a leaf behind a listed raid's keyed door while its window is near and the keys held only pay it.
 
 Task 025: a kill step's `why` ends with its verdict — "wins 96% of fights, 151 s a win" (the rolled win rate p of the set it
 wears and the expected seconds a win, a loss priced in; the core's `Step.fight`).

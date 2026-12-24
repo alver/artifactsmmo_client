@@ -5,7 +5,7 @@
 // through the keyed transition (a key spent, a `spend` record with its step) and stands on the Sun's tile before the opening; Ann
 // fights (forced): a loss — every member wakes at (0, 0); Ann walks in on its bag's spare, Ben and Cy take the bank's last two —, a
 // win, a loss again: no key in a bag, none in the bank, so the step ends for all with the why, no block, nothing withdrawn and put
-// back. No gold moves. Red on ab09b4e: the runner took no key for a raid (a boss's alone) — no entry, no fight.
+// back. No gold moves; the window's tally counts six entries by key, no tolls. Red on ab09b4e: the runner took no key for a raid (a boss's alone) — no entry, no fight.
 import { scenario } from "../harness/index.mts";
 import { insertItem, queues, startQueue } from "../../src/state/queue";
 import { planner } from "../../src/state/planner";
@@ -55,6 +55,9 @@ await scenario(
     t.eq(NAMES.map((n) => keyOut(n)), [0, 1, 2], "after the first loss Ann walked in on its bag's spare, Ben and Cy took the bank's last two");
     t.eq(t.bank(KEY), 0, "the three banked keys spent; after the second loss none is left — and none withdrawn and put back");
     t.ok(t.devlog().some((l) => /the party vs Sonnengott ends: no Sonnengott Key in the bank for (Ann|Ben|Cy)'s way back in/.test(l)), "none left: the step ends for all and says why");
+    // the window's tally (raids.ts raidEntry, persisted under ammo:v1:raids): six entries by key, none by the fare
+    const tally = Object.values(JSON.parse(localStorage.getItem("ammo:v1:raids") ?? "{}") as Record<string, { code: string; ways?: Record<string, number>; tolls: number }>).find((x) => x.code === "god_of_the_sun");
+    t.ok(tally?.ways?.[KEY] === 6 && tally.tolls === 0, `the window counts six entries by key, no tolls: ${JSON.stringify({ ways: tally?.ways, tolls: tally?.tolls })}`);
     t.ok(!Object.keys(planner.value.blocked).some((k) => k.startsWith("kill:sonnengott@") || k.startsWith("raid:god_of_the_sun@")), "no block");
     t.eq(NAMES.map((n) => t.calls("bank/withdraw/gold", n).length), [0, 0, 0], "no gold fetched");
     t.eq(t.world.gold + NAMES.reduce((g, n) => g + t.world.chars.get(n)!.gold, 0), 103_000, "no gold spent (the deposit banks the bags' gold)");

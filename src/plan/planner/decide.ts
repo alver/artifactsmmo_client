@@ -834,9 +834,9 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
       const roleOut = fighter ? (src.work.kind !== "kill" && !(capped && capLeaf && capGather(src.work, ch)) ? CUTS.role : undefined)
         : worker && src.work.kind === "kill" ? (along(src.work.monster) ? CUTS.role : trainHunt && tr && fighterHunts(src.work.monster) ? CUTS.trainKill : capK && (fighterHunts(src.work.monster, true) || (cappedOn && stockPlans(world).get(src.work.monster)?.time != null)) ? CUTS.role : undefined) : undefined; // task 122 (A): a kill's belt is a capped fighter's, its belt short or not
       if (roleOut) { cutOff(s.key, roleOut, par); continue; }
-      // task 128: a leaf behind a listed raid's keyed door (the lava fish, the flameche) spends one of its keys a trip — none while the keys
-      // held would fall under the raid's next window (party.ts keyWants), as a teleport's trip leaves the window's potions (reach.ts wayIn)
-      if (src.toll && keyWants(world).some((k) => (src.toll!.keys[k.key] ?? 0) > 0 && k.held - src.toll!.keys[k.key] < k.want)) { cutOff(s.key, CUTS.keys, par); continue; }
+      // task 128: a leaf behind a listed raid's keyed door (the lava fish, the flameche) spends one of its keys a trip — none while the window
+      // is open or within RAID_SOON_H and the keys held would fall under it (party.ts keyWants); before, the need sources the key again
+      if (src.toll && keyWants(world).some((k) => (src.toll!.keys[k.key] ?? 0) > 0 && k.held - src.toll!.keys[k.key] < k.want && kitSoon(world, `offer:kit:${k.raid}:${k.key}`))) { cutOff(s.key, CUTS.keys, par); continue; }
       if ((ah || nx) && src.work.kind !== "kill") continue; // task 093 (B); 105 (D): a kill ahead alone
       if (nx && src.toll?.gold) continue; // task 105 (D): no fare for a level ahead
       // task 093 (A): one hunter a drop at a stock's monster — the plan's hunter, while it is free (on, in no party, on no trip)

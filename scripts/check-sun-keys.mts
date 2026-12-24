@@ -13,7 +13,8 @@
 //   4. E: both listed — the Fairy plays its window, the Sun its own; the kit's potions per raid (`kitPotions`); `raidKept` the sum of
 //      both raids' windows;
 //   5. A at the Sun's pull: six keys — each take its entry's key and its way back, no gold; one key — "3 Sonnengott Key an entry, 1 held";
-//   6. the door: a leaf behind the keyed door (the Lava Fish) is cut while the keys held pay only the window (6), not past it (20).
+//   6. the door: a leaf behind the keyed door (the Lava Fish) is cut while the window is within 36 h and the keys held pay only it (6),
+//      not past them (20), not with the window days away.
 // On ab09b4e (127): 1 fails (nothing asks for the key).
 //   npm run check -- check-sun-keys
 import { readFile } from "node:fs/promises";
@@ -109,10 +110,11 @@ const dragon = (w: World) => eventStocks(w).filter((s) => s.monster === "baby_re
 }
 {
   // 6. the door: a leaf behind the Sun's keyed door (the Lava Fish of its Enhanced Health Splash, Third's) spends a key a trip — cut while
-  // the keys held pay the window and no more, taken past it
-  const cut = (keys: number): number => rank("Third", passed(withBank(both, { [KEY]: keys }))).cut?.keys ?? 0;
-  const at6 = cut(6), at20 = cut(20);
-  cases.push(["6. the door: a leaf behind the keyed door is cut while the keys pay only the window, not past it", at6 >= 1 && at20 === 0, `cut keys: at 6 ${at6}, at 20 ${at20}`]);
+  // the window is within RAID_SOON_H and the keys held pay it and no more; past it, or with the window days away (the key sourced again), not
+  const cut = (keys: number, w = both): number => rank("Third", passed(withBank(w, { [KEY]: keys }))).cut?.keys ?? 0;
+  const far: World = { ...both, raids: { ...both.raids, [SUN]: { ...sun, next: sunNext + 3 * 24 * H } } };
+  const at6 = cut(6), at20 = cut(20), farAt6 = cut(6, far);
+  cases.push(["6. the door: a leaf behind the keyed door is cut while the window is near and the keys pay only it — not past them, not days ahead", at6 >= 1 && at20 === 0 && farAt6 === 0, `cut keys: at 6 ${at6}, at 20 ${at20}, at 6 with the window 4 days away ${farAt6}`]);
 }
 let bad = 0;
 for (const [why, ok, got] of cases) { if (!ok) bad++; console.log(`${ok ? "ok  " : "FAIL"} ${why}\n     ${got}`); }

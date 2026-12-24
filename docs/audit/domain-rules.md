@@ -325,7 +325,7 @@ arbiter. Only `christmas_magic` is unmodelled (no item or monster carries it).
 | `antipoison` | at the start of the bearer's turn, before the poison tick, poison −= `value`, permanently | guess (2026-11-17) |
 | `corrupted` | after each attack taken, resistance −= `value` points for every element the attacker has attack in; can go negative | guess (2026-11-17) |
 | `protective_bubble` | +`value` resistance on one element, re-rolled every fight turn, never the same twice in a row; expected value = each element a quarter of the time | guess (2026-11-17) |
-| `sun_shield` | every hit taken is cut by `value`% (in a solo fight every hit is "the turn's first") | guess (2026-11-17) |
+| `sun_shield` | the first hit taken after each of the bearer's own turns (and before its first) is cut by `value`%: every hit alone, one a round in a party | the board's trios at the Sun (task 128) |
 | `greed` | +`value` damage % per 10% of max HP lost, counted over all damage taken; healing does not undo it | guess (2026-11-17) |
 | `frenzy` | after a crit, +`value` damage % on the next attack | guess (2026-11-17) |
 | `enchanted_mirror` | a hit taken deals `value`% back, at most once per 3 of the bearer's own turns; attacks only, not poison or burn | play (the Pixie, 2026-12-03: fight turns 2, 14, 26…) |
