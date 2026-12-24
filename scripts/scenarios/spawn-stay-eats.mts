@@ -1,9 +1,9 @@
 // Task 129 (B, proof 2): the efreet portal's hour with the food banked, on the fake — Fifth of the copy of 12-24 11:05 (its gear worn;
 // scripts/fixtures/copy-2026-12-24-1105.json), the bank's 3,544 Cooked Chicken and 821 Cooked Hellhound Meat, the workers' own credits of
-// that copy (Second and Fourth at the cap, Third with no `lone` hours: 2,868 chicken and 941 hellhound meat in all), the stage's
-// `alone.efreet_sultan` none (the morning of 12-24: no potion), the portal up for an hour. Fifth's take holds the hellhound meat its stay's
-// losses ask, in the bag's room after the drops; its rest is under a tenth of its trip's seconds.
-// On 1114e37 the own credits leave the trip no hellhound meat and half a bag of the small foods: it rests most of the hour.
+// that copy (2,868 chicken and 941 meat: Second's and Fourth's, at the cap, the fleet's; Third's, 277 of the meat, its own), the stage's
+// `alone.efreet_sultan` none (the morning of 12-24: no potion), the portal up for an hour. Fifth's take holds the meat its stay's losses
+// ask, in the bag's room after the drops; its rest is under a tenth of its trip's seconds (65 kills, no rest).
+// On 1114e37 the credits leave the trip no food: 11 kills, 3,127 s of rest.
 //   npm run check -- spawn-stay-eats
 import { readFileSync } from "node:fs";
 import { fieldEvent, scenario } from "../harness/index.mts";
