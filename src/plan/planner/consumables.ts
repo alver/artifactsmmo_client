@@ -1039,7 +1039,8 @@ export interface Take {
  * for its kills + MARGIN, out of what a work scoring (fit, any) may reserve; the kills capped at what the potions
  * cover. Nothing covered: the set of the gear alone (gearWorld), when it wins, at its own price; undefined: no set.
  */
-export function fightTake(world: World, ch: Character, monster: string, kills: number, fit: number, any: number, without: string[] = []): Take | undefined {
+// task 129 (B): `stay` — a trip behind a paid way: its food in the bag's room after what rides (its keys, its carried way in) and the drops
+export function fightTake(world: World, ch: Character, monster: string, kills: number, fit: number, any: number, without: string[] = [], stay?: { rides: number }): Take | undefined {
   if (!cons(world) || consFree(world)) return { kills, note: "" };
   // task 027e (C.1): `without` — the potions the bank holds only a sliver of (decide.ts fightPlan): the set without them,
   // where it is still admitted; else no candidate
@@ -1078,8 +1079,8 @@ export function fightTake(world: World, ch: Character, monster: string, kills: n
     for (const c of spare) delete insure[c];
   }
   // Task 015, settled point 7: the food is the best-healing one of the stock a work of this score may reserve that the
-  // fight's loss covers at least once; task 129 (B): in the bag's room after the drops of its kills (foodRoom; half the bag before),
-  // and the kills are capped by it as by a potion stack
+  // fight's loss covers at least once; at most half the bag (task 029, B.3) — task 129 (B): on a stay behind a paid way, the bag's room
+  // after what rides and the drops of its kills (foodRoom) — and the kills are capped by it as by a potion stack
   const lost = lostOf(r.forecast);
   // task 025, settled point 5: the food the price chooses (eating beats resting at its chain), when this work may reserve it —
   // task 038 (A.3, B): the one that leaves the step the least rest, out of this fighter's share of it (fedPlan)
@@ -1087,13 +1088,13 @@ export function fightTake(world: World, ch: Character, monster: string, kills: n
   const food = plan.food && plan.share >= 1 ? plan.food : undefined;
   const share = plan.share;
   const part = partOf(r, monster), n = food ? foodPerWin(r, food, part) : 0;
-  const drop = itemsPerAction(monsterOf(monster)?.drops ?? []);
+  const drop = stay ? itemsPerAction(monsterOf(monster)?.drops ?? []) : 0, room = (k: number): number => (stay ? foodRoom(ch.inventory_max_items, monster, k, stay.rides) : Math.floor(ch.inventory_max_items / 2));
   let capped = false;
-  if (food && n > 0 && Math.min(Math.ceil(n * K * MARGIN - 1e-9), Math.floor(share + 1e-9)) > foodRoom(ch.inventory_max_items, monster, K)) {
-    const Kf = Math.floor((ch.inventory_max_items - 1) / (n * MARGIN + drop) + 1e-9);
+  if (food && n > 0 && Math.min(Math.ceil(n * K * MARGIN - 1e-9), Math.floor(share + 1e-9)) > room(K)) {
+    const Kf = Math.floor((stay ? ch.inventory_max_items - 1 - stay.rides : room(K)) / (n * MARGIN + drop) + 1e-9);
     if (Kf >= 1 && Kf < K) { K = Kf; capped = true; }
   }
-  const bag = foodRoom(ch.inventory_max_items, monster, K);
+  const bag = room(K);
   const withdraw: Record<string, number> = { ...insure };
   for (const [p, u] of used) withdraw[p] = Math.min(Math.ceil(u * K * MARGIN - 1e-9), Math.floor((res.get(p) ?? Infinity) + 1e-9)); // whole units the stock holds
   if (food && n > 0) {
@@ -1101,7 +1102,7 @@ export function fightTake(world: World, ch: Character, monster: string, kills: n
     if (q > 0) withdraw[food.code] = q;
   }
   const took = Object.entries(withdraw).map(([c, q]) => `${q} ${itemName(c)}`);
-  const bagNote = capped && food ? `; the bag caps it at ${K} kills (${+n.toFixed(2)} ${itemName(food.code)} a kill, room for ${bag} of ${ch.inventory_max_items} beside the drops)` : "";
+  const bagNote = capped && food ? `; the bag caps it at ${K} kills (${+n.toFixed(2)} ${itemName(food.code)} a kill, ${stay ? `room for ${bag} of ${ch.inventory_max_items} beside the drops` : `${bag} is half of ${ch.inventory_max_items}`})` : "";
   const why = (): string => `; rests (${restWhy(world, ch, lost, r.forecast.maxHp, part)})`;
   const note = took.length ? ` with ${took.join(" and ")} from the bank` + (withdraw[food?.code ?? ""] ? bagNote : lost > 0 ? why() : "")
     : lost > 0 ? why() : "";
@@ -1191,7 +1192,7 @@ export function hungry(world: World): { code: string; hp: number; for: string[] 
     if (!eat.length) continue;
     const took = Object.entries(s.withdraw ?? {}).find(([c]) => isFood(c));
     const kills = s.as === "supply" ? s.units : s.units * perOf(s.work);
-    const want = (f: Food): number => Math.min(Math.ceil(foodPerWin({ forecast: fo, p } as GearRecommendation, f, part) * kills * MARGIN - 1e-9), foodRoom(ch.inventory_max_items, m.code, kills));
+    const want = (f: Food): number => Math.min(Math.ceil(foodPerWin({ forecast: fo, p } as GearRecommendation, f, part) * kills * MARGIN - 1e-9), s.toll?.via.length ? foodRoom(ch.inventory_max_items, m.code, kills) : Math.floor(ch.inventory_max_items / 2));
     const hp = took && healingFoods(ch).find((f) => f.it.code === took[0])?.heal;
     if (took && hp && took[1] >= want({ code: took[0], hp })) continue;
     // what it would eat already waits in the bank (its next step takes it): no cook step for it — task 038: its share of it

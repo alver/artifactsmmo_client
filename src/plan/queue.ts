@@ -81,9 +81,10 @@ export type QueueItem = { id: string; error?: string } & (
   // task held (a coin from the bag or the bank; with none, kept), take a monsters task when none is held. `done` 1 at the end.
   | { kind: "task-visit"; done: number; cancel?: string }
   // Task 129 (A, the planner's): items tasks from the bank — a finished task turned in, `cancel` (a held monsters task) given back, an items
-  // task taken at the items master; one `fill` holds units of worked [withdrawn (or crafted from the bank's materials), traded] to its count,
+  // task taken at the items master; one `fill` holds units of worked [withdrawn (or, a code of `make`, crafted from the bank's materials),
+  // traded] to its count,
   // one it does not given back while `coins` last. `done` counts the tasks turned in; it ends at `times`, a coin short or a monsters task.
-  | { kind: "task-bank"; times: number; done: number; fill: Record<string, number>; coins: number; cancel?: string }
+  | { kind: "task-bank"; times: number; done: number; fill: Record<string, number>; coins: number; cancel?: string; make?: Record<string, number> }
   // Today's seasonal offerings at the Seasonal Altar: accept each category's
   // offering for the character's level bracket first (its favor boosts the
   // farming), then get each requirement (bank → favored target → field) and

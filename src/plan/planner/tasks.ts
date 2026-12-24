@@ -168,17 +168,24 @@ export function itemsPool(ch: Character): Task[] {
   return p;
 }
 
-/** Task 129 (A): the units of each code of `ch`'s items pool the bank fills — the code itself, then one craft of a skill in its `lanes` (at the
- *  recipe's level) from the bank's materials (the plank, the bar) — each above `kept` (what the needs and the stage keep; the floors and the
- *  others' steps are `available`'s). A material shared by two codes counts for each: a step works one task at a time. */
-export function itemsFill(ch: Character, world: World, lanes: string[], kept: (code: string) => number): Record<string, number> {
+/** Task 129 (A): whether an items task's code is made in its one craft — a plank or a bar (woodcutting's, mining's), of a lane the worker holds
+ *  at the recipe's level: nothing is cooked or brewed inside an item. */
+export const itemsMade = (ch: Character, code: string, lanes: string[]): boolean => {
+  const r = item(code)?.craft;
+  return !!r && r.items.length > 0 && (r.skill === "woodcutting" || r.skill === "mining") && lanes.includes(r.skill) && levelOf(ch, r.skill as Lane) >= r.level;
+};
+/** Task 129 (A): the units of each code of `ch`'s items pool the bank fills — the code itself, then its one craft (itemsMade) from the bank's
+ *  materials, what the craft may make written into `make` — each above `kept` (what the needs and the stage keep; the floors and the others' steps are `available`'s). A material shared by
+ *  two codes counts for each: a step works one task at a time. */
+export function itemsFill(ch: Character, world: World, lanes: string[], kept: (code: string) => number, make: Record<string, number> = {}): Record<string, number> {
   const free = (c: string): number => Math.max(0, Math.floor(available(c, world, ch.name) - kept(c) + 1e-9));
   const out: Record<string, number> = {};
   for (const t of itemsPool(ch)) {
     const r = item(t.code)?.craft;
-    const made = r && r.items.length && lanes.includes(r.skill) && levelOf(ch, r.skill as Lane) >= r.level ? Math.min(...r.items.map((g) => Math.floor(free(g.code) / g.quantity))) * Math.max(1, r.quantity) : 0;
+    const made = r && itemsMade(ch, t.code, lanes) ? Math.min(...r.items.map((g) => Math.floor(free(g.code) / g.quantity))) * Math.max(1, r.quantity) : 0;
     const n = free(t.code) + made;
     if (n >= 1) out[t.code] = n;
+    if (made >= 1) make[t.code] = made; // what its craft may make: the free materials, no more
   }
   return out;
 }

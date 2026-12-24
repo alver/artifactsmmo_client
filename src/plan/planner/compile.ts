@@ -105,7 +105,7 @@ export function itemsOf(step: Step, ch: Character): QueueItem[] {
     }
     case "task": // task 027d: a supply step of a task is its visit alone (src:tasks_coin with no task to work)
       // task 129 (A): an items step — the bag emptied, the items tasks worked from the bank, what is left banked
-      if (w.items) { out = [{ kind: "deposit-all" }, { kind: "task-bank", times: step.units, done: 0, fill: { ...w.items.fill }, coins: w.items.coins, ...(w.items.cancel ? { cancel: w.items.cancel } : {}) }, { kind: "deposit-all" }]; break; }
+      if (w.items) { out = [{ kind: "deposit-all" }, { kind: "task-bank", times: step.units, done: 0, fill: { ...w.items.fill }, coins: w.items.coins, ...(w.items.cancel ? { cancel: w.items.cancel } : {}), ...(w.items.make && Object.keys(w.items.make).length ? { make: { ...w.items.make } } : {}) }, { kind: "deposit-all" }]; break; }
       out = [...visit("start"), ...(supply ? [] : [{ kind: "task-loop", master: "monsters", times: step.units, done: 0, gear: true } as const])];
       break;
     case "train": // task 029: `runs` of the recipe the step's picker named (train.ts), within its level

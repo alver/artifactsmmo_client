@@ -29,7 +29,6 @@ await scenario(
     achievements: [ach],
     events: [portal],
     bank: { cooked_chicken: 3544, cooked_hellhound_meat: 821 },
-    bounces: true,
     limits: { actions: 3000, minutes: 120 },
   },
   async (t) => {

@@ -23,25 +23,28 @@
   fallback, as long as it is held. A task it can finish is never cancelled; a held items task is left alone.
 
 ## Items tasks from the bank (rule `task`, its first branch)
-- One worker at a time holds them (`decide.ts itemsHolder`): one whose running step works them, else the worker that is on whose pool
-  the bank fills best (the share of its draws, below; a tie by name); none where the bank fills no draw of any. Not on the island.
+- One worker at a time holds them (`decide.ts itemsHolder`): one whose running step works them, else of the workers at rule `task` (the
+  one deciding there, those whose running step is the rule's) the one whose pool the bank fills best (the share of its draws, below; a tie
+  to the more tasks an hour, then the name); none where the bank fills no draw of theirs. A worker busy elsewhere holds none. Not on the island.
 - The pool (`tasks.ts itemsPool`, a guess: the game's docs state none for `task/new` at the items master): every items task of
-  `public/data/tasks.json` whose `skill` the character holds at the task's `level` or above (Second on 12-24: 29 tasks — 14 of
-  woodcutting, the rest its low mining, fishing, cooking and alchemy). The fake draws from the same model (`scripts/harness/fake.mts`).
-- What the bank fills (`tasks.ts itemsFill`): of each code of the pool, what `available` leaves above what it keeps, then one craft
-  of a skill in the worker's lanes at the recipe's level from the bank's materials (the plank, the bar). Kept (`decide.ts taskKept`):
-  all of a code it never trades — a leaf of a listed piece nobody has made yet (`bank.ts unmadeLeaves`) and an input of a potion on
-  the stage's list (the glowstem leaf, the algae, the nettle, the torch cactus flower) — else the stage's `taskKeep` on top of what the
-  open parents, the brews and the objectives' inputs keep (`consumables.ts parentMats`) or this decision's needs ask (`askedOf`).
+  `public/data/tasks.json` whose `skill` the character holds at the task's `level` or above — a woodcutter of 50 with its other skills
+  under 30 draws from 29: 14 of woodcutting, the rest the low tasks of the others. The fake draws from the same model (`scripts/harness/fake.mts`).
+- What the bank fills (`tasks.ts itemsFill`): of each code of the pool, what `available` leaves above what it keeps, then its one craft
+  (`itemsMade`: a plank or a bar — woodcutting's or mining's — of a lane the worker holds at the recipe's level; nothing is cooked or
+  brewed) from the bank's materials, what that craft may make passed on as `make`. Kept (`decide.ts taskKept`): all of a code it never
+  trades — a leaf of a listed piece nobody has made yet (`bank.ts unmadeLeaves`), an input of a potion on the stage's list (the glowstem
+  leaf, the algae, the nettle, the torch cactus flower), a food, a raw the kitchen cooks into one (the fighters' day) and a potion (a
+  belt's) — else the stage's `taskKeep` on top of what the open parents, the brews and the objectives' inputs keep
+  (`consumables.ts parentMats`) or this decision's needs ask (`askedOf`).
 - Its rate (`tasks.ts itemsRate`): `share` the pool's draws filled at their mean quantity; a task's seconds — a filled draw's
   bagfuls (a withdrawal, the walk to the items master and back, the trade; a craft's runs and the workshop's walk), its turn-in and
   next draw, plus the draws given back ((1 − share) ÷ share a task: the cancel and the next draw) — or the measured mean (`task:items`,
-  three steps); coins a task: its coins less the draws given back (Second on the copy of 12-24: 5 of 29 filled, 308 s, −1.0 coins).
+  three steps); coins a task: its coins less the draws given back — negative where few draws fill, so the coins bound the rule.
 - Taken where its tasks an hour beat its monsters task's (`tasks.ts monstersHours`: a fresh draw's hours) and either the held items
   task is filled or a coin can give a draw back: the coins above `COIN_FLOOR` and those the needs ask — they bound the draws;
   `MAX_CANCELS` counts none of them. A held monsters task whose kills left take less than an items task is finished first (its kill
   step without the visit: "finished first: …, the items step turns it in"), else given back for a coin (`items.cancel`).
-- The step: `src:tasks_coin`, `work: { kind: "task", items: { fill, coins, cancel? } }`, as many tasks as a chunk holds — "worker, its
+- The step: `src:tasks_coin`, `work: { kind: "task", items: { fill, coins, cancel?, make? } }`, as many tasks as a chunk holds — "worker, its
   free hours: items tasks from the bank: 17 now (1.5 h): holds no task; the bank fills 5 of its pool's 29 (…), a draw it does not
   fill given back for a coin (33 above the floor and the needs); 11.7 tasks an hour against its monsters task's 1.2, -1.0 coins a task".
   It compiles to [deposit-all, `task-bank`, deposit-all] (`docs/arch/runner.md`).
@@ -90,4 +93,4 @@
   a monsters task taken when none is held; `cancelTask` is shared with the dead-end cancel (`docs/arch/runner.md`).
 - Neither reads a role.
 - Checks: `check-tasks`, `check-draw` (V on the copy of 12-22, the coins kept), `check-cap`, `check-only-hand`, scenarios `task-visit`,
-  `items-task` and `items-task-floor`.
+  `items-task` and `items-task-floor`, `check-stay-eats` (4: the holder at rule `task`, what is never traded).

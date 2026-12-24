@@ -88,9 +88,13 @@ export async function bankOff(name: string, keep0: string[] | undefined, note: S
   if (!(await moveTo(name, bank))) return;
   await depositAll(name, keep?.length ? new Set(keep) : undefined, gold);
   // task 129 (B): the stay's food topped back up at the bank — each food of its take to its units, a unit of room kept
+  // a race for the stack (404, 478) leaves it as it is: the next bank-off tries again (food never pauses a queue)
   for (const [code, q] of Object.entries(refill ?? {})) {
     const c = characters.value[name] ?? ch, n = Math.min(q - invQty(c, code), bankQty(code), freeSpace(c) - 1);
-    if (n > 0) { note(`top up ${itemName(code)}`); await step(name, () => actions.withdrawItems(name, [{ code, quantity: n }])); }
+    if (n > 0) {
+      note(`top up ${itemName(code)}`);
+      try { await step(name, () => actions.withdrawItems(name, [{ code, quantity: n }])); } catch (e) { if (!(e instanceof ApiError && (e.code === 404 || e.code === 478))) throw e; }
+    }
   }
 }
 

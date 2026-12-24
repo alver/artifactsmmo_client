@@ -79,8 +79,8 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   spawn's pool.
 - `check-event-stock` (its 087 part) — a member's food at the Corrupted Ogre's spawn (`world-2026-12-05-1119.json`, a
   fight losing 213 HP): wolf meat, beef, cheese and bass banked — the 50s take every food, the bass first (a fight on the HP in
-  hand), half a bag at most; no weapon in the pool (377 HP) and First's step underneath reserving 100 of 200 bass —
-  First's take bass, up to half its bag; no food banked — First rests, Fifth takes its own bag's bass; the executor's food a
+  hand), the bag's room after the drops at most; no weapon in the pool (377 HP) and First's step underneath reserving 100 of 200
+  bass — First's take bass, up to its bag's room; no food banked — First rests, Fifth takes its own bag's bass; the executor's food a
   deficit covers (`carriedFood`).
 - `check-cap-hands` — the raid kit's kills at the cap (`world-2026-12-04-1240.json`, First 50 on its task, the kit 3,012
   chickens short): First takes the chickens (rule `kit`), no worker has them, Second its own lane; First in the party or on
@@ -206,6 +206,9 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
 - `check-sun-keys` — the Sun's keys (`copy-2026-12-24-1105.json`, 128's lines, the Sun read for 12-25 21:00Z): one key — the
   window's keys a need (6), the baby dragon's kill its leaf (40 a key), its belt Fire Res; banked — Fifth's kill at once (rule
   `kit`); the keys held or the Sun unlisted — none; both raids listed — each its own night, its kit, `raidKept` their sum.
+- `check-stay-eats` — task 129 on `copy-2026-12-24-1105.json`: the capped workers' own the fleet's, Third's held (`lone` 0: the fleet's);
+  Fifth's efreet take the meat, past half the bag; a worker's task step fed only over the fighters' day; the items tasks of the worker at
+  rule `task`, its Owlbear given back, never traded an unmade piece's leaf, `taskKeep`'s, a food.
 - `check-kill-belt` — a kill's belt (`copy-2026-12-21-1435.json`: the copy of 12-21 14:35, not a `world-` fixture, so season 9's
   rows stay; 122's lines listed, the Fire Shields banked, the raid's window and the farm's day held): the beetle's belt is the
   potions of First's step there (Minor and Small Health, 6 kills), Third brews it ("worker, a kill's belt: …"), First's kill

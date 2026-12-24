@@ -141,14 +141,16 @@
 - Its food: the one `fedPlan` sends it with (below), when its share holds a unit; the units a win eats (`foodPerWin`: a
   won attempt what its loss takes, a lost one what waking at 1 HP takes, (1 − p) ÷ p lost attempts a win — whole units,
   or on the HP in hand the loss ÷ the heal: the take is the fights' whole loss in units).
-- The planned food is at most the bag's room (`foodRoom`: the bag less what rides beside it — potions past their slot's stack,
-  keys, a carried item —, the drops its kills bring at their odds and mean quantity, and a unit), and its kills are capped by it as
-  by a potion stack: "the bag caps it at N kills (…, room for B of M beside the drops)". A farm's and a raid's member take
-  the same room (`party.ts`), with the best food its loss covers for the HP its kills lose.
+- The planned food is at most half the character's bag — on a stay behind a paid way (`decide.ts paidWay`) the bag's room instead
+  (`foodRoom`: the bag less what rides beside it — its keys, its carried way in —, the drops its kills bring at their odds and mean
+  quantity, and a unit) — and its kills are capped by it as by a potion stack: "the bag caps it at N kills (…, B is half of M)" / "(…,
+  room for B of M beside the drops)". A farm's and a raid's member take the room too (`party.ts`), with the best food its loss covers
+  for the HP its kills lose.
 - An event member's food take is every food its stock holds that a fight's loss covers once (on the HP in hand every
   food), the best heal first, in the bag's room after its keys and carried way in and its kills' drops, a worker's only from
-  the cooked food over the fighters' day (`foodsTake`, `docs/arch/planner/events.md`); a step's reset withdraws what the take
-  says (`queue.ts`, the gear case), and a fight item's bank-off tops it back up (`docs/arch/gear.md`).
+  the cooked food over the fighters' day (`foodsTake`, `docs/arch/planner/events.md`); a step's reset never puts more than half the
+  bag of a food into it, whatever the item says, but a stay's — a spawn's trip, a tolled one, a party's: its whole take — and a stay's
+  bank-off tops it back up (`queue.ts stayOf`, `docs/arch/gear.md`).
 - While a listed `use` objective is open its food goes first (`consumables.ts useFoods`): a step's take (`fedPlan`: where the
   loss covers it and a unit a kill at least), a trip's (`foodsTake`, `poolFoods`' order) and the executor's bite (`exec.ts
   setUseFirst`, the last decision's); none on a full bar. The count is the read's, between reads the `use` echoes'
@@ -244,12 +246,12 @@
   its Raw Hellhound Meat, Cooked Hellhound Meat's), and by a food bought for it (`docs/arch/planner/money.md`: what the purchase
   banked of it, a raw as its food); debited by a step of its that takes it (`state/planner.ts begin`: what the step withdraws).
   Each credit is an `own` journal record.
-- It holds while its owner's lone fights run (`stock.ts ownLive`): a worker that is on, under the combat cap, that the stage's `lone`
-  names hours for; at the cap, or with no `lone` hours for it, it is the fleet's. While it holds, no one else plans on it
-  (`stock.ts available` leaves the others' own out), the fighters' day does not count it (`Fed.cooked`) and no other step takes it;
-  its own share is whole beside its part above the fighters' day (`foodShare`, `docs/arch/planner/farm.md`). (12-24: Second's,
-  Third's and Fourth's credits held 941 Cooked Hellhound Meat of the bank's 849 and 2,868 of its 3,538 chicken — a member at the
-  efreet's portal took none of the meat.)
+- It holds while its owner's lone fights may run (`stock.ts ownLive`): under the combat cap, its `lone` not off; at the cap, or with
+  the stage's `lone` naming it at 0 hours, it is the fleet's. While it holds, no one else plans on it (`stock.ts available` leaves the
+  others' own out), the fighters' day does not count it (`Fed.cooked`) and no other step takes it; its own share is whole beside its
+  part above the fighters' day (`foodShare`, `docs/arch/planner/farm.md`).
+- shortcut: the ledger is debited only by its owner's steps — what the fleet ate of a credit that was the fleet's stays credited and
+  holds again if its owner's lone fights come back (a `lone` back above 0); upgrade: debit the fleet's eating of it.
 - shortcut: a credit names a code, not the units — a step's leftover goes back to the common stock at its next reset.
 
 ## The fighters fight fed
@@ -271,7 +273,7 @@
   is one more mouth — and an idle fighter's at its pick), at most the stock; nobody else burning, the stock. A fighter
   that decided first took the other's food (task 038).
 - A worker's fight eats from the stock where the fighters' day stays covered: its share of a cooked food is at most what the bank
-  holds over the fighters' day (`fedOver`: `Fed.cooked` − `Fed.day`; 1,018k HP on 12-24) and its own (`ownLive`) — its lone fight, its
+  holds over the fighters' day (`fedOver`: `Fed.cooked` − `Fed.day`) and its own (`ownLive`) — its lone fight, its
   task, its kills and its take at a spawn alike; under it a worker's kill step is sent with its own alone, else none and priced
   resting, its why "rests (the bank's cooked food is the fighters': 512k HP against their day's 568k)".
 - The pick sees the food (`fedPlan`, `reach.ts fightSecOf`): a kill's seconds over a chunk — of the pool's foods the
@@ -299,5 +301,5 @@
   prices like every solve.
 
 ## Checks
-- `check-kitchen`, `check-fed`, `check-fed-first`, `check-cheese`, `check-demon`, `check-on-hp`, scenarios `spawn-stay-eats`, `food-level-eats`,
+- `check-kitchen`, `check-fed`, `check-fed-first`, `check-cheese`, `check-demon`, `check-on-hp`, `check-stay-eats`, scenarios `spawn-stay-eats`, `food-level-eats`,
   `fight-on-hp` and the `consumables-*` scenarios (`docs/arch/checks.md`).

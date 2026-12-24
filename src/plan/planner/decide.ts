@@ -49,7 +49,7 @@ import { actionSec, bagActions, bagFare, craftTrips, craftsPerLevel, fareShare, 
 import { achHours, bundleOf, bundleScore } from "./bundle";
 import { bagStep, bankStuck, cutStep, deleteStep, newCodes, tidyStep, unmadeLeaves } from "./bank";
 import { isOn, met } from "./gates";
-import { consFree, consParents, consumableNeeds, eventStockParents, eventStocks, fedNeed, fightTake, foodHp, gearWorld, kitchenOn, nextFoodTier, parentMats, stockCook, stockPlans } from "./consumables";
+import { consFree, consParents, consumableNeeds, eventStockParents, eventStocks, fedNeed, cookedOf, fightTake, foodHp, gearWorld, kitchenOn, nextFoodTier, parentMats, stockCook, stockPlans } from "./consumables";
 import type { Take } from "./consumables";
 import { candidatesOf, gearNeeds, gearPieces, pieceParent, wallText, wallsOf } from "./gear";
 import type { Need } from "./gear";
@@ -372,7 +372,9 @@ const paidWay = (world: World, ch: Character, p: Plan): boolean =>
 export const fightPlanFor = (world: World, ch: Character) => (p: Plan, per: number, fit: number, any: number, left: number, fw: World = world): (Plan & { note: string; wear?: Record<string, string> }) | undefined => {
   const cfg = world.config;
   if (p.work.kind !== "kill") return { ...p, note: "" };
-  let tk = fightTake(fw, ch, p.work.monster, p.units * per, fit, any);
+  // task 129 (B): behind a paid way a stay — its food in the bag's room after its keys and carried way in and the drops
+  const stay = paidWay(world, ch, p) ? { rides: Object.values({ ...p.toll?.keys, ...p.toll?.carried }).reduce((t, q) => t + q, 0) } : undefined;
+  let tk = fightTake(fw, ch, p.work.monster, p.units * per, fit, any, [], stay);
   // task 017, settled point 13: a sliver — a potion the bank holds, the others' running steps off, for less than a third of
   // the chunk and fewer than SLIVER kills (not a bag cap, and not what better works' demand leaves. A third of a chunk
   // alone starved the roads in the replay — row E: no fighter past 30; row A: three of five). Task 027e (C.1): it no longer
@@ -380,7 +382,7 @@ export const fightPlanFor = (world: World, ch: Character) => (p: Plan, per: numb
   // `without`); else no candidate, and where the fight is the XP pick's the potion is a need of the road (consumables.ts (a))
   const thin = (t: Take): string[] => !(cfg.tolls ?? 1) ? [] : Object.entries(t.stocks ?? {}).filter(([, k]) => { const c = Math.floor(k / per + 1e-9); return c < p.units / 3 && c < (cfg.sliver ?? SLIVER); }).map(([code]) => code);
   const slivers = tk ? thin(tk) : [];
-  if (slivers.length) { tk = fightTake(fw, ch, p.work.monster, p.units * per, fit, any, slivers); if (tk && thin(tk).length) tk = undefined; }
+  if (slivers.length) { tk = fightTake(fw, ch, p.work.monster, p.units * per, fit, any, slivers, stay); if (tk && thin(tk).length) tk = undefined; }
   if (!tk) return undefined;
   // task 017: a step behind a toll is timed without the fare's price (in tk.sec through killWalk) and stays one bag
   const fare = p.toll ? fareShare(ch, p.work, p.toll.gold, world) * per : 0;
@@ -388,7 +390,7 @@ export const fightPlanFor = (world: World, ch: Character) => (p: Plan, per: numb
   // the potions' chain is the score's, laid up by the brewer, and one fare pays the trip
   const own = tk.time != null && paidWay(world, ch, p) ? Math.max(1e-6, tk.time * per - fare) : undefined;
   const trip = own ? Math.min(left, Math.floor(bagActions(ch, p.work) / per + 1e-9), Math.floor(CHUNK_SEC / own)) : 0;
-  if (trip > p.units) tk = fightTake(fw, ch, p.work.monster, trip * per, fit, any, slivers) ?? tk;
+  if (trip > p.units) tk = fightTake(fw, ch, p.work.monster, trip * per, fit, any, slivers, stay) ?? tk;
   const unit = own ?? (tk.sec != null ? Math.max(1e-6, tk.sec * per - fare) : (p.hours * 3600) / p.units);
   const asked = own ? Math.max(p.units, trip) : tk.sec != null && !p.toll ? Math.max(1, Math.min(left, Math.round(CHUNK_SEC / unit))) : p.toll ? Math.min(p.units, Math.max(1, Math.floor((2 * CHUNK_SEC) / unit))) : p.units;
   const units = Math.min(asked, Math.max(Math.floor(tk.kills / per + 1e-9), tk.kills >= 1 ? 1 : 0));
@@ -457,21 +459,26 @@ function neverTraded(world: World): Set<string> {
   if (!out) neverMemo.set(world, (out = new Set([...unmadeLeaves(world), ...usedPotions(world).flatMap((p) => item(p)?.craft?.items.map((g) => g.code) ?? [])])));
   return out;
 }
-/** Task 129 (A): the units of a code an items task leaves in the bank — all of a code it never trades, else the stage's `taskKeep` on top of
- *  what the open parents, the brews and the objectives' inputs keep (consumables.ts parentMats) or this decision's needs ask (`asked`). */
+/** Task 129 (A): the units of a code an items task leaves in the bank — all of a code it never trades (and of a food, or a raw the kitchen
+ *  cooks into one: the fighters' day; a potion: a belt's), else the stage's `taskKeep` on top of what the open parents, the brews and the objectives' inputs keep
+ *  (consumables.ts parentMats) or this decision's needs ask (`asked`). */
 const taskKept = (world: World, name: string, asked: (c: string) => number = () => 0) => (c: string): number =>
-  neverTraded(world).has(c) ? Infinity : (world.taskKeep?.[c] ?? 0) + Math.max(parentMats(world, name).get(c) ?? 0, asked(c));
-const holderMemo = new WeakMap<World, string | null>();
-/** Task 129 (A): the one worker that holds the items rule — one whose running step works items tasks, else the worker that is on whose pool
- *  the bank fills best (tasks.ts itemsRate's share; a tie by name); none where the bank fills no draw of any. */
-function itemsHolder(world: World): string | undefined {
-  let h = holderMemo.get(world);
+  neverTraded(world).has(c) || foodHp(c) > 0 || !!cookedOf(c) || item(c)?.type === "utility" ? Infinity : (world.taskKeep?.[c] ?? 0) + Math.max(parentMats(world, name).get(c) ?? 0, asked(c));
+const holderMemo = new WeakMap<World, Map<string, string | null>>();
+/** Task 129 (A): the one worker that holds the items rule — one whose running step works items tasks; else, of the workers at rule `task`
+ *  (`name`, deciding there, and those whose running step is the rule's), the one whose pool the bank fills best (tasks.ts itemsRate's share;
+ *  a tie to the more tasks an hour, then the name); none where the bank fills no draw of theirs. A worker busy with other work holds none. */
+function itemsHolder(world: World, name: string): string | undefined {
+  let m = holderMemo.get(world);
+  if (!m) holderMemo.set(world, (m = new Map()));
+  let h = m.get(name);
   if (h === undefined) {
     const ws = world.characters.filter((c) => isOn(c.name, world) && roleOf(c.name, world) === "worker");
-    const run = ws.find((c) => { const w = world.current[c.name]?.work; return w?.kind === "task" && !!w.items; });
-    const share = (c: Character): number => itemsRate(c, world, itemsFill(c, world, rolesFor(world)[c.name] ?? [], taskKept(world, ""))).share;
-    h = run?.name ?? ws.map((c): [string, number] => [c.name, share(c)]).filter(([, x]) => x > 0).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0]?.[0] ?? null;
-    holderMemo.set(world, h);
+    const run = ws.find((c) => { const w = world.current[c.name]?.work; return c.name !== name && w?.kind === "task" && !!w.items; });
+    const at = ws.filter((c) => c.name === name || world.current[c.name]?.reason?.rule === "task");
+    const rate = (c: Character) => itemsRate(c, world, itemsFill(c, world, rolesFor(world)[c.name] ?? [], taskKept(world, "")));
+    h = run?.name ?? at.map((c) => ({ n: c.name, r: rate(c) })).filter((x) => x.r.share > 0).sort((a, b) => b.r.share - a.r.share || a.r.sec - b.r.sec || (a.n < b.n ? -1 : 1))[0]?.n ?? null;
+    m.set(name, h);
   }
   return h ?? undefined;
 }
@@ -1340,8 +1347,8 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
       // fills worked [a bagful, (a craft), the items master's trade] to its count, turned in, the next taken; one it does not fill given back
       // for a coin above COIN_FLOOR and the coins the needs ask (the coins bound the draws: MAX_CANCELS counts none of them). A held monsters
       // task whose kills left take less than an items task is finished first (the items step turns it in), else given back for a coin.
-      if (!stay && itemsHolder(world) === name) {
-        const fill = itemsFill(ch, world, lanes, taskKept(world, name, askedOf)), r = itemsRate(ch, world, fill);
+      if (!stay && itemsHolder(world, name) === name) {
+        const make: Record<string, number> = {}, fill = itemsFill(ch, world, lanes, taskKept(world, name, askedOf), make), r = itemsRate(ch, world, fill);
         const coins = Math.max(0, Math.floor(available("tasks_coin", world, name) - askedOf("tasks_coin") + 1e-9));
         const fin = !!ch.task && ch.task_progress >= ch.task_total, left = ch.task_total - ch.task_progress;
         const filled = ch.task_type === "items" && !fin && (fill[ch.task] ?? 0) >= left;
@@ -1355,7 +1362,7 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
             const held = fin ? `turns in ${taskText(ch)}` : !ch.task ? "holds no task" : filled ? `holds ${taskText(ch)}, the bank fills it` : cancel ? `gives back ${taskText(ch)} for a coin (${fmt(hH)} h of kills left)` : `gives back ${taskText(ch)} for a coin: the bank does not fill it`;
             const fills = r.filled.slice(0, 4).map((t) => `${itemName(t.code)} ${fill[t.code].toLocaleString("en-US")}`).join(", ");
             const why = `worker, its free hours: items tasks from the bank: ${units} now (${fmt(hours)} h): ${held}; the bank fills ${r.filled.length} of its pool's ${itemsPool(ch).length} (${fills}${r.filled.length > 4 ? ", …" : ""}), a draw it does not fill given back for a coin (${coins} above the floor and the needs); ${rate}, ${r.coins.toFixed(1)} coins a task; nothing asks its ${itemName(at.drop)}`;
-            const x = stepOf(tk, { work: { kind: "task", items: { fill, coins, ...(cancel ? { cancel } : {}) } }, units, hours }, "supply", 0, why, {}, parts("items tasks from the bank", name, [held, rate, `${units} now (${fmt(hours)} h)`]));
+            const x = stepOf(tk, { work: { kind: "task", items: { fill, coins, ...(cancel ? { cancel } : {}), ...(Object.keys(make).length ? { make } : {}) } }, units, hours }, "supply", 0, why, {}, parts("items tasks from the bank", name, [held, rate, `${units} now (${fmt(hours)} h)`]));
             if (ok(x)) return x;
           }
         }

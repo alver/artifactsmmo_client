@@ -195,6 +195,14 @@ function takeOf(name: string, it: QueueItem): Record<string, number> | undefined
   // task 017: a gather item's take is its toll
   return (next?.kind === "fight" || next?.kind === "gather") && next.id.startsWith("pl:") ? next.take : undefined;
 }
+/** Task 129 (B): a stay — a fight item on a spawn's trip, a party's, or one whose take holds a toll (a tolled trip); for a gear item, the
+ *  fight item right behind it. Its food is the plan's whole take (sized in the bag's room after the drops), topped back up at a bank-off,
+ *  and a deficit no unit fits is topped off before a fight that needs full HP. */
+function stayOf(name: string, it: QueueItem): boolean {
+  const items = queues.value[name]?.items ?? [];
+  const f = it.kind === "gear" && it.id.startsWith("pl:") ? items[items.findIndex((x) => x.id === it.id) + 1] : it;
+  return f?.kind === "fight" && f.id.startsWith("pl:") && (f.id.startsWith("pl:int:event:") || !!f.party || Object.keys(f.take ?? {}).some((c) => !eaten(c)));
+}
 /** Task 017: a take's consumables (potions and food) — not a toll's gold, keys or carried item; task 072 (C): nor a teleport,
  *  the way in a toll takes as a key. */
 const eaten = (c: string): boolean => c !== "gold" && ["utility", "consumable"].includes(itemOf(c)?.type ?? "") && !itemOf(c)?.effects?.some((e) => e.code === "teleport");
@@ -306,8 +314,8 @@ function ctxOf(name: string, ch: Character, it: QueueItem): StepCtx {
     ...(ownTrain ? { room: trainRoom(ch, it as Extract<QueueItem, { kind: "train" }>) } : {}),
     keep: keepOf(it, ch),
     gold: (it.kind === "fight" || it.kind === "gather") ? it.take?.gold : undefined, // task 017: the fares stay in the pocket
-    ...(it.kind === "fight" && it.take ? { refill: Object.fromEntries(Object.entries(it.take).filter(([c]) => itemOf(c)?.type === "consumable")) } : {}), // task 129 (B)
-    ...(it.kind === "fight" && (it.id.startsWith("pl:int:event:") || Object.keys(it.take ?? {}).some((c) => !eaten(c))) ? { stay: true } : {}), // task 129 (B): a spawn's trip, a tolled one
+    // task 129 (B): a stay's food topped back up at a bank-off, and a deficit no unit fits topped off
+    ...(it.kind === "fight" && it.take && stayOf(name, it) ? { stay: true, refill: Object.fromEntries(Object.entries(it.take).filter(([c]) => itemOf(c)?.type === "consumable")) } : {}),
     food: fed,
     fightsLeft:
       it.kind === "fight" ? (it.times > 0 ? Math.max(1, it.times - it.done) : 50)
@@ -843,10 +851,12 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
         const total = withOff(ch, { ...RESET_UTILITY_STRIP, ...(desired ?? stripAllMap()) }, it.off);
         if ((await gearSwapStep(name, ch, total, ctx, { reset: true, utility: take, gold: take?.gold })) === "acted") return false;
         // task 014, settled point 4: an owned step's reset puts exactly its planned potions on (utility, above) and its
-        // planned food into the bag — task 129 (B): as much as the plan sized in the bag's room after the drops (half the bag before)
+        // planned food into the bag — task 015, settled point 7: never more than half the bag, whatever the item says (task 029, B.3);
+        // task 129 (B): a stay's whole take (the plan sized it in the bag's room after the drops)
         // task 098 (B): the toll first — what the member cannot fight without: its way in and back (a teleport), its key, a carried
         // item — then the potions and the food; a withdrawal keeps a unit of room, so a bag short of the plan costs the last
         // potions and never fills (a full bag fights nothing)
+        const stay = stayOf(name, it);
         for (const [code, q] of Object.entries(take ?? {}).sort((a, b) => +eaten(a[0]) - +eaten(b[0]))) {
           if (code === "gold") {
             // task 017, settled point 6: the trip's fares into the pocket (the swap above left them there); a bank that
@@ -861,7 +871,7 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
             continue;
           }
           // task 082 (B): a potion's take past its slot's stack rides in the bag (runParty tops the slot up from it)
-          const short = itemOf(code)?.type === "utility" ? q - wornQty(ch, code) - invQty(ch, code) : q - invQty(ch, code), banked = bankQty(code), bank = nearestBank(ch);
+          const short = itemOf(code)?.type === "utility" ? q - wornQty(ch, code) - invQty(ch, code) : (stay ? q : Math.min(q, Math.floor(ch.inventory_max_items / 2))) - invQty(ch, code), banked = bankQty(code), bank = nearestBank(ch);
           if (short > 0 && banked > 0 && freeSpace(ch) > 1 && bank) {
             await runStep(name, ch, { kind: "withdraw", code, quantity: Math.min(short, banked, freeSpace(ch) - 1), at: bank }, ctx);
             return false;
@@ -1032,29 +1042,39 @@ async function runTaskBank(name: string, ch: Character, it: Extract<QueueItem, {
   if (held >= left || (held > 0 && freeSpace(ch) <= 1)) return handOver(name, ch, it, ctx);
   const bank = nearestBank(ch), need = Math.min(left - held, fill);
   if (!bank) return skipItem(name, it, "no bank on the map");
-  if (freeSpace(ch) <= 1) { await bankOff(name, keepOf(it, ch), ctx.note); return false; }
-  const n = Math.min(need, bankQty(code), freeSpace(ch) - 1);
-  if (n > 0) {
-    ctx.note(`task: withdraw ${itemName(code)}`);
-    await runStep(name, ch, { kind: "withdraw", code, quantity: n, at: bank }, ctx);
-    patchItem(name, it.id, { fill: { ...it.fill, [code]: fill - n } });
+  // `fill` counts down what arrived in the bag (a walk or a race brings none)
+  const took = async (run: () => Promise<unknown>): Promise<false> => {
+    await run();
+    const got = invQty(characters.value[name] ?? ch, code) - held;
+    if (got > 0) patchItem(name, it.id, { fill: { ...it.fill, [code]: Math.max(0, fill - got) } });
     return false;
-  }
-  // its one craft from the bank's materials (the plank, the bar)
-  const r = itemOf(code)?.craft;
-  if (!r) return giveBack(`the bank holds no ${itemName(code)}`);
-  const per = Math.max(1, r.quantity), mats = Math.max(1, r.items.reduce((t, g) => t + g.quantity, 0));
-  const runs = Math.max(1, Math.min(Math.ceil(need / per), Math.floor((freeSpace(ch) - 1 + r.items.reduce((t, g) => t + Math.min(invQty(ch, g.code), g.quantity * Math.ceil(need / per)), 0)) / mats)));
-  if (craftableTimes(ch, code, runs * per) >= runs * per) {
+  };
+  // its one craft (the plan's `make`: the plank, the bar, at most what the free materials make) from the materials in the bag first —
+  // it makes the room it took
+  const made = it.make?.[code] ?? 0, r = made >= 1 ? itemOf(code)?.craft : undefined, per = Math.max(1, r?.quantity ?? 1), can = Math.min(need, made);
+  if (r && craftableTimes(ch, code, can) >= 1) {
     const shop = nearest("workshop", r.skill, ch);
     if (!shop) return skipItem(name, it, `no ${r.skill} workshop on the map`);
     ctx.note(`task: craft ${itemName(code)}`);
-    await runStep(name, ch, { kind: "craft", code, quantity: runs * per, skill: r.skill, level: 0, at: shop }, ctx);
-    if (isAt(ch, shop)) patchItem(name, it.id, { fill: { ...it.fill, [code]: Math.max(0, fill - runs * per) } });
+    const before = invQty(ch, code);
+    await took(() => runStep(name, ch, { kind: "craft", code, quantity: craftableTimes(ch, code, can) * per, skill: r.skill, level: 0, at: shop }, ctx));
+    const got = invQty(characters.value[name] ?? ch, code) - before;
+    if (got > 0) patchItem(name, it.id, { make: { ...it.make, [code]: Math.max(0, made - got) } });
     return false;
   }
-  const short = r.items.find((g) => invQty(ch, g.code) < g.quantity * runs)!, q = Math.min(short.quantity * runs - invQty(ch, short.code), bankQty(short.code), freeSpace(ch) - 1);
-  if (q < 1) return giveBack(`the bank holds no ${itemName(short.code)} for ${itemName(code)}`);
+  if (freeSpace(ch) <= 1) { await bankOff(name, [code], ctx.note); return false; }
+  const n = Math.min(need, bankQty(code), freeSpace(ch) - 1);
+  if (n > 0) {
+    ctx.note(`task: withdraw ${itemName(code)}`);
+    return took(() => runStep(name, ch, { kind: "withdraw", code, quantity: n, at: bank }, ctx));
+  }
+  if (!r) return giveBack(`the bank holds no ${itemName(code)}`);
+  // the materials of whole runs in the room the bag has (the materials in hand count), one at a time
+  const mats = Math.max(1, r.items.reduce((t, g) => t + g.quantity, 0)), want = Math.ceil(can / per);
+  const runs = Math.min(want, Math.floor((freeSpace(ch) - 1 + r.items.reduce((t, g) => t + Math.min(invQty(ch, g.code), g.quantity * want), 0)) / mats));
+  const short = runs >= 1 ? r.items.find((g) => invQty(ch, g.code) < g.quantity * runs) : undefined;
+  const q = short ? Math.min(short.quantity * runs - invQty(ch, short.code), bankQty(short.code), freeSpace(ch) - 1) : 0;
+  if (!short || q < 1) return giveBack(`the bank holds no ${itemName(short?.code ?? r.items[0]?.code ?? code)} for ${itemName(code)}`);
   ctx.note(`task: withdraw ${itemName(short.code)} for ${itemName(code)}`);
   await runStep(name, ch, { kind: "withdraw", code: short.code, quantity: q, at: bank }, ctx);
   return false;
