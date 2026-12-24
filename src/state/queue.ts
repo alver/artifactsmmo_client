@@ -1847,8 +1847,9 @@ function tripTally(name: string, item: string, monster: string): FightTally {
 const lostLine = (name: string, item: string): string => { const t = S(name, item); return `lost a fight (${t.losses} of ${t.fights}; ${brakeWhy(t)}) — back, recover, fight on`; };
 /** The gate's refusal as a why: the worn set's p against the floor. */
 const gateWhy = (ch: Character, m: Monster): string => `forecast ${Math.round(100 * gateP(ch, m))}% at the gate vs ${m.name}, below the floor ${Math.round(100 * minWinNow())}%`;
-/** Task 072 (C): how a member's way into the raid started — by its fare (0) or a teleport (−1); its entry counts it. */
-const entryFare = new Map<string, number>();
+/** Task 072 (C): how a member's way into the raid started — by its fare (0) or a teleport (−1); task 128 (A): or a key (its code); its
+ *  entry counts it. */
+const entryFare = new Map<string, number | string>();
 /** Task 071 (E): a character on a restricted tile — inside a raid's tiles, which join only each other (its fare paid). */
 const restricted = (ch: Character): boolean => catalog().maps.some((t) => t.x === ch.x && t.y === ch.y && t.layer === ((ch as { layer?: string }).layer ?? "overworld") && t.access?.type === "restricted");
 /** Task 039c: a member's fight item of the party `key` (every member runs one). */
@@ -1931,10 +1932,15 @@ async function runParty(name: string, ch: Character, it: Extract<QueueItem, { ki
     return false;
   }
   // task 073 (C): a boss's loss woke the member at (0, 0) — its next entry's key (the take held one an entry) from the bank
-  // task 112 (A): a fare's gold is no key (behind a fare a loss ends a spawn's party: below)
-  const key = !raid && !isAt(ch, tile) && !route(placeOf(ch), tile, FREE) ? Object.keys(it.take ?? {}).find((c) => c !== "gold" && invQty(ch, c) < 1 && catalog().maps.some((x) => x.interactions?.transition?.conditions?.some((k) => k.operator === "cost" && k.code === c))) : undefined;
+  // task 112 (A): a fare's gold is no key (behind a fare a loss ends a spawn's party: below); task 128 (A): a raid behind a key the same
+  // (the Sun's): a key in its bag walks in again, else one from the bank, none there: the step ends for all, no block
+  const keyWay = (!raid || out) && !tp && !isAt(ch, tile) && !route(placeOf(ch), tile, FREE) ? Object.keys(it.take ?? {}).find((c) => c !== "gold" && catalog().maps.some((x) => x.interactions?.transition?.conditions?.some((k) => k.operator === "cost" && k.code === c))) : undefined;
+  const key = keyWay && invQty(ch, keyWay) < 1 ? keyWay : undefined;
   if (key) {
-    if (bankQty(key) < 1) return end(`no ${itemName(key)} in the bank for ${name}'s way back in`, false);
+    // the party's way back in at once (the fare's rule, below): every member outside with no key in its bag takes one from the bank —
+    // the bank short of them all ends the step now, before a key is withdrawn and put back (task 128)
+    const need = p.members.filter((n) => { const c = characters.value[n]; return !!c && !isAt(c, tile) && !route(placeOf(c), tile, FREE) && invQty(c, key) < 1; }).length;
+    if (bankQty(key) < need) return end(bankQty(key) < 1 ? `no ${itemName(key)} in the bank for ${name}'s way back in` : `${bankQty(key)} ${itemName(key)} in the bank for ${need} ways back in`, false);
     const bank = nearestBank(ch);
     if (!bank) return end(`no bank for ${name}'s ${itemName(key)}`, false);
     if (!isAt(ch, bank)) { ctx.note(`→ bank (the party's ${itemName(key)})`); await moveTo(name, bank); return false; }
@@ -1942,7 +1948,8 @@ async function runParty(name: string, ch: Character, it: Extract<QueueItem, { ki
     await runStep(name, ch, { kind: "withdraw", code: key, quantity: 1, at: bank }, ctx);
     return false;
   }
-  if (out && !tp) entryFare.set(name, 0); // by the fare (below); by a teleport the entry pays none
+  // by the fare (below), or a key — kept to the tile: behind its transition the walk is free; by a teleport the entry pays none
+  if (out && !tp && (keyWay || typeof entryFare.get(name) !== "string")) entryFare.set(name, keyWay ?? 0);
   else if (tp) entryFare.set(name, -1);
   // task 071 (E): else with less than the fare: the fare from the bank, once the window's purse (config.raidGold) and the bank's
   // gold over its floor pay it; else the step ends for all, no block (task 072: the take holds no gold where it holds the potions)
@@ -1961,7 +1968,7 @@ async function runParty(name: string, ch: Character, it: Extract<QueueItem, { ki
     return false;
   }
   if (!isAt(ch, tile)) { ctx.note(`→ ${m.name} (the ${raid ? "raid" : "party"})`); await moveTo(name, tile); return false; }
-  if (raid) { const e = entryFare.get(name); raidEntry(raid.code, raid.opens, name, e === -1 ? 0 : fare, e === -1 ? teleportsInto(tile)[0]?.code : undefined); } // an entry, once until it leaves the raid's tiles
+  if (raid) { const e = entryFare.get(name); raidEntry(raid.code, raid.opens, name, e === -1 || typeof e === "string" ? 0 : fare, e === -1 ? teleportsInto(tile)[0]?.code : typeof e === "string" ? e : undefined); entryFare.delete(name); } // an entry, once until it leaves the raid's tiles
   // task 082 (B): between fights a slot that might not pay the next one is topped up from the bag (a take past a stack rides there);
   // the game refusing it, the slot rides as it is and the gate ends the entry when it no longer pays (kitShort: no block)
   const top = noTopUp.has(it.id) ? undefined : topUp(ch, it.take);

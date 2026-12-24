@@ -32,7 +32,9 @@ import { isCombatEffect } from "./types";
  *  - protective_bubble: +value res on one element, rolled at the start of the bearer's
  *                     own turn (none before its first) and held through the round, never
  *                     the previous one; EV mode = each element ¼ of the time
- *  - sun_shield     : every hit the bearer takes −value% (solo: each is the turn's first)
+ *  - sun_shield     : the first hit the bearer takes after each of its own turns (and before its
+ *                     first) −value% (the game: "the first hit the monster takes each turn"); solo:
+ *                     every hit; a party's round: the first member after the boss (task 128)
  *  - greed          : +value dmg% (added to dmg, like a stat) per 10% of max HP
  *                     lost, counted over all damage taken (heals don't undo it)
  *  - frenzy         : after a crit, +value dmg% on the next attack; EV mode =

@@ -22,15 +22,15 @@ import { restSeconds } from "../../sim/cost";
 import { potionSec } from "../xp";
 import { ownedQtyOf } from "../jobgear";
 import { candidatesOf } from "./gear";
-import { MEMO_CAP, bankSec, chAt, fightOptions, mayOf, minWinOf, nearestSpot, placeOf, waySec, potionPrice, staticTiles, teleportsInto, travel, wayBack, wayBackSec, withToll } from "./reach";
+import { MEMO_CAP, bankSec, chAt, fightOptions, keyInto, mayOf, minWinOf, nearestSpot, placeOf, waySec, potionPrice, staticTiles, teleportsInto, travel, wayBack, wayBackSec, withToll } from "./reach";
 import { healSeconds } from "../bis";
 import { fightSec, fightXp, wisdomOf } from "../xp";
 import { CHUNK_SEC, MARGIN, RAID_STOCK, RAID_STOCK_MIN, RAID_STOCK_X, STEP_BANK_SEC } from "./config";
 import { expansionDue } from "./bank";
-import { codeSec } from "./cost";
+import { codeSec, perOf } from "./cost";
 import { achWaits, isOn, met, raidOpen } from "./gates";
 import { roleOf } from "./roles";
-import { isDone, targetsOf } from "./targets";
+import { isDone, sourceFor, targetsOf } from "./targets";
 import { pickMonster } from "./pick";
 import { raidWayParents } from "./train";
 import { monstersTask } from "./tasks";
@@ -766,10 +766,13 @@ export function raidChoice(live: World, name: string): PartyChoice | undefined {
     // bags) pays every member's entry; else the fare, within the window's purse
     const tile = staticTiles("raid", code)[0], at = tile && { x: tile.x, y: tile.y, layer: tile.layer };
     const way = at && teleportsInto(at)[0]?.code;
-    const held = way ? available(way, world, name) + chs.reduce((t, c) => t + (c.inventory ?? []).reduce((u, x) => u + (x.code === way ? x.quantity : 0), 0), 0) : 0;
-    const byItem = !!way && held >= chs.length;
+    // task 128 (A): or the tiles stand behind a transition that costs an item (the Sonnengott Key), one a member an entry, counted
+    // together against the bank's and the members' bags as a boss's room's keys
+    const key = !way && at ? keyInto(at) : undefined, item0 = way ?? key;
+    const held = item0 ? available(item0, world, name) + chs.reduce((t, c) => t + (c.inventory ?? []).reduce((u, x) => u + (x.code === item0 ? x.quantity : 0), 0), 0) : 0;
+    const byItem = !!way && held >= chs.length, byKey = !!key && held >= chs.length;
     const fares = byItem ? undefined : chs.map((c) => nearestSpot(placeOf(c), "raid", code, world, c.name, true));
-    const spots = fares ? fares.map((sp) => sp ?? (way && at ? { place: at, sec: 0 } : undefined)) : chs.map((c) => nearestSpot(placeOf(c), "raid", code, world, c.name));
+    const spots = fares ? fares.map((sp) => sp ?? (item0 && at ? { place: at, sec: 0 } : undefined)) : chs.map((c) => nearestSpot(placeOf(c), "raid", code, world, c.name));
     const avg = Math.floor(chs.reduce((t, c) => t + c.level, 0) / chs.length);
     const xps = plan.members.map((x) => fightXp(m.level, plan.dmg, m.type, avg, wisdomOf(x.codes)));
     if (spots.some((sp) => !sp) || xps.some((x) => !(x > 0))) continue;
@@ -796,10 +799,11 @@ export function raidChoice(live: World, name: string): PartyChoice | undefined {
     let rides: string | undefined;
     for (const [i, c] of chs.entries()) {
       let k = kills;
-      while (k > 0 && bagOf(i, k) + foodOf(i, k) > bags[i] - 1 - (byItem ? 4 : 0)) k--;
+      while (k > 0 && bagOf(i, k) + foodOf(i, k) > bags[i] - 1 - (byItem || byKey ? 4 : 0)) k--;
       if (k < kills) rides = `the bags carry ${(kills = k)} fights (${c.name}: ${Object.values(plan.members[i].use).reduce((t, u) => t + (u > 0 ? Math.min(STACK, Math.ceil(u * k * MARGIN)) : 0), 0)} worn + ${bagOf(i, k)} in a bag of ${bags[i]})`;
     }
-    // task 072 (C): each member's ways back — the window's expected losses at p, one at least, three at most — the stock shared
+    // task 072 (C): each member's ways back — the window's expected losses at p, one at least, three at most — the stock shared;
+    // task 128 (A): by the key as by the potion
     const spare = Math.min(3, Math.max(1, Math.round(kills * (1 - plan.p)))), spares = chs.map(() => 0);
     for (let k = 0, left = held - chs.length; k < spare && left > 0; k++) for (let i = 0; i < chs.length && left > 0; i++, left--) spares[i]++;
     const members = chs.map((c, i) => {
@@ -809,6 +813,7 @@ export function raidChoice(live: World, name: string): PartyChoice | undefined {
       const wear = wornAs(c, x.slots);
       const withdraw = withToll({ ...potions, ...(food > 0 ? { [f!.code]: food } : {}) }, spots[i]!.toll, wear) ?? {};
       if (byItem && spares[i] > 0) withdraw[way!] = (withdraw[way!] ?? 0) + spares[i];
+      if (byKey) withdraw[key!] = Math.max(withdraw[key!] ?? 0, 1) + spares[i]; // task 128 (A): its entry's key (the toll's) and its ways back
       return { name: c.name, wear, withdraw, toll: spots[i]!.toll, place: spots[i]!.place, xp: xps[i], rate: (plan.p * xps[i]) / cycle, own: 0 };
     });
     const pc: PartyChoice = { boss: m.code, plan, first: false, target: `raid:${code}`, kills, cycle, avg, members, raid: { code, opens, ends, open, ...(open ? { left: raid.left, total: raid.total } : {}), ...(rides ? { rides } : {}) } };
@@ -817,9 +822,10 @@ export function raidChoice(live: World, name: string): PartyChoice | undefined {
     const entry = spots.reduce((t, sp) => t + (sp!.toll?.gold ?? 0), 0), cap = world.config.raidGold ?? 0, purse = cap - (raid.spent ?? 0);
     const due = expansionDue(world).gold; // task 089 (C): only while the expansion would be bought but for the gold
     const free = available("gold", world, name) - due;
-    const noWay = way && !byItem ? `${chs.length} ${itemName(way)} an entry, ${held} held` : undefined; // task 072 (C)
-    const fareShort = fares?.some((sp) => !sp) ? `the fare's way is closed (the bank frees ${g(free)})` : entry > 0 && entry > Math.min(purse, free) ? `the raid's entry takes ${g(entry)} gold; ${purse < entry ? `the window's purse has ${g(purse)} of ${g(cap)} left` : `the bank frees ${g(free)}`}` : undefined;
-    const short = (open || pull) && fareShort ? (noWay && cap <= 0 ? noWay : [noWay, fareShort].filter(Boolean).join("; ")) : undefined;
+    const noWay = item0 && !byItem && !byKey ? `${chs.length} ${itemName(item0)} an entry, ${held} held` : undefined; // task 072 (C); 128 (A): or the key
+    const fareShort = key ? undefined : fares?.some((sp) => !sp) ? `the fare's way is closed (the bank frees ${g(free)})` : entry > 0 && entry > Math.min(purse, free) ? `the raid's entry takes ${g(entry)} gold; ${purse < entry ? `the window's purse has ${g(purse)} of ${g(cap)} left` : `the bank frees ${g(free)}`}` : undefined;
+    // task 128 (A): behind a key no fare stands in — short of an entry's keys the raid waits
+    const short = !(open || pull) ? undefined : key ? noWay : fareShort ? (noWay && cap <= 0 ? noWay : [noWay, fareShort].filter(Boolean).join("; ")) : undefined;
     // task 082 (C): a stock that pays no fight — each member to its own steps, the fighter's why names the kit short
     const dryWhy = kills < 1 ? `${dry ?? rides ?? "the kit rides no fight"}${kitWhy(world, code)}` : undefined;
     if (!runes.length && !short && !dryWhy) return pc;
@@ -1092,6 +1098,28 @@ export function aloneKept(world: World, monster: string): Map<string, number> {
   if (free.length) for (const code of stageOf(world)?.party?.raids ?? []) if (world.raids?.[code]) for (const k of kitPotions(world, code)) if (free.includes(k.code)) out.set(k.code, (out.get(k.code) ?? 0) + k.want);
   return out;
 }
+/** Task 128 (B): a listed raid read whose way in is a key (reach.ts keyInto: the Sonnengott Key) and whose plan in what is held
+ *  (raidParty) is admitted — its next window's keys: an entry and the ways back a member, as a take holds them (the window's expected
+ *  losses at the plan's p over raidStock's fights, one to three); what the fleet holds (the bank's and the bags'); the monster whose
+ *  kill drops it (targets.ts sourceFor) and the kills the keys short take there (cost.ts perOf). Memoised per World. */
+export interface KeyWant { raid: string; key: string; want: number; held: number; spare: number; members: number; monster?: string; kills: number }
+const keyMemo = new WeakMap<World, KeyWant[]>();
+export function keyWants(world: World): KeyWant[] {
+  let out = keyMemo.get(world);
+  if (out) return out;
+  keyMemo.set(world, (out = []));
+  for (const code of stageOf(world)?.party?.raids ?? []) {
+    const t = staticTiles("raid", code)[0], key = world.raids?.[code] && t ? keyInto({ x: t.x, y: t.y, layer: t.layer }) : undefined;
+    const plan = key ? raidParty(world, code)?.plan : undefined;
+    if (!key || !plan?.admitted) continue;
+    const members = plan.members.length, spare = Math.min(3, Math.max(1, Math.round(raidStock(world, code).n * (1 - plan.p))));
+    const h = heldOf(world, key), want = members * (1 + spare), held = h.bank + h.bags, s = sourceFor(key);
+    const src = typeof s !== "string" && s.work.kind === "kill" ? s.work : undefined;
+    out.push({ raid: code, key, want, held, spare, members, ...(src ? { monster: src.monster } : {}), kills: src ? Math.ceil(Math.max(0, want - held) * perOf(src) - 1e-9) : 0 });
+  }
+  return out;
+}
+
 /** Task 083 (B): the stage's raid pieces the kit plan (raidKit, admitted) wears — its copies, what the fleet holds and its maker
  *  (the highest level of its craft that is on and meets its recipe, a tie by name; none: nobody of ours makes it). */
 export interface KitPiece { code: string; want: number; held: { bank: number; bags: number; worn: number }; maker?: string }

@@ -102,7 +102,8 @@ interface Combatant {
   corrupted: number; // own res drops this much per attack taken, per attacking element
   bubble: number; // protective bubble: +res% on one element
   bubbleEl: Element | null; // roll mode: the current bubble element
-  sunShield: number; // % cut on every hit taken (solo: each is the turn's first)
+  sunShield: number; // % cut on the first hit taken in each of the bearer's turns (solo: every hit)
+  shieldUp: boolean; // the sun shield waits for its turn's first hit
   greed: number;
   greedStacks: number;
   damageTaken: number;
@@ -198,7 +199,7 @@ function newSide(hp: number, atk: Record<Element, number>, dmgPct: Record<Elemen
     restores: null, restored: 0, healing: 0, reconstitution: 0, barrierRegen: 0,
     berserker: 0, berserked: false, lifesteal: 0,
     poisonApply: 0, burnApply: 0, poison: 0, burnCur: 0, burnActive: false,
-    antipoison: 0, corrupted: 0, bubble: 0, bubbleEl: null, sunShield: 0,
+    antipoison: 0, corrupted: 0, bubble: 0, bubbleEl: null, sunShield: 0, shieldUp: true,
     greed: 0, greedStacks: 0, damageTaken: 0, frenzy: 0, frenzyOn: false,
     mirror: 0, mirrorLast: -Infinity, voidDrain: 0,
     aura: 0, splashes: null, shell: 0, shellLeft: 0, shellUsed: false, shellFlip: false, boss: false,
@@ -307,6 +308,7 @@ function checkBerserk(c: Combatant): void {
 // `allies` (task 042, a party member): the party, itself included — its healing aura and splash potions heal the others.
 function startOfTurn(c: Combatant, opp: Combatant, all?: Combatant[], allies?: Combatant[]): boolean {
   c.turns++;
+  c.shieldUp = true; // the sun shield: up again for the first hit after the bearer's own turn
   if (c.turns === 1) {
     if (c.poisonApply > 0) opp.poison += c.poisonApply;
     if (c.burnApply > 0) {
@@ -368,7 +370,7 @@ function attack(a: Combatant, d: Combatant, rng: (() => number) | undefined, dyn
   } else {
     dmg = a.hitEV * a.dmgMult;
   }
-  if (d.sunShield > 0) dmg = rng ? Math.round(dmg * (1 - d.sunShield / 100)) : dmg * (1 - d.sunShield / 100);
+  if (d.sunShield > 0 && d.shieldUp) { d.shieldUp = false; dmg = rng ? Math.round(dmg * (1 - d.sunShield / 100)) : dmg * (1 - d.sunShield / 100); }
   if (d.barrier > 0) {
     const absorbed = Math.min(d.barrier, dmg);
     d.barrier -= absorbed;

@@ -177,8 +177,11 @@
   (`World.stocks`) stay while the fight passes the floor with them alone; the plan on every candidate replaces them only where it
   drinks others and is ready sooner — the making hours of what it lacks (its kills × units a win, `MARGIN` kept, less the fleet's
   held and the brews running).
+- Its asks: the open leaves there of a listed piece or objective, and a listed raid's keys short of its next window (`party.ts
+  keyWants`: the baby dragon's kills for the Sonnengott Key, 40 a key).
 - Its parent is a spawn's belt's (`eventStockParents`: open while short of the step's want, after the raid's window and a day of
-  the farm's potions, each whole — a belt begun, some held or a step on it in flight, not after the farm's): "a kill's belt: Greater Health Potion ×96 for the Dusk Beetle's next step (First 8 kills) — 0
+  the farm's potions, each whole — a belt begun, some held or a step on it in flight, not after the farm's; a belt for a raid's
+  keys alone is that raid's kit instead, `docs/arch/planner/needs.md`): "a kill's belt: Greater Health Potion ×96 for the Dusk Beetle's next step (First 8 kills) — 0
   held; for 11 Dusk Beetle Shell for Adamantite Sword for … (1056 in all), brewed by Third"; scored by its asks' points over their
   hours alone (they price the kills with the potions' chain once; a spawn's belt adds its making); the brewer's dated work
   ("worker, a kill's belt: …"), its leaves the fleet's (the capped fighters' kit kills, the workers' gathers).

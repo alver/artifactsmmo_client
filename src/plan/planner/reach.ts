@@ -204,6 +204,16 @@ export function teleports(): { code: string; to: Place }[] {
   }
   return t;
 }
+/** Task 128 (A): the item a transition into the region `place` stands in costs, one an entry (a `cost` that is no gold: the
+ *  Sonnengott Key into the Sun's halls), where no free route from the city reaches it. Undefined: none. */
+export function keyInto(place: Place): string | undefined {
+  if (travel(CITY, place) != null) return undefined;
+  for (const c of conditional()) {
+    const k = c.t.conditions!.find((x) => x.operator === "cost" && x.code !== "gold");
+    if (k && travel({ x: c.t.x, y: c.t.y, layer: c.t.layer }, place) != null) return k.code;
+  }
+  return undefined;
+}
 /** The teleports that land in the restricted region `place` stands in (a walk joins the landing and the place). */
 export const teleportsInto = (place: Place): { code: string; to: Place }[] => teleports().filter((t) => travel(t.to, place) != null);
 /**

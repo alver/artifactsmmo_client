@@ -1,7 +1,7 @@
 // Self-check: the combat effects simulate() models, each on a synthetic 1v1 with round numbers
 // (no crits, no catalog), so a broken mechanic shows up as a wrong exact HP figure:
 //   node --import tsx scripts/check-effects.mts
-import { expectedHits, simulate } from "../src/sim/combat";
+import { expectedHits, simulate, simulateParty } from "../src/sim/combat";
 import { checkHits, parseFightLogs } from "../src/sim/loglab";
 import type { TurnEvent } from "../src/sim/combat";
 import type { EffectEntry, Fighter } from "../src/sim/types";
@@ -28,7 +28,10 @@ const cases: [string, unknown, unknown][] = [
   ["antipoison 20 cancels poison 20 entirely", run(fighter({}, [{ code: "antipoison", value: 20 }]), mon({}, [{ code: "poison", value: 20 }])).hpRemaining, 1000],
   ["antipoison 20 vs poison 50 leaves 30 for one tick, then 10", run(fighter({}, [{ code: "antipoison", value: 20 }]), mon({}, [{ code: "poison", value: 50 }])).hpRemaining, 1000 - 30 - 10],
   ["corrupted: −10 res per hit taken, per element", hits(fighter(), mon({ res_fire: 50 }, [{ code: "corrupted", value: 10 }])).slice(0, 4).join(), "50,60,70,80"],
-  ["sun shield halves every hit the bearer takes", hits(fighter(), mon({}, [{ code: "sun_shield", value: 50 }]))[0], 50],
+  ["sun shield, alone: every hit is its turn's first, each halved", hits(fighter(), mon({}, [{ code: "sun_shield", value: 50 }])).slice(0, 3).join(), "50,50,50"],
+  // task 128: a party's round — three members (100 a hit) before the boss (no attack): the shield halves the round's first hit
+  // only, 250 a round, 25 rounds in 100 turns (every hit halved, before 128: 3,750)
+  ["sun shield in a party: the first hit after the boss's turn halved", simulateParty([300, 200, 100].map((initiative) => ({ fighter: fighter({ initiative }), threat: 0 })), mon({ type: "boss", hp: 1e6, initiative: 0 } as Partial<Monster>, [{ code: "sun_shield", value: 50 }])).dmg, 6250],
   // the monster hits 100 a turn = 10% of the player's 1000 HP: greed +15% dmg per hit taken
   ["greed adds to dmg% per 10% of max HP lost", hits(fighter({}, [{ code: "greed", value: 15 }]), mon({ attack_fire: 100, initiative: 200 })).slice(0, 3).join(), "115,130,145"],
   // the player hits 100 on odd fight turns; the mirror sends 50 back on turn 1, then not before 3 more of the monster's own turns

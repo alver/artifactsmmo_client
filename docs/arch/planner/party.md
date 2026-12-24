@@ -139,8 +139,7 @@
   its bag in that set, the stock at most) and its tile's toll.
 - An entry's kills are capped by what the plan really drinks: each potion's stock (less a listed raid's kept) over what all
   its wearers drink a win, `MARGIN` kept, and a stack a wearer.
-- Each member's rate in the why, its potions paid ("First 9763 (its pick 2775)"), and its
-  potions (`party.ts potsWhy`: "potions a win: First 9.0 Health Splash Potion", or "no potion").
+- Each member's rate in the why, its potions paid, and its potions (`party.ts potsWhy`).
 - The step (`Step.party`: key, boss, leader — the plan's first —, the average level, p, turns, the members)
   compiles to [reset into the set with the take, the `fight` item with `party` (key, leader, members, p, turns),
   deposit-all] (`compile.ts`).
@@ -157,8 +156,7 @@
   fighter that is on; 070's rule (a passing plan's runes) stays for a rune no stage lists.
 - `party.ts partyWants` (`Wanted`): the listed runes short of their count first, then the choice of the first fighter that is on
   whose party wants a rune no stage lists — none solved while each such gold rune is held (worn, in a bag) by every fighter on and
-  third but as many as the bank holds free; once a World (`partyChoice` once a World and name). `waits`: "the stage
-  lists 2 Healing Aura Rune, 1 held: 1 Healing Aura Rune: 25,000 gold; the bank frees 6,561".
+  third but as many as the bank holds free; once a World (`partyChoice` once a World and name); `waits` names them and the gold.
 - `party.ts partyGold`: their gold, kept aside as a due expansion's — the exchange's rule 4, the merchants' order and the
   healing rune do not spend it (`docs/arch/planner/money.md`).
 - `party.ts partyRune`: the first wanted, once the bank frees its gold; the second after it.
@@ -187,9 +185,8 @@
   (`farm.md`, "A member away"); one that never comes, the stall bound.
 - A lost fight is an outcome, as a raid's: each member wakes at (0, 0) and goes in again — where no free route leads to
   the boss and its bag holds no key, it takes its next entry's key from the bank (the boss's static tile stands in while
-  no route opens); none there: the step ends for all, no block. The leader's tally is the brake's (`exec.ts braking`):
-  play not credibly above the floor ends it with the boss blocked for each member ("the brake vs Lich: forecast 99%, won 0
-  of 3").
+  no route opens); the bank short of all outside with none: the step ends for all at once, no block. The leader's tally is the brake's (`exec.ts braking`):
+  play not credibly above the floor ends it with the boss blocked for each member ("the brake vs Lich: …").
 - A member that ran dry ends it with no block; a full bag with neither.
 
 ## The forward model
@@ -278,16 +275,18 @@
   each member on the raid's tile (`reach.ts nearestSpot` "raid"); every member's XP over 0.
 - The way in: the item whose `teleport` lands on the raid's tiles (the Enchanted Potion, `reach.ts teleportsInto`) where
   the stock — the bank's (`available`) and the members' bags — pays every member's entry; else the fare
-  (`nearestSpot(…, true)`).
+  (`nearestSpot(…, true)`). Behind a keyed transition (`reach.ts keyInto`: the Sun's, a Sonnengott Key a member) the key, as
+  a boss's room's ("… waits: 3 Sonnengott Key an entry, 1 held"); each take holds its entry's and its ways back as the potion's,
+  no gold; the keys sourced: `party.ts keyWants`, `needs.md`.
 - By the potion each member's take holds its entry's potion and its ways back — the window's expected losses at p
   (`round(fights × (1 − p))`), one to three, the stock shared round by round — and no gold; the toll is the potion (`via` "use:enchanted_potion").
 - It plays while the instance is open and from the pull — `PULL_SEC` 10 minutes, the reset's bank moves and the slowest
   member's way (by the potion: the `use` and the walk from (−5, 9)) before the opening — whatever the members' picks
   say, the queen's count done or not.
 - Its step: the window's fights at the cycle (to its end), never more than the stock pays (`MARGIN` kept) and what rides:
-  a slot holds 100, the rest of a member's share rides in its bag in the plan's set (`party.ts bagIn`: obsidian −25) beside its food and ways in, a unit of room kept: "the bags carry 10 fights (Fourth: 102 worn + 175 in a bag of 182)". A stock that pays no fight is a
-  wait, each to its own steps: "… waits: the kit: 12 Greater Health Potion held, a fight drinks 22" and `kitWhy`'s line. The why: the window
-  ("opens 21:00Z: on its tile ahead", or "open until …, N of M left"), p, the damage a won fight, the fights an hour, its
+  a slot holds 100, the rest of a member's share rides in its bag in the plan's set (`party.ts bagIn`: obsidian −25) beside its food and ways in, a unit of room kept ("the bags carry 10 fights (…)"). A stock that pays no fight is a
+  wait, each to its own steps: "… waits: the kit: …" and `kitWhy`'s line. The why: the window
+  (its opening, or its end and the pool left), p, the damage a won fight, the fights an hour, its
   potions a fight with their seconds, each member's XP a fight. Rule `party`, ahead of everything a fighter does.
 - It waits (`waits`, the fighter's why "the raid (Pixie: …) waits: …") for a rune its plan wears that the fleet does not
   hold — at any time, so `partyWants` asks the raid first and the rune is bought ahead as the party's runes are — and, in
@@ -305,14 +304,14 @@
   SHORT_STACK` (50) is topped up from the bag (`queue.ts topUp`), the leader waiting for it; refused by the game, it
   rides as it is.
 - The potions gone are not the brake's: the gate under the floor where the same sets with their stacks whole pass
-  (`queue.ts kitShort`) ends the step for all with no block — "the kit: 4 Greater Health Potion left, a fight drinks 24";
+  (`queue.ts kitShort`) ends the step for all with no block ("the kit: …");
   the planner decides again (another take and back in, else each to its own steps).
-- A raid's loss is an outcome: every member wakes at (0, 0) and goes in again — a teleport in its bag is used at once
-  (`loopkit.ts moveTo`); with none, one from the bank; with none there and less than its fare, it fetches the fare from the
+- A raid's loss is an outcome: every member wakes at (0, 0) and goes in again — behind a key, as a boss's (above); a teleport
+  in its bag is used at once (`loopkit.ts moveTo`); with none, one from the bank; with none there and less than its fare, it fetches the fare from the
   bank once the window's purse pays the whole party's way back in and the bank's gold over its floor pays it, else the
   step ends for all, no block. Play not credibly above the floor (`exec.ts braking`) ends it with the boss blocked.
 - Each arrival on the tile from outside is an entry (`raids.ts raidEntry`: its fare the window's, or the item that took it
-  in, counted in the window's `ways`); each fight a `party`
+  in — the potion, the key —, counted in the window's `ways`); each fight a `party`
   record with `raid` and `dmg` and the window's tally (`raidFight`).
 - The forward model has no raids (`road.ts`): the outlook plays none.
 
@@ -323,8 +322,7 @@
 - A candidate at every solve, it stays the plan while the gate admits it and nothing is better by `RAID_KEEP` (3%) of its
   damage a second: between two decisions of a window the party keeps its sets.
 - One that can no longer be worn (a piece gone, a rune sold, a member that cannot equip it, another party) is dropped,
-  said once: "the raid's plan (enchanted_fairy, kept since 14:05Z) is dropped: Goblin Guard Shield gone"; a level up
-  keeps it.
+  said once ("the raid's plan (enchanted_fairy, kept since 14:05Z) is dropped: …"); a level up keeps it.
 - A boss's party plan has no kept plan and no kit candidate (`smallestParty`, `kitBetter`).
 
 ## The tables

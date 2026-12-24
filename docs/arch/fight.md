@@ -189,6 +189,9 @@
   have theirs.
 - `barrier` is set back to its value at the start of the bearer's 5th, 10th, 15th… own turn, as the King Slime's turn
   log shows (task 051).
+- `sun_shield` ("the first hit the monster takes each turn") cuts the first hit the bearer takes after each of its own turns
+  and before its first: every hit in a fight alone, one a round in a party's — the first member's after the boss (task 128;
+  every hit before it, which put the Sun's damage at about half the board's).
 - `protective_bubble` rises at the start of the bearer's first own turn and shifts at the start of each own turn after,
   never to the same element: every hit of a round meets one element, the hits before its first turn none (the Goblin
   Priestess's 13 fights of 12-15, all 1,148 member hits; the expected pass: each element a quarter of the time).

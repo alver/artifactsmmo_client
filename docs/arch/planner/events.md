@@ -238,7 +238,9 @@
 ## A monster always up has its stock too
 - `consumables.ts stockMonsters` (memoised per World): the monsters, no boss and no event's, that are the static source
   (`targets.ts sourceFor`) of a material in a listed piece's or a listed objective's (`ach:` craft) recipe tree — the
-  hellhound (its collar for the Cultist Cloak, its hair for the Mithril Shield and Boots), the orc, the bat.
+  hellhound (its collar for the Cultist Cloak, its hair for the Mithril Shield and Boots), the orc, the bat — and of a listed
+  raid's key (the baby dragon's Sonnengott Key: `reach.ts keyInto`), whether the keys are short or not (a solve's price re-enters
+  here: no raid plan is read); its stock is asked only while they are (`party.ts keyWants`).
 - `consumables.ts stockPlans` (memoised per World; re-entered from a solve's price, nothing): of them, each one no fighter at
   the cap that is on wins on the gear alone (no potion banked, worn or in a bag) while one does with `brewedPlan`, a potion
   an event's monster's stock holds (`World.stocks`, the pass before's) left out — so the stock never takes a spawn's (the

@@ -328,6 +328,8 @@
   the bank and stands on (−4, 10) before the opening, no transition; a loss — each uses its spare at (0, 0), back on the
   tile, the step goes on; a second loss with no spare and none banked: the step ends for all with the why, no block; six
   `spend` records `way`.
+- `raid-key` — the Sun behind its key: each walks in on a key (one from the bank); a loss — Ann on its bag's spare, Ben and
+  Cy on the bank's last two; a second loss, none left: the step ends for all, no block, no gold, nothing put back.
 - `raid-rides` — Thursday's trio (`raid-2026-12-03.json`) in the raid, First's take 400 Greater Health in a bag of 420:
   its reset wears 100 and carries 300; forced wins drink 22 a fight; on the tile the slot is topped up from the bag each
   time it falls under 50 (66 four times, then 36); after 18 fights the gate falls under the floor where the stacks whole

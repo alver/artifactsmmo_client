@@ -27,8 +27,8 @@ import { GEAR_SLOTS, slotCode } from "../../types/api";
 import { atlas } from "../../catalog/atlas";
 import { CRAFT_SEC, spentShare, trainRecycles } from "../xp";
 import { CHUNK_SEC, GATHER_LANES, GEAR_CRAFT, RAID_WAYS, SALMON_STOCK, TRAIN_HUNT } from "./config";
-import { farmPotions, kitPieces, kitPotions, raidStock } from "./party";
-import { bossWorld } from "./consumables";
+import { aloneKept, brewerOf, farmPotions, heldOf, keyWants, kitPieces, kitPotions, raidStock } from "./party";
+import { bossWorld, eventStocks } from "./consumables";
 import { alchemyStaged, gateRank, stageCraft, stageOf, stageTrain, usedPotions } from "./stage";
 import { actionSec, levelOf, stepSec } from "./cost";
 import { bundleOf, bundleScore } from "./bundle";
@@ -416,17 +416,36 @@ export function raidKitParents(world: World, name: string): Parent[] {
     const raid = world.raids?.[code];
     if (!raid) continue;
     const open = raid.status === "active" && (raid.end ?? Infinity) > world.now, at = open ? raid.start ?? world.now : raid.next;
+    // task 128 (B): the belt of its keys' kills (a kill's belt whose asks are this raid's keys alone) is its kit too — dated, by key: each
+    // potion of it on top of what the raid's next window keeps (party.ts aloneKept: the belt counts above it)
+    const kw = keyWants(world).find((k) => k.raid === code), belts = new Map<string, number>();
+    if (kw?.monster) for (const s of eventStocks(world)) if (!s.event && s.belt && s.monster === kw.monster && s.asks.length && s.asks.every((a) => a.key === `offer:kit:${code}:${kw.key}`)) belts.set(s.code, (belts.get(s.code) ?? 0) + s.want);
+    const keep = kw?.monster ? aloneKept(world, kw.monster) : new Map<string, number>();
+    const beltWhy = (b: number): string => (b ? `; the keys' belt ${b}` : "");
     for (const k of kitPotions(world, code)) {
       if (!k.brewer) continue; // the raid's why names it (party.ts kitWhy)
+      const b = belts.get(k.code) ?? 0, want = b ? Math.max(k.want, keep.get(k.code) ?? 0) + b : k.want;
+      belts.delete(k.code);
       const key = `offer:kit:${code}:${k.code}`, held = k.held.bank + k.held.bags + k.held.worn;
-      if (held >= k.want) continue;
-      out.push({ key, label: `the raid's kit: ${itemName(k.code)} ×${k.want - held} for the ${code.replace(/_/g, " ")}, brewed by ${k.brewer} — ${held} held of ${k.want} (${raidStock(world, code).why}), for the window ${open ? "open now" : `of ${new Date(at).toISOString().slice(5, 16).replace("T", " ")}Z`}`, points: 0, fit: 0, any: 0, hours: 0, demand: [[k.code, k.want - k.held.worn]], made: true });
+      if (held >= want) continue;
+      out.push({ key, label: `the raid's kit: ${itemName(k.code)} ×${want - held} for the ${code.replace(/_/g, " ")}, brewed by ${k.brewer} — ${held} held of ${want} (${raidStock(world, code).why}${beltWhy(b)}), for the window ${open ? "open now" : `of ${new Date(at).toISOString().slice(5, 16).replace("T", " ")}Z`}`, points: 0, fit: 0, any: 0, hours: 0, demand: [[k.code, want - k.held.worn]], made: true });
+    }
+    for (const [c, b] of belts) {
+      const brewer = brewerOf(world, c), h = heldOf(world, c), held = h.bank + h.bags + h.worn, want = (keep.get(c) ?? 0) + b;
+      if (!brewer || held >= want) continue;
+      out.push({ key: `offer:kit:${code}:${c}`, label: `the raid's kit: ${itemName(c)} ×${want - held} for the ${code.replace(/_/g, " ")}, brewed by ${brewer} — ${held} held of ${want} (the keys' belt ${b}), for the window ${open ? "open now" : `of ${new Date(at).toISOString().slice(5, 16).replace("T", " ")}Z`}`, points: 0, fit: 0, any: 0, hours: 0, demand: [[c, want - h.worn]], made: true });
     }
     // task 083 (B): the stage's raid pieces the kit plan wears and the fleet lacks, made by their crafter
     for (const k of kitPieces(world, code)) {
       const held = k.held.bank + k.held.bags + k.held.worn;
       if (!k.maker || held >= k.want) continue; // the raid's why names it (party.ts kitWhy)
       out.push({ key: `offer:kit:${code}:${k.code}`, label: `the raid's kit: ${itemName(k.code)} ×${k.want - held} for the ${code.replace(/_/g, " ")}, made by ${k.maker} — ${held} held of ${k.want}, for the window ${open ? "open now" : `of ${new Date(at).toISOString().slice(5, 16).replace("T", " ")}Z`}`, points: 0, fit: 0, any: 0, hours: 0, demand: [[k.code, k.want - k.held.worn]], made: true });
+    }
+    // task 128 (B): the keys of its way in short of its next window — hunted (no `made`): the kill of the monster that drops it, a capped
+    // fighter's (rule `kit`), dated as the kit; no kill past the keys short
+    for (const k of keyWants(world)) {
+      if (k.raid !== code || k.held >= k.want) continue;
+      out.push({ key: `offer:kit:${code}:${k.key}`, label: `the raid's way in: ${itemName(k.key)} ×${k.want - k.held} for the ${code.replace(/_/g, " ")} — ${k.held} held of ${k.want} (an entry and ${k.spare} way${k.spare > 1 ? "s" : ""} back for each of ${k.members}), for the window ${open ? "open now" : `of ${new Date(at).toISOString().slice(5, 16).replace("T", " ")}Z`}`, points: 0, fit: 0, any: 0, hours: 0, demand: [[k.key, k.want]] });
     }
   }
   return out;

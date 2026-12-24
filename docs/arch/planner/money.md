@@ -264,10 +264,9 @@
   on the restricted tiles; the way out is the free transition. No other teleport is used (the recall and the forest bank
   potions land on standard tiles).
 - A raid's way in is the Enchanted Potion where the stock pays every member's entry, else a tolled step's (the
-  Beastmaster's transition to the Enchanted Forest: 5,000 gold a member an entry, out free); a lost raid fight wakes the
-  party at (0, 0) and each member goes in again. `config.raidGold` (`priorities` first; 0 by default: no entry by the fare unless
-  Alex opens it) is the most one window's fares may take, the bank's floor kept: short of an entry there is no party that
-  window, or the step ends (`docs/arch/planner/party.md`, the raid).
+  Beastmaster's transition to the Enchanted Forest: 5,000 gold a member an entry, out free); behind a keyed transition the key
+  (`party.md`); a lost raid fight wakes the party at (0, 0) and each member goes in again. `config.raidGold` (`priorities` first; 0 by default) is the most one window's fares may take, the bank's floor kept: short of an entry there is no party that
+  window, or the step ends (`party.md`).
 - The brewer's trip for the raid's way in (`docs/arch/planner/needs.md`) pays its fare ahead of the party's wanted runes:
   a rune is bought only where the bank frees its gold and that trip's fare (`party.ts partyRune`, `wayFare`).
 

@@ -27,7 +27,7 @@
 
 import { catalog, item, itemName, monster as monsterOf } from "../../catalog";
 import { aloneNone, aloneOf, soloKept, stageOf } from "./stage";
-import { aloneKept, brewerOf, farmPotions, heldOf, kitPotions, reservesOf } from "./party";
+import { aloneKept, brewerOf, farmPotions, heldOf, keyWants, kitPotions, reservesOf } from "./party";
 import { SALMON, atCap, farmKitParents, oneGateAhead, raidKitParents, raidWayParents, salmonStock } from "./train";
 import { atlas } from "../../catalog/atlas";
 import { canEquip, healSeconds, onHp } from "../bis";
@@ -46,7 +46,7 @@ import type { DemandItem } from "./events";
 import { isOn, met } from "./gates";
 import { gearPieces, pieceParent } from "./gear";
 import { pickMonster } from "./pick";
-import { fightRec, nearestSpot, placeOf, planRec, potionPrice, potionRec, admitted, setWisdom, admits, minWinOf, wayBack, winSecOf } from "./reach";
+import { fightRec, keyInto, nearestSpot, placeOf, planRec, potionPrice, potionRec, admitted, setWisdom, admits, minWinOf, staticTiles, wayBack, winSecOf } from "./reach";
 import { crafterOf, fights, roleOf } from "./roles";
 import { available, dayLeft, dayLine, unbound } from "./stock";
 import { billOf, feedable, mayCraft, objectiveParents, recipeDemand, supplyNeeds } from "./supply";
@@ -378,6 +378,9 @@ export function stockMonsters(world: World): Set<string> {
   };
   for (const c of stageOf(world)?.pieces ?? []) for (const g of item(c)?.craft?.items ?? []) walk(g.code, 1);
   for (const t of stageOf(world) ? targetsOf(world) : []) if (t.achievement && t.work.kind === "craft") for (const g of item(t.work.code)?.craft?.items ?? []) walk(g.code, 1);
+  // task 128 (B): the monster whose kill drops a listed raid's key (the baby dragon's Sonnengott Key) — its plan read whether the keys
+  // are short or not (a solve's price re-enters here: no raid plan read); its stock asked only while they are (eventStocks)
+  for (const code of stageOf(world)?.party?.raids ?? []) { const t = staticTiles("raid", code)[0], k = world.raids?.[code] && t ? keyInto({ x: t.x, y: t.y, layer: t.layer }) : undefined; if (k) walk(k, 1); }
   return out;
 }
 /** Task 093 (A): a monster's stock plan — its hunter, the potion and win seconds a kill (xp.ts potionSec, the walk), the potions' units
@@ -477,6 +480,8 @@ export function eventStocks(world: World): EventStock[] {
   for (const [m, sp] of stockPlans(world)) {
     const asks: DemandItem[] = openLeaves(world, "").filter((s) => s.kind === "src" && s.work.kind === "kill" && s.work.monster === m && s.via.some(asked))
       .map((s) => ({ what: `${Math.ceil(s.short / perOf(s.work) - 1e-9)} ${itemName(s.code)}`, for: s.parent.label, key: s.parent.key, actions: s.short, points: s.parent.points, hours: s.parent.hours, fits: true, spawns: 0 }));
+    // task 128 (B): a listed raid's keys short at the monster that drops them (party.ts keyWants)
+    for (const k of keyWants(world)) if (k.monster === m && k.kills > 0) asks.push({ what: `${k.want - k.held} ${itemName(k.key)}`, for: `${k.raid.replace(/_/g, " ")}'s way in`, key: `offer:kit:${k.raid}:${k.key}`, actions: k.kills, points: 0, hours: 0, fits: true, spawns: 0 });
     const need = Math.max(0, ...asks.map((i) => i.actions));
     if (!(need > 0)) continue;
     const kills = Math.min(need, ...sp.use.map(([, u]) => STACK / (u * MARGIN)));
@@ -568,6 +573,8 @@ export function eventStockParents(world: World, name: string): Parent[] {
     if (s.belt) {
       // open while short of the hour it lays up (beltOf's want), never past the count; task 125 (C): a belt begun (some of it held, or a
       // step on it in flight) is filled whatever the farm's day asks
+      // task 128 (B): a belt for a listed raid's keys alone is the raid's kit (train.ts raidKitParents), dated, by key — not again here
+      if (ss.every((x) => x.asks.every((i) => i.key.startsWith("offer:kit:")))) continue;
       if (!(held < s.want) || raidAhead() || (farmAhead() && !(held > 0 || Object.values(world.current).some((x) => x?.parent === key)))) continue;
       const G = making(world, s.brewer, code, s.want - held)?.G ?? Infinity;
       // task 122 (A): a kill's belt (a monster always up) — its asks' hours price the kills with their potions' chain already: not again

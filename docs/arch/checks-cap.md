@@ -203,6 +203,9 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   `alone`): the efreet's Enhanced Health, Health Boost and Minor Health, an hour of First (~41) and Fifth (~46 kills), the
   count's whole; an hour held → an hour more, the count held → none; Third's brew ("worker, a spawn's belt: …"), the leaves a
   capped fighter's kit; a raid kit's potion short → it waits; the spawn after an hour's belt — both go with it; unlisted, none.
+- `check-sun-keys` — the Sun's keys (`copy-2026-12-24-1105.json`, 128's lines, the Sun read for 12-25 21:00Z): one key — the
+  window's keys a need (6), the baby dragon's kill its leaf (40 a key), its belt Fire Res; banked — Fifth's kill at once (rule
+  `kit`); the keys held or the Sun unlisted — none; both raids listed — each its own night, its kit, `raidKept` their sum.
 - `check-kill-belt` — a kill's belt (`copy-2026-12-21-1435.json`: the copy of 12-21 14:35, not a `world-` fixture, so season 9's
   rows stay; 122's lines listed, the Fire Shields banked, the raid's window and the farm's day held): the beetle's belt is the
   potions of First's step there (Minor and Small Health, 6 kills), Third brews it ("worker, a kill's belt: …"), First's kill

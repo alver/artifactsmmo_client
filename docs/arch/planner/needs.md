@@ -72,6 +72,15 @@
   kitPieces`, key `offer:kit:<raid>:<piece>`), named for its maker (the highest level of its craft that is on and meets
   its recipe; none: no need, the raid's why names it): "the raid's kit: Snakeskin Armor ×1 for the enchanted fairy, made
   by Third — 0 held of 1, for the window of 12-05 21:00Z"; its chain is the same (a coin's purchase in it).
+- So are a listed raid's keys (`train.ts raidKitParents`, key `offer:kit:<raid>:<key>`, dated as the kit): while its way in is a key
+  (`reach.ts keyInto`: the Sonnengott Key) and the fleet holds fewer than its next window asks (`party.ts keyWants`: an entry and
+  the ways back a member, as a take holds them — the window's expected losses at the plan's p over `raidStock`'s fights, one to
+  three; held, the bank's and the bags'). No recipe: its leaf is the kill of the monster that drops it (`targets.ts sourceFor`: the
+  Baby Red Dragon, 1 in 40), a capped fighter's (rule `kit`), fought on its kill's belt where the stage's `alone` names potions for
+  it (`docs/arch/planner/food.md`) — that belt is the raid's kit, dated, by key: each potion of it on top of what the next window
+  keeps ("… 1 held of 131 (a window of 33 fights; the keys' belt 98)"); no kill past the keys short, and a key that drops elsewhere
+  counts: "the raid's way in:
+  Sonnengott Key ×5 for the god of the sun — 1 held of 6 (an entry and 1 way back for each of 3), for the window of 12-28 21:00Z".
 - Its chain is a need's (`Parent.made`): the bank's materials, the gather (the glowstem, alchemy 40: the brewer's), a kill
   for a drop — a fighter at the cap's that is on and free (rule `kit`, its window within 36 h first; the parent is its too,
   its kills alone: `docs/arch/planner/order.md`), else a worker's, never a fighter's below the cap; the cooking holder
