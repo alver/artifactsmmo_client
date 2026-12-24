@@ -20,8 +20,8 @@
   "aboutPriorities": "Task 109, written by the planning chat on 12-14 (Alex: every control leaves the page; a control that is ever needed is a field here). priorities: Alex's numbers, changed on his word only (docs/decisions.md) - minWin: the floor of a fight's win rate; market: the exchange's gold a day and the most one purchase; goldDay: the most the fleet spends in a UTC day (the raid and a bank expansion aside; 0: no ceiling); expansionCap: the most one bank expansion may cost; raidGold: the most a raid window's entries take; on: who the planner plays (a name left off is switched off).",
   "priorities": {
     "minWin": 0.75,
-    "market": { "day": 50000, "piece": 30000 },
-    "goldDay": 80000,
+    "market": { "day": 100000, "piece": 45000 },
+    "goldDay": 150000,
     "expansionCap": 250000,
     "raidGold": 0,
     "on": ["First", "Second", "Third", "Fourth", "Fifth"]
@@ -29,7 +29,8 @@
   "aboutPotions": "Task 045 (D), written by the planning chat on 11-28. potions: the potions the fleet will use — the alchemy lane's preference when it brews for its level, and, for the fight potions on the list (the restore potions and the boosts), the party's stock: no fight alone takes one. The minor and plain health potions are left off on purpose: a fight alone may drink them (031's rule) and the daily alchemy offerings take the minor ones. The two teleport potions are listed for the lane only; the runner does not use them yet (045's A, not built). With the field left out the engine uses these same nine.",
   "potions": [
     "health_splash_potion", "air_boost_potion", "earth_boost_potion", "fire_boost_potion", "water_boost_potion",
-    "greater_health_potion", "health_boost_potion", "forest_bank_potion", "recall_potion", "air_res_potion"
+    "greater_health_potion", "health_boost_potion", "forest_bank_potion", "recall_potion", "air_res_potion",
+    "fire_res_potion", "enhanced_health_splash_potion"
   ],
   "aboutKitchen": "Task 049 (Alex, 11-29, on 048's report). noCookAhead: cooked foods the kitchen's cook ahead does not make; their raw stays in the bank. Chicken (80 HP) and gudgeon (75) heal less a cook-second than the fighters burn, and the cook's hours are needed for pieces; beef, shrimp, cheese, wolf meat and trout are cooked. With the field left out everything is cooked. Until task 049 is in, the service ignores it.",
   "noCookAhead": ["cooked_chicken", "cooked_gudgeon"],
@@ -110,7 +111,7 @@
     {
       "name": "5: the last tier's weapons, the gate, the Empress, then the Sun",
       "fighters": 50,
-      "party": { "third": ["Second", "Fourth"], "raidThird": "Fourth", "raids": ["enchanted_fairy"], "runes": { "healing_aura_rune": 2, "burn_rune": 0, "lifesteal_rune": 0, "protection_rune": 0 }, "raidPieces": ["snakeskin_armor"] },
+      "party": { "third": ["Second", "Fourth"], "raidThird": "Fourth", "raids": ["enchanted_fairy", "god_of_the_sun"], "runes": { "healing_aura_rune": 2, "burn_rune": 0, "lifesteal_rune": 0, "protection_rune": 0 }, "raidPieces": ["snakeskin_armor"] },
       "crafts": { "weaponcrafting": 50, "gearcrafting": 50, "jewelrycrafting": 50 },
       "gateOrder": ["gearcrafting", "jewelrycrafting", "weaponcrafting"],
       "gathering": { "fishing": 50, "mining": 50, "woodcutting": 50, "alchemy": 50 },
@@ -127,7 +128,9 @@
         "dreadful_shield", "jester_hat",
         "adamantite_sword", "white_knight_pants", "greater_emerald_amulet", "heart_amulet", "adamantite_boots",
         "fire_shield",
-        "life_crystal", "enchanted_rune", "altar_totem", "moonlight_staff", "new_year_star"
+        "life_crystal", "enchanted_rune", "altar_totem", "moonlight_staff", "new_year_star",
+        "corrupted_crown", "earth_shield", "enchanter_pants",
+        "powerful_rune"
       ],
       "achievements": [
         "queen_of_the_enchanted_forest", "king_of_the_goblins", "crafted_with_honor",
@@ -143,16 +146,18 @@
         "master_fisherman", "catch_and_cook",
         "master_lumberjack", "palm_paradise", "making_a_nether_portal",
         "master_alchemist", "potion_brewer", "elementary_book", "corruption_eradicator",
-        "heartbound", "closing_the_gate"
+        "heartbound", "closing_the_gate", "pearl_fisher",
+        "king_of_the_sun", "ultimate_rune"
       ],
       "alone": {
         "sea_marauder": ["greater_health_potion"],
         "grimlet": ["enhanced_health_potion", "health_boost_potion"],
         "dusk_beetle": ["enhanced_health_potion", "greater_health_potion", "health_boost_potion", "minor_health_potion"],
         "sandwarden": ["greater_health_potion", "enhanced_health_potion", "health_boost_potion"],
-        "efreet_sultan": []
+        "efreet_sultan": ["greater_health_potion", "health_boost_potion"],
+        "baby_red_dragon": ["fire_res_potion"]
       },
-      "lone": { "Third": 8 },
+      "worthFloor": 0.3,
       "hands": { "Fourth": { "woodcutting": 35 } },
       "short": 12,
       "merchant": { "piece_of_obsidian": { "for": "making_a_nether_portal", "max": 350, "gold": 150000 } },

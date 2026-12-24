@@ -62,6 +62,10 @@ The top of `origin/rework` after 128 — name it.
   - "No step for food alone" stands: nothing is hunted or fished for food here.
   - The aim, on the fake with the portal's numbers: a member's rest under a tenth of the spawn's seconds while the bank
     holds the food; its kills an hour before and after.
+  - **Say, for the one paid spawn** (Alex holds 50 gems: one spawn, and wants the fleet ready for it): on the copy, fed,
+    what the five bring in an hour at the efreet portal, the corrupted portal, the Red Dragon's spawn and the Magic
+    Apparition in what is held — the kills or gathers, the drops a listed objective counts, the potions and the food the
+    hour takes, and who is not admitted and why.
 - **C. Left to the chat**: `noCookAhead`, `taskKeep`'s codes, the lists.
 
 ## Rules
