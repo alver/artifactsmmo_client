@@ -93,7 +93,7 @@ None needed (128's lines are in `stage.json`).
 
 ## Gate
 - Typecheck ok. `npm run check`: run 1 **278 of 279** (497 s; `check-farm-raw` case 3, 125's "a belt half full is filled", moved by
-  A's rule and rewritten to it); run 2 **279 of 279** (495 s; not noted: the report changed under it); run 3 on the clean tree: RUN3.
+  A's rule and rewritten to it); run 2 **279 of 279** (495 s; not noted: the report changed under it); run 3 on the clean tree **279 of 279** (497 s), noted on `496bf96`.
 - New and changed: `check-sun-keys` cases 6–9 (6 rewritten for B with `kitBuy` and a held Lava Fish; 7 A with Fifth wearing Small
   Health, Second's chosen step the sap, Third's brew; 8 B; 9 C) — red on `8e99888`: 6, 7, 8, 9; `check-kill-belt` case 1 (the shared
   stock's label); `check-farm-raw` case 3 (130's rule).
@@ -111,4 +111,4 @@ None needed (128's lines are in `stage.json`).
 `src/plan/planner/{consumables,decide,compile,types,party,train,events,reach,config,market}.ts`, `src/plan/queue.ts`,
 `src/state/{queue,raids}.ts`; `scripts/check-{sun-keys,kill-belt,farm-raw}.mts`; `docs/arch/planner/{food,party,needs,events}.md`,
 `docs/arch/{gear,checks-cap,checks-party}.md`; `docs/tasks.md`.
-Run: 12-24 18:04–RUNEND (local) · claude-opus-5-5 · gate 3 runs, 497 s, 495 s and RUN3S · review: 32 findings, 16 repaired / 16 answered
+Run: 12-24 18:04–19:55 (local) · claude-opus-5-5 · gate 3 runs, 497 s, 495 s and 497 s · review: 32 findings, 16 repaired / 16 answered
