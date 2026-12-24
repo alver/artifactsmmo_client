@@ -141,7 +141,7 @@
 - Its food: the one `fedPlan` sends it with (below), when its share holds a unit; the units a win eats (`foodPerWin`: a
   won attempt what its loss takes, a lost one what waking at 1 HP takes, (1 − p) ÷ p lost attempts a win — whole units,
   or on the HP in hand the loss ÷ the heal: the take is the fights' whole loss in units).
-- The planned food is at most half the character's bag — on a stay behind a paid way (`decide.ts paidWay`) the bag's room instead
+- The planned food is at most half the character's bag — on a stay behind a paid way (`decide.ts paidWay`) or a kill's belt's the bag's room instead
   (`foodRoom`: the bag less what rides beside it — its keys, its carried way in —, the drops its kills bring at their odds and mean
   quantity, and a unit) — and its kills are capped by it as by a potion stack: "the bag caps it at N kills (…, B is half of M)" / "(…,
   room for B of M beside the drops)". A farm's and a raid's member take the room too (`party.ts`), with the best food its loss covers
@@ -149,7 +149,7 @@
 - An event member's food take is every food its stock holds that a fight's loss covers once (on the HP in hand every
   food), the best heal first, in the bag's room after its keys and carried way in and its kills' drops, a worker's only from
   the cooked food over the fighters' day (`foodsTake`, `docs/arch/planner/events.md`); a step's reset never puts more than half the
-  bag of a food into it, whatever the item says, but a stay's — a spawn's trip, a tolled one, a party's: its whole take — and a stay's
+  bag of a food into it, whatever the item says, but a stay's — a spawn's trip, a tolled one, a party's, a kill's belt's: its whole take — and a stay's
   bank-off tops it back up (`queue.ts stayOf`, `docs/arch/gear.md`).
 - While a listed `use` objective is open its food goes first (`consumables.ts useFoods`): a step's take (`fedPlan`: where the
   loss covers it and a unit a kill at least), a trip's (`foodsTake`, `poolFoods`' order) and the executor's bite (`exec.ts
@@ -177,10 +177,13 @@
 - Its stock (`EventStock.belt`): the potions of the hunter's step in hand — its kills a chunk at `time` (two behind a fare), a
   stack of each potion at most, the leaves' kills left at most — × its units a win, `MARGIN` kept; held, the bank's above what a
   listed raid's next window keeps (`party.ts aloneKept`), the bags', the worn stacks; `belt.count` the leaves' whole, for the why.
-- A belt once begun is filled (`consumables.ts keptBelt`, a kill's and a spawn's): the potions the pass before laid up for it
-  (`World.stocks`) stay while the fight passes the floor with them alone; the plan on every candidate replaces them only where it
-  drinks others and is ready sooner — the making hours of what it lacks (its kills × units a win, `MARGIN` kept, less the fleet's
-  held and the brews running).
+- Of the belts the solve gives (on every candidate, then without the potion it drinks most, while one is admitted) the plan is the
+  one that brings its asks' kills soonest (`beltHours`), not the one the bank holds (a held potion costs its chain in a solve): the
+  making of what it lacks (kills × units a win, `MARGIN` kept, less the held above the raid's window and the brews running: the
+  bill's hours), the kills at its step's seconds a win (potions laid up) and a bank round trip a trip (a stack of each potion, its
+  food in the bag's room). The kills: its asks' the pass before (`World.stocks.asks`), else the largest stack's. A belt begun gives way only to
+  one sooner by more than its own making (the hours of what it holds); nothing held is thrown away. A spawn's belt begun
+  (`keptBelt`) stays while it passes the floor, replaced only by one that drinks others and is ready sooner.
 - Its asks: the open leaves there of a listed piece or objective, and a listed raid's keys short of its next window (`party.ts
   keyWants`: the baby dragon's kills for the Sonnengott Key, 40 a key).
 - Its parent is a spawn's belt's (`eventStockParents`: open while short of the step's want, after the raid's window and a day of
@@ -193,7 +196,8 @@
   while a capped fighter is on): no candidate while its belt is short (`CUTS.belt`), the hunter's why says so ("the Dusk
   Beetle's kill waits for its belt: Greater Health Potion 0 of 96, brewed by Third and Health Boost Potion 0 of 10, … (11 Dusk
   Beetle Shell for the Adamantite Sword)"); held, a chunk at `time` (behind a fare its share on top, `cost.ts fareShare`): its
-  hours are its time — the potions' chain is the brewer's, laid up, and priced once, in the kill's price — its take the belt.
+  hours are its time — the potions' chain is the brewer's, laid up, and priced once, in the kill's price — its take the belt, its
+  set solved on the belt's potions alone, a stay (`Step.stay`), its verdict at no potion price ("66 s a win").
 - Behind a paid way — its toll, or the way back in for a hero already on the island (`decide.ts paidWay`) — any fight that drinks
   potions, a belt's or not, takes as many kills a trip as its potions held (a stack each), the bag and `CHUNK_SEC` of play carry
   by the fight's own seconds (`Take.time`: its potions free, a loss's walk without its fare): the Sandwarden 5 a trip, not one.
@@ -224,7 +228,7 @@
   (`World.brews`, the runtime's `PlannerState.brews`: a brew whose parent flickered for a decision keeps the eggs its hunt banked),
   one recipe level at what its potion is short of the parent's demand (bank and bags), so a brewed potion frees its raw; an open
   objective's own input all of it) and only the raw over it is cooked; a food whose cook is blocked for the worker
-  (`mat:<food>`) is passed over and the next one cooked (task 050).
+  (`mat:<food>`) is passed over and the next one cooked.
 - The step: target `mat:<food>`, a craft from the bank's raw, a chunk (`CHUNK_SEC` of crafts at `xp.ts CRAFT_SEC`) or
   what the bank feeds, no parent, score 0; rule `cook`. Its why behind a fighter: "<food> ×n from the bank's raw for
   <fighters>: their fight steps rest or take too little food"; ahead: "the kitchen: <food> ×n from the bank's raw — the
@@ -267,11 +271,11 @@
   `Fed.cooked`: the HP the bank holds cooked of the foods a fight of theirs eats (on the HP in hand, or with the
   journal's burn, every food they all may eat).
 - It times the cook ahead (`Fed.cooked` against `Fed.day`, above) and a worker's food cap (`fedOver`: against
-  `Fed.day`, below); it asks for no food from the field (task 061).
+  `Fed.day`, below); it asks for no food from the field.
 - The split (`foodShare`): a step's share of a food is the stock it may plan with plus what the others' running steps
   took of it, × its HP lost a second fed ÷ everyone's (the running kill steps' on the sets they wear — a worker's hunt
   is one more mouth — and an idle fighter's at its pick), at most the stock; nobody else burning, the stock. A fighter
-  that decided first took the other's food (task 038).
+  that decided first took the other's food.
 - A worker's fight eats from the stock where the fighters' day stays covered: its share of a cooked food is at most what the bank
   holds over the fighters' day (`fedOver`: `Fed.cooked` − `Fed.day`) and its own (`ownLive`) — its lone fight, its
   task, its kills and its take at a spawn alike; under it a worker's kill step is sent with its own alone, else none and priced

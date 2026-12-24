@@ -71,7 +71,7 @@
 
 ## Mid-job trips and self-heal
 - A full bag mid-job goes to the bank (`exec.ts bankOff`): loot and pocket gold are deposited (a trip's fares stay),
-  then a stay's food is topped back up to its take (`StepCtx.refill`, `queue.ts stayOf`; a unit of room kept; a race for the stack
+  then a stay's food is topped back up to its take (`StepCtx.refill`, `queue.ts stayOf`: a spawn's trip, a party's, a toll's, a fight item's `stay`; a unit of room kept; a race for the stack
   leaves it); worn gear stays, `keep` stays, and so does the gear a swap has just withdrawn to wear and not worn yet (`exec.ts
   toWear`, cleared when the swap converges; in memory, so a restart costs one withdrawal at most) (task 027f).
 - `otherCargo` applies the same test to the train item's and the task loop's own full-bag checks, so the next tick

@@ -18,7 +18,8 @@
 //      (20) or with the window days away it is asked, the Lava Fish not cut;
 //   7. task 130 (A): no Maple Sap banked, 93 Small Health held and laid up as the belt the pass before (asks 240 kills): the keys' belt is Fire
 //      Res; a woodcutter's step reads the Maple Sap for the keys' belt; with the belt banked the hunter's step takes Fire Res and no Small
-//      Health, a stay ("beside the drops"), its verdict ≤ 120 s a win (the potions laid up: no chain in it);
+//      Health, a stay ("beside the drops"), its verdict ≤ 80 s a win (the potions laid up: no chain in it); Fifth wearing Small Health; the
+//      sap banked, Third brews the Fire Res;
 //   8. task 130 (B): no window on record, the Sun's last instance read as 27 min 06 s: its kit's window is that over the plan's minutes a fight
 //      × 1.5, inside 12 and 33; a window on record: as before; the Fairy (three on record) as before;
 //   9. task 130 (C): at 12-24 15:24Z (the window in 29.6 h), Fifth on the keys' kill, none held: the corrupted owlbear's verdict leaves it
@@ -125,26 +126,31 @@ const dragon = (w: World) => eventStocks(w).filter((s) => s.monster === "baby_re
   const at = (keys: number, w = both) => { const ww = passed(withBank(w, { [KEY]: keys })), r = rank("Third", ww), all = [...r.objectives, ...r.levels, ...r.supply, ...r.fillers];
     return { parent: raidKitParents(ww, "Third").some((p) => p.key === EHS), leaf: all.some((c) => /^src:(lava_fish|coconut)$/.test(c.target.key)), cut: r.cut?.keys ?? 0 }; };
   const far: World = { ...both, raids: { ...both.raids, [SUN]: { ...sun, next: sunNext + 3 * 24 * H } } };
-  const a6 = at(6), a20 = at(20), f6 = at(6, far);
-  cases.push(["6. the door: a kit potion with a leaf behind the keyed door asks none of its leaves while the window is near and the keys pay only the trip — asked past them and days ahead, the leaf not cut", !a6.parent && !a6.leaf && a6.cut === 0 && a20.parent && a20.cut === 0 && f6.parent && f6.cut === 0, `at 6: ${JSON.stringify(a6)}; at 20: ${JSON.stringify(a20)}; at 6 with the window 4 days away: ${JSON.stringify(f6)}`]);
+  const a6 = at(6), a20 = at(20), f6 = at(6, far), l6 = at(6, withBank(both, { lava_fish: 1 }));
+  cases.push(["6. the door: a kit potion with a leaf behind the keyed door asks none of its leaves while the window is near and the keys pay only the trip — asked past them and days ahead, the leaf not cut; a Lava Fish held: asked, the trip cut", !a6.parent && !a6.leaf && a6.cut === 0 && a20.parent && a20.cut === 0 && f6.parent && f6.cut === 0 && l6.parent && l6.cut >= 1, `at 6: ${JSON.stringify(a6)}; at 20: ${JSON.stringify(a20)}; at 6 with the window 4 days away: ${JSON.stringify(f6)}; at 6 with a Lava Fish: ${JSON.stringify(l6)}`]);
 }
 const DRAGON = "baby_red_dragon";
 // the belt laid up the pass before as live on 12-24 15:05Z: Small Health, its hunter Fifth, its asks the keys' 240 kills
 const smallBelt = (w: World): World => ({ ...w, stocks: { small_health_potion: { want: 93, monsters: [DRAGON], hunters: { [DRAGON]: "Fifth" }, steps: { [DRAGON]: 4 }, asks: { [DRAGON]: 240 } } } });
 {
-  // 7. task 130 (A): the keys' belt is the one that brings their kills soonest, not the one in the bank
-  const W7 = smallBelt(withBank(both, { [KEY]: 0, maple_sap: 0, small_health_potion: 93 }));
+  // 7. task 130 (A): the keys' belt is the one that brings their kills soonest, not the one in the bank — Fifth wearing Small Health and
+  // carrying more (the candidates' list stops: the worn and the bag are no candidates)
+  const wear = (w: World): World => ({ ...w, characters: w.characters.map((c) => (c.name === "Fifth" ? { ...c, utility1_slot: "small_health_potion", utility1_slot_quantity: 34, inventory: [...(c.inventory ?? []).filter((x) => x.code), { slot: 99, code: "small_health_potion", quantity: 20 }] } : c)) });
+  const W7 = wear(smallBelt(withBank(both, { [KEY]: 0, maple_sap: 0, small_health_potion: 93 })));
   const sp = stockPlans(W7).get(DRAGON), d = dragon(W7), after = { ...W7, stocks: stocksOf(W7) };
   const r2 = rank("Second", after), sap = [...r2.objectives, ...r2.levels, ...r2.supply, ...r2.fillers].find((c) => c.target.key === "src:maple_sap");
   // the belt banked, and both raids' window kits (they rank before the keys in rule kit), as in 1b
   const kits = [...kitPotions(after, FAIRY), ...kitPotions(after, SUN), ...raidKept(after)].reduce((m, k) => (Array.isArray(k) ? m.set(k[0], Math.max(m.get(k[0]) ?? 0, k[1])) : m.set(k.code, Math.max(m.get(k.code) ?? 0, k.want))), new Map<string, number>());
   const Wb = passed(withBank(after, { ...Object.fromEntries([...kits].map(([c, q]) => [c, q + 1])), fire_res_potion: (kits.get("fire_res_potion") ?? 0) + 400 })), hunter = stockPlans(Wb).get(DRAGON)?.hunter ?? "Fifth", s = rank(hunter, Wb).step;
   const sec = Number(/wins \d+% of fights, (\d+) s a win/.exec(s.why)?.[1] ?? NaN);
+  // the brewer brews it as it comes in: the sap banked, Third's step brews Fire Res (dated: the kit)
+  const t3 = rank("Third", passed(withBank(after, { maple_sap: 60 }))).step;
   const ok = !!sp && sp.use.length === 1 && sp.use[0][0] === "fire_res_potion" && d.length === 1 && d[0].code === "fire_res_potion"
     && !!sap && /Fire Res Potion .*the keys' belt \d+/.test(sap.step.why)
-    && s.target === `src:${KEY}` && (s.withdraw?.fire_res_potion ?? 0) > 0 && !s.withdraw?.small_health_potion && s.stay === true && /beside the drops/.test(s.why) && sec <= 120;
+    && s.target === `src:${KEY}` && (s.withdraw?.fire_res_potion ?? 0) > 0 && !s.withdraw?.small_health_potion && s.stay === true && /beside the drops/.test(s.why) && sec <= 80
+    && (t3.work as { code?: string }).code === "fire_res_potion";
   cases.push(["7. A: Small Health begun, no Maple Sap — the keys' belt is Fire Res; the woodcutter's Maple Sap for it; the hunter's step on Fire Res, a stay, its verdict the fight's own seconds", ok,
-    `plan ${sp?.hunter} ${JSON.stringify(sp?.use)} | stock ${d.map((x) => `${x.code} ${x.want}`).join(", ")} | Second: ${sap ? `${sap.step.key}: ${sap.step.why.slice(0, 200)}` : `no Maple Sap (${r2.step.key})`} | ${hunter}: ${s.key} take ${JSON.stringify(s.withdraw ?? {})} stay ${s.stay} — ${s.why.slice(-200)}`]);
+    `plan ${sp?.hunter} ${JSON.stringify(sp?.use)} | Third, 60 sap banked: ${t3.key} | stock ${d.map((x) => `${x.code} ${x.want}`).join(", ")} | Second: ${sap ? `${sap.step.key}: ${sap.step.why.slice(0, 200)}` : `no Maple Sap (${r2.step.key})`} | ${hunter}: ${s.key} take ${JSON.stringify(s.withdraw ?? {})} stay ${s.stay} — ${s.why.slice(-200)}`]);
 }
 {
   // 8. task 130 (B): the kit's window from the last instance when none is on record

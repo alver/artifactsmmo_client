@@ -49,7 +49,7 @@ import { actionSec, bagActions, bagFare, craftTrips, craftsPerLevel, fareShare, 
 import { achHours, bundleOf, bundleScore } from "./bundle";
 import { bagStep, bankStuck, cutStep, deleteStep, newCodes, tidyStep, unmadeLeaves } from "./bank";
 import { isOn, met } from "./gates";
-import { consFree, consParents, consumableNeeds, eventStockParents, eventStocks, fedNeed, cookedOf, fightTake, foodHp, gearWorld, kitchenOn, nextFoodTier, noStock, parentMats, stockCook, stockPlans } from "./consumables";
+import { beltCh, consFree, consParents, consumableNeeds, eventStockParents, eventStocks, fedNeed, cookedOf, fightTake, foodHp, gearWorld, kitchenOn, nextFoodTier, noStock, parentMats, stockCook, stockPlans } from "./consumables";
 import type { Take } from "./consumables";
 import { candidatesOf, gearNeeds, gearPieces, pieceParent, wallText, wallsOf } from "./gear";
 import type { Need } from "./gear";
@@ -898,8 +898,8 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
       const c = chunk(src.work, belt.length ? sp!.time! + (src.toll ? fareShare(ch, src.work, bagFare(src.work, src, world), world) : 0) : src.sec, acts, world, src, ch, 1);
       // task 130 (A): a kill's belt is what its step drinks — its set solved on the bank's potions of the belt alone (a held potion costs its
       // chain in a solve: the bank's Small Health would win over the Fire Res laid up)
-      const bw = belt.length ? noStock(world, world.bank.filter((b) => item(b.code)?.type === "utility" && !belt.some((x) => x.code === b.code)).map((b) => b.code)) : world;
-      const f = c && fightPlan(c, 1, par.fit * boost(s.key), par.any * boost(s.key), acts, bw, belt.length > 0);
+      const bc = belt.map((x) => x.code), bw = belt.length ? noStock(world, world.bank.filter((b) => item(b.code)?.type === "utility" && !bc.includes(b.code)).map((b) => b.code)) : world;
+      const f = c && (belt.length ? fightPlanFor(world, beltCh(ch, bc)) : fightPlan)(c, 1, par.fit * boost(s.key), par.any * boost(s.key), acts, bw, belt.length > 0); // its worn and bagged others out too
       if (!f) continue;
       p = f;
       note = f.note + (ahead > items ? `; a bagful behind the fare: ${f.units} for the ${way!.windows} windows left` : "");

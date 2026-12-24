@@ -94,7 +94,9 @@
 - At the cap these stay, and the line says why: one in a party's or the raid's step but the farm's ("in the raid's step"); the listed
   raid's members (the capped fighters, the stage's `party.third`) while it is open or opens before the spawn ends ("the
   raid's member: enchanted_fairy opens at 21:00Z"); a worker on dated work, its step's parent a spawn's stock (`stock:`)
-  or the raid's kit inside `RAID_SOON_H` (`market.ts kitSoon`): "on the raid's kit (dated)".
+  or the raid's kit inside `RAID_SOON_H` (`market.ts kitSoon`): "on the raid's kit (dated)"; a capped one on its keys or
+  kit there unless the hours to the window less the stay hold `DATED_X` 2 × the need's (the keys: their belt's, `stockHours`;
+  a kit leaf: its step): "the god of the sun's keys (0 of 6, the window in 30 h)".
 - A member meets the gate (an admitted win on its pool, a boss's spawn its party's: below; the node's skill level) and reaches the
   tile by a free route with `EVENT_MIN_SEC` 15 min of the spawn left after the walk (to a bank, then the tile) and the
   reset's bank moves (`STEP_BANK_SEC`). A character behind a fare with the way back in its pocket is judged from the
@@ -112,8 +114,7 @@
 - Against a monster the stage's `alone` names (`docs/arch/planner/stage.md`: the Sea Marauder's Greater Health), its
   potions are in a member's pool and take on the bank's above what the listed raids' next window keeps (`party.ts
   aloneKept`: `kitPotions`' want, out of its stock World); the take names them ("62 Greater Health Potion (the stage's word
-  for the Sea Marauder)"); under the floor on what is left the line says so ("gate: no admitted win above the raid's window
-  (Greater Health Potion: 11 held, the raid's next window keeps 11)").
+  for the Sea Marauder)"); under the floor on what is left the line says so ("gate: no admitted win above the raid's window (…)").
 - Chosen one at a time, the one that brings the most actions first (a tie by name), each on the pool the members
   before it left, while the demand left exceeds what the members bring.
 - Two spawns at once: the better-scoring demand first (`eventPlans`), the second spawn's members on what the first's
@@ -162,7 +163,7 @@
   (`stock.ts reserved` leaves out the character's own step). The line names all of it ("with 16 Cooked Wolf Meat and 7
   Cooked Beef and 2 Cheese"); nothing is cooked, fished or hunted for it: short of food it rests.
 - Its kills: the lesser of what the spawn's time gives and what its potions pay for at its forecast's use a kill,
-  `MARGIN` kept (`paidKills`, as `consumables.ts fightTake`); short of food it goes and rests (task 048). A potion whose
+  `MARGIN` kept (`paidKills`, as `consumables.ts fightTake`); short of food it goes and rests. A potion whose
   stack (or the stock it may take) ends its kills before the spawn's time is left out of its stock World, one at a
   time, where the set still wins without it and kills more (a restore potion drunk five a win: a stack is 16 kills).
 - The line says it: "≈N kills in M min with <take> (its stacks buy N; the spawn's time T)".
@@ -170,7 +171,7 @@
   it for the replay; with `config.tolls` 0 no take caps the kills.
 - A member already on its trip is booked with its trip's set and, while its reset is still to run, its take (`Trips`,
   from the queue: `eventorders.ts tripsOf`), and counted for what it carries: no second take inside a spawn, and the
-  members after it never plan on a piece or a potion its reset has not withdrawn yet (task 023).
+  members after it never plan on a piece or a potion its reset has not withdrawn yet.
 - A member's set is booked beside its step underneath's `wear`, never over it (`withSet`): the trip's reset banks the
   step's pieces, its way back wears them again.
 - Checks: `check-event-stock`; scenario `event-take-pays` (`docs/arch/checks.md`).
@@ -256,11 +257,9 @@
   largest: a kill serves every leaf; a listed piece's only once its craft level stands or is the gate in hand,
   `levelNear`; a training's none) × the hunter's units a win, `MARGIN` kept, a stack at most; the drop banked, none.
   `stocksOf` carries it as a spawn's (its monster), so no other fight takes it; its parent, `stock:<potion>`, is
-  `eventStockParents`' ("Small Health Potion ×100 for the Hellhound's kills (Fifth, ~8 kills a stack), brewed by Third — 0
-  held of 100; for 4 Hellhound Collar for …"), the brewer's dated work ("worker, a kill's stock: …").
+  `eventStockParents`' ("Small Health Potion ×100 for the Hellhound's kills (Fifth, ~8 kills a stack) …"), the brewer's dated work ("worker, a kill's stock: …").
 - The kill, its stock held: rule `kit` of the hunter alone, before the other leaves of the rule; while none of ours is
-  admitted there, the capped fighters' why says it ("the Hellhound's kill waits for Small Health Potion 0 of 100, brewed by
-  Third (4 Hellhound Collar for the Cultist Cloak, …)"); `docs/arch/planner/order.md`.
+  admitted there, the capped fighters' why says it ("the Hellhound's kill waits for Small Health Potion 0 of 100, …"); `docs/arch/planner/order.md`.
 - A set that admits it on the gear alone (the Mithril Platelegs: Fifth 83%) asks no stock.
 - Checks: `check-lab`, `check-kill-belt`; scenario `lab-collars` (`docs/arch/checks-cap.md`, `docs/arch/scenarios.md`).
 

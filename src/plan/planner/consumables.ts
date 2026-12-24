@@ -309,6 +309,19 @@ export function brewedPlan(ch: Character, world: World, monster: string, fleet =
     cands = cands.filter((c) => c !== stack[0]);
   }
 }
+const beltChMemo = new WeakMap<Character, Map<string, Character>>();
+/** Task 130 (A): the character with no utility worn or in its bag but `keep`'s — a belt's solve reads its candidates alone (a worn Small
+ *  Health is no candidate the loop below can drop). One object per (character, keep): the solves' memos hold. */
+export function beltCh(ch: Character, keep: string[] = []): Character {
+  let m = beltChMemo.get(ch);
+  if (!m) beltChMemo.set(ch, (m = new Map()));
+  const k = [...keep].sort().join(","), hit = m.get(k);
+  if (hit) return hit;
+  const ok = (c?: string | null): boolean => !!c && keep.includes(c);
+  const out: Character = { ...ch, ...(ok(ch.utility1_slot) ? {} : { utility1_slot: "", utility1_slot_quantity: 0 }), ...(ok(ch.utility2_slot) ? {} : { utility2_slot: "", utility2_slot_quantity: 0 }), inventory: (ch.inventory ?? []).filter((x) => item(x.code)?.type !== "utility" || ok(x.code)) };
+  m.set(k, out);
+  return out;
+}
 /** Task 122 (A): a belt's plan at a monster always up — the set solved as its step will solve it once the belt is laid up: the bank holding
  *  plenty of the potions a fight alone there may drink (the stage's `alone` ones with the small ones, soloKept's) that a brewer of ours
  *  makes from sources of ours (brewedPlan's candidates: not the Enhanced Health of the Magic Apparition's sap) and none of the others (one
@@ -316,8 +329,8 @@ export function brewedPlan(ch: Character, world: World, monster: string, fleet =
  *  admitted so, or it drinks no potion.
  *  Task 130 (A): of the belts the solve gives — on every candidate, then without the potion it drinks the most of, while one is admitted —
  *  the one that brings its asks' kills soonest (beltHours); a belt begun (World.stocks' steps) gives way only by more than its own making. */
-function standPlan(ch: Character, world: World, monster: string): { r: GearRecommendation; use: [string, number][]; kills: number; bw: World } | undefined {
-  const kept = soloKept(world, monster), bare = emptyOf(world);
+function standPlan(ch0: Character, world: World, monster: string): { r: GearRecommendation; use: [string, number][]; kills: number; bw: World } | undefined {
+  const ch = beltCh(ch0), kept = soloKept(world, monster), bare = emptyOf(world);
   const cands = potionCands(ch).filter((c) => !kept.has(c) && !!brewerOf(world, c) && Number.isFinite(chainSec(bare, ch.name, c)) && !sourceless(world, c));
   const spot = nearestSpot(placeOf(ch), "monster", monster, world, ch.name), trip = stepSec(spot?.place), drop = itemsPerAction(monsterOf(monster)?.drops ?? []);
   const plan = (codes: string[]) => {
@@ -333,15 +346,20 @@ function standPlan(ch: Character, world: World, monster: string): { r: GearRecom
     return { r, use, kills, bw, sec: winSecOf(r, bw, ch.name, monster, () => 0) + killWalk(ch, bw, monster) + trip / perTrip };
   };
   const fam: NonNullable<ReturnType<typeof plan>>[] = [];
-  for (let cs = cands, p = plan(cs); p; cs = cs.filter((c) => c !== [...p!.use].sort((a, b) => b[1] - a[1])[0][0]), p = plan(cs)) fam.push(p);
-  // the belt laid up at it the pass before (World.stocks' steps), and the kills its asks still took then (none on record: a stack's)
-  const prev = cands.filter((c) => world.stocks?.[c]?.steps?.[monster] != null);
-  const asks = Object.values(world.stocks ?? {}).find((x) => x.asks?.[monster] != null)?.asks?.[monster];
-  const hours = (p: (typeof fam)[number]): number => beltHours(world, monster, p.use, asks ?? p.kills, p.sec);
+  for (let cs = cands, p = plan(cs); p; p = plan(cs)) {
+    fam.push(p);
+    const top = [...p.use].sort((a, b) => b[1] - a[1])[0][0];
+    if (!cs.includes(top)) break; // shortcut: a potion from outside the candidates ends the list (none: beltCh strips the worn and the bag)
+    cs = cs.filter((c) => c !== top);
+  }
+  // the belt laid up at it the pass before (World.stocks' steps), and the kills its asks still took then (none on record: the largest
+  // stack's, one count for every belt)
+  const prev = cands.filter((c) => world.stocks?.[c]?.steps?.[monster] != null), begun = prev.length ? plan(prev) : undefined;
+  const kills = Object.values(world.stocks ?? {}).find((x) => x.asks?.[monster] != null)?.asks?.[monster] ?? Math.max(0, ...[...fam, ...(begun ? [begun] : [])].map((p) => p.kills));
+  const hours = (p: (typeof fam)[number]): number => beltHours(world, monster, p.use, kills, p.sec);
   const best = fam.reduce<(typeof fam)[number] | undefined>((b, p) => (!b || hours(p) < hours(b) ? p : b), undefined);
-  const begun = prev.length ? plan(prev) : undefined;
   if (!begun || !best || best.use.every(([c]) => prev.includes(c))) return begun ?? best;
-  return hours(begun) - hours(best) > beltOwn(world, monster, begun.use, asks ?? begun.kills) ? best : begun;
+  return hours(begun) - hours(best) > beltOwn(world, monster, begun.use, kills) ? best : begun;
 }
 /** The held units of a belt's potion — the bank's above what a listed raid's next window keeps (aloneKept), the bags', the worn stacks —
  *  and the brews of it running. */
@@ -355,7 +373,7 @@ function beltHeld(world: World, monster: string, code: string): number {
 function beltHours(world: World, monster: string, use: [string, number][], kills: number, sec: number): number {
   return use.reduce((t, [c, u]) => {
     const short = Math.ceil(kills * u * MARGIN - 1e-9) - beltHeld(world, monster, c), b = brewerOf(world, c);
-    return t + (short > 0 ? (b ? making(world, b, c, short)?.G ?? Infinity : Infinity) : 0);
+    return t + (short > 0 ? (b ? making(noStock(world, [c]), b, c, short)?.G ?? Infinity : Infinity) : 0); // the held counted once: no stock of it in the bill
   }, (kills * sec) / 3600);
 }
 /** Task 130 (C): the hours `kills` kills at a monster's stock plan still ask (a listed raid's keys short) — its belt's (beltHours: the making
@@ -446,7 +464,7 @@ export function stockPlans(world: World): Map<string, StockPlan> {
   planning = true;
   try {
     // the gear alone: no potion in the bank, worn or in a bag (a hunter on its step wears the stock: the plan stands)
-    const gw = gearWorld(world), bare = (ch: Character): Character => ({ ...ch, utility1_slot: "", utility1_slot_quantity: 0, utility2_slot: "", utility2_slot_quantity: 0, inventory: (ch.inventory ?? []).filter((x) => item(x.code)?.type !== "utility") });
+    const gw = gearWorld(world), bare = (ch: Character): Character => beltCh(ch);
     const ms = stockMonsters(world);
     for (const m of capped.length ? ms : []) {
       if (capped.some((ch) => admitted(bare(ch), gw, m))) continue; // a set that admits it on the gear alone asks no stock

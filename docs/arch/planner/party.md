@@ -184,9 +184,9 @@
   fight alone's. A member gone, off the tile after a won fight or 10 min inside an interrupt ends it for all, no block
   (`farm.md`, "A member away"); one that never comes, the stall bound.
 - A lost fight is an outcome, as a raid's: each member wakes at (0, 0) and goes in again — where no free route leads to
-  the boss and its bag holds no key, it takes its next entry's key from the bank (the boss's static tile stands in while
-  no route opens); the bank short of all outside with none: the step ends for all at once, no block. The leader's tally is the brake's (`exec.ts braking`):
-  play not credibly above the floor ends it with the boss blocked for each member ("the brake vs Lich: …").
+  the boss and its bag holds no key, it takes its next entry's key from the bank (its static tile while no route
+  opens); the bank short of all outside with none: the step ends for all at once, no block. The leader's tally is the brake's (`exec.ts braking`):
+  play not credibly above the floor ends it with the boss blocked for each member.
 - A member that ran dry ends it with no block; a full bag with neither.
 
 ## The forward model
@@ -215,20 +215,21 @@
 
 ## The raid's kit
 - A window's worth (`party.ts raidStock`): the most fights of the raid's last three played windows (`Raid.played`, the
-  journal's `window` records) × 1.5, at least 12, at most `RAID_STOCK` 33; none on record: 33. Nothing held is thrown away.
+  journal's `window` records) × 1.5, at least 12, at most `RAID_STOCK` 33; none on record, the last instance's minutes (start to
+  `Raid.ended`) over its plan's a fight (`partyCycle`) × 1.5, bounded; none read: 33. Nothing held is thrown away.
 - `party.ts raidKit(world, code, asks)`: a listed, read raid's kit plan — raidParty's members on a bank that holds the
   stage's listed runes to their count, of each potion of the party the fleet brews now (`partyPotions` ∩ `kitOf`) a window's
-  worth for every member where less is held (33 fights in the raid's own plan's candidate, `raidStock`'s in the asks'), a
-  copy of each raid piece and the bank's other potions — in the asks' (`kitPotions`, `kitPieces`) none off the `potions` and
-  no spawn's stock (`World.stocks`): banking them never changes what the kit asks; in what that holds, else with the
-  merchants' runes. A World built for it is no source of another and wants no rune (`kitWorlds`).
+  worth for every member where less is held (33 fights in its own plan, `raidStock`'s in the asks'), a copy of each
+  raid piece and the bank's other potions — in the asks' (`kitPotions`, `kitPieces`) none off the `potions` and no spawn's
+  stock (`World.stocks`): banking them never changes what the kit asks; in what that holds, else with the merchants' runes.
+  A World built for it is no source of another and wants no rune (`kitWorlds`).
 - `party.ts kitPotions`: each potion that plan drinks — a window's worth (its units a fight, wearer by wearer, as
   `raidKept`), what the fleet holds (the bank's, the bags' and the worn stacks) and its brewer (the highest alchemy that is
   on and meets its recipe; none: the fleet does not brew it).
 - `party.ts kitPieces`: each raid piece it wears, the fleet's copies, its maker; short, a need as a potion's.
 - Each potion with a brewer is the need of every worker that is on (`train.ts raidKitParents`, `docs/arch/planner/
   needs.md`); one with none is no need and the raid's why names it short of its window (`party.ts kitWhy`: "its kit: … 8
-  held of 60 — brewed by nobody of ours"), and its pieces ("its pieces: Snakeskin Armor on First").
+  held of 60 — brewed by nobody of ours"), and its pieces.
 - The raid's choice goes on in what is held (raidParty): its step waits for no open need; an entry's fights are capped by
   the stock and what rides (below). "No potion is a need" stays for a fight alone and for a boss.
 - The kit's potions and their chain's leaves are bought on the exchange where the rules admit it (`market.ts kitBuy`,
@@ -257,7 +258,7 @@
   pieces, runes and potions (a potion off too), one change at a time, kept when better, in passes until none is (four at
   most); a move not worn from what is held is not tried.
 - The answer is rolled `WIN_N` times seeded by the fight, as the gate rolls it: the best state kept whose roll is at the
-  floor, else the next. None: the merchants' runes (`"runes"`, 070's rule) — a rune only where no candidate passes.
+  floor, else the next. None: the merchants' runes (`"runes"`) — a rune only where no candidate passes.
 - `PartyPlan.from` is in the raid's why: "wins 98% of fights (the held search | the kit's sets | kept since 14:05Z |
   crossed)".
 - Better (`raidBetter`): at the floor first; of two at it, the more damage a second — p × a won fight's damage over a
