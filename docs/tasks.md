@@ -161,4 +161,5 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | 126 | A hang seen from outside: no beat for 3 min → its stacks (`stack.mjs`), the tree killed, restarted, a `hang` record; the cause not found; D left out | 2026-12-23 | yes |
 | 127 | Draw value counts give-backs (V ~0.9 h); coins kept from standing cancels; partyWants solves nothing while off-list runes held; farm loop ended; tasks asked; C not found | 2026-12-23 | yes |
 | 128 | The Sun's key as the raid's way in and back; its keys sourced a window ahead (the dragon's kills, their belt in the kit); the shield on a round's first hit; C not needed | 2026-12-24 | yes |
+| 129 | Items tasks from the bank (one worker, the coins bound the draws: ~16 an hour); a stay eats: own the fleet's at the cap, a stay's take in the bag's room, topped up | 2026-12-24 | yes |
 | W-01 | Copies `fleet`/`season` (Herdr), `npm run land` on the gate's mark, check 8 at a time longest first: 508 s (4: 865), heavy lock, `task` skill | 2026-12-23 | no |
