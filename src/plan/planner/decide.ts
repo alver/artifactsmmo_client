@@ -63,7 +63,7 @@ import { available, dayLeft, dayLine, ownLive, poolBank, setPoolOut, unbound } f
 import { feedable, inStep, mayCraft, objectiveParents, recipeDemand, supplyNeeds } from "./supply";
 import { isDone, sourceFor, targetsOf } from "./targets";
 import { SALMON, WORKER_CRAFT, capHunters, craftTarget, farmKitParents, nextParents, offeringParents, oneGateAhead, raidKitParents, raidWayParents, salmonStock, stageGates, trainLanes, trainParents, trainPick, trainPlan, wayAhead } from "./train";
-import { dropOf, gateRank, loneOf, loneRan, raidPieces, stageBuy, stageCraft, stageOf, thirdOf, thirdsOf, usedPotions } from "./stage";
+import { dropOf, gateRank, loneOf, loneRan, raidPieces, stageBuy, stageCraft, stageOf, thirdOf, thirdsOf } from "./stage";
 import { BACKPACK, PEARL, kitOf, lacking } from "./wears";
 import { DUST, STAR, starDust, starOut, starTrip } from "./star";
 import { onlyMembers } from "./events";
@@ -453,10 +453,11 @@ const TASK_FREE_H = 12;
 
 const neverMemo = new WeakMap<World, Set<string>>();
 /** Task 129 (A): the codes an items task never trades — a leaf of a listed piece nobody has made yet (bank.ts unmadeLeaves: the palm planks and
- *  adamantite bars of the staffs, boots and shields) and an input of a potion on the stage's list (the glowstem leaf, the algae). */
+ *  adamantite bars of the staffs, boots and shields; its bill is asked once it is short, as the tidy keeps it). An input of a potion on the
+ *  stage's list is kept to what the brews and the needs ask (taskKept), as any code. */
 function neverTraded(world: World): Set<string> {
   let out = neverMemo.get(world);
-  if (!out) neverMemo.set(world, (out = new Set([...unmadeLeaves(world), ...usedPotions(world).flatMap((p) => item(p)?.craft?.items.map((g) => g.code) ?? [])])));
+  if (!out) neverMemo.set(world, (out = unmadeLeaves(world)));
   return out;
 }
 /** Task 129 (A): the units of a code an items task leaves in the bank — all of a code it never trades (and of a food, or a raw the kitchen

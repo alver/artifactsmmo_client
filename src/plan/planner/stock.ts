@@ -46,10 +46,11 @@ export function reserved(world: World, except?: string): Map<string, number> {
 
 const ownMemo = new WeakMap<World, NonNullable<World["own"]>>();
 /** Task 129 (B): the workers' own food that holds (World.own) — a worker's while its lone fights may run: under the combat cap and its
- *  `lone` not off (the stage's `lone` naming it at 0 hours); at the cap or with its `lone` off it is the fleet's. Memoised per World. */
+ *  `lone` not off (the stage's `lone` naming it at 0 hours) and on; at the cap, with its `lone` off or switched off it is the fleet's.
+ *  Memoised per World. */
 export function ownLive(world: World): NonNullable<World["own"]> {
   let out = ownMemo.get(world);
-  if (!out) ownMemo.set(world, (out = Object.fromEntries(Object.entries(world.own ?? {}).filter(([n]) => (world.characters.find((c) => c.name === n)?.level ?? Infinity) < (atlas()?.xpNeeded.length ?? Infinity) && stageOf(world)?.lone?.[n] !== 0))));
+  if (!out) ownMemo.set(world, (out = Object.fromEntries(Object.entries(world.own ?? {}).filter(([n]) => (world.characters.find((c) => c.name === n)?.level ?? Infinity) < (atlas()?.xpNeeded.length ?? Infinity) && stageOf(world)?.lone?.[n] !== 0 && world.config.on[n] !== false))));
   return out;
 }
 

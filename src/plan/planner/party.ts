@@ -692,7 +692,8 @@ function choiceOf(world: World, name: string): PartyChoice | undefined {
     const members = chs.map((c, i) => {
       const x = plan.members[i], f = poolFood(world, c.name, x.lost);
       const potions = Object.fromEntries(Object.entries(x.use).filter(([, u]) => u > 0).map(([code, u]) => [code, Math.min(STACK, pool(code, c.name), Math.ceil(u * kills * MARGIN))]));
-      const food = f && x.lost > 0 ? Math.min(Math.ceil((kills * x.lost) / f.hp), foodRoom(bagIn(c, x.slots), boss, kills), Math.floor(available(f.code, world, c.name))) : 0; // task 129 (B): the bag's room after the drops
+      const rides = Object.values({ ...spots[i]!.toll?.keys, ...spots[i]!.toll?.carried }).reduce((t, q) => t + q, 0); // its way in rides beside the food
+      const food = f && x.lost > 0 ? Math.min(Math.ceil((kills * x.lost) / f.hp), foodRoom(bagIn(c, x.slots), boss, kills, rides), Math.floor(available(f.code, world, c.name))) : 0; // task 129 (B): the bag's room after the drops
       const wear = wornAs(c, x.slots);
       return { name: c.name, wear, withdraw: withToll({ ...potions, ...(food > 0 ? { [f!.code]: food } : {}) }, spots[i]!.toll, wear) ?? {}, toll: spots[i]!.toll, place: spots[i]!.place, xp: xps[i], rate: rates[i], own: own[i] };
     });

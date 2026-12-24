@@ -228,6 +228,7 @@ export function advance(world: World, step: Step): World {
   // measured mean of its tasks stands (`task:items`, three steps); before that none: its hours pass. A held task it gives back costs its
   // coin, and it ends holding none (shortcut: the bank's traded units are not taken off — its codes are the bank's big stocks)
   if (w.kind === "task" && w.items) {
+    if (ch.task && ch.task_progress >= ch.task_total) visit(undefined, false); // a finished monsters task it turns in: its coins and its count
     if (w.items.cancel && ch.task === w.items.cancel) put("tasks_coin", -1);
     if ((world.costs["task:items"]?.n ?? 0) >= 3) { add("task:", step.units); put("tasks_coin", step.units * itemsRate(ch as Character, world, w.items.fill).coins); }
     Object.assign(ch, { task: "", task_type: "", task_progress: 0, task_total: 0 });

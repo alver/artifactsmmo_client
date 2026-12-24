@@ -1316,7 +1316,9 @@ const mix = (secF: number, secR: number, fedKills: number, kills: number): numbe
   kills > 0 && fedKills < kills ? (Math.max(0, fedKills) * secF + (kills - Math.max(0, fedKills)) * secR) / kills : secF;
 /** B: the food a kill step of set `r` is sent with and its expected seconds a win over a chunk. Of the foods the pool holds
  *  that the fight's loss covers once and that heal faster than resting, the one that leaves the least rest: its share (A.3)
- *  feeds `share ÷ n` kills at the fed seconds, the rest of the chunk rests. `sec` is that chunk's seconds a win. */
+ *  feeds `share ÷ n` kills at the fed seconds, the rest of the chunk rests. `sec` is that chunk's seconds a win.
+ *  shortcut: a food is chosen by its share, not by the bag that carries it (a worker's own chicken over its share of the meat: half
+ *  the bag caps the step at 9 kills); upgrade: the share capped at what the step's bag holds. */
 export interface FedPlan { sec: number; secR: number; food?: Food; n: number; share: number; secF: number }
 export function fedPlan(world: World, ch: Character, monster: string, r: GearRecommendation): FedPlan {
   const pr = potionPrice(world, ch.name), f = r.forecast, lost = lostOf(f);

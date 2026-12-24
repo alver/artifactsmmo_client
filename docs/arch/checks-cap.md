@@ -206,9 +206,10 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
 - `check-sun-keys` — the Sun's keys (`copy-2026-12-24-1105.json`, 128's lines, the Sun read for 12-25 21:00Z): one key — the
   window's keys a need (6), the baby dragon's kill its leaf (40 a key), its belt Fire Res; banked — Fifth's kill at once (rule
   `kit`); the keys held or the Sun unlisted — none; both raids listed — each its own night, its kit, `raidKept` their sum.
-- `check-stay-eats` — task 129 on `copy-2026-12-24-1105.json`: the capped workers' own the fleet's, Third's held (`lone` 0: the fleet's);
-  Fifth's efreet take the meat, past half the bag; a worker's task step fed only over the fighters' day; the items tasks of the worker at
-  rule `task`, its Owlbear given back, never traded an unmade piece's leaf, `taskKeep`'s, a food.
+- `check-stay-eats` — items tasks and a stay's food on `copy-2026-12-24-1105.json`: the capped workers' own the fleet's, Third's held
+  (`lone` 0: the fleet's); Fifth's efreet take the meat, past half the bag; a worker's task step fed only over the fighters' day; the items
+  tasks of the worker at rule `task`, its Owlbear given back; never traded an unmade piece's leaf, `taskKeep`'s, a food; a kept count's
+  surplus traded.
 - `check-kill-belt` — a kill's belt (`copy-2026-12-21-1435.json`: the copy of 12-21 14:35, not a `world-` fixture, so season 9's
   rows stay; 122's lines listed, the Fire Shields banked, the raid's window and the farm's day held): the beetle's belt is the
   potions of First's step there (Minor and Small Health, 6 kills), Third brews it ("worker, a kill's belt: …"), First's kill

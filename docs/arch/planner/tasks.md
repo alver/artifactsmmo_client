@@ -32,10 +32,10 @@
 - What the bank fills (`tasks.ts itemsFill`): of each code of the pool, what `available` leaves above what it keeps, then its one craft
   (`itemsMade`: a plank or a bar — woodcutting's or mining's — of a lane the worker holds at the recipe's level; nothing is cooked or
   brewed) from the bank's materials, what that craft may make passed on as `make`. Kept (`decide.ts taskKept`): all of a code it never
-  trades — a leaf of a listed piece nobody has made yet (`bank.ts unmadeLeaves`), an input of a potion on the stage's list (the glowstem
-  leaf, the algae, the nettle, the torch cactus flower), a food, a raw the kitchen cooks into one (the fighters' day) and a potion (a
-  belt's) — else the stage's `taskKeep` on top of what the open parents, the brews and the objectives' inputs keep
-  (`consumables.ts parentMats`) or this decision's needs ask (`askedOf`).
+  trades — a leaf of a listed piece nobody has made yet (`bank.ts unmadeLeaves`, as the tidy keeps it), a food, a raw the kitchen cooks
+  into one (the fighters' day) and a potion (a belt's) — else the stage's `taskKeep` on top of what the open parents, the brews (a listed
+  potion's inputs: the glowstem leaf, the torch cactus flower) and the objectives' inputs keep (`consumables.ts parentMats`) or this
+  decision's needs ask (`askedOf`): the surplus is traded.
 - Its rate (`tasks.ts itemsRate`): `share` the pool's draws filled at their mean quantity; a task's seconds — a filled draw's
   bagfuls (a withdrawal, the walk to the items master and back, the trade; a craft's runs and the workshop's walk), its turn-in and
   next draw, plus the draws given back ((1 − share) ÷ share a task: the cancel and the next draw) — or the measured mean (`task:items`,

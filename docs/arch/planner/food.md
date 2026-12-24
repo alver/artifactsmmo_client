@@ -246,8 +246,8 @@
   its Raw Hellhound Meat, Cooked Hellhound Meat's), and by a food bought for it (`docs/arch/planner/money.md`: what the purchase
   banked of it, a raw as its food); debited by a step of its that takes it (`state/planner.ts begin`: what the step withdraws).
   Each credit is an `own` journal record.
-- It holds while its owner's lone fights may run (`stock.ts ownLive`): under the combat cap, its `lone` not off; at the cap, or with
-  the stage's `lone` naming it at 0 hours, it is the fleet's. While it holds, no one else plans on it (`stock.ts available` leaves the
+- It holds while its owner's lone fights may run (`stock.ts ownLive`): under the combat cap, on, its `lone` not off; at the cap,
+  switched off, or with the stage's `lone` naming it at 0 hours, it is the fleet's. While it holds, no one else plans on it (`stock.ts available` leaves the
   others' own out), the fighters' day does not count it (`Fed.cooked`) and no other step takes it; its own share is whole beside its
   part above the fighters' day (`foodShare`, `docs/arch/planner/farm.md`).
 - shortcut: the ledger is debited only by its owner's steps — what the fleet ate of a credit that was the fleet's stays credited and

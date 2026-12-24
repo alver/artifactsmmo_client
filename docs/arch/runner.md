@@ -78,8 +78,9 @@
   held monsters task the step names (`cancel`) given back for a coin, any other monsters task ends the item. An items task `fill`
   holds units of: its units in the bag traded at the items master once they make its count (or fill the bag); a code of `make` crafted
   at the workshop from the materials in the bag (at most what `make` allows); else a withdrawal of it; else its recipe's materials for
-  whole runs withdrawn — `fill` and `make` counting down what arrived in the bag; one it does not hold enough of is given back for a
-  coin while `coins` last (no coin left: the task is kept and the item ends).
+  whole runs withdrawn — `fill` counting down what is traded (the bag's units are part of it: a spawn's reset that banks them takes
+  nothing off), `make` what is crafted; one it does not hold enough of is given back for a coin while `coins` last (no coin left: the
+  task is kept and the item ends).
 - Cancelling fetches the coin, walks and cancels in one call (`cancelTask`, every leg with `walkTo`): a no-win
   verdict exists only on the monster's tile, so returning between the legs walked straight back there.
 - `offering`: today's seasonal offerings (below).

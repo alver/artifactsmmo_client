@@ -315,7 +315,7 @@ function ctxOf(name: string, ch: Character, it: QueueItem): StepCtx {
     keep: keepOf(it, ch),
     gold: (it.kind === "fight" || it.kind === "gather") ? it.take?.gold : undefined, // task 017: the fares stay in the pocket
     // task 129 (B): a stay's food topped back up at a bank-off, and a deficit no unit fits topped off
-    ...(it.kind === "fight" && it.take && stayOf(name, it) ? { stay: true, refill: Object.fromEntries(Object.entries(it.take).filter(([c]) => itemOf(c)?.type === "consumable")) } : {}),
+    ...(it.kind === "fight" && it.take && stayOf(name, it) ? { stay: true, refill: Object.fromEntries(Object.entries(it.take).filter(([c]) => itemOf(c)?.effects?.some((e) => e.code === "heal"))) } : {}),
     food: fed,
     fightsLeft:
       it.kind === "fight" ? (it.times > 0 ? Math.max(1, it.times - it.done) : 50)
@@ -1038,17 +1038,16 @@ async function runTaskBank(name: string, ch: Character, it: Extract<QueueItem, {
   };
   if (ch.task_type !== "items") return it.cancel === ch.task ? giveBack("an items task gives more") : true;
   const code = ch.task, left = ch.task_total - ch.task_progress, held = invQty(ch, code), fill = it.fill[code] ?? 0;
-  if (held + fill < left) return giveBack(`the bank does not fill ${itemName(code)}`);
-  if (held >= left || (held > 0 && freeSpace(ch) <= 1)) return handOver(name, ch, it, ctx);
-  const bank = nearestBank(ch), need = Math.min(left - held, fill);
-  if (!bank) return skipItem(name, it, "no bank on the map");
-  // `fill` counts down what arrived in the bag (a walk or a race brings none)
-  const took = async (run: () => Promise<unknown>): Promise<false> => {
-    await run();
-    const got = invQty(characters.value[name] ?? ch, code) - held;
-    if (got > 0) patchItem(name, it.id, { fill: { ...it.fill, [code]: Math.max(0, fill - got) } });
+  // `fill` counts down what is traded (the bag's units are part of it: a spawn's reset that banks them takes nothing off)
+  if (fill < left) return giveBack(`the bank does not fill ${itemName(code)}`);
+  if (held >= left || (held > 0 && freeSpace(ch) <= 1)) {
+    await handOver(name, ch, it, ctx);
+    const traded = (characters.value[name]?.task === code ? characters.value[name]!.task_progress : ch.task_total) - ch.task_progress;
+    if (traded > 0) patchItem(name, it.id, { fill: { ...it.fill, [code]: Math.max(0, fill - traded) } });
     return false;
-  };
+  }
+  const bank = nearestBank(ch), need = Math.min(left, fill) - held;
+  if (!bank) return skipItem(name, it, "no bank on the map");
   // its one craft (the plan's `make`: the plank, the bar, at most what the free materials make) from the materials in the bag first —
   // it makes the room it took
   const made = it.make?.[code] ?? 0, r = made >= 1 ? itemOf(code)?.craft : undefined, per = Math.max(1, r?.quantity ?? 1), can = Math.min(need, made);
@@ -1057,7 +1056,7 @@ async function runTaskBank(name: string, ch: Character, it: Extract<QueueItem, {
     if (!shop) return skipItem(name, it, `no ${r.skill} workshop on the map`);
     ctx.note(`task: craft ${itemName(code)}`);
     const before = invQty(ch, code);
-    await took(() => runStep(name, ch, { kind: "craft", code, quantity: craftableTimes(ch, code, can) * per, skill: r.skill, level: 0, at: shop }, ctx));
+    await runStep(name, ch, { kind: "craft", code, quantity: craftableTimes(ch, code, can) * per, skill: r.skill, level: 0, at: shop }, ctx);
     const got = invQty(characters.value[name] ?? ch, code) - before;
     if (got > 0) patchItem(name, it.id, { make: { ...it.make, [code]: Math.max(0, made - got) } });
     return false;
@@ -1066,7 +1065,8 @@ async function runTaskBank(name: string, ch: Character, it: Extract<QueueItem, {
   const n = Math.min(need, bankQty(code), freeSpace(ch) - 1);
   if (n > 0) {
     ctx.note(`task: withdraw ${itemName(code)}`);
-    return took(() => runStep(name, ch, { kind: "withdraw", code, quantity: n, at: bank }, ctx));
+    await runStep(name, ch, { kind: "withdraw", code, quantity: n, at: bank }, ctx);
+    return false;
   }
   if (!r) return giveBack(`the bank holds no ${itemName(code)}`);
   // the materials of whole runs in the room the bag has (the materials in hand count), one at a time

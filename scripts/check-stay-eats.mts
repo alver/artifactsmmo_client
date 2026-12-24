@@ -7,8 +7,8 @@
 //   3. B: a worker's task step eats where the fighters' day stays covered: Second at the coin floor (its monsters task): under the day no
 //      food and its rest says the day's; over it (1,000 more meat banked) its take holds food;
 //   4. A: Second at rule `task` takes the items tasks the bank fills, its held Owlbear task given back for a coin; never in its fill: a leaf of
-//      a listed piece nobody has made (steel_boots' Hardwood Plank), a code the stage's `taskKeep` keeps (all the Maple Wood: no Maple Plank
-//      either), a food (the bank's Cooked Shrimp).
+//      a listed piece nobody has made (steel_boots' Hardwood Plank), a code the stage's `taskKeep` keeps whole (the Maple Wood: no Maple Plank
+//      either), a food (the bank's Cooked Shrimp); a count kept, the surplus traded (`taskKeep` 1,000 of the 1,137 Palm Wood: 137).
 // On 1114e37 1 to 4 fail (the credits locked; no meat in the take; "no food in the bank"; its monsters task).
 //   npm run check -- check-stay-eats
 import { readFile } from "node:fs/promises";
@@ -52,10 +52,10 @@ const cases: [string, boolean, string][] = [];
     `under: ${under.why.slice(0, 230)} | over: ${JSON.stringify(over.withdraw ?? {})}`]);
 }
 {
-  const w = bank(staged({ ...base, taskKeep: { maple_wood: 1e6 } }, { pieces: [...(last.pieces ?? []), "steel_boots"] }), { cooked_shrimp: 300 });
+  const w = bank(staged({ ...base, taskKeep: { maple_wood: 1e6, palm_wood: 1000 } }, { pieces: [...(last.pieces ?? []), "steel_boots"] }), { cooked_shrimp: 300 });
   const s = step(w, "Second"), it = s.work.kind === "task" ? s.work.items : undefined, fill = it?.fill ?? {};
   const out = ["hardwood_plank", "maple_wood", "maple_plank", "cooked_shrimp"].filter((c) => c in fill);
-  cases.push(["4. items tasks from the bank, its monsters task given back; never traded: an unmade piece's leaf, taskKeep's, a food", s.reason?.rule === "task" && !!it && it.cancel === "owlbear" && Object.keys(fill).length > 0 && !out.length,
+  cases.push(["4. items tasks from the bank, its monsters task given back; never traded: an unmade piece's leaf, taskKeep's, a food", s.reason?.rule === "task" && !!it && it.cancel === "owlbear" && fill.palm_wood === held(w, "palm_wood") - 1000 && !out.length,
     `[${s.reason?.rule}] ${s.why.slice(0, 260)} | fill ${JSON.stringify(fill)}${out.length ? ` — traded: ${out}` : ""}`]);
 }
 

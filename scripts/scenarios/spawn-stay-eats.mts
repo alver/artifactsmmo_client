@@ -40,6 +40,7 @@ await scenario(
     const s = e?.m?.s ?? 0, rest = e?.m?.by.rest ?? 0;
     console.log(`Fifth at the portal: ${e?.m?.won ?? 0} kills in ${Math.round(s)} s — fight ${Math.round(e?.m?.by.fight ?? 0)} s, rest ${Math.round(rest)} s, eat ${Math.round(e?.m?.by.eat ?? 0)} s; take ${JSON.stringify(take)}; ate ${JSON.stringify(e?.m?.used ?? {})}`);
     t.ok((take.cooked_hellhound_meat ?? 0) > 0, `Fifth's take holds the hellhound meat: ${JSON.stringify(take)}`);
+    t.ok((e?.m?.won ?? 0) >= 50, `its kills counted: ${e?.m?.won ?? 0} (11 on 1114e37)`);
     t.ok(!!e && rest < s / 10, `rest ${Math.round(rest)} s of the trip's ${Math.round(s)} s (fight ${Math.round(e?.m?.by.fight ?? 0)} s, eat ${Math.round(e?.m?.by.eat ?? 0)} s), ${e?.m?.won ?? 0} kills, ate ${JSON.stringify(e?.m?.used ?? {})}`);
   },
 );
