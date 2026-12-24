@@ -8,6 +8,8 @@
     "highwayman_dagger": 0, "forest_staff": 0, "forest_ring": 0, "wooden_club": 0, "holey_boot": 0
   },
   "cut": ["ruby", "sapphire", "emerald", "topaz"],
+  "aboutTaskKeep": "Task 129, written by the planning chat on 12-24. taskKeep: the units of a code the bank keeps from an items task, on top of what the needs keep: the staffs' palm planks, the adamantite of the boots and the last tier, the hell reaper's mithril, the strangold. Maple wood (31,000) and palm wood (a by-product of the coconuts) are free to trade.",
+  "taskKeep": { "palm_plank": 60, "adamantite_bar": 150, "adamantite_ore": 300, "mithril_bar": 20, "strangold_bar": 30, "strange_ore": 1000, "magic_wood": 200 },
   "aboutDrop": "Task 101, written by the planning chat on 12-09 (Alex: the chat keeps what leaves the bank, the page only informs). drop: what leaves the bank for good - destroyed, a gear code recycled where somebody that is on may; never sold; kept while a need of the decision asks it; with the field in the file Alex's marks (config.letGo) are not read. A code stands here when the road needs it nowhere (no recipe a craft under the cap may still train on reaches it, no stage list asks it), a hero gets it again in minutes and the exchange's 7 days' trades are not worth an order. The first list, 12-09 16:10 UTC: the low monsters' drops and the 1-gold piles of the bank of that day (18 codes banked), three leathers the tailor trades for hides, and seven of Alex's marks that still reach the bank with the tasks' kills (wool, feather, raw_beef, raw_chicken, cooked_gudgeon, cooked_chicken, fried_eggs). Not carried over from his marks: ash_wood and birch_wood (a jewelry training's plank), gudgeon (the recall potion), king_slimeball (not cheap, it trades at 240) and every gear code (the tidy's). The bank watch (watch/README.md, four runs a day) adds resource codes to drop and to the current stage's offers by watch/bank.py's rules and logs each run in watch/log/.",
   "drop": [
     "coal", "copper_ore", "iron_ore", "cowhide", "flying_wing", "green_cloth", "skeleton_skull", "pig_skin",
@@ -33,7 +35,8 @@
     "fire_res_potion", "enhanced_health_splash_potion"
   ],
   "aboutKitchen": "Task 049 (Alex, 11-29, on 048's report). noCookAhead: cooked foods the kitchen's cook ahead does not make; their raw stays in the bank. Chicken (80 HP) and gudgeon (75) heal less a cook-second than the fighters burn, and the cook's hours are needed for pieces; beef, shrimp, cheese, wolf meat and trout are cooked. With the field left out everything is cooked. Until task 049 is in, the service ignores it.",
-  "noCookAhead": ["cooked_chicken", "cooked_gudgeon"],
+  "aboutMapleSap": "The planning chat, 12-24: maple_syrup is on noCookAhead so that the Maple Sap stays for the Fire Res of the Sun's keys and kit (the cook ahead made syrup of every sap: 446 on 12-21 and 12-22).",
+  "noCookAhead": ["cooked_chicken", "cooked_gudgeon", "maple_syrup"],
   "stages": [
     {
       "name": "1: fighters to 35",
@@ -158,6 +161,7 @@
         "baby_red_dragon": ["fire_res_potion"]
       },
       "worthFloor": 0.3,
+      "lone": { "Third": 0 },
       "hands": { "Fourth": { "woodcutting": 35 } },
       "short": 12,
       "merchant": { "piece_of_obsidian": { "for": "making_a_nether_portal", "max": 350, "gold": 150000 } },
