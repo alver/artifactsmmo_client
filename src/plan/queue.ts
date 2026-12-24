@@ -29,7 +29,7 @@ export type QueueItem = { id: string; error?: string } & (
   // Task 017: `take` may hold the trip's toll too — `gold` (the fares, kept in the pocket), the keys a transition consumes
   // and the item one wants carried (kept in the bag); `wear` (the planner's items): the set its step planned, worn instead
   // of a fresh solve (a piece nowhere to be had: the executor's own solve, one raw line).
-  | { kind: "fight"; monster: string; times: number; done: number; food?: boolean; keep?: string[]; gear?: boolean; take?: Record<string, number>; wear?: Record<string, string>; party?: PartyItem; ended?: string }
+  | { kind: "fight"; monster: string; times: number; done: number; food?: boolean; keep?: string[]; gear?: boolean; take?: Record<string, number>; wear?: Record<string, string>; party?: PartyItem; ended?: string; /** Task 130 (A): a stay (a kill's belt's step): its whole take, topped up at a bank-off. */ stay?: boolean }
   // times 0 = infinite. `gear` ⇒ keep the bank gathering set for the resource's skill on. `take` (task 017): a toll, as a fight's.
   | { kind: "gather"; code: string; resource: string; times: number; done: number; x?: number; y?: number; layer?: string; gear?: boolean; take?: Record<string, number> }
   // quantity 0 = infinite: withdraw a bagful of materials from the bank, craft,

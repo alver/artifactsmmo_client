@@ -57,7 +57,8 @@ export function itemsOf(step: Step, ch: Character): QueueItem[] {
         break;
       }
       // task 017: a fight item's take is the step's withdraw (its consumables and its toll); a gather item's, its toll
-      out = [...visit("start"), reset(w), fieldItem(w, supply ? step.units : Math.max(1, Math.ceil(step.units * perOf(w) - 1e-9)), step.withdraw, wear, tollTake(step)), ...visit("end"), ...(supply ? [{ kind: "deposit-all" } as const] : [])];
+      const field = fieldItem(w, supply ? step.units : Math.max(1, Math.ceil(step.units * perOf(w) - 1e-9)), step.withdraw, wear, tollTake(step));
+      out = [...visit("start"), reset(w), step.stay ? ({ ...field, stay: true } as QueueItemInput) : field, ...visit("end"), ...(supply ? [{ kind: "deposit-all" } as const] : [])]; // task 130 (A): a belt's stay
       break;
     case "craft": {
       // task 041: a cut step — each product's whole batches from the bank (the craft item withdraws a bagful at a time and

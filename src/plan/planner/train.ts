@@ -28,13 +28,15 @@ import { atlas } from "../../catalog/atlas";
 import { CRAFT_SEC, spentShare, trainRecycles } from "../xp";
 import { CHUNK_SEC, GATHER_LANES, GEAR_CRAFT, RAID_WAYS, SALMON_STOCK, TRAIN_HUNT } from "./config";
 import { aloneKept, brewerOf, farmPotions, heldOf, keyWants, kitPieces, kitPotions, raidStock } from "./party";
+import type { KeyWant } from "./party";
+import { bestOrder, kitSoon } from "./market";
 import { bossWorld, eventStocks } from "./consumables";
 import { alchemyStaged, gateRank, stageCraft, stageOf, stageTrain, usedPotions } from "./stage";
 import { actionSec, levelOf, stepSec } from "./cost";
 import { bundleOf, bundleScore } from "./bundle";
 import { gearPieces } from "./gear";
 import { isOn, met } from "./gates";
-import { admitted, craftWisdom, nearestSpot, placeOf, staticTiles, teleportsInto, toolCut } from "./reach";
+import { admitted, craftWisdom, keyInto, nearestSpot, placeOf, staticTiles, teleportsInto, toolCut } from "./reach";
 import { crafterOf, roleOf, rolesFor } from "./roles";
 import { available } from "./stock";
 import { billOf, fleetSec } from "./supply";
@@ -409,6 +411,18 @@ export function capHunters(world: World, monster: string): Character[] {
   }
   return out;
 }
+/** Task 130 (B): a leaf of a kit potion's recipe tree that cannot be had before the raid's window — none held, none on sale, its every tile
+ *  behind the raid's keyed door while a trip there is cut (decide.ts CUTS.keys: the window within RAID_SOON_H, the keys held short of its
+ *  want with the trip's key spent): the Lava Fish of the Sun's Enhanced Health Splash. Undefined: every leaf can be had. */
+function kitWait(world: World, raid: string, code: string, kw: KeyWant | undefined, depth = 0): string | undefined {
+  if (!kw || kw.held - 1 >= kw.want || !kitSoon(world, `offer:kit:${raid}:${kw.key}`)) return undefined;
+  const r = item(code)?.craft;
+  if (r) return depth < 6 ? r.items.map((g) => kitWait(world, raid, g.code, kw, depth + 1)).find((x) => !!x) : undefined;
+  const h = heldOf(world, code), s = sourceFor(code);
+  if (h.bank + h.bags > 0 || typeof s === "string" || (world.market && bestOrder(world, code))) return undefined;
+  const tiles = s.work.kind === "gather" ? staticTiles("resource", s.work.resource) : s.work.kind === "kill" ? staticTiles("monster", s.work.monster) : [];
+  return tiles.length && tiles.every((t) => keyInto({ x: t.x, y: t.y, layer: t.layer }) === kw.key) ? code : undefined;
+}
 export function raidKitParents(world: World, name: string): Parent[] {
   const out: Parent[] = [];
   if (!isOn(name, world) || !(roleOf(name, world) === "worker" || atCap(name, world))) return out; // task 084 (D): a capped fighter's kills too
@@ -424,6 +438,7 @@ export function raidKitParents(world: World, name: string): Parent[] {
     const beltWhy = (b: number): string => (b ? `; the keys' belt ${b}` : "");
     for (const k of kitPotions(world, code)) {
       if (!k.brewer) continue; // the raid's why names it (party.ts kitWhy)
+      if (kitWait(world, code, k.code, kw)) continue; // task 130 (B): none of its leaves asked for this window (the coconuts wait for the Lava Fish)
       const b = belts.get(k.code) ?? 0, want = b ? Math.max(k.want, keep.get(k.code) ?? 0) + b : k.want;
       belts.delete(k.code);
       const key = `offer:kit:${code}:${k.code}`, held = k.held.bank + k.held.bags + k.held.worn;

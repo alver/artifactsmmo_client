@@ -201,7 +201,7 @@ function takeOf(name: string, it: QueueItem): Record<string, number> | undefined
 function stayOf(name: string, it: QueueItem): boolean {
   const items = queues.value[name]?.items ?? [];
   const f = it.kind === "gear" && it.id.startsWith("pl:") ? items[items.findIndex((x) => x.id === it.id) + 1] : it;
-  return f?.kind === "fight" && f.id.startsWith("pl:") && (f.id.startsWith("pl:int:event:") || !!f.party || Object.keys(f.take ?? {}).some((c) => !eaten(c)));
+  return f?.kind === "fight" && f.id.startsWith("pl:") && (f.id.startsWith("pl:int:event:") || !!f.party || !!f.stay || Object.keys(f.take ?? {}).some((c) => !eaten(c)));
 }
 /** Task 017: a take's consumables (potions and food) — not a toll's gold, keys or carried item; task 072 (C): nor a teleport,
  *  the way in a toll takes as a key. */

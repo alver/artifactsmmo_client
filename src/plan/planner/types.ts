@@ -79,6 +79,7 @@ export interface Step {
   toll?: Toll;            // task 017: the conditional transitions of its round trip (bank → place → bank), in `withdraw` too
   fight?: FightVerdict;   // task 025: a kill step's verdict on the set it wears (its why states it; the runtime's end record)
   off?: string[];         // task 065 (B): a worker's worn pieces handed to a fighter (World.hand): its reset leaves them in the bank
+  stay?: true;            // task 130 (A): a kill's belt's step — a stay: its fight item's food in the bag's room, topped up at a bank-off (queue.ts stayOf)
   /** Task 027d: a visit to the tasks master (tasks.ts) — `start`: before the work, turn a finished task in, cancel `cancel`
    *  (a coin from the bank), take a monsters task; `end`: after the fights, turn the finished task in and take the next. */
   visit?: { at: "start" | "end"; cancel?: string };
@@ -271,7 +272,7 @@ export interface World {  // everything decide() reads — a snapshot, so it run
   /** Task 080 (C): the events' stocks of the pass before (consumables.ts stocksOf: the runtime's last decision, the forward model's
    *  previous one), by potion — its count and the monsters whose spawn it is for; a fight alone at another monster leaves the
    *  potion out of its pool while the fleet holds no more (reach.ts soloQty). */
-  stocks?: Record<string, { want: number; monsters: string[]; /** Task 093 (A): a monster's stock — its hunter (one hunter stays one). */ hunters?: Record<string, string>; /** Task 122 (A): a kill's belt — the kills of its hunter's step, by monster (reach.ts strands budgets a loss's fares over them). */ steps?: Record<string, number> }>;
+  stocks?: Record<string, { want: number; monsters: string[]; /** Task 093 (A): a monster's stock — its hunter (one hunter stays one). */ hunters?: Record<string, string>; /** Task 122 (A): a kill's belt — the kills of its hunter's step, by monster (reach.ts strands budgets a loss's fares over them). */ steps?: Record<string, number>; /** Task 130 (A): a kill's belt — the kills its asks still take, by monster (the next pass's belt is chosen for them). */ asks?: Record<string, number> }>;
   /** Task 084 (D): the characters an interrupt holds now — a spawn's trip or a party (state/planner.ts worldOf, from the queues),
    *  so a capped fighter there is not the hunter (decide.ts). The runtime's World only: the forward model has none (road.ts). */
   away?: Record<string, string>;
@@ -300,7 +301,7 @@ export interface World {  // everything decide() reads — a snapshot, so it run
 export interface KeptRaid { members: { name: string; slots: Partial<Record<GearSlot, string>> }[]; p: number; dmg: number; at: number }
 /** Task 071 (A): a raid as the service last read it (GET /raids/<code>): its boss, the next opening, the window's length, the
  *  instance (open or the last one: its status, start, end, the pool left of its total) and the gold this window's entries took. */
-export interface Raid { code: string; monster: string; next: number; hours: number; status?: string; start?: number; end?: number; left?: number; total?: number; spent?: number; /** Task 089 (B): the fights of our last played windows (the journal's `raid` `window` records), oldest first, three at most. */ played?: number[] }
+export interface Raid { code: string; monster: string; next: number; hours: number; status?: string; start?: number; end?: number; left?: number; total?: number; spent?: number; /** Task 089 (B): the fights of our last played windows (the journal's `raid` `window` records), oldest first, three at most. */ played?: number[]; /** Task 130 (B): the last instance's real end (the read's `ended_at`; `end` is its schedule's). */ ended?: number }
 
 /** Task 065 (B): a copy of `code` that is fighter `to`'s: worn by worker `from`, else the bank's. */
 export interface Hand { code: string; to: string; from?: string }

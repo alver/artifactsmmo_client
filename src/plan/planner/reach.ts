@@ -650,7 +650,7 @@ export function winSecOf(r: GearRecommendation, world: World, name: string, mons
 }
 /** Task 025: the verdict on a kill step's set — the codes it wears (its `wear` and the potions of its take): p and the
  *  expected seconds a win of exactly that set, and the fares its losses' way back takes. */
-export function verdictOf(ch: Character, world: World, monster: string, codes: string[], sent?: { withdraw?: Record<string, number>; kills: number }): FightVerdict | undefined {
+export function verdictOf(ch: Character, world: World, monster: string, codes: string[], sent?: { withdraw?: Record<string, number>; kills: number; laid?: boolean }): FightVerdict | undefined {
   const m = monsterOf(monster);
   if (!m) return undefined;
   const fighter = applyGear(baseStats(ch), codes);
@@ -660,7 +660,7 @@ export function verdictOf(ch: Character, world: World, monster: string, codes: s
   const back = b && (b.gold || Object.keys(b.keys).length) ? { gold: b.gold, keys: b.keys } : undefined;
   const r = { slots: {} as GearRecommendation["slots"], codes, forecast, worst: forecast, p, score: 0 };
   // task 038 (B): a step's verdict counts the rest it will take with the food it is sent with (`sent`: its take, its kills)
-  const sec = sent ? sentSec(world, ch, monster, r, sent.withdraw, sent.kills) : winSecOf(r, world, ch.name, monster);
+  const sec = sent ? sentSec(world, ch, monster, r, sent.withdraw, sent.kills, sent.laid) : winSecOf(r, world, ch.name, monster); // task 130 (A): a belt's potions laid up
   return { p, sec, ...(back ? { back } : {}) };
 }
 /** A kill's seconds as the planner prices it (task 025: the expected seconds a win, winSecOf), the walks left out — task 038

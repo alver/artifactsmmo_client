@@ -18,7 +18,7 @@
 import { catalog, item, itemName, monster as monsterOf, resource as resourceOf, tileAt } from "../../catalog";
 import type { GameEvent } from "../../catalog";
 import { jobGear, ownedQtyOf } from "../jobgear";
-import { EVENT_MIN_SEC, EVENT_SEEN_SEC, MARGIN, SPAWN_LOG, STEP_BANK_SEC } from "./config";
+import { DATED_X, EVENT_MIN_SEC, EVENT_SEEN_SEC, MARGIN, SPAWN_LOG, STEP_BANK_SEC } from "./config";
 import { actionSec, killWalk, levelOf, perOf } from "./cost";
 import { wornAs } from "./decide";
 import { isOn, raidOpen } from "./gates";
@@ -27,12 +27,12 @@ import { gearPieces, pieceParent } from "./gear";
 import { CITY, bankSec, chAt, fareWay, fightRec, homeBankOf, homed, mayOf, openOf, placeOf, planRec, admitted, stayOf, tollOf, travel, wayBack, waySec, winLevel, admits, winSecOf, withToll } from "./reach";
 import { crafterOf, roleOf, rolesFor } from "./roles";
 import { aloneOf, gateRank, stageCraft, stageOf, stageTrain, thirdOf, thirdsOf } from "./stage";
-import { aloneKept, bagIn, partyCycle, potsWhy, raidKept, smallestParty } from "./party";
+import { aloneKept, bagIn, keyWants, partyCycle, potsWhy, raidKept, smallestParty } from "./party";
 import type { PartyPlan } from "./party";
 import { kitSoon } from "./market";
 import { trainLanes, trainParents, trainRoad } from "./train";
 import { available, dayLine, poolBank, reserved, unbound } from "./stock";
-import { STACK, brewedPlan, foodsTake, poolFood, potionSet, takeOf, useOf, useOfSet } from "./consumables";
+import { STACK, brewedPlan, foodsTake, poolFood, potionSet, stockHours, takeOf, useOf, useOfSet } from "./consumables";
 
 /** Task 014: a member's potions are the event's reserve, made before the trip — free inside the hour. */
 const FREE_POTION = (): number => 0;
@@ -593,6 +593,15 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
     const s = world.current[c.name];
     if (s?.party && inParty(c)) return `in ${s.party.raid ? "the raid's" : "a party's"} step`;
     if (due && (capped(c) || c.name === third)) return `the raid's member: ${due.code} ${raidOpen(due, world.now) ? "is open" : `opens at ${fmtUntil(due.next)}Z`}`;
+    // task 130 (C): a capped member on the raid's dated work (its keys or kit inside RAID_SOON_H) stays unless the hours left to the window
+    // less the stay hold DATED_X times what the need still asks: the keys short, their belt's hours (stockHours); a kit's leaf, its step's
+    // shortcut: a kit leaf's need is its step in hand, not the leaf's whole short; upgrade if a kit kill ever stays at a spawn it misses
+    const r = capped(c) && s?.parent && kitSoon(world, s.parent) ? world.raids?.[s.parent.split(":")[2]] : undefined;
+    if (r && s) {
+      const kw = keyWants(world).find((k) => s.parent === `offer:kit:${k.raid}:${k.key}`), left = (r.next - world.now) / 3.6e6;
+      const need = kw?.monster ? stockHours(world, kw.monster, kw.kills) : s.hours, what = kw ? `keys (${kw.held} of ${kw.want}` : "kit (";
+      if (left - (until - world.now) / 3.6e6 < DATED_X * need) return `the ${r.code.replace(/_/g, " ")}'s ${what}${kw ? ", " : ""}the window in ${Math.round(left)} h)`;
+    }
     if (roleOf(c.name, world) !== "worker" || !s?.parent) return undefined;
     return s.parent.startsWith("stock:") ? "on a spawn's stock (dated)" : kitSoon(world, s.parent) ? "on the raid's kit (dated)" : undefined;
   };

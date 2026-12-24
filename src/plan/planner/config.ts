@@ -164,6 +164,9 @@ export const RAID_STOCK = 33;
  *  RAID_STOCK_MIN, at most RAID_STOCK (party.ts raidStock); no window on record: RAID_STOCK. */
 export const RAID_STOCK_X = 1.5;
 export const RAID_STOCK_MIN = 12;
+/** Task 130 (C): a member on the raid's dated work is a spawn's member only where the hours left to the window less the stay hold DATED_X
+ *  times what the need still asks — the keys are a drop of 1 in 40: twice the mean kills holds 3 keys and more to their 95th percentile. */
+export const DATED_X = 2;
 /** Task 089 (A): a bid is raised at most once in these hours; a code the exchange refused a bid for is not bid for again for
  *  BID_HOLD_H (market.ts bidsOf). */
 export const BID_RAISE_H = 4;

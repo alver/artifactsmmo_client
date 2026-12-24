@@ -49,7 +49,7 @@ import { actionSec, bagActions, bagFare, craftTrips, craftsPerLevel, fareShare, 
 import { achHours, bundleOf, bundleScore } from "./bundle";
 import { bagStep, bankStuck, cutStep, deleteStep, newCodes, tidyStep, unmadeLeaves } from "./bank";
 import { isOn, met } from "./gates";
-import { consFree, consParents, consumableNeeds, eventStockParents, eventStocks, fedNeed, cookedOf, fightTake, foodHp, gearWorld, kitchenOn, nextFoodTier, parentMats, stockCook, stockPlans } from "./consumables";
+import { consFree, consParents, consumableNeeds, eventStockParents, eventStocks, fedNeed, cookedOf, fightTake, foodHp, gearWorld, kitchenOn, nextFoodTier, noStock, parentMats, stockCook, stockPlans } from "./consumables";
 import type { Take } from "./consumables";
 import { candidatesOf, gearNeeds, gearPieces, pieceParent, wallText, wallsOf } from "./gear";
 import type { Need } from "./gear";
@@ -135,7 +135,7 @@ function clauses(note: string): string[] {
 const parts = (goal: string, forWho: string | undefined, because: (string | false | undefined)[], note = ""): Parts =>
   ({ goal, ...(forWho ? { for: forWho } : {}), because: because.filter((x): x is string => !!x), limits: clauses(note) });
 
-export interface Plan { work: Work; units: number; hours: number; place?: Place; until?: number; sources?: Source[]; withdraw?: Record<string, number>; toll?: Toll }
+export interface Plan { work: Work; units: number; hours: number; place?: Place; until?: number; sources?: Source[]; withdraw?: Record<string, number>; toll?: Toll; /** Task 130 (A): a kill's belt's step — a stay (its food in the bag's room, topped up at a bank-off). */ stay?: true }
 
 /** A chunk of an action work (kills, gathers): about CHUNK_SEC, at least 1, at most `left`, and inside an event's time.
  *  Task 017, settled point 3: behind conditional transitions (`spot.toll`) one trip, as much work as it carries — what one
@@ -356,7 +356,7 @@ export const stepOfFor = (name: string, last: Step | undefined) => (t: Target, p
   // task 017, settled point 2: the toll of the round trip (fares, keys, the carried item) is withdrawn — and reserved — by the step
   const tw = p.toll ? ` — the round trip through ${p.toll.via.length} conditional transition${p.toll.via.length === 1 ? "" : "s"} takes ${[...(p.toll.gold ? [`${p.toll.gold} gold`] : []), ...Object.entries({ ...p.toll.keys, ...p.toll.carried }).map(([c, q]) => `${q} ${itemName(c)}`)].join(" and ")}` : "";
   const reason: Reason | undefined = pt && { rule: "today", ...pt, limits: tw ? [...pt.limits, tw.slice(3)] : pt.limits };
-  return { key: `${t.key}@${name}#${n}`, target: t.key, character: name, as, work: p.work, units: p.units, hours: p.hours, score, why: why + tw, place: p.place, sources: p.sources, withdraw: withToll(p.withdraw, p.toll, p.wear), until: p.until, ...(p.wear ? { wear: p.wear } : {}), ...(p.toll ? { toll: p.toll } : {}), ...extra, ...(reason ? { reason } : {}) };
+  return { key: `${t.key}@${name}#${n}`, target: t.key, character: name, as, work: p.work, units: p.units, hours: p.hours, score, why: why + tw, place: p.place, sources: p.sources, withdraw: withToll(p.withdraw, p.toll, p.wear), until: p.until, ...(p.wear ? { wear: p.wear } : {}), ...(p.toll ? { toll: p.toll } : {}), ...(p.stay ? { stay: p.stay } : {}), ...extra, ...(reason ? { reason } : {}) };
 };
 
 /** A kill behind a paid way, wherever the hero stands now (on the island with its bank open too): its toll, or the way back in from where
@@ -369,11 +369,12 @@ const paidWay = (world: World, ch: Character, p: Plan): boolean =>
  *  candidate. The note goes into the why. */
 // task 107 (B): `fw` — the World its take reads (a worker's lone fight: the cooked stock above the 50s' day)
 // S10-07: lifted out of rank, its captured World and character as arguments
-export const fightPlanFor = (world: World, ch: Character) => (p: Plan, per: number, fit: number, any: number, left: number, fw: World = world): (Plan & { note: string; wear?: Record<string, string> }) | undefined => {
+// task 130 (A): `belt` — a kill's belt's step: a stay as behind a paid way (its food in the bag's room after the drops)
+export const fightPlanFor = (world: World, ch: Character) => (p: Plan, per: number, fit: number, any: number, left: number, fw: World = world, belt = false): (Plan & { note: string; wear?: Record<string, string> }) | undefined => {
   const cfg = world.config;
   if (p.work.kind !== "kill") return { ...p, note: "" };
   // task 129 (B): behind a paid way a stay — its food in the bag's room after its keys and carried way in and the drops
-  const stay = paidWay(world, ch, p) ? { rides: Object.values({ ...p.toll?.keys, ...p.toll?.carried }).reduce((t, q) => t + q, 0) } : undefined;
+  const stay = belt || paidWay(world, ch, p) ? { rides: Object.values({ ...p.toll?.keys, ...p.toll?.carried }).reduce((t, q) => t + q, 0) } : undefined;
   let tk = fightTake(fw, ch, p.work.monster, p.units * per, fit, any, [], stay);
   // task 017, settled point 13: a sliver — a potion the bank holds, the others' running steps off, for less than a third of
   // the chunk and fewer than SLIVER kills (not a bag cap, and not what better works' demand leaves. A third of a chunk
@@ -399,7 +400,7 @@ export const fightPlanFor = (world: World, ch: Character) => (p: Plan, per: numb
   const k = (units * per) / Math.max(1, tk.kills); // the withdrawal was sized for tk.kills
   const withdraw = tk.withdraw && Object.fromEntries(Object.entries(tk.withdraw).map(([c, q]) => [c, Math.min(q, Math.ceil(q * k - 1e-9))]));
   const wear = tk.rec && wornAs(ch, tk.rec.slots);
-  return { ...p, units, hours: units === p.units && tk.sec == null && !own ? p.hours : (units * unit) / 3600, withdraw, note: tk.note, wear };
+  return { ...p, units, hours: units === p.units && tk.sec == null && !own ? p.hours : (units * unit) / 3600, withdraw, note: tk.note, wear, ...(belt ? { stay: true as const } : {}) };
 };
 
 /** Task 027d: a fighter's step for `short` coins of a parent (scored as the parent, as any supply leaf) — kills of its held
@@ -895,7 +896,10 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
       const ahead = way ? (way.leaves.get(s.code) ?? 0) - available(s.code, world, name) - (world.bags?.[s.code] ?? 0) : 0;
       const acts = Math.ceil(Math.max(items, ahead) * src.per - 1e-9);
       const c = chunk(src.work, belt.length ? sp!.time! + (src.toll ? fareShare(ch, src.work, bagFare(src.work, src, world), world) : 0) : src.sec, acts, world, src, ch, 1);
-      const f = c && fightPlan(c, 1, par.fit * boost(s.key), par.any * boost(s.key), acts);
+      // task 130 (A): a kill's belt is what its step drinks — its set solved on the bank's potions of the belt alone (a held potion costs its
+      // chain in a solve: the bank's Small Health would win over the Fire Res laid up)
+      const bw = belt.length ? noStock(world, world.bank.filter((b) => item(b.code)?.type === "utility" && !belt.some((x) => x.code === b.code)).map((b) => b.code)) : world;
+      const f = c && fightPlan(c, 1, par.fit * boost(s.key), par.any * boost(s.key), acts, bw, belt.length > 0);
       if (!f) continue;
       p = f;
       note = f.note + (ahead > items ? `; a bagful behind the fare: ${f.units} for the ${way!.windows} windows left` : "");
@@ -1561,7 +1565,7 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
   // task 038 (B): its seconds with the food it is sent with — the take's food for its kills, rest past them
   const kills = step.work.kind !== "kill" ? 0 : step.as === "supply" ? step.units : step.units * perOf(step.work);
   // task 039c: a party's step carries the party's verdict in its why — no solo verdict on a boss nobody wins alone
-  const fight = step.work.kind === "kill" && !step.party ? verdictOf(ch, world, step.work.monster, [...Object.values(wear ?? {}), ...pinned, ...pots], noTake ? undefined : { withdraw: step.withdraw, kills }) : undefined;
+  const fight = step.work.kind === "kill" && !step.party ? verdictOf(ch, world, step.work.monster, [...Object.values(wear ?? {}), ...pinned, ...pots], noTake ? undefined : { withdraw: step.withdraw, kills, laid: !!step.stay }) : undefined;
   const why = fight ? `${step.why}; wins ${Math.round(fight.p * 100)}% of fights, ${Math.round(fight.sec)} s a win` : step.why;
   if (fight) because.push(`wins ${Math.round(fight.p * 100)}% of fights, ${Math.round(fight.sec)} s a win`);
   // task 028 (A.1): the reason in parts — the rule that took it, and the three candidates ranked next by today's scoring

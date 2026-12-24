@@ -141,11 +141,20 @@ function stockOf(ch: Character, world: World, m: Monster): Map<string, number> {
 }
 /** Task 089 (B): a window's worth of a listed raid — the most fights of its last three played windows (World.raids' `played`, the
  *  journal's `window` records) × RAID_STOCK_X, at least RAID_STOCK_MIN, at most RAID_STOCK; none on record: RAID_STOCK. `why` for
- *  the kit's lines: "a window of 14 fights: 9 the most of the last three". */
+ *  the kit's lines: "a window of 14 fights: 9 the most of the last three". Task 130 (B): none on record, the raid's last instance as read
+ *  (its start to its real end) over its own plan's minutes a fight (raidKit, not the asks': partyCycle) × RAID_STOCK_X, inside the same
+ *  bounds: "a window of 14 fights: the last instance 27 min at 2.9 min a fight". */
 export function raidStock(world: World, code: string): { n: number; why: string } {
-  const played = (world.raids?.[code]?.played ?? []).slice(-3);
-  if (!played.length) return { n: RAID_STOCK, why: `a window of ${RAID_STOCK} fights` };
-  const most = Math.max(...played), n = Math.min(RAID_STOCK, Math.max(RAID_STOCK_MIN, Math.ceil(most * RAID_STOCK_X - 1e-9)));
+  const r = world.raids?.[code], played = (r?.played ?? []).slice(-3);
+  const bound = (x: number): number => Math.min(RAID_STOCK, Math.max(RAID_STOCK_MIN, Math.ceil(x * RAID_STOCK_X - 1e-9)));
+  if (!played.length) {
+    const end = r?.ended ?? r?.end, min = r?.start != null && end != null && r.status !== "active" ? (end - r.start) / 60_000 : 0;
+    const plan = min > 0 ? raidKit(world, code)?.plan : undefined, fight = plan?.admitted ? partyCycle(world, plan) / 60 : 0;
+    if (!(fight > 0)) return { n: RAID_STOCK, why: `a window of ${RAID_STOCK} fights` };
+    const n = bound(min / fight);
+    return { n, why: `a window of ${n} fights: the last instance ${Math.round(min)} min at ${fight.toFixed(1)} min a fight` };
+  }
+  const most = Math.max(...played), n = bound(most);
   return { n, why: `a window of ${n} fights: ${most} the most of the last ${played.length === 1 ? "one" : played.length === 2 ? "two" : "three"}` };
 }
 const keptMemo = new WeakMap<World, Map<string, number>>();

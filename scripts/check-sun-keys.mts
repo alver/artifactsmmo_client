@@ -13,21 +13,30 @@
 //   4. E: both listed — the Fairy plays its window, the Sun its own; the kit's potions per raid (`kitPotions`); `raidKept` the sum of
 //      both raids' windows;
 //   5. A at the Sun's pull: six keys — each take its entry's key and its way back, no gold; one key — "3 Sonnengott Key an entry, 1 held";
-//   6. the door: a leaf behind the keyed door (the Lava Fish) is cut while the window is within 36 h and the keys held pay only it (6),
-//      not past them (20), not with the window days away.
-// On ab09b4e (127): 1 fails (nothing asks for the key).
+//   6. the door: a kit potion with a leaf behind the keyed door (the Lava Fish of the Enhanced Health Splash) asks none of its leaves (no
+//      parent, no Lava Fish, no Coconut) while the window is within 36 h and the keys held pay only the trip (6) — task 130 (B); past them
+//      (20) or with the window days away it is asked, the Lava Fish not cut;
+//   7. task 130 (A): no Maple Sap banked, 93 Small Health held and laid up as the belt the pass before (asks 240 kills): the keys' belt is Fire
+//      Res; a woodcutter's step reads the Maple Sap for the keys' belt; with the belt banked the hunter's step takes Fire Res and no Small
+//      Health, a stay ("beside the drops"), its verdict ≤ 120 s a win (the potions laid up: no chain in it);
+//   8. task 130 (B): no window on record, the Sun's last instance read as 27 min 06 s: its kit's window is that over the plan's minutes a fight
+//      × 1.5, inside 12 and 33; a window on record: as before; the Fairy (three on record) as before;
+//   9. task 130 (C): at 12-24 15:24Z (the window in 29.6 h), Fifth on the keys' kill, none held: the corrupted owlbear's verdict leaves it
+//      ("not: Fifth — the god of the sun's keys (0 of 6, …)"), an efreet portal's too; with 5 keys held (40 kills) the portal takes it.
+// On ab09b4e (127): 1 fails (nothing asks for the key). On 8e99888 (129): 6 (the Lava Fish asked, cut), 7 (Small Health), 8 (33), 9 fail.
 //   npm run check -- check-sun-keys
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
 import { loadCatalog } from "../src/catalog";
 import { loadAtlas } from "../src/catalog/atlas";
 import { DEFAULTS } from "../src/plan/planner/config";
-import { eventStockParents, eventStocks, stocksOf } from "../src/plan/planner/consumables";
+import { eventStockParents, eventStocks, stockPlans, stocksOf } from "../src/plan/planner/consumables";
+import { eventOf, eventPlans, spawnOf } from "../src/plan/planner/events";
 import { rank } from "../src/plan/planner/decide";
 import { keyWants, kitPotions, raidChoice, raidKept, raidPlan, raidStock } from "../src/plan/planner/party";
 import { raidKitParents } from "../src/plan/planner/train";
 import { stageOf } from "../src/plan/planner/stage";
-import type { Raid, World } from "../src/plan/planner/types";
+import type { Raid, Step, World } from "../src/plan/planner/types";
 setDataReader(async (name) => JSON.parse(await readFile(`public/data/${name}.json`, "utf8")));
 await loadCatalog();
 await loadAtlas();
@@ -109,12 +118,52 @@ const dragon = (w: World) => eventStocks(w).filter((s) => s.monster === "baby_re
     `six: ${c6?.members.map((m) => `${m.name} ${JSON.stringify(m.withdraw)}`).join(" | ")} | one: ${c1?.waits}`]);
 }
 {
-  // 6. the door: a leaf behind the Sun's keyed door (the Lava Fish of its Enhanced Health Splash, Third's) spends a key a trip — cut while
-  // the window is within RAID_SOON_H and the keys held pay it and no more; past it, or with the window days away (the key sourced again), not
-  const cut = (keys: number, w = both): number => rank("Third", passed(withBank(w, { [KEY]: keys }))).cut?.keys ?? 0;
+  // 6. the door: a leaf behind the Sun's keyed door (the Lava Fish of its Enhanced Health Splash, Third's) spends a key a trip — while the
+  // window is within RAID_SOON_H and the keys held pay it and no more, the potion asks none of its leaves (task 130 B: the Coconut waits for
+  // the Lava Fish); past it, or with the window days away (the key sourced again), it is asked and the Lava Fish is not cut
+  const EHS = `offer:kit:${SUN}:enhanced_health_splash_potion`;
+  const at = (keys: number, w = both) => { const ww = passed(withBank(w, { [KEY]: keys })), r = rank("Third", ww), all = [...r.objectives, ...r.levels, ...r.supply, ...r.fillers];
+    return { parent: raidKitParents(ww, "Third").some((p) => p.key === EHS), leaf: all.some((c) => /^src:(lava_fish|coconut)$/.test(c.target.key)), cut: r.cut?.keys ?? 0 }; };
   const far: World = { ...both, raids: { ...both.raids, [SUN]: { ...sun, next: sunNext + 3 * 24 * H } } };
-  const at6 = cut(6), at20 = cut(20), farAt6 = cut(6, far);
-  cases.push(["6. the door: a leaf behind the keyed door is cut while the window is near and the keys pay only it — not past them, not days ahead", at6 >= 1 && at20 === 0 && farAt6 === 0, `cut keys: at 6 ${at6}, at 20 ${at20}, at 6 with the window 4 days away ${farAt6}`]);
+  const a6 = at(6), a20 = at(20), f6 = at(6, far);
+  cases.push(["6. the door: a kit potion with a leaf behind the keyed door asks none of its leaves while the window is near and the keys pay only the trip — asked past them and days ahead, the leaf not cut", !a6.parent && !a6.leaf && a6.cut === 0 && a20.parent && a20.cut === 0 && f6.parent && f6.cut === 0, `at 6: ${JSON.stringify(a6)}; at 20: ${JSON.stringify(a20)}; at 6 with the window 4 days away: ${JSON.stringify(f6)}`]);
+}
+const DRAGON = "baby_red_dragon";
+// the belt laid up the pass before as live on 12-24 15:05Z: Small Health, its hunter Fifth, its asks the keys' 240 kills
+const smallBelt = (w: World): World => ({ ...w, stocks: { small_health_potion: { want: 93, monsters: [DRAGON], hunters: { [DRAGON]: "Fifth" }, steps: { [DRAGON]: 4 }, asks: { [DRAGON]: 240 } } } });
+{
+  // 7. task 130 (A): the keys' belt is the one that brings their kills soonest, not the one in the bank
+  const W7 = smallBelt(withBank(both, { [KEY]: 0, maple_sap: 0, small_health_potion: 93 }));
+  const sp = stockPlans(W7).get(DRAGON), d = dragon(W7), after = { ...W7, stocks: stocksOf(W7) };
+  const r2 = rank("Second", after), sap = [...r2.objectives, ...r2.levels, ...r2.supply, ...r2.fillers].find((c) => c.target.key === "src:maple_sap");
+  // the belt banked, and both raids' window kits (they rank before the keys in rule kit), as in 1b
+  const kits = [...kitPotions(after, FAIRY), ...kitPotions(after, SUN), ...raidKept(after)].reduce((m, k) => (Array.isArray(k) ? m.set(k[0], Math.max(m.get(k[0]) ?? 0, k[1])) : m.set(k.code, Math.max(m.get(k.code) ?? 0, k.want))), new Map<string, number>());
+  const Wb = passed(withBank(after, { ...Object.fromEntries([...kits].map(([c, q]) => [c, q + 1])), fire_res_potion: (kits.get("fire_res_potion") ?? 0) + 400 })), hunter = stockPlans(Wb).get(DRAGON)?.hunter ?? "Fifth", s = rank(hunter, Wb).step;
+  const sec = Number(/wins \d+% of fights, (\d+) s a win/.exec(s.why)?.[1] ?? NaN);
+  const ok = !!sp && sp.use.length === 1 && sp.use[0][0] === "fire_res_potion" && d.length === 1 && d[0].code === "fire_res_potion"
+    && !!sap && /Fire Res Potion .*the keys' belt \d+/.test(sap.step.why)
+    && s.target === `src:${KEY}` && (s.withdraw?.fire_res_potion ?? 0) > 0 && !s.withdraw?.small_health_potion && s.stay === true && /beside the drops/.test(s.why) && sec <= 120;
+  cases.push(["7. A: Small Health begun, no Maple Sap — the keys' belt is Fire Res; the woodcutter's Maple Sap for it; the hunter's step on Fire Res, a stay, its verdict the fight's own seconds", ok,
+    `plan ${sp?.hunter} ${JSON.stringify(sp?.use)} | stock ${d.map((x) => `${x.code} ${x.want}`).join(", ")} | Second: ${sap ? `${sap.step.key}: ${sap.step.why.slice(0, 200)}` : `no Maple Sap (${r2.step.key})`} | ${hunter}: ${s.key} take ${JSON.stringify(s.withdraw ?? {})} stay ${s.stay} — ${s.why.slice(-200)}`]);
+}
+{
+  // 8. task 130 (B): the kit's window from the last instance when none is on record
+  const at = (r: Partial<Raid>): World => ({ ...both, raids: { ...both.raids, [SUN]: { ...sun, ...r } } });
+  const s27 = raidStock(at({ ended: sun.start! + 27 * 60_000 + 6_000 }), SUN), s9 = raidStock(at({ ended: sun.start! + 27 * 60_000 + 6_000, played: [9] }), SUN), f = raidStock(both, FAIRY);
+  const ok = s27.n >= 12 && s27.n < 33 && /the last instance 27 min at [\d.]+ min a fight/.test(s27.why) && s9.n === 14 && f.n === 12 && /the most of the last three/.test(f.why);
+  cases.push(["8. B: no window on record — the kit's window is the last instance over a fight's minutes × 1.5 (12–33); on record as before", ok, `${JSON.stringify(s27)} | played [9]: ${JSON.stringify(s9)} | the Fairy: ${JSON.stringify(f)}`]);
+}
+{
+  // 9. task 130 (C): a member on the keys stays where the keys would not come in time after the stay
+  const now = sunNext - 29.6 * H;
+  const step: Step = { key: `src:${KEY}@Fifth#1`, target: `src:${KEY}`, character: "Fifth", as: "supply", work: { kind: "kill", monster: DRAGON }, units: 4, hours: 0.1, score: 0, why: "", parent: PARENT };
+  const at = (keys: number): World => ({ ...smallBelt(withBank(both, { [KEY]: keys })), now, current: { Fifth: step } });
+  const verdict = (w0: World, code: string) => { const w = { ...w0, stocks: stocksOf(w0) }, e = spawnOf(eventOf(code)!, now)!, p = eventPlans([e], { ...w, events: [e] }, {})[0];
+    return { member: p.members.some((m) => m.name === "Fifth"), why: p.others.find((m) => m.name === "Fifth")?.why ?? "" }; };
+  const owl = verdict(at(0), "corrupted_owlbear"), p0 = verdict(at(0), "portal_efreet_sultan"), p5 = verdict(at(5), "portal_efreet_sultan");
+  const held = /^the god of the sun's keys \(0 of 6, the window in \d+ h\)$/;
+  cases.push(["9. C: Fifth on the keys at 15:24Z — the owlbear's verdict leaves it, an efreet portal's too; with 5 keys held the portal takes it", !owl.member && held.test(owl.why) && !p0.member && held.test(p0.why) && p5.member,
+    `owlbear: ${JSON.stringify(owl)} | portal, 0 keys: ${JSON.stringify(p0)} | portal, 5 keys: ${JSON.stringify(p5)}`]);
 }
 let bad = 0;
 for (const [why, ok, got] of cases) { if (!ok) bad++; console.log(`${ok ? "ok  " : "FAIL"} ${why}\n     ${got}`); }

@@ -82,7 +82,7 @@ export const raidSpent = (code: string, start: number | undefined): number => (s
 export function raidsOfWorld(): Record<string, Raid> | undefined {
   const rs = Object.values(raids.peek());
   if (!rs.length) return undefined;
-  return Object.fromEntries(rs.map(({ name: _n, weekdays: _w, rewards: _r, ended: _e, distributed: _d, at: _a, ...r }) => [r.code, { ...r, spent: raidSpent(r.code, r.start), ...(playedOf(r.code).length ? { played: playedOf(r.code) } : {}) }]));
+  return Object.fromEntries(rs.map(({ name: _n, weekdays: _w, rewards: _r, distributed: _d, at: _a, ...r }) => [r.code, { ...r, spent: raidSpent(r.code, r.start), ...(playedOf(r.code).length ? { played: playedOf(r.code) } : {}) }]));
 }
 
 /** Task 089 (B): our played windows by code — the journal's `raid` `window` records (every day read once, then as they are
