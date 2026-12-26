@@ -83,7 +83,7 @@
   keeps ("… 1 held of 131 (a window of 33 fights; the keys' belt 98)"); no kill past the keys short, and a key that drops elsewhere
   counts. A leaf behind the keyed door (the Lava Fish, the flameche) spends a key a trip: cut (`keys`) while the keys held after
   it would not cover the next window's entry for every member (the entry, not the ways back), whenever the window is, and for
-  less than a bagful while some of it is held (never a key for a handful); a kit potion with such a leaf none held nor on sale
+  less than a bagful unless it fetches all the ask lacks (never a key for a handful); a kit potion with such a leaf none held nor on sale
   asks none of its leaves then (`train.ts kitWait`: the Coconut waits for the Lava Fish): "the raid's way in:
   Sonnengott Key ×5 for the god of the sun — 1 held of 6 (an entry and 1 way back for each of 3), for the window of 12-28 21:00Z".
 - Its chain is a need's (`Parent.made`): the bank's materials, the gather (the glowstem, alchemy 40: the brewer's), a kill

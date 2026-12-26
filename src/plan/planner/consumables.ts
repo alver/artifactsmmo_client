@@ -603,12 +603,12 @@ function beltOf(world: World, event: string, monster: string, capped: Character[
   }
   return out;
 }
-/** Task 131 (B): of a kill's belt (`event` ""), the units its kill's next trip drinks — its kills a trip (StockPlan.per: a stack of each
- *  potion, its food in the bag's room; at most its step's) × the potion's units a win: the kill goes while the held covers it, the brewer
- *  fills the rest of the belt's want beside the kills. Another stock: its want. */
+/** Task 131 (B): of a kill's belt (`event` ""), the units its kill's next trip takes — its kills a trip (StockPlan.per: a stack of each
+ *  potion, its food in the bag's room; at most its step's) × the potion's units a win, MARGIN kept (the take's): the kill goes while the
+ *  held covers it, the brewer fills the rest of the belt's want beside the kills. Another stock: its want. */
 export function beltTrip(world: World, s: EventStock): number {
   const sp = !s.event && s.belt ? stockPlans(world).get(s.monster) : undefined, u = sp?.use.find(([c]) => c === s.code)?.[1];
-  return sp && u ? Math.min(s.want, Math.ceil(Math.min(s.kills, sp.per ?? s.kills) * u - 1e-9)) : s.want;
+  return sp && u ? Math.min(s.want, Math.ceil(Math.min(s.kills, sp.per ?? s.kills) * u * MARGIN - 1e-9)) : s.want;
 }
 /** Task 080 (C): the stocks as the next pass's World carries them (World.stocks): by potion, the largest want and its monsters. */
 export function stocksOf(world: World): World["stocks"] {

@@ -896,8 +896,10 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
       const way = src.toll?.gold && src.work.kind === "gather" && s.via.some((k) => k.startsWith("offer:raid:")) ? wayAhead(world) : undefined;
       const ahead = way ? (way.leaves.get(s.code) ?? 0) - available(s.code, world, name) - (world.bags?.[s.code] ?? 0) : 0;
       const acts = Math.ceil(Math.max(items, ahead) * src.per - 1e-9);
-      // task 131 (D): a key's trip is worth it — a bagful, or the ask's whole (none of the leaf held); never one for a handful
-      if (keyTrip && acts < bagActions(ch, src.work) && ((h) => h.bank + h.bags > 0)(heldOf(world, s.code))) { cutOff(s.key, CUTS.keys, par); continue; }
+      // task 131 (D): a key's trip is worth it — a bagful, or the leaf for the ask's whole (what the ask lacks × its recipe tree's units, none
+      // of the leaf held); never one for a handful while some of it is banked
+      const unitsOf = (c: string, d = 0): number => (c === s.code ? 1 : d > 6 ? 0 : ((r) => (r ? r.items.reduce((t, g) => t + g.quantity * unitsOf(g.code, d + 1), 0) / Math.max(1, r.quantity) : 0))(item(c)?.craft));
+      if (keyTrip && acts < bagActions(ch, src.work) && acts < s.parent.demand.reduce((t, [c, q]) => t + Math.max(0, q - ((h) => h.bank + h.bags)(heldOf(world, c))) * unitsOf(c), 0) * src.per - 1e-9) { cutOff(s.key, CUTS.keys, par); continue; }
       const c = chunk(src.work, belt.length ? sp!.time! + (src.toll ? fareShare(ch, src.work, bagFare(src.work, src, world), world) : 0) : src.sec, acts, world, src, ch, 1);
       // task 130 (A): a kill's belt is what its step drinks — its set solved on the bank's potions of the belt alone (a held potion costs its
       // chain in a solve: the bank's Small Health would win over the Fire Res laid up)
@@ -1546,21 +1548,22 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
   if (capped && fighter) {
     const by = new Map<string, string[]>(), fors = new Map<string, string>();
     // task 122 (A): and its hunter's kill that waits for its belt (the potions of its step in hand)
-    // task 131 (C): a belt's line is its next trip's shortfall and who brews it — never a count that reads as full (no line while it is covered)
+    // task 131 (C): a stock's line is what it lacks (a belt: of its next trip) and who brews it — never a count that reads as full; a stock
+    // held whose kill no capped fighter takes says each one's reason (below)
     const stocksNow = eventStocks(world), held = (s: (typeof stocksNow)[number]): number => s.held.bank + s.held.bags + s.held.worn;
-    const short = (s: (typeof stocksNow)[number]): boolean => s.fighters[0] === name && held(s) < beltTrip(world, s);
-    for (const s of stocksNow) if (!s.event && (s.belt ? short(s) : !capHunters(world, s.monster).length)) {
+    const lacks = (s: (typeof stocksNow)[number]): boolean => held(s) < beltTrip(world, s), none = (m: string): boolean => !capHunters(world, m).length;
+    for (const s of stocksNow) if (!s.event && lacks(s) && (s.belt ? s.fighters[0] === name || none(s.monster) : none(s.monster))) {
       const n = beltTrip(world, s);
-      by.set(s.monster, [...(by.get(s.monster) ?? []), s.belt ? `${!by.has(s.monster) ? "its belt: " : ""}${n - held(s)} more ${itemName(s.code)} (${held(s)} of ${n}, a trip), brewed by ${s.brewer}` : `${itemName(s.code)} ${held(s)} of ${s.want}, brewed by ${s.brewer}`]);
+      by.set(s.monster, [...(by.get(s.monster) ?? []), `${s.belt && !by.has(s.monster) ? "its belt: " : ""}${n - held(s)} more ${itemName(s.code)} (${held(s)} of ${n}${s.belt ? ", a trip" : ""}), brewed by ${s.brewer}`]);
       fors.set(s.monster, s.asks.map((i) => `${i.what} for the ${i.for.split(" for ")[0]}`).join(", "));
     }
     for (const [m, xs] of by) { const said = `the ${monsterName(m)}'s kill waits for ${xs.join(" and ")} (${fors.get(m)})`; step = { ...step, why: `${step.why}; ${said}` }; limits.push(said); }
     // task 131 (C): a belt covered whose kill no capped fighter takes (train.ts capHunters none) — each one's reason, the decider's own
     // last step not counted
-    const cap = atlas()?.xpNeeded.length ?? Infinity, held0 = new Set(stocksNow.filter((s) => !s.event && !!s.belt && !by.has(s.monster) && (step.work as { monster?: string }).monster !== s.monster && !capHunters(world, s.monster).length).map((s) => s.monster));
+    const cap = atlas()?.xpNeeded.length ?? Infinity, held0 = new Set(stocksNow.filter((s) => !s.event && !by.has(s.monster) && (step.work as { monster?: string }).monster !== s.monster && none(s.monster)).map((s) => s.monster));
     for (const m of held0) {
       const why = (c: Character): string => (c.name !== name && world.current[c.name]?.party ? "in a party" : c.name !== name && world.away?.[c.name] ? "away" : !admitted(c, world, m) ? "not admitted" : !nearestSpot(placeOf(c), "monster", m, world, c.name) ? "no way there" : "free");
-      const said = `the ${monsterName(m)}'s kill, its belt held, waits for a hunter: ${world.characters.filter((c) => c.level >= cap && isOn(c.name, world) && roleOf(c.name, world) === "fighter").map((c) => `${c.name} ${why(c)}`).join(", ")}`;
+      const said = `the ${monsterName(m)}'s kill, its potions held, waits for a hunter: ${world.characters.filter((c) => c.level >= cap && isOn(c.name, world) && roleOf(c.name, world) === "fighter").map((c) => `${c.name} ${why(c)}`).join(", ")}`;
       step = { ...step, why: `${step.why}; ${said}` }; limits.push(said);
     }
   }

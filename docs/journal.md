@@ -88,7 +88,7 @@ The working tree may differ from the commit: the service runs `src/` as it is.
   - `belt`: a kill's belt short of its next trip (`docs/arch/planner/food.md`);
   - `hunter`: a stock's kill that is another capped fighter's, its hunter free;
   - `keys`: a leaf behind a listed raid's keyed door whose trip would leave fewer keys than an entry a member, or that
-    would fetch less than a bagful while some of it is held.
+    would fetch less than a bagful and less than all the ask lacks.
 
 Task 025: a kill step's `why` ends with its verdict — "wins 96% of fights, 151 s a win" (the rolled win rate p of the set it
 wears and the expected seconds a win, a loss priced in; the core's `Step.fight`).

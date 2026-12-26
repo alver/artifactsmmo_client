@@ -175,8 +175,8 @@
   Enhanced Health of the Magic Apparition's sap: potion_brewer's), none of the others; the potions it drinks, their units a win.
   `StockPlan.time`: its seconds a kill with them free (the step's time), `sec` with their chain (its price), `toll` its fare.
 - Its stock (`EventStock.belt`): the potions of the hunter's step in hand — its kills a chunk at `time` (two behind a fare), a
-  stack of each potion at most, the leaves' kills left at most — × its units a win, `MARGIN` kept; held, the bank's above what a
-  listed raid's next window keeps (`party.ts aloneKept`), the bags', the worn stacks.
+  stack of each at most, the leaves' kills left at most — × its units a win, `MARGIN` kept; held, the bank's above what a
+  listed raid's next window keeps (`party.ts aloneKept`), the bags', the worn stacks; `belt.count` the leaves' whole.
 - Of the belts the solve gives (on every candidate, then without the potion it drinks most, while one is admitted) the plan is the
   one that brings its asks' kills soonest (`beltHours`), not the one the bank holds: the
   making of what it lacks (kills × units a win, `MARGIN` kept, less the held above the raid's window and the brews running: the
@@ -196,12 +196,12 @@
   party or on a trip, never a worker's while a capped fighter is on): no candidate while the belt held is short of its next
   trip (`CUTS.belt`; `beltTrip`: `StockPlan.per` kills × units a win), the brewer filling the rest beside;
   the why says what it lacks ("waits for its belt: 4 more Fire Res Potion (8 of 12, a trip), brewed by Third"), or each
-  capped fighter's ("waits for a hunter: First in a party, Fifth not admitted"). Held, a chunk at `time` (behind a fare its share on top: `fareShare`): its
+  capped fighter's ("waits for a hunter: First in a party"). Held, a chunk at `time` (behind a fare its share on top: `fareShare`): its
   hours are its time (the potions' chain priced once, in the kill's price), its take the belt, its set solved on the belt's
   potions alone, a stay (`Step.stay`), its verdict at no potion price ("66 s a win").
 - Behind a paid way — its toll, or the way back in for a hero already on the island (`decide.ts paidWay`) — any fight that drinks
   potions, a belt's or not, takes as many kills a trip as its potions held (a stack each), the bag and `CHUNK_SEC` of play carry
-  by the fight's own seconds (`Take.time`: its potions free, a loss's walk without its fare): the Sandwarden 5 a trip, not one.
+  by the fight's own seconds (`Take.time`: its potions free, a loss's walk without its fare): the Sandwarden 5 a trip.
   Its hours are those seconds, its score the price with the chain and the fare; a fight with no potion is sized as before.
 - `stocksOf` carries its step's kills (`World.stocks.steps`): `reach.ts strands` budgets a loss's fares over them, not over a bag
   (1,864 dusk beetles a bag at one shell in twelve).

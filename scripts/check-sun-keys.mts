@@ -127,17 +127,19 @@ const dragon = (w: World) => eventStocks(w).filter((s) => s.monster === "baby_re
   const EHS = `offer:kit:${SUN}:enhanced_health_splash_potion`;
   const at = (keys: number, w = both) => { const ww = passed(withBank(w, { [KEY]: keys })), r = rank("Third", ww), all = [...r.objectives, ...r.levels, ...r.supply, ...r.fillers];
     const buy = (kitBuy(ww, ["Second", "Third", "Fourth"])?.lines ?? []).join(" | "), fish = all.find((c) => c.target.key === "src:lava_fish");
-    return { parent: raidKitParents(ww, "Third").some((p) => p.key === EHS), leaf: all.some((c) => /^src:(lava_fish|coconut)$/.test(c.target.key)), fish: fish?.step.units ?? 0, cut: r.cut?.keys ?? 0, buy: /Coconut|Magic Sap|Torch Cactus/.test(buy) }; };
+    return { parent: raidKitParents(ww, "Third").some((p) => p.key === EHS), leaf: all.some((c) => /^src:(lava_fish|coconut)$/.test(c.target.key)), fish: fish?.step.units ?? 0, keys: fish?.step.toll?.keys[KEY] ?? 0, cut: r.cut?.keys ?? 0, buy: /Coconut|Magic Sap|Torch Cactus/.test(buy) }; };
   const far: World = { ...both, raids: { ...both.raids, [SUN]: { ...sun, next: sunNext + 3 * 24 * H } } };
   const a1 = at(1), f1 = at(1, far), a6 = at(6), l1 = at(1, withBank(both, { lava_fish: 1 }));
   const h6 = a6.fish > 3 ? at(6, withBank(both, { lava_fish: a6.fish - 3 })) : undefined; // 3 fish short, the rest banked
+  const ehsWant = kitPotions(both, SUN).find((k) => k.code === "enhanced_health_splash_potion")?.want ?? 0;
+  const p6 = at(6, withBank(both, { enhanced_health_splash_potion: ehsWant - 1 })); // one potion short, no fish banked: the ask's whole
   const drank = { ...both, raids: { ...both.raids, [SUN]: { ...sun, played: [6], drank: [{ fights: 6, potions: { enhanced_health_splash_potion: 53, health_splash_potion: 116, fire_res_potion: 6 } }] } } };
   const kd = kitPotions(drank, SUN), ehs = kd.find((k) => k.code === "enhanced_health_splash_potion"), fr = kd.find((k) => k.code === "fire_res_potion");
   const ok = !a1.parent && !a1.leaf && a1.cut === 0 && !a1.buy && !f1.parent && !f1.leaf && l1.parent && l1.cut >= 1
-    && a6.parent && a6.fish > 3 && a6.cut === 0 && !!h6 && h6.fish === 0 && h6.cut >= 1
+    && a6.parent && a6.fish > 3 && a6.keys === 1 && a6.cut === 0 && !!h6 && h6.fish === 0 && h6.cut >= 1 && p6.parent && p6.fish >= 1 && p6.cut === 0
     && ehs?.want === 106 && fr?.want === 12 && /a window of 12 fights: 6 the most of the last one; 8\.8 a fight drunk at most/.test(raidKitParents(withBank(drank, { [KEY]: 6 }), "Third").find((p) => p.key === EHS)?.label ?? "");
-  cases.push(["6. D: the door — no key trip unless the keys after it cover an entry each (1 held: none, the window near or far; a Lava Fish held: the trip cut); 6 held: the trip for a bagful, none for 3 fish; the kit by what a fight on record drank × the window's fights", ok,
-    `at 1: ${JSON.stringify(a1)}; at 1, 3 days ahead: ${JSON.stringify(f1)}; at 1 with a Lava Fish: ${JSON.stringify(l1)}; at 6: ${JSON.stringify(a6)}; at 6, 3 fish short: ${JSON.stringify(h6)}; drank 53/6: ${kd.map((k) => `${k.code} ${k.want}${k.why ? ` (${k.why})` : ""}`).join(", ")}`]);
+  cases.push(["6. D: the door — no key trip unless the keys after it cover an entry each (1 held: none, the window near or far; a Lava Fish held: the trip cut); 6 held: the trip for a bagful or the ask's whole, none for 3 fish with the rest banked; the kit by what a fight on record drank × the window's fights", ok,
+    `at 1: ${JSON.stringify(a1)}; at 1, 3 days ahead: ${JSON.stringify(f1)}; at 1 with a Lava Fish: ${JSON.stringify(l1)}; at 6: ${JSON.stringify(a6)}; at 6, 3 fish short: ${JSON.stringify(h6)}; at 6, 1 potion short, no fish: ${JSON.stringify(p6)}; drank 53/6: ${kd.map((k) => `${k.code} ${k.want}${k.why ? ` (${k.why})` : ""}`).join(", ")}`]);
 }
 const DRAGON = "baby_red_dragon";
 // the belt laid up the pass before as live on 12-24 15:05Z: Small Health, its hunter Fifth, its asks the keys' 240 kills
@@ -182,7 +184,7 @@ const smallBelt = (w: World): World => ({ ...w, stocks: { small_health_potion: {
     `owlbear: ${JSON.stringify(owl)} | portal, 0 keys: ${JSON.stringify(p0)} | portal, 5 keys: ${JSON.stringify(p5)}`]);
 }
 {
-  // 10. task 131 (B, C): the keys' kill goes while the belt held covers its next trip (its kills a trip × units a win), not the whole belt —
+  // 10. task 131 (B, C): the keys' kill goes while the belt held covers its next trip (100 above the window, the belt full: it goes, no wait said) (its kills a trip × units a win), not the whole belt —
   // 3 keys held of 6, both raids' window kits banked, Fire Res: the window's keep and 88 above it (the belt's want ~99): the hunter's step is
   // the kill, its take Fire Res, and Third's brew of the rest is asked beside it; 8 above the window: it waits, the why names what it lacks
   const kits = [...kitPotions(W1, FAIRY), ...kitPotions(W1, SUN), ...raidKept(W1)].reduce((m, k) => (Array.isArray(k) ? m.set(k[0], Math.max(m.get(k[0]) ?? 0, k[1])) : m.set(k.code, Math.max(m.get(k.code) ?? 0, k.want))), new Map<string, number>());
@@ -190,12 +192,12 @@ const smallBelt = (w: World): World => ({ ...w, stocks: { small_health_potion: {
   const at = (above: number): World => passed(withBank(W1, { ...Object.fromEntries([...kits].map(([c, q]) => [c, q + 1])), [KEY]: 3, fire_res_potion: keep + above }));
   const run = (above: number) => { const w = at(above), sp = stockPlans(w).get(DRAGON), d = dragon(w)[0], h = sp?.hunter ?? "Fifth", s = rank(h, w).step;
     return { sp, d, h, s, kit: raidKitParents(w, "Third").find((p) => p.key === `offer:kit:${SUN}:fire_res_potion`) }; };
-  const g = run(88), wt = run(8), trip = Math.ceil(Math.min(g.d?.kills ?? 0, g.sp?.per ?? Infinity) * (g.sp?.use.find(([c]) => c === "fire_res_potion")?.[1] ?? 0) - 1e-9);
+  const g = run(88), wt = run(8), full = run(100), trip = Math.ceil(Math.min(g.d?.kills ?? 0, g.sp?.per ?? Infinity) * (g.sp?.use.find(([c]) => c === "fire_res_potion")?.[1] ?? 0) - 1e-9);
   const lack = new RegExp(`the Baby Red Dragon's kill waits for its belt: (\\d+) more Fire Res Potion \\(8 of (\\d+), a trip\\), brewed by Third`).exec(wt.s.why);
   const ok = !!g.d && g.d.want > 88 && trip > 0 && trip <= 88 && g.s.target === `src:${KEY}` && (g.s.withdraw?.fire_res_potion ?? 0) > 0 && g.s.units <= (g.sp?.per ?? Infinity) && !!g.kit && /the keys' belt \d+/.test(g.kit.label)
-    && wt.s.target !== `src:${KEY}` && !!lack && Number(lack[1]) === Number(lack[2]) - 8 && !/Fire Res Potion \d+ of \d+/.test(g.s.why);
+    && wt.s.target !== `src:${KEY}` && !!lack && Number(lack[1]) === Number(lack[2]) - 8 && !/Fire Res Potion \d+ of \d+/.test(g.s.why) && full.s.target === `src:${KEY}` && (full.s.withdraw?.fire_res_potion ?? 0) > 0 && !/Baby Red Dragon's kill/.test(full.s.why);
   cases.push(["10. B, C: 88 Fire Res above the window (the belt's want ~99): the keys' kill goes for a trip, the brew of the rest asked beside it; 8 above: it waits, saying what it lacks", ok,
-    `88: belt ${g.d?.code} want ${g.d?.want}, a trip ${g.sp?.per} kills (${trip} potions) | ${g.h}: ${g.s.key} ×${g.s.units} take ${JSON.stringify(g.s.withdraw ?? {})} | Third: ${g.kit?.label ?? "no kit ask"} | 8: ${wt.h}: ${wt.s.key} — ${wt.s.why.match(/the Baby Red Dragon's kill[^;]*/)?.[0] ?? "no line"}`]);
+    `88: belt ${g.d?.code} want ${g.d?.want}, a trip ${g.sp?.per} kills (${trip} potions) | ${g.h}: ${g.s.key} ×${g.s.units} take ${JSON.stringify(g.s.withdraw ?? {})} | Third: ${g.kit?.label ?? "no kit ask"} | 100: ${full.h}: ${full.s.key} ×${full.s.units} | 8: ${wt.h}: ${wt.s.key} — ${wt.s.why.match(/the Baby Red Dragon's kill[^;]*/)?.[0] ?? "no line"}`]);
 }
 let bad = 0;
 for (const [why, ok, got] of cases) { if (!ok) bad++; console.log(`${ok ? "ok  " : "FAIL"} ${why}\n     ${got}`); }
