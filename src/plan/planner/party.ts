@@ -676,7 +676,7 @@ const farmSearches = new Map<string, { gen: Generator<void, FarmSets[], void>; d
  * never another's: holds); upgrade with a start from the last kept sets if the farm's sets drift.
  */
 export function farmSearch(live: World, boss: string): { sets: FarmSets[]; pending?: boolean } {
-  const world = withDoorKeys(live), m = monsterOf(boss);
+  const world = withLine(withDoorKeys(live), boss), m = monsterOf(boss);
   if (!m) return { sets: [] };
   const name = world.characters.find((c) => isOn(c.name, world) && roleOf(c.name, world) === "fighter")?.name ?? "";
   const b = bossesOf(world, name).find((x) => x.boss === boss);
@@ -1460,7 +1460,7 @@ export function farmPotions(world: World): (KitPotion & { boss: string })[] {
   farmPotMemo.set(world, []);
   const cap = atlas()?.xpNeeded.length ?? Infinity;
   if (!thirdsOf(world).length) return [];
-  const kw: World = { ...withDoorKeys(world), current: {} }; // task 133 (B): who would play, its door's keys laid in
+  const kw: World = { ...withLine(withDoorKeys(world)), current: {} }; // task 133 (B): who would play, its door's keys and its line's potions laid in
   kitWorlds.add(kw);
   kitFrom.set(kw, world);
   let pc: PartyChoice | undefined;
@@ -1480,6 +1480,16 @@ const farmPcMemo = new WeakMap<World, PartyChoice>();
 let doorKeyCodes: string[] | undefined;
 /** Task 133 (B): the keys a trader sells for an item (the Sandwhisper Key for coins), once a catalog. */
 const doorKeys = (): string[] => (doorKeyCodes ??= [...catalog().items.values()].filter((it) => it.subtype === "key" && !!tradeOf(it.code, true)).map((it) => it.code));
+/** Task 133 (B): the World with every potion of the stage's `party.farm` lines (of `boss`'s alone where given) that the fleet brews laid
+ *  in (above a raid's window) — the raids' windows may hold every unit (the copy of 12-26), and a farm no set passes for asks none of
+ *  them (farmPotions): the search and the asks read the farm that plays once they are brewed, as the raid's kit split reads a laid bank. */
+function withLine(world: World, boss?: string): World {
+  const lines = stageOf(world)?.party?.farm ?? {}, codes = [...new Set((boss ? lines[boss] ?? [] : Object.values(lines).flat()).filter((c) => brews(world, c)))];
+  if (!codes.length) return world;
+  const w = { ...world, bank: [...world.bank.filter((b) => !codes.includes(b.code)), ...codes.map((code) => ({ code, quantity: 1e6 }))] };
+  kitFrom.set(w, world); // a raid's window is the live bank's (raidKept), not one of the laid bank
+  return w;
+}
 /** Task 133 (B): the World with an entry for three of each such key in the bank — with none held a door is shut (reach.ts mayOf, the
  *  boss's layer gate) and neither the farm's search nor its keys' ask (farmKeys) would see the party that plays once they are bought. */
 function withDoorKeys(world: World): World {

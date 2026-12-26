@@ -57,7 +57,7 @@ import { atlas } from "../../catalog/atlas";
 import { dropSec, monsterName, noHunt, pickMonster, pickNode, pickRecipe, pickSource } from "./pick";
 import { farmKeep, heldOf, keyWants, kitWhy, partyChoice, partyGated, potsWhy, raidChoice } from "./party";
 import type { PartyChoice } from "./party";
-import { admitted, fightRec, homed, nearestSpot, placeOf, stayOf, teleports, travel, wayBack, waySec, withToll, verdictOf } from "./reach";
+import { admitted, fightRec, homed, nearestSpot, openSide, placeOf, stayOf, teleports, travel, wayBack, waySec, withToll, verdictOf } from "./reach";
 import { crafterOf, fights, roleOf, rolesFor } from "./roles";
 import { MAX_CANCELS, cancelOf, cancelsOf, coinFor, coinsInFlight, coinsKeep, heldHours, itemsFill, itemsPool, itemsRate, monstersHours, monstersTask, startVisit, taskText, visitSec } from "./tasks";
 import { available, dayLeft, dayLine, ownLive, poolBank, setPoolOut, unbound } from "./stock";
@@ -167,10 +167,10 @@ export function cutTo<P extends { units: number; hours: number; withdraw?: Recor
 export function planMake(w: Work & { kind: "craft" | "buy" }, inputs: Input[], ch: Character, world: World, left: number, field: boolean): Plan | undefined {
   const here = placeOf(ch);
   const recipe = w.kind === "craft" ? item(w.code)?.craft : undefined;
-  // task 133 (C): a trader behind a paid way (the Sandwhisper Trader, the island's boat) through the transitions this character's plan
-  // may open, its toll the step's (from the island's side by its free route: no toll)
-  const spot = w.kind === "craft" ? recipe && nearestSpot(here, "workshop", recipe.skill, world) : nearestSpot(here, "npc", w.npc, world) ?? nearestSpot(here, "npc", w.npc, world, ch.name);
-  if (!spot) return undefined;
+  // task 133 (C): a trader on an open bank's side behind a paid way (the Sandwhisper Trader, the island's boat: reach.ts openSide) through
+  // the transitions this character's plan may open, its toll the step's (from the island's side by its free route: no toll)
+  const spot = w.kind === "craft" ? recipe && nearestSpot(here, "workshop", recipe.skill, world) : nearestSpot(here, "npc", w.npc, world) ?? (openSide(world, w.npc) ? nearestSpot(here, "npc", w.npc, world, ch.name) : undefined);
+  if (!spot || !goldToll(spot.toll)) return undefined;
   const own = w.kind === "craft" ? CRAFT_SEC / Math.max(1, recipe!.quantity) : 5;
   // task 016, settled point 10: a craft is made in whole runs — n of a recipe that makes q a run takes ceil(n ÷ q) runs'
   // ingredients (121 minor health potions, two a run: 61 runs, 122 nettle, not 121)
@@ -204,6 +204,10 @@ export function planMake(w: Work & { kind: "craft" | "buy" }, inputs: Input[], c
   };
 }
 
+/** Task 133 (B): a buy's way — free, or a fare in gold alone (a buy item carries no key or carried item). */
+const goldToll = (t?: Toll): boolean => !t || (!Object.keys(t.keys).length && !Object.keys(t.carried).length);
+/** Task 133 (B): the fewest units a trade behind a fare buys (two stays' keys of a trio). */
+const TOLL_BATCH = 6;
 /** Task 133 (C): the price in `currency` of the stage's listed pieces a trader sells for it that the fleet holds none of (the
  *  Sandwhisper Trader's runes for coins). */
 const pieceKeep = (world: World, currency: string): number => (stageOf(world)?.pieces ?? []).reduce((t, c) => {
@@ -925,10 +929,11 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
     } else if (s.work.kind === "buy") {
       // a trade (hard leather for cowhide): the currency from the bank, a bagful at most
       const w = s.work;
-      // task 133 (B): or behind a paid way (the Sandwhisper Trader's keys: the island's boat), its toll the step's
-      const spot = nearestSpot(placeOf(ch), "npc", w.npc, world) ?? nearestSpot(placeOf(ch), "npc", w.npc, world, name);
+      // task 133 (B): or on an open bank's side behind a paid way (the Sandwhisper Trader's keys: the island's boat), its toll the step's
+      const spot = nearestSpot(placeOf(ch), "npc", w.npc, world) ?? (openSide(world, w.npc) ? nearestSpot(placeOf(ch), "npc", w.npc, world, name) : undefined);
       const n = Math.min(Math.ceil(s.short - 1e-9), feedable(s.code, world, name), Math.floor(ch.inventory_max_items / (w.price + 1)));
-      if (spot && n >= 1) p = { work: w, units: n, hours: (5 + stepSec(spot.place, placeOf(ch)) + (spot.toll?.sec ?? 0)) / 3600, place: spot.place, withdraw: { [w.currency]: n * w.price }, ...(spot.toll ? { toll: spot.toll } : {}) };
+      // a sail for the boat's 2,000 gold buys a batch: TOLL_BATCH units at least, or all that is short
+      if (spot && goldToll(spot.toll) && n >= (spot.toll ? Math.min(TOLL_BATCH, Math.ceil(s.short - 1e-9)) : 1)) p = { work: w, units: n, hours: (5 + stepSec(spot.place, placeOf(ch)) + (spot.toll?.sec ?? 0)) / 3600, place: spot.place, withdraw: { [w.currency]: n * w.price }, ...(spot.toll ? { toll: spot.toll } : {}) };
     } else {
       const r = item(s.code)?.craft;
       const spot = r && nearestSpot(placeOf(ch), "workshop", r.skill, world);

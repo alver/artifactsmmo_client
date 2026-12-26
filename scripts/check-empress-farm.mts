@@ -3,7 +3,8 @@
 // worn by First and Second; nobody running; but in case 1 the raids and magic_power (its fennecs go first) off the list), secrets_in_the_sand and sandwhispers_hidden_treasure listed and `party.farm`
 // allowing her no Lava Fish potion (the stage's list less the Enhanced Health Splash), her sets searched as the runtime does
 // (party.ts farmSearch to the end) and kept in the World (World.farmSets):
-//   1. on the bank as it stands no farm party passes (one aura rune short: a striker's) — the search keeps none;
+//   1. on the bank as it stands, the raids listed: the search keeps sets (the line's potions laid in) but no farm plays — the raids'
+//      windows hold the Health Splash and the Fire Res — and the farm's potions are asked;
 //   2. a third aura rune banked and the farm's potions laid in: the search keeps First + Fifth + Second among others; a capped fighter's
 //      step is the farm (rule `farm`) with a kept party (farmPlan's order), at the floor, its fight item the farm's, every take inside the line;
 //   3. its take is a stay's: a member's potions past their slot's stack (the bag carries them), its kills past a stack's, each bag holding
@@ -24,7 +25,7 @@ import { setDataReader } from "../src/catalog/load";
 import { item, loadCatalog } from "../src/catalog";
 import { loadAtlas } from "../src/catalog/atlas";
 import { DEFAULTS } from "../src/plan/planner/config";
-import { farmSearch } from "../src/plan/planner/party";
+import { farmPotions, farmSearch } from "../src/plan/planner/party";
 import { rank } from "../src/plan/planner/decide";
 import { advance } from "../src/plan/planner/forward";
 import { itemsOf } from "../src/plan/planner/compile";
@@ -60,17 +61,21 @@ const cases: [string, boolean, string][] = [];
 const potsOf = (wd: Record<string, number>): [string, number][] => Object.entries(wd).filter(([c]) => item(c)?.type === "utility");
 const sayStep = (s?: Step): string => (s ? `[${s.reason?.rule}] ${s.key} ×${s.units}${s.party ? ` (${s.party.members.map((m) => `${m.name}: ${JSON.stringify(m.withdraw)}`).join("; ")})` : ""}` : "none");
 
-// 1. as it stands
-{
-  const w = settled(worldOf({ raids: true }));
-  cases.push(["1. the bank as it stands, the raids listed: no farm party passes (their windows keep the Health Splash and Fire Res) — none kept", !w.farmSets, `kept: ${JSON.stringify(w.farmSets?.[BOSS]?.map((x) => x.members.join("+")) ?? [])}`]);
-}
 // 2–4, 7: a third aura rune and the potions laid in
 const w2 = settled(worldOf({ bank: LAID }));
 /** The farm's step: the decision of the capped fighter its party leads with (farmPlan's first passing party: a capped fighter and two
  *  thirds first, so a capped fighter left out takes its own work). */
 const farmStep = (w: World): Step => ["First", "Fifth"].map((n) => rank(n, w).step).find((s) => s.reason?.rule === "farm") ?? rank("First", w).step;
 const s2 = farmStep(w2), lead = s2.character;
+// 1. as it stands
+{
+  const w = settled(worldOf({ raids: true })), steps = ["First", "Fifth", "Second", "Fourth", "Third"].map((n) => rank(n, w).step);
+  const asks = farmPotions(w).map((k) => `${k.code} ${k.want}`);
+  const lw = settled(worldOf({ raids: true, bank: { health_splash_potion: 800, fire_res_potion: 300, air_res_potion: 300, air_boost_potion: 100, water_boost_potion: 100, greater_health_potion: 300 } })), ls = farmStep(lw);
+  const ok = !!w.farmSets?.[BOSS]?.length && !steps.some((x) => x.reason?.rule === "farm") && asks.length > 0;
+  cases.push(["1. the bank as it stands, the raids listed: the search keeps sets (its line's potions laid in) but no farm plays (the raids' windows hold the Health Splash and Fire Res); its potions are asked", ok,
+    `kept: ${JSON.stringify(w.farmSets?.[BOSS]?.map((x) => x.members.join("+")) ?? [])}; steps ${steps.map((x) => `${x.character} [${x.reason?.rule}]`).join(", ")}; asks ${asks.join(", ")} | the potions brewed, two aura runes: ${ls.character} ${sayStep(ls)} p ${ls.party?.p.toFixed(3)}`]);
+}
 {
   const kept = w2.farmSets?.[BOSS]?.map((x) => x.members.join("+")) ?? [];
   const fight = itemsOf(s2, w2.characters.find((c) => c.name === lead)!).find((it) => it.kind === "fight") as { party?: { farm?: true } } | undefined;

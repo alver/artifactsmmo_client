@@ -330,6 +330,9 @@ export function stayOf(world: World, name: string): { at: Place; bank: Place; se
   if (at) for (const bank of open) { const sec = travel(at, bank); if (sec != null && (!best || sec < best.sec)) best = { at, bank, sec }; }
   return best;
 }
+/** Task 133 (B): a trader on the side of an open bank behind an achievement (the Sandwhisper Trader, the island's bank open) — its
+ *  purchase reached through a paid way from the mainland (a buy's fare); any other trader by its free route alone, as before. */
+export const openSide = (world: World, npc: string): boolean => staticTiles("npc", npc).some((t) => openBanks(world).some((b) => travel(b, { x: t.x, y: t.y, layer: t.layer }) != null));
 /** Seconds from a place to the nearest bank by a free route, an open bank behind an achievement among them. */
 export const bankSecOf = (p: Place, world: World): number => Math.min(bankSec(p), ...openBanks(world).map((b) => travel(p, b) ?? Infinity));
 

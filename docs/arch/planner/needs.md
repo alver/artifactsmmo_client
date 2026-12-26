@@ -12,8 +12,9 @@
   bank or a trade for an item currency (the currency is demand in turn). The piece itself is `gear:<code>`.
 - A supply step (`Step.as` `"supply"`) compiles to [reset, the field item or the craft, deposit-all], a trade to
   [withdraw the currency, buy, deposit-all] (`compile.ts itemsOf`); what it makes is in the bank when it ends.
-- A buy — an objective's own step (`decide.ts planMake`) or a trade leaf — goes to its trader by the free route, else through the
-  transitions its plan may open, its toll the step's (from the island's side with its bank open: the free route, no toll); a tolled
+- A buy — an objective's own step (`decide.ts planMake`) or a trade leaf — goes to its trader by the free route; a trader on the side
+  of an open bank (the island's: `reach.ts openSide`) else through the transitions its plan may open, its toll the step's (from that
+  side: the free route, no toll); a tolled
   buy compiles to [withdraw the fare (its gold, a key), withdraw the currency, buy] (`compile.ts`). An objective's buy leaves the
   farm's next two stays' keys bought with the same currency (`party.ts farmKeep`) and a listed piece's price none holds
   (`decide.ts pieceKeep`: the trader's runes). The Sandwhisper Bag (sandwhispers_hidden_treasure) is so bought once 230

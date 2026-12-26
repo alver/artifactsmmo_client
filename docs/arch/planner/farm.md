@@ -50,7 +50,9 @@ itself — its verdict, sets, step, runner and potions kept — is `docs/arch/pl
 - Its place: rule `farm` (`docs/arch/planner/order.md`); its potions a need (`docs/arch/planner/needs.md`); its door's keys a trader
   sells (the Sandwhisper Key, 5 coins) a day's stays of them (`party.ts farmKeys`: a member an entry, a stay its chunk), the
   workers' parent `farm:<boss>:<key>` (rule `farm-kit`, `Parent.trade`: bought for coins, never hunted). The farm's potions and keys
-  and its search read a World with an entry for three of such a key laid in (`withDoorKeys`): with none held its door is shut. It yields as before: a
+  and its search read a World with an entry for three of such a key laid in (`withDoorKeys`: with none held its door is shut) and
+  every brewed potion of a `party.farm` line (`withLine`, a raid's window still the live bank's): with the raids' windows holding all
+  of a potion no set would pass and nothing would ask it. The farm plays only on the sets worn from what is held. It yields as before: a
   listed raid's window and pull first (`raidChoice`), the rules above `farm` (dated work, objectives), a spawn's order.
 
 ## The farm's search (`party.ts farmSearch`)

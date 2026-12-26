@@ -87,8 +87,9 @@ export function itemsOf(step: Step, ch: Character): QueueItem[] {
         out = [{ kind: "deposit-all" }, { kind: "ge-buy", code: w.code, quantity: step.units, order: w.order, price: w.price, ...(w.ref != null ? { ref: w.ref } : {}), ...(w.raid ? { raid: true as const } : {}) }, { kind: "deposit-all" }];
         break;
       }
-      // task 133 (B): a trader behind a paid way (the island's) — its fare (gold, a key) into the bag first, after a source's reset
-      const fare: QueueItemInput[] = [...(step.toll?.gold ? [{ kind: "withdraw", code: "gold", quantity: step.toll.gold } as const] : []), ...Object.entries(step.toll?.keys ?? {}).map(([code, quantity]) => ({ kind: "withdraw", code, quantity }) as const)];
+      // task 133 (B): a trader behind a paid way (the island's boat: a fare in gold alone, decide.ts goldToll) — its fare into the pocket
+      // first, after a source's reset
+      const fare: QueueItemInput[] = step.toll?.gold ? [{ kind: "withdraw", code: "gold", quantity: step.toll.gold }] : [];
       if (supply) { // a trade for a material: withdraw the currency, buy, bank what was bought
         out = [...fare, { kind: "withdraw", code: w.currency, quantity: w.price * step.units }, { kind: "buy", code: w.code, quantity: step.units, npc: w.npc }, { kind: "deposit-all" }];
         break;
