@@ -104,7 +104,7 @@ function windowsOf(code: string): { fights: number; potions?: Record<string, num
 }
 const playedOf = (code: string): number[] => windowsOf(code).map((w) => w.fights);
 /** Task 131 (D): the potions of the last three windows that recorded them (a window of no fight drank none: it is not one of them). */
-const drankOf = (code: string): Record<string, number>[] => windowsOf(code).filter((w) => w.fights > 0 && !!w.potions).map((w) => w.potions!);
+const drankOf = (code: string): { fights: number; potions: Record<string, number> }[] => windowsOf(code).filter((w) => w.fights > 0 && !!w.potions).map((w) => ({ fights: w.fights, potions: w.potions! }));
 
 // ── the read ──
 

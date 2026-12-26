@@ -1070,11 +1070,12 @@ export function kitPotions(world: World, raid: string): KitPotion[] {
   const plan = raidKit(world, raid, true)?.plan, want = new Map<string, number>(); // task 089 (B): the asks' kit plan
   const n = raidStock(world, raid).n; // task 089 (B)
   if (plan?.admitted) for (const x of plan.members) for (const [c, u] of Object.entries(x.use)) if (u > 0) want.set(c, (want.get(c) ?? 0) + Math.ceil(n * u - 1e-9));
-  // task 131 (D): a potion the windows on record drank — the most of the last three × RAID_STOCK_X, not the plan's units a fight
-  const drank = world.raids?.[raid]?.drank ?? [], most = (c: string): number => Math.max(0, ...drank.map((d) => d[c] ?? 0));
+  // task 131 (D): a potion the windows on record drank — the window's fights × the most a fight of the last three drank, not the plan's
+  // units a fight (they move with the bank the kit plan is solved on)
+  const drank = world.raids?.[raid]?.drank ?? [], most = (c: string): number => Math.max(0, ...drank.map((d) => (d.potions[c] ?? 0) / Math.max(1, d.fights)));
   const out = [...want].sort(([a], [b]) => (a < b ? -1 : 1)).map(([code, w]): KitPotion => {
     const brewer = brewerOf(world, code), m = most(code);
-    return { code, want: m > 0 ? Math.ceil(m * RAID_STOCK_X - 1e-9) : w, held: heldOf(world, code), ...(brewer ? { brewer } : {}), ...(m > 0 ? { why: `${m} the most a window drank` } : {}) };
+    return { code, want: m > 0 ? Math.ceil(n * m - 1e-9) : w, held: heldOf(world, code), ...(brewer ? { brewer } : {}), ...(m > 0 ? { why: `${m.toFixed(1)} a fight drunk at most` } : {}) };
   });
   byCode.set(raid, out);
   return out;

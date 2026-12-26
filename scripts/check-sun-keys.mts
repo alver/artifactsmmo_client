@@ -123,7 +123,7 @@ const dragon = (w: World) => eventStocks(w).filter((s) => s.monster === "baby_re
   // 6. task 131 (D): the door — a leaf behind the Sun's keyed door (the Lava Fish of its Enhanced Health Splash, Third's) spends a key a trip:
   // none while the keys held after it would not cover the next window's entry for every member (3), whenever the window is (the potion asks
   // none of its leaves then: the Coconut waits for the Lava Fish); with 6 held the trip goes for a bagful or the ask's whole (none held) and
-  // leaves 5 — never for a handful (3 fish short, the rest of them banked); and (proof 0) the kit sized by the windows on record (×1.5)
+  // leaves 5 — never for a handful (3 fish short, the rest of them banked); and the kit by what a fight on record drank × the window's fights
   const EHS = `offer:kit:${SUN}:enhanced_health_splash_potion`;
   const at = (keys: number, w = both) => { const ww = passed(withBank(w, { [KEY]: keys })), r = rank("Third", ww), all = [...r.objectives, ...r.levels, ...r.supply, ...r.fillers];
     const buy = (kitBuy(ww, ["Second", "Third", "Fourth"])?.lines ?? []).join(" | "), fish = all.find((c) => c.target.key === "src:lava_fish");
@@ -131,12 +131,12 @@ const dragon = (w: World) => eventStocks(w).filter((s) => s.monster === "baby_re
   const far: World = { ...both, raids: { ...both.raids, [SUN]: { ...sun, next: sunNext + 3 * 24 * H } } };
   const a1 = at(1), f1 = at(1, far), a6 = at(6), l1 = at(1, withBank(both, { lava_fish: 1 }));
   const h6 = a6.fish > 3 ? at(6, withBank(both, { lava_fish: a6.fish - 3 })) : undefined; // 3 fish short, the rest banked
-  const drank = { ...both, raids: { ...both.raids, [SUN]: { ...sun, played: [6], drank: [{ enhanced_health_splash_potion: 53, health_splash_potion: 116, fire_res_potion: 6 }] } } };
+  const drank = { ...both, raids: { ...both.raids, [SUN]: { ...sun, played: [6], drank: [{ fights: 6, potions: { enhanced_health_splash_potion: 53, health_splash_potion: 116, fire_res_potion: 6 } }] } } };
   const kd = kitPotions(drank, SUN), ehs = kd.find((k) => k.code === "enhanced_health_splash_potion"), fr = kd.find((k) => k.code === "fire_res_potion");
   const ok = !a1.parent && !a1.leaf && a1.cut === 0 && !a1.buy && !f1.parent && !f1.leaf && l1.parent && l1.cut >= 1
     && a6.parent && a6.fish > 3 && a6.cut === 0 && !!h6 && h6.fish === 0 && h6.cut >= 1
-    && ehs?.want === 80 && fr?.want === 9 && /53 the most a window drank/.test(raidKitParents(withBank(drank, { [KEY]: 6 }), "Third").find((p) => p.key === EHS)?.label ?? "");
-  cases.push(["6. D: the door — no key trip unless the keys after it cover an entry each (1 held: none, the window near or far; a Lava Fish held: the trip cut); 6 held: the trip for a bagful, none for 3 fish; the kit sized by the windows on record ×1.5", ok,
+    && ehs?.want === 106 && fr?.want === 12 && /a window of 12 fights: 6 the most of the last one; 8\.8 a fight drunk at most/.test(raidKitParents(withBank(drank, { [KEY]: 6 }), "Third").find((p) => p.key === EHS)?.label ?? "");
+  cases.push(["6. D: the door — no key trip unless the keys after it cover an entry each (1 held: none, the window near or far; a Lava Fish held: the trip cut); 6 held: the trip for a bagful, none for 3 fish; the kit by what a fight on record drank × the window's fights", ok,
     `at 1: ${JSON.stringify(a1)}; at 1, 3 days ahead: ${JSON.stringify(f1)}; at 1 with a Lava Fish: ${JSON.stringify(l1)}; at 6: ${JSON.stringify(a6)}; at 6, 3 fish short: ${JSON.stringify(h6)}; drank 53/6: ${kd.map((k) => `${k.code} ${k.want}${k.why ? ` (${k.why})` : ""}`).join(", ")}`]);
 }
 const DRAGON = "baby_red_dragon";

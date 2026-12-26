@@ -66,8 +66,8 @@
   drinks that the fleet brews is a parent of every worker that is on, named for its brewer (`party.ts kitPotions`): a
   window's worth (`RAID_STOCK` 33 fights — the longer window read, 107 minutes at 193 s — × its units a fight, a restore or
   splash potion one a proc, wearer by wearer; a potion the last three windows on record drank — `Raid.drank`, the journal's
-  `window` records — the most of them × `RAID_STOCK_X`: "53 the most a window drank" asks 80) less the bank's, the bags' and
-  the worn stacks. It is open whenever the stock
+  `window` records — the most a fight of them drank instead: "8.8 a fight drunk at most" asks 106 for 12 fights) less the
+  bank's, the bags' and the worn stacks. It is open whenever the stock
   is short of the whole: the next window can be the next evening, and a window drinks half of it. The forward model has no
   raids, so no such need.
 - So is each of the stage's raid pieces (`party.raidPieces`) the kit plan wears and the fleet does not hold (`party.ts

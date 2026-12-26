@@ -445,7 +445,7 @@ export function raidKitParents(world: World, name: string): Parent[] {
       belts.delete(k.code);
       const key = `offer:kit:${code}:${k.code}`, held = k.held.bank + k.held.bags + k.held.worn;
       if (held >= want) continue;
-      out.push({ key, label: `the raid's kit: ${itemName(k.code)} ×${want - held} for the ${code.replace(/_/g, " ")}, brewed by ${k.brewer} — ${held} held of ${want} (${k.why ?? raidStock(world, code).why}${beltWhy(b)}), for the window ${open ? "open now" : `of ${new Date(at).toISOString().slice(5, 16).replace("T", " ")}Z`}`, points: 0, fit: 0, any: 0, hours: 0, demand: [[k.code, want - k.held.worn]], made: true });
+      out.push({ key, label: `the raid's kit: ${itemName(k.code)} ×${want - held} for the ${code.replace(/_/g, " ")}, brewed by ${k.brewer} — ${held} held of ${want} (${raidStock(world, code).why}${k.why ? `; ${k.why}` : ""}${beltWhy(b)}), for the window ${open ? "open now" : `of ${new Date(at).toISOString().slice(5, 16).replace("T", " ")}Z`}`, points: 0, fit: 0, any: 0, hours: 0, demand: [[k.code, want - k.held.worn]], made: true });
     }
     for (const [c, b] of belts) {
       const brewer = brewerOf(world, c), h = heldOf(world, c), held = h.bank + h.bags + h.worn, want = (keep.get(c) ?? 0) + b;
