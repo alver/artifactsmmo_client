@@ -87,11 +87,13 @@ export function itemsOf(step: Step, ch: Character): QueueItem[] {
         out = [{ kind: "deposit-all" }, { kind: "ge-buy", code: w.code, quantity: step.units, order: w.order, price: w.price, ...(w.ref != null ? { ref: w.ref } : {}), ...(w.raid ? { raid: true as const } : {}) }, { kind: "deposit-all" }];
         break;
       }
+      // task 133 (B): a trader behind a paid way (the island's) — its fare into the pocket first
+      const fare: QueueItemInput[] = step.toll?.gold ? [{ kind: "withdraw", code: "gold", quantity: step.toll.gold }] : [];
       if (supply) { // a trade for a material: withdraw the currency, buy, bank what was bought
-        out = [{ kind: "withdraw", code: w.currency, quantity: w.price * step.units }, { kind: "buy", code: w.code, quantity: step.units, npc: w.npc }, { kind: "deposit-all" }];
+        out = [...fare, { kind: "withdraw", code: w.currency, quantity: w.price * step.units }, { kind: "buy", code: w.code, quantity: step.units, npc: w.npc }, { kind: "deposit-all" }];
         break;
       }
-      const tail: QueueItemInput[] = [...sources, { kind: "withdraw", code: w.currency, quantity: w.price * step.units }, { kind: "buy", code: w.code, quantity: step.units, npc: w.npc }];
+      const tail: QueueItemInput[] = [...sources, ...fare, { kind: "withdraw", code: w.currency, quantity: w.price * step.units }, { kind: "buy", code: w.code, quantity: step.units, npc: w.npc }];
       out = sources.length && tail.length < 4 ? [reset(step.sources![0].work), ...tail] : tail;
       break;
     }

@@ -48,6 +48,8 @@
   nothing writes it now.
 - `withdraw`: done when the bag holds the quantity, or when a full bag holds nothing else; no stock left in the bank
   pauses it.
+- `withdraw` of `gold`: a fare into the pocket at the nearest bank — done when the pocket holds the quantity; the bank short, the
+  item is skipped (a buy behind a paid way: `compile.ts`, the island's trader).
 - `deposit-all`: done when nothing the bank has a slot for is left in the bag and the pocket is empty (but the way back's
   fare behind a fare, below).
 - `buy` (an NPC): self-funds from the bank's gold; done only once `bought` is on the item — set the moment `npc/buy`

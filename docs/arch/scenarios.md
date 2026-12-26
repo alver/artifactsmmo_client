@@ -134,6 +134,7 @@
 - `buy-head-changes` — a buy whose head changed in flight buys once, the purchase recorded on the item.
 - `buy-with-bank-gold` — the gold comes from the bank, one `npc/buy`, a `spend` record.
 - `buy-with-item-currency` — an offer priced in an item (wool for cloth) is bought once.
+- `buy-behind-fare` — 10 Sandwhisper Keys at the island's trader: the fare withdrawn into the pocket first, the boat both ways, the keys banked.
 - `task-visit` — an items task cancelled for a bank coin, a monsters task taken; a finished one turned in; no coin: kept; a
   fight's kills count for its task. `items-task`, `-floor`: `planner/tasks.md`; `spawn-stay-eats`: `food.md`.
 

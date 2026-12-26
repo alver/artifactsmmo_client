@@ -55,7 +55,7 @@ import { candidatesOf, gearNeeds, gearPieces, pieceParent, wallText, wallsOf } f
 import type { Need } from "./gear";
 import { atlas } from "../../catalog/atlas";
 import { dropSec, monsterName, noHunt, pickMonster, pickNode, pickRecipe, pickSource } from "./pick";
-import { heldOf, keyWants, kitWhy, partyChoice, partyGated, potsWhy, raidChoice } from "./party";
+import { farmKeep, heldOf, keyWants, kitWhy, partyChoice, partyGated, potsWhy, raidChoice } from "./party";
 import type { PartyChoice } from "./party";
 import { admitted, fightRec, homed, nearestSpot, placeOf, stayOf, teleports, travel, wayBack, waySec, withToll, verdictOf } from "./reach";
 import { crafterOf, fights, roleOf, rolesFor } from "./roles";
@@ -167,10 +167,10 @@ export function cutTo<P extends { units: number; hours: number; withdraw?: Recor
 export function planMake(w: Work & { kind: "craft" | "buy" }, inputs: Input[], ch: Character, world: World, left: number, field: boolean): Plan | undefined {
   const here = placeOf(ch);
   const recipe = w.kind === "craft" ? item(w.code)?.craft : undefined;
-  // task 133 (C): a trader on the island's side (the Sandwhisper Trader) for one that stands there (reach.ts stayOf: no toll) — a buy
-  // item carries no fare, so a toll's spot is none
+  // task 133 (C): a trader behind a paid way (the Sandwhisper Trader, the island's boat) through the transitions this character's plan
+  // may open, its toll the step's (from the island's side by its free route: no toll)
   const spot = w.kind === "craft" ? recipe && nearestSpot(here, "workshop", recipe.skill, world) : nearestSpot(here, "npc", w.npc, world) ?? nearestSpot(here, "npc", w.npc, world, ch.name);
-  if (!spot || spot.toll) return undefined;
+  if (!spot) return undefined;
   const own = w.kind === "craft" ? CRAFT_SEC / Math.max(1, recipe!.quantity) : 5;
   // task 016, settled point 10: a craft is made in whole runs — n of a recipe that makes q a run takes ceil(n ÷ q) runs'
   // ingredients (121 minor health potions, two a run: 61 runs, 122 nettle, not 121)
@@ -179,7 +179,8 @@ export function planMake(w: Work & { kind: "craft" | "buy" }, inputs: Input[], c
   const ins = inputs.map((i) => {
     const can = field && i.source.kind !== "craft" && i.gates.every((g) => met(g, ch, world));
     const per = perOf(i.source);
-    return { i, avail: available(i.code, world, ch.name), field: can, per, margin: per > 1 ? 1.5 : 1, act: can ? actionSec(i.source, ch, world) : Infinity };
+    // task 133 (C): a buy leaves the farm's next stays' keys bought with the same currency (the bag's coins after the keys)
+    return { i, avail: Math.max(0, available(i.code, world, ch.name) - (w.kind === "buy" ? farmKeep(world, i.code) : 0)), field: can, per, margin: per > 1 ? 1.5 : 1, act: can ? actionSec(i.source, ch, world) : Infinity };
   });
   let max = Math.floor(Math.min(left, CHUNK_SEC / own));
   for (const x of ins) if (!x.field) max = Math.min(max, Math.floor(x.avail / (x.i.per * q) + 1e-9) * q);
@@ -199,6 +200,7 @@ export function planMake(w: Work & { kind: "craft" | "buy" }, inputs: Input[], c
     work: w, units: lo, hours: sec(lo) / 3600, place: spot.place,
     sources: sources.length ? sources.map((x) => ({ code: x.i.code, work: x.i.source, times: times(x, lo) })) : undefined,
     withdraw: Object.fromEntries(ins.filter((x) => x.avail > 0).map((x) => [x.i.code, Math.min(x.avail, Math.ceil(need(x.i.per, lo) - 1e-9))])),
+    ...(spot.toll ? { toll: spot.toll } : {}),
   };
 }
 
@@ -917,9 +919,10 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
     } else if (s.work.kind === "buy") {
       // a trade (hard leather for cowhide): the currency from the bank, a bagful at most
       const w = s.work;
-      const spot = nearestSpot(placeOf(ch), "npc", w.npc, world);
+      // task 133 (B): or behind a paid way (the Sandwhisper Trader's keys: the island's boat), its toll the step's
+      const spot = nearestSpot(placeOf(ch), "npc", w.npc, world) ?? nearestSpot(placeOf(ch), "npc", w.npc, world, name);
       const n = Math.min(Math.ceil(s.short - 1e-9), feedable(s.code, world, name), Math.floor(ch.inventory_max_items / (w.price + 1)));
-      if (spot && n >= 1) p = { work: w, units: n, hours: (5 + stepSec(spot.place, placeOf(ch))) / 3600, place: spot.place, withdraw: { [w.currency]: n * w.price } };
+      if (spot && n >= 1) p = { work: w, units: n, hours: (5 + stepSec(spot.place, placeOf(ch)) + (spot.toll?.sec ?? 0)) / 3600, place: spot.place, withdraw: { [w.currency]: n * w.price }, ...(spot.toll ? { toll: spot.toll } : {}) };
     } else {
       const r = item(s.code)?.craft;
       const spot = r && nearestSpot(placeOf(ch), "workshop", r.skill, world);

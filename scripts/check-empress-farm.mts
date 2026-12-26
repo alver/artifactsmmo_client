@@ -11,9 +11,12 @@
 //   4. one round trip a stay: from home each member's toll the boat (2,000) and a key; the trio at the island's bank (between stays) the
 //      key alone — and its thirds stay the farm's (not "behind a fare");
 //   5. the line absent: the farm drinks none of the island's `alone` potions (as before 133);
-//   6. C: 300 coins banked — Fourth at the island's bank buys the bag ([withdraw 230 coins, buy at the trader]); Fourth at home: no bag step;
-//   7. the forward model: a farm step's drops roll a member (codex pages: 3 × kills ÷ 50).
-// On f0ee498 (132's top): 2–7 fail (no search, no line, a stack's take, the boat each chunk, no buy on the island, a roll a win).
+//   6. C: 300 coins banked — Fourth buys the bag at the trader ([withdraw 230 coins, buy]; from home the boat's fare withdrawn first); 240
+//      coins and no key banked: the farm's next two stays' keys are kept (30 coins), no bag;
+//   7. the forward model: a farm step's drops roll a member (codex pages: 3 × kills ÷ 50);
+//   8. no key banked and 50 coins, the farm's trio at the island's bank: no farm (its door shut) and a third buys its keys at the trader;
+//   9. the same at home: a third's key step sails to the trader — its fare withdrawn first ([withdraw gold, withdraw coins, buy]).
+// On f0ee498 (132's top): 2–9 fail (no search, no line, a stack's take, the boat each chunk, no buy on the island, a roll a win).
 //   npm run check -- check-empress-farm
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
@@ -102,10 +105,14 @@ const s2 = farmStep(w2), lead = s2.character;
 // 6. C: the bag
 {
   const coins = { sandwhisper_coin: 300 - (fx.bank.find((b) => b.code === "sandwhisper_coin")?.quantity ?? 0) };
-  const wi = worldOf({ bank: coins, isle: ["Fourth"] }), si = rank("Fourth", wi).step, sh = rank("Fourth", worldOf({ bank: coins })).step;
-  const items = itemsOf(si, wi.characters.find((c) => c.name === "Fourth")!).map((it) => `${it.kind}${"code" in it ? ` ${it.code}` : ""}${"quantity" in it ? ` ${it.quantity}` : ""}${"npc" in it && it.npc ? ` at ${it.npc}` : ""}`);
-  const ok = si.target === "ach:sandwhispers_hidden_treasure:0" && items.join(", ") === "withdraw sandwhisper_coin 230, buy sandwhisper_bag 1 at sandwhisper_trader" && sh.target !== "ach:sandwhispers_hidden_treasure:0";
-  cases.push(["6. C: 300 coins — Fourth at the island's bank buys the bag; at home no bag step", ok, `the island: ${sayStep(si)} [${items.join(", ")}] | home: ${sayStep(sh)}`]);
+  const wi = worldOf({ bank: coins, isle: ["Fourth"] }), si = rank("Fourth", wi).step, wh = worldOf({ bank: coins }), sh = rank("Fourth", wh).step;
+  const say = (st: Step, w: World): string[] => itemsOf(st, w.characters.find((c) => c.name === st.character)!).map((it) => `${it.kind}${"code" in it ? ` ${it.code}` : ""}${"quantity" in it ? ` ${it.quantity}` : ""}${"npc" in it && it.npc ? ` at ${it.npc}` : ""}`);
+  const items = say(si, wi), home = say(sh, wh);
+  // 240 coins and no key: the farm's next two stays' keys (2 × 3 at 5 coins) stay, 210 is short of the bag
+  const wk = settled(worldOf({ bank: { ...LAID, sandwhisper_coin: 240 - (fx.bank.find((b) => b.code === "sandwhisper_coin")?.quantity ?? 0), sandwhisper_key: -(fx.bank.find((b) => b.code === "sandwhisper_key")?.quantity ?? 0) }, isle: ["Fourth"] })), sk = rank("Fourth", wk).step;
+  const ok = si.target === "ach:sandwhispers_hidden_treasure:0" && items.join(", ") === "withdraw sandwhisper_coin 230, buy sandwhisper_bag 1 at sandwhisper_trader"
+    && sh.target === "ach:sandwhispers_hidden_treasure:0" && home.join(", ") === "withdraw gold 2000, withdraw sandwhisper_coin 230, buy sandwhisper_bag 1 at sandwhisper_trader" && sk.target !== "ach:sandwhispers_hidden_treasure:0";
+  cases.push(["6. C: 300 coins — Fourth buys the bag at the island's trader (from home its fare withdrawn first); 240 coins and no key — the keys' coins kept, no bag", ok, `the island: ${sayStep(si)} [${items.join(", ")}] | home: ${sayStep(sh)} [${home.join(", ")}] | 240, no key: ${sayStep(sk)}`]);
 }
 // 7. the forward model: a roll a member
 {
@@ -117,6 +124,27 @@ const s2 = farmStep(w2), lead = s2.character;
   }
   const got = pages(w) - pages(w2), want = (3 * s2.units) / 50;
   cases.push(["7. the forward model: a farm step's drops roll a member (codex pages 3 × kills ÷ 50)", s2.party != null && Math.abs(got - want) < 0.01, `${got.toFixed(2)} pages for ${s2.units} kills of three (want ${want.toFixed(2)})`]);
+}
+// 8. the farm's keys: none banked, 50 coins — the farm waits on them; a third at the island's bank buys them at the trader for coins
+{
+  const held = (c: string): number => fx.bank.find((b) => b.code === c)?.quantity ?? 0;
+  const w = settled(worldOf({ bank: { ...LAID, sandwhisper_key: -held("sandwhisper_key"), sandwhisper_coin: 50 - held("sandwhisper_coin") }, isle: (s2.party?.members ?? []).map((m) => m.name) }));
+  const steps = ["First", "Fifth", "Second", "Fourth"].map((n) => rank(n, w).step);
+  const buy = steps.find((s) => s.work.kind === "buy" && s.work.code === "sandwhisper_key");
+  const waits = steps.filter((s) => /Sandwhisper Key an entry, 0 held/.test(s.why)).map((s) => s.character);
+  const items = buy ? itemsOf(buy, w.characters.find((c) => c.name === buy.character)!).map((it) => `${it.kind}${"code" in it ? ` ${it.code}` : ""}${"quantity" in it ? ` ${it.quantity}` : ""}${"npc" in it && it.npc ? ` at ${it.npc}` : ""}`) : [];
+  const ok = !!buy && buy.reason?.rule === "farm-kit" && items.some((x) => x.startsWith("buy sandwhisper_key") && x.endsWith("at sandwhisper_trader")) && !steps.some((x) => x.reason?.rule === "farm");
+  cases.push(["8. the farm's keys: none banked, 50 coins — no farm (its door shut), a third at the island's bank buys them at the trader (rule `farm-kit`)", ok,
+    `${steps.map((x) => `${x.character}: [${x.reason?.rule}] ${x.key}`).join(" | ")}; the buy: [${items.join(", ")}]; waiting: ${waits.join(", ") || "none"}`]);
+}
+// 9. the same at home: the key step carries the boat's fare
+{
+  const held = (c: string): number => fx.bank.find((b) => b.code === c)?.quantity ?? 0;
+  const w = settled(worldOf({ bank: { ...LAID, sandwhisper_key: -held("sandwhisper_key"), sandwhisper_coin: 50 - held("sandwhisper_coin") } }));
+  const steps = ["Second", "Fourth"].map((n) => rank(n, w).step), buy = steps.find((s) => s.work.kind === "buy" && s.work.code === "sandwhisper_key");
+  const items = buy ? itemsOf(buy, w.characters.find((c) => c.name === buy.character)!).map((it) => `${it.kind}${"code" in it ? ` ${it.code}` : ""}${"quantity" in it ? ` ${it.quantity}` : ""}`) : [];
+  const ok = !!buy && items[0] === "withdraw gold 2000" && items[1]?.startsWith("withdraw sandwhisper_coin") && items[2]?.startsWith("buy sandwhisper_key");
+  cases.push(["9. at home: a third's key step sails to the trader, its fare withdrawn first", ok, `${steps.map((x) => `${x.character}: [${x.reason?.rule}] ${x.key}`).join(" | ")}; the buy: [${items.join(", ")}]`]);
 }
 let bad = 0;
 for (const [why, ok, got] of cases) { if (!ok) bad++; console.log(`${ok ? "ok  " : "FAIL"} ${why}\n     ${got}`); }

@@ -156,8 +156,9 @@ The checks of a boss fought by two or three of ours and of the raid (`docs/arch/
   as it stands, the raids listed — none kept; the raids and magic_power off, a third aura rune and the potions laid in — First +
   Fifth + Second among the kept, a capped fighter's step the farm with a kept party at the floor, every take inside the line; its
   take a stay's (potions past a stack, kills past a stack's, each bag holds it); from home the boat and a key each, from the
-  island's bank the key alone; the line absent — none of the island's `alone` potions; 300 coins — Fourth at the island's bank buys
-  the bag, at home none; the forward model's codex pages a roll a member.
+  island's bank the key alone; the line absent — none of the island's `alone` potions; 300 coins — Fourth buys the bag (from home
+  the boat's fare withdrawn first), 240 and no key — none (the keys' coins kept); the forward model's codex pages a roll a member;
+  no key and 50 coins — no farm, a third buys the keys at the trader (rule `farm-kit`), from home with the fare.
 
 ## The party's tables
 - Both read a World snapshot (`--world`, the newest under `logs/world/`; `--snap` lays a live `/events` snapshot's

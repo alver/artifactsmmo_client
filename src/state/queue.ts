@@ -337,6 +337,18 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
   const ctx = ctxOf(name, ch, it);
   switch (it.kind) {
     case "withdraw": {
+      // task 133 (B): gold for a fare (a buy behind a paid way: the island's trader) — into the pocket at the nearest bank
+      if (it.code === "gold") {
+        const short = it.quantity - ch.gold;
+        if (short <= 0) return true;
+        const bank = pinnedAt(it) ?? nearestBank(ch);
+        if (!bank) return skipItem(name, it, "no bank on the map");
+        if (!isAt(ch, bank)) { ctx.note("→ bank (gold for a fare)"); await moveTo(name, bank); return false; }
+        if ((bankDetails.value?.gold ?? 0) < short) return skipItem(name, it, `the bank holds ${bankDetails.value?.gold ?? 0} gold of the ${short} the fare needs`);
+        ctx.note("withdraw gold for a fare");
+        await step(name, () => actions.withdrawGold(name, short));
+        return false;
+      }
       const missing = it.quantity - invQty(ch, it.code);
       if (missing <= 0) return true;
       // The bag is a hard limit: a full inventory holding nothing BUT this item

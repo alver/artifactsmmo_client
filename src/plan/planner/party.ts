@@ -34,7 +34,7 @@ import { isDone, sourceFor, targetsOf } from "./targets";
 import { pickMonster } from "./pick";
 import { raidWayParents } from "./train";
 import { monstersTask } from "./tasks";
-import { namedBuys } from "./supply";
+import { coinsOn, namedBuys, tradeOf } from "./supply";
 import { STACK, eventStocks, foodRoom, poolFood } from "./consumables";
 import { available, dayLeft, unbound } from "./stock";
 import { WEAR_SLOTS, wornAs } from "./decide";
@@ -677,7 +677,7 @@ const farmSearches = new Map<string, { gen: Generator<void, FarmSets[], void>; d
  * never another's: holds); upgrade with a start from the last kept sets if the farm's sets drift.
  */
 export function farmSearch(live: World, boss: string): { sets: FarmSets[]; pending?: boolean } {
-  const world = unbound(live), m = monsterOf(boss);
+  const world = withDoorKeys(unbound(live)), m = monsterOf(boss);
   if (!m) return { sets: [] };
   const name = world.characters.find((c) => isOn(c.name, world) && roleOf(c.name, world) === "fighter")?.name ?? "";
   const b = bossesOf(world, name).find((x) => x.boss === boss);
@@ -1459,12 +1459,13 @@ export function farmPotions(world: World): (KitPotion & { boss: string })[] {
   farmPotMemo.set(world, []);
   const cap = atlas()?.xpNeeded.length ?? Infinity;
   if (!thirdsOf(world).length) return [];
-  const kw: World = { ...world, current: {} };
+  const kw: World = { ...withDoorKeys(world), current: {} }; // task 133 (B): who would play, its door's keys laid in
   kitWorlds.add(kw);
   kitFrom.set(kw, world);
   let pc: PartyChoice | undefined;
   for (const c of world.characters) if (!pc && isOn(c.name, world) && roleOf(c.name, world) === "fighter" && c.level >= cap) { const x = partyChoice(kw, c.name); if (x?.farm && !x.waits?.startsWith("the cloaks")) pc = x; }
   if (!pc) return [];
+  farmPcMemo.set(world, pc);
   const kept = farmKept(world, pc.boss), use = new Map<string, number>();
   for (const x of pc.plan.members) for (const [c, u] of Object.entries(x.use)) if (u > 0) use.set(c, (use.get(c) ?? 0) + u);
   const out = [...use].filter(([c]) => Number.isFinite(kept.get(c) ?? 0)).sort(([a], [b]) => (a < b ? -1 : 1)).map(([code, u]) => { // the island's are none of it
@@ -1473,6 +1474,31 @@ export function farmPotions(world: World): (KitPotion & { boss: string })[] {
   });
   farmPotMemo.set(world, out);
   return out;
+}
+const farmPcMemo = new WeakMap<World, PartyChoice>();
+let doorKeyCodes: string[] | undefined;
+/** Task 133 (B): the keys a trader sells for an item (the Sandwhisper Key for coins), once a catalog. */
+const doorKeys = (): string[] => (doorKeyCodes ??= [...catalog().items.values()].filter((it) => it.subtype === "key" && !!tradeOf(it.code, true)).map((it) => it.code));
+/** Task 133 (B): the World with an entry for three of each such key in the bank — with none held a door is shut (reach.ts mayOf, the
+ *  boss's layer gate) and neither the farm's search nor its keys' ask (farmKeys) would see the party that plays once they are bought. */
+function withDoorKeys(world: World): World {
+  const keys = doorKeys().filter((c) => world.bank.reduce((t, b) => t + (b.code === c ? b.quantity : 0), 0) < 3);
+  return keys.length ? { ...world, bank: [...world.bank.filter((b) => !keys.includes(b.code)), ...keys.map((code) => ({ code, quantity: 3 }))] } : world;
+}
+/** Task 133 (B): the farm's way in that is a key bought for an item at a trader (the Empress's door: a Sandwhisper Key, 5 coins) — a
+ *  day's stays of it (each member one an entry, a stay its chunk's kills: the played farm's, farmPotions'), what the fleet holds. */
+export function farmKeys(world: World): { boss: string; code: string; want: number; held: number; members: number } | undefined {
+  farmPotions(world);
+  const pc = farmPcMemo.get(world);
+  const k = pc?.members.flatMap((m) => Object.entries(m.toll?.keys ?? {})).find(([c]) => !!tradeOf(c, coinsOn(world)));
+  if (!pc || !k) return undefined;
+  const h = heldOf(world, k[0]), per = pc.members.length * k[1];
+  return { boss: pc.boss, code: k[0], want: per * Math.ceil(86_400 / pc.cycle / Math.max(1, pc.kills) - 1e-9), held: h.bank + h.bags, members: per };
+}
+/** Task 133 (B, C): what a buy for `currency` leaves of it — the farm's next two stays' keys bought with it, less the keys held. */
+export function farmKeep(world: World, currency: string): number {
+  const k = farmKeys(world), t = k && tradeOf(k.code, coinsOn(world));
+  return k && t && t.work.currency === currency ? Math.max(0, 2 * k.members - k.held) * t.work.price : 0;
 }
 /** Task 103 (B): of the stage's `alone` potions against `monster`, what the listed, read raids' next window keeps (kitPotions' want:
  *  raidKit's units of the next window) — a fight alone there plans on what the bank holds above it. Empty: no `alone`, no raid. */

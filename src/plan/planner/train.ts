@@ -27,7 +27,7 @@ import { GEAR_SLOTS, slotCode } from "../../types/api";
 import { atlas } from "../../catalog/atlas";
 import { CRAFT_SEC, spentShare, trainRecycles } from "../xp";
 import { CHUNK_SEC, GATHER_LANES, GEAR_CRAFT, RAID_WAYS, SALMON_STOCK, TRAIN_HUNT } from "./config";
-import { aloneKept, brewerOf, farmPotions, heldOf, keyWants, kitPieces, kitPotions, raidStock } from "./party";
+import { aloneKept, brewerOf, farmKeys, farmPotions, heldOf, keyWants, kitPieces, kitPotions, raidStock } from "./party";
 import type { KeyWant } from "./party";
 import { bestOrder } from "./market";
 import { bossWorld, eventStocks } from "./consumables";
@@ -473,10 +473,14 @@ export function raidKitParents(world: World, name: string): Parent[] {
  *  dated: the worker's rule `farm-kit`, in what the kitchen and its other rules leave (key `farm:<boss>:<potion>`). */
 export function farmKitParents(world: World, name: string): Parent[] {
   if (!isOn(name, world) || roleOf(name, world) !== "worker") return [];
-  return farmPotions(world).filter((k) => !!k.brewer && k.held.bank + k.held.bags + k.held.worn < k.want).map((k) => {
+  const out: Parent[] = farmPotions(world).filter((k) => !!k.brewer && k.held.bank + k.held.bags + k.held.worn < k.want).map((k) => {
     const held = k.held.bank + k.held.bags + k.held.worn;
     return { key: `farm:${k.boss}:${k.code}`, label: `the farm's potions: ${itemName(k.code)} ×${k.want - held} for the ${k.boss.replace(/_/g, " ")}, brewed by ${k.brewer} — ${held} held of ${k.want} (a day's wins, the raid's window and a spawn's stock kept first)`, points: 0, fit: 0, any: 0, hours: 0, demand: [[k.code, k.want - k.held.worn]], made: true };
   });
+  // task 133 (B): its door's keys for a day's stays, bought at their trader (the Sandwhisper Key for 5 coins), never hunted
+  const k = farmKeys(world);
+  if (k && k.held < k.want) out.push({ key: `farm:${k.boss}:${k.code}`, label: `the farm's way in: ${itemName(k.code)} ×${k.want - k.held} for the ${k.boss.replace(/_/g, " ")} — ${k.held} held of ${k.want} (a day's stays, an entry for each of ${k.members})`, points: 0, fit: 0, any: 0, hours: 0, demand: [[k.code, k.want]], trade: true });
+  return out;
 }
 
 /** A.1: the training parents — a gear craft's next level where its holder (a worker that is on; task 039b, A.2: or a fighter,

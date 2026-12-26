@@ -47,7 +47,10 @@ itself — its verdict, sets, step, runner and potions kept — is `docs/arch/pl
   same members, while it passes the floor and each round leaves a potion more out (one a member still holds in its bag or worn — a
   running party withdrew it — solves the same plan again: it ends there); no potion is asked for the plan left; none for a win even so: the boss is passed over,
   and with none playing the step says "the party (Rosenblood: First, Second, Fourth) waits: the potions: …".
-- Its place: rule `farm` (`docs/arch/planner/order.md`); its potions a need (`docs/arch/planner/needs.md`). It yields as before: a
+- Its place: rule `farm` (`docs/arch/planner/order.md`); its potions a need (`docs/arch/planner/needs.md`); its door's keys a trader
+  sells (the Sandwhisper Key, 5 coins) a day's stays of them (`party.ts farmKeys`: a member an entry, a stay its chunk), the
+  workers' parent `farm:<boss>:<key>` (rule `farm-kit`, `Parent.trade`: bought for coins, never hunted). The farm's potions and keys
+  and its search read a World with an entry for three of such a key laid in (`withDoorKeys`): with none held its door is shut. It yields as before: a
   listed raid's window and pull first (`raidChoice`), the rules above `farm` (dated work, objectives), a spawn's order.
 
 ## The farm's search (`party.ts farmSearch`)
