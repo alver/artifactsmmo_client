@@ -27,11 +27,9 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - Alex cannot re-check the chat's calculations: what the board's accounts did is the check (11-27).
 - Alex restarts the service himself (`npm start`); the chat tells him each time one is due — after a task that changes
   the engine (`src/`) is accepted.
-- The working rules for Claude Code are in `CLAUDE.md` ("Working rules"): only this directory changes, scratch in
-  `D:\Temp`; the live service is not started, stopped or restarted, nothing built into `dist/` or written under
-  `logs/`; no request to the game unless the task allows it; the chat's files are read, not edited; commits staged
-  by path, pushed to `origin/rework`, never `main`; no new dependency; English. A task's "Rules" names only its own
-  rules and what it lifts.
+- The working rules for Claude Code are in `CLAUDE.md` ("Working rules": the copies, the live folder and its service,
+  no request to the game, the chat's files read only, `npm run land`). A task's "Rules" names only its own rules and
+  what it lifts.
 - A task file's "Read first" names files of `docs/arch/` and reports; its gate ends "the reference follows:
   <the files of `docs/arch/`>; `check-docs` green". A report: Summary (with whether a restart is needed) · Decisions
   for Alex · How Alex verifies · Files.
@@ -56,58 +54,59 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - The code: `CLAUDE.md` and its reference `docs/arch/README.md`. How tasks run: `docs/process.md`.
 - `docs/archive/rework-2026-11-30.md`: the old notes, not kept — a decision's text and reasons by its number.
 
-## Now (2026-12-26, 15:40 UTC)
-- Live: run `hg6e`, `e0aa256` (**131 and 132**), up 12-26 15:30 UTC, a clean boot, the stage's left-out list empty.
-  **144 points**: 12-26 07:05 the trio killed the Sandwhisper Empress at its first try (88%): around_the_world +5,
-  sands_of_power +3.
-- **The bank: 210 slots since 12-26 09:50** (448,000; `bank.slots` 210), 25 free. **Gold 70k**: the market 40,000 a day and
-  20,000 a purchase since 13:22, `expansionCap` 450,000.
+## Now (2026-12-26, 21:50 UTC)
+- Live: run `hg6e`, `e0aa256` (131, 132), up 12-26 15:30 UTC; no hang or defect since. **133 is landed, not live; 134 is
+  written: one restart (Alex) after 134, before 19:00 UTC on 12-27** — never 20:30-22:30 UTC, nor in the two hours before
+  a Sun window (a boot's Sun read answers 429 and is retried an hour later). **144 points** (12-26 07:05 the trio killed
+  the Sandwhisper Empress: +8).
+- **The bank**: 210 slots, 23 free. **Gold 95k**: the market 40,000 a day and 20,000 a purchase (the day's is spent),
+  `expansionCap` 450,000.
 - **Alex, 12-24: the achievements, all of them, fast, as the board did it; the past tasks' tails set aside.** 19 open, 66
-  points (`docs/strategy/achievements-210.md` is older than this file). **The long ones**: the raids' 12 (below); the
-  Empress's 13; corruption_eradicator (458 of 800, ~01-04); draconic_harvest (100 Red Dragon scales, 1 in 10).
-- **The Empress's three (133, written 12-26): every member of a party rolls a boss's drops** (ours: the Lich 448 wins, 24
-  shards at 1 in 50; the Priestess 116 wins, 17 orbs at 1 in 20). 24 pages are 1,200 rolls: **400 wins of a trio**; 500
-  coins 550 wins; the bag 230 coins. The board: a day of fighting (uaprsf 20 pages in 10 h). Ours
-  wins in 215 s and drinks 24 Enhanced Health Splash (Lava Fish) a win: the kit and the shape are 133's.
-- **Alex, 12-26: eleven open achievements were on no list.** Listed 09:34: magic_power (2 scorpion carapaces and 2 fennec
-  ears short; the fennecs are behind the Sun's key) and tasks_coins_fan (830 of 1,000). **Tried 09:34-13:22 and taken off:
-  a_peaceful_island, carnivore, draconic_harvest** — the fighters left their tasks, rested in place of eating, and 22
-  island kills drank 200 Greater Health. They wait for the sets that drink little (the totems ~12-30, the Hell
-  Reaper after the gate) and for tasks_coins_fan.
-  Waiting: welcome_to_hell (the gate's book), art_of_teleportation (the `use` path).
-- **The fleet**: First, Second, Fourth, Fifth combat 50; Third 44. Every skill 50.
-- **132: more than one party at a raid** (the split searched on the tick after a boot; `party.raidParties` 1 puts one
-  party back; a party of one is 0% for ours). **The Fairy**: settled 15:37 UTC as First + Second + Fourth and Fifth + Third
-  (the report's copy: First + Fifth + Second, Third + Fourth), 6-8 fights a window for 3; the queen 59 of 75: 12-29. **The Sun**: one party until the second's kit is in
-  hand — 342 Enhanced Health Splash a window (110 held; Magic Sap from the Magic Wood, Second) and 10 keys (5 an entry; 3
-  held) — Mon 12-28 probably one party; two from ~12-30: king_of_the_sun (6 of 100) ~01-15, ultimate_rune (9 of 150
-  coins) ~01-13. The Lava Fish trips are cut until 6 keys are held.
-- **The windows so far**: the Sun 12-25: 6 fights, 6 won, 9 coins, 17 min. The Fairy 12-24: 3 fights, 8 min. The Fairy:
-  Tue, Thu, Sat, Sun 21:00 UTC; the Sun: Mon, Wed, Fri 21:00 UTC.
-- 131, live: a kill goes on a trip's worth of its belt; no key for a handful of fish; the kit's potions sized by what the
-  windows drank.
+  points. The long ones: the raids' 12; the Empress's 13; corruption_eradicator (458 of 800, ~01-04); draconic_harvest.
+- **The Empress's three (133's report)**: every member of a party rolls a boss's drops: 24 pages are 400 wins of a trio,
+  the coins ~550. **One trio passes — First + Second + Fifth, no Lava Fish, a third Healing Aura Rune (25,000 gold); no
+  pair, no second party.** Today a win drinks ~22 Health Splash (4,900 algae for the pages; 2,250 banked): **not listed
+  before the five Altar Totems (~12-30)** — then ~6 a win, ~27 trio hours for the pages, ~37 for the coins (half the
+  board's pace: it has Hell weapons). **The lines for that day**:
+  `achievements` + `secrets_in_the_sand`, `sandwhispers_hidden_treasure` (not coin_collector: its listing sends belts to
+  the Sea Marauder; its coins count anyway); `party.farm`: `{ "sandwhisper_empress": ["health_splash_potion",
+  "health_boost_potion", "fire_res_potion", "air_res_potion"] }`; `party.runes.healing_aura_rune` 3. With 133: a farm
+  chunk is a stay, its keys bought at the trader, the bag at 230 coins.
+- **Alex, 12-26: eleven open achievements were on no list.** Listed: magic_power (2 scorpion carapaces and 2 fennec ears
+  short; the fennecs are behind the Sun's key) and tasks_coins_fan (846 of 1,000, ~12-28). **Tried four hours and taken
+  off: a_peaceful_island, carnivore, draconic_harvest** — the fighters left their tasks and 22 island kills drank 200
+  Greater Health: they wait for the sets that drink little (the totems, the Hell Reaper). Waiting: welcome_to_hell (the
+  gate's book), art_of_teleportation (the `use` path).
+- The fleet: First, Second, Fourth, Fifth combat 50; Third 44. Every skill 50.
+- **132, live: more than one party at a raid** (`party.raidParties` 1 puts one party back). **The Fairy of 12-26 played
+  as one party**: First + Second + Fourth won 3 (11 coins, 2 bags); Fifth + Third never fought — Third was inside a craft's
+  15-minute cooldown (200 Cooked Salmon, taken 20:49) at the pull of 20:50, reached the tile 21:08:12, the pool was empty
+  21:08:15 (as on 12-24: a party plays 3 there). **The queen 62 of 75**: 12-31 at 6 a window, 01-03 at 3. Also: the split
+  is searched again each time a kept plan's piece leaves the bank (18 settlings, seven compositions) and the kit's asks
+  follow; the kit is asked for 12 fights a party (the Fairy's Greater Health 704 wanted; First and Second 4.4 h on
+  chickens and red slimes) — all four are 134's. The Sun: one party (First + Fifth + Fourth) until the second's kit and
+  keys — 6 keys asked, **4 held**; two parties ~12-30: king_of_the_sun (6 of 100) ~01-15, ultimate_rune (9 of 150) ~01-13.
+- The Fairy: Tue, Thu, Sat, Sun 21:00 UTC; the Sun: Mon, Wed, Fri (12-25: 6 wins, 9 coins, 17 min).
 
 ## Next
-- **Tonight (Sat 12-26 21:00 UTC), the first two-party window**: its `raid` record says `parties` 2. Watch: any `hang`,
-  `nostep`, `defect`, `wedge`, `server`, a `slow` while the split is searched; the gold; the Sun's read (429 at the boot).
-- **The tasks, in order** (`fleet`, one at a time): **133** the Empress's farm (written 12-26: A the kit and the shape,
-  read-only; B the farm stays behind her door and drinks what the stage allows; C the bag) · **134** the `use` path
-  (teleports), the fennecs behind the Sun's key. For one of them: a step whose objective left the list runs on; a listed
-  `use` food becomes every fight's food (carnivore); the items tasks' coins.
-- **Lists to write as the kit comes** (each with its `alone`; the algae bounds the potions): with the totems (~12-30) and
-  tasks_coins_fan closed: a_peaceful_island (the snakes first), carnivore when 100 scorpion meats are banked,
-  draconic_harvest; the day the gate closes welcome_to_hell and `hell_reaper`; after 133 the Empress's three.
+- **134** (written 12-26, `tasks/134-a-party-is-free-at-the-pull.md`): A no action whose cooldown ends after a raid's
+  pull, a closed window no block; B the kit's worth without its floor of 12; C the split holds still; D the boot's read
+  again in a minute. Then the Fairy of 12-27 21:00 UTC: its `raid` record says `parties` 2.
+- **~12-30, the totems in**: the Empress's lines above, the third aura rune; then a_peaceful_island (the snakes first),
+  carnivore when 100 scorpion meats are banked, draconic_harvest (each with its `alone`; the algae bounds the potions); the
+  day the gate closes welcome_to_hell and `hell_reaper`.
+- **135** to write: the `use` path (teleports); the fennecs behind the Sun's key. Also seen: a step whose objective left
+  the list runs on; a listed `use` food becomes every fight's food; a worker's monsters task draws a monster it cannot
+  reach (a 6 h block).
 - A task asks no whole-road run; a hunt for a cause gets a cap in hours.
 - `drop` (12-22): a listed piece's leaf never goes there; dragon_bone and baby_red_dragon_scale are draconic_harvest's.
 
 ## Waiting for an answer (earlier: `docs/decisions.md`)
 - Nothing is asked. **12-24 (Alex): the gold's limits and the bank are the chat's to set as needed, without asking** (he does
-  not watch the bank or its gold). 128-132 are done and live.
+  not watch the bank or its gold). 128-132 are live; 133 waits for its restart.
 - 12-24 (Alex): 50 gems held, one spawn — kept for the tail and the fleet made ready for it (210's section 3; 129 B says what
   an hour brings). The star dust is kept: stars only, never sold; a Champagne is asked of him first.
 - 12-21 (Alex): the gate is the chat's; gold is not saved, it is spent for points as the chat sees best; the service may
   restart itself when wedged; small repairs stay in the chat.
 - 12-16 (Alex): the teleport potions may be bought (19,400); no bids for raw fish. 12-14 (Alex): a spawn's take has no cap
   of its own; the workers' food bought inside the day's ceilings.
-- 082's decisions are the chat's: `RAID_WAYS` stays 6 until the windows are read; no plan without a short potion is
-  searched; `potSec` keeps 072's price.
