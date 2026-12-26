@@ -878,7 +878,8 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
       if (nx && src.toll?.gold) continue; // task 105 (D): no fare for a level ahead
       // task 093 (A): one hunter a drop at a stock's monster — the plan's hunter, while it is free (on, in no party, on no trip)
       const sm = capped && src.work.kind === "kill" ? src.work.monster : undefined, sp = sm ? stockPlans(world).get(sm) : undefined;
-      if (sp && sp.hunter !== name && isOn(sp.hunter, world) && !world.current[sp.hunter]?.party && !world.away?.[sp.hunter]) { cutOff(s.key, CUTS.hunter, par); continue; } // task 131: said, not silent
+      // task 131: a belt's kill is the hunter's only while it hunts there — free on other work, any capped fighter takes it (said, not silent)
+      if (sp && sp.hunter !== name && isOn(sp.hunter, world) && !world.current[sp.hunter]?.party && !world.away?.[sp.hunter] && (sp.time == null || (world.current[sp.hunter]?.work as { monster?: string } | undefined)?.monster === sm)) { cutOff(s.key, CUTS.hunter, par); continue; }
       stocked = !!sp && sp.hunter === name && !ah; // its stock brewed for it: the kill goes first in rule `kit`
       // task 122 (A): a kill's belt (the stage's `alone` names potions for a monster always up) — its step waits while the belt is short of
       // its next trip (task 131 (B): consumables.ts beltTrip; the hunter's why says so, below), and its hours are the fight's time: the potions'
@@ -896,10 +897,10 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
       const way = src.toll?.gold && src.work.kind === "gather" && s.via.some((k) => k.startsWith("offer:raid:")) ? wayAhead(world) : undefined;
       const ahead = way ? (way.leaves.get(s.code) ?? 0) - available(s.code, world, name) - (world.bags?.[s.code] ?? 0) : 0;
       const acts = Math.ceil(Math.max(items, ahead) * src.per - 1e-9);
-      // task 131 (D): a key's trip is worth it — a bagful, or the leaf for the ask's whole (what the ask lacks × its recipe tree's units, none
-      // of the leaf held); never one for a handful while some of it is banked
+      // task 131 (D): a key's trip is worth it — a bagful, or all the ask lacks of the leaf (the potions short × its recipe tree's units) and
+      // a tenth of a bagful at least: never one for a handful
       const unitsOf = (c: string, d = 0): number => (c === s.code ? 1 : d > 6 ? 0 : ((r) => (r ? r.items.reduce((t, g) => t + g.quantity * unitsOf(g.code, d + 1), 0) / Math.max(1, r.quantity) : 0))(item(c)?.craft));
-      if (keyTrip && acts < bagActions(ch, src.work) && acts < s.parent.demand.reduce((t, [c, q]) => t + Math.max(0, q - ((h) => h.bank + h.bags)(heldOf(world, c))) * unitsOf(c), 0) * src.per - 1e-9) { cutOff(s.key, CUTS.keys, par); continue; }
+      if (keyTrip && acts < bagActions(ch, src.work) && (acts < bagActions(ch, src.work) / 10 || acts < s.parent.demand.reduce((t, [c, q]) => t + Math.max(0, q - ((h) => h.bank + h.bags)(heldOf(world, c))) * unitsOf(c), 0) * src.per - 1e-9)) { cutOff(s.key, CUTS.keys, par); continue; }
       const c = chunk(src.work, belt.length ? sp!.time! + (src.toll ? fareShare(ch, src.work, bagFare(src.work, src, world), world) : 0) : src.sec, acts, world, src, ch, 1);
       // task 130 (A): a kill's belt is what its step drinks — its set solved on the bank's potions of the belt alone (a held potion costs its
       // chain in a solve: the bank's Small Health would win over the Fire Res laid up)
@@ -1554,7 +1555,7 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
     const lacks = (s: (typeof stocksNow)[number]): boolean => held(s) < beltTrip(world, s), none = (m: string): boolean => !capHunters(world, m).length;
     for (const s of stocksNow) if (!s.event && lacks(s) && (s.belt ? s.fighters[0] === name || none(s.monster) : none(s.monster))) {
       const n = beltTrip(world, s);
-      by.set(s.monster, [...(by.get(s.monster) ?? []), `${s.belt && !by.has(s.monster) ? "its belt: " : ""}${n - held(s)} more ${itemName(s.code)} (${held(s)} of ${n}${s.belt ? ", a trip" : ""}), brewed by ${s.brewer}`]);
+      by.set(s.monster, [...(by.get(s.monster) ?? []), s.belt ? `${!by.has(s.monster) ? "its belt: " : ""}${n - held(s)} more ${itemName(s.code)} (${held(s)} of ${n}, a trip), brewed by ${s.brewer}` : `${itemName(s.code)} ${held(s)} of ${s.want}, brewed by ${s.brewer}`]);
       fors.set(s.monster, s.asks.map((i) => `${i.what} for the ${i.for.split(" for ")[0]}`).join(", "));
     }
     for (const [m, xs] of by) { const said = `the ${monsterName(m)}'s kill waits for ${xs.join(" and ")} (${fors.get(m)})`; step = { ...step, why: `${step.why}; ${said}` }; limits.push(said); }

@@ -206,11 +206,11 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
 - `check-sun-keys` — the Sun's keys (`copy-2026-12-24-1105.json`, 128's lines, the Sun read for 12-25 21:00Z): one key — the
   window's keys a need (6), the baby dragon's kill its leaf (40 a key), its belt Fire Res; banked — Fifth's kill at once (rule
   `kit`); the keys held or the Sun unlisted — none; both raids listed — each its own night, its kit, `raidKept` their sum; the
-  door — 1 key held: no Lava Fish trip and no leaf of its potion, near or far; 6: the trip for a bagful or the ask's whole, none
-  for 3 fish with the rest banked; the kit by a fight on record (106 Enhanced Health Splash); Small Health begun, no Maple Sap —
+  door — 1 key held: no Lava Fish trip and no leaf of its potion, near or far; 6: the trip for a bagful or all the ask lacks,
+  never for a handful (3 fish, 1 potion); the kit by a fight on record (106 Enhanced Health Splash); Small Health begun, no Maple Sap —
   the belt Fire Res, Second's sap, Fifth's step a stay at 66 s a win; no window on record — the last instance's 27 min; Fifth on
   the keys at 15:24Z — no owlbear, a portal with 5 keys; 88 Fire Res above the window — the kill for an 11-kill trip, Third's brew
-  beside, 100 — it goes, 8 — it waits ("4 more Fire Res Potion (8 of 12, a trip)").
+  beside, 100 — it goes, 8 — it waits ("6 more Fire Res Potion (8 of 14, a trip)").
 - `check-stay-eats` — items tasks and a stay's food on `copy-2026-12-24-1105.json`: the capped workers' own the fleet's, Third's held
   (`lone` 0: the fleet's); Fifth's efreet take the meat, past half the bag; a worker's task step fed only over the fighters' day; the items
   tasks of the worker at rule `task`, its Owlbear given back; never traded an unmade piece's leaf, `taskKeep`'s, a food; a kept count's

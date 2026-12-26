@@ -132,13 +132,13 @@ const dragon = (w: World) => eventStocks(w).filter((s) => s.monster === "baby_re
   const a1 = at(1), f1 = at(1, far), a6 = at(6), l1 = at(1, withBank(both, { lava_fish: 1 }));
   const h6 = a6.fish > 3 ? at(6, withBank(both, { lava_fish: a6.fish - 3 })) : undefined; // 3 fish short, the rest banked
   const ehsWant = kitPotions(both, SUN).find((k) => k.code === "enhanced_health_splash_potion")?.want ?? 0;
-  const p6 = at(6, withBank(both, { enhanced_health_splash_potion: ehsWant - 1 })); // one potion short, no fish banked: the ask's whole
+  const p6 = at(6, withBank(both, { enhanced_health_splash_potion: ehsWant - 1 })); // one potion short, no fish banked: a handful still
   const drank = { ...both, raids: { ...both.raids, [SUN]: { ...sun, played: [6], drank: [{ fights: 6, potions: { enhanced_health_splash_potion: 53, health_splash_potion: 116, fire_res_potion: 6 } }] } } };
   const kd = kitPotions(drank, SUN), ehs = kd.find((k) => k.code === "enhanced_health_splash_potion"), fr = kd.find((k) => k.code === "fire_res_potion");
   const ok = !a1.parent && !a1.leaf && a1.cut === 0 && !a1.buy && !f1.parent && !f1.leaf && l1.parent && l1.cut >= 1
-    && a6.parent && a6.fish > 3 && a6.keys === 1 && a6.cut === 0 && !!h6 && h6.fish === 0 && h6.cut >= 1 && p6.parent && p6.fish >= 1 && p6.cut === 0
+    && a6.parent && a6.fish > 3 && a6.keys === 1 && a6.cut === 0 && !!h6 && h6.fish === 0 && h6.cut >= 1 && p6.parent && p6.fish === 0 && p6.cut >= 1
     && ehs?.want === 106 && fr?.want === 12 && /a window of 12 fights: 6 the most of the last one; 8\.8 a fight drunk at most/.test(raidKitParents(withBank(drank, { [KEY]: 6 }), "Third").find((p) => p.key === EHS)?.label ?? "");
-  cases.push(["6. D: the door — no key trip unless the keys after it cover an entry each (1 held: none, the window near or far; a Lava Fish held: the trip cut); 6 held: the trip for a bagful or the ask's whole, none for 3 fish with the rest banked; the kit by what a fight on record drank × the window's fights", ok,
+  cases.push(["6. D: the door — no key trip unless the keys after it cover an entry each (1 held: none, the window near or far; a Lava Fish held: the trip cut); 6 held: the trip for a bagful or all the ask lacks, never for a handful (3 fish short, or 1 potion); the kit by what a fight on record drank × the window's fights", ok,
     `at 1: ${JSON.stringify(a1)}; at 1, 3 days ahead: ${JSON.stringify(f1)}; at 1 with a Lava Fish: ${JSON.stringify(l1)}; at 6: ${JSON.stringify(a6)}; at 6, 3 fish short: ${JSON.stringify(h6)}; at 6, 1 potion short, no fish: ${JSON.stringify(p6)}; drank 53/6: ${kd.map((k) => `${k.code} ${k.want}${k.why ? ` (${k.why})` : ""}`).join(", ")}`]);
 }
 const DRAGON = "baby_red_dragon";
@@ -192,12 +192,15 @@ const smallBelt = (w: World): World => ({ ...w, stocks: { small_health_potion: {
   const at = (above: number): World => passed(withBank(W1, { ...Object.fromEntries([...kits].map(([c, q]) => [c, q + 1])), [KEY]: 3, fire_res_potion: keep + above }));
   const run = (above: number) => { const w = at(above), sp = stockPlans(w).get(DRAGON), d = dragon(w)[0], h = sp?.hunter ?? "Fifth", s = rank(h, w).step;
     return { sp, d, h, s, kit: raidKitParents(w, "Third").find((p) => p.key === `offer:kit:${SUN}:fire_res_potion`) }; };
-  const g = run(88), wt = run(8), full = run(100), trip = Math.ceil(Math.min(g.d?.kills ?? 0, g.sp?.per ?? Infinity) * (g.sp?.use.find(([c]) => c === "fire_res_potion")?.[1] ?? 0) - 1e-9);
+  const g = run(88), wt = run(8), full = run(100), w100 = at(100), other = full.h === "Fifth" ? "First" : "Fifth";
+  // the hunter kept from the pass before is the other capped fighter, free on other work: the kill is not held for it
+  const kept: World = { ...w100, stocks: { ...w100.stocks, fire_res_potion: { ...w100.stocks!.fire_res_potion, hunters: { [DRAGON]: other } } } };
+  const lock = { hunter: stockPlans(kept).get(DRAGON)?.hunter, step: rank(full.h, kept).step }, trip = Math.ceil(Math.min(g.d?.kills ?? 0, g.sp?.per ?? Infinity) * (g.sp?.use.find(([c]) => c === "fire_res_potion")?.[1] ?? 0) - 1e-9);
   const lack = new RegExp(`the Baby Red Dragon's kill waits for its belt: (\\d+) more Fire Res Potion \\(8 of (\\d+), a trip\\), brewed by Third`).exec(wt.s.why);
   const ok = !!g.d && g.d.want > 88 && trip > 0 && trip <= 88 && g.s.target === `src:${KEY}` && (g.s.withdraw?.fire_res_potion ?? 0) > 0 && g.s.units <= (g.sp?.per ?? Infinity) && !!g.kit && /the keys' belt \d+/.test(g.kit.label)
-    && wt.s.target !== `src:${KEY}` && !!lack && Number(lack[1]) === Number(lack[2]) - 8 && !/Fire Res Potion \d+ of \d+/.test(g.s.why) && full.s.target === `src:${KEY}` && (full.s.withdraw?.fire_res_potion ?? 0) > 0 && !/Baby Red Dragon's kill/.test(full.s.why);
+    && wt.s.target !== `src:${KEY}` && !!lack && Number(lack[1]) === Number(lack[2]) - 8 && !/Fire Res Potion \d+ of \d+/.test(g.s.why) && full.s.target === `src:${KEY}` && (full.s.withdraw?.fire_res_potion ?? 0) > 0 && !/Baby Red Dragon's kill/.test(full.s.why) && lock.hunter === other && lock.step.target === `src:${KEY}`;
   cases.push(["10. B, C: 88 Fire Res above the window (the belt's want ~99): the keys' kill goes for a trip, the brew of the rest asked beside it; 8 above: it waits, saying what it lacks", ok,
-    `88: belt ${g.d?.code} want ${g.d?.want}, a trip ${g.sp?.per} kills (${trip} potions) | ${g.h}: ${g.s.key} ×${g.s.units} take ${JSON.stringify(g.s.withdraw ?? {})} | Third: ${g.kit?.label ?? "no kit ask"} | 100: ${full.h}: ${full.s.key} ×${full.s.units} | 8: ${wt.h}: ${wt.s.key} — ${wt.s.why.match(/the Baby Red Dragon's kill[^;]*/)?.[0] ?? "no line"}`]);
+    `88: belt ${g.d?.code} want ${g.d?.want}, a trip ${g.sp?.per} kills (${trip} potions) | ${g.h}: ${g.s.key} ×${g.s.units} take ${JSON.stringify(g.s.withdraw ?? {})} | Third: ${g.kit?.label ?? "no kit ask"} | 100: ${full.h}: ${full.s.key} ×${full.s.units}; ${other} the kept hunter, on other work — ${full.h}: ${lock.step.key} | 8: ${wt.h}: ${wt.s.key} — ${wt.s.why.match(/the Baby Red Dragon's kill[^;]*/)?.[0] ?? "no line"}`]);
 }
 let bad = 0;
 for (const [why, ok, got] of cases) { if (!ok) bad++; console.log(`${ok ? "ok  " : "FAIL"} ${why}\n     ${got}`); }

@@ -192,10 +192,10 @@
   held; for 11 Dusk Beetle Shell for Adamantite Sword for … (1056 in all), brewed by Third"; scored by its asks' points over their
   hours alone (they price the kills with the potions' chain once; a spawn's belt adds its making); the brewer's dated work
   ("worker, a kill's belt: …"), its leaves the fleet's (the capped fighters' kit kills, the workers' gathers).
-- The kill (`decide.ts`, rule `kit`; the hunter's — cut `hunter` while it is free —, another capped fighter's while it is in a
-  party or on a trip, never a worker's while a capped fighter is on): no candidate while the belt held is short of its next
+- The kill (`decide.ts`, rule `kit`; the hunter's — cut `hunter` while it hunts there —, another capped fighter's while it is
+  not, never a worker's while a capped fighter is on): no candidate while the belt held is short of its next
   trip (`CUTS.belt`; `beltTrip`: `StockPlan.per` kills × units a win), the brewer filling the rest beside;
-  the why says what it lacks ("waits for its belt: 4 more Fire Res Potion (8 of 12, a trip), brewed by Third"), or each
+  the why says what it lacks ("waits for its belt: 6 more Fire Res Potion (8 of 14, a trip), brewed by Third"), or each
   capped fighter's ("waits for a hunter: First in a party"). Held, a chunk at `time` (behind a fare its share on top: `fareShare`): its
   hours are its time (the potions' chain priced once, in the kill's price), its take the belt, its set solved on the belt's
   potions alone, a stay (`Step.stay`), its verdict at no potion price ("66 s a win").

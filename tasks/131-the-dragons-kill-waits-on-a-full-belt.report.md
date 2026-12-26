@@ -27,10 +27,14 @@
   held that no capped fighter takes: each one's reason, the decider's own last step not counted ("…'s kill, its potions held, waits for
   a hunter: First in a party, Fifth not admitted"). A full count is never said as a wait. The silent skip is now a cut: `hunter` (the
   stock's hunter is another capped fighter, free).
+- **The hunter lock** (`decide.ts`, the repair of the second review). A belt's kill is its kept hunter's only while that hunter hunts
+  there: free on other work, any capped fighter takes it. Before, a hunter kept from the pass before ("one hunter stays one") held
+  the kill from every other capped fighter whatever it did, with no cut and no line — reproduced (First kept, on its tasks: Fifth's
+  kill skipped), the shape of 12-25 07:54–08:28 (no line, no kill, the belt full). A stock that is no belt keeps 093's rule.
 - **D** (`decide.ts` `CUTS.keys`, `train.ts kitWait`; `party.ts kitPotions`, `Raid.drank`, `state/raids.ts`). A trip behind the keyed
   door goes only while the keys held after it cover the next window's entry for every member (3; not the ways back), whenever the
-  window is, and only for a bagful or all the ask lacks (the potions short × the leaf's units in their recipe tree) — never a key for a
-  handful with the rest banked (the 3 fish of 08:54); `kitWait` reads the same floor. A kit potion the windows on record drank is asked as the window's fights (`raidStock`: the most of the last three × 1.5,
+  window is, and only for a bagful, or for all the ask lacks (the potions short × the leaf's units in their recipe tree) when that is a
+  tenth of a bagful at least — never a key for a handful (the 3 fish of 08:54); `kitWait` reads the same entry floor. A kit potion the windows on record drank is asked as the window's fights (`raidStock`: the most of the last three × 1.5,
   12 to 33) × the most a fight of those windows drank, not the kit plan's units a fight: the Sun's Enhanced Health Splash **106**
   (53 in 6 fights on 12-25: 8.8 a fight × 12; it asked 360), Health Splash 232 (291), Health Boost 24 (12), Fire Res 12 (the
   window's keep, as before); every potion of every listed raid's kit that a window on record drank moves so (the Fairy's too). Read
@@ -57,7 +61,11 @@
   Splash a fight in one day — while the window of 12-25 drank 53 in 6 fights (8.8 a fight).
 
 ## Left out
-- The cause of the 04:28–05:38 stall with Fifth free is not found (above): C's line and the `hunter` cut name it the next time.
+- The cause of the 04:28–05:38 stall with Fifth free and "no capped hunter" said is not found (above): C's line now names each
+  fighter's reason. Tested and ruled out on the snapshots: Fifth's block (its set has the Adamantite Sword, which First wore), the farm's
+  sets reserved, Fifth's place. Not tested: a kill past two chunks at the potions' field price (`pick.ts`), which drops the leaf with no
+  cut (`decide.ts`: `pickSource` none), as before.
+- A belt whose trip is under ~6 kills may still take its potions as a sliver (`decide.ts fightPlanFor`), as before.
 - The deciding hero's own ended party step counting as "in a party" (`capHunters`, memoised per World, not per decider) is left as it
   is: it shapes only the line (its reason list skips the decider) and the workers' role cut.
 - D's sizing reads the windows that recorded their potions (`window` records with `potions`, every one since 12-03); `raidKept` (the
@@ -73,9 +81,10 @@ None needed.
 - New and changed: `check-sun-keys` case 10 (B, C: 88 above the window the kill goes for an 11-kill trip, Third's brew asked beside;
   100 above it goes, no wait said; 8 above it waits "6 more Fire Res Potion (8 of 14, a trip), brewed by Third") — red on the start
   (88: the kill waits, "Fire Res Potion 8 of 98"); case 6 rewritten for D (1 key: no trip, the window near or far; 6 held: the trip for
-  a bagful (5 keys left) or all the ask lacks (1 potion, no fish banked); 3 fish short with the rest banked: none; the kit by the
+  a bagful (5 keys left); a handful — 3 fish short with the rest banked, or 1 potion short with none banked: none; the kit by the
   record: 106, 12, "8.8 a fight drunk at most") — 130's door rule replaced. Proof 1's 112 banked does not fail on the start in any
-  World built here (the stall is not reproduced): its leg (100 above) is green on both.
+  World built here (the stall is not reproduced): its leg (100 above) is green on both; its new leg, First the kept hunter on other
+  work, Fifth's step the kill, is red on the start.
 - GATE_LINE
 - REVIEW_LINE
 

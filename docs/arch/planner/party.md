@@ -224,8 +224,8 @@
   stock (`World.stocks`): banking them never changes what the kit asks; in what that holds, else with the merchants' runes.
   A World built for it is no source of another and wants no rune (`kitWorlds`).
 - `party.ts kitPotions`: each potion that plan drinks — a window's worth (its units a fight, wearer by wearer, as
-  `raidKept`), what the fleet holds (the bank's, the bags' and the worn stacks) and its brewer (the highest alchemy that is
-  on and meets its recipe; none: the fleet does not brew it).
+  `raidKept`; drunk on record, `Raid.drank`: the most a fight drank), what the fleet holds (bank, bags, worn) and its brewer
+  (the highest alchemy on that meets its recipe).
 - `party.ts kitPieces`: each raid piece it wears, the fleet's copies, its maker; short, a need as a potion's.
 - Each potion with a brewer is the need of every worker that is on (`train.ts raidKitParents`, `docs/arch/planner/
   needs.md`); one with none is no need and the raid's why names it short of its window (`party.ts kitWhy`: "its kit: … 8
