@@ -26,7 +26,7 @@ export interface RaidView extends Raid { name?: string; weekdays?: string[]; rew
 export const raids = signal<Record<string, RaidView>>({});
 
 /** One window of ours: its fights, the damage, each member's XP, the potions, the entries' fares, who stands inside now. */
-export interface RaidWindow { code: string; start: number; fights: number; won: number; lost: number; dmg: number; xp: Record<string, number>; potions: Record<string, number>; tolls: number; inside: string[]; reads?: number; done?: boolean; ways?: Record<string, number> }
+export interface RaidWindow { code: string; start: number; fights: number; won: number; lost: number; dmg: number; xp: Record<string, number>; potions: Record<string, number>; tolls: number; inside: string[]; reads?: number; done?: boolean; ways?: Record<string, number>; /** Task 132 (B): the parties' keys that fought. */ parties?: string[]; /** Task 132 (D): its rewards claimed before the read. */ claimed?: Record<string, number> }
 
 const MIN = 60_000, HOT_MS = 5 * MIN, AHEAD_MS = 30 * MIN, DAY_MS = 24 * 60 * MIN, IDLE_MS = 60 * MIN;
 const KEY = "ammo:v1:raids";
@@ -51,9 +51,10 @@ const windowOf = (code: string, start: number): RaidWindow =>
 const add = (to: Record<string, number>, from: Record<string, number>): void => { for (const [k, v] of Object.entries(from)) to[k] = (to[k] ?? 0) + v; };
 
 /** A raid party's fight (queue.ts runParty): won or lost, the party's damage, each member's XP and potions drunk. */
-export function raidFight(code: string, start: number, f: { won: boolean; dmg: number; xp: Record<string, number>; potions: Record<string, number> }): void {
+export function raidFight(code: string, start: number, f: { won: boolean; dmg: number; xp: Record<string, number>; potions: Record<string, number>; party?: string }): void {
   const w = windowOf(code, start);
   w.fights++;
+  if (f.party && !(w.parties ??= []).includes(f.party)) w.parties.push(f.party); // task 132 (B)
   if (f.won) w.won++; else w.lost++;
   w.dmg += f.dmg;
   add(w.xp, f.xp);
@@ -86,13 +87,13 @@ export function raidsOfWorld(): Record<string, Raid> | undefined {
 }
 
 /** Task 089 (B): our played windows by code — the journal's `raid` `window` records (every day read once, then as they are
- *  written): `start` → its fights and (task 131 D) the potions it drank. The World's `played` and `drank`: the last three, oldest first. */
+ *  written): `start` → its fights a party (task 132 B: over its `parties`) and (task 131 D) the potions it drank. The World's `played` and `drank`: the last three, oldest first. */
 let played: Map<string, Map<string, { fights: number; potions?: Record<string, number> }>> | undefined;
 const takeWindow = (r: Rec): void => {
   if (r.k !== "raid" || r.what !== "window" || typeof r.code !== "string") return;
   let m = played!.get(r.code);
   if (!m) played!.set(r.code, (m = new Map()));
-  m.set(String(r.start), { fights: Number(r.fights) || 0, ...(r.potions && typeof r.potions === "object" ? { potions: r.potions as Record<string, number> } : {}) });
+  m.set(String(r.start), { fights: Math.ceil((Number(r.fights) || 0) / Math.max(1, Number(r.parties) || 1)), ...(r.potions && typeof r.potions === "object" ? { potions: r.potions as Record<string, number> } : {}) });
 };
 function windowsOf(code: string): { fights: number; potions?: Record<string, number> }[] {
   if (!played) {
@@ -171,6 +172,18 @@ function rewardsDue(code: string, v: RaidView): void {
   const at = (v.distributed ?? (v.ended ?? v.end ?? Date.now()) + 15 * MIN) + (w.reads ? 60 * MIN : 0);
   rewardTimers.set(key, setTimeout(() => void rewardsRead(key), Math.max(0, at - Date.now())));
 }
+/** Task 132 (D): a claim of a raid's rewards ("Raid God of the Sun rewards - 2026-12-25 21:00 UTC", the claim's `ach` record) before
+ *  the window's read — its items are the window's; after the read its rows were counted pending. */
+const takeClaim = (r: Rec): void => {
+  const at = r.k === "ach" && typeof r.claim === "string" && r.claim.startsWith("Raid ") ? / - (\d{4}-\d\d-\d\d) (\d\d:\d\d) UTC$/.exec(r.claim) : null;
+  const w = at && Object.values(windows).find((x) => Math.abs(x.start - Date.parse(`${at[1]}T${at[2]}:00Z`)) < 60_000 && !x.done); // the row names the minute
+  if (!w || !r.items || typeof r.items !== "object") return;
+  add((w.claimed ??= {}), r.items as Record<string, number>);
+  save();
+  const v = raids.peek()[w.code];
+  if (v) rewardsDue(w.code, v);
+};
+if (IS_SERVER) onRecord(takeClaim);
 /** The pending-items read after a window: the coins and bags come → the window's `raid` record; nothing → once more an hour
  *  later, then the record with what came. */
 async function rewardsRead(key: string): Promise<void> {
@@ -179,10 +192,11 @@ async function rewardsRead(key: string): Promise<void> {
   if (!w || w.done) return;
   await loadPending();
   w.reads = (w.reads ?? 0) + 1;
-  const COINS = ["enchanted_coin", "sonnengott_coin"]; // task 128: the Fairy's and the Sun's
-  const rows = pendingRewards.peek().filter((p) => p.items.some((x) => COINS.includes(x.code) || x.code === "small_bag_of_gold"));
-  const count = (c: string): number => rows.reduce((t, p) => t + p.items.reduce((s, x) => s + (x.code === c ? x.quantity : 0), 0), 0);
-  if (!rows.length && w.reads < 2) {
+  const COINS = ["enchanted_coin", "sonnengott_coin"], BAGS = ["small_bag_of_gold", "bag_of_gold"]; // task 128: the Fairy's and the Sun's
+  const rows = pendingRewards.peek().filter((p) => p.items.some((x) => COINS.includes(x.code) || BAGS.includes(x.code)));
+  // task 132 (D): and what a claim took before this read (claimed)
+  const count = (c: string): number => rows.reduce((t, p) => t + p.items.reduce((s, x) => s + (x.code === c ? x.quantity : 0), 0), 0) + (w.claimed?.[c] ?? 0);
+  if (!rows.length && !w.claimed && w.reads < 2) {
     save();
     const r = raids.peek()[w.code];
     if (r) rewardsDue(w.code, r);
@@ -190,6 +204,6 @@ async function rewardsRead(key: string): Promise<void> {
   }
   w.done = true;
   save();
-  journal("raid", { what: "window", code: w.code, start: iso(w.start), fights: w.fights, won: w.won, lost: w.lost, dmg: w.dmg, xp: w.xp, potions: w.potions, tolls: w.tolls, ...(w.ways ? { ways: w.ways } : {}), coins: COINS.reduce((t, c) => t + count(c), 0), bags: count("small_bag_of_gold") });
+  journal("raid", { what: "window", code: w.code, start: iso(w.start), fights: w.fights, won: w.won, lost: w.lost, dmg: w.dmg, xp: w.xp, potions: w.potions, tolls: w.tolls, ...(w.ways ? { ways: w.ways } : {}), ...((w.parties?.length ?? 0) > 1 ? { parties: w.parties!.length } : {}), coins: COINS.reduce((t, c) => t + count(c), 0), bags: BAGS.reduce((t, c) => t + count(c), 0) });
   devlog(`raids: ${w.code}'s window of ${iso(w.start)} — ${w.won} of ${w.fights} fights won, ${w.dmg.toLocaleString("en-US")} damage, ${w.tolls.toLocaleString("en-US")} gold in tolls, ${COINS.reduce((t, c) => t + count(c), 0)} coins to claim`);
 }

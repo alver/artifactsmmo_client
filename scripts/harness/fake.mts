@@ -64,10 +64,10 @@ export interface WorldInit {
   /** Task 129 (A): the items tasks the items master's `task/new` hands out, in order; then the model of the pool (itemDraw). */
   itemDraws?: { code: string; total: number }[];
   /** Task 071: a raid — its code and boss, its opening `opensIn` minutes after the start, its hours, its pool (left of total). */
-  raid?: { code: string; monster: string; opensIn: number; hours?: number; total?: number; left?: number };
+  raid?: { code: string; monster: string; opensIn: number; hours?: number; total?: number; left?: number; /** Task 132 (D): no rewards_distributed_at (the window's read waits 15 min). */ late?: boolean };
 }
 /** Task 071: the raid's instance as the fake runs it (absolute ms); `dealt` the account's damage, `ended` its real end. */
-export interface FakeRaid { code: string; monster: string; opens: number; ends: number; total: number; left: number; dealt: number; ended?: number; rewarded?: boolean }
+export interface FakeRaid { code: string; monster: string; opens: number; ends: number; total: number; left: number; dealt: number; ended?: number; rewarded?: boolean; late?: boolean }
 /** One action call as the game saw it. `code` 200 = ok; "network" = an injected transport failure. */
 export interface Call {
   t: number; // virtual ms since the scenario started
@@ -244,7 +244,7 @@ export function seedWorld(init: WorldInit): void {
   world.itemDraws = [...(init.itemDraws ?? [])];
   world.itemDrawn = 0;
   const r = init.raid;
-  if (r) { const opens = Date.now() + r.opensIn * 60_000; world.raid = { code: r.code, monster: r.monster, opens, ends: opens + (r.hours ?? 12) * 3_600_000, total: r.total ?? 1_200_000, left: r.left ?? r.total ?? 1_200_000, dealt: 0 }; }
+  if (r) { const opens = Date.now() + r.opensIn * 60_000; world.raid = { code: r.code, monster: r.monster, opens, ends: opens + (r.hours ?? 12) * 3_600_000, total: r.total ?? 1_200_000, left: r.left ?? r.total ?? 1_200_000, dealt: 0, ...(r.late ? { late: true } : {}) }; }
 }
 
 /** The world as JSON, for a second boot of the engine in a new process (index.mts restart()). Pending faults and
@@ -859,7 +859,7 @@ function raidNow(): FakeRaid | null {
   if (r && r.ended != null && !r.rewarded) {
     r.rewarded = true;
     const coins = Math.min(25, Math.floor(r.dealt / 5000)), bags = Math.min(3, Math.floor(r.dealt / 25000));
-    if (coins || bags) world.pending.push({ id: `raid-${r.code}`, account: "harness", source: "raid", source_id: r.code, description: `${r.code} rewards`, gold: 0, items: [...(coins ? [{ code: "enchanted_coin", quantity: coins }] : []), ...(bags ? [{ code: "small_bag_of_gold", quantity: bags }] : [])], created_at: new Date(r.ended).toISOString(), claimed_at: null });
+    if (coins || bags) world.pending.push({ id: `raid-${r.code}`, account: "harness", source: "raid", source_id: r.code, description: `Raid ${r.code} rewards - ${new Date(r.opens).toISOString().slice(0, 16).replace("T", " ")} UTC`, gold: 0, items: [...(coins ? [{ code: "enchanted_coin", quantity: coins }] : []), ...(bags ? [{ code: "small_bag_of_gold", quantity: bags }] : [])], created_at: new Date(r.ended).toISOString(), claimed_at: null });
   }
   return r;
 }
@@ -870,7 +870,7 @@ function raidRead(code: string): unknown {
   const r = raidNow();
   if (!r || r.code !== code) return { error: { code: 404, message: "Raid not found." } };
   const now = Date.now(), active = now >= r.opens && r.ended == null, started = now >= r.opens;
-  const inst = started ? { starts_at: new Date(r.opens).toISOString(), ends_at: new Date(r.ends).toISOString(), status: active ? "active" : r.left <= 0 ? "finished_success" : "finished_failure", total_hp: r.total, remaining_hp: Math.max(0, r.left), participant_count: 1, ended_at: r.ended != null ? new Date(r.ended).toISOString() : null, result: active ? null : r.left <= 0 ? "success" : "failure", rewards_distributed_at: r.ended != null ? new Date(r.ended).toISOString() : null } : null;
+  const inst = started ? { starts_at: new Date(r.opens).toISOString(), ends_at: new Date(r.ends).toISOString(), status: active ? "active" : r.left <= 0 ? "finished_success" : "finished_failure", total_hp: r.total, remaining_hp: Math.max(0, r.left), participant_count: 1, ended_at: r.ended != null ? new Date(r.ended).toISOString() : null, result: active ? null : r.left <= 0 ? "success" : "failure", rewards_distributed_at: r.ended != null && !r.late ? new Date(r.ended).toISOString() : null } : null;
   return { data: { code: r.code, name: r.code, monster: r.monster, schedule: { weekdays: [], start_hour_utc: 21, start_minute_utc: 0, duration_hours: (r.ends - r.opens) / 3_600_000 }, rewards: {}, status: inst?.status ?? "scheduled", next_start_at: new Date(started ? r.opens + 2 * 864e5 : r.opens).toISOString(), participant_count: 0, active_instance: active ? inst : null, latest_instance: inst } };
 }
 /** Task 071: POST fight on the raid's tile — 567 outside the window or with the pool empty; the members on the tile and off

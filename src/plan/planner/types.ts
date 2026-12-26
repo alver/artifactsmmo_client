@@ -315,7 +315,7 @@ export interface Stage {
   gathering?: Record<string, number>;  // a gathering skill's level this stage aims at — narrows no lane; alchemy, fishing and a worker's drop hunt read it (stage.ts)
   pieces?: string[];                   // the only wearables the fighters' gear work may ask for (made or bought)
   achievements?: string[];             // the only achievements chased as objectives
-  party?: { third?: string | string[]; raidThird?: string; raids?: string[]; runes?: Record<string, number>; raidPieces?: string[] }; // task 070: a worker that joins the fighters' party (stage.ts thirdOf); task 071: the raids the party attends; task 073: the runes the party holds (party.ts listedRunes); task 083: the wearables the raid's sets may ask beside `pieces` (stage.ts raidPieces)
+  party?: { third?: string | string[]; raidThird?: string; raids?: string[]; runes?: Record<string, number>; raidPieces?: string[]; raidParties?: number }; // task 070: a worker that joins the fighters' party (stage.ts thirdOf); task 071: the raids the party attends; task 073: the runes the party holds (party.ts listedRunes); task 083: the wearables the raid's sets may ask beside `pieces` (stage.ts raidPieces); task 132: the most parties at a raid (party.ts raidSplit)
   buy?: Record<string, { count: number; max: number; when: string }>; // task 079 (D): a piece bought on the exchange though the fleet's crafter makes it (gear.ts candidatesOf)
   worthFloor?: number;                 // task 086: the hours a 1,000 gold a purchase with a chain of ours saves at least (market.ts; left out: WORTH_FLOOR, 0 off)
   gateOrder?: string[];                // task 087 (C): gear crafts — the first still under its gate is served first (stage.ts gateRank)

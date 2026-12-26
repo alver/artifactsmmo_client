@@ -2129,7 +2129,7 @@ async function runParty(name: string, ch: Character, it: Extract<QueueItem, { ki
     members: (r.fight?.characters ?? []).map((c) => { const a = characters.value[c.character_name]; return { name: c.character_name, xp: c.xp, gold: c.gold, drops: c.drops, hp: c.final_hp, cd: a?.cooldown, at: a ? { x: a.x, y: a.y, layer: (a as { layer?: string }).layer ?? "overworld" } : undefined, before: before[c.character_name], after: after[c.character_name] }; }),
   });
   if (raid) {
-    raidFight(raid.code, raid.opens, { won, dmg: dmg ?? 0, xp: Object.fromEntries((r.fight?.characters ?? []).map((c) => [c.character_name, c.xp])), potions: Object.values(drunk).reduce<Record<string, number>>((t, d) => { for (const [c, q] of Object.entries(d)) t[c] = (t[c] ?? 0) + q; return t; }, {}) });
+    raidFight(raid.code, raid.opens, { party: p.key, won, dmg: dmg ?? 0, xp: Object.fromEntries((r.fight?.characters ?? []).map((c) => [c.character_name, c.xp])), potions: Object.values(drunk).reduce<Record<string, number>>((t, d) => { for (const [c, q] of Object.entries(d)) t[c] = (t[c] ?? 0) + q; return t; }, {}) });
     // task 071 (E): out of the tile after the fight (a loss wakes every member at (0, 0)): the next way in is an entry again
     raidOut(raid.code, raid.opens, p.members.filter((n) => { const c = characters.value[n]; return !c || !isAt(c, tile); }));
   }

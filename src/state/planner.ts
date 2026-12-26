@@ -1113,16 +1113,20 @@ function raidKeepCheck(): void {
 /** Task 071 (B): the raid's pull — once a listed raid is open, or its pull has come (party.ts raidChoice: its members on its tile
  *  at the opening, the reset, the walk and the way in counted, PULL_SEC ahead), the first fighter of its party that does not run
  *  the raid's step has its running step dropped (an `end` record `dropped`) and decides again: the raid's step, which pulls the
- *  others as a party's does (joinParty). One a heartbeat. */
+ *  others as a party's does (joinParty). Task 132 (B): every party of the raid's split, a party of workers by its first member. */
 function raidPull(): void {
   if (!stagesNow()?.some((st) => st.party?.raids?.length)) return;
   const world = worldOf(Date.now());
   if (!world.raids) return;
+  const pulled = new Set<string>();
   for (const name of owned()) {
-    if (roleOf(name, world) !== "fighter" || busy.has(name)) continue;
+    if (busy.has(name) || pulled.has(name)) continue;
     const pc = raidChoice(world, name);
     if (!pc?.raid || pc.waits) continue;
-    if (pc.members.some((m) => planner.value.current[m.name]?.step.party?.raid && !planner.value.current[m.name]?.over)) return; // already pulled
+    // a fighter of the party pulls it; a party of workers alone, its first member
+    if (roleOf(name, world) !== "fighter" && (pc.members.some((m) => roleOf(m.name, world) === "fighter") || pc.members[0].name !== name)) continue;
+    pc.members.forEach((m) => pulled.add(m.name));
+    if (pc.members.some((m) => planner.value.current[m.name]?.step.party?.raid && !planner.value.current[m.name]?.over)) continue; // already pulled
     const cur = planner.value.current[name];
     if (cur && !cur.over) {
       for (const it of stepItems(name, cur.step.key)) dropItem(name, it.id);
@@ -1131,7 +1135,6 @@ function raidPull(): void {
       plog(name, `${cur.step.key} dropped — called to the raid (${pc.raid.code})`);
     }
     start(name);
-    return;
   }
 }
 
