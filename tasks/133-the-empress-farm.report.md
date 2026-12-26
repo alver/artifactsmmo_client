@@ -113,7 +113,9 @@ How it was solved:
   - two farm parties (A's table: no pair passes);
   - a stay past one chunk inside her house (each stay leaves through the island's bank: a key a member a stay);
   - the farm's order still takes the first passing party (107: a capped fighter and two thirds first). At the Empress that is
-    Fifth + Second + Fourth (80%, ~40 potions a win) before First + Fifth + Second (96%, ~22); a decision for the chat.
+    Fifth + Second + Fourth (80%, ~40 potions a win) before First + Fifth + Second (96%, ~22). Taking the fewest seconds a win
+    instead moved 107/108's farm checks, so it is **a decision for the chat**: with a listed drop open, should the farm take A's
+    trio over freeing a capped fighter?
 
 ## C
 - coin_collector counts `combat_drop` of Sandwhisper Coins: hers (1 in 5, 1–2), the Sea Marauder's (1 in 30) and the Sandwarden's
@@ -144,6 +146,15 @@ How it was solved:
   - `party.runes`: `"healing_aura_rune": 3`.
   - No raid's kit, key or night moves: the raids keep their windows first; only the farm's keys draw on coins.
 
+## Decisions for Alex
+- **When to list secrets_in_the_sand:** now (the farm then waits on Health Splash beyond the raids' windows and asks the workers a
+  day of it: 8,843 Health Splash on the copy, ~4,400 algae) or with the totems (~12-30: ~6 a win). The report recommends 12-30.
+- **A third Healing Aura Rune** (25,000 gold, `party.runes.healing_aura_rune: 3`): every passing trio wears one more than the two held.
+- **The farm's order** with a listed drop open: 107's (a capped fighter and two thirds first: Fifth + Second + Fourth) or A's trio
+  (First + Fifth + Second, about half the potions a win). Today 107's plays.
+- **What `party.farm` allows:** the line above keeps the Lava Fish and the Greater Health for the raids; leaving out the Health
+  Splash too leaves no passing trio.
+
 ## Proof
 - `check-empress-farm` (new; red on `f0ee498`: `farmSearch` absent), on `copy-2026-12-26-1600.json`, 9 cases:
   1. as it stands, the raids listed — none kept;
@@ -164,7 +175,35 @@ How it was solved:
   trade and kill-belt check (20 of 20). `s9-decisions --compare`: RESULT. The gate: RESULT.
 
 ## The reviews
-REVIEW
+- **Review 1 (`41b975d`): 26 findings, 11 repaired, 15 answered.**
+  - **Repaired:**
+    - `farmSearch` read through `unbound` (the raid's alone may): it now reads the live World;
+    - a throw left the search's memo pending for good: a throw now drops the memo entry and the next call starts again;
+    - the memo held a World for each content change: it now keeps 8;
+    - the held plan's solve shared a call with up to `FARM_MOVES` ratings: it is now its own call;
+    - a tolled buy did not withdraw its keys: now it does;
+    - with a fare, a one-source buy lost its reset: the fare now goes after the reset, before the source;
+    - the bag could take coins a listed piece needs: `decide.ts pieceKeep` (the trader's runes);
+    - `party.md` and `farm.md` carried dated or measured figures;
+    - `order.md`'s `farm-kit` did not name the keys;
+    - `kitBetter`'s comment was labelled A: now B.
+  - **Tried and taken back:** the farm's party with a listed drop open picked by the fewest seconds a win, so that A's First +
+    Fifth + Second plays. It moved `check-farm` cases 3 and 9 and `check-farm-raw` case 1 (107/108: the order frees a capped
+    fighter), so 107's order stands, a decision for the chat (below).
+  - **Answered:**
+    - the stay between chunks and the pair/two parties: not built; A shows no pair passes;
+    - Proof 2: not written (see Proof);
+    - the thirds' own steps: a member's step is its share of the leader's (`Step.party.members`, `joinParty`), checked by its take
+      and toll in cases 2–4;
+    - `kitBetter` for every boss: the farm's search and the plan need it, and the party, farm, raid and boss checks are green;
+    - the line releases the `alone` holds: a line that kept them could not allow the res potions at all;
+    - gold a member: the game gives each member its gold (the morning's record: 39, 27, 32);
+    - buys behind any paid transition: only the island's trader stands behind one today;
+    - the potions asked while the door is shut: the keys come with them;
+    - `fight.md` and the HP left: a tie-break below the floor only, as `raidBetter`'s damage;
+    - a third's island step splits the trio: its next decision brings it back;
+    - a call's 18–24 s: under `HANG_MS`; the held plan's solve is now its own call.
+REVIEW2
 
 ## Files
 `src/plan/planner/{party,reach,stage,types,forward,gear,decide,supply,train,compile}.ts`, `src/state/{planner,queue}.ts`;
