@@ -150,7 +150,8 @@
         "master_lumberjack", "palm_paradise", "making_a_nether_portal",
         "master_alchemist", "potion_brewer", "elementary_book", "corruption_eradicator",
         "heartbound", "closing_the_gate", "pearl_fisher",
-        "king_of_the_sun", "ultimate_rune"
+        "king_of_the_sun", "ultimate_rune",
+        "draconic_harvest", "a_peaceful_island", "carnivore", "magic_power", "tasks_coins_fan"
       ],
       "alone": {
         "sea_marauder": ["greater_health_potion"],
@@ -158,7 +159,11 @@
         "dusk_beetle": ["enhanced_health_potion", "greater_health_potion", "health_boost_potion", "minor_health_potion"],
         "sandwarden": ["greater_health_potion", "enhanced_health_potion", "health_boost_potion"],
         "efreet_sultan": ["greater_health_potion", "health_boost_potion"],
-        "baby_red_dragon": ["fire_res_potion"]
+        "baby_red_dragon": ["fire_res_potion"],
+        "red_dragon": ["fire_res_potion", "greater_health_potion"],
+        "desert_scorpion": ["earth_res_potion", "greater_health_potion", "health_boost_potion"],
+        "sand_snake": ["air_res_potion", "greater_health_potion"],
+        "fennec": ["earth_res_potion", "greater_health_potion", "health_boost_potion"]
       },
       "worthFloor": 0.3,
       "lone": { "Third": 0 },
