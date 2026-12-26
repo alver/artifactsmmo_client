@@ -30,7 +30,7 @@ import { aboveFloor, echoes, invCount, minWinNow, setFightBlocks, setMinWin, set
 import { bankQty, noSlotFor, setNoSlotHook } from "./loopkit";
 import { DEFAULTS, FIGHT_BLOCK_MS } from "../plan/planner/config";
 import { EXPAND_BELOW, TIDY_BELOW, bankFates, expansionLine, expansionOk, freeSlots, keepDay, keptDay, tidyLeft, tidyVerdicts, usedSlots, type Fate } from "../plan/planner/bank";
-import { bankAsk, loneOf, lonePart, loneStep, stageChanges, withPriorities, type Priorities } from "../plan/planner/stage";
+import { bankAsk, loneOf, lonePart, loneStep, stageChanges, stageOf, withPriorities, type Priorities } from "../plan/planner/stage";
 import { bankSec, homed, minWinOf, placeOf, staticTiles } from "../plan/planner/reach";
 import { RUNE, brewsOf, cookedOf, eventWaits, foodHp, pieceWaits, runeOffer, runePays, runesHeld, stocksOf, useFoods } from "../plan/planner/consumables";
 import { partyRune, partyWants, raidChoice, raidKeep, raidSplitSearch } from "../plan/planner/party";
@@ -1119,7 +1119,9 @@ async function raidSplitCheck(): Promise<void> {
   if (splitting || !stagesNow()?.some((st) => st.party?.raids?.length)) return;
   splitting = true;
   try {
+    await new Promise((r) => setTimeout(r, 0)); // not inside the heartbeat's own run: its checks and the pull go first
     for (const code of [...new Set(stagesNow()!.flatMap((st) => st.party?.raids ?? []))]) {
+      if (stageOf(worldOf(Date.now()))?.party?.raidParties === 1) break; // one party: nothing to search
       let a = raidSplitSearch(worldOf(Date.now()), code);
       for (let i = 0; i < 60 && a.pending; i++) { await new Promise((r) => setTimeout(r, 0)); a = raidSplitSearch(worldOf(Date.now()), code); }
       if (a.pending) continue;

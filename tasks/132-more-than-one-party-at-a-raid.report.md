@@ -81,9 +81,10 @@ Coins: the Sun ⌊damage ÷ 10,000⌋ (12-25: 99,589 → 9); the Fairy pays a co
   - A single search over every split in one call took 169 s, too close to the supervisor's `HANG_MS` (180 s), hence the chunks.
   - **`raidSplit` is pure on the World.** It reads `World.raidSplits`. With no split kept, today's party plays, exactly as before.
     A new content's search leaves the kept split in force until it settles.
-  - A decision with the split kept, at the Fairy's pull, on fresh Worlds: First 4.5 s warm (14.1 s the first), Third and Fourth
-    0.5 s. With `raidParties` 1: First 0.6 s warm (19.8 s the first). The second party is solved again on each World's leftover
-    bank.
+  - A decision with the split kept, at the Fairy's pull, on fresh Worlds: First 0.5 s warm (11.3 s the first), Third and Fourth
+    0.5 s. With `raidParties` 1: First 0.6 s warm (19.8 s the first). Before the review, with the search inside `decide()`, it was
+    4.5 s warm.
+  - The search's first call waits for the heartbeat's own checks and the pull to run first, so it adds no time to them.
 - **`raidChoice`:** `name`'s party, on its bank. With two parties or more, its fights are capped at the window's (the next
   party's stock comes after it), and within a party no unit of food is in two takes.
 - **The kit asks follow the kit's split.** `kitPotions`, `kitPieces`, `raidKept` and `keyWants` (every member: an entry and the
@@ -95,6 +96,12 @@ Coins: the Sun ⌊damage ÷ 10,000⌋ (12-25: 99,589 → 9); the Fairy pays a co
 - **`raids.ts`, `queue.ts`:** the window's tally keeps the parties' keys and the record says `parties`. `played` and `drank` are a
   party's share (fights and potions over its parties), so `raidStock` and the kit stay a party's.
 - **A party of one is not searched:** each of the five is 0% alone at both raids on the whole bank.
+- **Live side effects of a kept split (asked by the task, said here).**
+  - `raidKept` holds every party's window of potions from the bosses' and events' parties. On the 12-14 copy with the Fairy's two
+    parties, the Duskworm's party (`check-party-event` case 7) found no plan in what was left.
+  - `keyWants` counts five members at the Sun. A trip behind the Sun's door (Lava Fish) is cut until 6 keys are held, not 4.
+  - With two parties a take is a window's fights (`raidFights`): a window longer than the record runs a party dry. It then walks
+    out and back in on a key (`kitShort`, as for one party).
 
 ## Say
 1. **Each raid.**
@@ -103,9 +110,16 @@ Coins: the Sun ⌊damage ÷ 10,000⌋ (12-25: 99,589 → 9); the Fairy pays a co
      A's 8-minute model gives 3 + 3. Its takes are within the bank. The Fairy has no key: 2 Enchanted Potions each, 14 banked.
    - **The Sun (Mon, Wed, Fri) on the stock as it stands.** One party, today's First + Fifth + Fourth (100%, 20,479, 6 fights).
      **5 keys an entry** with two parties, 3 with one.
-   - **The Sun with the window's kit in hand.** First + Fifth + Third (100%, 18,751) and Second + Fourth (89.3%, 17,294), 6 + 6 = 12
-     fights at 170 s. That is about 20 coins (about 16 at the measured damage, 0.81 of the sim's on 12-25). It needs 10 keys a
-     window (an entry and a way back each); 3 are held.
+   - **The Sun with the window's kit in hand.** The split depends on how much is laid in:
+     - A's table (200 of each listed potion, every order tried): First + Second and Fifth + Third + Fourth, 5 + 5 fights at the
+       model's 211 s, 17 coins.
+     - The engine with 400 of each and 10 keys (`check-raid-parties` case 3; the larger party first, 6 fights a party from the
+       windows on record): First + Fifth + Third (100%, 18,751) and Second + Fourth (89.3%, 17,294), 6 + 6 = 12 fights. That is
+       about 20 coins (about 16 at the measured damage, 0.81 of the sim's on 12-25).
+     - The kit's split the engine asks for on today's stock (every brewed potion laid in, the cheapest by `raidBetter`): Fifth +
+       Third + Fourth and First + Second.
+     - Either way it is two parties, about 10–12 fights and 16–20 coins a window, and it needs 10 keys a window (an entry and a way
+       back each); 3 are held.
 2. **The kit a window against the stock.**
    - **The Fairy's split** drinks a window (4 fights × MARGIN): Air Res 10, Health Boost 10, Health Splash about 115, Enhanced
      Health Splash about 100, Greater Health about 5. Held: 13, 44, 611, 110, 17. **It is in hand for tonight.**
@@ -120,8 +134,9 @@ Coins: the Sun ⌊damage ÷ 10,000⌋ (12-25: 99,589 → 9); the Fairy pays a co
      Splash 212, Greater Health 163, Health Splash 464, Fire Res 24 (a kit window is `raidStock`'s 12 fights a party), and 10 keys.
      The leaves are banked: about 51 Magic Sap from the Magic Wood (Second), 82 Eggs, Glowstem and Algae (Third brews). The keys
      are 7 short: 280 Baby Red Dragon kills, about 5 h of Fifth.
-   - **For Mon 12-28:** the Sun plays the split only once its stock pays the second party. Otherwise it plays today's trio, as on
-     the copy.
+   - **Mon 12-28: probably not.** The Sun plays two parties only if the second party's potions (about 100 Enhanced Splash and 150
+     Greater Health beyond today's stock) and 7 more keys are in hand by 21:00 UTC. The engine asks for all of it from the restart.
+     Whether it lands in the 54 hours was not measured (no road run). Otherwise it plays today's trio, as on the copy.
 3. **The dates.**
    - **The queen** (59 of 75, 16 left). With two parties from tonight: 8 tonight, 8 on Tue 12-29, so **12-29**. With one party
      tonight: 12-31. Today's single party: about 01-02.
@@ -146,10 +161,12 @@ None needed: absent, `party.raidParties` is the best split. `{"party": {"raidPar
 - With `"raidParties": 1` on the stage, one step as before.
 
 ## Proof
-- `check-raid-parties` (new; red on `1117d91`: `raidSplit` absent), 5 cases:
+- `check-raid-parties` (new; red on `1117d91`: `raidSplit` absent), 5 cases, each split searched as the runtime does
+  (`raidSplitSearch` to the end) and kept in the World:
   - the Fairy's two parties at the floor in what is held, disjoint, each member's choice its party's, the takes and sets within
     what is held;
-  - the Sun as it stands: one party, today's;
+  - the Sun as it stands: one party plays, today's; the kit's split is two parties of five (its asks: Enhanced Splash 212, Greater
+    Health 163) and `keyWants` five members; a World with no split kept plays today's;
   - the Sun with the kit laid in and 10 keys: two parties of five, 2 keys each, `keyWants` five members;
   - `raidParties` 1: today's party, its plan `raidPlan`'s;
   - a party of workers alone: Third's own decision is the step.
@@ -165,3 +182,46 @@ None needed: absent, `party.raidParties` is the best split. `{"party": {"raidPar
     moved. On their copies the Fairy played two parties, which moved its kit and its kept potions, and the Duskworm's party lost
     them. The review called that decision impure (a hard rule), and the runtime now keeps the split.
 - The other raid checks and every raid scenario are green.
+- `s9-decisions --compare` against a run on `1117d91` (a scratch worktree): **215 of 215 rows identical**; the median decision 218 ms
+  (235 ms on the start), the first on a World 6.8 s (6.8 s).
+
+## The reviews
+- **Review 1: 15 findings, 8 repaired.**
+  - The Sun's second party had no kit or keys asked (now the kit's split).
+  - The window's potions were doubled (now a party's share).
+  - `decide()` read a search with state across calls (the search moved to the runtime's tick; `World.raidSplits`).
+  - The doc said "one party until solved".
+  - The asks flipped while a search ran (the kept split stays in force).
+  - D was matched by the minute only (now the raid's name too).
+  - `sync.md` was not updated.
+  - The report and its row were missing.
+- **Review 1: 7 answered.**
+  - No party of one: each is 0% alone.
+  - Proof 2's gaps (below).
+  - The Duskworm's potions are a cost the task asks for, and it is said under B.
+  - `order.md` was reworded to fit its budget, meaning kept.
+  - `kitWhy` reads admitted plans.
+  - The cost per World (measured: 0.5 s warm with the split kept).
+  - `raidPull` judges on its own World: at worst one step dropped once.
+- **Review 2: 16 findings, 4 repaired.**
+  - The search's first call ran inside the heartbeat beside the pull (it now yields first).
+  - With `raidParties` 1 a split was stored and logged (now nothing).
+  - `raid.md` carried a dated measurement.
+  - The report gave the Sun's split three ways (now one statement, and Mon 12-28 answered).
+- **Review 2: 12 answered.**
+  - The planner's half of B (`raidPull`, the steps written) is not run on the fake. `check-raid-parties` case 5 runs the
+    decisions on the copy. A fake scenario with a settled split would need the search on made-up fighters: left out for time.
+  - A party that runs dry or brakes with two parties is not run. The runner's ends are its party's (`p.members`, `p.key`),
+    unchanged code; the loss-to-end case is run.
+  - With a split kept live, `raidKept` and `keyWants` move as said under B (the checks' fixtures keep none).
+  - No `s9`/gate line in the draft (now there).
+  - No party of one.
+  - The take is capped at the window's fights.
+  - `order.md` reworded.
+  - `raidKeep` compares names.
+  - `kitWhy`.
+  - The food de-duplicated for a running party.
+  - The memo rule: the search's state is the runtime's (like the kept plans). `decide()` and every road read the split only
+    through the World; a road plays no raid.
+  - Runners pause up to about 13 s a chunk while a new content is searched, the event loop free between chunks; a kit member
+    blocked shrinks the kit's split until the next search; `raidPull`'s World.

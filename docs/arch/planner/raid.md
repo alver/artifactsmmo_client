@@ -125,8 +125,8 @@
   So a second party the stock does not pay yet is asked its kit and its keys.
 - Its solves are kept a content (the members and levels, the fleet's gear wherever it is, the potions held, the floor, the stage);
   a later party's solve by what its own bank holds. A call spends `SPLIT_SOLVES` (3) solves; the tick calls again on a World of
-  now, the event loop free between, until none is left (on the 12-26 copy 9–13 calls of 1–18 s), so nothing blocks the service near
-  `scripts/serve.mjs`'s `HANG_MS`. The settled split is kept in the planner's storage (`raidSplits`: each raid's parties and the
+  now, the event loop free between (the first after the heartbeat's own checks), until none is left, so nothing blocks the service
+  near `scripts/serve.mjs`'s `HANG_MS`; with `raidParties` 1 it searches nothing. The settled split is kept in the planner's storage (`raidSplits`: each raid's parties and the
   kit's) when it changes, with a raw line ("the raid's split (enchanted_fairy): First + Fifth + Second | Third + Fourth"); a new
   content's search leaves the kept split in force till it settles.
 - `party.ts raidSplit(world, code)`, pure on the World: `raidParties` 1, or no split kept (`World.raidSplits`), the one party below;
