@@ -54,7 +54,7 @@
 - The world (`WorldInit`): characters (any Character field, `bag`, `layer`; a new one has the naked base HP 115 + 5 ×
   level, initiative 100, every skill at 1, a bag of 100 + 2 × (level − 1)), `bank`, `gold`, `events`, `achievements`,
   `pending`, `offerings`, the bank's `slots` (default 500), `nextExpansion` (4,500) and `ladder`, the tasks' `draws`
-  (default Chicken ×50) and `itemDraws` (then a model of the pool), a `raid` (its code and boss, `opensIn` minutes, its hours and pool; `world.raid`).
+  (default Chicken ×50) and `itemDraws` (then a model of the pool), a `raid` (its code and boss, `opensIn` minutes, its hours and pool, `late`: no rewards' time; `world.raid`).
 - Beside it: `world.ge` and `world.geHistory` (the exchange), `world.skew` (the game's clock less the engine's),
   `world.yields` (a source's fixed yield), `world.geFail` (the market's next reads answer 502 "Bad Gateway") and
   `world.publicFault` (refused public reads),
@@ -318,27 +318,7 @@
 - `party-brake` — three losses in a row against a forecast near a sure win: the first two are outcomes, the third is the
   brake's — the step ends for all, the boss blocked for each member, the why "the brake vs Lich: …".
 - `party-left`, `farm-offering`: `checks-party.md`.
-- `raid-window` — the raid's step: each member pays the 5,000 toll and stands on (−4, 10); no fight before the opening;
-  a win, a loss (every member fetches its fare and walks in again), wins until the pool is empty, then the window's end
-  ends it for all, no block; each `party` record with its damage and the potion stacks before and after; the
-  rewards read after the end, claimed once the party is over (8 coins, a bag of gold opened); the window's `raid` record.
-- `raid-purse` — the window's purse (20,000) cannot pay the way back in after a loss: the step ends for all, the why,
-  no fare fetched, no block.
-- `raid-potion` — the raid's way in by the Enchanted Potion, the purse at 0: each member `use`s its entry's potion from
-  the bank and stands on (−4, 10) before the opening, no transition; a loss — each uses its spare at (0, 0), back on the
-  tile, the step goes on; a second loss with no spare and none banked: the step ends for all with the why, no block; six
-  `spend` records `way`.
-- `raid-key` — the Sun behind its key: each walks in on a key (one from the bank); a loss — Ann on its bag's spare, Ben and
-  Cy on the bank's last two; a second loss, none left: the step ends for all, no block, no gold, nothing put back.
-- `raid-rides` — Thursday's trio (`raid-2026-12-03.json`) in the raid, First's take 400 Greater Health in a bag of 420:
-  its reset wears 100 and carries 300; forced wins drink 22 a fight; on the tile the slot is topped up from the bag each
-  time it falls under 50 (66 four times, then 36); after 18 fights the gate falls under the floor where the stacks whole
-  pass — the step ends for all, "the kit: 4 Greater Health Potion left, a fight drinks 24", no block.
-- `raid-refused` — as `raid-rides`, every `equip` of First's refused (491) after the first fight: the top-up refused once, said,
-  no pause; the slot rides as it is until it no longer pays, then the same end ("the kit: 0 … left"), no block.
-- `raid-brake` — the same trio, its potions in hand, loses three raid fights (forced): each member back in by an
-  Enchanted Potion from the bank after the first two, the third is the brake's — the Pixie blocked for each member
-  ("the brake vs Pixie: …"), no "the kit:".
+- `raid-window`, `raid-purse`, `raid-potion`, `raid-key`, `raid-rides`, `raid-refused`, `raid-brake`, `raid-parties`: `checks-party.md`.
 - `salmon-stock` — the salmon's stock (the Enchanted Fairy listed, nobody fishing 40, none banked): no order — the page's
   line "Salmon ×50 wanted: no sell order stands"; an order of 100 at 2 laid between two reads — on the tick after the
   read that shows it, Pia's (a gatherer's) `merchant` interrupt: the exact gold withdrawn, 50 bought by the

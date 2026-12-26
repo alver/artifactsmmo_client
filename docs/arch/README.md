@@ -31,5 +31,6 @@ A task that changes behaviour replaces the statement here; what was measured or 
 - `planner/training.md` — how a craft is trained, alchemy included.
 - `planner/stage.md` — how `stage.json` narrows what the planner asks.
 - `planner/party.md` — a boss fought by two or three of ours: rules, verdict, sets, needs, the step.
+- `planner/raid.md` — a listed raid: its party, kit and step, the parties of a split, the kept plan.
 - `planner/farm.md` — a listed boss after its first kill farmed with the stage's thirds; its potions.
 - `s10.md` — season 10's core beside season 9's: its goals, the order, the weight W, what it leaves out.

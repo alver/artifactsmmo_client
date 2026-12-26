@@ -388,8 +388,10 @@ from play: whether each member rolls the drops, what a member that falls in a wo
   `active`, `finished_success`, …; `null`: none), `start`, `end` (the real end once ended, else the scheduled), `left`,
   `total`, `next` (the next opening).
 - `what` `window`: after an instance of ours ended and its rewards were read — `code`, `start`, `fights`, `won`, `lost`,
-  `dmg` (the won fights' damage), `xp` (each member's), `potions` (the units drunk), `tolls` (the entries' gold), `ways` (task 072: the entries by an item, by code), `coins`
-  and `bags` (the raid's coins — Enchanted, Sonnengott — and small bags of gold in the pending rows; the claim interrupt takes them).
+  `dmg` (the won fights' damage), `xp` (each member's), `potions` (the units drunk), `tolls` (the entries' gold), `ways` (task 072: the entries by an item, by code), `parties`
+  (task 132: the parties that fought, where more than one), `coins` and `bags` (the raid's coins — Enchanted, Sonnengott — and its
+  bags of gold, small or not, in the pending rows and in a claim of the raid's rewards made before the read, "Raid … rewards - <its
+  start> UTC"; the claim interrupt takes them).
 ```json
 {"t":"2026-01-15T12:55:00.000Z","run":"rbtm","k":"raid","what":"window","code":"enchanted_fairy","start":"2026-01-15T12:20:00.000Z","fights":5,"won":4,"lost":1,"dmg":40000,"xp":{"Ann":3360,"Ben":3360,"Cy":3360},"potions":{"greater_health_potion":15},"tolls":30000,"coins":8,"bags":1}
 ```

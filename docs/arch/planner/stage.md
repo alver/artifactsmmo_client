@@ -34,7 +34,7 @@
   sells, bought for a listed achievement — `docs/arch/planner/gold.md`).
 - Left out and named: in `crafts` a key that is no gear craft (`config.ts GEAR_CRAFT`), in `gathering` one that is no
   gathering skill, or a value that is no number; in `pieces` a code the catalog lacks or that is no wearable (a tool,
-  an item with no slot); in `achievements` an unknown code; in `party` a key other than `third`, `raidThird`, `raids` or `runes`
+  an item with no slot); in `achievements` an unknown code; in `party` a key other than `third`, `raidThird`, `raids`, `runes`, `raidPieces` or `raidParties`
   ("party.<key> (not known)"), a `third` that is no string, a `raids` that is no list, a raid code no map tile carries
   ("party.raids <code> (not a raid)"), a `runes` that is no map, a rune code no merchant sells for gold ("party.runes
   <code> (no merchant sells it for gold)") or a count that is not a whole number from 0 up ("… (not a count)"); in `buy`
@@ -101,6 +101,9 @@
   `"third": "Fourth"`. A name: no farm. An empty list (`[]`): no third — no farm, no raid's third but `raidThird`'s, no line. A name that is none of these is ignored and named on the Stage card's left-out list
   ("<stage>: party.third <name> (no worker that is on)", the raid's "party.raidThird <name>", `stage.ts thirdOff`); a
   `third` that is no name or list of names, a `raidThird` that is no name: "(not a name or a list of names)", "(not a name)".
+- `party.raidParties`: the most parties of ours at a listed raid — absent, the best split of the fighters and workers that are
+  on (`party.ts raidSplit`, `docs/arch/planner/raid.md`); `1`, one party: the fighters and the raid's third as above. With one
+  party fielded alone the raid's third stays its third. Not a whole number from 1: "party.raidParties (not a count from 1)".
 - `party.raids`: the raids the party attends every window while the stage is in force (`party.ts raidChoice`,
   `docs/arch/planner/party.md`); the service reads each raid any stage lists (`docs/arch/sync.md`).
 - `party.runes`: the count of a rune the party holds while the stage is in force — short of it (worn, in the bags,

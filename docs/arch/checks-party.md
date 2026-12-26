@@ -1,6 +1,6 @@
 # The checks: the party and the raid
 
-The checks of a boss fought by two or three of ours and of the raid (`docs/arch/planner/party.md`); how they run:
+The checks of a boss fought by two or three of ours and of the raid (`docs/arch/planner/party.md`, `raid.md`); how they run:
 `docs/arch/checks.md`.
 
 - `check-party` — the party's fight, verdict and solver on made-up fighters and bosses: a party of one is `simulate()`
@@ -111,6 +111,44 @@ The checks of a boss fought by two or three of ours and of the raid (`docs/arch/
   the window's stock and the plan kept — the raid's plan wears it on First, every pool leaves it out, no fight alone and
   no boss's party (the lich) wears it, the tidy keeps it; the field left out — in every pool, no need, the tidy as before;
   a bad code or a non-list reported; listed with nothing banked — a fight alone and the lich's plan as without.
+
+## The raid's scenarios (the fake: `docs/arch/scenarios.md`)
+- `raid-window` — the raid's step: each member pays the 5,000 toll and stands on (−4, 10); no fight before the opening;
+  a win, a loss (every member fetches its fare and walks in again), wins until the pool is empty, then the window's end
+  ends it for all, no block; each `party` record with its damage and the potion stacks before and after; the
+  rewards read after the end, claimed once the party is over (8 coins, a bag of gold opened); the window's `raid` record.
+- `raid-purse` — the window's purse (20,000) cannot pay the way back in after a loss: the step ends for all, the why,
+  no fare fetched, no block.
+- `raid-potion` — the raid's way in by the Enchanted Potion, the purse at 0: each member `use`s its entry's potion from
+  the bank and stands on (−4, 10) before the opening, no transition; a loss — each uses its spare at (0, 0), back on the
+  tile, the step goes on; a second loss with no spare and none banked: the step ends for all with the why, no block; six
+  `spend` records `way`.
+- `raid-key` — the Sun behind its key: each walks in on a key (one from the bank); a loss — Ann on its bag's spare, Ben and
+  Cy on the bank's last two; a second loss, none left: the step ends for all, no block, no gold, nothing put back.
+- `raid-rides` — Thursday's trio (`raid-2026-12-03.json`) in the raid, First's take 400 Greater Health in a bag of 420:
+  its reset wears 100 and carries 300; forced wins drink 22 a fight; on the tile the slot is topped up from the bag each
+  time it falls under 50 (66 four times, then 36); after 18 fights the gate falls under the floor where the stacks whole
+  pass — the step ends for all, "the kit: 4 Greater Health Potion left, a fight drinks 24", no block.
+- `raid-refused` — as `raid-rides`, every `equip` of First's refused (491) after the first fight: the top-up refused once, said,
+  no pause; the slot rides as it is until it no longer pays, then the same end ("the kit: 0 … left"), no block.
+- `raid-brake` — the same trio, its potions in hand, loses three raid fights (forced): each member back in by an
+  Enchanted Potion from the bank after the first two, the third is the brake's — the Pixie blocked for each member
+  ("the brake vs Pixie: …"), no "the kit:".
+- `raid-parties` — two parties at the Sun in one window: Ann, Ben and Cy (Ann leads) and Dee and Eve (Dee leads), each its own step,
+  the bank's seven keys an entry each and then a way back; both on the tile before the opening and fighting from it. Dee's: a
+  loss (back in on the bank's last two keys), a win, a loss — no key left: that party ends alone, no block; Ann's wins on until the
+  pool is empty and ends with the window. The window's tally: both parties' fights and wins, two parties, seven entries by key;
+  the keys spent member by member. With no rewards' time read (`late`), the rewards claimed before the window's read: its record
+  counts the claim's coins and bags and `parties` 2.
+
+## The raid's split
+- `check-raid-parties` — on `copy-2026-12-26-1220.json` (the stage as on 12-26, `raidParties` absent), each raid 5 minutes before
+  its opening, the split searched over Worlds until none is pending: the Fairy — First + Fifth + Second and Third + Fourth, each at
+  the floor in what is held, disjoint, each member's raid choice its party's, the takes within the bank and the takers' bags, no
+  piece worn past the fleet's copies; the Sun on the stock as it stands — one party, today's (First, Fifth, Fourth); the Sun with
+  each listed potion 400 and ten keys — two parties of five, each take its key and way back (2 each, 10), `keyWants` five members;
+  `raidParties` 1 — First, Fifth, Fourth, its plan `raidPlan`'s, no split; the Fairy's party of workers (Third, Fourth) — Third's
+  decision its raid step (rule `party`), Fourth's none, First's the raid with Fifth and Second.
 
 ## The party's tables
 - Both read a World snapshot (`--world`, the newest under `logs/world/`; `--snap` lays a live `/events` snapshot's

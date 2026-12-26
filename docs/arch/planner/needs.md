@@ -76,7 +76,7 @@
   by Third — 0 held of 1, for the window of 12-05 21:00Z"; its chain is the same (a coin's purchase in it).
 - So are a listed raid's keys (`train.ts raidKitParents`, key `offer:kit:<raid>:<key>`, dated as the kit): while its way in is a key
   (`reach.ts keyInto`: the Sonnengott Key) and the fleet holds fewer than its next window asks (`party.ts keyWants`: an entry and
-  the ways back a member, as a take holds them — the window's expected losses at the plan's p over `raidStock`'s fights, one to
+  the ways back a member of every party of the kit's split, `docs/arch/planner/raid.md`, as a take holds them — the window's expected losses at the plan's p over `raidStock`'s fights, one to
   three; held, the bank's and the bags'). No recipe: its leaf is the kill of the monster that drops it (`targets.ts sourceFor`: the
   Baby Red Dragon, 1 in 40), a capped fighter's (rule `kit`), fought on its kill's belt where the stage's `alone` names potions for
   it (`docs/arch/planner/food.md`) — that belt is the raid's kit, dated, by key: each potion of it on top of what the next window

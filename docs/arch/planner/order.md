@@ -152,16 +152,15 @@ leaf, no filler; it has no XP pick, so the no-XP guard has nothing to guard. Its
 
 ## A worker's order
 The why starts "worker"; the rules are applied in this order (`decide.ts rank`, the worker's branch).
+−1. `party` — the raid's step of a party of workers alone, by its first member (`docs/arch/planner/raid.md`).
 0. `isle` — "worker, on the island: …": on the
    island with its bank open (`reach.ts stayOf`), a gather of a listed objective (the stage's `achievements`) or a `src:` gather
-   leaf of its bill (`Candidate.obj`: the second gem's stones; no training's or piece's alone) whose tile its free route reaches there — it stays bag after bag, banking at the island's bank, ahead of every rule below. It sails home
+   leaf of its bill (`Candidate.obj`: the second gem's stones; no training's or piece's alone) whose tile its free route reaches there — it stays bag after bag, banking there, ahead of every rule below. It sails home
    for dated work (the day's offerings, the raid's kit and way in, a spawn's stock: rule 4's `dated`) or a cook while the
-   bank's cooked food is under `config.ts COOK_HOME` (half) of the fighters' burn of a day (`Fed.day`); at home the cook ahead (rule 4) cooks to the day before it sails out. With
-   the island's bank shut, or no such objective: the order below as it was. Such a worker is no buyer of the market's bids
-   and offers (`market.ts buyer`).
-- The stage's third (`stage.json` `party.third`) takes the party's step only when a fighter member's decision pulls it
-  (`docs/arch/planner/party.md`): its own decision has no party rule, and after the party's step it decides by this
-  order again. The farm (rule 3a) pulls a listed third only from a step it stands above (`docs/arch/planner/farm.md`).
+   bank's cooked food is under `config.ts COOK_HOME` (half) of the fighters' burn of a day (`Fed.day`); at home the cook ahead (rule 4) cooks to the day before. With
+   the island's bank shut, or no such objective: the order below. Such a worker buys no bids or offers (`market.ts buyer`).
+- The stage's third (`party.third`) takes the party's step only when a fighter member's decision pulls it
+  (`docs/arch/planner/party.md`; its own, rule −1 alone); after the step it decides by this order again. The farm (rule 3a) pulls a listed third only from a step it stands above (`docs/arch/planner/farm.md`).
 1. `market` — "worker, the market: …": the market's best purchase (`docs/arch/planner/money.md`), then a bid for a code
    the stage's `bids` lists, then an offer of one its `offers` lists — the nearest worker that is on and in no party
    (`docs/arch/planner/bids.md`).
