@@ -163,4 +163,5 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | 128 | The Sun's key as the raid's way in and back; its keys sourced a window ahead (the dragon's kills, their belt in the kit); the shield on a round's first hit; C not needed | 2026-12-24 | yes |
 | 129 | Items tasks from the bank (one worker, the coins bound the draws: ~16 an hour); a stay eats: own the fleet's at the cap, a stay's take in the bag's room, topped up | 2026-12-24 | yes |
 | 130 | The keys' belt soonest to their kills (Fire Res, not the banked Small Health), a stay at 66 s; the kit's window from the last instance; dated keys hold a member | 2026-12-24 | yes |
+| 131 | A belt's kill goes on a trip's worth, its why says what it lacks or who is not free; a key's trip leaves an entry each, a bagful; the kit by a fight on record | 2026-12-26 | yes |
 | W-01 | Copies `fleet`/`season` (Herdr), `npm run land` on the gate's mark, check 8 at a time longest first: 508 s (4: 865), heavy lock, `task` skill | 2026-12-23 | no |
