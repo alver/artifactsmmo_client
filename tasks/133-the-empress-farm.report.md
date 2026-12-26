@@ -7,8 +7,9 @@
   not inside 20:30–22:30 UTC.**
 - **A, in one line:** the engine as it stood finds **no** Empress party on today's bank (every start at 0%, a search that cannot
   climb). A wider search, under the same rule of what a member may wear, finds **one trio, never a pair, never two parties**. That
-  trio is First + Second + Fifth at 96% with **no Lava Fish**, if a **third Healing Aura Rune** is bought. As it stands it drinks
-  ~22 Health Splash a win: ~4,900 algae for the pages' 1,200 rolls, and the raids' windows keep the splash. **With the five Altar
+  trio is First + Second + Fifth at 96% with **no Lava Fish** and a **third Healing Aura Rune** (with the two held, the engine's own
+  search passes it at 78%). As it stands it drinks ~22 Health Splash a win: ~4,900 algae for the pages' 1,200 rolls, and the raids'
+  windows keep the splash. **With the five Altar
   Totems (12-30)** it is 97% on ~6 Health Splash a win: ~1,170 algae, 200 Maple Sap, 60 keys, about 27 trio hours.
 - **B** (all live after the restart, inert until secrets_in_the_sand is listed):
   - the farm's sets are searched on the runtime's tick (`party.ts farmSearch`, kept in `World.farmSets`);
@@ -18,7 +19,8 @@
   - the trio stays on the island between stays (a key an entry, no boat);
   - the farm's keys are bought at the trader for coins;
   - a buy behind the boat carries its fare;
-  - a party's drops and gold count once a member in the forward model and the needs.
+  - a party's drops and gold count once a member in the forward model and the needs;
+  - the farm's search and its asks read its line's potions laid in, since the raids' windows may hold every unit.
 - **C:** listed, the bag is bought at the trader (from home with the boat's fare) once 230 coins are banked beyond the farm's next two
   stays' keys. ultimate_rune today: its achievement is unhandled (no field source for the Sonnengott Coin); the Powerful Rune is a
   listed piece bought by a `mat:` trade once 150 coins are banked.
@@ -105,8 +107,13 @@ How it was solved:
   - the farm's World and its search see an entry's keys laid in (`withDoorKeys`), since with none held the door is shut and nothing
     would ask them.
 - **A buy behind a paid way** (`decide.ts planMake` and the supply's buy, `compile.ts`, `queue.ts` withdraw):
-  - the trader is reached through the transitions the plan may open, the toll the step's;
+  - a trader on an open bank's side (the island's: `reach.ts openSide`) is reached through the transitions the plan may open, the
+    toll the step's; any other trader by its free route, as before;
+  - only behind a gold fare (`goldToll`), and a trade behind it buys 6 at least or all that is short (`TOLL_BATCH`);
   - the step is [withdraw the fare's gold, withdraw the currency, buy], and the withdraw item now takes gold into the pocket.
+- **The farm's World with its line laid in** (`party.ts withLine`): the search and `farmPotions` read every brewed potion of a
+  `party.farm` line in abundance, a raid's window still the live bank's. On the copy the raids' windows hold all the Health Splash
+  and Fire Res, so without it no set passes and nothing asks them; the farm itself plays only on what is held.
 - **A roll a member** (`forward.ts`, `gear.ts`): a party's drops and gold count on every member's step; the needs' H1 counts a
   roll a member.
 - **Not built:**
@@ -147,8 +154,10 @@ How it was solved:
   - No raid's kit, key or night moves: the raids keep their windows first; only the farm's keys draw on coins.
 
 ## Decisions for Alex
-- **When to list secrets_in_the_sand:** now (the farm then waits on Health Splash beyond the raids' windows and asks the workers a
-  day of it: 8,843 Health Splash on the copy, ~4,400 algae) or with the totems (~12-30: ~6 a win). The report recommends 12-30.
+- **When to list secrets_in_the_sand:** now, or with the totems (~12-30: ~6 Health Splash a win). Listed now with a line allowing
+  the Health Splash and the Greater Health, the farm waits on them beyond the raids' windows and asks the workers a day of them: on
+  the copy 14,525 Health Splash and 3,215 Greater Health (~8,900 algae; `farm-kit`, below the raids' kit). **The report recommends
+  12-30**, with the line below (no Greater Health: the thirds' trio drinks it, so A's trio plays).
 - **A third Healing Aura Rune** (25,000 gold, `party.runes.healing_aura_rune: 3`): every passing trio wears one more than the two held.
 - **The farm's order** with a listed drop open: 107's (a capped fighter and two thirds first: Fifth + Second + Fourth) or A's trio
   (First + Fifth + Second, about half the potions a win). Today 107's plays.
@@ -203,7 +212,25 @@ How it was solved:
     - `fight.md` and the HP left: a tie-break below the floor only, as `raidBetter`'s damage;
     - a third's island step splits the trio: its next decision brings it back;
     - a call's 18–24 s: under `HANG_MS`; the held plan's solve is now its own call.
-REVIEW2
+- **Review 2 (`08804a6`): 22 findings, 4 repaired, 18 answered.**
+  - **Repaired:**
+    - the farm could never start while the raids' windows hold its potions (no set, so no ask): `withLine`;
+    - a tolled buy's key withdraw could pause the queue, and a carried item was never taken: a buy now goes only behind a gold
+      fare;
+    - a worker could sail 2,000 gold for one or two keys: a batch of 6 at least;
+    - `check-priorities` case 9's hash was stale after the roll-a-member chain hours (re-recorded; it also failed the first gate,
+      beside `check-island` case 5, which the narrowing to open-side traders repaired).
+  - **Answered:** the stay, the pair and two parties, A's shape, Proof 2 (as in review 1);
+    - `raidSplitSearch`: it is the raid's; the farm's splits were solved the same way in `As.mts`, each party in turn on the bank
+      the one before leaves;
+    - the scratch search was not kept (scratch is deleted by the rules); its method is described above;
+    - A's columns: the members' sets are in `D:\Temp\ammo-133\As-*.json` until the copy is deleted (not kept); the food is rest
+      in the model; the measured cooldown is given beside it;
+    - the bag stays in the buyer's bag (an objective's buy, as before 133; a deposit sweeps it at the next bank);
+    - the coins as a supply need: `sourceFor` gives the Empress, out of reach alone, so no coin hunt is asked;
+    - `islandSpot` for every content on the island's side: only keyed doors are new;
+    - the memo keys: the same pattern as 132's (the result enters the World);
+    - the search's calls and settling: under `HANG_MS`, the key moves with the fleet's gear as 132's does.
 
 ## Files
 `src/plan/planner/{party,reach,stage,types,forward,gear,decide,supply,train,compile}.ts`, `src/state/{planner,queue}.ts`;
