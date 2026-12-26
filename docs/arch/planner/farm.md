@@ -56,7 +56,7 @@ itself — its verdict, sets, step, runner and potions kept — is `docs/arch/pl
 ## The farm's search (`party.ts farmSearch`)
 - The runtime's alone (`state/planner.ts farmSearchCheck`, the five-minute tick, after the raid's split; `World.farmSets`, the
   planner's storage `farmSets`, a raw line "the farm's sets (<boss>): First + Fifth + Second" when they change). The party's plan
-  ("held": solo-solved sets, the bank's potions placed) misses a boss whose every start loses: the Empress's are all at 0%.
+  ("held": solo-solved sets, the bank's potions placed) misses a boss whose every start loses (the Empress).
 - Each farm boss (`farmBosses`: a capped fighter's party choice's bosses after their first kill, the stage's thirds listed), each
   candidate party in `farmPlan`'s order (`farmTries`: the members' gates and blocks only, not who is free now), on the farm's bank,
   from the members' worn sets and every start of the held plan (its kit pass's ends, `PartyPlan.ends`): coordinate descent — every

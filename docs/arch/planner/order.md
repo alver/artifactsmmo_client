@@ -210,7 +210,7 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
     sources what the bank lacks); with `off`, every need (`Candidate.need`) in this one tier.
 11. `need-cons` — "worker, a need (consumables): …": only when `need` has none (not with `off`) — the other needs of
     the road, its consumables.
-11a. `farm-kit` — "worker, the farm's potions: …": their brew and leaves (`docs/arch/planner/needs.md`), by key.
+11a. `farm-kit` — "worker, the farm's potions: …", "… way in: …": their brew and leaves, its door's keys bought, by key.
 12. `craft-ahead` — "worker, craft to <N>: …" / "worker, the kitchen to <T>: …": its gear craft (or the stage's
     alchemy) to `train.ts craftTarget` (`docs/arch/planner/training.md`); with `KITCHEN` and its cooking lane, beside it
     its fishing and cooking to the next food tier (`consumables.ts nextFoodTier`); the lane whose level candidate scores

@@ -12,7 +12,8 @@
 //      key alone — and its thirds stay the farm's (not "behind a fare");
 //   5. the line absent: the farm drinks none of the island's `alone` potions (as before 133);
 //   6. C: 300 coins banked — Fourth buys the bag at the trader ([withdraw 230 coins, buy]; from home the boat's fare withdrawn first); 240
-//      coins and no key banked: the farm's next two stays' keys are kept (30 coins), no bag;
+//      coins and no key banked: the farm's next two stays' keys are kept (30 coins), no bag; 300 coins and a listed Greater Healing Rune
+//      (100 coins at the trader) none holds: no bag;
 //   7. the forward model: a farm step's drops roll a member (codex pages: 3 × kills ÷ 50);
 //   8. no key banked and 50 coins, the farm's trio at the island's bank: no farm (its door shut) and a third buys its keys at the trader;
 //   9. the same at home: a third's key step sails to the trader — its fare withdrawn first ([withdraw gold, withdraw coins, buy]).
@@ -75,7 +76,7 @@ const s2 = farmStep(w2), lead = s2.character;
   const fight = itemsOf(s2, w2.characters.find((c) => c.name === lead)!).find((it) => it.kind === "fight") as { party?: { farm?: true } } | undefined;
   const inLine = !!s2.party && s2.party.members.every((m) => potsOf(m.withdraw).every(([c]) => LINE.includes(c)));
   const ok = kept.includes("First+Fifth+Second") && s2.reason?.rule === "farm" && s2.party?.boss === BOSS && kept.includes(s2.party.members.map((m) => m.name).join("+")) && s2.party.p >= minWinOf(w2) && !!fight?.party?.farm && inLine;
-  cases.push(["2. a third aura rune, the potions laid in: the search keeps First + Fifth + Second among others; a capped fighter's step the farm with a kept party, at the floor, every take inside the line", ok,
+  cases.push(["2. a third aura rune, the potions laid in: the search keeps First + Fifth + Second among others; a capped fighter's step the farm with a kept party (farmPlan's order), at the floor, every take inside the line", ok,
     `kept ${kept.join(" | ")} | ${lead}: ${sayStep(s2)} p ${s2.party?.p.toFixed(3)}`]);
 }
 {
@@ -109,10 +110,12 @@ const s2 = farmStep(w2), lead = s2.character;
   const say = (st: Step, w: World): string[] => itemsOf(st, w.characters.find((c) => c.name === st.character)!).map((it) => `${it.kind}${"code" in it ? ` ${it.code}` : ""}${"quantity" in it ? ` ${it.quantity}` : ""}${"npc" in it && it.npc ? ` at ${it.npc}` : ""}`);
   const items = say(si, wi), home = say(sh, wh);
   // 240 coins and no key: the farm's next two stays' keys (2 × 3 at 5 coins) stay, 210 is short of the bag
+  // 300 coins and the trader's Greater Healing Rune (100) a listed piece none holds: 200 is short of the bag
+  const wp0 = worldOf({ bank: coins, isle: ["Fourth"] }), wp = { ...wp0, stages: wp0.stages!.map((st) => (st.achievements ? { ...st, pieces: [...(st.pieces ?? []), "greater_healing_rune"] } : st)) }, sp = rank("Fourth", wp).step;
   const wk = settled(worldOf({ bank: { ...LAID, sandwhisper_coin: 240 - (fx.bank.find((b) => b.code === "sandwhisper_coin")?.quantity ?? 0), sandwhisper_key: -(fx.bank.find((b) => b.code === "sandwhisper_key")?.quantity ?? 0) }, isle: ["Fourth"] })), sk = rank("Fourth", wk).step;
   const ok = si.target === "ach:sandwhispers_hidden_treasure:0" && items.join(", ") === "withdraw sandwhisper_coin 230, buy sandwhisper_bag 1 at sandwhisper_trader"
-    && sh.target === "ach:sandwhispers_hidden_treasure:0" && home.join(", ") === "withdraw gold 2000, withdraw sandwhisper_coin 230, buy sandwhisper_bag 1 at sandwhisper_trader" && sk.target !== "ach:sandwhispers_hidden_treasure:0";
-  cases.push(["6. C: 300 coins — Fourth buys the bag at the island's trader (from home its fare withdrawn first); 240 coins and no key — the keys' coins kept, no bag", ok, `the island: ${sayStep(si)} [${items.join(", ")}] | home: ${sayStep(sh)} [${home.join(", ")}] | 240, no key: ${sayStep(sk)}`]);
+    && sh.target === "ach:sandwhispers_hidden_treasure:0" && home.join(", ") === "withdraw gold 2000, withdraw sandwhisper_coin 230, buy sandwhisper_bag 1 at sandwhisper_trader" && sk.target !== "ach:sandwhispers_hidden_treasure:0" && sp.target !== "ach:sandwhispers_hidden_treasure:0";
+  cases.push(["6. C: 300 coins — Fourth buys the bag at the island's trader (from home its fare withdrawn first); 240 coins and no key, or a listed trader's rune none holds — their coins kept, no bag", ok, `the island: ${sayStep(si)} [${items.join(", ")}] | home: ${sayStep(sh)} [${home.join(", ")}] | 240, no key: ${sayStep(sk)} | a listed rune: ${sayStep(sp)}`]);
 }
 // 7. the forward model: a roll a member
 {

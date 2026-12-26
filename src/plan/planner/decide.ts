@@ -61,7 +61,7 @@ import { admitted, fightRec, homed, nearestSpot, placeOf, stayOf, teleports, tra
 import { crafterOf, fights, roleOf, rolesFor } from "./roles";
 import { MAX_CANCELS, cancelOf, cancelsOf, coinFor, coinsInFlight, coinsKeep, heldHours, itemsFill, itemsPool, itemsRate, monstersHours, monstersTask, startVisit, taskText, visitSec } from "./tasks";
 import { available, dayLeft, dayLine, ownLive, poolBank, setPoolOut, unbound } from "./stock";
-import { feedable, inStep, mayCraft, objectiveParents, recipeDemand, supplyNeeds } from "./supply";
+import { coinsOn, feedable, inStep, mayCraft, objectiveParents, recipeDemand, supplyNeeds, tradeOf } from "./supply";
 import { isDone, sourceFor, targetsOf } from "./targets";
 import { SALMON, WORKER_CRAFT, capHunters, craftTarget, farmKitParents, nextParents, offeringParents, oneGateAhead, raidKitParents, raidWayParents, salmonStock, stageGates, trainLanes, trainParents, trainPick, trainPlan, wayAhead } from "./train";
 import { dropOf, gateRank, loneOf, loneRan, raidPieces, stageBuy, stageCraft, stageOf, thirdOf, thirdsOf } from "./stage";
@@ -179,8 +179,8 @@ export function planMake(w: Work & { kind: "craft" | "buy" }, inputs: Input[], c
   const ins = inputs.map((i) => {
     const can = field && i.source.kind !== "craft" && i.gates.every((g) => met(g, ch, world));
     const per = perOf(i.source);
-    // task 133 (C): a buy leaves the farm's next stays' keys bought with the same currency (the bag's coins after the keys)
-    return { i, avail: Math.max(0, available(i.code, world, ch.name) - (w.kind === "buy" ? farmKeep(world, i.code) : 0)), field: can, per, margin: per > 1 ? 1.5 : 1, act: can ? actionSec(i.source, ch, world) : Infinity };
+    // task 133 (C): a buy leaves the farm's next stays' keys and the listed pieces none holds bought with the same currency (the bag's coins after them)
+    return { i, avail: Math.max(0, available(i.code, world, ch.name) - (w.kind === "buy" ? farmKeep(world, i.code) + pieceKeep(world, i.code) : 0)), field: can, per, margin: per > 1 ? 1.5 : 1, act: can ? actionSec(i.source, ch, world) : Infinity };
   });
   let max = Math.floor(Math.min(left, CHUNK_SEC / own));
   for (const x of ins) if (!x.field) max = Math.min(max, Math.floor(x.avail / (x.i.per * q) + 1e-9) * q);
@@ -204,6 +204,12 @@ export function planMake(w: Work & { kind: "craft" | "buy" }, inputs: Input[], c
   };
 }
 
+/** Task 133 (C): the price in `currency` of the stage's listed pieces a trader sells for it that the fleet holds none of (the
+ *  Sandwhisper Trader's runes for coins). */
+const pieceKeep = (world: World, currency: string): number => (stageOf(world)?.pieces ?? []).reduce((t, c) => {
+  const tr = tradeOf(c, coinsOn(world)), h = heldOf(world, c);
+  return t + (tr && tr.work.currency === currency && !(h.bank + h.bags + h.worn) ? tr.work.price : 0);
+}, 0);
 /** The chunk of an objective this character can do now, or undefined when it is not in reach. */
 export function planObjective(t: Target, ch: Character, world: World, left: number): Plan | undefined {
   if (!t.gates.every((g) => met(g, ch, world))) return undefined;

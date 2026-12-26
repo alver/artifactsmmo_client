@@ -259,8 +259,8 @@ function raidBetter(floor: number, a: Kitted, b: Kitted): boolean {
   return near(x, y) ? pots(a) < pots(b) - 0.05 : x > y;
 }
 /** Task 042: of two kitted parties, the better — the one at the floor; of two at it, the fewer seconds a win (kitSec: task 072,
- *  every potion at its price, a loss at its cost in play); of two under it, the higher p; task 133 (A): at the same p (the
- *  Empress's starts all at 0), the less of the boss's HP left — the raid's rule (raidBetter: its damage), so a search climbs. */
+ *  every potion at its price, a loss at its cost in play); of two under it, the higher p; task 133 (B): at the same p (a boss every
+ *  start loses to), the less of the boss's HP left — the raid's rule (raidBetter: its damage), so a search climbs. */
 const kitBetter = (floor: number, a: Kitted, b: Kitted): boolean =>
   a.r.p >= floor !== b.r.p >= floor ? a.r.p >= floor : a.r.p < floor ? (Math.abs(a.r.p - b.r.p) > 0.005 ? a.r.p > b.r.p : a.r.left < b.r.left - 0.005) : a.sec < b.sec - 0.5;
 /** Task 072 (A): what a kit pass may place — "kit" (party-kit.mts): the merchants' runes and the potions the fleet brews or the
@@ -620,10 +620,9 @@ function farmPlan(world: World, boss: string, m: Monster, ts: Target[], thirds: 
     for (const [i, c] of chs.entries()) for (const [k, q] of Object.entries(spots[i]!.toll?.carried ?? {})) for (let n = ownedQtyOf(c, []).get(k) ?? 0; n < q; n++) carried.set(k, [...(carried.get(k) ?? []), c.name]);
     const lacks = [...carried].find(([k, who]) => who.length > available(k, world, chs[0].name)); // a step that lacks its cloak is not taken
     if (lacks) { short ??= { chs, line: `${itemName(lacks[0])}: ${lacks[1].join(", ")} take${lacks[1].length === 1 ? "s" : ""} ${lacks[1].length} from the bank, ${Math.max(0, Math.floor(available(lacks[0], world, chs[0].name)))} there` }; continue; }
-    const plan = partyPlan(fw, chs.map((c) => c.name), boss, {}, "held");
+    const held = partyPlan(fw, chs.map((c) => c.name), boss, {}, "held");
+    const plan = held?.admitted ? held : keptFarm(fw, chs, m, world.farmSets?.[boss]); // task 133 (B): else the sets the farm's search kept
     if (plan?.admitted) return plan;
-    const kept = keptFarm(fw, chs, m, world.farmSets?.[boss]); // task 133 (B): the sets the farm's search kept, worn from what is held
-    if (kept?.admitted) return kept;
   }
   // task 108 (C): none passes and one lacked its cloak — that party's plan, its line naming the cloak short (the farm waits, said)
   const sp = short && partyPlan(fw, short.chs.map((c) => c.name), boss, {}, "held");
@@ -661,7 +660,7 @@ export function farmBosses(world: World): string[] {
 /** Task 133 (B): the ratings a call of the farm's search may spend (a few seconds) — it goes on at the next call on a World of the same
  *  content, so no call blocks the service long (scripts/serve.mjs HANG_MS). */
 export const FARM_MOVES = 800;
-const farmSearches = new Map<string, { gen: Generator<void, FarmSets[], void>; done?: FarmSets[] }>();
+const farmSearches = new Map<string, { gen: Generator<void, FarmSets[], void>; done?: FarmSets[] }>(), FARM_KEPT = 8;
 /**
  * Task 133 (B): the farm's sets at `boss` — the runtime's (state/planner.ts farmSearchCheck), never a decision's: the party's plan
  * (partyPlan "held": each member's solo-solved set, the bank's potions placed) misses a boss whose every start loses (the Empress on
@@ -677,7 +676,7 @@ const farmSearches = new Map<string, { gen: Generator<void, FarmSets[], void>; d
  * never another's: holds); upgrade with a start from the last kept sets if the farm's sets drift.
  */
 export function farmSearch(live: World, boss: string): { sets: FarmSets[]; pending?: boolean } {
-  const world = withDoorKeys(unbound(live)), m = monsterOf(boss);
+  const world = withDoorKeys(live), m = monsterOf(boss);
   if (!m) return { sets: [] };
   const name = world.characters.find((c) => isOn(c.name, world) && roleOf(c.name, world) === "fighter")?.name ?? "";
   const b = bossesOf(world, name).find((x) => x.boss === boss);
@@ -694,9 +693,11 @@ export function farmSearch(live: World, boss: string): { sets: FarmSets[]; pendi
   let se = farmSearches.get(key);
   if (!se) {
     farmSearches.set(key, (se = { gen: farmGen(fw, m, tries) }));
-    if (farmSearches.size > MEMO_CAP) farmSearches.delete(farmSearches.keys().next().value!);
+    if (farmSearches.size > FARM_KEPT) farmSearches.delete(farmSearches.keys().next().value!); // each holds a World
   }
-  if (!se.done) { const n = se.gen.next(); if (n.done) se.done = n.value; }
+  if (!se.done) {
+    try { const n = se.gen.next(); if (n.done) se.done = n.value; } catch (e) { farmSearches.delete(key); throw e; } // a throw: the next call starts again
+  }
   return se.done ? { sets: se.done } : { sets: [], pending: true };
 }
 function* farmGen(fw: World, m: Monster, tries: string[][]): Generator<void, FarmSets[], void> {
@@ -717,8 +718,8 @@ function* farmGen(fw: World, m: Monster, tries: string[][]): Generator<void, Far
       return byG;
     });
     const fits = (ss: Slots[]): boolean => ss.every((x) => !(x.utility1 && x.utility1 === x.utility2) && new Set([x.artifact1, x.artifact2, x.artifact3].filter(Boolean)).size === [x.artifact1, x.artifact2, x.artifact3].filter(Boolean).length) && !hold(ss).gone.length;
-    yield; // the held plan's solve its own call
     const held = partyPlan(fw, names, m, {}, "held");
+    yield; // the held plan's solve its own call
     const starts = [chs.map((c) => Object.fromEntries(WEAR_SLOTS.filter((g) => g !== "bag").map((g) => [g, slotCode(c, g) || undefined])) as Slots), ...(held?.ends ?? (held ? [held.members.map((x) => x.slots)] : []))];
     let best: Kitted | undefined;
     for (const st of starts) {

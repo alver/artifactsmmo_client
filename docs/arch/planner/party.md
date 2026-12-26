@@ -21,8 +21,8 @@
 - Unread, read meanwhile until the `party` records settle them: a member that falls in a won fight wakes at (0, 0) as a
   beaten one does (`party.ts kitSec`); the boss's first-turn poison or burn goes to the member it strikes first, and "lowest HP" is the HP now (`combat.ts
   simulateParty`).
-- Read from the `party` records (12-15…26) and the board's farms: every member rolls the drops and gets its gold, a roll a
-  member a win (the party's needs, the forward model).
+- Read from the `party` records: every member rolls the drops and gets its gold, a roll a member a win (the party's needs, the
+  forward model).
 
 ## The fight and its verdict
 - `combat.ts simulateParty` (`combat.ts PartyMember`: a fighter and its threat) plays those rules on `simulate`'s turn
