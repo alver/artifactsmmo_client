@@ -167,8 +167,10 @@ export function cutTo<P extends { units: number; hours: number; withdraw?: Recor
 export function planMake(w: Work & { kind: "craft" | "buy" }, inputs: Input[], ch: Character, world: World, left: number, field: boolean): Plan | undefined {
   const here = placeOf(ch);
   const recipe = w.kind === "craft" ? item(w.code)?.craft : undefined;
-  const spot = w.kind === "craft" ? recipe && nearestSpot(here, "workshop", recipe.skill, world) : nearestSpot(here, "npc", w.npc, world);
-  if (!spot) return undefined;
+  // task 133 (C): a trader on the island's side (the Sandwhisper Trader) for one that stands there (reach.ts stayOf: no toll) — a buy
+  // item carries no fare, so a toll's spot is none
+  const spot = w.kind === "craft" ? recipe && nearestSpot(here, "workshop", recipe.skill, world) : nearestSpot(here, "npc", w.npc, world) ?? nearestSpot(here, "npc", w.npc, world, ch.name);
+  if (!spot || spot.toll) return undefined;
   const own = w.kind === "craft" ? CRAFT_SEC / Math.max(1, recipe!.quantity) : 5;
   // task 016, settled point 10: a craft is made in whole runs — n of a recipe that makes q a run takes ceil(n ÷ q) runs'
   // ingredients (121 minor health potions, two a run: 61 runs, 122 nettle, not 121)

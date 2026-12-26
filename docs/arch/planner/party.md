@@ -19,9 +19,10 @@
 - XP, gold and drops come "independently"; the answer: one `result`, per member `xp`, `gold`, `drops`, `final_hp`, every
   member's character echoed in the fight's cooldown.
 - Unread, read meanwhile until the `party` records settle them: a member that falls in a won fight wakes at (0, 0) as a
-  beaten one does (`party.ts kitSec`); a drop rolls once a win (the party's needs, the forward model); the boss's
-  first-turn poison or burn goes to the member it strikes first, and "lowest HP" is the HP now (`combat.ts
+  beaten one does (`party.ts kitSec`); the boss's first-turn poison or burn goes to the member it strikes first, and "lowest HP" is the HP now (`combat.ts
   simulateParty`).
+- Read from the `party` records (12-15…26) and the board's farms: every member rolls the drops and gets its gold, a roll a
+  member a win (the party's needs, the forward model).
 
 ## The fight and its verdict
 - `combat.ts simulateParty` (`combat.ts PartyMember`: a fighter and its threat) plays those rules on `simulate`'s turn
@@ -72,7 +73,8 @@
   potion, a potion off — one change at a time, kept when better (`party.ts kitBetter`), in passes until none is (four at
   most).
 - Better (`kitBetter`): at the floor first; of two at it, the fewer seconds a win (`party.ts kitSec`); of two under it, the
-  higher p. The best party is kept by the same rule (`PartyPlan.sec`).
+  higher p, and at the same p the less of the boss's HP left (a search climbs from 0%). The best party is kept by the same
+  rule (`PartyPlan.sec`); every start's end is kept beside it (`PartyPlan.ends`: the raid's candidates, the farm's starts).
 - `kitSec`: the fight, the slowest member's rest, a member's fall priced as a beaten fighter's way back and the potions
   at their price, over p; and (1 − p) ÷ p losses at their cost in play (`party.ts lossSec`): the slowest way back from
   (0, 0) and the next entry's keys (one a member, `cost.ts codeSec`) — a loss blocks nothing (the runner, below).
@@ -101,7 +103,7 @@
   the bank's copies the members before it took; no utility; on the stage's `pieces` where the stage lists them; with a
   recipe or bought.
 - One `Need` a piece, for the member the solver gives it to: H0 ∞, H1 the work's kills at the party's cooldown (a drop
-  at one roll a win), G `gear.ts makeHours`.
+  at a roll a member a win), G `gear.ts makeHours`.
 - They flow through `gear.ts gearPieces` and `gear.ts pieceParent` to the workers as a stage piece does (a worker's rule
   `fed`, `docs/arch/planner/order.md`), the cheapest chain first.
 - Nothing is asked for a boss no party passes.
@@ -192,8 +194,8 @@
 ## The forward model
 - A party step pulls its members at once: each one's running step applied pro rata, its share of the party its step to
   the same end (`forward.ts partOf`).
-- Its kills, drops and gold count once, on the leader's step (one drop roll a win); every member gains XP at the party's
-  average level; a party step attends no event (a boss's spawn's party does: `events.md`).
+- Its kills count once, on the leader's step; its drops and gold on every member's (a roll a member); every member gains XP
+  at the party's average level; a party step attends no event (a boss's spawn's party does: `events.md`).
 
 ## The fake
 - `scripts/harness/fake.mts` answers a fight with `participants` (its rules and outcome: `docs/arch/scenarios.md`).

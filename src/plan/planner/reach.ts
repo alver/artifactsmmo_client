@@ -151,9 +151,16 @@ export function nearestSpot(from: Place, type: string, code: string, world: Worl
   const k = `${mayKeys.get(may) ?? "?"}|${pkey(from)}|${type}:${code}|${live.map((e) => `${pkey({ x: e.tile.x, y: e.tile.y, layer: e.tile.layer })}<${e.until}:${e.event}`).join(";")}|${ways.join(",")}|${shut.map((t) => t.map_id).join(",")}${stay ? `|${pkey(stay.at)}` : ""}`;
   const hit = caching ? spotMemo.get(k) : undefined;
   if (hit !== undefined) return hit ?? undefined;
-  const r = (stay && spotOf(stay.at, type, code, live, FREE, [], shut)) || spotOf(from, type, code, live, may, ways, shut);
+  // task 133 (B): from that side a keyed door its plan may open too (the Empress's house: a key, no fare) — before the mainland's way
+  const r = (stay && (spotOf(stay.at, type, code, live, FREE, [], shut) ?? islandSpot(spotOf(stay.at, type, code, live, may, [], shut), may, stay.bank))) || spotOf(from, type, code, live, may, ways, shut);
   if (caching) remember(spotMemo, k, r ?? null);
   return r;
+}
+/** Task 133 (B): a spot from the island's side that its free route does not reach — its toll the round trip from that side's bank,
+ *  kept where it pays no fare (a key alone). */
+function islandSpot(sp: Spot | undefined, may: May, bank: Place): Spot | undefined {
+  const toll = sp && tollThrough(sp.place, may, bank);
+  return sp && toll && !toll.gold ? { ...sp, toll } : undefined;
 }
 /** Task 094 (B): the achievements a tile's access asks (`achievement_unlocked`: the Tasks Trader, Rosenblood's room, the island's bank). */
 export const accessAsks = (t: GameMap): string[] =>
@@ -335,11 +342,11 @@ const tollMemo = new Map<string, Toll | null>();
  */
 export const tollOf = (place: Place, world: World, name: string): Toll | undefined => tollThrough(place, mayOf(world, name));
 /** Task 020: the toll is a function of the transitions open and the place — kept across Worlds on those. */
-function tollThrough(place: Place, may: May): Toll | undefined {
-  const k = `${mayKeys.get(may) ?? "?"}|${pkey(place)}`;
+function tollThrough(place: Place, may: May, from?: Place): Toll | undefined {
+  const k = `${mayKeys.get(may) ?? "?"}|${pkey(place)}${from ? `<${pkey(from)}` : ""}`;
   const hit = caching ? tollMemo.get(k) : undefined;
   if (hit !== undefined) return hit ?? undefined;
-  const bank = nearestBankOf(place, may).place;
+  const bank = from ?? nearestBankOf(place, may).place; // task 133 (B): `from` — the round trip from that bank (the island's)
   const out = bank && route(place, bank, may), back = bank && route(bank, place, may);
   let toll: Toll | null = null;
   if (out && back) {

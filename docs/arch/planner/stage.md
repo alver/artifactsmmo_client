@@ -34,7 +34,7 @@
   sells, bought for a listed achievement — `docs/arch/planner/gold.md`).
 - Left out and named: in `crafts` a key that is no gear craft (`config.ts GEAR_CRAFT`), in `gathering` one that is no
   gathering skill, or a value that is no number; in `pieces` a code the catalog lacks or that is no wearable (a tool,
-  an item with no slot); in `achievements` an unknown code; in `party` a key other than `third`, `raidThird`, `raids`, `runes`, `raidPieces` or `raidParties`
+  an item with no slot); in `achievements` an unknown code; in `party` a key other than `third`, `raidThird`, `raids`, `runes`, `raidPieces`, `raidParties` or `farm`
   ("party.<key> (not known)"), a `third` that is no string, a `raids` that is no list, a raid code no map tile carries
   ("party.raids <code> (not a raid)"), a `runes` that is no map, a rune code no merchant sells for gold ("party.runes
   <code> (no merchant sells it for gold)") or a count that is not a whole number from 0 up ("… (not a count)"); in `buy`
@@ -104,6 +104,10 @@
 - `party.raidParties`: the most parties of ours at a listed raid — absent, the best split of the fighters and workers that are
   on (`party.ts raidSplit`, `docs/arch/planner/raid.md`); `1`, one party: the fighters and the raid's third as above. With one
   party fielded alone the raid's third stays its third. Not a whole number from 1: "party.raidParties (not a count from 1)".
+- `party.farm`: a boss → the potions a farm win there may drink (`{ "sandwhisper_empress": ["health_splash_potion", …] }`) — the
+  farm's bank holds those alone, less a raid's window and a spawn's stock; the `alone` lists hold none of them back
+  (`party.ts farmHeld`, `docs/arch/planner/farm.md`). Absent for a boss: the bank less the island's, as before. Not a boss, not a
+  list, a code that is no potion: named ("party.farm <boss> (not a boss)", "… <code> (not a potion)") and left out.
 - `party.raids`: the raids the party attends every window while the stage is in force (`party.ts raidChoice`,
   `docs/arch/planner/party.md`); the service reads each raid any stage lists (`docs/arch/sync.md`).
 - `party.runes`: the count of a rune the party holds while the stage is in force — short of it (worn, in the bags,

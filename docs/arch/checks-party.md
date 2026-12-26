@@ -150,6 +150,15 @@ The checks of a boss fought by two or three of ours and of the raid (`docs/arch/
   `raidParties` 1 — First, Fifth, Fourth, its plan `raidPlan`'s, no split; the Fairy's party of workers (Third, Fourth) — Third's
   decision its raid step (rule `party`), Fourth's none, First's the raid with Fifth and Second.
 
+## The Empress's farm
+- `check-empress-farm` — on `copy-2026-12-26-1600.json` (the Empress killed; secrets_in_the_sand and the bag listed, `party.farm`
+  her stage's potions less the Enhanced Health Splash), her sets searched over Worlds until none is pending (`farmSearch`): the bank
+  as it stands, the raids listed — none kept; the raids and magic_power off, a third aura rune and the potions laid in — First +
+  Fifth + Second among the kept, a capped fighter's step the farm with a kept party at the floor, every take inside the line; its
+  take a stay's (potions past a stack, kills past a stack's, each bag holds it); from home the boat and a key each, from the
+  island's bank the key alone; the line absent — none of the island's `alone` potions; 300 coins — Fourth at the island's bank buys
+  the bag, at home none; the forward model's codex pages a roll a member.
+
 ## The party's tables
 - Both read a World snapshot (`--world`, the newest under `logs/world/`; `--snap` lays a live `/events` snapshot's
   characters, bank and bags over it), write nothing, make no request; run with `node --import tsx

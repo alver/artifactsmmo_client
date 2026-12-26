@@ -12,6 +12,11 @@
   bank or a trade for an item currency (the currency is demand in turn). The piece itself is `gear:<code>`.
 - A supply step (`Step.as` `"supply"`) compiles to [reset, the field item or the craft, deposit-all], a trade to
   [withdraw the currency, buy, deposit-all] (`compile.ts itemsOf`); what it makes is in the bank when it ends.
+- A buy objective's own step (`decide.ts planMake`) goes to its trader by the free route, else from the side of an open bank the
+  character stands on (the Sandwhisper Trader for a member at the island's bank: `reach.ts stayOf`); a trader only a paid way
+  reaches is no step (a buy item carries no fare). The Sandwhisper Bag (sandwhispers_hidden_treasure) is so bought once 230
+  coins are banked; the Powerful Rune of ultimate_rune is a listed piece's trade (`mat:`), its achievement unhandled (no field
+  source for the Sonnengott Coin).
 - Supply is made for open demand only: when the parent closes, its leaves are gone.
 - The leaves (`supply.ts supplyNeeds`): the bank shared from the best-scoring parent down (an event's reserve first);
   each leaf scored by its best parent, listing every parent it serves (`SupplyNeed.via`); the others' steps in flight

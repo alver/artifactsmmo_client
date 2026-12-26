@@ -33,7 +33,7 @@ import { EXPAND_BELOW, TIDY_BELOW, bankFates, expansionLine, expansionOk, freeSl
 import { bankAsk, loneOf, lonePart, loneStep, stageChanges, stageOf, withPriorities, type Priorities } from "../plan/planner/stage";
 import { bankSec, homed, minWinOf, placeOf, staticTiles } from "../plan/planner/reach";
 import { RUNE, brewsOf, cookedOf, eventWaits, foodHp, pieceWaits, runeOffer, runePays, runesHeld, stocksOf, useFoods } from "../plan/planner/consumables";
-import { partyRune, partyWants, raidChoice, raidKeep, raidSplitSearch } from "../plan/planner/party";
+import { farmBosses, farmSearch, partyRune, partyWants, raidChoice, raidKeep, raidSplitSearch } from "../plan/planner/party";
 import { roleOf } from "../plan/planner/roles";
 import { foodBuy, kitBuy, stockBuy } from "../plan/planner/market";
 import { SALMON } from "../plan/planner/train";
@@ -221,6 +221,7 @@ export function worldOf(now: number): World {
     ...((r) => (r ? { raids: r } : {}))(raidsOfWorld()), // task 071 (A): the raids read, each with its window's spent purse
     ...(st.raidPlans ? { raidPlans: st.raidPlans } : {}), // task 075 (B): the raids' kept plans
     ...(st.raidSplits ? { raidSplits: st.raidSplits } : {}), // task 132 (B): the raids' settled splits
+    ...(st.farmSets ? { farmSets: st.farmSets } : {}), // task 133 (B): the farm's kept sets
     ...(lastStocks ? { stocks: lastStocks } : {}), // task 080 (C)
     ...(st.own && Object.keys(st.own).length ? { own: st.own } : {}), // task 108 (D)
     ...((d) => (d.size ? { dropAsks: Object.fromEntries(d) } : {}))(dropAsked(now)), // task 108 (C), 125 (E): a decision of the last day keeps a drop code
@@ -1097,7 +1098,7 @@ function heartbeat(): void {
   if (Date.now() - lastRead >= READ_EVERY) void readAchievements();
   // task 120 (B.3): each check its own catch — a throw in one (12-21: the bank's check recursing every five minutes) stops no other, nor the tick
   for (const [what, fn] of [["the offerings", catchUpOfferings], ["the bank's check", bankCheck], ["the rune's check", runeCheck], ["the party's runes", partyRuneCheck],
-    ["the salmon's stock", salmonCheck], ["the raid's kept plan", raidKeepCheck], ["the raid's split", raidSplitCheck], ["the raid's pull", raidPull], ["the claims", claimRewards], ["the pearl's check", pearlCheck], ["the tick", tick]] as [string, () => void][])
+    ["the salmon's stock", salmonCheck], ["the raid's kept plan", raidKeepCheck], ["the raid's split", raidSplitCheck], ["the farm's sets", farmSearchCheck], ["the raid's pull", raidPull], ["the claims", claimRewards], ["the pearl's check", pearlCheck], ["the tick", tick]] as [string, () => void][])
     void guarded(what, fn); // task 071 (F): the claims — a pending row read while its claimers were in a party (a raid's rewards) is claimed after it
 }
 
@@ -1133,6 +1134,30 @@ async function raidSplitCheck(): Promise<void> {
     }
   } finally {
     splitting = false;
+  }
+}
+
+/** Task 133 (B): the farm's sets — on the five-minute tick each farm boss's sets are searched (party.ts farmSearch: FARM_MOVES ratings a
+ *  call, each call on a World of now, the event loop free between) until none is left, then kept in the planner's storage
+ *  (World.farmSets) when they changed, with a raw line; one search at a time, after the raids' split. The kept sets play meanwhile. */
+let farming = false;
+async function farmSearchCheck(): Promise<void> {
+  if (farming || splitting) return;
+  farming = true;
+  try {
+    await new Promise((r) => setTimeout(r, 0)); // not inside the heartbeat's own run
+    const bosses = farmBosses(worldOf(Date.now()));
+    const kept = Object.fromEntries(Object.entries(planner.value.farmSets ?? {}).filter(([b]) => bosses.includes(b)));
+    for (const boss of bosses) {
+      let a = farmSearch(worldOf(Date.now()), boss);
+      for (let i = 0; i < 200 && a.pending; i++) { await new Promise((r) => setTimeout(r, 0)); a = farmSearch(worldOf(Date.now()), boss); }
+      if (a.pending) continue;
+      if (a.sets.length) kept[boss] = a.sets; else delete kept[boss];
+      if (JSON.stringify(a.sets) !== JSON.stringify(planner.value.farmSets?.[boss] ?? [])) plog(a.sets[0]?.members[0] ?? "First", `the farm's sets (${boss}): ${a.sets.map((x) => x.members.join(" + ")).join(" | ") || "none passes"}`);
+    }
+    if (JSON.stringify(kept) !== JSON.stringify(planner.value.farmSets ?? {})) put({ farmSets: Object.keys(kept).length ? kept : undefined });
+  } finally {
+    farming = false;
   }
 }
 

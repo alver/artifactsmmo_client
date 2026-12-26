@@ -173,18 +173,19 @@ export function advance(world: World, step: Step): World {
     drawn = v.drawn;
   };
   if (step.visit?.at === "start") visit(step.visit.cancel);
-  // task 039c: a party's fight is counted once — its kills, drops and gold on the leader's step (shortcut: one drop roll a win,
-  // 039's unread rule; upgrade from the journal's `party` records) — and every member's XP at the party's average level (the docs)
+  // task 039c: a party's fight is counted once — its kills on the leader's step — and every member's XP at the party's average level
+  // (the docs); task 133 (B): its drops and gold on every member's (a roll a member: the journal's `party` records of 12-15…26 and the
+  // board's farms — 342 coins from 276 Empress wins of a trio)
   const lead = !step.party || step.party.leader === ch.name;
   const field = (w: Work, actions: number): void => {
     if (w.kind === "kill") {
       const m = monsterOf(w.monster);
       if (!m) return;
-      if (tolls && lead) gold += (actions * ((m.min_gold ?? 0) + (m.max_gold ?? 0))) / 2;
+      if (tolls) gold += (actions * ((m.min_gold ?? 0) + (m.max_gold ?? 0))) / 2;
       if (lead) add(`combat_kill:${m.code}`, actions);
       // task 027d: the kills count for the held monsters task whatever the fight is for (the game's rule)
       if (ch.task === m.code && ch.task_type === "monsters") ch.task_progress = Math.min(ch.task_total, ch.task_progress + actions);
-      if (lead) for (const d of m.drops) { add(`combat_drop:${d.code}`, actions * odds(d)); put(d.code, actions * odds(d)); }
+      for (const d of m.drops) { add(`combat_drop:${d.code}`, actions * odds(d)); put(d.code, actions * odds(d)); }
       gain("combat", actions * fightXp(m.level, m.hp, m.type, step.party?.avg ?? ch.level, ch.wisdom ?? 0)); // task 012: the worn set's wisdom (wear keeps the stat)
     } else if (w.kind === "gather") {
       const r = resourceOf(w.resource);

@@ -20,7 +20,8 @@
 //                attends every window while the stage is in force (party.ts raidChoice). Task 073: `runes` — the count of a
 //                rune the party holds while the stage is in force (party.ts listedRunes). Task 083: `raidPieces` — wearables
 //                the raid's sets may ask beside `pieces` (raidPieces below). Task 132: `raidParties` — the most parties at a
-//                raid (absent: the best split, party.ts raidSplit; 1: one party).
+//                raid (absent: the best split, party.ts raidSplit; 1: one party). Task 133: `farm` — a boss → the potions a farm
+//                win may drink (party.ts farmBank; absent: the bank less the island's, farmKept).
 //   hands        a worker → a gathering skill it does not hold → the level its free hours train it to (decide.ts rule `hand`).
 //   lone         task 115: a worker → hours a UTC day its lone fight takes its fallback's place though its product is asked
 //                (decide.ts; the day's count World.lone).
@@ -136,7 +137,16 @@ export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULT
       }) };
       // task 132 (C): `party.raidParties` — the most parties at a raid (a whole number from 1; 1: one party as before)
       else if (k === "raidParties" && typeof v === "number" && Number.isInteger(v) && v >= 1) party = { ...party, raidParties: v };
-      else unknown.push(`${s.name}: party${k ? `.${k}` : ""} (${k === "third" ? "not a name or a list of names" : k === "raidThird" ? "not a name" : k === "raids" || k === "raidPieces" ? "not a list" : k === "runes" ? "not a map" : k === "raidParties" ? "not a count from 1" : "not known"})`);
+      // task 133 (B): `party.farm` — a boss → the potions a farm win may drink (an unknown boss or a code no potion named and left out)
+      else if (k === "farm" && v != null && typeof v === "object" && !Array.isArray(v)) {
+        const farm: Record<string, string[]> = {};
+        for (const [b, ps] of Object.entries(v as Record<string, unknown>)) {
+          if (monsterOf(b)?.type !== "boss" || !Array.isArray(ps)) { unknown.push(`${s.name}: party.farm ${b} (${monsterOf(b)?.type !== "boss" ? "not a boss" : "not a list"})`); continue; }
+          farm[b] = ps.filter((c): c is string => { const ok = typeof c === "string" && item(c)?.type === "utility"; if (!ok) unknown.push(`${s.name}: party.farm ${b} ${String(c)} (not a potion)`); return ok; });
+        }
+        party = { ...party, farm };
+      }
+      else unknown.push(`${s.name}: party${k ? `.${k}` : ""} (${k === "third" ? "not a name or a list of names" : k === "raidThird" ? "not a name" : k === "raids" || k === "raidPieces" ? "not a list" : k === "runes" || k === "farm" ? "not a map" : k === "raidParties" ? "not a count from 1" : "not known"})`);
     }
     // task 079 (D): `buy` — a wearable → { count, max, when }: a piece bought (count copies at most, max gold each) once `when` is held
     let buy: Stage["buy"];

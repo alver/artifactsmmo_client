@@ -605,9 +605,8 @@ export function gearNeeds(world: World, name = ""): { needs: Need[]; rejected: R
       const plan = smallestParty(world, boss, able);
       if (!plan) continue;
       const pts = ts.reduce((s, t) => s + t.points * (world.config.weight[t.achievement!] ?? 1), 0);
-      // shortcut: a drop at one roll a win (039's unread rule: a roll a member would take a third of it) and a kill at its
-      // cooldown alone; upgrade once the first party fights are in the journal
-      const kills = ts.reduce((s, t) => s + (t.left - inFlight(t.key)) * (t.work.kind === "kill" && t.work.drop ? perUnit(monsterOf(boss)!.drops, t.work.drop) : 1), 0);
+      // task 133 (B): a drop rolls a member a win (the journal's `party` records); shortcut: a kill at its cooldown alone
+      const kills = ts.reduce((s, t) => s + (t.left - inFlight(t.key)) * (t.work.kind === "kill" && t.work.drop ? perUnit(monsterOf(boss)!.drops, t.work.drop) / plan.members.length : 1), 0);
       const H1 = (kills * fightSec(plan.turns)) / 3600;
       const work = `party: ${ts.map((t) => t.achievement).join(", ")} (${boss}: ${plan.members.map((x) => x.name).join(" + ")}, ${Math.round(plan.p * 100)}%)`;
       const took = new Map<string, number>(); // the bank's copies the members before took

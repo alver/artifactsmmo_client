@@ -271,6 +271,9 @@ export interface World {  // everything decide() reads — a snapshot, so it run
   raidPlans?: Record<string, KeptRaid>;
   /** Task 132 (B): the raids' settled splits (PlannerState.raidSplits, party.ts raidSplitSearch), by code — the runtime's World only. */
   raidSplits?: Record<string, { parties: string[][]; kit: string[][] }>;
+  /** Task 133 (B): the farm's kept sets (PlannerState.farmSets, party.ts farmSearch), by boss — the parties whose searched sets pass;
+   *  the runtime's World only. */
+  farmSets?: Record<string, { members: string[]; slots: Partial<Record<GearSlot, string>>[] }[]>;
   /** Task 080 (C): the events' stocks of the pass before (consumables.ts stocksOf: the runtime's last decision, the forward model's
    *  previous one), by potion — its count and the monsters whose spawn it is for; a fight alone at another monster leaves the
    *  potion out of its pool while the fleet holds no more (reach.ts soloQty). */
@@ -317,7 +320,7 @@ export interface Stage {
   gathering?: Record<string, number>;  // a gathering skill's level this stage aims at — narrows no lane; alchemy, fishing and a worker's drop hunt read it (stage.ts)
   pieces?: string[];                   // the only wearables the fighters' gear work may ask for (made or bought)
   achievements?: string[];             // the only achievements chased as objectives
-  party?: { third?: string | string[]; raidThird?: string; raids?: string[]; runes?: Record<string, number>; raidPieces?: string[]; raidParties?: number }; // task 070: a worker that joins the fighters' party (stage.ts thirdOf); task 071: the raids the party attends; task 073: the runes the party holds (party.ts listedRunes); task 083: the wearables the raid's sets may ask beside `pieces` (stage.ts raidPieces); task 132: the most parties at a raid (party.ts raidSplit)
+  party?: { third?: string | string[]; raidThird?: string; raids?: string[]; runes?: Record<string, number>; raidPieces?: string[]; raidParties?: number; farm?: Record<string, string[]> }; // task 070: a worker that joins the fighters' party (stage.ts thirdOf); task 071: the raids the party attends; task 073: the runes the party holds (party.ts listedRunes); task 083: the wearables the raid's sets may ask beside `pieces` (stage.ts raidPieces); task 132: the most parties at a raid (party.ts raidSplit); task 133: a boss → the potions a farm win may drink (party.ts farmBank)
   buy?: Record<string, { count: number; max: number; when: string }>; // task 079 (D): a piece bought on the exchange though the fleet's crafter makes it (gear.ts candidatesOf)
   worthFloor?: number;                 // task 086: the hours a 1,000 gold a purchase with a chain of ours saves at least (market.ts; left out: WORTH_FLOOR, 0 off)
   gateOrder?: string[];                // task 087 (C): gear crafts — the first still under its gate is served first (stage.ts gateRank)
@@ -385,6 +388,8 @@ export interface PlannerState {  // the synced, persisted signal of task 008 —
   raidPlans?: Record<string, KeptRaid>;
   /** Task 132 (B): the raids' settled splits, by code (state/planner.ts raidSplitCheck). */
   raidSplits?: Record<string, { parties: string[][]; kit: string[][] }>;
+  /** Task 133 (B): the farm's kept sets, by boss (state/planner.ts farmSearchCheck). */
+  farmSets?: Record<string, { members: string[]; slots: Partial<Record<GearSlot, string>>[] }[]>;
   /** Task 108 (D): a worker's own food (World.own). */
   own?: Record<string, Record<string, number>>;
   /** Task 125 (B): the brews the decisions had open, each with its last decision's time (World.brews: a day). */

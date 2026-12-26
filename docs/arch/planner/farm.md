@@ -14,7 +14,13 @@ itself — its verdict, sets, step, runner and potions kept — is `docs/arch/pl
   the bank's, a merchant's errand, an event's trip; nor, whatever its rule, one on a step of rule `short`, a step that paid a way
   in (`Step.toll`) or one behind a paid way, on the island (`party.ts fareHold`); nor the only member of a live spawn that a
   listed objective or a listed piece asks (`events.ts onlyMembers`: with it away nobody goes)), all reaching the boss, a third gaining XP (each, but with a listed drop
-  open: then a third at the cap too, a worker at 50), the plan "held" on the bank less a spawn's stock at the floor. A decider not in it takes its own next work.
+  open: then a third at the cap too, a worker at 50), the plan "held" on the farm's bank at the floor, else the sets the farm's
+  search kept for those members (below) worn from what they hold (`party.ts keptFarm`: `holds`, rated as the gate rolls them; a
+  piece not held: none). A decider not in it takes its own next work.
+- A member that stands on the boss's side with that side's bank open (the island's: `reach.ts stayOf`) and no fare to its door is
+  not held "behind a fare" for that boss's farm (`party.ts fareHold`): between stays the party banks at the island's bank and goes
+  in again on a key, no boat — a tile behind a keyed door on that side is reached by that door, its toll the round trip from that
+  bank (`reach.ts islandSpot`).
 - The way in: a carried item (the cloak at Rosenblood's door: `has_item`, "inventory or equipped" by the game's documents) one a
   member, its own (worn or in its bag) or the bank's less another running step's; a set that wears it takes no second
   (`reach.ts withToll`), so a reset takes what the plan counted. Short, the next party is tried; none passes, the party that
@@ -31,13 +37,34 @@ itself — its verdict, sets, step, runner and potions kept — is `docs/arch/pl
   its end (master_miner)") and the decider takes its own work; the farm is asked again at its next decision. The raid's pull,
   a spawn's order and a boss's spawn's party read none of it.
 - The boss paying its thirds the most XP a second (potions at their chain, shared; a capped member's XP and pick 0; a tie to a
-  listed drop's); a chunk, capped by what it may drink (`farmKept`: less a raid's window, a spawn's stock and every potion the stage's `alone` names, the
-  island's; its plan is solved on that bank too, `farmBank`). A plan whose potions that pool cannot pay a win of (less than a win's
+  listed drop's); a chunk, capped by what it may drink (`farmKept`: less a raid's window and a spawn's stock, and every potion the
+  stage's `alone` names, the island's — or, with the stage's `party.farm` line for the boss, every potion off the line: the line's
+  potions only, the `alone` lists holding none of them back, `farmHeld`; its plan is solved on that bank too, `farmBank`).
+- A chunk is a stay: its potions past their slot's stack ride in the bag (the runner tops the slot up from it: `queue.ts topUp`), its
+  kills what every member's bag holds of its take beside its way in and the drops (`consumables.ts foodRoom`, a unit kept), at most
+  `CHUNK_SEC` of wins — one entry (a key a member) a stay. A plan whose potions that pool cannot pay a win of (less than a win's
   units × `MARGIN`: "1 Fire Res Potion held, a win drinks 1.00") is played with fewer — solved again on the bank without them, the
   same members, while it passes the floor and each round leaves a potion more out (one a member still holds in its bag or worn — a
   running party withdrew it — solves the same plan again: it ends there); no potion is asked for the plan left; none for a win even so: the boss is passed over,
   and with none playing the step says "the party (Rosenblood: First, Second, Fourth) waits: the potions: …".
-- Its place: rule `farm` (`docs/arch/planner/order.md`); its potions a need (`docs/arch/planner/needs.md`).
+- Its place: rule `farm` (`docs/arch/planner/order.md`); its potions a need (`docs/arch/planner/needs.md`). It yields as before: a
+  listed raid's window and pull first (`raidChoice`), the rules above `farm` (dated work, objectives), a spawn's order.
+
+## The farm's search (`party.ts farmSearch`)
+- The runtime's alone (`state/planner.ts farmSearchCheck`, the five-minute tick, after the raid's split; `World.farmSets`, the
+  planner's storage `farmSets`, a raw line "the farm's sets (<boss>): First + Fifth + Second" when they change). The party's plan
+  ("held": solo-solved sets, the bank's potions placed) misses a boss whose every start loses: the Empress's are all at 0%.
+- Each farm boss (`farmBosses`: a capped fighter's party choice's bosses after their first kill, the stage's thirds listed), each
+  candidate party in `farmPlan`'s order (`farmTries`: the members' gates and blocks only, not who is free now), on the farm's bank,
+  from the members' worn sets and every start of the held plan (its kit pass's ends, `PartyPlan.ends`): coordinate descent — every
+  slot of every member to a piece it holds (its own, then the bank's) or a potion of the farm's bank, or off (a utility, artifact or
+  rune), one change at a time, kept when better (`kitBetter` on `RAID_SEARCH_N` rolls of one stream), in passes until none is (four at
+  most). The parties whose best the gate admits (`WIN_N` rolls) are kept.
+- `kitBetter` under the floor: the higher p, and at the same p the less of the boss's HP left (the raid's damage rule), so a search
+  climbs from 0%.
+- Its state is kept a content (the boss, its line, the floor, the members and levels, the fleet's gear wherever it is, the potions on
+  the farm's bank); a call spends `FARM_MOVES` ratings (a few seconds; the held plan's solve its own call), the event loop free
+  between calls; the kept sets play meanwhile.
 - Under an event's order: the farm's step and its fight item carry `farm` (`PartyStep.farm`); a member a spawn asks is not busy
   (`eventorders.ts busyOf` reads the item, `events.ts` the step: a re-attached step keeps it; its third as its fighters) and takes the spawn's order (`state/planner.ts interrupt`: a party member's only interrupt but the
   group's); the others wait at the boss for it as for any member inside an interrupt — its time not the step's, at most 10 min,
