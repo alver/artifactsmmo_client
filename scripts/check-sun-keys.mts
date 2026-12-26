@@ -35,7 +35,7 @@ import { eventStockParents, eventStocks, stockPlans, stocksOf } from "../src/pla
 import { eventOf, eventPlans, spawnOf } from "../src/plan/planner/events";
 import { rank } from "../src/plan/planner/decide";
 import { kitBuy } from "../src/plan/planner/market";
-import { keyWants, kitPotions, raidChoice, raidKept, raidPlan, raidStock } from "../src/plan/planner/party";
+import { aloneKept, keyWants, kitPotions, raidChoice, raidKept, raidPlan, raidStock } from "../src/plan/planner/party";
 import { raidKitParents } from "../src/plan/planner/train";
 import { stageOf } from "../src/plan/planner/stage";
 import type { Raid, Step, World } from "../src/plan/planner/types";
@@ -120,16 +120,24 @@ const dragon = (w: World) => eventStocks(w).filter((s) => s.monster === "baby_re
     `six: ${c6?.members.map((m) => `${m.name} ${JSON.stringify(m.withdraw)}`).join(" | ")} | one: ${c1?.waits}`]);
 }
 {
-  // 6. the door: a leaf behind the Sun's keyed door (the Lava Fish of its Enhanced Health Splash, Third's) spends a key a trip — while the
-  // window is within RAID_SOON_H and the keys held pay it and no more, the potion asks none of its leaves (task 130 B: the Coconut waits for
-  // the Lava Fish); past it, or with the window days away (the key sourced again), it is asked and the Lava Fish is not cut
+  // 6. task 131 (D): the door — a leaf behind the Sun's keyed door (the Lava Fish of its Enhanced Health Splash, Third's) spends a key a trip:
+  // none while the keys held after it would not cover the next window's entry for every member (3), whenever the window is (the potion asks
+  // none of its leaves then: the Coconut waits for the Lava Fish); with 6 held the trip goes for a bagful or the ask's whole (none held) and
+  // leaves 5 — never for a handful (3 fish short, the rest of them banked); and (proof 0) the kit sized by the windows on record (×1.5)
   const EHS = `offer:kit:${SUN}:enhanced_health_splash_potion`;
   const at = (keys: number, w = both) => { const ww = passed(withBank(w, { [KEY]: keys })), r = rank("Third", ww), all = [...r.objectives, ...r.levels, ...r.supply, ...r.fillers];
-    const buy = (kitBuy(ww, ["Second", "Third", "Fourth"])?.lines ?? []).join(" | ");
-    return { parent: raidKitParents(ww, "Third").some((p) => p.key === EHS), leaf: all.some((c) => /^src:(lava_fish|coconut)$/.test(c.target.key)), cut: r.cut?.keys ?? 0, buy: /Coconut|Magic Sap|Torch Cactus/.test(buy) }; };
+    const buy = (kitBuy(ww, ["Second", "Third", "Fourth"])?.lines ?? []).join(" | "), fish = all.find((c) => c.target.key === "src:lava_fish");
+    return { parent: raidKitParents(ww, "Third").some((p) => p.key === EHS), leaf: all.some((c) => /^src:(lava_fish|coconut)$/.test(c.target.key)), fish: fish?.step.units ?? 0, cut: r.cut?.keys ?? 0, buy: /Coconut|Magic Sap|Torch Cactus/.test(buy) }; };
   const far: World = { ...both, raids: { ...both.raids, [SUN]: { ...sun, next: sunNext + 3 * 24 * H } } };
-  const a6 = at(6), a20 = at(20), f6 = at(6, far), l6 = at(6, withBank(both, { lava_fish: 1 }));
-  cases.push(["6. the door: a kit potion with a leaf behind the keyed door asks none of its leaves while the window is near and the keys pay only the trip — asked past them and days ahead, the leaf not cut; a Lava Fish held: asked, the trip cut", !a6.parent && !a6.leaf && a6.cut === 0 && !a6.buy && a20.buy && a20.parent && a20.cut === 0 && f6.parent && f6.cut === 0 && l6.parent && l6.cut >= 1, `at 6: ${JSON.stringify(a6)}; at 20: ${JSON.stringify(a20)}; at 6 with the window 4 days away: ${JSON.stringify(f6)}; at 6 with a Lava Fish: ${JSON.stringify(l6)}`]);
+  const a1 = at(1), f1 = at(1, far), a6 = at(6), l1 = at(1, withBank(both, { lava_fish: 1 }));
+  const h6 = a6.fish > 3 ? at(6, withBank(both, { lava_fish: a6.fish - 3 })) : undefined; // 3 fish short, the rest banked
+  const drank = { ...both, raids: { ...both.raids, [SUN]: { ...sun, played: [6], drank: [{ enhanced_health_splash_potion: 53, health_splash_potion: 116, fire_res_potion: 6 }] } } };
+  const kd = kitPotions(drank, SUN), ehs = kd.find((k) => k.code === "enhanced_health_splash_potion"), fr = kd.find((k) => k.code === "fire_res_potion");
+  const ok = !a1.parent && !a1.leaf && a1.cut === 0 && !a1.buy && !f1.parent && !f1.leaf && l1.parent && l1.cut >= 1
+    && a6.parent && a6.fish > 3 && a6.cut === 0 && !!h6 && h6.fish === 0 && h6.cut >= 1
+    && ehs?.want === 80 && fr?.want === 9 && /53 the most a window drank/.test(raidKitParents(withBank(drank, { [KEY]: 6 }), "Third").find((p) => p.key === EHS)?.label ?? "");
+  cases.push(["6. D: the door — no key trip unless the keys after it cover an entry each (1 held: none, the window near or far; a Lava Fish held: the trip cut); 6 held: the trip for a bagful, none for 3 fish; the kit sized by the windows on record ×1.5", ok,
+    `at 1: ${JSON.stringify(a1)}; at 1, 3 days ahead: ${JSON.stringify(f1)}; at 1 with a Lava Fish: ${JSON.stringify(l1)}; at 6: ${JSON.stringify(a6)}; at 6, 3 fish short: ${JSON.stringify(h6)}; drank 53/6: ${kd.map((k) => `${k.code} ${k.want}${k.why ? ` (${k.why})` : ""}`).join(", ")}`]);
 }
 const DRAGON = "baby_red_dragon";
 // the belt laid up the pass before as live on 12-24 15:05Z: Small Health, its hunter Fifth, its asks the keys' 240 kills
@@ -172,6 +180,22 @@ const smallBelt = (w: World): World => ({ ...w, stocks: { small_health_potion: {
   const held = /^the god of the sun's keys \(0 of 6, the window in \d+ h\)$/;
   cases.push(["9. C: Fifth on the keys at 15:24Z — the owlbear's verdict leaves it, an efreet portal's too; with 5 keys held the portal takes it", !owl.member && held.test(owl.why) && !p0.member && held.test(p0.why) && p5.member,
     `owlbear: ${JSON.stringify(owl)} | portal, 0 keys: ${JSON.stringify(p0)} | portal, 5 keys: ${JSON.stringify(p5)}`]);
+}
+{
+  // 10. task 131 (B, C): the keys' kill goes while the belt held covers its next trip (its kills a trip × units a win), not the whole belt —
+  // 3 keys held of 6, both raids' window kits banked, Fire Res: the window's keep and 88 above it (the belt's want ~99): the hunter's step is
+  // the kill, its take Fire Res, and Third's brew of the rest is asked beside it; 8 above the window: it waits, the why names what it lacks
+  const kits = [...kitPotions(W1, FAIRY), ...kitPotions(W1, SUN), ...raidKept(W1)].reduce((m, k) => (Array.isArray(k) ? m.set(k[0], Math.max(m.get(k[0]) ?? 0, k[1])) : m.set(k.code, Math.max(m.get(k.code) ?? 0, k.want))), new Map<string, number>());
+  const keep = aloneKept(W1, DRAGON).get("fire_res_potion") ?? 0;
+  const at = (above: number): World => passed(withBank(W1, { ...Object.fromEntries([...kits].map(([c, q]) => [c, q + 1])), [KEY]: 3, fire_res_potion: keep + above }));
+  const run = (above: number) => { const w = at(above), sp = stockPlans(w).get(DRAGON), d = dragon(w)[0], h = sp?.hunter ?? "Fifth", s = rank(h, w).step;
+    return { sp, d, h, s, kit: raidKitParents(w, "Third").find((p) => p.key === `offer:kit:${SUN}:fire_res_potion`) }; };
+  const g = run(88), wt = run(8), trip = Math.ceil(Math.min(g.d?.kills ?? 0, g.sp?.per ?? Infinity) * (g.sp?.use.find(([c]) => c === "fire_res_potion")?.[1] ?? 0) - 1e-9);
+  const lack = new RegExp(`the Baby Red Dragon's kill waits for its belt: (\\d+) more Fire Res Potion \\(8 of (\\d+), a trip\\), brewed by Third`).exec(wt.s.why);
+  const ok = !!g.d && g.d.want > 88 && trip > 0 && trip <= 88 && g.s.target === `src:${KEY}` && (g.s.withdraw?.fire_res_potion ?? 0) > 0 && g.s.units <= (g.sp?.per ?? Infinity) && !!g.kit && /the keys' belt \d+/.test(g.kit.label)
+    && wt.s.target !== `src:${KEY}` && !!lack && Number(lack[1]) === Number(lack[2]) - 8 && !/Fire Res Potion \d+ of \d+/.test(g.s.why);
+  cases.push(["10. B, C: 88 Fire Res above the window (the belt's want ~99): the keys' kill goes for a trip, the brew of the rest asked beside it; 8 above: it waits, saying what it lacks", ok,
+    `88: belt ${g.d?.code} want ${g.d?.want}, a trip ${g.sp?.per} kills (${trip} potions) | ${g.h}: ${g.s.key} ×${g.s.units} take ${JSON.stringify(g.s.withdraw ?? {})} | Third: ${g.kit?.label ?? "no kit ask"} | 8: ${wt.h}: ${wt.s.key} — ${wt.s.why.match(/the Baby Red Dragon's kill[^;]*/)?.[0] ?? "no line"}`]);
 }
 let bad = 0;
 for (const [why, ok, got] of cases) { if (!ok) bad++; console.log(`${ok ? "ok  " : "FAIL"} ${why}\n     ${got}`); }

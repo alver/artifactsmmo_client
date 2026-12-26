@@ -49,7 +49,7 @@ import { actionSec, bagActions, bagFare, craftTrips, craftsPerLevel, fareShare, 
 import { achHours, bundleOf, bundleScore } from "./bundle";
 import { bagStep, bankStuck, cutStep, deleteStep, newCodes, tidyStep, unmadeLeaves } from "./bank";
 import { isOn, met } from "./gates";
-import { beltCh, consFree, consParents, consumableNeeds, eventStockParents, eventStocks, fedNeed, cookedOf, fightTake, foodHp, gearWorld, kitchenOn, nextFoodTier, noStock, parentMats, stockCook, stockPlans } from "./consumables";
+import { beltCh, beltTrip, consFree, consParents, consumableNeeds, eventStockParents, eventStocks, fedNeed, cookedOf, fightTake, foodHp, gearWorld, kitchenOn, nextFoodTier, noStock, parentMats, stockCook, stockPlans } from "./consumables";
 import type { Take } from "./consumables";
 import { candidatesOf, gearNeeds, gearPieces, pieceParent, wallText, wallsOf } from "./gear";
 import type { Need } from "./gear";
@@ -338,7 +338,7 @@ export function wearOf(w: Work, ch: Character, world: World): Record<string, str
 
 export type { Beat, Candidate, Cut, Defect, Ranking } from "./types";
 /** S10-03 (B): the names a filter removed a candidate by (the step record's `cut`, docs/journal.md). Records only: no filter reads them. */
-export const CUTS = { role: "role", outside: "outside", fishing: "fishing", trainKill: "trainKill", noXp: "noXp", stage: "stage", brake: "brake", block: "block", goldDay: "goldDay", belt: "belt", keys: "keys" } as const;
+export const CUTS = { role: "role", outside: "outside", fishing: "fishing", trainKill: "trainKill", noXp: "noXp", stage: "stage", brake: "brake", block: "block", goldDay: "goldDay", belt: "belt", keys: "keys", hunter: "hunter" } as const;
 const score4 = (c: { fit: number; any: number }): number => Number((c.fit > 0 ? c.fit : c.any).toPrecision(4));
 /** S10-03 (B): the cuts by filter, and the three of highest score (those with one first, then by target). */
 export function cutsOf(xs: Cut[]): { cut?: Record<string, number>; cutTop?: Cut[] } {
@@ -870,20 +870,21 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
       const roleOut = fighter ? (src.work.kind !== "kill" && !(capped && capLeaf && capGather(src.work, ch)) ? CUTS.role : undefined)
         : worker && src.work.kind === "kill" ? (along(src.work.monster) ? CUTS.role : trainHunt && tr && fighterHunts(src.work.monster) ? CUTS.trainKill : capK && (fighterHunts(src.work.monster, true) || (cappedOn && stockPlans(world).get(src.work.monster)?.time != null)) ? CUTS.role : undefined) : undefined; // task 122 (A): a kill's belt is a capped fighter's, its belt short or not
       if (roleOut) { cutOff(s.key, roleOut, par); continue; }
-      // task 128: a leaf behind a listed raid's keyed door (the lava fish, the flameche) spends one of its keys a trip — none while the window
-      // is open or within RAID_SOON_H and the keys held would fall under it (party.ts keyWants); before, the need sources the key again
-      if (src.toll && keyWants(world).some((k) => (src.toll!.keys[k.key] ?? 0) > 0 && k.held - src.toll!.keys[k.key] < k.want && kitSoon(world, `offer:kit:${k.raid}:${k.key}`))) { cutOff(s.key, CUTS.keys, par); continue; }
+      // task 128: a leaf behind a listed raid's keyed door (the lava fish, the flameche) spends one of its keys a trip — task 131 (D): none while
+      // the keys held after it would not cover the next window's entry for every member (party.ts keyWants: the entry, not the ways back)
+      const keyTrip = !!src.toll && keyWants(world).some((k) => (src.toll!.keys[k.key] ?? 0) > 0);
+      if (keyTrip && keyWants(world).some((k) => (src.toll!.keys[k.key] ?? 0) > 0 && k.held - src.toll!.keys[k.key] < k.members)) { cutOff(s.key, CUTS.keys, par); continue; }
       if ((ah || nx) && src.work.kind !== "kill") continue; // task 093 (B); 105 (D): a kill ahead alone
       if (nx && src.toll?.gold) continue; // task 105 (D): no fare for a level ahead
       // task 093 (A): one hunter a drop at a stock's monster — the plan's hunter, while it is free (on, in no party, on no trip)
       const sm = capped && src.work.kind === "kill" ? src.work.monster : undefined, sp = sm ? stockPlans(world).get(sm) : undefined;
-      if (sp && sp.hunter !== name && isOn(sp.hunter, world) && !world.current[sp.hunter]?.party && !world.away?.[sp.hunter]) continue;
+      if (sp && sp.hunter !== name && isOn(sp.hunter, world) && !world.current[sp.hunter]?.party && !world.away?.[sp.hunter]) { cutOff(s.key, CUTS.hunter, par); continue; } // task 131: said, not silent
       stocked = !!sp && sp.hunter === name && !ah; // its stock brewed for it: the kill goes first in rule `kit`
-      // task 122 (A): a kill's belt (the stage's `alone` names potions for a monster always up) — its step waits while the belt of the step in
-      // hand is short (the hunter's why says so, below), and its hours are the fight's time: the potions' chain is the brewer's, laid up (the
-      // hunter's; another capped fighter's while the hunter is in a party or on a trip)
+      // task 122 (A): a kill's belt (the stage's `alone` names potions for a monster always up) — its step waits while the belt is short of
+      // its next trip (task 131 (B): consumables.ts beltTrip; the hunter's why says so, below), and its hours are the fight's time: the potions'
+      // chain is the brewer's, laid up (the hunter's; another capped fighter's while the hunter is in a party or on a trip)
       const belt = sp?.time != null ? eventStocks(world).filter((x) => !x.event && !!x.belt && x.monster === sm) : [];
-      if (belt.some((x) => x.held.bank + x.held.bags + x.held.worn < x.want)) { cutOff(s.key, CUTS.belt, par); continue; }
+      if (belt.some((x) => x.held.bank + x.held.bags + x.held.worn < beltTrip(world, x))) { cutOff(s.key, CUTS.belt, par); continue; }
       if (worker && gateLeaf && src.work.kind === "gather" && capGather(src.work)) { cutOff(s.key, CUTS.role, par); continue; } // task 078 (C)
       // task 048 (B.3): the cooking holder hunts nothing; (B.2): a listed piece's drop is the fastest worker's kill
       // task 073 (A): and the raid's kit's drop (the eggs) is one hunter's as a listed piece's
@@ -895,6 +896,8 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
       const way = src.toll?.gold && src.work.kind === "gather" && s.via.some((k) => k.startsWith("offer:raid:")) ? wayAhead(world) : undefined;
       const ahead = way ? (way.leaves.get(s.code) ?? 0) - available(s.code, world, name) - (world.bags?.[s.code] ?? 0) : 0;
       const acts = Math.ceil(Math.max(items, ahead) * src.per - 1e-9);
+      // task 131 (D): a key's trip is worth it — a bagful, or the ask's whole (none of the leaf held); never one for a handful
+      if (keyTrip && acts < bagActions(ch, src.work) && ((h) => h.bank + h.bags > 0)(heldOf(world, s.code))) { cutOff(s.key, CUTS.keys, par); continue; }
       const c = chunk(src.work, belt.length ? sp!.time! + (src.toll ? fareShare(ch, src.work, bagFare(src.work, src, world), world) : 0) : src.sec, acts, world, src, ch, 1);
       // task 130 (A): a kill's belt is what its step drinks — its set solved on the bank's potions of the belt alone (a held potion costs its
       // chain in a solve: the bank's Small Health would win over the Fire Res laid up)
@@ -1543,12 +1546,23 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
   if (capped && fighter) {
     const by = new Map<string, string[]>(), fors = new Map<string, string>();
     // task 122 (A): and its hunter's kill that waits for its belt (the potions of its step in hand)
-    const stocksNow = eventStocks(world), short = (s: (typeof stocksNow)[number]): boolean => !!s.belt && s.fighters[0] === name && s.held.bank + s.held.bags + s.held.worn < s.want;
-    for (const s of stocksNow) if (!s.event && (!capHunters(world, s.monster).length || short(s))) {
-      by.set(s.monster, [...(by.get(s.monster) ?? []), `${s.belt && !by.has(s.monster) ? "its belt: " : ""}${itemName(s.code)} ${s.held.bank + s.held.bags + s.held.worn} of ${s.want}, brewed by ${s.brewer}`]);
+    // task 131 (C): a belt's line is its next trip's shortfall and who brews it — never a count that reads as full (no line while it is covered)
+    const stocksNow = eventStocks(world), held = (s: (typeof stocksNow)[number]): number => s.held.bank + s.held.bags + s.held.worn;
+    const short = (s: (typeof stocksNow)[number]): boolean => s.fighters[0] === name && held(s) < beltTrip(world, s);
+    for (const s of stocksNow) if (!s.event && (s.belt ? short(s) : !capHunters(world, s.monster).length)) {
+      const n = beltTrip(world, s);
+      by.set(s.monster, [...(by.get(s.monster) ?? []), s.belt ? `${!by.has(s.monster) ? "its belt: " : ""}${n - held(s)} more ${itemName(s.code)} (${held(s)} of ${n}, a trip), brewed by ${s.brewer}` : `${itemName(s.code)} ${held(s)} of ${s.want}, brewed by ${s.brewer}`]);
       fors.set(s.monster, s.asks.map((i) => `${i.what} for the ${i.for.split(" for ")[0]}`).join(", "));
     }
     for (const [m, xs] of by) { const said = `the ${monsterName(m)}'s kill waits for ${xs.join(" and ")} (${fors.get(m)})`; step = { ...step, why: `${step.why}; ${said}` }; limits.push(said); }
+    // task 131 (C): a belt covered whose kill no capped fighter takes (train.ts capHunters none) — each one's reason, the decider's own
+    // last step not counted
+    const cap = atlas()?.xpNeeded.length ?? Infinity, held0 = new Set(stocksNow.filter((s) => !s.event && !!s.belt && !by.has(s.monster) && (step.work as { monster?: string }).monster !== s.monster && !capHunters(world, s.monster).length).map((s) => s.monster));
+    for (const m of held0) {
+      const why = (c: Character): string => (c.name !== name && world.current[c.name]?.party ? "in a party" : c.name !== name && world.away?.[c.name] ? "away" : !admitted(c, world, m) ? "not admitted" : !nearestSpot(placeOf(c), "monster", m, world, c.name) ? "no way there" : "free");
+      const said = `the ${monsterName(m)}'s kill, its belt held, waits for a hunter: ${world.characters.filter((c) => c.level >= cap && isOn(c.name, world) && roleOf(c.name, world) === "fighter").map((c) => `${c.name} ${why(c)}`).join(", ")}`;
+      step = { ...step, why: `${step.why}; ${said}` }; limits.push(said);
+    }
   }
   // task 027e (C.2): a candidate dropped for its score (0 or NaN: no tier takes it) is said — in the why, so in the journal
   const dropped = [...objectives, ...levels, ...supply, ...fillers].filter((c) => !(c.any > 0) && !c.bag && !c.offer && !c.staged && !c.farm); // task 107 (D): a farm potion's too; task 044: a bag's is taken by its key (045: an offering's; 048: a listed piece no work asks)

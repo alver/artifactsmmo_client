@@ -1060,7 +1060,7 @@ export function raidKit(live: World, code: string, asks = false): { m: Monster; 
 /** Task 073 (A): the potions of a listed raid's kit plan (raidKit, admitted) — each with a window's worth (raidStock's fights × its
  *  units a fight, wearer by wearer: raidKept's count), what the fleet holds and its brewer (the highest alchemy that is on and meets
  *  its recipe, a tie by name; none: the fleet does not brew it). */
-export interface KitPotion { code: string; want: number; held: { bank: number; bags: number; worn: number }; brewer?: string }
+export interface KitPotion { code: string; want: number; held: { bank: number; bags: number; worn: number }; brewer?: string; /** Task 131 (D): sized by the windows on record. */ why?: string }
 const kitPotMemo = new WeakMap<World, Map<string, KitPotion[]>>();
 export function kitPotions(world: World, raid: string): KitPotion[] {
   let byCode = kitPotMemo.get(world);
@@ -1070,9 +1070,11 @@ export function kitPotions(world: World, raid: string): KitPotion[] {
   const plan = raidKit(world, raid, true)?.plan, want = new Map<string, number>(); // task 089 (B): the asks' kit plan
   const n = raidStock(world, raid).n; // task 089 (B)
   if (plan?.admitted) for (const x of plan.members) for (const [c, u] of Object.entries(x.use)) if (u > 0) want.set(c, (want.get(c) ?? 0) + Math.ceil(n * u - 1e-9));
+  // task 131 (D): a potion the windows on record drank — the most of the last three × RAID_STOCK_X, not the plan's units a fight
+  const drank = world.raids?.[raid]?.drank ?? [], most = (c: string): number => Math.max(0, ...drank.map((d) => d[c] ?? 0));
   const out = [...want].sort(([a], [b]) => (a < b ? -1 : 1)).map(([code, w]): KitPotion => {
-    const brewer = brewerOf(world, code);
-    return { code, want: w, held: heldOf(world, code), ...(brewer ? { brewer } : {}) };
+    const brewer = brewerOf(world, code), m = most(code);
+    return { code, want: m > 0 ? Math.ceil(m * RAID_STOCK_X - 1e-9) : w, held: heldOf(world, code), ...(brewer ? { brewer } : {}), ...(m > 0 ? { why: `${m} the most a window drank` } : {}) };
   });
   byCode.set(raid, out);
   return out;

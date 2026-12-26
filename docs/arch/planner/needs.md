@@ -65,7 +65,9 @@
   the service has read has a kit plan (`party.ts raidKit`, `docs/arch/planner/party.md`, the raid's kit), each potion it
   drinks that the fleet brews is a parent of every worker that is on, named for its brewer (`party.ts kitPotions`): a
   window's worth (`RAID_STOCK` 33 fights — the longer window read, 107 minutes at 193 s — × its units a fight, a restore or
-  splash potion one a proc, wearer by wearer) less the bank's, the bags' and the worn stacks. It is open whenever the stock
+  splash potion one a proc, wearer by wearer; a potion the last three windows on record drank — `Raid.drank`, the journal's
+  `window` records — the most of them × `RAID_STOCK_X`: "53 the most a window drank" asks 80) less the bank's, the bags' and
+  the worn stacks. It is open whenever the stock
   is short of the whole: the next window can be the next evening, and a window drinks half of it. The forward model has no
   raids, so no such need.
 - So is each of the stage's raid pieces (`party.raidPieces`) the kit plan wears and the fleet does not hold (`party.ts
@@ -79,9 +81,10 @@
   Baby Red Dragon, 1 in 40), a capped fighter's (rule `kit`), fought on its kill's belt where the stage's `alone` names potions for
   it (`docs/arch/planner/food.md`) — that belt is the raid's kit, dated, by key: each potion of it on top of what the next window
   keeps ("… 1 held of 131 (a window of 33 fights; the keys' belt 98)"); no kill past the keys short, and a key that drops elsewhere
-  counts. A leaf behind the keyed door (the Lava Fish, the flameche) spends a key a trip: cut (`keys`) while the window is within
-  36 h and the keys held would fall under it; a kit potion with such a leaf none held nor on sale asks none of its leaves then
-  (`train.ts kitWait`: the Coconut waits for the Lava Fish): "the raid's way in:
+  counts. A leaf behind the keyed door (the Lava Fish, the flameche) spends a key a trip: cut (`keys`) while the keys held after
+  it would not cover the next window's entry for every member (the entry, not the ways back), whenever the window is, and for
+  less than a bagful while some of it is held (never a key for a handful); a kit potion with such a leaf none held nor on sale
+  asks none of its leaves then (`train.ts kitWait`: the Coconut waits for the Lava Fish): "the raid's way in:
   Sonnengott Key ×5 for the god of the sun — 1 held of 6 (an entry and 1 way back for each of 3), for the window of 12-28 21:00Z".
 - Its chain is a need's (`Parent.made`): the bank's materials, the gather (the glowstem, alchemy 40: the brewer's), a kill
   for a drop — a fighter at the cap's that is on and free (rule `kit`, its window within 36 h first; the parent is its too,

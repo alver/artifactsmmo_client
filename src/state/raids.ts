@@ -82,26 +82,29 @@ export const raidSpent = (code: string, start: number | undefined): number => (s
 export function raidsOfWorld(): Record<string, Raid> | undefined {
   const rs = Object.values(raids.peek());
   if (!rs.length) return undefined;
-  return Object.fromEntries(rs.map(({ name: _n, weekdays: _w, rewards: _r, distributed: _d, at: _a, ...r }) => [r.code, { ...r, spent: raidSpent(r.code, r.start), ...(playedOf(r.code).length ? { played: playedOf(r.code) } : {}) }]));
+  return Object.fromEntries(rs.map(({ name: _n, weekdays: _w, rewards: _r, distributed: _d, at: _a, ...r }) => [r.code, { ...r, spent: raidSpent(r.code, r.start), ...(playedOf(r.code).length ? { played: playedOf(r.code) } : {}), ...(drankOf(r.code).length ? { drank: drankOf(r.code) } : {}) }]));
 }
 
 /** Task 089 (B): our played windows by code — the journal's `raid` `window` records (every day read once, then as they are
- *  written): `start` → its fights. The World's `played`: the last three, oldest first. */
-let played: Map<string, Map<string, number>> | undefined;
+ *  written): `start` → its fights and (task 131 D) the potions it drank. The World's `played` and `drank`: the last three, oldest first. */
+let played: Map<string, Map<string, { fights: number; potions?: Record<string, number> }>> | undefined;
 const takeWindow = (r: Rec): void => {
   if (r.k !== "raid" || r.what !== "window" || typeof r.code !== "string") return;
   let m = played!.get(r.code);
   if (!m) played!.set(r.code, (m = new Map()));
-  m.set(String(r.start), Number(r.fights) || 0);
+  m.set(String(r.start), { fights: Number(r.fights) || 0, ...(r.potions && typeof r.potions === "object" ? { potions: r.potions as Record<string, number> } : {}) });
 };
-function playedOf(code: string): number[] {
+function windowsOf(code: string): { fights: number; potions?: Record<string, number> }[] {
   if (!played) {
     played = new Map();
     for (const d of journalDays()) for (const r of journalDay(d)) takeWindow(r);
     onRecord(takeWindow);
   }
-  return [...(played.get(code) ?? [])].sort(([a], [b]) => (a < b ? -1 : 1)).slice(-3).map(([, n]) => n);
+  return [...(played.get(code) ?? [])].sort(([a], [b]) => (a < b ? -1 : 1)).slice(-3).map(([, w]) => w);
 }
+const playedOf = (code: string): number[] => windowsOf(code).map((w) => w.fights);
+/** Task 131 (D): the potions of the last three windows that recorded them (a window of no fight drank none: it is not one of them). */
+const drankOf = (code: string): Record<string, number>[] => windowsOf(code).filter((w) => w.fights > 0 && !!w.potions).map((w) => w.potions!);
 
 // ── the read ──
 

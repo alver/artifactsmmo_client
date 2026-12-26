@@ -176,9 +176,9 @@
   `StockPlan.time`: its seconds a kill with them free (the step's time), `sec` with their chain (its price), `toll` its fare.
 - Its stock (`EventStock.belt`): the potions of the hunter's step in hand — its kills a chunk at `time` (two behind a fare), a
   stack of each potion at most, the leaves' kills left at most — × its units a win, `MARGIN` kept; held, the bank's above what a
-  listed raid's next window keeps (`party.ts aloneKept`), the bags', the worn stacks; `belt.count` the leaves' whole, for the why.
+  listed raid's next window keeps (`party.ts aloneKept`), the bags', the worn stacks.
 - Of the belts the solve gives (on every candidate, then without the potion it drinks most, while one is admitted) the plan is the
-  one that brings its asks' kills soonest (`beltHours`), not the one the bank holds (a held potion costs its chain in a solve): the
+  one that brings its asks' kills soonest (`beltHours`), not the one the bank holds: the
   making of what it lacks (kills × units a win, `MARGIN` kept, less the held above the raid's window and the brews running: the
   bill's hours), the kills at its step's seconds a win (potions laid up) and a bank round trip a trip (a stack of each potion, its
   food in the bag's room). The kills: its asks' the pass before (`World.stocks.asks`), else the largest stack's. A belt begun gives way only to
@@ -192,12 +192,13 @@
   held; for 11 Dusk Beetle Shell for Adamantite Sword for … (1056 in all), brewed by Third"; scored by its asks' points over their
   hours alone (they price the kills with the potions' chain once; a spawn's belt adds its making); the brewer's dated work
   ("worker, a kill's belt: …"), its leaves the fleet's (the capped fighters' kit kills, the workers' gathers).
-- The kill (`decide.ts`, rule `kit`; the hunter's, another capped fighter's while it is in a party or on a trip, never a worker's
-  while a capped fighter is on): no candidate while its belt is short (`CUTS.belt`), the hunter's why says so ("the Dusk
-  Beetle's kill waits for its belt: Greater Health Potion 0 of 96, brewed by Third and Health Boost Potion 0 of 10, … (11 Dusk
-  Beetle Shell for the Adamantite Sword)"); held, a chunk at `time` (behind a fare its share on top, `cost.ts fareShare`): its
-  hours are its time — the potions' chain is the brewer's, laid up, and priced once, in the kill's price — its take the belt, its
-  set solved on the belt's potions alone, a stay (`Step.stay`), its verdict at no potion price ("66 s a win").
+- The kill (`decide.ts`, rule `kit`; the hunter's — cut `hunter` while it is free —, another capped fighter's while it is in a
+  party or on a trip, never a worker's while a capped fighter is on): no candidate while the belt held is short of its next
+  trip (`CUTS.belt`; `beltTrip`: `StockPlan.per` kills × units a win), the brewer filling the rest beside;
+  the why says what it lacks ("waits for its belt: 4 more Fire Res Potion (8 of 12, a trip), brewed by Third"), or each
+  capped fighter's ("waits for a hunter: First in a party, Fifth not admitted"). Held, a chunk at `time` (behind a fare its share on top: `fareShare`): its
+  hours are its time (the potions' chain priced once, in the kill's price), its take the belt, its set solved on the belt's
+  potions alone, a stay (`Step.stay`), its verdict at no potion price ("66 s a win").
 - Behind a paid way — its toll, or the way back in for a hero already on the island (`decide.ts paidWay`) — any fight that drinks
   potions, a belt's or not, takes as many kills a trip as its potions held (a stack each), the bag and `CHUNK_SEC` of play carry
   by the fight's own seconds (`Take.time`: its potions free, a loss's walk without its fare): the Sandwarden 5 a trip, not one.

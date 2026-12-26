@@ -329,7 +329,7 @@ export function beltCh(ch: Character, keep: string[] = []): Character {
  *  admitted so, or it drinks no potion.
  *  Task 130 (A): of the belts the solve gives — on every candidate, then without the potion it drinks the most of, while one is admitted —
  *  the one that brings its asks' kills soonest (beltHours); a belt begun (World.stocks' steps) gives way only by more than its own making. */
-function standPlan(ch0: Character, world: World, monster: string): { r: GearRecommendation; use: [string, number][]; kills: number; bw: World } | undefined {
+function standPlan(ch0: Character, world: World, monster: string): { r: GearRecommendation; use: [string, number][]; kills: number; bw: World; per: number } | undefined {
   const ch = beltCh(ch0), kept = soloKept(world, monster), bare = emptyOf(world);
   const cands = potionCands(ch).filter((c) => !kept.has(c) && !!brewerOf(world, c) && Number.isFinite(chainSec(bare, ch.name, c)) && !sourceless(world, c));
   const spot = nearestSpot(placeOf(ch), "monster", monster, world, ch.name), trip = stepSec(spot?.place), drop = itemsPerAction(monsterOf(monster)?.drops ?? []);
@@ -343,7 +343,7 @@ function standPlan(ch0: Character, world: World, monster: string): { r: GearReco
     // trip as many kills as a stack of each potion and its food carry (a stay's: the bag's room beside the drops, decide.ts fightPlanFor)
     const kills = Math.min(...use.map(([, u]) => STACK / (u * MARGIN))), fp = fedPlan(bw, ch, monster, r);
     const perTrip = Math.max(1, Math.floor(Math.min(kills, fp.food && fp.n > 0 ? (ch.inventory_max_items - 1) / (fp.n * MARGIN + drop) : Infinity) + 1e-9));
-    return { r, use, kills, bw, sec: winSecOf(r, bw, ch.name, monster, () => 0) + killWalk(ch, bw, monster) + trip / perTrip };
+    return { r, use, kills, bw, per: perTrip, sec: winSecOf(r, bw, ch.name, monster, () => 0) + killWalk(ch, bw, monster) + trip / perTrip };
   };
   const fam: NonNullable<ReturnType<typeof plan>>[] = [];
   for (let cs = cands, p = plan(cs); p; p = plan(cs)) {
@@ -447,7 +447,7 @@ export function stockMonsters(world: World): Set<string> {
 }
 /** Task 093 (A): a monster's stock plan — its hunter, the potion and win seconds a kill (xp.ts potionSec, the walk), the potions' units
  *  a win and its kills a stack. */
-export interface StockPlan { hunter: string; sec: number; use: [string, number][]; kills: number; /** Task 122 (A): a belt's (the stage's `alone` names potions for the monster) — a kill's seconds with its potions free: the step's time, `sec` its price. */ time?: number; /** Task 122 (A): the hunter's way there pays a fare (a trip: two chunks). */ toll?: boolean; /** Task 130 (A): a belt's — its step's seconds a win with its trips (standPlan). */ trip?: number }
+export interface StockPlan { hunter: string; sec: number; use: [string, number][]; kills: number; /** Task 122 (A): a belt's (the stage's `alone` names potions for the monster) — a kill's seconds with its potions free: the step's time, `sec` its price. */ time?: number; /** Task 122 (A): the hunter's way there pays a fare (a trip: two chunks). */ toll?: boolean; /** Task 130 (A): a belt's — its step's seconds a win with its trips (standPlan). */ trip?: number; /** Task 131 (B): a belt's — its kills a trip (standPlan: a stack of each potion, its food in the bag's room). */ per?: number }
 const plansMemo = new WeakMap<World, Map<string, StockPlan>>();
 let planning = false;
 /** Task 093 (A): of stockMonsters, each one no fighter at the cap that is on is admitted to on the gear alone and one is with the
@@ -481,9 +481,9 @@ export function stockPlans(world: World): Map<string, StockPlan> {
         // the hunter: the fewest potion and win seconds a kill (its walk from where it stands now no part of it: one hunter stays one)
         const pw = (p as { bw?: World }).bw ?? world, walk = killWalk(ch, pw, m), win = winSecOf(p.r, pw, ch.name, m, potionSec), sec = win + walk;
         const time = belt ? winSecOf(p.r, pw, ch.name, m, () => 0) + walk : undefined; // task 122 (A): the potions laid up, not the step's time
-        if (!best || (ch.name === prev ? -Infinity : win) < (best.hunter === prev ? -Infinity : best.win)) best = { hunter: ch.name, sec, use: p.use, kills: p.kills, win, ...(time != null ? { time, toll: !!spot!.toll?.gold, trip: (p as { sec?: number }).sec } : {}) };
+        if (!best || (ch.name === prev ? -Infinity : win) < (best.hunter === prev ? -Infinity : best.win)) best = { hunter: ch.name, sec, use: p.use, kills: p.kills, win, ...(time != null ? { time, toll: !!spot!.toll?.gold, trip: (p as { sec?: number }).sec, per: (p as { per?: number }).per } : {}) };
       }
-      if (best) out.set(m, { hunter: best.hunter, sec: best.sec, use: best.use, kills: best.kills, ...(best.time != null ? { time: best.time, toll: best.toll, trip: best.trip } : {}) });
+      if (best) out.set(m, { hunter: best.hunter, sec: best.sec, use: best.use, kills: best.kills, ...(best.time != null ? { time: best.time, toll: best.toll, trip: best.trip, per: best.per } : {}) });
     }
   } finally { planning = false; }
   plansMemo.set(world, out);
@@ -602,6 +602,13 @@ function beltOf(world: World, event: string, monster: string, capped: Character[
     out.push({ event, monster, code, want, held, brewer: brewerOf(world, code)!, fighters: plans.map((x) => x.ch.name), kills: H, asks, belt: { hour: Object.fromEntries(plans.map((x) => [x.ch.name, x.hour])), per: hourWant, count: whole } });
   }
   return out;
+}
+/** Task 131 (B): of a kill's belt (`event` ""), the units its kill's next trip drinks — its kills a trip (StockPlan.per: a stack of each
+ *  potion, its food in the bag's room; at most its step's) × the potion's units a win: the kill goes while the held covers it, the brewer
+ *  fills the rest of the belt's want beside the kills. Another stock: its want. */
+export function beltTrip(world: World, s: EventStock): number {
+  const sp = !s.event && s.belt ? stockPlans(world).get(s.monster) : undefined, u = sp?.use.find(([c]) => c === s.code)?.[1];
+  return sp && u ? Math.min(s.want, Math.ceil(Math.min(s.kills, sp.per ?? s.kills) * u - 1e-9)) : s.want;
 }
 /** Task 080 (C): the stocks as the next pass's World carries them (World.stocks): by potion, the largest want and its monsters. */
 export function stocksOf(world: World): World["stocks"] {

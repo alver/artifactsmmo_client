@@ -29,7 +29,7 @@ import { CRAFT_SEC, spentShare, trainRecycles } from "../xp";
 import { CHUNK_SEC, GATHER_LANES, GEAR_CRAFT, RAID_WAYS, SALMON_STOCK, TRAIN_HUNT } from "./config";
 import { aloneKept, brewerOf, farmPotions, heldOf, keyWants, kitPieces, kitPotions, raidStock } from "./party";
 import type { KeyWant } from "./party";
-import { bestOrder, kitSoon } from "./market";
+import { bestOrder } from "./market";
 import { bossWorld, eventStocks } from "./consumables";
 import { alchemyStaged, gateRank, stageCraft, stageOf, stageTrain, usedPotions } from "./stage";
 import { actionSec, levelOf, stepSec } from "./cost";
@@ -412,10 +412,10 @@ export function capHunters(world: World, monster: string): Character[] {
   return out;
 }
 /** Task 130 (B): a leaf of a kit potion's recipe tree that cannot be had before the raid's window — none held, none on sale, its every tile
- *  behind the raid's keyed door while a trip there is cut (decide.ts CUTS.keys: the window within RAID_SOON_H, the keys held short of its
- *  want with the trip's key spent): the Lava Fish of the Sun's Enhanced Health Splash. Undefined: every leaf can be had. */
+ *  behind the raid's keyed door while a trip there is cut (decide.ts CUTS.keys, task 131 (D): the keys held after the trip's key short of
+ *  an entry a member): the Lava Fish of the Sun's Enhanced Health Splash. Undefined: every leaf can be had. */
 function kitWait(world: World, raid: string, code: string, kw: KeyWant | undefined, depth = 0): string | undefined {
-  if (!kw || kw.held - 1 >= kw.want || !kitSoon(world, `offer:kit:${raid}:${kw.key}`)) return undefined;
+  if (!kw || kw.held - 1 >= kw.members) return undefined; // task 131 (D): decide.ts CUTS.keys — a trip leaves an entry for every member
   const r = item(code)?.craft;
   if (r) return depth < 6 ? r.items.map((g) => kitWait(world, raid, g.code, kw, depth + 1)).find((x) => !!x) : undefined;
   const h = heldOf(world, code), s = sourceFor(code);
@@ -445,7 +445,7 @@ export function raidKitParents(world: World, name: string): Parent[] {
       belts.delete(k.code);
       const key = `offer:kit:${code}:${k.code}`, held = k.held.bank + k.held.bags + k.held.worn;
       if (held >= want) continue;
-      out.push({ key, label: `the raid's kit: ${itemName(k.code)} ×${want - held} for the ${code.replace(/_/g, " ")}, brewed by ${k.brewer} — ${held} held of ${want} (${raidStock(world, code).why}${beltWhy(b)}), for the window ${open ? "open now" : `of ${new Date(at).toISOString().slice(5, 16).replace("T", " ")}Z`}`, points: 0, fit: 0, any: 0, hours: 0, demand: [[k.code, want - k.held.worn]], made: true });
+      out.push({ key, label: `the raid's kit: ${itemName(k.code)} ×${want - held} for the ${code.replace(/_/g, " ")}, brewed by ${k.brewer} — ${held} held of ${want} (${k.why ?? raidStock(world, code).why}${beltWhy(b)}), for the window ${open ? "open now" : `of ${new Date(at).toISOString().slice(5, 16).replace("T", " ")}Z`}`, points: 0, fit: 0, any: 0, hours: 0, demand: [[k.code, want - k.held.worn]], made: true });
     }
     for (const [c, b] of belts) {
       const brewer = brewerOf(world, c), h = heldOf(world, c), held = h.bank + h.bags + h.worn, want = (keep.get(c) ?? 0) + b;
