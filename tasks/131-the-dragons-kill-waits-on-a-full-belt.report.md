@@ -51,6 +51,9 @@
 - **Keys by Mon 12-28 20:30 UTC**: 58 h from the copy against 8.0 h serial — **6 expected** (the drop is 1 in 40: 200 kills give 5 on
   average; their 95th percentile, ~290 kills, is ~2 h more of Fifth). None goes on fish now: the kit asks 106 Enhanced Health Splash
   with 110 held, so no Lava Fish is asked (before: 360 asked, "a key for 3 fish" at 08:54).
+- **The Dusk Beetle and the Sandwarden** follow the same rule: their kill waits on a trip's potions, not the chunk's (the Sandwarden
+  5 kills a trip behind its fare; its "Greater Health Potion 4 of 84" of 12-25 07:38 is short of a trip too, still a wait); `check-kill-belt`
+  (the Dusk Beetle) and `check-farm-raw` (the Sandwarden) are unchanged.
 - **What else waited on a belt its why counted as full** (the journal from 12-24 21:18 UTC): the dragon 27 steps (above), the Sandwarden
   once (12-24 21:22, "Greater Health Potion 101 of 43"), the Fennec once (12-26 09:47, "Greater Health Potion 208 of 92") — the same
   no-hunter line. The Sandwarden's real shorts ("4 of 84", "21 of 43", 32 steps) stay waits under B where its held is short of a trip
@@ -83,12 +86,19 @@ None needed.
   (88: the kill waits, "Fire Res Potion 8 of 98"); case 6 rewritten for D (1 key: no trip, the window near or far; 6 held: the trip for
   a bagful (5 keys left); a handful — 3 fish short with the rest banked, or 1 potion short with none banked: none; the kit by the
   record: 106, 12, "8.8 a fight drunk at most") — 130's door rule replaced. Proof 1's 112 banked does not fail on the start in any
-  World built here (the stall is not reproduced): its leg (100 above) is green on both; its new leg, First the kept hunter on other
-  work, Fifth's step the kill, is red on the start.
-- GATE_LINE
-- REVIEW_LINE
+  World built here (the stall is not reproduced): its leg (100 above) is green on both; its other leg, First the kept hunter on
+  other work, asserts Fifth's step is the kill (before the lock's repair, on 12-25's World so made, Fifth's step was a goblin task).
+- `npm run check`: **279 of 279** (501 s) on the clean tree, noted on `44012c9`; a first run was stopped for the second review's
+  repair (`check-lab` case 2 reads 093's stock line, which C had reworded: restored, it now prints only when short).
+- Reviews: two rounds, **29 findings, 13 repaired / 16 answered**. Repaired: the hunter lock, `check-lab`'s line, a key for a
+  handful (twice), a non-belt stock's full count, the hunter line read without the trip, `MARGIN` in a trip, proof 1's legs,
+  `checks-cap.md`, `party.md`, `belt.count` in `food.md`, the quoted counts, the report's sizes. Answered: the 04:28 stall not
+  reproduced (Left out); the per-fight sizing (above: the 12-fight floor); every raid's recorded potion moves (the rule is the
+  record's; a window that ran out would record less — the most of three windows and the floor bound it); the `hunter` cut and the
+  reasons line (the task's "who the hunter is on a pass"); the doc trims (budgets); the sliver and `pickSource`'s silent drop (as
+  before); the `Raid.drank` shape (a World from before has none: no read of it); the placeholders (filled here).
 
 ## Files
 `src/plan/planner/{consumables,decide,party,train,types}.ts`, `src/state/raids.ts`; `scripts/check-sun-keys.mts`;
 `docs/arch/planner/{food,needs}.md`, `docs/journal.md`; `docs/tasks.md`.
-RUN_LINE
+Run: 12-26 10:20–12:00 (local) · claude-opus-5-5 · gate 1 run, 501 s (a first stopped) · review: 29 findings, 13 repaired / 16 answered
