@@ -1,8 +1,9 @@
 # 131 — The dragon's kill waits on a full belt
 
-**A repair of 130 A, small: the keys' kill stands for hours at a time with its Fire Res in the bank. A cap: an hour and a
-half; the cause first, the smallest change that removes it. An engine change: a restart (Alex's), not inside 20:30–22:30
-UTC. A window's entry spends 3 keys, three windows a week: every week it stands is a window's keys left to luck.**
+**A repair of 130 A, small: the keys' kill stands for hours at a time with its Fire Res in the bank, and the keys it brings
+go on Lava Fish trips (D). A cap: two hours; the cause first, the smallest change that removes it. An engine change: a
+restart (Alex's), not inside 20:30–22:30 UTC. A window's entry spends 3 keys, three windows a week: every week it stands
+is a window's keys left to luck.**
 
 Read first: `tasks/130-the-keys-belt-the-kits-window-a-dated-step.report.md` (A, "Answered": the keys wait while the belt
 is short, `CUTS.belt`); `docs/arch/planner/food.md` ("A kill's belt": its stock, `belt.count`, the kill);
@@ -33,6 +34,12 @@ All of it from `logs/journal/2026-12-25.jsonl`, run `iw1t` (`0f79c51`, 130 live 
   food is the fighters') and brought 4 keys by 18:06. 6 keys are held for Friday's window (one went on Third's Lava Fish
   trip). So the question is also who the hunter is on a pass and whose count the wait reads.
 
+- **The keys go on fish (added 12-26 09:30 UTC).** Third's trips behind the Sun's door for the Lava Fish of the kit's
+  Enhanced Health Splash spent a key each: 12-25 16:43 (60 fish), 21:46 (82), 12-26 01:03 (51) and 08:54 — **a key for 3
+  fish** ("Lava Fish: 3.0 actions short for the raid's kit: Enhanced Health Splash Potion ×250 … 110 held of 360"). Four
+  keys in 16 hours are 160 dragon kills. The window of 12-25 drank 53 of that potion; the kit's ask read 191, 276, 366,
+  377 and 360 through the day. At 09:20 UTC 0 or 1 key is held for Mon 12-28 (3 an entry, 5 with two parties, task 132).
+
 ## Where this starts
 The top of `origin/rework` after 130 (`0f79c51`) — name it.
 
@@ -46,6 +53,10 @@ The top of `origin/rework` after 130 (`0f79c51`) — name it.
   want stays what the brewer fills beside the kills (130 A's making runs beside them).
 - **C. The why says what it waits for**: the number it lacks and who brings it ("waits for 9 more Fire Res Potion (100 of
   109), brewed by Third"), never a count that reads as full.
+- **D. A trip behind the door is worth its key.** A leaf behind a way that costs a key (the Lava Fish) is gathered only
+  while the keys held after the trip still cover the next window's entry for every member (the entry, not the ways back),
+  and only for a bagful or the ask's whole — never a trip for a handful. Say why the kit's ask for that potion swings
+  between 191 and 377 while a window drinks 53, and size it by what the windows on record drank (×1.5).
 - Nothing else of 130 moves: the belt's choice by the hours, the stay, the kit's window, the dated step.
 
 ## Rules
@@ -57,6 +68,8 @@ The top of `origin/rework` after 130 (`0f79c51`) — name it.
   "waits for its belt: Greater Health Potion 4 of 84" at 07:38 UTC — a real short, it stays a wait).
 
 ## Proof
+0. `check-sun-keys`, D's cases, red on the start: 1 key held, 3 an entry — no Lava Fish trip; 6 held and 3 fish short — no
+   trip; 6 held and a bagful short — the trip, 5 left.
 1. `check-sun-keys`, a new case, red on the start: the copy's World (or one made like 12-25 07:38 UTC: 112 Fire Res banked,
    the window's 12 kept, 3 keys held of 6, Fifth free) — Fifth's chosen step is the kit's kill, 11 kills, Fire Res.
 2. The same World with 100 Fire Res banked (88 above the window): the kill goes for a trip and Third's brew is asked beside

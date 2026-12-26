@@ -56,15 +56,15 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - The code: `CLAUDE.md` and its reference `docs/arch/README.md`. How tasks run: `docs/process.md`.
 - `docs/archive/rework-2026-11-30.md`: the old notes, not kept — a decision's text and reasons by its number.
 
-## Now (2026-12-25, 22:50 UTC)
-- Live: run `iw1t`, `0f79c51` (130), up 12-24 21:18 UTC. **136 points** (elementary_book 12-25 06:25, master_alchemist
-  10:30). The bank 190 slots, 13 free (5 at 16:20); gold 410k. The expansion (448,000) is above its cap: the slots are the
-  chat's (`drop`, `sell`). For the merchant's next visit, if nobody wears them: death_knight_sword ×12, bandit_armor ×9
-  (36,000 in all). Level-30 `pieces` stay: several are the raids' sets.
+## Now (2026-12-26, 09:40 UTC)
+- Live: run `iw1t`, `0f79c51` (130), up 12-24 21:18 UTC. **144 points**: 12-26 07:05 the trio killed the Sandwhisper
+  Empress at its first try (88% forecast): around_the_world +5 (100,000 gold), sands_of_power +3. The bank 190 slots, 9
+  free (7 at 00:04); gold 553k: **`expansionCap` 450,000 since 12-26 09:35** (the next, 448,000, is bought when due). For
+  the merchant's next visit, death_knight_sword ×12, bandit_armor ×9. Level-30 `pieces` stay.
 - **Alex, 12-24: the achievements, all of them, fast, as the board did it; the past tasks' tails set aside.** The road:
-  `docs/strategy/achievements-210.md` — 21 open; ~146 by 12-30, ~175 by 01-03, ~195–201 by 01-08; **the last are the
-  raids' 12 points** (below) and corruption_eradicator (458 of 800; the owlbear and the ogre give half the gems and stay
-  attended; the outlook: 01-04).
+  `docs/strategy/achievements-210.md` — 19 open. **The long ones**: the raids' 12 points (below); the Empress's 13 (her
+  codex page is 1 in 50: 1,200 kills for 24; 500 coins dropped, 0.3 a kill; the bag 230 coins) — not listed before 133: our
+  kill drank 24 Enhanced Health Splash (the Lava Fish, a key a trip); corruption_eradicator (458 of 800, ~01-04).
 - **The fleet**: First, Second, Fourth, Fifth combat 50; Third 44. Every skill 50.
 - **The Sun's first window, 12-25**: First, Fifth, Fourth in at 20:55 (3 keys), 6 fights, 6 won, 99,589 damage, 9 coins, 3
   bags; the pool was empty in **17 min** (27 on 12-23, 64 on 12-14). Potions: Fire Res 6, Health Boost 12, Enhanced Health
@@ -72,20 +72,20 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
   windows, ~02-01** (the season ends ~02-24). The board on 12-25: one party each (brinko 6, hunter2 5, Alrick00 5, aropan
   4) and **Turbofish 13** (17 on 12-23; at the Fairy 12 and 9 where the others made 2–4): several parties at once. Task
   132 is written for it. Keys: 2 held (Third spent one more for 82 Lava Fish); next Mon 12-28 21:00 UTC.
-- **The Fairy, 12-24**: the pool empty in 8 min 15 s; 3 fights, 3 won, 11 coins; the queen 59 of 75 (6 more windows at one
-  party). Next: Sat 12-26.
-- Read 12-25 22:35 UTC, no `hang`, `nostep`, `defect` since 07:40. around_the_world 5 of 6; closing_the_gate 1,529 of
-  2,000; pearl_fisher 403 of 500. 129's items tasks: the bank fills 3 of the pool's 29 (the palm wood and the hardwood are
-  out): 4.7 coins a task; the step ends empty at the coins' floor (a 6 h block each time).
+- **The Fairy, 12-24**: 8 min 15 s; 3 fights, 3 won; the queen 59 of 75 (6 more windows at one party). Next: Sat 12-26.
+- Read 12-26 09:20 UTC, no `hang`, `nostep`, `defect`. **Keys: 0 or 1 held** — Third's Lava Fish trips spent four in 16 h,
+  the last for 3 fish (131 D); Fifth on the dragon (28 kills at 104 s, no key). closing_the_gate 1,529 of 2,000;
+  pearl_fisher 411 of 500. 129's items tasks: the bank fills 3 of the pool's 29: 4.7 coins a task; the step ends empty
+  at the coins' floor (a 6 h block each time).
 - Since 126 a hang is killed and restarted. The Fairy: Tue, Thu, Sat, Sun 21:00 UTC; the Sun: Mon, Wed, Fri 21:00 UTC.
   Not repaired, older: 098 (a raid step ended empty blocked 6 h); 101 (a delete's "frees"); 119 A.5.
 
 ## Next
 - Watch: any `hang`, `nostep`, `defect`, `wedge`, `server`; the items tasks' coins.
-- **The tasks, in order** (`fleet`, one at a time): **131** the dragon's kill waits on a full belt (1.5 h; the keys: 5 an
-  entry with two parties) · **132** more than one party at a raid (A read-only: the best split of the five at each raid;
-  B the raid's step fields it; `party.raidParties`; 4 h) — both before Mon 12-28 20:00 UTC · **133** the Empress (her
-  search, her farm behind the keys, ~12-30 with the totems) · **134** the `use` path (teleports), the fennecs behind the
+- **The tasks, in order** (`fleet`, one at a time): **131** the dragon's kill waits on a full belt; a trip behind the door
+  is worth its key (2 h) · **132** more than one party at a raid (4 h) — Alex runs both 12-26; live before 20:30 UTC
+  the Fairy's night has two parties, else before Mon 12-28 20:00 UTC · **133** the Empress's farm (the kit without the
+  Lava Fish, Turbofish's shape; 1,200 kills) — to write · **134** the `use` path (teleports), the fennecs behind the
   Sun's key. For one of them: a copy a worker wears on a small job seems out of the set; the items tasks' coins.
 - **The stage's lines of 12-24** (the gold and the bank are the chat's): the efreet's `alone`, `worthFloor` 0.3, the
   market 100,000 a day and 45,000 a purchase, `goldDay` 150,000, the crown, the earth shield, the pants, pearl_fisher
@@ -94,8 +94,8 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - **Lists to write as the kit comes** (each with its `alone`; the algae bounds the potions — 210's 2.4): with the totems
   (~12-30) a_peaceful_island, carnivore, draconic_harvest; the day the gate closes welcome_to_hell and `hell_reaper`; after
   the Empress's first kill secrets_in_the_sand, coin_collector, sandwhispers_hidden_treasure.
-- Off the list since 12-22: welcome_to_hell, the Hell Reaper, the Darkforged Shield.
-- **A task asks no whole-road run**; a hunt for a cause gets a cap in hours (130 ran 1.9 h).
+- Off the list since 12-22: welcome_to_hell, the Hell Reaper.
+- **A task asks no whole-road run**; a hunt for a cause gets a cap in hours.
 - `drop` (12-22): a listed piece's leaf never goes there; dragon_bone and baby_red_dragon_scale are draconic_harvest's.
 
 ## Waiting for an answer (earlier: `docs/decisions.md`)

@@ -24,7 +24,7 @@
     "minWin": 0.75,
     "market": { "day": 100000, "piece": 45000 },
     "goldDay": 150000,
-    "expansionCap": 250000,
+    "expansionCap": 450000,
     "raidGold": 0,
     "on": ["First", "Second", "Third", "Fourth", "Fifth"]
   },
