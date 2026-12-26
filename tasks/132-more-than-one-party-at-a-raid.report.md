@@ -182,6 +182,8 @@ None needed: absent, `party.raidParties` is the best split. `{"party": {"raidPar
     moved. On their copies the Fairy played two parties, which moved its kit and its kept potions, and the Duskworm's party lost
     them. The review called that decision impure (a hard rule), and the runtime now keeps the split.
 - The other raid checks and every raid scenario are green.
+- **The gate** (`1822fef`, a clean tree): typecheck ok; `npm run check` **281 of 281** (523 s); the UI built into a temp directory
+  (the worker's rule `party` is on the page's order).
 - `s9-decisions --compare` against a run on `1117d91` (a scratch worktree): **215 of 215 rows identical**; the median decision 218 ms
   (235 ms on the start), the first on a World 6.8 s (6.8 s).
 
@@ -225,3 +227,7 @@ None needed: absent, `party.raidParties` is the best split. `{"party": {"raidPar
     through the World; a road plays no raid.
   - Runners pause up to about 13 s a chunk while a new content is searched, the event loop free between chunks; a kit member
     blocked shrinks the kit's split until the next search; `raidPull`'s World.
+
+## Files
+`src/plan/planner/{party,decide,stage,types}.ts`, `src/state/{planner,raids,queue}.ts`; `scripts/check-raid-parties.mts`, `scripts/scenarios/raid-parties.mts`, `scripts/harness/fake.mts` (`raid.late`, the reward row's description), `scripts/fixtures/copy-2026-12-26-1220.json`; `docs/arch/planner/{raid,party,stage,order,needs}.md` (`raid.md` new: the raid's sections moved out of `party.md`, which was over its budget), `docs/arch/{README,scenarios,checks-party,sync}.md`, `docs/journal.md`; `docs/tasks.md`.
+Run: 12-26 13:19–15:52 (local) · claude-opus-5-5 · gate 1 run, 523 s · review: 31 findings, 12 repaired / 19 answered
