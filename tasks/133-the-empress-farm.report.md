@@ -166,7 +166,7 @@ How it was solved:
 
 ## Proof
 - `check-empress-farm` (new; red on `f0ee498`: `farmSearch` absent), on `copy-2026-12-26-1600.json`, 9 cases:
-  1. as it stands, the raids listed — none kept;
+  1. as it stands, the raids listed — the search keeps sets on its line laid in, no farm plays, its potions asked;
   2. a third aura rune, the potions laid in — the farm a capped fighter's step with a kept party at the floor, every take inside the
      line;
   3. a stay's take;
@@ -176,12 +176,24 @@ How it was solved:
   7. a roll a member in the forward model;
   8. no key: a third buys them at the trader;
   9. at home, with the fare.
-- `buy-behind-fare` (new scenario): the fare withdrawn, the boat both ways, 10 keys bought and banked.
+- `buy-behind-fare` (new scenario; red on `f0ee498`: the gold item pauses the queue): the fare withdrawn, the boat both ways, 10
+  keys bought and banked.
 - Proof 2's farm scenario on the fake (two chunks behind a keyed, paid door, a raid's pull and back, the count closing the
   objective) was not written. The pieces it would join are proven apart: the stay and the round trip (cases 3, 4), the fare and the
   trader (`buy-behind-fare`, cases 8–9), the roll (case 7), the yield (`check-farm` case 5, `raid-parties`).
 - `check-raid-parties`, `check-farm`, `check-island-bank`: green, nothing moved; with them every party, raid, island, farm, stage,
-  trade and kill-belt check (20 of 20). `s9-decisions --compare`: RESULT. The gate: RESULT.
+  trade and kill-belt check (20 of 20).
+- **What moved:**
+  - `check-priorities` case 9: Fifth's gate gather for the lich's party pieces, its chain ~12 h where it was ~23 h (a roll a
+    member), so its hash was re-recorded;
+  - `check-island` case 5: Fourth with an empty pocket took a mainland trade over the boat, so the tolled buy was narrowed to an
+    open bank's side.
+- `s9-decisions --compare` (`b99e17a` against `f0ee498`): **213 of 215 rows identical**. The two that differ are that same why
+  (Fifth on `world-2026-12-14-0941` and `-1136`). The median decision is 214 ms (227 on the start), the first on a World 6.8 s
+  (6.7).
+- **The gate** (`b99e17a`, a clean tree): typecheck ok; `npm run check` **283 of 283** (587 s), noted for the landing.
+  - The first run (603 s) had the two cases above red.
+  - The second (565 s) was green but not noted: I edited the report while it ran.
 
 ## The reviews
 - **Review 1 (`41b975d`): 26 findings, 11 repaired, 15 answered.**
@@ -234,6 +246,6 @@ How it was solved:
 
 ## Files
 `src/plan/planner/{party,reach,stage,types,forward,gear,decide,supply,train,compile}.ts`, `src/state/{planner,queue}.ts`;
-`scripts/check-empress-farm.mts`, `scripts/scenarios/buy-behind-fare.mts`, `scripts/fixtures/copy-2026-12-26-1600.json`;
+`scripts/check-empress-farm.mts`, `scripts/check-priorities.mts` (its hash), `scripts/scenarios/buy-behind-fare.mts`, `scripts/fixtures/copy-2026-12-26-1600.json`;
 `docs/arch/planner/{farm,party,stage,needs,order}.md`, `docs/arch/{runner,scenarios,checks-party}.md`; `docs/tasks.md`.
-Run: RUN
+Run: 16:58–20:03 (local, 12-26) · claude-opus-5-5 · gate 3 runs, 603 / 565 / 587 s · review: 48 findings, 15 repaired / 33 answered
