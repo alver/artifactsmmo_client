@@ -2,8 +2,7 @@
 // (scripts/fixtures/copy-2026-12-24-1105.json: First, Second, Fourth and Fifth 50, Third the alchemist at 50, Fourth the raid's third, one
 // Moonlight Staff, the Fire Shields; nobody running), a scratch stage with the chat's lines of 128 as its report gives them (`party.raids`
 // the Fairy and the Sun, king_of_the_sun and ultimate_rune listed, Fire Res and Enhanced Health Splash on `potions`,
-// `alone.baby_red_dragon` Fire Res; task 132: `raidParties` 1, one party a raid: the split is check-raid-parties), the Sun read with
-// its next window at 12-25 21:00Z (the Fairy's 12-24 21:00Z):
+// `alone.baby_red_dragon` Fire Res), the Sun read with its next window at 12-25 21:00Z (the Fairy's 12-24 21:00Z):
 //   1. one key banked: the keys of the next window (an entry and the ways back a member at the plan's p) are a capped fighter's need
 //      (`offer:kit:god_of_the_sun:sonnengott_key`, no recipe: hunted), its leaf the baby dragon's kill — no more kills than the keys
 //      short at 40 a key; the dragon's belt (the `alone` potions of its hunter's step) asked for them, as the Sun's kit (its parent
@@ -54,7 +53,7 @@ const st = stageOf(base0)!;
 // the lines as 128's report gives them: the Sun's Fire Res and Enhanced Health Splash on the stage's `potions` (else its kit plan, solved on
 // the listed potions, passes no floor and asks nothing), the dragon alone on Fire Res (it is lost with no potion and on Health Boost alone)
 const POTIONS = [...(fx.potions ?? []), "fire_res_potion", "enhanced_health_splash_potion"];
-const staged = (w: World, raids: string[]): World => ({ ...w, potions: POTIONS, stages: w.stages!.map((s) => (s.name === st.name ? { ...s, party: { ...s.party, raids, raidParties: 1 }, achievements: [...(s.achievements ?? []), "king_of_the_sun", "ultimate_rune"], pieces: [...(s.pieces ?? []), "powerful_rune"], alone: { ...s.alone, baby_red_dragon: ["fire_res_potion"] } } : s)) });
+const staged = (w: World, raids: string[]): World => ({ ...w, potions: POTIONS, stages: w.stages!.map((s) => (s.name === st.name ? { ...s, party: { ...s.party, raids }, achievements: [...(s.achievements ?? []), "king_of_the_sun", "ultimate_rune"], pieces: [...(s.pieces ?? []), "powerful_rune"], alone: { ...s.alone, baby_red_dragon: ["fire_res_potion"] } } : s)) });
 const passed = (w: World): World => ({ ...w, stocks: stocksOf(w) });
 const both = staged(base0, [FAIRY, SUN]);
 const cases: [string, boolean, string][] = [];

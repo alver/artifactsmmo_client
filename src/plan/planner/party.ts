@@ -965,24 +965,13 @@ function raidParty(live: World, code: string, want?: string[]): RaidParty | unde
   return out;
 }
 /**
- * Task 132 (B): a listed raid's parties — with `party.raidParties` 1, today's one (raidMembers); else the best split of the fighters
- * and workers that are on and free for the raid into parties of two or three (at most `raidParties`), the ones running its step
- * kept as they are. Each party is solved as raidParty solves one, in turn, on the bank the parties before it leave (raidAfter: the
- * pieces they take from the bank, a window's potions and the ways in), every party at the floor in what is held. The best has the
- * most fights a window — each party's the window's (raidFights) or fewer where the stock pays fewer (its potions, MARGIN kept, after
- * the parties before it), none paying no fight —, then the most damage a window, then raidBetter's damage a second. One party
- * fielded alone: today's (the stage's raid third) where it passes. `worlds[k]`: the World party k plays on. `kit`: the split the kit
- * is laid in for — ranked so on a bank holding a window's worth of each potion of the stage's list the fleet brews for every member
- * (raidKit's), where the bank holds less.
- * The solves are kept a content (the members' levels and gear, the bank's gear, the potions held, the floor); a World ranks them by
- * its stock.
- * shortcut: a party's sets pick its potions by what is held, not how many (a split's second party is solved on the first's leftovers,
- * once a content): every split is solved in every order, tens of seconds a content; upgrade with a bound if it shows at the boot.
+ * Task 132 (B): a listed raid's parties — with `party.raidParties` 1, today's one (raidMembers); else the split the runtime settled
+ * (World.raidSplits: raidSplitSearch on the five-minute tick), its parties of members that are on and free, the ones running the
+ * raid's step kept as they are; none settled, today's one. Pure on the World. `worlds[k]`: the World party k plays on — the bank the
+ * parties before it leave (raidAfter). `kit`: the split the kit is laid in for, `kitAt` its Worlds.
  */
-export interface RaidSplit { parties: string[][]; worlds: World[]; split: boolean; /** The split the kit is laid in for, and the World each of its parties is solved on. */ kit: string[][]; kitAt: World[]; /** Solves left for a later World. */ pending?: boolean }
+export interface RaidSplit { parties: string[][]; worlds: World[]; split: boolean; /** The split the kit is laid in for, and the World each of its parties is solved on. */ kit: string[][]; kitAt: World[] }
 const splitMemo = new WeakMap<World, Map<string, RaidSplit>>();
-interface SplitSearch { cands: string[][]; bound: Map<string, PartyPlan | null>; seqs: Map<string, PartyPlan | null> }
-const searches = new Map<string, SplitSearch>();
 export function raidSplit(live: World, code: string): RaidSplit {
   const world = unbound(live);
   let byCode = splitMemo.get(world);
@@ -1038,19 +1027,63 @@ function splitTally(world: World, plans: PartyPlan[], n: number): { fights: numb
   }
   return { fights, dmg, score };
 }
-/** Task 132 (B): the raid's solves a call may spend on its split (raidParty's, each a few seconds cold) — the search goes on at the next
- *  World of the same content, so no decision blocks the service (scripts/serve.mjs HANG_MS) on it. */
-export const SPLIT_SOLVES = 3;
-function splitOf(world: World, code: string): RaidSplit {
-  const cap = stageOf(world)?.party?.raidParties, raid = world.raids?.[code], m = raid && monsterOf(raid.monster);
-  const one = (): RaidSplit => { const rm = raidMembers(world, code); const ps = rm ? [rm.chs.map((c) => c.name)] : []; return { parties: ps, worlds: [world], split: false, kit: ps, kitAt: [world] }; };
-  if (cap === 1 || !raid || !m) return one();
-  // the parties running the raid's step stay as they are (two of a party's members on it: the deciding one's is its last step)
+/** Task 132 (B): the raid's members of a split — the characters that are on and not blocked for the raid at its next opening (now
+ *  in its window), and the parties running its step (two of a party's members on it in the World: the deciding one's is its last step). */
+function splitPool(world: World, code: string, raid: Raid, m: Monster): { pinned: string[][]; free: (c: Character) => boolean } {
   const byKey = new Map<string, { names: string[]; on: number }>();
   for (const s of Object.values(world.current ?? {})) if (s?.party?.raid?.code === code) { const e = byKey.get(s.party.key) ?? { names: s.party.members.map((x) => x.name), on: 0 }; e.on++; byKey.set(s.party.key, e); }
   const pinned = [...byKey.values()].filter((e) => e.on >= 2).map((e) => e.names);
   const at = raidOpen(raid, world.now) ? world.now : Math.max(world.now, raid.next);
-  const free = (c: Character): boolean => isOn(c.name, world) && ![`kill:${m.code}@${c.name}`, `raid:${code}@${c.name}`].some((k) => (world.blocked[k]?.until ?? 0) > at) && !pinned.some((p) => p.includes(c.name));
+  return { pinned, free: (c) => isOn(c.name, world) && ![`kill:${m.code}@${c.name}`, `raid:${code}@${c.name}`].some((k) => (world.blocked[k]?.until ?? 0) > at) && !pinned.some((p) => p.includes(c.name)) };
+}
+function splitOf(world: World, code: string): RaidSplit {
+  const cap = stageOf(world)?.party?.raidParties, raid = world.raids?.[code], m = raid && monsterOf(raid.monster);
+  const one = (): RaidSplit => { const rm = raidMembers(world, code); const ps = rm ? [rm.chs.map((c) => c.name)] : []; return { parties: ps, worlds: [world], split: false, kit: ps, kitAt: [world] }; };
+  if (cap === 1 || !raid || !m) return one();
+  const { pinned, free } = splitPool(world, code, raid, m), held = world.raidSplits?.[code];
+  const valid = (ps: string[][]): string[][] => ps.filter((p) => p.length >= 2 && p.every((n) => { const c = world.characters.find((x) => x.name === n); return !!c && free(c); }));
+  const parties = [...pinned, ...valid(held?.parties ?? [])], kitP = [...pinned, ...valid(held?.kit ?? [])];
+  // each party's World: the bank the ones before it leave
+  const chain = (ps: string[][]): World[] => {
+    const worlds: World[] = [world];
+    ps.forEach((p, k) => { if (k < ps.length - 1) { const pl = raidParty(worlds[k], code, p)?.plan; worlds.push(pl?.admitted && !pinned.includes(p) ? raidAfter(worlds[k], code, pl) : worlds[k]); } });
+    return worlds;
+  };
+  const kitOut = (o: RaidSplit): RaidSplit => (kitP.length > 1 ? { ...o, kit: kitP, kitAt: chain(kitP) } : o);
+  // none settled, or today's party fielded alone: today's (the stage's raid third)
+  if (!parties.length || (parties.length === 1 && !pinned.length && parties[0].join("+") === one().parties[0]?.join("+"))) return kitOut(one());
+  const worlds = chain(parties);
+  return { parties, worlds, split: true, kit: kitP, kitAt: kitP.join("|") === parties.join("|") ? worlds : chain(kitP) };
+}
+
+/** Task 132 (B): the split the runtime keeps (World.raidSplits). `pending`: solves left for a later call. */
+export interface SplitAnswer { parties: string[][]; kit: string[][]; pending?: boolean }
+interface SplitSearch { cands: string[][]; bound: Map<string, PartyPlan | null>; seqs: Map<string, PartyPlan | null> }
+const searches = new Map<string, SplitSearch>();
+/** Task 132 (B): the raid's solves a call may spend on its split (raidParty's, each a few seconds cold) — the search goes on at the next
+ *  call on a World of the same content, so no call blocks the service long (scripts/serve.mjs HANG_MS). */
+export const SPLIT_SOLVES = 3;
+/**
+ * Task 132 (B): the best split of a listed raid — the runtime's (state/planner.ts raidSplitCheck), never a decision's: its solves are
+ * kept across calls. The fighters, then the workers, that are on and free for the raid (splitPool) into parties of two or three (at
+ * most `raidParties`), the ones running its step kept. Each party is solved as raidParty solves one, in turn, on the bank the parties
+ * before it leave (raidAfter), every party at the floor in what is held (a plan with a source: not 070's runes); the larger party
+ * first, a tie to the more damage on the whole bank. The split that plays has the most fights a window — each party's the window's
+ * (raidFights) or fewer where the stock pays fewer (its potions, MARGIN kept, after the parties before it), none paying no fight —,
+ * then the most damage a window, then raidBetter's damage a second. One party fielded alone: today's (the stage's raid third). The
+ * kit's split: the same where it fields the most parties any split passes with; else, of those, the most fights on a bank holding
+ * every potion of the stage's list the fleet brews, then raidBetter's damage a second (the potions at their price) — the kit then
+ * asks what that split drinks. Solves are kept a content (the members and levels, the fleet's gear wherever it is, the potions held,
+ * the floor), a later party's by what its own bank holds; a call spends SPLIT_SOLVES.
+ * shortcut: a party's sets pick their potions by what is held, not how many; every split is solved in every order — tens of seconds a
+ * content, spread over calls; upgrade with a bound if a content's search outlasts a tick.
+ */
+export function raidSplitSearch(live: World, code: string): SplitAnswer {
+  const world = unbound(live);
+  const cap = stageOf(world)?.party?.raidParties, raid = world.raids?.[code], m = raid && monsterOf(raid.monster);
+  const today = (): string[][] => { const rm = raidMembers(world, code); return rm ? [rm.chs.map((c) => c.name)] : []; };
+  if (cap === 1 || !raid || !m) return { parties: today(), kit: today() };
+  const { pinned, free } = splitPool(world, code, raid, m);
   const pool = [...world.characters.filter((c) => roleOf(c.name, world) === "fighter"), ...world.characters.filter((c) => roleOf(c.name, world) !== "fighter")].filter(free).map((c) => c.name);
   // the content a split is solved on: the members and their levels, the fleet's gear (the bank's, the bags', worn — whoever wears
   // it), the potions held (presence), the floor
@@ -1060,7 +1093,6 @@ function splitOf(world: World, code: string): RaidSplit {
   for (const c of world.characters) { for (const x of c.inventory ?? []) put(x.code, x.quantity); for (const g of GEAR_SLOTS) { const x = slotCode(c, g); if (x) put(x, 1); } }
   const key = [code, cap ?? "", stageOf(world)?.name, minWinOf(world), thirdOf(world) ?? "", pinned.map((p) => p.join("+")).join("|"),
     world.characters.filter((c) => pool.includes(c.name)).map((c) => `${c.name}@${c.level}`).join(","), [...gear].sort(([x], [y]) => (x < y ? -1 : 1)).map(([c, q]) => `${c}:${q}`).join(",")].join("#");
-  // a party passes in what is held (its plan has a source: not 070's runes to buy)
   const passes = (pl?: PartyPlan): pl is PartyPlan => !!pl?.admitted && !!pl.from && (pl.sec ?? 0) > 0;
   let se = searches.get(key);
   if (!se) {
@@ -1069,10 +1101,9 @@ function splitOf(world: World, code: string): RaidSplit {
     searches.set(key, (se = { cands, bound: new Map(), seqs: new Map() }));
     if (searches.size > MEMO_CAP) searches.delete(searches.keys().next().value!);
   }
-  const S = se, n = raidFights(world, code), window = raidStock(world, code).n, brewed = kitOf(world).filter((c) => partyPotions(world).has(c));
+  const S = se, n = raidFights(world, code), brewed = kitOf(world).filter((c) => partyPotions(world).has(c));
   let budget = SPLIT_SOLVES;
-  // every party of two or three on the whole bank first, then the splits in turn — the larger party first (a tie: the better on
-  // the whole bank), the most parties and the most damage on the whole bank first
+  // every party of two or three on the whole bank first, then the splits in turn
   for (const p of S.cands) {
     const k = p.join("+");
     if (S.bound.has(k)) continue;
@@ -1115,31 +1146,24 @@ function splitOf(world: World, code: string): RaidSplit {
   };
   type T = { fights: number; dmg: number; score: number };
   const beats = (x: T, y: T): boolean => x.fights !== y.fights ? x.fights > y.fights : !near(x.dmg, y.dmg) ? x.dmg > y.dmg : x.score > y.score;
-  let best: { parties: string[][]; t: T } | undefined, kit: { parties: string[][]; t: T } | undefined;
+  const cheaper = (x: T, y: T): boolean => x.fights !== y.fights ? x.fights > y.fights : x.score > y.score;
+  const laid = { ...world, bank: [...world.bank.filter((b) => !brewed.includes(b.code)), ...brewed.map((c) => ({ code: c, quantity: 1e6 }))] };
+  let best: { parties: string[][]; t: T } | undefined, most = 0;
+  const full: { parties: string[][]; t: T }[] = [];
   for (const ps of sets) {
     const plans = seqOf(ps);
     if (!plans) continue;
-    // the split that plays: its fights as the stock pays them; the kit's: as a bank with the kit laid in pays them (raidKit's: of
-    // each potion of the stage's list the fleet brews, a window's worth for every member where less is held)
-    const order = orderOf(ps), t = splitTally(world, plans, n), members = ps.reduce((u, p) => u + p.length, 0);
-    const laid = { ...world, bank: [...world.bank.filter((b) => !brewed.includes(b.code)), ...brewed.map((c) => ({ code: c, quantity: Math.max(window * members, world.bank.reduce((u, b) => u + (b.code === c ? b.quantity : 0), 0)) }))] };
-    const tk = splitTally(laid, plans, n);
+    const order = orderOf(ps), t = splitTally(world, plans, n), tk = splitTally(laid, plans, n);
     if (t && (!best || beats(t, best.t))) best = { parties: order, t };
-    if (tk && (!kit || beats(tk, kit.t))) kit = { parties: order, t: tk };
+    if (tk) { most = Math.max(most, ps.length); full.push({ parties: order, t: tk }); }
   }
-  const parties = [...pinned, ...(best?.parties ?? [])], kitP = [...pinned, ...(kit?.parties ?? best?.parties ?? [])];
-  // each party's World: the bank the ones before it leave
-  const chain = (ps: string[][]): World[] => {
-    const worlds: World[] = [world];
-    ps.forEach((p, k) => { if (k < ps.length - 1) { const pl = raidParty(worlds[k], code, p)?.plan; worlds.push(pl?.admitted && !pinned.includes(p) ? raidAfter(worlds[k], code, pl) : worlds[k]); } });
-    return worlds;
-  };
-  const pending = budget < 0 || (budget === 0 && !done) ? { pending: true } : {};
-  const kitOut = (o: RaidSplit): RaidSplit => ({ ...(kitP.length > 1 ? { ...o, kit: kitP, kitAt: chain(kitP) } : o), ...pending });
-  if (!parties.length) return kitOut(one()); // nothing solved or passing: today's party (070's runes)
-  if (parties.length === 1 && !pinned.length) { const o = one(); if (o.parties.length && raidParty(world, code)?.plan?.admitted) return kitOut(o); } // one fielded: today's
-  const worlds = chain(parties);
-  return { parties, worlds, split: true, kit: kitP, kitAt: kitP.join("|") === parties.join("|") ? worlds : chain(kitP), ...pending };
+  const pending = budget < 0 || (budget === 0 && !done);
+  // the kit's split: the one that plays where it fields the most parties any split passes with; else the cheapest of those
+  const kitBest = full.filter((x) => x.parties.length === most).reduce<{ parties: string[][]; t: T } | undefined>((a, x) => (!a || cheaper(x.t, a.t) ? x : a), undefined);
+  const plays = best && best.parties.length >= most ? best.parties : best?.parties ?? [];
+  const kit = best && best.parties.length >= most ? best.parties : kitBest?.parties ?? plays;
+  const fielded = (ps: string[][]): string[][] => (ps.length === 1 && !pinned.length && raidParty(world, code)?.plan?.admitted ? today() : [...pinned, ...ps]); // one fielded: today's
+  return { parties: plays.length ? fielded(plays) : pinned.length ? pinned : today(), kit: kit.length ? fielded(kit) : today(), ...(pending ? { pending: true } : {}) };
 }
 const same = (a: Slots, b: Slots): boolean => { const ks = new Set([...Object.keys(a), ...Object.keys(b)]) as Set<GearSlot>; for (const k of ks) if ((a[k] || undefined) !== (b[k] || undefined)) return false; return true; };
 /**

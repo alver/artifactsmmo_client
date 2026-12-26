@@ -31,8 +31,7 @@ await loadAtlas();
 const fx = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-14-2110.json", "utf8")) as { world: World }).world;
 const base: World = { ...fx, current: {}, market: undefined, config: { ...DEFAULTS, ...fx.config, on: { ...DEFAULTS.on, ...fx.config.on } } as World["config"] };
 const st = stageOf(base)!;
-// task 132: one party a raid (`raidParties` 1) — the Fairy's split keeps both parties' windows of potions from the Duskworm's
-const listed = (w: World, add = ["the_worm_turns"]): World => ({ ...w, stages: w.stages!.map((s) => (s.name === st.name ? { ...s, achievements: [...(s.achievements ?? []), ...add], party: { ...s.party, raidParties: 1 } } : s)) });
+const listed = (w: World, add = ["the_worm_turns"]): World => ({ ...w, stages: w.stages!.map((s) => (s.name === st.name ? { ...s, achievements: [...(s.achievements ?? []), ...add] } : s)) });
 const EV = "out_of_the_ground";
 const up = (w: World, mins = 59): { plan: EventPlan; w: World } => {
   const e0 = spawnOf(eventOf(EV)!, w.now)!, e = { ...e0, expiration: new Date(w.now + mins * 60_000).toISOString() };

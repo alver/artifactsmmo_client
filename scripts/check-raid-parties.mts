@@ -1,11 +1,11 @@
 // Task 132 (A, B): more than one party at a raid — on the live copy of 12-26 12:20 UTC (scripts/fixtures/copy-2026-12-26-1220.json: First,
 // Second, Fourth and Fifth 50, Third 45 the alchemist, Fourth the raid's third; the Fairy and the Sun listed, `party.raidParties` absent;
-// nobody running), each raid at its pull (5 minutes before the opening), the split searched over as many Worlds as it takes (party.ts
-// raidSplit, SPLIT_SOLVES a World):
+// nobody running), each raid at its pull (5 minutes before the opening), its split searched as the runtime does until settled (party.ts
+// raidSplitSearch, SPLIT_SOLVES a call) and kept in the World (World.raidSplits) that party.ts raidSplit reads:
 //   1. the Fairy: two parties, each at the floor in what is held, disjoint; each member's raid choice is its party's (the plan's first
 //      leads); the takes together no more of a code than the bank holds, the sets no more of a piece than the fleet holds;
-//   2. the Sun on the stock as it stands: its split (one party: today's — the stage's raid third — where no second party's potions are
-//      paid), its kit's split;
+//   2. the Sun on the stock as it stands: one party plays (today's — the stage's raid third: no second party's potions are paid); the
+//      kit's split is two parties of five, its kit and keys asked (keyWants five members); a World with no settled split: today's;
 //   3. the Sun with the kit laid in (each potion of the stage's list 400 in the bank) and 10 keys: two parties, five members; each take
 //      its entry's key and its ways back, together no more keys than the bank holds; keyWants five members; raidKept both parties';
 //   4. C: `raidParties` 1 — one party as before (raidMembers: First, Fifth, Fourth), its plan the raid's (raidPlan), no split;
@@ -18,7 +18,7 @@ import { setDataReader } from "../src/catalog/load";
 import { item, loadCatalog } from "../src/catalog";
 import { loadAtlas } from "../src/catalog/atlas";
 import { DEFAULTS } from "../src/plan/planner/config";
-import { keyWants, raidChoice, raidKept, raidPlan, raidSplit } from "../src/plan/planner/party";
+import { keyWants, kitPotions, raidChoice, raidKept, raidPlan, raidSplit, raidSplitSearch } from "../src/plan/planner/party";
 import { rank } from "../src/plan/planner/decide";
 import { minWinOf } from "../src/plan/planner/reach";
 import { ownedQtyOf } from "../src/plan/jobgear";
@@ -33,11 +33,11 @@ const fx = (JSON.parse(await readFile("scripts/fixtures/copy-2026-12-26-1220.jso
 const at = (code: string, w: World = fx): World => ({ ...w, now: fx.raids![code].next - 5 * 60_000, current: {}, away: undefined, inside: undefined, config: { ...DEFAULTS, ...w.config, on: { ...DEFAULTS.on, ...w.config.on } } as World["config"] });
 const cases: [string, boolean, string][] = [];
 const names = (ps: string[][]): string => ps.map((p) => p.join("+")).join(" | ");
-/** The split as the planner reaches it: a World after another until no solve is left (RaidSplit.pending). */
-const settle = (w: World, code: string): ReturnType<typeof raidSplit> => {
-  let rs = raidSplit({ ...w }, code);
-  for (let i = 0; i < 60 && rs.pending; i++) rs = raidSplit({ ...w }, code);
-  return rs;
+/** The split as the runtime settles and keeps it (state/planner.ts raidSplitCheck): the search until no solve is left, the World with it. */
+const settled = (w: World, code: string): World => {
+  let a = raidSplitSearch({ ...w }, code);
+  for (let i = 0; i < 60 && a.pending; i++) a = raidSplitSearch({ ...w }, code);
+  return { ...w, raidSplits: { ...w.raidSplits, [code]: { parties: a.parties, kit: a.kit } } };
 };
 const choices = (w: World, ps: string[][]): Map<string, PartyChoice | undefined> => new Map(ps.flat().map((n) => [n, raidChoice(w, n)]));
 const line = (pc?: PartyChoice): string => (pc ? `${pc.members.map((m) => m.name).join("+")} (${pc.members[0].name} leads) ${(pc.plan.p * 100).toFixed(1)}%, ${Math.round(pc.plan.dmg)} a won fight, ${pc.kills} fights; a fight: ${pc.plan.members.map((x) => `${x.name} ${Object.entries(x.use).filter(([, u]) => u > 0).map(([c, u]) => `${u.toFixed(1)} ${c}`).join(" + ") || "none"}`).join("; ")}${pc.waits ? ` — waits: ${pc.waits}` : ""}` : "none");
@@ -56,7 +56,7 @@ function holds(w: World, pcs: PartyChoice[]): string[] {
 
 // 1. the Fairy at its pull
 {
-  const w = at(FAIRY), rs = settle(w, FAIRY), cs = choices(w, rs.parties), floor = minWinOf(w);
+  const w = settled(at(FAIRY), FAIRY), rs = raidSplit(w, FAIRY), cs = choices(w, rs.parties), floor = minWinOf(w);
   const pcs = rs.parties.map((p) => cs.get(p[0])).filter((pc): pc is PartyChoice => !!pc);
   const disjoint = new Set(rs.parties.flat()).size === rs.parties.flat().length;
   const own = rs.parties.every((p) => p.every((n) => cs.get(n)?.members.map((m) => m.name).join("+") === p.join("+") && cs.get(n)?.members[0].name === p[0]));
@@ -67,16 +67,19 @@ function holds(w: World, pcs: PartyChoice[]): string[] {
 }
 // 2. the Sun on the stock as it stands
 {
-  const w = at(SUN), rs = settle(w, SUN), cs = choices(w, rs.parties), pcs = rs.parties.map((p) => cs.get(p[0])).filter((pc): pc is PartyChoice => !!pc);
+  const w = settled(at(SUN), SUN), rs = raidSplit(w, SUN), cs = choices(w, rs.parties), pcs = rs.parties.map((p) => cs.get(p[0])).filter((pc): pc is PartyChoice => !!pc);
   const today = raidSplit({ ...w, stages: w.stages!.map((s) => (s.party?.raids ? { ...s, party: { ...s.party, raidParties: 1 } } : s)) }, SUN).parties;
-  const ok = rs.parties.length >= 1 && pcs.length === rs.parties.length && !holds(w, pcs).length && (rs.parties.length > 1 || names(rs.parties) === names(today));
-  cases.push(["2. the Sun on the stock as it stands: its split (one party: today's), the kit's split", ok, `plays ${names(rs.parties)} (split ${rs.split}); the kit's ${names(rs.kit)} | ${pcs.map(line).join(" || ")}${holds(w, pcs).length ? ` | over: ${holds(w, pcs).join(", ")}` : ""}`]);
+  const kw = keyWants(w).find((k) => k.raid === SUN), kit = kitPotions(w, SUN), bare = raidSplit({ ...w, raidSplits: undefined }, SUN);
+  const ok = rs.parties.length >= 1 && pcs.length === rs.parties.length && !holds(w, pcs).length && (rs.parties.length > 1 || names(rs.parties) === names(today))
+    && rs.kit.length === 2 && rs.kit.flat().length === 5 && kw?.members === 5 && names(bare.parties) === names(today) && !bare.split;
+  cases.push(["2. the Sun on the stock as it stands: plays one party (today's); the kit and the keys asked for the split of five; none settled: today's", ok,
+    `plays ${names(rs.parties)} (split ${rs.split}); the kit's ${names(rs.kit)} | keyWants ${JSON.stringify(kw)} | kit ${kit.map((k) => `${k.code} ${k.want}`).join(", ")} | ${pcs.map(line).join(" || ")}${holds(w, pcs).length ? ` | over: ${holds(w, pcs).join(", ")}` : ""} | none settled: ${names(bare.parties)}`]);
 }
 // 3. the Sun with the kit laid in and ten keys
 {
   const pots = new Set(fx.potions ?? []);
   const bank = [...fx.bank.filter((b) => !pots.has(b.code) && b.code !== KEY), ...[...pots].map((code) => ({ code, quantity: Math.max(400, fx.bank.find((b) => b.code === code)?.quantity ?? 0) })), { code: KEY, quantity: 10 }];
-  const w = at(SUN, { ...fx, bank }), rs = settle(w, SUN), cs = choices(w, rs.parties), pcs = rs.parties.map((p) => cs.get(p[0])).filter((pc): pc is PartyChoice => !!pc);
+  const w = settled(at(SUN, { ...fx, bank }), SUN), rs = raidSplit(w, SUN), cs = choices(w, rs.parties), pcs = rs.parties.map((p) => cs.get(p[0])).filter((pc): pc is PartyChoice => !!pc);
   const keys = rs.parties.flat().map((n) => cs.get(n)?.members.find((m) => m.name === n)?.withdraw[KEY] ?? 0), kw = keyWants(w).find((k) => k.raid === SUN), kept = raidKept(w);
   const each = rs.parties.flat().every((n) => (cs.get(n)?.members.find((m) => m.name === n)?.withdraw[KEY] ?? 0) >= 1);
   const ok = rs.parties.length === 2 && rs.parties.flat().length === 5 && pcs.length === 2 && each && keys.reduce((t, k) => t + k, 0) <= 10 && kw?.members === 5 && !holds(w, pcs).length && pcs.every((pc) => !pc.waits);
@@ -92,7 +95,7 @@ function holds(w: World, pcs: PartyChoice[]): string[] {
 }
 // 5. B: the Fairy's party of workers alone
 {
-  const w = at(FAIRY), rs = settle(w, FAIRY), workers = rs.parties.find((p) => !p.some((n) => n === "First" || n === "Fifth"));
+  const w = settled(at(FAIRY), FAIRY), rs = raidSplit(w, FAIRY), workers = rs.parties.find((p) => !p.some((n) => n === "First" || n === "Fifth"));
   const lead = workers?.[0], r = lead ? rank(lead, w) : undefined, other = workers?.[1] ? rank(workers[1], w) : undefined, first = rank("First", w);
   const ok = !!workers && r?.step.reason?.rule === "party" && r.step.key.startsWith(`raid:${FAIRY}@${lead}#`) && r.step.party?.leader === lead && r.step.party?.members.map((m) => m.name).join("+") === workers.join("+")
     && other?.step.reason?.rule !== "party" && first.step.party?.raid?.code === FAIRY && first.step.party?.members.map((m) => m.name).join("+") === rs.parties.find((p) => p.includes("First"))!.join("+");

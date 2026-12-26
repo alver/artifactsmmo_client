@@ -269,6 +269,8 @@ export interface World {  // everything decide() reads — a snapshot, so it run
   raids?: Record<string, Raid>;
   /** Task 075 (B): the raids' kept plans (PlannerState.raidPlans), by code — the runtime's World only. */
   raidPlans?: Record<string, KeptRaid>;
+  /** Task 132 (B): the raids' settled splits (PlannerState.raidSplits, party.ts raidSplitSearch), by code — the runtime's World only. */
+  raidSplits?: Record<string, { parties: string[][]; kit: string[][] }>;
   /** Task 080 (C): the events' stocks of the pass before (consumables.ts stocksOf: the runtime's last decision, the forward model's
    *  previous one), by potion — its count and the monsters whose spawn it is for; a fight alone at another monster leaves the
    *  potion out of its pool while the fleet holds no more (reach.ts soloQty). */
@@ -381,6 +383,8 @@ export interface PlannerState {  // the synced, persisted signal of task 008 —
   hunted?: Record<string, number>;
   /** Task 075 (B): the raids' kept plans, one a raid (party.ts raidKeep). */
   raidPlans?: Record<string, KeptRaid>;
+  /** Task 132 (B): the raids' settled splits, by code (state/planner.ts raidSplitCheck). */
+  raidSplits?: Record<string, { parties: string[][]; kit: string[][] }>;
   /** Task 108 (D): a worker's own food (World.own). */
   own?: Record<string, Record<string, number>>;
   /** Task 125 (B): the brews the decisions had open, each with its last decision's time (World.brews: a day). */

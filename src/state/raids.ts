@@ -93,7 +93,8 @@ const takeWindow = (r: Rec): void => {
   if (r.k !== "raid" || r.what !== "window" || typeof r.code !== "string") return;
   let m = played!.get(r.code);
   if (!m) played!.set(r.code, (m = new Map()));
-  m.set(String(r.start), { fights: Math.ceil((Number(r.fights) || 0) / Math.max(1, Number(r.parties) || 1)), ...(r.potions && typeof r.potions === "object" ? { potions: r.potions as Record<string, number> } : {}) });
+  const k = Math.max(1, Number(r.parties) || 1); // task 132 (B): a party's share of the window — its fights and the potions it drank
+  m.set(String(r.start), { fights: Math.ceil((Number(r.fights) || 0) / k), ...(r.potions && typeof r.potions === "object" ? { potions: Object.fromEntries(Object.entries(r.potions as Record<string, number>).map(([c, q]) => [c, q / k])) } : {}) });
 };
 function windowsOf(code: string): { fights: number; potions?: Record<string, number> }[] {
   if (!played) {
@@ -176,7 +177,8 @@ function rewardsDue(code: string, v: RaidView): void {
  *  the window's read — its items are the window's; after the read its rows were counted pending. */
 const takeClaim = (r: Rec): void => {
   const at = r.k === "ach" && typeof r.claim === "string" && r.claim.startsWith("Raid ") ? / - (\d{4}-\d\d-\d\d) (\d\d:\d\d) UTC$/.exec(r.claim) : null;
-  const w = at && Object.values(windows).find((x) => Math.abs(x.start - Date.parse(`${at[1]}T${at[2]}:00Z`)) < 60_000 && !x.done); // the row names the minute
+  const t = at ? Date.parse(`${at[1]}T${at[2]}:00Z`) : NaN, named = (x: RaidWindow): boolean => [x.code, raids.peek()[x.code]?.name].some((n) => !!n && String(r.claim).includes(n));
+  const w = at && Object.values(windows).filter((x) => Math.abs(x.start - t) < 60_000 && !x.done).sort((a, b) => Number(named(b)) - Number(named(a)))[0]; // the row names the minute and the raid
   if (!w || !r.items || typeof r.items !== "object") return;
   add((w.claimed ??= {}), r.items as Record<string, number>);
   save();

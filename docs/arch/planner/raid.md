@@ -107,25 +107,31 @@
 - The forward model has no raids (`road.ts`): the outlook plays none.
 
 ## The raid's parties
-- `party.ts raidSplit(world, code)`: with `stage.json`'s `party.raidParties` 1 the one party below (`raidMembers`); else the best
-  split of the characters that are on — fighters first, then workers — and free for the raid (no block now or at the next opening)
-  into parties of two or three, `raidParties` at most; a party running the raid's step (two of its members on it in the World) is
-  kept as it is.
+- The search (`party.ts raidSplitSearch`, the runtime's alone — `state/planner.ts raidSplitCheck` on the five-minute tick): with
+  `stage.json`'s `party.raidParties` 1 the one party below; else the best split of the characters that are on — fighters first,
+  then workers — and free for the raid (no block now or at the next opening) into parties of two or three, `raidParties` at most; a
+  party running the raid's step (two of its members on it in the World) is kept as it is.
 - Each party is solved as the one party is (`raidParty` on its members), in turn on the bank the parties before it leave
   (`party.ts raidAfter`: the pieces their sets take from the bank, their potions and food for the window's fights, `MARGIN` kept, an
   entry and the ways back a member of the way's item, less what each member holds). The larger party goes first, a tie to the more
   damage on the whole bank. A party passes at the floor in what is held (a plan with a source: not 070's runes).
-- A party's fights a window (`party.ts raidFights`): the most of the last three played windows (a party's: the window's fights over
-  its `parties`), none on record `raidStock`'s over 1.5; fewer where its potions on the bank it plays on pay fewer (`MARGIN` kept),
-  a party that pays none is not fielded.
+- A party's fights a window (`party.ts raidFights`): the most of the last three played windows (a party's share: the window's
+  fights and potions over its `parties`), none on record `raidStock`'s over 1.5; fewer where its potions on the bank it plays on pay
+  fewer (`MARGIN` kept); a party that pays none is not fielded.
 - The split that plays: the most fights a window, then the most damage a window, then `raidBetter`'s damage a second summed. One
-  party fielded alone: the one party below (the stage's raid third) where it passes; none: the one party (070's runes).
-- The kit's split (`RaidSplit.kit`): the same ranking on a bank holding a window's worth (`raidStock`'s fights a member) of each potion
-  of the stage's list the fleet brews, where less is held — `raidKit`'s lay; a split whose sets drink far past it is not the kit's.
-- The solves are kept a content (the members and levels, the fleet's gear wherever it is, the potions and food held, the floor, the
-  stage); a later party's solve by what its own bank holds. A World spends `SPLIT_SOLVES` (3) solves on the search, the next World
-  of that content goes on (`RaidSplit.pending` while solves are left; the one party plays till a split is solved) — no decision
-  blocks the service on it (`scripts/serve.mjs` `HANG_MS`). On the 12-26 copy a cold search takes 9–12 Worlds of 1–18 s.
+  party fielded alone: the one party below (the stage's raid third) where it passes.
+- The kit's split: the one that plays where it fields the most parties any split passes with; else, of those, the most fights on a
+  bank holding every potion of the stage's list the fleet brews, then `raidBetter`'s damage a second (the potions at their price).
+  So a second party the stock does not pay yet is asked its kit and its keys.
+- Its solves are kept a content (the members and levels, the fleet's gear wherever it is, the potions held, the floor, the stage);
+  a later party's solve by what its own bank holds. A call spends `SPLIT_SOLVES` (3) solves; the tick calls again on a World of
+  now, the event loop free between, until none is left (on the 12-26 copy 9–13 calls of 1–18 s), so nothing blocks the service near
+  `scripts/serve.mjs`'s `HANG_MS`. The settled split is kept in the planner's storage (`raidSplits`: each raid's parties and the
+  kit's) when it changes, with a raw line ("the raid's split (enchanted_fairy): First + Fifth + Second | Third + Fourth"); a new
+  content's search leaves the kept split in force till it settles.
+- `party.ts raidSplit(world, code)`, pure on the World: `raidParties` 1, or no split kept (`World.raidSplits`), the one party below;
+  else the kept split's parties whose members are on and free, the running ones as they are, each on the bank the ones before it
+  leave (`RaidSplit.worlds`); the kit's split likewise (`kit`, `kitAt`).
 - `raidChoice`: `name`'s party of the split that plays, on its bank; its fights capped by the window's (`raidFights`) where the split
   has two parties or more (the next party's stock after it), its members' food without a unit twice.
 - The kit's potions (`kitPotions`), pieces, `raidKept` and the keys (`keyWants`: every member of the kit's split its entry and ways

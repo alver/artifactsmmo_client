@@ -33,7 +33,7 @@ import { EXPAND_BELOW, TIDY_BELOW, bankFates, expansionLine, expansionOk, freeSl
 import { bankAsk, loneOf, lonePart, loneStep, stageChanges, withPriorities, type Priorities } from "../plan/planner/stage";
 import { bankSec, homed, minWinOf, placeOf, staticTiles } from "../plan/planner/reach";
 import { RUNE, brewsOf, cookedOf, eventWaits, foodHp, pieceWaits, runeOffer, runePays, runesHeld, stocksOf, useFoods } from "../plan/planner/consumables";
-import { partyRune, partyWants, raidChoice, raidKeep } from "../plan/planner/party";
+import { partyRune, partyWants, raidChoice, raidKeep, raidSplitSearch } from "../plan/planner/party";
 import { roleOf } from "../plan/planner/roles";
 import { foodBuy, kitBuy, stockBuy } from "../plan/planner/market";
 import { SALMON } from "../plan/planner/train";
@@ -220,6 +220,7 @@ export function worldOf(now: number): World {
     ...((n) => (n ? { noCookAhead: n } : {}))(noCookAheadNow()), // task 049 (B.2): what the cook ahead does not make
     ...((r) => (r ? { raids: r } : {}))(raidsOfWorld()), // task 071 (A): the raids read, each with its window's spent purse
     ...(st.raidPlans ? { raidPlans: st.raidPlans } : {}), // task 075 (B): the raids' kept plans
+    ...(st.raidSplits ? { raidSplits: st.raidSplits } : {}), // task 132 (B): the raids' settled splits
     ...(lastStocks ? { stocks: lastStocks } : {}), // task 080 (C)
     ...(st.own && Object.keys(st.own).length ? { own: st.own } : {}), // task 108 (D)
     ...((d) => (d.size ? { dropAsks: Object.fromEntries(d) } : {}))(dropAsked(now)), // task 108 (C), 125 (E): a decision of the last day keeps a drop code
@@ -1096,7 +1097,7 @@ function heartbeat(): void {
   if (Date.now() - lastRead >= READ_EVERY) void readAchievements();
   // task 120 (B.3): each check its own catch — a throw in one (12-21: the bank's check recursing every five minutes) stops no other, nor the tick
   for (const [what, fn] of [["the offerings", catchUpOfferings], ["the bank's check", bankCheck], ["the rune's check", runeCheck], ["the party's runes", partyRuneCheck],
-    ["the salmon's stock", salmonCheck], ["the raid's kept plan", raidKeepCheck], ["the raid's pull", raidPull], ["the claims", claimRewards], ["the pearl's check", pearlCheck], ["the tick", tick]] as [string, () => void][])
+    ["the salmon's stock", salmonCheck], ["the raid's kept plan", raidKeepCheck], ["the raid's split", raidSplitCheck], ["the raid's pull", raidPull], ["the claims", claimRewards], ["the pearl's check", pearlCheck], ["the tick", tick]] as [string, () => void][])
     void guarded(what, fn); // task 071 (F): the claims — a pending row read while its claimers were in a party (a raid's rewards) is claimed after it
 }
 
@@ -1108,6 +1109,29 @@ function raidKeepCheck(): void {
   if (!k) return;
   for (const x of k.said) plog(x.name, x.text);
   put({ raidPlans: k.plans });
+}
+
+/** Task 132 (B): the raids' splits — on the five-minute tick each listed raid's best split is searched (party.ts raidSplitSearch: a few
+ *  solves a call, each call on a World of now, the event loop free between) until none is left, then kept in the planner's storage
+ *  (World.raidSplits) when it changed, with a raw line; one search at a time. The kept split plays meanwhile. */
+let splitting = false;
+async function raidSplitCheck(): Promise<void> {
+  if (splitting || !stagesNow()?.some((st) => st.party?.raids?.length)) return;
+  splitting = true;
+  try {
+    for (const code of [...new Set(stagesNow()!.flatMap((st) => st.party?.raids ?? []))]) {
+      let a = raidSplitSearch(worldOf(Date.now()), code);
+      for (let i = 0; i < 60 && a.pending; i++) { await new Promise((r) => setTimeout(r, 0)); a = raidSplitSearch(worldOf(Date.now()), code); }
+      if (a.pending) continue;
+      const had = planner.value.raidSplits?.[code], now = { parties: a.parties, kit: a.kit };
+      if (JSON.stringify(had) === JSON.stringify(now)) continue;
+      put({ raidSplits: { ...planner.value.raidSplits, [code]: now } });
+      const say = (ps: string[][]): string => ps.map((p) => p.join(" + ")).join(" | ");
+      if (a.parties[0]?.[0]) plog(a.parties[0][0], `the raid's split (${code}): ${say(a.parties)}${say(a.kit) !== say(a.parties) ? `; its kit for ${say(a.kit)}` : ""}`);
+    }
+  } finally {
+    splitting = false;
+  }
 }
 
 /** Task 071 (B): the raid's pull — once a listed raid is open, or its pull has come (party.ts raidChoice: its members on its tile
