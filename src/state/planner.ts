@@ -18,7 +18,7 @@ import { IS_SERVER } from "../lib/remote";
 import { RUN, devlog } from "../lib/devlog";
 import { actedAt, guarded, journal, lastRecords, meterCut, meterPeek, meterWork, runInfo, setMeterKey, stackOnce, writeStatus, writeWorld } from "../lib/journal";
 import { achievements, achievementsError, bankDetails, bankItems, characterList, characters, isOwned, log as activity, offerings, pendingRewards, plannerOn, pushLog } from "./store";
-import { FLEET_SUPPLIES, LEFT_PARTY, OUTAGE_NOTE, dropItem, insideOf, partyLeft, partyWaited, haltQueue, insertItem, offeringSkips, offeringsBanked, queues, resetQueue, runQueue } from "./queue";
+import { FLEET_SUPPLIES, LEFT_PARTY, OUTAGE_NOTE, WINDOW_OVER, dropItem, insideOf, partyLeft, partyWaited, haltQueue, insertItem, offeringSkips, offeringsBanked, queues, resetQueue, runQueue } from "./queue";
 import { categoryLevel, offeringSlots, todayOfferings } from "./offerings";
 import { liveEvents } from "./events";
 import { dayGold, dayRefused, marketOf, marketState, noteBids, noteOfferLines, noteOffers, noteReserves, spentToday, stockWanted, wantRefs } from "./market";
@@ -965,7 +965,9 @@ async function next(name: string, block?: string): Promise<void> {
       if (empty) block = `ended empty${skip}${ended ? `: ${ended}` : ""}`;
       // …and that wait, or an end with no unit because a member left or could not come (its item skipped: no way to the boss), is
       // not the boss's fault: no block, no strike
-      const free = !!r.step.party && !brake && (!!wait || (empty && (!!ended?.includes(LEFT_PARTY) || / is not reachable from /.test(skip))));
+      // task 134 (A): nor is a raid's step that ended because its window closed (its end passed, the pool empty: "… is over (567)")
+      const over = empty && !!r.step.party?.raid && !!ended?.startsWith(WINDOW_OVER);
+      const free = !!r.step.party && !brake && (!!wait || over || (empty && (!!ended?.includes(LEFT_PARTY) || / is not reachable from /.test(skip))));
       endRecord(name, r, noSlot ? "noslot" : brake && !block ? "braked" : lost ? "lost" : empty || (free && !r.units) ? "empty" : block && !free ? "blocked" : "done", block ?? brake ?? (lost ? `its only fights were lost${skip}` : ended));
       if (lost) plog(name, `${r.step.key} ended with its fights lost${skip} — not blocked: the brake judges it`);
       // task 063 (D2): a training whose material went between the decision and the craft waits for the fleet — no block, no strike
@@ -979,7 +981,7 @@ async function next(name: string, block?: string): Promise<void> {
         put({ hunted: { ...planner.value.hunted, [sold]: (planner.value.hunted?.[sold] ?? 0) + r.units } });
         plog(name, `hunted ${sold}: ${planner.value.hunted![sold]} kills`);
       }
-      if (block && free) plog(name, `${r.step.key} ended: ${block} — not blocked: a member, not the boss`);
+      if (block && free) plog(name, `${r.step.key} ended: ${block} — not blocked: ${over ? "the raid's window closed" : "a member, not the boss"}`);
       else if (block) blockStep(name, r.step, block);
       else if (!lost) {
         stepSample(name, r);

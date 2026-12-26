@@ -1956,6 +1956,8 @@ const leftWhy = new Map<string, string>();
 export const partyLeft = (key: string, name: string, why: string): void => void leftWhy.set(`${key}|${name}`, why);
 /** Task 108 (A.1): a party's end that is no verdict on the boss — a member left it (its why says what took it). */
 export const LEFT_PARTY = " left the party";
+/** Task 134 (A): a raid step's end because its window closed — no block, no strike (state/planner.ts next). */
+export const WINDOW_OVER = "the raid's window is over";
 /** Task 108 (B): the interrupt at the head of a character's queue — what holds it ("its offerings", "an event's trip", …). */
 const INSIDE: Record<string, string> = { offering: "its offerings", event: "an event's trip", merchant: "a merchant's errand", bank: "the bank's expansion", claim: "a claim", group: "a group" };
 export const insideOf = (name: string): string | undefined => { const c = /^pl:int:([a-z]+):/.exec(queues.value[name]?.items[0]?.id ?? "")?.[1]; return c ? INSIDE[c] ?? c : undefined; };
@@ -2006,7 +2008,7 @@ async function runParty(name: string, ch: Character, it: Extract<QueueItem, { ki
   if (gone) { const w = leftWhy.get(`${p.key}|${gone}`); return end(`${gone}${LEFT_PARTY}${w ? ` — ${w}` : ""}`, false); }
   // task 071 (B): a raid's window over — its end passed, or the read says its instance has ended: the step ends for all, no block
   const raid = p.raid, rr = raid && raids.value[raid.code];
-  if (raid && (Date.now() >= raid.ends || (rr?.start === raid.opens && !!rr.status && rr.status !== "active"))) return end(`the raid's window is over (${rr?.status ?? "its end"})`, false);
+  if (raid && (Date.now() >= raid.ends || (rr?.start === raid.opens && !!rr.status && rr.status !== "active"))) return end(`${WINDOW_OVER} (${rr?.status ?? "its end"})`, false);
   if (await recoverFirst(name, ch, ctx)) return false;
   if (it.gear) {
     const desired = plannedSet(name, ch, it, it.take);
@@ -2128,7 +2130,7 @@ async function runParty(name: string, ch: Character, it: Extract<QueueItem, { ki
     if (!(raid && e instanceof ApiError && e.code === 567)) throw e;
     if (Date.now() < raid.opens + 2 * 60_000) { ctx.note("the raid: not open yet (567)"); await sleep(5000); return false; }
     void readRaid(raid.code); // the read catches up at once: no decision takes the raid again on a stale "active"
-    return end("the raid's window is over (567)", false);
+    return end(`${WINDOW_OVER} (567)`, false);
   }
   const won = r.fight?.result === "win";
   const mine = r.fight?.characters?.find((c) => c.character_name === name);

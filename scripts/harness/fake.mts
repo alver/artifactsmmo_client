@@ -1069,8 +1069,9 @@ export async function fakeFetch(input: unknown, init: { method?: string; body?: 
   if (method === "GET" && PUBLIC.test(url.pathname) && !new Headers(init.headers).has("authorization")) return publicRead(url);
   // Task 071: the raid's read — public, no token, counted in raidReads (not `reads`)
   const raidPath = /^\/raids\/([^/]+)$/.exec(url.pathname);
+  // task 134 (D): a raid's read refused as the public bucket does (429)
+  if (method === "GET" && (world.readFail[url.pathname] ?? 0) > 0) return world.readFail[url.pathname]--, raidPath ? refuse(429, "Too many requests.") : refuse(503, "injected fault 503");
   if (method === "GET" && raidPath && !new Headers(init.headers).has("authorization")) { const b = raidRead(raidPath[1]) as { error?: { code: number } }; return b.error ? refuse(b.error.code, "Raid not found.") : reply(b); }
-  if (method === "GET" && (world.readFail[url.pathname] ?? 0) > 0) return world.readFail[url.pathname]--, refuse(503, "injected fault 503");
   if (method === "GET") return reply(read(url));
   const m = method === "POST" ? /^\/my\/([^/]+)\/action\/(.+)$/.exec(url.pathname) : null;
   if (!m) return fatal(`${method} ${url.pathname} is not implemented`);

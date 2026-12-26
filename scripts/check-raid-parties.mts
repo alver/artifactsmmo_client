@@ -11,19 +11,23 @@
 //   4. C: `raidParties` 1 — one party as before (raidMembers: First, Fifth, Fourth), its plan the raid's (raidPlan), no split;
 //   5. B: the Fairy's party of workers alone (Third, Fourth) — Third's own decision is its raid step (rule `party`, Third leads), Fourth
 //      takes none of its own (Third's step pulls it); First's is the raid with Fifth and Second.
-// On 1117d91 (131): every case fails (raidSplit absent).
+//   6.–10. task 134: A, each member of the Fairy's split ten minutes and 39 s before its pull, the cook's bagful open — a step with a
+//      long call ends by the pull; cutBy; B, the worth by the record, no floor; C, a tie keeps the split in force, a member off leaves it;
+//      a kept plan's piece on another hero keeps it, one gone from the fleet drops it.
+// On 1117d91 (131): every case fails (raidSplit absent). On b99e17a (133): 6–10 fail (pullAt, cutBy absent).
 //   npm run check -- check-raid-parties
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
 import { item, loadCatalog } from "../src/catalog";
 import { loadAtlas } from "../src/catalog/atlas";
 import { DEFAULTS } from "../src/plan/planner/config";
-import { keyWants, kitPotions, raidChoice, raidKept, raidPlan, raidSplit, raidSplitSearch } from "../src/plan/planner/party";
-import { rank } from "../src/plan/planner/decide";
+import { PULL_SEC, keyWants, kitPotions, pullAt, raidChoice, raidKeep, raidKept, raidPlan, raidSplit, raidSplitSearch, raidStock } from "../src/plan/planner/party";
+import { callSec } from "../src/plan/planner/cost";
+import { cutBy, rank } from "../src/plan/planner/decide";
 import { minWinOf } from "../src/plan/planner/reach";
 import { ownedQtyOf } from "../src/plan/jobgear";
 import type { PartyChoice } from "../src/plan/planner/party";
-import type { World } from "../src/plan/planner/types";
+import type { Step, World } from "../src/plan/planner/types";
 setDataReader(async (name) => JSON.parse(await readFile(`public/data/${name}.json`, "utf8")));
 await loadCatalog();
 await loadAtlas();
@@ -101,6 +105,61 @@ function holds(w: World, pcs: PartyChoice[]): string[] {
     && other?.step.reason?.rule !== "party" && first.step.party?.raid?.code === FAIRY && first.step.party?.members.map((m) => m.name).join("+") === rs.parties.find((p) => p.includes("First"))!.join("+");
   cases.push(["5. B: a party of workers alone — its first member's decision is its raid step, the other's none; First's the raid with its party", ok,
     `${lead}: [${r?.step.reason?.rule}] ${r?.step.key} members ${r?.step.party?.members.map((m) => m.name).join("+")} | ${workers?.[1]}: [${other?.step.reason?.rule}] ${other?.step.key} | First: [${first.step.reason?.rule}] ${first.step.key} members ${first.step.party?.members.map((m) => m.name).join("+")}`]);
+}
+// 6. task 134 (A): free at the pull — each member of a party of the Fairy's split in force decides ten minutes before the pull, and 39 s
+// before it: a step with a long call (callSec: a craft's, a recycle's, a training's batch) ends by the pull, its reset and walks whole
+{
+  const w0 = settled(at(FAIRY), FAIRY), pull = fx.raids![FAIRY].next - PULL_SEC * 1000, rs = raidSplit(w0, FAIRY);
+  const salmon = { ...w0, bank: [...w0.bank.filter((b) => b.code !== "desert_scorpion_meat"), { code: "desert_scorpion_meat", quantity: 600 }] }; // the cook's bagful open
+  const rows: string[] = [];
+  let ok = true;
+  for (const left of [10 * 60, 39]) for (const n of rs.parties.flat()) {
+    const w = { ...salmon, now: pull - left * 1000 }, st = rank(n, w).step, ch = w.characters.find((c) => c.name === n)!, call = callSec(st, ch);
+    const ends = w.now + st.hours * 3_600_000, fits = !!st.party || !call || ends <= pull + 1;
+    ok &&= fits && pullAt(w, n) === pull;
+    rows.push(`${left} s ${n}${pullAt(w, n) === pull ? "" : ` (pullAt ${pullAt(w, n)})`}: ${st.key} ${st.units} units ${Math.round(st.hours * 3600)} s (call ${Math.round(call)} s)${fits ? "" : " — ENDS AFTER THE PULL"}`);
+  }
+  const out = rank("First", { ...salmon, now: pull + 11 * 60_000 }); // the window open: the Fairy's date is gone (the Sun's, two days on, may stand)
+  cases.push(["6. A: each member of the split in force, 10 min and 39 s before the pull — a step with a long call ends by the pull", ok && rs.parties.length === 2 && (pullAt({ ...salmon, now: fx.raids![FAIRY].next + 60_000 }, "First") ?? Infinity) > fx.raids![FAIRY].next, `${rows.join(" | ")} | First after the opening: ${out.step.key}`]);
+}
+// 7. task 134 (A): cutBy — a 200-unit craft of 1,080 s (80 s of reset and walks) cut to 600 s, 39 s: not one unit
+{
+  const st = { key: "mat:cooked_salmon@Third#1", target: "mat:cooked_salmon", character: "Third", as: "supply", work: { kind: "craft", code: "cooked_salmon" }, units: 200, hours: 0.3, score: 0, why: "", withdraw: { salmon: 200 } } as unknown as Step;
+  const a = cutBy(st, 600, 80), b = cutBy(st, 39, 80), tidy = cutBy({ ...st, work: { kind: "recycle", codes: { copper_ring: 30, iron_ring: 10 } }, units: 40, hours: 240 / 3600 } as unknown as Step, 140, 40);
+  const ok = !!a && a.units === 104 && a.hours * 3600 <= 600 + 1e-6 && a.withdraw!.salmon === 104 && !b && !!tidy && JSON.stringify((tidy.work as { codes?: unknown }).codes) === '{"copper_ring":15,"iron_ring":5}';
+  cases.push(["7. A: cutBy — 200 units of 1,080 s to 600 s: 104 units, their take; 39 s: none; a tidy's codes scaled", ok, `${a?.units} units ${Math.round((a?.hours ?? 0) * 3600)} s take ${JSON.stringify(a?.withdraw)} | 39 s: ${b ? b.units : "none"} | tidy ${JSON.stringify(tidy?.work)}`]);
+}
+// 8. task 134 (B): a party's worth is what its windows played × 1.5, no floor — the Fairy 3 → 5, the Sun 6 → 9; none on record as before
+{
+  const played = (code: string, p: number[]): World => ({ ...fx, raids: { ...fx.raids, [code]: { ...fx.raids![code], played: p } } });
+  const f = raidStock(played(FAIRY, [2, 3, 3]), FAIRY), s = raidStock(played(SUN, [6]), SUN), none = raidStock({ ...fx, raids: { ...fx.raids, [SUN]: { ...fx.raids![SUN], played: undefined } } }, SUN);
+  cases.push(["8. B: the worth by the record, no floor — the Fairy's 3 → 5, the Sun's 6 → 9; none on record as before", f.n === 5 && s.n === 9 && none.n >= 12, `${f.why} | ${s.why} | none: ${none.why}`]);
+}
+// 9. task 134 (C): a tie keeps the split in force — the Fairy's search with another split of the same fights kept settles on it; a
+// split that no longer passes (a member off) is left
+{
+  const w0 = settled(at(FAIRY), FAIRY), got = w0.raidSplits![FAIRY].parties, flip = [...got].reverse().map((p) => [...p].reverse());
+  const all = got.flat(), alt = [[all[0], all[3]], all.filter((x, i) => i !== 0 && i !== 3)]; // another two parties of the same five
+  const kept = settled({ ...w0, raidSplits: { [FAIRY]: { parties: alt, kit: alt } } }, FAIRY).raidSplits![FAIRY];
+  const canon = (ps: string[][]): string => ps.map((p) => [...p].sort().join("+")).sort().join("|");
+  const again = settled({ ...w0, raidSplits: { [FAIRY]: { parties: flip, kit: flip } } }, FAIRY).raidSplits![FAIRY];
+  const off = settled({ ...w0, raidSplits: { [FAIRY]: { parties: alt, kit: alt } }, config: { ...w0.config, on: { ...w0.config.on, [all[3]]: false } } }, FAIRY).raidSplits![FAIRY];
+  const ok = canon(again.parties) === canon(got) && (canon(kept.parties) === canon(alt) || canon(kept.parties) === canon(got)) && !off.parties.flat().includes(all[3]);
+  cases.push(["9. C: the split in force is kept on a tie; one that no longer passes (a member off) is left", ok, `settled ${names(got)} | in force ${names(alt)} → ${names(kept.parties)} (kit ${names(kept.kit)}) | ${all[3]} off → ${names(off.parties)}`]);
+}
+// 10. task 134 (C): a kept plan whose piece another hero wears (a task's) is kept — no drop, not overwritten; a piece gone from the fleet drops it
+{
+  const w0 = settled(at(FAIRY), FAIRY), rs = raidSplit(w0, FAIRY), names0 = rs.parties[0], k = raidKeep(w0)!, plan = k.plans[FAIRY];
+  const piece = plan.members.flatMap((x) => Object.entries(x.slots).filter(([g, c]) => c && !g.startsWith("utility") && !g.startsWith("rune")).map(([, c]) => c!)).find((c) => (w0.bank.find((b) => b.code === c)?.quantity ?? 0) === 1 || w0.characters.some((ch) => names0.includes(ch.name) && Object.values(ch).includes(c)));
+  const other = w0.characters.find((c) => !rs.parties.flat().includes(c.name)) ?? w0.characters.find((c) => !names0.includes(c.name))!;
+  // the piece leaves its holder (bank or member) for another hero's bag
+  const move = (w: World, to?: string): World => ({ ...w, bank: w.bank.map((b) => (b.code === piece ? { ...b, quantity: b.quantity - 1 } : b)).filter((b) => b.quantity > 0), characters: w.characters.map((c) => {
+    const slots = Object.fromEntries(Object.entries(c).filter(([key, v]) => key.endsWith("_slot") && v === piece).map(([key]) => [key, ""]));
+    return c.name === to ? { ...c, ...slots, inventory: [...(c.inventory ?? []), { slot: 99, code: piece!, quantity: 1 }] } : { ...c, ...slots };
+  }) });
+  const kw = { ...w0, raidPlans: k.plans }, away = raidKeep(move(kw, other.name)), gone = raidKeep(move(kw));
+  const ok = !!piece && (!away || (!away.said.length && JSON.stringify(away.plans[FAIRY]) === JSON.stringify(plan))) && !!gone?.said.some((x) => x.text.includes("is dropped") && x.text.includes("gone"));
+  cases.push(["10. C: a kept plan's piece on another hero keeps the plan (no drop, not overwritten); a piece gone from the fleet drops it", ok, `${piece} → ${other.name}: ${away ? JSON.stringify(away.said) : "nothing changes"} | gone: ${gone?.said.map((x) => x.text).join("; ")}`]);
 }
 let bad = 0;
 for (const [why, ok, got] of cases) { if (!ok) bad++; console.log(`${ok ? "ok  " : "FAIL"} ${why}\n     ${got}`); }

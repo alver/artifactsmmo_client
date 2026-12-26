@@ -29,6 +29,8 @@ export const raids = signal<Record<string, RaidView>>({});
 export interface RaidWindow { code: string; start: number; fights: number; won: number; lost: number; dmg: number; xp: Record<string, number>; potions: Record<string, number>; tolls: number; inside: string[]; reads?: number; done?: boolean; ways?: Record<string, number>; /** Task 132 (B): the parties' keys that fought. */ parties?: string[]; /** Task 132 (D): its rewards claimed before the read. */ claimed?: Record<string, number> }
 
 const MIN = 60_000, HOT_MS = 5 * MIN, AHEAD_MS = 30 * MIN, DAY_MS = 24 * 60 * MIN, IDLE_MS = 60 * MIN;
+/** Task 134 (D): a read that failed is read again within RETRY_MS, RETRIES times, then as `due` says; one poll's reads READ_GAP_MS apart. */
+const RETRY_MS = MIN, RETRIES = 3, READ_GAP_MS = 2_000;
 const KEY = "ammo:v1:raids";
 const iso = (t: number | undefined): string | undefined => (t == null || !Number.isFinite(t) ? undefined : new Date(t).toISOString());
 function load(): Record<string, RaidWindow> {
@@ -113,14 +115,16 @@ const drankOf = (code: string): { fights: number; potions: Record<string, number
 let codesOf: () => string[] = () => [];
 let loadPending: () => Promise<void> = async () => {};
 let timer: ReturnType<typeof setTimeout> | undefined;
+const failed = new Map<string, number>(); // task 134 (D): a code's reads failed in a row
 const rewardTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
 /** Around an opening: from 30 minutes before it to the instance's end, a read every 5 minutes. */
 const hot = (r: RaidView, now: number): boolean => r.status === "active" || (now >= r.next - AHEAD_MS && now < r.next + r.hours * 60 * MIN);
 const due = (r: RaidView | undefined, now: number): boolean => !r || now - r.at >= DAY_MS || (hot(r, now) && now - r.at >= HOT_MS - 5_000);
 
-/** One read of a raid: kept, a `raid` record at a change of status, and an ended instance of ours gets its rewards' reads. */
-export async function readRaid(code: string): Promise<void> {
+/** One read of a raid: kept, a `raid` record at a change of status, and an ended instance of ours gets its rewards' reads. False: it
+ *  failed (the last read kept). */
+export async function readRaid(code: string): Promise<boolean> {
   const res = await publicGet(`/raids/${code}`);
   let d: any;
   try {
@@ -128,7 +132,10 @@ export async function readRaid(code: string): Promise<void> {
   } catch {
     d = undefined;
   }
-  if (!d?.monster) return void devlog(`raids: /raids/${code} answered ${res.status || "nothing"} — the last read kept`);
+  if (!d?.monster) {
+    devlog(`raids: /raids/${code} answered ${res.status || "nothing"} — ${raids.peek()[code] ? "the last read kept" : "not read yet"}`);
+    return false;
+  }
   const inst = d.active_instance ?? d.latest_instance, now = Date.now(), t = (s: unknown): number | undefined => (typeof s === "string" ? Date.parse(s) : undefined);
   const v: RaidView = {
     code, monster: d.monster, next: t(d.next_start_at) ?? Infinity, hours: d.schedule?.duration_hours ?? 12, name: d.name, weekdays: d.schedule?.weekdays, rewards: d.rewards, at: now,
@@ -141,6 +148,7 @@ export async function readRaid(code: string): Promise<void> {
     devlog(`raids: ${code} — ${v.status ?? "no instance"}${v.left != null ? `, ${v.left.toLocaleString("en-US")} of ${(v.total ?? 0).toLocaleString("en-US")} left` : ""}; next opening ${iso(v.next)}`);
   }
   if (v.status !== "active" && v.start != null) rewardsDue(code, v);
+  return true;
 }
 
 async function poll(): Promise<void> {
@@ -149,9 +157,16 @@ async function poll(): Promise<void> {
   let wait = HOT_MS; // task 120 (B.3): a read that threw is tried again in five minutes, a line an hour — never the last one
   await guarded("the raids' read", async () => {
     const now = Date.now();
-    for (const code of [...new Set(codesOf())]) if (due(raids.peek()[code], now)) await readRaid(code);
+    let n = 0;
+    for (const code of [...new Set(codesOf())]) {
+      const f = failed.get(code) ?? 0;
+      if (!due(raids.peek()[code], now) && !(f > 0 && f < RETRIES)) continue;
+      if (n++) await new Promise((r) => setTimeout(r, READ_GAP_MS)); // task 134 (D): a boot's reads do not answer each other's 429
+      if (await readRaid(code)) failed.delete(code); else failed.set(code, f + 1);
+    }
     const t = Date.now(), rs = codesOf().map((c) => raids.peek()[c]).filter((r): r is RaidView => !!r);
     wait = rs.some((r) => hot(r, t)) ? HOT_MS : Math.min(IDLE_MS, ...rs.map((r) => Math.max(10_000, r.next - AHEAD_MS - t)));
+    if ([...failed.values()].some((f) => f < RETRIES)) wait = Math.min(wait, RETRY_MS);
   });
   timer = setTimeout(() => void poll(), wait);
 }

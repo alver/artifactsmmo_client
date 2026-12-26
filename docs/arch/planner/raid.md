@@ -5,8 +5,9 @@
 
 ## The raid's kit
 - A window's worth (`party.ts raidStock`): the most fights a party of the raid's last three played windows (`Raid.played`, the
-  journal's `window` records, over their `parties`) × 1.5, at least 12, at most `RAID_STOCK` 33; none on record, the last instance's minutes (start to
-  `Raid.ended`) over its plan's a fight (`partyCycle`) × 1.5, bounded; none read: 33. Nothing held is thrown away.
+  journal's `window` records, over their `parties`) × 1.5, no floor (a fight at least), at most `RAID_STOCK` 33 — the Fairy's 3
+  → 5, the Sun's 6 → 9; none on record, the last instance's minutes (start to `Raid.ended`) over its plan's a fight
+  (`partyCycle`) × 1.5, at least `RAID_STOCK_MIN` 12, at most 33; none read: 33. Nothing held is thrown away.
 - `party.ts raidKit(world, code, asks)`: a listed, read raid's kit plan — raidParty's members on a bank that holds the
   stage's listed runes to their count, of each potion of the party the fleet brews now (`partyPotions` ∩ `kitOf`) a window's
   worth for every member where less is held (33 fights in its own plan, `raidStock`'s in the asks'), a copy of each
@@ -87,10 +88,23 @@
 - The raid reads no day's ceiling: `docs/arch/planner/gold.md`.
 - The pull (`state/planner.ts raidPull`, the five-minute tick): a listed raid open or due and no member on its step — the
   first of its fighters has its running step dropped (an `end` record `dropped`, "called to the raid") and decides again; the
-  raid's step pulls the others (`joinParty`).
+  raid's step pulls the others (`joinParty`). A call in flight is not dropped: it ends at its cooldown.
+- Free at the pull (`decide.ts rank`, `pulled`): for every member of a party of the split in force (fighter or worker; the kept
+  split's, else the one party's — `party.ts pullAt`, no solve), a listed raid's pull (`next` less `PULL_SEC`) is a date while the
+  opening is ahead. A step with a long call (`cost.ts callSec`: a craft's, a recycle's, a training's batch) is cut to end by it,
+  its reset and walks whole (`cutBy`: its units, a code's count, a training's runs, its sources and take); where not a unit fits,
+  or a training of no count outlasts it, it is not taken — the decision is made again with its target out until the date, three
+  times at most, then the fallback's gather ("not taken before the raid's pull at 20:50Z: …"). A step of short calls (a kill, a
+  gather: a fight 2 s a turn, a gather about 30 s) is the pull's to drop. A craft runs about 4.5 s a run (2 s an alchemy run) of
+  `CRAFT_SEC` 5's estimate, so a cut step ends by the date; the longest call one starts is a bagful (223 runs, about 1,000 s).
+- `PULL_SEC` 10 minutes holds on the five-minute tick with two parties: the pull fires at most 5 minutes after its lead (the
+  margin, the reset and the slowest member's way), a member is free by the date, and the slowest's reset and way (Third, 12-26:
+  3 min 25 s with a rest) still leave it on the tile before the opening.
 - The runner (`queue.ts runParty` with `party.raid`): the raid's tile; the fight item has no count; before the opening the
   party waits on the tile, a 567 in the window's first two minutes is a wait; after them a 567, the end passed or a read
-  saying the instance ended ends the step for all, no block (a 567 reads the raid at once).
+  saying the instance ended ends the step for all ("the raid's window is over (…)", `queue.ts WINDOW_OVER`), no block of the
+  boss, and its empty end no block or strike of the step (`state/planner.ts next`: "— not blocked: the raid's window closed"),
+  a party that waited for a member included (a 567 reads the raid at once).
 - What rides: the reset wears 100 of a potion and carries the rest of the take; on the tile a slot under `stats.ts
   SHORT_STACK` (50) is topped up from the bag (`queue.ts topUp`), the leader waiting for it; refused by the game, it
   rides as it is.
@@ -123,6 +137,9 @@
 - The kit's split: the one that plays where it fields the most parties any split passes with; else, of those, the most fights on a
   bank holding every potion of the stage's list the fleet brews, then `raidBetter`'s damage a second (the potions at their price).
   So a second party the stock does not pay yet is asked its kit and its keys.
+- The split in force holds still: the kept one (`World.raidSplits`, the running parties aside) stays while it passes and none plays
+  more fights a window — never for a tie of fights; the kit's split likewise while it fields as many parties. The kit is asked for
+  the split in force.
 - Its solves are kept a content (the members and levels, the fleet's gear wherever it is, the potions held, the floor, the stage);
   a later party's solve by what its own bank holds. A call spends `SPLIT_SOLVES` (3) solves; the tick calls again on a World of
   now, the event loop free between (the first after the heartbeat's own checks), until none is left, so nothing blocks the service
@@ -149,6 +166,8 @@
   raidKeepCheck` on the five-minute tick stores `party.ts raidKeep`'s — a new plan when the sets change, else the time kept.
 - A candidate at every solve, it stays the plan while the gate admits it and nothing is better by `RAID_KEEP` (3%) of its
   damage a second: between two decisions of a window the party keeps its sets.
-- One that can no longer be worn (a piece gone, a rune sold, a member that cannot equip it, another party) is dropped,
-  said once ("the raid's plan (enchanted_fairy, kept since 14:05Z) is dropped: …"); a level up keeps it.
+- One that can no longer be worn (a piece or a rune that left the fleet, another party) is dropped, said once ("the raid's
+  plan (enchanted_fairy, kept since 14:05Z) is dropped: …"); a level up keeps it. A piece the fleet still holds elsewhere (a
+  hero wears it on another job, the party before took it — the fleet as it stands, not the bank a later party plays on) keeps
+  it: not a candidate while away (`away`), not replaced by another plan (`raidKeep`), a candidate again once it is back.
 - A boss's party plan has no kept plan and no kit candidate (`smallestParty`, `kitBetter`).

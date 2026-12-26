@@ -45,7 +45,7 @@ import { achievement as achievementOf, item, itemName, monster as monsterOf, res
 import { CRAFT_SEC, fightXp } from "../xp";
 import { PINNED_ARTIFACTS, combatArtifact, jobGear, ownedQtyOf } from "../jobgear";
 import { CHUNK_SEC, COOK_HOME, GATHER_LANES, GEAR_CRAFT, GEAR_FIRST, KITCHEN, TRAIN_HUNT, TRAIN_LANES } from "./config";
-import { actionSec, bagActions, bagFare, craftTrips, craftsPerLevel, fareShare, hoursToLevel, levelOf, perOf, recycleLane, stepSec, unitSec } from "./cost";
+import { actionSec, bagActions, bagFare, callSec, craftTrips, craftsPerLevel, fareShare, hoursToLevel, levelOf, perOf, recycleLane, stepSec, unitSec } from "./cost";
 import { achHours, bundleOf, bundleScore } from "./bundle";
 import { bagStep, bankStuck, cutStep, deleteStep, newCodes, tidyStep, unmadeLeaves } from "./bank";
 import { isOn, met } from "./gates";
@@ -55,7 +55,7 @@ import { candidatesOf, gearNeeds, gearPieces, pieceParent, wallText, wallsOf } f
 import type { Need } from "./gear";
 import { atlas } from "../../catalog/atlas";
 import { dropSec, monsterName, noHunt, pickMonster, pickNode, pickRecipe, pickSource } from "./pick";
-import { farmKeep, heldOf, keyWants, kitWhy, partyChoice, partyGated, potsWhy, raidChoice } from "./party";
+import { farmKeep, heldOf, keyWants, kitWhy, partyChoice, partyGated, potsWhy, pullAt, raidChoice } from "./party";
 import type { PartyChoice } from "./party";
 import { admitted, fightRec, homed, nearestSpot, openSide, placeOf, stayOf, teleports, travel, wayBack, waySec, withToll, verdictOf } from "./reach";
 import { crafterOf, fights, roleOf, rolesFor } from "./roles";
@@ -500,8 +500,47 @@ function itemsHolder(world: World, name: string): string | undefined {
   return h ?? undefined;
 }
 
-/** Every candidate this character has now, scored, and the step decide() returns. */
+/** Every candidate this character has now, scored, and the step decide() returns — task 134 (A): free at its raid's pull (pulled). */
 export function rank(name: string, live: World, free = false, asCap = false): Ranking {
+  const r = ranked(name, live, free, asCap);
+  return free || asCap || !r.step ? r : pulled(name, live, r); // the free pass's step comes back through its caller's
+}
+/**
+ * Task 134 (A): a member of a party of a listed raid's split in force (party.ts pullAt) is free at the raid's pull — a step with a
+ * long call (cost.ts callSec: a craft's, a recycle's, a training's batch) is cut to end by the date, its reset and walks whole (cutBy);
+ * where not a unit fits, or a training of no count outlasts it, it is not taken: the decision is made again with its target out
+ * until the date, three times at most, then the fallback's gather. A step of short calls (a kill, a gather) is the pull's to drop.
+ */
+function pulled(name: string, live: World, r: Ranking, n = 0, out: string[] = []): Ranking {
+  const by = pullAt(live, name), ch = live.characters.find((c) => c.name === name);
+  if (by == null || !ch || r.step.party || !callSec(r.step, ch)) return out.length ? { ...r, step: { ...r.step, why: `${r.step.why}; not taken before the raid's pull at ${hhmm(by)}Z: ${out.join(", ")}` } } : r;
+  const s = cutBy(r.step, (by - live.now) / 1000, stepSec(r.step.place, placeOf(ch)));
+  if (s) return { ...r, step: { ...s, why: `${s.why}${s === r.step ? "" : `; cut to end by the raid's pull at ${hhmm(by)}Z`}${out.length ? `; not taken before it: ${out.join(", ")}` : ""}` } };
+  out = [...out, r.step.target];
+  if (n >= 2) { const f = fallback(ch, homed(live), live.current[name], rolesFor(live)[name]); return { ...r, step: { ...f, why: `${f.why}; not taken before the raid's pull at ${hhmm(by)}Z: ${out.join(", ")}` } }; }
+  const w: World = { ...live, blocked: { ...live.blocked, [`${r.step.target}@${name}`]: { until: by, why: "the raid's pull" } } };
+  return pulled(name, w, ranked(name, w), n + 1, out);
+}
+const hhmm = (t?: number): string => (t == null ? "?" : new Date(t).toISOString().slice(11, 16));
+/** Task 134 (A): a step cut to `sec` seconds, its `fixed` seconds (the reset, the walks) whole — its units, a code's count (a cut's, a
+ *  tidy's), a training's runs and sources and its take scaled; undefined where not one unit fits or it has no count (a level's training). */
+export function cutBy(s: Step, sec: number, fixed: number): Step | undefined {
+  const H = s.hours * 3600;
+  if (H <= sec + 1e-6) return s;
+  const w = s.work as Work & { codes?: Record<string, number>; runs?: number };
+  if ((w.kind === "train" && !w.runs) || sec <= fixed || H <= fixed) return undefined;
+  const units = Math.floor((s.units * (sec - fixed)) / (H - fixed) + 1e-9), k = units / s.units;
+  const codes = w.codes && Object.fromEntries(Object.entries(w.codes).map(([c, q]) => [c, Math.floor(q * k + 1e-9)] as const).filter(([, q]) => q > 0));
+  const runs = w.runs && Math.floor(w.runs * k + 1e-9);
+  if (units < 1 || (codes && !Object.keys(codes).length) || runs === 0) return undefined;
+  const whole = new Set(["gold", ...Object.keys(s.toll?.keys ?? {})]);
+  return {
+    ...s, units, hours: (fixed + (H - fixed) * k) / 3600, work: { ...w, ...(codes ? { codes } : {}), ...(runs ? { runs } : {}) } as Work,
+    ...(s.withdraw ? { withdraw: Object.fromEntries(Object.entries(s.withdraw).map(([c, q]) => [c, whole.has(c) ? q : Math.ceil(q * k - 1e-9)])) } : {}),
+    ...(s.sources ? { sources: s.sources.map((x) => ({ ...x, times: Math.ceil(x.times * k - 1e-9) })) } : {}),
+  };
+}
+function ranked(name: string, live: World, free = false, asCap = false): Ranking {
   const world = homed(live); // task 094 (A): a character behind a paid way, the way back paid, decides as at the bank its reset goes to
   const ch = world.characters.find((c) => c.name === name);
   if (!ch) throw new Error(`no character ${name}`);

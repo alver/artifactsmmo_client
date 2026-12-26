@@ -160,8 +160,8 @@ export const FIGHT_BLOCK_MS = 24 * 3600_000;
 /** Task 072 (A): the fights of a raid's window whose potions are kept from the bosses' party pools (party.ts raidKept) and the
  *  kit's stock (party.ts kitPotions) — task 082 (B): the longer of the two windows read, 107 minutes on 12-01 at 193 s a fight. */
 export const RAID_STOCK = 33;
-/** Task 089 (B): a window's worth is what the windows were — the most fights of the last three played × RAID_STOCK_X, at least
- *  RAID_STOCK_MIN, at most RAID_STOCK (party.ts raidStock); no window on record: RAID_STOCK. */
+/** Task 089 (B): a window's worth is what the windows were — the most fights of the last three played × RAID_STOCK_X (task 134 B:
+ *  no floor), at most RAID_STOCK (party.ts raidStock); none on record, the last instance's at least RAID_STOCK_MIN; none read: RAID_STOCK. */
 export const RAID_STOCK_X = 1.5;
 export const RAID_STOCK_MIN = 12;
 /** Task 130 (C): a member on the raid's dated work is a spawn's member only where the hours left to the window less the stay hold DATED_X

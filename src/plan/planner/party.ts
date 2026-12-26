@@ -140,10 +140,10 @@ function stockOf(ch: Character, world: World, m: Monster): Map<string, number> {
   return out;
 }
 /** Task 089 (B): a window's worth of a listed raid — the most fights of its last three played windows (World.raids' `played`, the
- *  journal's `window` records) × RAID_STOCK_X, at least RAID_STOCK_MIN, at most RAID_STOCK; none on record: RAID_STOCK. `why` for
+ *  journal's `window` records) × RAID_STOCK_X, at most RAID_STOCK (task 134 B: no floor); none on record: RAID_STOCK. `why` for
  *  the kit's lines: "a window of 14 fights: 9 the most of the last three". Task 130 (B): none on record, the raid's last instance as read
- *  (its start to its real end) over its own plan's minutes a fight (raidKit, not the asks': partyCycle) × RAID_STOCK_X, inside the same
- *  bounds: "a window of 14 fights: the last instance 27 min at 2.9 min a fight". */
+ *  (its start to its real end) over its own plan's minutes a fight (raidKit, not the asks': partyCycle) × RAID_STOCK_X, at least
+ *  RAID_STOCK_MIN, at most RAID_STOCK: "a window of 14 fights: the last instance 27 min at 2.9 min a fight". */
 let lastInstance = false; // the last instance's read re-entered from inside the plan it reads: the default
 export function raidStock(world: World, code: string): { n: number; why: string } {
   const r = world.raids?.[code], played = (r?.played ?? []).slice(-3);
@@ -156,7 +156,8 @@ export function raidStock(world: World, code: string): { n: number; why: string 
     const n = bound(min / fight);
     return { n, why: `a window of ${n} fights: the last instance ${Math.round(min)} min at ${fight.toFixed(1)} min a fight` };
   }
-  const most = Math.max(...played), n = bound(most);
+  // task 134 (B): a party's worth is what its windows played × RAID_STOCK_X — no floor of RAID_STOCK_MIN (a fight at least)
+  const most = Math.max(...played), n = Math.min(RAID_STOCK, Math.max(1, Math.ceil(most * RAID_STOCK_X - 1e-9)));
   return { n, why: `a window of ${n} fights: ${most} the most of the last ${played.length === 1 ? "one" : played.length === 2 ? "two" : "three"}` };
 }
 const keptMemo = new WeakMap<World, Map<string, number>>();
@@ -891,6 +892,20 @@ export function bagIn(c: Character, slots: Partial<Record<GearSlot, string>>): n
 
 /** Task 071 (B): the pull's margin — the members stand on the raid's tile this long before the opening, at least. */
 export const PULL_SEC = 600;
+/** Task 134 (A): the date `name` must be free by — a listed, read raid's pull (its next opening less PULL_SEC) while the opening is
+ *  ahead, for a member of a party of the split in force (the kept split's, World.raidSplits; else the one party's, raidMembers); the
+ *  earliest of the listed raids'. Undefined: none. No solve. */
+export function pullAt(world: World, name: string): number | undefined {
+  let at: number | undefined;
+  for (const code of stageOf(world)?.party?.raids ?? []) {
+    const raid = world.raids?.[code];
+    if (!raid || !Number.isFinite(raid.next) || raid.next <= world.now || raidOpen(raid, world.now)) continue;
+    const kept = stageOf(world)?.party?.raidParties === 1 ? undefined : world.raidSplits?.[code]?.parties;
+    const names = kept?.length ? kept.flat() : raidMembers(world, code)?.chs.map((c) => c.name) ?? [];
+    if (names.includes(name)) at = Math.min(at ?? Infinity, raid.next - PULL_SEC * 1000);
+  }
+  return at;
+}
 /**
  * Task 071 (B, C, E): the raid's step for `name` — for a raid the stage lists (`party.raids`) and the service has read
  * (World.raids): the fighters that are on and the stage's third (three at most, the fighters first; two at least), `name` among
@@ -1018,7 +1033,7 @@ function raidMembers(world: World, code: string, names?: string[]): { raid: Raid
 }
 /** Task 075 (B): a better candidate replaces the kept plan only by this much more damage a second. */
 export const RAID_KEEP = 0.03;
-interface RaidParty { raid: Raid; m: Monster; chs: Character[]; plan?: PartyPlan; dps?: number; dropped?: string }
+interface RaidParty { raid: Raid; m: Monster; chs: Character[]; plan?: PartyPlan; dps?: number; dropped?: string; /** Task 134 (C): the kept plan's pieces another hero holds now. */ away?: string[] }
 const raidMemo = new WeakMap<World, Map<string, RaidParty | null>>();
 /**
  * Task 075 (A, B): a listed raid's plan in what is held — the best (raidBetter, every candidate rolled on one stream at WIN_N) of
@@ -1049,8 +1064,12 @@ function raidParty(live: World, code: string, want?: string[]): RaidParty | unde
       const kept = want ? Object.entries(world.raidPlans ?? {}).find(([k, v]) => (k === code || k.startsWith(`${code}#`)) && v.members.map((x) => x.name).join(",") === names.join(","))?.[1] : world.raidPlans?.[code];
       if (kept) {
         const w = kept.members.map((x) => x.name).join(",") === names.join(",") ? wear(kept.members.map((x) => x.slots)) : undefined;
+        // task 134 (C): a piece the fleet still holds (another hero wears it on another job: back at its reset) keeps the plan, not
+        // a candidate meanwhile (`away`); only a piece that left the fleet drops it
+        const fleet = afterOf.get(live) ?? afterOf.get(world) ?? world, left = w ? [...new Set(w.gone)].filter((c) => sum(heldOf(fleet, c)) < 1) : [];
         if (!w) out.dropped = `its members were ${kept.members.map((x) => x.name).join(", ")}`;
-        else if (w.gone.length) out.dropped = `${[...new Set(w.gone)].map(itemName).join(", ")} gone`;
+        else if (left.length) out.dropped = `${left.map(itemName).join(", ")} gone`;
+        else if (w.gone.length) out.away = [...new Set(w.gone)];
         else cands.push({ from: `kept since ${new Date(kept.at).toISOString().slice(11, 16)}Z`, slots: w.slots, kept: true });
       }
       const R = rater(world, chs, m), floor = minWinOf(world), rate = (ss: Slots[]): Kitted => R(ss, WIN_N, m.code);
@@ -1139,8 +1158,11 @@ function raidAfter(world: World, code: string, plan: PartyPlan): World {
     if (f) want.set(f.code, (want.get(f.code) ?? 0) + Math.ceil((n * x.lost) / f.hp - 1e-9));
     for (const [c2, q] of want) bank.set(c2, (bank.get(c2) ?? 0) - Math.max(0, q - (own.get(c2) ?? 0)));
   }
-  return { ...world, bank: [...bank].filter(([, q]) => q > 0).map(([code2, quantity]) => ({ code: code2, quantity })) };
+  const out = { ...world, bank: [...bank].filter(([, q]) => q > 0).map(([code2, quantity]) => ({ code: code2, quantity })) };
+  afterOf.set(out, afterOf.get(world) ?? world); // task 134 (C): the fleet as it stands, for what left it
+  return out;
 }
+const afterOf = new WeakMap<World, World>();
 /** Task 132 (B): a split's parties against the stock, in turn — each its fights a window (`n`, fewer where its potions pay fewer, MARGIN
  *  kept), what it takes out for them, its damage; undefined where a party pays no fight. */
 function splitTally(world: World, plans: PartyPlan[], n: number): { fights: number; dmg: number; score: number } | undefined {
@@ -1281,7 +1303,10 @@ export function raidSplitSearch(live: World, code: string): SplitAnswer {
   const beats = (x: T, y: T): boolean => x.fights !== y.fights ? x.fights > y.fights : !near(x.dmg, y.dmg) ? x.dmg > y.dmg : x.score > y.score;
   const cheaper = (x: T, y: T): boolean => x.fights !== y.fights ? x.fights > y.fights : x.score > y.score;
   const laid = { ...world, bank: [...world.bank.filter((b) => !brewed.includes(b.code)), ...brewed.map((c) => ({ code: c, quantity: 1e6 }))] };
-  let best: { parties: string[][]; t: T } | undefined, most = 0;
+  // task 134 (C): the split in force (World.raidSplits, the running parties aside) — kept while it passes and none plays more fights
+  const canon = (ps: string[][]): string => ps.filter((p) => !pinned.some((q) => q.join("+") === p.join("+"))).map((p) => [...p].sort().join("+")).sort().join("|");
+  const inForce = world.raidSplits?.[code], playsK = inForce && canon(inForce.parties), kitK = inForce && canon(inForce.kit);
+  let best: { parties: string[][]; t: T } | undefined, most = 0, heldP: typeof best, heldK: typeof best;
   const full: { parties: string[][]; t: T }[] = [];
   for (const ps of sets) {
     const plans = seqOf(ps);
@@ -1289,10 +1314,15 @@ export function raidSplitSearch(live: World, code: string): SplitAnswer {
     const order = orderOf(ps), t = splitTally(world, plans, n), tk = splitTally(laid, plans, n);
     if (t && (!best || beats(t, best.t))) best = { parties: order, t };
     if (tk) { most = Math.max(most, ps.length); full.push({ parties: order, t: tk }); }
+    if (t && canon(order) === playsK) heldP = { parties: order, t };
+    if (tk && canon(order) === kitK) heldK = { parties: order, t: tk };
   }
+  if (heldP && best && best.t.fights <= heldP.t.fights) best = heldP;
   const pending = budget < 0 || (budget === 0 && !done);
-  // the kit's split: the one that plays where it fields the most parties any split passes with; else the cheapest of those
-  const kitBest = full.filter((x) => x.parties.length === most).reduce<{ parties: string[][]; t: T } | undefined>((a, x) => (!a || cheaper(x.t, a.t) ? x : a), undefined);
+  // the kit's split: the one that plays where it fields the most parties any split passes with; else the cheapest of those (task 134
+  // C: the kit's split in force while it fields as many and none of them plays more fights)
+  const kitBest0 = full.filter((x) => x.parties.length === most).reduce<{ parties: string[][]; t: T } | undefined>((a, x) => (!a || cheaper(x.t, a.t) ? x : a), undefined);
+  const kitBest = heldK && kitBest0 && heldK.parties.length === most && kitBest0.t.fights <= heldK.t.fights ? heldK : kitBest0;
   const plays = best && best.parties.length >= most ? best.parties : best?.parties ?? [];
   const kit = best && best.parties.length >= most ? best.parties : kitBest?.parties ?? plays;
   const fielded = (ps: string[][]): string[][] => (ps.length === 1 && !pinned.length && raidParty(world, code)?.plan?.admitted ? today() : [...pinned, ...ps]); // one fielded: today's
@@ -1349,8 +1379,8 @@ export function raidKeep(world: World): { plans: Record<string, KeptRaid>; said:
         changed = true;
         said.push({ name: had.members[0].name, text: `the raid's plan (${code}, kept since ${new Date(had.at).toISOString().slice(11, 16)}Z) is dropped: ${rp.dropped}` });
       }
-      const pl = rp.plan;
-      if (!pl?.admitted || !pl.from || (plans[key] && pl.members.every((x, j) => x.name === plans[key].members[j]?.name && same(x.slots, plans[key].members[j]?.slots ?? {})))) return;
+      const pl = rp.plan; // task 134 (C): a kept plan whose pieces are away stays as it is
+      if (!pl?.admitted || !pl.from || (plans[key] && rp.away) || (plans[key] && pl.members.every((x, j) => x.name === plans[key].members[j]?.name && same(x.slots, plans[key].members[j]?.slots ?? {})))) return;
       plans[key] = { members: pl.members.map((x) => ({ name: x.name, slots: x.slots })), p: pl.p, dmg: pl.dmg, at: world.now };
       changed = true;
     });
