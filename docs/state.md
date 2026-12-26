@@ -56,50 +56,51 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - The code: `CLAUDE.md` and its reference `docs/arch/README.md`. How tasks run: `docs/process.md`.
 - `docs/archive/rework-2026-11-30.md`: the old notes, not kept — a decision's text and reasons by its number.
 
-## Now (2026-12-24, 17:05 UTC)
-- Live: run `igdr`, `8e99888` (129), up 12-24 16:52 UTC (Alex). 130 points. The bank 190 slots, 16 free; gold 358k (flat for
-  a week). The expansion (448,000) is above its cap and the purse: the slots are the chat's (`drop`, `sell`). For the
-  merchant's next visit, if nobody wears them: death_knight_sword ×12, bandit_armor ×9 (36,000 in all). Level-30 `pieces`
-  stay: several are the raids' sets.
+## Now (2026-12-25, 22:50 UTC)
+- Live: run `iw1t`, `0f79c51` (130), up 12-24 21:18 UTC. **136 points** (elementary_book 12-25 06:25, master_alchemist
+  10:30). The bank 190 slots, 13 free (5 at 16:20); gold 410k. The expansion (448,000) is above its cap: the slots are the
+  chat's (`drop`, `sell`). For the merchant's next visit, if nobody wears them: death_knight_sword ×12, bandit_armor ×9
+  (36,000 in all). Level-30 `pieces` stay: several are the raids' sets.
 - **Alex, 12-24: the achievements, all of them, fast, as the board did it; the past tasks' tails set aside.** The road:
-  `docs/strategy/achievements-210.md` — 23 open, 80 points; ~146 by 12-30, ~175 by 01-03, ~195–201 by 01-08; the last are the
-  Sun's pair (~01-18) and corruption_eradicator (494 gems: the grimlet gives 1 in 5, the portal comes 0.47 times a day).
+  `docs/strategy/achievements-210.md` — 21 open; ~146 by 12-30, ~175 by 01-03, ~195–201 by 01-08; **the last are the
+  raids' 12 points** (below) and corruption_eradicator (458 of 800; the owlbear and the ogre give half the gems and stay
+  attended; the outlook: 01-04).
 - **The fleet**: First, Second, Fourth, Fifth combat 50; Third 44. Every skill 50.
-- **The Sun** (read 14:55 UTC): next Fri 12-25 21:00 UTC; 12-23's pool was emptied in 27 min (64 on 12-14): ~9 fights a
-  window, so king_of_the_sun is ~11 windows and the rune ~9 (18 coins a window). **0 keys of 6** (3 an entry). The keys'
-  belt came out as Small Health, not Fire Res (no Maple Sap: the cook made syrup of it): Fifth 427 s a win, 2 of its first 4
-  fights lost; the corrupted owlbear and ogre took its 15:25–17:15 UTC. At that pace 3 keys by the window is about even.
-- Read 12-24 17:00 UTC, no `hang`, `nostep`, `defect` or block. The Corrupted Crown on First. Two Moonlight Staffs, an
-  alexandrite banked for a third, asked on and off (to look at: a copy a worker wears on a small job seems out of the set —
-  the same with Rosenblood's cloaks). elementary_book 23 of 30; master_alchemist ~12-25. 129 live: the cooked HP 85k →
-  477k; tasks_coins_fan ~12-30 to 01-02 by its numbers (670 of 1,000).
-- Since 126 a hang is killed and restarted. The Fairy: Tue, Thu, Sat, Sun 21:00 UTC (the queen 56 of 75); the Sun: Mon,
-  Wed, Fri 21:00 UTC. Not repaired, older: 098 (a raid step ended empty blocked 6 h); 101 (a delete's "frees"); 119 A.5.
+- **The Sun's first window, 12-25**: First, Fifth, Fourth in at 20:55 (3 keys), 6 fights, 6 won, 99,589 damage, 9 coins, 3
+  bags; the pool was empty in **17 min** (27 on 12-23, 64 on 12-14). Potions: Fire Res 6, Health Boost 12, Enhanced Health
+  Splash 53, Health Splash 116. king_of_the_sun 6 of 100, the rune 9 of 150 coins. **One party makes 6 a window: 16 more
+  windows, ~02-01** (the season ends ~02-24). The board on 12-25: one party each (brinko 6, hunter2 5, Alrick00 5, aropan
+  4) and **Turbofish 13** (17 on 12-23; at the Fairy 12 and 9 where the others made 2–4): several parties at once. Task
+  132 is written for it. Keys: 2 held (Third spent one more for 82 Lava Fish); next Mon 12-28 21:00 UTC.
+- **The Fairy, 12-24**: the pool empty in 8 min 15 s; 3 fights, 3 won, 11 coins; the queen 59 of 75 (6 more windows at one
+  party). Next: Sat 12-26.
+- Read 12-25 22:35 UTC, no `hang`, `nostep`, `defect` since 07:40. around_the_world 5 of 6; closing_the_gate 1,529 of
+  2,000; pearl_fisher 403 of 500. 129's items tasks: the bank fills 3 of the pool's 29 (the palm wood and the hardwood are
+  out): 4.7 coins a task; the step ends empty at the coins' floor (a 6 h block each time).
+- Since 126 a hang is killed and restarted. The Fairy: Tue, Thu, Sat, Sun 21:00 UTC; the Sun: Mon, Wed, Fri 21:00 UTC.
+  Not repaired, older: 098 (a raid step ended empty blocked 6 h); 101 (a delete's "frees"); 119 A.5.
 
 ## Next
-- Watch: any `hang`, `nostep`, `defect`, `wedge`, `server`; the first items tasks (`task/trade` at (4, 13)).
-- **The tasks, in order** (`fleet`, one at a time): **130** the keys' belt by the hours to the keys (Fire Res, its Maple
-  Sap gathered), the kit's window from the instance's length, a dated step against an event — written 12-24; live by
-  12-25 ~12:00 UTC it makes Friday's entry · **131** the Empress (her search, her farm behind the keys, ~12-30 with the
-  totems) · **132** the `use` path (teleports), the fennecs behind the Sun's key. 131 and 132 are written after 130's report.
-- After the Fairy's night (22:40 UTC): her window against 12-22's (4 fights, 11 min; her kit now asks Greater Health
-  ×240), the keys held, the Sun's kit. After the Sun's window: its `raid` record (`ways`, the coins), the wins.
-- **The stage's lines of 12-24** (the gold and the bank are the chat's): 11:11 UTC `alone.efreet_sultan`, `worthFloor`
-  0.3, the market 100,000 a day and 45,000 a purchase, `goldDay` 150,000, `pieces` + corrupted_crown, earth_shield,
-  enchanter_pants, pearl_fisher listed · 13:55 the Sun: `potions` + fire_res_potion, enhanced_health_splash_potion,
-  `party.raids` + god_of_the_sun, king_of_the_sun and ultimate_rune listed, `pieces` + powerful_rune,
-  `alone.baby_red_dragon` [fire_res_potion] · 16:58 `lone.Third` 0 (its own food is the fleet's), `taskKeep` (palm planks,
-  adamantite, mithril and strangold bars, strange ore, magic wood) · 17:00 `noCookAhead` + maple_syrup.
+- Watch: any `hang`, `nostep`, `defect`, `wedge`, `server`; the items tasks' coins.
+- **The tasks, in order** (`fleet`, one at a time): **131** the dragon's kill waits on a full belt (1.5 h; the keys: 5 an
+  entry with two parties) · **132** more than one party at a raid (A read-only: the best split of the five at each raid;
+  B the raid's step fields it; `party.raidParties`; 4 h) — both before Mon 12-28 20:00 UTC · **133** the Empress (her
+  search, her farm behind the keys, ~12-30 with the totems) · **134** the `use` path (teleports), the fennecs behind the
+  Sun's key. For one of them: a copy a worker wears on a small job seems out of the set; the items tasks' coins.
+- **The stage's lines of 12-24** (the gold and the bank are the chat's): the efreet's `alone`, `worthFloor` 0.3, the
+  market 100,000 a day and 45,000 a purchase, `goldDay` 150,000, the crown, the earth shield, the pants, pearl_fisher
+  · the Sun (its two potions, `party.raids`, its two achievements, powerful_rune, `alone.baby_red_dragon`) · `lone.Third` 0,
+  `taskKeep`, `noCookAhead` + maple_syrup.
 - **Lists to write as the kit comes** (each with its `alone`; the algae bounds the potions — 210's 2.4): with the totems
   (~12-30) a_peaceful_island, carnivore, draconic_harvest; the day the gate closes welcome_to_hell and `hell_reaper`; after
   the Empress's first kill secrets_in_the_sand, coin_collector, sandwhispers_hidden_treasure.
 - Off the list since 12-22: welcome_to_hell, the Hell Reaper, the Darkforged Shield.
-- **A task asks no whole-road run**; a hunt for a cause gets a cap in hours (127 ran ~5 h).
+- **A task asks no whole-road run**; a hunt for a cause gets a cap in hours (130 ran 1.9 h).
 - `drop` (12-22): a listed piece's leaf never goes there; dragon_bone and baby_red_dragon_scale are draconic_harvest's.
 
 ## Waiting for an answer (earlier: `docs/decisions.md`)
 - Nothing is asked. **12-24 (Alex): the gold's limits and the bank are the chat's to set as needed, without asking** (he does
-  not watch the bank or its gold). 128 and 129 are done and live (12-24).
+  not watch the bank or its gold). 128, 129 and 130 are done and live (12-24).
 - 12-24 (Alex): 50 gems held, one spawn — kept for the tail and the fleet made ready for it (210's section 3; 129 B says what
   an hour brings). The star dust is kept: stars only, never sold; a Champagne is asked of him first.
 - 12-21 (Alex): the gate is the chat's; gold is not saved, it is spent for points as the chat sees best; the service may
