@@ -53,7 +53,8 @@ await scenario(
     const of = (lead: string) => recs.filter((x) => x.key === `raid:god_of_the_sun@${lead}#1`);
     t.eq(of("Dee").map((x) => x.result), ["loss", "win", "loss"], "Dee's party: a loss (back in on the spares), a win, a loss");
     t.ok(of("Ann").length >= 30 && of("Ann").every((x) => x.result === "win"), `Ann's party won until the pool was empty (${of("Ann").length} fights)`);
-    t.ok(of("Ann")[0].t <= of("Dee")[1].t && of("Ann").at(-1)!.t > of("Dee").at(-1)!.t, "both fought from the opening; Ann's went on after Dee's ended");
+    const opening = (x: { t: string }): number => Date.parse(x.t) - r.opens;
+    t.ok(Math.abs(opening(of("Ann")[0])) < 5_000 && Math.abs(opening(of("Dee")[0])) < 5_000 && of("Ann").at(-1)!.t > of("Dee").at(-1)!.t, `both fought at the opening (+${opening(of("Ann")[0])} ms, +${opening(of("Dee")[0])} ms); Ann's went on after Dee's ended`);
     const fights = t.calls("fight");
     t.ok(fights.filter((c) => c.code === 200).every((c) => (c.who === "Ann" && JSON.stringify((c.body as { participants?: string[] }).participants) === '["Ben","Cy"]') || (c.who === "Dee" && JSON.stringify((c.body as { participants?: string[] }).participants) === '["Eve"]')), "each leader fights with its own party");
     t.ok(t.devlog().some((l) => /the party vs Sonnengott ends: no Sonnengott Key in the bank for (Dee|Eve)'s way back in/.test(l)), "Dee's party, no key left, ends alone and says why");
