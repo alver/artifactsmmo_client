@@ -50,7 +50,7 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
   catalog in `public/data/` (`items.json`, `npc_items.json`, `monsters.json`: recipes, buyers, drops).
 - The code: `CLAUDE.md` and its reference `docs/arch/README.md`. How tasks run: `docs/process.md`.
 
-## Now (2026-12-27, 15:40 UTC)
+## Now (2026-12-27, 19:45 UTC)
 - Live: run `venb`, `60678e7` (135), up 12-27 15:17 UTC. A restart is
   never 20:30-22:30 UTC, nor in the two hours before a Sun window. **144 points** (12-26 07:05 the trio killed the
   Sandwhisper Empress: +8).
@@ -58,15 +58,15 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
   `expansionCap` 450,000.
 - **Alex, 12-24: the past tasks' tails are set aside.** 19 open, 66 points. The long ones: the raids' 12; the
   Empress's 13; corruption_eradicator (479 of 800); draconic_harvest.
-- **12-27, what sets the end**: the Sun (94 wins left, ~12 a window with two parties: ~01-13) and two rows bound by
-  spawns. **draconic_harvest is out of reach as the fleet fights** (135's report): 100 red scales, 1 in 10 a Red Dragon
-  (a spawn in 42.6 h); nobody is admitted today, Fifth alone with a totem — 26 kills a spawn at 7 Greater Health a win,
-  2.6 scales, 38 spawns where 33 are left: 136. **The board there** (the counters, 11 spawns 12-08 → 12-25): uaprsf
-  57-75 kills a hero a spawn on Fire Res and ~1 food a kill (Greater Healing Rune, 100 Sandwhisper Coins: the board's
-  order has the dragons after the Empress's farm); Fox___ 760 kills over 9 spawns; Turbofish 195 a spawn with five on
-  ~11 Greater Health a kill, stacks put on 23-42 times a hero. **The Sun's pool empties sooner each week**: every party
-  took 6 on 12-25 (uaprsf 20-33 a window 12-07 → 12-11). magic_harvester: 287 sap; the spawn of 12-27 gave 42 (Second
-  175 gathers, Fourth 79 with no axe: a Gold Axe is asked since 135). The gems' one spawn waits for 136's table.
+- **12-27, what sets the end**: the Sun (94 wins left, ~12 a window with two parties, ~01-13; its pool empties sooner
+  each week: every party took 6 on 12-25, uaprsf 20-33 a window 12-07 → 12-11) and two rows bound by spawns.
+  **draconic_harvest** (100 red scales, 1 in 10 a Red Dragon, a spawn in 42.6 h): all five win it by the
+  full solve; with the totems First + Fifth bring ~71 kills a spawn, with the workers ~104, on 7-8 Greater Health a win
+  (~470 algae a spawn: two spawns' worth). **The board's fast style** (uaprsf, Fox___): a Greater Healing Rune on
+  2,100-2,600 HP, Fire Res and a boost, no restore, no bank trip. Ours: two sets of the rune (100 Sandwhisper Coins, the
+  Empress's farm), Enchanter Pants (2 Full Moon Vampire Capes, 451 on sale at 60; 8 Magical Planks), Medic Armor (3 red
+  scales, tails, crystals), a second Adamantite Sword (3 Adventurer Skulls, the Duskworm's): ~100 kills a spawn on 1-2
+  potions, 10 spawns — late January. The gems' one spawn is the dragon's. magic_harvester: 287 sap left.
 - **The Empress's three (133's report)**: every member of a party rolls a boss's drops: 24 pages are 400 wins of a trio,
   the coins ~550. **One trio passes — First + Second + Fifth, no Lava Fish, a third Healing Aura Rune (25,000 gold); no
   pair, no second party.** Today a win drinks ~22 Health Splash (4,900 algae for the pages; 2,250 banked): **not listed
@@ -77,8 +77,8 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
   `party.runes.healing_aura_rune` 3. With 133: a farm chunk is a stay, its keys bought at the trader, the bag at 230
   coins.
 - **Alex, 12-26: eleven open achievements were on no list.** Listed: magic_power (2 fennec ears short, behind the Sun's
-  key: the hunt is cut "by keys", the raid asks 12 and 10 are held; `bids.fennec_ear` 2 at 5,000 since 12-27) and
-  tasks_coins_fan (913 of 1,000, ~4.7 an hour: ~12-28 10:00 UTC). a_peaceful_island and carnivore wait for the totems
+  key: the hunt was cut "by keys"; `bids.fennec_ear` places nothing: no trade in 7 days) and
+  tasks_coins_fan (~12-28 13:00 UTC). a_peaceful_island and carnivore wait for the totems
   and the Hell Reaper (tried 12-26: 22 island kills drank 200 Greater Health). Waiting: welcome_to_hell (the gate's
   book), art_of_teleportation (137).
 - **132 and 134, live: two parties at a raid, each member free at the pull** (`party.raidParties` 1 puts one party
@@ -89,13 +89,14 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 
 ## Next
 - **The Fairy of 12-27 21:00 UTC is 134's first window**: its `raid` record says `parties` 2.
-- **136, written 12-27** (a restart after it): A the full solve where the planning look loses (First p 1.000 at the
-  Red Dragon is not admitted); B a take past a stack (a trip ends at 100 of a restore potion: 13 Red Dragon kills, 6
-  Fennec kills a key); C read-only, the set that kills the Red Dragon on little — the board's pieces one by one, the
-  lines for `pieces`; D the Fennec's key. 135's `spawns: ["draconic_harvest"]` is live in stage 5.
-- **~12-30, the totems in**: the Empress's lines above, the third aura rune; then a_peaceful_island (the snakes first),
-  carnivore when 100 scorpion meats are banked, draconic_harvest listed whole (each with its `alone`; the algae bounds
-  the potions); the day the gate closes welcome_to_hell and `hell_reaper`.
+- **136 is landed (`c233525`), not live: one restart (Alex) after the Fairy** — after 22:30 UTC on 12-27 or before 19:00
+  UTC on 12-28. A the full solve where the look loses; B a take past a stack (a Fennec trip is 21 kills a key).
+- **Once 136 is live and tasks_coins_fan closed: draconic_harvest onto `achievements`** (off `spawns`) — its parent asks
+  the dragon's pieces (the pants, the sword: the Full Moon's and the Duskworm's spawns then count) and the fighters'
+  free hours go to the baby dragons (bones 1 in 20, keys 1 in 40).
+- **~12-30, the totems in**: the Empress's lines above, the third aura rune (the first 200 Sandwhisper Coins: two
+  Greater Healing Runes, then the bag); then a_peaceful_island (the snakes first), carnivore when 100 scorpion meats are
+  banked; the day the gate closes welcome_to_hell and `hell_reaper`.
 - **137** to write: the teleports' `use` (art_of_teleportation; the Sandwhisper Potion lands on the island's bank). Also
   seen: a step whose objective left the list runs on; a listed `use` food becomes every fight's food; a worker's
   monsters task draws a monster it cannot reach (a 6 h block).
