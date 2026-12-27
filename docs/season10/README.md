@@ -63,12 +63,12 @@ does today: `docs/state.md` is.
   Two or more characters took a gathering skill to 30 in most fleets. Cooking and alchemy reached 50 before the
   first combat 50.
 
-- **The request budget** (S10-04, probed 12-17): every `/accounts/{a}/…` path (achievements, characters, the card)
-  counts against the **account** bucket, 300 an hour per IP. The live service's account reads and the board watch
-  (about 124 a read) share it. The ladders, `/characters/{n}/stats`, raids and the catalog count against the data
-  bucket (2,000 an hour). So an hourly day-1 watch cannot read 60 accounts' characters every hour: levels by the hour
-  come from the characters' ladder (data bucket, 1,000 characters a sort), and the accounts more rarely.
-  `scripts/board/README.md` still says "all of it is the data bucket": to correct with February's watch task.
+- **The request budget** (S10-14, measured 12-27 with no token; `scripts/board/README.md`):
+  - Every `/accounts/{a}/…` path answers a limit of 300 an hour, but the watch's reads do not count it down (189 in
+    one read: 300 → 300). So the watch shares nothing with the service there.
+  - The ladders, `/characters/{n}/stats`, the raids, the exchange and the events count against the data bucket: 2,000
+    an hour and 200 a minute per IP, shared with the service's public polls. A read takes 124 to 230 of it.
+  - The day's first read is about 420 requests in 9 minutes; the others are smaller.
 - **Since S10-03** the journal holds `tick`, `step.beat`/`cut`, `held`, `end.fed`/`party`, `stage` and `spin`, and
   the digest has each hero's "moved nothing asked" line (⚑ at 3 h). On 12-17 it was 0.1–0.3 h a hero: the cap's
   leak was closed by then (tasks 107, 115).
@@ -110,9 +110,9 @@ does today: `docs/state.md` is.
 | when | what |
 |---|---|
 | December 2026 | Done: S10-01, S10-02, S10-03 (the records; live since the restart of 12-17 17:15 UTC), S10-04 (season 9's last read of 12-17 → 12-18, in `docs/season10/s9/`), S10-05 (day 0 in the outlook, `own/day0.md`). |
-| from 12-18 | The season core: S10-06 (the design), S10-07 (the seams), S10-08 (the smallest core), S10-09/10/11 (the walls: priced, missed the bar). From 12-22, plan A: S10-12 (the book from the board, `book.md`; `design.md` part 13: the milestone scheduler); S10-13 (its code) parked the same day. Then the simpler plan: S10-14 (the watch from day one): written 12-22, not run by 12-27. |
-| end of January 2027 | Re-run the scripts on six more weeks, now with S10-03's records. The opening book's first draft as data. A season-from-zero scenario in the harness: levels 1–25 from an empty bank. The registry of rules with conditions instead of dates, seeded from `own/rules.json`. The season-10 announcement, if it is out. |
-| end of February 2027 | Freeze the opening book. The watch's day-1 mode (S10-02 E 1, 3, 4) within the account bucket (below). S10-04's read again in the season's last 48 hours (8–10 h, the PC awake). The day-0 checklist. |
+| from 12-18 | The season core: S10-06 (the design), S10-07 (the seams), S10-08 (the smallest core), S10-09/10/11 (the walls: priced, missed the bar). From 12-22, plan A: S10-12 (the book from the board, `book.md`; `design.md` part 13: the milestone scheduler); S10-13 (its code) parked the same day. Then the simpler plan: S10-14 (the watch from day one), done 12-27 and live from the 12:00 UTC read. S10-15 (the book of the day) written 12-27. |
+| January 2027 | S10-16: the opening from an empty account on `s9` (S10-05's defects, the first stage from `board/opening.md`, levels 1–25 from an empty bank in `day0.mts`). Then the session that applies the page's stage (Decided, 12-27). The season-10 announcement, if it is out. |
+| end of February 2027 | Freeze the first stage. S10-04's read again in the season's last 48 hours (8–10 h, the PC awake). The reset day's list (below). |
 
 ## Decided
 - 12-17 (Alex): the scripts over our own material and the board are written now. The data collection is not rebuilt
@@ -144,18 +144,37 @@ does today: `docs/state.md` is.
     holds. The s10 core stays in the repository, unused (`engine` defaults to `s9`).
   - S10-13 (the scheduler's code) is parked.
   - The work before the reset:
-    - the watch from the reset (S10-14): every two hours as now (the ladder itself is updated every 120 minutes), a
-      list of the leaders kept from season 9's data and followed from the first read, each season's data apart;
-    - a daily "the leaders against us" report with a proposed stage change, rehearsed on season 9's board reads;
-    - the opening from an empty account on `s9` (S10-05's defects, a first stage from `board/opening.md`).
+    - the watch from the reset (S10-14, done 12-27): every two hours as now (the ladder itself is updated every 120
+      minutes), a list of the leaders kept from season 9's data and followed from the first read, each season's data
+      apart;
+    - a daily "the leaders against us" report with a proposed stage change, rehearsed on season 9's board reads
+      (S10-15, the book of the day: S10-12's book rebuilt after every read, ours beside it, the next stage in
+      `stage.json`'s words);
+    - the opening from an empty account on `s9` (S10-16: S10-05's defects, a first stage from `board/opening.md`).
   - Rules in the stages get conditions, not dates.
+- 12-27 (the chat; Alex, the same day: the chat plans the fleet and he does what it says): after S10-16, a scheduled
+  session applies the page's stage, as the bank watch does for `drop` and `offers` (`watch/README.md`). It changes
+  `stage.json` only through a script that refuses what breaks its rules, and it logs each change. Until it is
+  rehearsed, the planning chat applies the page.
 - 12-22 (the chat, checked): the public site's leaderboard pages are rendered on the site's server from the same API;
   the browser makes no API call. The watch reads that API directly and keeps every body raw, which is more than the
   pages show. The site's new layout of 12-22 does not touch it.
 - 12-17 (Alex): S10-04 — season 9's last read (every ranked account's dated achievements, every member's counters, the
   skill ladders, the catalog; about 2,300 public requests) now, and again before the reset.
 
+## The reset day (from S10-14's report)
+- The PC is awake and Alex is logged on through the reset: the watch runs only then.
+- `public/data/` is refreshed before the first reads of the new season: `derive` stops on a level's `max_xp` the atlas
+  does not hold. A code it does not know it keeps.
+- The first read after the wipe must say season 10 in its `GET /`. If the server lags, the wiped reads fall into
+  season 9's dataset: correct their lines' `season` in `logs/board/reads.jsonl`, then `derive --all`.
+- Day 1 is the server's `start_date`. If it is again a week before the first completion, set it in `season.mjs`, as
+  for season 9.
+- Season 9's leaders are read from the first read; the new season's own list replaces them after 7 days of reads.
+
 ## Open
+- The exchange in the watch (S10-14's proposal): the leaders' open orders (`/grandexchange/orders?account=<a>`, a
+  request a leader) or the whole order book. To add with the next task that changes `watch.mjs`.
 - The fleet's shape from day 1.
   - Of the 16 accounts whose third character was at 50 by day 45, 12 are even fleets. That is the shape at the newest
     read, after the workers caught up.
