@@ -246,7 +246,7 @@
 - `consumables.ts stockPlans` (memoised per World; re-entered from a solve's price, nothing): of them, each one no fighter at
   the cap that is on wins on the gear alone (no potion banked, worn or in a bag) while one does with `brewedPlan`, a potion
   an event's monster's stock holds (`World.stocks`, the pass before's) left out — so the stock never takes a spawn's (the
-  emperor's Minor Health stays the emperor's). Each fighter's plan is `brewedPlan`'s cheapest (`cheap`: not its most kills an hour, which a stack and the bag gave a dear potion). The hunter: the fighter whose plan pays the fewest potion and win seconds a
+  emperor's Minor Health stays the emperor's). Each fighter's plan is `brewedPlan`'s cheapest (`cheap`), not its most kills an hour. The hunter: the fighter whose plan pays the fewest potion and win seconds a
   kill (`xp.ts potionSec`), the pass before's hunter kept while it still has a plan (`World.stocks.hunters`: the fighters
   swap the bank's pieces).
 - A monster the stage's `alone` names (the dusk beetle, the sandwarden) has a kill's belt in place of `brewedPlan`'s plan,
