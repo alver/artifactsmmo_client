@@ -44,6 +44,7 @@ const ALONE = ["greater_health_potion", "health_boost_potion", "air_res_potion",
 type Opts = { line?: boolean; bank?: Record<string, number>; isle?: string[]; raids?: boolean };
 function worldOf(o: Opts = {}): World {
   const bank = new Map(fx.bank.map((b) => [b.code, b.quantity]));
+  bank.set("gold_axe", 1); // task 135 (B): Fourth's Gold Axe (an event's extra gatherer's) made — this check is not the tool rule's
   for (const [c, q] of Object.entries(o.bank ?? {})) bank.set(c, (bank.get(c) ?? 0) + q);
   const characters = fx.characters.map((c) => (o.isle?.includes(c.name) ? { ...c, x: -2, y: 19, layer: "overworld", gold: Math.max(c.gold, 1000) } as typeof c : c));
   return { ...fx, characters, bank: [...bank].map(([code, quantity]) => ({ code, quantity })), current: {}, away: undefined, inside: undefined, farmSets: undefined,
