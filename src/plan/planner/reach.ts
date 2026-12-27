@@ -740,8 +740,9 @@ function bagActions(ch: Character, monster: string): number {
 }
 /** Whether the character may fight the monster now (task 025: the one verdict every fight this fleet decides reads): the
  *  full solve (`fightRec`) admitted at the floor, its losses' way back paid, not braked — asked only when the
- *  planning-grade solve (its utility potions included) wins in expectation.
- *  shortcut: a set the capped search finds losing is taken not to win with the wider one; upgrade if that ever flips —
+ *  planning-grade solve (its utility potions included) wins in expectation, but behind a fare (`"trip"`), where an event's
+ *  demand asks (`"full"`) and at a monster the stage's `alone` names (task 136: the look lost the Red Dragon where the full won).
+ *  shortcut: elsewhere a set the capped search finds losing is taken not to win with the wider one; upgrade if that ever flips —
  *  task 021 counted it: of 1,160 fights (the Worlds of 11-20, 11-21, 11-22 and the wall World of report 021, every character
  *  at its own level × every monster) none the 3/3 solve loses in expectation and the 6/6 one is admitted */
 export function admitted(ch: Character, world: World, monster: string, how?: "trip" | "full"): boolean {

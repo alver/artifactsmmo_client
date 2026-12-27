@@ -14,13 +14,13 @@
 //      77 → 154, the Portal's Third 100 → 110 and its second member Fourth (110) for Second (64); task 091, a craft's XP in its set:
 //      the smaller demand needs no Fourth).
 // On 40febf8 (087) cases 1, 3 and 4 fail; 2, 5 and 6 hold.
-// Task 110: a worker under the hunter says "after the fighters" (case 1); the emperor's spawn takes the workers after the fighters too
-// (its_malefic: Fourth after First and Fifth, case 5). On the live copy of 12-14 09:41 (scripts/fixtures/world-2026-12-14-0941.json),
+// Task 110: a worker under the hunter says "after the fighters" (case 1); the emperor's spawn took the workers after the fighters too
+// (its_malefic: Fourth after First and Fifth, case 5 — task 136: Fifth's take past a stack leaves Fourth none). On the live copy of 12-14 09:41 (scripts/fixtures/world-2026-12-14-0941.json),
 // an Attacking The Island spawn (13:03–14:03 UTC, 32 of secure_the_island's kills left):
 //   7. A.1 — 13:04:50, the farm's step re-attached (First, Second, Fifth in Rosenblood's, `farm`): First and Fifth are members, the
-//      worker Second "not needed" once the fighters' second trips bring the 32 (on c879541: "in a party's step" for all three);
+//      worker Second not needed (task 136: the first trips past a stack bring the 32) (on c879541: "in a party's step" for all three);
 //   8. B — 13:28:04, 22 of the 32 won since the read: First on its second trip, Fourth back dry, Fifth back after a loss — "demand: 10",
-//      Fifth's second trip (after a loss), Fourth after the fighters; Third held by the gate;
+//      Fifth's second trip (after a loss) brings it, no worker (before task 136: Fourth after the fighters, Third held by the gate);
 //  10. A.3 — the same, after Fifth's loss: the day's gold short of the fare — none, the line names the day's gold; its brake's block at
 //      the Sea Marauder — none;
 //   9. B — the emperor's spawn on today's World (scripts/fixtures/world-2026-12-14-1406.json, its_malefic 12 of 24): Fifth and First,

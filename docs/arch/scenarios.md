@@ -267,8 +267,8 @@
 - `event-not-needed` — a spawn nobody needs: nobody goes, one line however many polls.
 - `event-too-far` — too little time left after the walk and the reset: nobody goes, the line gives the minutes.
 - `event-late-offering` — after 22:00 UTC a character with its offering open is no member; another goes (`late.mts`).
-- `event-take-pays` — a member's kills are what its take pays for (past a stack: the stock's); members are added until the
-  demand is met, a share under `SLIVER` is none.
+- `event-take-pays` — a member's kills are what its take pays for (past a stack: the stock's, 188 of 200); what it leaves buys
+  the others none, under `SLIVER`.
 - `take-past-stack` — a fight item's take of 300: a stack worn, 200 in the bag, topped up between fights, no bank trip inside
   the trip, the rest banked at the next reset.
 - `event-trip-takes-plan` — a trip's plan stays inside the stock; its reset takes what it planned, wears its set.

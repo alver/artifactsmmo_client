@@ -14,6 +14,7 @@
 //   3. then the craft: the shells banked and weaponcrafting 50, the Adamantite Sword is made (Second), no shell asked for it;
 //   4. no `alone` for the beetle and the sandwarden: no belt there (the stocks as on 07f4b87: none);
 //   6. task 136 (B): the step's take past a slot's stack — the units past 100 in the bag beside its food and the drops (a stay's room);
+//      on 2c7b2c7 it fails (the take stops at a stack);
 //   5. D — `alone.efreet_sultan: []`: no potion alone against the efreet — no stock for its spawn, nobody goes; the chat's lines without it
 //      lay up a Health Potion stock; with the Adamantite Sword and the three banked, First goes with no potion.
 // On 07f4b87 (121): 1, 2, 5 fail (093's stock of brewedPlan's potions, a stack at most; the step's hours carry the chain; an empty `alone`

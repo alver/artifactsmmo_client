@@ -60,7 +60,7 @@ import type { FightForecast } from "../../sim/combat";
 import type { Gate, Lane, Step, Work, World } from "./types";
 
 /** What a utility slot holds (src/plan/jobgear.ts UTILITY_STACK; the game answers 484 above it). */
-/** A utility slot's stack (the game's 484); task 023: an event member's take caps at it too (events.ts). */
+/** A utility slot's stack (the game's 484); task 136 (B): a take past it rides in the bag (overStack, bagKills). */
 export const STACK = 100;
 /** Task 136 (B): a take's potion units past a slot's stack — they ride in the bag, put on as the worn stack drains (queue.ts topUp). */
 export const overStack = (use: Iterable<[string, number]>, kills: number): number => {
@@ -1052,9 +1052,9 @@ export function consumableNeeds(world: World, name = "", horizon?: number): Cons
     const byCode = new Map<string, ConsNeed>();
     for (const ch of byLevel) {
       if (m.level > ch.level + 10) continue;
-      const h0 = admitted(ch, bare, m.code) ? (d.actions * actionSec({ kind: "kill", monster: m.code }, ch, bare)) / 3600 : Infinity;
+      const h0 = admitted(ch, bare, m.code, "full") ? (d.actions * actionSec({ kind: "kill", monster: m.code }, ch, bare)) / 3600 : Infinity;
       for (const n of judgeRun({ ch, by: name, monster: m.code, work: `event ${ev.code}`, workKey: `event:${ev.code}`, points: pts, reserve: true, horizon: (sec) => use / sec }, world, d.actions, h0)) {
-        const one = Math.min(n.demand, n.food ? Infinity : STACK); // a trip carries a slot's stack of a potion at most
+        const one = n.demand; // task 136 (B): a trip carries a stack worn and the rest in the bag — the spawn's hour, as its take
         const e = byCode.get(n.code);
         if (e) { e.demand += one; e.for.push(ch.name); } else byCode.set(n.code, { ...n, demand: one, fit: d.score, any: d.score, hours: n.G + n.H1 });
       }

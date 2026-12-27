@@ -824,7 +824,7 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
         try {
           await step(name, () => actions.equip(name, top.code, top.slot, top.quantity));
         } catch (e) {
-          if (!(e instanceof ApiError) || isOutage(e)) throw e; // an outage is held and retried (runLoop)
+          if (!(e instanceof ApiError) || isOutage(e) || e.code === 486) throw e; // an outage and a 486 are held and retried (runLoop)
           noTopUp.add(it.id);
           log(name, `the game refused to top up ${itemName(top.code)} from the bag (${e.code}): the slot rides as it is`, "bad");
         }

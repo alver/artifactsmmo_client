@@ -114,8 +114,8 @@
 ## The needs as parents of supply
 - `consParents`: each need a parent, key `cons:<code>:<work key>`, the work's score on every link.
 - Its demand: `HORIZON` 2 chunks of the work plus `MARGIN` 1.2, at most the work's own kills.
-- An event's need is a reserve (`Parent.reserve`): `supplyNeeds` serves it first, one spawn a member, a potion at most
-  a utility slot's `STACK` 100 a member; no other bill or fight step takes it.
+- An event's need is a reserve (`Parent.reserve`): `supplyNeeds` serves it first, one spawn a member (a stack worn and the bag);
+  no other bill or fight step takes it.
 - A food need is `noField`: its label says "the raw in the bank".
 
 ## The fight step's take

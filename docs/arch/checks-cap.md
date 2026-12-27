@@ -131,8 +131,8 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   trip (2,000); done — Fourth's Adamantite step with no toll and no gold, its bank (−2, 19), the achievement's hours down;
   from the mainland both fares once; a mainland step from the island on the pocket's fare; the fallback from the island
   its node; the forward model leaves the character there with the way back in its pocket. The copy of 12-14 09:41
-  (`world-2026-12-14-0941.json`, 593 Greater Health, 32 kills left): First and Fifth back because their stacks ended go a second
-  time on the demand their first trips left, "its second trip: ≈8 kills …", both trips 32.6 kills, 247 Greater Health left; back otherwise, not again; on the trip,
+  (`world-2026-12-14-0941.json`, 593 Greater Health, 32 kills left; First's and Fifth's bags at 30, so a stack still ends a trip):
+  back because their stacks ended, each goes again on the demand their first trips left, "its second trip: …"; back otherwise, not again; on the trip,
   no second take; the day's gold short of the fare, the line; the forward model's kills a spawn count the second trip.
 - `check-free-hours` — `world-2026-12-13-1257.json` (the copy of 12-13, its steps in flight): Second at its fallback's place
   takes its lone fight (rule `lone`, "worker, its free hours: combat 40 → 50: …; nothing asks its Maple Wood (… banked)",
@@ -217,7 +217,8 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   the keys at 15:24Z — no owlbear, a portal with 5 keys; 88 Fire Res above the window — the kill for an 11-kill trip, Third's brew
   beside, 100 — it goes, 8 — it waits ("6 more Fire Res Potion (8 of 14, a trip)").
 - `check-stay-eats` — items tasks and a stay's food on `copy-2026-12-24-1105.json`: the capped workers' own the fleet's, Third's held
-  (`lone` 0: the fleet's); Fifth's efreet take the meat, past half the bag; a worker's task step fed only over the fighters' day; the items
+  (`lone` 0: the fleet's); Fifth's efreet take the meat, past half the bag; a worker's task step fed only over the fighters' day (the
+  Sandwarden belt's eggs and milk banked, its trip past a stack no worker's need); the items
   tasks of the worker at rule `task`, its Owlbear given back; never traded an unmade piece's leaf, `taskKeep`'s, a food; a kept count's
   surplus traded.
 - `check-kill-belt` — a kill's belt (`copy-2026-12-21-1435.json`: the copy of 12-21 14:35, not a `world-` fixture, so season 9's
