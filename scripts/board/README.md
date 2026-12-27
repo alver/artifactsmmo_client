@@ -15,9 +15,11 @@ dependency, no token.
 | `roads.mjs` | Task 085: the derived reads as tables — every character's way up (`npm run board:roads`) |
 | `counters.mjs` | Task 092: the members' counters as tables — kills, gathers, crafts, actions (`npm run board:counters`) |
 | `season.mjs` | Task 092b, S10-14: each read's season, each season's day 1 and dataset folder, and `--home` for every script (below: the seasons) |
+| `book.mjs` | S10-15: the book of the day — the season's fastest fleets at each milestone, ours beside them, the next stage in `stage.json`'s words (below) |
+| `rehearse/` | S10-14, S10-15: `mock.mjs` (a fake clock and server for `watch.mjs`) and `rehearse.mjs` (a season from level 1, the chain after each read) |
 
 Every script takes `--home <dir>`: the board's folder (default `logs/board`), so a proof runs in a scratch folder.
-`derive.mjs`, `roads.mjs`, `counters.mjs` and `verify.mjs` take `--season <n>` (default the newest).
+`derive.mjs`, `roads.mjs`, `counters.mjs`, `verify.mjs` and `book.mjs` take `--season <n>` (default the newest).
 
 ## A read
 0. Task 092b: `GET /` — the server's status: the online count, the season (number, name, `start_date`).
@@ -196,9 +198,9 @@ thirds' edges (`bands.csv`'s `third`), the thirds' time shares and the other fea
 (4) a checkpoint — the accounts that have it, the board's median and best quarter (`ours.csv`) on top; (5) `accounts.csv`,
 the watch or a week, and a scatter of two of its columns; (6) ours, as `roads.md` prints it. Grey is thin.
 
-`run.vbs` starts the same steps after each read without waiting for them (`derive && (roads & counters & build)`), so a
-failure there changes neither the read nor its exit code, and a failed `roads.mjs` or `counters.mjs` still leaves the page
-built.
+`run.vbs` starts the same steps after each read without waiting for them (`derive && (roads & counters & build & book)`),
+so a failure there changes neither the read nor its exit code, and a failed `roads.mjs` or `counters.mjs` still leaves the
+page built; the book (S10-15) comes last.
 
 ## The roads (task 085)
 `npm run board:roads` = `node scripts/board/roads.mjs [--to <day>/<HHMM>Z] [--no-interp] [--home <dir>] [--season <n>]`. Offline, plain Node, nothing of
@@ -271,6 +273,41 @@ read's: two runs give the same bytes. Definitions: its header.
 | `crafts.csv` | a character, craft skill and decade of the item's level (`refine` for mining and woodcutting): items made, recipes, the top three and the top's share; its level in the skill |
 | `rates.csv` | a character: season days, seconds an action, a day: fights, gathers, crafting actions, items made, recycles, uses, rests, moves, bank actions, tasks done and cancelled, offerings, exchange buys and sells, items given and received, raid fights, deaths; rests a fight, items a crafting action |
 | `intervals.csv` | a character and two consecutive reads with its counters: hours, XP gained in the nine tracks (derive's, where both reads are derived), fights, gathers, crafts, deaths, and the gains by code |
+
+## The book of the day (S10-15)
+`node scripts/board/book.mjs [--home <dir>] [--season <n>] [--to <day>/<HHMM>Z] [--stage <file>]`, run by `run.vbs` after
+each read (1.3 s on season 9's 396 reads). S10-12's season book (`scripts/season/book.mjs`, a study of season 9 run by
+hand) rebuilt from the season's own reads, with this fleet beside it. Offline, no request; it writes only
+`<dataset>/book/` (season 9's `logs/board/book/`, a later one's `logs/board/s<N>/book/`) and never `stage.json`. No clock
+but the newest read's: two runs give the same bytes. Definitions and `book.json`'s shape: its header.
+
+| File | What it is |
+|---|---|
+| `day.md` | The page, at most 200 lines and 25 KB, for a session that knows nothing else: where we stand, the road to the next milestone and the one after, that road as a stage, the news, each shape's milestones, ours |
+| `book.json` | The same in S10-12's shape, `v` 2 (its header lists what changed from the study's `v` 1) |
+| `next-stage.json` | `{ built, milestone, reference, stage, against }`: the next road as a stage of `stage.json` and, field by field, what it and the stage in force hold |
+| `days/<UTC day>.md` | The day's last page, kept |
+
+- **A milestone**: an account's first character enters combat 5, 10, 15 … 50, or the cap; its band is the road to it.
+  The day it was entered: dated by `novice`, `adept`, `grand_master`, else interpolated by XP between the reads.
+- **The read accounts**: every account the season's reads hold, less ours. **The reference**: their fastest quarter (at
+  least 5), by the mean rank of the days to the three newest milestones half of them have entered (none yet: by the first
+  character's combat XP). The page names its accounts and the rule in force.
+- **A row**: the reference accounts of one shape (034's rule, at the milestone's own read) that have entered it, from the
+  first one; `†` under 5. Its values come from the reads (the state at the milestone's read; the fighters' intervals in the
+  band for the XP sources by hours, the set, what they carried; the members' counters around the band for the kills, a
+  day's actions and the recipes trained); where no read holds them, the study's bounds (`≤`, `≥`), the slower accounts'
+  reads in brackets and the kills placed by the lowest-first rule.
+- **The stage's words**: the next milestone's row of our shape at the newest read — `fighters`, `crafts`, `gathering`
+  (medians), `pieces` (a third or more of the fighters on this road or the next), `achievements` (new by it), `train`
+  (the recipes making half of the members' items, at most three) — against the first stage of `--stage` (default the
+  project's `stage.json`) whose `fighters` our top fighter has not reached. A code the catalog does not know is printed
+  and kept out of the stage.
+- **The news**: the season's firsts among the read accounts in the 24 h to the newest read (a track's highest level, an
+  achievement, a wearable, a monster or resource tile, an item made, a raid's ladder, an event, an unknown code), at most
+  30 lines, the levels and the achievements first.
+- **Season 9's reads** test it from 30 to 50 only (the watch began on day 23); `rehearse/rehearse.mjs` plays ten days of a
+  season from level 1 on the mock (S10-15's report).
 
 ## The API: what is public (S10-14)
 Every public GET of the OpenAPI document (`https://api.artifactsmmo.com/openapi.json`, 12-27) that shows other accounts or

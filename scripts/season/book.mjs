@@ -2,6 +2,9 @@
 // (10, 20, 25, 30, 35, 40, 45, 50, the cap), read from the collected data. Offline, plain Node, no dependency, no request;
 // logs/ is only read. Nothing is invented: what no read, date or counter says is null with its reason.
 //   node scripts/season/pace.mjs; node scripts/season/walls.mjs; node scripts/season/book.mjs [--out <dir>]   (docs/season10)
+// S10-15: [--to <YYYY-MM-DD>/<HHMM>Z] [--home <dir>] [--season <n>] as walls.mjs; walls.json and pace.json are read from
+// <out>/board, the cut is walls.json's newest (a --to that differs is refused), logs/world and logs/journal beside the home.
+// The live book, rebuilt after every read: scripts/board/book.mjs.
 // Reads: board/walls.json (what the fighters wore and fought a band, and the cut: no read after its newest), board/pace.json
 // (the check of the days), derive.mjs's files to that cut (logs/board/derived/reads, else walls.mjs's TMP), FINAL (S10-04's
 // last read: characters, members' counters), logs/world's first snapshot and logs/journal's `level` records (this fleet),
@@ -45,12 +48,13 @@ import { readFileSync, readdirSync, writeFileSync, existsSync, mkdirSync } from 
 import { gunzipSync } from "node:zlib";
 import { join, dirname, resolve, relative, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
-import { SEASON0 } from "../board/season.mjs";
+import { dataDir, homeOf, seasons } from "../board/season.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../.."), DOCS = join(ROOT, "docs/season10"), FINAL = join(DOCS, "s9");
 const argv = process.argv.slice(2), OUT = resolve(argv.includes("--out") ? argv[argv.indexOf("--out") + 1] : DOCS);
-const rel = relative(join(ROOT, "logs"), OUT);
-if (!rel.startsWith("..") && !isAbsolute(rel)) { console.error("--out: nothing is written under logs/"); process.exit(1); }
+const HOME = homeOf(ROOT), S = seasons(join(HOME, "reads.jsonl"), argv.includes("--season") ? process.argv : ["--season", "9"]), SEASON0 = S.day1(S.season);
+const inside = (base, p) => { const r = relative(base, p); return !r.startsWith("..") && !isAbsolute(r); };
+if (inside(join(ROOT, "logs"), OUT) || inside(HOME, OUT)) { console.error("--out: nothing is written under logs/ or the board's home"); process.exit(1); }
 const ME = "alverus", DAY = 864e5, THIN = 5, FW = "fighters and workers", SHAPES = ["even", FW];
 const MS = [10, 20, 25, 30, 35, 40, 45, 50], DATED = { 10: "novice", 25: "adept", 50: "grand_master" };
 const SKILLS = ["mining", "woodcutting", "fishing", "weaponcrafting", "gearcrafting", "jewelrycrafting", "cooking", "alchemy"];
@@ -68,7 +72,8 @@ const ASKS = new Map(); // achievement → [[skill, level]] its gathering and cr
   for (const x of D("resources")) for (const d of x.drops) if (!(from.get(d.code)?.[1] <= x.level)) from.set(d.code, [x.skill, x.level]);
   for (const a of D("achievements")) ASKS.set(a.code, a.objectives.flatMap((o) => { const c = items.get(o.target)?.craft, e = o.type === "gathering" ? from.get(o.target) : o.type === "crafting" && c ? [c.skill, c.level] : null; return e ? [e] : []; }));
 }
-const walls = J(join(DOCS, "board/walls.json")), pace = J(join(DOCS, "board/pace.json"));
+const walls = J(join(OUT, "board/walls.json")), pace = J(join(OUT, "board/pace.json"));
+if (argv.includes("--to") && argv[argv.indexOf("--to") + 1] !== walls.newest) { console.error(`walls.json is cut at ${walls.newest}: walls.mjs --to first`); process.exit(1); }
 
 // ---- helpers
 const sday = (t) => (t - SEASON0) / DAY + 1, r1 = (x) => Math.round(x * 10) / 10, r2 = (x) => Math.round(x * 100) / 100;
@@ -83,7 +88,7 @@ const tally = (xs) => { const m = new Map(); for (const x of xs) m.set(x, (m.get
 // ---- derive's reads to the walls' newest
 const ACC = new Map(), last = `${walls.newest.replace("/", "-")}.json`;
 {
-  const RD = [join(ROOT, "logs/board/derived/reads"), "D:/Temp/s10-walls/derived/reads"].find((d) => existsSync(join(d, last)));
+  const RD = [join(dataDir(HOME, S.season), "derived/reads"), "D:/Temp/s10-walls/derived/reads"].find((d) => existsSync(join(d, last)));
   if (!RD) { console.error(`no derived read ${last}: npm run board:view, or walls.mjs again`); process.exit(1); }
   const dict = [""];
   for (const f of readdirSync(RD).filter((f) => /^\d{4}-\d{2}-\d{2}-\d{4}Z\.json$/.test(f) && f <= last).sort()) {
@@ -244,9 +249,9 @@ const shapeOf = new Map(SHAPES.map((shape) => {
 
 // ---- this fleet: the first World's levels, then the journal's `level` records
 function ours() {
-  const A = ACC.get(ME), W = join(ROOT, "logs/world"), w = J(join(W, readdirSync(W).sort()[0])), T0 = Date.parse(w.t), LANES = ["combat", ...SKILLS];
+  const A = ACC.get(ME), W = join(dirname(HOME), "world"), w = J(join(W, readdirSync(W).sort()[0])), T0 = Date.parse(w.t), LANES = ["combat", ...SKILLS];
   const now = new Map(Object.values(w.world.characters).map((c) => [c.name, LANES.map((s) => (s === "combat" ? c.level : c[`${s}_level`]))])), at = {};
-  for (const f of readdirSync(join(ROOT, "logs/journal")).sort()) for (const l of readFileSync(join(ROOT, "logs/journal", f), "utf8").split("\n")) {
+  for (const f of readdirSync(join(dirname(HOME), "journal")).sort()) for (const l of readFileSync(join(dirname(HOME), "journal", f), "utf8").split("\n")) {
     if (!l.includes('"k":"level"')) continue;
     const r = JSON.parse(l), t = Date.parse(r.t);
     if (t <= T0) continue;

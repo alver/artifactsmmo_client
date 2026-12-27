@@ -20,5 +20,6 @@ If Err.Number <> 0 Then WScript.Quit 65
 ' Task 034: rebuild the page (npm run board:view) after the read, not waited for: it changes neither the read nor rc.
 ' Task 085b: the roads' tables between derive and the build; "&", so a failed roads.mjs still leaves the page built
 ' Task 092: the counters' tables beside the roads, "&" too: a failed counters.mjs changes nothing else
-sh.Run "cmd /c """"" & WScript.Arguments(0) & """ scripts\board\derive.mjs && (""" & WScript.Arguments(0) & """ scripts\board\roads.mjs & """ & WScript.Arguments(0) & """ scripts\board\counters.mjs & """ & WScript.Arguments(0) & """ scripts\board\view\build.mjs)""", 0, False
+' Task S10-15: the book of the day last, after the roads, the counters and the page: "&", so its failure changes nothing else
+sh.Run "cmd /c """"" & WScript.Arguments(0) & """ scripts\board\derive.mjs && (""" & WScript.Arguments(0) & """ scripts\board\roads.mjs & """ & WScript.Arguments(0) & """ scripts\board\counters.mjs & """ & WScript.Arguments(0) & """ scripts\board\view\build.mjs & """ & WScript.Arguments(0) & """ scripts\board\book.mjs)""", 0, False
 WScript.Quit rc

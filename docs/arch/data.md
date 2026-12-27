@@ -89,34 +89,47 @@
 - Scenario `leaders-daily` (`docs/arch/checks.md`).
 
 ## The board watch (`scripts/board/`, task 026)
-- A raw read of the leading accounts every two hours, kept on disk for the planning chat; nothing in it analyses.
-  Standalone: nothing of `src/`, no dependency, no token, `.env` never read. `scripts/board/README.md` is its manual.
-- `node scripts/board/watch.mjs [--no-guard]`: one read, then exit — `GET /leaderboard/accounts` sorted by achievement
-  points, every page; then positions 1–50, every account within 10 positions of `alverus`, and `alverus`; each one's
-  characters (all of them first), then each one's achievements, every page.
-- Public GETs to the `data` bucket only: one at a time, at least 1.3 s from start to start, at most 150 a read, 30 s
-  each; a 429, a 5xx or no answer ends the read (not retried), any other non-200 is noted and skipped; past 12 minutes
-  no request is started.
-- On disk: every 200 body gzipped under `logs/board/<YYYY-MM-DD>/<HHMM>Z/` (024's file names + `.gz`; a read with no
-  200 leaves no folder); `logs/board/reads.jsonl`, one line a run (the README lists its fields).
+- A raw read of the leading accounts every two hours, kept on disk for the planning chat; the scripts after it take the
+  reads apart and make tables. Standalone: nothing of `src/`, no dependency, no token, `.env` never read.
+  `scripts/board/README.md` is its manual.
+- `node scripts/board/watch.mjs [--no-guard] [--dry] [--home <dir>]`: one read, then exit — `GET /` (the season), the
+  accounts' ladder (every page) and the combat characters' ladder (at most 10 pages); the pick: the leaders of
+  `logs/board/leaders.json`, positions 1–50 (while the 50th has no point, the 50 best `total_xp`), every account
+  within 10 positions of `alverus`, `alverus`, the accounts once read, at most 80; each one's characters (all of them
+  first), the online list, the members' counters, each one's achievements (every page); the cards, the offerings and
+  the raids once a UTC day, the raids' ladders, the exchange's stats and the active events every read, the eight
+  skills' ladders once a UTC day.
+- `/accounts/…` is its own bucket (300 an hour, not visibly counted down); every other path the data bucket (2,000 an
+  hour, 200 a minute, shared with the service's polls). One request at a time, at least 1.3 s from start to start, at most
+  600 a read, 30 s each; a 429, a 5xx or no answer ends the read (not retried), any other non-200 is noted and skipped;
+  past 15 minutes no request is started. On 12-27: 63 accounts (24 members), about 270 requests in 6 minutes, the day's
+  first about 420 in 9 minutes.
+- On disk: every 200 body gzipped under `logs/board/<YYYY-MM-DD>/<HHMM>Z/` (a read with no 200 leaves no folder), about
+  1.3 MB a read; `logs/board/reads.jsonl`, one line a run (the README lists its fields).
 - The guard: a run within 90 minutes of a read's start (the newest read line, or the newest read folder, so a read
   still running counts) writes a `skipped` line and exits; `--no-guard` lifts it.
-- Exit 0 for a whole read or a skip, 2 for a read that ended early (429, 5xx, no answer, the cap, 12 minutes), 1 for a
+- Exit 0 for a whole read or a skip, 2 for a read that ended early (429, 5xx, no answer, the cap, 15 minutes), 1 for a
   crash.
 - The schedule: the Windows task `ArtifactsMMO board watch`, registered, re-registered or removed (`-Remove`) by
   `scripts/board/register.ps1` — every 2 hours on even UTC hours, a missed start run as soon as possible, stopped after
-  15 minutes, never two at once; `run.vbs` starts `watch.mjs` with no window. It runs only while the user is logged on.
-- The viewer, `npm run board:view` (offline, no request, writes only under `logs/board/`; task 034), first runs
-  `scripts/board/derive.mjs [--all]`: every whole read (50 accounts, not stopped, at least 90 minutes after the read
-  kept before it) and 024's two committed reads become one small file a read, `logs/board/derived/reads/`, holding what
-  changed since the read before; a read already derived is not opened again (`--all` derives them all again).
-- From those files it writes the page's data, `logs/board/derived/data.js`, and the planning chat's summary,
-  `logs/board/derived/summary.json` (a day a row for every account and character, at most 1 MB, the oldest days left
-  out first).
-- Then `scripts/board/view/build.mjs` copies the page (`index.html`, `app.js`) and its data into `logs/board/view/`:
-  `index.html` opens by a double click (`file://`, no network), with four views — everyone, an account, a level, two
-  accounts side by side — and its state in the URL's hash.
-- `run.vbs` starts both steps after each read without waiting for them, so a failure there changes neither the read
-  nor its exit code.
+  25 minutes, never two at once. It runs only while the user is logged on.
+- The seasons (`season.mjs`): a read's season is its `GET /`'s; each season is its own dataset, season 9's in
+  `logs/board/{derived,roads,counters,book}`, a later one's in `logs/board/s<N>/`. Every script below takes `--home <dir>`
+  (a scratch copy of the board) and `--season <n>` (default the newest).
+- `run.vbs` starts `watch.mjs` with no window, then, not waited for, `derive.mjs && (roads.mjs & counters.mjs &
+  view/build.mjs & book.mjs)`: a failure there changes neither the read nor its exit code, and a failed step leaves the
+  ones after it to run. On season 9's 396 reads: the book 1.3 s.
+- `derive.mjs [--all]`: every whole read (every picked account read, not stopped, at least 90 minutes after the read kept
+  before it) becomes one small file a read, `<dataset>/derived/reads/`, holding what changed since the read before; a
+  read already derived is not opened again (`--all` derives them all again). From those files the page's data
+  (`<dataset>/derived/data.js`) and the planning chat's summary (`<dataset>/derived/summary.json`, at most 1 MB).
+- `roads.mjs`: every character's way up as tables (`<dataset>/roads/`) and the leaders' list (`logs/board/leaders.json`);
+  `counters.mjs`: the members' counters as tables (`<dataset>/counters/`); `view/build.mjs`: the page into
+  `logs/board/view/` (`index.html`, `file://`, no network).
+- `book.mjs` (S10-15): the book of the day into `<dataset>/book/` — `<dataset>/book/day.md` (where we stand against the season's
+  fastest quarter, the road to the next milestone and the one after, that road as a stage of `stage.json` and against
+  the stage in force, the season's firsts of the last 24 h, each shape's milestones; at most 200 lines and 25 KB),
+  `book.json`, `<dataset>/book/next-stage.json` and `days/<UTC day>.md` (the day's last page, kept). `--to <day>/<HHMM>Z` cuts the
+  reads, `--stage <file>` (default the project's `stage.json`). It never writes `stage.json`.
 - `node scripts/board/verify.mjs` replays the derived files against every raw read, field by field (exit 1 on a
   mismatch).

@@ -1,6 +1,8 @@
 // Task S10-02: the board as a season's reference — the pace by season day, points from day 1, the opening read back.
 // Offline, plain Node, no dependency, no request; logs/ is only read.
-//   node scripts/season/pace.mjs [--to <YYYY-MM-DD>/<HHMM>Z] [--out <dir>]          (--out: docs/season10/board)
+//   node scripts/season/pace.mjs [--to <YYYY-MM-DD>/<HHMM>Z] [--out <dir>] [--home <dir>] [--season <n>]   (--out: docs/season10/board)
+// S10-15: --home the board's folder (default logs/board), --season its dataset (default 9, the study's; scripts/board/season.mjs
+// gives the folder and day 1); an --out under logs/ or under the home is refused. The live book is scripts/board/book.mjs.
 // Reads derive.mjs's files (logs/board/derived/reads/*.json: the characters' XP and gear, the achievements' minutes), the
 // raw read of the newest of them (logs/board/<day>/<HHMM>Z/: acc-*-achievements-*.json.gz for each achievement's points,
 // leaderboard-*.json.gz for the ladder), the raw counters (acc-*-char-*-stats.json.gz: each character's newest body at or
@@ -50,16 +52,17 @@ import { readFileSync, readdirSync, writeFileSync, existsSync, mkdirSync } from 
 import { gunzipSync } from "node:zlib";
 import { join, dirname, resolve, relative, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
-import { SEASON0 } from "../board/season.mjs";
+import { dataDir, homeOf, seasons } from "../board/season.mjs";
 
 const T0 = Date.now();
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
-const BOARD = join(ROOT, "logs/board"), RD = join(BOARD, "derived/reads");
 const argv = process.argv.slice(2), arg = (k) => (argv.includes(k) ? argv[argv.indexOf(k) + 1] : null);
+const BOARD = homeOf(ROOT), S = seasons(join(BOARD, "reads.jsonl"), argv.includes("--season") ? process.argv : ["--season", "9"]), SN = S.season;
+const SEASON0 = S.day1(SN), RD = join(dataDir(BOARD, SN), "derived/reads");
 const TO = arg("--to"), OUT = resolve(arg("--out") ?? join(ROOT, "docs/season10/board"));
 if (TO != null && !/^\d{4}-\d{2}-\d{2}\/\d{4}Z$/.test(TO)) { console.error("--to <YYYY-MM-DD>/<HHMM>Z"); process.exit(1); }
 const inside = (base, p) => { const r = relative(base, p); return !r.startsWith("..") && !isAbsolute(r); };
-if (inside(join(ROOT, "logs"), OUT)) { console.error("--out: nothing is written under logs/"); process.exit(1); }
+if (inside(join(ROOT, "logs"), OUT) || inside(BOARD, OUT)) { console.error("--out: nothing is written under logs/ or the board's home"); process.exit(1); }
 
 const ME = "alverus", NAMED = ["uaprsf", "Fox___", "hunter2", "Wudagem", "Pischke", "ShadyBliss", "br_lemes", "sqidking", "Zetark"];
 const TOPN = 50, OPENING = 24, THIN = 5, DAY = 864e5, H = 3.6e6, MB3 = 3 * 1024 * 1024;
@@ -114,7 +117,7 @@ const NEWEST = READS.at(-1);
 if (NEWEST.src !== "board") { console.error(`the newest read (${NEWEST.id}) is not a board read`); process.exit(1); }
 const lag = (() => { // derive's newest against reads.jsonl's newest whole read
   let w = null;
-  for (const l of readFileSync(join(BOARD, "reads.jsonl"), "utf8").split("\n")) { try { const r = JSON.parse(l); if (r?.dir && r.accounts === r.picked && !r.stopped && (!TO || r.dir <= TO) && (!w || r.dir > w)) w = r.dir; } catch { /* a torn line */ } }
+  for (const l of readFileSync(join(BOARD, "reads.jsonl"), "utf8").split("\n")) { try { const r = JSON.parse(l); if (r?.dir && r.accounts === r.picked && !r.stopped && S.of(r.dir) === SN && (!TO || r.dir <= TO) && (!w || r.dir > w)) w = r.dir; } catch { /* a torn line */ } }
   return w && w > NEWEST.id ? w : null;
 })();
 const dayOf = (t) => Math.floor((t - SEASON0) / DAY) + 1, sday = (t) => (t - SEASON0) / DAY + 1;
@@ -339,7 +342,7 @@ md(C, ["achievement", "pts", "have", `by d${OPENING}`, "median day", "q1 day", "
 const STATS = new Map(); // "acc/name" → { acc, name, id, t, d }
 {
   const dirs = [];
-  for (const d of readdirSync(BOARD).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))) for (const h of readdirSync(join(BOARD, d)).filter((h) => /^\d{4}Z$/.test(h))) if (`${d}/${h}` <= NEWEST.id) dirs.push(`${d}/${h}`);
+  for (const d of readdirSync(BOARD).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))) for (const h of readdirSync(join(BOARD, d)).filter((h) => /^\d{4}Z$/.test(h))) if (`${d}/${h}` <= NEWEST.id && S.of(`${d}/${h}`) === SN) dirs.push(`${d}/${h}`);
   for (const id of dirs.sort().reverse()) {
     const fs = readdirSync(join(BOARD, id)), accs = fs.map((f) => f.match(/^acc-(.+)-characters\.json\.gz$/)?.[1]).filter(Boolean).sort((a, b) => b.length - a.length);
     for (const f of fs.filter((f) => f.endsWith("-stats.json.gz"))) {

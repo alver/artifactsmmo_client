@@ -14,9 +14,10 @@
 - `npm run outlook` (`scripts/outlook.mts`) takes the newest snapshot of the live folder's `logs/world/`.
 - Read `logs/` beside themselves, so name the live path where they take one: `digest.mts --dir`, `journal.mts` and
   `market.mts` `--dir`/`--file` (the market's snapshot no), `market-list.mts --world --market`, `party.mts`,
-  `party-kit.mts` and `day0.mts` `--world`. With none: `scripts/board/` (the watch writes there: live only), `book.mjs`,
-  `pace.mjs`, `walls.mjs`, `hours.mts`, `decisions.mts`, `final-read.mjs`, `final-derive.mjs`; `serve.mjs` and
-  `stack.mjs` are the service's.
+  `party-kit.mts` and `day0.mts` `--world`, `scripts/season/{pace,walls,book}.mjs` `--home` (they write only their
+  `--out`). `scripts/board/`'s scripts take `--home` but write their tables there: a scratch copy of the board, never the
+  live one (the watch writes there: live only). With none: `hours.mts`, `decisions.mts`, `final-read.mjs`,
+  `final-derive.mjs`; `serve.mjs` and `stack.mjs` are the service's.
 
 ## The gate's mark
 - The whole `npm run check` (`docs/arch/checks.md`), green, on a tree with no uncommitted or untracked file at its start

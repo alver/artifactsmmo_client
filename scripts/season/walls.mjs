@@ -1,7 +1,9 @@
 // Task S10-09: the walls as the board passed them — how the board's fighters went through combat 25–49, and the cap: what they wore,
 // whether the account could have made it, where they fought (a boss in a party or alone), how long a band took, and how far
 // the crafts stood ahead. Offline, plain Node, no dependency, no request; logs/ is only read.
-//   node scripts/season/walls.mjs [--out <dir>]          (--out: docs/season10/board)
+//   node scripts/season/walls.mjs [--out <dir>] [--to <YYYY-MM-DD>/<HHMM>Z] [--home <dir>] [--season <n>]   (--out: docs/season10/board)
+// S10-15: --to cuts the reads after that read; --home the board's folder (default logs/board), --season its dataset (default
+// 9, the study's; scripts/board/season.mjs); an --out under logs/ or under the home is refused. The live book: scripts/board/book.mjs.
 // Reads derive.mjs's files (logs/board/derived/reads/*.json: every board read's characters, their XP, tile and worn slots
 // every two hours since 11-24). When derive.mjs has not yet taken the newest whole read of reads.jsonl apart, its files are
 // copied to TMP and derive.mjs runs there on a copy whose paths point at TMP (never in place). The members' counters: each
@@ -47,14 +49,17 @@ import { gunzipSync } from "node:zlib";
 import { execFileSync } from "node:child_process";
 import { join, dirname, resolve, relative, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
-import { SEASON0 } from "../board/season.mjs";
+import { dataDir, homeOf, seasons } from "../board/season.mjs";
 
 const T0 = Date.now();
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
-const BOARD = join(ROOT, "logs/board"), RD0 = join(BOARD, "derived/reads"), TMP = "D:/Temp/s10-walls";
 const argv = process.argv.slice(2), OUT = resolve(argv.includes("--out") ? argv[argv.indexOf("--out") + 1] : join(ROOT, "docs/season10/board"));
+const TO = argv.includes("--to") ? argv[argv.indexOf("--to") + 1] : null;
+if (TO != null && !/^\d{4}-\d{2}-\d{2}\/\d{4}Z$/.test(TO)) { console.error("--to <YYYY-MM-DD>/<HHMM>Z"); process.exit(1); }
+const BOARD = homeOf(ROOT), S = seasons(join(BOARD, "reads.jsonl"), argv.includes("--season") ? process.argv : ["--season", "9"]), SN = S.season;
+const SEASON0 = S.day1(SN), RD0 = join(dataDir(BOARD, SN), "derived/reads"), TMP = "D:/Temp/s10-walls";
 const inside = (base, p) => { const r = relative(base, p); return !r.startsWith("..") && !isAbsolute(r); };
-if (inside(join(ROOT, "logs"), OUT)) { console.error("--out: nothing is written under logs/"); process.exit(1); }
+if (inside(join(ROOT, "logs"), OUT) || inside(BOARD, OUT)) { console.error("--out: nothing is written under logs/ or the board's home"); process.exit(1); }
 
 const ME = "alverus", H = 3.6e6, DAY = 864e5, MAX_H = 6, THIN = 5, PARTY = 0.5, MB2 = 2 * 1024 * 1024;
 const CAP = 50, BANDS = [25, 30, 35, 40, 45, CAP], SLOTS = ["weapon", "shield", "helmet", "body_armor", "leg_armor", "boots", "ring1", "ring2", "amulet"];
@@ -82,21 +87,21 @@ const gain = (C, k, lo) => (lo < CAP ? C.X[k][0] - C.X[k - 1][0] : monAt(C.m[k])
 function readsDir() {
   let newest = null;
   for (const l of readFileSync(join(BOARD, "reads.jsonl"), "utf8").split("\n")) {
-    try { const r = JSON.parse(l); if (r?.dir && r.accounts === r.picked && !r.stopped && (!newest || r.dir > newest)) newest = r.dir; } catch { /* a torn line */ }
+    try { const r = JSON.parse(l); if (r?.dir && r.accounts === r.picked && !r.stopped && S.of(r.dir) === SN && (!TO || r.dir <= TO) && (!newest || r.dir > newest)) newest = r.dir; } catch { /* a torn line */ }
   }
   if (!newest || existsSync(join(RD0, `${newest.replace("/", "-")}.json`))) return RD0;
   console.error(`derive.mjs has not taken ${newest} apart: derived again in ${TMP}`);
   mkdirSync(join(TMP, "derived"), { recursive: true });
   cpSync(RD0, join(TMP, "derived/reads"), { recursive: true }); // only the reads it lacks are derived
   const src = readFileSync(join(ROOT, "scripts/board/derive.mjs"), "utf8");
-  const a = 'const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");', b = 'OUT = join(BOARD, "derived")';
+  const a = 'const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");', b = 'OUT = join(dataDir(BOARD, SN), "derived")';
   if (!src.includes(a) || !src.includes(b)) throw new Error("derive.mjs's paths moved: walls.mjs's copy cannot point it at TMP");
   writeFileSync(join(TMP, "derive.mjs"), src.replace(a, `const ROOT = ${JSON.stringify(ROOT)};`).replace(b, `OUT = ${JSON.stringify(join(TMP, "derived"))}`));
-  execFileSync(process.execPath, [join(TMP, "derive.mjs")], { stdio: "inherit" });
+  execFileSync(process.execPath, [join(TMP, "derive.mjs"), "--home", BOARD, "--season", String(SN)], { stdio: "inherit" });
   return join(TMP, "derived/reads");
 }
 const RD = readsDir(), dict = [""], READS = [], ACC = new Map();
-for (const f of readdirSync(RD).filter((f) => /^\d{4}-\d{2}-\d{2}-\d{4}Z\.json$/.test(f)).sort()) {
+for (const f of readdirSync(RD).filter((f) => /^\d{4}-\d{2}-\d{2}-\d{4}Z\.json$/.test(f) && (!TO || f <= `${TO.replace("/", "-")}.json`)).sort()) {
   const r = J(join(RD, f)), board = r.src === "board";
   dict.push(...r.dict);
   if (board) READS.push({ id: r.id, t: r.t });
