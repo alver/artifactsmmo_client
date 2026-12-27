@@ -22,10 +22,12 @@
   (0.5–0.99) sets it, else the stored config (`docs/arch/planner/stage.md`); `planner.ts` gives it to the executor by
   `setMinWin` at once.
 - `admitted` asks the full solve (`reach.ts fightRec`) only when the planning-grade one (`reach.ts planRec`) wins in
-  expectation; a trip behind a fare (`admitted(…, trip)`) asks the full solve alone.
+  expectation; a trip behind a fare (`admitted(…, "trip")`) and a fight an event's demand asks (`"full"`: a member's gate and
+  seconds, who can ever be one — `winLevel(…, true)` —, the spawn's belt, the "never silent" line) ask the full solve alone: the look
+  loses the Red Dragon for all five where the full solve wins (First 99.3%). Elsewhere the look stays the cheap first filter.
 - `strands`: a monster with no way back strands; a way back with fares or keys strands when the gold budget or the stock
   (`stock.ts available`) cannot pay the losses a bag of kills is expected to ask. An event's trip behind a fare keeps none
-  (`admitted(…, trip)`, `docs/arch/planner/events.md`: a loss ends the trip).
+  (`admitted(…, "trip")`, `docs/arch/planner/events.md`: a loss ends the trip).
 - Every path that decides a fight reads it: the XP pick, kill objectives, `src:` kills, gear's drop sources, event
   members, `reach.ts winLevel`, the bundles' win gates.
 - The executor's gate admits at the same floor (`state/planner.ts` gives it to `exec.ts setMinWin`); `queue.ts canBeat`

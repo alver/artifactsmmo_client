@@ -32,6 +32,8 @@ orders for the trainings' event drops, "be careful with prices"; 12-09: the bars
   `src:` leaf kept — the parent stands; without a market (the forward model) it is out, as before. Check: `check-listed-bid`. A listed `count` (`{ "max": 1500, "count": 4 }`) is the most
   units the fleet holds and bids for together, whatever asks them: the count is at most it less the held and the in flight
   — a training's runs never raise it (12-07: "Hellhound Collar ×1722 wanted", the jewelrycrafting runs past 40).
+- A listed raid's way-in key (`party.ts keyWants`: the Sonnengott Key, its next window's entries and ways back) asks its `want`
+  less the held, "for a listed raid's way in"; priced and judged as any listed code below (no other bid and no reference: none placed).
 - The stars' dust (`star.ts starDust`: `bids.star_dust` with `new_year_star` on `pieces`, while stars are short, before the event's
   last day): the dust the stars short take less the fragments held, 100 a fragment — the held dust comes off as for any code,
   the line's `count` caps it; its leaf beside the decision's (`MarketNeed.bid`: a fair ask at the line's `max` at most is bought);

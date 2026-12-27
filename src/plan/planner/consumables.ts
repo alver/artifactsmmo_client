@@ -62,6 +62,22 @@ import type { Gate, Lane, Step, Work, World } from "./types";
 /** What a utility slot holds (src/plan/jobgear.ts UTILITY_STACK; the game answers 484 above it). */
 /** A utility slot's stack (the game's 484); task 023: an event member's take caps at it too (events.ts). */
 export const STACK = 100;
+/** Task 136 (B): a take's potion units past a slot's stack — they ride in the bag, put on as the worn stack drains (queue.ts topUp). */
+export const overStack = (use: Iterable<[string, number]>, kills: number): number => {
+  let t = 0;
+  for (const [c, u] of use) if (u > 0 && item(c)?.type === "utility") t += Math.max(0, Math.ceil(u * kills * MARGIN - 1e-9) - STACK);
+  return t;
+};
+/** Task 136 (B): the kills a trip's potions carry, up to `most` — a stack of each worn (`from`: what the stacks pay, never less), the
+ *  units past it in the bag where `fits` (the bag's room beside what rides and the drops): the most whole kills that fit. */
+export function bagKills(from: number, most: number, fits: (k: number) => boolean): number {
+  if (most <= from || (Number.isFinite(most) && fits(most))) return most;
+  let lo = Math.max(0, Math.floor(from)), hi = lo + 1;
+  while (hi < most && hi < 1e6 && fits(hi)) { lo = hi; hi *= 2; }
+  hi = Math.min(hi, Math.ceil(most));
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (fits(m)) lo = m; else hi = m; }
+  return Math.max(from, lo);
+}
 const cons = (world: World): boolean => !!(world.config.consumables ?? 1);
 /** Row B: every consumable a fight wants is at hand and free. */
 export const consFree = (world: World): boolean => cons(world) && (world.config.potionK ?? 1) === 0;
@@ -303,9 +319,11 @@ export function brewedPlan(ch: Character, world: World, monster: string, fleet =
     if (!admits(r, world)) return best;
     const use = perWin(r!).filter(([c]) => item(c)?.type === "utility"), hour = 3600 / (winSecOf(r!, world, ch.name, monster, () => 0) + killWalk(ch, world, monster));
     const stack = use.map(([c, u]): [string, number] => [c, STACK / (u * MARGIN)]).sort((a, b) => a[1] - b[1])[0];
-    const kills = Math.min(hour, stack?.[1] ?? Infinity);
+    // task 136 (B): a stack of each worn, the rest in the bag beside the drops (foodRoom)
+    const carry = stack ? bagKills(Math.min(hour, stack[1]), hour, (k) => overStack(use, k) <= foodRoom(ch.inventory_max_items, monster, k)) : Infinity;
+    const kills = Math.min(hour, carry);
     if (!best || kills > best.kills) best = { r: r!, use, kills };
-    if (!stack || stack[1] >= hour) return best;
+    if (!stack || carry >= hour) return best;
     cands = cands.filter((c) => c !== stack[0]);
   }
 }
@@ -341,8 +359,10 @@ function standPlan(ch0: Character, world: World, monster: string): { r: GearReco
     if (!use.length) return undefined;
     // its step's seconds a win: the fight with its losses and the walk (its potions laid up), and a round trip to the bank each trip — a
     // trip as many kills as a stack of each potion and its food carry (a stay's: the bag's room beside the drops, decide.ts fightPlanFor)
-    const kills = Math.min(...use.map(([, u]) => STACK / (u * MARGIN))), fp = fedPlan(bw, ch, monster, r);
-    const perTrip = Math.max(1, Math.floor(Math.min(kills, fp.food && fp.n > 0 ? (ch.inventory_max_items - 1) / (fp.n * MARGIN + drop) : Infinity) + 1e-9));
+    // task 136 (B): a stack of each worn, the units past it in the bag beside the drops (and its food)
+    const stackK = Math.min(...use.map(([, u]) => STACK / (u * MARGIN))), fp = fedPlan(bw, ch, monster, r), bag = ch.inventory_max_items, f = fp.food && fp.n > 0 ? fp.n * MARGIN : 0;
+    const kills = bagKills(stackK, Infinity, (k) => overStack(use, k) + k * drop + 1 <= bag);
+    const perTrip = Math.max(1, Math.floor(Math.min(kills, f ? bagKills(0, Infinity, (k) => overStack(use, k) + k * (f + drop) + 1 <= bag) : Infinity) + 1e-9));
     return { r, use, kills, bw, per: perTrip, sec: winSecOf(r, bw, ch.name, monster, () => 0) + killWalk(ch, bw, monster) + trip / perTrip };
   };
   const fam: NonNullable<ReturnType<typeof plan>>[] = [];
@@ -548,9 +568,10 @@ export function eventStocks(world: World): EventStock[] {
     if (!(need > 0)) continue;
     const kills = Math.min(need, ...sp.use.map(([, u]) => STACK / (u * MARGIN)));
     if (sp.time != null) {
+      const trip = Math.min(need, sp.kills); // task 136 (B): a belt's trip — a stack of each and the bag (standPlan)
       // task 122 (A): a belt — the potions of the hunter's step in hand (its kills: a chunk at its time, a trip's two behind a fare, a stack
       // at most, the kills left at most), the bank's above the raid's next window held; the count's whole, for the why
-      const step = Math.floor(Math.min(kills, sp.toll ? Math.max(1, (2 * CHUNK_SEC) / sp.time) : Math.max(1, Math.round(CHUNK_SEC / sp.time))) + 1e-9);
+      const step = Math.floor(Math.min(trip, sp.toll ? Math.max(1, (2 * CHUNK_SEC) / sp.time) : Math.max(1, Math.round(CHUNK_SEC / sp.time))) + 1e-9);
       const keep = aloneKept(world, m), above = (code: string): EventStock["held"] => { const h = heldOf(world, code); return { ...h, bank: Math.max(0, h.bank - (keep.get(code) ?? 0)) }; };
       for (const [code, u] of [...sp.use].sort(([a], [b]) => (a < b ? -1 : 1))) {
         const want = Math.ceil(step * u * MARGIN - 1e-9);
@@ -682,7 +703,7 @@ export function eventWaits(world: World): { event: string; monster: string; line
     if (!eventDemand(ev, world).items.some((i) => (i.key.startsWith("ach:") || (i.key.startsWith("gear:") && listed.has(i.key.slice(5)))) && i.actions > 0)) continue;
     const sp = world.events.some((e) => e.code === ev.code && Date.parse(e.expiration) > world.now) ? undefined : spawnOf(ev, world.now), up = sp ? { ...world, events: [...world.events, sp] } : world;
     // task 095 (E2): behind a fare the trip's verdict (events.ts tripWin: no fare kept for a bag of losses)
-    if (capped.some((ch) => (fareTiles(ev).length ? tripWin(ch, up, m.code) : admitted(ch, up, m.code)))) continue;
+    if (capped.some((ch) => (fareTiles(ev).length ? tripWin(ch, up, m.code) : admitted(ch, up, m.code, "full")))) continue;
     const mine = stocks.filter((s) => s.event === ev.code);
     if (mine.some((s) => open.has(`stock:${s.code}`))) continue;
     const who = capped.map((c) => c.name).join(" and ");
@@ -1121,12 +1142,16 @@ export function fightTake(world: World, ch: Character, monster: string, kills: n
   let used = perWin(r);
   let K = kills, changed = without.length > 0;
   const res = new Map(used.map(([p]) => [p, reservable(world, ch.name, p, fit, any, monster)]));
-  // a utility slot holds STACK of a potion (the game's 484): a step carries no more
-  for (const [p, u] of used) K = Math.min(K, Math.floor(Math.min(res.get(p)!, STACK) / (u * MARGIN) + 1e-9));
+  // task 129 (B): on a stay behind a paid way the bag's room after what rides and the drops of its kills (foodRoom), else half the bag
+  const drop = stay ? itemsPerAction(monsterOf(monster)?.drops ?? []) : 0, room = (k: number): number => (stay ? foodRoom(ch.inventory_max_items, monster, k, stay.rides) : Math.floor(ch.inventory_max_items / 2));
+  // a utility slot holds STACK of a potion (the game's 484) — task 136 (B): what passes it rides in the bag, in its room beside the food
+  const stackK = Math.min(K, ...used.map(([, u]) => Math.floor(STACK / (u * MARGIN) + 1e-9)));
+  for (const [p, u] of used) K = Math.min(K, Math.floor(res.get(p)! / (u * MARGIN) + 1e-9));
+  if (used.length) K = Math.floor(bagKills(Math.min(K, stackK), K, (k) => overStack(used, k) <= room(k)) + 1e-9);
   // task 017, settled point 13: what the bank holds of its potions less the others' running steps (stock.ts available) —
   // the sliver test (decide.ts fightPlan); not what better works' demand leaves, which starves a fighter's road
   let stocks: Record<string, number> | undefined;
-  if (used.length) stocks = Object.fromEntries(used.map(([p, u]) => [p, Math.min(kills, Math.floor(Math.min(available(p, world, ch.name), STACK) / (u * MARGIN) + 1e-9))]));
+  if (used.length) stocks = Object.fromEntries(used.map(([p, u]) => [p, Math.min(kills, Math.floor(available(p, world, ch.name) / (u * MARGIN) + 1e-9))]));
   // task 027g (C): the take carries every potion of the set that a fight may drink — one the expected fight does not drink
   // but the pessimistic pass does (a second restore only rolled crits bring on: the orc's Health Potion, the set at 100%
   // solved, 69.5% without it) at what one attempt of that pass drinks. One the stock cannot give (a worn stack of its own):
@@ -1158,13 +1183,13 @@ export function fightTake(world: World, ch: Character, monster: string, kills: n
   const food = plan.food && plan.share >= 1 ? plan.food : undefined;
   const share = plan.share;
   const part = partOf(r, monster), n = food ? foodPerWin(r, food, part) : 0;
-  const drop = stay ? itemsPerAction(monsterOf(monster)?.drops ?? []) : 0, room = (k: number): number => (stay ? foodRoom(ch.inventory_max_items, monster, k, stay.rides) : Math.floor(ch.inventory_max_items / 2));
   let capped = false;
-  if (food && n > 0 && Math.min(Math.ceil(n * K * MARGIN - 1e-9), Math.floor(share + 1e-9)) > room(K)) {
-    const Kf = Math.floor((stay ? ch.inventory_max_items - 1 - stay.rides : room(K)) / (n * MARGIN + drop) + 1e-9);
+  const over = overStack(used, K); // task 136 (B): the potions past a stack take their room first
+  if (food && n > 0 && Math.min(Math.ceil(n * K * MARGIN - 1e-9), Math.floor(share + 1e-9)) > room(K) - over) {
+    const Kf = Math.floor(((stay ? ch.inventory_max_items - 1 - stay.rides : room(K)) - over) / (n * MARGIN + drop) + 1e-9);
     if (Kf >= 1 && Kf < K) { K = Kf; capped = true; }
   }
-  const bag = room(K);
+  const bag = Math.max(0, room(K) - overStack(used, K));
   const withdraw: Record<string, number> = { ...insure };
   for (const [p, u] of used) withdraw[p] = Math.min(Math.ceil(u * K * MARGIN - 1e-9), Math.floor((res.get(p) ?? Infinity) + 1e-9)); // whole units the stock holds
   if (food && n > 0) {
@@ -1557,8 +1582,9 @@ export function foodsTake(world: World, ch: Character, monster: string, kills: n
   return out;
 }
 /** A member's consumables for `actions` kills (its per-kill use + MARGIN): what the trip's reset takes. */
+// task 136 (B): a potion past a slot's stack too — the rest rides in the bag (events.ts bounds the kills by the bag's room)
 export const takeOf = (use: Record<string, number> | undefined, actions: number): Record<string, number> | undefined =>
-  use && Object.keys(use).length ? Object.fromEntries(Object.entries(use).map(([c, u]) => [c, Math.min(Math.ceil(u * actions * MARGIN - 1e-9), item(c)?.type === "utility" ? STACK : Infinity)])) : undefined;
+  use && Object.keys(use).length ? Object.fromEntries(Object.entries(use).map(([c, u]) => [c, Math.ceil(u * actions * MARGIN - 1e-9)])) : undefined;
 
 // ── task 025, settled point 5: the healing rune ──────────────────────────────
 

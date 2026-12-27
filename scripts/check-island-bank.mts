@@ -34,6 +34,8 @@
 //  15. a trip running (`busy` its key, its reset still to run) — no second take: "on the trip, ≈N kills left" on its own take;
 //  16. the day's gold short of the fare — no second trip, the line names the day's gold;
 //  17. the forward model: a member's kills a spawn count its second trip (events.ts sharesOf), more than one stack's.
+// Task 136 (B): First's and Fifth's bags at 30 in 13–17 — a take past a slot's stack rides in the bag, and a bag of 233 carries the 32
+// kills on the first trips (First 257, Fifth 186 Greater Health): no second trip to test.
 // On 92cd44b cases 13, 16 and 17 fail (D:/Temp/ammo-108/red-island-bank.txt). npm run check -- check-island-bank
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
@@ -163,7 +165,9 @@ const stay = (w: World, n: string): { bank: { x: number; y: number } } | undefin
 {
   const fy = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-14-0941.json", "utf8")) as { world: World }).world;
   const T = fy.now, e = { ...spawn(T), expiration: new Date(T + 60 * 60_000).toISOString(), created_at: new Date(T).toISOString() } as ActiveEvent, key = `${ISLE}@${e.created_at}`;
-  const base = { ...fy, current: {}, blocked: {}, events: [e], config: { ...DEFAULTS, ...fy.config, on: { ...DEFAULTS.on, ...fy.config.on } } } as World;
+  // task 136 (B): a bag of 30 — no room past a slot's stack, so a stack still ends a trip (in a bag of 233 the first trips bring the 32)
+  const characters = fy.characters.map((c) => (["First", "Fifth"].includes(c.name) ? { ...c, inventory_max_items: 30 } : c));
+  const base = { ...fy, characters, current: {}, blocked: {}, events: [e], config: { ...DEFAULTS, ...fy.config, on: { ...DEFAULTS.on, ...fy.config.on } } } as World;
   const gh = (w: World): number => w.bank.find((b) => b.code === "greater_health_potion")?.quantity ?? 0;
   const kills = (p: ReturnType<typeof E.eventMembers>): number => p.members.reduce((t, m) => t + (m.actions ?? 0), 0);
   const p1 = E.eventMembers(e, base), took: Record<string, number> = {};

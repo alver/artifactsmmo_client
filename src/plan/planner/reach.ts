@@ -744,10 +744,12 @@ function bagActions(ch: Character, monster: string): number {
  *  shortcut: a set the capped search finds losing is taken not to win with the wider one; upgrade if that ever flips —
  *  task 021 counted it: of 1,160 fights (the Worlds of 11-20, 11-21, 11-22 and the wall World of report 021, every character
  *  at its own level × every monster) none the 3/3 solve loses in expectation and the 6/6 one is admitted */
-export function admitted(ch: Character, world: World, monster: string, trip = false): boolean {
+export function admitted(ch: Character, world: World, monster: string, how?: "trip" | "full"): boolean {
+  const trip = how === "trip";
   // task 103: a trip behind a fare skips the capped look — it flipped there (Fifth at the Sea Marauder: 0% on the 3/3 search, 96.5%
   // on the full one, the set the executor's gate admits); only the island's spawn asks a trip's verdict
-  if (!trip && !planRec(ch, world, monster)?.forecast.win) return false;
+  // task 136 (A): "full" — a fight an event's demand asks (a member, its belt, its line) skips it too: First at the Red Dragon
+  if (!how && !planRec(ch, world, monster)?.forecast.win) return false;
   const r = fightRec(ch, world, monster);
   // task 095 (E2): `trip` — an event's trip behind a fare keeps no fare for losses (events.ts: a loss ends it, nobody is stranded)
   return admits(r, world) && (trip || !strands(ch, world, monster, r!)) && !braked(ch, world, monster, r);
@@ -814,8 +816,8 @@ export function potionRec(ch: Character, world: World, monster: string, potions:
  *  with the full solve, the levels above with the planning-grade one.
  *  shortcut: a win is taken to hold at every higher level (+HP, more gear), so the search is a bisection; upgrade if a
  *  level-up ever loses a monster */
-export function winLevel(ch: Character, world: World, monster: string): number | undefined {
-  return admitted(ch, world, monster) ? ch.level : firstWin(ch, world, monster);
+export function winLevel(ch: Character, world: World, monster: string, full = false): number | undefined {
+  return admitted(ch, world, monster, full ? "full" : undefined) ? ch.level : firstWin(ch, world, monster);
 }
 /** The first level above the character's own, up to ten above, at which the planning-grade solve wins: a bisection.
  *  Task 020: started from the top every time (it started from the answer the last pool gave, which made the answer

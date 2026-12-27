@@ -229,7 +229,7 @@ function shortOf(ch: Character, take: Record<string, number>, m: Monster): strin
   const left = Object.keys(take).filter((c) => itemOf(c)?.type === "utility").map((c) => `${wornQty(ch, c) + invQty(ch, c)} ${itemName(c)}`);
   return `its stacks no longer pay a fight (${left.join(", ") || "none"} left)`;
 }
-/** Task 082 (B): the party items whose top-up the game refused (the slot rides as it is). */
+/** Task 082 (B): the party items whose top-up the game refused (the slot rides as it is); task 136 (B): a fight item's too. */
 const noTopUp = new Set<string>();
 /** Task 082 (B): a take's potion whose slot is under SHORT_STACK (it might not pay the next fight) or empty, with units in the bag:
  *  the slot topped up from the bag, to a stack at most. */
@@ -294,7 +294,8 @@ function keepOf(it: QueueItem, ch: Character): string[] | undefined {
   // job-start gear reset must not stash the fighter's rations.
   if (it.kind === "fight" || it.kind === "task-loop" || it.kind === "offering" || (it.kind === "gear" && it.job?.kind === "fight") || (it.kind === "train" && (it.skill === "combat" || isOwned(ch.name)))) {
     // task 087 (B): and every food in hand the item's take names (a spawn's take carries several)
-    const foods = [...new Set([foodInHand(ch)?.code, ...(it.kind === "fight" && it.take ? Object.keys(it.take).filter((c) => itemOf(c)?.type === "consumable" && invQty(ch, c) > 0) : [])].filter((c): c is string => !!c))];
+    // task 136 (B): and its potions past a slot's stack, in the bag until the worn stack drains
+    const foods = [...new Set([foodInHand(ch)?.code, ...(it.kind === "fight" && it.take ? Object.keys(it.take).filter((c) => ["consumable", "utility"].includes(itemOf(c)?.type ?? "") && invQty(ch, c) > 0) : [])].filter((c): c is string => !!c))];
     if (foods.length) return withToll([...(base ?? []), ...foods]);
   }
   return withToll(base);
@@ -815,6 +816,19 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
         const round = it.take && desired ? Object.fromEntries(Object.entries(desired).filter(([g]) => !g.startsWith("utility"))) : desired;
         if (round && (await gearSwapStep(name, ch, round, ctx)) === "acted") return false;
         if (!it.take && desired && (await provisionPotions(name, ch, desired, ctx)) === "acted") return false;
+      }
+      // task 136 (B): a take past a slot's stack rides in the bag — put on as the worn stack drains, no bank trip (runParty's topUp)
+      const top = it.take && !noTopUp.has(it.id) ? topUp(ch, it.take) : undefined;
+      if (top) {
+        ctx.note(`top up ${itemName(top.code)} ×${top.quantity} from the bag`);
+        try {
+          await step(name, () => actions.equip(name, top.code, top.slot, top.quantity));
+        } catch (e) {
+          if (!(e instanceof ApiError)) throw e;
+          noTopUp.add(it.id);
+          log(name, `the game refused to top up ${itemName(top.code)} from the bag (${e.code}): the slot rides as it is`, "bad");
+        }
+        return false;
       }
       ctx.note(`fighting ${it.done + 1}${it.times > 0 ? `/${it.times}` : ""}`);
       const out = await fightRound(name, ch, m, tile, tripTally(name, it.id, it.monster), ctx);

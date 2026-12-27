@@ -5,6 +5,8 @@
 //      up to `count` less what is held or in flight (20 banked and another's step buying 10: ×20);
 //   2. above `max` (the asks at 600): refused ("ask 600 above the stage's 500") and a bid placed at most `max`;
 //   3. off `bids`: nothing bought or bid — the objective's half waits for the spot, as on 07f4b87 (rule 1 stands for a potion's leaf).
+// Task 136 (D): 4. a listed raid's way-in key on `bids` (the 12-27 snapshot, `bids.sonnengott_key`): the raid's next window's keys
+//    (party.ts keyWants) less the held, "for a listed raid's way in"; on 2c7b2c7 none ("no training under its gate takes it").
 // On 07f4b87 (121): 1 and 2 fail (the splash half is no parent: its Lava Fish is out of reach; a bid serves a training's codes only).
 //   npm run check -- check-listed-bid
 import { readFile } from "node:fs/promises";
@@ -13,6 +15,7 @@ import { loadCatalog } from "../src/catalog";
 import { loadAtlas } from "../src/catalog/atlas";
 import { DEFAULTS } from "../src/plan/planner/config";
 import { rank } from "../src/plan/planner/decide";
+import { keyWants } from "../src/plan/planner/party";
 import { stageOf } from "../src/plan/planner/stage";
 import type { Step, World } from "../src/plan/planner/types";
 setDataReader(async (name) => JSON.parse(await readFile(`public/data/${name}.json`, "utf8")));
@@ -49,6 +52,17 @@ const fishLines = (w: World, who = "Second") => { const r = rank(who, w); return
   const a = fishLines(off);
   cases.push(["3. off bids: nothing bought or bid — the half waits for its spot, as before", a.step.target !== `buy:${FISH}` && !a.market.some((o) => o.rule === 0) && !a.bids.length,
     `${a.step.key} | market: ${a.market.map((o) => `rule ${o.rule}`).join(", ") || "no line"} | bids: ${a.bids.length}`]);
+}
+{
+  // task 136 (D): a listed raid's way-in key on `bids` — the raid's next window's keys (party.ts keyWants) less the held are bid for
+  // on the 00:00 snapshot of 12-27 (scripts/fixtures/world-2026-12-27-0000.json: the god of the sun listed, 4 keys held of 10)
+  const fk = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-27-0000.json", "utf8")) as { world: World }).world;
+  const K: World = { ...fk, current: {}, config: { ...DEFAULTS, ...fk.config, on: { ...DEFAULTS.on, ...fk.config.on } } as World["config"] }, sk = stageOf(K)!;
+  const KEY = "sonnengott_key", kw = keyWants(K).find((k) => k.key === KEY);
+  const w: World = { ...K, market: { ...K.market!, orders: K.market!.orders.filter((o) => o.code !== KEY) }, stages: K.stages!.map((s) => (s.name === sk.name ? { ...s, bids: { ...s.bids, [KEY]: { max: 3000 } } } : s)) };
+  const b = (rank("Second", w).bids ?? []).filter((x) => x.code === KEY), line = b[0];
+  cases.push(["4. a listed raid's key on bids: its next window's keys less the held, for the raid's way in", !!kw && kw.want > kw.held && !!line && line.for === "a listed raid's way in" && (line.act !== "place" || line.units === kw.want - kw.held),
+    `keys: ${kw ? `${kw.held} of ${kw.want} (${kw.raid})` : "no raid's key"} | ${b.map((x) => `${x.act ?? "-"} ×${x.units} at ${x.price} for ${x.for}: ${x.why}`).join("; ").slice(0, 300) || "no line"}`]);
 }
 
 let failed = 0;

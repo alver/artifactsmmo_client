@@ -97,14 +97,13 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   the skins to weaponcrafting's gate (~3,700 kills) — First and Fifth first, then the three workers "after the fighters", the
   one with the most kills first, each with its kills; 20 kills asked — the 50s alone, the workers "(the hunter)"; Third on the raid's kit's
   step (no Greater Health banked) — it stays, "on the raid's kit (dated)", Second and Fourth go; the raid opening before
-  the spawn ends — the 50s and its third stay, Second and Third go; the Cult of Darkness — the 50s, then Fourth after them (pinned);
+  the spawn ends — the 50s and its third stay, Second and Third go; the Cult of Darkness — Fifth past a stack, then First (pinned);
   below the cap (`world-2026-12-03-0000.json`), a camp and a Portal — every member as on 087 (pinned). The copy of 12-14 09:41, the
   island's spawn of 13:03: at 13:04:50 the farm's step re-attached — First and Fifth members, Second not held by the farm; at
-  13:28:04 (22 of 32 won) "demand: 10", Fifth's "its second trip (after a loss)", Fourth after the fighters, Third held by the
-  gate; the emperor's spawn on the copy of 14:06 (`world-2026-12-14-1406.json`) — First and Fifth, then Second after them.
+  13:28:04 (22 of 32 won) "demand: 10", Fifth's "its second trip (after a loss)" brings it, no worker; the emperor's spawn on the copy of 14:06 (`world-2026-12-14-1406.json`) — First and Fifth, then Second after them.
   The snapshot of 12-27 (`world-2026-12-27-0000.json`), a totem banked: `spawns` off `achievements` — the Red Dragon's member
   (Fifth), "(spawns)" in the line, its belt; no step, parent or need for the row; without `spawns` "nobody needs it"; on both
-  lists the listed one alone.
+  lists the listed one alone. No totem: the look loses, the full solve admits First, its line; the floor at 0.99 — the workers out.
 - `check-on-hp` — a fight on the HP in hand and the kitchen at the cap (`world-2026-12-06-1503.json`, the journal's 24 h of
   rest and eating on its `merchants.heal`): First at the bandit lizard with Cooked Bass in the pool — a win is the fight plus
   the loss ÷ 300 × 4.5 s, the take the fights' whole loss in units; no food — the rest; planned at 85% — whole units, then
@@ -241,7 +240,8 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   today; the stage's `hands` — Fourth's woodcutting.
 - `check-listed-bid` — a listed objective's leaf on the stage's `bids` (the same copy and its book: potion_brewer, 207 Lava Fish
   at 500): bought "Lava Fish ×50 at 500 (the stage's bids line, at most 500 each)", ×20 with 20 held and 10 in flight; at 600
-  refused (rule 3) and a bid at most 500; off `bids`, nothing (the half waits for its spot, as before).
+  refused (rule 3) and a bid at most 500; off `bids`, nothing (the half waits for its spot, as before); `bids.sonnengott_key` on the
+  12-27 snapshot — the raid's keys less the held, "for a listed raid's way in".
 - `check-use-food` — the foods an achievement asks (`world-2026-12-14-1406.json`; `docs/arch/planner/food.md`): unlisted, the
   five first decisions as on c879541; listed — each food a target with its input, priced, the needs (Fish Soup 300, Mushroom
   Soup 121, Corrupted Fruit 100); the kitchen's Fish Soup "for gourmet_chef: 300 to eat, 0 held", then the Mushroom Soup; its

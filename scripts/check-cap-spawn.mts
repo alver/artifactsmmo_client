@@ -34,6 +34,11 @@
 //  13. the same World without `spawns`: "nobody needs it";
 //  14. a code on both lists: no spawn target, the spawn's demand and every hero's step as the listed one alone.
 // On ba4d576 case 11 fails (the key is dropped unread: "nobody needs it"); 12–14 hold (nothing asks the row anywhere).
+// Task 136 (A): on the same snapshot with no totem (the look loses the Red Dragon for all five, the full solve wins: First 99.3%):
+//  15. the spawn's members ask the full solve — First admitted with its line ("members: First (≈13 kills in 15 min with …");
+//  16. the floor at 0.99: every hero whose full solve is under it (the workers) stays out, "gate: no admitted win…".
+// Task 136 (B): 5, 7 and 8 re-pinned — a take past a stack: the emperor's Fifth 36 kills on 222 Minor Health (Fourth none left), the
+// island's first trips bring its 32 and Fifth's second trip its 10 (no worker). On 2c7b2c7 case 15 fails (nobody is a member).
 // node --import tsx scripts/check-cap-spawn.mts [debug]
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
@@ -43,6 +48,7 @@ import { DEFAULTS } from "../src/plan/planner/config";
 import { eventStocks } from "../src/plan/planner/consumables";
 import { rank } from "../src/plan/planner/decide";
 import { eventDemand, eventMembers, eventOf, spawnOf } from "../src/plan/planner/events";
+import { admitted, fightRec } from "../src/plan/planner/reach";
 import { gearNeeds } from "../src/plan/planner/gear";
 import { spawnTargets } from "../src/plan/planner/targets";
 import type { EventPlan } from "../src/plan/planner/events";
@@ -100,7 +106,8 @@ const cases: [string, boolean, string][] = [];
     !m.some((n) => FIGHTERS.includes(n)) && !m.includes("Fourth") && /the raid/.test(why(p, "Fourth")) && ["Second", "Third"].every((n) => m.includes(n)), tail(p)]);
 }
 // pinned: 40febf8 (087) on these Worlds — the members in order, their kills rounded
-const PIN_EMP = "Fifth 16, First 13, Fourth 9"; // task 110 (B): a listed objective's item left — Fourth after the fighters
+// task 136 (B): a take past a stack — Fifth's hour on 222 Minor Health (the stock's, not a stack's), and what is left buys Fourth none
+const PIN_EMP = "Fifth 36, First 13"; // task 110 (B) was "Fifth 16, First 13, Fourth 9" (Fourth after the fighters)
 // task 091 (B): the demand counts the trainings' runs in their craft sets' wisdom (×1.3–1.45 fewer): two members bring it, Fourth
 // is "not needed" (090: Second 154, Third 151, Fourth 68 · Third 110, Fourth 110)
 const PIN_LOW: Record<string, string> = { bandit_camp: "Second 154, Third 151", portal_demon: "Third 110" };
@@ -123,14 +130,16 @@ const PIN_LOW: Record<string, string> = { bandit_camp: "Second 154, Third 151", 
   const at = (t: string, o: Partial<World> = {}): World => ({ ...worldOf(fy), now: Date.parse(t), events: [e], blocked: {}, ...o });
   const p7 = eventMembers(e, at("2026-12-14T13:04:50Z", { current: { First: farm("First"), Second: farm("Second"), Fifth: farm("Fifth") } }));
   cases.push(["7. A.1: 13:04:50, the farm's step re-attached — First and Fifth are members, Second not held by the farm",
-    ["First", "Fifth"].every((n) => names(p7).includes(n)) && !/in a party's step/.test(p7.line) && /^not needed: /.test(why(p7, "Second")), tail(p7).slice(0, 520)]);
+    // task 136 (B): the first trips past a stack bring the 32 (First 23, Fifth 19) — Second is not needed, by the hunter's rule
+    ["First", "Fifth"].every((n) => names(p7).includes(n)) && !/in a party's step/.test(p7.line) && !names(p7).includes("Second") && /^(not needed: |a worker: a fighter at the cap is admitted)/.test(why(p7, "Second")), tail(p7).slice(0, 520)]);
   const left = (q: number): number => fy.bank.find((b) => b.code === "greater_health_potion")!.quantity - q;
   const bank = fy.bank.map((b) => (b.code === "greater_health_potion" ? { ...b, quantity: left(94 + 92 + 70) } : b.code === "small_health_potion" ? { ...b, quantity: b.quantity - 73 } : b.code === "fire_res_potion" ? { ...b, quantity: b.quantity - 9 } : b));
   const ach = fy.achievements.map((a) => (a.code === "secure_the_island" ? { ...a, objectives: a.objectives.map((o) => ({ ...o, progress: 18 + 22 })) } : a));
   const p8 = eventMembers(e, at("2026-12-14T13:28:04Z", { bank, achievements: ach }), { First: key, Fourth: `again:${key}:1`, Fifth: `again:${key}:1:loss` }, undefined, { First: { take: { greater_health_potion: 89 }, reset: false } });
   const w8 = (n: string): string => p8.members.find((x) => x.name === n)?.why ?? "";
-  cases.push(["8. B: 13:28:04, 22 of 32 won — demand 10; Fifth's second trip after a loss; Fourth after the fighters; Third held by the gate",
-    /demand: 10 Sea Marauder kills/.test(p8.line) && /^its second trip \(after a loss\): ≈\d+ kills/.test(w8("Fifth")) && /^after the fighters: /.test(w8("Fourth")) && /^gate: no admitted win/.test(why(p8, "Third")),
+  // task 136 (B): Fifth's second trip past a stack brings the 10 alone — the workers are not needed (before: Fourth after the fighters)
+  cases.push(["8. B: 13:28:04, 22 of 32 won — demand 10; Fifth's second trip after a loss brings it; no worker",
+    /demand: 10 Sea Marauder kills/.test(p8.line) && /^its second trip \(after a loss\): ≈\d+ kills/.test(w8("Fifth")) && (p8.members.find((x) => x.name === "Fifth")?.actions ?? 0) >= 10 && !["Second", "Third", "Fourth"].some((n) => names(p8).includes(n)),
     tail(p8).slice(0, 700)]);
   const busy10 = { First: key, Fourth: `done:${key}`, Fifth: `again:${key}:1:loss` };
   const short = eventMembers(e, at("2026-12-14T13:28:04Z", { bank, achievements: ach, config: { ...worldOf(fy).config, goldDay: 20000 }, spentDay: { day: "2026-12-14", gold: 19500 } }), busy10, undefined, { First: { take: { greater_health_potion: 89 }, reset: false } });
@@ -168,6 +177,18 @@ const PIN_LOW: Record<string, string> = { bandit_camp: "Second 154, Third 151", 
   cases.push(["14. a code on both lists: the listed one alone",
     !spawnTargets(both).targets.length && sig(both) === sig(listed) && !sig(both).includes("(spawns)") && same.length === heroes.length,
     `demand: ${sig(both)} · the same step: ${same.join(", ")}`]);
+  // task 136 (A): no totem — the planning look loses the Red Dragon for every hero, the full solve wins; the spawn's demand asks the full one
+  const w15 = (() => { const w = worldOf(dr); return { ...w, stages: w.stages!.map((s) => ({ ...s, spawns: [ROW] })) }; })();
+  const e15 = { ...w15, events: [...w15.events, spawnOf(eventOf(RD)!, w15.now)!] }, first = e15.characters.find((c) => c.name === "First")!;
+  const p15 = up(w15, RD), look = admitted(first, e15, "red_dragon"), full = admitted(first, e15, "red_dragon", "full");
+  cases.push(["15. A: the look loses, the full solve wins — First admitted to the Red Dragon's spawn, its line names it",
+    !look && full && names(p15).includes("First") && /members: First \(≈\d+ kills in \d+ min with /.test(p15.line),
+    `look ${look}, full ${full} (p ${fightRec(first, e15, "red_dragon")?.p.toFixed(3)}) · ${kills(p15) || "none"} · ${tail(p15).slice(0, 220)}`]);
+  // a fight the full solve loses too stays out: the floor at 0.99 — the workers' full solves are under it (Second, Third, Fourth)
+  const w16 = { ...w15, config: { ...w15.config, risk: { minWin: 0.99 } } } as World, e16 = { ...w16, events: e15.events }, p16 = up(w16, RD);
+  const under = e16.characters.filter((c) => (fightRec(c, e16, "red_dragon")?.p ?? 0) < 0.99).map((c) => c.name);
+  cases.push(["16. A: the full solve under the floor too — out, the gate's line", under.length > 0 && under.every((n) => !names(p16).includes(n) && /^gate: no admitted win/.test(why(p16, n))),
+    `under 99%: ${under.join(", ")} · ${kills(p16) || "none"} · ${under.map((n) => `${n} — ${why(p16, n).slice(0, 60)}`).join("; ")}`]);
 }
 
 let failed = 0;

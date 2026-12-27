@@ -9,6 +9,7 @@
 //   4. A: Second at rule `task` takes the items tasks the bank fills, its held Owlbear task given back for a coin; never in its fill: a leaf of
 //      a listed piece nobody has made (steel_boots' Hardwood Plank), a code the stage's `taskKeep` keeps whole (the Maple Wood: no Maple Plank
 //      either), a food (the bank's Cooked Shrimp); a count kept, the surplus traded (`taskKeep` 1,000 of the 1,137 Palm Wood: 137).
+// Task 136 (B): in 3 and 4 the Sandwarden belt's leaves banked: its trip past a stack (306 Greater Health) would make its eggs Second's need.
 // On 1114e37 1 to 4 fail (the credits locked; no meat in the take; "no food in the bank"; its monsters task).
 //   npm run check -- check-stay-eats
 import { readFile } from "node:fs/promises";
@@ -32,6 +33,9 @@ const held = (w: World, c: string): number => w.bank.reduce((t, b) => t + (b.cod
 const last = fx.stages!.at(-1)!;
 const staged = (w: World, f: Partial<Stage>): World => ({ ...w, stages: w.stages!.map((s) => (s.name === last.name ? { ...s, ...f } : s)) });
 const step = (w: World, n: string) => rank(n, { ...w, stocks: stocksOf(w) }).step;
+// task 136 (B): the Sandwarden's belt asks a trip past a stack (306 Greater Health for 24 kills), and its eggs would be Second's need — in
+// 3 and 4 its leaves banked (the brewer's work, no gather), so Second's own work stays the case's
+const noBelt = (w: World): World => bank(w, { egg: 1000, milk_bucket: 200 });
 const cases: [string, boolean, string][] = [];
 
 {
@@ -46,13 +50,13 @@ const cases: [string, boolean, string][] = [];
     `${JSON.stringify(take)}; the room ${room} of ${ch.inventory_max_items}`]);
 }
 {
-  const floor = bank(base, { tasks_coin: 5 }), under = step(floor, "Second"), over = step(bank(floor, { [MEAT]: held(base, MEAT) + 1000 }), "Second");
+  const floor = bank(noBelt(base), { tasks_coin: 5 }), under = step(floor, "Second"), over = step(bank(floor, { [MEAT]: held(base, MEAT) + 1000 }), "Second");
   const fed = (s: typeof under): number => Object.entries(s.withdraw ?? {}).filter(([c]) => c.startsWith("cooked_")).reduce((t, [, q]) => t + q, 0);
   cases.push(["3. a worker's task step: under the fighters' day no food, said; over it its take holds food", under.reason?.rule === "task" && !fed(under) && /rests \(the bank's cooked food is the fighters': \d+k HP against their day's \d+k\)/.test(under.why) && over.reason?.rule === "task" && fed(over) > 0,
     `under: ${under.why.slice(0, 230)} | over: ${JSON.stringify(over.withdraw ?? {})}`]);
 }
 {
-  const w = bank(staged({ ...base, taskKeep: { maple_wood: 1e6, palm_wood: 1000 } }, { pieces: [...(last.pieces ?? []), "steel_boots"] }), { cooked_shrimp: 300 });
+  const w = bank(staged({ ...noBelt(base), taskKeep: { maple_wood: 1e6, palm_wood: 1000 } }, { pieces: [...(last.pieces ?? []), "steel_boots"] }), { cooked_shrimp: 300 });
   const s = step(w, "Second"), it = s.work.kind === "task" ? s.work.items : undefined, fill = it?.fill ?? {};
   const out = ["hardwood_plank", "maple_wood", "maple_plank", "cooked_shrimp"].filter((c) => c in fill);
   cases.push(["4. items tasks from the bank, its monsters task given back; never traded: an unmade piece's leaf, taskKeep's, a food", s.reason?.rule === "task" && !!it && it.cancel === "owlbear" && fill.palm_wood === held(w, "palm_wood") - 1000 && !out.length,

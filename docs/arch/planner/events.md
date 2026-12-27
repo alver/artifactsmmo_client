@@ -49,13 +49,13 @@
   (`possibleMembers(…, fare)`, `usableSec(ev, fare)`) where a listed objective's item asks them, or a listed piece's drop of a
   monster the stage's `alone` names (`paidDrop`: the Marauder Hand; in a bill the fare is then its way, no wall, the spawn up
   or not). Another piece's or a training's drop there asks nobody.
-- Behind a fare the verdict is the trip's (`events.ts tripWin`, `reach.ts admitted(…, trip)`: no fare kept for losses —
+- Behind a fare the verdict is the trip's (`events.ts tripWin`, `reach.ts admitted(…, "trip")`: no fare kept for losses —
   `strands` budgets a bag of kills — and the full solve alone, no capped look first: on 12-12 it lost Fifth's 96.5% set at
   the Sea Marauder): a lost fight wakes on the mainland with the way back's fare alone, the runner sails only with both, so
   the trip ends there.
 - A node: its skill's level met, or the lane's role held.
 - A boss: the event's party on the fleet's gear (`events.ts eventParty`, below), each member a share of a win a cycle.
-- A monster that is no boss: admitted now or within ten levels (`reach.ts winLevel`), judged on the fleet's gear
+- A monster that is no boss: admitted now (the full solve) or within ten levels (`reach.ts winLevel`), judged on the fleet's gear
   (`reach.ts openOf`), and with its potion set at its level now (`consumables.ts potionSet`) where the gear alone is not
   admitted; a fighter at the cap also with the potions the fleet brews (`consumables.ts brewedPlan`, the event's stock
   below), whatever `POTIONS` says.
@@ -72,8 +72,8 @@
   item skipped) is a candidate again (`again:<key>:<trips>`, `…:loss` after a loss, `eventorders.ts`): it goes while the
   spawn's time left and the stock pay at least `SLIVER` kills and the demand is open — a new take at its reset (what it carried
   home banked first; no second take while a trip runs), the fare paid again inside the day's gold where the way is paid (a fare in
-  its pocket counts toward it); its line "its second trip: ≈8 kills in 8 min with 84 Greater Health Potion …", after a loss "its
-  second trip (after a loss): …", under the sliver "its second trip: ≈3 kills in the spawn's time". One sailing after a loss a
+  its pocket counts toward it); its line "its second trip: ≈8 kills …", after a loss "its
+  second trip (after a loss): …", under the sliver "… ≈3 kills in the spawn's time". One sailing after a loss a
   spawn: a second loss, or the brake's block at that monster, ends its spawn.
 - A fighter below the cap is no member where every item that fits is a training's alone ("a fighter: the demand is a
   training's"): a training's drops are the workers' work; with an objective or a listed piece beside it the fighters go
@@ -85,7 +85,7 @@
   the demand they leave is a listed objective's item (`ach:`), a training's or a listed piece's drop (`DemandItem.train`,
   `.piece`), for what is left, the most kills first, on the pool the fighters left (the gate at the floor, the `alone`
   potions and the fare as theirs): "members: Fifth (≈111 kills …), First (≈111 …), Third (after the fighters: ≈134 …),
-  …"; the emperor's spawn too ("Second (after the fighters: ≈72 kills …)"). Where the fighters bring the demand: "not needed:
+  …". Where the fighters bring the demand: "not needed:
   the fighters bring the demand, their second trips counted (≈N kills)"; where another item is left (a piece's material):
   "a worker: a fighter at the cap is admitted (the hunter)". A capped fighter goes for a training's too. Free to come: on
   this spawn's trip or on none, in no party's or raid's step (`Step.party`, not the farm's: its third too), and no raid the
@@ -97,7 +97,7 @@
   or the raid's kit inside `RAID_SOON_H` (`market.ts kitSoon`): "on the raid's kit (dated)"; a capped one on its keys or
   kit there unless the hours to the window less the stay hold `DATED_X` 2 × the need's (the keys: their belt's, `stockHours`;
   a kit leaf: its step): "the god of the sun's keys (0 of 6, the window in 30 h)".
-- A member meets the gate (an admitted win on its pool, a boss's spawn its party's: below; the node's skill level) and reaches the
+- A member meets the gate (an admitted win on its pool (the full solve), a boss's spawn its party's: below; the node's skill level) and reaches the
   tile by a free route with `EVENT_MIN_SEC` 15 min of the spawn left after the walk (to a bank, then the tile) and the
   reset's bank moves (`STEP_BANK_SEC`). A character behind a fare with the way back in its pocket is judged from the
   bank its reset goes to, its walk the way back's too (`reach.ts homed`, `waySec`), never "no free route to the tile".
@@ -154,7 +154,7 @@
 - The set (`setOf`): the fight solve's for a monster, the gather argmax for a node; a monster's trip wears it (`wear`
   on its items, `tripOf`).
 - Its take: what its set drinks over its kills, `MARGIN` kept (`consumables.ts takeOf`), capped at the stock it may take,
-  a potion at one stack; its food every food the stock holds that a fight's loss covers once (the executor eats a unit
+  a potion one stack worn, the rest in the bag's room (`foodRoom`); its food every food the stock holds that a fight's loss covers once (the executor eats a unit
   only under a deficit of its heal; a fight on the HP in hand every food, its loss's share of a unit a kill), the best
   heal first, each for the kills the ones before it leave, in the bag's room after its keys and carried way in and the drops of
   its kills (`consumables.ts foodRoom`), a worker's only from the cooked food over the fighters' day (`consumables.ts foodsTake`,
@@ -163,7 +163,7 @@
   (`stock.ts reserved` leaves out the character's own step). The line names all of it ("with 16 Cooked Wolf Meat and 7
   Cooked Beef and 2 Cheese"); nothing is cooked, fished or hunted for it: short of food it rests.
 - Its kills: the lesser of what the spawn's time gives and what its potions pay for at its forecast's use a kill,
-  `MARGIN` kept (`paidKills`, as `consumables.ts fightTake`); short of food it goes and rests. A potion whose
+  `MARGIN` kept (`paidKills`, as `consumables.ts fightTake`), and the bag's (`bagKills`); short of food it goes and rests. A potion whose
   stack (or the stock it may take) ends its kills before the spawn's time is left out of its stock World, one at a
   time, where the set still wins without it and kills more (a restore potion drunk five a win: a stack is 16 kills).
 - The line says it: "≈N kills in M min with <take> (its stacks buy N; the spawn's time T)".
@@ -189,11 +189,11 @@
   Apparition's tree, or a node or level nobody that is on meets) as
   candidates at their chain from the field (`xp.ts potionSec`, as the party's kit is priced) — under the floor with the
   gear alone it names what admits it; with the gear alone admitted, a potion only where it pays its brewing in the
-  seconds a win. A spawn's hour is worn from one stack of each potion: a potion whose stack ends the kills before the
+  seconds a win. A spawn's hour is worn from a stack of each potion and the bag: a potion whose carry ends the kills before the
   hour is left out where the set still wins without it; the plan with the most kills in the hour is kept.
 - Its stock, a potion: the kills the demand still takes there — its largest ask's actions (a kill serves every ask: a
   listed piece's drop short at its odds, 4 Bat Hearts 48 kills; an objective's kills left) —, at most a spawn's hour of
-  every such fighter (the win's seconds with the potions free and the walks, a stack's at most), each fighter's share ×
+  every such fighter (the win's seconds with the potions free and the walks, a stack and the bag's at most), each fighter's share ×
   its units a win, `MARGIN` kept; held: the bank's, the bags', the worn stacks (the alchemy training's product counts) — of
   an `alone` potion the bank's above the raid's next window (`aloneKept`). So the island's Minor and Small Health are the
   brewer's need while `secure_the_island` is listed and open (none once it is done or unlisted), never bought.

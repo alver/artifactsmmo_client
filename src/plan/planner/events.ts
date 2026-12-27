@@ -32,7 +32,7 @@ import type { PartyPlan } from "./party";
 import { kitSoon } from "./market";
 import { trainLanes, trainParents, trainRoad } from "./train";
 import { available, dayLine, poolBank, reserved, unbound } from "./stock";
-import { STACK, brewedPlan, foodsTake, poolFood, potionSet, stockHours, takeOf, useOf, useOfSet } from "./consumables";
+import { STACK, bagKills, brewedPlan, foodRoom, foodsTake, overStack, poolFood, potionSet, stockHours, takeOf, useOf, useOfSet } from "./consumables";
 
 /** Task 014: a member's potions are the event's reserve, made before the trip — free inside the hour. */
 const FREE_POTION = (): number => 0;
@@ -93,7 +93,7 @@ export function usableSec(ev: GameEvent, fare = false): number {
 export function contentSec(c: Content, ch: Character, world: World, level = ch.level, trip = false): number {
   if (c.type === "resource") return actionSec({ kind: "gather", resource: c.code, drop: "" }, ch, world);
   const at = level === ch.level ? ch : chAt(ch, level);
-  const r = at === ch ? ((trip ? tripWin(ch, world, c.code) : admitted(ch, world, c.code)) ? fightRec(ch, world, c.code) : undefined) : planRec(at, world, c.code);
+  const r = at === ch ? ((trip ? tripWin(ch, world, c.code) : admitted(ch, world, c.code, "full")) ? fightRec(ch, world, c.code) : undefined) : planRec(at, world, c.code);
   if (!r || !admits(r, world)) return Infinity;
   // task 095 (E2): a trip behind a fare — its seconds a kill carry no fare (a loss ends the trip; the trip's walk is the way's)
   if (trip) return winSecOf(r, world, ch.name, c.code, FREE_POTION, undefined, wayBack(world, ch.name, c.code)?.sec ?? 0);
@@ -104,7 +104,7 @@ export function contentSec(c: Content, ch: Character, world: World, level = ch.l
 /** Task 095 (E2): the verdict of a trip behind a fare — reach.ts admitted with no fare kept for losses: a lost fight wakes on the
  *  mainland with the way back's fare alone and the runner sails only with both (loopkit.ts mayFor), so the trip ends there and
  *  nobody is stranded. (`strands` budgets a bag of kills' losses: 1,217 Sea Marauder kills.) */
-export const tripWin = (ch: Character, world: World, monster: string): boolean => admitted(ch, world, monster, true);
+export const tripWin = (ch: Character, world: World, monster: string): boolean => admitted(ch, world, monster, "trip");
 
 const possibleMemo = new WeakMap<World, Map<string, Member[]>>();
 /** Settled point 4: everybody that is on who can ever be a member of the event's spawns — a node: its skill met or the
@@ -133,7 +133,7 @@ export function possibleMembers(ev: GameEvent, world: World, fare = false): Memb
       if (!m || m.type === "boss" || m.type === "raid_boss" || m.level > ch.level + 20) continue; // ten levels up and ten more: no win
       // task 014 (consumables 1): whether it can ever be a member is judged on the fleet's gear (reach.ts openOf)
       // task 095 (E2): behind a fare the trip's verdict (tripWin: no fare kept for a bag of losses)
-      let at = paid ? (tripWin(ch, fw, m.code) ? ch.level : undefined) : winLevel(ch, fw, m.code);
+      let at = paid ? (tripWin(ch, fw, m.code) ? ch.level : undefined) : winLevel(ch, fw, m.code, true); // task 136 (A): the full solve
       let sec = at == null ? Infinity : contentSec(c, ch, fw, at, paid);
       // task 014, settled point 7: a member with the potions its reserve would hold — the potion set at its level now
       // (consumables.ts potionSet, on the fleet's gear: reach.ts openOf); the spawn itself still asks for an admitted win from
@@ -522,6 +522,8 @@ function stockWorld(w: World, ch: Character, own?: Record<string, number>, keep?
  *  as consumables.ts fightTake caps a fight step's. ∞: it uses none. */
 /** Task 048 (A.2): its potions only — short of food a member rests, it still goes (11-29: First's take emptied the trout and
  *  Fifth, admitted at the demon, was "its stacks buy 0 kills"). */
+/** What rides in a trip's bag beside its take: its keys and its carried way in. */
+const ridesOf = (toll?: Toll): number => Object.values({ ...toll?.keys, ...toll?.carried }).reduce((t, q) => t + q, 0);
 const paidKills = (perKill: Record<string, number> | undefined, stock: (c: string) => number): number =>
   Object.entries(perKill ?? {}).filter(([c]) => item(c)?.type === "utility").reduce((k, [c, u]) => Math.min(k, Math.floor(stock(c) / (u * MARGIN) + 1e-9)), Infinity);
 /** A member whose stacks pay for fewer kills is none (decide.ts SLIVER: a kill step's sliver, the same 5). */
@@ -586,7 +588,7 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
   // task 095 (E2): a listed objective's item pays the fare of a spawn behind one (wayTo); its verdict there is the trip's (tripWin) —
   // a listed piece's drop too, of a monster the stage's `alone` names
   const paid = fit.some((i) => i.key.startsWith("ach:") || (i.piece && !!stageOf(world)?.alone?.[content.code]));
-  const wins = (c: Character, w: World, toll?: Toll): boolean => (toll ? tripWin(c, w, content.code) : admitted(c, w, content.code));
+  const wins = (c: Character, w: World, toll?: Toll): boolean => (toll ? tripWin(c, w, content.code) : admitted(c, w, content.code, "full"));
   const hunter = content.type === "monster" && owned.some((c) => { const way = wayTo(c, at, world, paid); return capped(c) && free(c) && !("why" in way) && wins(c, world, way.toll); });
   // task 088: at the cap a member of a party's step, or of the listed raid due before the spawn ends (the 50s, the third), stays,
   // and so does a worker on dated work (the raid's kit inside RAID_SOON_H, a spawn's stock)
@@ -686,8 +688,10 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
     const s = contentSec(content, x.ch, wm, x.ch.level, !!x.toll);
     if (!Number.isFinite(s)) return undefined;
     const perKill = content.type === "monster" ? useOf(wm, x.ch, content.code) : undefined;
-    const cap = (c: string): number => Math.floor(Math.min(available(c, wm, x.ch.name), item(c)?.type === "utility" ? STACK : x.ch.inventory_max_items / 2) + 1e-9);
-    const time = x.sec / s, paid = capOn ? paidKills(perKill, cap) : Infinity;
+    // task 136 (B): a potion past a slot's stack too — a stack worn, the rest in the bag beside what rides and the drops (foodRoom)
+    const cap = (c: string): number => Math.floor(Math.min(available(c, wm, x.ch.name), item(c)?.type === "utility" ? Infinity : x.ch.inventory_max_items / 2) + 1e-9);
+    const use = Object.entries(perKill ?? {}), rides = ridesOf(x.toll), held = capOn ? paidKills(perKill, cap) : Infinity;
+    const time = x.sec / s, paid = !capOn ? Infinity : bagKills(Math.min(held, paidKills(perKill, () => STACK)), held, (k) => overStack(use, k) <= foodRoom(x.ch.inventory_max_items, content.code, k, rides));
     // task 095 (E2): behind a fare a lost fight ends the trip (tripWin) — the kills before the first loss, in expectation
     const pw = x.toll && content.type === "monster" ? fightRec(x.ch, wm, content.code)?.p ?? 1 : 1, most = Math.min(time, paid);
     return { i, n: pw < 1 ? Math.min(most, (pw * (1 - pw ** most)) / (1 - pw)) : most, s, time, paid, wm, perKill, cap };
@@ -753,7 +757,8 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
       // task 087 (B): its food from every food the stock holds that a fight's loss covers, the best heal first; task 129 (B): in the bag's
       // room after its keys and carried way in and the drops of its kills; task 090 (B): foodsTake's alone (a worker's capped at the
       // stock over the fighters' day: none under it)
-      const rides = Object.values({ ...x.toll?.keys, ...x.toll?.carried }).reduce((t, q) => t + q, 0);
+      // task 136 (B): and its potions past a stack
+      const rides = ridesOf(x.toll) + Object.entries(take0 ?? {}).reduce((t, [c, q]) => t + (item(c)?.type === "utility" ? Math.max(0, (q as number) - STACK) : 0), 0);
       const fed = content.type === "monster" && capOn, foods = fed ? foodsTake(b.wm, x.ch, content.code, b.n, rides) : {};
       const pots = take0 && Object.fromEntries(Object.entries(take0).filter(([c]) => !(fed && item(c)?.type === "consumable")));
       const take1 = fed ? { ...pots, ...foods } : take0;

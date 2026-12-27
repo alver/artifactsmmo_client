@@ -3,7 +3,8 @@
 // alchemist at 50, Fourth jewelrycrafting 50; 201 Greater Health, 35 Health Boost banked, no shell, no golden dust), a scratch stage with
 // the chat's lines of 122 (the weapons' pieces, heartbound and the gate listed, `alone` for the dusk beetle and the sandwarden) and the
 // two Fire Shields banked (the piece Third makes first), each potion of the beetle's belt banked at what the raid's next window keeps:
-//   1. the belt laid up: the beetle's belt is the potions of First's step there (its set solved with them held, a stack at most) —
+//   1. the belt laid up: the beetle's belt is the potions of First's step there (its set solved with them held; task 136 (B): a stack worn,
+//      the rest in the bag beside the drops — 324 Greater Health for 27 kills, where a stack was ≈8) —
 //      "a kill's belt: … for the Dusk Beetle's next step (First N kills) — 0 held; for … Dusk Beetle Shell for …" (task 130: a potion
 //      another stock shares — the Sea Marauder's Greater Health — is that stock's one parent, "… the Dusk Beetle's kills (First, ~8 kills a
 //      stack) …"), Third brews it
@@ -60,7 +61,7 @@ const held = (s: { held: { bank: number; bags: number; worn: number } }): number
 const b0 = beetle(W);
 {
   const third = rank("Third", W).step, first = rank("First", W).step, fourth = rank("Fourth", W).step, labels = eventStockParents(W, "Third").filter((p) => /Dusk Beetle's (next step|kills)/.test(p.label)).map((p) => p.label);
-  const ok = b0.length > 0 && b0.every((s) => !!s.belt && s.fighters[0] === "First" && held(s) === 0 && s.kills >= 1 && s.want <= 100 + 1)
+  const ok = b0.length > 0 && b0.every((s) => !!s.belt && s.fighters[0] === "First" && held(s) === 0 && s.kills >= 1 && s.want >= 1) // task 136 (B): a trip's take, a stack worn and the rest in the bag (no stack's cap)
     // task 130 (A): a belt potion another stock shares (the Sea Marauder's Greater Health) is that stock's one parent, the beetle's kills in it
     && labels.length > 0 && labels.every((l) => /^a kill's belt: .+ ×\d+ for the Dusk Beetle's next step \(First \d+ kills\) — 0 held; for \d+ Dusk Beetle Shell for /.test(l) || /the Dusk Beetle's kills \(First, ~\d+ kills a stack\).* \d+ Dusk Beetle Shell for /.test(l))
     && /^worker, a kill's belt: /.test(third.why);

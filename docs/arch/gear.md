@@ -103,7 +103,9 @@
 - For a character the planner owns, none of this: its fight items carry `take` (the potions and food its step
   planned, `{}` when none). The solve counts only the planned potions, free (`jobGear(…, planned)`); nothing is brewed,
   cooked or gathered inside the item; a round never refills a utility slot from the bank; the next reset banks what is
-  left.
+  left. A take past a slot's stack rides in the bag (the reset withdraws it beside the worn stack; the item's `keep` holds it
+  through a bank-off), and the fight item tops the slot up from the bag when it is under `SHORT_STACK` (`queue.ts topUp`, the
+  party's way); the game refusing it, the slot rides as it is.
 - An owned fight item whose planned potions or food are gone and whose fresh forecast is below the floor ends there
   (`ran dry …`: a completed item, sampled, never blocked); with only the food gone it rests.
 

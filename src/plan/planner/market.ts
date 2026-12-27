@@ -30,7 +30,7 @@ import { bossWorld, cookable, cookedOf, foodHp, stockPlans } from "./consumables
 import { healingFoods } from "../consumables";
 import { codeSec, levelOf, stepSec } from "./cost";
 import { isOn } from "./gates";
-import { farmPotions, heldOf, kitPotions, reservesOf } from "./party";
+import { farmPotions, heldOf, keyWants, kitPotions, reservesOf } from "./party";
 import type { Reserve } from "./party";
 import { CITY, admitted, craftWisdom, nearestSpot, placeOf, stayOf } from "./reach";
 import { crafterOf, roleOf } from "./roles";
@@ -506,10 +506,12 @@ export function bidsOf(world: World, name: string, needs: MarketNeed[] = []): Bi
     // task 122 (C): a listed objective's leaf of the code (the Lava Fish of potion_brewer) — its units, as a listed piece's
     const objUnits = needs.filter((n) => n.code === code && !!n.bid).reduce((t, n) => Math.max(t, n.units), 0);
     // task 124 (E): the stars' dust — what the stars short take less the fragments held (the held dust comes off below); none on the last day
-    const starUnits = code === DUST ? starDust(world)?.gross ?? 0 : 0, asks = Math.max(pieceUnits, objUnits, starUnits);
+    const starUnits = code === DUST ? starDust(world)?.gross ?? 0 : 0;
+    // task 136 (D): a listed raid's way-in key (party.ts keyWants: its next window's entries and ways back, the Sonnengott Key)
+    const keyUnits = keyWants(world).filter((k) => k.key === code).reduce((t, k) => Math.max(t, k.want), 0), asks = Math.max(pieceUnits, objUnits, starUnits, keyUnits);
     if (u && !atFirst.has(u.recipe)) atFirst.set(u.recipe, (xpAll.get(u.lane) ?? 0) - (xpLeft.get(u.lane) ?? 0));
     const runs = u ? Math.ceil(walk(u, atFirst.get(u.recipe)!).runs - 1e-9) : 0;
-    const forOf = u ? `${u.lane} ${u.L} → ${u.gate} (${itemName(u.recipe)}: ${runs} runs to the gate)` : starUnits ? "the New Year's Star" : pieceUnits ? "a listed piece's bill" : objUnits ? "a listed objective's bill" : "no training under its gate takes it";
+    const forOf = u ? `${u.lane} ${u.L} → ${u.gate} (${itemName(u.recipe)}: ${runs} runs to the gate)` : starUnits ? "the New Year's Star" : pieceUnits ? "a listed piece's bill" : objUnits ? "a listed objective's bill" : keyUnits ? "a listed raid's way in" : "no training under its gate takes it";
     const line = (x: Omit<BidLine, "code" | "max" | "for">): BidLine => ({ code, max, for: forOf, ...x });
     const covered = (units: number): void => {
       if (!u) return;
