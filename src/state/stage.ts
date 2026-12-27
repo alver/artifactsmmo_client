@@ -92,6 +92,8 @@ export interface StageView {
   asks: { code: string; kind: "tool" | "bag"; for: string[]; waits: string }[];
   needsFrom?: string;
   achievements: { code: string; progress: number; total: number; done: boolean }[];
+  /** Task 135 (A): the current stage's `spawns` — demand at an event's spawn alone. */
+  spawns?: { code: string; progress: number; total: number; done: boolean }[];
   /** Task 117 (B): the current stage's `short` — the window of the workers' rule `short`, in hours. */
   short?: number;
 }
@@ -127,6 +129,10 @@ function viewOf(world: World, hand: Hand[], waits: { event: string; line: string
     const g = kind !== "craft" ? undefined : [inHand?.lane === skill ? `${inHand.level} → ${inHand.gate}: the gate in hand${inHand.runs != null ? `, ${inHand.runs} runs` : ""}` : "", trainLine(world, skill as Lane) ?? ""].filter(Boolean).join("; ") || undefined;
     skills.push({ skill, kind, ...(holder ? { holder } : {}), ...(h ? { level: levelOf(h, skill as Lane) } : {}), to, ...(g ? { gate: g } : {}) });
   }
+  const row = (code: string): StageView["achievements"][number] => {
+    const a = world.achievements.find((x) => x.code === code);
+    return { code, progress: a ? a.objectives.reduce((s, o) => s + Math.min(o.progress, o.total), 0) : 0, total: a ? a.objectives.reduce((s, o) => s + o.total, 0) : 0, done: !!a && isDone(a) };
+  };
   return {
     file: { at: iso(f.at), ...(f.error ? { error: f.error } : {}), unknown: [...f.unknown, ...(thirdOff(world) ? [thirdOff(world)!] : []), ...dropOff(world), ...bankOff(world), ...loneOff(world)] }, // task 070: a third that is no worker on; 101: a drop code the stage offers; 102: bank.slots under the bank's; 115: a lone name that is no worker on
     ...(st ? { name: st.name, index: f.stages!.indexOf(st) + 1, fighters: st.fighters } : {}), of: f.stages?.length ?? 0, ...(st?.short != null ? { short: st.short } : {}),
@@ -145,10 +151,8 @@ function viewOf(world: World, hand: Hand[], waits: { event: string; line: string
     asks: needs.rows.filter((r) => r.kind === "tool" || r.kind === "bag").map((r) => ({ code: r.code, kind: r.kind as "tool" | "bag", for: r.for, waits: waitsOf(r) })),
     ...(needs.from ? { needsFrom: iso(needs.from) } : {}),
     ...(waits.length ? { events: waits } : {}),
-    achievements: (st?.achievements ?? []).map((code) => {
-      const a = world.achievements.find((x) => x.code === code);
-      return { code, progress: a ? a.objectives.reduce((s, o) => s + Math.min(o.progress, o.total), 0) : 0, total: a ? a.objectives.reduce((s, o) => s + o.total, 0) : 0, done: !!a && isDone(a) };
-    }),
+    achievements: (st?.achievements ?? []).map(row),
+    ...(st?.spawns?.length ? { spawns: st.spawns.map(row) } : {}),
   };
 }
 

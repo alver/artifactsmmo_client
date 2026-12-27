@@ -37,7 +37,7 @@ import { STACK, brewedPlan, foodsTake, poolFood, potionSet, stockHours, takeOf, 
 /** Task 014: a member's potions are the event's reserve, made before the trip — free inside the hour. */
 const FREE_POTION = (): number => 0;
 import { objectiveParents, supplyNeeds } from "./supply";
-import { perUnit, sourceFor, targetsOf, unhandledOf } from "./targets";
+import { perUnit, sourceFor, spawnTargets, targetsOf, unhandledOf } from "./targets";
 import type { Parent } from "./supply";
 import type { PartyItem, QueueItemInput } from "../queue";
 import type { ActiveEvent, Character } from "../../types/api";
@@ -325,8 +325,10 @@ function demandOf(ev: GameEvent, world: World, name: string): Demand {
   const drops = m?.drops ?? r?.drops ?? [];
   let mem: Member[] | undefined; // solved only when something is demanded
   const members = (): Member[] => (mem ??= possibleMembers(ev, world));
-  const targets = targetsOf(world);
-  const unhandled = new Set(unhandledOf(world).map((u) => u.achievement));
+  // task 135 (A): the stage's `spawns` (off its `achievements`) are demand here as a listed objective's item, and nowhere else
+  const sp = spawnTargets(world), spawn = new Set(sp.targets);
+  const targets = [...targetsOf(world), ...sp.targets];
+  const unhandled = new Set([...unhandledOf(world), ...sp.unhandled].filter((u) => u.why !== "not in the stage").map((u) => u.achievement));
   const behind = fareTiles(ev).length > 0;
   /** Every other event objective of the achievement fits at its own event. */
   const othersFit = (t: Target): boolean => targets.every((o) => {
@@ -349,7 +351,7 @@ function demandOf(ev: GameEvent, world: World, name: string): Demand {
     // task 112 (A): a boss's group gate is the event's party (membersOf)
     const fits = cal.hours <= calH && !unhandled.has(t.achievement) && !t.gates.some((g) => (g.kind === "layer" && !behind) || (g.kind === "group" && m?.type !== "boss")) && othersFit(t);
     const pts = t.points * (world.config.weight[t.achievement] ?? 1);
-    out.items.push({ what: `${t.left} ${unitOf(c, w)}`, for: t.achievement, key: t.key, actions, points: pts, hours: cal.hours, fits, spawns: cal.spawns });
+    out.items.push({ what: `${t.left} ${unitOf(c, w)}`, for: spawn.has(t) ? `${t.achievement} (spawns)` : t.achievement, key: t.key, actions, points: pts, hours: cal.hours, fits, spawns: cal.spawns });
   }
   const listed = new Set(stageOf(world)?.pieces ?? []); // task 048 (A.1)
   for (const s of materialNeeds(world, name)) {
@@ -980,5 +982,5 @@ export function eventStep(name: string, code: string, actions: number, perKill?:
  *  target with an event gate, or a material of one's recipe. Cheap: no bill is opened. */
 export function eventDemandOpen(world: World): boolean {
   if (!evOn(world)) return false;
-  return targetsOf(world).some((t) => !!eventGateOf(t) || (t.inputs ?? []).some((i) => !!eventGateOf(i)));
+  return [...targetsOf(world), ...spawnTargets(world).targets].some((t) => !!eventGateOf(t) || (t.inputs ?? []).some((i) => !!eventGateOf(i)));
 }

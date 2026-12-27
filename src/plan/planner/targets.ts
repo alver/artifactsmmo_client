@@ -195,10 +195,12 @@ export interface Unhandled { key: string; achievement: string; points: number; w
 
 type Built = { targets: Target[]; unhandled: Unhandled[] };
 const built = new WeakMap<AccountAchievement[], WeakMap<object, Map<object, Built>>>();
-const ALL = {};
-function build(world: World, all = false): Built {
-  // task 036 (A.3): only an achievement the current stage lists is an objective (stage.ts); `all` — every open one
-  const list = all ? undefined : stageOf(world)?.achievements;
+const ALL = {}, NONE: Built = { targets: [], unhandled: [] };
+function build(world: World, all = false, spawns = false): Built {
+  // task 036 (A.3): only an achievement the current stage lists is an objective (stage.ts); `all` — every open one; task 135 (A):
+  // `spawns` — the stage's `spawns` codes that are not on its `achievements`, their objectives alone (no level target)
+  const st = stageOf(world), list = spawns ? st?.spawns : all ? undefined : st?.achievements;
+  if (spawns && !list?.length) return NONE;
   let byCfg = built.get(world.achievements);
   if (!byCfg) built.set(world.achievements, (byCfg = new WeakMap()));
   let byStage = byCfg.get(world.config);
@@ -209,7 +211,7 @@ function build(world: World, all = false): Built {
   const unhandled: Unhandled[] = [];
   const levels = new Map<string, { lane: Lane; level: number }>();
   for (const a of world.achievements) {
-    if (isDone(a)) continue;
+    if (isDone(a) || (spawns && st?.achievements?.includes(a.code))) continue; // a code on both lists is the listed one alone
     a.objectives.forEach((o, i) => {
       if (o.progress >= o.total) return;
       const key = `ach:${a.code}:${i}`;
@@ -227,7 +229,7 @@ function build(world: World, all = false): Built {
       }
     });
   }
-  for (const { lane, level } of [...levels.values()].sort((a, b) => a.lane.localeCompare(b.lane) || a.level - b.level)) {
+  if (!spawns) for (const { lane, level } of [...levels.values()].sort((a, b) => a.lane.localeCompare(b.lane) || a.level - b.level)) {
     targets.push({ key: `lvl:${lane}:${level}`, points: 0, work: { kind: "level", lane, to: level }, left: 1, gates: [], filler: false });
   }
   const out = { targets, unhandled };
@@ -240,3 +242,6 @@ function build(world: World, all = false): Built {
 export const targetsOf = (world: World, all = false): Target[] => build(world, all).targets;
 /** The objectives of open achievements that are not targets, with the reason. */
 export const unhandledOf = (world: World): Unhandled[] => build(world).unhandled;
+/** Task 135 (A): the open objectives of the stage's `spawns` codes not on its `achievements` and those of them not handled — a target
+ *  of an event's spawn alone (events.ts eventDemand), never in targetsOf. */
+export const spawnTargets = (world: World): Built => build(world, false, true);
