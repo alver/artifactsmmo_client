@@ -166,4 +166,5 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | 131 | A belt's kill goes on a trip's worth, its why says what it lacks or who is not free; a key's trip leaves an entry each, a bagful; the kit by a fight on record | 2026-12-26 | yes |
 | 132 | Two parties at a raid: the best split of the five (raidSplit), each its step; the kit and keys for all; `raidParties`; the window counts the claim | 2026-12-26 | yes |
 | 133 | The Empress's farm: one trio, no Lava Fish, a 3rd aura rune; the farm's search on the tick, `party.farm`, a stay, the island between stays, keys for coins, the bag | 2026-12-26 | yes |
+| 134 | Free at the raid's pull: a long call cut to end by it or not taken, a closed window no block; the kit a window's worth, no floor; the split holds; a read again in a minute | 2026-12-27 | yes |
 | W-01 | Copies `fleet`/`season` (Herdr), `npm run land` on the gate's mark, check 8 at a time longest first: 508 s (4: 865), heavy lock, `task` skill | 2026-12-23 | no |
