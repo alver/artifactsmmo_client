@@ -31,7 +31,7 @@ Brackets: the reference passed the milestone before the watch (day 23), the slow
 ## The chain
 - `run.vbs`: `derive && (roads & counters & build & book)`, the book last (CRLF kept). Its command line, captured by a fake `WScript.Shell` and run on a copy: all five exit 0, 11 s; the book 1.3 s on season 9's 396 reads.
 - Proof 2: the new chain on a copy of the three newest days and the tables: 653 of 655 derived, roads and counters files byte for byte, `data.js` and `summary.json` differing only in derive's `made` (as S10-14 found); `book/`, `view/` and `leaders.json` new. Proof 1: the three study scripts cut at `pace.json`'s 12-17/1400Z and the book's 12-22/0800Z give the eight study files byte for byte. Two runs of the book: the same bytes.
-- Landed between :10 and :50 of an odd UTC hour (13:12 UTC); the first live read the book runs after is 2026-12-27/1400Z. Proof 5: the whole gate green (286 checks, 595.5 s); `verify.mjs --home` on season 9's copy: 9,665 character-reads, 0 mismatches.
+- Landed between :10 and :50 of an odd UTC hour (13:21 UTC, after merging `rework`'s task 135 and a second gate); the first live read the book runs after is 2026-12-27/1400Z. Proof 5: the whole gate green twice (286 checks, 595.5 s; 287 after the merge, 597.4 s); `verify.mjs --home` on season 9's copy: 9,665 character-reads, 0 mismatches.
 
 ## What the page cannot say, and what the reset day still asks
 - Private things: the bank, gold, the exchange's trades; why a fleet chose a piece. A row is the reference that entered: early it is the fastest few (thin, †), and a thin next road makes every piece "a third".
@@ -39,4 +39,4 @@ Brackets: the reference passed the milestone before the watch (day 23), the slow
 - `alverus` is not a member on today's ladder: our counters (kills, day, train) are empty unless it is.
 - The reset day: `GET /` must say season 10 from the first read (S10-14); `public/data/` refreshed before it; the first read sets the news's base. The mock's churn read 214 accounts in ten days (the real watch keeps about 63–80): the reference was 54, a quarter of those read.
 
-Run: 12:40–14:12 (local, 12-27) · claude-opus-5-5 · gate 1 run, 596 s · review: none (no `src/` change)
+Run: 12:40–14:21 (local, 12-27) · claude-opus-5-5 · gate 2 runs, 596 s each · review: none (no `src/` change)
