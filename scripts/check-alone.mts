@@ -90,12 +90,16 @@ const BOTH: O = { list: true, alone: true };
 }
 {
   const label = (w: World): string[] => C.eventStockParents(w, "Third").map((x) => x.label).filter((l) => l.includes("the Sea Marauder"));
-  // after the raid's window: the copy's kit short of Air Res (10 of 12) holds it; the kit whole, it is asked
+  // after the raid's window: the copy's kit short of Air Res (10 of 12) holds it — task 134 (B): a window of 12 fights is a record of 8
+  // now (the copy's 6 asks 9, the 10 held cover it); the kit whole, it is asked
   const air = (w: World): World => ({ ...w, bank: [...w.bank.filter((b) => b.code !== "air_res_potion"), { code: "air_res_potion", quantity: 40 }] });
-  const held = label(worldOf(BOTH)), on = label(air(worldOf(BOTH))), done = label(air(worldOf({ ...BOTH, done: true }))), off = label(air(worldOf({ alone: true })));
+  const rec8 = (w: World): World => ({ ...w, raids: { ...w.raids, enchanted_fairy: { ...w.raids!.enchanted_fairy, played: [8] } } });
+  const restock = (w: World): World => { for (let i = 0; i < 2; i++) w = { ...w, stocks: C.stocksOf(w) }; return w; };
+  const wHeld = restock(rec8(worldOf(BOTH))), kits = (w: World): string => (w.stages!.find((x) => x.name.startsWith("5"))?.party?.raids ?? []).map((r) => `${r}: ${P.kitPotions(w, r).map((k) => `${k.code} ${k.held.bank + k.held.bags + k.held.worn}/${k.want}${k.brewer ? "" : " (no brewer)"}`).join(", ")}`).join("; ");
+  const held = label(wHeld), on = label(air(worldOf(BOTH))), done = label(air(worldOf({ ...BOTH, done: true }))), off = label(air(worldOf({ alone: true })));
   const units = /^a spawn's belt: Greater Health Potion ×\d+ for the Sea Marauder's next hour \(First \d+, Fifth \d+ kills\) — \d+ held; for 50 Sea Marauder kills for secure_the_island \(\d+ in all\), brewed by Third$/;
   cases.push(["5. C: the island's belt — its Greater Health for the next hour; done or unlisted, none", !held.length && on.some((l) => units.test(l)) && !done.length && !off.length,
-    `listed: ${on.join(" | ") || "none"}\n     done: ${done.length} · unlisted: ${off.length}`]);
+    `the kits, a record of 8: ${kits(wHeld)} — the belt ${held.length ? "asked" : "held"} · listed: ${on.join(" | ") || "none"}\n     done: ${done.length} · unlisted: ${off.length}`]);
 }
 {
   const r = parseStages(JSON.stringify({ stages: [{ name: "5", fighters: 50, train: { gearcrafting: ["mithril_platelegs"] }, alone: { nobody_here: [GH], hellhound: "minor_health_potion", [M]: [GH, "iron_bar", "no_such_code", MH] } }] }));
