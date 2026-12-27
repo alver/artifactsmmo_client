@@ -569,10 +569,10 @@ export function gearNeeds(world: World, name = ""): { needs: Need[]; rejected: R
       const s = { ...s0, any, fit: mk.G <= calH ? any : 0 };
       push({ work: `${lane} ${L} → ${last} and ${objs.length} gathering objective${objs.length === 1 ? "" : "s"} (tool: ${(H0 - H1).toFixed(1)} h saved)`, key: lb && Number.isFinite(lb.hGate) ? `lvl:${lane}:${lb.next}` : objs[0]?.key ?? `lvl:${lane}:${last}`, pieces, H0, H1, G: mk.G, parts: mk.parts, points: s.points, fit: s.fit, any: s.any, hours: s.hours, offered: mk.offered });
     }
-    // (c) task 135 (B): an event's extra gatherer — a member of an event node's spawns that does not hold the node's lane (Fourth by the
-    // stage's `hands`) — the lane's tool by the same rule on its own hours there: H0 its share of the gathers the open listed gathering
+    // (c) task 135 (B): an event's extra gatherer — a member of an event node's spawns, no fighter, that does not hold the node's lane
+    // (Fourth by the stage's `hands`) — the lane's tool by the same rule on its own hours there: H0 its share of the gathers the open listed gathering
     // objectives still ask at that node (every possible member's pace) × its seconds a gather, H1 the same with the tool
-    const xtools = [...c.tools, ...c.handTools];
+    const xtools = roleOf(ch.name, world) === "fighter" ? [] : [...c.tools, ...c.handTools]; // a fighter holds no lane (roles.ts rolesOf)
     for (const ev of xtools.length ? catalog().events.values() : []) {
       const node = ev.content.type === "resource" ? catalog().resources.get(ev.content.code) : undefined, lane = node?.skill as Lane | undefined;
       if (!node || !lane || !GATHER_LANES.includes(lane) || holders[ch.name]?.includes(lane)) continue;
