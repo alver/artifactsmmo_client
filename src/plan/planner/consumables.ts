@@ -343,7 +343,7 @@ export function beltCh(ch: Character, keep: string[] = []): Character {
 /** Task 122 (A): a belt's plan at a monster always up — the set solved as its step will solve it once the belt is laid up: the bank holding
  *  plenty of the potions a fight alone there may drink (the stage's `alone` ones with the small ones, soloKept's) that a brewer of ours
  *  makes from sources of ours (brewedPlan's candidates: not the Enhanced Health of the Magic Apparition's sap) and none of the others (one
- *  quantity whatever the bank holds: beltOf's way); the potions it drinks, their units a win, and its kills a stack. Undefined: not
+ *  quantity whatever the bank holds: beltOf's way); the potions it drinks, their units a win, and its kills a trip (task 136: a stack each and the bag). Undefined: not
  *  admitted so, or it drinks no potion.
  *  Task 130 (A): of the belts the solve gives — on every candidate, then without the potion it drinks the most of, while one is admitted —
  *  the one that brings its asks' kills soonest (beltHours); a belt begun (World.stocks' steps) gives way only by more than its own making. */
@@ -466,7 +466,7 @@ export function stockMonsters(world: World): Set<string> {
   return out;
 }
 /** Task 093 (A): a monster's stock plan — its hunter, the potion and win seconds a kill (xp.ts potionSec, the walk), the potions' units
- *  a win and its kills a stack. */
+ *  a win and its kills a stack (a belt's: a trip, a stack each and the bag). */
 export interface StockPlan { hunter: string; sec: number; use: [string, number][]; kills: number; /** Task 122 (A): a belt's (the stage's `alone` names potions for the monster) — a kill's seconds with its potions free: the step's time, `sec` its price. */ time?: number; /** Task 122 (A): the hunter's way there pays a fare (a trip: two chunks). */ toll?: boolean; /** Task 130 (A): a belt's — its step's seconds a win with its trips (standPlan). */ trip?: number; /** Task 131 (B): a belt's — its kills a trip (standPlan: a stack of each potion, its food in the bag's room). */ per?: number }
 const plansMemo = new WeakMap<World, Map<string, StockPlan>>();
 let planning = false;
@@ -677,7 +677,7 @@ export function eventStockParents(world: World, name: string): Parent[] {
     if (!(held < s.want / 2 || (Object.values(world.current).some((x) => x?.parent === key) && held < s.want))) continue;
     const G = making(world, s.brewer, code, s.want - held)?.G ?? Infinity;
     const top = ss.flatMap((x) => x.asks).filter((i) => i.fits).map((i) => ({ points: i.points, fit: i.points / Math.max(0.01, i.hours + G) })).reduce((a, b) => (b.fit > a.fit ? b : a), { points: 0, fit: 0 });
-    out.push({ key, label: `${itemName(code)} ×${s.want - held} for ${ss.map((x) => x.event ? `the ${monsterOf(x.monster)?.name ?? x.monster}'s spawn (${x.event.replace(/_/g, " ")}: an hour of ${x.fighters.join(" and ")}, ~${Math.round(x.kills)} kills)` : `the ${monsterOf(x.monster)?.name ?? x.monster}'s kills (${x.fighters[0]}, ~${Math.round(x.kills)} kills a stack)`).join(" and ")}, brewed by ${s.brewer} — ${held} held of ${s.want}; for ${ss.flatMap((x) => x.asks.map((i) => `${i.what} for ${i.for}`)).join("; ")}`, points: top.points, fit: top.fit, any: top.fit, hours: G, demand: [[code, s.want - s.held.worn]], made: true });
+    out.push({ key, label: `${itemName(code)} ×${s.want - held} for ${ss.map((x) => x.event ? `the ${monsterOf(x.monster)?.name ?? x.monster}'s spawn (${x.event.replace(/_/g, " ")}: an hour of ${x.fighters.join(" and ")}, ~${Math.round(x.kills)} kills)` : `the ${monsterOf(x.monster)?.name ?? x.monster}'s kills (${x.fighters[0]}, ~${Math.round(x.kills)} kills a ${x.belt ? "trip" : "stack"})`).join(" and ")}, brewed by ${s.brewer} — ${held} held of ${s.want}; for ${ss.flatMap((x) => x.asks.map((i) => `${i.what} for ${i.for}`)).join("; ")}`, points: top.points, fit: top.fit, any: top.fit, hours: G, demand: [[code, s.want - s.held.worn]], made: true });
   }
   return out;
 }
@@ -1184,9 +1184,10 @@ export function fightTake(world: World, ch: Character, monster: string, kills: n
   const share = plan.share;
   const part = partOf(r, monster), n = food ? foodPerWin(r, food, part) : 0;
   let capped = false;
-  const over = overStack(used, K); // task 136 (B): the potions past a stack take their room first
-  if (food && n > 0 && Math.min(Math.ceil(n * K * MARGIN - 1e-9), Math.floor(share + 1e-9)) > room(K) - over) {
-    const Kf = Math.floor(((stay ? ch.inventory_max_items - 1 - stay.rides : room(K)) - over) / (n * MARGIN + drop) + 1e-9);
+  // task 136 (B): the potions past a stack and the food share the room — the kills both fit (the drops beside them on a stay)
+  if (food && n > 0 && Math.min(Math.ceil(n * K * MARGIN - 1e-9), Math.floor(share + 1e-9)) > room(K) - overStack(used, K)) {
+    const budget = stay ? ch.inventory_max_items - 1 - stay.rides : room(K);
+    const Kf = bagKills(0, K, (k) => overStack(used, k) + k * (n * MARGIN + drop) <= budget + 1e-9);
     if (Kf >= 1 && Kf < K) { K = Kf; capped = true; }
   }
   const bag = Math.max(0, room(K) - overStack(used, K));

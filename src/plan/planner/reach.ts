@@ -19,7 +19,7 @@ import { PINNED_ARTIFACTS, jobGear, ownedQtyOf } from "../jobgear";
 import { consPrice, fedPlan, potionCands, sentSec } from "./consumables";
 import { available, poolBank } from "./stock";
 import { roleOfCh } from "./roles";
-import { raidPieces, soloKept, stageOf } from "./stage";
+import { aloneOf, raidPieces, soloKept, stageOf } from "./stage";
 import { heldOf } from "./party";
 import { GEAR_SLOTS, SLOTS_FOR_TYPE, slotCode } from "../../types/api";
 import type { BankItem, Character, GearSlot } from "../../types/api";
@@ -748,8 +748,9 @@ export function admitted(ch: Character, world: World, monster: string, how?: "tr
   const trip = how === "trip";
   // task 103: a trip behind a fare skips the capped look — it flipped there (Fifth at the Sea Marauder: 0% on the 3/3 search, 96.5%
   // on the full one, the set the executor's gate admits); only the island's spawn asks a trip's verdict
-  // task 136 (A): "full" — a fight an event's demand asks (a member, its belt, its line) skips it too: First at the Red Dragon
-  if (!how && !planRec(ch, world, monster)?.forecast.win) return false;
+  // task 136 (A): "full" — a fight an event's demand asks (a member, its belt, its line) skips it too: First at the Red Dragon; so
+  // does a monster the stage's `alone` names (a kill's belt, a spawn's): one verdict for its belt, its kill and its gear-alone test
+  if (!how && !aloneOf(world, monster).length && !planRec(ch, world, monster)?.forecast.win) return false;
   const r = fightRec(ch, world, monster);
   // task 095 (E2): `trip` — an event's trip behind a fare keeps no fare for losses (events.ts: a loss ends it, nobody is stranded)
   return admits(r, world) && (trip || !strands(ch, world, monster, r!)) && !braked(ch, world, monster, r);

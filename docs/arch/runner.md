@@ -21,8 +21,8 @@
   `false`) eats between fights and provisions when the hand runs dry; `take` and `wear` are a planner step's planned
   consumables, toll and set (`docs/arch/gear.md`); `party` is a boss fought together (`docs/arch/planner/party.md`);
   `ended` ends it. A lost fight is an outcome, the gate's refusal or the brake ends the item (`docs/arch/fight.md`).
-- A take's potion past a slot's 100 (a raid's): the reset wears 100 and carries the rest in the bag; the party's runner
-  tops the slot up from it on the tile between fights (`queue.ts topUp`, `docs/arch/planner/party.md`, what rides).
+- A take's potion past a slot's 100: the reset wears 100, the rest rides in the bag (`keep` through a bank-off); the runner tops
+  the slot up from it under `SHORT_STACK` between fights (`queue.ts topUp`; `docs/arch/planner/party.md`, what rides).
 - A reset's take never fills the bag: its toll — the way in and back (an item with a `teleport`), a key, a carried
   item — is withdrawn first, then the potions and the food (`queue.ts eaten`), each withdrawal leaving a unit of the bag
   free. A bag short of the plan costs the last potions of the take, never the entry: `runParty`'s full-bag end is the

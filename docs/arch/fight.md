@@ -23,8 +23,8 @@
   `setMinWin` at once.
 - `admitted` asks the full solve (`reach.ts fightRec`) only when the planning-grade one (`reach.ts planRec`) wins in
   expectation; a trip behind a fare (`admitted(…, "trip")`) and a fight an event's demand asks (`"full"`: a member's gate and
-  seconds, who can ever be one — `winLevel(…, true)` —, the spawn's belt, the "never silent" line) ask the full solve alone: the look
-  loses the Red Dragon for all five where the full solve wins (First 99.3%). Elsewhere the look stays the cheap first filter.
+  seconds, who can ever be one — `winLevel(…, true)` —, the spawn's belt, the "never silent" line), and any fight at a monster the stage's `alone` names (its belt, its kill, its gear-alone test: one
+  verdict), ask the full solve alone. Elsewhere the look stays the cheap first filter.
 - `strands`: a monster with no way back strands; a way back with fares or keys strands when the gold budget or the stock
   (`stock.ts available`) cannot pay the losses a bag of kills is expected to ask. An event's trip behind a fare keeps none
   (`admitted(…, "trip")`, `docs/arch/planner/events.md`: a loss ends the trip).

@@ -35,7 +35,7 @@
 //  14. a code on both lists: no spawn target, the spawn's demand and every hero's step as the listed one alone.
 // On ba4d576 case 11 fails (the key is dropped unread: "nobody needs it"); 12–14 hold (nothing asks the row anywhere).
 // Task 136 (A): on the same snapshot with no totem (the look loses the Red Dragon for all five, the full solve wins: First 99.3%):
-//  15. the spawn's members ask the full solve — First admitted with its line ("members: First (≈13 kills in 15 min with …");
+//  15. the look loses (planRec), the full solve wins — First admitted (plain and "full": `alone` names the dragon), with its line;
 //  16. the floor at 0.99: every hero whose full solve is under it (the workers) stays out, "gate: no admitted win…".
 // Task 136 (B): 5, 7 and 8 re-pinned — a take past a stack: the emperor's Fifth 36 kills on 222 Minor Health (Fourth none left), the
 // island's first trips bring its 32 and Fifth's second trip its 10 (no worker). On 2c7b2c7 case 15 fails (nobody is a member).
@@ -48,7 +48,7 @@ import { DEFAULTS } from "../src/plan/planner/config";
 import { eventStocks } from "../src/plan/planner/consumables";
 import { rank } from "../src/plan/planner/decide";
 import { eventDemand, eventMembers, eventOf, spawnOf } from "../src/plan/planner/events";
-import { admitted, fightRec } from "../src/plan/planner/reach";
+import { admitted, fightRec, planRec } from "../src/plan/planner/reach";
 import { gearNeeds } from "../src/plan/planner/gear";
 import { spawnTargets } from "../src/plan/planner/targets";
 import type { EventPlan } from "../src/plan/planner/events";
@@ -180,7 +180,8 @@ const PIN_LOW: Record<string, string> = { bandit_camp: "Second 154, Third 151", 
   // task 136 (A): no totem — the planning look loses the Red Dragon for every hero, the full solve wins; the spawn's demand asks the full one
   const w15 = (() => { const w = worldOf(dr); return { ...w, stages: w.stages!.map((s) => ({ ...s, spawns: [ROW] })) }; })();
   const e15 = { ...w15, events: [...w15.events, spawnOf(eventOf(RD)!, w15.now)!] }, first = e15.characters.find((c) => c.name === "First")!;
-  const p15 = up(w15, RD), look = admitted(first, e15, "red_dragon"), full = admitted(first, e15, "red_dragon", "full");
+  // the look itself (planRec) and the verdict: plain `admitted` and "full" alike — the stage's `alone` names the Red Dragon
+  const p15 = up(w15, RD), look = !!planRec(first, e15, "red_dragon")?.forecast.win, full = admitted(first, e15, "red_dragon", "full") && admitted(first, e15, "red_dragon");
   cases.push(["15. A: the look loses, the full solve wins — First admitted to the Red Dragon's spawn, its line names it",
     !look && full && names(p15).includes("First") && /members: First \(≈\d+ kills in \d+ min with /.test(p15.line),
     `look ${look}, full ${full} (p ${fightRec(first, e15, "red_dragon")?.p.toFixed(3)}) · ${kills(p15) || "none"} · ${tail(p15).slice(0, 220)}`]);

@@ -13,6 +13,7 @@
 //      (the potions' chain is the brewer's: no chain in the step's hours), its take the belt;
 //   3. then the craft: the shells banked and weaponcrafting 50, the Adamantite Sword is made (Second), no shell asked for it;
 //   4. no `alone` for the beetle and the sandwarden: no belt there (the stocks as on 07f4b87: none);
+//   6. task 136 (B): the step's take past a slot's stack — the units past 100 in the bag beside its food and the drops (a stay's room);
 //   5. D — `alone.efreet_sultan: []`: no potion alone against the efreet — no stock for its spawn, nobody goes; the chat's lines without it
 //      lay up a Health Potion stock; with the Adamantite Sword and the three banked, First goes with no potion.
 // On 07f4b87 (121): 1, 2, 5 fail (093's stock of brewedPlan's potions, a stack at most; the step's hours carry the chain; an empty `alone`
@@ -20,10 +21,10 @@
 //   npm run check -- check-kill-belt
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
-import { loadCatalog } from "../src/catalog";
+import { item, loadCatalog } from "../src/catalog";
 import { loadAtlas } from "../src/catalog/atlas";
 import { DEFAULTS } from "../src/plan/planner/config";
-import { eventStockParents, eventStocks, stockPlans, stocksOf } from "../src/plan/planner/consumables";
+import { eventStockParents, eventStocks, foodRoom, stockPlans, stocksOf } from "../src/plan/planner/consumables";
 import { rank } from "../src/plan/planner/decide";
 import { eventMembers, eventOf, spawnOf } from "../src/plan/planner/events";
 import { aloneKept, farmPotions, kitPotions } from "../src/plan/planner/party";
@@ -63,7 +64,7 @@ const b0 = beetle(W);
   const third = rank("Third", W).step, first = rank("First", W).step, fourth = rank("Fourth", W).step, labels = eventStockParents(W, "Third").filter((p) => /Dusk Beetle's (next step|kills)/.test(p.label)).map((p) => p.label);
   const ok = b0.length > 0 && b0.every((s) => !!s.belt && s.fighters[0] === "First" && held(s) === 0 && s.kills >= 1 && s.want >= 1) // task 136 (B): a trip's take, a stack worn and the rest in the bag (no stack's cap)
     // task 130 (A): a belt potion another stock shares (the Sea Marauder's Greater Health) is that stock's one parent, the beetle's kills in it
-    && labels.length > 0 && labels.every((l) => /^a kill's belt: .+ ×\d+ for the Dusk Beetle's next step \(First \d+ kills\) — 0 held; for \d+ Dusk Beetle Shell for /.test(l) || /the Dusk Beetle's kills \(First, ~\d+ kills a stack\).* \d+ Dusk Beetle Shell for /.test(l))
+    && labels.length > 0 && labels.every((l) => /^a kill's belt: .+ ×\d+ for the Dusk Beetle's next step \(First \d+ kills\) — 0 held; for \d+ Dusk Beetle Shell for /.test(l) || /the Dusk Beetle's kills \(First, ~\d+ kills a (stack|trip)\).* \d+ Dusk Beetle Shell for /.test(l))
     && /^worker, a kill's belt: /.test(third.why);
   const waits = /the Dusk Beetle's kill waits for its belt: /.test(first.why);
   // one hunter a drop, a capped fighter first: no worker takes the beetle while its belt is short (Fourth, combat 46, would)
@@ -80,6 +81,15 @@ const banked = passed(withBank(W, Object.fromEntries(b0.map((s) => [s.code, keep
   const ok = s.target === "src:dusk_beetle_shell" && s.reason?.rule === "kit" && s.units === Math.floor(kills) && !!sp?.time && per <= sp.time * 1.05 && per < sp.sec / 2 && take.length === b0.length;
   cases.push(["2. then the kills: the belt banked, First's step at the beetle at once — its kills the belt's, its hours the fight's time", ok,
     `${s.key} [${s.reason?.rule}] ×${s.units} (${s.hours.toFixed(2)} h, ${Math.round(per)} s a kill: the time ${Math.round(sp?.time ?? 0)} s, the price ${Math.round(sp?.sec ?? 0)} s; the belt's ${kills} kills) — ${s.why.slice(0, 300)}`]);
+}
+{
+  // task 136 (B): its take past a slot's stack — the units past 100 in the bag beside its food and the drops of its kills (a stay's room)
+  const s = rank("First", banked).step, wd = s.withdraw ?? {}, bag = banked.characters.find((c) => c.name === "First")!.inventory_max_items;
+  const pots = Object.entries(wd).filter(([c]) => item(c)?.type === "utility"), over = pots.reduce((t, [, q]) => t + Math.max(0, q - 100), 0);
+  const food = Object.entries(wd).filter(([c]) => item(c)?.type === "consumable").reduce((t, [, q]) => t + q, 0);
+  const stackKills = Math.floor((100 * s.units) / Math.max(1, ...pots.map(([, q]) => q)));
+  cases.push(["6. B: the step's take past a stack — the rest in the bag beside its food and the drops, its kills past a stack's", over > 0 && s.units > stackKills && over + food <= foodRoom(bag, "dusk_beetle", s.units),
+    `×${s.units} (a stack's ${stackKills}) · ${JSON.stringify(wd)} · past the stacks ${over} + food ${food} ≤ the room ${foodRoom(bag, "dusk_beetle", s.units)} of ${bag}`]);
 }
 {
   const made = withBank({ ...banked, characters: banked.characters.map((c) => (c.name === "Second" ? { ...c, weaponcrafting_level: 50 } : c)) }, { dusk_beetle_shell: 24 });

@@ -50,8 +50,8 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   inside 36 h — the 50s' leaf the kit's dated one; the market at equal worth — the first gate's line served whole.
 - `check-lab` — the hellhound's collars for the Cultist Cloak (`world-2026-12-07-1325.json`: Third's gearcrafting 39, the
   cloak's bill held but 4 collars, no potion of the plan banked; the World's stocks of two passes): gearcrafting 40 with the
-  platelegs banked — the leaf, no stock (Fifth 83% on the gear alone); as the copy — Small Health ×100 asked of Third for
-  Fifth, the 50s' why says what the kill waits for; that stock banked — Fifth's kit step at the hellhound, First's not; the
+  platelegs banked — the leaf, no stock (Fifth 83% on the gear alone); as the copy, no Health Potion banked — Health Potion
+  ×100 asked of Third for Fifth, the 50s' why says what the kill waits for; that stock banked — Fifth's kit step at the hellhound, First's not; the
   collars and hair banked — nothing; no plan for the hellhound — no source of ours, the steps as on 75e5e51; its pieces held
   — no stock, no training's leaf in any stock's asks; gearcrafting 39 (B) — with only gathers open Fifth's kill one gate
   ahead, with the gate's eyes open the eyes first, nothing but kills of the cloak, nothing ahead of weaponcrafting's pieces;
@@ -222,13 +222,14 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   surplus traded.
 - `check-kill-belt` — a kill's belt (`copy-2026-12-21-1435.json`: the copy of 12-21 14:35, not a `world-` fixture, so season 9's
   rows stay; 122's lines listed, the Fire Shields banked, the raid's window and the farm's day held): the beetle's belt is the
-  potions of First's step there (Minor and Small Health, 6 kills), Third brews it ("worker, a kill's belt: …"), First's kill
-  waits for it; banked — the beetle at once, 6 kills at the fight's 840 s, not its 4,790 s price; the shells banked and
+  potions of First's step there (a trip: a stack each and the bag), Third brews it ("worker, a kill's belt: …"), First's kill
+  waits for it; banked — the beetle at once, the trip's kills at the fight's time, not its price; its take past a stack beside
+  its food and the drops; the shells banked and
   weaponcrafting 50, the Adamantite Sword made; no `alone`, no belt; `alone.efreet_sultan: []` — no stock, nobody at the
   portal, the sword and the three banked — First goes with no potion.
 - `check-traded` — a rune and artifacts as pieces, a trip behind a fare (`copy-2026-12-21-1435.json`): the Life Crystal listed — a
   worker trades 24 shards; the Enchanted Rune — 150 of 160 coins, not asked of 121; unlisted, neither; three Altar Totems banked —
-  worn by First and the farm's members with no trade, the pinned left on; the Sandwarden's belt banked — 5 kills a trip, one fare.
+  worn by First and the farm's members with no trade, the pinned left on; the Sandwarden's belt banked — a trip's kills, one fare.
 - `check-star` — the Shattered Star (`copy-2026-12-22-1056.json`: 517 dust, no fragment): Fourth's trips for five fragments (2, 2, 1,
   a bagful each), none for 99 dust, five stars held or a day past the event; six fragments — the star; the Magic Apparition's only
   member takes none, another does; a banked star worn by First, out of the workers' pools, then the thirds' before Third's; no need

@@ -164,8 +164,8 @@
   Cooked Beef and 2 Cheese"); nothing is cooked, fished or hunted for it: short of food it rests.
 - Its kills: the lesser of what the spawn's time gives and what its potions pay for at its forecast's use a kill,
   `MARGIN` kept (`paidKills`, as `consumables.ts fightTake`), and the bag's (`bagKills`); short of food it goes and rests. A potion whose
-  stack (or the stock it may take) ends its kills before the spawn's time is left out of its stock World, one at a
-  time, where the set still wins without it and kills more (a restore potion drunk five a win: a stack is 16 kills).
+  carry (or the stock it may take) ends its kills before the spawn's time is left out of its stock World, one at a
+  time, where the set still wins without it and kills more.
 - The line says it: "≈N kills in M min with <take> (its stacks buy N; the spawn's time T)".
 - A member whose potions buy fewer than `SLIVER` 5 kills is none ("its stacks buy N kills"); `config.sliver` overrides
   it for the replay; with `config.tolls` 0 no take caps the kills.
@@ -224,9 +224,9 @@
   46 kills) — 0 held; for 500 Efreet Sultan kills for closing_the_gate; … (8448 in all), brewed by Third"; the brewer's why
   "worker, a spawn's belt: …". Never bought; the spawn's take reads it as any stock. Check: `check-spawn-belt`.
 - A set that admits the emperor alone and pays no potion asks no stock; a stock banked asks nothing. At the spawn the
-  members' take is the stock's (above: a potion whose stack ends the kills is left out); a capped fighter that wins at the
-  floor with the potions held is a member for the kills its stack buys — a stock short of its number shortens the hour
-  (half held: one 50 goes, "its stacks buy 16"), under `SLIVER` kills none.
+  members' take is the stock's (above: a potion whose carry ends the kills is left out); a capped fighter that wins at the
+  floor with the potions held is a member for the kills its take buys — a stock short of its number shortens the hour,
+  under `SLIVER` kills none.
 - Never silent (`consumables.ts eventWaits`, the decision's World): a monster's spawn whose open demand has a listed
   objective's or a listed piece's item while a capped fighter is on, none of them admitted there with what the fleet
   holds (the spawn taken as up) and no stock asked for it — its line says what the fight waits for: the stock nobody

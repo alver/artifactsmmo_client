@@ -162,8 +162,8 @@
 - A set that changed carries its seconds (`fedPlan`'s, plus the walk) and the set (`Take.rec`): the step's `wear`.
 - The why: "with <the take> from the bank", or "rests (…)" with `restWhy`'s reason: "eating is not faster: <food> N s
   against M s of rest", "the bank's food heals more than a fight loses", "no food heals so little", "no food in the
-  bank; raw for <food> waits for the cook" (or "…, no cook is on"), "no food in the bank, nor raw food to cook", "the bank's
-  cooked food is the fighters': …".
+  bank; raw for <food> waits for the cook" (or "…, no cook is on"), "no food in the bank, nor raw food to cook", a worker's "the
+  bank's cooked food is the fighters': …".
 - A combat level whose pick's potions are all held for better works goes on at the pick of the gear alone
   (`decide.ts levelCand`).
 
