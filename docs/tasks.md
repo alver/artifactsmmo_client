@@ -173,3 +173,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | S10-14 | Watch from day one: `leaders.json` (thirds, top 20, alverus) never capped; 1–50 by total_xp while points are 0; skills' ladders, exchange, events; seasons apart | 2026-12-27 | no |
 | S10-15 | Book of the day: `scripts/board/book.mjs` after each read — fastest quarter at 5…50 and ours, next road as a stage vs `stage.json`, the news; study `--home`/`--to` | 2026-12-27 | no |
 | S10-16 | Opening as stages (`opening/stage.json`), `day0.mts --stage`: base repeats S10-05; the file walls the fighters at 18 (pieces too narrow), engine list of 5 | 2026-12-27 | no |
+| S10-16b | Opening file again: no `gathering`, base-worn pieces (v6): 1st at 30 on day 8.0, then stage 1 walls at 30; F: no stage until 30; `even` walls at 18 | 2026-12-27 | no |

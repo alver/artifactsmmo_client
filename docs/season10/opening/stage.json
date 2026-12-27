@@ -1,5 +1,5 @@
 {
-  "about": "S10-16: season 10's opening as stages, from season 9's board (docs/season10/book.md, board/opening.md); stage.md beside this file gives each field's source. The first four end at the fighters' 10, 20, 25 and 30; then stage.json's stages 1 to 4 as they stand at f50ca82. A stage ends by its level, never by a date.",
+  "about": "S10-16b (after S10-16): season 10's opening as stages, from season 9's board (docs/season10/book.md, board/opening.md) and the base road's gear (docs/season10/opening/day0.md); stage.md beside this file gives each field's source and the runs that left fields out. The first four end at the fighters' 10, 20, 25 and 30; then stage.json's stages 1 to 4 as they stand at 2aaa9f5. A stage ends by its level, never by a date.",
   "noCookAhead": ["cooked_gudgeon"],
   "bank": { "slots": 90 },
   "stages": [
@@ -7,10 +7,9 @@
       "name": "to 10",
       "fighters": 10,
       "crafts": { "weaponcrafting": 10, "gearcrafting": 10, "jewelrycrafting": 15 },
-      "gathering": { "mining": 10, "woodcutting": 10, "fishing": 10, "alchemy": 20 },
       "pieces": [
         "copper_dagger", "sticky_dagger", "sticky_sword", "water_bow", "wooden_shield", "copper_helmet", "feather_coat", "copper_armor",
-        "copper_ring", "life_amulet"
+        "copper_ring", "life_amulet", "copper_boots", "copper_legs_armor"
       ],
       "achievements": ["novice", "feather_me_impressed", "in_every_color"],
       "train": { "jewelrycrafting": ["iron_ring", "air_ring", "fire_ring"] }
@@ -19,10 +18,10 @@
       "name": "to 20",
       "fighters": 20,
       "crafts": { "weaponcrafting": 20, "gearcrafting": 20, "jewelrycrafting": 20 },
-      "gathering": { "mining": 20, "woodcutting": 20, "fishing": 20, "alchemy": 20 },
       "pieces": [
         "iron_dagger", "iron_sword", "fire_bow", "greater_wooden_staff", "wooden_shield", "leather_hat", "iron_armor",
-        "iron_boots", "leather_boots", "iron_ring", "air_ring", "fire_ring", "air_and_water_amulet"
+        "iron_boots", "leather_boots", "iron_ring", "air_ring", "fire_ring", "air_and_water_amulet", "copper_helmet",
+        "adventurer_vest", "copper_legs_armor", "copper_ring", "life_amulet"
       ],
       "achievements": [
         "novice", "feather_me_impressed", "in_every_color", "amateur_miner", "king_of_the_forest", "slimed_to_none"
@@ -33,10 +32,11 @@
       "name": "to 25",
       "fighters": 25,
       "crafts": { "weaponcrafting": 25, "gearcrafting": 25, "jewelrycrafting": 20 },
-      "gathering": { "mining": 30, "woodcutting": 30, "fishing": 30, "alchemy": 40 },
       "pieces": [
         "battlestaff", "steel_battleaxe", "shuriken", "hunting_bow", "wooden_shield", "skeleton_helmet", "skeleton_armor",
-        "skeleton_pants", "iron_boots", "leather_boots", "steel_ring", "ring_of_chance", "skull_amulet", "dreadful_amulet"
+        "skeleton_pants", "iron_boots", "leather_boots", "steel_ring", "ring_of_chance", "skull_amulet", "dreadful_amulet",
+        "highwayman_dagger", "iron_shield", "lucky_wizard_hat", "mushmush_jacket", "copper_legs_armor", "copper_ring",
+        "life_amulet", "healing_rune"
       ],
       "achievements": [
         "novice", "feather_me_impressed", "in_every_color", "amateur_miner", "king_of_the_forest", "lumberjack",
@@ -48,11 +48,11 @@
       "name": "to 30",
       "fighters": 30,
       "crafts": { "weaponcrafting": 30, "gearcrafting": 30, "jewelrycrafting": 30 },
-      "gathering": { "mining": 30, "woodcutting": 30, "fishing": 30, "alchemy": 40 },
       "pieces": [
         "skull_wand", "skull_staff", "slime_shield", "iron_shield", "hard_leather_helmet", "steel_helm", "skeleton_armor",
         "hard_leather_armor", "snakeskin_legs_armor", "skeleton_pants", "steel_boots", "leather_boots", "ring_of_the_adept",
-        "steel_ring", "skull_amulet", "dreadful_amulet"
+        "steel_ring", "skull_amulet", "dreadful_amulet", "highwayman_dagger", "healing_rune", "skeleton_helmet", "mushmush_jacket",
+        "iron_boots", "air_ring", "copper_ring", "life_amulet"
       ],
       "achievements": [
         "novice", "feather_me_impressed", "in_every_color", "amateur_miner", "king_of_the_forest", "lumberjack",
