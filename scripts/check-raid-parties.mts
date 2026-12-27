@@ -22,7 +22,7 @@ import { item, loadCatalog } from "../src/catalog";
 import { loadAtlas } from "../src/catalog/atlas";
 import { DEFAULTS } from "../src/plan/planner/config";
 import { PULL_SEC, keyWants, kitPotions, pullAt, raidChoice, raidKeep, raidKept, raidPlan, raidSplit, raidSplitSearch, raidStock } from "../src/plan/planner/party";
-import { callSec } from "../src/plan/planner/cost";
+import { callSec, stepSec } from "../src/plan/planner/cost";
 import { cutBy, rank } from "../src/plan/planner/decide";
 import { minWinOf } from "../src/plan/planner/reach";
 import { ownedQtyOf } from "../src/plan/jobgear";
@@ -116,7 +116,8 @@ function holds(w: World, pcs: PartyChoice[]): string[] {
   let ok = true, cut = 0;
   for (const left of [10 * 60, 39]) for (const n of rs.parties.flat()) {
     const w = { ...salmon, now: pull - left * 1000 }, st = rank(n, w).step, ch = w.characters.find((c) => c.name === n)!, call = callSec(st, ch);
-    const ends = w.now + st.hours * 3_600_000, fits = !!st.party || !call || ends <= pull + 1;
+    const long = call - stepSec(st.place) > 60 || st.work.kind === "train" || (st.work.kind === "task" && !!(st.work as { items?: unknown }).items);
+    const ends = w.now + st.hours * 3_600_000, fits = !!st.party || !long || ends <= pull + 1;
     ok &&= fits && pullAt(w, n) === pull;
     if (st.why.includes("cut to end by the raid's pull")) cut++;
     rows.push(`${left} s ${n}${pullAt(w, n) === pull ? "" : ` (pullAt ${pullAt(w, n)})`}: ${st.key} ${st.units} units ${Math.round(st.hours * 3600)} s (call ${Math.round(call)} s)${fits ? "" : " — ENDS AFTER THE PULL"}`);

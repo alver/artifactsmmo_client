@@ -58,7 +58,7 @@
 - Beside it: `world.ge` and `world.geHistory` (the exchange), `world.skew` (the game's clock less the engine's),
   `world.yields` (a source's fixed yield), `world.geFail` (the market's next reads answer 502 "Bad Gateway") and
   `world.publicFault` (refused public reads),
-  `world.readFail` (a path's next account reads answer 503; kept over a restart; the client retries each six times), and the
+  `world.readFail` (a path's next account reads answer 503, a raid's read 429; kept over a restart; the client retries each six times), and the
   counters `trace` (every action call), `reads` (account reads), `geReads`, `geHistoryReads`, `publicReads`.
 - Fault injection: `world.fault({ who?, action?, n, code, message?, body? })` answers the next n matching calls with the code
   (`"network"`: a transport failure; `body`: that text as sent, not the game's JSON — a gateway's "Bad Gateway", `{}`); `world.forceFight(who, …)` fixes its next fights (result, HP lost, turns, gold,
@@ -319,7 +319,8 @@
 - `party-brake` — three losses in a row against a forecast near a sure win: the first two are outcomes, the third is the
   brake's — the step ends for all, the boss blocked for each member, the why "the brake vs Lich: …".
 - `party-left`, `farm-offering`: `checks-party.md`.
-- `raid-window`, `raid-purse`, `raid-potion`, `raid-key`, `raid-rides`, `raid-refused`, `raid-brake`, `raid-parties`: `checks-party.md`.
+- `raid-window`, `raid-purse`, `raid-potion`, `raid-key`, `raid-rides`, `raid-refused`, `raid-brake`, `raid-parties`, `raid-pull-free`,
+  `raid-over-strikes`, `raid-read-retry`: `checks-party.md`.
 - `salmon-stock` — the salmon's stock (the Enchanted Fairy listed, nobody fishing 40, none banked): no order — the page's
   line "Salmon ×50 wanted: no sell order stands"; an order of 100 at 2 laid between two reads — on the tick after the
   read that shows it, Pia's (a gatherer's) `merchant` interrupt: the exact gold withdrawn, 50 bought by the

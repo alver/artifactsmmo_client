@@ -158,6 +158,7 @@ async function poll(): Promise<void> {
   await guarded("the raids' read", async () => {
     const now = Date.now();
     let n = 0;
+    for (const code of failed.keys()) if (!codesOf().includes(code)) failed.delete(code);
     for (const code of [...new Set(codesOf())]) {
       const f = failed.get(code) ?? 0;
       if (!due(raids.peek()[code], now) && !(f > 0 && f < RETRIES)) continue;

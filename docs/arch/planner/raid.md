@@ -91,9 +91,11 @@
 - Free at the pull (`decide.ts rank`, `pulled`): for every member of a party of the split in force (fighter or worker; the kept
   split's, else the one party's — `party.ts pullAt`, no solve), a listed raid's pull (`next` less `PULL_SEC`) is a date while the
   opening is ahead. A step with a long call (`cost.ts callSec`: a craft's, a recycle's, a training's batch) is cut to end by it,
-  its reset and walks whole (`cutBy`: its units, a code's count, a training's runs, its sources and take); where not a unit fits,
+  its reset and walks whole (`cutBy`: its units, a code's count, a training's runs, its sources and take) — a call over
+  `SHORT_CALL_SEC` (60 s, its walks aside; a one-piece craft is not); where not a unit fits,
   or a training of no count outlasts it, it is not taken — the decision is made again with its target out until the date, three
-  times at most, then the fallback's gather ("not taken before the raid's pull at 20:50Z: …"); a training of no code (a level's, a
+  times at most, then the fallback's gather ("not taken before the raid's pull at 20:50Z: …"; a bank that leaves nothing else keeps
+  the step as decided); a training of no code (a level's, a
   recycle lane's) and an items task (its crafts in one call) count long and are not cut. A step of short calls (a kill, a gather)
   is the pull's to drop. The cut reads the step's estimate (`CRAFT_SEC` a run), not the call as it starts.
 - `PULL_SEC` 10 minutes holds on the five-minute tick with two parties: the pull fires at most 5 minutes after its lead (the
@@ -103,8 +105,8 @@
   party waits on the tile, a 567 in the window's first two minutes is a wait; after them a 567, the end passed or a read
   saying the instance ended ends the step for all ("the raid's window is over (…)", `queue.ts WINDOW_OVER`), no block of the
   boss, and its empty end no block or strike of the step (`state/planner.ts next`: "— not blocked: the raid's window closed"),
-  a party that waited for a member included (a 567 reads the raid before the end; that read refused, the raid is no longer
-  active in the service's view until the next).
+  a party that waited for a member included (a 567 reads the raid before the end; that read refused, its pool is 0 in the
+  service's view — not open, still read every 5 minutes — until the next).
 - What rides: the reset wears 100 of a potion and carries the rest of the take; on the tile a slot under `stats.ts
   SHORT_STACK` (50) is topped up from the bag (`queue.ts topUp`), the leader waiting for it; refused by the game, it
   rides as it is.

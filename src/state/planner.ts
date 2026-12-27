@@ -1630,7 +1630,7 @@ function dropCraftStalls(now: number): void {
     strikes[target] = 0;
     devlog(`plan: block of ${k} dropped at boot, its strikes 0 — ${stall ? "a bagful's cooldown across a restart, not a stall" : "a training waits for the fleet's material, no block"} (${b.why})`);
   }
-  if (Object.keys(blocked).length !== Object.keys(st.blocked).length || JSON.stringify(strikes) !== JSON.stringify(st.strikes)) put({ blocked, strikes });
+  if (Object.keys(blocked).length !== Object.keys(st.blocked).length) put({ blocked, strikes });
 }
 
 /** Task 052: a brake block that stands at boot and that the brake would not write now — its tally credibly above the floor
@@ -1678,7 +1678,9 @@ function dropPartyBlocks(now: number): void {
     if (target.startsWith("party:")) strikes[target] = 0;
     devlog(`plan: block of ${k} dropped at boot — a party's break, no verdict on the boss (${b.why})`);
   }
-  if (Object.keys(blocked).length !== Object.keys(st.blocked).length) put({ blocked, strikes });
+  // task 134 (A): a raid's strikes with no block of it standing (run out and pruned: last window's) are 0 — no third strike tonight from them
+  for (const t of Object.keys(strikes)) if (t.startsWith("raid:") && strikes[t] && !Object.keys(blocked).some((x) => x.startsWith(`${t}@`) && blocked[x].until > now)) strikes[t] = 0;
+  if (Object.keys(blocked).length !== Object.keys(st.blocked).length || JSON.stringify(strikes) !== JSON.stringify(st.strikes)) put({ blocked, strikes });
 }
 
 /**

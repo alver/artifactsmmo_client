@@ -148,7 +148,17 @@ The checks of a boss fought by two or three of ours and of the raid (`docs/arch/
   piece worn past the fleet's copies; the Sun on the stock as it stands — one party, today's (First, Fifth, Fourth); the Sun with
   each listed potion 400 and ten keys — two parties of five, each take its key and way back (2 each, 10), `keyWants` five members;
   `raidParties` 1 — First, Fifth, Fourth, its plan `raidPlan`'s, no split; the Fairy's party of workers (Third, Fourth) — Third's
-  decision its raid step (rule `party`), Fourth's none, First's the raid with Fifth and Second.
+  decision its raid step (rule `party`), Fourth's none, First's the raid with Fifth and Second. Free at the pull: each member of
+  the Fairy's split 10 minutes and 39 s before it (600 raw scorpion meat banked) — a long call ends by the pull, the cook's bagful
+  cut; `cutBy` alone (200 runs of 1,080 s to 600 s: 104; 39 s: none; a tidy's codes); the kit's worth by the record, no floor;
+  the kit laid in, a split in force kept on a tie, left with a member off; a kept plan's piece on another hero keeps the plan, a
+  piece gone from the fleet drops it.
+- `raid-pull-free` — three parties at the Fairy: the second's worker crafts 200 Cooked Salmon cut by `cutBy` ten minutes before
+  the pull, its call ends by it; both parties fight from the tile at the opening; the third waits for a member in 500 uncut runs
+  until the window closes — no block, no strike ("— not blocked: the raid's window closed").
+- `raid-over-strikes` — at boot, a raid's strikes whose window-over block ran out or was pruned are 0 (saved alone); another
+  target's stand.
+- `raid-read-retry` — the boot's raid read refused (429): read again 60 s later, then at the poll's pace.
 
 ## The Empress's farm
 - `check-empress-farm` — on `copy-2026-12-26-1600.json` (the Empress killed; secrets_in_the_sand and the bag listed, `party.farm`

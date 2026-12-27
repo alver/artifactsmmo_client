@@ -158,7 +158,8 @@
   waiting for Second (…)", what held it from runParty's note) and an end with no unit because a member left the party
   (runParty's "Second left the party — …") or could not come (its item skipped: "… is not reachable from …") end the step
   with a raw line ("… not blocked: a member, not the boss"), no block, no strike, no sample; so does a raid's step that ended
-  with no unit because its window closed ("the raid's window is over (567)": "… not blocked: the raid's window closed").
+  with no unit because its window closed ("the raid's window is over (567)": "… not blocked: the raid's window closed"); at boot
+  such a block is dropped and a raid's strikes with no block of it standing are 0 (`dropPartyBlocks`).
 - A member of a raid's party is free at its pull: a step with a long call is cut to end by it or not taken
   (`docs/arch/planner/raid.md`).
 - A step's end tells the party it belonged to what took it (`queue.ts partyLeft`, from `endRecord`: a dropped step's why —
