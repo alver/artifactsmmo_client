@@ -32,7 +32,7 @@ import type { PartyPlan } from "./party";
 import { kitSoon } from "./market";
 import { trainLanes, trainParents, trainRoad } from "./train";
 import { available, dayLine, poolBank, reserved, unbound } from "./stock";
-import { STACK, bagKills, brewedPlan, foodRoom, foodsTake, overStack, poolFood, potionSet, stockHours, takeOf, useOf, useOfSet } from "./consumables";
+import { STACK, bagFood, bagKills, brewedPlan, foodRoom, foodsTake, overStack, poolFood, potionSet, stockHours, takeOf, useOf, useOfSet } from "./consumables";
 
 /** Task 014: a member's potions are the event's reserve, made before the trip — free inside the hour. */
 const FREE_POTION = (): number => 0;
@@ -692,7 +692,7 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
     const cap = (c: string): number => Math.floor(Math.min(available(c, wm, x.ch.name), item(c)?.type === "utility" ? Infinity : x.ch.inventory_max_items / 2) + 1e-9);
     // its food a kill beside them, as much as the stock holds (short of food it still goes and rests: task 048)
     const use = Object.entries(perKill ?? {}), rides = ridesOf(x.toll), held = capOn ? paidKills(perKill, cap) : Infinity;
-    const eats = (k: number): number => use.reduce((t, [c, u]) => t + (item(c)?.type === "consumable" ? Math.min(u * k * MARGIN, available(c, wm, x.ch.name)) : 0), 0);
+    const bf = content.type === "monster" ? bagFood(wm, x.ch, content.code) : { perWin: 0, held: 0 }, eats = (k: number): number => Math.min(bf.perWin * k * MARGIN, bf.held);
     const time = x.sec / s, paid = !capOn ? Infinity : bagKills(Math.min(held, paidKills(perKill, () => STACK)), held, (k) => overStack(use, k) + eats(k) <= foodRoom(x.ch.inventory_max_items, content.code, k, rides));
     // task 095 (E2): behind a fare a lost fight ends the trip (tripWin) — the kills before the first loss, in expectation
     const pw = x.toll && content.type === "monster" ? fightRec(x.ch, wm, content.code)?.p ?? 1 : 1, most = Math.min(time, paid);

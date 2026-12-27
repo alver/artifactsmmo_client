@@ -1582,6 +1582,15 @@ export function foodsTake(world: World, ch: Character, monster: string, kills: n
   }
   return out;
 }
+/** Task 136 (B): a trip's food in the bag, as foodsTake takes it first — the units a win of the best heal its stock holds that a fight's
+ *  loss covers, and the units of every such food held; none where no food beats resting. */
+export function bagFood(world: World, ch: Character, monster: string): { perWin: number; held: number } {
+  if (!cons(world) || consFree(world)) return { perWin: 0, held: 0 };
+  const r = fightRec(ch, world, monster), lost = r ? lostOf(r.forecast) : 0, part = !!r && partOf(r, monster);
+  if (!r || !potionPrice(world, ch.name).food?.(lost, r.forecast.maxHp, part)) return { perWin: 0, held: 0 };
+  const fs = poolFoods(world, ch.name).filter((f) => part || f.hp <= lost);
+  return { perWin: fs[0] ? foodPerWin(r, fs[0], part) : 0, held: fs.reduce((t, f) => t + Math.floor(available(f.code, world, ch.name) + 1e-9), 0) };
+}
 /** A member's consumables for `actions` kills (its per-kill use + MARGIN): what the trip's reset takes. */
 // task 136 (B): a potion past a slot's stack too — the rest rides in the bag (events.ts bounds the kills by the bag's room)
 export const takeOf = (use: Record<string, number> | undefined, actions: number): Record<string, number> | undefined =>
