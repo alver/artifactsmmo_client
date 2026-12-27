@@ -40,10 +40,10 @@ request was made to the game, and no storage copy was needed. `stage.json` was r
 **What it costs a decision.**
 - The five heroes' verdicts at the Red Dragon on a cold World: 0.3 s in all.
 - The spawn's whole member rule on a cold World: 24.1 s on the start, 24.8 s now (that figure includes B).
-- A decision (`s9-decisions`, 220 rows) costs about the same:
-  - the 12-27 World's first decision: 42.3 s → 31.7 s (the Baby Red Dragon admitted on the gear alone: no belt to solve);
-  - the decisions after the first on a World: median 44.1 → 46.9 ms, p90 678 → 673 ms;
-  - all decisions: median 251 → 202 ms.
+- A decision (`s9-decisions`, 220 rows, the final code) costs about the same:
+  - the 12-27 World's first decision: 42.3 s → 33.2 s (the Baby Red Dragon admitted on the gear alone: no belt to solve);
+  - the decisions after the first on a World: median 44.1 → 43.9 ms, p90 678 → 668 ms;
+  - all decisions: median 251 → 201 ms.
   - The full solve is one cached solve per hero, monster and World.
 
 ## B — a take past a stack
@@ -60,6 +60,11 @@ room together (`bagKills`), and never fewer than before:
 - **a kill's belt** (`standPlan`, `eventStocks`): a trip is what a stack of each and the bag carry (`StockPlan.kills`, `.per` with
   the food). Its want and its next trip follow.
 - `takeOf` no longer caps at a stack: the member's cap and the bag do, and the forward model drinks what the kills drink.
+- **a monster's stock plan** (`stockPlans` → `brewedPlan(…, cheap)`): the plan of the fewest win seconds at the potions' chain, not
+  the most kills in an hour. With a stack and the bag, a dear potion's plan carried the most kills: the hellhound on Health Potion
+  at 3,587 s a kill, against Small Health's 747. Found by `check-bids` 17 in the first gate run.
+- **an event's reserve need** (`consumables.ts`, members below the cap) keeps a stack a member. Uncapped, the spawn's hour asked
+  2,396 Health Potions for cultist_purifier (the first gate run's `check-gear-first`). Its line has a `shortcut:` comment.
 - The asks stay bounded by the stock above a raid's window, as before (`aloneKept`, `reservable`).
 
 **In play.**
@@ -246,7 +251,19 @@ First 33 on 8 potions, Second and Fourth 33, Fifth 38 on 7):
    - `check-stay-eats` 3, 4: the Sandwarden belt's trip (306 Greater Health) would make its eggs Second's need. Its leaves are banked there.
    - `event-take-pays`: Ann's 13 kills on 188 Health Potion, the stock's and not a stack's; Bob and Cid get none.
    - Also: `check-listed-bid` 4 (D).
+   - From the first gate run, all for the same spawn-stock reason; each keeps its subject:
+     - `check-bids` 6, `check-gate-order` 2 and `check-on-hp` 6, 8: the Cultist Emperor's spawn stock is its hour of Minor Health
+       (612 on 12-06), so Third brews it where those cases pin its step. The emperor's stock is banked there at 1,000.
+     - `check-raid-parties` 6: the Sea Marauder's spawn stock is its hour of Health Potion (146), so Third brewed it instead of the
+       bagful the case cuts. It is banked there.
+     - `check-bids` 17: the bank's 86 Health Potion are no stock's now, and won the hellhound for every hero at their chain. None is
+       banked there, so the hunt is the plan's.
+     - `check-lab` 2 and 11 went back to their own Small Health expectations once the stock plan was its cheapest; they keep no
+       Health Potion banked, for the reason of `check-bids` 17.
+   - `check-gear-first` 1–3 failed on the event reserve uncapped (above); it holds with the reserve at a stack again.
 6. **The gate.**
+   - Run 1 (`7aee531`): 283 of 288 in 600 s. bids, gate-order, gear-first, on-hp and raid-parties failed (above).
+   - Run 2 (`6758750`): 288 of 288 in 620 s, green.
 
 ## What was left
 - A monster's stock that is no belt (`eventStocks`' last line: the hellhound's, the bat's) still asks a stack at most. Its step
@@ -254,7 +271,10 @@ First 33 on 8 potions, Second and Fourth 33, Fifth 38 on 7):
 - The look still stands in `stockPlans`' gear-alone test, and in every caller that is not an event's.
 - The Red Dragon's set is no gear need while the row is on `spawns` (above). The Fennec's keys come only through a listed raid's want.
 - The bag binds a laid-up spawn hour (Fifth 38 of 51). A lighter food, or none on the HP in hand, would carry more.
-- The party's top-up (`runParty`, task 082) still catches an outage as a refusal; the fight item's now rethrows it.
+- The party's top-up (`runParty`, task 082) still catches an outage and a 486 as a refusal; the fight item's now rethrows them.
+- An event's reserve need still asks a stack a member, not the trip's carry (the `shortcut:` above).
+- A spawn's stock picks the plan with the most kills in its hour. With the bag, that may be a cheaper-per-unit, hungrier potion: the
+  Sea Marauder's is Health Potion ×146 now, beside its `alone` Greater Health.
 
 ## The review
 Round 1, a fresh-context review of the diff: 11 findings, 7 repaired and 4 answered. No hard rule was broken beyond those below,
@@ -279,8 +299,36 @@ and no way a hero is left standing was found.
     bank-off is right for them.
   - The checks whose inputs changed: each is named, with why, in Proof 5.
 
-Round 2, the same prompt on the new diff: see below.
+Round 2, the same prompt on the new diff: 12 findings, 5 repaired and 7 answered. No hero left standing was found.
+- **Repaired:**
+  - **An event's reserve still capped a potion at a stack**, and judged its fight with the look (`consumables.ts` `one`, `h0`).
+    It now asks the spawn's hour, as its take does, and its verdict is the full solve.
+  - **A 486 at a top-up counted as a refusal.** It is held and retried now, as an outage is. A 478 (the bag lacks it) stays a
+    refusal: the next round's gate ends the item dry.
+  - **`check-kill-belt` 6 had no "red on the start".** Proven: on `2c7b2c7` it fails at ×8 on 96 Greater Health.
+  - **Stale headers and docs:**
+    - check-cap-spawn's header (5, 7, 8);
+    - the check docs: island-bank's bags of 30, stay-eats' banked leaves;
+    - `scenarios.md`'s event-take-pays line, `food.md`'s reserve line, `admitted`'s doc comment.
+- **Answered:**
+  - A monster's stock that is no belt still asks a stack: in What was left.
+  - `brewedPlan`'s planning-grade potion solve still decides a spawn's stock where `alone` does not name the monster, and
+    `possibleMembers`' `potionSet` falls back to it. That is a plan's solve, not `admitted`. A `spawns` row whose fight needs potions
+    is the chat's `alone` line (the Red Dragon has one).
+  - "Bound by the hour": the bag binds, 38 of 51, as B says.
+  - The full solve reaches every caller at an `alone` monster. That is round 1's repair: one verdict for a belt's kill and its test.
+  - The fight item's `keep` for party and raid items: as in round 1.
+  - Coverage the re-pins dropped:
+    - "members are added until the demand is met" and "after the fighters" are still exercised (check-cap-spawn 1 and 9, `event-enough`);
+    - check-lab 5 and 13 already ran on a catalog without most potion recipes, and now one more is gone.
+  - Docs trimmed outside the change: the 30,000 budget.
+  - check-onepage's whys: the gate answers it (below).
+
+After round 2, the first gate run found five checks (Proof 5). Two `src/` repairs came of it: the stock plan's cheapest, and the
+event reserve back at a stack. No third round was run (the skill's limit is two).
 
 ## Restart
 Needed: the planner and the runner changed. Not inside 20:30–22:30 UTC, nor in the two hours before a Sun window (Mon, Wed, Fri
 21:00 UTC).
+
+Run: 16:47–19:20 (local, 12-27) · claude-opus-5-5 · gate 2 runs, 600 / 620 s · review: 23 findings in two rounds, 12 repaired / 11 answered
