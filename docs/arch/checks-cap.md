@@ -102,6 +102,9 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   island's spawn of 13:03: at 13:04:50 the farm's step re-attached — First and Fifth members, Second not held by the farm; at
   13:28:04 (22 of 32 won) "demand: 10", Fifth's "its second trip (after a loss)", Fourth after the fighters, Third held by the
   gate; the emperor's spawn on the copy of 14:06 (`world-2026-12-14-1406.json`) — First and Fifth, then Second after them.
+  The snapshot of 12-27 (`world-2026-12-27-0000.json`), a totem banked: `spawns` off `achievements` — the Red Dragon's member
+  (Fifth), "(spawns)" in the line, its belt; no step, parent or need for the row; without `spawns` "nobody needs it"; on both
+  lists the listed one alone.
 - `check-on-hp` — a fight on the HP in hand and the kitchen at the cap (`world-2026-12-06-1503.json`, the journal's 24 h of
   rest and eating on its `merchants.heal`): First at the bandit lizard with Cooked Bass in the pool — a win is the fight plus
   the loss ÷ 300 × 4.5 s, the take the fights' whole loss in units; no food — the rest; planned at 85% — whole units, then
@@ -184,6 +187,9 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   fights to the end sails home with its bag, two fare records (two more for a second trip where its stacks ended first;
   the fake's one random source: both may lose); the Greater
   Health drunk within what the takes planned.
+- Scenario `spawn-off-the-list` — on the fake, Fifth and Third of 12-27, a totem banked, `spawns: ["draconic_harvest"]`: the
+  Red Dragon's spawn — Fifth goes, fights to its trip's end and is back on its step; the scales' count moves at the read; no
+  step of the row's nor a Baby Red Dragon's kill.
 - Scenario `island-again` — on the fake, Fourth and Third of the copy of 12-14 09:41, 32 kills left: Fourth's trip replayed (8
   forced wins down to 6 Greater Health and 1 of its other potion) ends "ran dry … its stacks no longer pay a fight", no block;
   the demand 24 after them (the echoes); "its second trip", a loss, "its third trip (after a loss)", a second loss ends its

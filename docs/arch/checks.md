@@ -251,7 +251,8 @@
   `tool`); none dearer than it saves, none for a fighter, one copy a lane; the holder's next gather wears it; a worker
   hunts its tool's materials where admitted; a tool ranks by its payback; no character-level gate; a craft level road in
   G; on the live World the weaponcrafter crafts, a worker buys crystals before the stage's pieces, the cook first for a
-  resting fighter; coins above `COIN_FLOOR` buy, none at the floor.
+  resting fighter; coins above `COIN_FLOOR` buy, none at the floor; an event's extra gatherer (12-27): the Gold Axe, its
+  chain the crafter's, worn at the node, none once the node is done, the other needs unchanged.
 - `check-train` — the crafts' training (`world-2026-11-25.json`): a craft under its target makes its training's leaves a
   worker's first-tier needs, none at the target; a training's kill is the fighter's with `trainHunt` on, a worker's off,
   and joins the pick within 25%; a banked batch is the crafter's train step first, priced as crafting; the forward model

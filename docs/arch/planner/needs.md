@@ -167,7 +167,7 @@
 - (b) An open kill or drop objective is the fleet's work: what is left less the others' running steps on it; H0 the
   least hours of the fighters that are on, meet its other gates and are admitted (∞ when none is); only monsters at
   most ten levels above the fighter; at most one need an objective — the least `G + H1`, ties to the name.
-- (c) A gathering lane's tool, for the lane's holder (Tools, below).
+- (c) A gathering tool (Tools, below).
 - (d) A boss a listed achievement asks: the party's missing pieces (`docs/arch/planner/party.md`).
 - (e) A bag for a character that has none (The bag, below).
 - (f) A listed piece that needs an event's drop (Event drops, below).
@@ -210,10 +210,13 @@
 
 ## Tools (work (c))
 - For each gathering lane's one holder (`roles.ts rolesOf` without the event lanes' extra gatherers) the tools whose
-  cut beats the held tool's (`reach.ts toolCut` of what `jobGear` wears); the rest of the set's cut (the altar doll's)
-  counts on both sides.
+  cut beats the held tool's (`reach.ts toolCut` of what `jobGear` wears); the rest of the set's cut counts on both
+  sides.
 - H0: all that is left of the lane — its open gathering objectives and the road to its last open level target, as far
-  as it goes; H1: H0 scaled by the gather cooldown with the tool (a shortcut in `gear.ts`).
+  as it goes; H1: H0 scaled by the gather cooldown with the tool.
+- An event's extra gatherer (an event node's possible member off its lane, no fighter: Fourth by `hands`): H0 its share of
+  the gathers the node's open listed objectives ask × its seconds a gather, H1 with the tool; its tools reach ten levels under
+  its skill (`Cands.handTools`).
 - A tool is needed when it pays for itself, `G ≤ H0 − H1`; of those, the one that saves the most after its cost, the
   largest `(H0 − H1) − G`, ties to the larger cut, then the code (task 046). A held tool is replaced by the same rule.
 - No character-level gate: `bis.ts canEquip` reads the item's skill condition.

@@ -1,7 +1,7 @@
 # The planner: events
 
-- The core is `src/plan/planner/events.ts` (pure); the runtime of the event standing orders — the poll, the merchants'
-  order, each member's trip as an `event` interrupt — is told in `docs/arch/sync.md`.
+- The core is `events.ts` (pure); its runtime — the poll, the merchants' order, a member's `event` interrupt — is in
+  `docs/arch/sync.md`.
 
 ## One writer
 - Event work has one writer, the `event` interrupt: a target with an `event` gate is never a step, live or not
@@ -14,7 +14,8 @@
 
 ## The demand
 - A spawn counts when its content serves open demand (`events.ts eventDemand`, memoised per World, name and event).
-- An open objective that kills its monster (kills, or a drop of it) or gathers a drop of its node.
+- An open objective that kills its monster (kills, or a drop of it) or gathers a drop of its node; of an achievement on the
+  stage's `spawns` (off `achievements`: `targets.ts spawnTargets`) as of a listed one, its line "for <code> (spawns)".
 - What an open parent's bill (the objective parents, the gear pieces) is short of of an event-only material from this
   content (`materialNeeds`).
 - A training under the stage's number (a lane the stage names, its holder on; `events.ts trainRoads`): the drop of this
@@ -27,8 +28,7 @@
   the listed lanes on one drop add up into one item, the bank's units given once in the stage's gateOrder
   (`stage.ts gateRank`): "430 Lizard Eye for jewelrycrafting 41 → 50 (Mithril Ring ×272), gearcrafting 48 → 50 covered by
   the bank". A lane at its number asks nothing. A training is the stage's call (it
-  fits); its calendar (its hours, its spawns: `possibleMembers`' solves) is computed only when they are read, and the
-  demand's score too — the forward model's shares read the actions alone.
+  fits); its calendar and the demand's score are computed only when read.
 - Every material a listed piece (`stage.json` `pieces`) is short of that the content drops, event-only or not: the
   shortfall in actions of its static source, turned into actions at this content (`targets.ts perUnit`); the line
   names every piece it is for.
@@ -121,7 +121,7 @@
   left.
 - A fighter goes also where the content gives it no XP: the no-XP guard is a fighter's step's (`decide.ts noXp`), not a
   trip's — an event's hour is its one exception.
-- Checks: `check-cap-spawn`, `check-island-bank`; scenario `island-secured` (`docs/arch/checks-cap.md`).
+- Checks: `check-cap-spawn`, `check-island-bank`; scenarios `island-secured`, `spawn-off-the-list` (`docs/arch/checks-cap.md`).
 
 ## A boss's spawn is a party's
 - A boss's spawn that a listed objective asks (its kill or a drop of it, an `ach:` item; a listed piece's leaf) is fought by a
