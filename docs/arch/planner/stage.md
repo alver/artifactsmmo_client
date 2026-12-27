@@ -94,7 +94,7 @@
   spawnTargets`, `events.ts eventDemand`, its line "… for draconic_harvest (spawns)"): the event's order and members, a
   spawn's stock or belt, the event's share in the forward model, the echoes and the read after a trip. It is a target nowhere
   else (never in `targetsOf`): no standing kill or gather, no parent, need, bid or training, no level target. A code also on
-  `achievements` is the listed one alone.
+  `achievements` is the listed one alone; with no `achievements` list every open achievement is listed already.
 - `merchant`: what the listed `for`'s bill is short of the code is bought at its event's merchant's next visit, outside the
   day's gold, at most `max` a unit and `gold` in all (`stage.ts namedFor`, `supply.ts namedBuys`, the merchants' order:
   `docs/arch/planner/gold.md`); nobody hunts, gathers, buys on the exchange or bids for it for `for`: its bill waits for

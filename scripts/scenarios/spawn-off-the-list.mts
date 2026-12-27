@@ -4,7 +4,7 @@
 // a stage with `spawns: ["draconic_harvest"]` (draconic_harvest on no `achievements`: Red Dragon Scale 0 of 100) and `alone.red_dragon`
 // Fire Res and Greater Health. One Small Becomes Great of an hour: Fifth goes, fights the Red Dragon until its trip ends, and goes back
 // to the step it left; the fake's achievements count the scales its wins drop (every tenth: the fake's yield), the trip's end reads them,
-// and the row's count moves. Before and after, no step of Fifth's is the row's or a Baby Red Dragon's kill. On 4db0723: "nobody needs
+// and the row's count moves. Before and after, no step of Fifth's is the row's or a Baby Red Dragon's kill. On ba4d576: "nobody needs
 // it", no trip. npm run check -- spawn-off-the-list
 import { readFileSync } from "node:fs";
 import { achievement, fieldEvent, scenario } from "../harness/index.mts";

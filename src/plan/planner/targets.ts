@@ -198,9 +198,10 @@ const built = new WeakMap<AccountAchievement[], WeakMap<object, Map<object, Buil
 const ALL = {}, NONE: Built = { targets: [], unhandled: [] };
 function build(world: World, all = false, spawns = false): Built {
   // task 036 (A.3): only an achievement the current stage lists is an objective (stage.ts); `all` — every open one; task 135 (A):
-  // `spawns` — the stage's `spawns` codes that are not on its `achievements`, their objectives alone (no level target)
+  // `spawns` — the stage's `spawns` codes that are not on its `achievements`, their objectives alone (no level target); with no
+  // `achievements` list every open one is a target already
   const st = stageOf(world), list = spawns ? st?.spawns : all ? undefined : st?.achievements;
-  if (spawns && !list?.length) return NONE;
+  if (spawns && (!list?.length || !st?.achievements)) return NONE;
   let byCfg = built.get(world.achievements);
   if (!byCfg) built.set(world.achievements, (byCfg = new WeakMap()));
   let byStage = byCfg.get(world.config);

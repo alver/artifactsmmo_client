@@ -65,7 +65,7 @@ import { pickMonster } from "./pick";
 import { fightSecOf, gatherCut, nearestSpot, placeOf, planRec, admitted, setWisdom, toolCut, admits, chAt } from "./reach";
 import { bankPlus, wear } from "./forward";
 import { possibleMembers } from "./events";
-import { crafterOf, fights, roleOf, rolesOf } from "./roles";
+import { crafterOf, fights, roleOf, roleOfCh, rolesOf } from "./roles";
 import { available, poolBank, reserved } from "./stock";
 import { billOf, coinsOn, fleetSec, recipeDemand, tradeOf } from "./supply";
 import type { Parent } from "./supply";
@@ -141,11 +141,11 @@ export function candidatesOf(ch: Character, world: World): Cands {
     // task 135 (B): a tool below the window but inside ten levels of the character's skill (Fourth at combat 50, woodcutting 35: the Gold
     // Axe) is an event's extra gatherer's candidate alone (handTools)
     const skill = it.subtype === "tool" ? it.effects?.find((e) => e.code.endsWith("_gathering"))?.code.slice(0, -"_gathering".length) : undefined;
-    const hand = below && !!skill && it.level >= levelOf(ch, skill as Lane) - 10;
+    const hand = below && !!skill && it.level >= levelOf(ch, skill as Lane) - 10 && roleOfCh(ch, world.config) !== "fighter";
     // task 053: a listed piece below the window is still a wall's candidate (wall), never (a)'s or (b)'s
     const out = below && !hand && (it.subtype === "tool" || !(it.level > worn(it.type)) || !(worn(it.type) > 0));
     if (!canEquip(ch, it) || (out && (!listed || it.subtype === "tool"))) continue;
-    const reject = (why: string): void => void (out ? undefined : below ? lowRejected.set(it.type, [...(lowRejected.get(it.type) ?? []), { for: ch.name, piece: it.code, why }]) : rejected.push({ for: ch.name, piece: it.code, why }));
+    const reject = (why: string): void => void (out || hand ? undefined : below ? lowRejected.set(it.type, [...(lowRejected.get(it.type) ?? []), { for: ch.name, piece: it.code, why }]) : rejected.push({ for: ch.name, piece: it.code, why }));
     // task 032c (A.1): what the fleet cannot make is a bought candidate while it is on sale and the market takes it
     const buy = (why: string): void => {
       if (out) return;
@@ -575,7 +575,7 @@ export function gearNeeds(world: World, name = ""): { needs: Need[]; rejected: R
     const xtools = roleOf(ch.name, world) === "fighter" ? [] : [...c.tools, ...c.handTools]; // a fighter holds no lane (roles.ts rolesOf)
     for (const ev of xtools.length ? catalog().events.values() : []) {
       const node = ev.content.type === "resource" ? catalog().resources.get(ev.content.code) : undefined, lane = node?.skill as Lane | undefined;
-      if (!node || !lane || !GATHER_LANES.includes(lane) || holders[ch.name]?.includes(lane)) continue;
+      if (!node || !lane || !GATHER_LANES.includes(lane) || holders[ch.name]?.includes(lane) || levelOf(ch, lane) < node.level) continue; // a role below the node's level is turned away there
       const mem = possibleMembers(ev, world), me = mem.find((m) => m.name === ch.name);
       const objs = me ? targetsOf(world).filter((t) => t.work.kind === "gather" && t.work.resource === node.code && t.achievement && !t.filler) : [];
       const acts = Math.max(0, ...objs.map((t) => t.left * perOf(t.work))); // one gather serves every objective at the node

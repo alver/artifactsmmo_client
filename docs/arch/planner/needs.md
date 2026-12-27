@@ -214,7 +214,7 @@
   sides.
 - H0: all that is left of the lane — its open gathering objectives and the road to its last open level target, as far
   as it goes; H1: H0 scaled by the gather cooldown with the tool.
-- An event's extra gatherer (an event node's possible member off its lane, no fighter: Fourth by `hands`): H0 its share of
+- An event's extra gatherer (an event node's member at its level, off its lane, no fighter: Fourth by `hands`): H0 its share of
   the gathers the node's open listed objectives ask × its seconds a gather, H1 with the tool; its tools reach ten levels under
   its skill (`Cands.handTools`).
 - A tool is needed when it pays for itself, `G ≤ H0 − H1`; of those, the one that saves the most after its cost, the
