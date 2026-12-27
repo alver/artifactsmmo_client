@@ -264,6 +264,7 @@ First 33 on 8 potions, Second and Fourth 33, Fifth 38 on 7):
 6. **The gate.**
    - Run 1 (`7aee531`): 283 of 288 in 600 s. bids, gate-order, gear-first, on-hp and raid-parties failed (above).
    - Run 2 (`6758750`): 288 of 288 in 620 s, green.
+   - Run 3 (`bb4eb3c`, after merging `rework`'s S10-16): 288 of 288 in 612 s, green.
 
 ## What was left
 - A monster's stock that is no belt (`eventStocks`' last line: the hellhound's, the bat's) still asks a stack at most. Its step
@@ -331,4 +332,4 @@ event reserve back at a stack. No third round was run (the skill's limit is two)
 Needed: the planner and the runner changed. Not inside 20:30–22:30 UTC, nor in the two hours before a Sun window (Mon, Wed, Fri
 21:00 UTC).
 
-Run: 16:47–19:20 (local, 12-27) · claude-opus-5-5 · gate 2 runs, 600 / 620 s · review: 23 findings in two rounds, 12 repaired / 11 answered
+Run: 16:47–19:30 (local, 12-27) · claude-opus-5-5 · gate 3 runs, 600 / 620 / 612 s · review: 23 findings in two rounds, 12 repaired / 11 answered
