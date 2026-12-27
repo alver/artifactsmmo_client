@@ -5,9 +5,9 @@
 // A. a listed piece's drop at an ordinary monster (no boss, no event's) gets its stock and its hunter —
 //   1. gearcrafting 40, the bought pair of Mithril Platelegs banked: Fifth wins the hellhound on the gear alone (83%) — the
 //      collar's leaf stands, no stock asked (the table's row; worn, the solve's search misses that set: 0%);
-//   2. gearcrafting 40 as the copy: nobody admitted on the gear held, Fifth's brewed plan (task 136: Health Potion, a stack and the bag;
-//      none banked) — its stock asked of the brewer (`stock:health_potion`, "for the Hellhound's kills"), the capped fighters' why says
-//      what the kill waits for;
+//   2. gearcrafting 40 as the copy: nobody admitted on the gear held (task 136: no Health Potion banked — no stock's now), Fifth's
+//      brewed plan (Small Health Potion) — its stock asked of the brewer (`stock:small_health_potion`, "for the Hellhound's kills"), the
+//      capped fighters' why says what the kill waits for;
 //   3. that stock banked: the hunter's (Fifth's) kit step at the hellhound, First's not (one hunter a drop);
 //   4. 4 collars and the hair banked: no stock, no step at the hellhound;
 //   5. no brewed plan for the hellhound (the potions' recipes taken out but the emperor's stock's — task 136: its Minor Health alone): no
@@ -77,13 +77,14 @@ const STOCK = { small_health_potion: 100 };
   cases.push(["1. A: gearcrafting 40, the platelegs banked — Fifth wins the hellhound on the gear alone: the collar's leaf stands, no stock", !!leaf && !hellStock(w).length,
     `the leaf: ${leaf ? `${leaf.step.character} ${leaf.target.key} (${leaf.step.why.slice(0, 120)})` : "none"} · the hellhound's stock: ${hellStock(w).map((s) => `${s.code} ${s.want}`).join(", ") || "none"} · ${said(f)}`]);
 }
-// task 136 (B): a take past a stack wears the hour on Health Potion — none banked here, so the brewer is asked (the bank's 86 cover it)
+// task 136 (B): the emperor's stock is its hour of Minor Health now — the bank's 86 Health Potion are no stock's, and would win the
+// hellhound for every hero: none banked here
 const w2 = worldOf({ gc: 40, bank: { health_potion: 0 } });
 {
   noteAsks(w2);
   const st = hellStock(w2), par = C.eventStockParents(w2, "Third").filter((p) => /for the Hellhound's kills/.test(p.label)), r1 = rk(w2, "First"), r5 = rk(w2, "Fifth");
-  const waits = [r1, r5].every((r) => /the Hellhound's kill waits for Health Potion 0 of 100, brewed by Third \(4 Hellhound Collar for the Cultist Cloak/.test(r.step.why));
-  cases.push(["2. A: gearcrafting 40 as the copy — Fifth's brewed plan: Health Potion ×100 asked of Third, the 50s' why says what the kill waits for", st.length === 1 && st[0].code === "health_potion" && st[0].want === 100 && st[0].fighters.join() === "Fifth" && par.length === 1 && waits,
+  const waits = [r1, r5].every((r) => /the Hellhound's kill waits for Small Health Potion 0 of 100, brewed by Third \(4 Hellhound Collar for the Cultist Cloak/.test(r.step.why));
+  cases.push(["2. A: gearcrafting 40 as the copy — Fifth's brewed plan: Small Health Potion ×100 asked of Third, the 50s' why says what the kill waits for", st.length === 1 && st[0].code === "small_health_potion" && st[0].want === 100 && st[0].fighters.join() === "Fifth" && par.length === 1 && waits,
     `stocks: ${st.map((s) => `${s.code} ${s.want} for ${s.fighters} (${s.asks.map((i) => i.what).join(", ")})`).join("; ") || "none"} · Third's parent: ${par.map((p) => p.label.slice(0, 150)).join(" | ") || "none"} · ${said(r5)}`]);
 }
 {
@@ -127,7 +128,7 @@ const COVERED = { cyclops_eye: 600, red_cloth: 600, ...STOCK };
   const ws = waitsOf(w2), cloak = ws.find((x) => x.piece === "cultist_cloak");
   setStageText(JSON.stringify({ stages: w2.stages }), w2.now);
   const row = stageTick(w2, [], [], ws)?.pieces.find((p) => p.code === "cultist_cloak");
-  cases.push(["11. D: case 2's World — the cloak's line, on the Stage card's row", !!cloak && /^waits for: Hellhound Collar 0 of 4 — the Hellhound: First 0%, Fifth 0% on the gear held; admits: .*Health Potion \(Fifth: 0 of 100, brewed by Third\); none on sale/.test(cloak.line) && row?.waits === cloak.line,
+  cases.push(["11. D: case 2's World — the cloak's line, on the Stage card's row", !!cloak && /^waits for: Hellhound Collar 0 of 4 — the Hellhound: First 0%, Fifth 0% on the gear held; admits: .*Small Health Potion \(Fifth: 0 of 100, brewed by Third\); none on sale/.test(cloak.line) && row?.waits === cloak.line,
     `${cloak?.line ?? "no line"} · the row: ${row?.waits ?? "-"}`]);
 }
 {

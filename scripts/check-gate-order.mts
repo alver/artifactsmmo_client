@@ -35,10 +35,12 @@ const debug = process.argv[2] === "debug";
 const ORDER = ["jewelrycrafting", "gearcrafting", "weaponcrafting"];
 // the spawns' stocks of 086's plans (Enhanced Health, antidote, water res) and of 087's (Minor Health, Health Potion) banked:
 // no stock is asked, so a decision moves with the gate order alone
-const STOCKS: Record<string, number> = { enhanced_health_potion: 252, antidote: 62, water_res_potion: 36, minor_health_potion: 200, health_potion: 200 };
+// task 136 (B): the emperor's Minor Health at its hour (a stack worn, the rest in the bag): 1,000, was 200
+const STOCKS: Record<string, number> = { enhanced_health_potion: 252, antidote: 62, water_res_potion: 36, minor_health_potion: 1000, health_potion: 200 };
 type O = { order?: boolean; bank?: Record<string, number>; level?: Record<string, Record<string, number>> };
 const worldOf = (o: O = {}): World => {
-  const want = { ...(o.order === false ? STOCKS : { minor_health_potion: 200, health_potion: 200 }), ...o.bank };
+  // task 136 (B): the emperor's stock is its hour now (a stack worn, the rest in the bag) — 1,000 of each held
+  const want = { ...(o.order === false ? STOCKS : { minor_health_potion: 1000, health_potion: 1000 }), ...o.bank };
   const bank = fx.bank.filter((b) => !(b.code in want)).concat(Object.entries(want).filter(([, q]) => q > 0).map(([code, quantity]) => ({ code, quantity })));
   const stages = fx.stages!.map((s): Stage => (s.name.startsWith("5") && o.order !== false ? { ...s, gateOrder: ORDER } : s));
   const characters = fx.characters.map((c) => ({ ...c, ...(o.level?.[c.name] ?? {}) }));

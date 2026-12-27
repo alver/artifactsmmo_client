@@ -311,7 +311,9 @@ export function potionSet(ch: Character, world: World, monster: string, fleet = 
  *  member's take): a potion whose stack ends the kills before the hour is left out where the set still wins without it — the plan
  *  with the most kills in the hour. `use`: its potions' units a win; `kills`: an hour's (the potions free, as at the spawn, and the
  *  walks), a stack's at most. Undefined: not admitted with them either. */
-export function brewedPlan(ch: Character, world: World, monster: string, fleet = false, skip?: (code: string) => boolean): { r: GearRecommendation; use: [string, number][]; kills: number } | undefined {
+// task 136 (B): `cheap` — a monster always up (stockPlans): the plan of the fewest win seconds at the potions' chain, not the most kills in
+// an hour (with a stack and the bag a dear potion's plan carried the most: the hellhound on Health Potion at 3,587 s a kill for 747)
+export function brewedPlan(ch: Character, world: World, monster: string, fleet = false, skip?: (code: string) => boolean, cheap = false): { r: GearRecommendation; use: [string, number][]; kills: number } | undefined {
   const kept = soloKept(world, monster), bare = emptyOf(world); // task 103 (A): the stage's `alone` potions are candidates there
   let cands = potionCands(ch).filter((c) => !kept.has(c) && !skip?.(c) && !!brewerOf(world, c) && Number.isFinite(chainSec(bare, ch.name, c)) && !sourceless(world, c)), best: { r: GearRecommendation; use: [string, number][]; kills: number } | undefined;
   for (;;) {
@@ -321,8 +323,8 @@ export function brewedPlan(ch: Character, world: World, monster: string, fleet =
     const stack = use.map(([c, u]): [string, number] => [c, STACK / (u * MARGIN)]).sort((a, b) => a[1] - b[1])[0];
     // task 136 (B): a stack of each worn, the rest in the bag beside the drops (foodRoom)
     const carry = stack ? bagKills(Math.min(hour, stack[1]), hour, (k) => overStack(use, k) <= foodRoom(ch.inventory_max_items, monster, k)) : Infinity;
-    const kills = Math.min(hour, carry);
-    if (!best || kills > best.kills) best = { r: r!, use, kills };
+    const kills = Math.min(hour, carry), sec = cheap ? winSecOf(r!, world, ch.name, monster, potionSec) : 0;
+    if (!best || (cheap ? sec < (best as { sec?: number }).sec! : kills > best.kills)) best = { r: r!, use, kills, ...(cheap ? { sec } : {}) };
     if (!stack || carry >= hour) return best;
     cands = cands.filter((c) => c !== stack[0]);
   }
@@ -496,7 +498,7 @@ export function stockPlans(world: World): Map<string, StockPlan> {
         // A's stock never takes a spawn's: a potion an event's monster's stock holds (World.stocks, the pass before's) is no candidate
         // (another always-up monster's may be shared: excluding it too, two plans would swap potions at every pass)
         const spot = nearestSpot(placeOf(ch), "monster", m, world, ch.name);
-        const p = !spot ? undefined : belt ? standPlan(ch, world, m) : brewedPlan(ch, world, m, false, (c) => !!world.stocks?.[c]?.monsters.some((x) => !ms.has(x)));
+        const p = !spot ? undefined : belt ? standPlan(ch, world, m) : brewedPlan(ch, world, m, false, (c) => !!world.stocks?.[c]?.monsters.some((x) => !ms.has(x)), true);
         if (!p?.use.length) continue;
         // the hunter: the fewest potion and win seconds a kill (its walk from where it stands now no part of it: one hunter stays one)
         const pw = (p as { bw?: World }).bw ?? world, walk = killWalk(ch, pw, m), win = winSecOf(p.r, pw, ch.name, m, potionSec), sec = win + walk;
@@ -1052,9 +1054,11 @@ export function consumableNeeds(world: World, name = "", horizon?: number): Cons
     const byCode = new Map<string, ConsNeed>();
     for (const ch of byLevel) {
       if (m.level > ch.level + 10) continue;
-      const h0 = admitted(ch, bare, m.code, "full") ? (d.actions * actionSec({ kind: "kill", monster: m.code }, ch, bare)) / 3600 : Infinity;
+      const h0 = admitted(ch, bare, m.code) ? (d.actions * actionSec({ kind: "kill", monster: m.code }, ch, bare)) / 3600 : Infinity;
       for (const n of judgeRun({ ch, by: name, monster: m.code, work: `event ${ev.code}`, workKey: `event:${ev.code}`, points: pts, reserve: true, horizon: (sec) => use / sec }, world, d.actions, h0)) {
-        const one = n.demand; // task 136 (B): a trip carries a stack worn and the rest in the bag — the spawn's hour, as its take
+        // shortcut: a stack a member, though its trip carries the rest in the bag (task 136) — uncapped, the hour asked 2,396 Health Potions
+        // for cultist_purifier (check-gear-first); upgrade to the trip's carry (overStack, bagKills) when a reserve is short of a trip
+        const one = Math.min(n.demand, n.food ? Infinity : STACK);
         const e = byCode.get(n.code);
         if (e) { e.demand += one; e.for.push(ch.name); } else byCode.set(n.code, { ...n, demand: one, fit: d.score, any: d.score, hours: n.G + n.H1 });
       }

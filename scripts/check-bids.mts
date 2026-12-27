@@ -98,7 +98,8 @@ const OURS = (q: number, price = 158, ago = 5): MarketOrder => ({ id: "ours", co
   // First and Fifth hunt the Imp's obsidian for weaponcrafting's Obsidian Battleaxe (its pick in the craft set's wisdom) before
   // gearcrafting's gold bars (D:/Temp/ammo-091)
   const AS_088: Record<string, string> = { First: "src:piece_of_obsidian [kit]", Second: "ach:cursed_wood_blessed_victory:0 [today]", Third: "lvl:fishing:50 [fed]", Fourth: "ach:diamond_in_the_sky:0 [short]", Fifth: "src:piece_of_obsidian [kit]" }; // task 094 (A): Fourth's two Diamonds of the banked stones (rule `short`) ahead of 088's lvl:mining:50 [today]
-  const w = worldOf({ bids: false }), got = Object.fromEntries(w.characters.map((c) => { const s = rank(c.name, w).step; return [c.name, `${s.target} [${s.reason?.rule}]`]; }));
+  // task 136 (B): the emperor's spawn stock is its hour of Minor Health (past a stack) — held here, so Third's step stays the case's
+  const w = worldOf({ bids: false, bank: { minor_health_potion: 1000 } }), got = Object.fromEntries(w.characters.map((c) => { const s = rank(c.name, w).step; return [c.name, `${s.target} [${s.reason?.rule}]`]; }));
   cases.push(["6. no `bids`: no bid line, every step as on 088", !bidsOf(w, "Second").length && JSON.stringify(got) === JSON.stringify(AS_088), JSON.stringify(got)]);
 }
 { // 7. an expansion due under its cap, the gold short of both: the bids placed, the expansion waits, its line says why
@@ -196,10 +197,10 @@ const OURS = (q: number, price = 158, ago = 5): MarketOrder => ({ id: "ours", co
 {
   const fz = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-07-1325.json", "utf8")) as { world: World }).world;
   const COLLAR = "hellhound_collar", NEED: M.MarketNeed = { key: `src:${COLLAR}`, code: COLLAR, units: 4, label: "Cultist Cloak for Fifth (its_malefic (cultist_emperor))", fit: 0.17, any: 0.17, via: ["gear:cultist_cloak"] };
-  type Q = { bids?: boolean; ref?: MarketRef | null; buys?: MarketOrder[]; nopots?: boolean; held?: number; legs?: boolean };
+  type Q = { bids?: boolean; ref?: MarketRef | null; buys?: MarketOrder[]; nopots?: boolean; held?: number; legs?: boolean; drop?: string[] };
   const at = (q: Q = {}): World => {
     const stages = fz.stages!.map((st) => (!st.name.startsWith("5") ? st : { ...st, ...(q.legs === false ? { buy: Object.fromEntries(Object.entries(st.buy ?? {}).filter(([c]) => c !== "mithril_platelegs")) } : {}), bids: { ...Object.fromEntries(Object.entries(st.bids ?? {}).filter(([c]) => c !== COLLAR)), ...(q.bids === false ? {} : { [COLLAR]: { max: 1500, count: 4 } }) } }));
-    const bank = [...(q.nopots ? fz.bank.filter((b) => catalogItem(b.code)?.type !== "utility") : fz.bank), ...(q.held ? [{ code: COLLAR, quantity: q.held }] : [])];
+    const bank = [...(q.nopots ? fz.bank.filter((b) => catalogItem(b.code)?.type !== "utility") : fz.bank.filter((b) => !q.drop?.includes(b.code))), ...(q.held ? [{ code: COLLAR, quantity: q.held }] : [])];
     const refs = { ...fz.market!.refs, ...(q.ref !== undefined ? { [COLLAR]: q.ref } : {}) } as Record<string, MarketRef>;
     let w: World = { ...fz, bank, stages, current: {}, blocked: {}, events: [], stocks: undefined, config: { ...DEFAULTS, ...fz.config, on: { ...DEFAULTS.on, ...fz.config.on }, market: { day: 50_000, piece: 20_000 } } as World["config"], market: { ...fz.market!, refs, buys: q.buys ?? [] } };
     for (let i = 0; i < 2; i++) w = { ...w, stocks: C.stocksOf(w) };
@@ -208,7 +209,9 @@ const OURS = (q: number, price = 158, ago = 5): MarketOrder => ({ id: "ours", co
   const ours = (price: number, ago: number, q = 4): MarketOrder => ({ id: "ours-c", code: COLLAR, price, quantity: q, account: fz.market!.account ?? "me", at: fz.now - ago * H });
   const c = (w: World, units = 4): M.BidLine | undefined => line(M.bidsOf(w, "Second", [{ ...NEED, units }]), COLLAR);
   { // 17
-    const a = c(at({ ref: null })), b = c(at({ ref: null, buys: [ours(1500, 2)] }));
+    // task 136 (B): the bank's 86 Health Potion are no stock's now (the emperor's is its hour of Minor Health) and would win the hellhound
+    // for every hero at their chain: none banked, so the hunt is the plan's
+    const a = c(at({ ref: null, drop: ["health_potion"] })), b = c(at({ ref: null, drop: ["health_potion"], buys: [ours(1500, 2)] }));
     cases.push(["17. A's plan standing: no bid at the stage's most; ours ×4 at 1,500 taken back — the Hellhound is hunted", !a?.act && a?.price !== 1500 && b?.act === "cancel" && b.cancel === "ours-c" && /taken back: the Hellhound is hunted/.test(b.why), `${said(a)} · ${said(b)}`]);
   }
   { // 18: 75e5e51's steps on this World with the collar off the bids (D:/Temp/ammo-093/red-check-bids.txt)

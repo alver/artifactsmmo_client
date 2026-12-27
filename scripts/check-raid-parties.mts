@@ -111,7 +111,8 @@ function holds(w: World, pcs: PartyChoice[]): string[] {
 // the cook's bagful (600 raw scorpion meat banked) cut to it
 {
   const w0 = settled(at(FAIRY), FAIRY), pull = fx.raids![FAIRY].next - PULL_SEC * 1000, rs = raidSplit(w0, FAIRY);
-  const salmon = { ...w0, bank: [...w0.bank.filter((b) => b.code !== "desert_scorpion_meat"), { code: "desert_scorpion_meat", quantity: 600 }] }; // the cook's bagful open
+  // the cook's bagful open; task 136 (B): the Sea Marauder's spawn stock is its hour of Health Potion now (146) — held, so the cook cooks
+  const salmon = { ...w0, bank: [...w0.bank.filter((b) => !["desert_scorpion_meat", "health_potion"].includes(b.code)), { code: "desert_scorpion_meat", quantity: 600 }, { code: "health_potion", quantity: 300 }] };
   const rows: string[] = [];
   let ok = true, cut = 0;
   for (const left of [10 * 60, 39]) for (const n of rs.parties.flat()) {

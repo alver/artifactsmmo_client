@@ -73,7 +73,8 @@ const near = (a: number, b: number, e = 1e-6): boolean => Math.abs(a - b) <= e *
 }
 
 // B — the kitchen
-const BANKED = { health_splash_potion: 1400, health_potion: 200 }; // the raid's kit and the emperor's stock held: no dated work
+// the raid's kit and the emperor's stock held: no dated work — task 136 (B): the emperor's stock is its hour of Minor Health (past a stack)
+const BANKED = { health_splash_potion: 1400, health_potion: 200, minor_health_potion: 1000 };
 const third = (o: O = {}) => rank("Third", worldOf({ ...o, bank: { ...BANKED, ...(o.bank ?? {}) } }));
 {
   const w = worldOf({ bank: BANKED }), fed = fedNeed(w);
