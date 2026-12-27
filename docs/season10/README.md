@@ -106,12 +106,24 @@ does today: `docs/state.md` is.
 - **The book does not know** the sets, crafts and tools below 25, the bank, the gold, or whom a party brings. These
   stay the core's (`design.md` part 13, its last table).
 
+## What the book of the day found (S10-15, `scripts/board/book.mjs`)
+- **The page is live**: after every read since 12-27 14:00 UTC, in `logs/board/book/` (`day.md`, `book.json`,
+  `next-stage.json`, `days/`); a later season's in `logs/board/s<N>/book/`.
+- **Against the stages the chat wrote by hand** (season 9, our roads to 30, 35, 40 and 45):
+  - the crafts: the stage was right three times, the page once (jewelrycrafting 31 sufficed for the road to 45);
+  - the pieces: the page named the road's own pieces well (to 30), and the next road's a band early (to 40);
+  - the achievements: the page lists the reference's next ones, which were often ours already.
+- **To repair with the task that applies the page's stage**: a thin next road floods `pieces` (one account's three
+  fighters make every piece "a third"); `achievements` should hold only those ours lacks.
+- **The page cannot say** the bank, the gold, the trades, or why a fleet chose a piece. Season 9's reads say nothing
+  under 25 and little from 30 to 40. `alverus` is no member, so our own counters are empty.
+
 ## The sessions
 | when | what |
 |---|---|
 | December 2026 | Done: S10-01, S10-02, S10-03 (the records; live since the restart of 12-17 17:15 UTC), S10-04 (season 9's last read of 12-17 → 12-18, in `docs/season10/s9/`), S10-05 (day 0 in the outlook, `own/day0.md`). |
-| from 12-18 | The season core: S10-06 (the design), S10-07 (the seams), S10-08 (the smallest core), S10-09/10/11 (the walls: priced, missed the bar). From 12-22, plan A: S10-12 (the book from the board, `book.md`; `design.md` part 13: the milestone scheduler); S10-13 (its code) parked the same day. Then the simpler plan: S10-14 (the watch from day one), done 12-27 and live from the 12:00 UTC read. S10-15 (the book of the day) written 12-27. |
-| January 2027 | S10-16: the opening from an empty account on `s9` (S10-05's defects, the first stage from `board/opening.md`, levels 1–25 from an empty bank in `day0.mts`). Then the session that applies the page's stage (Decided, 12-27). The season-10 announcement, if it is out. |
+| from 12-18 | The season core: S10-06 (the design), S10-07 (the seams), S10-08 (the smallest core), S10-09/10/11 (the walls: priced, missed the bar). From 12-22, plan A: S10-12 (the book from the board, `book.md`; `design.md` part 13: the milestone scheduler); S10-13 (its code) parked the same day. Then the simpler plan: S10-14 (the watch from day one), done 12-27 and live from the 12:00 UTC read. S10-15 (the book of the day), done 12-27 and live from the 14:00 UTC read. S10-16 (the opening with its stages: the first `stage.json` played from day 0 in the outlook, no `src/` change) written 12-27. |
+| January 2027 | The engine's repairs that S10-16 lists. The opening rehearsed on the game's sandbox server from 01-04, when Alex buys the membership (Decided, 12-27). The session that applies the page's stage (Decided, 12-27), with the page's two repairs. The season-10 announcement, if it is out. |
 | end of February 2027 | Freeze the first stage. S10-04's read again in the season's last 48 hours (8–10 h, the PC awake). The reset day's list (below). |
 
 ## Decided
@@ -152,6 +164,16 @@ does today: `docs/state.md` is.
       `stage.json`'s words);
     - the opening from an empty account on `s9` (S10-16: S10-05's defects, a first stage from `board/opening.md`).
   - Rules in the stages get conditions, not dates.
+- 12-27 (Alex): a membership for a month or two, "for interest", bought after the New Year, on 01-04.
+  - It opens the **sandbox server** at any time (the game's documents, read 12-27):
+    `https://api.sandbox.artifactsmmo.com/`, with Give Gold, Give Item, Give XP, Spawn Event and Reset Account, apart
+    from the main account. The engine plays the opening there from an empty account, on the real rules, while the
+    fleet plays season 9. That is the rehearsal no model gives: levels 1–20, the 50 bank slots, no gold.
+  - It opens the **beta server** in the week before season 10, the only rehearsal on the new season's data, if the
+    membership still runs then.
+  - It gives `alverus` its counters in the watch.
+  - To play there, the client needs its game address from the environment (`src/api/client.ts API_BASE` is a
+    constant), a second token, a spare port and its own storage: a task to write after S10-16, ready by 01-04.
 - 12-27 (the chat; Alex, the same day: the chat plans the fleet and he does what it says): after S10-16, a scheduled
   session applies the page's stage, as the bank watch does for `drop` and `offers` (`watch/README.md`). It changes
   `stage.json` only through a script that refuses what breaks its rules, and it logs each change. Until it is
@@ -181,7 +203,5 @@ does today: `docs/state.md` is.
   - At the first read it is 10 fighters-and-workers and 6 even (S10-12). The book's reference is these 16, both shapes.
   - The outside research proposed three fighters and two workers.
   - To decide before the reset, from the leaders' first hours in the watch if not sooner.
-- A month of membership for the beta server's week before season 10, the only rehearsal on the new season's data:
-  Alex's call, asked in February.
 - The outside research of 12-17 (season mechanics, XP formulas, other players' clients) is in the Claude project's
   documents, not in this repository.
