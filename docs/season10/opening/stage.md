@@ -1,0 +1,88 @@
+# The opening's stages: each field and its source
+
+S10-16. `stage.json` beside this file: four stages to the fighters' 10, 20, 25 and 30, then `stage.json`'s stages 1 to 4
+copied as they stand at f50ca82 (the top of `origin/rework` when the task started). Each value comes from a row of season 9's
+board or of S10-05's runs. A field with no source is left out.
+
+The rules (the task, B.2):
+- `fighters`: the milestone.
+- `crafts`: the level that makes the next road's pieces. It is never under the book's reference at the milestone, where
+  the book has a value (only at 30, in brackets).
+- `gathering`: the level the next road's resource asks. The road is placed by the skill's band in `board/opening.md`
+  ("The gathering skills' road to 30"): a band whose resources are mostly level 10, 20 or 30 sets the next road's number.
+- `pieces`: what the board crafted on the road (`board/opening.md`, "What each craft was trained on, 1 to 30", the four
+  most made of each decade) and what the reference wore (`book.md`, "the set on it"). A slot that the road's list leaves
+  empty keeps the road before's piece. Tools are left out: the parser takes no tool, and a stage does not narrow them.
+- `achievements`: what the board closed by the milestone (`book.md`, "achievements new by then", both shapes' rows,
+  cumulative).
+- `train`: only where S10-05 found the engine on another recipe than the board (`own/day0.md`, B.2 "what each craft
+  trained on up to 30", the `defaults` rows).
+
+Short names: **O-gath** = `board/opening.md` › "The gathering skills' road to 30"; **O-craft** = `board/opening.md` ›
+"What each craft was trained on, 1 to 30"; **O-C.3** = `board/opening.md` › "C.3 The opening as the board played it";
+**B-even** / **B-fw** = `book.md` › "Even (6 accounts)" / "Fighters and workers (10 accounts)"; **D0** = `own/day0.md`.
+
+## The top
+
+| field | value | source |
+|---|---|---|
+| `noCookAhead` | cooked_gudgeon | D0 B.3 `defaults` #7 (Third, day 17.2: "Cooked Gudgeon ×12571 for Fifth's road to combat 50") and the class line "the road's food need: 12,571 cooked gudgeon (cooking 41, 0 XP)" |
+| `bank` | slots 90 | D0 B.4 `defaults`: 44 / 66 / 95 codes on days 3 / 7 / 14 against 50 slots; S10-05's report: "70 slots by day 3, 90 by day 7". Written for the day itself: the model has no slots (`road.ts` drops `bankTo`) |
+| `potions`, `priorities`, `taskKeep` | left out | no run asks for them (the forward model has no market; `POTIONS` is off, so no potion is a need) |
+
+## to 10
+
+| field | value | source |
+|---|---|---|
+| `fighters` | 10 | the milestone; B-even and B-fw, row "10" (days 3.6 and 3.7) |
+| `crafts.weaponcrafting` | 10 | the next road's weapons, O-craft "weaponcrafting 10-19": iron_dagger 10, fire_bow 10, greater_wooden_staff 10, iron_sword 10 |
+| `crafts.gearcrafting` | 10 | O-craft "gearcrafting 10-19": iron_boots 10, leather_hat 10, leather_boots 10, iron_armor 10 |
+| `crafts.jewelrycrafting` | 15 | O-craft "jewelrycrafting 10-19": iron_ring 10, air_ring 15, air_and_water_amulet 10, fire_ring 15 |
+| `gathering.mining` | 10 | O-gath "mining 11–15": iron_rocks 10 (92%) |
+| `gathering.woodcutting` | 10 | O-gath "woodcutting 11–15": spruce_tree 10 (87%) |
+| `gathering.fishing` | 10 | O-gath "fishing 11–15": shrimp_spot 10 (90%) |
+| `gathering.alchemy` | 20 | O-gath "alchemy 11–15": nettle 20 (90%) |
+| `pieces` | sticky_dagger, sticky_sword, water_bow, wooden_shield, copper_helmet, feather_coat, copper_armor, copper_ring, life_amulet | O-craft "weaponcrafting 1-9" (apprentice_gloves, the first, is a tool: left out), "gearcrafting 1-9", "jewelrycrafting 1-9"; O-C.3 rows "1–5" and "6–10": worn weapon 1 → 5, armour 0.2 → 1.2 |
+| `achievements` | novice, feather_me_impressed, in_every_color | B-even row "10"; B-fw rows "10" and "20" |
+| `train.jewelrycrafting` | iron_ring, air_ring, fire_ring | D0 `defaults` "jewelrycrafting 10–19": air_and_water_amulet 58%, life_amulet 31%; the board's O-craft "jewelrycrafting 10-19": iron_ring 948, air_ring 823, fire_ring 516 (its rings). From jewelrycrafting 10, the first's level |
+
+## to 20
+
+| field | value | source |
+|---|---|---|
+| `fighters` | 20 | the milestone; B-even and B-fw, row "20" (days 5.7 and 5.8) |
+| `crafts` | weaponcrafting 20, gearcrafting 20, jewelrycrafting 20 | the next road's pieces, O-craft decade "20-29": battlestaff 20, steel_battleaxe 20; skeleton_armor 20, skeleton_pants 20, skeleton_helmet 20; steel_ring 20, skull_amulet 20 |
+| `gathering` | mining 20, woodcutting 20, fishing 20, alchemy 20 | O-gath bands "21–25": coal_rocks 20 (99%), birch_tree 20 (92%), trout_spot 20 (99%), nettle 20 (63%) |
+| `pieces` | iron_dagger, iron_sword, fire_bow, greater_wooden_staff, leather_hat, iron_armor, iron_boots, leather_boots, iron_ring, air_ring, fire_ring, air_and_water_amulet; wooden_shield | O-craft decade "10-19", all four of each craft; O-C.3 rows "11–15", "16–20": worn weapon 10, armour 4.2 → 10.2. The shield (no 10-19 shield made) keeps wooden_shield from "to 10" |
+| `achievements` | + amateur_miner | B-even row "20" (amateur_miner 6) |
+| `train.jewelrycrafting` | iron_ring, air_ring, fire_ring | as "to 10": jewelrycrafting rises 15 → 20 here, still decade 10-19 |
+
+## to 25
+
+| field | value | source |
+|---|---|---|
+| `fighters` | 25 | the milestone; B-even and B-fw, row "25" (days 8.3 and 8.2) |
+| `crafts.weaponcrafting` | 25 | the next road's weapon: B-even row "30", the set: skull_wand 25 |
+| `crafts.gearcrafting` | 25 | B-even row "30": snakeskin_legs_armor 25 (O-craft "gearcrafting 20-29": snakeskin_legs_armor 25, the most made) |
+| `crafts.jewelrycrafting` | 20 | B-even and B-fw row "30": skull_amulet 20, dreadful_amulet 20 (ring_of_the_adept 25 is the adept's reward, not a craft) |
+| `gathering` | mining 30, woodcutting 30, fishing 30, alchemy 40 | O-gath bands "26–30": gold_rocks 30 (64%), dead_tree 30 (73%), bass_spot 30 (43%, trout 57%), glowstem 40 (62%) |
+| `pieces` | battlestaff, steel_battleaxe, shuriken, hunting_bow, skeleton_helmet, skeleton_armor, skeleton_pants, steel_ring, ring_of_chance, skull_amulet, dreadful_amulet; wooden_shield, iron_boots, leather_boots | O-craft decade "20-29": the four weapons, three of gearcrafting's four (snakeskin_legs_armor 25 waits for "to 30"), the four of jewelrycrafting; O-C.3 row "21–25": worn weapon 20, armour 15. Shield and boots (none in 20-29's four) are kept from "to 20" |
+| `achievements` | + king_of_the_forest, lumberjack, slimed_to_none, adept, highway_patrol, miner, a_helping_hand, fisherman | B-even row "25"; B-fw row "25" (amateur_miner, miner, king_of_the_forest, adept) |
+| `train.gearcrafting` | skeleton_armor, skeleton_pants, skeleton_helmet, snakeskin_legs_armor | D0 `defaults` "gearcrafting 20–29": hard_leather_boots 55%, iron_boots 14%; the board's O-craft "gearcrafting 20-29": snakeskin_legs_armor 1427, skeleton_armor 1289, skeleton_pants 901, skeleton_helmet 892 |
+
+## to 30
+
+| field | value | source |
+|---|---|---|
+| `fighters` | 30 | the milestone; B-even and B-fw, row "30" (days 10.7 and 10.8) |
+| `crafts` | weaponcrafting 30, gearcrafting 30, jewelrycrafting 30 | the next road's pieces, B-even row "35": death_knight_sword 30, gold_shield 30, lich_crown 30, gold_platelegs 30, gold_boots 30, royal_skeleton_ring 30, prospecting_amulet 30; B-fw row "35": obsidian_battleaxe 30, gold_mask 30, obsidian_armor 30, topaz_ring 30. Over the book's row "30" (24)/(26)/(22), slower fleets' values |
+| `gathering` | mining 30, woodcutting 30, fishing 30, alchemy 40 | as "to 25" (O-gath's last bands, "26–30"); the road to 35's resources stay gold, dead wood, bass and glowstem |
+| `pieces` | skull_wand, skull_staff, slime_shield, iron_shield, hard_leather_helmet, steel_helm, skeleton_armor, hard_leather_armor, snakeskin_legs_armor, skeleton_pants, steel_boots, leather_boots, ring_of_the_adept, skull_amulet, dreadful_amulet; steel_ring | B-even row "30", the set: skull_wand, slime_shield, hard_leather_helmet, skeleton_armor, snakeskin_legs_armor, steel_boots, ring_of_the_adept, skull_amulet; B-fw row "30": skull_staff, iron_shield, steel_helm, hard_leather_armor, skeleton_pants, leather_boots, ring_of_the_adept, dreadful_amulet. The rings keep steel_ring from "to 25" (the adept's ring is no craft, and the model gives no reward item) |
+| `achievements` | + i_want_bacon, tasks_farmer, amateur_lumberjack, tanners_exchange | B-even row "30"; B-fw row "30" (i_want_bacon, slimed_to_none, lumberjack, amateur_lumberjack, fisherman, highway_patrol, tasks_farmer) |
+| `train.gearcrafting` | as "to 25" | gearcrafting rises 25 → 30 here, still decade 20-29 |
+
+## Stages 1 to 4
+
+`stage.json`'s `stages[0..3]` ("1: fighters to 35" … "4: fighters to 50, the cap"), byte for byte as at f50ca82. They
+were season 9's fastest 25 → 50 of 26 accounts (`docs/season10/README.md`). In `even`, stage 4's `party.third` "Fourth"
+is a fighter: the World names it ("no worker that is on") and it opens nothing.

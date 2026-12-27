@@ -172,3 +172,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | W-01 | Copies `fleet`/`season` (Herdr), `npm run land` on the gate's mark, check 8 at a time longest first: 508 s (4: 865), heavy lock, `task` skill | 2026-12-23 | no |
 | S10-14 | Watch from day one: `leaders.json` (thirds, top 20, alverus) never capped; 1–50 by total_xp while points are 0; skills' ladders, exchange, events; seasons apart | 2026-12-27 | no |
 | S10-15 | Book of the day: `scripts/board/book.mjs` after each read — fastest quarter at 5…50 and ours, next road as a stage vs `stage.json`, the news; study `--home`/`--to` | 2026-12-27 | no |
+| S10-16 | Opening as stages (`opening/stage.json`), `day0.mts --stage`: base repeats S10-05; the file walls the fighters at 18 (pieces too narrow), engine list of 5 | 2026-12-27 | no |
