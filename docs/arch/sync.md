@@ -65,7 +65,7 @@
   30 minutes before `next_start_at` every 5 minutes until the instance has ended. Kept in `raids` (synced; the World's
   `raids`, `planner.ts worldOf`): the boss, the next opening, the window's hours and weekdays, the instance's status,
   start, end and pool left, the rewards; a failed read keeps the last one (none at a boot: `raids` is not stored) and
-  is read again within a minute (`RETRY_MS`), three times (`RETRIES`), then as above; one poll's reads are 2 s apart
+  is read again within a minute (`RETRY_MS`) until it has failed `RETRIES` (3) times in a row, then as above; one poll's reads are 2 s apart
   (`READ_GAP_MS`), so a boot's reads do not draw each other's 429. A `raid` record (`what` `status`) at a process's first
   read and at each change of status.
 - A raid window of ours (its fights, entries and their fares, the members inside, the parties' keys: `raidFight`, `raidEntry`,

@@ -512,23 +512,26 @@ export function rank(name: string, live: World, free = false, asCap = false): Ra
  * until the date, three times at most, then the fallback's gather. A step of short calls (a kill, a gather) is the pull's to drop.
  */
 function pulled(name: string, live: World, r: Ranking, n = 0, out: string[] = []): Ranking {
-  const by = pullAt(live, name), ch = live.characters.find((c) => c.name === name);
-  if (by == null || !ch || r.step.party || !callSec(r.step, ch)) return out.length ? { ...r, step: { ...r.step, why: `${r.step.why}; not taken before the raid's pull at ${hhmm(by)}Z: ${out.join(", ")}` } } : r;
-  const s = cutBy(r.step, (by - live.now) / 1000, stepSec(r.step.place, placeOf(ch)));
+  const world = homed(live), by = pullAt(world, name), ch = world.characters.find((c) => c.name === name), w0 = r.step.work as Work & { items?: unknown };
+  // a training of no code (a level's, a recycle lane's) and an items task (its crafts in one call) count long though callSec has no size for them
+  const long = !!ch && (callSec(r.step, ch) > 0 || w0.kind === "train" || (w0.kind === "task" && !!w0.items));
+  if (by == null || !ch || r.step.party || !long) return out.length ? { ...r, step: { ...r.step, why: `${r.step.why}; not taken before the raid's pull at ${hhmm(by)}Z: ${out.join(", ")}` } } : r;
+  const s = cutBy(r.step, (by - world.now) / 1000, stepSec(r.step.place, placeOf(ch)));
   if (s) return { ...r, step: { ...s, why: `${s.why}${s === r.step ? "" : `; cut to end by the raid's pull at ${hhmm(by)}Z`}${out.length ? `; not taken before it: ${out.join(", ")}` : ""}` } };
   out = [...out, r.step.target];
-  if (n >= 2) { const f = fallback(ch, homed(live), live.current[name], rolesFor(live)[name]); return { ...r, step: { ...f, why: `${f.why}; not taken before the raid's pull at ${hhmm(by)}Z: ${out.join(", ")}` } }; }
-  const w: World = { ...live, blocked: { ...live.blocked, [`${r.step.target}@${name}`]: { until: by, why: "the raid's pull" } } };
+  if (n >= 2) { const f = fallback(ch, world, world.current[name], rolesFor(world)[name]); return { ...r, step: { ...f, why: `${f.why}; not taken before the raid's pull at ${hhmm(by)}Z: ${out.join(", ")}` } }; }
+  const w: World = { ...live, blocked: { ...live.blocked, [`${r.step.target}@${name}`]: { until: Math.max(by, live.now) + 1, why: "the raid's pull" } } }; // past the date too: this decision
   return pulled(name, w, ranked(name, w), n + 1, out);
 }
 const hhmm = (t?: number): string => (t == null ? "?" : new Date(t).toISOString().slice(11, 16));
 /** Task 134 (A): a step cut to `sec` seconds, its `fixed` seconds (the reset, the walks) whole — its units, a code's count (a cut's, a
- *  tidy's), a training's runs and sources and its take scaled; undefined where not one unit fits or it has no count (a level's training). */
+ *  tidy's), a training's runs and sources and its take scaled; undefined where not one unit fits or it has no count (a level's training,
+ *  an items task's crafts). */
 export function cutBy(s: Step, sec: number, fixed: number): Step | undefined {
   const H = s.hours * 3600;
   if (H <= sec + 1e-6) return s;
-  const w = s.work as Work & { codes?: Record<string, number>; runs?: number };
-  if ((w.kind === "train" && !w.runs) || sec <= fixed || H <= fixed) return undefined;
+  const w = s.work as Work & { codes?: Record<string, number>; runs?: number; items?: unknown };
+  if ((w.kind === "train" && !w.runs) || (w.kind === "task" && !!w.items) || sec <= fixed || H <= fixed) return undefined;
   const units = Math.floor((s.units * (sec - fixed)) / (H - fixed) + 1e-9), k = units / s.units;
   const codes = w.codes && Object.fromEntries(Object.entries(w.codes).map(([c, q]) => [c, Math.floor(q * k + 1e-9)] as const).filter(([, q]) => q > 0));
   const runs = w.runs && Math.floor(w.runs * k + 1e-9);

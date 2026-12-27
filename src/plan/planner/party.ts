@@ -1066,7 +1066,8 @@ function raidParty(live: World, code: string, want?: string[]): RaidParty | unde
         const w = kept.members.map((x) => x.name).join(",") === names.join(",") ? wear(kept.members.map((x) => x.slots)) : undefined;
         // task 134 (C): a piece the fleet still holds (another hero wears it on another job: back at its reset) keeps the plan, not
         // a candidate meanwhile (`away`); only a piece that left the fleet drops it
-        const fleet = afterOf.get(live) ?? afterOf.get(world) ?? world, left = w ? [...new Set(w.gone)].filter((c) => sum(heldOf(fleet, c)) < 1) : [];
+        const fleet = afterOf.get(live) ?? afterOf.get(world) ?? world, wears = (c: string): number => kept.members.reduce((t, x) => t + Object.values(x.slots).filter((v) => v === c).length, 0);
+        const left = w ? [...new Set(w.gone)].filter((c) => sum(heldOf(fleet, c)) < wears(c)) : []; // fewer copies in the fleet than it wears
         if (!w) out.dropped = `its members were ${kept.members.map((x) => x.name).join(", ")}`;
         else if (left.length) out.dropped = `${left.map(itemName).join(", ")} gone`;
         else if (w.gone.length) out.away = [...new Set(w.gone)];

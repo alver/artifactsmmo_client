@@ -5,8 +5,7 @@
 
 ## The raid's kit
 - A window's worth (`party.ts raidStock`): the most fights a party of the raid's last three played windows (`Raid.played`, the
-  journal's `window` records, over their `parties`) × 1.5, no floor (a fight at least), at most `RAID_STOCK` 33 — the Fairy's 3
-  → 5, the Sun's 6 → 9; none on record, the last instance's minutes (start to `Raid.ended`) over its plan's a fight
+  journal's `window` records, over their `parties`) × 1.5, no floor (a fight at least), at most `RAID_STOCK` 33; none on record, the last instance's minutes (start to `Raid.ended`) over its plan's a fight
   (`partyCycle`) × 1.5, at least `RAID_STOCK_MIN` 12, at most 33; none read: 33. Nothing held is thrown away.
 - `party.ts raidKit(world, code, asks)`: a listed, read raid's kit plan — raidParty's members on a bank that holds the
   stage's listed runes to their count, of each potion of the party the fleet brews now (`partyPotions` ∩ `kitOf`) a window's
@@ -94,17 +93,18 @@
   opening is ahead. A step with a long call (`cost.ts callSec`: a craft's, a recycle's, a training's batch) is cut to end by it,
   its reset and walks whole (`cutBy`: its units, a code's count, a training's runs, its sources and take); where not a unit fits,
   or a training of no count outlasts it, it is not taken — the decision is made again with its target out until the date, three
-  times at most, then the fallback's gather ("not taken before the raid's pull at 20:50Z: …"). A step of short calls (a kill, a
-  gather: a fight 2 s a turn, a gather about 30 s) is the pull's to drop. A craft runs about 4.5 s a run (2 s an alchemy run) of
-  `CRAFT_SEC` 5's estimate, so a cut step ends by the date; the longest call one starts is a bagful (223 runs, about 1,000 s).
+  times at most, then the fallback's gather ("not taken before the raid's pull at 20:50Z: …"); a training of no code (a level's, a
+  recycle lane's) and an items task (its crafts in one call) count long and are not cut. A step of short calls (a kill, a gather)
+  is the pull's to drop. The cut reads the step's estimate (`CRAFT_SEC` a run), not the call as it starts.
 - `PULL_SEC` 10 minutes holds on the five-minute tick with two parties: the pull fires at most 5 minutes after its lead (the
-  margin, the reset and the slowest member's way), a member is free by the date, and the slowest's reset and way (Third, 12-26:
-  3 min 25 s with a rest) still leave it on the tile before the opening.
+  margin, the reset and the slowest member's way), a member is free by the date, and the slowest's reset and way with a rest
+  still leave it on the tile before the opening.
 - The runner (`queue.ts runParty` with `party.raid`): the raid's tile; the fight item has no count; before the opening the
   party waits on the tile, a 567 in the window's first two minutes is a wait; after them a 567, the end passed or a read
   saying the instance ended ends the step for all ("the raid's window is over (…)", `queue.ts WINDOW_OVER`), no block of the
   boss, and its empty end no block or strike of the step (`state/planner.ts next`: "— not blocked: the raid's window closed"),
-  a party that waited for a member included (a 567 reads the raid at once).
+  a party that waited for a member included (a 567 reads the raid before the end; that read refused, the raid is no longer
+  active in the service's view until the next).
 - What rides: the reset wears 100 of a potion and carries the rest of the take; on the tile a slot under `stats.ts
   SHORT_STACK` (50) is topped up from the bag (`queue.ts topUp`), the leader waiting for it; refused by the game, it
   rides as it is.

@@ -12,7 +12,7 @@
 //   5. B: the Fairy's party of workers alone (Third, Fourth) — Third's own decision is its raid step (rule `party`, Third leads), Fourth
 //      takes none of its own (Third's step pulls it); First's is the raid with Fifth and Second.
 //   6.–10. task 134: A, each member of the Fairy's split ten minutes and 39 s before its pull, the cook's bagful open — a step with a
-//      long call ends by the pull; cutBy; B, the worth by the record, no floor; C, a tie keeps the split in force, a member off leaves it;
+//      long call ends by the pull; cutBy; B, the worth by the record, no floor; C, the kit laid in, a split in force kept on a tie (each other split of its members in force), a member off leaves it;
 //      a kept plan's piece on another hero keeps it, one gone from the fleet drops it.
 // On 1117d91 (131): every case fails (raidSplit absent). On b99e17a (133): 6–10 fail (pullAt, cutBy absent).
 //   npm run check -- check-raid-parties
@@ -107,20 +107,22 @@ function holds(w: World, pcs: PartyChoice[]): string[] {
     `${lead}: [${r?.step.reason?.rule}] ${r?.step.key} members ${r?.step.party?.members.map((m) => m.name).join("+")} | ${workers?.[1]}: [${other?.step.reason?.rule}] ${other?.step.key} | First: [${first.step.reason?.rule}] ${first.step.key} members ${first.step.party?.members.map((m) => m.name).join("+")}`]);
 }
 // 6. task 134 (A): free at the pull — each member of a party of the Fairy's split in force decides ten minutes before the pull, and 39 s
-// before it: a step with a long call (callSec: a craft's, a recycle's, a training's batch) ends by the pull, its reset and walks whole
+// before it: a step with a long call (callSec: a craft's, a recycle's, a training's batch) ends by the pull, its reset and walks whole —
+// the cook's bagful (600 raw scorpion meat banked) cut to it
 {
   const w0 = settled(at(FAIRY), FAIRY), pull = fx.raids![FAIRY].next - PULL_SEC * 1000, rs = raidSplit(w0, FAIRY);
   const salmon = { ...w0, bank: [...w0.bank.filter((b) => b.code !== "desert_scorpion_meat"), { code: "desert_scorpion_meat", quantity: 600 }] }; // the cook's bagful open
   const rows: string[] = [];
-  let ok = true;
+  let ok = true, cut = 0;
   for (const left of [10 * 60, 39]) for (const n of rs.parties.flat()) {
     const w = { ...salmon, now: pull - left * 1000 }, st = rank(n, w).step, ch = w.characters.find((c) => c.name === n)!, call = callSec(st, ch);
     const ends = w.now + st.hours * 3_600_000, fits = !!st.party || !call || ends <= pull + 1;
     ok &&= fits && pullAt(w, n) === pull;
+    if (st.why.includes("cut to end by the raid's pull")) cut++;
     rows.push(`${left} s ${n}${pullAt(w, n) === pull ? "" : ` (pullAt ${pullAt(w, n)})`}: ${st.key} ${st.units} units ${Math.round(st.hours * 3600)} s (call ${Math.round(call)} s)${fits ? "" : " — ENDS AFTER THE PULL"}`);
   }
   const out = rank("First", { ...salmon, now: pull + 11 * 60_000 }); // the window open: the Fairy's date is gone (the Sun's, two days on, may stand)
-  cases.push(["6. A: each member of the split in force, 10 min and 39 s before the pull — a step with a long call ends by the pull", ok && rs.parties.length === 2 && (pullAt({ ...salmon, now: fx.raids![FAIRY].next + 60_000 }, "First") ?? Infinity) > fx.raids![FAIRY].next, `${rows.join(" | ")} | First after the opening: ${out.step.key}`]);
+  cases.push(["6. A: each member of the split in force, 10 min and 39 s before the pull — a step with a long call ends by the pull", ok && cut >= 1 && rs.parties.length === 2 && (pullAt({ ...salmon, now: fx.raids![FAIRY].next + 60_000 }, "First") ?? Infinity) > fx.raids![FAIRY].next, `${cut} cut | ${rows.join(" | ")} | First after the opening: ${out.step.key}`]);
 }
 // 7. task 134 (A): cutBy — a 200-unit craft of 1,080 s (80 s of reset and walks) cut to 600 s, 39 s: not one unit
 {
@@ -135,17 +137,21 @@ function holds(w: World, pcs: PartyChoice[]): string[] {
   const f = raidStock(played(FAIRY, [2, 3, 3]), FAIRY), s = raidStock(played(SUN, [6]), SUN), none = raidStock({ ...fx, raids: { ...fx.raids, [SUN]: { ...fx.raids![SUN], played: undefined } } }, SUN);
   cases.push(["8. B: the worth by the record, no floor — the Fairy's 3 → 5, the Sun's 6 → 9; none on record as before", f.n === 5 && s.n === 9 && none.n >= 12, `${f.why} | ${s.why} | none: ${none.why}`]);
 }
-// 9. task 134 (C): a tie keeps the split in force — the Fairy's search with another split of the same fights kept settles on it; a
-// split that no longer passes (a member off) is left
+// 9. task 134 (C): the split in force holds still — the kit laid in, each split of the five into two parties put in force: the search settles on it (a tie
+// of fights a window) or on its own best (it does not pass, or plays fewer), never on a third; one at least kept; one whose member is off
+// is left
 {
-  const w0 = settled(at(FAIRY), FAIRY), got = w0.raidSplits![FAIRY].parties, flip = [...got].reverse().map((p) => [...p].reverse());
-  const all = got.flat(), alt = [[all[0], all[3]], all.filter((x, i) => i !== 0 && i !== 3)]; // another two parties of the same five
-  const kept = settled({ ...w0, raidSplits: { [FAIRY]: { parties: alt, kit: alt } } }, FAIRY).raidSplits![FAIRY];
+  // on a bank with the kit laid in (each potion of the stage's list 400, as 3.): every split that passes plays its parties' window
+  const pots = new Set(fx.potions ?? []), laid = { ...fx, bank: [...fx.bank.filter((b) => !pots.has(b.code)), ...[...pots].map((code) => ({ code, quantity: Math.max(400, fx.bank.find((b) => b.code === code)?.quantity ?? 0) }))] };
+  const w0 = settled(at(FAIRY, laid), FAIRY), got = w0.raidSplits![FAIRY].parties, all = got.flat();
   const canon = (ps: string[][]): string => ps.map((p) => [...p].sort().join("+")).sort().join("|");
-  const again = settled({ ...w0, raidSplits: { [FAIRY]: { parties: flip, kit: flip } } }, FAIRY).raidSplits![FAIRY];
-  const off = settled({ ...w0, raidSplits: { [FAIRY]: { parties: alt, kit: alt } }, config: { ...w0.config, on: { ...w0.config.on, [all[3]]: false } } }, FAIRY).raidSplits![FAIRY];
-  const ok = canon(again.parties) === canon(got) && (canon(kept.parties) === canon(alt) || canon(kept.parties) === canon(got)) && !off.parties.flat().includes(all[3]);
-  cases.push(["9. C: the split in force is kept on a tie; one that no longer passes (a member off) is left", ok, `settled ${names(got)} | in force ${names(alt)} → ${names(kept.parties)} (kit ${names(kept.kit)}) | ${all[3]} off → ${names(off.parties)}`]);
+  const alts: string[][][] = [];
+  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { const pair = [all[i], all[j]], trio = all.filter((x) => !pair.includes(x)); if (canon([pair, trio]) !== canon(got)) alts.push([trio, pair]); }
+  const res = alts.map((alt) => ({ alt, r: settled({ ...w0, raidSplits: { [FAIRY]: { parties: alt, kit: alt } } }, FAIRY).raidSplits![FAIRY].parties }));
+  const kept = res.filter((x) => canon(x.r) === canon(x.alt)), third = res.filter((x) => canon(x.r) !== canon(x.alt) && canon(x.r) !== canon(got));
+  const k0 = kept[0]?.alt, off = k0 && settled({ ...w0, raidSplits: { [FAIRY]: { parties: k0, kit: k0 } }, config: { ...w0.config, on: { ...w0.config.on, [k0[1][0]]: false } } }, FAIRY).raidSplits![FAIRY];
+  const ok = kept.length >= 1 && !third.length && !!off && !off.parties.flat().includes(k0![1][0]);
+  cases.push(["9. C: a split in force is kept on a tie, else the search's own (never a third); a member off leaves it", ok, `settled ${names(got)} | kept ${kept.length} of ${alts.length}: ${kept.map((x) => names(x.alt)).join("; ")}${third.length ? ` | a third: ${third.map((x) => `${names(x.alt)} → ${names(x.r)}`).join("; ")}` : ""} | ${k0?.[1][0]} off → ${off ? names(off.parties) : "-"}`]);
 }
 // 10. task 134 (C): a kept plan whose piece another hero wears (a task's) is kept — no drop, not overwritten; a piece gone from the fleet drops it
 {

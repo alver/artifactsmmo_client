@@ -1630,7 +1630,7 @@ function dropCraftStalls(now: number): void {
     strikes[target] = 0;
     devlog(`plan: block of ${k} dropped at boot, its strikes 0 — ${stall ? "a bagful's cooldown across a restart, not a stall" : "a training waits for the fleet's material, no block"} (${b.why})`);
   }
-  if (Object.keys(blocked).length !== Object.keys(st.blocked).length) put({ blocked, strikes });
+  if (Object.keys(blocked).length !== Object.keys(st.blocked).length || JSON.stringify(strikes) !== JSON.stringify(st.strikes)) put({ blocked, strikes });
 }
 
 /** Task 052: a brake block that stands at boot and that the brake would not write now — its tally credibly above the floor
@@ -1662,14 +1662,18 @@ function dropShortStacks(now: number): void {
 
 /** Task 108 (A.3): a block a party's break wrote that was no verdict on the boss — a `kill:` block whose why is a member gone
  *  ("First is not in the party any more", the runner's before 108), a `party:` block of a stall (its counter stands only while
- *  the party waits for a member) or of an empty end because a member left or could not come — is dropped, its strikes 0. */
+ *  the party waits for a member) or of an empty end because a member left or could not come — is dropped, its strikes 0; task 134
+ *  (A): and a raid's empty end because its window closed, its strikes 0 though its block ran out. */
 function dropPartyBlocks(now: number): void {
   const st = planner.value, blocked = { ...st.blocked }, strikes = { ...st.strikes };
   for (const [k, b] of Object.entries(st.blocked)) {
     const target = k.slice(0, k.lastIndexOf("@"));
     const gone = / is not in the party any more$/.test(b.why) || b.why.includes(LEFT_PARTY);
     const mine = target.startsWith("kill:") ? gone : target.startsWith("party:") && (b.why.startsWith("stalled:") || (b.why.startsWith("ended empty") && (gone || / is not reachable from /.test(b.why))));
-    if (b.until <= now || !mine) continue;
+    // task 134 (A): a raid's step that ended because its window closed is no block and no strike — its strikes go, the block run out too
+    const over = target.startsWith("raid:") && b.why.startsWith("ended empty") && b.why.includes(WINDOW_OVER);
+    if (over && strikes[target]) strikes[target] = 0;
+    if (b.until <= now || !(mine || over)) continue;
     delete blocked[k];
     if (target.startsWith("party:")) strikes[target] = 0;
     devlog(`plan: block of ${k} dropped at boot — a party's break, no verdict on the boss (${b.why})`);

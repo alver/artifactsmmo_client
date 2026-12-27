@@ -2129,7 +2129,9 @@ async function runParty(name: string, ch: Character, it: Extract<QueueItem, { ki
     // task 071 (B): a 567 in the first two minutes of the window is a wait (the game's clock); later the window is over
     if (!(raid && e instanceof ApiError && e.code === 567)) throw e;
     if (Date.now() < raid.opens + 2 * 60_000) { ctx.note("the raid: not open yet (567)"); await sleep(5000); return false; }
-    void readRaid(raid.code); // the read catches up at once: no decision takes the raid again on a stale "active"
+    // the read first (task 134 A: the end blocks nothing) — no decision takes the raid again on a stale "active"; the read refused, the
+    // game's 567 is the answer until the next read
+    if (!(await readRaid(raid.code)) && rr?.status === "active") raids.value = { ...raids.peek(), [raid.code]: { ...rr, status: "finished" } };
     return end(`${WINDOW_OVER} (567)`, false);
   }
   const won = r.fight?.result === "win";
