@@ -1,17 +1,19 @@
 // Task 034's check of the dataset: the derived files (logs/board/derived/data.js), replayed, give back every raw read — per account the ladder position and points,
 // the completed achievements, the counters (the max progress per type:target); per character the nine total XPs, the tile,
 // the 16 slots, the bag's five largest stacks, the task, the HP. Its own parse of the raw, apart from derive.mjs's; it opens
-// every read. Offline.   node scripts/board/verify.mjs   (exit 1 on a mismatch)
-import { readFileSync, readdirSync } from "node:fs";
+// every read. Offline.   node scripts/board/verify.mjs [--home <dir>] [--season <n>]   (exit 1 on a mismatch)
+// S10-14: one season's data.js (the newest by default); a read whose raw folder is gone is replayed, not compared.
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
-const window = {}; new Function("window", readFileSync(join(ROOT, "logs/board/derived/data.js"), "utf8"))(window);
+import { dataDir, homeOf, seasons } from "./season.mjs";
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../.."), HOME = homeOf(ROOT), SN = seasons(join(HOME, "reads.jsonl")).season;
+const window = {}; new Function("window", readFileSync(join(dataDir(HOME, SN), "derived/data.js"), "utf8"))(window);
 const B = window.BOARD, CUM = B.cum, S = B.skills.slice(1);
-const dirOf = (id, src) => (src === "022" ? join(ROOT, "docs/strategy/022/snapshot") : src === "024" ? join(ROOT, "docs/strategy/024/snapshot/2026-11-23T1222Z") : join(ROOT, "logs/board", id));
+const dirOf = (id, src) => (src === "022" ? join(ROOT, "docs/strategy/022/snapshot") : src === "024" ? join(ROOT, "docs/strategy/024/snapshot/2026-11-23T1222Z") : join(HOME, id));
 const dict = [""], st = new Map();
-let checked = 0, bad = 0, chars = 0;
+let checked = 0, bad = 0, chars = 0, gone = 0;
 const fail = (m) => { if (bad++ < 15) console.log("MISMATCH", m); };
 for (const r of B.reads) {
   for (const c of r.dict) dict.push(c);
@@ -29,7 +31,9 @@ for (const r of B.reads) {
     st.set(name, a);
   }
   // the raw read, parsed here on its own
-  const dir = dirOf(r.id, r.src), files = readdirSync(dir), body = (f) => JSON.parse(f.endsWith(".gz") ? gunzipSync(readFileSync(join(dir, f))) : readFileSync(join(dir, f), "utf8"));
+  const dir = dirOf(r.id, r.src);
+  if (!existsSync(dir)) { gone++; continue; }
+  const files = readdirSync(dir), body = (f) => JSON.parse(f.endsWith(".gz") ? gunzipSync(readFileSync(join(dir, f))) : readFileSync(join(dir, f), "utf8"));
   const ladder = new Map(); for (const f of files.filter((f) => /^leaderboard-/.test(f))) for (const x of body(f).data) ladder.set(x.account, x);
   const accs = files.filter((f) => /-characters\.json(\.gz)?$/.test(f)).map((f) => f.replace(/^acc-/, "").replace(/-characters\.json(\.gz)?$/, ""));
   if (accs.length !== Object.keys(r.acc).length) fail(`${r.id}: ${accs.length} accounts raw, ${Object.keys(r.acc).length} derived`);
@@ -51,5 +55,5 @@ for (const r of B.reads) {
     }
   }
 }
-console.log(`${B.reads.length} reads, ${checked} character-reads of ${chars} compared field by field: ${bad} mismatches`);
+console.log(`season ${SN}: ${B.reads.length} reads${gone ? ` (${gone} with no raw folder: replayed, not compared)` : ""}, ${checked} character-reads of ${chars} compared field by field: ${bad} mismatches`);
 process.exitCode = bad ? 1 : 0;

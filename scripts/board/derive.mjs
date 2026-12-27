@@ -3,7 +3,9 @@
 // read, logs/board/derived/reads/<day>-<HHMM>Z.json — what changed since the read before, codes through a dictionary — and
 // from those files the page's data (derived/data.js) and the planning chat's summary (derived/summary.json). Offline, no
 // request, no dependency; the raw reads are only read. A read already derived is not opened again.
-//   node scripts/board/derive.mjs [--all]          --all: derive every read again
+//   node scripts/board/derive.mjs [--all] [--home <dir>] [--season <n>]     --all: derive every read again
+// S10-14: one season's reads (scripts/board/season.mjs: the newest by default), into its own folder (season 9's
+// logs/board/derived, a later one's logs/board/s<N>/derived); a read whose raw folder is gone stays by its file.
 // A read's file (V 1): { v, id, t (ms), src (board | 022 | 024), dict (codes new in this read, appended to the dictionary
 // of the reads before; index 0 is ""), acc: { <account>: entry } } — an entry for every account read, holding only what
 // changed since that account's last read:
@@ -18,10 +20,12 @@ import { readFileSync, readdirSync, writeFileSync, existsSync, mkdirSync, rename
 import { gunzipSync } from "node:zlib";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { dataDir, homeOf, seasons } from "./season.mjs";
 
 const T0 = Date.now();
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
-const BOARD = join(ROOT, "logs/board"), OUT = join(BOARD, "derived"), RD = join(OUT, "reads");
+const BOARD = homeOf(ROOT), S = seasons(join(BOARD, "reads.jsonl")), SN = S.season;
+const OUT = join(dataDir(BOARD, SN), "derived"), RD = join(OUT, "reads");
 const V = 1;
 const ME = "alverus";
 const SKILLS = ["combat", "mining", "woodcutting", "fishing", "weaponcrafting", "gearcrafting", "jewelrycrafting", "cooking", "alchemy"];
@@ -49,11 +53,11 @@ const monAt = (id) => { const c = contentOf(id); return c?.type === "monster" ? 
 // ---- the reads, oldest first
 const runs = readFileSync(join(BOARD, "reads.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
 const READS = [];
-for (const [id, dir, src] of [["2026-11-22/1923Z", "docs/strategy/022/snapshot", "022"], ["2026-11-23/1222Z", "docs/strategy/024/snapshot/2026-11-23T1222Z", "024"]])
-  if (existsSync(join(ROOT, dir))) READS.push({ id, t: Date.parse(`${id.slice(0, 10)}T${id.slice(11, 13)}:${id.slice(13, 15)}:00Z`), dir: join(ROOT, dir), src });
-for (const r of runs.filter((r) => r.dir && r.accounts === r.picked && !r.stopped).sort((a, b) => (a.dir < b.dir ? -1 : 1)))
-  if (existsSync(join(BOARD, r.dir)) && (!READS.length || Date.parse(r.start) - READS.at(-1).t >= 90 * 60e3)) READS.push({ id: r.dir, t: Date.parse(r.start), dir: join(BOARD, r.dir), src: "board" });
 const fileOf = (id) => join(RD, `${id.replace("/", "-")}.json`);
+if (SN === 9) for (const [id, dir, src] of [["2026-11-22/1923Z", "docs/strategy/022/snapshot", "022"], ["2026-11-23/1222Z", "docs/strategy/024/snapshot/2026-11-23T1222Z", "024"]])
+  if (existsSync(join(ROOT, dir))) READS.push({ id, t: Date.parse(`${id.slice(0, 10)}T${id.slice(11, 13)}:${id.slice(13, 15)}:00Z`), dir: join(ROOT, dir), src });
+for (const r of runs.filter((r) => r.dir && r.accounts === r.picked && !r.stopped && S.of(r.dir) === SN).sort((a, b) => (a.dir < b.dir ? -1 : 1)))
+  if ((existsSync(join(BOARD, r.dir)) || existsSync(fileOf(r.dir))) && (!READS.length || Date.parse(r.start) - READS.at(-1).t >= 90 * 60e3)) READS.push({ id: r.dir, t: Date.parse(r.start), dir: join(BOARD, r.dir), src: "board" });
 
 /** A raw read → { account: { p, a: Map code → minutes, k: Map key → progress | null, c: Map name → character } }. */
 function loadRaw(R) {
@@ -167,9 +171,10 @@ const files = [];
 let opened = 0, kept = 0, valid = !ALL;
 for (const R of READS) {
   let file = null;
-  if (valid && existsSync(fileOf(R.id))) { try { file = J(fileOf(R.id)); } catch { file = null; } if (file && (file.v !== V || file.id !== R.id || file.t !== R.t)) file = null; }
+  if ((valid || !existsSync(R.dir)) && existsSync(fileOf(R.id))) { try { file = J(fileOf(R.id)); } catch { file = null; } if (file && (file.v !== V || file.id !== R.id || file.t !== R.t)) file = null; }
   if (file) kept++;
   else {
+    if (!existsSync(R.dir)) throw new Error(`${R.id}: no raw read and no current file`);
     valid = false; // every read after a missing one is derived again: its file is a difference from the state before it
     file = diff(R, loadRaw(R));
     opened++;

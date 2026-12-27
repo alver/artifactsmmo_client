@@ -1,5 +1,7 @@
 // Task 085: the roads — every character's way up, as tables. Offline, plain Node, nothing of src/, no dependency.
-//   node scripts/board/roads.mjs [--to <day>/<HHMM>Z] [--no-interp]          (npm run board:roads)
+//   node scripts/board/roads.mjs [--to <day>/<HHMM>Z] [--no-interp] [--home <dir>] [--season <n>]     (npm run board:roads)
+// S10-14: one season's derived reads (the newest by default; scripts/board/season.mjs), its tables in its own folder (season
+// 9's logs/board/roads, a later one's logs/board/s<N>/roads); then, but under --to, the leaders' list <home>/leaders.json.
 // Reads logs/board/derived/reads/*.json (derive.mjs's files; derive.mjs runs first when the newest whole read of
 // reads.jsonl has no file) and the catalog in public/data/. Recomputes everything each run (no cache) and writes
 // logs/board/roads/: a CSV a table (UTF-8, a header row), roads.json (the same rows, for a page) and roads.md (the summary
@@ -44,15 +46,21 @@
 //   accounts.csv's third_points / third_cb3 / third_skill (watch rows) say which third a row is in (1 = fast). ours.csv's
 //   checkpoint rows: every checkpoint an account has, ours empty where this fleet has not reached it.
 // - `me` = 1 marks this fleet (alverus) in every table.
+// - The leaders' list (S10-14), leaders.json = { season, built (the newest read), accounts: [{ account, why }] }: the
+//   accounts of the fastest third by each watch rate (accounts.csv's third_points, third_cb3, third_skill = 1), the newest
+//   read's top 20 by points, and alverus. Rewritten after each run from the season's own reads; a list of the season before
+//   stays until the new season has 7 days of reads, and a run of an older season never replaces it. The watch never drops
+//   a leader by its cap (watch.mjs).
 import { readFileSync, readdirSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { SEASON0, seasonDates } from "./season.mjs";
+import { dataDir, homeOf, seasonDates, seasons } from "./season.mjs";
 
 const T0 = Date.now();
 const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = join(HERE, "../..");
-const BOARD = join(ROOT, "logs/board"), RD = join(BOARD, "derived/reads"), OUT = join(BOARD, "roads");
+const BOARD = homeOf(ROOT), S = seasons(join(BOARD, "reads.jsonl")), SN = S.season, SEASON0 = S.day1(SN);
+const RD = join(dataDir(BOARD, SN), "derived/reads"), OUT = join(dataDir(BOARD, SN), "roads");
 const argv = process.argv.slice(2), TO = argv.includes("--to") ? argv[argv.indexOf("--to") + 1] : null, INTERP = !argv.includes("--no-interp");
 if (TO != null && !/^\d{4}-\d{2}-\d{2}\/\d{4}Z$/.test(TO)) { console.error("--to <YYYY-MM-DD>/<HHMM>Z"); process.exit(1); }
 const ME = "alverus", H = 3.6e6, DAY = 864e5, MAX_H = 6, THIN = 8;
@@ -88,10 +96,10 @@ const ilv = (c) => (c ? items.get(c)?.level ?? 0 : 0);
 
 // ---- the reads (derive first if the newest whole read has no file)
 const whole = (existsSync(join(BOARD, "reads.jsonl")) ? readFileSync(join(BOARD, "reads.jsonl"), "utf8") : "").split("\n").map((l) => { try { return JSON.parse(l); } catch { return null; } })
-  .filter((r) => r?.dir && r.accounts === r.picked && !r.stopped).map((r) => r.dir).sort();
-if (whole.length && !existsSync(join(RD, `${whole.at(-1).replace("/", "-")}.json`))) execFileSync(process.execPath, [join(HERE, "derive.mjs")], { stdio: "inherit" });
+  .filter((r) => r?.dir && r.accounts === r.picked && !r.stopped && S.of(r.dir) === SN).map((r) => r.dir).sort();
+if (whole.length && !existsSync(join(RD, `${whole.at(-1).replace("/", "-")}.json`))) execFileSync(process.execPath, [join(HERE, "derive.mjs"), "--home", BOARD, "--season", String(SN)], { stdio: "inherit" });
 const dict = [""], READS = [], ACC = new Map();
-for (const f of readdirSync(RD).filter((f) => /^\d{4}-\d{2}-\d{2}-\d{4}Z\.json$/.test(f)).sort()) {
+for (const f of (existsSync(RD) ? readdirSync(RD) : []).filter((f) => /^\d{4}-\d{2}-\d{2}-\d{4}Z\.json$/.test(f)).sort()) {
   const r = J(join(RD, f));
   if (TO && r.id > TO) break;
   dict.push(...r.dict);
@@ -448,7 +456,7 @@ writeFileSync(join(OUT, "roads.json"), js);
 const md = [];
 const tbl = (head, rows) => { md.push(`| ${head.join(" | ")} |`, `|${head.map(() => "---").join("|")}|`, ...rows.map((r) => `| ${r.map((x) => (x == null ? "" : String(x).replace(/\|/g, "/"))).join(" | ")} |`), ""); };
 md.push(`# The roads — ${READS.length} reads to ${NEWEST.id}, ${ACC.size} accounts, ${CHARS.length} characters (${INTERP ? "interpolated" : "first read at or above"})`, "",
-  "Made by `node scripts/board/roads.mjs` (definitions in its header). Hours are wall hours. inside = open-right, entered in the reads and still in the band at its last read (n, median hours so far); all along = open-both, in the band from before the first read to the last. The season's " + seasonDates(join(BOARD, "reads.jsonl")) + ".", "");
+  "Made by `node scripts/board/roads.mjs` (definitions in its header). Hours are wall hours. inside = open-right, entered in the reads and still in the band at its last read (n, median hours so far); all along = open-both, in the band from before the first read to the last. The season's " + seasonDates(join(BOARD, "reads.jsonl"), SN) + ".", "");
 md.push("## C.1 A track and band a row", "");
 const c1 = [];
 for (const T of SKILLS) for (const lo of BANDS) {
@@ -492,6 +500,24 @@ md.push(`Account outcomes: ${watchRows.length} accounts, ${accThin} (8 a third n
 const mdText = md.join("\n");
 writeFileSync(join(OUT, "roads.md"), mdText);
 
+// ---- S10-14: the leaders' list (the header's definition)
+let leadersTxt = "leaders.json not written (--to)";
+if (!TO) {
+  const LF = join(BOARD, "leaders.json"), why = new Map(), add = (a, w) => (why.get(a) ?? why.set(a, []).get(a)).push(w);
+  for (const [col, w] of [["third_points", "points a day"], ["third_cb3", "the top three's combat XP a day"], ["third_skill", "skill XP a day"]])
+    for (const r of watchRows) if (r[col] === 1) add(r.account, `the fastest third by ${w}`);
+  [...ACC.values()].filter((A) => A.rs.at(-1) === READS.length - 1 && A.p.at(-1)[1] > 0).sort((x, y) => y.p.at(-1)[1] - x.p.at(-1)[1] || x.p.at(-1)[0] - y.p.at(-1)[0] || (x.name < y.name ? -1 : 1))
+    .slice(0, 20).forEach((A) => add(A.name, `the top 20 by points (#${A.p.at(-1)[0]}, ${A.p.at(-1)[1]})`));
+  add(ME, "this fleet");
+  const place = (a) => { const A = ACC.get(a); return A && A.rs.at(-1) === READS.length - 1 ? A.p.at(-1)[0] || 1e9 : 1e9; };
+  const list = { season: SN, built: NEWEST.id, accounts: [...why].sort((x, y) => place(x[0]) - place(y[0]) || (x[0] < y[0] ? -1 : 1)).map(([account, w]) => ({ account, why: w.join("; ") })) };
+  let old = null;
+  try { old = JSON.parse(readFileSync(LF, "utf8")); } catch { /* none yet, or torn: written */ }
+  const days = (NEWEST.t - READS[0].t) / DAY;
+  if (!old || old.season === SN || (SN > old.season && days >= 7)) { writeFileSync(LF, JSON.stringify(list, null, 1) + "\n"); leadersTxt = `leaders.json: ${list.accounts.length} accounts (season ${SN}, ${NEWEST.id})`; }
+  else leadersTxt = `leaders.json kept: season ${old.season}'s of ${old.built}${SN > old.season ? ` (season ${SN} has ${r1(days)} days of reads, 7 replace it)` : ""}`;
+}
+
 const kb = (n) => `${Math.round(n / 1024).toLocaleString("en-US")} KB`;
 console.log(`board:roads — ${READS.length} reads (${READS[0].id} → ${NEWEST.id}), ${ACC.size} accounts, ${CHARS.length} characters, ${INTERP ? "interpolated" : "no interpolation"}; ${((Date.now() - T0) / 1000).toFixed(1)} s`);
-console.log(`  ${Object.entries(sizes).map(([k, [n, b]]) => `${k} ${n.toLocaleString("en-US")} rows ${kb(b)}`).join(", ")}; roads.json ${kb(js.length)}, roads.md ${kb(mdText.length)}`);
+console.log(`  ${Object.entries(sizes).map(([k, [n, b]]) => `${k} ${n.toLocaleString("en-US")} rows ${kb(b)}`).join(", ")}; roads.json ${kb(js.length)}, roads.md ${kb(mdText.length)}; ${leadersTxt}`);

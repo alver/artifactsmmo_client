@@ -413,7 +413,7 @@ function viewCompare(p) {
 // =========================================================================================== 5. the roads (task 085b)
 // roads.js (build.mjs: logs/board/roads/roads.json, roads.mjs's tables) loads when this view is first opened. Every number
 // shown is a table's (the definitions: roads.mjs's header); the page only places, filters and sorts the rows.
-const SEASON0 = Date.UTC(2026, 9, 31); // roads.mjs's season day 1
+const SEASON0 = window.SEASON?.day1 ?? Date.UTC(2026, 9, 31); // roads.mjs's season day 1 (S10-14: the season shown's)
 const RBANDS = ["20-25", "25-30", "30-35", "35-40", "40-45", "45-50"];
 const RVIEWS = [["race", "1. The race"], ["map", "2. The fleets' map"], ["band", "3. A band"], ["check", "4. A checkpoint"], ["styles", "5. The styles"], ["ours", "6. Ours"]];
 const SKC = { mining: 265, woodcutting: 130, fishing: 195, weaponcrafting: 335, gearcrafting: 50, jewelrycrafting: 290, cooking: 85, alchemy: 165 };
@@ -449,7 +449,7 @@ function sortTable(p, cols, rows, pinned, def, go) {
 }
 function viewRoads(p) {
   if (!window.ROADS) {
-    if (!roadsAsked) { roadsAsked = true; const s = document.createElement("script"); s.src = "roads.js"; s.onload = render; s.onerror = () => { roadsFailed = true; render(); }; document.head.append(s); }
+    if (!roadsAsked) { roadsAsked = true; const s = document.createElement("script"); s.src = window.SEASON?.roads ?? "roads.js"; s.onload = render; s.onerror = () => { roadsFailed = true; render(); }; document.head.append(s); }
     return `<h2>Roads</h2><p class="note">${roadsFailed ? "No roads.js beside this page: <code>npm run board:view</code> makes it (derive, roads.mjs, then the build)." : "Loading roads.js…"}</p>`;
   }
   const rv = RVIEWS.some(([k]) => k === p.rv) ? p.rv : "race", R = window.ROADS;
@@ -676,8 +676,9 @@ function roadOurs(p) {
 const VIEWS = { everyone: ["Everyone", viewEveryone], acc: ["An account", viewAccount], level: ["A level", viewLevel], cmp: ["Two accounts", viewCompare], roads: ["Roads", viewRoads] };
 function render() {
   const p = P(), v = VIEWS[p.v] ? p.v : "everyone";
-  document.getElementById("nav").innerHTML = Object.entries(VIEWS).map(([k, [t]]) => `<a href="${href({ v: k, ...(k === "acc" || k === "cmp" ? { a: p.a } : {}) })}" class="${k === v ? "on" : ""}">${t}</a>`).join("");
-  document.getElementById("meta").textContent = `${READS.length} reads, ${tFmt(T0)} → ${tFmt(T1)} UTC (${READS.filter((r) => r.src !== "board").length} of 024's); ${ACC.size} accounts; data made ${tFmt(Date.parse(B.made))}`;
+  document.getElementById("nav").innerHTML = Object.entries(VIEWS).map(([k, [t]]) => `<a href="${href({ v: k, ...(k === "acc" || k === "cmp" ? { a: p.a } : {}) })}" class="${k === v ? "on" : ""}">${t}</a>`).join("") +
+    ((window.SEASONS?.length ?? 0) > 1 ? window.SEASONS.map((s) => `<a href="?season=${s.n}${location.hash}" class="${s === window.SEASON ? "on" : ""}">season ${s.n}</a>`).join("") : "");
+  document.getElementById("meta").textContent = `${window.SEASON ? `season ${window.SEASON.n}: ` : ""}${READS.length} reads, ${tFmt(T0)} → ${tFmt(T1)} UTC (${READS.filter((r) => r.src !== "board").length} of 024's); ${ACC.size} accounts; data made ${tFmt(Date.parse(B.made))}`;
   document.getElementById("main").innerHTML = VIEWS[v][1](p);
   const focus = document.getElementById("focus");
   if (focus) focus.scrollIntoView({ block: "start" });

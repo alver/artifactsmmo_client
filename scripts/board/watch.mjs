@@ -1,29 +1,35 @@
 // Task 026: the board watch — one raw read of the accounts around and above this one, then exit.
-//   node scripts/board/watch.mjs [--no-guard] [--dry]
+//   node scripts/board/watch.mjs [--no-guard] [--dry] [--home <dir>]      (--home: the board's folder, default logs/board)
 // Plain Node (built-in fetch, fs, zlib), nothing of src/, no dependency. Public GETs to the game API only: no token, no
 // Authorization header, `.env` never read. A read:
 //   0. task 092b: GET / (the server's status: the online count, the season and its start_date);
-//   1. GET /leaderboard/accounts?sort=achievements_points&size=100&page=N, every page the first answer names;
-//   2. the accounts to read: positions 1–50, every account within 10 positions of `alverus`, `alverus` (today's rule), and
-//      every account on logs/board/accounts.json — every account a whole read has held (seeded once from the whole reads'
-//      folders; after a read not stopped, its accounts whose characters came back). At most 80: above that the worst placed
-//      on today's ladder leave (never `alverus`, never one of today's first 50); an account off the ladder is the worst;
+//   1. GET /leaderboard/accounts?sort=achievements_points&size=100&page=N, every page the first answer names; then (S10-14:
+//      before the pick) /leaderboard/characters?sort=combat&size=100&page=N, every page, at most 10;
+//   2. the accounts to read (S10-14): first the leaders of logs/board/leaders.json (roads.mjs's) that are on today's ladder,
+//      and `alverus`, never dropped; then today's rule: positions 1–50 (while the ladder's 50th account has no point, the 50
+//      accounts with the best total_xp on the characters' ladder instead) and every account within 10 positions of
+//      `alverus`; then every account on logs/board/accounts.json — every account a whole read has held (seeded once from the
+//      whole reads' folders; after a read not stopped, its accounts whose characters came back). At most 80: above that
+//      the list's worst placed on today's ladder leave first, then the rule's (an account off the ladder is the worst);
 //   3. each one's /accounts/{a}/characters (all of them first: the characters are one moment); task 092b: then
 //      /characters/active?size=100&page=N (who is online and where), every page, at most 10; task 092: then
 //      /characters/{name}/stats for every character of every picked account the ladder marks `member` (a non-member's
 //      answers 404: probe of 12-07, 57 of 57; an account off the ladder: its newest kept card's `member`, task 092b), the
 //      names from this read's characters bodies; then its /accounts/{a}/achievements?size=100&page=N, every page its
-//      first answer names; task 092b: then /leaderboard/characters?sort=combat&size=100&page=N, every page, at most 10;
+//      first answer names;
 //   4. task 092: /accounts/{a} (the card) for every picked account no read of this UTC day holds a card of; /raids?size=100
 //      (every page) and (092b) /seasonal_offerings when no read of this UTC day holds them; each raid's
-//      /raids/{code}/leaderboard?size=100, up to 3 pages, every read (the codes from this read's raids, else the day's newest).
-// One request at a time, ≥ 1.3 s from start to start, at most 400 a read, each given 30 s; a 429, a 5xx or no answer ends
+//      /raids/{code}/leaderboard?size=100, up to 3 pages, every read (the codes from this read's raids, else the day's newest);
+//   5. S10-14: /leaderboard/characters?sort=<skill>&size=100 for each of the eight skills, every page, at most 10, when no
+//      read of this UTC day holds that sort's first page; /grandexchange/stats and /events/active?size=100 (every page) in
+//      every read.
+// One request at a time, ≥ 1.3 s from start to start, at most 600 a read, each given 30 s; a 429, a 5xx or no answer ends
 // the read (not retried), any other non-200 is noted and skipped; past 15 minutes no request is started.
 // Every 200 body is kept byte for byte, gzipped, in logs/board/<YYYY-MM-DD>/<HHMM>Z/ (the read's UTC start; report 024's
 // file names + .gz): leaderboard-<page>.json.gz, acc-<account>-characters.json.gz, acc-<account>-achievements-<page>.json.gz,
 // acc-<account>-char-<name>-stats.json.gz, acc-<account>-card.json.gz, raids-<page>.json.gz,
 // raid-<code>-leaderboard-<page>.json.gz, status.json.gz, active-<page>.json.gz, characters-ladder-<page>.json.gz,
-// offerings.json.gz.
+// offerings.json.gz, (S10-14) characters-ladder-<skill>-<page>.json.gz, grandexchange.json.gz, events-active-<page>.json.gz.
 // logs/board/reads.jsonl gets one line a run (README.md says what each field holds). A run within 90 minutes of a read's
 // start — reads.jsonl's starts and the read folders, so a read still running counts — writes a `skipped` line and stops;
 // --no-guard lifts that (the line says `guard: false`). Exit 0 = a whole read or a skip, 2 = a read that ended early,
@@ -32,16 +38,17 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmdir
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync, gzipSync } from "node:zlib";
-import { lastSeason } from "./season.mjs";
+import { homeOf, lastSeason } from "./season.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
-const HOME = join(ROOT, "logs/board");
+const HOME = homeOf(ROOT);
 const READS = join(HOME, "reads.jsonl");
 const API = "https://api.artifactsmmo.com";
-const LIST = join(HOME, "accounts.json");
+const LIST = join(HOME, "accounts.json"), LEADERS = join(HOME, "leaders.json");
 const ME = "alverus", TOP = 50, NEAR = 10, MAX = 80;
-const GAP_MS = 1300, CAP = 400, TIMEOUT_MS = 30_000, DEADLINE_MS = 15 * 60_000, GUARD_MS = 90 * 60_000, RAID_PAGES = 3, LIST_PAGES = 10;
+const GAP_MS = 1300, CAP = 600, TIMEOUT_MS = 30_000, DEADLINE_MS = 15 * 60_000, GUARD_MS = 90 * 60_000, RAID_PAGES = 3, LIST_PAGES = 10;
 
+const SORTS = ["woodcutting", "mining", "fishing", "weaponcrafting", "gearcrafting", "jewelrycrafting", "cooking", "alchemy"]; // S10-14: combat's is read every read
 const guard = !process.argv.includes("--no-guard"), dry = process.argv.includes("--dry");
 const t0 = new Date();
 const iso = (t) => new Date(t).toISOString();
@@ -79,27 +86,48 @@ function listed() {
   }
   return [...s].sort();
 }
-/** Today's rule and the list, by today's position (off the ladder last); above MAX the worst placed leave but ME and 1–50. */
-function pickFrom(ladder, list) {
-  const pos = new Map(ladder.map((r) => [r.account, r.position])), at = (a) => pos.get(a) ?? Infinity, me = pos.get(ME);
-  const rule = ladder.filter((r) => r.position <= TOP || (me != null && Math.abs(r.position - me) <= NEAR)).map((r) => r.account);
-  const all = [...new Set([...rule, ME, ...list])].sort((x, y) => at(x) - at(y) || (x < y ? -1 : 1));
-  for (let i = all.length - 1; all.length > MAX && i >= 0; i--) if (all[i] !== ME && !(at(all[i]) <= TOP)) all.splice(i, 1);
-  return { pick: all, rule: new Set([...rule, ME]) };
+/** S10-14: the leaders' list (roads.mjs's leaders.json): { season, built, accounts: [{ account, why }] }, else null. */
+function leadersFile() { try { return JSON.parse(readFileSync(LEADERS, "utf8")); } catch { return null; } }
+/** S10-14: the accounts of the characters' ladder rows by their best character's total_xp, best first. */
+function byXp(rows) {
+  const best = new Map();
+  for (const r of rows) if (typeof r?.account === "string") best.set(r.account, Math.max(best.get(r.account) ?? -1, r.total_xp ?? 0));
+  return [...best].sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1)).map(([a]) => a);
+}
+/** The pick, by today's position (off the ladder last): the leaders on the ladder and ME (never dropped), today's rule
+ *  (1–50, or by total_xp while the 50th has no point; within NEAR of ME), the list; above MAX the list's worst placed
+ *  leave first, then the rule's (while the 50th has no point, placed by total_xp). A leader off the ladder is not added
+ *  by its list (a deleted account would 404 each read). */
+function pickFrom(ladder, list, leaders, chars) {
+  const pos = new Map(ladder.map((r) => [r.account, r.position])), me = pos.get(ME);
+  const zero = !(ladder.find((r) => r.position === TOP)?.achievements_points > 0), xp = byXp(chars);
+  const rank = zero ? new Map(xp.map((a, i) => [a, i + 1])) : pos, at = (a) => rank.get(a) ?? Infinity;
+  const rule = [...(zero ? xp.slice(0, TOP) : ladder.filter((r) => r.position <= TOP).map((r) => r.account)),
+    ...ladder.filter((r) => me != null && Math.abs(r.position - me) <= NEAR).map((r) => r.account)];
+  const tier = new Map();
+  for (const a of list) tier.set(a, 2);
+  for (const a of rule) tier.set(a, 1);
+  for (const a of leaders) if (pos.has(a)) tier.set(a, 0);
+  tier.set(ME, 0);
+  const all = [...tier.keys()].sort((x, y) => at(x) - at(y) || (x < y ? -1 : 1));
+  for (const t of [2, 1]) for (let i = all.length - 1; all.length > MAX && i >= 0; i--) if (tier.get(all[i]) === t) all.splice(i, 1);
+  return { pick: all, rule: new Set([...rule, ME]), led: all.filter((a) => tier.get(a) === 0 && a !== ME), zero };
 }
 /** Task 092: this UTC day's read folders but `but`, newest first. */
 const todays = (day, but) => existsSync(join(HOME, day)) ? readdirSync(join(HOME, day)).filter((h) => /^\d{4}Z$/.test(h) && join(HOME, day, h) !== but).sort().reverse().map((h) => join(HOME, day, h)) : [];
-/** Task 092: the accounts whose card a read of `day` holds, that day's newest raids pages (bodies) or null, and (092b) whether it holds the offerings. */
+/** Task 092: the accounts whose card a read of `day` holds, that day's newest raids pages (bodies) or null, (092b) whether it
+ *  holds the offerings, and (S10-14) the skills' sorts of the characters' ladder whose first page it holds. */
 function dayHeld(day, but) {
-  const cards = new Set();
+  const cards = new Set(), sorts = new Set();
   let raids = null, offerings = false;
   for (const d of todays(day, but)) {
     const fs = readdirSync(d);
     if (fs.includes("offerings.json.gz")) offerings = true;
+    for (const s of SORTS) if (fs.includes(`characters-ladder-${s}-1.json.gz`)) sorts.add(s);
     for (const f of fs) { const m = f.match(/^acc-(.+)-card\.json\.gz$/); if (m) cards.add(decodeURIComponent(m[1])); }
     if (!raids && fs.some((f) => f === "raids-1.json.gz")) try { raids = fs.filter((f) => /^raids-\d+\.json\.gz$/.test(f)).map((f) => JSON.parse(gunzipSync(readFileSync(join(d, f))))); } catch { /* torn: read again */ }
   }
-  return { cards, raids, offerings };
+  return { cards, raids, offerings, sorts };
 }
 const raidCodes = (pages) => pages.flatMap((j) => (Array.isArray(j?.data) ? j.data : []).map((r) => r.code)).filter((c) => typeof c === "string");
 const dayDirs = () => (existsSync(HOME) ? readdirSync(HOME).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().reverse() : []);
@@ -124,11 +152,17 @@ if (dry) {
   if (!dir) { console.log("dry: no read with a saved ladder"); process.exit(1); }
   const ladder = readdirSync(dir).filter((f) => /^leaderboard-\d+\.json\.gz$/.test(f))
     .flatMap((f) => JSON.parse(gunzipSync(readFileSync(join(dir, f)))).data ?? []);
-  const list = listed(), { pick, rule } = pickFrom(ladder, list), pos = new Map(ladder.map((r) => [r.account, r.position]));
+  const chars = readdirSync(dir).filter((f) => /^characters-ladder-\d+\.json\.gz$/.test(f)).flatMap((f) => JSON.parse(gunzipSync(readFileSync(join(dir, f)))).data ?? []);
+  const lf = leadersFile(), leaders = (lf?.accounts ?? []).map((x) => x.account);
+  const list = listed(), { pick, rule, led, zero } = pickFrom(ladder, list, leaders, chars), pos = new Map(ladder.map((r) => [r.account, r.position]));
   const tag = (a) => `${a} ${pos.get(a) ?? "off the ladder"}`;
   console.log(`dry: the ladder of ${dir.slice(HOME.length + 1)} (${ladder.length} accounts); the list ${existsSync(LIST) ? "file" : "seeded from the whole reads"}: ${list.length}`);
-  console.log(`today's rule, ${rule.size}: ${pick.filter((a) => rule.has(a)).map(tag).join(", ")}`);
-  console.log(`kept from the list, ${pick.length - rule.size}: ${pick.filter((a) => !rule.has(a)).map(tag).join(", ") || "none"}`);
+  const extra = led.filter((a) => !rule.has(a) && !list.includes(a)), ruled = pick.filter((a) => rule.has(a)), kept = pick.filter((a) => !rule.has(a) && !extra.includes(a));
+  console.log(`today's rule, ${ruled.length}: ${ruled.map(tag).join(", ")}`);
+  console.log(`kept from the list, ${kept.length}: ${kept.map(tag).join(", ") || "none"}`);
+  console.log(`leaders (S10-14): ${lf ? `leaders.json of season ${lf.season}, ${lf.built}: ${leaders.length}, ${leaders.filter((a) => pos.has(a)).length} on today's ladder, ${leaders.filter((a) => pick.includes(a)).length} picked` : "no leaders.json"}; ` +
+    `picked only as leaders, ${extra.length}: ${extra.map(tag).join(", ") || "none"}${zero ? "; the ladder's 50th has no point: 1–50 by the characters' ladder's total_xp" : ""}; ` +
+    `the rule's over ${MAX}: ${[...rule].filter((a) => !pick.includes(a)).length}`);
   console.log(`left the list (over ${MAX}): ${list.filter((a) => !pick.includes(a)).map(tag).join(", ") || "none"}`);
   // task 092: the requests by kind — characters and achievements' pages from that read's files, cards and raids by today's reads
   const has = new Set(readdirSync(dir)), z = (f) => JSON.parse(gunzipSync(readFileSync(join(dir, f))));
@@ -143,6 +177,7 @@ if (dry) {
     status: 1, ladder: Math.max(1, Math.ceil(ladder.length / 100)), characters: pick.length, active: pagesOf(/^active-\d+\.json\.gz$/), stats, achievements: ach,
     "characters' ladder": pagesOf(/^characters-ladder-\d+\.json\.gz$/), cards, offerings: held.offerings ? 0 : 1, raids: held.raids ? 0 : Math.max(1, rp.length),
     "raid leaderboards": rp.length ? `${lb}–${lb * RAID_PAGES}` : "one or more a raid",
+    "skills' sorts (S10-14)": held.sorts.size === SORTS.length ? 0 : `${SORTS.length - held.sorts.size}–${(SORTS.length - held.sorts.size) * LIST_PAGES}`, "exchange stats (S10-14)": 1, "active events (S10-14)": "1+",
   };
   console.log(`members ${members.length} of ${pick.length} picked (${ladder.filter((r) => r.member).length} on the ladder${fromCard.length ? `; off it, by their newest card: ${fromCard.join(", ")}` : ""}); stats ${stats} for the ${named.length} whose characters that read holds` +
     `${named.length < members.length ? ` (+ the characters of ${members.length - named.length} more)` : ""}; today (${today}) holds ${held.cards.size} cards, ${held.raids ? "the raids" : "no raids"}, ${held.offerings ? "the offerings" : "no offerings"}`);
@@ -167,7 +202,7 @@ mkdirSync(join(HOME, day), { recursive: true });
 try { mkdirSync(DIR); } catch (e) { if (e.code === "EEXIST") skip(`${day}/${hhmm} exists`); throw e; }
 
 let made = 0, last = 0, raw = 0, gz = 0, files = 0, first = null, stopped = null;
-const non200 = [], kept = { stats: 0, cards: 0, raids: 0, active: 0, ladderChars: 0, offerings: 0 };
+const non200 = [], kept = { stats: 0, cards: 0, raids: 0, active: 0, ladderChars: 0, offerings: 0, sorts: 0, exchange: 0, events: 0 };
 /** One GET; the body of a 200 (written gzipped as `file`.gz; counted in `kept[kind]`), else null. */
 async function get(path, file, kind) {
   if (stopped) return null;
@@ -201,13 +236,16 @@ const json = (b) => { try { return JSON.parse(b.toString("utf8")); } catch { ret
 
 let code = 0, error = null, ladder = [], me = null, pick = [], read = 0, members = 0, season = null, online = null;
 const missing = new Set(); // picked accounts whose characters did not come back
-/** Task 092b: every page of a list the first answer names, at most `max`; `file` and `kind` as get's. */
+/** Task 092b: every page of a list the first answer names, at most `max`; `file` and `kind` as get's. Its rows (S10-14). */
 async function allPages(path, file, kind, max) {
   let n = 1;
+  const rows = [];
   for (let p = 1; p <= Math.min(n, max) && !stopped; p++) {
     const j = json((await get(`${path}&page=${p}`, `${file}-${p}.json`, kind)) ?? "");
     if (p === 1 && Number.isInteger(j?.pages)) n = j.pages;
+    if (Array.isArray(j?.data)) rows.push(...j.data);
   }
+  return rows;
 }
 const seasonBefore = lastSeason(READS); // 092b: a line whose season differs says seasonChanged
 try {
@@ -221,7 +259,8 @@ try {
     if (Array.isArray(j?.data)) ladder.push(...j.data);
   }
   me = ladder.find((r) => r.account === ME) ?? null;
-  if (!stopped) pick = pickFrom(ladder, listed()).pick;
+  const xpRows = await allPages("/leaderboard/characters?sort=combat&size=100", "characters-ladder", "ladderChars", LIST_PAGES); // 092b; S10-14: before the pick
+  if (!stopped) pick = pickFrom(ladder, listed(), (leadersFile()?.accounts ?? []).map((x) => x.account), xpRows).pick;
   if (!stopped) {
     const chars = new Map(); // account → this read's characters (task 092: the counters' names)
     for (const a of pick) {
@@ -240,7 +279,6 @@ try {
         if (p === 1 && Number.isInteger(j?.pages)) pages = j.pages;
       }
     }
-    await allPages("/leaderboard/characters?sort=combat&size=100", "characters-ladder", "ladderChars", LIST_PAGES); // 092b
     const held = dayHeld(day, DIR);
     for (const a of pick) if (!held.cards.has(a)) await get(`/accounts/${encodeURIComponent(a)}`, `acc-${fileName(a)}-card.json`, "cards");
     if (!held.offerings) await get("/seasonal_offerings", "offerings.json", "offerings"); // 092b
@@ -261,6 +299,9 @@ try {
         if (p === 1 && Number.isInteger(j?.pages)) pages = j.pages;
       }
     }
+    for (const s of SORTS) if (!held.sorts.has(s)) await allPages(`/leaderboard/characters?sort=${s}&size=100`, `characters-ladder-${s}`, "sorts", LIST_PAGES); // S10-14: once a UTC day
+    await get("/grandexchange/stats", "grandexchange.json", "exchange"); // S10-14: every read
+    await allPages("/events/active?size=100", "events-active", "events", LIST_PAGES); // S10-14: every read
   }
   if (stopped) code = 2;
   // the list: this read's accounts that came back (an account that 404s leaves it, so the next read can be whole)
@@ -279,6 +320,6 @@ line({
 });
 console.log(`${day}/${hhmm}: ${made} requests, ${files} files, ${raw} bytes raw, ${gz} gzipped, ${read} of ${pick.length} accounts; ` +
   `${members} members, ${kept.stats} stats, ${kept.cards} cards, ${kept.raids} raids, ${kept.active} active, ${kept.ladderChars} characters' ladder, ` +
-  `${kept.offerings} offerings; season ${season?.number ?? "?"} (${season?.start_date ?? "?"}), ${online ?? "?"} online` +
+  `${kept.offerings} offerings, ${kept.sorts} skills' ladder, ${kept.exchange} exchange, ${kept.events} events; season ${season?.number ?? "?"} (${season?.start_date ?? "?"}), ${online ?? "?"} online` +
   `${stopped ? `; stopped: ${stopped}` : ""}${error ? `; error: ${error}` : ""}`);
 process.exit(code);

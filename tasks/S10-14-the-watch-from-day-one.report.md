@@ -1,0 +1,37 @@
+# S10-14 — The board watch from day one: report
+
+Start: `rework` d54faea ("Rework notes": the preparation chat's `docs/season10/README.md` and this task file), in the `season` copy. One commit, `S10-14: the board watch from day one` (`scripts/board/**`, this report, its row). **Restart needed: no**: the watch is the scheduled script, live at its next even UTC hour; its first `roads.mjs` run there writes the live `leaders.json`, and the read after it keeps them.
+
+## The buckets (A, 12-27 10:04 UTC, no token, in the middle of the watch's 10:00 read) and the ladder's refresh
+- `/accounts/uaprsf/characters`, `/accounts/uaprsf/achievements?size=1`: `limit-hour 300`, `limit-second 10`, `remaining-hour 300`, `reset-hour` one second ahead. Proof 3's 189 account requests never moved it either (S10-04 saw the same): the 300 does not visibly count public reads.
+- `/characters/frtCraft`, `/characters/frtCraft/stats`, `/leaderboard/characters?size=1`: the data bucket, `2000` an hour, `200` a minute, `10` a second; `remaining-hour` 1,704 → 1,698, its hour a fixed window (reset 10:36:10). The README's line and S10-04's are replaced by this.
+- The refresh, from the 12-21/12-22 bodies (each read's ladder points against its accounts' completions, and the characters' ladder `total_xp` against the same characters' live XP): on 12-21 both ladders were cut at about :45–:56 of the odd hours (23:49–23:56 for 00:00), 5–15 min before the even-hour read; between 04:00 and 06:00 on 12-22 the phase moved, and on 12-26/27 the cut is at :20–:30 (09:24–09:29, 13:18–13:31, 23:24–23:26). So today's reads fall 30–35 min after a refresh, 12-21's still after one; the phase moves with a server restart, so one day a read may straddle a cut (the account ladder at :00, the characters' ladder now right after it).
+
+## The API (B): the table is the README's last section
+- Read: `/`, both ladders (combat every read; the eight skills once a UTC day, new: 80 pages), the picked accounts' characters, achievements and cards, members' counters, the online list, raids and their ladders, the offerings, and, new in every read, `/grandexchange/stats` and `/events/active`.
+- Not read: `/characters/{name}` (the same body as the account's list), `/raids/{code}`, `/season_rewards`, `/skins`, `/gems_shop/`; the catalog's paths are `fetch-data.mjs`'s.
+- Proposed: `/grandexchange/orders?account=<a>` (an open order names its account: what a leader sells and buys now) and `/grandexchange/history/{code}?account=<a>` (a trade names `seller` and `buyer`): a request a leader, ~40 a read in the data bucket.
+
+## Season 9's leaders' list (C 1, from the reads to 12-27/1000Z): 41 accounts
+P, C, S = the fastest third by points, the top three's combat XP, skill XP a day; #n = the top 20 by points. Wudagem P#1, uaprsf P#2, Fox___ P#3, Turbofish PC#4, br_lemes PCS#5, Alrick00 P#6, aropan P#7, TheCarriedOne PS#8, hunter2 PS#9, ront_tv PCS#10, _zero_ PS#11, alverus PC#12, Trobyss PC#13, Elaus_ P#14, krolov PS#15, Big_Shark P#16, brinko P#17, Pischke C#18, ShadyBliss PCS#19, automode #20, joamus PCS, chneau PS, Myoto S, Eloimaya S, jowrjowr CS, Sathallrin CS, sqidking CS, Donatien C, kingiix CS, Steavi C, Vuska_ PCS, Everywon CS, rs_appez C, LewisHeidrick S, tenkay S, chewbaccoin C, Galewyr S, Kalmonipa C, PingouinDuTurfu C, Lordix C, agerby S.
+- The book's 16 reference accounts: 15 are on it. at0mstr0m is not: fast early (30 on day 10.8, 50 on 38.8), but since the watch began (day 25) in no fastest third, and 24th by points. 26 others are on it as well, mostly by the late-season rates (C, S).
+
+## Day 1 (C 3)
+`season.mjs` takes each read's season and `start_date` from its `GET /`; season 9 keeps 2026-10-31. Why the server says 10-24: the docs do not say. The data say nobody played before 10-31: of S10-04's 3,449 completions on 595 accounts the first is 11-01 23:25 (hunter2's `feather_me_impressed`, a chicken count), 88 more come on 11-02, and a week of play would have closed hundreds. The server's date sits a week ahead of the opening; the seasons page only says that members get the Beta server before a launch, which may be what it marks.
+
+## The proofs (scratch under `D:\Temp\s10-14\`; nothing written under `logs/` or `.ammo/`)
+1. **Season 9 unchanged.** 12-25 → 12-27's reads and the live `derived`, `roads`, `counters` (to 12-27/1000Z) copied twice. New `derive`, `roads`, `counters`, `build` there: the 396 derived reads, the 10 roads files and the 247 counters files byte for byte the same. `data.js` and `summary.json` differ only in `made`, the run's clock (10:05:57 → 10:13:35), as two runs of the old `derive` do. A read whose raw folder is not in the copy stays by its files (new: else these 364 reads would have been dropped). `watch.mjs --dry`, old (the live folder's) against new: the same 63 picked (rule 50, list 13), the same requests by kind. Added and named: the leaders' line (41, all already picked) and three kinds (the skills' ladders 8–80, the exchange 1, events 1+), the cap 400 → 600.
+2. **A rehearsed reset** (`p2/mock.mjs`: a fake clock and `fetch`, `--import`; `p2/rehearse.sh`). Season 10 from 2027-02-25, season 9's 657 accounts at zero points to hour 48, then points by pace; five level-1 characters each; no achievements; `s10_spear`, `s10_ore`, `s10_beast`, maps 99999/99998 unknown. 36 reads, hours 0–70, each followed by derive, roads, counters, build: every exit 0, every read whole (80 of 80).
+   - The pick: the 41 leaders, then 39 by the characters' ladder's `total_xp` (27 of the rule over 80); from hour 48 the ladder's 50th has points and the rule follows it, no date switch.
+   - A read: the account bucket 160 (240 the day's first), the data bucket 124–134 (210): at most 450 requests, 9.7 min. The offerings' 404 (gone in the mock) noted, the read still whole.
+   - Season 10 in `s10/{derived,roads,counters}`; season 9's 656 files (and `leaders.json`, kept: 2.9 days < 7) the same SHA-1 after. The unknown codes kept and printed as codes (`levels.csv`'s weapon, `totals.csv` with no level). The page (headless Chrome) opens on season 10, links to and draws season 9, Roads included.
+3. **One real read** (`p3/home`, a header recorder by `--import`): 10:25:25 → 10:34:31, 418 requests, all 200, 63 of 63 accounts, 8.2 MB raw, 1.3 MB gzipped. Account bucket 189 (characters, achievements, cards 63 each): 300 → 300. Data bucket 229 (characters' ladders 90, stats 120): `remaining-hour` 1,619 → 1,196 (the service's polls in the same minutes too), `remaining-minute` at least 153.
+4. **The gate**: the whole `npm run check` green on b3537b2 (286 checks, 574 s; the mark noted). `verify.mjs --home`: season 9's copy 9,665 character-reads, season 10's rehearsal 14,400, proof 3's 530, 0 mismatches.
+
+## Left for the reset day
+- `GET /` must say season 10 from the wipe's first read: a lag would put wiped reads into season 9's dataset (then fix their lines' `season` in `reads.jsonl` and `derive --all`).
+- Day 1 is season 10's `start_date`: if it is again a week before the first completion, set it in `season.mjs` as for season 9.
+- `public/data/` from the planning chat before the reads: `derive` stops on a level's `max_xp` the atlas does not hold (a code it does not know it keeps).
+- The day's first read is now ~420 requests and 9 min (the cap 600, the deadline 15 min). `docs/arch/data.md`'s board section was stale before (150 a read, 12 min) and is outside this task's files.
+
+Run: 10:59–12:11 (local, 12-27) · claude-opus-5-5 · gate 1 run, 574 s · review: none (no `src/` change)
