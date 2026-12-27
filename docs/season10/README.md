@@ -22,6 +22,9 @@ does today: `docs/state.md` is.
 - The preparation's tasks are named `S10-NN`, so they never meet the fleet's numbered tasks. They are read-only for
   the engine unless one says otherwise (S10-03 does), and the read-only ones may run in a parallel Claude Code
   session.
+- Since 12-23 (W-01, `docs/process.md`) an `S10` task runs in the `season` copy
+  (`D:\Herdr\worktrees\artifactsmmo\season`, the `task` skill), beside the fleet's task in `fleet`. It reaches the
+  live folder only by `npm run land`. The two copies' gates and day-0 runs wait for each other.
 - Scripts live in `scripts/season/`. Tables live in `docs/season10/own/` (this fleet's season),
   `docs/season10/board/` (the board) and `docs/season10/s9/` (season 9's last read). Each script runs again on newer
   data and writes the same files.
@@ -107,7 +110,7 @@ does today: `docs/state.md` is.
 | when | what |
 |---|---|
 | December 2026 | Done: S10-01, S10-02, S10-03 (the records; live since the restart of 12-17 17:15 UTC), S10-04 (season 9's last read of 12-17 → 12-18, in `docs/season10/s9/`), S10-05 (day 0 in the outlook, `own/day0.md`). |
-| from 12-18 | The season core: S10-06 (the design), S10-07 (the seams), S10-08 (the smallest core), S10-09/10/11 (the walls: priced, missed the bar). From 12-22, plan A: S10-12 (the book from the board, `book.md`; `design.md` part 13: the milestone scheduler); S10-13 (its code) parked the same day. Then the simpler plan: S10-14 (the watch from day one). |
+| from 12-18 | The season core: S10-06 (the design), S10-07 (the seams), S10-08 (the smallest core), S10-09/10/11 (the walls: priced, missed the bar). From 12-22, plan A: S10-12 (the book from the board, `book.md`; `design.md` part 13: the milestone scheduler); S10-13 (its code) parked the same day. Then the simpler plan: S10-14 (the watch from day one): written 12-22, not run by 12-27. |
 | end of January 2027 | Re-run the scripts on six more weeks, now with S10-03's records. The opening book's first draft as data. A season-from-zero scenario in the harness: levels 1–25 from an empty bank. The registry of rules with conditions instead of dates, seeded from `own/rules.json`. The season-10 announcement, if it is out. |
 | end of February 2027 | Freeze the opening book. The watch's day-1 mode (S10-02 E 1, 3, 4) within the account bucket (below). S10-04's read again in the season's last 48 hours (8–10 h, the PC awake). The day-0 checklist. |
 

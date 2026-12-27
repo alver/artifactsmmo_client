@@ -5,6 +5,9 @@ fastest fleets and repeat their steps a day or two later. The watch is the base 
 API shows of the leaders, keep a list of the leaders and follow them from the reset with nobody touching it, and keep
 each season's data apart.**
 
+Written 12-22, before the working copies (W-01, 12-23). On 12-27 its start, proof and landing were brought to them;
+the work itself is as written.
+
 What the chat found on 12-22:
 - **The site is not a separate source.**
   - The site's leaderboard pages are rendered on its server (SvelteKit). The browser makes no call to the API.
@@ -39,11 +42,11 @@ Read first:
 
 ## Where this starts
 - The top of `origin/rework`: name it.
-- **The watch runs every two hours from this working tree**, so an edit to `scripts/board/watch.mjs` is live at its
+- **In the `season` copy** (the `task` skill; `docs/arch/work.md`). Scratch and every proof's `--home` are under
+  `D:\Temp`. The live `logs/board` is read by the live folder's path, never written.
+- **The watch runs from the live folder at every even UTC hour**, so a landed `scripts/board/watch.mjs` is live at its
   next start.
-  - Edit in a scratch worktree under `D:\Temp`. It gets its own copy of `node_modules`.
-  - Bring the files into the working tree only once the proof is green, between :10 and :50 of an odd UTC hour.
-    Say when.
+  - Run `npm run land` only once the proof is green, between :10 and :50 of an odd UTC hour. Say when.
 - **Not beside a numbered task that changes `scripts/board/`.** If one is open, stop and say so in one line.
 
 ## The work
@@ -102,11 +105,12 @@ D. **Every board script takes `--home <dir>`** (default `logs/board`), so the pr
 
 ## The proof (all in scratch: nothing written under `logs/` or `.ammo/`)
 1. **Season 9 unchanged.**
-   - Copy the reads of 12-20 → 12-22 and the derived, roads and counters files into scratch.
+   - Copy the three newest days of reads and the derived, roads and counters files from the live folder's
+     `logs/board` into scratch, and keep a second copy of those files to compare with.
    - Run the new `derive`, `roads`, `counters` and `view/build` there. Every season 9 file must be byte for byte the
-     same as the working tree's.
-   - Run `watch.mjs --dry` new and old. They must print the same pick and the same requests by kind, but for B's
-     additions and the leaders kept, each named.
+     same as the one copied.
+   - Run `watch.mjs --dry` new (the copy's) and old (the live folder's; it writes nothing). They must print the same
+     pick and the same requests by kind, but for B's additions and the leaders kept, each named.
 2. **A rehearsed reset**, on a mocked `fetch` as S10-04 did, with no network. The mock serves:
    - `GET /` with season 10 and a `start_date` of now;
    - every ladder at zero points;
@@ -121,10 +125,11 @@ D. **Every board script takes `--home <dir>`** (default `logs/board`), so the pr
    - no throw.
 3. **One real read** with the new requests, into `--home D:\Temp\…` (public GETs only). Give its requests, its time, and
    each bucket's remaining before and after.
-4. **The gate:** `npm run typecheck`, `npm run check -- check-docs`, and `node scripts/board/verify.mjs --home <scratch>`.
-5. **One commit**, staged by path, pushed to `origin/rework`: `S10-14: the board watch from day one`.
-   - With it, by path, the preparation chat's files as they stand: `docs/season10/README.md`, this task file, and
-     `tasks/S10-13-the-milestone-scheduler.md` (parked).
+4. **The gate:** the whole `npm run check` (`scripts/board/` is code, so the landing asks for the gate's mark), and
+   `node scripts/board/verify.mjs --home <scratch>`.
+5. **One commit**, staged by path in the copy: `S10-14: the board watch from day one`. It reaches the live folder by
+   `npm run land`, in the window above.
+   - The preparation chat's open files (`docs/season10/README.md`, this task file) go first, as `Rework notes`.
 
 ## Rules
 - **Files this task may change:** `scripts/board/**`, `docs/tasks.md`, and its report.
@@ -140,6 +145,7 @@ Write `tasks/S10-14-the-watch-from-day-one.report.md`, at most 40 lines:
 - the API's table in short: what is read, what is not, what is proposed;
 - season 9's leaders' list against the book's reference;
 - the proofs;
-- what is left for the reset day.
+- what is left for the reset day;
+- the `Run:` line.
 
 Add its row to `docs/tasks.md` as `| S10-14 | … |`.
