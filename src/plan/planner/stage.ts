@@ -8,6 +8,8 @@
 //   pieces       the fighters' gear work asks only for a wearable on the list, made or bought (gear.ts candidatesOf);
 //   achievements only a listed achievement is an objective (targets.ts) — so only a listed kill's monster joins the pick's
 //                bonus; the others still complete and are claimed;
+//   spawns       task 135: an open achievement named here and not on `achievements` is demand at an event's spawn alone
+//                (targets.ts spawnTargets, events.ts eventDemand) — no standing kill or gather, no parent, no need, no bid;
 //   gathering    no gathering lane (a worker's free hours go to its lane's best node — decide.ts fallback, pick.ts pickNode);
 //                the Stage card shows each lane against its number. Three readings: alchemy, named, has a holder (roles.ts
 //                rolesOf: the highest alchemy) and is trained to its number and not past it, brewed in bulk from the bank as a
@@ -93,7 +95,7 @@ export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULT
       }
       return out;
     };
-    const codes = (field: "pieces" | "achievements", known: (c: string) => string | undefined): string[] | undefined => {
+    const codes = (field: "pieces" | "achievements" | "spawns", known: (c: string) => string | undefined): string[] | undefined => {
       const v = s[field];
       if (v == null) return undefined;
       return (Array.isArray(v) ? v : []).filter((c): c is string => {
@@ -105,6 +107,7 @@ export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULT
     const crafts = levels("crafts", GEAR_CRAFT), gathering = levels("gathering", GATHER_LANES);
     const pieces = codes("pieces", (c) => { const it = item(c); return !it ? "unknown" : !SLOTS_FOR_TYPE[it.type] || it.subtype === "tool" ? "not a wearable" : undefined; });
     const achievements = codes("achievements", (c) => (achievement(c) ? undefined : "unknown"));
+    const spawns = codes("spawns", (c) => (achievement(c) ? undefined : "unknown")); // task 135 (A)
     // task 070 (A): `party.third` — a name (whether it is a worker that is on is the World's: thirdOf); another key is named.
     // Task 071 (B): `party.raids` — the raids the party attends, each a raid on the map (an unknown code named and left out)
     let party: Stage["party"];
@@ -240,7 +243,7 @@ export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULT
       if (to.length) hands = { ...hands, [k]: Object.fromEntries(to) as Record<string, number> };
       else if (!v || typeof v !== "object") unknown.push(`${s.name}: hands${k ? `.${k}` : ""} (not a skill and its level)`);
     }
-    return { name: s.name, fighters: s.fighters, ...(lone ? { lone } : {}), ...(hands ? { hands } : {}), ...(short != null ? { short } : {}), ...(merchant ? { merchant } : {}), ...(alone ? { alone } : {}), ...(train ? { train } : {}), ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(party ? { party } : {}), ...(buy ? { buy } : {}), ...(worthFloor != null ? { worthFloor } : {}), ...(gateOrder?.length ? { gateOrder } : {}), ...(bids ? { bids } : {}), ...(offers ? { offers } : {}) };
+    return { name: s.name, fighters: s.fighters, ...(lone ? { lone } : {}), ...(hands ? { hands } : {}), ...(short != null ? { short } : {}), ...(merchant ? { merchant } : {}), ...(alone ? { alone } : {}), ...(train ? { train } : {}), ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(spawns ? { spawns } : {}), ...(party ? { party } : {}), ...(buy ? { buy } : {}), ...(worthFloor != null ? { worthFloor } : {}), ...(gateOrder?.length ? { gateOrder } : {}), ...(bids ? { bids } : {}), ...(offers ? { offers } : {}) };
   });
   let sell: Record<string, number> | undefined;
   if (raw.sell != null) {

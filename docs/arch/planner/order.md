@@ -1,7 +1,7 @@
 # The planner: roles and the two orders
 
 ## The roles
-- `DEFAULTS.roles` pins each character's role and lanes; the values are tabled in `docs/arch/planner/core.md`.
+- `DEFAULTS.roles` pins each character's role and lanes, tabled in `docs/arch/planner/core.md`.
 - The role is read in one place, `roles.ts roleOfCh`: `role`, or a fighter once a worker reaches its `fighterFrom`
   level of a skill (a mechanism of `types.ts RoleConfig`, pinned by nobody now); no `role`: neither (the made-up
   worlds), and such a character decides by today's rule alone (`ORDER.none`: first, today, fallback).
@@ -26,7 +26,7 @@
   role (`docs/arch/planner/bank.md`); a fighter tidies only pieces of a gear craft it holds.
 - A target with an event gate is never a step (`docs/arch/planner/events.md`); with no bank slot free and nothing to
   tidy, a step that would bring a new code is no candidate (`docs/arch/planner/bank.md`).
-- Today's rule (how a tier picks: fit, then points per hour) is told in `docs/arch/planner/core.md`.
+- Today's rule (how a tier picks: fit, then points per hour): `docs/arch/planner/core.md`.
 - A character behind a paid way decides as at its bank (`reach.ts homed`, the first line of `rank`): it stands where no
   free route leads to a bank (the island), the way back's fares in its pocket or reserved by the step it runs or just
   ended (`reach.ts backOf`, `Step.toll`) — the World of its decision, and of the others' view of it, has it at the bank
@@ -186,8 +186,8 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
    gate's leaf waits while the first still under its gate has a leaf this worker can take (its own lane's too); a lane
    holder's batch from the bank still goes first. The order moves the free hands only: the holders keep their train steps,
    lanes, dated work.
-6. `tool` — "worker, a tool: …": a lane holder's tool — its `gear:` craft first, else every leaf of its chain (a
-   material, a purchase, its coins, a kill the worker is admitted to: `Candidate.tool`); today's scoring.
+6. `tool` — "worker, a tool: …": a lane holder's or an event's extra gatherer's tool — its `gear:` craft, else every leaf of
+   its chain (a material, a purchase, its coins, a kill the worker is admitted to: `Candidate.tool`); today's scoring.
 7. `fed` — the day's alchemy offerings' leaf first ("worker, the day's offerings: …", `Candidate.offer`, by its key; the
    raid's kit's the same way), then, for the brewer of a spawn's stock, its brew and plants ("worker, a spawn's stock: …", "… a spawn's belt: …", "… a kill's belt: …",
    `docs/arch/planner/events.md`: dated work, before its fishing lane);

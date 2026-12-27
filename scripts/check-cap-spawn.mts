@@ -26,14 +26,25 @@
 //   9. B — the emperor's spawn on today's World (scripts/fixtures/world-2026-12-14-1406.json, its_malefic 12 of 24): Fifth and First,
 //      then Second after the fighters.
 // On c879541 cases 1, 5, 7, 8, 9 and 10 fail.
+// Task 135 (A): a stage's `spawns` — on the 00:00 snapshot of 12-27 (scripts/fixtures/world-2026-12-27-0000.json: draconic_harvest open,
+// red_dragon_scale 0 of 100, on no list), one Altar Totem banked (with none nobody of ours is admitted to the Red Dragon):
+//  11. `spawns: ["draconic_harvest"]`, off `achievements`: the Red Dragon's spawn has members (Fifth) and its line names the row
+//      ("for draconic_harvest (spawns)"); its belt is asked (consumables.ts eventStocks: the `alone` potions);
+//  12. the decisions on that World (each hero's step, the gear needs) hold no step, parent or need for it outside the spawn;
+//  13. the same World without `spawns`: "nobody needs it";
+//  14. a code on both lists: no spawn target, the spawn's demand and every hero's step as the listed one alone.
+// On ba4d576 case 11 fails (the key is dropped unread: "nobody needs it"); 12–14 hold (nothing asks the row anywhere).
 // node --import tsx scripts/check-cap-spawn.mts [debug]
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
 import { loadCatalog } from "../src/catalog";
 import { loadAtlas } from "../src/catalog/atlas";
 import { DEFAULTS } from "../src/plan/planner/config";
+import { eventStocks } from "../src/plan/planner/consumables";
 import { rank } from "../src/plan/planner/decide";
 import { eventDemand, eventMembers, eventOf, spawnOf } from "../src/plan/planner/events";
+import { gearNeeds } from "../src/plan/planner/gear";
+import { spawnTargets } from "../src/plan/planner/targets";
 import type { EventPlan } from "../src/plan/planner/events";
 import type { Step, World } from "../src/plan/planner/types";
 import type { ActiveEvent } from "../src/types/api";
@@ -130,6 +141,33 @@ const PIN_LOW: Record<string, string> = { bandit_camp: "Second 154, Third 151", 
   const today = await load("world-2026-12-14-1406.json"), p9 = up(worldOf(today), "cult_of_darkness");
   cases.push(["9. B: the emperor's spawn today — the fighters, then Second after the fighters", names(p9).slice(0, 2).sort().join() === "Fifth,First".split(",").sort().join() && /^after the fighters: /.test(p9.members.find((x) => x.name === "Second")?.why ?? ""),
     `${kills(p9)} · ${tail(p9).slice(0, 400)}`]);
+}
+
+// ── task 135 (A): a stage's `spawns` on the snapshot of 12-27 ──
+{
+  const dr = await load("world-2026-12-27-0000.json"), RD = "small_becomes_great", ROW = "draconic_harvest";
+  const at = (spawns?: string[], listed = false): World => {
+    const w = worldOf(dr, { bank: { altar_totem: 1 } });
+    return { ...w, stages: w.stages!.map((s) => ({ ...s, ...(spawns ? { spawns } : {}), ...(listed ? { achievements: [...(s.achievements ?? []), ROW] } : {}) })) };
+  };
+  const w11 = at([ROW]), p11 = up(w11, RD), belt = eventStocks(w11).filter((s) => s.monster === "red_dragon");
+  cases.push(["11. spawns, off achievements: the Red Dragon's spawn has members, its line names the row, its belt is asked",
+    names(p11).includes("Fifth") && /for draconic_harvest \(spawns\)/.test(p11.line) && belt.length > 0 && belt.every((s) => s.want > 0),
+    `${kills(p11) || "none"} · belt ${belt.map((s) => `${s.code} ${s.want}`).join(", ") || "none"} · ${p11.line.slice(0, 260)}`]);
+  const of = (s: Step | undefined): string => `${s?.target ?? ""} ${s?.parent ?? ""}`;
+  const heroes = w11.characters.map((c) => c.name), steps = heroes.map((n) => [n, rank(n, w11).step] as const);
+  const needs = gearNeeds(w11).needs.filter((n) => n.key.startsWith(`ach:${ROW}:`));
+  cases.push(["12. the decisions on that World: no step, parent or need for it outside the spawn",
+    steps.every(([, s]) => !of(s).includes(`ach:${ROW}:`)) && !needs.length,
+    `${steps.map(([n, s]) => `${n}: ${of(s).trim() || "none"}`).join(" · ")} · needs for it: ${needs.length}`]);
+  const p13 = up(at(), RD);
+  cases.push(["13. the same World without spawns: nobody needs it", /nobody needs it/.test(p13.line) && !p13.members.length, p13.line.slice(0, 200)]);
+  const both = at([ROW], true), listed = at(undefined, true);
+  const sig = (w: World): string => eventDemand(eventOf(RD)!, { ...w, events: [...w.events, spawnOf(eventOf(RD)!, w.now)!] }).items.map((i) => `${i.what} for ${i.for} ${i.fits}`).join("; ");
+  const same = heroes.filter((n) => { const a = rank(n, both).step, b = rank(n, listed).step; return a?.key === b?.key && a?.why === b?.why; });
+  cases.push(["14. a code on both lists: the listed one alone",
+    !spawnTargets(both).targets.length && sig(both) === sig(listed) && !sig(both).includes("(spawns)") && same.length === heroes.length,
+    `demand: ${sig(both)} · the same step: ${same.join(", ")}`]);
 }
 
 let failed = 0;

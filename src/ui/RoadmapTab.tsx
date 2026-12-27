@@ -200,6 +200,12 @@ function StageCard() {
               {v.achievements.map((a) => <span key={a.code}>{mark(a.done)}{nameOf(a.code)} {a.progress.toLocaleString("en-US")} / {a.total.toLocaleString("en-US")}</span>)}
             </div>
           ) : null}
+          {v.spawns?.length ? (
+            <div class="season-facts small">
+              <span class="muted">at a spawn alone:</span>
+              {v.spawns.map((a) => <span key={a.code}>{mark(a.done)}{nameOf(a.code)} {a.progress.toLocaleString("en-US")} / {a.total.toLocaleString("en-US")}</span>)}
+            </div>
+          ) : null}
         </>
       ) : null}
       <div class="small muted">stage.json read {v.file.at ? when(Date.parse(v.file.at)) : "never"}</div>

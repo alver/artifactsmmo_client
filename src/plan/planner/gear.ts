@@ -64,7 +64,8 @@ import { isOn, met } from "./gates";
 import { pickMonster } from "./pick";
 import { fightSecOf, gatherCut, nearestSpot, placeOf, planRec, admitted, setWisdom, toolCut, admits, chAt } from "./reach";
 import { bankPlus, wear } from "./forward";
-import { crafterOf, fights, roleOf, rolesOf } from "./roles";
+import { possibleMembers } from "./events";
+import { crafterOf, fights, roleOf, roleOfCh, rolesOf } from "./roles";
 import { available, poolBank, reserved } from "./stock";
 import { billOf, coinsOn, fleetSec, recipeDemand, tradeOf } from "./supply";
 import type { Parent } from "./supply";
@@ -107,7 +108,8 @@ const solve = planRec;
 const killSec = (ch: Character, world: World, monster: string, r: GearRecommendation): number =>
   fightSecOf(r, world, ch.name, monster) + killWalk(ch, world, monster);
 
-interface Cands { fight: string[]; tools: string[]; rejected: Rejected[]; bought: Set<string>; wall: string[] }
+/** Task 135 (B): `handTools` — tools under the character's window but inside ten levels of its skill: an event's extra gatherer's alone. */
+interface Cands { fight: string[]; tools: string[]; handTools: string[]; rejected: Rejected[]; bought: Set<string>; wall: string[] }
 type OnSale = { code: string; level: number; ask: number };
 const candMemo = new WeakMap<World, Map<string, Cands>>();
 /** The craftable pieces this character could be given now, and the ones rejected with why. */
@@ -119,7 +121,7 @@ export function candidatesOf(ch: Character, world: World): Cands {
   // The candidates do not depend on the pool (a piece the pool holds is in the solve anyway, and newPieces counts
   // only what it lacks), so the solves' key holds still while pieces are made and change hands.
   const bySlot = new Map<string, string[]>();
-  const tools: string[] = [], wall: string[] = []; // task 053: wall — every listed piece in reach, whatever its level
+  const tools: string[] = [], handTools: string[] = [], wall: string[] = []; // task 053: wall — every listed piece in reach, whatever its level
   const rejected: Rejected[] = [];
   // task 032b: more than ten levels below the character, a piece is a candidate only where its slot has none inside the ten
   // levels and it beats the piece worn there (the slime shield at combat 31: no shield of 21–31 in reach, an iron shield worn);
@@ -136,10 +138,14 @@ export function candidatesOf(ch: Character, world: World): Cands {
     const trade = traded(it.code, world);
     if (!it.craft && !order && !trade) continue;
     const below = !stone && it.level < ch.level - 10;
+    // task 135 (B): a tool below the window but inside ten levels of the character's skill (Fourth at combat 50, woodcutting 35: the Gold
+    // Axe) is an event's extra gatherer's candidate alone (handTools)
+    const skill = it.subtype === "tool" ? it.effects?.find((e) => e.code.endsWith("_gathering"))?.code.slice(0, -"_gathering".length) : undefined;
+    const hand = below && !!skill && it.level >= levelOf(ch, skill as Lane) - 10 && roleOfCh(ch, world.config) !== "fighter";
     // task 053: a listed piece below the window is still a wall's candidate (wall), never (a)'s or (b)'s
-    const out = below && (it.subtype === "tool" || !(it.level > worn(it.type)) || !(worn(it.type) > 0));
+    const out = below && !hand && (it.subtype === "tool" || !(it.level > worn(it.type)) || !(worn(it.type) > 0));
     if (!canEquip(ch, it) || (out && (!listed || it.subtype === "tool"))) continue;
-    const reject = (why: string): void => void (out ? undefined : below ? lowRejected.set(it.type, [...(lowRejected.get(it.type) ?? []), { for: ch.name, piece: it.code, why }]) : rejected.push({ for: ch.name, piece: it.code, why }));
+    const reject = (why: string): void => void (out || hand ? undefined : below ? lowRejected.set(it.type, [...(lowRejected.get(it.type) ?? []), { for: ch.name, piece: it.code, why }]) : rejected.push({ for: ch.name, piece: it.code, why }));
     // task 032c (A.1): what the fleet cannot make is a bought candidate while it is on sale and the market takes it
     const buy = (why: string): void => {
       if (out) return;
@@ -165,7 +171,7 @@ export function candidatesOf(ch: Character, world: World): Cands {
       miss([who.length ? `nobody that is on sources ${who.join(", ")} yet` : "", road.length ? `no XP source on the way to ${road.join(", ")}` : "", ev.length ? `nobody can ever be a member of the event for ${ev.join(", ")}` : ""].filter(Boolean).join("; "));
       continue;
     }
-    if (it.subtype === "tool") tools.push(it.code);
+    if (it.subtype === "tool") (hand ? handTools : tools).push(it.code);
     else {
       if (listed) wall.push(it.code);
       if (!out) (below ? low : bySlot).set(it.type, [...((below ? low : bySlot).get(it.type) ?? []), it.code]);
@@ -183,7 +189,7 @@ export function candidatesOf(ch: Character, world: World): Cands {
     for (const c of cs.slice(0, BOUGHT_PER_SLOT)) { bought.add(c.code); fight.push(c.code); }
     for (const c of cs.slice(BOUGHT_PER_SLOT)) rejected.push({ for: ch.name, piece: c.code, why: `on sale, beyond the ${BOUGHT_PER_SLOT} bought candidates a slot` });
   }
-  const res = { fight, tools, rejected, bought, wall: [...wall, ...bought] };
+  const res = { fight, tools, handTools, rejected, bought, wall: [...wall, ...bought] };
   byName.set(ch.name, res);
   return res;
 }
@@ -562,6 +568,30 @@ export function gearNeeds(world: World, name = ""): { needs: Need[]; rejected: R
       const any = (s0.points * (H0 - H1)) / H0 / Math.max(mk.G, 1e-6); // task 027d (Alex): its payback, not the lane's whole hours
       const s = { ...s0, any, fit: mk.G <= calH ? any : 0 };
       push({ work: `${lane} ${L} → ${last} and ${objs.length} gathering objective${objs.length === 1 ? "" : "s"} (tool: ${(H0 - H1).toFixed(1)} h saved)`, key: lb && Number.isFinite(lb.hGate) ? `lvl:${lane}:${lb.next}` : objs[0]?.key ?? `lvl:${lane}:${last}`, pieces, H0, H1, G: mk.G, parts: mk.parts, points: s.points, fit: s.fit, any: s.any, hours: s.hours, offered: mk.offered });
+    }
+    // (c) task 135 (B): an event's extra gatherer — a member of an event node's spawns, no fighter, that does not hold the node's lane
+    // (Fourth by the stage's `hands`) — the lane's tool by the same rule on its own hours there: H0 its share of the gathers the open listed gathering
+    // objectives still ask at that node (every possible member's pace) × its seconds a gather, H1 the same with the tool
+    const xtools = roleOf(ch.name, world) === "fighter" ? [] : [...c.tools, ...c.handTools]; // a fighter holds no lane (roles.ts rolesOf)
+    for (const ev of xtools.length ? catalog().events.values() : []) {
+      const node = ev.content.type === "resource" ? catalog().resources.get(ev.content.code) : undefined, lane = node?.skill as Lane | undefined;
+      if (!node || !lane || !GATHER_LANES.includes(lane) || holders[ch.name]?.includes(lane) || levelOf(ch, lane) < node.level) continue; // a role below the node's level is turned away there
+      const mem = possibleMembers(ev, world), me = mem.find((m) => m.name === ch.name);
+      const objs = me ? targetsOf(world).filter((t) => t.work.kind === "gather" && t.work.resource === node.code && t.achievement && !t.filler) : [];
+      const acts = Math.max(0, ...objs.map((t) => t.left * perOf(t.work))); // one gather serves every objective at the node
+      if (!me || !(acts > 0) || !Number.isFinite(me.sec)) continue;
+      const cut0 = gatherCut(ch, world, lane), held = toolCut(jobGear(ch, poolBank(world, ch.name), { kind: "gather", skill: lane })?.weapon, lane), rest = cut0 - held;
+      // its share of the gathers (its pace ÷ every member's) × its seconds a gather
+      const rate = mem.reduce((t, m) => t + 1 / m.sec, 0), hoursAt = (sec: number): number => acts / (rate - 1 / me.sec + 1 / sec) / 3600;
+      const H0 = hoursAt(me.sec);
+      let pick: { code: string; cut: number; H1: number; mk: ReturnType<typeof makeHours> } | undefined;
+      for (const tool of xtools.map((code) => ({ code, cut: toolCut(code, lane) })).filter((x) => x.cut > held).sort((a, b) => b.cut - a.cut || (a.code < b.code ? -1 : 1))) {
+        const H1 = hoursAt(me.sec * ((1 - Math.min(0.9, rest + tool.cut)) / (1 - cut0))), mk = makeHours(new Map([[tool.code, 1]]), ch, world); // the holder's shortcut
+        if (mk.G <= H0 - H1 && (!pick || H0 - H1 - mk.G > H0 - pick.H1 - pick.mk.G)) pick = { ...tool, H1, mk };
+      }
+      if (!pick) continue;
+      const { H1, mk } = pick, points = objs.reduce((p, t) => p + t.points * (world.config.weight[t.achievement!] ?? 1), 0), any = (points * (H0 - H1)) / H0 / Math.max(mk.G, 1e-6);
+      push({ work: `${lane} at the ${ev.name}'s ${node.name} beside the lane's holder, ${objs.length} gathering objective${objs.length === 1 ? "" : "s"} (tool: ${(H0 - H1).toFixed(1)} h saved)`, key: objs[0].key, pieces: new Map([[pick.code, 1]]), H0, H1, G: mk.G, parts: mk.parts, points, fit: mk.G <= calH ? any : 0, any, hours: mk.G + H1, offered: mk.offered });
     }
   }
 

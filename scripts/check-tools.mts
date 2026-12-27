@@ -19,6 +19,12 @@
 //      bank's cooked food over the fighters' burn, the stage's pieces taken as made), and
 //      with a fighter's step resting on raw rat meat Third cooks first (`cook`); 10. 80 coins, 2 Astralyte Crystals asked → the
 //      purchase is planned and no src:tasks_coin step (at 29 too: COIN_FLOOR 5); at 5 coins none is spent.
+//   Task 135 (B): an event's extra gatherer — on the snapshot of 12-27 (scripts/fixtures/world-2026-12-27-0000.json: magic_harvester
+//   and magic_lumberjack open, Second the woodcutting holder in the Mithril Axe, Fourth at woodcutting 35 by `hands`, no axe banked):
+//  11. Fourth asks the best axe it may wear (the Gold Axe: woodcutting 30, inside ten levels of its skill), G ≤ H0 − H1 on its own
+//      hours at the Magic Tree; Second, its crafter, works its chain (rule `tool`); banked, Fourth's trip to the Magic Apparition
+//      wears it and no second is asked; with the Magic Tree's objectives done, none; every other need (the holders') as with Fourth
+//      off the node (woodcutting 20).
 //   node --import tsx scripts/check-tools.mts
 // On 00151c3 (G + H1 ≤ 0.85 × H0 over the lane's next gate, the highest cut, a fighter forging a fighter's piece only) cases
 // 1, 1b, 1c and 4 fail (8 of 11; from iron to steel the ratio is 0.875), 2, 3 and 5 hold. On 9375a24 (027c: the bundle over
@@ -31,6 +37,8 @@ import { rank, WEAR_SLOTS } from "../src/plan/planner/decide";
 import { fightRec } from "../src/plan/planner/reach";
 import type { BankItem } from "../src/types/api";
 import { gearNeeds, gearPieces } from "../src/plan/planner/gear";
+import { DEFAULTS } from "../src/plan/planner/config";
+import { eventMembers, eventOf, spawnOf } from "../src/plan/planner/events";
 import { admitted } from "../src/plan/planner/reach";
 import type { AccountAchievement, Character } from "../src/types/api";
 import type { Step, World } from "../src/plan/planner/types";
@@ -212,6 +220,32 @@ const MATS = { steel_bar: 7, pig_skin: 3, spider_leg: 3, astralyte_crystal: 2 };
   cases.push(["10. 80 coins, 2 Astralyte Crystals asked → the purchase is planned and no src:tasks_coin step", !!c80.buy && !c80.earn, c80.say]);
   cases.push(["…at 29 coins too (COIN_FLOOR 5)", !!c29.buy && !c29.earn, c29.say]);
   cases.push(["…and at 5 coins none is spent", !c5.spent.length, c5.say]);
+}
+
+// ── 11. task 135 (B): an event's extra gatherer's tool, on the snapshot of 12-27 ──────────────────────────────────
+{
+  const fx = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-27-0000.json", "utf8")) as { world: World }).world;
+  const at = (bank: Record<string, number> = {}, patch: Record<string, Record<string, unknown>> = {}, done: string[] = []): World => ({
+    ...fx, current: {}, market: undefined,
+    bank: [...fx.bank.filter((b) => !(b.code in bank)), ...Object.entries(bank).filter(([, q]) => q > 0).map(([code, quantity]) => ({ code, quantity }))],
+    characters: fx.characters.map((c) => ({ ...c, ...patch[c.name] }) as Character),
+    achievements: fx.achievements.map((a) => (done.includes(a.code) ? { ...a, objectives: a.objectives.map((o) => ({ ...o, progress: o.total })) } : a)),
+    config: { ...DEFAULTS, ...fx.config, on: { ...DEFAULTS.on, ...fx.config.on } } as World["config"],
+  });
+  const wc = (w: World, who: string) => gearNeeds(w).needs.filter((x) => x.for === who && [...x.pieces.keys()].some((c) => item(c)?.subtype === "tool" && c.endsWith("_axe")));
+  const say = (n: ReturnType<typeof wc>) => n.map((x) => `${x.for}: ${[...x.pieces.keys()]}: ${x.work}: G ${x.G.toFixed(2)} h, H0 ${x.H0.toFixed(2)} h, H1 ${x.H1.toFixed(2)} h`).join("; ") || "no axe need";
+  const n = wc(at(), "Fourth");
+  cases.push(["11. Fourth (woodcutting 35 by hands, no axe) beside the holder at the Magic Tree → the Gold Axe, G ≤ H0 − H1", n.length === 1 && n[0].pieces.has("gold_axe") && n[0].G <= n[0].H0 - n[0].H1 && n[0].key.startsWith("ach:magic_"), say(n)]);
+  const s = rank("Second", at()).step;
+  cases.push(["…Second, its crafter, works its chain (rule tool)", (s.target === "gear:gold_axe" || s.parent === "gear:gold_axe") && s.reason?.rule === "tool", `Second: ${said(s)} (parent ${s.parent})`]);
+  const banked = at({ gold_axe: 1 }), ev = eventOf("magic_apparition")!, e = spawnOf(ev, banked.now)!;
+  const trip = eventMembers(e, { ...banked, events: [...banked.events, e] }).members.find((m) => m.name === "Fourth");
+  cases.push(["…banked, Fourth's trip to the Magic Apparition wears it and no second is asked", trip?.set?.weapon === "gold_axe" && !wc(banked, "Fourth").length, `Fourth's trip: ${trip ? `${trip.why.slice(0, 90)}; wears ${trip.set?.weapon ?? "nothing"}` : "no member"}; ${say(wc(banked, "Fourth"))}`]);
+  const closed = wc(at({}, {}, ["magic_harvester", "magic_lumberjack"]), "Fourth");
+  cases.push(["…with the Magic Tree's objectives done, none", !closed.length, say(closed)]);
+  const sig = (w: World): string[] => gearNeeds(w).needs.filter((x) => !(x.for === "Fourth" && x.pieces.has("gold_axe"))).map((x) => `${x.for}: ${[...x.pieces.keys()]}: ${x.work}: G ${x.G.toFixed(2)}`).sort();
+  const on = sig(at()), off = sig(at({}, { Fourth: { woodcutting_level: 20 } }));
+  cases.push(["…every other need (the holders') as with Fourth off the node", on.join("|") === off.join("|"), `${on.length} needs; ${on.filter((x) => !off.includes(x)).join("; ") || "none differs"}${off.filter((x) => !on.includes(x)).map((x) => ` · off only: ${x}`).join("")}`]);
 }
 
 let bad = 0;

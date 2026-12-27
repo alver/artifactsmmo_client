@@ -19,7 +19,7 @@
 - `stages` is a non-empty list; each stage asks for `name` (a string) and `fighters` (a number: the fighters' level that
   ends it). Without them the file is no stage list and the last good one is kept.
 - Optional: `crafts` (gear craft → level), `gathering` (gathering skill, alchemy included → level), `pieces` (wearable
-  codes), `achievements` (achievement codes), `party` (`{ "third": "<name>", "raids": ["<raid code>"], "runes": { "<rune
+  codes), `achievements` (achievement codes), `spawns` (achievement codes: demand at an event's spawn alone), `party` (`{ "third": "<name>", "raids": ["<raid code>"], "runes": { "<rune
   code>": <count> }, "raidThird": "<name>" }`; `third` a name or a list of names), `buy` (`{ "<wearable>": { "count": <copies>, "max": <gold>, "when": "<code held>" } }`),
   `worthFloor` (hours a 1,000 gold), `gateOrder` (gear crafts), `bids` (`{ "<code>": { "max": <gold a unit>, "count": <units> } }`: the codes
   a buy order may be placed for — an event's drop or an intermediate, a plank —, and a listed objective's leaf bought at
@@ -34,7 +34,7 @@
   sells, bought for a listed achievement — `docs/arch/planner/gold.md`).
 - Left out and named: in `crafts` a key that is no gear craft (`config.ts GEAR_CRAFT`), in `gathering` one that is no
   gathering skill, or a value that is no number; in `pieces` a code the catalog lacks or that is no wearable (a tool,
-  an item with no slot); in `achievements` an unknown code; in `party` a key other than `third`, `raidThird`, `raids`, `runes`, `raidPieces`, `raidParties` or `farm`
+  an item with no slot); in `achievements` or `spawns` an unknown code; in `party` a key other than `third`, `raidThird`, `raids`, `runes`, `raidPieces`, `raidParties` or `farm`
   ("party.<key> (not known)"), a `third` that is no string, a `raids` that is no list, a raid code no map tile carries
   ("party.raids <code> (not a raid)"), a `runes` that is no map, a rune code no merchant sells for gold ("party.runes
   <code> (no merchant sells it for gold)") or a count that is not a whole number from 0 up ("… (not a count)"); in `buy`
@@ -89,6 +89,12 @@
   tools' lane roads read the list; every achievement still completes and is claimed; the tidy reads them all
   (`targetsOf(world, true)`). A listed achievement is no filler, whatever `config.filler` holds (the portal; the four
   other fillers are not listed).
+- `spawns`: an open achievement named there and not on `achievements` is demand at an event's spawn whose content serves one
+  of its objectives — its monster's kill, a drop of it, a gather of its node — as a listed objective's item is (`targets.ts
+  spawnTargets`, `events.ts eventDemand`, its line "… for draconic_harvest (spawns)"): the event's order and members, a
+  spawn's stock or belt, the event's share in the forward model, the echoes and the read after a trip. It is a target nowhere
+  else (never in `targetsOf`): no standing kill or gather, no parent, need, bid or training, no level target. A code also on
+  `achievements` is the listed one alone; with no `achievements` list every open achievement is listed already.
 - `merchant`: what the listed `for`'s bill is short of the code is bought at its event's merchant's next visit, outside the
   day's gold, at most `max` a unit and `gold` in all (`stage.ts namedFor`, `supply.ts namedBuys`, the merchants' order:
   `docs/arch/planner/gold.md`); nobody hunts, gathers, buys on the exchange or bids for it for `for`: its bill waits for
@@ -228,6 +234,6 @@
 - The handover of the last decision (`World.hand`, `docs/arch/planner/needs.md`), on the piece's row: "worn: Fourth — goes
   to First at Fourth's next reset", "banked: First's" (`stageTick(world, hand)`).
 - The tools and bags the road asks (the outlook's needs of kind `tool` and `bag`, `asks`): for whom, what each waits for.
-- Each listed achievement's progress.
+- Each listed achievement's progress, and each of `spawns` ("at a spawn alone:").
 - A `stage` journal record when the current stage changes; the first after a boot names the one in force.
 
