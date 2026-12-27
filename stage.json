@@ -37,6 +37,7 @@
   "aboutKitchen": "Task 049 (Alex, 11-29, on 048's report). noCookAhead: cooked foods the kitchen's cook ahead does not make; their raw stays in the bank. Chicken (80 HP) and gudgeon (75) heal less a cook-second than the fighters burn, and the cook's hours are needed for pieces; beef, shrimp, cheese, wolf meat and trout are cooked. With the field left out everything is cooked. Until task 049 is in, the service ignores it.",
   "aboutMapleSap": "The planning chat, 12-24: maple_syrup is on noCookAhead so that the Maple Sap stays for the Fire Res of the Sun's keys and kit (the cook ahead made syrup of every sap: 446 on 12-21 and 12-22).",
   "noCookAhead": ["cooked_chicken", "cooked_gudgeon", "maple_syrup"],
+  "aboutSpawns": "Task 135, written by the planning chat on 12-27. spawns (a stage's field): open achievements that are demand at an event's spawn and nowhere else - no standing kill, no need, no bid. draconic_harvest: its 100 Red Dragon Scales drop from the Red Dragon alone (small_becomes_great); three spawns passed unlisted on 12-24 and 12-25. Until task 135 is in, the service drops the key unread. A code also on achievements is listed and gains nothing here.",
   "stages": [
     {
       "name": "1: fighters to 35",
@@ -168,6 +169,7 @@
       "worthFloor": 0.3,
       "lone": { "Third": 0 },
       "hands": { "Fourth": { "woodcutting": 35 } },
+      "spawns": ["draconic_harvest"],
       "short": 12,
       "merchant": { "piece_of_obsidian": { "for": "making_a_nether_portal", "max": 350, "gold": 150000 } },
       "buy": { "mithril_ring": { "count": 2, "max": 20000, "when": "cultist_cloak" }, "mithril_platelegs": { "count": 2, "max": 5000, "when": "amulet_of_the_grand_master" } },
