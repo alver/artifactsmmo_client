@@ -16,8 +16,8 @@
 //      (blocked) is not built again;
 //   6. the raid's pull (134): two minutes before the Sun's pull Second's drink step comes back whole — calls of 3 s, the pull's to drop;
 //   7. D: with the shop's tasks blocked Second falls to its fallback — Maple Wood; with `fallbacks.Second` fishing it fishes its best spot
-//      ("the stage's fallbacks": Trout); Fourth's objective (an open need) stands with the line; a name that is no hero, a fighter, a skill
-//      that is no gathering one, named and left out;
+//      ("the stage's fallbacks": Trout); Fourth's objective (an open need) stands with the line; a name that is no hero, a skill that is
+//      no gathering one, named and left out;
 //   8. E: `bids.algae` {max 30, count 3,000} — the ask of 16 bought "for the potions' leaves", the bid line wants the count less the held;
 //      with no potion asked (the fighters off, no raid, no stock) nothing.
 // On 47b320a cases 2–8 fail. npm run check -- check-teleport-use
@@ -104,10 +104,10 @@ const L = worldOf({ list: true });
   const blocked = { blocked: { ...fx.blocked, "src:tasks_coin@Second": far } };
   const a = rank("Second", worldOf({ w: blocked })).step, b = rank("Second", worldOf({ w: blocked, stage: () => ({ fallbacks: { Second: "fishing" } }) })).step;
   const f0 = rank("Fourth", worldOf()).step, f1 = rank("Fourth", worldOf({ stage: () => ({ fallbacks: { Fourth: "fishing" } }) })).step;
-  const raw = { stages: [{ name: "5", fighters: 50, fallbacks: { Second: "fishing", Nobody: "fishing", Fourth: "cooking", First: "fishing" } }] }, p = parseStages(JSON.stringify(raw), fx.characters.map((c) => c.name));
+  const raw = { stages: [{ name: "5", fighters: 50, fallbacks: { Second: "fishing", Nobody: "fishing", Fourth: "cooking" } }] }, p = parseStages(JSON.stringify(raw), fx.characters.map((c) => c.name));
   cases.push(["7. D: the fallback fishes where the stage names it, the need stands, a bad line named and left out",
     a.reason?.rule === "fallback" && a.target === "fallback:woodcutting" && b.reason?.rule === "fallback" && b.target === "fallback:fishing" && /the stage's fallbacks\): Trout at fishing 26/.test(b.why)
-      && f0.key === f1.key && f0.reason?.rule !== "fallback" && JSON.stringify(p.stages[0].fallbacks) === JSON.stringify({ Second: "fishing" }) && p.unknown.some((u) => u.endsWith("fallbacks.Nobody (not a hero)")) && p.unknown.some((u) => u.endsWith("fallbacks.Fourth (not a gathering skill)")) && p.unknown.some((u) => u.endsWith("fallbacks.First (not a worker)")),
+      && f0.key === f1.key && f0.reason?.rule !== "fallback" && JSON.stringify(p.stages[0].fallbacks) === JSON.stringify({ Second: "fishing" }) && p.unknown.some((u) => u.endsWith("fallbacks.Nobody (not a hero)")) && p.unknown.some((u) => u.endsWith("fallbacks.Fourth (not a gathering skill)")),
     `without: ${short(a)} | with: ${short(b)} | Fourth: ${f0.key} / ${f1.key} | parsed ${JSON.stringify(p.stages[0].fallbacks)}; ${p.unknown.join("; ")}`]);
 }
 {

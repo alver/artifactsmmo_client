@@ -30,8 +30,8 @@
   (`Parent.noField`: `supplyNeeds` drops them), `foodFor` takes only a food the bank's ingredients feed
   (`supply.ts feedable`), the road's food need is for the raw food the bank holds (below), and the fighters' burn
   opens no parent at all.
-- The raw comes from the fishing lane (its holder's alone, `order.md`) and from what other work drops
-  beside it (beef with a need's cowhide, chicken with the eggs); nothing asks for more.
+- The raw comes from the fishing lane (its holder's alone, `order.md`), a worker's fallback the stage's `fallbacks` points at
+  fishing, and what other work drops beside it (beef with a need's cowhide, chicken with the eggs); nothing asks for more.
 - With less food a fighter's step rests, and its pick is priced with the food it has (below).
 - A food a listed `use` objective asks (gourmet_chef's Fish Soup and Mushroom Soup, eat_the_forbidden_fruit's Corrupted Fruit;
   `targets.ts`: a food with its input, only where the stage lists it) is that objective's need, not food alone: its parent

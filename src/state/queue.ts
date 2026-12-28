@@ -34,7 +34,7 @@ import { SHORT_STACK, currentFighter } from "../sim/stats";
 import { CRAFT_TRAIN_SKILLS, bankDetails, bankItems, characters, isOwned, pendingRewards, pushLog, skillKey } from "./store";
 import { devlog } from "../lib/devlog";
 import { journal, notIncome } from "../lib/journal";
-import { BankFullError, NoRouteError, bankQty, besideOf, deposit, depositAll, fareInto, isAt, isInventoryFull, missingText, moveTo, nearest, nearestBank, noSlotFor, placeOf, sleep, step, teleportFor, walkTo, wayBackFare } from "./loopkit";
+import { BankFullError, NoRouteError, bankQty, besideOf, deposit, depositAll, fareBack, fareInto, isAt, isInventoryFull, missingText, moveTo, nearest, nearestBank, noSlotFor, placeOf, sleep, step, teleportFor, walkTo, wayBackFare } from "./loopkit";
 import { keyInto, landingOf, teleportsInto } from "../plan/planner/reach";
 import { bankOff, blockFight, brakeWhy, braking, echo, healOnce, craftableTimes, desiredForJob, fightBlocked, fightRound, fightSetFor, foodInHand, freeQty, freeSpace, gateP, gearSwapStep, goToMaster, invCount, invQty, minWinNow, provisionPotions, recoverFirst, runStep, stackCaps, otherCargo } from "./exec";
 import { categoryLevel, loadOfferings, offeringMayTake, offeringSlots, todayOfferings } from "./offerings";
@@ -686,7 +686,18 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
       const left = it.quantity - it.done;
       if (left <= 0) return true;
       if (invQty(ch, it.code) > 0) {
-        const to = landingOf(it.code), off = it.off && to && isAt(ch, to) ? besideOf(to, ch) : undefined;
+        const to = landingOf(it.code), off = it.off && to && isAt(ch, to) ? besideOf(to, ch) : undefined, back = to ? fareBack(to) : 0;
+        // a landing behind a paid way (the Sandwhisper's: the island, the boat 1,000 each way) — the way back's fare in the pocket first, as
+        // the island's own workers hold it (no deposit sweeps it there: wayBackFare)
+        if (back > ch.gold) {
+          const bank = nearestBank(ch), short = back - ch.gold;
+          if (!bank) return skipItem(name, it, "no bank on the map");
+          if (!isAt(ch, bank)) { ctx.note("→ bank (gold for the way back)"); await moveTo(name, bank); return false; }
+          if ((bankDetails.value?.gold ?? 0) < short) return skipItem(name, it, `the bank holds ${bankDetails.value?.gold ?? 0} gold of the ${short} the way back from ${itemName(it.code)}'s landing needs`);
+          ctx.note("withdraw gold for the way back");
+          await step(name, () => actions.withdrawGold(name, short));
+          return false;
+        }
         if (it.off && to && isAt(ch, to)) {
           if (!off) return skipItem(name, it, `the game refuses a use on the landing tile and no tile beside it is reached`);
           ctx.note("a tile off the landing"); await moveTo(name, off); return false;

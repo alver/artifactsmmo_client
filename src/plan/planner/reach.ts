@@ -226,10 +226,10 @@ export function landingOf(code: string): Place | undefined {
   const v = item(code)?.effects?.find((e) => e.code === "teleport")?.value, m = v != null ? catalog().maps.find((x) => x.map_id === v) : undefined;
   return m && { x: m.x, y: m.y, layer: m.layer };
 }
-/** Task 137 (A): the units of a raid's way-in potion (the Enchanted) a listed raid the service has read keeps — its two windows and the
- *  gatherer's next trip (train.ts raidWayParents' stock); 0 for any other code. */
+/** Task 137 (A): the units of a raid's way-in potion (the Enchanted) a listed raid keeps — its two windows and the gatherer's next trip
+ *  (train.ts raidWayParents' stock); by the stage's list alone, so before the raids' read too; 0 for any other code. */
 export function raidKeep(world: World, code: string): number {
-  return (stageOf(world)?.party?.raids ?? []).some((r) => { const t = world.raids?.[r] && staticTiles("raid", r)[0]; return !!t && teleportsInto({ x: t.x, y: t.y, layer: t.layer }).some((x) => x.code === code); }) ? 2 * RAID_WAYS + 1 : 0;
+  return (stageOf(world)?.party?.raids ?? []).some((r) => { const t = staticTiles("raid", r)[0]; return !!t && teleportsInto({ x: t.x, y: t.y, layer: t.layer }).some((x) => x.code === code); }) ? 2 * RAID_WAYS + 1 : 0;
 }
 /** The teleports that land in the restricted region `place` stands in (a walk joins the landing and the place). */
 export const teleportsInto = (place: Place): { code: string; to: Place }[] => teleports().filter((t) => travel(t.to, place) != null);

@@ -50,9 +50,9 @@
   train.<craft> <code> (no <craft> recipe)"); in `alone` a key the catalog has no monster for or a value that is no list
   ("<stage>: alone.<key> (not a monster)", "(not a list)"), a code that is unknown or no potion ("<stage>: alone.<monster>
   <code> (not a potion)"); in `lone` a value that is no number from 0 up ("<stage>: lone.<name> (not a number)"), in `hands` a skill
-  that is no gathering skill or a value that is no level ("<stage>: hands.<name>.<skill> (…)"), in `fallbacks` a name that is no hero, one
-  `DEFAULTS.roles` makes no worker, a skill that is no gathering one ("<stage>: fallbacks.<name> (not a hero)", "(not a worker)",
-  "(not a gathering skill)"), the rest read;
+  that is no gathering skill or a value that is no level ("<stage>: hands.<name>.<skill> (…)"), in `fallbacks` a name that is no hero
+  or a skill that is no gathering one ("<stage>: fallbacks.<name> (not a hero)", "(not a gathering skill)"; a hero that is no worker:
+  no lanes at the decision, its own fallback), the rest read;
   a `short` that is no number from 0 up ("<stage>: short (not hours from 0 up)"); in `merchant` a code no event's merchant sells
   for gold, a `for` that is no achievement or not on the stage's `achievements`, a `max` or `gold` that is no number above 0
   ("<stage>: merchant.<code> (no event's merchant sells it for gold)", "(`for` not an achievement)", "(<code> not on the stage's

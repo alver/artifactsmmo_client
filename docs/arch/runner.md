@@ -62,8 +62,9 @@
   `delete` record each), then the next bagful withdrawn; done when `quantity` are gone or the bank holds none. Only the
   planner's delete step writes it, for a code of the stage's `drop` or one Alex marked (`planner/bank.md`); off the
   list, or the mark taken off, drops it.
-- `use` ×`quantity` (the drink step's): teleport potions used one a call (counted at the echo), each landing the hero, the next
-  used there, a bagful at a time; a 490 on the landing: a tile beside it between two (`off`); a 404, 476, 478, 496: one line, ended.
+- `use` ×`quantity` (the drink step's): teleport potions used one a call (counted at the echo), each landing the hero, a bagful at
+  a time; a landing behind a paid way: the way back's fare in the pocket first (`loopkit.ts fareBack`); a 490 on the landing: a
+  tile beside it between two (`off`); a 404, 476, 478, 496: one line, ended.
 - `train`: a crafting level (below).
 - `gear`: `desired` (a frozen slot map), `job` (a live spec solved at run time), `wear` (a planner step's set),
   `reset` (a full bank reset first), `keep`; done when the worn set matches what is to be had (`docs/arch/gear.md`).
@@ -122,7 +123,7 @@
   the item with a log line (`skipItem`), so queues survive events ending.
 - No route to the item's place (a `NoRouteError` from `moveTo`, `bankOff` or a gear swap) skips it the same way.
 - 598 "not found on this map" at action time is a vanished target: the item runs once more and picks its tile
-  again; a second 598 in a row skips it (task 008).
+  again; a second 598 in a row skips it.
 - A full bag (497) inside an item: runLoop banks the bag (`bankOff` with the item's `keep`) and goes on; a bag full of
   codes the bank has no slot for (`BankFullError`) ends the item, never a pause (`planner/bank.md`).
 - A bank race never pauses: a withdrawal answered 404 or 478 (another character took the stock) drops the code from
@@ -138,7 +139,7 @@
 - A `move` answered 595 or 596 where `route()` found a path pauses with "the map's regions are wrong".
 
 ## Movement: layers and transitions
-- The map has three layers (overworld, underground, interior) joined by transition tiles (task 006). `move`
+- The map has three layers (overworld, underground, interior) joined by transition tiles. `move`
   path-finds inside one layer; `transition` is the only way between layers.
 - `src/plan/route.ts` (pure) builds regions once a catalog — the tiles `move` travels between: never `blocked`;
   `restricted` only with restricted (the Enchanted Forest is entered by its toll transition); `conditional` a
@@ -148,7 +149,7 @@
 - `travelSec`: 5 s a map crossed plus 5 s a transition.
 - The runner's `loopkit.ts mayFor(ch)` opens `FREE` plus every transition whose conditions the character meets now:
   an achievement of the account, the key in its bag, the carried item in its bag or worn, the fare in its pocket —
-  twice the fare where the way back is paid too, so nobody is stranded (task 017).
+  twice the fare where the way back is paid too, so nobody is stranded.
 - The planner's `reach.ts mayOf` opens what the plan can meet (`planner/money.md`); from behind a fare the
   reset walks back on the pocket's fare whatever its step is, and the planner decides there as at that bank
   (`reach.ts homed`, `planner/order.md`).
@@ -189,7 +190,7 @@
 - What an offering may give away (`offerings.ts keptFromOfferings`, `offeringMayTake`): never from the bank — as the
   requirement or as a craft's ingredient at any depth — a code some recipe uses that cannot be had again at will:
   event-only (every node or monster that drops it stands on an event's tiles, or only an achievement pays it), a boss
-  or raid drop, bought with tasks coins, or rare (over `RARE_ACTIONS` actions a unit) (task 023).
+  or raid drop, bought with tasks coins, or rare (over `RARE_ACTIONS` actions a unit).
 - The bank it reads is the bank less what the planner's running steps reserved (`exec.ts freeQty`). A code it may not
   take from the bank comes from the favored target or the field, else a lower bracket, else the category is skipped.
 - An owned character's offering fights wear the one verdict's set, brew and cook nothing, eat what is in hand and
@@ -202,7 +203,7 @@
   not done whose bracket item, or a lower bracket's, the bank holds for it — `freeQty`, `offeringMayTake`,
   `offeringBank`): the five-minute tick's `catchUpOfferings` → `retryOffering`, at most once an hour a category
   (`PlannerState.offered[name].retried`), every such category in one interrupt, the others in its `skip`; a dev-log
-  line `offering tried again: <categories> — its item is in the bank` (task 045).
+  line `offering tried again: <categories> — its item is in the bank`.
 - The day's alchemy offerings' potions an owned character cannot brew itself (`state/planner.ts offeringAsks`, from the
   day's cache, the runtime's World only) are a need of the alchemy holder (`train.ts offeringParents`, key
   `offer:alchemy`, no points), taken by a worker's rule `fed` (`planner/order.md`); the brew goes to the bank

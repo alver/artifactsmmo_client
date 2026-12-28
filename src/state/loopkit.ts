@@ -211,7 +211,10 @@ export const nearestBank = (who: Character): GameMap | undefined =>
  *  gates, 0 where a free route leads to one. No deposit sweeps it from the pocket (depositAll, the reset): nobody is stranded
  *  at the island's bank. */
 export function wayBackFare(who: Character): number {
-  const here = placeOf(who);
+  return fareBack(placeOf(who));
+}
+/** Task 137 (B): the gold fares from `here` to the nearest bank no achievement gates — 0 on free tiles (wayBackFare's, for a place). */
+export function fareBack(here: Place): number {
   if (Number.isFinite(bankSec(here))) return 0;
   const home = homeBankOf(here);
   return (home && fareWay(here, home)?.gold) ?? 0;
