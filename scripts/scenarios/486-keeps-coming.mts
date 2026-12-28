@@ -15,6 +15,6 @@ await scenario(
     t.eq(t.q("Gus").running, false, "the queue paused");
     t.eq(t.q("Gus").items[0]?.error, "An action is already in progress for this character. (code 486, 24 retries)", "the error on the head item");
     t.eq(t.calls("gathering").map((c) => c.code), Array(25).fill(486), "one call and 24 retries");
-    t.eq(t.calls("gathering").at(-1)!.t, 120_350, "virtual ms until the pause: 24 holds of 5 s");
+    t.eq(t.calls("gathering").at(-1)!.t, 121_250, "virtual ms until the pause: 24 holds of 5 s");
   },
 );

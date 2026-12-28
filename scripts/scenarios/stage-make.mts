@@ -12,7 +12,7 @@ import { slotCode } from "../../src/types/api";
 
 const CAPE = "full_moon_vampire_cape", PANTS = "enchanter_pants";
 const iso = (h: number): string => new Date(T0 - h * 3_600_000).toISOString();
-const made = (t: { calls: (a?: string, w?: string) => { code: number; body: unknown }[] }, code: string): number =>
+const made = (t: { calls: (a?: string, w?: string) => { code: unknown; body: unknown }[] }, code: string): number =>
   t.calls("crafting").filter((c) => c.code === 200 && (c.body as { code: string }).code === code).reduce((n, c) => n + Number((c.body as { quantity?: number }).quantity ?? 1), 0);
 
 await scenario(

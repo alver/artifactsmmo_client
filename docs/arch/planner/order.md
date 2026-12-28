@@ -103,8 +103,8 @@ leaf, no filler; it has no XP pick, so the no-XP guard has nothing to guard. Its
    - The kit is dated: a raid's leaf whose window is open or opens within `RAID_SOON_H` 36 h (`Candidate.kit` 2) goes
      before every other leaf of the rule; further off it stands with them, after a scored one. Next, a kill at a monster
      whose stock was brewed for this fighter (`Candidate.stocked`: the hunter of `consumables.ts stockPlans`,
-     `events.md`): the stock does not wait in the bank; a belt waits whole (`food.md`). A leaf of the stage's `make` alone
-     (`Candidate.make`, no score) comes after the kit's and the stocked, ahead of the scored ones (`needs.md` work (h)).
+     `events.md`): the stock does not wait in the bank; a belt waits whole (`food.md`). While a `make` leaf stands (no
+     score: `needs.md` (h)), next come the far kit's, then it, then the scored.
    - First the level: a listed piece whose craft level does not stand yet (its crafter under the recipe's level) is no
      parent of a capped fighter's decision — no kill, coin or gather of it is asked; only its gate (the training's
      leaves) and, one gate ahead, its kills (rule 4a). Once the level stands its bill is asked. An event's drop of it at its spawn is the event's

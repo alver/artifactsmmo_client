@@ -11,7 +11,10 @@
 //   4. the planks banked too: Third crafts the two pants (rule `fed`, the bank feeds them); two held: nothing more is asked;
 //   5. off `bids`: the pants wait for the Full Moon (no plank made), the needs' row says so; two capes banked are no sale then
 //      (stage 5's `offers` lists the cape): "not offered — a need asks 2" — and with the four banked, "a need asks 4".
-// On e273f5e all five fail (no `make` read; an event's drop waits for its event; a waiting piece's held units offered).
+//   6. a capped fighter's make kill (a Topaz Amulet's Wolf Hair, the keys held: rule `kit`) waits while the raid's keys are short (4 of 10:
+//      Fifth, their hunter, takes the keys).
+//   7. a make line whose bill a leaf puts out of reach (Medic Armor) asks nothing; the Stage card's line names it (gear.ts makeOut).
+// On e273f5e all seven fail (no `make` read; an event's drop waits for its event; a waiting piece's held units offered).
 //   npm run check -- check-stage-make
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
@@ -19,7 +22,7 @@ import { loadCatalog } from "../src/catalog";
 import { loadAtlas } from "../src/catalog/atlas";
 import { DEFAULTS } from "../src/plan/planner/config";
 import { rank } from "../src/plan/planner/decide";
-import { gearNeeds } from "../src/plan/planner/gear";
+import { gearNeeds, makeOut } from "../src/plan/planner/gear";
 import { needsOf } from "../src/plan/planner/needs";
 import { parseStages, stageOf } from "../src/plan/planner/stage";
 import type { Stage, World } from "../src/plan/planner/types";
@@ -80,6 +83,19 @@ const line = (name: string, w: World): string => { const s = rank(name, w).step;
       && who.every((r) => r.step?.target !== "mat:magical_plank" && !(r.market ?? []).some((o) => o.code === CAPE && o.rule === 0))
       && !!o2 && o2.units === 0 && /not offered — a need asks 2$/.test(o2.why) && !!o4 && /not offered — a need asks 4$/.test(o4.why) && !!stageOf(w)?.offers?.[CAPE],
     `row: ${row?.for.join(", ")} — ${row?.short.map((s) => `${s.qty} ${s.code}${s.event ? ` (${s.event.name}, ${s.event.up ? "up" : "not up"})` : ""}`).join("; ")} | ${who.map((r) => r.step?.key).join(", ")} | 2 banked: ${o2?.why} | 4 banked, the line on: ${o4?.why}`]);
+}
+{
+  // 6. a capped fighter's make leaf against the raid's keys: a make line for a Topaz Amulet (its Wolf Hair a capped fighter's kill)
+  const held = fx.bank.find((b) => b.code === "topaz_amulet")?.quantity ?? 0, keyed = (keys: number): World => worldOf({ ...LINES, make: { topaz_amulet: { count: held + 1 } } }, { sonnengott_key: keys });
+  const [a1, a5, b5] = [rank("First", keyed(11)).step, rank("Fifth", keyed(11)).step, rank("Fifth", keyed(4)).step];
+  cases.push(["6. a capped fighter's make kill comes after the raid's keys: the keys held, the wolf; 4 of 10, the keys' hunter takes them", a1?.target === "src:wolf_hair" && a5?.target === "src:wolf_hair" && a1.reason?.rule === "kit" && /the stage's make ×/.test(a1.why)
+      && b5?.target === "src:sonnengott_key" && b5.reason?.rule === "kit",
+    `11 held: First ${a1?.key}, Fifth ${a5?.key} — ${a1?.why.slice(0, 110)} | 4 held: Fifth ${b5?.key} ${b5?.why.slice(0, 100)}`]);
+}
+{
+  // 7. a make line its bill puts out of reach (Medic Armor: the Solar Desert Scorpion Tail on another layer) asks nothing and says why
+  const w = worldOf({ ...LINES, pieces: [...st5.pieces!, "medic_armor"], make: { medic_armor: { count: 2 } } }), why = makeOut(w, "medic_armor");
+  cases.push(["7. a make line out of reach: no need, the card's line says why", !gearNeeds(w).needs.some((x) => x.pieces.has("medic_armor") && x.key.startsWith("make:")) && /^the stage's make ×2: .*Solar Desert Scorpion Tail: another layer/.test(why ?? ""), `${why}`]);
 }
 
 let failed = 0;

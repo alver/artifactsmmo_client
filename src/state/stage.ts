@@ -15,6 +15,7 @@ import { bankOff, dropOff, loneOff, parseStages, stageOf, thirdOff, type Priorit
 import { characters } from "./store";
 import { levelOf } from "../plan/planner/cost";
 import { crafterOf, roleOfCh, rolesFor } from "../plan/planner/roles";
+import { makeOut } from "../plan/planner/gear";
 import { gateInHand, trainLine } from "../plan/planner/train";
 import { isDone } from "../plan/planner/targets";
 import { coreOf } from "../plan/planner/road";
@@ -144,7 +145,7 @@ function viewOf(world: World, hand: Hand[], waits: { event: string; line: string
         code, worn: world.characters.filter((c) => GEAR_SLOTS.some((g) => slotCode(c, g) === code)).map((c) => c.name),
         bank: world.bank.find((b) => b.code === code)?.quantity ?? 0, asked: n?.for ?? [],
         // task 093 (D): a piece that waits on a kill nobody of ours is admitted to says so (consumables.ts pieceWaits)
-        waits: pieceLines.filter((x) => x.piece === code).map((x) => x.line).join("; ") || (n ? waitsOf(n, st?.bids) : "not asked by the road"),
+        waits: pieceLines.filter((x) => x.piece === code).map((x) => x.line).join("; ") || (n ? waitsOf(n, st?.bids) : (st?.make?.[code] && makeOut(world, code)) || "not asked by the road"), // task 138 (B): a make line that asks nothing says why
         ...((t) => (t ? { hand: t } : {}))(handOf(hand, code)),
       };
     }),

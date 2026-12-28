@@ -19,8 +19,8 @@
 ## The items
 - `fight` ×`times` (0 = forever): `gear` re-derives the set each round and swaps when it improves; `food` (on unless
   `false`) eats between fights and provisions when the hand runs dry; `take` and `wear` are a planner step's planned
-  consumables, toll and set (`docs/arch/gear.md`); `party` is a boss fought together (`planner/party.md`);
-  `ended` ends it. A lost fight is an outcome, the gate's refusal or the brake ends the item (`docs/arch/fight.md`).
+  consumables, toll and set (`gear.md`); `party` is a boss fought together (`planner/party.md`);
+  `ended` ends it. A lost fight is an outcome, the gate's refusal or the brake ends the item (`fight.md`).
 - A take's potion past a slot's 100: the reset wears 100, the rest rides in the bag (`keep` through a bank-off); the runner tops
   the slot up from it under `SHORT_STACK` between fights (`queue.ts topUp`; `planner/party.md`, what rides).
 - A reset's take never fills the bag: its toll — the way in and back (an item with a `teleport`), a key, a carried
@@ -67,7 +67,7 @@
   tile beside it between two (`off`); a 404, 476, 478, 496: one line, ended.
 - `train`: a crafting level (below).
 - `gear`: `desired` (a frozen slot map), `job` (a live spec solved at run time), `wear` (a planner step's set),
-  `reset` (a full bank reset first), `keep`; done when the worn set matches what is to be had (`docs/arch/gear.md`).
+  `reset` (a full bank reset first), `keep`; done when the worn set matches what is to be had (`gear.md`).
 - `task-loop` ×`times` (0 = forever): accept → work the current task → turn in, one item; `done` counts turn-ins.
   A bank reset into the task's set once a task (`geared` remembers it), then the monster is fought, or the item got
   in the field — gathered, or gathered and crafted — and handed to the items master a bagful at a time: task stock
@@ -131,7 +131,7 @@
 - 486 "an action is already in progress" (the answer to the retry after a server 500) is held `BUSY_WAIT_S` 5 s and
   retried `BUSY_RETRIES` 24 times in a row (two minutes) before it pauses.
 - An outage is held 60 s and retried, never paused (`isOutage`): code 0 (the client gave up on the transport or on a
-  bad answer, or `act()` refused an answer with no echo: `docs/arch/sync.md`), or a code ≥ 500 that
+  bad answer, or `act()` refused an answer with no echo: `sync.md`), or a code ≥ 500 that
   `docs/api/openapi.json` does not define (500, 502, …); its note is `OUTAGE_NOTE`, which the planner's watchdog reads as the
   game not answering (no wedge while one holds: `planner/core.md`).
 - A code ≥ 500 the document defines (`GAME_CODES`: 550–552, 560–567, 570–577, 595, 596, 598) is the game's answer and
@@ -194,7 +194,7 @@
 - The bank it reads is the bank less what the planner's running steps reserved (`exec.ts freeQty`). A code it may not
   take from the bank comes from the favored target or the field, else a lower bracket, else the category is skipped.
 - An owned character's offering fights wear the one verdict's set, brew and cook nothing, eat what is in hand and
-  rest (`queue.ts ctxOf`; `docs/arch/gear.md`).
+  rest (`queue.ts ctxOf`; `gear.md`).
 - Its own codes: 575 at the altar skips the category; 574, 576, 577 (the cached day is stale) read the day again; 598
   is any item's: looked for again, skipped at the second in a row.
 - The trigger is the planner's (`catchUpOfferings`; the offerings day starts at 00:05 UTC; a removed interrupt comes
@@ -225,7 +225,7 @@
 - A batch is half a bag of direct materials (`batchRuns`); a one-deep sub-craft is staged through the free half a
   bagful at a time, so a batch's raw ore never has to fit at once.
 - `sourceOne` fills a short ingredient: the bank → a gather → a hunt → a one-deep sub-craft.
-- Its hunt wears the one verdict's fight set (`fightGear`; `docs/arch/gear.md`) and is priced at its verdict's
+- Its hunt wears the one verdict's fight set (`fightGear`; `gear.md`) and is priced at its verdict's
   seconds a win (`huntSec`; `FIGHT_SEC` for a character the planner does not own).
 - An owned character's hunt eats the bank's best food, withdrawn (`exec.ts provisionFood`: the bank only — nothing
   cooked or gathered), eaten where the deficit covers a unit; any other train loop's fights rest.
@@ -319,4 +319,4 @@
 ## Checks
 - `check-offering`, `check-recycle`, `check-carries`; scenarios `craft-fits-products`, `craft-full-twice`,
   `bank-full-craft`, `bank-delete`, `cooldown-skew`, `offering-keeps-lizard-eyes`, `offering-drained-stack`, `offering-retry`, `offering-retry-category`,
-  `train-from-bank`, `train-bank-only`, `train-gear-loop`, `cleanup-boot` (`docs/arch/checks.md`).
+  `train-from-bank`, `train-bank-only`, `train-gear-loop`, `cleanup-boot` (`checks.md`).

@@ -112,7 +112,7 @@
   the game answers; no `loss`, `miss` or block; the raw lines name the 502 (12-18's four losses that never were).
 - `bad-answer-actions` — a move 502, a gathering `{}`: retried, nothing folded or counted; seven 502s in a row and a
   rest echoed `{"data":{}}` (no cooldown, no character): the runner's 60 s hold, a `hold` record each.
-- `486-keeps-coming` — a 486 that keeps coming is retried 6 times 5 s apart, then pauses, the code in the error.
+- `486-keeps-coming` — a 486 that keeps coming is retried 24 times 5 s apart, then pauses, the code in the error.
 - `598-is-an-answer` — one 598 reruns the item on a tile picked anew, a second in a row skips it; never a pause.
 - `cooldown-skew` — the game's clock off the engine's: as many actions an hour as with none, no 499.
 - `no-route` — a target behind a keyed transition (the lich) and a place pinned there: the item skipped and said, no move
@@ -157,7 +157,7 @@
 - `transition-no-way-back` — on the isle with no fare: each item ends with a line, no pause.
 - `island-piece` — on the isle, a piece's material banked: it sails home once, makes it.
 - `transition-refused` — a fare at the gold floor: no step past the boat, none spent.
-- `stage-make`: `planner/stage.md`; `gold-day`, `-rune`, `stage-merchant`, `-boot`: `planner/gold.md`; `island-secured`, `-alone`, `-runs`, `-again`, `-near-end`, `cap-gather`, `free-hours-fight`, `lone-hours-day`, `party-at-event`:
+- `stage-make`, `-waits`: `planner/stage.md`; `gold-day`, `-rune`, `stage-merchant`, `-boot`: `planner/gold.md`; `island-secured`, `-alone`, `-runs`, `-again`, `-near-end`, `cap-gather`, `free-hours-fight`, `lone-hours-day`, `party-at-event`:
   `checks-cap.md`.
 
 ## Scenarios: the bank

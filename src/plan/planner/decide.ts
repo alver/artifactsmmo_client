@@ -777,7 +777,7 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
     if (roadPieces.has(code) && !tool) gearSide.add(par.key);
     const r = item(code)!.craft;
     if (piece.bought || !r) continue; // task 032c: bought by the market's step, never made — no craft step, no craft level; one an NPC trades is its bill's trade step
-    if (crafterOf(r.skill, world) !== name || (fighter && !need)) continue; // task 027b: a fighter forges only what a fighter needs (027c: or a tool)
+    if (crafterOf(r.skill, world) !== name || (fighter && !need && !makeK.has(par.key))) continue; // task 027b: a fighter forges only what a fighter needs (027c: or a tool; 138: or the stage's make)
     const why = `${itemName(code)} ×${qty} for ${[...works].map(([who, w]) => `${who} (${w})`).join(", ")} — the best: ${n.for}, ${n.work}: H0 ${fmt(n.H0)} h, with it ${fmt(n.H1)} h + ${fmt(n.G)} h to make; +${n.points} pts behind it`;
     if (levelOf(ch, r.skill as Lane) < r.level) {
       if (!(ownTrain.has(r.skill as Lane) && r.level <= target(r.skill as Lane))) levelCand(r.skill as Lane, r.level, n.fit, n.any, (what, p) => `${r.skill} ${levelOf(ch, r.skill as Lane)} → ${r.level} for gear: ${why}; ${what}, ${p.units} now (${fmt(p.hours)} h)`, needs.has(par.key),
@@ -872,12 +872,12 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
   const bids = world.market ? bidsOf(world, name, mneeds, potionLeaves) : [];
   // task 100: the offers of the stage's listed codes (market.ts offersOf) — none of a code the decision's needs ask: their leaves' shortfall
   // and what their bills take from the bank (the virtual bank as supplyNeeds left it)
-  // task 138 (C): and what a piece that waits for an event's drop takes from the bank — it is open, its held units no sale's; a src: leaf's
-  // short in units (its actions ÷ the drop's rate: 4 capes, not 48 kills)
-  const waitVb = new Map(vbank);
-  supplyNeeds(world, name, parents.filter((p) => p.waits?.length), srcInFlight, true, waitVb);
-  const askedOf = (c: string): number => leaves.filter((l) => l.code === c).reduce((t, l) => t + (l.kind === "src" ? l.short / perOf(l.work) : l.short), 0) + (waitVb.has(c) ? Math.max(0, available(c, world, name) + (world.bags?.[c] ?? 0) - waitVb.get(c)!) : 0);
-  const asked = new Map(Object.keys(stageOf(world)?.offers ?? {}).map((c): [string, number] => [c, askedOf(c)]));
+  const askedOf = (c: string): number => leaves.filter((l) => l.code === c).reduce((t, l) => t + l.short, 0) + (vbank.has(c) ? Math.max(0, available(c, world, name) + (world.bags?.[c] ?? 0) - vbank.get(c)!) : 0);
+  // task 138 (C): an offer's ask — and what a piece that waits for an event's drop takes from the bank (it is open: its held units no sale's),
+  // a src: leaf's short in units (its actions ÷ the drop's rate: 4 capes, not 48 kills)
+  const offers0 = Object.keys(stageOf(world)?.offers ?? {}), waitVb = new Map(vbank);
+  if (offers0.length) supplyNeeds(world, name, parents.filter((p) => p.waits?.length), srcInFlight, true, waitVb);
+  const asked = new Map(offers0.map((c): [string, number] => [c, leaves.filter((l) => l.code === c).reduce((t, l) => t + (l.kind === "src" ? l.short / perOf(l.work) : l.short), 0) + (waitVb.has(c) ? Math.max(0, available(c, world, name) + (world.bags?.[c] ?? 0) - waitVb.get(c)!) : 0)]));
   const coinCand = coinCandFor(world, ch, last, (via) => flags(via), askedOf("tasks_coin")); // task 127 (A): the coins the needs ask kept
   // task 101: the drop codes this decision's needs ask (the same test) — kept; the tidy, the delete and the cut now, as above
   const dropAsked = new Map(dropping.map((c): [string, number] => [c, askedOf(c)]));

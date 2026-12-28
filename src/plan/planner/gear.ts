@@ -679,15 +679,16 @@ export function gearNeeds(world: World, name = ""): { needs: Need[]; rejected: R
   // (h) task 138 (B): the stage's `make` — a listed piece made up to its count, worn and banked together, though no work asks it: the
   // copies the count lacks past those held (banked, worn, in a bag — a copy on its way to the bank decide.ts takes off) and past what the
   // works above ask. For "the stage", no work behind it and no points, as (e) and (f): its craft is a worker's rule `fed` once the bank
-  // feeds it, its leaves rule `fed` and a capped fighter's rule `kit` after the scored ones and the dated work (decide.ts); its crafter's.
+  // feeds it; its leaves rule `fed`'s after the dated work and a capped fighter's rule `kit`'s after the kit, both ahead of the scored ones
+  // (decide.ts); its crafter's, while on.
   for (const [code, m] of Object.entries(stageOf(world)?.make ?? {})) {
-    const h = heldOf(world, code), r = item(code)?.craft, asked = new Map<string, number>();
+    const asked = new Map<string, number>();
     for (const n of needs) if (n.offered && n.pieces.has(code)) asked.set(n.for, Math.max(asked.get(n.for) ?? 0, n.pieces.get(code)!));
-    const short = m.count - h.bank - h.worn - h.bags + (world.bags?.[code] ?? 0) - [...asked.values()].reduce((t, k) => t + k, 0);
-    const ch = r && world.characters.find((c) => c.name === crafterOf(r.skill, world));
-    if (short < 1 || !ch) continue;
+    const short = makeShort(world, code) - [...asked.values()].reduce((t, k) => t + k, 0), ch = makeBy(world, code);
+    // its bill out of reach: no need (makeOut says why); an event's drop nobody can go for (G ∞) still asks — the piece waits and says so
+    if (!ch || short < 1 || billOf(world, ch.name, recipeDemand(code, short)).out.length) continue;
     const pieces = new Map([[code, short]]), mk = makeHours(pieces, ch, world);
-    if (Number.isFinite(mk.G)) needs.push({ for: `the stage's make ×${m.count}`, work: `the stage's make: ${short} of ${m.count} short, worn and banked`, key: `make:${code}`, pieces, H0: Infinity, H1: 0, G: mk.G, parts: mk.parts, points: 0, fit: 0, any: 0, hours: mk.G, offered: mk.offered });
+    needs.push({ for: `the stage's make ×${m.count}`, work: `the stage's make: ${short} of ${m.count} short, worn and banked`, key: `make:${code}`, pieces, H0: Infinity, H1: 0, G: mk.G, parts: mk.parts, points: 0, fit: 0, any: 0, hours: mk.G, offered: mk.offered });
   }
   // (e) task 044 (A.2; Alex, 11-28: a satchel for all): a bag for each character that is on and wears or carries none, beyond
   // the bags the bank holds (the first by name take those) — the bag with the cheapest chain it may wear (a recipe and a crafter:
@@ -703,6 +704,20 @@ export function gearNeeds(world: World, name = ""): { needs: Need[]; rejected: R
   const out = { needs, rejected };
   byName.set(name, out);
   return out;
+}
+
+/** Task 138 (B): the copies a `make` line lacks past those held (banked, worn, in a bag — a copy on its way to the bank decide.ts takes off). */
+const makeShort = (world: World, code: string): number => { const h = heldOf(world, code); return (stageOf(world)?.make?.[code]?.count ?? 0) - h.bank - h.worn - h.bags + (world.bags?.[code] ?? 0); };
+/** Task 138 (B): its maker — the holder of its craft, while it is on. */
+const makeBy = (world: World, code: string): Character | undefined => { const r = item(code)?.craft; return r ? world.characters.find((c) => c.name === crafterOf(r.skill, world) && isOn(c.name, world)) : undefined; };
+/** Task 138 (B): why a `make` line short of its count asks nothing — no holder of its craft on, or a leaf of its bill out of reach (the
+ *  Stage card's line); undefined: held, or asked. */
+export function makeOut(world: World, code: string): string | undefined {
+  const m = stageOf(world)?.make?.[code], n = makeShort(world, code), ch = makeBy(world, code);
+  if (!m || n < 1) return undefined;
+  if (!ch) return `the stage's make ×${m.count}: no ${item(code)?.craft?.skill} holder that is on`;
+  const out = billOf(world, ch.name, recipeDemand(code, n)).out;
+  return out.length ? `the stage's make ×${m.count}: ${out.join("; ")}` : undefined;
 }
 
 /** Task 065 (B): a copy of a listed piece (no tool, bag, artifact, rune or potion) that a fighter's road — gear work (a) and its
