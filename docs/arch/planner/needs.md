@@ -1,7 +1,7 @@
 # The planner: needs and supply
 
 ## Supply through the bank (`supply.ts`)
-- Every open craft or buy objective, a listed `use` objective's food (its units left: `docs/arch/planner/food.md`) and every
+- Every open craft or buy objective, a listed `use` objective's food (its units left: `food.md`) and every
   gear piece is a parent of supply (`supply.ts Parent`): its key, the
   points behind it, its score, the hours of its whole chain and its demand.
 - A parent's bill of materials (`supply.ts billOf`) opens its recipe, as deep as the recipes go, until each leaf is
@@ -26,29 +26,31 @@
   each leaf scored by its best parent, listing every parent it serves (`SupplyNeed.via`); the others' steps in flight
   on it count against it, by the items they bring (`decide.ts rank`).
 - A bill's hours: its `src:` leaves at the quickest character that is on (`supply.ts fleetSec`), `CRAFT_SEC` a run and
-  each `mat:` leaf's fixed step seconds, the gated crafts' roads (`docs/arch/planner/prices.md`), the event calendars,
+  each `mat:` leaf's fixed step seconds, the gated crafts' roads (`prices.md`), the event calendars,
   the merchants' purchases.
 - Out of reach (`Bill.out`, with its reason, `supply.ts priceOf`): a code sold only for gold, a raid's drop, tasks
   coins while no fighter is on ("tasks coins: N of M"), a source behind a gate nobody meets now (a group fight, a layer
   nobody that is on may open, an achievement's tile; an event not up, with `config.events` 0). A parent with anything
   out waits (`supply.ts objectiveParents`); a piece with it is rejected (below).
 - An event-only material is a leaf priced by its calendar (`events.ts materialCal`), ∞ when nobody can ever be a
-  member; it is never a step: the event interrupt does that work (`docs/arch/planner/events.md`).
+  member; it is never a step: the event interrupt does that work (`events.md`). While its event is down, a code the stage's
+  `bids` lists is priced by the market instead (`marketQuote`: a fair ask, else a bid at `max`) and its piece does not wait:
+  the buy step takes it (`bids.md`), the piece's other leaves are made meanwhile; the event up, its calendar again.
 - A boss's drop is a kill like any other: its source is a win of one character alone (`targets.ts sourceFor`), fought
   as a step would fight it (`consumables.ts bossWorld`).
 - A kill nobody of ours is admitted to with what the fleet holds is a source of ours where a monster's stock plan stands (a
-  fighter at the cap with the potions the fleet brews: `docs/arch/planner/events.md`) — so a set that asks such a piece
+  fighter at the cap with the potions the fleet brews: `events.md`) — so a set that asks such a piece
   (the Cultist Cloak's collars at the hellhound) is no longer rejected: with A, the emperor's need picks its fastest set
   among more pieces (on 12-07 the sword, the shield and the cloak beside the platelegs).
 - A material with no source of ours is priced by the market (a code the stage's `bids` lists, by a bid at its `max`),
   else out with the market's answer; a kill's drop or an
   event's material an event's merchant sells is bought where that is as fast (`Bill.buys`), a purchase a copy of a
-  piece inside the market's piece budget (`Parent.copies`, `supply.ts buysOf`) — `docs/arch/planner/money.md`.
+  piece inside the market's piece budget (`Parent.copies`, `supply.ts buysOf`) — `money.md`.
 - A code the stage's `merchant` line names for a listed objective (`Parent.named`, `billOf`'s `named`) is a purchase of its
   bill whatever its hours and the purse (`Buy.named`, priced at the gold the bank lacks; the objective's demand less the
   others' steps in flight on it): it waits for the merchant — none of its leaves opens, in any rule, the event's demand
   included —, and the objective's own step takes what the bank feeds (`supply.ts inStep` false). Above the line's `max`
-  or `gold`, or in the forward model, the code is out and the objective waits (`docs/arch/planner/gold.md`).
+  or `gold`, or in the forward model, the code is out and the objective waits (`gold.md`).
 - The day's alchemy offerings (`train.ts offeringParents`, key `offer:alchemy`) are the alchemy holder's parent: their
   potions, the bank's first, brewed into the bank; no points — a worker's rule `fed` takes it by its key.
 - The raid's way in (`train.ts raidWayParents`, key `offer:raid:<code>`), in the same shape: while a raid the stage lists
@@ -58,20 +60,18 @@
   step in flight (`Step.parent`), stays open to 13. The forward model has no raids, so no such need.
 - Its demand is made by its recipe, never hunted (`Parent.made`: the potion is a dryad's drop too): the brew (alchemy 40);
   the mushroom gathered on (−4, 8) or (−5, 9) — the first trip by the Beastmaster's fare (a tolled step), the later ones by
-  a potion once more than a window is held (`docs/arch/planner/money.md`, an item's way in); the salmon fished once someone
+  a potion once more than a window is held (`money.md`, an item's way in); the salmon fished once someone
   that is on fishes 40, until then the bank's stock of 50 bought on the exchange (rule 1's one exception, task 076), never
-  by a step. Its leaves' why: "worker, the raid's way
-  in: … — N held of 13 (two windows of 6 and the gatherer's next trip), for the window of 12-03 21:00Z".
+  by a step.
 - A trip of its gather behind a fare (a conditional transition's gold) gathers what the way in asks to the deadline, not the two
   windows' shortfall (`train.ts wayAhead`): the windows from the next opening to `config.deadline` at the raids' read's period (the
   next opening less the last instance's start), `RAID_WAYS` each, less the potions held, in the leaf's units by the recipe (2 potions a
-  mushroom), less what the bank and the bags hold of it — a bagful at most (`decide.ts chunk`). Its why: "…; a bagful behind the fare:
-  108 for the 37 windows left". The potion is brewed as before; the leaf waits in the bank, which keeps it while the windows ask it
-  (even on the stage's `drop`: `docs/arch/planner/bank.md`). A leaf with no fare on its way (the salmon) and a trip by a potion: as before.
+  mushroom), less what the bank and the bags hold of it — a bagful at most (`decide.ts chunk`). The potion is brewed as before; the leaf waits in the bank, which keeps it while the windows ask it
+  (even on the stage's `drop`: `bank.md`). A leaf with no fare on its way (the salmon) and a trip by a potion: as before.
 - While it is open its recipe's inputs are no cook's (`consumables.ts parentMats`): the salmon is brewed, never cooked;
   the salmon's stock is no cook's while it stands, the need open or not.
 - The raid's kit (`train.ts raidKitParents`, key `offer:kit:<raid>:<potion>`), in the same shape and rank: while a listed raid
-  the service has read has a kit plan (`party.ts raidKit`, `docs/arch/planner/party.md`, the raid's kit), each potion it
+  the service has read has a kit plan (`party.ts raidKit`, `party.md`, the raid's kit), each potion it
   drinks that the fleet brews is a parent of every worker that is on, named for its brewer (`party.ts kitPotions`): a
   window's worth (`RAID_STOCK` 33 fights — the longer window read, 107 minutes at 193 s — × its units a fight, a restore or
   splash potion one a proc, wearer by wearer; a potion the last three windows on record drank — `Raid.drank`, the journal's
@@ -81,14 +81,13 @@
   raids, so no such need.
 - So is each of the stage's raid pieces (`party.raidPieces`) the kit plan wears and the fleet does not hold (`party.ts
   kitPieces`, key `offer:kit:<raid>:<piece>`), named for its maker (the highest level of its craft that is on and meets
-  its recipe; none: no need, the raid's why names it): "the raid's kit: Snakeskin Armor ×1 for the enchanted fairy, made
-  by Third — 0 held of 1, for the window of 12-05 21:00Z"; its chain is the same (a coin's purchase in it).
+  its recipe; none: no need, the raid's why names it); its chain is the same (a coin's purchase in it).
 - So are a listed raid's keys (`train.ts raidKitParents`, key `offer:kit:<raid>:<key>`, dated as the kit): while its way in is a key
   (`reach.ts keyInto`: the Sonnengott Key) and the fleet holds fewer than its next window asks (`party.ts keyWants`: an entry and
-  the ways back a member of every party of the kit's split, `docs/arch/planner/raid.md`, as a take holds them — the window's expected losses at the plan's p over `raidStock`'s fights, one to
+  the ways back a member of every party of the kit's split, `raid.md`, as a take holds them — the window's expected losses at the plan's p over `raidStock`'s fights, one to
   three; held, the bank's and the bags'). No recipe: its leaf is the kill of the monster that drops it (`targets.ts sourceFor`: the
   Baby Red Dragon, 1 in 40), a capped fighter's (rule `kit`), fought on its kill's belt where the stage's `alone` names potions for
-  it (`docs/arch/planner/food.md`) — that belt is the raid's kit, dated, by key: each potion of it on top of what the next window
+  it (`food.md`) — that belt is the raid's kit, dated, by key: each potion of it on top of what the next window
   keeps ("… 1 held of 131 (a window of 33 fights; the keys' belt 98)"); no kill past the keys short, and a key that drops elsewhere
   counts. A leaf behind the keyed door (the Lava Fish, the flameche) spends a key a trip: cut (`keys`) while the keys held after
   it would not cover the next window's entry for every member (the entry, not the ways back), whenever the window is, and for
@@ -97,33 +96,30 @@
   Sonnengott Key ×5 for the god of the sun — 1 held of 6 (an entry and 1 way back for each of 3), for the window of 12-28 21:00Z".
 - Its chain is a need's (`Parent.made`): the bank's materials, the gather (the glowstem, alchemy 40: the brewer's), a kill
   for a drop — a fighter at the cap's that is on and free (rule `kit`, its window within 36 h first; the parent is its too,
-  its kills alone: `docs/arch/planner/order.md`), else a worker's, never a fighter's below the cap; the cooking holder
+  its kills alone: `order.md`), else a worker's, never a fighter's below the cap; the cooking holder
   hunts nothing and one hunter a drop (`decide.ts outrun`: the worker that takes one in the fewest seconds, a tie by name; a slower one only once
   its lanes stand at the stage's numbers) — and the brew, the brewer's (`supply.ts mayCraft`); a mushroom by the potion's
   way. No step buys for its potions (their leaves are a potion's: `MarketNeed.cons`, rule 1; a raid piece's leaves are
-  judged as any need's); the exchange's purchases for the kit are the five-minute tick's (`market.ts kitBuy`, `docs/arch/planner/money.md`): what they bank closes the same shortfall,
-  and the hunt, the gather and the brew never wait for them. Its leaves' why: "worker, the raid's kit: … for the raid's
-  kit: Greater Health Potion ×419 for the enchanted fairy, brewed by Third — 14 held of 433 (a window of 33 fights), for
-  the window of 12-03 21:00Z"; while it is open its recipe's inputs are no cook's (the eggs).
+  judged as any need's); the exchange's purchases for the kit are the five-minute tick's (`market.ts kitBuy`, `money.md`): what they bank closes the same shortfall,
+  and the hunt, the gather and the brew never wait for them. While it is open its recipe's inputs are no cook's (the eggs).
 - The farm's potions (`train.ts farmKitParents`, key `farm:<boss>:<potion>`), in the same shape, not dated: while the stage lists
   its thirds and the farm has a boss (`party.ts farmPotions`: the farm the first capped fighter would take on the bank as it is,
   nobody running, no raid played — its window kept, `raidKept` of the live World), the plan it plays (with fewer potions where the
-  pool pays no win of them: `docs/arch/planner/farm.md`), else the one waiting for its potions (not for its cloaks). Each potion that plan drinks that the fleet brews is a parent of every worker that is on — the brew its brewer's (the
+  pool pays no win of them: `farm.md`), else the one waiting for its potions (not for its cloaks). Each potion that plan drinks that the fleet brews is a parent of every worker that is on — the brew its brewer's (the
   highest alchemy that is on: Third; `supply.ts mayCraft`), its leaves any worker's (the Fire Res Potion's Maple Sap from its tree,
   by the woodcutter): a day's wins of it (86,400 s over the cycle × its units a win) above what the farm leaves in the bank (a listed
   raid's window, a spawn's stock: so the raid's window is laid in first; the stage's `alone` potions are none of it) less the bank's, the bags' and the worn stacks. Its leaves
-  are a worker's rule `farm-kit`, by key, below the kitchen and the road's needs (`docs/arch/planner/order.md`): the brewer brews
+  are a worker's rule `farm-kit`, by key, below the kitchen and the road's needs (`order.md`): the brewer brews
   in what the kitchen leaves. `market.ts kitBuy` buys them and their chain's leaves as the raid's kit, after it, inside the day's
-  ceilings (`docs/arch/planner/money.md`); never food. Its leaves' why: "worker, the farm's potions: … for the farm's potions:
-  Fire Res Potion ×1048 for the rosenblood, brewed by Third — 55 held of 1103 (a day's wins, …)".
+  ceilings (`money.md`); never food.
 - An event's stock (`consumables.ts eventStockParents`, key `stock:<potion>`), in the same shape: the potions a fighter at
   the cap needs for an hour of an event's spawn, every worker's parent (and a capped fighter's, for its kills), never bought — but a need of the fighters' kit,
-  rule `need`'s first tier, scored by the demand it is for (`docs/arch/planner/events.md`, an event's fight has its stock).
+  rule `need`'s first tier, scored by the demand it is for (`events.md`, an event's fight has its stock).
   A spawn's belt (a listed objective's count at a monster the stage's `alone` names) is laid up an hour at a time to the count:
   open while short of the hour it asks, and only once the raid's window and a day of the farm's potions are held whole — the
   brewer's dated work ("worker, a spawn's belt: …") after them. A kill's belt (a listed piece's or objective's leaf at a monster
   always up the stage's `alone` names: the dusk beetle's shells, the sandwarden's dust) the same way, a step at a time: the
-  potions of its hunter's step in hand ("worker, a kill's belt: …"; `docs/arch/planner/events.md`).
+  potions of its hunter's step in hand ("worker, a kill's belt: …"; `events.md`).
 
 ## The combat road and its wall
 - A combat level is priced by the character's own XP monster at that level (`cost.ts levelHoursEstimate`): the XP the
@@ -153,8 +149,8 @@
   bought piece has no recipe demand.
 - `gear:<code>` is crafted by its craft's holder (`roles.ts crafterOf`); a holder short of the recipe's level gets
   `lvl:<lane>:<level>` with the piece's score, unless its own training reaches that level
-  (`docs/arch/planner/training.md`).
-- Which role takes which of these, and when: `docs/arch/planner/order.md`.
+  (`training.md`).
+- Which role takes which of these, and when: `order.md`.
 
 ## The works
 - (a) A fighter's road to its next combat gate (its bundle), judged on its next ten levels: H0 the road's hours over
@@ -168,14 +164,15 @@
   least hours of the fighters that are on, meet its other gates and are admitted (∞ when none is); only monsters at
   most ten levels above the fighter; at most one need an objective — the least `G + H1`, ties to the name.
 - (c) A gathering tool (Tools, below).
-- (d) A boss a listed achievement asks: the party's missing pieces (`docs/arch/planner/party.md`).
+- (d) A boss a listed achievement asks: the party's missing pieces (`party.md`).
 - (e) A bag for a character that has none (The bag, below).
 - (f) A listed piece that needs an event's drop (Event drops, below).
+- (h) The stage's `make` (The stage's make, below).
 - (g) The walls ahead of a fighter (The walls ahead, below).
 - (a), (b), (d) and (g) are the fighters' only (`roles.ts fights`: a fighter, or a character with no role) — a worker
-  has no combat road; so are the consumable needs' (a) and (b) (`docs/arch/planner/food.md`).
+  has no combat road; so are the consumable needs' (a) and (b) (`food.md`).
 - No work asks a piece, a potion or a stock for a place behind an achievement the account has not done
-  (`docs/arch/planner/order.md`: Rosenblood's room until `clean_the_lab`). The page's needs (`needs.ts needsOf`) hold the
+  (`order.md`: Rosenblood's room until `clean_the_lab`). The page's needs (`needs.ts needsOf`) hold the
   road's gear (a), every listed piece a work asks for a wearer, the tools and the bags.
 
 ## Candidates (`gear.ts candidatesOf`)
@@ -185,15 +182,15 @@
   for another item (`gear.ts traded`: the Life Crystal, 24 shards at the Archaeologist; the Enchanted Rune, 150 Enchanted
   Coins at the Beastmaster) is made by the trade: its bill is its price, its leaf `mat:<code>` a worker's buy step from the
   bank; more coins than are held are no source of ours, and it is not asked. An event's (`subtype` "event": the New Year's
-  Star) is no trade of a need: rule `star` makes it from the dust (`docs/arch/planner/order.md`), and no need asks it. A banked
+  Star) is no trade of a need: rule `star` makes it from the dust (`order.md`), and no need asks it. A banked
   one needs no asking: every fight's pool holds it (the star's precedence: `docs/arch/gear.md`). Two of one artifact are never worn together (the game's 485), and the pinned Novice Guide and Lost World Map stay
   on: one slot is left a hero.
-- With a stage's `pieces`, only a listed wearable; tools are not narrowed (`docs/arch/planner/stage.md`).
+- With a stage's `pieces`, only a listed wearable; tools are not narrowed (`stage.md`).
 - At most ten levels below the character; lower only where its slot has none inside the ten levels and it beats the
   piece worn there (an empty slot takes none). Per slot the `PER_SLOT` 3 highest-level candidates.
 - A wearable in that window that is no candidate (no recipe, no crafter, a bill out or infinite) and is on sale is a
   bought candidate when the market's quote passes, at most `BOUGHT_PER_SLOT` 2 a slot, never a tool
-  (`docs/arch/planner/money.md`).
+  (`money.md`).
 - The rest are rejected with why (`gear.ts Rejected`): what is out of the bill, "nobody that is on sources X yet", "no
   XP source on the way to <lane> <level>", "nobody can ever be a member of the event for X", a bought one past the two.
 - `Cands.wall`: every listed piece in reach whatever its level — the walls' candidates.
@@ -223,13 +220,13 @@
 - It ranks by its payback, `points × (H0 − H1) ÷ H0 ÷ G` (the lane's bundle, else its objectives' points), and fits
   when G fits the calendar; key `lvl:<lane>:<gate>`, else its first objective's.
 - A tool is a need of its crafter whatever its role: a worker's rule `tool`, a fighter's forging
-  (`docs/arch/planner/order.md`).
+  (`order.md`).
 
 ## The bag (work (e))
 - A character that is on and wears or carries no bag, beyond the bags the bank holds (those go to the first in the
   World's order), asks for the bag with the cheapest chain it may wear (a recipe and a crafter), one copy.
 - Key `bag:<name>`, no work behind it, no points; its piece and leaves are `Candidate.bag`, taken by key in a worker's
-  rule `fed` after the scored ones (`docs/arch/planner/order.md`); its coins join the one `src:tasks_coin` leaf.
+  rule `fed` after the scored ones (`order.md`); its coins join the one `src:tasks_coin` leaf.
 
 ## Event drops (work (f))
 - A listed piece whose chain holds an event-only material (`gear.ts eventDrop`: an ingredient whose field source has
@@ -240,6 +237,15 @@
 - Any piece whose bill is short of an event's drop waits (`Parent.waits`): `decide.ts rank` opens no leaf of it, so
   its other materials are not hunted, gathered or bought ahead of the drop; the event's demand counts it
   (`events.ts materialNeeds`).
+
+## The stage's make (work (h))
+- A line `make: { "<piece>": { "count": N } }` (`stage.md`): the copies N lacks past those held (banked, worn, in a bag) and
+  past what the other works ask, one need "for the stage's make ×N", key `make:<code>`, H0 ∞, no points; its piece
+  `gear:<code>` (the copies less those in flight), crafted by its craft's holder (needed: on), banked as any made piece.
+- No score: its worth is the chat's word, not the works' hours. Its craft is a worker's rule `fed` (3) once the bank feeds
+  it; its leaves (`Candidate.make`) rule `fed` (7) after the dated work, ahead of the scored listed pieces, and a capped
+  fighter's rule `kit` after the kit's and the stocked kills, ahead of the scored ones (`order.md`): never ahead of a
+  raid's kit or keys, a spawn's stock or a dated work. A copy another work asks counts once.
 
 ## The walls ahead (work (g), `gear.ts wallsOf`)
 - With a stage's `pieces`, a fighter whose road ends below its gate for want of an XP source (`Bundle.wall`) has each
@@ -262,7 +268,7 @@
 - The fighter's level candidate's why names the walls ahead and where the road ends, or "no listed set opens an XP
   source there".
 - A fighter at its wall (the first wall at its own level, its set still to make): in its own decision that set's
-  pieces do not wait for a merchant (`buys: false`) and their drops are its rule `wall` (`docs/arch/planner/order.md`);
+  pieces do not wait for a merchant (`buys: false`) and their drops are its rule `wall` (`order.md`);
   the workers still wait for the merchant.
 - Shortcut: the candidates are the fighter's at its own level, and a wall's set is banked without its materials
   leaving the bank.
@@ -272,13 +278,13 @@
   and the stage trains the craft to, while the lane has a training parent (`train:<lane>`).
 - That training ranks as the piece: its leaves are `Candidate.gate`; a worker's rule `gate` takes the holder's covered
   batch, else the training's leaves (any worker that can), else the holder's own train step
-  (`docs/arch/planner/order.md`). The why names every piece it gates.
+  (`order.md`). The why names every piece it gates.
 
 ## The pool
 - A character plans gear with `stock.ts poolBank`: the bank less the others' reservations (their steps' withdrawals
   and the pieces of their `Step.wear` they do not hold yet), whole copies of gear only, plus what it wears and holds.
 - A worker's pool also leaves out the pieces the fighters' XP-pick sets hold (`stock.ts setPoolOut`,
-  `docs/arch/planner/order.md`).
+  `order.md`).
 - `reach.ts openOf` (the fleet's gear) counts the worn sets of the characters that are not fighters as the bank's,
   never a fighter's: each fighter gets its own set.
 
@@ -296,7 +302,7 @@
 - A banked copy: out of the workers' and the other fighters' pools (`decide.ts`'s pool hook); a worker's reset takes
   none (`Step.off`, but one it wears and keeps).
 - The fighter wears it when its fight's set takes it (at its wall, or a fight it helps).
-- The Stage card says it (`docs/arch/planner/stage.md`).
+- The Stage card says it (`stage.md`).
 
 ## A sale's item (the golden egg)
 - A `sell` objective's input is its item's field source (`targets.ts`: the golden egg, the chicken's 1 in 1,000), so

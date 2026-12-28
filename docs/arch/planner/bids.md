@@ -32,6 +32,10 @@ orders for the trainings' event drops, "be careful with prices"; 12-09: the bars
   `src:` leaf kept — the parent stands; without a market (the forward model) it is out, as before. Check: `check-listed-bid`. A listed `count` (`{ "max": 1500, "count": 4 }`) is the most
   units the fleet holds and bids for together, whatever asks them: the count is at most it less the held and the in flight
   — a training's runs never raise it (12-07: "Hellhound Collar ×1722 wanted", the jewelrycrafting runs past 40).
+- A listed piece's leaf that is an event's drop, its event down (the Full Moon Vampire Cape of the Enchanter Pants): `supply.ts
+  billOf` prices it by the market (`needs.md`) and it is judged as a listed objective's (`MarketNeed.bid`): a fair ask at the
+  line's `max` at most bought now, up to its `count` less the held and in flight ("Full Moon Vampire Cape ×4 at 60 (the stage's
+  bids line, at most 100 each)"); no such ask, a bid. The event up: its spawn's demand, as before. Check: `check-stage-make`.
 - A listed raid's way-in key (`party.ts keyWants`: the Sonnengott Key, its next window's entries and ways back) asks its `want`
   less the held, "for a listed raid's way in"; priced and judged as any listed code below (no other bid and no reference: none placed).
 - A leaf of a potion the decision's stocks, belts and kits ask (`decide.ts potionLeaves`: its `cons:`, `stock:`, `farm:`, `offer:kit:`
@@ -100,8 +104,9 @@ orders for the trainings' event drops, "be careful with prices"; 12-09: the bars
 - Only a code the current stage's `offers` lists (`{ "iron_bar": { "min": 200, "keep": 10 } }`), never under its `min` a unit;
   left out, nothing is sold on the exchange. `market.ts offersOf`, a line a listed code.
 - What is sold: the code's banked units free to the planner (`stock.ts available`: never what a running step holds) less `keep`.
-  None while a need of the decision asks the code — its leaves' shortfall and what its bills take from the bank (`supplyNeeds`'
-  virtual bank, `decide.ts` `asked`): "Gold bar: not offered — a need asks 128".
+  None while a need of the decision asks the code — its leaves' shortfall (a `src:` leaf's in units: its actions ÷ the drop's rate)
+  and what its bills take from the bank (`supplyNeeds`' virtual bank, `decide.ts` `asked`), a piece that waits for an event's drop
+  among them: "Gold bar: not offered — a need asks 128", "Full Moon Vampire Cape: not offered — a need asks 4".
 - Into a buy order first: another account's at `min` or more, the highest first, at most its open units (never ours: 435). The
   rest in one sell order a code, placed while none of ours stands for it: at most 100 units, at `offerPrice` — the lower of one
   under another's lowest ask and the reference (the 7 days' median, read as rule 3's: `wantRefs`), never under `min`. No reference

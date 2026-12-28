@@ -103,7 +103,8 @@ leaf, no filler; it has no XP pick, so the no-XP guard has nothing to guard. Its
    - The kit is dated: a raid's leaf whose window is open or opens within `RAID_SOON_H` 36 h (`Candidate.kit` 2) goes
      before every other leaf of the rule; further off it stands with them, after a scored one. Next, a kill at a monster
      whose stock was brewed for this fighter (`Candidate.stocked`: the hunter of `consumables.ts stockPlans`,
-     `events.md`): the stock does not wait in the bank; a belt waits whole (`food.md`).
+     `events.md`): the stock does not wait in the bank; a belt waits whole (`food.md`). A leaf of the stage's `make` alone
+     (`Candidate.make`, no score) comes after the kit's and the stocked, ahead of the scored ones (`needs.md` work (h)).
    - First the level: a listed piece whose craft level does not stand yet (its crafter under the recipe's level) is no
      parent of a capped fighter's decision — no kill, coin or gather of it is asked; only its gate (the training's
      leaves) and, one gate ahead, its kills (rule 4a). Once the level stands its bill is asked. An event's drop of it at its spawn is the event's
@@ -196,7 +197,7 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
    the node that gives it the most fishing XP an hour at its level (`pickNode`), a chunk a step, whatever the kitchen's
    stock holds ("worker, the fishing lane: …"; the fish is banked, the cook cooks it); else a listed piece or its leaf
    (`Candidate.staged`; the cooking holder's only a craft), a bag's piece or leaf (`Candidate.bag`) — "worker, a piece
-   of the stage's set: …" / "worker, a bag: …"; today's scoring, the unscored by key.
+   of the stage's set: …" / "worker, a bag: …"; a `make` leaf first, then today's scoring, the unscored by key.
 8. `train` — "worker, a batch from the bank: …": its gear craft's (or the stage's alchemy) train step whose batch the
    bank covers.
 9. `short` — "worker, done within 12 h (the stage's short): objective: Master Miner: …": a listed objective (no filler, no

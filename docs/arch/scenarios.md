@@ -157,7 +157,7 @@
 - `transition-no-way-back` — on the isle with no fare: each item ends with a line, no pause.
 - `island-piece` — on the isle, a piece's material banked: it sails home once, makes it.
 - `transition-refused` — a fare at the gold floor: no step past the boat, none spent.
-- `gold-day`, `-rune`, `stage-merchant`, `-boot`: `planner/gold.md`; `island-secured`, `-alone`, `-runs`, `-again`, `-near-end`, `cap-gather`, `free-hours-fight`, `lone-hours-day`, `party-at-event`:
+- `stage-make`: `planner/stage.md`; `gold-day`, `-rune`, `stage-merchant`, `-boot`: `planner/gold.md`; `island-secured`, `-alone`, `-runs`, `-again`, `-near-end`, `cap-gather`, `free-hours-fight`, `lone-hours-day`, `party-at-event`:
   `checks-cap.md`.
 
 ## Scenarios: the bank

@@ -2266,8 +2266,9 @@ function braked(name: string, m: Monster): true {
 // 486 "an action is already in progress": the server is still working on this
 // character's previous call (seen on the retry after a 500). It means "wait,
 // then look again", not "this item is broken" — but only so many times in a
-// row, so a state that is really stuck still pauses.
-const BUSY_RETRIES = 6;
+// row, so a state that is really stuck still pauses. Task 138 (D): two minutes — on 12-28 the game's 500 on a fight held Fifth's
+// action ~100 s, past six holds, and the pause blocked its target 6 h (an event's trip is dropped, a raid's step blocked the same way).
+const BUSY_RETRIES = 24;
 const BUSY_WAIT_S = 5;
 
 // The codes ≥ 500 the game defines (client.ts GAME_CODES) take the ordinary error path; code 0 (the transport, a bad answer:

@@ -32,6 +32,7 @@
 //                them (decide.ts; left out: WORKER_SHORT_H).
 //   merchant     task 118: a code → { for, max, gold } — what `for`'s bill is short of it is bought at its event's merchant's next visit,
 //                outside the day's gold, and nobody hunts it for `for` (supply.ts billOf's `named`, events.ts merchantOrder).
+//   make         task 138: a listed wearable → { count } — made up to `count` copies worn and banked, though no work asks it (gear.ts (h)).
 // Pure.
 
 import { achievement, catalog, item, monster as monsterOf, npc as npcOf } from "../../catalog";
@@ -160,6 +161,15 @@ export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULT
       if (why) unknown.push(`${s.name}: buy${c ? `.${c}` : ""} (${why})`);
       else buy = { ...buy, [c]: { count: x.count as number, max: x.max as number, when: x.when as string } };
     }
+    // task 138 (B): `make` — a listed wearable → { count }: made up to `count` copies worn and banked, though no work asks it (a code that
+    // is no wearable or not on the stage's `pieces`, a piece with no recipe, a count that is no whole number from 1 named and left out)
+    let make: Stage["make"];
+    if (s.make != null) for (const [c, v] of Object.entries(typeof s.make === "object" && !Array.isArray(s.make) ? (s.make as Record<string, unknown>) : { "": s.make })) {
+      const n = (v as { count?: unknown } | null)?.count, it = item(c);
+      const why = !it || !SLOTS_FOR_TYPE[it.type] || it.subtype === "tool" ? "not a wearable" : !pieces?.includes(c) ? "not on the stage's pieces" : !it.craft ? "no recipe: `buy` it" : typeof n !== "number" || !Number.isInteger(n) || n < 1 ? "not a count" : undefined;
+      if (why) unknown.push(`${s.name}: make${c ? `.${c}` : ""} (${why})`);
+      else make = { ...make, [c]: { count: n as number } };
+    }
     // task 086: `worthFloor` — hours a 1,000 gold, from 0 up
     const wf = s.worthFloor, worthFloor = typeof wf === "number" && wf >= 0 ? wf : undefined;
     if (wf != null && worthFloor == null) unknown.push(`${s.name}: worthFloor (not hours a 1,000 gold from 0 up)`);
@@ -251,7 +261,7 @@ export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULT
       if (heroes.includes(k) && GATHER_LANES.includes(v as Lane)) fallbacks = { ...fallbacks, [k]: v as string };
       else unknown.push(`${s.name}: fallbacks${k ? `.${k}` : ""} (${heroes.includes(k) ? "not a gathering skill" : "not a hero"})`);
     }
-    return { name: s.name, fighters: s.fighters, ...(lone ? { lone } : {}), ...(hands ? { hands } : {}), ...(fallbacks ? { fallbacks } : {}), ...(short != null ? { short } : {}), ...(merchant ? { merchant } : {}), ...(alone ? { alone } : {}), ...(train ? { train } : {}), ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(spawns ? { spawns } : {}), ...(party ? { party } : {}), ...(buy ? { buy } : {}), ...(worthFloor != null ? { worthFloor } : {}), ...(gateOrder?.length ? { gateOrder } : {}), ...(bids ? { bids } : {}), ...(offers ? { offers } : {}) };
+    return { name: s.name, fighters: s.fighters, ...(lone ? { lone } : {}), ...(hands ? { hands } : {}), ...(fallbacks ? { fallbacks } : {}), ...(short != null ? { short } : {}), ...(merchant ? { merchant } : {}), ...(alone ? { alone } : {}), ...(train ? { train } : {}), ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(spawns ? { spawns } : {}), ...(party ? { party } : {}), ...(buy ? { buy } : {}), ...(make ? { make } : {}), ...(worthFloor != null ? { worthFloor } : {}), ...(gateOrder?.length ? { gateOrder } : {}), ...(bids ? { bids } : {}), ...(offers ? { offers } : {}) };
   });
   let sell: Record<string, number> | undefined;
   if (raw.sell != null) {

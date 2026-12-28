@@ -129,7 +129,7 @@
 - A bank race never pauses: a withdrawal answered 404 or 478 (another character took the stock) drops the code from
   the local `bankItems` and re-plans next tick (`gearSwapStep`, `runStep`); 461 is waited out inside `api()`.
 - 486 "an action is already in progress" (the answer to the retry after a server 500) is held `BUSY_WAIT_S` 5 s and
-  retried `BUSY_RETRIES` 6 times in a row before it pauses.
+  retried `BUSY_RETRIES` 24 times in a row (two minutes) before it pauses.
 - An outage is held 60 s and retried, never paused (`isOutage`): code 0 (the client gave up on the transport or on a
   bad answer, or `act()` refused an answer with no echo: `docs/arch/sync.md`), or a code ≥ 500 that
   `docs/api/openapi.json` does not define (500, 502, …); its note is `OUTAGE_NOTE`, which the planner's watchdog reads as the

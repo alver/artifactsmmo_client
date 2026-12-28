@@ -105,11 +105,11 @@ const q = (n: number): string => String(Math.round(n * 10) / 10);
 /** Task 050 (C.2): when an event's merchant last came and its mean gap, as the journal has them. */
 const visitOf = (b: { last?: number; gap?: number }): string =>
   (b.last ? `, last came ${new Date(b.last).toISOString().slice(5, 16).replace("T", " ")} UTC` : "") + (b.gap ? `, every ${q(b.gap / 3600)} h` : "");
-const waitsOf = (n: NeedRow): string => [
+const waitsOf = (n: NeedRow, bids?: Record<string, { max: number }>): string => [
   n.craft && n.craft.level < n.craft.asked ? `${n.craft.skill} ${n.craft.asked} (${n.craft.crafter ?? "nobody"} at ${n.craft.level})` : "",
   // task 048 (A.4): an event's drop says the event and who would go, not "kill: nobody"; task 049: a purchase says the seller,
   // whether it is up, who goes when it comes and the two times
-  ...n.short.map((s) => `${q(s.qty)} ${itemName(s.code)} (${s.buy ? `buy: ${s.buy.name} (event), ${s.buy.up ? "up" : "not up"}${visitOf(s.buy)} — ${s.buy.qty} at ${s.buy.price}; would go: ${s.buy.who ?? "nobody"}; ${q(s.buy.buyH)} h to buy against ${q(s.buy.huntH)} h to hunt` : s.event ? `event: ${s.event.name}, ${s.event.up ? "up" : "not up"}; would go: ${s.event.who.join(", ") || "nobody"}` : `${s.source}: ${s.who.join(", ") || "nobody"}`})`),
+  ...n.short.map((s) => `${q(s.qty)} ${itemName(s.code)} (${s.buy ? `buy: ${s.buy.name} (event), ${s.buy.up ? "up" : "not up"}${visitOf(s.buy)} — ${s.buy.qty} at ${s.buy.price}; would go: ${s.buy.who ?? "nobody"}; ${q(s.buy.buyH)} h to buy against ${q(s.buy.huntH)} h to hunt` : s.event ? `event: ${s.event.name}, ${s.event.up ? "up" : "not up"}; would go: ${s.event.who.join(", ") || "nobody"}${!s.event.up && bids?.[s.code] ? `; the stage's bids line: bought or bid for, at most ${bids[s.code].max}` : ""}` : `${s.source}: ${s.who.join(", ") || "nobody"}`})`),
   ...n.out,
 ].filter(Boolean).join("; ") || "nothing: it can be made now";
 
@@ -144,7 +144,7 @@ function viewOf(world: World, hand: Hand[], waits: { event: string; line: string
         code, worn: world.characters.filter((c) => GEAR_SLOTS.some((g) => slotCode(c, g) === code)).map((c) => c.name),
         bank: world.bank.find((b) => b.code === code)?.quantity ?? 0, asked: n?.for ?? [],
         // task 093 (D): a piece that waits on a kill nobody of ours is admitted to says so (consumables.ts pieceWaits)
-        waits: pieceLines.filter((x) => x.piece === code).map((x) => x.line).join("; ") || (n ? waitsOf(n) : "not asked by the road"),
+        waits: pieceLines.filter((x) => x.piece === code).map((x) => x.line).join("; ") || (n ? waitsOf(n, st?.bids) : "not asked by the road"),
         ...((t) => (t ? { hand: t } : {}))(handOf(hand, code)),
       };
     }),

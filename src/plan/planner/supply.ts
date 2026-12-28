@@ -262,7 +262,9 @@ export function billOf(world: World, name: string, demand: [string, number][], v
       const why = outOfReach(ev ? s.gates.filter((g) => g.kind !== "event" && !(sail && g.kind === "layer")) : s.gates, world);
       // task 122 (C): a code the stage's `bids` lists, out of our reach (the Lava Fish's spot), is the market's — bought or bid for; such
       // an event's drop too, the spawn up or not (attended all the same: events.ts demandOf), so the piece's other leaves do not wait
-      const mb = (why || sail) && market && stageOf(world)?.bids?.[code] ? marketQuote(world, name, code, q) : undefined;
+      // task 138 (C): and an event's drop while its event is down — bought or bid for, the piece's other leaves made meanwhile
+      const down = !!from && !world.events.some((e) => e.code === from.code);
+      const mb = (why || sail || down) && market && stageOf(world)?.bids?.[code] ? marketQuote(world, name, code, q) : undefined;
       if (mb?.hours != null) return void (leaf(`src:${code}`, code, "src", s.work, s.gates, q), (bill.hours += mb.hours));
       if (why) return void bill.out.push(`${itemName(code)}: ${why}`);
       const b = ev || s.work.kind === "kill" ? buyOf(code, q, ev, s) : undefined; // task 049: before the leaf's own price
