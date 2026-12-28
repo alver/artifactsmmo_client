@@ -680,7 +680,7 @@ export function gearNeeds(world: World, name = ""): { needs: Need[]; rejected: R
   // copies the count lacks past those held (banked, worn, in a bag — a copy on its way to the bank decide.ts takes off) and past what the
   // works above ask. For "the stage", no work behind it and no points, as (e) and (f): its craft is a worker's rule `fed` once the bank
   // feeds it; its leaves rule `fed`'s after the dated work and a capped fighter's rule `kit`'s after the kit, both ahead of the scored ones
-  // (decide.ts); its crafter's, while on.
+  // (decide.ts); its crafter's, a worker that is on.
   for (const [code, m] of Object.entries(stageOf(world)?.make ?? {})) {
     const asked = new Map<string, number>();
     for (const n of needs) if (n.offered && n.pieces.has(code)) asked.set(n.for, Math.max(asked.get(n.for) ?? 0, n.pieces.get(code)!));
@@ -708,14 +708,14 @@ export function gearNeeds(world: World, name = ""): { needs: Need[]; rejected: R
 
 /** Task 138 (B): the copies a `make` line lacks past those held (banked, worn, in a bag — a copy on its way to the bank decide.ts takes off). */
 const makeShort = (world: World, code: string): number => { const h = heldOf(world, code); return (stageOf(world)?.make?.[code]?.count ?? 0) - h.bank - h.worn - h.bags + (world.bags?.[code] ?? 0); };
-/** Task 138 (B): its maker — the holder of its craft, while it is on. */
-const makeBy = (world: World, code: string): Character | undefined => { const r = item(code)?.craft; return r ? world.characters.find((c) => c.name === crafterOf(r.skill, world) && isOn(c.name, world)) : undefined; };
+/** Task 138 (B): its maker — the holder of its craft, a worker that is on (a fighter forges only what a fighter needs: decide.ts). */
+const makeBy = (world: World, code: string): Character | undefined => { const r = item(code)?.craft; return r ? world.characters.find((c) => c.name === crafterOf(r.skill, world) && isOn(c.name, world) && roleOf(c.name, world) === "worker") : undefined; };
 /** Task 138 (B): why a `make` line short of its count asks nothing — no holder of its craft on, or a leaf of its bill out of reach (the
  *  Stage card's line); undefined: held, or asked. */
 export function makeOut(world: World, code: string): string | undefined {
   const m = stageOf(world)?.make?.[code], n = makeShort(world, code), ch = makeBy(world, code);
   if (!m || n < 1) return undefined;
-  if (!ch) return `the stage's make ×${m.count}: no ${item(code)?.craft?.skill} holder that is on`;
+  if (!ch) return `the stage's make ×${m.count}: no worker that is on holds ${item(code)?.craft?.skill}`;
   const out = billOf(world, ch.name, recipeDemand(code, n)).out;
   return out.length ? `the stage's make ×${m.count}: ${out.join("; ")}` : undefined;
 }

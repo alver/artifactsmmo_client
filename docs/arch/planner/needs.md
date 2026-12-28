@@ -241,7 +241,7 @@
 ## The stage's make (work (h))
 - A line `make: { "<piece>": { "count": N } }` (`stage.md`): the copies N lacks past those held (banked, worn, in a bag) and
   past what the other works ask, one need "for the stage's make ×N", key `make:<code>`, H0 ∞, no points; its piece
-  `gear:<code>` (the copies less those in flight), crafted by its craft's holder (on; a fighter too), banked as any made piece. A
+  `gear:<code>` (the copies less those in flight), crafted by its craft's holder (a worker that is on), banked as any made piece. A
   leaf out of reach: no need (`gear.ts makeOut`: the Stage card's why); an event's drop nobody can go for: it asks, and waits.
 - No score: its worth is the chat's word. Its craft is a worker's rule `fed` (3) once the bank feeds
   it; its leaves (`Candidate.make`) rule `fed` (7) after the dated work, ahead of the scored listed pieces, and a capped

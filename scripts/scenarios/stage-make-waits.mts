@@ -1,12 +1,14 @@
 // Task 138 (B, C): `stage-make`'s piece without the `bids` line, on the fake. The same two workers, bill and Enchanter Pants ×2, but no
 // `bids.full_moon_vampire_cape`; two capes banked of the four, and the cape on `offers` (at least 45; another account sells 10 at 60, the
 // week's trades at 55). The Full Moon down: the pants wait for it — no cape bought, no plank made, no pants — and the two capes banked
-// are not offered, the line saying why ("not offered — a need asks 2"). On e273f5e the field is not read, and the two capes are offered
-// (a piece that waits held no unit back). npm run check -- stage-make-waits
+// are not offered, the line saying why ("not offered — a need asks 2"); the needs' row (the Stage card's) names the Full Moon. On
+// e273f5e the field is not read, and the two capes are offered (a piece that waits held no unit back). npm run check -- stage-make-waits
 import { scenario } from "../harness/index.mts";
 import { T0 } from "../harness/clock.mts";
 import { setStageText } from "../../src/state/stage";
 import { marketState } from "../../src/state/market";
+import { worldOf } from "../../src/state/planner";
+import { needsOf } from "../../src/plan/planner/needs";
 
 const CAPE = "full_moon_vampire_cape", PANTS = "enchanter_pants";
 const iso = (h: number): string => new Date(T0 - h * 3_600_000).toISOString();
@@ -34,5 +36,8 @@ await scenario(
     const crafted = t.calls("crafting").filter((c) => c.code === 200).map((c) => (c.body as { code: string }).code);
     t.ok(!crafted.includes("magical_plank") && !crafted.includes(PANTS), `the pants wait for the Full Moon: no plank, no pants (${[...new Set(crafted)].join(", ") || "nothing crafted"})`);
     t.eq(t.bank(CAPE), 2, "the two capes kept in the bank");
+    // it says so: the needs' row the Stage card shows — asked for the stage's make, short of the Full Moon's capes, the event down
+    const row = needsOf(worldOf(Date.now())).find((r) => r.code === PANTS), cape = row?.short.find((x) => x.code === CAPE);
+    t.ok(!!row && row.for.includes("the stage's make ×2") && cape?.qty === 2 && cape.event?.name === "Full Moon" && !cape.event.up, `the needs' row: ${row?.for.join(", ")} — ${row?.short.map((x) => `${x.qty} ${x.code}${x.event ? ` (${x.event.name}, ${x.event.up ? "up" : "not up"})` : ""}`).join("; ")}`);
   },
 );

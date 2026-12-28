@@ -777,7 +777,7 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
     if (roadPieces.has(code) && !tool) gearSide.add(par.key);
     const r = item(code)!.craft;
     if (piece.bought || !r) continue; // task 032c: bought by the market's step, never made — no craft step, no craft level; one an NPC trades is its bill's trade step
-    if (crafterOf(r.skill, world) !== name || (fighter && !need && !makeK.has(par.key))) continue; // task 027b: a fighter forges only what a fighter needs (027c: or a tool; 138: or the stage's make)
+    if (crafterOf(r.skill, world) !== name || (fighter && !need)) continue; // task 027b: a fighter forges only what a fighter needs (027c: or a tool)
     const why = `${itemName(code)} ×${qty} for ${[...works].map(([who, w]) => `${who} (${w})`).join(", ")} — the best: ${n.for}, ${n.work}: H0 ${fmt(n.H0)} h, with it ${fmt(n.H1)} h + ${fmt(n.G)} h to make; +${n.points} pts behind it`;
     if (levelOf(ch, r.skill as Lane) < r.level) {
       if (!(ownTrain.has(r.skill as Lane) && r.level <= target(r.skill as Lane))) levelCand(r.skill as Lane, r.level, n.fit, n.any, (what, p) => `${r.skill} ${levelOf(ch, r.skill as Lane)} → ${r.level} for gear: ${why}; ${what}, ${p.units} now (${fmt(p.hours)} h)`, needs.has(par.key),
@@ -1344,7 +1344,9 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
     const tool = cook || held || gate ? undefined : tier(made, "a tool") ?? tier(toolC, "a tool");
     // task 048 (B.3): the cooking holder's pieces are its craft's from banked materials (a craft step: the bank feeds it), and
     // below the stage's fishing its fishing lane goes before them (task 061, B)
-    const fedC = all.filter((c) => (c.staged && (!cookHold || c.step.work.kind === "craft")) || bagOnly(c));
+    // task 138 (B): a leaf of the stage's `make` alone waits while this worker has a leaf of the kit or a spawn's stock (rule `need`'s)
+    const kitHere = all.some((c) => !!c.kit);
+    const fedC = all.filter((c) => ((c.staged && (!cookHold || c.step.work.kind === "craft")) || bagOnly(c)) && !(c.make && kitHere && stagedOnly(c)));
     // task 087 (A): a spawn's stock is dated as the raid's kit — its brewer brews it and gathers its plants after the kit, before its
     // fishing lane (rule `need` never came under the cooking holder's fishing: the stocks of 12-04/05 were never brewed)
     const stockC = !brewer || cook || gate || tool || all.some(offerOnly) ? undefined : pick2(all.filter((c) => c.kit && !c.offer && !(c.step.work.kind === "kill")));

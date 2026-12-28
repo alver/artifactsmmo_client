@@ -197,7 +197,7 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
    the node that gives it the most fishing XP an hour at its level (`pickNode`), a chunk a step, whatever the kitchen's
    stock holds ("worker, the fishing lane: …"; the fish is banked, the cook cooks it); else a listed piece or its leaf
    (`Candidate.staged`; the cooking holder's only a craft), a bag's piece or leaf (`Candidate.bag`) — "worker, a piece
-   of the stage's set: …" / "worker, a bag: …"; a `make` leaf first, then today's scoring, the unscored by key.
+   of the stage's set: …" / "worker, a bag: …"; a `make` leaf first (none while it has a kit's or a stock's leaf), then today's scoring, the unscored by key.
 8. `train` — "worker, a batch from the bank: …": its gear craft's (or the stage's alchemy) train step whose batch the
    bank covers.
 9. `short` — "worker, done within 12 h (the stage's short): objective: Master Miner: …": a listed objective (no filler, no
