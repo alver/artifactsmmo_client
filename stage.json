@@ -152,7 +152,8 @@
         "master_alchemist", "potion_brewer", "elementary_book", "corruption_eradicator",
         "heartbound", "closing_the_gate", "pearl_fisher",
         "king_of_the_sun", "ultimate_rune",
-        "magic_power", "tasks_coins_fan"
+        "magic_power", "tasks_coins_fan",
+        "art_of_teleportation"
       ],
       "alone": {
         "sea_marauder": ["greater_health_potion"],
