@@ -206,6 +206,8 @@ rate, however large its gain.
    fixture's decision. The time a decision is unchanged: median 253.4 → 253.7 ms; the first on a World p90 20.0 → 19.6 s; the rest
    median 44.5 → 43.8 ms, p90 656 → 661 ms.
 
+5. **The gate** (`aa5fc70`, after both reviews' repairs): 294 of 294 in 616 s, green. `check-docs` green.
+
 ## What was left
 - A make line's need is solved for "the stage", not a wearer. The handover (`gear.ts handOver`) is the road's, so a made copy goes
   to whichever solve takes it first. On the fake (no legs worn) the workers' gathers wore them. On 12-28 the workers keep their own
@@ -256,3 +258,5 @@ Round 2, the same prompt on the new diff: 13 findings, 5 repaired and 8 answered
 Needed: the planner (`gear.ts`, `decide.ts`, `supply.ts`, `stage.ts`), the Stage card (`state/stage.ts`) and the runner (`queue.ts`)
 changed. Not inside 20:30–22:30 UTC, nor in the two hours before a Sun window (Mon, Wed, Fri 21:00 UTC). After the restart the
 chat's two lines take effect at the next read of `stage.json` (no restart for them).
+
+Run: 19:13–20:20 (local, 12-28) · claude-opus-5-5 · gate 1 run, 616 s · review: 29 findings in two rounds, 15 repaired / 14 answered
