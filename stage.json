@@ -37,7 +37,7 @@
   "aboutKitchen": "Task 049 (Alex, 11-29, on 048's report). noCookAhead: cooked foods the kitchen's cook ahead does not make; their raw stays in the bank. Chicken (80 HP) and gudgeon (75) heal less a cook-second than the fighters burn, and the cook's hours are needed for pieces; beef, shrimp, cheese, wolf meat and trout are cooked. With the field left out everything is cooked. Until task 049 is in, the service ignores it.",
   "aboutMapleSap": "The planning chat, 12-24: maple_syrup is on noCookAhead so that the Maple Sap stays for the Fire Res of the Sun's keys and kit (the cook ahead made syrup of every sap: 446 on 12-21 and 12-22).",
   "noCookAhead": ["cooked_chicken", "cooked_gudgeon", "maple_syrup"],
-  "aboutSpawns": "Task 135, written by the planning chat on 12-27. spawns (a stage's field): open achievements that are demand at an event's spawn and nowhere else - no standing kill, no need, no bid. draconic_harvest: its 100 Red Dragon Scales drop from the Red Dragon alone (small_becomes_great); three spawns passed unlisted on 12-24 and 12-25. Until task 135 is in, the service drops the key unread. A code also on achievements is listed and gains nothing here.",
+  "aboutSpawns": "spawns (a stage's field, task 135): open achievements that are demand at an event's spawn and nowhere else. Empty since 12-28: draconic_harvest is on achievements, so its parent asks the Red Dragon's pieces (Enchanter Pants, a second Adamantite Sword) and the free hours go to the baby dragons. fallbacks (task 137): Second and Fourth fish where they would fall to their lane's fallback - the Algae of the restore potions, the fish to the kitchen. bids.algae (task 137): the scarce leaf, bought at 30 at most up to 3000 held.",
   "stages": [
     {
       "name": "1: fighters to 35",
@@ -153,7 +153,7 @@
         "heartbound", "closing_the_gate", "pearl_fisher",
         "king_of_the_sun", "ultimate_rune",
         "magic_power", "tasks_coins_fan",
-        "art_of_teleportation"
+        "art_of_teleportation", "draconic_harvest"
       ],
       "alone": {
         "sea_marauder": ["greater_health_potion"],
@@ -170,11 +170,12 @@
       "worthFloor": 0.3,
       "lone": { "Third": 0 },
       "hands": { "Fourth": { "woodcutting": 35 } },
-      "spawns": ["draconic_harvest"],
+      "spawns": [],
+      "fallbacks": { "Second": "fishing", "Fourth": "fishing" },
       "short": 12,
       "merchant": { "piece_of_obsidian": { "for": "making_a_nether_portal", "max": 350, "gold": 150000 } },
       "buy": { "mithril_ring": { "count": 2, "max": 20000, "when": "cultist_cloak" }, "mithril_platelegs": { "count": 2, "max": 5000, "when": "amulet_of_the_grand_master" } },
-      "bids": { "hellhound_collar": { "max": 1500, "count": 4 }, "lava_fish": { "max": 500, "count": 50 }, "marauder_hand": { "max": 150, "count": 8 }, "star_dust": { "max": 50, "count": 600 }, "fennec_ear": { "max": 5000, "count": 2 } },
+      "bids": { "hellhound_collar": { "max": 1500, "count": 4 }, "lava_fish": { "max": 500, "count": 50 }, "marauder_hand": { "max": 150, "count": 8 }, "star_dust": { "max": 50, "count": 600 }, "fennec_ear": { "max": 5000, "count": 2 }, "algae": { "max": 30, "count": 3000 } },
       "offers": { "iron_bar": { "min": 200 }, "steel_bar": { "min": 180 }, "gold_bar": { "min": 150 }, "skeleton_bone": { "min": 50 }, "dead_wood_plank": { "min": 40 }, "full_moon_vampire_cape": { "min": 45 }, "lizard_skin": { "min": 95 }, "cyclops_eye": { "min": 7 }, "magical_cure": { "min": 2572 } },
       "train": { "gearcrafting": ["mithril_platelegs"], "jewelrycrafting": ["mithril_ring"], "weaponcrafting": ["mithril_pickaxe", "mithril_axe"] }
     }
