@@ -40,7 +40,7 @@
   a kill by a capped fighter's rule `objective` or a capped worker's (the Cow's Milk Bucket, the Mushmush's Mushroom), an
   event's drop the event's (the gems); `cost.ts unitSec` prices it at the item's `codeSec` and its eating (`bis.ts USE_SEC`).
   A teleport potion's `use` (art_of_teleportation): the potion brewed by its recipe (`Parent.made`; the Enchanted above a listed
-  raid's keep, `reach.ts raidKeep`), or bought (`money.md`); a free hero drinks it (`order.md` `drink`).
+  raid's keep, `reach.ts raidKeep`, once beside the raid's own parent), or bought (`money.md`); a free hero drinks it (`order.md` `drink`).
 - `config.consumables` 0 (a replay row only) turns this file off: no need, no take, `reach.ts potionPrice`'s stock
   price and `KILL_LOG_013` (task 014).
 - `config.potionK` 0 (the free row, a replay row only: `consFree`): every consumable is free and at hand — no need,

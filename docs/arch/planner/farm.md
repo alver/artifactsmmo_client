@@ -8,7 +8,7 @@ itself — its verdict, sets, step, runner and potions kept — is `docs/arch/pl
   kill — a kill objective's (open or done) or a drop objective's — while a listed drop of it is open or a third under the cap gains
   XP there at the party's average. A name: no farm.
 - Its party (`farmPlan`), the first that passes: a capped fighter and two thirds, then two capped fighters and a third (no pair) —
-  members free to come (`pulled`: nothing running, the farm's own party, or a step it stands above: a worker's lone fight,
+  members free to come (`pulled`: nothing running, the farm's own party, or a step it stands above: a worker's drink, lone fight,
   fallback, today's rule, a need's, gate's or tool's gather or kill, the farm's potions' own work (`farm-kit`); a capped fighter's trainings, task, free pass; never
   `World.away` — a spawn's trip, another party — nor `World.inside`: one whose queue an interrupt heads, its offerings, a claim,
   the bank's, a merchant's errand, an event's trip; nor, whatever its rule, one on a step of rule `short`, a step that paid a way

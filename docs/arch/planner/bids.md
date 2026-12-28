@@ -34,7 +34,8 @@ orders for the trainings' event drops, "be careful with prices"; 12-09: the bars
   — a training's runs never raise it (12-07: "Hellhound Collar ×1722 wanted", the jewelrycrafting runs past 40).
 - A listed raid's way-in key (`party.ts keyWants`: the Sonnengott Key, its next window's entries and ways back) asks its `want`
   less the held, "for a listed raid's way in"; priced and judged as any listed code below (no other bid and no reference: none placed).
-- A leaf of a potion the decision's parents ask (`decide.ts potionLeaves`: the stocks', belts', kits' — the Algae) on `bids` with a
+- A leaf of a potion the decision's stocks, belts and kits ask (`decide.ts potionLeaves`: its `cons:`, `stock:`, `farm:`, `offer:kit:`
+  parents — the Algae) on `bids` with a
   `count` asks the count less the held, "for the potions' leaves"; its leaf beside the decision's (`MarketNeed.bid`: a fair ask at the
   line's `max` at most bought, rule 1 lifted), else bid for as below; with no potion asking it, nothing. Check: `check-teleport-use`.
 - The stars' dust (`star.ts starDust`: `bids.star_dust` with `new_year_star` on `pieces`, while stars are short, before the event's

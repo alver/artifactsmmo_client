@@ -43,6 +43,7 @@
 
 import { achievement as achievementOf, item, itemName, monster as monsterOf, resource as resourceOf } from "../../catalog";
 import { CRAFT_SEC, fightXp } from "../xp";
+import { USE_SEC } from "../bis";
 import { PINNED_ARTIFACTS, combatArtifact, jobGear, ownedQtyOf } from "../jobgear";
 import { CHUNK_SEC, COOK_HOME, GATHER_LANES, GEAR_CRAFT, GEAR_FIRST, KITCHEN, TRAIN_HUNT, TRAIN_LANES } from "./config";
 import { actionSec, bagActions, bagFare, callSec, craftTrips, craftsPerLevel, fareShare, hoursToLevel, levelOf, perOf, recycleLane, stepSec, unitSec } from "./cost";
@@ -806,6 +807,11 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
   }
   for (const p of trains) { parents.push(p); needs.add(p.key); road.add(p.key); gearSide.add(p.key); }
   if (worker) parents.push(...offeringParents(world, name), ...raidWayParents(world, name)); // task 045 (C.2): the day's alchemy offerings, the holder's; task 072 (B): the raid's way in, the brewer's
+  // task 137 (A): a listed `use` of the raid's way-in potion asks the raid's keep above its units — beside the raid's own parent, that keep once
+  for (const rw of parents.filter((p) => p.key.startsWith("offer:raid:"))) {
+    const [code, q] = rw.demand[0], i = parents.findIndex((p) => p.key.startsWith("ach:") && p.demand.length === 1 && p.demand[0][0] === code && raidKeep(world, code) > 0);
+    if (i >= 0) parents[i] = { ...parents[i], demand: [[code, Math.max(0, parents[i].demand[0][1] - q)]] };
+  }
   // task 073 (A): the raid's kit, every worker's; task 084 (D): and a capped fighter's (its kills, rule `kit`)
   if (worker || capped) parents.push(...raidKitParents(world, name));
   if (worker) parents.push(...farmKitParents(world, name)); // task 107 (D): the farm's potions, every worker's (rule `farm-kit`)
@@ -833,9 +839,10 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
   const stocked = !!salmonStock(world);
   // task 095 (D): a training the stage's `train` names buys only what the stage's `bids` lists — its other leaves are hunted, gathered and made
   const trainList = stageOf(world)?.train, bidCodes = stageOf(world)?.bids;
-  // task 137 (E): the leaves of the potions this decision's parents ask (the stocks, belts and kits: the Algae) — a `bids` line with a count
+  // task 137 (E): the leaves of the potions this decision's stocks, belts and kits ask (the fighters' road, a spawn's stock, a raid's or the farm's
+  // kit: the Algae) — a `bids` line with a count
   // naming one asks its count less the held, bought at its max at most (rule 1 lifted), else bid for (market.ts bidsOf)
-  const potionLeaves = new Set(parents.flatMap((p) => p.demand.flatMap(([c]) => (item(c)?.subtype === "potion" ? item(c)!.craft?.items.map((g) => g.code) ?? [] : []))));
+  const potionLeaves = new Set(parents.filter((p) => /^(cons|stock|farm|offer:kit):/.test(p.key)).flatMap((p) => p.demand.flatMap(([c]) => (item(c)?.subtype === "potion" ? item(c)!.craft?.items.map((g) => g.code) ?? [] : []))));
   const leafBid = (code: string): { max: number; count?: number } | undefined => (potionLeaves.has(code) && bidCodes?.[code]?.count != null ? bidCodes[code] : undefined);
   if (world.market) for (const l of leaves) if (l.code !== "tasks_coin" && !(stocked && l.code === SALMON)) {
     if (trainList && !bidCodes?.[l.code] && l.via.every((k) => k.startsWith("train:") && !!trainList[k.slice(6)])) continue;
@@ -1698,19 +1705,18 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
 function drinkStep(ch: Character, world: World, last: Step | undefined): Step | undefined {
   for (const t of targetsOf(world)) {
     const code = t.work.kind === "use" && t.inputs?.length && landingOf(t.work.code) ? t.work.code : "";
-    if (!code || Object.entries(world.current).some(([n, s]) => n !== ch.name && s?.target === t.key)) continue;
+    // a step that ended empty is blocked (a refused use): not built again while the block holds
+    if (!code || (world.blocked[`${t.key}@${ch.name}`]?.until ?? 0) > world.now || Object.entries(world.current).some(([n, s]) => n !== ch.name && s?.target === t.key)) continue;
     const keep = raidKeep(world, code), banked = world.bank.reduce((u, b) => u + (b.code === code ? b.quantity : 0), 0), bag = (ch.inventory ?? []).reduce((u, x) => u + (x.code === code ? x.quantity : 0), 0);
     const units = Math.min(t.left, ch.inventory_max_items, Math.max(0, banked - keep) + bag);
     if (units < 1) continue;
-    const n = last?.target === t.key ? Number(last.key.split("#").pop()) + 1 : 1, hours = (units * DRINK_SEC) / 3600;
+    const n = last?.target === t.key ? Number(last.key.split("#").pop()) + 1 : 1, hours = (units * USE_SEC) / 3600;
     const goal = `${t.achievement}: ${itemName(code)} ×${t.left} to use`, what = `${itemName(code)} ×${units} from ${banked} banked${keep ? ` (${keep} kept for the raid's way in)` : ""}${bag ? ` and ${bag} in its bag` : ""}, one a call`;
     return { key: `${t.key}@${ch.name}#${n}`, target: t.key, character: ch.name, as: "objective", work: { kind: "use", code }, units, hours, score: 0, place: landingOf(code),
       why: `drink: ${goal}: ${what} (${fmt(hours)} h)`, reason: { rule: "drink", goal, because: [what, `${units} now (${fmt(hours)} h)`], limits: [] } };
   }
   return undefined;
 }
-/** Task 137 (B): seconds a teleport's `use` takes (the fake's guess, 3 s) and a bank trip's share. */
-const DRINK_SEC = 4;
 
 /** C.4: a gather chunk on the best node of the character's highest gathering skill — always possible. Task 009:
  *  a blocked `fallback:<skill>` is passed over for the next skill; all blocked: the one whose block ends first. Task 027:
@@ -1736,7 +1742,7 @@ function fallback(ch: Character, world: World, last: Step | undefined, lanes?: L
     opts.push({ skill, until: b && b.until > world.now ? b.until : 0, c, p });
   }
   const o = opts.find((x) => !x.until) ?? [...opts].sort((a, b) => a.until - b.until)[0];
-  if (!o && named) return fallback(ch, world, last, lanes); // task 137 (D): no node of the stage's skill it meets: its lane's
+  if (named && (!o || o.until)) return fallback(ch, world, last, lanes); // task 137 (D): no node of the stage's skill it meets, or it is blocked: its lane's
   if (!o && waits.length) throw new BankWait(`${ch.name} waits: ${waits.join(", ")} ended with no slot in the bank — no candidate until the bank's codes or its bag change`);
   if (!o && own.length) return fallback(ch, world, last); // none in its own lanes: any lane
   if (!o) throw new Error(`${ch.name} reaches no gathering node at all`);

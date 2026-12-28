@@ -8,13 +8,16 @@
 //      listed raid keeps (57; never the dryad's drop);
 //   3. the leaves: each potion a `mat:` craft, the Sandwhisper's Swordfish a `src:` leaf never bought (rule 1: a potion's ingredient)
 //      and a candidate of Third's (the fishing holder); with the 57 Enchanted banked, nothing of it asked;
-//   4. the buy step: on the day Recall ×54 at 35 is more than to make (rule 2); at 5 a unit (a reference of 6) it is bought by a worker;
+//   4. the buy step: on the day Recall ×54 at 35 and Forest Bank ×100 at 159 are more than to make (rule 2); at 5 a unit (a reference of
+//      6) the Recall is bought by a worker; with 5 Enchanted banked the brewer (Third) asks the raid's keep once — the row's 39 (20 runs)
+//      beside the raid's own 13 (7 runs): 27 Salmon, not 33;
 //   5. the step (B): 103 Recall banked — Second (a capped worker the fallback would take) drinks 100, one `use` item, landing on the
-//      Spawn; with Second's in flight Fourth drinks no Recall; the 13 Enchanted the raid keeps are never drunk;
+//      Spawn; with Second's in flight Fourth drinks no Recall; the 13 Enchanted the raid keeps are never drunk; a drink that ended empty
+//      (blocked) is not built again;
 //   6. the raid's pull (134): two minutes before the Sun's pull Second's drink step comes back whole — calls of 3 s, the pull's to drop;
 //   7. D: with the shop's tasks blocked Second falls to its fallback — Maple Wood; with `fallbacks.Second` fishing it fishes its best spot
-//      ("the stage's fallbacks": Trout); Fourth's objective (an open need) stands with the line; a name that is no hero, a skill that is
-//      no gathering one, named and left out;
+//      ("the stage's fallbacks": Trout); Fourth's objective (an open need) stands with the line; a name that is no hero, a fighter, a skill
+//      that is no gathering one, named and left out;
 //   8. E: `bids.algae` {max 30, count 3,000} — the ask of 16 bought "for the potions' leaves", the bid line wants the count less the held;
 //      with no potion asked (the fighters off, no raid, no stock) nothing.
 // On 47b320a cases 2–8 fail. npm run check -- check-teleport-use
@@ -72,22 +75,24 @@ const L = worldOf({ list: true });
     `${keys.join(", ")} | Third's src:swordfish ${fish} | Swordfish: rule ${sword?.rule} ${sword?.why ?? ""} | 57 banked: ${le.filter((l) => /enchanted|salmon/.test(l.key)).map((l) => l.key).join(", ") || "none"}`]);
 }
 {
-  const a = (rank("Second", L).market ?? []).find((o) => o.code === RECALL);
+  const day = rank("Second", L).market ?? [], a = day.find((o) => o.code === RECALL), fb = day.find((o) => o.code === "forest_bank_potion");
+  const salmon = rank("Third", worldOf({ list: true, bank: { enchanted_potion: 5 } })).supply.find((c) => c.target.key === "src:salmon");
   const m = L.market!, cheap = worldOf({ list: true, w: { market: { ...m, orders: m.orders.map((o) => (o.code === RECALL ? { ...o, price: 5 } : o)), refs: { ...m.refs, [RECALL]: { price: 6, n: 20, from: "trades", lo: 5, hi: 7 } } } as World["market"] } });
   const s = rank("Second", cheap).step;
-  cases.push(["4. the buy step: dearer than its making on the day; at 5 a unit bought by a worker",
-    a?.rule === 2 && /more than to make/.test(a.why) && s.target === `buy:${RECALL}` && s.reason?.rule === "market",
-    `day: rule ${a?.rule} ${a?.why ?? "no line"} | at 5: ${short(s)}`]);
+  cases.push(["4. the buy step: dearer than its making on the day; at 5 a unit bought by a worker; the brewer asks the raid's keep once",
+    [a, fb].every((o) => o?.rule === 2 && /more than to make/.test(o.why)) && s.target === `buy:${RECALL}` && s.reason?.rule === "market" && salmon?.target.left === 27,
+    `day: ${[a, fb].map((o) => `rule ${o?.rule} ${o?.why ?? "no line"}`).join("; ")} | at 5: ${short(s)} | 5 Enchanted: Third's Salmon ${salmon?.target.left}`]);
 }
 {
   const B = worldOf({ list: true, bank: { [RECALL]: 103 } }), s = rank("Second", B).step, ch = B.characters.find((c) => c.name === "Second")!;
   const items = s.work.kind === "use" ? itemsOf(s, ch) : [];
   const inFlight: World = { ...B, current: { Second: s } }, f = rank("Fourth", inFlight).step;
   const K = worldOf({ list: true, w: { blocked: { ...fx.blocked, "src:tasks_coin@Second": far } } }), k = rank("Second", K).step;
+  const X = worldOf({ list: true, bank: { [RECALL]: 103 }, w: { blocked: { ...fx.blocked, [`ach:${ACH}:0@Second`]: far } } }), x = rank("Second", X).step;
   cases.push(["5. the step: Second drinks 100 Recall, one use item, landing on the Spawn; Fourth none beside it; the raid's 13 Enchanted kept",
     s.reason?.rule === "drink" && s.target === `ach:${ACH}:0` && s.units === 100 && items.length === 1 && items[0].kind === "use" && (items[0] as { quantity: number }).quantity === 100
-      && s.place?.x === 0 && s.place?.y === 0 && /^worker, at the cap: drink: /.test(s.why) && !(f.reason?.rule === "drink" && f.target === s.target) && k.reason?.rule !== "drink",
-    `${short(s)} | items ${JSON.stringify(items.map((i) => [i.kind, (i as { quantity?: number }).quantity]))} at ${JSON.stringify(s.place)} | Fourth: ${short(f)} | 13 Enchanted: ${short(k)}`]);
+      && s.place?.x === 0 && s.place?.y === 0 && /^worker, at the cap: drink: /.test(s.why) && !(f.reason?.rule === "drink" && f.target === s.target) && k.reason?.rule !== "drink" && x.target !== s.target,
+    `${short(s)} | items ${JSON.stringify(items.map((i) => [i.kind, (i as { quantity?: number }).quantity]))} at ${JSON.stringify(s.place)} | Fourth: ${short(f)} | 13 Enchanted: ${short(k)} | blocked: ${short(x)}`]);
 }
 {
   // at that hour its today's rule takes Tasks Coins Fan: blocked, so the drink is what the pull meets
@@ -99,10 +104,10 @@ const L = worldOf({ list: true });
   const blocked = { blocked: { ...fx.blocked, "src:tasks_coin@Second": far } };
   const a = rank("Second", worldOf({ w: blocked })).step, b = rank("Second", worldOf({ w: blocked, stage: () => ({ fallbacks: { Second: "fishing" } }) })).step;
   const f0 = rank("Fourth", worldOf()).step, f1 = rank("Fourth", worldOf({ stage: () => ({ fallbacks: { Fourth: "fishing" } }) })).step;
-  const raw = { stages: [{ name: "5", fighters: 50, fallbacks: { Second: "fishing", Nobody: "fishing", Fourth: "cooking" } }] }, p = parseStages(JSON.stringify(raw), fx.characters.map((c) => c.name));
+  const raw = { stages: [{ name: "5", fighters: 50, fallbacks: { Second: "fishing", Nobody: "fishing", Fourth: "cooking", First: "fishing" } }] }, p = parseStages(JSON.stringify(raw), fx.characters.map((c) => c.name));
   cases.push(["7. D: the fallback fishes where the stage names it, the need stands, a bad line named and left out",
     a.reason?.rule === "fallback" && a.target === "fallback:woodcutting" && b.reason?.rule === "fallback" && b.target === "fallback:fishing" && /the stage's fallbacks\): Trout at fishing 26/.test(b.why)
-      && f0.key === f1.key && f0.reason?.rule !== "fallback" && JSON.stringify(p.stages[0].fallbacks) === JSON.stringify({ Second: "fishing" }) && p.unknown.some((u) => u.endsWith("fallbacks.Nobody (not a hero)")) && p.unknown.some((u) => u.endsWith("fallbacks.Fourth (not a gathering skill)")),
+      && f0.key === f1.key && f0.reason?.rule !== "fallback" && JSON.stringify(p.stages[0].fallbacks) === JSON.stringify({ Second: "fishing" }) && p.unknown.some((u) => u.endsWith("fallbacks.Nobody (not a hero)")) && p.unknown.some((u) => u.endsWith("fallbacks.Fourth (not a gathering skill)")) && p.unknown.some((u) => u.endsWith("fallbacks.First (not a worker)")),
     `without: ${short(a)} | with: ${short(b)} | Fourth: ${f0.key} / ${f1.key} | parsed ${JSON.stringify(p.stages[0].fallbacks)}; ${p.unknown.join("; ")}`]);
 }
 {

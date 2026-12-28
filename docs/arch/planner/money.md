@@ -48,7 +48,7 @@
 - Its third (Alex, 12-14): food for a worker's fight (`market.ts foodBuy`, `farm.md`): a need whose own chain is the rest it
   saves (`MarketNeed.saves`, rule 1 lifted), at most `FOOD_GOLD_HP` 0.03 gold a HP, under rules 2–4 as any; on the salmon's
   tick after the stock and the kit.
-- Its fourth: a listed objective's leaf, or a potion's the decision asks, on the stage's `bids` (the Lava Fish, the Algae: `bids.md`).
+- Its fourth: a listed objective's leaf, or a potion's the decision asks, on the stage's `bids` (the Lava Fish, the Algae: `bids.md`); out of reach, priced so too.
 - Rule 2, it pays where gold is faster (Alex, 11-29): the purchase's gold at the fleet's measured income
   (`World.merchants.income`, below; none, or 0: `config.goldPerHour`) plus the trip (bank → the exchange → bank,
   `cost.ts stepSec`) is at most `MARKET_PAYS` 1 × the hours the plan's own chain takes for the same units.

@@ -534,7 +534,7 @@ export function partyGated(world: World, name: string): string[] {
 /** Task 107 (C.1, C.4): the running steps the farm stands above — a worker's lone fight, fallback, today's rule and a need's or a
  *  gate's gather or kill (its train step, a craft, the kitchen, dated work and the market go first), task 125: the farm's potions'
  *  own work; a capped fighter's trainings' kills and gathers, its task and its free pass (a first kill, the kit, an objective go first). */
-const FARM_PULLS = new Set<Rule>(["lone", "hand", "fallback", "today", "need", "need-cons", "farm-kit", "gate", "tool", "train-kill", "ahead", "gate-gather", "train-gather", "train-ahead", "task", "free"]);
+const FARM_PULLS = new Set<Rule>(["drink", "lone", "hand", "fallback", "today", "need", "need-cons", "farm-kit", "gate", "tool", "train-kill", "ahead", "gate-gather", "train-gather", "train-ahead", "task", "free"]);
 /** Task 117 (E): what holds `n` from the farm whatever its step's rule — a step of rule `short`, one that paid a way in (`Step.toll`), or
  *  the island (a paid way back: `homed` moved it, or no free route leads to a bank): "behind a fare (master_miner)". */
 function fareHold(world: World, n: string, boss?: string): string | undefined {
@@ -563,7 +563,7 @@ function pulled(world: World, n: string, boss: string, held = true): boolean {
   if (s?.party) return !s.party.raid && s.party.boss === boss;
   if (held && fareHold(world, n, boss)) return false;
   if (!s) return true;
-  return FARM_PULLS.has(s.reason?.rule as Rule) && (roleOf(n, world) === "fighter" || s.work.kind === "gather" || s.work.kind === "kill");
+  return FARM_PULLS.has(s.reason?.rule as Rule) && (roleOf(n, world) === "fighter" || s.work.kind === "gather" || s.work.kind === "kill" || s.work.kind === "use"); // task 137: a drink step too
 }
 /** Task 107 (D): the potions the farm leaves in the bank beside a listed raid's window (raidKept): a spawn's stock (consumables.ts
  *  eventStocks) and every potion the stage's `alone` names — the island's Greater Health, its fights alone's (stage.ts aloneOf). */

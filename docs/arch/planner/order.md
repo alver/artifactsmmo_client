@@ -146,6 +146,7 @@ leaf, no filler; it has no XP pick, so the no-XP guard has nothing to guard. Its
    spawn's demand asks it to the number, `events.md`); a kill no capped fighter is admitted to: none.
 5. `task` — "fighter, at the cap: its task: …": its monsters task, the standing work — the held task's kills a chunk at a
    time, turned in, the next taken (`tasks.md`; its cancel rule holds), with no parent short.
+- In rule 5's place, with no capped worker on: `drink`, a listed objective's teleport potions (rule 13c below).
 - Nothing of these (no task it can work or take): the free pass, "fighter, at the level cap: …".
 - The party's boss after its first kill (rule 8) asks every member's XP pick, which a capped fighter has none of: with the
   stage's thirds listed it is rule 3a's, else left as it is.
@@ -226,8 +227,8 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
     their order (2, 3, 4, 4a, 4d; `decide.ts rank`'s `asCap` pass), never their gathers, coins or task; a leaf shared as theirs; a
     way in as the farm counts it (no cloak left: no candidate there); fed as 13a; inside 13a's count.
 13c. `drink` — "worker, at the cap: drink: …": before 13a, where today's rule leaves it on its fallback, a listed objective's
-    teleport potions (`decide.ts drinkStep`: banked above a raid's keep, a bagful, one hero a row); a capped fighter only with no
-    capped worker on, in rule 5's place.
+    teleport potions (`decide.ts drinkStep`: banked above a raid's keep, a bagful, one hero a row, none while a drink that ended
+    empty is blocked); a capped fighter only with no capped worker on, in rule 5's place. The farm stands above it.
 - No fare for filler: a paid way is taken for what asks it — an objective, a need, a training, a stock. The fallback's
   node is one no fare stands before (the maples, not the island's palms: `pick.ts pickNode`); a filler achievement's step
   behind a fare is no candidate; a capped fighter's standing task (rule 5) whose monster is behind a fare is cancelled

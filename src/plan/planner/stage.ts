@@ -244,12 +244,13 @@ export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULT
       if (to.length) hands = { ...hands, [k]: Object.fromEntries(to) as Record<string, number> };
       else if (!v || typeof v !== "object") unknown.push(`${s.name}: hands${k ? `.${k}` : ""} (not a skill and its level)`);
     }
-    // task 137 (D): `fallbacks` — a worker → a gathering skill (a name that is no hero, a skill that is no gathering one named and left out;
-    // a hero that is no worker has no lanes: its fallback is its own, decide.ts fallback)
+    // task 137 (D): `fallbacks` — a worker → a gathering skill (a name that is no worker of DEFAULTS.roles, a skill that is no gathering one,
+    // named and left out; a hero the live roles make no worker has no lanes: its fallback is its own, decide.ts fallback)
     let fallbacks: Stage["fallbacks"];
     if (s.fallbacks != null) for (const [k, v] of Object.entries(typeof s.fallbacks === "object" && !Array.isArray(s.fallbacks) ? (s.fallbacks as Record<string, unknown>) : { "": s.fallbacks })) {
-      if (heroes.includes(k) && GATHER_LANES.includes(v as Lane)) fallbacks = { ...fallbacks, [k]: v as string };
-      else unknown.push(`${s.name}: fallbacks${k ? `.${k}` : ""} (${heroes.includes(k) ? "not a gathering skill" : "not a hero"})`);
+      const worker = heroes.includes(k) && (DEFAULTS.roles as Record<string, { role?: string } | undefined>)[k]?.role === "worker";
+      if (worker && GATHER_LANES.includes(v as Lane)) fallbacks = { ...fallbacks, [k]: v as string };
+      else unknown.push(`${s.name}: fallbacks${k ? `.${k}` : ""} (${!heroes.includes(k) ? "not a hero" : !worker ? "not a worker" : "not a gathering skill"})`);
     }
     return { name: s.name, fighters: s.fighters, ...(lone ? { lone } : {}), ...(hands ? { hands } : {}), ...(fallbacks ? { fallbacks } : {}), ...(short != null ? { short } : {}), ...(merchant ? { merchant } : {}), ...(alone ? { alone } : {}), ...(train ? { train } : {}), ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(spawns ? { spawns } : {}), ...(party ? { party } : {}), ...(buy ? { buy } : {}), ...(worthFloor != null ? { worthFloor } : {}), ...(gateOrder?.length ? { gateOrder } : {}), ...(bids ? { bids } : {}), ...(offers ? { offers } : {}) };
   });
