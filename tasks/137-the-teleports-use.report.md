@@ -66,6 +66,8 @@ units left. It is one queue item: `use` ×n (`compile.ts`; `queue.ts` `use`, mod
 - A 490 on the landing sets `off`: the item walks to a tile beside the landing (`loopkit.ts besideOf`) between two uses, with one
   line.
 - A 404, 476, 478 or 496 ends the item with one line. What is left in the bag is banked at the next reset.
+- A landing behind a paid way (the Sandwhisper's: the island, the boat 1,000 each way) gets the way back's fare in the pocket first,
+  as the island's own workers hold it (scenario `teleport-use-isle`).
 
 **The raid's pull:** the step is no fight and no trip. Its calls are 3 s (`cost.ts callSec` 0), so 134's pull drops it as it drops
 a kill (`pulled` leaves it whole, `raidPull` drops the running step). Case 6 shows this on the snapshot two minutes before the Sun's
@@ -151,8 +153,9 @@ to the boat; two are made a run.
 
 ## The proofs
 1. `check-teleport-use` 1–4 (red on the start: cases 2–8 fail on `47b320a`, since no input, rule, field or line exists there).
-2. Scenario `teleport-use`: a hundred uses one a call, the landing refused halfway and a tile off between two. The raid's pull is
-   case 6 of the check, at the decision.
+2. Scenario `teleport-use`: a hundred uses one a call, the landing refused halfway and a tile off between two. Scenario
+   `teleport-use-isle`: the Sandwhisper's landing behind the boat, the fare held. The raid's pull is case 6 of the check, at the
+   decision.
 3. On the 12-28 World, above (A, the gold and the hours).
 4. `check-teleport-use` 7 (D) and 8 (E).
 5. `s9-decisions`, the start (`47b320a`) against `36631c5` and again against `eb7b6fb` (the review's repairs), every row compared
@@ -166,18 +169,63 @@ to the boat; two are made a run.
   what the bank holds up to that count, so a raid member taking Enchanted potions between the two could leave the keep one or two
   short until the raid's parent brews them again.
 - **C** (above): not built.
-- **A fighter named in `fallbacks`:** the parser names it "(not a worker)" by `DEFAULTS.roles`. A worker the live config made a
-  fighter is left out at the decision, where it has no lanes, without a line.
+- **A fighter named in `fallbacks`** is left out at the decision, where it has no lanes, without a line. The parser may not read a
+  role (`.claude/rules/planner.md`), so it names only a name that is no hero and a skill that is no gathering one.
 - **A capped fighter drinks only with no capped worker on,** even when every capped worker is busy. This is a plain reading of "a
   capped worker before a fighter", and it keeps the fighters on their work.
 - **The scenario has no raid's pull:** no scenario sets one up today, and building one is a scenario of its own. The pull is
   case 6 of the check, at the decision, and 134's `raidPull` drops any running step.
 
 ## The review
-REVIEW
+Two rounds, a fresh agent each time, given the task and the diff (`D:/Temp/137-review-1.md`, `D:/Temp/137-review.md`).
+
+**Round 1** (on `36631c5`): 13 findings, 9 repaired and 4 answered. The missing report and row were not counted: they came after it.
+- **Repaired:**
+  - **A refused `use` could loop.** `drinkStep` did not read `blocked`, so a step that ended empty was built again from the potions
+    in the bag. It now skips a blocked row.
+  - **The Enchanted keep was asked twice** by the brewer when the raid's own way-in parent stood beside the row (fewer than 7
+    banked). The row now gives that parent's 13 up (`decide.ts`; check case 4: 27 Salmon, not 33).
+  - **The farm could not pull a third off a drink step.** `drink` is now in `party.ts FARM_PULLS`, and a `use` work counts.
+  - **E was wider than asked.** The potions' leaves are now those of the `cons:`, `stock:`, `farm:` and `offer:kit:` parents, not the
+    objectives'. A code that is also a listed objective's leaf keeps that label.
+  - **A blocked fallback of the stage's skill** was taken as "ends first". The lane's fallback is taken instead.
+  - **The doc trim dropped a true clause:** `money.md`'s "out of reach, priced so too" is restored. The links shortened for the
+    30,000 budget lose no fact.
+  - **The capped fighter's `drink`** is now in its own list in `order.md`.
+  - **`DRINK_SEC`** is gone; the step uses `bis.ts USE_SEC`.
+  - **A fighter named in `fallbacks`** was named by the parser ("not a worker"). Round 2 took this back.
+- **Answered:**
+  - The raid's pull in the scenario: in What was left.
+  - "A capped worker before a fighter" as no capped worker on: in What was left.
+  - The drink before the free hours' tiers (`hand`, `lone`, 13b, `task`): kept. It is a few minutes that end a listed row's units,
+    and those tiers are the free hours' fillers.
+  - The Recall and Forest Bank not bought: in A, and the Forest Bank's rule-2 refusal is now in check case 4.
+
+**Round 2** (on `eb7b6fb`, after the `src/` repairs): 12 findings, 4 repaired and 8 answered.
+- **Repaired:**
+  - **A Sandwhisper drink would leave the hero on the island with no fare home.** The `use` item now puts the way back's fare in the
+    pocket before using a potion that lands behind a paid way (`loopkit.ts fareBack`: the boat's 1,000). That is the island's own
+    rule: no deposit sweeps the fare there, and a worker on the island with its way back held works as at its bank. Scenario
+    `teleport-use-isle`: 1,000 withdrawn before the first use, ten drunk on (−2, 19), the fare still held, then its next step (the
+    island's palms) runs, with nothing skipped.
+  - **The raid's keep was 0 until the raids' read** (not persisted), so a drink in that window could take the raid's Enchanted.
+    `raidKeep` now reads the stage's list alone.
+  - **The parser read a role** (`DEFAULTS.roles`, against `.claude/rules/planner.md`: a role is read in `roles.ts roleOfCh` alone).
+    That is taken back. A fighter named in `fallbacks` is left out at the decision, where it has no lanes.
+  - **`food.md` still said the raw comes only from the fishing holder.** It now names the stage's `fallbacks`.
+- **Answered:**
+  - The raid's pull in the scenario, the Recall and Forest Bank not bought, and "a capped worker before a fighter": as in round 1.
+  - The fallback at the raid's pull (`pulled`'s third try) and after a defect ignore the stage's line. They are fallbacks of a
+    refusal, not "nothing else is open".
+  - The runner.md line taken out of "Gone, not to come back" named the same item kinds that the line two above it names
+    (`droppedAtLoad`).
+  - The drink before the free hours, and the doc links shortened: as in round 1.
+  - `cons:` among the potions' leaves: those are the fighters' own potions for the road's fights, their belts.
+
+No third round was run (the skill's limit is two).
 
 ## Restart
 Needed: the planner, the queue's vocabulary (a new `use` item) and the runner changed. Not inside 20:30–22:30 UTC, nor in the two
 hours before a Sun window (Mon, Wed, Fri 21:00 UTC).
 
-RUNLINE
+Run: 10:21–11:57 (local, 12-28) · claude-opus-5-5 · gate 1 run, 615 s · review: 25 findings in two rounds, 13 repaired / 12 answered
