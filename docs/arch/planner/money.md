@@ -2,7 +2,7 @@
 
 - The market read (the Grand Exchange's orders polled) and the merchants' standing order (the sell list, the wishlist,
   `npcBuys`): `docs/arch/sync.md`.
-- Tasks coins earned by tasks are told in `docs/arch/planner/tasks.md`.
+- Tasks coins earned by tasks are told in `tasks.md`.
 
 ## The market: a need may be bought
 - The runtime's World carries the last read's sell orders (id, code, price, quantity, account) and the references read
@@ -17,9 +17,10 @@
 - Only a code with a sell order of another account is judged (`market.ts bestOrder`: the lowest ask, the most units, the
   id).
 - The market buys only for a need: nothing for stock but the salmon's, the raid's kit's and a worker's food (below); it sells only a code the
-  stage's `offers` lists (`docs/arch/planner/bids.md`); a buy order is placed only for one its `bids` lists (below).
+  stage's `offers` lists (`bids.md`); a buy order is placed only for one its `bids` lists (below).
 - Rule 1: never a potion, a food or their ingredient — a consumables parent's leaf, the leaf of an objective that makes
-  one, a leaf of the raid's way in (`offer:raid:`), an item of type utility or consumable.
+  one, a leaf of the raid's way in (`offer:raid:`), an item of type utility or consumable. A listed `use` objective's teleport
+  potion is a potion too, its ingredients never bought; the potion itself (`MarketNeed.drink`) is judged by rules 2–4 against its brew.
 - Its first exception (Alex, 12-02): the salmon of the raid's way in (the Enchanted Potion), bought to a stock:
   while a listed raid the service has read is reached by an item brewed of salmon and nobody that is on fishes 40
   (`train.ts salmonStock`), the bank keeps `SALMON_STOCK` 50 — under half of it the difference is wanted, the potion's need
@@ -47,7 +48,7 @@
 - Its third (Alex, 12-14): food for a worker's fight (`market.ts foodBuy`, `farm.md`): a need whose own chain is the rest it
   saves (`MarketNeed.saves`, rule 1 lifted), at most `FOOD_GOLD_HP` 0.03 gold a HP, under rules 2–4 as any; on the salmon's
   tick after the stock and the kit.
-- Its fourth: a listed objective's leaf on the stage's `bids` (the Lava Fish, `bids.md`); out of reach, priced so too.
+- Its fourth: a listed objective's leaf, or a potion's the decision asks, on the stage's `bids` (the Lava Fish, the Algae: `bids.md`).
 - Rule 2, it pays where gold is faster (Alex, 11-29): the purchase's gold at the fleet's measured income
   (`World.merchants.income`, below; none, or 0: `config.goldPerHour`) plus the trip (bank → the exchange → bank,
   `cost.ts stepSec`) is at most `MARKET_PAYS` 1 × the hours the plan's own chain takes for the same units.
@@ -126,7 +127,7 @@
 ## The buy step
 - `buy:<code>`: `Work` `buy` with `order` and `ref`, `Step.as` `"supply"`, scored by its parent; the best offer the four
   rules pass, by hours saved a gold (rule 4's order), then fit, points per hour, key.
-- It is a worker's rule `market`, and a fighter's only while no worker is on (`docs/arch/planner/order.md`).
+- It is a worker's rule `market`, and a fighter's only while no worker is on (`order.md`).
 - A leaf whose every parent is a piece bought itself is not bought: the piece is.
 - The others' steps count its units in flight (`decide.ts rank`'s `buying`), and `bestOrder` takes off an order the
   units the others' purchases in flight take from it.
@@ -147,7 +148,7 @@
   `logs/market/`.
 
 ## A buy order
-- A code the stage's `bids` lists is bid for on the exchange: `docs/arch/planner/bids.md`.
+- A code the stage's `bids` lists is bid for on the exchange: `bids.md`.
 
 ## The market beside a source
 - With a source of ours, rule 2 compares the purchase's gold with the chain's hours, and the cheaper way is taken.
@@ -181,7 +182,7 @@
 - At most `BOUGHT_PER_SLOT` 2 a slot beside `PER_SLOT`'s 3 made ones: the highest level, then the lowest ask; the
   rest rejected "beyond the 2 bought candidates a slot"; one below the window only for a slot with nothing inside it.
 - Its G (`gear.ts makeHours`): its gold at `goldPerHour` plus the trip — no bill, crafter or level road.
-- It is a need by gear by need's rules (`docs/arch/planner/needs.md`), one copy a wearer; its parent has no recipe
+- It is a need by gear by need's rules (`needs.md`), one copy a wearer; its parent has no recipe
   demand (`Need.bought`, `Piece.bought`, `MarketNeed.bought`): no craft step, no craft level, no training score.
 - It is bought by the buy step with rule 2 void ("— no source of ours"); refused, its wearer's why says the market's
   answer.
@@ -205,7 +206,7 @@
 - `billOf(…, buys)` returns them in `Bill.buys`; buying is opt-in, for a piece and an objective (`Parent.buys`).
 - In a decision (`supplyNeeds(…, buys)`, the bank shared from the best parent down) such a parent waits for the
   merchant, as a piece waits for an event's drop: none of its leaves is opened, nobody hunts.
-- An event whose content drops such a material still counts it in its demand (`docs/arch/planner/events.md`).
+- An event whose content drops such a material still counts it in its demand (`events.md`).
 - The merchant's order buys the sum (`supply.ts npcBuys`; the order: `docs/arch/sync.md`), with the bank's gold less the
   reserves (`party.ts reservedGold`, `state/eventorders.ts`).
 - `World.merchants` is the runtime World's only (`state/income.ts incomeOf`): the income is the `end` and `int-end`
@@ -213,7 +214,7 @@
   (visits − 1) of its `event` records' keys, two visits at least; and its last visit; `coins`, the tasks coins each
   character's `end` and `int-end` records banked over the last 24 h (`m.dep.tasks_coin`); `heal`, what each healed over
   them — its rest's seconds (`m.by.rest`) and the units it ate (`m.used`): the fighters' burn
-  (`docs/arch/planner/food.md`).
+  (`food.md`).
 - `state/income.ts hydrateIncome` reads every journal day at boot (`journal.ts journalDays`); records written after it
   feed it as they come.
 - The forward model has no `World.merchants` (`road.ts`), so it hunts; the page's needs keep the live one.
@@ -244,9 +245,9 @@
 - It withdraws and so reserves the toll (`reach.ts withToll`) and carries it in `Step.toll`.
 - A fare's gold is hours at `config.goldPerHour` (`cost.ts fareSec`) in every score and chain — the estimate's
   `walkPerAction`, a measured mean's `tollFare`; the step's own hours leave it out (`fareShare`); none for an island gather
-  (`docs/arch/planner/prices.md`).
+  (`prices.md`).
 - The reset is never skipped: the walk out carries the bag; the island's bank is a reset's only for who stands there, once
-  open (`docs/arch/planner/order.md`).
+  open (`order.md`).
 - `itemsOf`: a fight item's `take` holds the toll too (`gold`, the keys, the carried item); a gather item's `take` is
   the toll.
 - The reset withdraws the fares (`queue.ts` gear case; `jobgear.ts` leaves `opts.gold` in the pocket); keys and
@@ -254,7 +255,7 @@
 - The forward model pays the fares, consumes the keys and earns its kills' mean gold; its expected losses pay the way
   back's fares.
 - In play a tolled step ends at its place, where its character decides as at its reset's bank (`reach.ts homed`,
-  `docs/arch/planner/order.md`); the forward model puts it there (`forward.ts advance`).
+  `order.md`); the forward model puts it there (`forward.ts advance`).
 - Checks: the `transition-*` scenarios, `island-piece`, `check-island` (`docs/arch/checks.md`).
 - An item's way in: a spot on restricted tiles that an item's `teleport` reaches (`reach.ts teleportsInto`: the
   Enchanted Potion lands on (−5, 9), inside the Enchanted Forest) is reached by it where the stock pays the trip
@@ -267,7 +268,7 @@
   Beastmaster's transition to the Enchanted Forest: 5,000 gold a member an entry, out free); behind a keyed transition the key
   (`party.md`); a lost raid fight wakes the party at (0, 0) and each member goes in again. `config.raidGold` (`priorities` first; 0 by default) is the most one window's fares may take, the bank's floor kept: short of an entry there is no party that
   window, or the step ends (`party.md`).
-- The brewer's trip for the raid's way in (`docs/arch/planner/needs.md`) pays its fare ahead of the party's wanted runes:
+- The brewer's trip for the raid's way in (`needs.md`) pays its fare ahead of the party's wanted runes:
   a rune is bought only where the bank frees its gold and that trip's fare (`party.ts partyRune`, `wayFare`).
 
 ## In play
@@ -277,21 +278,21 @@
 - The status is built inside a try: one that cannot be built is dropped, the next minute's goes through.
 
 ## Bosses as sources
-- A boss's kill objective keeps its `group` gate (a party: `docs/arch/planner/party.md`).
+- A boss's kill objective keeps its `group` gate (a party: `party.md`).
 - As the source of a drop a boss is a monster like any other (`targets.ts killGates` with `solo`: a `win` gate):
   admitted alone, its drop's `src:` leaf is a kill step by the rules for a need's kill.
 - With `POTIONS` off it is judged on the pool without the bank's potions, as that step would fight it
   (`consumables.ts bossWorld`, in `supply.ts fleetSec` and `pick.ts pickSource`).
 - Nobody admitted: no source of ours — the market's (above).
 - A drop's source is fought alone; a raid boss stays out (`killGates`).
-- An event's trip takes a fare only for a listed objective's item (`docs/arch/planner/events.md`).
+- An event's trip takes a fare only for a listed objective's item (`events.md`).
 
 ## Tasks coins as a trade
 - A material the Tasks Trader sells is a `mat:` buy step (`supply.ts tradeOf` with coins, `coinsOn`): an objective's
   own material (`targets.ts inputsOf`), a needed piece's (`billOf`).
 - Its coins come from the bank down to `COIN_FLOOR` 5, a cancel a character.
 - With no fighter on, the coins short are out of the bill: "tasks coins: N of M" (`waitingOf` says it); with one,
-  they are a `src:tasks_coin` leaf (`docs/arch/planner/tasks.md`).
+  they are a `src:tasks_coin` leaf (`tasks.md`).
 - A coin costs a task's seconds (measured, else `TASK_SEC`) ÷ `COINS_PER_TASK` 3.69 where a price needs one
   (`cost.ts codeSec`).
 - `config.tolls` 0 spends no coins (`coinsOn`).
@@ -321,7 +322,7 @@
   expected seconds a win with it, or crosses the floor with it; with no XP pick, when the rune admits one.
 - The fleet's runes (worn, carried, banked: `runesHeld`) stay within `RUNE_GOLD` 50,000 at the vendor's catalog price
   (`runeOffer`), and the bank's gold after it covers the floor, the fares and the reserves by name.
-- A party's runes (the aura rune) are bought by the party's rule, not this one (`docs/arch/planner/party.md`, "The
+- A party's runes (the aura rune) are bought by the party's rule, not this one (`party.md`, "The
   party's runes"): the stage's listed count (`party.runes`), else where the party passes only with them, its gold kept
   aside until they are bought.
 - In play `state/planner.ts runeCheck` on the five-minute tick, one at a time, a character in a party aside: the

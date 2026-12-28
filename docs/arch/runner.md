@@ -19,10 +19,10 @@
 ## The items
 - `fight` ×`times` (0 = forever): `gear` re-derives the set each round and swaps when it improves; `food` (on unless
   `false`) eats between fights and provisions when the hand runs dry; `take` and `wear` are a planner step's planned
-  consumables, toll and set (`docs/arch/gear.md`); `party` is a boss fought together (`docs/arch/planner/party.md`);
+  consumables, toll and set (`docs/arch/gear.md`); `party` is a boss fought together (`planner/party.md`);
   `ended` ends it. A lost fight is an outcome, the gate's refusal or the brake ends the item (`docs/arch/fight.md`).
 - A take's potion past a slot's 100: the reset wears 100, the rest rides in the bag (`keep` through a bank-off); the runner tops
-  the slot up from it under `SHORT_STACK` between fights (`queue.ts topUp`; `docs/arch/planner/party.md`, what rides).
+  the slot up from it under `SHORT_STACK` between fights (`queue.ts topUp`; `planner/party.md`, what rides).
 - A reset's take never fills the bag: its toll — the way in and back (an item with a `teleport`), a key, a carried
   item — is withdrawn first, then the potions and the food (`queue.ts eaten`), each withdrawal leaving a unit of the bag
   free. A bag short of the plan costs the last potions of the take, never the entry: `runParty`'s full-bag end is the
@@ -60,8 +60,10 @@
 - `recycle`: at the workshop that crafts the code, pulling bank stock as `sell` does.
 - `delete` ×`quantity`: the bag's copies deleted with the game's `delete` (`actions.deleteItem`; counted at the echo, a
   `delete` record each), then the next bagful withdrawn; done when `quantity` are gone or the bank holds none. Only the
-  planner's delete step writes it, for a code of the stage's `drop` or one Alex marked (`docs/arch/planner/bank.md`); off the
+  planner's delete step writes it, for a code of the stage's `drop` or one Alex marked (`planner/bank.md`); off the
   list, or the mark taken off, drops it.
+- `use` ×`quantity` (the drink step's): teleport potions used one a call (counted at the echo), each landing the hero, the next
+  used there, a bagful at a time; a 490 on the landing: a tile beside it between two (`off`); a 404, 476, 478, 496: one line, ended.
 - `train`: a crafting level (below).
 - `gear`: `desired` (a frozen slot map), `job` (a live spec solved at run time), `wear` (a planner step's set),
   `reset` (a full bank reset first), `keep`; done when the worn set matches what is to be had (`docs/arch/gear.md`).
@@ -74,8 +76,8 @@
   hand; only with no coin anywhere does the queue pause.
 - `task-visit`: one visit to the tasks master — a finished task turned in, `cancel` cancelled while it is the task
   held (a coin from the bag or the bank; with none, the task is kept), a monsters task taken when none is held
-  (`docs/arch/planner/tasks.md`).
-- `task-bank` (the planner's items tasks from the bank, `docs/arch/planner/tasks.md`), one action a tick (`queue.ts runTaskBank`): a
+  (`planner/tasks.md`).
+- `task-bank` (the planner's items tasks from the bank, `planner/tasks.md`), one action a tick (`queue.ts runTaskBank`): a
   finished task turned in at its master (`done` counts them, the item ends at `times`), an items task taken at the items master; the
   held monsters task the step names (`cancel`) given back for a coin, any other monsters task ends the item. An items task `fill`
   holds units of: its units in the bag traded at the items master once they make its count (or fill the bag); a code of `make` crafted
@@ -91,15 +93,15 @@
   source, `gold` and no item) is claimed as no income (`journal.ts notIncome`) and banked; a reward that does not fit the bag
   is a 497 the full-bag path banks first.
 - `expand`: one bank expansion at the agreed `price`: a higher price at the bank skips it; the gold is withdrawn to the
-  pocket, `buyExpansion`, then one read of `/my/bank`; `bought` as for `buy` (`docs/arch/planner/bank.md`).
+  pocket, `buyExpansion`, then one read of `/my/bank`; `bought` as for `buy` (`planner/bank.md`).
 - `ge-buy`: one Grand Exchange purchase — exactly price × quantity withdrawn, the order read again by its id at the
   exchange and bought only at `price`; `bought` (the units) at the echo; `ended` is the market's answer, nothing bought
-  (`docs/arch/planner/money.md`).
+  (`planner/money.md`).
 - `ge-bid` (task 089): a buy order — exactly price × quantity withdrawn, ours taken back first at the exchange (`cancel`:
   `cancelled` at the echo, a `market` `cancelled` record; 404, filled meanwhile, counts as taken back), the code's buy
   orders read again (another's above `price` and under `max`: not placed, the decision prices anew), `create_buy_order`
   (`placed`, the order's id, at the echo; a `market` `bid` record); `quantity` 0 is the cancel alone. Any game code ends it
-  `not placed` (a `market` record with the code; the code held 6 h: `docs/arch/planner/bids.md`); counted as one unit, so
+  `not placed` (a `market` record with the code; the code held 6 h: `planner/bids.md`); counted as one unit, so
   it is no strike.
 - `ge-sell` (task 100): an offer — the units withdrawn at the bank (what it holds, what the bag takes), the code's orders read
   again at the exchange: another's buy order at `min` or more filled, the highest first, at most its units and 100 a call
@@ -115,14 +117,14 @@
 ## Pause, skip, hold
 - A failure pauses the queue: the item stays at the head with its error, `running` drops to false, a `pause` record
   is written; the pause text ends in `(code N)` for a game code. The planner removes a paused interrupt and blocks a
-  paused step (`docs/arch/planner/core.md`).
+  paused step (`planner/core.md`).
 - A missing map target — no monster, resource, NPC, workshop, master or bank on the map, e.g. an expired event — skips
   the item with a log line (`skipItem`), so queues survive events ending.
 - No route to the item's place (a `NoRouteError` from `moveTo`, `bankOff` or a gear swap) skips it the same way.
 - 598 "not found on this map" at action time is a vanished target: the item runs once more and picks its tile
   again; a second 598 in a row skips it (task 008).
 - A full bag (497) inside an item: runLoop banks the bag (`bankOff` with the item's `keep`) and goes on; a bag full of
-  codes the bank has no slot for (`BankFullError`) ends the item, never a pause (`docs/arch/planner/bank.md`).
+  codes the bank has no slot for (`BankFullError`) ends the item, never a pause (`planner/bank.md`).
 - A bank race never pauses: a withdrawal answered 404 or 478 (another character took the stock) drops the code from
   the local `bankItems` and re-plans next tick (`gearSwapStep`, `runStep`); 461 is waited out inside `api()`.
 - 486 "an action is already in progress" (the answer to the retry after a server 500) is held `BUSY_WAIT_S` 5 s and
@@ -130,7 +132,7 @@
 - An outage is held 60 s and retried, never paused (`isOutage`): code 0 (the client gave up on the transport or on a
   bad answer, or `act()` refused an answer with no echo: `docs/arch/sync.md`), or a code ≥ 500 that
   `docs/api/openapi.json` does not define (500, 502, …); its note is `OUTAGE_NOTE`, which the planner's watchdog reads as the
-  game not answering (no wedge while one holds: `docs/arch/planner/core.md`).
+  game not answering (no wedge while one holds: `planner/core.md`).
 - A code ≥ 500 the document defines (`GAME_CODES`: 550–552, 560–567, 570–577, 595, 596, 598) is the game's answer and
   takes the ordinary error path.
 - A `move` answered 595 or 596 where `route()` found a path pauses with "the map's regions are wrong".
@@ -147,9 +149,9 @@
 - The runner's `loopkit.ts mayFor(ch)` opens `FREE` plus every transition whose conditions the character meets now:
   an achievement of the account, the key in its bag, the carried item in its bag or worn, the fare in its pocket —
   twice the fare where the way back is paid too, so nobody is stranded (task 017).
-- The planner's `reach.ts mayOf` opens what the plan can meet (`docs/arch/planner/money.md`); from behind a fare the
+- The planner's `reach.ts mayOf` opens what the plan can meet (`planner/money.md`); from behind a fare the
   reset walks back on the pocket's fare whatever its step is, and the planner decides there as at that bank
-  (`reach.ts homed`, `docs/arch/planner/order.md`).
+  (`reach.ts homed`, `planner/order.md`).
 - `nearest(type, code, character)` considers only tiles with a route, ranked by travel time; live event tiles count,
   on their own layer. `nearestBank` picks a conditional (achievement-gated) bank only once the account's achievement is
   done (`access.ts tileGate`: the island's, `secure_the_island`) — then whoever stands on its side banks there.
@@ -195,7 +197,7 @@
 - Its own codes: 575 at the altar skips the category; 574, 576, 577 (the cached day is stale) read the day again; 598
   is any item's: looked for again, skipped at the second in a row.
 - The trigger is the planner's (`catchUpOfferings`; the offerings day starts at 00:05 UTC; a removed interrupt comes
-  back an hour later, three times a day at most: `docs/arch/planner/core.md`).
+  back an hour later, three times a day at most: `planner/core.md`).
 - An offering left open is tried again that day once its item is in the bank (`queue.ts offeringsBanked`: a category
   not done whose bracket item, or a lower bracket's, the bank holds for it — `freeQty`, `offeringMayTake`,
   `offeringBank`): the five-minute tick's `catchUpOfferings` → `retryOffering`, at most once an hour a category
@@ -203,7 +205,7 @@
   line `offering tried again: <categories> — its item is in the bank` (task 045).
 - The day's alchemy offerings' potions an owned character cannot brew itself (`state/planner.ts offeringAsks`, from the
   day's cache, the runtime's World only) are a need of the alchemy holder (`train.ts offeringParents`, key
-  `offer:alchemy`, no points), taken by a worker's rule `fed` (`docs/arch/planner/order.md`); the brew goes to the bank
+  `offer:alchemy`, no points), taken by a worker's rule `fed` (`planner/order.md`); the brew goes to the bank
   and the next retry takes it.
 - The favors feed A Helping Hand (50 → 5 `altar_doll`, −10% gather and craft cooldown) and A Favored Champion (500 → 5
   `altar_totem`, Lv 40).
@@ -211,7 +213,7 @@
 ## The `train` item
 - It levels a crafting skill — a workshop skill or alchemy (`isCraftSkill`) — in a self-contained loop
   (`runTrainCraft`): `toLevel` (0 = forever) or `levels` = +N from the level it started at (`from`, recorded on its
-  first run). The planner's train step writes it with `levels: 1` and `gear` (`docs/arch/planner/training.md`).
+  first run). The planner's train step writes it with `levels: 1` and `gear` (`planner/training.md`).
 - A planner's item names its recipe and runs (`code`, `runs`, `done` — the one picker's, `plan/planner/train.ts`):
   the loop crafts that recipe (`loopPick`) and ends when its runs are made (the last batch's products recycled first)
   or the level is reached.
@@ -236,7 +238,7 @@
   tools). The differ equips last, so a swap begun is worn whole: no bounce. The recycle wears whatever is on.
 - After a craft the product is recycled, or banked when it is not to be recycled; then the loop repeats. A recipe the
   stage's `train` names (the item's `listed`) is recycled wherever the game recycles it, less a tool's copy kept for its
-  lane's holder (`keep`, `trainSpare`: `docs/arch/planner/training.md`).
+  lane's holder (`keep`, `trainSpare`: `planner/training.md`).
 - An item without `code` (the harness's) picks with `trainRecipe`: the best XP per fleet-second among the recipes the
   crafter can feed — `xp.ts craftXp` (tier base by item level, a √ingredients multiplier, zero more than 10 levels
   above the item) over `CRAFT_SEC` plus the materials' field seconds (a gather, a one-deep smelt of gathers, or a drop
@@ -279,7 +281,7 @@
 ## Who writes a queue
 - The planner is the only writer: `src/state/planner.ts` appends a step's items to an empty owned queue (`itemsOf`, ids
   `pl:<step.key>:<i>`) and puts `interrupt()` ahead of the step (ids `pl:int:<cls>:<what>:<i>`, classes `group` ›
-  `event` › `merchant` › `bank` › `offering` › `claim`; `docs/arch/planner/core.md`).
+  `event` › `merchant` › `bank` › `offering` › `claim`; `planner/core.md`).
 - It writes through `insertItem`, `dropItem`, `runQueue`, `haltQueue`, `resetQueue` (`queue.ts`, not exposed). Its
   event standing orders (`src/state/eventorders.ts`) issue their trips through `interrupt()` and drop a trip's items
   with `dropItem` when its demand is covered.
@@ -305,7 +307,6 @@
 - The queue's 🔁 repeat flag.
 - The queue editor and every "+ Queue" button, the Fleet offerings fold and the altar drawer's manual accept and
   complete.
-- The item kinds `move`, `rest`, `accept-task`, `work-task`, `deliver`, `turn-in`.
 - The Group fight fold's `prepare` item: a boss is fought by the planner's party step.
 - Direct play from the tab: the action bar, gear slots, the drawer's actions, claiming a reward, walking by a map
   click; `act` and `move` are not exposed.

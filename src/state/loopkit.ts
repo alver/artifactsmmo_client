@@ -152,6 +152,13 @@ export async function moveTo(name: string, to: Place): Promise<boolean> {
   return legs.length === 1;
 }
 
+/** Task 137 (B): a tile beside `p` on its layer that a route from it reaches — a step off a teleport's landing. */
+export function besideOf(p: Place, who: Character): Place | undefined {
+  const may = mayFor(who);
+  const m = catalog().maps.find((x) => x.layer === p.layer && Math.abs(x.x - p.x) + Math.abs(x.y - p.y) === 1 && !!route(p, { x: x.x, y: x.y, layer: x.layer }, may));
+  return m && { x: m.x, y: m.y, layer: m.layer };
+}
+
 /** Every leg to `to` in one call — only for a sequence that must not be split across ticks. */
 export async function walkTo(name: string, to: Place): Promise<void> {
   for (let i = 0; i < 12; i++) if (await moveTo(name, to)) return;

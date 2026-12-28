@@ -33,7 +33,7 @@ import { CRAFT_SEC } from "../xp";
 import { CHUNK_SEC, CRAFT_LANES, GATHER_LANES, GEAR_CRAFT, MARKET_DAY_GOLD, MARKET_PIECE_GOLD } from "./config";
 import { actionSec, codeSec, craftTrips, hoursToLevel, killWalk, levelOf, makePlace, perOf, stepSec } from "./cost";
 import { isOn, met, outOfReach } from "./gates";
-import { cachesOn, fightSecOf, planRec, admits } from "./reach";
+import { cachesOn, fightSecOf, planRec, admits, raidKeep } from "./reach";
 import { crafterOf, roleOf } from "./roles";
 import { available, unbound } from "./stock";
 import { eventOf, gapSec, materialCal, paidDrop } from "./events";
@@ -388,7 +388,9 @@ export function inStep(t: Target, world: World): boolean {
  *  steps in flight on it make (what they withdraw for them the bank no longer feeds: `available`). */
 function demandOf(world: World, t: Target, name: string, net = false): [string, number][] {
   const fly = net ? Object.entries(world.current).reduce((u, [n, s]) => u + (s && n !== name && s.target === t.key ? s.units : 0), 0) : 0;
-  return (t.inputs ?? []).map((i) => [i.code, i.per * Math.max(0, t.left - fly)]);
+  // task 137 (A): a `use` of a raid's way-in potion (the Enchanted) is asked above what the listed raid keeps
+  const keep = t.work.kind === "use" && t.left - fly > 0 ? raidKeep(world, t.work.code) : 0;
+  return (t.inputs ?? []).map((i) => [i.code, i.per * Math.max(0, t.left - fly) + keep]);
 }
 const namedMemo = new WeakMap<World, { buys: Buy[]; out: string[] }>();
 /** Task 118: the stage's purchases — each listed objective's codes its `merchant` lines name, short of the bank and the bags and the steps in
@@ -428,7 +430,9 @@ export function objectiveParents(world: World, name: string, calH: number): Pare
     if (!t.achievement || t.filler || (t.work.kind !== "craft" && t.work.kind !== "buy" && !sale && !use) || (!sale && !use && inStep(t, world))) continue;
     if (sale && (world.hunted?.[(t.work as { code: string }).code] ?? 0) >= huntStop(t)) continue; // waitingOf names it
     const named = namedFor(world, t.achievement), demand = demandOf(world, t, name, !!named);
-    const bill = billOf(world, name, demand, undefined, true, fleetSec, true, false, false, named);
+    // task 137 (A): a teleport potion is brewed by its recipe, never hunted (the Enchanted Potion is a dryad's drop too)
+    const made = use && t.inputs![0].source.kind === "craft" && !!item(t.inputs![0].code)?.effects?.some((e) => e.code === "teleport");
+    const bill = billOf(world, name, demand, undefined, true, fleetSec, true, false, made, named);
     if (bill.out.length) continue; // waits: waitingOf names it
     // Task 012, settled point 8: the objective's own craft gated too (diamond_in_the_sky: mining 35) — per lane the road
     // to the highest gated level of the chain; ∞ (no XP source on the way): the parent waits, waitingOf names it.
@@ -447,7 +451,7 @@ export function objectiveParents(world: World, name: string, calH: number): Pare
     const points = t.points * (world.config.weight[t.achievement] ?? 1);
     // task 027: a sale waits for its merchant's next spawn after the hunt — in the fit, not the price (nobody works it)
     const wait = sale ? saleWait(t) : 0;
-    out.push({ key: t.key, label: t.achievement, points, fit: hours + wait <= calH ? points / hours : 0, any: points / hours, hours, demand, gated, buys: true, ...(named ? { named } : {}) });
+    out.push({ key: t.key, label: t.achievement, points, fit: hours + wait <= calH ? points / hours : 0, any: points / hours, hours, demand, gated, buys: true, ...(named ? { named } : {}), ...(made ? { made } : {}) });
   }
   byName.set(k, out);
   return [...out];

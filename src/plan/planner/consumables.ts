@@ -127,7 +127,7 @@ const useMemo = new WeakMap<World, Set<string>>();
  *  the others (a step's take, a trip's, the executor's bite: exec.ts healOnce). Memoised per World. */
 export function useFoods(world: World): Set<string> {
   let out = useMemo.get(world);
-  if (!out) useMemo.set(world, (out = new Set(targetsOf(world).flatMap((t) => (t.work.kind === "use" && t.inputs?.length ? [t.work.code] : [])))));
+  if (!out) useMemo.set(world, (out = new Set(targetsOf(world).flatMap((t) => (t.work.kind === "use" && t.inputs?.length && foodHp(t.work.code) > 0 ? [t.work.code] : [])))));
   return out;
 }
 /** Task 015, settled point 7: the food in the plan of a fight that loses `lost` HP — the best-healing food of the pool the
@@ -1318,7 +1318,7 @@ export function stockCook(world: World, name: string, blocked: (key: string) => 
   // bagged —, after a worker's own food, before the cook ahead (its runs: a recipe's, Fish Soup 3 a run)
   const held = (c: string): number => world.bank.reduce((t, b) => t + (b.code === c ? b.quantity : 0), 0) + (world.bags?.[c] ?? 0);
   const uses = targetsOf(world).flatMap((t) => {
-    const c = t.work.kind === "use" && t.inputs?.length ? t.work.code : "", r = item(c)?.craft, h = held(c);
+    const c = t.work.kind === "use" && t.inputs?.length && foodHp(t.work.code) > 0 ? t.work.code : "", r = item(c)?.craft, h = held(c); // task 137: no teleport
     return r && t.left - h >= 1 ? [{ code: c, hp: foodHp(c), for: [t.achievement ?? t.key], ahead: `for ${t.achievement}: ${t.left} to eat, ${Math.floor(h)} held`, cap: Math.ceil((t.left - h) / Math.max(1, r.quantity)) }] : [];
   });
   const list: { code: string; hp: number; for: string[]; ahead?: string; cap?: number; own?: true }[] = [...hungry(world).map((f) => ({ ...f, ahead: undefined as string | undefined })), ...owed, ...uses, ...(ahead ? fed!.eat.filter((f) => !world.noCookAhead?.includes(f.code)).map((f) => ({ ...f, for: Object.keys(fed!.burn), ahead })) : [])];

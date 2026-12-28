@@ -244,6 +244,10 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   at 500): bought "Lava Fish ×50 at 500 (the stage's bids line, at most 500 each)", ×20 with 20 held and 10 in flight; at 600
   refused (rule 3) and a bid at most 500; off `bids`, nothing (the half waits for its spot, as before); `bids.sonnengott_key` on the
   12-27 snapshot — the raid's keys less the held, "for a listed raid's way in".
+- `check-teleport-use` — art_of_teleportation listed on the snapshot of 12-28 (`world-2026-12-28-0000.json`): four inputs, the
+  needs brewed (the Enchanted above the raid's 13), the Swordfish Third's; Recall bought only where cheaper than its brew; Second's
+  drink step (100 Recall, one `use` item), whole before a pull; `fallbacks` (Trout in place of Maple Wood); `bids.algae`.
+- Scenario `teleport-use` — on the fake, 100 Recall drunk one a call, landing on the Spawn; the landing refused halfway: a tile off.
 - `check-use-food` — the foods an achievement asks (`world-2026-12-14-1406.json`; `docs/arch/planner/food.md`): unlisted, the
   five first decisions as on c879541; listed — each food a target with its input, priced, the needs (Fish Soup 300, Mushroom
   Soup 121, Corrupted Fruit 100); the kitchen's Fish Soup "for gourmet_chef: 300 to eat, 0 held", then the Mushroom Soup; its

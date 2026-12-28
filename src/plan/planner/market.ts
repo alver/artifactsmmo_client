@@ -48,7 +48,7 @@ import type { Gate, Lane, MarketOrder, MarketRef, Place, Work, World } from "./t
 
 /** A need as rank() hands it over: its key (gear:, mat:, src:), the units it is short of, its parent's label and score;
  *  `cons`: a potion, a food or their ingredient (rule 1). */
-export interface MarketNeed { key: string; code: string; units: number; label: string; fit: number; any: number; /** Task 108 (D.2): a food's worth, the hours of rest a unit saves its eater — its "chain" (rule 1 lifted). */ saves?: number; cons?: boolean; via?: string[]; bought?: boolean; /** Task 082 (D): the raid's kit — rule 1 lifted. */ kit?: boolean; /** Task 084 (B): its parent's chain, hours. */ chain?: number; /** Task 086: the listed piece whose bill lacks this leaf alone (lastOf). */ last?: string; /** Task 087 (C): with the stage's gateOrder, its gate's rank (decide.ts `Candidate.gate`): at equal worth the higher first. */ gate?: number; /** Task 091 (C): an intermediate's raw codes (rawOf) — its own chain is their gather and its craft: the bank's raw makes the units it covers, which are not judged. */ raw?: string[]; /** Task 122 (C): a listed objective's leaf the stage's `bids` lists — rule 1 lifted, its `max` the price's check (no reference), its `count` the most held. */ bid?: { max: number; count?: number } }
+export interface MarketNeed { key: string; code: string; units: number; label: string; fit: number; any: number; /** Task 108 (D.2): a food's worth, the hours of rest a unit saves its eater — its "chain" (rule 1 lifted). */ saves?: number; cons?: boolean; via?: string[]; bought?: boolean; /** Task 082 (D): the raid's kit — rule 1 lifted. */ kit?: boolean; /** Task 084 (B): its parent's chain, hours. */ chain?: number; /** Task 086: the listed piece whose bill lacks this leaf alone (lastOf). */ last?: string; /** Task 087 (C): with the stage's gateOrder, its gate's rank (decide.ts `Candidate.gate`): at equal worth the higher first. */ gate?: number; /** Task 091 (C): an intermediate's raw codes (rawOf) — its own chain is their gather and its craft: the bank's raw makes the units it covers, which are not judged. */ raw?: string[]; /** Task 122 (C): a listed objective's leaf the stage's `bids` lists — rule 1 lifted, its `max` the price's check (no reference), its `count` the most held. */ bid?: { max: number; count?: number }; /** Task 137 (A): a listed `use` objective's teleport potion — rule 1 lifted, judged against its brewing. */ drink?: boolean }
 
 /** Task 091 (C): an intermediate — a material one craft above a gather (a plank, a bar: a woodcutting or mining recipe whose every
  *  material is a gather); its raw codes, else undefined. */
@@ -233,7 +233,7 @@ export function marketOffers(world: World, name: string, needs: MarketNeed[], ru
       return { units, gold, buyH, ownH, pays: buyH <= MARKET_PAYS * ownH, ...(cc ? { coins: cc.why } : {}) };
     };
     const at = (units: number): string => `${itemName(n.code)} ×${units} at ${g(ask)}`;
-    if (!n.kit && !n.bid && n.saves == null && (n.cons || ["utility", "consumable"].includes(item(n.code)?.type ?? ""))) {
+    if (!n.kit && !n.bid && !n.drink && n.saves == null && (n.cons || ["utility", "consumable"].includes(item(n.code)?.type ?? ""))) {
       out.push({ ...base, ...judge(Math.min(n.units, order.quantity, 100)), rule: 1, why: `${itemName(n.code)}: a potion, food or their ingredient is never bought` });
       continue;
     }
@@ -429,7 +429,7 @@ const dayOf = (t: number): string => new Date(t).toISOString().slice(0, 10);
  * the day counted, market.spent), the bank's gold after the floor, the fares and the reserves but a due expansion's (it is
  * bought from what the bids leave). A code the exchange refused a bid for (market.hold) waits; one in another's bid step too.
  */
-export function bidsOf(world: World, name: string, needs: MarketNeed[] = []): BidLine[] {
+export function bidsOf(world: World, name: string, needs: MarketNeed[] = [], leaves = new Set<string>()): BidLine[] {
   const listed = stageOf(world)?.bids ?? {}, m = world.market, cfg = world.config, ch = world.characters.find((c) => c.name === name);
   if (!m || !ch) return [];
   const mine = (o: MarketOrder): boolean => !!m.account && o.account === m.account;
@@ -508,10 +508,12 @@ export function bidsOf(world: World, name: string, needs: MarketNeed[] = []): Bi
     // task 124 (E): the stars' dust — what the stars short take less the fragments held (the held dust comes off below); none on the last day
     const starUnits = code === DUST ? starDust(world)?.gross ?? 0 : 0;
     // task 136 (D): a listed raid's way-in key (party.ts keyWants: its next window's entries and ways back, the Sonnengott Key)
-    const keyUnits = keyWants(world).filter((k) => k.key === code).reduce((t, k) => Math.max(t, k.want), 0), asks = Math.max(pieceUnits, objUnits, starUnits, keyUnits);
+    const keyUnits = keyWants(world).filter((k) => k.key === code).reduce((t, k) => Math.max(t, k.want), 0);
+    // task 137 (E): a leaf of a potion the decision's stocks, belts or kits ask (`leaves`: the Algae) — the line's count (less the held, below)
+    const leafUnits = leaves.has(code) ? listed[code].count ?? 0 : 0, asks = Math.max(pieceUnits, objUnits, starUnits, keyUnits, leafUnits);
     if (u && !atFirst.has(u.recipe)) atFirst.set(u.recipe, (xpAll.get(u.lane) ?? 0) - (xpLeft.get(u.lane) ?? 0));
     const runs = u ? Math.ceil(walk(u, atFirst.get(u.recipe)!).runs - 1e-9) : 0;
-    const forOf = u ? `${u.lane} ${u.L} → ${u.gate} (${itemName(u.recipe)}: ${runs} runs to the gate)` : starUnits ? "the New Year's Star" : pieceUnits ? "a listed piece's bill" : objUnits ? "a listed objective's bill" : keyUnits ? "a listed raid's way in" : "no training under its gate takes it";
+    const forOf = u ? `${u.lane} ${u.L} → ${u.gate} (${itemName(u.recipe)}: ${runs} runs to the gate)` : starUnits ? "the New Year's Star" : pieceUnits ? "a listed piece's bill" : leafUnits ? "the potions' leaves" : objUnits ? "a listed objective's bill" : keyUnits ? "a listed raid's way in" : "no training under its gate takes it";
     const line = (x: Omit<BidLine, "code" | "max" | "for">): BidLine => ({ code, max, for: forOf, ...x });
     const covered = (units: number): void => {
       if (!u) return;
@@ -532,7 +534,7 @@ export function bidsOf(world: World, name: string, needs: MarketNeed[] = []): Bi
     const s0 = pieceUnits > 0 ? sourceFor(code) : undefined, eg = s0 && typeof s0 !== "string" ? s0.gates.find((x) => x.kind === "event") : undefined;
     const ev = eg?.kind === "event" ? eventOf(eg.code) : undefined, far = !!ev && paidDrop(ev, world);
     // a fair ask is bought first (the buy step): its units are in flight to this count; one that covers the whole, no bid
-    const o = want0 >= 1 ? marketOffers(world, name, [{ key: `bid:${code}`, code, units: Math.ceil(want0 - 1e-9), label: forOf, fit: 0, any: 0, via: u ? [`train:${u.lane}`] : [], ...(raw ? { raw } : {}), ...(objUnits ? { bid: listed[code] } : {}) }])[0] : undefined;
+    const o = want0 >= 1 ? marketOffers(world, name, [{ key: `bid:${code}`, code, units: Math.ceil(want0 - 1e-9), label: forOf, fit: 0, any: 0, via: u ? [`train:${u.lane}`] : [], ...(raw ? { raw } : {}), ...(objUnits || leafUnits ? { bid: listed[code] } : {}) }])[0] : undefined;
     const fair = o?.rule === 0 ? o.units : 0, want = Math.ceil(want0 - fair - 1e-9);
     if (fair && want < 1) { covered(have + flying + fair); out.push(line({ units: own?.quantity ?? 0, price: own?.price ?? 0, gold: 0, why: `${itemName(code)}: a fair ask covers the ${Math.ceil(want0 - 1e-9)} wanted — bought first (${o!.why})${own ? `; ours ×${own.quantity} at ${g(own.price)} stands` : ""}` })); continue; }
     if (want < 1) { covered(have + flying); out.push(line({ ...(own ? { act: "cancel", cancel: own.id } : {}), units: own?.quantity ?? 0, price: own?.price ?? 0, gold: 0, why: `${itemName(code)}: the need has closed — ${have} held${rawHave ? ` (${rawHave} of them the bank's raw makes)` : ""}${flying ? `, ${flying} in flight` : ""}${cap <= 0 ? ` of the stage's count ${listed[code].count}` : u ? ` of the ${runs * u.per} the runs to the gate take` : ""}` })); continue; }

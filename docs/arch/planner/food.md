@@ -1,9 +1,9 @@
 # The planner: consumables and food
 
 - Code: `src/plan/planner/consumables.ts` (pure); the switches are in `src/plan/planner/config.ts`, their values in
-  `docs/arch/planner/core.md`.
+  `core.md`.
 - When a worker takes a food step (the cook, the kitchen's levels) is told only in
-  `docs/arch/planner/order.md`; this file tells what is asked and how the step is built.
+  `order.md`; this file tells what is asked and how the step is built.
 - For a character the planner owns, the plan is the one writer of potions and food: its fight item eats and drinks
   its `take`, and nothing is brewed, cooked or gathered inside an item (`docs/arch/gear.md`).
 
@@ -14,13 +14,13 @@
   are not judged and an event's need (d) is judged for its food alone; `waitingOf` says "gear" where only a potion
   would admit a fight. Potions give next to nothing (task 031).
 - `POTIONS` off: the potions the bank holds are drunk at their chain's price until they are gone, but a party's
-  (`docs/arch/planner/party.md`); no need brews more (the alchemy lane's training banks what it brews:
-  `docs/arch/planner/training.md`); nothing sells or recycles them; an achievement whose own target is brewing stays an
+  (`party.md`); no need brews more (the alchemy lane's training banks what it brews:
+  `training.md`); nothing sells or recycles them; an achievement whose own target is brewing stays an
   objective.
 - `POTIONS` off: a boss as the source of its drops is judged on the pool without the bank's potions, as its kill step
   is planned (`bossWorld`).
 - `KITCHEN` on: `DEFAULTS.roles` give cooking and fishing to one worker, the kitchen, and alchemy nobody pins is
-  nobody's lane unless the stage names it (`roles.ts rolesOf`, `docs/arch/planner/order.md`).
+  nobody's lane unless the stage names it (`roles.ts rolesOf`, `order.md`).
 - `KITCHEN` on: the fighters' burn (`fedNeed`), the cook step (`stockCook`), the kitchen's levels (`nextFoodTier`) and a
   worker's food cap (`fedOver`) exist, and the road's food need is only a food a cook that is on may make now
   (`cookable`). Off: none of them, and `DEFAULTS.roles` take their other branch.
@@ -30,7 +30,7 @@
   (`Parent.noField`: `supplyNeeds` drops them), `foodFor` takes only a food the bank's ingredients feed
   (`supply.ts feedable`), the road's food need is for the raw food the bank holds (below), and the fighters' burn
   opens no parent at all.
-- The raw comes from the fishing lane (its holder's alone, `docs/arch/planner/order.md`) and from what other work drops
+- The raw comes from the fishing lane (its holder's alone, `order.md`) and from what other work drops
   beside it (beef with a need's cowhide, chicken with the eggs); nothing asks for more.
 - With less food a fighter's step rests, and its pick is priced with the food it has (below).
 - A food a listed `use` objective asks (gourmet_chef's Fish Soup and Mushroom Soup, eat_the_forbidden_fruit's Corrupted Fruit;
@@ -39,7 +39,8 @@
   for a Corrupted Gem, a `mat:` leaf) and raw are the bill's leaves — a gather by the workers' rules (the fishing holder's fish),
   a kill by a capped fighter's rule `objective` or a capped worker's (the Cow's Milk Bucket, the Mushmush's Mushroom), an
   event's drop the event's (the gems); `cost.ts unitSec` prices it at the item's `codeSec` and its eating (`bis.ts USE_SEC`).
-  The potions' `use` (art_of_teleportation): no input yet, ∞.
+  A teleport potion's `use` (art_of_teleportation): the potion brewed by its recipe (`Parent.made`; the Enchanted above a listed
+  raid's keep, `reach.ts raidKeep`), or bought (`money.md`); a free hero drinks it (`order.md` `drink`).
 - `config.consumables` 0 (a replay row only) turns this file off: no need, no take, `reach.ts potionPrice`'s stock
   price and `KILL_LOG_013` (task 014).
 - `config.potionK` 0 (the free row, a replay row only: `consFree`): every consumable is free and at hand — no need,
@@ -148,13 +149,13 @@
   for the HP its kills lose.
 - An event member's food take is every food its stock holds that a fight's loss covers once (on the HP in hand every
   food), the best heal first, in the bag's room after its keys and carried way in and its kills' drops, a worker's only from
-  the cooked food over the fighters' day (`foodsTake`, `docs/arch/planner/events.md`); a step's reset never puts more than half the
+  the cooked food over the fighters' day (`foodsTake`, `events.md`); a step's reset never puts more than half the
   bag of a food into it, whatever the item says, but a stay's — a spawn's trip, a tolled one, a party's, a kill's belt's: its whole take — and a stay's
   bank-off tops it back up (`queue.ts stayOf`, `docs/arch/gear.md`).
 - While a listed `use` objective is open its food goes first (`consumables.ts useFoods`): a step's take (`fedPlan`: where the
   loss covers it and a unit a kill at least), a trip's (`foodsTake`, `poolFoods`' order) and the executor's bite (`exec.ts
   setUseFirst`, the last decision's); none on a full bar. The count is the read's, between reads the `use` echoes'
-  (`docs/arch/planner/core.md`); the forward model counts what its steps eat (`forward.ts advance`).
+  (`core.md`); the forward model counts what its steps eat (`forward.ts advance`).
 - The executor eats where the deficit covers a unit in hand — every unit it takes, of the food that heals the most in one
   `use` (`plan/consumables.ts biteOf`, `exec.ts healOnce`) — and between fights rests only where the next fight is not
   fought on the HP in hand (`exec.ts fightsOn`, `docs/arch/fight.md`); a fight item keeps every food and potion in hand its
@@ -168,7 +169,7 @@
   (`decide.ts levelCand`).
 
 ## A kill's belt
-- A monster always up (`docs/arch/planner/events.md`: `stockMonsters`, `stockPlans`) that the stage's `alone` names with a potion
+- A monster always up (`events.md`: `stockMonsters`, `stockPlans`) that the stage's `alone` names with a potion
   a brewer of ours makes from sources of ours (the dusk beetle, the sandwarden) — `consumables.ts standPlan` in `brewedPlan`'s
   place: the set solved as its step will solve it once the belt is laid up, the bank holding plenty of every potion a fight alone
   there may drink (the `alone` ones and the small ones, `soloKept`) that a brewer of ours makes, `sourceless` ones out (the
@@ -188,7 +189,7 @@
   keyWants`: the baby dragon's kills for the Sonnengott Key, 40 a key).
 - Its parent is a spawn's belt's (`eventStockParents`: open while short of the step's want, after the raid's window and a day of
   the farm's potions, each whole — a belt begun, some held or a step on it in flight, not after the farm's; a belt for a raid's
-  keys alone is that raid's kit instead, `docs/arch/planner/needs.md`): "a kill's belt: Greater Health Potion ×324 for the Dusk Beetle's next step (First 27
+  keys alone is that raid's kit instead, `needs.md`): "a kill's belt: Greater Health Potion ×324 for the Dusk Beetle's next step (First 27
   kills) — 0 held; for … Dusk Beetle Shell …, brewed by Third"; scored by its asks' points over their
   hours alone (they price the kills with the potions' chain once; a spawn's belt adds its making); the brewer's dated work
   ("worker, a kill's belt: …"), its leaves the fleet's (the capped fighters' kit kills, the workers' gathers).
@@ -234,12 +235,12 @@
   <fighters>: their fight steps rest or take too little food"; ahead: "the kitchen: <food> ×n from the bank's raw — the
   fighters' burn of a day 472k HP, 15k cooked".
 - The cook ahead waits behind the worker's dated work — the day's offerings, the raid's kit and way in, a spawn's stock
-  (its belt too, to a listed count: `docs/arch/planner/events.md`) (`docs/arch/planner/order.md`).
+  (its belt too, to a listed count: `events.md`) (`order.md`).
 - From the island (the worker's rule `isle`, its bank open) the cook ahead calls the cook home only while the bank's cooked
   food is under `COOK_HOME` (0.5) of `Fed.day` — its why ends "; sails home: the cooked stock 303k under 889k"; above it the
   cook stays on the island bag after bag. At home it cooks to the day (the cook ahead as above) before it sails out again.
 - With no slot free in the bank, a cook whose bag is half full or more of a fish the bank holds no stack of cooks it
-  from the bag first, into a food the bank holds (`bank.ts bagStep`, rule `bag`, `docs/arch/planner/bank.md`).
+  from the bag first, into a food the bank holds (`bank.ts bagStep`, rule `bag`, `bank.md`).
 - The food tiers (`foodTiers`): the levels where a fish and its cooked food open together, from the catalog (trout
   20, bass 30, salmon 40, swordfish 50).
 - `nextFoodTier`: the first tier above the lower of the holder's fishing and cooking — the kitchen's level target.
@@ -247,13 +248,13 @@
 ## A worker's own food
 - `World.own` (the planner's `PlannerState.own`; the runtime's World alone, `road.ts`): a worker's food in cooked units by code —
   credited by its lone fight's drops at the step's end (a raw a cook of ours cooks alone into a food, `consumables.ts cookedOf`:
-  its Raw Hellhound Meat, Cooked Hellhound Meat's), and by a food bought for it (`docs/arch/planner/money.md`: what the purchase
+  its Raw Hellhound Meat, Cooked Hellhound Meat's), and by a food bought for it (`money.md`: what the purchase
   banked of it, a raw as its food); debited by a step of its that takes it (`state/planner.ts begin`: what the step withdraws).
   Each credit is an `own` journal record.
 - It holds while its owner's lone fights may run (`stock.ts ownLive`): under the combat cap, on, its `lone` not off; at the cap,
   switched off, or with the stage's `lone` naming it at 0 hours, it is the fleet's. While it holds, no one else plans on it (`stock.ts available` leaves the
   others' own out), the fighters' day does not count it (`Fed.cooked`) and no other step takes it; its own share is whole beside its
-  part above the fighters' day (`foodShare`, `docs/arch/planner/farm.md`).
+  part above the fighters' day (`foodShare`, `farm.md`).
 - shortcut: the ledger is debited only by its owner's steps — what the fleet ate of a credit that was the fleet's stays credited and
   holds again if its owner's lone fights come back (a `lone` back above 0); upgrade: debit the fleet's eating of it.
 - shortcut: a credit names a code, not the units — a step's leftover goes back to the common stock at its next reset.

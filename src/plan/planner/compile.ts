@@ -125,6 +125,9 @@ export function itemsOf(step: Step, ch: Character): QueueItem[] {
       out = [...codes.map(([code, quantity]): QueueItemInput => ({ kind: "recycle", code, quantity, done: 0, skill })), { kind: "deposit-all" }];
       break;
     }
+    case "use": // task 137 (B): a teleport's potions used one a call, a bagful at a time (the item withdraws them); the hero stays at its last landing
+      out = [{ kind: "use", code: w.code, quantity: step.units, done: 0 }];
+      break;
     case "delete": // task 063 (E): every banked copy of each marked code, a bagful at a time (the item withdraws and deletes)
       out = Object.entries(w.codes).map(([code, quantity]): QueueItemInput => ({ kind: "delete", code, quantity, done: 0 }));
       break;

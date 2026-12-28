@@ -34,8 +34,8 @@ import { SHORT_STACK, currentFighter } from "../sim/stats";
 import { CRAFT_TRAIN_SKILLS, bankDetails, bankItems, characters, isOwned, pendingRewards, pushLog, skillKey } from "./store";
 import { devlog } from "../lib/devlog";
 import { journal, notIncome } from "../lib/journal";
-import { BankFullError, NoRouteError, bankQty, deposit, depositAll, fareInto, isAt, isInventoryFull, missingText, moveTo, nearest, nearestBank, noSlotFor, placeOf, sleep, step, teleportFor, walkTo, wayBackFare } from "./loopkit";
-import { keyInto, teleportsInto } from "../plan/planner/reach";
+import { BankFullError, NoRouteError, bankQty, besideOf, deposit, depositAll, fareInto, isAt, isInventoryFull, missingText, moveTo, nearest, nearestBank, noSlotFor, placeOf, sleep, step, teleportFor, walkTo, wayBackFare } from "./loopkit";
+import { keyInto, landingOf, teleportsInto } from "../plan/planner/reach";
 import { bankOff, blockFight, brakeWhy, braking, echo, healOnce, craftableTimes, desiredForJob, fightBlocked, fightRound, fightSetFor, foodInHand, freeQty, freeSpace, gateP, gearSwapStep, goToMaster, invCount, invQty, minWinNow, provisionPotions, recoverFirst, runStep, stackCaps, otherCargo } from "./exec";
 import { categoryLevel, loadOfferings, offeringMayTake, offeringSlots, todayOfferings } from "./offerings";
 import { bidGone, bidOf, bidPlaced, bidsFor, dropOrder, isOurs, sellGone, sellOf, sellPlaced, setBook, soldFrom } from "./market";
@@ -669,6 +669,37 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
           patchItem(name, it.id, { done: it.done + qty });
           journal("delete", { who: name, code: it.code, quantity: qty });
         });
+        return false;
+      }
+      const banked = bankQty(it.code);
+      if (banked <= 0) return true;
+      if (freeSpace(ch) === 0) { await bankOff(name, [it.code], ctx.note); return false; } // bag full of other stuff
+      const bank = nearestBank(ch);
+      if (!bank) return skipItem(name, it, "no bank on the map");
+      await runStep(name, ch, { kind: "withdraw", code: it.code, quantity: Math.min(banked, left, freeSpace(ch)), at: bank }, ctx);
+      return false;
+    }
+    case "use": {
+      // task 137 (B): a listed objective's teleport potions — the bag's used one a call (counted at the echo, which lands it: the next is used
+      // from there), then the next bagful withdrawn; the bank holding none ends it. A use refused on the landing tile (490): a tile off between
+      // two (`off`); another refusal of the use's own (its item, its conditions) is one line and ends it, the bag banked at the next reset.
+      const left = it.quantity - it.done;
+      if (left <= 0) return true;
+      if (invQty(ch, it.code) > 0) {
+        const to = landingOf(it.code), off = it.off && to && isAt(ch, to) ? besideOf(to, ch) : undefined;
+        if (it.off && to && isAt(ch, to)) {
+          if (!off) return skipItem(name, it, `the game refuses a use on the landing tile and no tile beside it is reached`);
+          ctx.note("a tile off the landing"); await moveTo(name, off); return false;
+        }
+        ctx.note(`use ${itemName(it.code)}`);
+        try {
+          await step(name, async () => { await actions.use(name, it.code, 1); patchItem(name, it.id, { done: it.done + 1 }); });
+        } catch (e) {
+          if (!(e instanceof ApiError) || ![404, 476, 478, 490, 496].includes(e.code)) throw e;
+          if (e.code === 490 && !it.off) { log(name, `${itemName(it.code)}: the game refuses a use on its landing tile (${e.message}) — a tile off between two`, "info"); patchItem(name, it.id, { off: true }); return false; }
+          return skipItem(name, it, `the game refused the use of ${itemName(it.code)}: ${e.code} ${e.message}`);
+        }
+        echo("use", it.code);
         return false;
       }
       const banked = bankQty(it.code);

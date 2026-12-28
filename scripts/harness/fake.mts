@@ -114,6 +114,8 @@ export const world = {
   itemDrawn: 0,
   events: [] as ActiveEvent[],
   achievements: [] as AccountAchievement[],
+  /** Task 137 (B): refuse a teleport's `use` on its own landing tile (490) — the game's documents name no such refusal; a scenario asks it. */
+  useLandingRefused: false,
   pending: [] as PendingItem[],
   offerings: [] as SeasonalOffering[],
   /** Per character: today's accepted / completed offerings. */
@@ -235,6 +237,7 @@ export function seedWorld(init: WorldInit): void {
   world.gold = init.gold ?? 0;
   world.events = init.events ?? [];
   world.achievements = init.achievements ?? [];
+  world.useLandingRefused = false;
   world.pending = init.pending ?? [];
   world.offerings = init.offerings ?? [];
   world.slots = init.slots ?? 500;
@@ -667,14 +670,16 @@ const ACTIONS: Record<string, (d: Draft, body: never) => Done> = {
     if (!it) throw new GameError(404, "Item not found.");
     if (it.type !== "consumable") throw new GameError(476, "This item is not a consumable.");
     if (!canEquip(d.ch, it)) throw new GameError(496, "Conditions not met."); // a food's level condition
-    take(d.ch, body.code, body.quantity);
     const to = eff(it, "teleport");
     if (to) { // task 072 (C): a teleport — the character stands on that map, the item consumed (a walk onto restricted tiles stays refused)
       const m = catalog().maps.find((x) => x.map_id === to);
       if (!m) fatal(`use of ${body.code}: no map ${to}`);
+      if (world.useLandingRefused && d.ch.x === m!.x && d.ch.y === m!.y && (d.ch.layer ?? "overworld") === m!.layer) throw new GameError(490, "Character already at this location.");
+      take(d.ch, body.code, body.quantity);
       Object.assign(d.ch, { x: m!.x, y: m!.y, layer: m!.layer, map_id: m!.map_id });
       return { seconds: 3, reason: "use", data: { item: it } };
     }
+    take(d.ch, body.code, body.quantity);
     if (it.subtype === "bag") { // gold into the inventory; gems to the account, which the fake does not keep
       d.ch.gold += eff(it, "gold") * body.quantity;
       return { seconds: 3, reason: "use", data: { item: it } };

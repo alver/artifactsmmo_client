@@ -176,6 +176,8 @@
   line and one `noslot` end each, then a wait; no flap, brake, block or strike; tried again past ten minutes.
 - `bank-delete`, `bank-drop` — a marked code with no buyer and no recipe; the stage's `drop` (`planner/bank.md`): a bagful
   deleted at a time until the bank holds none, a `delete` record each.
+- `teleport-use` — a listed objective's Recall Potions drunk one a call (`planner/order.md` `drink`); the fake's `useLandingRefused`
+  answers a use on the landing tile 490 (the game's documents name none): a tile off between two.
 - `bank-full-stuck` — no slot, nothing to tidy, no expansion: a step bringing a new code is no candidate, the character
   works with what the bank holds, a `plan: bank` line within the hour.
 - `bag-opened` — a carried bag of gold is opened before the deposit, the bank's bags taken and opened on the same visit,

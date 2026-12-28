@@ -208,6 +208,7 @@ export function advance(world: World, step: Step): World {
     }
   }
   if (w.kind === "buy") { add(`npc_buy:${w.code}`, step.units); put(w.code, step.units); put(w.currency, -w.price * step.units); }
+  if (w.kind === "use") { put(w.code, -step.units); add(`use:${w.code}`, step.units); } // task 137 (B): a teleport's potions drunk, the hero at its landing (place)
   // Task 029 (A.5): a train step of a named recipe takes its batch from the bank — what the bank lacks the crafter sourced
   // inside the step — and puts back what recycling returns (by expectation: the share recycleReturn ÷ the materials); its
   // runs give their XP and count as crafts and recycles

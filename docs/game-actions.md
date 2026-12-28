@@ -72,7 +72,9 @@ cost gold (`492`).
 items. Notable rules: max 100 utilities per utility slot (`484`), artifact slots must hold
 *distinct* items (`485`), and unequipping food/HP gear that would drop you to 0 HP fails (`483`).
 
-`use` consumes a consumable (food, potion, teleport scroll…); `476` if the item isn't consumable.
+`use` consumes a consumable (food, potion, teleport scroll…); `476` if the item isn't consumable. Its documented answers name
+no refusal of a teleport used on its own landing tile; the drink step (a listed objective's teleport potions, one a call) steps off
+at a `490` should one come.
 `delete` destroys items of the bag permanently (`478` if the bag holds fewer); the client calls it only from the `delete`
 item, the planner's delete step of a code Alex marked with no way out (`docs/arch/planner/bank.md`).
 

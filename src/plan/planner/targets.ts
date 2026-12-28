@@ -121,8 +121,11 @@ function staticOf(o: AchievementObjectiveProgress, coins: boolean): Static | str
     case "combat_level": return { work: { kind: "level", lane: "combat", to: o.total }, gates: [{ kind: "level", lane: "combat", level: o.total }] };
     case "use": {
       // task 110 (D.1): a food is a target with its input — the food itself, by its recipe or its trade (a mat: step: the Cultist
-      // Wizard's fruit for a Corrupted Gem), else its field source; eaten by the fighters (exec.ts healOnce). The potions: none yet
+      // Wizard's fruit for a Corrupted Gem), else its field source; eaten by the fighters (exec.ts healOnce)
       const it = item(t);
+      // task 137 (A): a potion with a `teleport` (art_of_teleportation) — its input the potion, bought or brewed (a craft source);
+      // drunk by a free hero's step (decide.ts drinkStep)
+      if (it?.type === "consumable" && it.craft && it.effects?.some((e) => e.code === "teleport")) return { work: { kind: "use", code: t }, gates: [], inputs: [{ code: t, per: 1, source: { kind: "craft", code: t }, gates: [] }] };
       if (it?.type !== "consumable" || !it.effects?.some((e) => e.code === "heal")) return { work: { kind: "use", code: t }, gates: [] };
       const s = sourceFor(t);
       const source: Work | undefined = typeof s !== "string" ? s.work : it.craft || tradeOf(t, coins) ? { kind: "craft", code: t } : undefined;
