@@ -37,7 +37,7 @@ import { cachesOn, fightSecOf, planRec, admits, raidKeep } from "./reach";
 import { crafterOf, roleOf } from "./roles";
 import { available, unbound } from "./stock";
 import { eventOf, gapSec, materialCal, paidDrop } from "./events";
-import { marketQuote } from "./market";
+import { marketQuote, rawOf } from "./market";
 import { bossWorld, stockPlans } from "./consumables";
 import { hunterSec } from "./pick";
 import { placeGates, sourceFor, targetsOf } from "./targets";
@@ -493,8 +493,35 @@ export function supplyNeeds(world: World, name: string, parents: Parent[], inFli
       else out.set(l.key, { key: l.key, kind: l.kind, code: l.code, short: qty, work: l.work, gates: l.gates, parent: p, via: [p.key] });
     }
   }
+  // task 140 (C): after every bill, so their raw is kept first (a listed piece's planks), such a leaf is made of the raw they leave
+  for (const s of [...out.values()]) {
+    const r = s.kind === "src" ? rawCraft(s.code, s.gates, world) : undefined;
+    if (!r) continue;
+    const per = perOf(s.work), fly = inFlight(`mat:${s.code}`), want = Math.max(0, s.short / per - fly), made = rawMade(world, name, s.code, s.gates, want, vb);
+    if (fly + made <= 1e-9) continue;
+    const m = out.get(`mat:${s.code}`);
+    if (m) { m.short += fly + made; m.via.push(...s.via.filter((k) => !m.via.includes(k))); }
+    else out.set(`mat:${s.code}`, { ...s, key: `mat:${s.code}`, kind: "mat", short: fly + made, work: { kind: "craft", code: s.code }, gates: [{ kind: "level", lane: r.skill as Lane, level: r.level }], via: [...s.via] });
+    s.short = (want - made) * per;
+    if (s.short <= 1e-6) out.delete(s.key);
+  }
   if (raw) for (const s of out.values()) raw.set(s.key, s.short); // task 105 (D): each leaf's short before the steps in flight
   return [...out.values()].map((s) => ({ ...s, short: s.short - inFlight(s.key) })).filter((s) => s.short > 1e-6);
+}
+
+/** Task 140 (C): the recipe of a code whose field source waits on its event, down, and that a gathering skill's craft makes of gathered raw
+ *  (market.ts rawOf: the Magic Sap, 15 Magic Wood, while the Magic Apparition is away) — made from the bank's raw, not asked of the market. */
+const rawCraft = (code: string, gates: Gate[], world: World) =>
+  gates.some((g) => g.kind === "event" && !world.events.some((e) => e.code === g.code)) && rawOf(code) ? item(code)?.craft ?? undefined : undefined;
+/** Task 140 (C): the units of such a code (rawCraft) the raw left in `vb` makes, `want` at most — that raw taken from `vb`. 0 for any other. */
+export function rawMade(world: World, name: string, code: string, gates: Gate[], want: number, vb: Map<string, number>): number {
+  const r = want > 1e-9 ? rawCraft(code, gates, world) : undefined;
+  if (!r) return 0;
+  const left = (c: string): number => (vb.has(c) ? vb.get(c)! : available(c, world, name) + (world.bags?.[c] ?? 0));
+  const q = Math.max(1, r.quantity), runs = Math.min(Math.ceil(want / q - 1e-9), ...r.items.map((g) => Math.floor(left(g.code) / g.quantity + 1e-9)));
+  if (runs < 1) return 0;
+  for (const g of r.items) vb.set(g.code, left(g.code) - g.quantity * runs);
+  return Math.min(want, runs * q);
 }
 
 /** Task 049 (A.2): what an event's merchant sells us when it comes — the materials every parent buys from it (billOf's `buys`),

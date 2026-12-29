@@ -1348,7 +1348,8 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
     // task 048 (B.3): the cooking holder's pieces are its craft's from banked materials (a craft step: the bank feeds it), and
     // below the stage's fishing its fishing lane goes before them (task 061, B)
     // task 138 (B): a leaf of the stage's `make` alone waits while this worker has a leaf of the kit or a spawn's stock (rule `need`'s)
-    const kitHere = all.some((c) => !!c.kit);
+    // task 140 (A): one a rule of this worker takes — a scored kit leaf outside its lanes (the Sun's Sunflower for a woodcutter) is nobody's here
+    const kitHere = all.some((c) => !!c.kit && (!c.out || !!c.need));
     const fedC = all.filter((c) => ((c.staged && (!cookHold || c.step.work.kind === "craft")) || bagOnly(c)) && !(c.make && kitHere && stagedOnly(c)));
     // task 087 (A): a spawn's stock is dated as the raid's kit — its brewer brews it and gathers its plants after the kit, before its
     // fishing lane (rule `need` never came under the cooking holder's fishing: the stocks of 12-04/05 were never brewed)

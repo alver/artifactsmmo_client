@@ -35,7 +35,7 @@ import type { Reserve } from "./party";
 import { CITY, admitted, craftWisdom, nearestSpot, placeOf, stayOf } from "./reach";
 import { crafterOf, roleOf } from "./roles";
 import { available, dayLeft, dayLine, ownLive, unbound } from "./stock";
-import { billOf, fleetSec } from "./supply";
+import { billOf, fleetSec, rawMade } from "./supply";
 import type { Parent } from "./supply";
 import { SALMON, craftTarget, kitWaits, salmonStock, stageGates, trainLanes, trainPick } from "./train";
 import { craftXpOf } from "./xp";
@@ -326,7 +326,10 @@ export function kitBuy(world: World, names: string[]): { lines: string[]; refs: 
     if (!k.brewer || short < 1) continue;
     add(k.code, short, `the raid's kit: ${itemName(k.code)} for the ${raid.replace(/_/g, " ")}`, raid, k.code);
     if (kitWaits(world, raid, k.code)) continue; // task 130 (B): its leaves wait for the one behind the cut door (the potion itself may be bought)
-    for (const l of billOf(world, k.brewer, [[k.code, short]]).leaves.values()) if (l.kind === "src") add(l.code, l.qty, `the raid's kit: ${itemName(l.code)} for ${itemName(k.code)}`, raid, k.code);
+    // task 140 (C): less what the bank's raw makes (the Magic Sap of the wood while its tree is away)
+    // shortcut: the raw the decisions' other bills keep (a listed piece's planks) is not kept here; upgrade if the market buys what the raw left them would make
+    const vb = new Map<string, number>();
+    for (const l of billOf(world, k.brewer, [[k.code, short]], vb).leaves.values()) if (l.kind === "src") add(l.code, l.qty - rawMade(world, k.brewer, l.code, l.gates, l.qty, vb), `the raid's kit: ${itemName(l.code)} for ${itemName(k.code)}`, raid, k.code);
   }
   // task 107 (D): the farm's potions the same way, after the raid's (party.ts farmPotions: its want counts the raid's window first)
   // (its want holds the raid's window: a code the raid asks takes the larger count)
@@ -335,7 +338,8 @@ export function kitBuy(world: World, names: string[]): { lines: string[]; refs: 
     const short = k.want - k.held.bank - k.held.bags - k.held.worn;
     if (!k.brewer || short < 1) continue;
     addF(k.code, short, `the farm's potions: ${itemName(k.code)} for the ${k.boss.replace(/_/g, " ")}`, k.boss);
-    for (const l of billOf(world, k.brewer, [[k.code, short]]).leaves.values()) if (l.kind === "src") addF(l.code, l.qty, `the farm's potions: ${itemName(l.code)} for ${itemName(k.code)}`, k.boss);
+    const vb = new Map<string, number>();
+    for (const l of billOf(world, k.brewer, [[k.code, short]], vb).leaves.values()) if (l.kind === "src") addF(l.code, l.qty - rawMade(world, k.brewer, l.code, l.gates, l.qty, vb), `the farm's potions: ${itemName(l.code)} for ${itemName(k.code)}`, k.boss);
   }
   if (!needs.length) return undefined;
   const who = buyer(world, names);
