@@ -35,7 +35,9 @@
 - An event-only material is a leaf priced by its calendar (`events.ts materialCal`), ∞ when nobody can ever be a
   member; it is never a step: the event interrupt does that work (`events.md`). While its event is down, a code the stage's
   `bids` lists is priced by the market instead (`marketQuote`: a fair ask, else a bid at `max`) and its piece does not wait:
-  the buy step takes it (`bids.md`), the piece's other leaves are made meanwhile; the event up, its calendar again.
+  the buy step takes it (`bids.md`), the piece's other leaves are made meanwhile; the event up, its calendar again. One a
+  gathering skill's craft makes of gathered raw (`rawOf`: the Magic Sap), its event down, is that craft's `mat:` leaf
+  for what the raw left by every bill makes (`supplyNeeds`: a listed piece's planks first), the rest a leaf.
 - A boss's drop is a kill like any other: its source is a win of one character alone (`targets.ts sourceFor`), fought
   as a step would fight it (`consumables.ts bossWorld`).
 - A kill nobody of ours is admitted to with what the fleet holds is a source of ours where a monster's stock plan stands (a
@@ -97,8 +99,7 @@
 - Its chain is a need's (`Parent.made`): the bank's materials, the gather (the glowstem, alchemy 40: the brewer's), a kill
   for a drop — a fighter at the cap's that is on and free (rule `kit`, its window within 36 h first; the parent is its too,
   its kills alone: `order.md`), else a worker's, never a fighter's below the cap; the cooking holder
-  hunts nothing and one hunter a drop (`decide.ts outrun`: the worker that takes one in the fewest seconds, a tie by name; a slower one only once
-  its lanes stand at the stage's numbers) — and the brew, the brewer's (`supply.ts mayCraft`); a mushroom by the potion's
+  hunts nothing and one hunter a drop (`decide.ts outrun`, `order.md`) — and the brew, the brewer's (`supply.ts mayCraft`); a mushroom by the potion's
   way. No step buys for its potions (their leaves are a potion's: `MarketNeed.cons`, rule 1; a raid piece's leaves are
   judged as any need's); the exchange's purchases for the kit are the five-minute tick's (`market.ts kitBuy`, `money.md`): what they bank closes the same shortfall,
   and the hunt, the gather and the brew never wait for them. While it is open its recipe's inputs are no cook's (the eggs).
@@ -106,8 +107,7 @@
   its thirds and the farm has a boss (`party.ts farmPotions`: the farm the first capped fighter would take on the bank as it is,
   nobody running, no raid played — its window kept, `raidKept` of the live World), the plan it plays (with fewer potions where the
   pool pays no win of them: `farm.md`), else the one waiting for its potions (not for its cloaks). Each potion that plan drinks that the fleet brews is a parent of every worker that is on — the brew its brewer's (the
-  highest alchemy that is on: Third; `supply.ts mayCraft`), its leaves any worker's (the Fire Res Potion's Maple Sap from its tree,
-  by the woodcutter): a day's wins of it (86,400 s over the cycle × its units a win) above what the farm leaves in the bank (a listed
+  highest alchemy that is on: Third; `supply.ts mayCraft`), its leaves any worker's: a day's wins of it above what the farm leaves in the bank (a listed
   raid's window, a spawn's stock: so the raid's window is laid in first; the stage's `alone` potions are none of it) less the bank's, the bags' and the worn stacks. Its leaves
   are a worker's rule `farm-kit`, by key, below the kitchen and the road's needs (`order.md`): the brewer brews
   in what the kitchen leaves. `market.ts kitBuy` buys them and their chain's leaves as the raid's kit, after it, inside the day's

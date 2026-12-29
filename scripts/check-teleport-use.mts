@@ -42,7 +42,8 @@ const fx = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-28-0000.js
 const ACH = "art_of_teleportation", RECALL = "recall_potion", far = { until: fx.now + 864e5, why: "check" };
 type O = { list?: boolean; bank?: Record<string, number>; stage?: (s: NonNullable<World["stages"]>[number]) => object; w?: Partial<World> };
 const worldOf = (o: O = {}): World => {
-  const want = o.bank ?? {}, bank = fx.bank.filter((b) => !(b.code in want)).concat(Object.entries(want).filter(([, q]) => q > 0).map(([code, quantity]) => ({ code, quantity })));
+  const want = { magic_sap: 18, ...o.bank }, bank = // task 140: the Sun's kit's sap covered (17 banked of 18) — its craft from the wood is check-sap-craft's
+    fx.bank.filter((b) => !(b.code in want)).concat(Object.entries(want).filter(([, q]) => q > 0).map(([code, quantity]) => ({ code, quantity })));
   const stages = fx.stages!.map((s) => (s.name.startsWith("5") ? { ...s, ...(o.list ? { achievements: [...(s.achievements ?? []), ACH] } : {}), ...(o.stage?.(s) ?? {}) } : s));
   return { ...fx, bank, stages, current: {}, config: { ...DEFAULTS, ...fx.config, on: { ...DEFAULTS.on, ...fx.config.on } }, ...o.w } as World;
 };

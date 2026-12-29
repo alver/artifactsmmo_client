@@ -191,13 +191,13 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
 6. `tool` — "worker, a tool: …": a lane holder's or an event's extra gatherer's tool — its `gear:` craft, else every leaf of
    its chain (a material, a purchase, its coins, a kill the worker is admitted to: `Candidate.tool`); today's scoring.
 7. `fed` — the day's alchemy offerings' leaf first ("worker, the day's offerings: …", `Candidate.offer`, by its key; the
-   raid's kit's the same way), then, for the brewer of a spawn's stock, its brew and plants ("worker, a spawn's stock: …", "… a spawn's belt: …", "… a kill's belt: …",
+   raid's kit's the same way: the woodcutter's sap, a `mat:`, first), then, for the brewer of a spawn's stock, its brew and plants ("worker, a spawn's stock: …", "… a spawn's belt: …", "… a kill's belt: …",
    `events.md`: dated work, before its fishing lane);
    the cooking holder below the stage's fishing (`pick.ts noHunt`): its fishing to the stage's `gathering.fishing` on
-   the node that gives it the most fishing XP an hour at its level (`pickNode`), a chunk a step, whatever the kitchen's
-   stock holds ("worker, the fishing lane: …"; the fish is banked, the cook cooks it); else a listed piece or its leaf
+   its best fishing XP node (`pickNode`), a chunk a step, whatever the kitchen's
+   stock holds ("worker, the fishing lane: …"); else a listed piece or its leaf
    (`Candidate.staged`; the cooking holder's only a craft), a bag's piece or leaf (`Candidate.bag`) — "worker, a piece
-   of the stage's set: …" / "worker, a bag: …"; a `make` leaf first (none while it has a kit's or a stock's leaf), then today's scoring, the unscored by key.
+   of the stage's set: …" / "worker, a bag: …"; a `make` leaf first (none while it has a kit's or a stock's leaf it takes: none scored outside its lanes), then today's scoring, the unscored by key.
 8. `train` — "worker, a batch from the bank: …": its gear craft's (or the stage's alchemy) train step whose batch the
    bank covers.
 9. `short` — "worker, done within 12 h (the stage's short): objective: Master Miner: …": a listed objective (no filler, no

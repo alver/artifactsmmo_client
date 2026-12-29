@@ -38,7 +38,7 @@
   no sell order stands" or the refusing rule's why ("… ask 5 above 1.25 × 2 (…)"), in the synced `marketState.stock` (the Roadmap's season strip) and a raw line each time it changes.
 - Its second (Alex, 12-04): the raid's kit (`market.ts kitBuy`) — each potion of a listed raid's kit the fleet
   brews, short of its window (`party.ts kitPotions`), and each leaf of its chain the fleet lacks for that shortfall
-  (`supply.ts billOf`, the bank's first; today Greater Health, egg, glowstem, algae) is judged as any need's leaf
+  (`supply.ts billOf`, the bank's first, less what its raw makes: `rawMade`; today Greater Health, egg, glowstem, algae) is judged as any need's leaf
   (`MarketNeed.kit`: rule 1 lifted) under rules 2 to 4 — the potion against its whole chain's hours, the purse beside the
   party's runes kept, the floor on worth (below) only while the raid's window is more than `RAID_SOON_H` away. The one of the most hours saved a gold is bought on the salmon's tick and pattern, after it, one
   purchase at a time. What it banks closes the same shortfall; the hunt, the gather and the brew never wait for it, and a step in

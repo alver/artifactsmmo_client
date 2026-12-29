@@ -34,7 +34,7 @@ const fx = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-28-0000.js
 const PANTS = "enchanter_pants", CAPE = "full_moon_vampire_cape";
 const st5 = fx.stages![4];
 const LINES: Partial<Stage> = { make: { [PANTS]: { count: 2 } }, bids: { ...st5.bids, [CAPE]: { max: 100, count: 4 } } };
-const worldOf = (s: Partial<Stage> = LINES, bank: Record<string, number> = {}, keep = (o: { code: string }) => o.code === CAPE): World => ({
+const worldOf = (s: Partial<Stage> = LINES, bank0: Record<string, number> = {}, keep = (o: { code: string }) => o.code === CAPE, bank = { magic_sap: 18, ...bank0 }): World => ({ // task 140: the Sun's kit's sap covered (17 of 18)
   ...fx, current: {}, bank: [...fx.bank.filter((b) => !(b.code in bank)), ...Object.entries(bank).map(([code, quantity]) => ({ code, quantity }))],
   market: { ...fx.market!, orders: fx.market!.orders.filter(keep) }, // the cape's asks alone: the market's other purchases are not this check's
   stages: fx.stages!.map((x, i) => (i === 4 ? { ...x, achievements: [...x.achievements!, "draconic_harvest"], spawns: [], ...s } : x)),
