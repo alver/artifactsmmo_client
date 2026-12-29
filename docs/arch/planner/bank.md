@@ -74,8 +74,8 @@
 
 ## The tidy step
 - `tidyStep`: while fewer than `TIDY_BELOW` 40 slots are free (task 041), or while a marked or dropped code may be recycled, a step
-  that goes before any other of every rank (`decide.ts rank`, rule `tidy`, goal "free bank slots"); none while another
-  character's tidy step runs.
+  that goes before any other of every rank (`decide.ts rank`, rule `tidy`, goal "free bank slots") but a raid's at its pull (`raid.md`);
+  none while another character's tidy step runs.
 - Its codes: the ones that go by recycling this character may recycle at the recipe's level (at 40 free or more only the
   marked and dropped ones), every copy of them free to it, not blocked for it (`tidy:<code>`); a fighter only pieces of a gear craft
   it holds; by level, the codes of the `sell` list last (`World.sell`, the runtime's World only: with slots enough they

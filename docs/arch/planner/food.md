@@ -145,8 +145,8 @@
 - The planned food is at most half the character's bag — on a stay behind a paid way (`decide.ts paidWay`) or a kill's belt's the bag's room instead
   (`foodRoom`: the bag less what rides beside it — its keys, its carried way in —, the drops its kills bring at their odds and mean
   quantity, and a unit) — and its kills are capped by it as by a potion stack: "the bag caps it at N kills (…, B is half of M)" / "(…,
-  room for B of M beside the drops)". A farm's and a raid's member take the room too (`party.ts`), with the best food its loss covers
-  for the HP its kills lose.
+  room for B of M beside the drops)". A party's member takes the room too, with the best food its loss covers, else the least over
+  it (`consumables.ts memberFood`), its whole units a fight.
 - An event member's food take is every food its stock holds that a fight's loss covers once (on the HP in hand every
   food), the best heal first, in the bag's room after its keys and carried way in and its kills' drops, a worker's only from
   the cooked food over the fighters' day (`foodsTake`, `events.md`); a step's reset never puts more than half the

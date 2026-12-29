@@ -830,7 +830,7 @@ function bossParty(world: World, key: string, boss: string, at: Place, until: nu
       // the sails: its fare inside the day's gold the members before it left
       if (toll?.gold && available("gold", w, c.name) < toll.gold) { out.set(c.name, `the fare ${gold(toll.gold)}: ${travel(placeOf(c), at, mayOf(unbound(w), c.name)) != null ? dayLine(w, c.name) : `the gold budget (${gold(available("gold", w, c.name))}) does not cover it`} after the members before it`); break; }
       const potions = Object.fromEntries(Object.entries(x.use).filter(([, u]) => u > 0).map(([code, u]) => [code, Math.min(STACK, Math.max(0, Math.floor(available(code, w, c.name) - (kept.get(code) ?? 0))), Math.ceil(u * kills * MARGIN))]));
-      const food = f && x.lost > 0 ? Math.min(Math.ceil((kills * x.lost) / f.hp), Math.floor(bagIn(c, x.slots) / 2), Math.floor(available(f.code, w, c.name))) : 0;
+      const food = f && x.lost > 0 ? Math.min(kills * Math.ceil(x.lost / f.hp - 1e-9), Math.floor(bagIn(c, x.slots) / 2), Math.floor(available(f.code, w, c.name))) : 0; // task 139 (B): a meal's whole units
       const wear = wornAs(c, x.slots);
       const take = withToll({ ...potions, ...(food > 0 ? { [f!.code]: food } : {}) }, toll, wear) ?? {};
       const carried = Object.entries(take).filter(([code]) => code !== "gold" && !toll?.keys[code] && !toll?.carried[code]).map(([code, q]) => `${q} ${itemName(code)}`);

@@ -231,6 +231,10 @@ function shortOf(ch: Character, take: Record<string, number>, m: Monster): strin
 }
 /** Task 082 (B): the party items whose top-up the game refused (the slot rides as it is); task 136 (B): a fight item's too. */
 const noTopUp = new Set<string>();
+/** Task 139 (B): the party items topped up under SHORT_STACK again — a slot kept at the next fight's drink left the gate under the floor. */
+const fullTop = new Set<string>();
+/** Task 139 (B): a party member's top-up line — its own item's potions a fight in the plan, else (an older item, fullTop) SHORT_STACK. */
+const topLine = (x: QueueItem, name: string): Record<string, number> | undefined => (fullTop.has(x.id) || x.kind !== "fight" ? undefined : x.party?.use?.[name]);
 /** Task 082 (B): a take's potion whose slot is under SHORT_STACK (it might not pay the next fight) or empty, with units in the bag:
  *  the slot topped up from the bag, to a stack at most. Task 139 (B): a party's member — under what the next fight drinks in its plan
  *  (`use`: units a fight, MARGIN kept), not under SHORT_STACK. */
@@ -240,7 +244,8 @@ function topUp(ch: Character, take: Record<string, number> | undefined, use?: Re
     if (bag < 1 || itemOf(c)?.type !== "utility") continue;
     const slot = (["utility1", "utility2"] as const).find((g) => slotCode(ch, g) === c) ?? (["utility1", "utility2"] as const).find((g) => !slotCode(ch, g));
     const have = slot && slotCode(ch, slot) === c ? slotQuantity(ch, slot) : 0;
-    if (slot && have < (use ? Math.max(1, Math.ceil((use[c] ?? 0) * MARGIN - 1e-9)) : SHORT_STACK)) return { code: c, slot, quantity: Math.min(bag, 100 - have) };
+    const line = use ? Math.min(100, Math.max(1, Math.ceil((use[c] ?? 0) * MARGIN - 1e-9))) : SHORT_STACK; // a slot holds 100 at most
+    if (slot && have < line) return { code: c, slot, quantity: Math.min(bag, 100 - have) };
   }
   return undefined;
 }
@@ -2165,7 +2170,7 @@ async function runParty(name: string, ch: Character, it: Extract<QueueItem, { ki
   if (cooldownLeft(ch, Date.now()) > 0) { ctx.note("the party: its cooldown"); await waitCooldown(name, () => stopFlags.has(name)); return false; }
   // only what the next fight needs: a member partyNeed names eats, in one `use` (no food left: it rests)
   if (ch.hp < ch.max_hp && partyNeed(p.members, m).has(name)) { await partyCall(p.key, name, () => healOnce(name, ch, foodInHand(ch), ctx.note, true, true)); return false; }
-  const top = noTopUp.has(it.id) ? undefined : topUp(ch, it.take, p.use?.[name]);
+  const top = noTopUp.has(it.id) ? undefined : topUp(ch, it.take, topLine(it, name));
   if (top) {
     ctx.note(`top up ${itemName(top.code)} ×${top.quantity} from the bag`);
     try {
@@ -2178,7 +2183,7 @@ async function runParty(name: string, ch: Character, it: Extract<QueueItem, { ki
     return false;
   }
   // task 139 (B): a member is ready on the tile, off cooldown, with no meal the party's need asks of it and no top-up due
-  const ready = (n: string, need: Set<string>): boolean => { const c = characters.value[n], x = n === name ? it : partyItemOf(n, p.key); return !!c && isAt(c, tile) && (c.hp >= c.max_hp || !need.has(n)) && cooldownLeft(c, Date.now()) <= 0 && !(x && !noTopUp.has(x.id) && topUp(c, x.take, p.use?.[n])); };
+  const ready = (n: string, need: Set<string>): boolean => { const c = characters.value[n], x = n === name ? it : partyItemOf(n, p.key); return !!c && isAt(c, tile) && (c.hp >= c.max_hp || !need.has(n)) && cooldownLeft(c, Date.now()) <= 0 && !(x && !noTopUp.has(x.id) && topUp(c, x.take, topLine(x, n))); };
   const notReady = (): string | undefined => { const need = partyNeed(p.members, m); return p.members.find((n) => !ready(n, need)); };
   const waitFor = p.leader !== name ? p.leader : notReady();
   if (waitFor === name) return false; // the leader's own call first, on its next tick
@@ -2212,6 +2217,10 @@ async function runParty(name: string, ch: Character, it: Extract<QueueItem, { ki
   // the leader: the party's forecast on the sets as worn, at the floor
   const gate = partyRate(p.members.map((n) => { const c = characters.value[n]!; return { fighter: currentFighter(c), threat: (c as { threat?: number }).threat ?? 0 }; }), m).p;
   if (gate < minWinNow()) {
+    // task 139 (B): a slot kept at the next fight's drink can leave the gate under the floor (a stack under SHORT_STACK runs out in some
+    // rolls) — such a member tops up under SHORT_STACK first; the step ends only where that does not lift it
+    const refill = p.members.map((n) => n === name ? it : partyItemOf(n, p.key)).filter((x, i) => { const c = characters.value[p.members[i]]; return !!x && !!c && !fullTop.has(x.id) && !noTopUp.has(x.id) && !!topUp(c, x.take); });
+    if (refill.length) { for (const x of refill) fullTop.add(x!.id); return false; }
     // a member whose planned potions or food are gone ran dry: the step ends, no block (a solo item's rule, ranDry)
     const dry = p.members.find((n) => { const x = n === name ? it : partyItemOf(n, p.key), c = characters.value[n]; return !!x?.take && !!c && ranDry(c, x.take); });
     const kit = !dry && raid ? kitShort(p.members.map((n) => ({ c: characters.value[n]!, take: (n === name ? it : partyItemOf(n, p.key))?.take })), m) : undefined;

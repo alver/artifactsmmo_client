@@ -849,7 +849,8 @@ function choiceOf(world: World, name: string): PartyChoice | undefined {
       const x = plan.members[i], f = memberFood(world, c.name, x.lost);
       const potions = Object.fromEntries(Object.entries(x.use).filter(([, u]) => u > 0).map(([code, u]) => [code, Math.min(farm ? Infinity : STACK, pool(code, c.name), Math.ceil(u * kills * MARGIN))]));
       const rides = farm ? rideOf(i, kills) : Object.values({ ...spots[i]!.toll?.keys, ...spots[i]!.toll?.carried }).reduce((t, q) => t + q, 0); // its way in rides beside the food (task 133: a farm's potions past their stack too)
-      const food = f && x.lost > 0 ? Math.min(Math.ceil((kills * x.lost) / f.hp), foodRoom(bagIn(c, x.slots), boss, kills, rides), Math.floor(available(f.code, world, c.name))) : 0; // task 129 (B): the bag's room after the drops
+      // task 139 (B): a meal is one `use` of the whole units its loss takes (queue.ts runParty), so a win eats ceil(loss ÷ heal)
+      const food = f && x.lost > 0 ? Math.min(kills * Math.ceil(x.lost / f.hp - 1e-9), foodRoom(bagIn(c, x.slots), boss, kills, rides), Math.floor(available(f.code, world, c.name))) : 0; // task 129 (B): the bag's room after the drops
       const wear = wornAs(c, x.slots);
       return { name: c.name, wear, withdraw: withToll({ ...potions, ...(food > 0 ? { [f!.code]: food } : {}) }, spots[i]!.toll, wear) ?? {}, toll: spots[i]!.toll, place: spots[i]!.place, xp: xps[i], rate: rates[i], own: own[i] };
     });
@@ -969,8 +970,9 @@ export function raidChoice(live: World, name: string): PartyChoice | undefined {
     // what rides: past a stack each potion in the bag, beside the food and the ways in and back, one unit of room kept — task 098
     // (A): the bag of the set the plan gives the member (bagIn), not of the one it stands in
     const bags = chs.map((c, i) => bagIn(c, plan.members[i].slots));
-    // task 129 (B): the food in the bag's room after what rides and the drops (consumables.ts foodRoom; half the bag before)
-    const foodOf = (i: number, k: number): number => { const x = plan.members[i], f = memberFood(world, chs[i].name, x.lost); return f && x.lost > 0 ? Math.min(Math.ceil((k * x.lost) / f.hp), foodRoom(bags[i], m.code, k, bagOf(i, k) + (byItem || byKey ? 4 : 0)), Math.floor(available(f.code, world, chs[i].name))) : 0; };
+    // task 129 (B): the food in the bag's room after what rides and the drops (consumables.ts foodRoom; half the bag before); task 139 (B):
+    // a meal is one `use` of the whole units its loss takes
+    const foodOf = (i: number, k: number): number => { const x = plan.members[i], f = memberFood(world, chs[i].name, x.lost); return f && x.lost > 0 ? Math.min(k * Math.ceil(x.lost / f.hp - 1e-9), foodRoom(bags[i], m.code, k, bagOf(i, k) + (byItem || byKey ? 4 : 0)), Math.floor(available(f.code, world, chs[i].name))) : 0; };
     const bagOf = (i: number, k: number): number => Object.values(plan.members[i].use).reduce((t, u) => t + (u > 0 ? Math.max(0, Math.ceil(u * k * MARGIN) - STACK) : 0), 0);
     let rides: string | undefined;
     for (const [i, c] of chs.entries()) {
@@ -1157,7 +1159,7 @@ function raidAfter(world: World, code: string, plan: PartyPlan): World {
     for (const [c2, u] of Object.entries(x.use)) if (u > 0) want.set(c2, (want.get(c2) ?? 0) + Math.ceil(u * n * MARGIN - 1e-9));
     if (way) want.set(way, (want.get(way) ?? 0) + 1 + spare);
     const f = x.lost > 0 ? memberFood(world, x.name, x.lost) : undefined; // its food for the window's losses
-    if (f) want.set(f.code, (want.get(f.code) ?? 0) + Math.ceil((n * x.lost) / f.hp - 1e-9));
+    if (f) want.set(f.code, (want.get(f.code) ?? 0) + n * Math.ceil(x.lost / f.hp - 1e-9)); // task 139 (B): a meal's whole units a fight
     for (const [c2, q] of want) bank.set(c2, (bank.get(c2) ?? 0) - Math.max(0, q - (own.get(c2) ?? 0)));
   }
   const out = { ...world, bank: [...bank].filter(([, q]) => q > 0).map(([code2, quantity]) => ({ code: code2, quantity })) };

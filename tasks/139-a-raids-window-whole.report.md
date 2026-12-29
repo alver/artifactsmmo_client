@@ -56,7 +56,9 @@ Five windows, 21 fights played; a loop with no wait fits 26. Corrections to the 
 - **No rest inside a window while the bank had food.** Every member's take holds food (`consumables.ts memberFood`, for a boss's,
   a raid's and a spawn's party alike): the pool's best food its loss a fight covers, else the least heal over it. Third and Fourth had none because `poolFood` takes only a food whose
   heal is at most the member's mean loss a fight (a 600-HP meat against about 400 for a member struck now and then). The units are
-  ceil(fights × its mean loss in the plan's rolls ÷ the food's heal), counted with the others' food (no unit twice), as the tank's.
+  fights × ceil(its mean loss in the plan's rolls ÷ the food's heal): a meal is one `use` of whole units, so the take counts them a
+  fight (ceil(fights × loss ÷ heal) left 12-28's First with 6 meats for 4 meals of 2). Counted with the others' food (no unit twice),
+  as the tank's, within the bag's room and the stock.
   On the 12-29 World Fourth's Sun take now holds 5 Cooked Chicken. A rest stays what a member does with no food left.
 - **Only what the next fight needs.** Today's gate reads every member at full HP (`stats.ts currentStats` sets `hp = max_hp`), and
   it still does for the end and the brake. The meal is decided on the HP the members stand at (`sim/monte.ts partyNeed`, each
@@ -75,9 +77,11 @@ Five windows, 21 fights played; a loop with no wait fits 26. Corrections to the 
     can "win" while a member falls. Members eat side by side, so with the tank eating every Sun cycle the others' meals cost no time.
   - On the three windows (`check-raid-windows`), Third at 958 and 552 of 1,525 on 12-28 fights as he stands (97–98% against 97% at
     full, 0% falls either way). Fourth at 625 of 1,625 on 12-27 eats; at 889 he fights on (99% against 100%).
-- **A top-up when the stack would not last the next fight.** The threshold is the member's potions a fight in the plan × `MARGIN`
-  (`PartyItem.use`, from the plan's `use`; a spawn's party item carries it too), not `SHORT_STACK`. It goes out in the same breath
-  as the other members' calls. A party item from before this (no `use`) keeps the 50.
+- **A top-up when the stack would not last the next fight.** The threshold is the member's potions a fight in its own item's plan
+  × `MARGIN`, a stack at most (`PartyItem.use`, from the plan's `use`; a spawn's party item carries it too), not `SHORT_STACK`. It goes
+  out in the same breath as the other members' calls. A party item from before this (no `use`) keeps the 50. A stack under 50 runs
+  out in some of the gate's rolls, so where the gate then falls under the floor, every member with a slot under 50 and units in its
+  bag tops it up as before (`fullTop`) and the gate is rolled again; only then does it end the step.
 - **Side by side.** On the tile each member's call goes out when its own cooldown ends (`loopkit.ts waitCooldown`: none into it, no
   499). The leader looks every 200 ms, not every 5 s, and fights the instant the last member is ready.
 - **The record.** Each `party` record has `wait`: `s`, the seconds since the slowest member's cooldown end (a raid's first fight:
@@ -147,7 +151,17 @@ All of these hold only with the potions for them. On today's stock (above) the S
    `use` calls a meal, +6.3 s) **→ 137.2 now** (one call, +3.2 s), against a 134-s cooldown. At the Empress's ~550 trio wins that is
    about 28 minutes of three heroes. Where a take holds no food (the scenario `farm-offering`), the tank rests as before.
 5. D's bid: not made (see D). The probe shows the line's decision ("the need has closed", the bank's raw).
-6. `s9-decisions --compare` and the gate: below.
+6. `s9-decisions --compare` (base: `2ff5cf8` in a scratch worktree): **218 of 225 rows identical**. The seven that move are all
+   C's — the kit's window, the keys' ways back and the potions kept above the raid's next window, each one fight larger:
+   - 12-12 21:20 Second: its free hours' combat → Maple Sap for the Fairy's Air Res, "10 held of 11 (a window of 11 fights: 6 the most
+     of the last three, one more)"; Third: its fallback → that Air Res brewed.
+   - 12-14 21:10 First and Fifth: the same Milk Bucket kill; the Grimlet's belt asks Health Boost ×18 for ×16 (131 held above the
+     raid's kept, not 133).
+   - 12-27 00:00 First: the same task step; its why's Fennec belt "52 of 228" for "131 of 228" Greater Health. Fifth: the same key
+     kill; "Sonnengott Key ×8 … 2 ways back for each of 5" for ×6 (the window's expected losses on 7 fights, not 6).
+   - 12-28 00:00 Third: the Red Dragon's belt Greater Health (46) → the Sun's Enhanced Health Splash (34; "160 held of 195, a window
+     of 11 fights").
+   Nothing moves from the loop (B: the runner and the sim) or from a member's food.
 
 The existing scenarios `raid-window`, `raid-rides` and `raid-refused` read the dev log right after the fight items end. The members
 now leave their item within a tick of its end, before the log's buffer is written, so each waits its minute as `raid-parties` does.
@@ -163,7 +177,7 @@ fights (`raidKept`): on the World of 12-27 the Red Dragon's spawn lost its membe
 - 12-27 Fifth's 18-s slow call (the service, cycle 1) was not chased.
 
 ## Restart
-Needed: the runner (`queue.ts`, `exec.ts`), the raids' tally (`raids.ts`), the sim (`combat.ts`, `monte.ts`) and the planner
-(`party.ts`, `decide.ts`, `compile.ts`) changed. Not inside 20:30–22:30 UTC, nor in the two hours before a Sun window (Mon, Wed,
+Needed: the runner (`queue.ts`, `exec.ts`), the raids' tally (`raids.ts`), the need rule (`sim/monte.ts`) and the planner
+(`party.ts`, `events.ts`, `decide.ts`, `compile.ts`, `consumables.ts`) changed. Not inside 20:30–22:30 UTC, nor in the two hours before a Sun window (Mon, Wed,
 Fri 21:00 UTC). For tonight's Fairy (12-29 21:00 UTC) it would have to be before 20:30 UTC. For the Sun of 12-30, before 19:00 UTC
 that day. Items queued before the restart keep working: a party item without `use` keeps the 50 for its top-up.

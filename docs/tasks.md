@@ -176,4 +176,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | S10-16b | Opening file again: no `gathering`, base-worn pieces (v6): 1st at 30 on day 8.0, then stage 1 walls at 30; F: no stage until 30; `even` walls at 18 | 2026-12-27 | no |
 | 137 | Teleports' `use`: the potion brewed (bought where cheaper), a capped worker's drink step (`use` item); stage `fallbacks`; `bids` for a potion's leaf (Algae) | 2026-12-28 | yes |
 | 138 | Stage `make` (a listed piece made to its count); an event drop bought on `bids` while down; a waiting piece's units no sale; 486 held 2 min; A: baby dragon pieces | 2026-12-28 | yes |
-| 139 | Party loop: first call at the opening, a meal in one `use`, the tank eats, others as needed, every member fed, top-up by the plan, take +1; D: sap from banked wood | 2026-12-29 | yes |
+| 139 | Party loop: first call at the opening, a meal in one `use`, the tank eats, others as needed, every member fed, top-up by the plan, take +1; D: sap craft missing, said | 2026-12-29 | yes |

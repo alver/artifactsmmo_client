@@ -138,8 +138,8 @@
 - Its place in a fighter's order is rule `party` (`docs/arch/planner/order.md`).
 - Each member's share (`Step.party.members`), the deciding member's step's too (its toll once): its set's slots (`wear`),
   the potions its set drinks over the kills (`MARGIN` kept, a stack at most), the pool's best food its loss covers, else the
-  least heal over it (`consumables.ts memberFood`: a member the boss strikes now and then holds food too; half its bag in that set,
-  the stock at most), its potions a fight (`use`) and its tile's toll.
+  least heal over it (`consumables.ts memberFood`: a member the boss strikes now and then holds food too), its whole units a win —
+  a meal is one `use` of them — (half its bag in that set, the stock at most), its potions a fight (`use`) and its tile's toll.
 - An entry's kills are capped by what the plan really drinks: each potion's stock (less a listed raid's kept) over what all
   its wearers drink a win, `MARGIN` kept, and a stack a wearer.
 - Each member's rate in the why, its potions paid, and its potions (`party.ts potsWhy`).
@@ -189,7 +189,9 @@
   the boss's first hit and its burn (the lowest-HP rule) and drinks its restores sooner — the forecast rises as it starts
   lower. Every meal is one `use`; members eat side by side.
 - A potion slot is topped up from the bag (`queue.ts topUp`) when it would not last the next fight: under the member's
-  potions a fight in the plan (`PartyItem.use`, from the plan's `use`) × `MARGIN`, in the same breath as the others' calls.
+  potions a fight in its own item's plan (`PartyItem.use`, from the plan's `use`) × `MARGIN`, a stack at most, in the same breath as
+  the others' calls. Where the gate then falls under the floor, every member with a slot under `SHORT_STACK` and units in its bag
+  tops it up as before (a stack under 50 runs out in some of the gate's rolls; `fullTop`), and only then does the gate end it.
 - The leader looks every 200 ms and, once every member stands on the tile off cooldown with no meal or top-up due, gates
   the party's rolled verdict on the sets as worn at full HP (`partyRate` of `stats.ts currentFighter` and the API's `threat`)
   at the floor and fights with `participants`. A raid's first call goes out at the opening's instant by the game's clock
