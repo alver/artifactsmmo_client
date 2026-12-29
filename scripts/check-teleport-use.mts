@@ -112,7 +112,9 @@ const L = worldOf({ list: true });
 }
 {
   const algae = (s: NonNullable<World["stages"]>[number]) => ({ bids: { ...s.bids, algae: { max: 30, count: 3000 } } });
-  const r = rank("Second", worldOf({ stage: algae })), line = (r.bids ?? []).find((b) => b.code === "algae");
+  // task 139 (C): the raids' kept potions as before its "one more" (each record one less) — the Red Dragon's belt, the Algae's asker
+  const was = Object.fromEntries(Object.entries(fx.raids ?? {}).map(([k, x]) => [k, { ...x, ...(x.played ? { played: x.played.map((n) => Math.max(0, n - 1)) } : {}) }]));
+  const r = rank("Second", worldOf({ stage: algae, w: { raids: was } })), line = (r.bids ?? []).find((b) => b.code === "algae");
   const held = fx.bank.find((b) => b.code === "algae")!.quantity;
   const none = rank("Second", worldOf({ stage: algae, w: { raids: undefined, stocks: {}, config: { ...DEFAULTS, ...fx.config, on: { ...DEFAULTS.on, ...fx.config.on, First: false, Fifth: false } } as World["config"] } }));
   const nl = (none.bids ?? []).find((b) => b.code === "algae");

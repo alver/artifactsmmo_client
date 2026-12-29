@@ -124,8 +124,9 @@ if (!C.simulateParty || !M.partyRate) {
 }
 
 // ── 6.–8. task 098 (A): the bag in the plan's set — the raid's pull of 12-08 ──
-/** 7's numbers on 23dcbac: the fights, each member's take, the bag's line. */
-const PLAIN = '10 [{"health_splash_potion":139,"enchanted_potion":2},{"greater_health_potion":10,"air_res_potion":12,"maple_syrup":13,"enchanted_potion":2},{"health_splash_potion":276,"greater_health_potion":1,"enchanted_potion":2}] the bags carry 10 fights (Fourth: 101 worn + 176 in a bag of 207)';
+/** 7's numbers on 23dcbac: the fights, each member's take, the bag's line — task 139 (B): the food in whole units a meal (the Maple Syrup
+ *  13 → 20 for 10 fights) and Fourth's (none under its loss: the least heal over it, 10 Cooked Bass). */
+const PLAIN = '10 [{"health_splash_potion":139,"enchanted_potion":2},{"greater_health_potion":10,"air_res_potion":12,"maple_syrup":20,"enchanted_potion":2},{"health_splash_potion":276,"greater_health_potion":1,"cooked_bass":10,"enchanted_potion":2}] the bags carry 10 fights (Fourth: 101 worn + 176 in a bag of 207)';
 {
   const fx = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-08-1507.json", "utf8")) as { world: World }).world;
   type Slots = Record<string, string>;

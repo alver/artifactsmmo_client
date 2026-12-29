@@ -65,7 +65,7 @@ const line = (name: string, w: World): string => { const s = rank(name, w).step;
   const w = worldOf(LINES, { [CAPE]: 4 }), f = rank("Fourth", w).step, s = rank("Second", w).step;
   const w3 = { ...w, characters: w.characters.map((c) => (c.name === "Third" ? { ...c, woodcutting_level: 40 } : c)) }, t3 = rank("Third", w3).step;
   cases.push(["3. the capes banked: the free woodcutter makes the planks; the brewer's dated work first", f?.target === "mat:magical_plank" && f.units === 16 && f.reason?.rule === "fed" && /^worker, a piece of the stage's set: /.test(f.why)
-      && s?.reason?.rule === "market" && t3?.target !== "mat:magical_plank" && /^worker, a (spawn's|kill's) belt: /.test(t3?.why ?? ""),
+      && s?.reason?.rule === "market" && t3?.target !== "mat:magical_plank" && /^worker, (a (spawn's|kill's) belt|the raid's kit): /.test(t3?.why ?? ""), // task 139 (C): the Sun's kit a window and one fight
     `Fourth: ${f?.key} ×${f?.units} ${f?.why.slice(0, 120)} | Second: ${s?.key} [${s?.reason?.rule}] | Third at woodcutting 40: ${t3?.key} ${t3?.why.slice(0, 90)}`]);
 }
 {
