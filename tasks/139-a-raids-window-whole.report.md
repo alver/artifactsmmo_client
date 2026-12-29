@@ -161,14 +161,46 @@ All of these hold only with the potions for them. On today's stock (above) the S
      kill; "Sonnengott Key ×8 … 2 ways back for each of 5" for ×6 (the window's expected losses on 7 fights, not 6).
    - 12-28 00:00 Third: the Red Dragon's belt Greater Health (46) → the Sun's Enhanced Health Splash (34; "160 held of 195, a window
      of 11 fights").
-   Nothing moves from the loop (B: the runner and the sim) or from a member's food.
+   Nothing moves from the loop (B: the runner and the sim) or from a member's food. Run again after the reviews' repairs (`4d614e9`):
+   the same seven rows.
 
 The existing scenarios `raid-window`, `raid-rides` and `raid-refused` read the dev log right after the fight items end. The members
 now leave their item within a tick of its end, before the log's buffer is written, so each waits its minute as `raid-parties` does.
 C moved four expectations: `check-raid-parties` 8 (3 → 6, 6 → 11), `check-raid-kit` 6.1 (14 → 15), and `check-sun-keys` 6 and 8
 (the window 9 → 11 and its asks 80 / 9 → 98 / 11; 14 → 15, the Fairy 6 → 8). C also keeps a larger window's potions from other
 fights (`raidKept`): on the World of 12-27 the Red Dragon's spawn lost its members (Fire Res 9 held, 22 kept). `check-cap-spawn`
-11–15 are about the spawn, so their World now carries each raid's record one less (the old window).
+11–15 are about the spawn, so their World now carries each raid's record one less (the old window). The gate moved three more:
+`check-party` 7 (its takes as on 23dcbac, now with B's food: the Maple Syrup 13 → 20 for 10 fights, Fourth's 10 Cooked Bass),
+`check-stage-make` 3 (the brewer's dated work ahead of the planks is now the Sun's kit, not the Red Dragon's belt), and
+`check-teleport-use` 8 (the Algae's bid, on the raids' old window: C's kept takes the Red Dragon's belt, which asked the Algae).
+
+## The gate
+Run 1 on `4d614e9`: 294 of 297 in 615 s, the three moved expectations above. Run 2 on `c0aa8f4`: **297 of 297** in 635 s, noted
+for the landing. `check-docs` green.
+
+## The reviews (two rounds, a fresh context each)
+Repaired: the report and its row; `memberFood`'s own check (case 4); a spawn's party gets the food rule and `use`; a party key that
+comes back starts a fresh clock; a meal that covers goes before a listed food that does not; `gameNow`'s wording; `Fighter.hp`
+(task 090) in place of a second field; the dated figures out of `raid.md` and `party.md`; the windows' counts asserted exactly; the
+take's food in whole units a meal (the tank would have run dry at ceil(fights × loss ÷ heal)); the leader reading each member's own
+top-up line; no top-up of 0 units for a member drinking 84+; a slot under 50 topped up before the gate ends the step; `fight.md`,
+`food.md` and `bank.md`; the restart line.
+Answered:
+- D's bid is not placed because the bank's raw counts as held (`market.ts rawCovers`). That is right: the wood makes the sap. The
+  missing piece is the craft step (D above).
+- Proof 3 is a probe on the live 12-29 World, not a check: the rules keep the live World read-only, and no fixture of it was copied.
+- `raid-loop` hands its members food: it tests the loop. The planner's food rule is case 4 of `check-raid-windows`, and its take is
+  measured on the 12-29 World (Fourth: 5 Cooked Chicken). `party-loop` is the farm's lich step queued by hand with food; the
+  farm's own scenario takes none.
+- The gate still rolls at full HP for the end and the brake; only the meal reads the HP as it stands (B).
+- Fourth's cause rests on the raw log's lines (20:52:40 → 20:57:32), with no check of `pullNow`. `pullNow` holds a member's tidy
+  only while its raid's window is open or its pull has come, a few minutes.
+- C also keeps a larger window's potions from other fights (`raidKept`, "a window's worth"): said under Proof, with the spawn case
+  kept on the old window.
+- The fake's unforced party fights enter each member at its HP as it stands, as the game's do ("Fight start: Fifth HP: 2060/2060").
+- The 567's retry pace was changed (1 s in the first 10 s, then 5 s, 32 calls at most): no burst, and a call a second sooner.
+- A dropped "as above" in `order.md`: its budget (30,000 characters).
+- The leader's `waitFor === name` return: the runner sleeps 50 ms a tick, no spin; it lasts one tick.
 
 ## What was left
 - D's craft of the sap from the banked wood (above): its own task.
@@ -181,3 +213,5 @@ Needed: the runner (`queue.ts`, `exec.ts`), the raids' tally (`raids.ts`), the n
 (`party.ts`, `events.ts`, `decide.ts`, `compile.ts`, `consumables.ts`) changed. Not inside 20:30–22:30 UTC, nor in the two hours before a Sun window (Mon, Wed,
 Fri 21:00 UTC). For tonight's Fairy (12-29 21:00 UTC) it would have to be before 20:30 UTC. For the Sun of 12-30, before 19:00 UTC
 that day. Items queued before the restart keep working: a party item without `use` keeps the 50 for its top-up.
+
+Run: 17:31–19:55 (local, 12-29) · claude-opus-5-5 · gate 2 runs, 615 s and 635 s · review: 35 findings in two rounds, 19 repaired / 16 answered
