@@ -379,6 +379,10 @@ from play: whether each member rolls the drops, what a member that falls in a wo
   party ends at once, its boss blocked for each member).
 - Task 071, a raid's fight: `raid` (its code) and `dmg` (the party's damage, from the leader's XP: `xp.ts raidDamage`; 0 for
   a loss, which gives no XP); a loss does not end the party (every member walks in again).
+- Task 139, `wait`: the seconds from the slowest member's cooldown end after the party's last fight (a raid's first fight: its
+  opening) to this fight's call, by the game's clock — `s`, `who` (the member whose last call ended last) and `by`: that
+  member's calls in them by kind (`use`, `rest`, `top-up`, `way` — a walk, a withdraw on its way in —, `call`) and `lag`, the rest
+  (the leader's look, its tick, an answer's way). None on a boss party's first fight.
 ```json
 {"t":"2026-01-15T12:01:08.500Z","run":"wimv","k":"party","boss":"lich","key":"party:lich@Ann#1","p":0.99,"turns":67,"gate":1,"took":67,"result":"win","members":[{"name":"Ann","xp":0,"gold":0,"drops":[{"code":"life_crystal_shard","quantity":1}],"hp":3700,"cd":134,"at":{"x":9,"y":8,"layer":"underground"}}]}
 ```
@@ -389,7 +393,9 @@ from play: whether each member rolls the drops, what a member that falls in a wo
   `total`, `next` (the next opening).
 - `what` `window`: after an instance of ours ended and its rewards were read — `code`, `start`, `fights`, `won`, `lost`,
   `dmg` (the won fights' damage), `xp` (each member's), `potions` (the units drunk), `tolls` (the entries' gold), `ways` (task 072: the entries by an item, by code), `parties`
-  (task 132: the parties that fought, where more than one), `coins` and `bags` (the raid's coins — Enchanted, Sonnengott — and its
+  (task 132: the parties that fought, where more than one), `waited` (task 139: the sum of its fights' `wait`) and `fit` (the
+  fights a loop with no wait fits: each party's first call at the opening, the next at its cycle — its call to the slowest
+  cooldown's end — to the pool's end), `coins` and `bags` (the raid's coins — Enchanted, Sonnengott — and its
   bags of gold, small or not, in the pending rows and in a claim of the raid's rewards made before the read, "Raid … rewards - <its
   start> UTC"; the claim interrupt takes them).
 ```json

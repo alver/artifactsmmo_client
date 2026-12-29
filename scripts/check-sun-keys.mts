@@ -137,7 +137,7 @@ const dragon = (w: World) => eventStocks(w).filter((s) => s.monster === "baby_re
   const kd = kitPotions(drank, SUN), ehs = kd.find((k) => k.code === "enhanced_health_splash_potion"), fr = kd.find((k) => k.code === "fire_res_potion");
   const ok = !a1.parent && !a1.leaf && a1.cut === 0 && !a1.buy && !f1.parent && !f1.leaf && l1.parent && l1.cut >= 1
     && a6.parent && a6.fish > 3 && a6.keys === 1 && a6.cut === 0 && !!h6 && h6.fish === 0 && h6.cut >= 1 && p6.parent && p6.fish === 0 && p6.cut >= 1
-    && ehs?.want === 80 && fr?.want === 9 && /a window of 9 fights: 6 the most of the last one; 8\.8 a fight drunk at most/.test(raidKitParents(withBank(drank, { [KEY]: 6 }), "Third").find((p) => p.key === EHS)?.label ?? "");
+    && ehs?.want === 98 && fr?.want === 11 && /a window of 11 fights: 6 the most of the last one, one more; 8\.8 a fight drunk at most/.test(raidKitParents(withBank(drank, { [KEY]: 6 }), "Third").find((p) => p.key === EHS)?.label ?? "");
   cases.push(["6. D: the door — no key trip unless the keys after it cover an entry each (1 held: none, the window near or far; a Lava Fish held: the trip cut); 6 held: the trip for a bagful or all the ask lacks, never for a handful (3 fish short, or 1 potion); the kit by what a fight on record drank × the window's fights", ok,
     `at 1: ${JSON.stringify(a1)}; at 1, 3 days ahead: ${JSON.stringify(f1)}; at 1 with a Lava Fish: ${JSON.stringify(l1)}; at 6: ${JSON.stringify(a6)}; at 6, 3 fish short: ${JSON.stringify(h6)}; at 6, 1 potion short, no fish: ${JSON.stringify(p6)}; drank 53/6: ${kd.map((k) => `${k.code} ${k.want}${k.why ? ` (${k.why})` : ""}`).join(", ")}`]);
 }
@@ -168,7 +168,7 @@ const smallBelt = (w: World): World => ({ ...w, stocks: { small_health_potion: {
   // 8. task 130 (B): the kit's window from the last instance when none is on record (12–33); on record, task 134 (B): × 1.5, no floor
   const at = (r: Partial<Raid>): World => ({ ...both, raids: { ...both.raids, [SUN]: { ...sun, ...r } } });
   const s27 = raidStock(at({ ended: sun.start! + 27 * 60_000 + 6_000 }), SUN), s9 = raidStock(at({ ended: sun.start! + 27 * 60_000 + 6_000, played: [9] }), SUN), f = raidStock(both, FAIRY);
-  const ok = s27.n >= 12 && s27.n < 33 && /the last instance 27 min at [\d.]+ min a fight/.test(s27.why) && s9.n === 14 && f.n === 6 && /the most of the last three/.test(f.why); // task 134 (B): on record, no floor — the Fairy 4 × 1.5
+  const ok = s27.n >= 12 && s27.n < 33 && /the last instance 27 min at [\d.]+ min a fight/.test(s27.why) && s9.n === 15 && f.n === 8 && /the most of the last three, one more/.test(f.why); // task 134 (B): on record, no floor; task 139 (C): one past it — the Fairy (4 + 1) × 1.5
   cases.push(["8. B: no window on record — the kit's window is the last instance over a fight's minutes × 1.5 (12–33); on record as before", ok, `${JSON.stringify(s27)} | played [9]: ${JSON.stringify(s9)} | the Fairy: ${JSON.stringify(f)}`]);
 }
 {

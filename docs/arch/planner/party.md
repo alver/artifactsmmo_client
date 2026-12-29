@@ -137,13 +137,14 @@
 - shortcut: a key none of the fleet holds leaves each member without a spot — no party and no why.
 - Its place in a fighter's order is rule `party` (`docs/arch/planner/order.md`).
 - Each member's share (`Step.party.members`), the deciding member's step's too (its toll once): its set's slots (`wear`),
-  the potions its set drinks over the kills (`MARGIN` kept, a stack at most), the pool's best food its loss covers (half
-  its bag in that set, the stock at most) and its tile's toll.
+  the potions its set drinks over the kills (`MARGIN` kept, a stack at most), the pool's best food its loss covers, else the
+  least heal over it (`party.ts memberFood`: a member the boss strikes now and then holds food too; half its bag in that set,
+  the stock at most), its potions a fight (`use`) and its tile's toll.
 - An entry's kills are capped by what the plan really drinks: each potion's stock (less a listed raid's kept) over what all
   its wearers drink a win, `MARGIN` kept, and a stack a wearer.
 - Each member's rate in the why, its potions paid, and its potions (`party.ts potsWhy`).
 - The step (`Step.party`: key, boss, leader — the plan's first —, the average level, p, turns, the members)
-  compiles to [reset into the set with the take, the `fight` item with `party` (key, leader, members, p, turns),
+  compiles to [reset into the set with the take, the `fight` item with `party` (key, leader, members, p, turns, `use`),
   deposit-all] (`compile.ts`).
 - It has no tasks-master visit and no solo verdict: its why carries the party's.
 
@@ -176,12 +177,26 @@
   offerings, the claim's, the bank's, the rune's); `busyOf`: "group" (the farm's: `planner/farm.md`).
 
 ## The runner
-- `queue.ts runParty`, each member's tick: recover, the planned set, heal to full (the food in hand, else rest), walk to
-  the boss (the reset's key opens its transition); then a member waits.
-- The leader, once every member stands on the tile healed and off cooldown, gates the party's rolled verdict on the sets
-  as worn (`partyRate` of `stats.ts currentFighter` and the API's `threat`) at the floor and fights with `participants`.
+- `queue.ts runParty`, each member's tick: recover, the planned set; off the tile (its way in, a loss's (0, 0)) and before a
+  raid's opening it heals to full in one `use` (`exec.ts healOnce` `whole`: `consumables.ts coverOf`, the units that cover what
+  it lacks — no second call, no rest for the last HP; no food: a rest); walk to the boss (the reset's key opens its transition).
+- On the tile, each member's call goes out when its own cooldown ends (`loopkit.ts waitCooldown`: none into it, no 499), then
+  only what the next fight needs (`sim/monte.ts partyNeed`, on the HP each member stands at): the tank (the most threat,
+  `tankOf`) eats whenever it is below full; another member eats only where the party, the tank healed, would not hold the floor,
+  its win within `NEED_MARGIN` (a point) of its forecast at full HP and each member's falls within a point of its own there —
+  a lost raid fight costs a key, the walk back and a fight of the window, a member's fall its way back, against ~3.4 s a `use`.
+  The tank's forecast below full is not trusted: a raid is won by a member standing at turn 100, and a tank fought low draws
+  the boss's first hit and its burn (the lowest-HP rule) and drinks its restores sooner — 12-28's pair 89% at full, 99% with
+  First at 58%. Every meal is one `use`; members eat side by side.
+- A potion slot is topped up from the bag (`queue.ts topUp`) when it would not last the next fight: under the member's
+  potions a fight in the plan (`PartyItem.use`, from the plan's `use`) × `MARGIN`, in the same breath as the others' calls.
+- The leader looks every 200 ms and, once every member stands on the tile off cooldown with no meal or top-up due, gates
+  the party's rolled verdict on the sets as worn at full HP (`partyRate` of `stats.ts currentFighter` and the API's `threat`)
+  at the floor and fights with `participants`. A raid's first call goes out at the opening's instant by the game's clock
+  (`lib/util.ts gameNow`: this machine's corrected by the echoes' skew; late by an answer's way back, never early).
 - A win counts on every member's item; each fight is a `party` journal record (`docs/journal.md`): the forecast, the
-  turns it took, each member's xp, gold, drops, final HP, cooldown and where it stands after.
+  turns it took, each member's xp, gold, drops, final HP, cooldown and where it stands after, and its `wait`: the seconds since
+  the slowest member's cooldown end (a raid's first fight: its opening) and what filled them (`waitOf`).
 - The gate below the floor ends the party for all (each item `ended`, its why kept), the boss blocked for each member as a
   fight alone's. A member gone, off the tile after a won fight or 10 min inside an interrupt ends it for all, no block
   (`farm.md`, "A member away"); one that never comes, the stall bound.

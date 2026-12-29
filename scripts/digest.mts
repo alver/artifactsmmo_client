@@ -359,6 +359,9 @@ function dayFile(c: Ctx, D: Day, needs: NeedsView): string {
       return row([...key.split("|"), a.f, a.w, a.l, `${fc != null ? pc(fc, 1) : "—"} → ${pc(wr, 1)}%`, `${a.sw ? Math.round(a.sec / a.sw) : "—"} → ${a.w ? Math.round(a.ran / a.w) : "—"}`,
         Math.round(a.xp / a.f), a.ran ? k(a.xp / (a.ran / 3600)) : "—", mark ? `⚑ ${mark}` : ""]);
     })));
+  // task 139 (B): a raid window of the day — its fights, the seconds its fights waited past the slowest member's cooldown (the first: past
+  // the opening) and the fights a loop with no wait fits
+  for (const w of D.of("raid").filter((r) => r.what === "window")) parts.push(`the raid: ${w.code} ${hm(w.start)} — ${w.won} of ${w.fights} fights won${w.parties ? ` (${w.parties} parties)` : ""}${w.waited != null ? `; ${Math.round(w.waited)} s waited between fights${w.fit ? `, a loop with no wait fits ${w.fit}` : ""}` : ""}`);
 
   // 5. trouble
   parts.push("", "## Trouble");

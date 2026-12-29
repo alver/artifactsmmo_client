@@ -131,6 +131,16 @@ The checks of a boss fought by two or three of ours and of the raid (`docs/arch/
   pass — the step ends for all, "the kit: 4 Greater Health Potion left, a fight drinks 24", no block.
 - `raid-refused` — as `raid-rides`, every `equip` of First's refused (491) after the first fight: the top-up refused once, said,
   no pause; the slot rides as it is until it no longer pays, then the same end ("the kit: 0 … left"), no block.
+- `raid-loop` — two parties (Thursday's trio and its copies) on the Fairy's tile before an 818-s window, forced wins of 200 s:
+  each tank ends a fight at half its HP, a struck member every second one, splash drained 30 a fight (the plan's 30): each
+  party's first call within 1 s of the opening, each next within 1 s of the cooldown's end where no member calls, within 4 s
+  where some eat or top up (one call each, side by side); no rest; a top-up only under 36 (a 40 rides on); five fights each,
+  all that fit; each `party` record's `wait`.
+- `party-loop` — a boss's party (the lich), each with Cooked Trout: six wins of 134 s, the tank at half after each — one `use` a
+  meal, no rest, no 499; the seconds a win 137 (two calls on 138: 140).
+- `check-raid-windows` — the windows of 12-25, 12-27 and 12-28 (`raid-windows-139.json`: the live records' cooldowns, HP and
+  stacks, the raid sets, base stats) played through the loop (`sim/monte.ts partyNeed`, the tank eating whenever below
+  full): 7, 6 and 10 fights where 6, 5 and 8 were played; each fight started below full HP with its forecast there.
 - `raid-brake` — the same trio, its potions in hand, loses three raid fights (forced): each member back in by an
   Enchanted Potion from the bank after the first two, the third is the brake's — the Pixie blocked for each member
   ("the brake vs Pixie: …"), no "the kit:".

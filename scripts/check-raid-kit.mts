@@ -134,7 +134,8 @@ const LAY = Object.fromEntries(P.kitPotions(worldOf({ raid: true, bank: { ...FED
   const stock = ((P as Record<string, unknown>).raidStock as ((w: World, c: string) => { n: number; why: string }) | undefined);
   const a = w6([2, 9], { greater_health_potion: 100 }), none = w6(undefined, { greater_health_potion: 100 }); // 100 held: the kit short either way
   const n = (w: World): number => stock?.(w, "enchanted_fairy").n ?? 33;
-  cases.push(["6.1 B: the windows of 12-03 (2 fights) and 12-05 (9) on record (100 Greater Health held) — a window of 14, the kit's line says why; none on record — 33", n(a) === 14 && n(none) === 33 && /a window of 14 fights: 9 the most of the last two/.test(label(a)) && /a window of 33 fights/.test(label(none)),
+  // task 139 (C): one fight past the record — (9 + 1) × 1.5
+  cases.push(["6.1 B: the windows of 12-03 (2 fights) and 12-05 (9) on record (100 Greater Health held) — a window of 15, the kit's line says why; none on record — 33", n(a) === 15 && n(none) === 33 && /a window of 15 fights: 9 the most of the last two, one more/.test(label(a)) && /a window of 33 fights/.test(label(none)),
     `on record: ${asks(a)} · ${label(a) || "no kit need"} · none: ${asks(none)} · ${label(none) || "no kit need"}`]);
   const m0 = w6(undefined, { minor_health_potion: 0, health_potion: 0 }), m1 = w6(undefined, { minor_health_potion: 200, health_potion: 100 });
   cases.push(["6.2 B: Minor Health ×200 banked as the emperor's stock (and 100 Health Potions, off the list) — the kit's asks unchanged", asks(m0) === asks(m1) && !/(^|, )(minor_)?health_potion /.test(asks(m1)), `without: ${asks(m0)} · with: ${asks(m1)}`]);

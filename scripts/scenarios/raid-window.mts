@@ -41,6 +41,7 @@ await scenario(
     }
     plannerOn.value = Object.fromEntries(NAMES.map((n) => [n, true])); // owned once queued: the claim interrupt is the planner's
     await t.run({ until: () => NAMES.every((n) => !queues.value[n]?.items.some((it) => it.kind === "fight")) });
+    await t.run({ minutes: 1 }); // the dev log's buffer (task 139: the members leave their fight item within a tick of its end)
     const fights = t.calls("fight"), firstFight = fights[0];
     t.ok(fights.length >= 5 && fights.every((c) => c.who === "Ann" && JSON.stringify((c.body as { participants?: string[] }).participants) === '["Ben","Cy"]'), `the leader fights with participants (${fights.length} fights)`);
     const recs = t.journal("party") as unknown as { result: string; raid?: string; dmg?: number; members: { name: string; at: { x: number; y: number }; before: Record<string, number>; after: Record<string, number> }[] }[];

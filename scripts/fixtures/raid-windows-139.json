@@ -1,0 +1,1172 @@
+[
+ {
+  "day": "2026-12-25",
+  "code": "god_of_the_sun",
+  "boss": "sonnengott",
+  "pool": 1019.767,
+  "parties": [
+   {
+    "key": "raid:god_of_the_sun@First#1",
+    "leader": "First",
+    "members": [
+     {
+      "name": "First",
+      "level": 50,
+      "base": {
+       "hp": 365,
+       "attack_fire": 0,
+       "attack_earth": 0,
+       "attack_water": 0,
+       "attack_air": 0,
+       "dmg": 0,
+       "dmg_fire": 0,
+       "dmg_earth": 0,
+       "dmg_water": 0,
+       "dmg_air": 0,
+       "res_fire": 0,
+       "res_earth": 0,
+       "res_water": 0,
+       "res_air": 0,
+       "critical_strike": 0,
+       "haste": 0,
+       "initiative": 100,
+       "wisdom": 0,
+       "prospecting": 0
+      },
+      "wear": [
+       "moonlight_staff",
+       "healing_rune",
+       "fire_shield",
+       "corrupted_crown",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "adamantite_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_emerald_amulet",
+       "new_year_star",
+       "novice_guide",
+       "lost_world_map"],
+      "food": [
+       "cooked_salmon"]
+     },
+     {
+      "name": "Fifth",
+      "level": 50,
+      "base": {
+       "hp": 365,
+       "attack_fire": 0,
+       "attack_earth": 0,
+       "attack_water": 0,
+       "attack_air": 0,
+       "dmg": 0,
+       "dmg_fire": 0,
+       "dmg_earth": 0,
+       "dmg_water": 0,
+       "dmg_air": 0,
+       "res_fire": 0,
+       "res_earth": 0,
+       "res_water": 0,
+       "res_air": 0,
+       "critical_strike": 0,
+       "haste": 0,
+       "initiative": 100,
+       "wisdom": 0,
+       "prospecting": 0
+      },
+      "wear": [
+       "adamantite_sword",
+       "healing_aura_rune",
+       "fire_shield",
+       "mithril_helm",
+       "cultist_cloak",
+       "mithril_platelegs",
+       "mithril_boots",
+       "royal_skeleton_ring",
+       "royal_skeleton_ring",
+       "heart_amulet",
+       "life_crystal"],
+      "food": []
+     },
+     {
+      "name": "Fourth",
+      "level": 50,
+      "base": {
+       "hp": 365,
+       "attack_fire": 0,
+       "attack_earth": 0,
+       "attack_water": 0,
+       "attack_air": 0,
+       "dmg": 0,
+       "dmg_fire": 0,
+       "dmg_earth": 0,
+       "dmg_water": 0,
+       "dmg_air": 0,
+       "res_fire": 0,
+       "res_earth": 0,
+       "res_water": 0,
+       "res_air": 0,
+       "critical_strike": 0,
+       "haste": 0,
+       "initiative": 100,
+       "wisdom": 0,
+       "prospecting": 0
+      },
+      "wear": [
+       "bloodblade",
+       "healing_aura_rune",
+       "mithril_shield",
+       "mithril_helm",
+       "cultist_cloak",
+       "mithril_platelegs",
+       "adamantite_boots",
+       "royal_skeleton_ring",
+       "royal_skeleton_ring",
+       "amulet_of_the_grand_master"],
+      "food": []
+     }],
+    "fights": [
+     {
+      "t": "2026-12-25T21:00:05.609Z",
+      "cd": 162,
+      "hp": {
+       "First": 1076,
+       "Fifth": 1950,
+       "Fourth": 1605
+      },
+      "before": {
+       "First": {
+        "fire_res_potion": 17,
+        "health_boost_potion": 17
+       },
+       "Fifth": {
+        "enhanced_health_splash_potion": 100,
+        "health_splash_potion": 2
+       },
+       "Fourth": {
+        "health_splash_potion": 100,
+        "health_boost_potion": 17
+       }
+      },
+      "after": {
+       "First": {
+        "fire_res_potion": 16,
+        "health_boost_potion": 16
+       },
+       "Fifth": {
+        "enhanced_health_splash_potion": 92,
+        "health_splash_potion": 1
+       },
+       "Fourth": {
+        "health_splash_potion": 80,
+        "health_boost_potion": 16
+       }
+      }
+     },
+     {
+      "t": "2026-12-25T21:02:56.079Z",
+      "cd": 162,
+      "hp": {
+       "First": 856,
+       "Fifth": 1950,
+       "Fourth": 1605
+      },
+      "before": {
+       "First": {
+        "fire_res_potion": 16,
+        "health_boost_potion": 16
+       },
+       "Fifth": {
+        "enhanced_health_splash_potion": 92,
+        "health_splash_potion": 1
+       },
+       "Fourth": {
+        "health_splash_potion": 80,
+        "health_boost_potion": 16
+       }
+      },
+      "after": {
+       "First": {
+        "fire_res_potion": 15,
+        "health_boost_potion": 15
+       },
+       "Fifth": {
+        "enhanced_health_splash_potion": 82
+       },
+       "Fourth": {
+        "health_splash_potion": 60,
+        "health_boost_potion": 15
+       }
+      }
+     },
+     {
+      "t": "2026-12-25T21:05:45.121Z",
+      "cd": 162,
+      "hp": {
+       "First": 1091,
+       "Fifth": 1950,
+       "Fourth": 1605
+      },
+      "before": {
+       "First": {
+        "fire_res_potion": 15,
+        "health_boost_potion": 15
+       },
+       "Fifth": {
+        "enhanced_health_splash_potion": 82
+       },
+       "Fourth": {
+        "health_splash_potion": 60,
+        "health_boost_potion": 15
+       }
+      },
+      "after": {
+       "First": {
+        "fire_res_potion": 14,
+        "health_boost_potion": 14
+       },
+       "Fifth": {
+        "enhanced_health_splash_potion": 75
+       },
+       "Fourth": {
+        "health_splash_potion": 43,
+        "health_boost_potion": 14
+       }
+      }
+     },
+     {
+      "t": "2026-12-25T21:08:34.689Z",
+      "cd": 162,
+      "hp": {
+       "First": 1130,
+       "Fifth": 1950,
+       "Fourth": 1605
+      },
+      "before": {
+       "First": {
+        "fire_res_potion": 14,
+        "health_boost_potion": 14
+       },
+       "Fifth": {
+        "enhanced_health_splash_potion": 75
+       },
+       "Fourth": {
+        "health_splash_potion": 100,
+        "health_boost_potion": 14
+       }
+      },
+      "after": {
+       "First": {
+        "fire_res_potion": 13,
+        "health_boost_potion": 13
+       },
+       "Fifth": {
+        "enhanced_health_splash_potion": 67
+       },
+       "Fourth": {
+        "health_splash_potion": 80,
+        "health_boost_potion": 13
+       }
+      }
+     },
+     {
+      "t": "2026-12-25T21:11:23.744Z",
+      "cd": 162,
+      "hp": {
+       "First": 902,
+       "Fifth": 1950,
+       "Fourth": 1605
+      },
+      "before": {
+       "First": {
+        "fire_res_potion": 13,
+        "health_boost_potion": 13
+       },
+       "Fifth": {
+        "enhanced_health_splash_potion": 67
+       },
+       "Fourth": {
+        "health_splash_potion": 80,
+        "health_boost_potion": 13
+       }
+      },
+      "after": {
+       "First": {
+        "fire_res_potion": 12,
+        "health_boost_potion": 12
+       },
+       "Fifth": {
+        "enhanced_health_splash_potion": 56
+       },
+       "Fourth": {
+        "health_splash_potion": 60,
+        "health_boost_potion": 12
+       }
+      }
+     },
+     {
+      "t": "2026-12-25T21:14:13.043Z",
+      "cd": 162,
+      "hp": {
+       "First": 1080,
+       "Fifth": 1950,
+       "Fourth": 1605
+      },
+      "before": {
+       "First": {
+        "fire_res_potion": 12,
+        "health_boost_potion": 12
+       },
+       "Fifth": {
+        "enhanced_health_splash_potion": 56
+       },
+       "Fourth": {
+        "health_splash_potion": 60,
+        "health_boost_potion": 12
+       }
+      },
+      "after": {
+       "First": {
+        "fire_res_potion": 11,
+        "health_boost_potion": 11
+       },
+       "Fifth": {
+        "enhanced_health_splash_potion": 47
+       },
+       "Fourth": {
+        "health_splash_potion": 43,
+        "health_boost_potion": 11
+       }
+      }
+     }]
+   }]
+ },
+ {
+  "day": "2026-12-27",
+  "code": "enchanted_fairy",
+  "boss": "pixie",
+  "pool": 487.936,
+  "parties": [
+   {
+    "key": "raid:enchanted_fairy@Fifth#1",
+    "leader": "Fifth",
+    "members": [
+     {
+      "name": "Fifth",
+      "level": 50,
+      "base": {
+       "hp": 365,
+       "attack_fire": 0,
+       "attack_earth": 0,
+       "attack_water": 0,
+       "attack_air": 0,
+       "dmg": 0,
+       "dmg_fire": 0,
+       "dmg_earth": 0,
+       "dmg_water": 0,
+       "dmg_air": 0,
+       "res_fire": 0,
+       "res_earth": 0,
+       "res_water": 0,
+       "res_air": 0,
+       "critical_strike": 0,
+       "haste": 0,
+       "initiative": 100,
+       "wisdom": 0,
+       "prospecting": 0
+      },
+      "wear": [
+       "moonlight_staff",
+       "enchanted_rune",
+       "mithril_shield",
+       "corrupted_crown",
+       "cultist_cloak",
+       "mithril_platelegs",
+       "adamantite_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_dreadful_amulet",
+       "new_year_star",
+       "novice_guide",
+       "lost_world_map"],
+      "food": [
+       "cooked_rat_meat"]
+     },
+     {
+      "name": "Second",
+      "level": 50,
+      "base": {
+       "hp": 365,
+       "attack_fire": 0,
+       "attack_earth": 0,
+       "attack_water": 0,
+       "attack_air": 0,
+       "dmg": 0,
+       "dmg_fire": 0,
+       "dmg_earth": 0,
+       "dmg_water": 0,
+       "dmg_air": 0,
+       "res_fire": 0,
+       "res_earth": 0,
+       "res_water": 0,
+       "res_air": 0,
+       "critical_strike": 0,
+       "haste": 0,
+       "initiative": 100,
+       "wisdom": 0,
+       "prospecting": 0
+      },
+      "wear": [
+       "mithril_sword",
+       "healing_rune",
+       "mithril_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "flying_boots",
+       "royal_skeleton_ring",
+       "royal_skeleton_ring",
+       "amulet_of_the_grand_master",
+       "new_year_star"],
+      "food": [
+       "cooked_rat_meat"]
+     }],
+    "fights": [
+     {
+      "t": "2026-12-27T21:00:05.362Z",
+      "cd": 162,
+      "hp": {
+       "Fifth": 679,
+       "Second": 1535
+      },
+      "before": {
+       "Fifth": {
+        "air_res_potion": 5,
+        "greater_health_potion": 100
+       },
+       "Second": {
+        "health_splash_potion": 100,
+        "health_boost_potion": 5
+       }
+      },
+      "after": {
+       "Fifth": {
+        "air_res_potion": 4,
+        "greater_health_potion": 78
+       },
+       "Second": {
+        "health_splash_potion": 68,
+        "health_boost_potion": 4
+       }
+      }
+     },
+     {
+      "t": "2026-12-27T21:03:11.927Z",
+      "cd": 162,
+      "hp": {
+       "Fifth": 843,
+       "Second": 1535
+      },
+      "before": {
+       "Fifth": {
+        "air_res_potion": 4,
+        "greater_health_potion": 78
+       },
+       "Second": {
+        "health_splash_potion": 68,
+        "health_boost_potion": 4
+       }
+      },
+      "after": {
+       "Fifth": {
+        "air_res_potion": 3,
+        "greater_health_potion": 55
+       },
+       "Second": {
+        "health_splash_potion": 38,
+        "health_boost_potion": 3
+       }
+      }
+     },
+     {
+      "t": "2026-12-27T21:06:01.178Z",
+      "cd": 162,
+      "hp": {
+       "Fifth": 763,
+       "Second": 1535
+      },
+      "before": {
+       "Fifth": {
+        "air_res_potion": 3,
+        "greater_health_potion": 55
+       },
+       "Second": {
+        "health_splash_potion": 87,
+        "health_boost_potion": 3
+       }
+      },
+      "after": {
+       "Fifth": {
+        "air_res_potion": 2,
+        "greater_health_potion": 32
+       },
+       "Second": {
+        "health_splash_potion": 56,
+        "health_boost_potion": 2
+       }
+      }
+     }]
+   },
+   {
+    "key": "raid:enchanted_fairy@First#1",
+    "leader": "First",
+    "members": [
+     {
+      "name": "First",
+      "level": 50,
+      "base": {
+       "hp": 365,
+       "attack_fire": 0,
+       "attack_earth": 0,
+       "attack_water": 0,
+       "attack_air": 0,
+       "dmg": 0,
+       "dmg_fire": 0,
+       "dmg_earth": 0,
+       "dmg_water": 0,
+       "dmg_air": 0,
+       "res_fire": 0,
+       "res_earth": 0,
+       "res_water": 0,
+       "res_air": 0,
+       "critical_strike": 0,
+       "haste": 0,
+       "initiative": 100,
+       "wisdom": 0,
+       "prospecting": 0
+      },
+      "wear": [
+       "moonlight_staff",
+       "healing_rune",
+       "mithril_shield",
+       "mithril_helm",
+       "snakeskin_armor",
+       "mithril_platelegs",
+       "adamantite_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "life_crystal",
+       "novice_guide",
+       "lost_world_map"],
+      "food": [
+       "cooked_rat_meat"]
+     },
+     {
+      "name": "Third",
+      "level": 45,
+      "base": {
+       "hp": 340,
+       "attack_fire": 0,
+       "attack_earth": 0,
+       "attack_water": 0,
+       "attack_air": 0,
+       "dmg": 0,
+       "dmg_fire": 0,
+       "dmg_earth": 0,
+       "dmg_water": 0,
+       "dmg_air": 0,
+       "res_fire": 0,
+       "res_earth": 0,
+       "res_water": 0,
+       "res_air": 0,
+       "critical_strike": 0,
+       "haste": 0,
+       "initiative": 100,
+       "wisdom": 0,
+       "prospecting": 0
+      },
+      "wear": [
+       "bloodblade",
+       "healing_rune",
+       "fire_shield",
+       "jester_hat",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "mithril_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "greater_emerald_amulet",
+       "new_year_star"],
+      "food": []
+     },
+     {
+      "name": "Fourth",
+      "level": 50,
+      "base": {
+       "hp": 365,
+       "attack_fire": 0,
+       "attack_earth": 0,
+       "attack_water": 0,
+       "attack_air": 0,
+       "dmg": 0,
+       "dmg_fire": 0,
+       "dmg_earth": 0,
+       "dmg_water": 0,
+       "dmg_air": 0,
+       "res_fire": 0,
+       "res_earth": 0,
+       "res_water": 0,
+       "res_air": 0,
+       "critical_strike": 0,
+       "haste": 0,
+       "initiative": 100,
+       "wisdom": 0,
+       "prospecting": 0
+      },
+      "wear": [
+       "adamantite_sword",
+       "healing_aura_rune",
+       "goblin_guard_shield",
+       "obsidian_helmet",
+       "cultist_cloak",
+       "mithril_platelegs",
+       "adamantite_boots",
+       "royal_skeleton_ring",
+       "royal_skeleton_ring",
+       "heart_amulet"],
+      "food": []
+     }],
+    "fights": [
+     {
+      "t": "2026-12-27T21:00:36.364Z",
+      "cd": 172,
+      "hp": {
+       "First": 1114,
+       "Third": 1655,
+       "Fourth": 625
+      },
+      "before": {
+       "First": {
+        "health_splash_potion": 10,
+        "air_res_potion": 5
+       },
+       "Third": {
+        "health_splash_potion": 60
+       },
+       "Fourth": {
+        "health_splash_potion": 100
+       }
+      },
+      "after": {
+       "First": {
+        "health_splash_potion": 6,
+        "air_res_potion": 4
+       },
+       "Third": {
+        "health_splash_potion": 47
+       },
+       "Fourth": {
+        "health_splash_potion": 79
+       }
+      }
+     },
+     {
+      "t": "2026-12-27T21:04:36.049Z",
+      "cd": 172,
+      "hp": {
+       "First": 1000,
+       "Third": 1655,
+       "Fourth": 889
+      },
+      "before": {
+       "First": {
+        "health_splash_potion": 6,
+        "air_res_potion": 4
+       },
+       "Third": {
+        "health_splash_potion": 47
+       },
+       "Fourth": {
+        "health_splash_potion": 79
+       }
+      },
+      "after": {
+       "First": {
+        "health_splash_potion": 2,
+        "air_res_potion": 3
+       },
+       "Third": {
+        "health_splash_potion": 35
+       },
+       "Fourth": {
+        "health_splash_potion": 58
+       }
+      }
+     }]
+   }]
+ },
+ {
+  "day": "2026-12-28",
+  "code": "god_of_the_sun",
+  "boss": "sonnengott",
+  "pool": 666.38,
+  "parties": [
+   {
+    "key": "raid:god_of_the_sun@Fifth#1",
+    "leader": "Fifth",
+    "members": [
+     {
+      "name": "Fifth",
+      "level": 50,
+      "base": {
+       "hp": 365,
+       "attack_fire": 0,
+       "attack_earth": 0,
+       "attack_water": 0,
+       "attack_air": 0,
+       "dmg": 0,
+       "dmg_fire": 0,
+       "dmg_earth": 0,
+       "dmg_water": 0,
+       "dmg_air": 0,
+       "res_fire": 0,
+       "res_earth": 0,
+       "res_water": 0,
+       "res_air": 0,
+       "critical_strike": 0,
+       "haste": 0,
+       "initiative": 100,
+       "wisdom": 0,
+       "prospecting": 0
+      },
+      "wear": [
+       "moonlight_staff",
+       "enchanted_rune",
+       "fire_shield",
+       "corrupted_crown",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "adamantite_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "heart_amulet",
+       "new_year_star",
+       "novice_guide",
+       "lost_world_map"],
+      "food": [
+       "cooked_hellhound_meat"]
+     },
+     {
+      "name": "Third",
+      "level": 46,
+      "base": {
+       "hp": 345,
+       "attack_fire": 0,
+       "attack_earth": 0,
+       "attack_water": 0,
+       "attack_air": 0,
+       "dmg": 0,
+       "dmg_fire": 0,
+       "dmg_earth": 0,
+       "dmg_water": 0,
+       "dmg_air": 0,
+       "res_fire": 0,
+       "res_earth": 0,
+       "res_water": 0,
+       "res_air": 0,
+       "critical_strike": 0,
+       "haste": 0,
+       "initiative": 100,
+       "wisdom": 0,
+       "prospecting": 0
+      },
+      "wear": [
+       "bloodblade",
+       "healing_aura_rune",
+       "fire_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "mithril_boots",
+       "royal_skeleton_ring",
+       "royal_skeleton_ring",
+       "greater_emerald_amulet"],
+      "food": []
+     },
+     {
+      "name": "Fourth",
+      "level": 50,
+      "base": {
+       "hp": 365,
+       "attack_fire": 0,
+       "attack_earth": 0,
+       "attack_water": 0,
+       "attack_air": 0,
+       "dmg": 0,
+       "dmg_fire": 0,
+       "dmg_earth": 0,
+       "dmg_water": 0,
+       "dmg_air": 0,
+       "res_fire": 0,
+       "res_earth": 0,
+       "res_water": 0,
+       "res_air": 0,
+       "critical_strike": 0,
+       "haste": 0,
+       "initiative": 100,
+       "wisdom": 0,
+       "prospecting": 0
+      },
+      "wear": [
+       "moonlight_staff",
+       "healing_aura_rune",
+       "earth_shield",
+       "jester_hat",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "mithril_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "new_year_star"],
+      "food": []
+     }],
+    "fights": [
+     {
+      "t": "2026-12-28T21:00:01.787Z",
+      "cd": 162,
+      "hp": {
+       "Fifth": 758,
+       "Third": 1550,
+       "Fourth": 1725
+      },
+      "before": {
+       "Fifth": {
+        "fire_res_potion": 8,
+        "health_boost_potion": 8
+       },
+       "Third": {
+        "health_splash_potion": 100,
+        "greater_health_potion": 4
+       },
+       "Fourth": {
+        "health_splash_potion": 89
+       }
+      },
+      "after": {
+       "Fifth": {
+        "fire_res_potion": 7,
+        "health_boost_potion": 7
+       },
+       "Third": {
+        "health_splash_potion": 78,
+        "greater_health_potion": 4
+       },
+       "Fourth": {
+        "health_splash_potion": 75
+       }
+      }
+     },
+     {
+      "t": "2026-12-28T21:02:50.912Z",
+      "cd": 162,
+      "hp": {
+       "Fifth": 800,
+       "Third": 1550,
+       "Fourth": 1725
+      },
+      "before": {
+       "Fifth": {
+        "fire_res_potion": 7,
+        "health_boost_potion": 7
+       },
+       "Third": {
+        "health_splash_potion": 78,
+        "greater_health_potion": 4
+       },
+       "Fourth": {
+        "health_splash_potion": 75
+       }
+      },
+      "after": {
+       "Fifth": {
+        "fire_res_potion": 6,
+        "health_boost_potion": 6
+       },
+       "Third": {
+        "health_splash_potion": 56,
+        "greater_health_potion": 4
+       },
+       "Fourth": {
+        "health_splash_potion": 58
+       }
+      }
+     },
+     {
+      "t": "2026-12-28T21:05:40.186Z",
+      "cd": 162,
+      "hp": {
+       "Fifth": 895,
+       "Third": 958,
+       "Fourth": 1725
+      },
+      "before": {
+       "Fifth": {
+        "fire_res_potion": 6,
+        "health_boost_potion": 6
+       },
+       "Third": {
+        "health_splash_potion": 56,
+        "greater_health_potion": 4
+       },
+       "Fourth": {
+        "health_splash_potion": 58
+       }
+      },
+      "after": {
+       "Fifth": {
+        "fire_res_potion": 5,
+        "health_boost_potion": 5
+       },
+       "Third": {
+        "health_splash_potion": 42
+       },
+       "Fourth": {
+        "health_splash_potion": 48
+       }
+      }
+     },
+     {
+      "t": "2026-12-28T21:09:10.411Z",
+      "cd": 162,
+      "hp": {
+       "Fifth": 1218,
+       "Third": 552,
+       "Fourth": 1725
+      },
+      "before": {
+       "Fifth": {
+        "fire_res_potion": 5,
+        "health_boost_potion": 5
+       },
+       "Third": {
+        "health_splash_potion": 87
+       },
+       "Fourth": {
+        "health_splash_potion": 48
+       }
+      },
+      "after": {
+       "Fifth": {
+        "fire_res_potion": 4,
+        "health_boost_potion": 4
+       },
+       "Third": {
+        "health_splash_potion": 78
+       },
+       "Fourth": {
+        "health_splash_potion": 33
+       }
+      }
+     }]
+   },
+   {
+    "key": "raid:god_of_the_sun@First#1",
+    "leader": "First",
+    "members": [
+     {
+      "name": "First",
+      "level": 50,
+      "base": {
+       "hp": 365,
+       "attack_fire": 0,
+       "attack_earth": 0,
+       "attack_water": 0,
+       "attack_air": 0,
+       "dmg": 0,
+       "dmg_fire": 0,
+       "dmg_earth": 0,
+       "dmg_water": 0,
+       "dmg_air": 0,
+       "res_fire": 0,
+       "res_earth": 0,
+       "res_water": 0,
+       "res_air": 0,
+       "critical_strike": 0,
+       "haste": 0,
+       "initiative": 100,
+       "wisdom": 0,
+       "prospecting": 0
+      },
+      "wear": [
+       "moonlight_staff",
+       "healing_rune",
+       "fire_shield",
+       "mithril_helm",
+       "mithril_platebody",
+       "mithril_platelegs",
+       "adamantite_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "new_year_star",
+       "novice_guide",
+       "lost_world_map"],
+      "food": [
+       "cooked_hellhound_meat"]
+     },
+     {
+      "name": "Second",
+      "level": 50,
+      "base": {
+       "hp": 365,
+       "attack_fire": 0,
+       "attack_earth": 0,
+       "attack_water": 0,
+       "attack_air": 0,
+       "dmg": 0,
+       "dmg_fire": 0,
+       "dmg_earth": 0,
+       "dmg_water": 0,
+       "dmg_air": 0,
+       "res_fire": 0,
+       "res_earth": 0,
+       "res_water": 0,
+       "res_air": 0,
+       "critical_strike": 0,
+       "haste": 0,
+       "initiative": 100,
+       "wisdom": 0,
+       "prospecting": 0
+      },
+      "wear": [
+       "mithril_sword",
+       "healing_rune",
+       "earth_shield",
+       "jester_hat",
+       "lizard_skin_armor",
+       "mithril_platelegs",
+       "cultist_boots",
+       "mithril_ring",
+       "mithril_ring",
+       "amulet_of_the_grand_master",
+       "new_year_star"],
+      "food": []
+     }],
+    "fights": [
+     {
+      "t": "2026-12-28T21:00:05.208Z",
+      "cd": 162,
+      "hp": {
+       "First": 1070,
+       "Second": 1675
+      },
+      "before": {
+       "First": {
+        "fire_res_potion": 5,
+        "greater_health_potion": 25
+       },
+       "Second": {
+        "enhanced_health_splash_potion": 100,
+        "health_splash_potion": 90
+       }
+      },
+      "after": {
+       "First": {
+        "fire_res_potion": 4,
+        "greater_health_potion": 21
+       },
+       "Second": {
+        "enhanced_health_splash_potion": 68,
+        "health_splash_potion": 67
+       }
+      }
+     },
+     {
+      "t": "2026-12-28T21:02:53.994Z",
+      "cd": 162,
+      "hp": {
+       "First": 1094,
+       "Second": 1675
+      },
+      "before": {
+       "First": {
+        "fire_res_potion": 4,
+        "greater_health_potion": 21
+       },
+       "Second": {
+        "enhanced_health_splash_potion": 68,
+        "health_splash_potion": 67
+       }
+      },
+      "after": {
+       "First": {
+        "fire_res_potion": 3,
+        "greater_health_potion": 12
+       },
+       "Second": {
+        "enhanced_health_splash_potion": 36,
+        "health_splash_potion": 49
+       }
+      }
+     },
+     {
+      "t": "2026-12-28T21:05:43.309Z",
+      "cd": 162,
+      "hp": {
+       "First": 922,
+       "Second": 1675
+      },
+      "before": {
+       "First": {
+        "fire_res_potion": 3,
+        "greater_health_potion": 12
+       },
+       "Second": {
+        "enhanced_health_splash_potion": 90,
+        "health_splash_potion": 49
+       }
+      },
+      "after": {
+       "First": {
+        "fire_res_potion": 2,
+        "greater_health_potion": 8
+       },
+       "Second": {
+        "enhanced_health_splash_potion": 58,
+        "health_splash_potion": 30
+       }
+      }
+     },
+     {
+      "t": "2026-12-28T21:08:47.767Z",
+      "cd": 162,
+      "hp": {
+       "First": 1050,
+       "Second": 1675
+      },
+      "before": {
+       "First": {
+        "fire_res_potion": 2,
+        "greater_health_potion": 8
+       },
+       "Second": {
+        "enhanced_health_splash_potion": 58,
+        "health_splash_potion": 30
+       }
+      },
+      "after": {
+       "First": {
+        "fire_res_potion": 1,
+        "greater_health_potion": 3
+       },
+       "Second": {
+        "enhanced_health_splash_potion": 26,
+        "health_splash_potion": 16
+       }
+      }
+     }]
+   }]
+ }
+]

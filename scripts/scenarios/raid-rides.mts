@@ -54,6 +54,7 @@ await scenario(
     }
     plannerOn.value = Object.fromEntries(NAMES.map((n) => [n, true])); // owned once queued
     await t.run({ until: () => NAMES.every((n) => !queues.value[n]?.items.some((it) => it.kind === "fight")) });
+    await t.run({ minutes: 1 }); // the dev log's buffer (task 139: the members leave their fight item within a tick of its end)
     type Rec = { result: string; members: { name: string; before: Record<string, number>; after: Record<string, number> }[] };
     const recs = t.journal("party") as unknown as Rec[], first = (x: Rec) => x.members.find((m) => m.name === "First")!;
     const equips = t.calls("equip", "First").filter((c) => c.code === 200).map((c) => (c.body as { code: string; quantity?: number }[])).flat().filter((e) => e.code === GHP);

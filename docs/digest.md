@@ -46,7 +46,9 @@ one is "none".
    ⚑ **nothing asked** at 3 h or more in the day (today: so far). The steps by rule and target (the six largest by hours
    run). What it is on (today: the status's queue head).
 4. **Fights.** A row a hero and monster, from the kill steps' ends (`fight`): the forecast's win rate and seconds a win
-   (weighted) against what was won and run, XP a fight, XP an hour of the steps' running hours.
+   (weighted) against what was won and run, XP a fight, XP an hour of the steps' running hours. Then a line a raid window of
+   the day (its `raid` record): its fights won, its parties, the seconds its fights waited past the slowest member's cooldown
+   (`waited`) and the fights a loop with no wait fits (`fit`).
 5. **Trouble.** The steps' ends by `how`; blocks, flaps, stalls, `nostep`, `defect` (with its target), `hang` (in whose decision, the loop's function, the
    last beat and the kill), `wedge` (who stood since when), stopped queues, `slow`, pauses, server errors (a timer's own catch among them), removed interrupts: the count and the five most frequent lines (numbers aside), the latest's text; a
    flap of the ceiling says how many targets it held, a spin "spinning"; S10-03: a `spin` record (two actions looping with no

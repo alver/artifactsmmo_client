@@ -29,7 +29,7 @@ import { CRAFT_SEC, FIGHT_SEC, autoRecyclable, craftXp, gatherSec, raidDamage, r
 import { GOLD_FLOOR } from "../plan/events";
 import { raidEntry, raidFight, raidOut, raidSpent, raids, readRaid } from "./raids";
 import { cooldownLeft, gameNow, titleCase } from "../lib/util";
-import { WIN_N, partyRate } from "../sim/monte";
+import { partyNeed as needOf, partyRate, tankOf } from "../sim/monte";
 import { SHORT_STACK, currentFighter } from "../sim/stats";
 import { CRAFT_TRAIN_SKILLS, bankDetails, bankItems, characters, isOwned, pendingRewards, pushLog, skillKey } from "./store";
 import { devlog } from "../lib/devlog";
@@ -2046,25 +2046,13 @@ export function partyWaited(partyKey: string, name: string): { waited: Record<st
   const top = w && Object.entries(w.waited).sort((a, b) => b[1] - a[1])[0];
   return top ? { waited: Object.fromEntries(Object.entries(w.waited).map(([n, s]) => [n, Math.round(s)])), for: w.why[top[0]] } : undefined;
 }
-/** Task 139 (B): the party fights as it stands where its forecast there is within NEED_MARGIN of its forecast at full HP (and at the
- *  floor): a lost raid fight costs a key, the walk back and a fight of the window (~300 s of three heroes), a boss's its keys, where a
- *  `use` costs ~3.4 s — a point of p is about where a meal pays. */
-const NEED_MARGIN = 0.01;
-/** Task 139 (B): the members that eat before the next fight — none where the party as it stands (each member's HP as the echoes left
- *  it, its stacks as worn) holds the floor and NEED_MARGIN of its forecast at full HP; else, one by one, the member whose HP back to
- *  full lifts the party the most, until it does. One stream: each forecast rolls the same fights. */
+/** Task 139 (B): the members that eat before the next fight (sim/monte.ts partyNeed: the tank whenever below full, the others where the
+ *  party needs them) — each member's HP as the echoes left it, its stacks as worn, at the floor. */
 function partyNeed(names: string[], m: Monster): Set<string> {
   const chs = names.map((n) => characters.value[n]).filter((c): c is Character => !!c);
-  const low = chs.filter((c) => c.hp < c.max_hp).map((c) => c.name), out = new Set<string>();
-  if (!low.length) return out;
-  const at = (full: Set<string>): number => partyRate(chs.map((c) => ({ fighter: currentFighter(c), threat: (c as { threat?: number }).threat ?? 0, ...(c.hp < c.max_hp && !full.has(c.name) ? { hp: c.hp } : {}) })), m, WIN_N, "need").p;
-  const want = Math.max(minWinNow(), at(new Set(low)) - NEED_MARGIN);
-  while (at(out) < want) {
-    const next = low.filter((n) => !out.has(n)).map((n) => [n, at(new Set([...out, n]))] as const).sort((a, b) => b[1] - a[1])[0];
-    if (!next) break;
-    out.add(next[0]);
-  }
-  return out;
+  const members = chs.map((c) => ({ fighter: currentFighter(c), threat: (c as { threat?: number }).threat ?? 0, ...(c.hp < c.max_hp ? { hp: c.hp } : {}) }));
+  const need = needOf(members, m, minWinNow(), tankOf(members));
+  return new Set([...need].map((i) => chs[i].name));
 }
 /** Task 139 (B): a party's clock between two fights (the game's) — `from`, the slowest member's cooldown end after its last fight —
  *  and each member's calls since: what it was, when it went out, when its cooldown ended. */

@@ -5,7 +5,7 @@
 
 ## The raid's kit
 - A window's worth (`party.ts raidStock`): the most fights a party of the raid's last three played windows (`Raid.played`, the
-  journal's `window` records, over their `parties`) × 1.5, no floor (a fight at least), at most `RAID_STOCK` 33; none on record, the last instance's minutes (start to `Raid.ended`) over its plan's a fight
+  journal's `window` records, over their `parties`) and one more × 1.5, no floor (a fight at least), at most `RAID_STOCK` 33; none on record, the last instance's minutes (start to `Raid.ended`) over its plan's a fight
   (`partyCycle`) × 1.5, at least `RAID_STOCK_MIN` 12, at most 33; none read: 33. Nothing held is thrown away.
 - `party.ts raidKit(world, code, asks)`: a listed, read raid's kit plan — raidParty's members on a bank that holds the
   stage's listed runes to their count, of each potion of the party the fleet brews now (`partyPotions` ∩ `kitOf`) a window's
@@ -98,18 +98,25 @@
   the step as decided); a training of no code (a level's, a
   recycle lane's) and an items task (its crafts in one call) count long and are not cut. A step of short calls (a kill, a gather)
   is the pull's to drop. The cut reads the step's estimate (`CRAFT_SEC` a run), not the call as it starts.
+- At the pull — its window open, or its pull come, nothing waited for — a member's tidy, delete and cut wait (`decide.ts`
+  `pullNow`): 12-27, First took a tidy at the pull, its party came a tick later and Fourth stood on the tile 33 s late.
 - `PULL_SEC` 10 minutes holds on the five-minute tick with two parties: the pull fires at most 5 minutes after its lead (the
   margin, the reset and the slowest member's way), a member is free by the date, and the slowest's reset and way with a rest
   still leave it on the tile before the opening.
 - The runner (`queue.ts runParty` with `party.raid`): the raid's tile; the fight item has no count; before the opening the
-  party waits on the tile, a 567 in the window's first two minutes is a wait; after them a 567, the end passed or a read
+  party waits on the tile and the leader's first call goes out at the opening's instant by the game's clock (`gameNow`); a 567
+  in the window's first two minutes is a wait — again a second later in its first 10 s, then every 5 s (32 calls at most);
+  after them a 567, the end passed or a read
   saying the instance ended ends the step for all ("the raid's window is over (…)", `queue.ts WINDOW_OVER`), no block of the
   boss, and its empty end no block or strike of the step (`state/planner.ts next`: "— not blocked: the raid's window closed"),
   a party that waited for a member included (a 567 reads the raid before the end; that read refused, its pool is 0 in the
   service's view — not open, still read every 5 minutes — until the next).
-- What rides: the reset wears 100 of a potion and carries the rest of the take; on the tile a slot under `stats.ts
-  SHORT_STACK` (50) is topped up from the bag (`queue.ts topUp`), the leader waiting for it; refused by the game, it
-  rides as it is.
+- What rides: the reset wears 100 of a potion and carries the rest of the take; on the tile a slot that would not last the
+  next fight — under the member's potions a fight in the plan × `MARGIN` (`PartyItem.use`) — is topped up from the bag
+  (`queue.ts topUp`), in the same breath as the others' calls; refused by the game, it rides as it is.
+- Between two fights the party spends only what the next fight needs (`planner/party.md`, the runner); each fight's `party`
+  record says its `wait`, the window's `raid` record their sum (`waited`) and the fights a loop with no wait fits (`fit`: each
+  party's first call at the opening, the next at its cycle — the call to the slowest cooldown's end — to the pool's end).
 - The potions gone are not the brake's: the gate under the floor where the same sets with their stacks whole pass
   (`queue.ts kitShort`) ends the step for all with no block ("the kit: …");
   the planner decides again (another take and back in, else each to its own steps).
@@ -132,7 +139,8 @@
   entry and the ways back a member of the way's item, less what each member holds). The larger party goes first, a tie to the more
   damage on the whole bank. A party passes at the floor in what is held (a plan with a source: not 070's runes).
 - A party's fights a window (`party.ts raidFights`): the most of the last three played windows (a party's share: the window's
-  fights and potions over its `parties`), none on record `raidStock`'s over 1.5; fewer where its potions on the bank it plays on pay
+  fights and potions over its `parties`) and one more — a loop that fits a fight more does not run dry at the old count and
+  the record can grow —, none on record `raidStock`'s over 1.5; fewer where its potions on the bank it plays on pay
   fewer (`MARGIN` kept); a party that pays none is not fielded.
 - The split that plays: the most fights a window, then the most damage a window, then `raidBetter`'s damage a second summed. One
   party fielded alone: the one party below (the stage's raid third) where it passes.

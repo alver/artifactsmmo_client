@@ -325,7 +325,7 @@
   brake's — the step ends for all, the boss blocked for each member, the why "the brake vs Lich: …".
 - `party-left`, `farm-offering`: `checks-party.md`.
 - `raid-window`, `raid-purse`, `raid-potion`, `raid-key`, `raid-rides`, `raid-refused`, `raid-brake`, `raid-parties`, `raid-pull-free`,
-  `raid-over-strikes`, `raid-read-retry`: `checks-party.md`.
+  `raid-over-strikes`, `raid-read-retry`, `raid-loop`, `party-loop`: `checks-party.md`.
 - `salmon-stock` — the salmon's stock (the Enchanted Fairy listed, nobody fishing 40, none banked): no order — the page's
   line "Salmon ×50 wanted: no sell order stands"; an order of 100 at 2 laid between two reads — on the tick after the
   read that shows it, Pia's (a gatherer's) `merchant` interrupt: the exact gold withdrawn, 50 bought by the

@@ -23,7 +23,7 @@
 - `decide.ts rank` is the order: a candidate the role forbids is no candidate; a role adds no scoring term.
 - A bagful the full bank refuses crafted where it is (`bank.ts bagStep`, rule `bag`), the tidy (`bank.ts tidyStep`, then
   the delete step `deleteStep`, rule `tidy`) and then the cut (`bank.ts cutStep`, rule `cut`) go before any rule of any
-  role (`bank.md`); a fighter tidies only pieces of a gear craft it holds.
+  role (`bank.md`) but a raid's at its pull; a fighter tidies only pieces of a gear craft it holds.
 - A target with an event gate is never a step (`events.md`); with no bank slot free and nothing to
   tidy, a step that would bring a new code is no candidate (`bank.md`).
 - Today's rule (how a tier picks: fit, then points per hour): `core.md`.
@@ -42,7 +42,7 @@
   stands on its side, never a reset's from the mainland. From there (`reach.ts stayOf`, the character's real place under
   `homed`) that side's kills and gathers are reached by its free route — no toll, no bag's fare, a step of the usual
   chunks, the fallback's node among them; the runner banks at it and no deposit sweeps the way back's fare from the pocket
-  (`docs/arch/runner.md`). A step on the other side is decided as at the mainland's bank, as above: the pocket pays the way
+  (`docs/arch/runner.md`). A step on the other side is decided as at the mainland's bank: the pocket pays the way
   back once. From the mainland a step there withdraws both fares (the way in, the way back for the pocket). So a fare is
   paid when the work changes sides, never a bag (and priced so: `prices.md`).
 - A fighter's candidates: no gathering, supply-gather or filler step; an objective only a kill; its supply leaves are

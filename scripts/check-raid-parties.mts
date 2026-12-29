@@ -133,11 +133,12 @@ function holds(w: World, pcs: PartyChoice[]): string[] {
   const ok = !!a && a.units === 104 && a.hours * 3600 <= 600 + 1e-6 && a.withdraw!.salmon === 104 && !b && !!tidy && JSON.stringify((tidy.work as { codes?: unknown }).codes) === '{"copper_ring":15,"iron_ring":5}';
   cases.push(["7. A: cutBy — 200 units of 1,080 s to 600 s: 104 units, their take; 39 s: none; a tidy's codes scaled", ok, `${a?.units} units ${Math.round((a?.hours ?? 0) * 3600)} s take ${JSON.stringify(a?.withdraw)} | 39 s: ${b ? b.units : "none"} | tidy ${JSON.stringify(tidy?.work)}`]);
 }
-// 8. task 134 (B): a party's worth is what its windows played × 1.5, no floor — the Fairy 3 → 5, the Sun 6 → 9; none on record as before
+// 8. task 134 (B): a party's worth is what its windows played × 1.5, no floor — task 139 (C): one fight past the record, the Fairy 3 → 6,
+// the Sun 6 → 11; none on record as before
 {
   const played = (code: string, p: number[]): World => ({ ...fx, raids: { ...fx.raids, [code]: { ...fx.raids![code], played: p } } });
   const f = raidStock(played(FAIRY, [2, 3, 3]), FAIRY), s = raidStock(played(SUN, [6]), SUN), none = raidStock({ ...fx, raids: { ...fx.raids, [SUN]: { ...fx.raids![SUN], played: undefined } } }, SUN);
-  cases.push(["8. B: the worth by the record, no floor — the Fairy's 3 → 5, the Sun's 6 → 9; none on record as before", f.n === 5 && s.n === 9 && none.n >= 12, `${f.why} | ${s.why} | none: ${none.why}`]);
+  cases.push(["8. B: the worth by the record and one more, no floor — the Fairy's 3 → 6, the Sun's 6 → 11; none on record as before", f.n === 6 && s.n === 11 && none.n >= 12, `${f.why} | ${s.why} | none: ${none.why}`]);
 }
 // 9. task 134 (C): the split in force holds still — the kit laid in, each split of the five into two parties put in force: the search settles on it (a tie
 // of fights a window) or on its own best (it does not pass, or plays fewer), never on a third; one at least kept; one whose member is off

@@ -156,3 +156,30 @@ export function partyRate(members: PartyMember[], monster: Monster, n = WIN_N, s
   partyRates.set(key, r);
   return r;
 }
+
+/** Task 139 (B): a party fights as it stands where its forecast there is within NEED_MARGIN of its forecast at full HP (and at the floor)
+ *  and no member falls in more than NEED_MARGIN more of the won fights: a lost raid fight costs a key, the walk back and a fight of the
+ *  window (~300 s of three heroes), a member's fall its way back, a boss's loss its keys, where a `use` costs ~3.4 s — a point is about
+ *  where a meal pays. */
+export const NEED_MARGIN = 0.01;
+/** Task 139 (B): the members (their indices) that eat before the next fight — `hp` each one's HP as it stands (its max if left out).
+ *  The tank (`tank`, the boss's main target: the most threat) eats whenever it is below full: the forecast below full moves with the
+ *  boss's first hit and its burn going to the member lowest in HP (a tank fought low draws them: 12-28's pair forecast 89% at full, 99%
+ *  with First at 58%) and with restores drunk earlier — not a gain to fight on. The others: none where the party (the tank healed) holds
+ *  `floor`, its win within NEED_MARGIN of its forecast at full HP and each member's falls within NEED_MARGIN of its own there; else, one
+ *  by one, the member whose HP back to full leaves the least short, until nothing is. One stream: each forecast rolls the same fights. */
+export function partyNeed(members: PartyMember[], monster: Monster, floor: number, tank = -1): Set<number> {
+  const low = members.flatMap((m, i) => (m.hp != null && m.hp < m.fighter.stats.hp ? [i] : [])), out = new Set(low.filter((i) => i === tank));
+  if (low.length === out.size) return out;
+  const at = (full: Set<number>): PartyRate => partyRate(members.map((m, i) => (full.has(i) ? { fighter: m.fighter, threat: m.threat } : m)), monster, WIN_N, "need");
+  const top = at(new Set(low)), want = Math.max(floor, top.p - NEED_MARGIN);
+  const short = (r: PartyRate): number => Math.max(0, want - r.p) + r.fell.reduce((t, f, i) => t + Math.max(0, f - top.fell[i] - NEED_MARGIN), 0);
+  while (short(at(out)) > 1e-9) {
+    const next = low.filter((i) => !out.has(i)).map((i) => [i, short(at(new Set([...out, i])))] as const).sort((a, b) => a[1] - b[1])[0];
+    if (!next) break;
+    out.add(next[0]);
+  }
+  return out;
+}
+/** Task 139 (B): a party's tank — the member of the most threat (the boss's main target), the most HP on a tie. */
+export const tankOf = (members: PartyMember[]): number => members.reduce((b, m, i) => (m.threat > members[b].threat || (m.threat === members[b].threat && m.fighter.stats.hp > members[b].fighter.stats.hp) ? i : b), 0);

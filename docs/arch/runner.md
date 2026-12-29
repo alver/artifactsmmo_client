@@ -22,7 +22,7 @@
   consumables, toll and set (`gear.md`); `party` is a boss fought together (`planner/party.md`);
   `ended` ends it. A lost fight is an outcome, the gate's refusal or the brake ends the item (`fight.md`).
 - A take's potion past a slot's 100: the reset wears 100, the rest rides in the bag (`keep` through a bank-off); the runner tops
-  the slot up from it under `SHORT_STACK` between fights (`queue.ts topUp`; `planner/party.md`, what rides).
+  the slot up from it under `SHORT_STACK` (a party's: under the next fight's drink) between fights (`queue.ts topUp`; `planner/party.md`).
 - A reset's take never fills the bag: its toll — the way in and back (an item with a `teleport`), a key, a carried
   item — is withdrawn first, then the potions and the food (`queue.ts eaten`), each withdrawal leaving a unit of the bag
   free. A bag short of the plan costs the last potions of the take, never the entry: `runParty`'s full-bag end is the

@@ -52,6 +52,7 @@ await scenario(
     await t.run({ until: () => t.journal("party").length >= 1 });
     t.world.fault({ who: "First", action: "equip", n: 50, code: 491, message: "The equipment slot is not empty." });
     await t.run({ until: () => NAMES.every((n) => !queues.value[n]?.items.some((it) => it.kind === "fight")) });
+    await t.run({ minutes: 1 }); // the dev log's buffer (task 139: the members leave their fight item within a tick of its end)
     type Rec = { result: string; members: { name: string; before: Record<string, number>; after: Record<string, number> }[] };
     const recs = t.journal("party") as unknown as Rec[], first = (x: Rec) => x.members.find((m) => m.name === "First")!;
     const refused = t.calls("equip", "First").filter((c) => c.code === 491);
