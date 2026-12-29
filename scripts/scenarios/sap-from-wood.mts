@@ -3,7 +3,8 @@
 // gear), on the bank, the planner on for all; stage 5 as it was (the Sun and the Fairy listed) with task 138's line `make.enchanter_pants` 2
 // and its four capes banked; no Magic Sap banked. The God of the Sun opens two hours after the start; with no window on record its kit is 33
 // fights (568 splash for 160 held), more than the 1,748 wood makes. A woodcutter crafts the sap from the wood (none bought) and leaves the
-// planks' 96 (110 sap of 15), the planks are made of them, the brewer brews the splash, and the Sun's party takes it at the pull.
+// planks' 96 (110 sap of 15), the planks are made of them, the brewer brews the splash, and the Sun's party takes it at the pull: its
+// members withdraw it from the bank and fight from the opening.
 // Red on 968c438: no sap is made (the kit asks the market for it) and the splash is not brewed.  npm run check -- sap-from-wood
 import { readFileSync } from "node:fs";
 import { scenario } from "../harness/index.mts";
@@ -29,19 +30,19 @@ await scenario(
     achievements: fx.achievements,
     raid: { code: "god_of_the_sun", monster: "sonnengott", opensIn: 120, hours: 1, total: 2_000_000 },
     setup: () => setStageText(JSON.stringify({ stages, potions: fx.potions })),
-    bounces: true,
     limits: { actions: 20000, minutes: 200 },
   },
   async (t) => {
     const n = (xs: { n: number }[]) => xs.reduce((s, x) => s + x.n, 0);
     const take = (): Record<string, number> => Object.fromEntries(NAMES.map((n) => [n, (t.q(n).items.find((it) => it.kind === "fight" && !!(it as { party?: unknown }).party) as { take?: Record<string, number> } | undefined)?.take?.[EHS] ?? 0]));
     await t.run({ until: () => Object.values(take()).some((q) => q > 0) && n(made(t, "magical_plank")) >= 16, minutes: 130 });
-    const sap = made(t, SAP), brew = made(t, EHS);
+    await t.run({ until: () => t.calls("fight").some((c) => c.code === 200 && !!(c.body as { participants?: string[] })?.participants?.length), minutes: 25 });
+    const sap = made(t, SAP), brew = made(t, EHS), took = t.calls("bank/withdraw/item").flatMap((c) => (c.body as { code: string; quantity: number }[]).filter((x) => x.code === EHS).map((x) => `${c.who} ${x.quantity}`));
     console.log(`sap ${JSON.stringify(sap)} | brew ${JSON.stringify(brew)} | take ${JSON.stringify(take())} | bank sap ${t.bank(SAP)} ehs ${t.bank(EHS)} wood ${t.bank("magic_wood")}`);
     t.ok(n(sap) >= 1 && sap.every((x) => x.who === "Second" || x.who === "Fourth"), `the sap crafted by a woodcutter: ${JSON.stringify(sap)}`);
     t.eq([n(sap), n(made(t, "magical_plank"))], [110, 16], "110 sap, the planks' 96 wood kept: 16 planks made of it");
     t.ok(brew.length > 0 && brew.every((x) => x.who === "Third"), `the splash brewed by Third: ${JSON.stringify(brew)}`);
     t.eq(t.calls("grandexchange/buy").filter((c) => c.code === 200 && (c.body as { code?: string }).code === SAP).length, 0, "no sap bought");
-    t.ok(Object.values(take()).some((q) => q > 0), `the Sun's party takes the splash: ${JSON.stringify(take())}`);
+    t.ok(took.length > 0 && t.calls("fight").some((c) => c.code === 200 && !!(c.body as { participants?: string[] })?.participants?.length), `the Sun's party withdraws the splash (${took.join(", ")}) and fights`);
   },
 );

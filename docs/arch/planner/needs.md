@@ -37,7 +37,7 @@
   `bids` lists is priced by the market instead (`marketQuote`: a fair ask, else a bid at `max`) and its piece does not wait:
   the buy step takes it (`bids.md`), the piece's other leaves are made meanwhile; the event up, its calendar again. One a
   gathering skill's craft makes of gathered raw (`rawOf`: the Magic Sap), its event down, is that craft's `mat:` leaf
-  for what the raw left by every bill makes (`supplyNeeds`: a listed piece's planks first), the rest a leaf.
+  for what the raw left by every bill makes (`supplyNeeds`: a piece's planks first), the rest a leaf.
 - A boss's drop is a kill like any other: its source is a win of one character alone (`targets.ts sourceFor`), fought
   as a step would fight it (`consumables.ts bossWorld`).
 - A kill nobody of ours is admitted to with what the fleet holds is a source of ours where a monster's stock plan stands (a
@@ -234,7 +234,8 @@
   and neither the bags (`World.bags`) nor the bank hold one.
 - One copy, for the first fighter (in the World's order) it is a candidate of, key `lvl:combat:<gate>` (the Stage card
   shows it asked), H0 ∞, no points: a worker's rule `fed` takes it by its key (`Candidate.staged`, no score).
-- Any piece whose bill is short of an event's drop waits (`Parent.waits`): `decide.ts rank` opens no leaf of it, so
+- Any piece whose bill is short of an event's drop waits (`Parent.waits`; not for a sap the raw makes,
+  above): `decide.ts rank` opens no leaf of it, so
   its other materials are not hunted, gathered or bought ahead of the drop; the event's demand counts it
   (`events.ts materialNeeds`).
 

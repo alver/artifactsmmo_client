@@ -7,8 +7,10 @@
 //   3. C: nothing asked of the market that the wood covers (the kit's wanted lines), the rest asked where it does not (no wood); with 500
 //      wood the sap is what the planks' 96 leave: 26;
 //   4. A, B: the kit's sap covered, Second and Fourth make the planks — on 968c438 both fished on `fallback`: the Sun's Sunflower (an alchemy
-//      leaf of the kit outside their lanes, scored by art_of_teleportation) held the `make` leaf back as "a leaf of the kit" of theirs.
-// On 968c438 1, 3 and 4 fail (2, the brew of banked sap, is as before).  npm run check -- check-sap-craft
+//      leaf of the kit outside their lanes, scored by art_of_teleportation) held the `make` leaf back as "a leaf of the kit" of theirs;
+//   5. C's bounds: the Magic Apparition up, no sap is crafted (the gather is the event's, as before); no woodcutter at 35 on, none either (the
+//      kit's line asks the market for it again).
+// On 968c438 1, 3 and 4 fail (2, the brew of banked sap, and 5, the bounds, hold there too).  npm run check -- check-sap-craft
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
 import { loadCatalog } from "../src/catalog";
@@ -16,6 +18,7 @@ import { loadAtlas } from "../src/catalog/atlas";
 import { DEFAULTS } from "../src/plan/planner/config";
 import { rank } from "../src/plan/planner/decide";
 import { kitBuy } from "../src/plan/planner/market";
+import type { ActiveEvent } from "../src/types/api";
 import type { Stage, World } from "../src/plan/planner/types";
 setDataReader(async (name) => JSON.parse(await readFile(`public/data/${name}.json`, "utf8")));
 await loadCatalog();
@@ -52,6 +55,14 @@ const W = worldOf();
   const w = worldOf({ [SAP]: 55 }), s2 = rank("Second", w).step, s4 = rank("Fourth", w).step;
   const plank = (s: typeof s2) => s?.target === `mat:${PLANK}` && s.units === 16 && s.reason?.rule === "fed" && /^worker, a piece of the stage's set: /.test(s.why);
   cases.push(["4. the kit's sap covered: the planks, not the fallback", plank(s2) && plank(s4), `Second: ${line(s2)} | Fourth: ${line(s4)}`]);
+}
+{
+  const at = new Date(fx.now).toISOString(), ev = { name: "Magic Apparition", code: "magic_apparition", duration: 60, previous_map: null, created_at: at, expiration: new Date(fx.now + 3.6e6).toISOString(),
+    map: { map_id: 973, name: "Magic Tree", skin: "forest_magictree1", x: -4, y: 14, layer: "overworld", access: { type: "standard", conditions: [] }, interactions: { content: { type: "resource", code: "magic_tree" }, transition: null } } } as unknown as ActiveEvent;
+  const up = rank("Second", worldOf({}, { events: [...(fx.events ?? []), ev] })), noSap = (r: typeof up) => !r.supply.some((c) => c.target.key === `mat:${SAP}`) && r.step.target !== `mat:${SAP}`;
+  const off = worldOf({}, { config: { ...W.config, on: { ...W.config.on, Second: false, Fourth: false } } }), lines = kitBuy(off, ["Third"])?.lines ?? [];
+  cases.push(["5. the tree up, no sap crafted; no woodcutter at 35 on, none either: the market asked", noSap(up) && noSap(rank("Third", off)) && lines.some((l) => /Magic Sap ×\d+/.test(l)),
+    `up: Second ${line(up.step)} | off: ${lines.join(" | ")}`]);
 }
 
 let failed = 0;

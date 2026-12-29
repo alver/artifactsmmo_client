@@ -511,9 +511,12 @@ export function supplyNeeds(world: World, name: string, parents: Parent[], inFli
 }
 
 /** Task 140 (C): the recipe of a code whose field source waits on its event, down, and that a gathering skill's craft makes of gathered raw
- *  (market.ts rawOf: the Magic Sap, 15 Magic Wood, while the Magic Apparition is away) — made from the bank's raw, not asked of the market. */
-const rawCraft = (code: string, gates: Gate[], world: World) =>
-  gates.some((g) => g.kind === "event" && !world.events.some((e) => e.code === g.code)) && rawOf(code) ? item(code)?.craft ?? undefined : undefined;
+ *  (market.ts rawOf: the Magic Sap, 15 Magic Wood, while the Magic Apparition is away) — made from the bank's raw, not asked of the market,
+ *  where a worker that is on has its level (Second, Fourth); with none it stays the market's and the calendar's. */
+function rawCraft(code: string, gates: Gate[], world: World) {
+  const r = gates.some((g) => g.kind === "event" && !world.events.some((e) => e.code === g.code)) && rawOf(code) ? item(code)?.craft : undefined;
+  return r && world.characters.some((c) => isOn(c.name, world) && roleOf(c.name, world) !== "fighter" && levelOf(c, r.skill as Lane) >= r.level) ? r : undefined;
+}
 /** Task 140 (C): the units of such a code (rawCraft) the raw left in `vb` makes, `want` at most — that raw taken from `vb`. 0 for any other. */
 export function rawMade(world: World, name: string, code: string, gates: Gate[], want: number, vb: Map<string, number>): number {
   const r = want > 1e-9 ? rawCraft(code, gates, world) : undefined;

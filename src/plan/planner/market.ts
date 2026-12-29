@@ -320,6 +320,7 @@ export const buyer = (world: World, names: string[]): Character | undefined =>
  *  no kit short. */
 export function kitBuy(world: World, names: string[]): { lines: string[]; refs: string[]; who?: string; offer?: Offer } | undefined {
   const needs: MarketNeed[] = [];
+  const rawVb = new Map<string, number>(); // task 140 (C): the bank's raw the sap takes, once for every potion below
   const add = (code: string, units: number, label: string, raid: string, potion: string): void => { if (units >= 1 && !needs.some((n) => n.code === code)) needs.push({ key: `kit:${code}`, code, units: Math.ceil(units - 1e-9), label, fit: 0, any: 0, kit: true, via: [`offer:kit:${raid}:${potion}`] }); }; // task 086: via, the raid's date
   for (const raid of stageOf(world)?.party?.raids ?? []) for (const k of kitPotions(world, raid)) {
     const short = k.want - k.held.bank - k.held.bags - k.held.worn;
@@ -329,8 +330,7 @@ export function kitBuy(world: World, names: string[]): { lines: string[]; refs: 
     // task 140 (C): less what the bank's raw makes (the Magic Sap of the wood while its tree is away)
     // shortcut: the raw the decisions' other bills keep (a listed piece's planks) counts here as the sap's, so the line may ask a few too few while
     // the planks wait; upgrade if the exchange ever sells the sap
-    const vb = new Map<string, number>();
-    for (const l of billOf(world, k.brewer, [[k.code, short]], vb).leaves.values()) if (l.kind === "src") add(l.code, l.qty - rawMade(world, k.brewer, l.code, l.gates, l.qty, vb), `the raid's kit: ${itemName(l.code)} for ${itemName(k.code)}`, raid, k.code);
+    for (const l of billOf(world, k.brewer, [[k.code, short]]).leaves.values()) if (l.kind === "src") add(l.code, l.qty - rawMade(world, k.brewer, l.code, l.gates, l.qty, rawVb), `the raid's kit: ${itemName(l.code)} for ${itemName(k.code)}`, raid, k.code);
   }
   // task 107 (D): the farm's potions the same way, after the raid's (party.ts farmPotions: its want counts the raid's window first)
   // (its want holds the raid's window: a code the raid asks takes the larger count)
@@ -339,8 +339,7 @@ export function kitBuy(world: World, names: string[]): { lines: string[]; refs: 
     const short = k.want - k.held.bank - k.held.bags - k.held.worn;
     if (!k.brewer || short < 1) continue;
     addF(k.code, short, `the farm's potions: ${itemName(k.code)} for the ${k.boss.replace(/_/g, " ")}`, k.boss);
-    const vb = new Map<string, number>();
-    for (const l of billOf(world, k.brewer, [[k.code, short]], vb).leaves.values()) if (l.kind === "src") addF(l.code, l.qty - rawMade(world, k.brewer, l.code, l.gates, l.qty, vb), `the farm's potions: ${itemName(l.code)} for ${itemName(k.code)}`, k.boss);
+    for (const l of billOf(world, k.brewer, [[k.code, short]]).leaves.values()) if (l.kind === "src") addF(l.code, l.qty - rawMade(world, k.brewer, l.code, l.gates, l.qty, rawVb), `the farm's potions: ${itemName(l.code)} for ${itemName(k.code)}`, k.boss);
   }
   if (!needs.length) return undefined;
   const who = buyer(world, names);
