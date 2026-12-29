@@ -50,51 +50,51 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
   catalog in `public/data/` (`items.json`, `npc_items.json`, `monsters.json`: recipes, buyers, drops).
 - The code: `CLAUDE.md` and its reference `docs/arch/README.md`. How tasks run: `docs/process.md`.
 
-## Now (2026-12-28, 17:20 UTC)
-- Live: run `vmix`, `4b552dc` (137), up 12-28 16:58 UTC. A restart is never 20:30-22:30 UTC, nor in the two hours before
-  a Sun window. **149 points** (12-28 13:31 tasks_coins_fan: +5).
-- **The bank**: 210 slots, 26 free. **Gold 305k**: the market 40,000 a day and 20,000 a purchase, `goldDay` 150,000,
+## Now (2026-12-29, 13:15 UTC)
+- Live: run `b9l6`, `99500e0` (138), up 12-29 12:19 UTC. A restart is never 20:30-22:30 UTC, nor in the two hours before
+  a Sun window. **149 points**; the outlook: 173 by 01-19 (eight rows; it plays no raid).
+- **The bank**: 210 slots, 24 free. **Gold 349k**: the market 40,000 a day and 20,000 a purchase, `goldDay` 150,000,
   `expansionCap` 450,000.
-- **Alex, 12-24: the past tasks' tails are set aside.** 18 open, 61 points. The long ones: the raids' 12; the Empress's
-  13; corruption_eradicator (487 of 800); draconic_harvest. The efreets: 242 of 500 (12-28 03:43: 207 by five).
-- **12-27, what sets the end**: the Sun (94 wins left, ~12 a window with two parties, ~01-13; its pool empties sooner
-  each week: 6 a party on 12-25, uaprsf 20-33 in early December) and two rows bound by spawns. **draconic_harvest** (100
-  red scales, 1 in 10 a Red Dragon, a spawn in 42.6 h): all five win it by the full solve (the first fought 12-27: Fifth
-  11 wins of 11, 2 scales); with the totems First + Fifth bring ~71 kills a spawn, with the workers ~104, on 7-8 Greater
-  Health a win. **The board's fast style** (uaprsf, Fox___): a Greater Healing Rune on 2,100-2,600 HP, Fire Res and a
-  boost, no restore, no bank trip. Ours: two sets of the rune (100 Sandwhisper Coins, the Empress's farm), Enchanter
-  Pants (138), Medic Armor (3 red scales, tails, crystals), a second Adamantite Sword (3 Adventurer Skulls, the
-  Duskworm's): ~100 kills a spawn on 1-2 potions, 10 spawns — late January. The gems' one spawn is the dragon's.
-  magic_harvester: 287 sap left. **The Algae is the scarce leaf** (1,893 held 12-28 14:00, 17 on sale): a dragon's hour
-  on potions is ~430 and five fighter hours of eggs for ~10 scales; the raids, the Fennec and the Empress's farm (1,170)
-  drink it too.
+- **Alex, 12-24: the past tasks' tails are set aside.** 18 open, 61 points. Soon: pearl_fisher (491 of 500),
+  a_favored_champion (471, ~11 a day: ~12-31, the five totems), the queen (67 of 75: 12-31), the gate (efreets 355 of
+  500, the rest done: one or two portals), art_of_teleportation (56 of 400), corruption_eradicator (546 of 800).
+- **The free hours** (12-29: 30 of 58 hero-hours "nothing asked"): First's monsters tasks (tasks_coins_fan closed
+  12-28), Second's and Fourth's fishing. Nothing else is open before the totems.
+- **The Sun sets the end, with the sap.** king_of_the_sun 14 of 100 at 8 a window: ~01-22; ultimate_rune 26 of 150
+  coins. **No third party**: one alone is 0% (132), and Turbofish dropped its loner (12-28: a pair's 5 and a trio's 4).
+  **A window's wins are the fights that fit** (162 s of cooldown a fight): 19 played where 23 fit in three windows —
+  food in two calls, rests of 39-63 s by members with no food, top-ups, a late first call: **task 139**. **The second
+  party drinks Magic Sap**: 32 Enhanced Health Splash a fight (a sap brews two); 66 held, no sap, none sold: about two
+  fights on 12-30.
+- **The magic row**: magic_harvester 213 of 500, magic_lumberjack 1,748 of 3,000. The Magic Apparition came once in 5.5
+  days (12-27: 42 sap; Second 175 gathers, Fourth 79); the others are gated (woodcutting 35: 50-75 h each, not taken).
+  7-11 spawns left: the other long row.
+- **draconic_harvest**: bones 108 of 250 (Fifth, ~58 a day), red scales 2 of 100 (1 in 10 a Red Dragon; no spawn since
+  12-27, so 136 and 138 are untried there): First + Fifth ~71 kills a spawn, 81 with two Enchanter Pants. 138's table:
+  Medic Armor, the totem, the Codex and the Dust Amulet lift the two from 87 to 124 baby dragons an hour; only the
+  totems are near. A Greater Healing Rune: 100 Sandwhisper Coins. **The Algae**: 3,393 held.
 - **The Empress's three (133's report)**: every member of a party rolls a boss's drops: 24 pages are 400 wins of a trio,
   the coins ~550. **One trio passes — First + Second + Fifth, no Lava Fish, a third Healing Aura Rune (25,000 gold); no
-  pair, no second party.** Today a win drinks ~22 Health Splash (4,900 algae for the pages; 2,250 banked): **not listed
-  before the five Altar Totems (~12-30)** — then ~6 a win, ~27 trio hours for the pages, ~37 for the coins. **The lines
-  for that day**: `achievements` + `secrets_in_the_sand`, `sandwhispers_hidden_treasure` (not coin_collector: its
-  listing sends belts to the Sea Marauder; its coins count anyway); `party.farm`: `{ "sandwhisper_empress":
-  ["health_splash_potion", "health_boost_potion", "fire_res_potion", "air_res_potion"] }`;
-  `party.runes.healing_aura_rune` 3. With 133: a farm chunk is a stay, its keys bought at the trader, the bag at 230
-  coins.
+  pair, no second party.** Today a win drinks ~22 Health Splash: **not listed before the five Altar Totems (~12-31)** —
+  then ~6 a win, ~27 trio hours for the pages, ~37 for the coins. **The lines for that day**: `achievements` +
+  `secrets_in_the_sand`, `sandwhispers_hidden_treasure` (not coin_collector: its listing sends belts to the Sea
+  Marauder; its coins count anyway); `party.farm`: `{ "sandwhisper_empress": ["health_splash_potion",
+  "health_boost_potion", "fire_res_potion", "air_res_potion"] }`; `party.runes.healing_aura_rune` 3. With 133: a farm
+  chunk is a stay, its keys bought at the trader, the bag at 230 coins.
 - **Off the list still**: a_peaceful_island and carnivore (the totems, the Hell Reaper), welcome_to_hell (the gate's
-  book). **magic_power**: 2 fennec ears short, behind the Sun's key; its belt starves behind the raid's keep and the
-  dragon's stock — no trip yet; `bids.fennec_ear` places nothing (no trade in 7 days).
+  book). **magic_power**: 2 fennec ears short, behind the Sun's key; Third brews its belt (19 Earth Res);
+  `bids.fennec_ear` places nothing (no trade in 7 days).
 - **132 and 134, live: two parties at a raid, each member free at the pull** (`party.raidParties` 1 puts one party
-  back). **The Fairy of 12-27: two parties, 5 wins of 5** in 8 min (3 + 2). **The queen 67 of 75**: 12-31. The Sun, two
-  parties from 12-28: king_of_the_sun (6 of 100) ~01-15, ultimate_rune (9 of 150 coins) ~01-13.
-- The Fairy: Tue, Thu, Sat, Sun 21:00 UTC; the Sun: Mon, Wed, Fri.
+  back). The Fairy: Tue, Thu, Sat, Sun 21:00 UTC; the Sun: Mon, Wed, Fri.
 
 ## Next
-- **draconic_harvest is on `achievements` since 12-28 14:03 UTC** (`spawns` empty). Fifth at the baby dragon (bones, the
-  Sun's keys): 44 kills an hour, a win costs ~1,300 HP of 1,940; the board 65-90 an hour. Enchanter Pants stays "not
-  asked by the road" (two lack 4 capes, 60 gold each, and 16 planks of banked wood). **138 is written**: a stage line
-  `make` (a listed piece made to a count), the cape bought under a `bids` line, the baby dragon's table by the board's
-  pieces. After it: `make.enchanter_pants` 2, `bids.full_moon_vampire_cape` 100 at most, 4.
-- **137, live since 16:58**: the teleports brewed (~1.9 h of Third; a capped worker drinks, rule `drink`); `fallbacks`
-  Second and Fourth `fishing` (~15.6 Algae an hour each); `bids.algae` 30 at most to 3,000 held. To see: each at its
-  first pick.
-- **~12-30, the totems in**: the Empress's lines above, the third aura rune (the first 200 Sandwhisper Coins: two
+- **139 (written 12-29): a raid's window used whole** — the party's loop (food in one call, no rest while food is
+  banked, a top-up when due, the first call at the opening), a take one fight past the record, a bid at the `max` for a
+  potion's leaf nobody trades. A restart before 19:00 UTC on a Sun's day. After its report: `bids.magic_sap` 400 / 100.
+- **138, live**: `make.enchanter_pants` 2 — the capes bought 12:24 (240 gold), then the planks (Second, Fourth) and
+  Third's craft. An event's drop on `bids` is bought while its event is down; a 486 is held two minutes.
+- **137, live**: `fallbacks`, `bids.algae`; the teleports wait on Third's hours (the outlook: 01-03).
+- **~12-31, the totems in**: the Empress's lines above, the third aura rune (the first 200 Sandwhisper Coins: two
   Greater Healing Runes, then the bag); then a_peaceful_island (the snakes first), carnivore when 100 scorpion meats are
   banked; the day the gate closes welcome_to_hell and `hell_reaper`.
 - Also seen: a step whose objective left the list runs on; a listed `use` food becomes every fight's food.
@@ -102,11 +102,11 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - `drop` (12-22): a listed piece's leaf never goes there; dragon_bone and baby_red_dragon_scale are draconic_harvest's.
 
 ## Waiting for an answer (earlier: `docs/decisions.md`)
-- Nothing is asked. **12-24 (Alex): the gold's limits and the bank are the chat's to set as needed, without asking** (he does
-  not watch the bank or its gold). 128-137 are live.
-- 12-24 (Alex): 50 gems held, one spawn — kept for the tail and the fleet made ready for it (210's section 3; 129 B says what
-  an hour brings). The star dust is kept: stars only, never sold; a Champagne is asked of him first.
+- **12-29 (Alex): the chat decides by itself how it is best done; he is not asked.** The 50 gems' one spawn: the Magic
+  Apparition, not the dragon: its sap is magic_harvester's and the Sun's second party's potions; Alex spawns it by hand.
+- 12-24 (Alex): the gold's limits and the bank are the chat's. The star dust is kept: stars only, never sold; a
+  Champagne is asked of him first.
 - 12-21 (Alex): the gate is the chat's; gold is not saved, it is spent for points as the chat sees best; the service may
   restart itself when wedged; small repairs stay in the chat.
-- 12-16 (Alex): the teleport potions may be bought (19,400); no bids for raw fish. 12-14 (Alex): a spawn's take has no cap
-  of its own; the workers' food bought inside the day's ceilings.
+- 12-16 (Alex): the teleport potions may be bought (19,400); no bids for raw fish. 12-14 (Alex): a spawn's take has no
+  cap of its own; the workers' food bought inside the day's ceilings.
