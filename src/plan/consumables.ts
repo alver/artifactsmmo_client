@@ -102,16 +102,16 @@ export function biteOf(ch: Character, deficit: number, exclude?: string, first?:
   return best;
 }
 
-/** Task 139 (B): a party member's meal before a fight — one `use` of the units that cover the deficit: of the foods in hand, the one that
- *  covers it with the least HP over (a listed open `use` objective's food first), else the one that heals the most. */
+/** Task 139 (B): a party member's meal before a fight — one `use` of the units that cover the deficit: of the foods in hand that cover it,
+ *  a listed open `use` objective's first, then the least HP over; none covers: the one that heals the most. */
 export function coverOf(ch: Character, deficit: number, exclude?: string, first?: Set<string>): (FoodSpec & { n: number }) | undefined {
   let best: (FoodSpec & { n: number; over: number; pri: number }) | undefined;
   for (const { it, heal } of healingFoods(ch, exclude)) {
     const have = invQty(ch, it.code);
     if (have < 1) continue;
     const n = Math.min(Math.ceil(deficit / heal - 1e-9), have), over = n * heal - deficit, pri = first?.has(it.code) ? 1 : 0;
-    // covers (over ≥ 0) beats short; of two that cover the least over; of two short the most healed
-    const better = !best || pri > best.pri || (pri === best.pri && (over >= 0 !== best.over >= 0 ? over >= 0 : over >= 0 ? over < best.over : over > best.over));
+    // covers (over ≥ 0) beats short — a second call; then the `use` objective's food; then the least over, of two short the most healed
+    const better = !best || (over >= 0 !== best.over >= 0 ? over >= 0 : pri !== best.pri ? pri > best.pri : over >= 0 ? over < best.over : over > best.over);
     if (n > 0 && better) best = { code: it.code, heal, n, over, pri };
   }
   return best && { code: best.code, heal: best.heal, n: best.n };

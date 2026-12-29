@@ -140,7 +140,8 @@ The checks of a boss fought by two or three of ours and of the raid (`docs/arch/
   meal, no rest, no 499; the seconds a win 137 (two calls on 138: 140).
 - `check-raid-windows` — the windows of 12-25, 12-27 and 12-28 (`raid-windows-139.json`: the live records' cooldowns, HP and
   stacks, the raid sets, base stats) played through the loop (`sim/monte.ts partyNeed`, the tank eating whenever below
-  full): 7, 6 and 10 fights where 6, 5 and 8 were played; each fight started below full HP with its forecast there.
+  full): 7, 6 and 10 fights where 6, 5 and 8 were played; each fight started below full HP with its forecast there. 4: a
+  member's food (`consumables.ts memberFood`, `world-2026-12-12-2120.json`) — its loss under every heal held: the least heal.
 - `raid-brake` — the same trio, its potions in hand, loses three raid fights (forced): each member back in by an
   Enchanted Potion from the bank after the first two, the third is the brake's — the Pixie blocked for each member
   ("the brake vs Pixie: …"), no "the kit:".

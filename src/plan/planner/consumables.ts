@@ -133,6 +133,9 @@ export function useFoods(world: World): Set<string> {
 /** Task 015, settled point 7: the food in the plan of a fight that loses `lost` HP — the best-healing food of the pool the
  *  loss covers at least once (a bigger one is not eaten: the executor eats only under a deficit of one unit's heal). */
 export const poolFood = (world: World, name: string, lost: number): Food | undefined => poolFoods(world, name).find((f) => f.hp <= lost);
+/** Task 139 (B): a party member's food for its fights — the best heal its loss a fight covers (poolFood), else the least heal over it: a
+ *  member the boss strikes now and then (a worker, the third) holds food too, and never rests inside a window. */
+export const memberFood = (world: World, name: string, lost: number): Food | undefined => poolFood(world, name, lost) ?? poolFoods(world, name).at(-1);
 /** The HP a forecast fight loses. */
 export const lostOf = (f: FightForecast): number => f.maxHp - f.hpRemaining;
 /** Task 090 (A): whether a fight of set `r` is fought on the HP in hand (bis.ts onHp: its p at ON_HP_P, no boss) — its loss healed

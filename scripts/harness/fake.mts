@@ -843,7 +843,7 @@ function groupFight(d: Draft, m: Monster, names: string[]): Done {
     turns = f.turns ?? 60;
     hp = all.map((c) => Math.max(1, c.hp - lostOf(f, c.name)));
   } else {
-    const r = simulateParty(all.map((c) => ({ fighter: currentFighter(c), hp: c.hp, threat: (c as { threat?: number }).threat ?? 0 })), m, { rng });
+    const r = simulateParty(all.map((c) => ({ fighter: { ...currentFighter(c), hp: c.hp }, threat: (c as { threat?: number }).threat ?? 0 })), m, { rng });
     win = r.win;
     turns = r.turns;
     hp = r.hp.map((x) => Math.max(1, x));
@@ -906,7 +906,7 @@ function raidFight(d: Draft, names: string[]): Done {
     dmg = f.dmg ?? 0;
     used = all.map(() => f.used ?? {});
   } else {
-    const x = simulateParty(all.map((c) => ({ fighter: currentFighter(c), hp: c.hp, threat: (c as { threat?: number }).threat ?? 0 })), m, { rng });
+    const x = simulateParty(all.map((c) => ({ fighter: { ...currentFighter(c), hp: c.hp }, threat: (c as { threat?: number }).threat ?? 0 })), m, { rng });
     win = x.win;
     turns = x.turns;
     hp = x.hp.map((h) => Math.max(1, h));

@@ -99,7 +99,7 @@
   recycle lane's) and an items task (its crafts in one call) count long and are not cut. A step of short calls (a kill, a gather)
   is the pull's to drop. The cut reads the step's estimate (`CRAFT_SEC` a run), not the call as it starts.
 - At the pull — its window open, or its pull come, nothing waited for — a member's tidy, delete and cut wait (`decide.ts`
-  `pullNow`): 12-27, First took a tidy at the pull, its party came a tick later and Fourth stood on the tile 33 s late.
+  `pullNow`): a tidy taken there would leave the party's call to the next tick.
 - `PULL_SEC` 10 minutes holds on the five-minute tick with two parties: the pull fires at most 5 minutes after its lead (the
   margin, the reset and the slowest member's way), a member is free by the date, and the slowest's reset and way with a rest
   still leave it on the tile before the opening.

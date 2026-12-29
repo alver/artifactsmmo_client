@@ -87,8 +87,8 @@
   or the forced outcome; it drinks the worn potions it uses; a won kill of the held task's monster counts for the task;
   a loss wakes the character at (0, 0) on the overworld with 1 HP.
 - `fight` with `participants`: a boss only (486), two more at most (422), each on the tile (598) and off cooldown (499);
-  `simulateParty` or the leader's forced fight; each member its own drops and gold; a loss wakes all at (0, 0); every
-  member in the fight's cooldown and echoed.
+  `simulateParty` from each member's HP as it stands or the leader's forced fight (its HP lost, one for all or member by member);
+  each member its own drops and gold; a loss wakes all at (0, 0); every member in the fight's cooldown and echoed.
 - `fight` on the raid's tile: 567 before its opening, after its end or with its pool empty; the members as a party's;
   the forced fight (its `dmg`) or `simulateParty` (won: a member stands at turn 100); the pool less the damage; each
   member's XP the boss's formula on the damage at the average level; each drinks its worn potions; a loss wakes all at

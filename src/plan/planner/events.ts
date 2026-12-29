@@ -32,7 +32,7 @@ import type { PartyPlan } from "./party";
 import { kitSoon } from "./market";
 import { trainLanes, trainParents, trainRoad } from "./train";
 import { available, dayLine, poolBank, reserved, unbound } from "./stock";
-import { STACK, bagFood, bagKills, brewedPlan, foodRoom, foodsTake, overStack, poolFood, potionSet, stockHours, takeOf, useOf, useOfSet } from "./consumables";
+import { STACK, bagFood, bagKills, brewedPlan, foodRoom, foodsTake, memberFood, overStack, potionSet, stockHours, takeOf, useOf, useOfSet } from "./consumables";
 
 /** Task 014: a member's potions are the event's reserve, made before the trip — free inside the hour. */
 const FREE_POTION = (): number => 0;
@@ -821,11 +821,12 @@ function bossParty(world: World, key: string, boss: string, at: Place, until: nu
       return none((x) => (names.includes(x.ch.name) ? `the party's potions pay no win: ${dry.join(", ")}` : not(x)));
     }
     const avg = Math.floor(plan.members.reduce((t, x) => t + x.level, 0) / plan.members.length);
-    const party: PartyItem & { avg: number } = { key: `event:${key}`, leader: names[0], members: names, p: plan.p, turns: plan.turns, avg };
+    // task 139 (B): each member's potions a fight in the plan (the runner's top-up line)
+    const party: PartyItem & { avg: number } = { key: `event:${key}`, leader: names[0], members: names, p: plan.p, turns: plan.turns, avg, use: Object.fromEntries(plan.members.map((x) => [x.name, Object.fromEntries(Object.entries(x.use).filter(([, u]) => u > 0).map(([c, u]) => [c, Math.round(u * 100) / 100]))])) };
     let w = world;
     const members: Verdict[] = [];
     for (const [i, x] of plan.members.entries()) {
-      const c = xs[i].ch, toll = xs[i].toll, f = poolFood(w, c.name, x.lost);
+      const c = xs[i].ch, toll = xs[i].toll, f = memberFood(w, c.name, x.lost); // task 139 (B): a member struck now and then holds food too
       // the sails: its fare inside the day's gold the members before it left
       if (toll?.gold && available("gold", w, c.name) < toll.gold) { out.set(c.name, `the fare ${gold(toll.gold)}: ${travel(placeOf(c), at, mayOf(unbound(w), c.name)) != null ? dayLine(w, c.name) : `the gold budget (${gold(available("gold", w, c.name))}) does not cover it`} after the members before it`); break; }
       const potions = Object.fromEntries(Object.entries(x.use).filter(([, u]) => u > 0).map(([code, u]) => [code, Math.min(STACK, Math.max(0, Math.floor(available(code, w, c.name) - (kept.get(code) ?? 0))), Math.ceil(u * kills * MARGIN))]));

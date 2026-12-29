@@ -11,14 +11,16 @@ import { setDataReader } from "../src/catalog/load";
 import { item, loadCatalog, monster } from "../src/catalog";
 import { applyGear } from "../src/sim/stats";
 import { partyNeed, partyRate, tankOf, WIN_N } from "../src/sim/monte";
+import { memberFood, poolFood, poolFoods } from "../src/plan/planner/consumables";
 import type { EffectiveStats } from "../src/sim/types";
+import type { World } from "../src/plan/planner/types";
 setDataReader(async (name) => JSON.parse(await readFile(`public/data/${name}.json`, "utf8")));
 await loadCatalog();
 
 type Fight = { t: string; cd: number; hp: Record<string, number>; before: Record<string, Record<string, number>> };
 type Party = { key: string; leader: string; members: { name: string; level: number; base: EffectiveStats; wear: string[] }[]; fights: Fight[] };
 const windows = JSON.parse(await readFile("scripts/fixtures/raid-windows-139.json", "utf8")) as { day: string; code: string; boss: string; pool: number; parties: Party[] }[];
-const LAT = 0.7, USE = 3.4, FLOOR = 0.75, PLAYED: Record<string, number> = { "2026-12-25": 6, "2026-12-27": 5, "2026-12-28": 8 };
+const LAT = 0.7, USE = 3.4, FLOOR = 0.75, PLAYED: Record<string, number> = { "2026-12-25": 6, "2026-12-27": 5, "2026-12-28": 8 }, FITS: Record<string, number> = { "2026-12-25": 7, "2026-12-27": 6, "2026-12-28": 10 };
 const threat = (codes: string[]): number => codes.reduce((t, c) => t + (item(c)?.effects ?? []).reduce((s, e) => s + (e.code === "threat" ? e.value : 0), 0), 0);
 const cases: [string, boolean, string][] = [];
 for (const w of windows) {
@@ -35,11 +37,11 @@ for (const w of windows) {
     while (t + LAT / 2 <= w.pool) {
       n++;
       const hp = p.fights[Math.min(n, p.fights.length) - 1].hp;
-      const members = p.members.map((x, i) => ({ fighter: fighters[i], threat: threat(x.wear), ...(hp[x.name] < fighters[i].stats.hp ? { hp: hp[x.name] } : {}) }));
+      const members = p.members.map((x, i) => ({ fighter: { ...fighters[i], ...(hp[x.name] < fighters[i].stats.hp ? { hp: hp[x.name] } : {}) }, threat: threat(x.wear) }));
       const need = partyNeed(members, m, FLOOR, tankOf(members));
-      if ([...members.keys()].some((i) => members[i].hp != null && !need.has(i))) {
-        const stand = partyRate(members.map((x, i) => (need.has(i) ? { fighter: x.fighter, threat: x.threat } : x)), m, WIN_N, "need"), full = partyRate(members.map((x) => ({ fighter: x.fighter, threat: x.threat })), m, WIN_N, "need");
-        const low = p.members.flatMap((_, i) => (members[i].hp != null && !need.has(i) ? [i] : []));
+      if ([...members.keys()].some((i) => members[i].fighter.hp != null && !need.has(i))) {
+        const stand = partyRate(members.map((x, i) => (need.has(i) ? { fighter: fighters[i], threat: x.threat } : x)), m, WIN_N, "need"), full = partyRate(members.map((x, i) => ({ fighter: fighters[i], threat: x.threat })), m, WIN_N, "need");
+        const low = p.members.flatMap((_, i) => (members[i].fighter.hp != null && !need.has(i) ? [i] : []));
         below.push(`${n + 1}: ${low.map((i) => `${p.members[i].name} ${hp[p.members[i].name]}/${fighters[i].stats.hp} (falls ${Math.round(stand.fell[i] * 100)}% vs ${Math.round(full.fell[i] * 100)}%)`).join(", ")} — wins ${Math.round(stand.p * 100)}% vs ${Math.round(full.p * 100)}% at full`);
       }
       meals.push(need.size ? [...need].map((i) => p.members[i].name).join("+") : "—");
@@ -48,7 +50,15 @@ for (const w of windows) {
     fits += n;
     rows.push(`${p.leader}'s party: played ${p.fights.length}, the loop ${n} (cycle ${cd.toFixed(1)} + ${LAT}${meals.some((x) => x !== "—") ? ` + ${USE} where a member eats` : ""}); meals after each fight: ${meals.slice(0, -1).join(", ") || "none"}${below.length ? `; fought below full HP — ${below.join("; ")}` : ""}`);
   }
-  cases.push([`${w.day} ${w.code} (pool ${w.pool.toFixed(1)} s): the loop fits at least the ${PLAYED[w.day]} played`, played === PLAYED[w.day] && fits >= played, `the loop ${fits} where ${played} were played\n     ${rows.join("\n     ")}`]);
+  cases.push([`${w.day} ${w.code} (pool ${w.pool.toFixed(1)} s): the loop ${FITS[w.day]} where ${PLAYED[w.day]} were played`, played === PLAYED[w.day] && fits === FITS[w.day], `the loop ${fits} where ${played} were played\n     ${rows.join("\n     ")}`]);
+}
+// 4. a member's food (consumables.ts memberFood) on the World of 12-12 21:20 — its loss a fight under every food's heal held (a member the
+// boss strikes now and then): the least heal over it, where poolFood gives none; a loss over the best heal: poolFood's
+{
+  const fx = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-12-2120.json", "utf8")) as { world: World }).world;
+  const rows = fx.characters.map((c) => { const fs = poolFoods(fx, c.name), lo = fs.at(-1), hi = fs[0]; return { name: c.name, n: fs.length, under: lo && { none: poolFood(fx, c.name, lo.hp - 1), got: memberFood(fx, c.name, lo.hp - 1), lo }, over: hi && memberFood(fx, c.name, hi.hp + 1)?.code === hi.code }; }).filter((x) => x.n > 0);
+  const ok = rows.length > 0 && rows.every((x) => !x.under!.none && x.under!.got?.code === x.under!.lo.code && x.over);
+  cases.push(["4. a member's food: under every heal held, the least heal over its loss (poolFood: none); over the best, the best", ok, rows.map((x) => `${x.name}: ${x.under!.lo.hp - 1} lost → ${x.under!.got?.code} (${x.under!.lo.hp}), poolFood ${x.under!.none?.code ?? "none"}`).join(" | ")]);
 }
 let failed = 0;
 for (const [name, ok, detail] of cases) { if (!ok) failed++; console.log(`${ok ? "ok  " : "FAIL"} ${name}\n     ${detail}`); }

@@ -136,8 +136,8 @@
   "too far: N min would be left, a win takes M".
 - Its wins: the demand left, what the time leaves and what the potions pay (a boss's party's rule: the stock its wearers share,
   a listed raid's window kept, a stack a wearer). Each member's share is a party step's: its set, its potions, the food its loss
-  covers and its fare; its trip (`tripOf`) is [the reset, the party's fight item for those wins (`party`: key `event:<spawn>`,
-  the leader the plan's first), the way back].
+  covers, else the least over it, its fare; its trip (`tripOf`) is [the reset, the party's fight item for those wins
+  (`party`: key `event:<spawn>`, the leader the plan's first, `use`), the way back].
 - The line: "the party: First, Fourth, Fifth — 100% (the floor 75%), a win 181 s; potions a win: …; members: First (leads: ≈1 win
   in 3 min, with …; the fare 2,000), Fourth (the third, no fare, with …), Fifth (a fighter, with …; the fare 2,000)".
 - A party on its trip is left as it is ("on the party's trip"); covered or the spawn over, its trips end as any member's.

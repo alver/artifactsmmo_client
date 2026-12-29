@@ -155,8 +155,10 @@ const PIN_LOW: Record<string, string> = { bandit_camp: "Second 154, Third 151", 
 // ── task 135 (A): a stage's `spawns` on the snapshot of 12-27 ──
 {
   const dr = await load("world-2026-12-27-0000.json"), RD = "small_becomes_great", ROW = "draconic_harvest";
+  // task 139 (C): the raids' kept potions as before its "one more" (each record one less) — the cases are the spawn's, not the window's
+  const was = Object.fromEntries(Object.entries(dr.raids ?? {}).map(([k, r]) => [k, { ...r, ...(r.played ? { played: r.played.map((n) => Math.max(0, n - 1)) } : {}) }]));
   const at = (spawns?: string[], listed = false): World => {
-    const w = worldOf(dr, { bank: { altar_totem: 1 } });
+    const w = worldOf(dr, { bank: { altar_totem: 1 }, raids: was });
     return { ...w, stages: w.stages!.map((s) => ({ ...s, ...(spawns ? { spawns } : {}), ...(listed ? { achievements: [...(s.achievements ?? []), ROW] } : {}) })) };
   };
   const w11 = at([ROW]), p11 = up(w11, RD), belt = eventStocks(w11).filter((s) => s.monster === "red_dragon");
@@ -178,7 +180,7 @@ const PIN_LOW: Record<string, string> = { bandit_camp: "Second 154, Third 151", 
     !spawnTargets(both).targets.length && sig(both) === sig(listed) && !sig(both).includes("(spawns)") && same.length === heroes.length,
     `demand: ${sig(both)} · the same step: ${same.join(", ")}`]);
   // task 136 (A): no totem — the planning look loses the Red Dragon for every hero, the full solve wins; the spawn's demand asks the full one
-  const w15 = (() => { const w = worldOf(dr); return { ...w, stages: w.stages!.map((s) => ({ ...s, spawns: [ROW] })) }; })();
+  const w15 = (() => { const w = worldOf(dr, { raids: was }); return { ...w, stages: w.stages!.map((s) => ({ ...s, spawns: [ROW] })) }; })();
   const e15 = { ...w15, events: [...w15.events, spawnOf(eventOf(RD)!, w15.now)!] }, first = e15.characters.find((c) => c.name === "First")!;
   // the look itself (planRec) and the verdict: plain `admitted` and "full" alike — the stage's `alone` names the Red Dragon
   const p15 = up(w15, RD), look = !!planRec(first, e15, "red_dragon")?.forecast.win, full = admitted(first, e15, "red_dragon", "full") && admitted(first, e15, "red_dragon");

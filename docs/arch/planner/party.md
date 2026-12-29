@@ -138,7 +138,7 @@
 - Its place in a fighter's order is rule `party` (`docs/arch/planner/order.md`).
 - Each member's share (`Step.party.members`), the deciding member's step's too (its toll once): its set's slots (`wear`),
   the potions its set drinks over the kills (`MARGIN` kept, a stack at most), the pool's best food its loss covers, else the
-  least heal over it (`party.ts memberFood`: a member the boss strikes now and then holds food too; half its bag in that set,
+  least heal over it (`consumables.ts memberFood`: a member the boss strikes now and then holds food too; half its bag in that set,
   the stock at most), its potions a fight (`use`) and its tile's toll.
 - An entry's kills are capped by what the plan really drinks: each potion's stock (less a listed raid's kept) over what all
   its wearers drink a win, `MARGIN` kept, and a stack a wearer.
@@ -186,14 +186,14 @@
   its win within `NEED_MARGIN` (a point) of its forecast at full HP and each member's falls within a point of its own there —
   a lost raid fight costs a key, the walk back and a fight of the window, a member's fall its way back, against ~3.4 s a `use`.
   The tank's forecast below full is not trusted: a raid is won by a member standing at turn 100, and a tank fought low draws
-  the boss's first hit and its burn (the lowest-HP rule) and drinks its restores sooner — 12-28's pair 89% at full, 99% with
-  First at 58%. Every meal is one `use`; members eat side by side.
+  the boss's first hit and its burn (the lowest-HP rule) and drinks its restores sooner — the forecast rises as it starts
+  lower. Every meal is one `use`; members eat side by side.
 - A potion slot is topped up from the bag (`queue.ts topUp`) when it would not last the next fight: under the member's
   potions a fight in the plan (`PartyItem.use`, from the plan's `use`) × `MARGIN`, in the same breath as the others' calls.
 - The leader looks every 200 ms and, once every member stands on the tile off cooldown with no meal or top-up due, gates
   the party's rolled verdict on the sets as worn at full HP (`partyRate` of `stats.ts currentFighter` and the API's `threat`)
   at the floor and fights with `participants`. A raid's first call goes out at the opening's instant by the game's clock
-  (`lib/util.ts gameNow`: this machine's corrected by the echoes' skew; late by an answer's way back, never early).
+  (`lib/util.ts gameNow`: this machine's corrected by the echoes' skew; late by a call's processing and way back, never early).
 - A win counts on every member's item; each fight is a `party` journal record (`docs/journal.md`): the forecast, the
   turns it took, each member's xp, gold, drops, final HP, cooldown and where it stands after, and its `wait`: the seconds since
   the slowest member's cooldown end (a raid's first fight: its opening) and what filled them (`waitOf`).

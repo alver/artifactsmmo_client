@@ -24,7 +24,6 @@ import { ownedQtyOf } from "../jobgear";
 import { candidatesOf } from "./gear";
 import { MEMO_CAP, bankSec, chAt, stayOf, fightOptions, keyInto, mayOf, minWinOf, nearestSpot, placeOf, waySec, potionPrice, staticTiles, teleportsInto, travel, wayBack, wayBackSec, withToll } from "./reach";
 import { healSeconds } from "../bis";
-import type { Food } from "../bis";
 import { fightSec, fightXp, wisdomOf } from "../xp";
 import { CHUNK_SEC, MARGIN, RAID_STOCK, RAID_STOCK_MIN, RAID_STOCK_X, STEP_BANK_SEC } from "./config";
 import { expansionDue } from "./bank";
@@ -36,7 +35,7 @@ import { pickMonster } from "./pick";
 import { raidWayParents } from "./train";
 import { monstersTask } from "./tasks";
 import { coinsOn, namedBuys, tradeOf } from "./supply";
-import { STACK, eventStocks, foodRoom, poolFood, poolFoods } from "./consumables";
+import { STACK, eventStocks, foodRoom, memberFood } from "./consumables";
 import { available, dayLeft, unbound } from "./stock";
 import { WEAR_SLOTS, wornAs } from "./decide";
 import { onlyMembers } from "./events";
@@ -91,9 +90,6 @@ function stagePieces(ch: Character, world: World): string[] {
 
 /** Task 042 (A.2): a party's kit beside its pool — every rune a merchant sells for gold and every potion the fleet's alchemy
  *  brews now (the highest alchemy of the characters that are on); the bank's potions are in each member's pool already. */
-/** Task 139 (B): a member's food for a party's fights — the best heal its loss a fight covers (consumables.ts poolFood), else the least
- *  heal over it: a member the boss strikes now and then (a worker, the third) holds food too, and never rests inside a window. */
-const memberFood = (world: World, name: string, lost: number): Food | undefined => poolFood(world, name, lost) ?? poolFoods(world, name).at(-1);
 const kitMemo = new WeakMap<World, string[]>();
 export function kitOf(world: World): string[] {
   const had = kitMemo.get(world);

@@ -2050,7 +2050,7 @@ export function partyWaited(partyKey: string, name: string): { waited: Record<st
  *  party needs them) — each member's HP as the echoes left it, its stacks as worn, at the floor. */
 function partyNeed(names: string[], m: Monster): Set<string> {
   const chs = names.map((n) => characters.value[n]).filter((c): c is Character => !!c);
-  const members = chs.map((c) => ({ fighter: currentFighter(c), threat: (c as { threat?: number }).threat ?? 0, ...(c.hp < c.max_hp ? { hp: c.hp } : {}) }));
+  const members = chs.map((c) => ({ fighter: { ...currentFighter(c), ...(c.hp < c.max_hp ? { hp: c.hp } : {}) }, threat: (c as { threat?: number }).threat ?? 0 }));
   const need = needOf(members, m, minWinNow(), tankOf(members));
   return new Set([...need].map((i) => chs[i].name));
 }
@@ -2078,7 +2078,7 @@ function waitOf(key: string, from: number | undefined, now: number): { s: number
 const r1 = (x: number): number => Math.round(x * 10) / 10;
 async function runParty(name: string, ch: Character, it: Extract<QueueItem, { kind: "fight" }>, m: Monster, tile: Place, ctx: StepCtx): Promise<boolean> {
   const p = it.party!;
-  if (it.ended || (it.times > 0 && it.done >= it.times)) return true;
+  if (it.ended || (it.times > 0 && it.done >= it.times)) return partyClock.delete(p.key), true;
   const mates = p.members.filter((n) => n !== name);
   const end = (why: string, block: boolean): true => {
     for (const n of p.members) {
@@ -2239,7 +2239,9 @@ async function runParty(name: string, ch: Character, it: Extract<QueueItem, { ki
   }
   const won = r.fight?.result === "win";
   // task 139 (B): the seconds since the slowest member's cooldown end (a raid's first fight: its opening), and the next fight's clock
-  const wait = waitOf(p.key, partyClock.get(p.key)?.from ?? raid?.opens, callAt);
+  // a key comes back (a boss's step, a raid's next window): a raid's clock never before its opening, a boss's no older than 30 min
+  const from0 = partyClock.get(p.key)?.from, from = raid ? Math.max(from0 ?? 0, raid.opens) : from0 != null && callAt - from0 < 30 * 60_000 ? from0 : undefined;
+  const wait = waitOf(p.key, from, callAt);
   const cdEnd = Math.max(...p.members.map((n) => Date.parse(characters.value[n]?.cooldown_expiration ?? "") || 0));
   partyClock.set(p.key, { from: cdEnd || undefined, calls: [] });
   const mine = r.fight?.characters?.find((c) => c.character_name === name);

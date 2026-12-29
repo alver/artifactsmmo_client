@@ -518,7 +518,7 @@ export function simulate(player: Fighter, monster: Monster, opts: SimOptions = {
 
 /** One of a party — a boss fought by up to three of ours (docs: "up to 2 other of your own characters against `boss` and
  *  `raid_boss` monsters", all on its tile): its fighter and its threat (Character.threat: the worn items' `threat`, 0 bare). */
-export interface PartyMember { fighter: Fighter; threat: number; /** Task 139 (B): the HP it starts the fight at (its max by default) — the boost's HP on top. */ hp?: number }
+export interface PartyMember { fighter: Fighter; threat: number }
 export interface PartyForecast {
   win: boolean;
   /** Every actor's action is one turn of the 100 (the King Slime fights of 11-11); each member's cooldown is turns × 2 s. */
@@ -565,7 +565,6 @@ function targetOf(P: Combatant[], threat: number[], rng?: () => number): number 
 export function simulateParty(members: PartyMember[], monster: Monster, opts: SimOptions = {}): PartyForecast {
   const rng = opts.rng, roll = !!rng;
   const P = members.map((m) => playerSide(m.fighter, opts.pessimistic, isBoss(monster))), M = monsterSide(monster, opts.pessimistic);
-  members.forEach((m, i) => { if (m.hp != null && m.hp < m.fighter.stats.hp) P[i].hp = Math.max(1, P[i].maxHp - (m.fighter.stats.hp - m.hp)); });
   const raid = monster.type === "raid_boss";
   const threat = members.map((m) => m.threat);
   const bubbles = roll && (!!M.bubble || P.some((p) => p.bubble));
