@@ -43,7 +43,7 @@
 - A kill nobody of ours is admitted to with what the fleet holds is a source of ours where a monster's stock plan stands (a
   fighter at the cap with the potions the fleet brews: `events.md`) — so a set that asks such a piece
   (the Cultist Cloak's collars at the hellhound) is no longer rejected: with A, the emperor's need picks its fastest set
-  among more pieces (on 12-07 the sword, the shield and the cloak beside the platelegs).
+  among more pieces.
 - A material with no source of ours is priced by the market (a code the stage's `bids` lists, by a bid at its `max`),
   else out with the market's answer; a kill's drop or an
   event's material an event's merchant sells is bought where that is as fast (`Bill.buys`), a purchase a copy of a
@@ -107,7 +107,7 @@
   its thirds and the farm has a boss (`party.ts farmPotions`: the farm the first capped fighter would take on the bank as it is,
   nobody running, no raid played — its window kept, `raidKept` of the live World), the plan it plays (with fewer potions where the
   pool pays no win of them: `farm.md`), else the one waiting for its potions (not for its cloaks). Each potion that plan drinks that the fleet brews is a parent of every worker that is on — the brew its brewer's (the
-  highest alchemy that is on: Third; `supply.ts mayCraft`), its leaves any worker's: a day's wins of it above what the farm leaves in the bank (a listed
+  highest alchemy that is on: Third; `supply.ts mayCraft`), its leaves any worker's: a day's wins of it (86,400 s over the cycle × its units a win) above what the farm leaves in the bank (a listed
   raid's window, a spawn's stock: so the raid's window is laid in first; the stage's `alone` potions are none of it) less the bank's, the bags' and the worn stacks. Its leaves
   are a worker's rule `farm-kit`, by key, below the kitchen and the road's needs (`order.md`): the brewer brews
   in what the kitchen leaves. `market.ts kitBuy` buys them and their chain's leaves as the raid's kit, after it, inside the day's

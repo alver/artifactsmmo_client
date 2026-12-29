@@ -327,7 +327,8 @@ export function kitBuy(world: World, names: string[]): { lines: string[]; refs: 
     add(k.code, short, `the raid's kit: ${itemName(k.code)} for the ${raid.replace(/_/g, " ")}`, raid, k.code);
     if (kitWaits(world, raid, k.code)) continue; // task 130 (B): its leaves wait for the one behind the cut door (the potion itself may be bought)
     // task 140 (C): less what the bank's raw makes (the Magic Sap of the wood while its tree is away)
-    // shortcut: the raw the decisions' other bills keep (a listed piece's planks) is not kept here; upgrade if the market buys what the raw left them would make
+    // shortcut: the raw the decisions' other bills keep (a listed piece's planks) counts here as the sap's, so the line may ask a few too few while
+    // the planks wait; upgrade if the exchange ever sells the sap
     const vb = new Map<string, number>();
     for (const l of billOf(world, k.brewer, [[k.code, short]], vb).leaves.values()) if (l.kind === "src") add(l.code, l.qty - rawMade(world, k.brewer, l.code, l.gates, l.qty, vb), `the raid's kit: ${itemName(l.code)} for ${itemName(k.code)}`, raid, k.code);
   }

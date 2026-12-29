@@ -23,8 +23,9 @@
 - The raid's choice goes on in what is held (raidParty): its step waits for no open need; an entry's fights are capped by
   the stock and what rides (below). "No potion is a need" stays for a fight alone and for a boss.
 - The kit's potions and their chain's leaves are bought on the exchange where the rules admit it (`market.ts kitBuy`,
-  `docs/arch/planner/money.md`), less what the bank's raw makes: while the Magic Apparition is away the splash's Magic Sap is a
-  woodcutter's craft of the banked wood (`needs.md`, `supply.ts rawMade`), the wood a listed piece's planks ask kept first.
+  `docs/arch/planner/money.md`), less what the bank's raw makes (`supply.ts rawMade`): while the Magic Apparition is away the
+  splash's Magic Sap is a woodcutter's craft of the banked wood (`needs.md`), the wood a listed piece's planks ask kept first in the
+  decisions — not in this line, which may ask a few sap too few while the planks wait.
 
 ## The raid
 - `stage.json`'s `party.raids` (`docs/arch/planner/stage.md`) lists the raids the party attends while the stage is in

@@ -67,7 +67,7 @@ import { bankPlus, wear } from "./forward";
 import { possibleMembers } from "./events";
 import { crafterOf, fights, roleOf, roleOfCh, rolesOf } from "./roles";
 import { available, poolBank, reserved } from "./stock";
-import { billOf, coinsOn, fleetSec, recipeDemand, tradeOf } from "./supply";
+import { billOf, coinsOn, fleetSec, rawMade, recipeDemand, tradeOf } from "./supply";
 import type { Parent } from "./supply";
 import { perUnit, sourceFor, targetsOf } from "./targets";
 import { heldOf, smallestParty } from "./party";
@@ -773,7 +773,9 @@ export function pieceParent(code: string, p: Piece, qty: number, world: World, n
   const demand = p.bought ? [] : pieceDemand(code, qty, world, name);
   const b = billOf(world, name, demand);
   // task 048 (A.4): the events whose drop the bill is short of — the piece waits for them; task 049: its materials may be bought
-  const waits = [...new Set(b.events.map((e) => e.event))];
+  // task 140 (B): not for one the bank's raw makes while its event is down (the Magic Sap of the wood: supply.ts supplyNeeds makes it)
+  const vb = new Map<string, number>(), raw = (e: { code: string; qty: number }): boolean => { const s = sourceFor(e.code); return typeof s !== "string" && rawMade(world, name, e.code, s.gates, e.qty, vb) >= e.qty - 1e-9; };
+  const waits = [...new Set(b.events.filter((e) => !raw(e)).map((e) => e.event))];
   return { key: `gear:${code}`, label: `${itemName(code)} for ${p.best.for} (${p.best.work})`, points: p.best.points, fit: p.best.fit, any: p.best.any, hours: p.best.hours, demand, gated: b.gated, ...(waits.length ? { waits } : {}), buys: true, copies: Math.max(1, Math.ceil(qty - 1e-9)) };
 }
 

@@ -134,7 +134,8 @@
   is banked or worn — and, while a fighter at the cap is on, bought whatever gear by need asks (`money.md`).
 - `make`: the copies its count lacks — worn and banked, in a bag, the other works' asks counted — one need "for the stage's
   make ×N" (`gear.ts` work (h), `needs.md`): its parent `gear:<code>`, crafted by its craft's holder, banked; no score, its leaves
-  after the dated work and the kit, ahead of the scored listed pieces (`order.md` rules `kit` and `fed`). Its bill short of an
+  after the dated work and the kit (a worker's kit leaf in its lanes, a need's or the farm's), ahead of the scored listed pieces
+  (`order.md` rules `kit` and `fed`); its planks' wood is kept before the kit's Magic Sap (`needs.md`). Its bill short of an
   event's drop waits for the event, but where `bids` lists the drop and the event is down: bought (`bids.md`). The Stage card:
   "asked for the stage's make ×2: …"; a line that asks nothing says why ("the stage's make ×2: Solar Desert Scorpion Tail: another
   layer"). Checks: `check-stage-make` (the 12-28 snapshot), scenarios `stage-make` (the fake: the capes bought once, the planks made,
