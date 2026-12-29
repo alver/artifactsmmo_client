@@ -88,7 +88,7 @@ export interface Fault {
 }
 export interface ForcedFight {
   result: "win" | "loss";
-  hpLost?: number;
+  hpLost?: number | Record<string, number>; // task 139: a party's forced fight — each member's own
   turns?: number;
   gold?: number;
   drops?: ItemStack[];
@@ -773,7 +773,7 @@ const ACTIONS: Record<string, (d: Draft, body: never) => Done> = {
     if (f) {
       win = f.result === "win";
       turns = f.turns ?? 10;
-      hp = Math.max(1, d.ch.hp - (f.hpLost ?? 0));
+      hp = Math.max(1, d.ch.hp - lostOf(f, d.ch.name));
     } else {
       // Circular on purpose: the outcome is the engine's own simulate(), with a
       // fixed random source — this tests the runner, NOT the simulator.
@@ -821,6 +821,8 @@ const ACTIONS: Record<string, (d: Draft, body: never) => Done> = {
  * own drops and gold (guess: the docs' "independently"); lost, every member wakes at (0, 0) with 1 HP; every member is in the
  * fight's cooldown (act). XP 0, as everywhere in the fake.
  */
+/** A forced fight's HP lost by `name` (task 139: a party's member by member). */
+const lostOf = (f: { hpLost?: number | Record<string, number> }, name: string): number => (typeof f.hpLost === "number" ? f.hpLost : f.hpLost?.[name] ?? 0);
 function groupFight(d: Draft, m: Monster, names: string[]): Done {
   if (m.type !== "boss" && m.type !== "raid_boss") throw new GameError(486, "Only boss monsters can be fought by multiple characters.");
   if (names.length > 2) throw new GameError(422, "Request could not be processed due to an invalid payload.");
@@ -839,9 +841,9 @@ function groupFight(d: Draft, m: Monster, names: string[]): Done {
   if (f) {
     win = f.result === "win";
     turns = f.turns ?? 60;
-    hp = all.map((c) => Math.max(1, c.hp - (f.hpLost ?? 0)));
+    hp = all.map((c) => Math.max(1, c.hp - lostOf(f, c.name)));
   } else {
-    const r = simulateParty(all.map((c) => { const fi = currentFighter(c); return { fighter: { ...fi, stats: { ...fi.stats, hp: c.hp } }, threat: (c as { threat?: number }).threat ?? 0 }; }), m, { rng });
+    const r = simulateParty(all.map((c) => ({ fighter: currentFighter(c), hp: c.hp, threat: (c as { threat?: number }).threat ?? 0 })), m, { rng });
     win = r.win;
     turns = r.turns;
     hp = r.hp.map((x) => Math.max(1, x));
@@ -900,11 +902,11 @@ function raidFight(d: Draft, names: string[]): Done {
   if (f) {
     win = f.result === "win";
     turns = f.turns ?? 100;
-    hp = all.map((c) => Math.max(1, c.hp - (f.hpLost ?? 0)));
+    hp = all.map((c) => Math.max(1, c.hp - lostOf(f, c.name)));
     dmg = f.dmg ?? 0;
     used = all.map(() => f.used ?? {});
   } else {
-    const x = simulateParty(all.map((c) => { const fi = currentFighter(c); return { fighter: { ...fi, stats: { ...fi.stats, hp: c.hp } }, threat: (c as { threat?: number }).threat ?? 0 }; }), m, { rng });
+    const x = simulateParty(all.map((c) => ({ fighter: currentFighter(c), hp: c.hp, threat: (c as { threat?: number }).threat ?? 0 })), m, { rng });
     win = x.win;
     turns = x.turns;
     hp = x.hp.map((h) => Math.max(1, h));

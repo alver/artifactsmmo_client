@@ -17,7 +17,7 @@ import { winRate } from "../sim/monte";
 import { MIN_WIN, ON_HP_SLACK, fightSig, onHp } from "../plan/bis";
 import { journal } from "../lib/journal";
 import { fightWinSeconds, jobGear, jobSetFromRecommendation, nextGearAction, ownedFightRec } from "../plan/jobgear";
-import { biteOf, carriedFood, foodPlan, foodQuantity, gatherSourceFor, topOffOf } from "../plan/consumables";
+import { biteOf, carriedFood, coverOf, foodPlan, foodQuantity, gatherSourceFor, topOffOf } from "../plan/consumables";
 import { bankDetails, bankItems, characters, isOwned } from "./store";
 import { potionsNow, stagesNow } from "./stage";
 import { partyPotions } from "../plan/planner/stage";
@@ -110,17 +110,19 @@ export const setUseFirst = (f: () => Set<string>): void => void (useFirst = f);
 /** One healing action: with food in hand (`food0`), eat — every unit the deficit takes in one `use`, of the food in hand that heals
  *  the most in it (task 090 (A): plan/consumables.ts biteOf, the best heal a second; task 087 (B): a spawn's take carries several);
  *  the deficit under every unit, or no food: rest. */
-// task 129 (B): `topOff` — the next fight is not fought on the HP in hand: with no whole unit for the deficit, one that covers it (topOffOf)
-export async function healOnce(name: string, ch: Character, food0: FoodSpec | undefined, note: StepCtx["note"], topOff = false): Promise<void> {
-  const bite = food0 && (biteOf(ch, ch.max_hp - ch.hp, foodExclude(ch), useFirst()) ?? (topOff ? topOffOf(ch, ch.max_hp - ch.hp, foodExclude(ch)) : undefined));
+// task 129 (B): `topOff` — the next fight is not fought on the HP in hand: with no whole unit for the deficit, one that covers it (topOffOf);
+// task 139 (B): `whole` — a party's member: the units that cover the deficit in one `use` (consumables.ts coverOf), no second call, no rest
+export async function healOnce(name: string, ch: Character, food0: FoodSpec | undefined, note: StepCtx["note"], topOff = false, whole = false): Promise<"use" | "rest"> {
+  const bite = food0 && (whole ? coverOf(ch, ch.max_hp - ch.hp, foodExclude(ch), useFirst()) : biteOf(ch, ch.max_hp - ch.hp, foodExclude(ch), useFirst()) ?? (topOff ? topOffOf(ch, ch.max_hp - ch.hp, foodExclude(ch)) : undefined));
   if (bite) {
     note(`eat ${itemName(bite.code)}`);
     await step(name, () => actions.use(name, bite.code, bite.n));
     echo("use", bite.code, bite.n);
-    return;
+    return "use";
   }
   note("healing");
   await step(name, () => actions.rest(name));
+  return "rest";
 }
 
 /** Walk to the given Tasks Master. "there" ⇒ standing on it; "moving" ⇒ a move was issued. */

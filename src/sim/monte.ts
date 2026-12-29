@@ -126,7 +126,7 @@ const partyRates = new Map<string, PartyRate>();
  *  `stream` seeds the rolls instead (a search's sets rolled on one stream: a set that differs by a piece that does nothing rolls
  *  the very same fights). */
 export function partyRate(members: PartyMember[], monster: Monster, n = WIN_N, stream?: string): PartyRate {
-  const key = `${n}|${members.map((m) => `${m.threat}@${fightKey(m.fighter, monster)}`).join("&")}${stream ? `#${stream}` : ""}`;
+  const key = `${n}|${members.map((m) => `${m.threat}${m.hp != null ? `~${m.hp}` : ""}@${fightKey(m.fighter, monster)}`).join("&")}${stream ? `#${stream}` : ""}`;
   const hit = partyRates.get(key);
   if (hit) return hit;
   const rng = seeded(hash(stream ?? key));

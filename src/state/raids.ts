@@ -26,7 +26,7 @@ export interface RaidView extends Raid { name?: string; weekdays?: string[]; rew
 export const raids = signal<Record<string, RaidView>>({});
 
 /** One window of ours: its fights, the damage, each member's XP, the potions, the entries' fares, who stands inside now. */
-export interface RaidWindow { code: string; start: number; fights: number; won: number; lost: number; dmg: number; xp: Record<string, number>; potions: Record<string, number>; tolls: number; inside: string[]; reads?: number; done?: boolean; ways?: Record<string, number>; /** Task 132 (B): the parties' keys that fought. */ parties?: string[]; /** Task 132 (D): its rewards claimed before the read. */ claimed?: Record<string, number> }
+export interface RaidWindow { code: string; start: number; fights: number; won: number; lost: number; dmg: number; xp: Record<string, number>; potions: Record<string, number>; tolls: number; inside: string[]; reads?: number; done?: boolean; ways?: Record<string, number>; /** Task 132 (B): the parties' keys that fought. */ parties?: string[]; /** Task 132 (D): its rewards claimed before the read. */ claimed?: Record<string, number>; /** Task 139 (B): the seconds its parties' fights waited past the slowest member's cooldown (the first: past the opening), and each party's cycle with no wait (its call to the slowest cooldown's end). */ waited?: number; cycles?: Record<string, number> }
 
 const MIN = 60_000, HOT_MS = 5 * MIN, AHEAD_MS = 30 * MIN, DAY_MS = 24 * 60 * MIN, IDLE_MS = 60 * MIN;
 /** Task 134 (D): a read that failed is read again within RETRY_MS, RETRIES times, then as `due` says; one poll's reads READ_GAP_MS apart. */
@@ -53,9 +53,11 @@ const windowOf = (code: string, start: number): RaidWindow =>
 const add = (to: Record<string, number>, from: Record<string, number>): void => { for (const [k, v] of Object.entries(from)) to[k] = (to[k] ?? 0) + v; };
 
 /** A raid party's fight (queue.ts runParty): won or lost, the party's damage, each member's XP and potions drunk. */
-export function raidFight(code: string, start: number, f: { won: boolean; dmg: number; xp: Record<string, number>; potions: Record<string, number>; party?: string }): void {
+export function raidFight(code: string, start: number, f: { won: boolean; dmg: number; xp: Record<string, number>; potions: Record<string, number>; party?: string; wait?: number; cycle?: number }): void {
   const w = windowOf(code, start);
   w.fights++;
+  if (f.wait != null) w.waited = Math.round(((w.waited ?? 0) + f.wait) * 10) / 10; // task 139 (B)
+  if (f.cycle && f.party) (w.cycles ??= {})[f.party] = f.cycle;
   if (f.party && !(w.parties ??= []).includes(f.party)) w.parties.push(f.party); // task 132 (B)
   if (f.won) w.won++; else w.lost++;
   w.dmg += f.dmg;
@@ -222,6 +224,8 @@ async function rewardsRead(key: string): Promise<void> {
   }
   w.done = true;
   save();
-  journal("raid", { what: "window", code: w.code, start: iso(w.start), fights: w.fights, won: w.won, lost: w.lost, dmg: w.dmg, xp: w.xp, potions: w.potions, tolls: w.tolls, ...(w.ways ? { ways: w.ways } : {}), ...((w.parties?.length ?? 0) > 1 ? { parties: w.parties!.length } : {}), coins: COINS.reduce((t, c) => t + count(c), 0), bags: BAGS.reduce((t, c) => t + count(c), 0) });
+  // task 139 (B): the fights a loop with no wait fits — each party's first call at the opening, the next at its cycle, to the pool's end
+  const end = raids.peek()[w.code]?.ended, fit = end && w.cycles ? Object.values(w.cycles).reduce((t, c) => t + Math.floor((end - w.start) / 1000 / c) + 1, 0) : undefined;
+  journal("raid", { what: "window", code: w.code, start: iso(w.start), fights: w.fights, won: w.won, lost: w.lost, dmg: w.dmg, xp: w.xp, potions: w.potions, tolls: w.tolls, ...(w.ways ? { ways: w.ways } : {}), ...((w.parties?.length ?? 0) > 1 ? { parties: w.parties!.length } : {}), ...(w.waited != null ? { waited: w.waited } : {}), ...(fit ? { fit } : {}), coins: COINS.reduce((t, c) => t + count(c), 0), bags: BAGS.reduce((t, c) => t + count(c), 0) });
   devlog(`raids: ${w.code}'s window of ${iso(w.start)} — ${w.won} of ${w.fights} fights won, ${w.dmg.toLocaleString("en-US")} damage, ${w.tolls.toLocaleString("en-US")} gold in tolls, ${COINS.reduce((t, c) => t + count(c), 0)} coins to claim`);
 }

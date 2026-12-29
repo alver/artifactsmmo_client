@@ -96,7 +96,7 @@ export interface PartyStep {
   avg: number;            // the party's average level, rounded down: its fight XP's level (the docs)
   p: number;
   turns: number;
-  members: { name: string; wear: Record<string, string>; withdraw: Record<string, number>; toll?: Toll }[];
+  members: { name: string; wear: Record<string, string>; withdraw: Record<string, number>; toll?: Toll; /** Task 139 (B): its potions a fight in the plan. */ use?: Record<string, number> }[];
   /** Task 071 (B): a raid's step — its code, the instance's opening and end (ms); no kill count: it lasts to the window's end. */
   raid?: { code: string; opens: number; ends: number; gold?: number };
   /** Task 107 (C.4): the farm's — under an event's order: a member a spawn asks goes (eventorders.ts busyOf), the others wait. */

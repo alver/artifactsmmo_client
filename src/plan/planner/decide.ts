@@ -612,10 +612,13 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
   // Task 101: a code of the stage's drop is kept while a need of this decision asks it (`asked`, below) — with one this character
   // could take, the tidy, the delete and the cut wait for the needs, in the same order
   const dropping = [...(dropOf(world) ?? [])].filter((c) => available(c, world, name) >= 1);
-  const tidy = dropping.length ? undefined : tidyStep(world, name) ?? deleteStep(world, name);
+  // task 139 (B): at its raid's pull (its window open, or its pull come, nothing waited for) the raid's step goes first — the tidy, the
+  // delete and the cut wait for its end (12-27: a tidy taken at the pull left the party's call to the next tick, Fourth 33 s late)
+  const rc0 = free ? undefined : raidChoice(world, name), pullNow = !!rc0?.raid && !rc0.waits;
+  const tidy = dropping.length || pullNow ? undefined : tidyStep(world, name) ?? deleteStep(world, name);
   if (tidy) return tidied(tidy);
   // Task 041 (B): the cut, right after the tidy — the bank's stones made the listed products (bank.ts cutStep)
-  const cut = dropping.length ? undefined : cutStep(world, name);
+  const cut = dropping.length || pullNow ? undefined : cutStep(world, name);
   if (cut) return cutR(cut);
   const targets = targetsOf(world);
   const calH = Math.max(0, (Date.parse(cfg.deadline) - world.now) / 3.6e6);
@@ -899,7 +902,7 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
   // task 108: any character's decision's ask, 125 (E): of the last day (World.dropAsks); and a leaf of a listed piece nobody has made yet
   const unmade = dropping.length ? unmadeLeaves(world) : new Set<string>();
   for (const c of dropping) dropAsked.set(c, Math.max(dropAsked.get(c)!, world.dropAsks?.[c] ?? 0, unmade.has(c) ? Infinity : 0));
-  if (dropping.length) {
+  if (dropping.length && !pullNow) {
     const t = tidyStep(world, name, dropAsked) ?? deleteStep(world, name, dropAsked);
     if (t) return tidied(t, dropAsks);
     const c = cutStep(world, name);
@@ -1262,7 +1265,7 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
       raidWhy ?? `${pc.first ? "the party's first kill" : pc.farm ? `the farm${pc.farm.drop ? " (a listed drop open)" : ""}` : "the party, the boss every member's pick"}: ${monsterName(pc.boss)} with ${others.join(" and ")} (${pc.members[0].name} leads; ${verdict}${pc.farm?.held ? `; ${pc.farm.held}` : ""}), ${pc.kills} now (${fmt(hours)} h), ${potsWhy(world, pc.plan)}; XP an hour at the party's level ${pc.avg}: ${rates}`,
       { wear: me.wear }, parts(`${monsterName(pc.boss)} ×${pc.kills}`, pc.members.map((m) => m.name).join(", "), rd ? [`the raid ${rd.code} ${rd.open ? "is open" : "opens"}`, `wins ${Math.round(pc.plan.p * 100)}% of fights, ${Math.round(pc.plan.dmg)} damage a won fight`] : [pc.first ? "the first kill a listed achievement asks" : pc.farm ? "the farm: the thirds' XP, a listed drop" : "the boss is every member's XP pick", verdict, `XP an hour: ${rates}`]));
     // task 071: its take is its share as the party wrote it — the toll in it once (stepOf adds the toll to a withdraw again)
-    return { ...s, withdraw: me.withdraw, party: { key: s.key, boss: pc.boss, leader: pc.members[0].name, avg: pc.avg, p: pc.plan.p, turns: pc.plan.turns, members: pc.members.map((m) => ({ name: m.name, wear: m.wear, withdraw: m.withdraw, ...(m.toll ? { toll: m.toll } : {}) })), ...(rd ? { raid: { code: rd.code, opens: rd.opens, ends: rd.ends, gold: world.config.raidGold ?? 0 } } : {}), ...(pc.farm ? { farm: true as const } : {}) } };
+    return { ...s, withdraw: me.withdraw, party: { key: s.key, boss: pc.boss, leader: pc.members[0].name, avg: pc.avg, p: pc.plan.p, turns: pc.plan.turns, members: pc.members.map((m) => { const use = pc.plan.members.find((x) => x.name === m.name)?.use ?? {}, u = Object.fromEntries(Object.entries(use).filter(([, q]) => q > 0).map(([c, q]) => [c, Math.round(q * 100) / 100])); return { name: m.name, wear: m.wear, withdraw: m.withdraw, ...(m.toll ? { toll: m.toll } : {}), ...(Object.keys(u).length ? { use: u } : {}) }; }), ...(rd ? { raid: { code: rd.code, opens: rd.opens, ends: rd.ends, gold: world.config.raidGold ?? 0 } } : {}), ...(pc.farm ? { farm: true as const } : {}) } };
   };
   let step: Step, rule: Rule, waits: string | undefined;
   if (worker) {

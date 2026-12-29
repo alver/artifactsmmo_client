@@ -50,6 +50,9 @@ export function noteEcho(name: string, startedAt: string | undefined, arrival: n
 /** Seconds left on a character's cooldown by the game's clock (this machine's corrected by the echoes' skew); before the
  *  character's first echo of the run, by this machine's clock as before. */
 export const cooldownLeft = (ch: Character, nowMs: number): number => cooldownRemaining(ch, nowMs + (echoed.has(ch.name) ? skew : 0));
+/** Task 139 (B): the game's clock as the echoes give it (this machine's corrected by their skew; it runs late by an answer's way back,
+ *  never early) — a raid's opening is the game's instant. */
+export const gameNow = (): number => Date.now() + skew;
 
 /** "body_armor" -> "Body Armor", "ring1" -> "Ring 1". */
 export function slotLabel(slot: string): string {

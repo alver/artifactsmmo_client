@@ -102,6 +102,21 @@ export function biteOf(ch: Character, deficit: number, exclude?: string, first?:
   return best;
 }
 
+/** Task 139 (B): a party member's meal before a fight — one `use` of the units that cover the deficit: of the foods in hand, the one that
+ *  covers it with the least HP over (a listed open `use` objective's food first), else the one that heals the most. */
+export function coverOf(ch: Character, deficit: number, exclude?: string, first?: Set<string>): (FoodSpec & { n: number }) | undefined {
+  let best: (FoodSpec & { n: number; over: number; pri: number }) | undefined;
+  for (const { it, heal } of healingFoods(ch, exclude)) {
+    const have = invQty(ch, it.code);
+    if (have < 1) continue;
+    const n = Math.min(Math.ceil(deficit / heal - 1e-9), have), over = n * heal - deficit, pri = first?.has(it.code) ? 1 : 0;
+    // covers (over ≥ 0) beats short; of two that cover the least over; of two short the most healed
+    const better = !best || pri > best.pri || (pri === best.pri && (over >= 0 !== best.over >= 0 ? over >= 0 : over >= 0 ? over < best.over : over > best.over));
+    if (n > 0 && better) best = { code: it.code, heal, n, over, pri };
+  }
+  return best && { code: best.code, heal: best.heal, n: best.n };
+}
+
 /** Task 129 (B): on a stay, where the next fight is not fought on the HP in hand and no unit fits the deficit, the one unit in hand that tops
  *  it off — the least heal that covers it, where a use beats resting it (a 600 HP meat over 550 missing: one use, not ~110 s of rest). The
  *  bag's room, not the HP, is what a stay runs short of: two meats a fight carry more fights than a meat and five chickens. */
