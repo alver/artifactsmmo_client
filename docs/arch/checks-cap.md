@@ -122,9 +122,9 @@ The checks of a fighter at the level cap (`order.md`) and of an event's fight it
   naming it; a listed recipe recycled where the game does, a rare ingredient spent, a tool's first copy kept; the parser's
   left-out codes. The live copy of 12-12 22:40: the platelegs give XP at 48 (1,604 a run), no pick with one Lizard Eye, the
   Stage card's row names the Bandit Camp's drop; 10 eyes banked, the platelegs.
-- `check-spawn-hands` — 12-30 (`world-2026-12-30-0000.json`): 05:07, all five on the owlbear's trip — Second and Fourth leave for
-  the tree; 07:51 — Fourth the tree's, not the efreet's; 05:20 — not taken back; the owlbear ×40 —
-  they stay; the Red Dragon at 08:42 — First's and Fifth's next trips kept, Third none; at 08:40 — Fifth, then First.
+- `check-spawn-hands` — 12-30 (`world-2026-12-30-0000.json`): 05:07 — Second and Fourth leave the owlbear for the tree;
+  07:51 and 07:53 (off its trip) — Fourth the tree's; 05:20 — not back; the owlbear ×40 — they stay; the Red Dragon, 08:42 —
+  the fighters' next trips kept, Third none; 08:40 — Fifth, then First; the belt's eggs hunted.
 - `check-island-bank` — the island (the same World at 12-09 07:00 UTC; `events.md`,
   `order.md`): a spawn of Attacking The Island — not listed, "nobody needs it"; `secure_the_island` listed,
   nobody of ours wins the Sea Marauder: "does not fit", the fight's line says what it waits for; won (a scratch `potions`

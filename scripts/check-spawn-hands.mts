@@ -6,6 +6,7 @@
 //      corrupted_owlbear …"), First, Third and Fifth the owlbear's; the owlbear's line says they are the tree's;
 //   2. 07:51 — Fifth on the efreet's trip, the second apparition up (the efreet's `alone` potions banked, so the workers are admitted
 //      there at 76.75% as Fourth was that night): Second and Fourth are the tree's, not the efreet's;
+//  2b. 07:53 — Fourth on the efreet's trip by then (the night's poll after): it leaves the efreet's portal for the tree;
 //   3. no ping-pong — 05:20, Second and Fourth on the tree's trip: the owlbear (the earlier spawn) does not take them back;
 //   4. the measure holds a hand where it stands — the owlbear's row weighted ×40: Second and Fourth stay "worth more there".
 //   B. a potion-bound spawn's potions go to those who kill most on them (a member's whole time is a claim on the stock):
@@ -14,8 +15,11 @@
 //      night: 208 for 9 kills);
 //   6. 08:40 — nobody on the trip yet, 707 Greater Health above the raid's window: Fifth (the fewest potions a kill) and then First,
 //      each with its next trips kept; nobody after them.
-// On the start (23e5dfa) cases 1, 2, 4, 5 and 6 fail (1, 2, 4: "on the trip to …", no measure; 5: Third takes 272 for 13 kills; 6: no
-// next trips kept); 3 holds (nothing took a hand off a trip).
+//   C. the Red Dragon's belt between spawns (the 00:00 snapshot, the Sun's kit short: Enhanced Health Splash 66 of 352):
+//   7. First and Fifth hunt the eggs for the belt ("the kit's kill: … Egg … for a spawn's belt …"); Third's step is not the belt's
+//      (the raid's kit first).
+// On the start (23e5dfa) cases 1, 2, 2b, 4, 5, 6 and 7 fail (1, 2, 2b, 4: "on the trip to …", no measure; 5: Third takes 272 for 13
+// kills; 6: no next trips kept; 7: First on its monsters task, Fifth on its bones); 3 holds (nothing took a hand off a trip).
 // node --import tsx scripts/check-spawn-hands.mts [debug]
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
@@ -23,6 +27,8 @@ import { loadCatalog, tileAt } from "../src/catalog";
 import { loadAtlas } from "../src/catalog/atlas";
 import { DEFAULTS } from "../src/plan/planner/config";
 import { contentOf, eventOf, eventPlans } from "../src/plan/planner/events";
+import { stocksOf } from "../src/plan/planner/consumables";
+import { rank } from "../src/plan/planner/decide";
 import type { EventPlan } from "../src/plan/planner/events";
 import type { World } from "../src/plan/planner/types";
 import type { ActiveEvent } from "../src/types/api";
@@ -67,6 +73,13 @@ const atOwl = Object.fromEntries(ALL.map((n) => [n, [10, 2]])) as Record<string,
   check("2. 07:51 — Fourth the tree's with Second, not the efreet's", names(a).join() === "Fourth,Second" && !names(e).includes("Fourth") && names(e).includes("Fifth") && why(e, "Fourth").startsWith("leaves for magic_apparition"), `tree: ${tail(a)} | efreet: ${tail(e)}`);
 }
 {
+  const efr = spawn("portal_efreet_sultan", "2026-12-30T07:19:35.691Z", -3, 11), app2 = spawn("magic_apparition", "2026-12-30T07:50:10.364Z", 9, 12);
+  const w = worldAt({ at: "2026-12-30T07:53:11Z", events: [efr, app2], pos: { Fifth: [-3, 11], Fourth: [-3, 11], Second: [9, 12] }, ach: { closing_the_gate: [500, 500, 401, 500] }, bank: { health_boost_potion: 1000, greater_health_potion: 3000, minor_health_potion: 3000, enhanced_health_potion: 3000 } });
+  const ps = eventPlans([efr, app2], w, { Fifth: keyOf(efr), Fourth: keyOf(efr), Second: keyOf(app2) });
+  const a = ps.find((p) => p.code === "magic_apparition"), e = ps.find((p) => p.code === "portal_efreet_sultan");
+  check("2b. 07:53 — Fourth leaves the efreet's trip for the tree", names(a).includes("Fourth") && /^leaves portal_efreet_sultan \(there ≈\d+ kills worth [\d.]+, here worth [\d.]+\)/.test(why(a, "Fourth")) && !names(e).includes("Fourth"), `tree: ${tail(a)} | efreet: ${tail(e)}`);
+}
+{
   const busy = { First: keyOf(owl), Third: keyOf(owl), Fifth: keyOf(owl), Second: keyOf(app1), Fourth: keyOf(app1) };
   const ps = eventPlans([owl, app1], worldAt({ at: "2026-12-30T05:20:00Z", events: [owl, app1], pos: { ...atOwl, Second: [-4, 14], Fourth: [-4, 14] } }), busy);
   const a = ps.find((p) => p.code === "magic_apparition"), o = ps.find((p) => p.code === "corrupted_owlbear");
@@ -93,7 +106,15 @@ const KEEP = 276; // the raid's next window's Greater Health on this World (the 
   const [p] = eventPlans([rd], w, {});
   const gh = (n: string): number => p.members.find((m) => m.name === n)?.take?.greater_health_potion ?? 0;
   const kept = (n: string): number => Number(/the bank keeps (?:\d+ Fire Res Potion and )?(\d+) Greater Health Potion for its next trips/.exec(why(p, n))?.[1] ?? 0);
-  check("6. 08:40 — Fifth then First, each with its next trips kept, nobody after them", p.members.map((m) => m.name).join() === "Fifth,First" && kept("Fifth") > 0 && gh("First") + kept("First") + gh("Fifth") + kept("Fifth") <= 707 + 1, `${tail(p)} — Fifth ${gh("Fifth")} + ${kept("Fifth")}, First ${gh("First")} + ${kept("First")}`);
+  check("6. 08:40 — Fifth then First, each with its next trips kept, nobody after them", p.members.map((m) => m.name).join() === "Fifth,First" && kept("Fifth") > 0 && kept("First") > 0 && gh("First") + kept("First") + gh("Fifth") + kept("Fifth") <= 707 + 1, `${tail(p)} — Fifth ${gh("Fifth")} + ${kept("Fifth")}, First ${gh("First")} + ${kept("First")}`);
+}
+
+// ── C: the belt between spawns ──
+{
+  const w0 = worldAt({ at: "2026-12-30T10:00:00Z", events: [], ach: { draconic_harvest: [159, 100, 14] } }), w = { ...w0, stocks: stocksOf(w0) };
+  const steps = Object.fromEntries(["First", "Third", "Fifth"].map((n) => [n, rank(n, w).step]));
+  const egg = (n: string): boolean => steps[n]?.target === "src:egg" && /the kit's kill: .*Egg: .* for a spawn's belt: Greater Health Potion ×\d+ for the Red Dragon's next hour/.test(steps[n]?.why ?? "");
+  check("7. C — First and Fifth hunt the belt's eggs, Third not on the belt", egg("First") && egg("Fifth") && !/spawn's belt/.test(steps.Third?.why ?? ""), Object.entries(steps).map(([n, st]) => `${n}: ${st?.key} — ${(st?.why ?? "").slice(0, 200)}`).join(" | "));
 }
 
 let failed = 0;

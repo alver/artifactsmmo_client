@@ -414,7 +414,7 @@ function demandOf(ev: GameEvent, world: World, name: string): Demand {
 
 /** A member with the actions it brings in the `use` seconds of the spawn it works and its set; any other owned character
  *  with why not (the line's words). */
-export interface Verdict { name: string; member: boolean; why: string; actions?: number; use?: number; set?: Record<string, string>; perKill?: Record<string, number>; take?: Record<string, number>; /** Task 095 (E2): the trip's fares (in `take` too). */ fare?: number; /** Task 112 (A): a boss's spawn — the party the member fights in (its fight item's), its average level. */ party?: PartyItem & { avg: number } }
+export interface Verdict { name: string; member: boolean; why: string; actions?: number; use?: number; set?: Record<string, string>; perKill?: Record<string, number>; take?: Record<string, number>; /** Task 095 (E2): the trip's fares (in `take` too). */ fare?: number; /** Task 112 (A): a boss's spawn — the party the member fights in (its fight item's), its average level. */ party?: PartyItem & { avg: number }; /** Task 141 (B): the kills its claim on the stock pays (its next trips). */ next?: number }
 export interface EventPlan {
   key: string;        // code@created_at, as state/events.ts eventKey
   code: string;
@@ -679,11 +679,13 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
   // trips); a member dearer a kill (more potions a kill) takes only what the claims of the cheaper ones leave
   const claims: { name: string; per: number; pots: Record<string, number> }[] = [];
   const perOfKill = (pk?: Record<string, number>): number => Object.entries(pk ?? {}).reduce((t, [c, u]) => t + (item(c)?.type === "utility" ? u : 0), 0);
-  // `held`: what of a potion the stock still holds for it (the claims of the cheaper members and its own take off)
-  const claim = (name: string, pk: Record<string, number>, kills: number, held: (c: string) => number): Record<string, number> => {
-    const pots = Object.fromEntries(Object.entries(takeOf(pk, kills) ?? {}).filter(([c]) => item(c)?.type === "utility").map(([c, q]) => [c, Math.min(q, Math.floor(Math.max(0, held(c)) + 1e-9))]).filter(([, q]) => (q as number) > 0));
-    if (Object.keys(pots).length) claims.push({ name, per: perOfKill(pk), pots });
-    return pots;
+  // `held`: what of a potion the stock still holds for it (the claims of the cheaper members and its own take off); `kills`: what the
+  // claim pays; `book`: false — read, not claimed
+  const claim = (name: string, pk: Record<string, number>, kills: number, held: (c: string) => number, book = true): { pots: Record<string, number>; kills: number } => {
+    const pots: Record<string, number> = Object.fromEntries(Object.entries(takeOf(pk, kills) ?? {}).filter(([c]) => item(c)?.type === "utility").map(([c, q]) => [c, Math.min(q, Math.floor(Math.max(0, held(c)) + 1e-9))]).filter(([, q]) => (q as number) > 0));
+    if (book && Object.keys(pots).length) claims.push({ name, per: perOfKill(pk), pots });
+    const paid = Object.entries(pk).filter(([c, u]) => item(c)?.type === "utility" && u > 0).reduce((k, [c, u]) => Math.min(k, (pots[c] ?? 0) / (u * MARGIN)), Infinity);
+    return { pots, kills: Number.isFinite(paid) ? Math.min(Math.max(0, kills), paid) : 0 };
   };
   /** The World less the claims of the members no dearer a kill than `per`. */
   const less = (wb: World, per = Infinity): World => {
@@ -709,7 +711,7 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
     const foodCode = Object.keys(own).find((c) => item(c)?.type === "consumable");
     const perKill = content.type !== "monster" ? undefined : tripSet ? useOfSet(wm, ch, content.code, tripSet, foodCode) : useOf(wm, ch, content.code);
     const paid = capOn && content.type === "monster" ? paidKills(perKill, (c) => own[c] ?? 0) : Infinity;
-    return { ch, sec, time, perKill, paid, n: Math.min(time, paid), kept: {} as Record<string, number> };
+    return { ch, sec, time, perKill, paid, n: Math.min(time, paid), kept: { pots: {}, kills: 0 } as ReturnType<typeof claim> };
   });
   // task 141 (B): the rest of each one's time — its next trips' potions — a claim on the stock, the fewest potions a kill first, never
   // past what the demand still asks
@@ -721,7 +723,7 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
     if (r.paid < r.time && r.perKill && k > 0) { r.kept = claim(r.ch.name, r.perKill, k, (c) => available(c, less(w), r.ch.name) - (keep.get(c) ?? 0)); open -= k; }
   }
   for (const { ch, sec, time, paid, n, kept } of rows) {
-    members.push({ name: ch.name, member: true, why: `on the trip, ≈${f0(n)} ${unit} left${paid < time ? ` (its stacks buy ${f0(paid)}${Object.keys(kept).length ? `; the bank keeps ${named(kept)} for its next trips` : ""})` : ""}`, actions: n, use: Number.isFinite(sec) ? n * sec : 0 });
+    members.push({ name: ch.name, member: true, why: `on the trip, ≈${f0(n)} ${unit} left${paid < time ? ` (its stacks buy ${f0(paid)}${Object.keys(kept.pots).length ? `; the bank keeps ${named(kept.pots)} for its next trips` : ""})` : ""}`, actions: n, use: Number.isFinite(sec) ? n * sec : 0, ...(kept.kills > 0 ? { next: kept.kills } : {}) });
     left -= n;
   }
   // one at a time: the most actions first — task 023 (c): the actions its stacks pay for — on the pool the members before it left
@@ -797,7 +799,9 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
           if (r.n > p.n + 1e-9) p = r;
           q = r;
         }
-        if (!best || p.n > best.n + 1e-9 || (Math.abs(p.n - best.n) <= 1e-9 && x.ch.name < pool[best.i].ch.name)) best = p;
+        // task 141 (B): where its stock ends either one's kills before the spawn's time, the fewest potions a kill first
+        const bound = (q: Pick): boolean => capOn && q.paid < q.time && perOfKill(q.perKill) > 0, pp = perOfKill(p.perKill), pb = best ? perOfKill(best.perKill) : 0;
+        if (!best || (best && (bound(p) || bound(best)) && Math.abs(pp - pb) > 1e-9 ? pp < pb : p.n > best.n + 1e-9 || (Math.abs(p.n - best.n) <= 1e-9 && x.ch.name < pool[best.i].ch.name))) best = p;
       });
       if (!best) break;
       const b = best as Pick;
@@ -807,12 +811,14 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
       const before = [...new Set(claims.filter((c) => c.per <= perOfKill(b.perKill) + 1e-9).map((c) => c.name))];
       if (b.paid < sliver) { others.push({ name: x.ch.name, member: false, why: `${trip ? `${nth}: ` : ""}its stacks buy ${f0(b.paid)} ${unit}${before.length ? ` (the stock after the whole time of ${before.join(" and ")}: fewer potions a kill)` : ""}` }); continue; }
       if (trip && b.n < sliver) { others.push({ name: x.ch.name, member: false, why: `${nth}: ≈${f0(b.n)} ${unit} in the spawn's time` }); continue; }
-      // task 141 (A): off another spawn's trip only where what it brings here is worth more than what it still brings there
-      const here = x.from ? worthOf(d, b.n) : 0, was = x.from?.key.split("@")[0], there = x.from ? `≈${f0(x.from.n)} ${unitAt(x.from.key)} worth ${fw3(x.from.worth)}` : "";
-      if (x.from && !(here > x.from.worth + 1e-9)) { others.push({ name: x.ch.name, member: false, why: `on the trip to ${was} (worth more there: ${there}; here ≈${f0(b.n)} ${unit} worth ${fw3(here)})` }); continue; }
-      const set = setOf(content, x.ch, b.wm);
       const want = takeOf(b.perKill, b.n);
       const take0 = want && capOn ? Object.fromEntries(Object.entries(want).map(([c, q]) => [c, Math.min(q, b.cap(c))]).filter(([, q]) => (q as number) > 0)) : want;
+      // task 141 (B): the rest of its time — its next trips' potions — a claim on the stock before any member dearer a kill
+      const next = (book: boolean): ReturnType<typeof claim> => (capOn && content.type === "monster" && b.paid < b.time && b.perKill ? claim(x.ch.name, b.perKill, Math.min(b.time - b.n, left - b.n, x.toll ? b.n : Infinity), (c) => b.cap(c) - (take0?.[c] ?? 0), book) : { pots: {}, kills: 0 });
+      // task 141 (A): off another spawn's trip only where what it brings here (its whole time) is worth more than what it still brings there
+      const here = x.from ? worthOf(d, b.n + next(false).kills) : 0, was = x.from?.key.split("@")[0], there = x.from ? `≈${f0(x.from.n)} ${unitAt(x.from.key)} worth ${fw3(x.from.worth)}` : "";
+      if (x.from && !(here > x.from.worth + 1e-9)) { others.push({ name: x.ch.name, member: false, why: `on the trip to ${was} (worth more there: ${there}; here ≈${f0(b.n)} ${unit} worth ${fw3(here)})` }); continue; }
+      const set = setOf(content, x.ch, b.wm);
       // task 087 (B): its food from every food the stock holds that a fight's loss covers, the best heal first; task 129 (B): in the bag's
       // room after its keys and carried way in and the drops of its kills; task 090 (B): foodsTake's alone (a worker's capped at the
       // stock over the fighters' day: none under it)
@@ -825,14 +831,13 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
       const fares = x.toll ? { ...(x.toll.gold ? { gold: x.toll.gold } : {}), ...x.toll.keys, ...x.toll.carried } : undefined;
       const take = fares ? { ...take1, ...fares } : take1;
       const use = b.n * b.s;
-      // task 141 (B): the rest of its time — its next trips' potions — a claim on the stock before any member dearer a kill
-      const kept = capOn && content.type === "monster" && b.paid < b.time && b.perKill ? claim(x.ch.name, b.perKill, Math.min(b.time - b.n, left - b.n, x.toll ? b.n : Infinity), (c) => b.cap(c) - (take0?.[c] ?? 0)) : {};
-      const capped = b.paid < b.time ? ` (its stacks buy ${f0(b.paid)}; the spawn's time ${f0(b.time)}${Object.keys(kept).length ? `; the bank keeps ${named(kept)} for its next trips` : ""})` : "";
+      const kept = next(true);
+      const capped = b.paid < b.time ? ` (its stacks buy ${f0(b.paid)}; the spawn's time ${f0(b.time)}${Object.keys(kept.pots).length ? `; the bank keeps ${named(kept.pots)} for its next trips` : ""})` : "";
       const word = aloneOf(world, content.code); // task 103 (A): a potion the stage's `alone` frees for this monster is named so
       const carried = take1 && Object.keys(take1).length ? ` with ${Object.entries(take1).map(([c, q]) => `${q} ${itemName(c)}${word.includes(c) ? ` (the stage's word for the ${monsterOf(content.code)?.name ?? content.code})` : ""}`).join(" and ")}` : "";
       // task 110 (B): a worker under the hunter says it comes after the fighters (their second trips counted)
       const afterWhy = afterF ? `after the fighters${seconds ? ` (their second trips ≈${f0(seconds)} ${unit})` : ""}: ` : "";
-      members.push({ name: x.ch.name, member: true, why: `${afterWhy}${x.from ? `leaves ${was} (there ${there}, here worth ${fw3(here)}): ` : ""}${trip ? `${nth}: ` : ""}≈${f0(b.n)} ${unit} in ${Math.round(use / 60)} min${carried}${capped}${x.toll?.gold ? `; the fare ${gold(x.toll.gold)}` : ""}`, actions: b.n, use, set, perKill: b.perKill, take, ...(x.toll?.gold ? { fare: x.toll.gold } : {}) });
+      members.push({ name: x.ch.name, member: true, why: `${afterWhy}${x.from ? `leaves ${was} (there ${there}, here worth ${fw3(here)}): ` : ""}${trip ? `${nth}: ` : ""}≈${f0(b.n)} ${unit} in ${Math.round(use / 60)} min${carried}${capped}${x.toll?.gold ? `; the fare ${gold(x.toll.gold)}` : ""}`, actions: b.n, use, set, perKill: b.perKill, take, ...(x.toll?.gold ? { fare: x.toll.gold } : {}), ...(kept.kills > 0 ? { next: kept.kills } : {}) });
       left -= b.n;
       w = withSet(w, x.ch, set, take);
       if (pool === rest && !trip && b.paid < b.time) firsts.push({ x, b, take: take ?? {} });
@@ -957,7 +962,8 @@ export function eventPlans(events: ActiveEvent[], world: World, busy: Record<str
   };
   let r = pass();
   const stand: Stand = {};
-  for (const p of r.out) for (const m of p.members) stand[m.name] = { key: p.key, n: m.actions ?? 0, worth: worthOf(p.demand, m.actions ?? 0), ...(m.party ? { party: true } : {}) };
+  // what it still brings where it stands: its whole time there, its next trips' claim too
+  for (const p of r.out) for (const m of p.members) { const n = (m.actions ?? 0) + (m.next ?? 0); stand[m.name] = { key: p.key, n, worth: worthOf(p.demand, n), ...(m.party ? { party: true } : {}) }; }
   // only where a later spawn that needs something stands beside an earlier one holding a member
   if (!r.out.some((p) => p.demand.items.some((i) => i.fits) && Object.values(stand).some((s) => createdOf(s.key) < createdOf(p.key)))) return r.out;
   for (let i = 0; i < field.length + 3; i++) {

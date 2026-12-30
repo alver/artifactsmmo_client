@@ -62,7 +62,7 @@
 ## The members of a live spawn
 - `eventMembers(event, world, busy, demand, trips)`: every owned character that is on and not busy — in a group or a
   party (not the farm's, after a restart as before one: the queue's item and the step both carry `farm`,
-  `farm.md`), on another spawn's trip, after 22:00 UTC with its offering interrupt in its queue (`eventorders.ts busyOf`).
+  `farm.md`), on another spawn's trip (but below), after 22:00 UTC with its offering interrupt in its queue (`eventorders.ts busyOf`).
 - One whose trip to this spawn was removed, or ended otherwise (a brake, covered, a second loss), is not sent to it again
   (`done:<key>`).
 - One whose every trip there ended because its stacks ended or a lost fight ended it (`queue.ts tripEnds`: "dry", `docs/arch/fight.md`; "loss" — it woke on the
@@ -110,17 +110,17 @@
   potions are in a member's pool and take on the bank's above what the listed raids' next window keeps (`party.ts
   aloneKept`: `kitPotions`' want, out of its stock World); the take names them ("62 Greater Health Potion (the stage's word
   for the Sea Marauder)"); under the floor on what is left the line says so ("gate: no admitted win above the raid's window (…)").
-- Chosen one at a time, the one that brings the most actions first (a tie by name), each on the pool the members
-  before it left, while the demand left exceeds what the members bring.
+- Chosen one at a time, the one that brings the most actions first (a tie by name) — where the stock ends either's kills, the
+  fewest potions a kill first —, each on the pool the members before it left, while the demand left exceeds what they bring.
 - Two spawns at once: the better-scoring demand first (`eventPlans`), the second spawn's members on what the first's
-  left. A later spawn takes a hero off an earlier one's trip or plan where it brings more there than it still brings where it
-  stands (`worthOf`: each fitting row's points × the share of its whole it brings — a listed objective's whole its objective's
+  left. A later spawn takes a hero off an earlier one's trip or plan where its whole time (its next trips' claim too) is worth more
+  there than where it stands (`worthOf`: each fitting row's points × the share of its whole it brings — a listed objective's whole its objective's
   total, one of the row's objectives — summed), by the member rule; a boss's party's member stays (the runner ends the party
   without it). The spawn it leaves is planned again ("leaves for magic_apparition"); the line "leaves corrupted_owlbear
   (there ≈56 kills worth 0.008, here worth 0.214): …"; the runtime drops that trip (`eventorders.ts`); never taken back.
-- A fighter goes also where the content gives it no XP: the no-XP guard is a fighter's step's (`decide.ts noXp`), not a
-  trip's — an event's hour is its one exception.
-- Checks: `check-cap-spawn`, `check-island-bank`; scenarios `island-secured`, `spawn-off-the-list` (`docs/arch/checks-cap.md`).
+- A fighter goes also where the content gives it no XP: the no-XP guard (`decide.ts noXp`) is a step's, not a trip's.
+- Checks: `check-cap-spawn`, `check-island-bank`, `check-spawn-hands`; scenarios `island-secured`, `spawn-off-the-list`,
+  `spawn-hands` (`checks-cap.md`).
 
 ## A boss's spawn is a party's
 - A boss's spawn that a listed objective asks (its kill or a drop of it, an `ach:` item; a listed piece's leaf) is fought by a
@@ -144,7 +144,7 @@
   won fight echoes the kill (the demand counted as made); a loss marks every member's item — behind a fare each wakes on the
   mainland with the way back's fare alone, its tile is gone, its trip ends as a loss, and the party sails once more ("its second
   trip (after a loss): …"); a second loss ends its spawn. A fare's gold is no entry's key.
-- Checks: `check-party-event`; scenario `party-at-event` (`docs/arch/checks-cap.md`).
+- Checks: `check-party-event`; scenario `party-at-event` (`checks-cap.md`).
 
 ## One stock for a member's take
 - A member's set, kills and take come from one stock (`events.ts stockWorld`): of a potion or a food, the bank less the
@@ -173,8 +173,8 @@
   members after it never plan on a piece or a potion its reset has not withdrawn yet.
 - A member's whole time is a claim on the stock: the potions of the kills its spawn's time holds past its take (its next trips;
   never past the demand left; behind a fare one more trip), the members on the trip first, the fewest potions a kill first; one
-  dearer a kill takes what the cheaper ones' claims leave ("its stacks buy 0 kills (the stock after the whole time of Fifth and
-  First: fewer potions a kill)"); the line "the bank keeps 200 Greater Health Potion for its next trips".
+  dearer a kill takes what the cheaper ones' claims leave ("… (the stock after the whole time of Fifth and First: fewer potions a
+  kill)"); the line "the bank keeps 200 Greater Health Potion for its next trips".
 - A member's set is booked beside its step underneath's `wear`, never over it (`withSet`): the trip's reset banks the
   step's pieces, its way back wears them again.
 - Checks: `check-event-stock`; scenario `event-take-pays` (`docs/arch/checks.md`).
@@ -230,9 +230,9 @@
   holds (the spawn taken as up) and no stock asked for it — its line says what the fight waits for: the stock nobody
   asks ("Minor Health Potion 0 of 200 — nobody asks it"), else the potions a plan would take and why none is ours ("the
   Cultist Emperor waits for: Earth Boost Potion (the party's), … — no plan of ours admits First and Fifth"; a monster the stage's `alone` names with an empty list: "(the stage's word: no potion
-  alone)"). The Stage card shows it, and a `defect` journal record says it once a UTC day an
-  event (`state/planner.ts keepWaits`), so the digest's Trouble has it.
-- Checks: `check-emperor`, `check-level-first` (`docs/arch/checks-cap.md`).
+  alone)"). The Stage card shows it; a `defect` record says it once a UTC day an event
+  (`state/planner.ts keepWaits`).
+- Checks: `check-emperor`, `check-level-first` (`checks-cap.md`).
 
 ## A monster always up has its stock too
 - `consumables.ts stockMonsters` (memoised per World): the monsters, no boss and no event's, that are the static source
@@ -258,7 +258,7 @@
 - The kill, its stock held: rule `kit` of the hunter alone, before the other leaves of the rule; while none of ours is
   admitted there, the capped fighters' why says it ("the Hellhound's kill waits for Small Health Potion 0 of 100, …"); `order.md`.
 - A set that admits it on the gear alone (the Mithril Platelegs: Fifth 83%) asks no stock.
-- Checks: `check-lab`, `check-kill-belt`; scenario `lab-collars` (`docs/arch/checks-cap.md`, `docs/arch/scenarios.md`).
+- Checks: `check-lab`, `check-kill-belt`; scenario `lab-collars` (`checks-cap.md`, `docs/arch/scenarios.md`).
 
 ## A member stays until covered
 - A member stays until the event ends or its demand is covered: the demand is counted as it is made — the read's progress plus
