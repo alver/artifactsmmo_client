@@ -240,6 +240,10 @@ piece):
 - The 07:51 World admits the workers at the efreet only with the efreet's `alone` potions banked. The snapshot's own stock does
   not, and the night's 07:51 keep (20 Health Boost) could not be rebuilt from it in the cause hunt's 30 minutes.
 
+## The gate
+- Run 1 (`952a5b3`): 300 of 301 in 827 s. `event-trip-takes-plan` failed on its line's text (B's kept potions); re-pinned above.
+- Run 2 (`716805f`): 301 of 301 in 831 s, green.
+
 ## The reviews
 Two rounds of a fresh-context review of the diff. Neither found a hard rule broken or a hero left standing.
 
@@ -284,3 +288,5 @@ Two rounds of a fresh-context review of the diff. Neither found a hard rule brok
 ## Restart
 Needed: the planner (`events.ts`, `consumables.ts`) and the event orders' runtime (`eventorders.ts`) changed. Not before the Sun
 of 12-30 is over (after 22:30 UTC), and never in the two hours before a Sun window (Mon, Wed, Fri 21:00 UTC).
+
+Run: 10:58–13:00 (local, 12-30) · claude-opus-5-5 · gate 2 runs, 827 / 831 s · review: 29 findings in two rounds, 11 repaired / 18 answered
