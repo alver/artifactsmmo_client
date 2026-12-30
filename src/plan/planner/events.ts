@@ -20,7 +20,7 @@ import type { GameEvent } from "../../catalog";
 import { jobGear, ownedQtyOf } from "../jobgear";
 import { DATED_X, EVENT_MIN_SEC, EVENT_SEEN_SEC, MARGIN, SPAWN_LOG, STEP_BANK_SEC } from "./config";
 import { actionSec, killWalk, levelOf, perOf } from "./cost";
-import { wornAs } from "./decide";
+import { memberWear, wornAs } from "./decide";
 import { isOn, raidOpen } from "./gates";
 import { atlas } from "../../catalog/atlas";
 import { gearPieces, pieceParent } from "./gear";
@@ -901,7 +901,7 @@ function bossParty(world: World, key: string, boss: string, at: Place, until: nu
       if (toll?.gold && available("gold", w, c.name) < toll.gold) { out.set(c.name, `the fare ${gold(toll.gold)}: ${travel(placeOf(c), at, mayOf(unbound(w), c.name)) != null ? dayLine(w, c.name) : offOrder(w, "fares") ?? `the gold budget (${gold(available("gold", w, c.name))}) does not cover it`} after the members before it`); break; }
       const potions = Object.fromEntries(Object.entries(x.use).filter(([, u]) => u > 0).map(([code, u]) => [code, Math.min(STACK, Math.max(0, Math.floor(available(code, w, c.name) - (kept.get(code) ?? 0))), Math.ceil(u * kills * MARGIN))]));
       const food = f && x.lost > 0 ? Math.min(kills * Math.ceil(x.lost / f.hp - 1e-9), Math.floor(bagIn(c, x.slots) / 2), Math.floor(available(f.code, w, c.name))) : 0; // task 139 (B): a meal's whole units
-      const wear = wornAs(c, x.slots);
+      const wear = memberWear(c, x.slots, w);
       const take = withToll({ ...potions, ...(food > 0 ? { [f!.code]: food } : {}) }, toll, wear) ?? {};
       const carried = Object.entries(take).filter(([code]) => code !== "gold" && !toll?.keys[code] && !toll?.carried[code]).map(([code, q]) => `${q} ${itemName(code)}`);
       const role = nth(c.name) + (i === 0 ? `leads: ≈${kills} win${kills === 1 ? "" : "s"} in ${Math.round((kills * cycle) / 60)} min` : partyThirds(world).includes(c.name) ? `the third${toll ? "" : ", no fare"}` : "a fighter");

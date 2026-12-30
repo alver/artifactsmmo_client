@@ -1,10 +1,10 @@
 # S10-20 — The plan file's budget: report
-- **Start.** `origin/rework` 4e2bd4f, the `season` copy (142/143 merged, no conflict, no lines joined; `rework` did not move). No request. Runs, files, probes: `D:\Temp\s10-20`. **Restart needed: no** (last line).
+- **Start.** `origin/rework` 4e2bd4f, the `season` copy (142/143 merged at the start, no conflict; before the landing `rework` moved to a96878f, 143 merged: one conflict, `party.ts`'s imports, joined as mine with 143's `memberWear`). No request. Runs, files, probes: `D:\Temp\s10-20`. **Restart needed: no** (last line).
 - **Read now** (`"v": 2`): the top `budget` (`reserve`, `day`, `piece`, `worth`, `free` from 1, `order` of seven channels); a line's `budget` (its keys win, its order whole, the earlier line first) and `noCookAhead` (added); a line's `max` optional (the fair price; none or thin: no purchase, no bid).
   Named, not read in v2: `priorities.market`/`goldDay`/`expansionCap`/`raidGold`, `bank`, `worthFloor`. One function on the World, `budget.ts budgetOf`; a key left out is the stored config's (`day`: `config.goldDay`, the four outside as today).
 - **Lines** (+/−): `budget.ts` 108; `party.ts` 106/42; `market.ts` 68/33; `stage.ts` 50/22; `events.ts` 28/11; `stock.ts` 26/10; `consumables.ts` 26/9; `bank.ts` 22/13; `state/planner.ts` 18/15; `types.ts` 13/4; `supply.ts` 12/7; `state/stage.ts` 9/6; `decide.ts` 8/7;
   reached beyond the list: `planner/events.ts` 4/3, `reach.ts` 4/1, `eventorders.ts` 3/2, `forward.ts` 2/1, `plan/queue.ts`/`state/queue.ts` 1–2 (the raid's re-entry floor); `spends:` comments: `compile.ts`, `targets.ts`; `day0.mts` 1; `check-budget.mts` 239; `check-stage-v2.mts` 4/4; `docs/arch/README.md` 1 (`check-docs` asks every reference file listed).
-- **Proof 1.** Gate green (305 checks); the eight gold checks unedited. 12-30 snapshot, 3 days: `4f836168` before and after. Day 0, 28 days: no file `35c7dca1`, the opening's file `432262bb`, before and after.
+- **Proof 1.** Gate green (305 checks; 307 after the merge); the eight gold checks unedited. 12-30 snapshot, 3 days: `4f836168` before and after. Day 0, 28 days: no file `35c7dca1`, the opening's file `432262bb`, before and after.
 - **2–6** (`check-budget`, 12 cases). 2: `["bank","pieces"]` buys the 224,000 expansion, the ring waits "would not cover the reserve: the next bank expansion"; `["pieces","bank"]` buys the ring; `["pieces"]` "bank: off the budget's order";
   runes first, the kit waits behind "Healing Rune for Second"; raid first, the kit is bought and Third's rune waits behind "the raid's kit (47,500)"; runes before the raid answers.
   3: a raid's steps in flight counted (4,300 left; 20,000 with no budget); a batch cut to 10; the kit, 2 Backpacks, 25 Obsidian "not bought: … the day's gold: 3,700 of 30,000 spent"; the expansion with the day spent.
@@ -32,4 +32,4 @@
   Answered: `fares` added to both examples (else no tolled way opens), the README line, `day` left out, display lines, a merchant line with no reference (its `gold` holds it), the due guards (deterministic in a process; a World with no budget never reaches them).
 - **Restart.** The landing says one is due (`src/` changed); none is needed: the live file has no `v`, read as before (proof 1).
 
-Run: 22:22–00:55 (local, 12-30 22:22 – 12-31 00:55) · claude-opus-5-5 · gate 1 run, 1004 s each · review: 2 rounds, 36 findings, 17 repaired / 19 answered
+Run: 22:22–01:15 (local, 12-30 22:22 – 12-31 01:15) · claude-opus-5-5 · gate 2 runs, 1004 · 969 s each · review: 2 rounds, 36 findings, 17 repaired / 19 answered

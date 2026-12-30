@@ -40,7 +40,7 @@ import { kitDue } from "./market";
 import { available, dayLeft, dayLine, raidWorld } from "./stock";
 import { SPENDS, before, budgetOf, dayAll, goldFloor, offOrder, orderOf, pieceAt, raidPurse, type Channel } from "./budget";
 import type { merchantOrder } from "../events";
-import { WEAR_SLOTS, wornAs } from "./decide";
+import { WEAR_SLOTS, memberWear } from "./decide";
 import { onlyMembers } from "./events";
 import { aloneOf, partyPotions, preferred, raidPieces, stageBuy, stageKey, stageOf, thirdOf, thirdsOf } from "./stage";
 import { atlas } from "../../catalog/atlas";
@@ -193,23 +193,29 @@ const kitSplit = (world: World, code: string): PartyPlan[] => {
 
 const memo = new WeakMap<World, Map<string, string[]>>();
 const slotMemo = new WeakMap<World, Map<string, Partial<Record<GearSlot, string>>>>();
-/** One member's set: the solver on its pool less what the members before it took (`taken`); its slots kept beside (slotsOf). */
+/** One member's set: the solver on its pool less what the members before it took (`taken`); its slots kept beside (slotsOf). Task
+ *  143 (B): of the artifacts only the bank's copies count — a member's own are its own, as `holds` wears them, so an artifact worn or
+ *  banked gives the same set (shortcut: other gear still counts against the stock whoever holds it; upgrade with a task that moves
+ *  the parties' runes and potions). */
 function setOf(ch: Character, world: World, base: World, m: Monster, taken: Map<string, number>, extra: string[]): string[] {
   let byKey = memo.get(base);
   if (!byKey) memo.set(base, (byKey = new Map()));
   const key = `${ch.name}@${ch.level}|${m.code}|${[...taken].sort().join(",")}|${extra.join(",")}`;
   const hit = byKey.get(key);
   if (hit) return hit;
-  const o = fightOptions(ch, world, m.code.split("/")[0], true); // task 142: a member keeps its pinned artifacts
+  const o = fightOptions(ch, world, m.code.split("/")[0], true); // task 143: a member's pinned artifacts by its lone fight's rule
   // the pool caps a code at the copies one fighter wears; what the members before it took counts against the stock
-  const stock = stockOf(ch, world, m), qty = partyQty(ch, world, o, stock, m);
-  for (const [c, q] of taken) { if (!qty.has(c)) continue; const left = (stock.get(c) ?? 0) - q; if (left > 0) qty.set(c, Math.min(qty.get(c)!, left)); else qty.delete(c); }
+  const stock = stockOf(ch, world, m), qty = partyQty(ch, world, o, stock, m), own = ownOf(ch, world);
+  for (const [c, q] of taken) { if (!qty.has(c)) continue; const mine = own.get(c) ?? 0, left = mine + Math.max(0, (stock.get(c) ?? 0) - mine - q); if (left > 0) qty.set(c, Math.min(qty.get(c)!, left)); else qty.delete(c); }
   const r = bestInSlot(ch, m, { ...o, owned: new Set(qty.keys()), ownedQty: qty, extraCandidates: [...(o.extraCandidates ?? []), ...extra], wayBack: 0 })[0];
   const codes = r?.codes ?? [];
   byKey.set(key, codes);
   keepSlots(base, codes, r?.slots ?? {});
   return codes;
 }
+/** Task 143 (B): the artifacts a member holds itself (worn, in its bag) — the party's solve counts the others' takes against the bank's;
+ *  none in a World without stages (it decides as before). */
+const ownOf = (ch: Character, world: World): Map<string, number> => new Map(world.stages?.length ? [...ownedQtyOf(ch, [])].filter(([c]) => item(c)?.type === "artifact") : []);
 const keepSlots = (base: World, codes: string[], s: Partial<Record<GearSlot, string>>): void => {
   let slots = slotMemo.get(base);
   if (!slots) slotMemo.set(base, (slots = new Map()));
@@ -394,8 +400,8 @@ export function partyPlan(world: World, names: string[], boss: Monster | string,
   for (let combo = 0; combo < 1 << chars.length; combo++) {
     const taken = new Map<string, number>();
     const sets = chars.map((c, i) => {
-      const codes = setOf(c, at, world, modes[(combo >> i) & 1], taken, extras[i]);
-      for (const x of codes) taken.set(x, (taken.get(x) ?? 0) + 1);
+      const codes = setOf(c, at, world, modes[(combo >> i) & 1], taken, extras[i]), own = ownOf(c, world);
+      for (const x of codes) { const o = own.get(x) ?? 0; if (o > 0) own.set(x, o - 1); else taken.set(x, (taken.get(x) ?? 0) + 1); } // its own artifacts first
       return codes;
     });
     if (kit || raid) { // task 042: the kit placed on each party, the best by kitBetter; task 071 (C): a raid's pass, by raidBetter
@@ -856,7 +862,7 @@ function choiceOf(world: World, name: string): PartyChoice | undefined {
       const rides = farm ? rideOf(i, kills) : Object.values({ ...spots[i]!.toll?.keys, ...spots[i]!.toll?.carried }).reduce((t, q) => t + q, 0); // its way in rides beside the food (task 133: a farm's potions past their stack too)
       // task 139 (B): a meal is one `use` of the whole units its loss takes (queue.ts runParty), so a win eats ceil(loss ÷ heal)
       const food = f && x.lost > 0 ? Math.min(kills * Math.ceil(x.lost / f.hp - 1e-9), foodRoom(bagIn(c, x.slots), boss, kills, rides), Math.floor(available(f.code, world, c.name))) : 0; // task 129 (B): the bag's room after the drops
-      const wear = wornAs(c, x.slots);
+      const wear = memberWear(c, x.slots, world);
       return { name: c.name, wear, withdraw: withToll({ ...potions, ...(food > 0 ? { [f!.code]: food } : {}) }, spots[i]!.toll, wear) ?? {}, toll: spots[i]!.toll, place: spots[i]!.place, xp: xps[i], rate: rates[i], own: own[i] };
     });
     const heldWhy = (ns: string[]): string => ns.map((n) => `${n} is ${holdOf(world, n) ?? "held"}`).join(", ");
@@ -994,7 +1000,7 @@ export function raidChoice(live: World, name: string): PartyChoice | undefined {
       const potions = Object.fromEntries(Object.entries(x.use).filter(([, u]) => u > 0).map(([c2, u]) => [c2, Math.min(available(c2, world, c.name), Math.ceil(u * kills * MARGIN))]));
       let food = foodOf(i, kills);
       if (rs.split && f && food > 0) { food = Math.max(0, Math.min(food, Math.floor(available(f.code, world, c.name)) - (fed.get(f.code) ?? 0))); fed.set(f.code, (fed.get(f.code) ?? 0) + food); }
-      const wear = wornAs(c, x.slots);
+      const wear = memberWear(c, x.slots, world);
       const withdraw = withToll({ ...potions, ...(food > 0 ? { [f!.code]: food } : {}) }, spots[i]!.toll, wear) ?? {};
       if (byItem && spares[i] > 0) withdraw[way!] = (withdraw[way!] ?? 0) + spares[i];
       if (byKey) withdraw[key!] = Math.max(withdraw[key!] ?? 0, 1) + spares[i]; // task 128 (A): its entry's key (the toll's) and its ways back

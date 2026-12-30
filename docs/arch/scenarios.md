@@ -260,6 +260,8 @@
 - `rune-stays` — a worn rune stays through a gathering reset and a fight step whose set names none.
 - `slots-capped` — a capped hero, fight → gather → fight: the guide and the map banked at the first reset, each job's three worn
   at its reset in one unequip and one equip, no move added.
+- `slots-raid` — a capped hero, a lone fight → a raid's window (with two others) → a gather: the artifacts change only at the three
+  resets, each in one unequip and one equip; seven moves, nobody stands, the raid's first fight at its opening.
 - `pearl-bought` — 20 small pearls banked and a pearl wanted: one bought through the merchant interrupt; the fighter's
   kill step wears it in the doll's slot, a gather keeps the doll.
 

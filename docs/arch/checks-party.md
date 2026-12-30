@@ -108,7 +108,7 @@ The checks of a boss fought by two or three of ours and of the raid (`docs/arch/
   the Air Res Potion listed: the kit plan's tank (First) takes it, its boost off; the Water Res Potion, worn by nobody;
   `snakeskin_armor` on `party.raidPieces` — the kit plan wears one copy on First, every worker's need (made by Third,
   "×1 … 0 held of 1"), its bill crafts it and buys the jasper, no fighter's, the why names it, banked closed; banked with
-  the window's stock and the plan kept — the raid's plan wears it on First, every pool leaves it out, no fight alone and
+  the window's stock and the plan kept — the raid's plan wears it on First or not at all, every pool leaves it out, no fight alone and
   no boss's party (the lich) wears it, the tidy keeps it; the field left out — in every pool, no need, the tidy as before;
   a bad code or a non-list reported; listed with nothing banked — a fight alone and the lich's plan as without.
 
@@ -154,11 +154,11 @@ The checks of a boss fought by two or three of ours and of the raid (`docs/arch/
 
 ## The raid's split
 - `check-raid-parties` — on `copy-2026-12-26-1220.json` (the stage as on 12-26, `raidParties` absent), each raid 5 minutes before
-  its opening, the split searched over Worlds until none is pending: the Fairy — First + Fifth + Second and Third + Fourth, each at
+  its opening, the split searched over Worlds until none is pending: the Fairy — two parties, each at
   the floor in what is held, disjoint, each member's raid choice its party's, the takes within the bank and the takers' bags, no
   piece worn past the fleet's copies; the Sun on the stock as it stands — one party, today's (First, Fifth, Fourth); the Sun with
   each listed potion 400 and ten keys — two parties of five, each take its key and way back (2 each, 10), `keyWants` five members;
-  `raidParties` 1 — First, Fifth, Fourth, its plan `raidPlan`'s, no split; the Fairy's party of workers (Third, Fourth) — Third's
+  `raidParties` 1 — First, Fifth, Fourth, its plan `raidPlan`'s, no split; the Fairy's party of workers (Third, Fourth; that split put in force) — Third's
   decision its raid step (rule `party`), Fourth's none, First's the raid with Fifth and Second. Free at the pull: each member of
   the Fairy's split 10 minutes and 39 s before it (600 raw scorpion meat banked) — a long call ends by the pull, the cook's bagful
   cut; `cutBy` alone (200 runs of 1,080 s to 600 s: 104; 39 s: none; a tidy's codes); the kit's worth by the record, no floor;

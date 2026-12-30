@@ -302,6 +302,14 @@ export function wornAs(ch: Character, slots: Partial<Record<GearSlot, string>>, 
   for (const g of free) if (!out[g] && rest.length) out[g] = rest.shift()!;
   return out;
 }
+/** Task 143 (A): a party member's set as its reset wears it — wornAs with the World; where its fights earn no XP the stage asks, its
+ *  kit's artifacts in the three slots too (the prospecting ones, else "": the reset banks a worn guide or map the party's solve left
+ *  out), as a fight alone's (wears.ts kitOf; the bag stays the deciding member's). */
+export function memberWear(ch: Character, slots: Partial<Record<GearSlot, string>>, world: World): Record<string, string> {
+  const wear = wornAs(ch, slots, world);
+  if (wisdomAsked(ch, world, "combat")) return wear;
+  return { ...wear, ...Object.fromEntries(Object.entries(kitOf(ch, world, wear)).filter(([g]) => g.startsWith("artifact"))) };
+}
 
 /** Task 033 (A.3): a fighter's weapon stays a fighter's — the pieces each fighter's solved set for its XP pick holds (it does
  *  not wear or hold them yet) are out of a worker's pool, as a piece a running step booked is (stock.ts poolBank). The
@@ -1717,9 +1725,9 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
   const beat = below.map((c): Beat => ({ target: c.target.key, ...(pools.has(c.target.key) ? { rule: pools.get(c.target.key) } : {}), score: score4(c) })); // S10-03 (B)
   const reason: Reason = { ...base, ...(realRole ? { role: realRole } : {}), rule, ...(capped && fighter ? { cap: true as const } : {}), because: [...base.because, ...because], limits: [...base.limits, ...limits], ...(next.length ? { next } : {}) };
   // task 044 (A.1, B.2): a kill step wears the largest bag of its pool and the artifacts by the fight (the pinned ones, then the
-  // pearl before the doll) — after its verdict: neither moves a fight. The party's other members keep their artifacts and bag
-  // (planner.ts joinParty: shortcut, upgrade if a party fights often)
-  const worn = wear && step.work.kind === "kill" ? { ...wear, ...kitOf(ch, world, wear, !!step.party) } : wear;
+  // pearl before the doll) — after its verdict: neither moves a fight. The party's other members wear their share's artifacts (memberWear)
+  // and keep their bag (planner.ts joinParty: shortcut, upgrade if a party fights often)
+  const worn = wear && step.work.kind === "kill" ? { ...wear, ...kitOf(ch, world, wear) } : wear;
   // task 065 (B): its reset banks the pieces it hands over and takes none of a fighter's banked copies (one it wears and keeps stays)
   const off = [...new Set((world.hand ?? []).filter((h) => h.from === name || (!h.from && roleOf(name, world) === "worker" && !GEAR_SLOTS.some((g) => slotCode(ch, g) === h.code))).map((h) => h.code))];
   // task 094 (A): from behind a paid way the step's reset walks back first — its seconds in the step's hours (a tolled step's round

@@ -8,7 +8,7 @@
 //      worker, made by Third ("Snakeskin Armor ×1 … made by Third — 0 held of 1"), its bill crafts it and buys its jasper; no
 //      fighter makes it (task 084: a capped fighter's parent too, for its kills); the raid's why names it; banked, closed;
 //   3. B: worn by the raid's wearer only, kept by the tidy — banked, the window's stock laid in, the plan kept: the raid's plan wears
-//      it on First, no other member; every member's and worker's pool leaves it out, a fight alone (First wearing it too) and a
+//      it on First or on nobody (task 143: with the three slots its set does better without it here), no other member; every member's and worker's pool leaves it out, a fight alone (First wearing it too) and a
 //      boss's party (the lich) do not wear it; the tidy keeps it ("the raid's pieces");
 //   4. B: with the field left out nothing changes — banked: in every pool, no need, no why, the tidy's verdict as on a World seen
 //      before any lists the field (in a solve: First's king_of_the_goblins set wears it); the
@@ -91,10 +91,13 @@ const first4 = tidyVerdicts(worldOf({ bank: { [ARMOR]: 1 } })).find((x) => x.cod
   const alone = ["skeleton", "goblin", "cultist_emperor"].flatMap((m) => [fightRec(first, w, m)?.codes ?? [], fightRec(worn.characters.find((c) => c.name === "First")!, worn, m)?.codes ?? []]);
   const lich = P.partyPlan(w, ["First", "Fifth", "Fourth"], "lich", {}, "held");
   const v = tidyVerdicts(w).find((x) => x.code === ARMOR);
-  const ok = !!rp?.admitted && wearers(rp, ARMOR).join() === "First" && utils(rp, "First").includes(AIR) && pools.every(([, has]) => !has)
+  // task 143: with the members' three slots the raid's plan here does better without the armour (99.5% crossed, more damage a second than
+  // 99.8% in it); the kit plan still wears it on its tank (case 2) — worn by the raid's tank or nobody, and the why names where
+  const on = wearers(rp, ARMOR);
+  const ok = !!rp?.admitted && on.every((n) => n === "First") && utils(rp, "First").includes(AIR) && pools.every(([, has]) => !has)
     && alone.every((codes) => !codes.includes(ARMOR)) && !!lich && !wearers(lich, ARMOR).length && v?.why === "the raid's pieces (stage.json party.raidPieces)" && !v.outdated
-    && P.kitWhy(w, RA).includes("; its pieces: Snakeskin Armor on First");
-  cases.push(["3. B: banked, the stock laid in, the plan kept — the raid's plan wears it on First (with the Air Res); out of every pool, no fight alone (First wearing it too) and no boss's party wears it; the tidy keeps it", ok,
+    && (!on.length || P.kitWhy(w, RA).includes("; its pieces: Snakeskin Armor on First"));
+  cases.push(["3. B: banked, the stock laid in, the plan kept — the raid's plan wears it on First or not at all (with the Air Res); out of every pool, no fight alone (First wearing it too) and no boss's party wears it; the tidy keeps it", ok,
     `the raid: ${rp ? `p ${(rp.p * 100).toFixed(1)}% (${rp.from}), the armour on ${wearers(rp, ARMOR).join(", ") || "nobody"}, First ${utils(rp, "First").join(" + ")}` : "none"} · pools ${pools.map(([n, h]) => `${n} ${h ? "has" : "lacks"}`).join(", ")} · First alone ${alone.map((c) => (c.includes(ARMOR) ? "wears" : "no")).join("/")} · the lich: ${lich ? `on ${wearers(lich, ARMOR).join(", ") || "nobody"}` : "no plan"} · the tidy: ${v?.why ?? "none"} · why "${P.kitWhy(w, RA)}"`]);
 }
 // ── 4. with the field left out nothing changes; the field parsed ──

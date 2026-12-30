@@ -155,15 +155,16 @@
 - Pinned artifacts (`PINNED_ARTIFACTS`: `novice_guide`, `lost_world_map`, the wisdom ones) — pinned only in a job whose XP the stage
   file still asks of the character (`stage.ts wisdomAsked`): a fight of a fighter under the cap, of a worker with the current
   stage's `lone` hours; a gather or a craft of a lane it holds (`roles.ts crafterOf`) under a stage's `crafts` or `gathering`, or
-  under its `hands` level. No stages, or none naming such a level: everywhere. A party's members keep them (its search and the
-  raids' kits solve with them fixed: `fightOptions(…, party)`; the step's kit keeps the worn ones, `kitOf(…, party)`). There, once owned, every job set of a character that may wear
+  under its `hands` level. No stages, or none naming such a level: everywhere. A party's member by the same rule as its fight alone
+  (its search, a raid's splits and kits, an event's boss): where pinned, the ones it wears are fixed (`fightOptions(…, party)`; the
+  farm's search moves every piece it holds, as before). There, once owned, every job set of a character that may wear
   one (`novice_guide` from level 10, `lost_world_map` from 20) includes it, and a worn copy is never removed — the differ drops its
   slot from management, even under a reset or `stripAllMap`.
 - In every other job (`unpin`: `jobGear`'s, `artifactsFor`'s, the differ's `GearActionOpts.unpin`) they are artifacts as any: the
   three slots are the job's, a worn one worth nothing to it leaves at the job's reset, to the bank — only there (`queue.ts` gear
   item, `taskGear`; such a step's mid-job swap leaves every artifact as it is: `queue.ts midJob`). In a fight they are candidates as
   any: the guide's 25 HP is worn where the solve picks it, a piece of the set (`decide.ts wornAs` with the World), never by its
-  prospecting alone (the kit adds no wisdom artifact the verdict did not count). The executor asks through the hook `exec.ts setAskedOf` (`state/eventorders.ts`: `wisdomAsked` on the live
+  prospecting alone (the kit adds no wisdom or combat artifact the verdict did not count: the star and the totem only as pieces). The executor asks through the hook `exec.ts setAskedOf` (`state/eventorders.ts`: `wisdomAsked` on the live
   World; an owned character only); the planner's solve and verdict through `reach.ts wornPinned`. Spare and unpinned copies are
   banked and kept. The Lost World Maps are bought by the merchant standing order (`docs/arch/sync.md`).
 - `artifactsFor(ch, qty, kind)` fills the three artifact slots: the pinned ones first, then (a fight) the solve's combat
@@ -182,6 +183,9 @@
 ## What a planner's kill step wears beside its set
 - The combat artifacts a solve picked are pieces of its set (`decide.ts wornAs`: a lone fight's, a party member's, an event
   trip's), in the slots no worn pinned one the set holds; one the bank lacks at the reset is a missing piece of the set as any.
+- A party member's share wears `decide.ts memberWear`: `wornAs` with the World and, where nothing is pinned, the kit's artifacts in
+  the other slots (prospecting, else `""`: its reset banks a worn guide or map the party's solve left out) — every member's, the
+  pulled ones' too; its reset has `unpin` (`exec.ts unpinned`), so the gate judges the plan's set.
 - A kill step carries a bag and its other artifacts in its `wear` (`planner/wears.ts kitOf`, on its pool, added after the
   step's verdict: neither moves the fight), so the reservations share them.
 - Who gets which (`decide.ts`'s pool hook, `wears.ts lacking`): a banked perfect pearl is out of a worker's pool while
@@ -200,7 +204,7 @@
   or carries none, beyond the banked pearls; fighters first, then by name), the first it is wanted for gets the
   `merchant` interrupt [withdraw 20 small pearls, buy, deposit-all], one at a time; its next kill step's reset wears it.
 - The forward model buys no pearl and no backpack (prospecting and bag space are not modelled). A party's other members
-  keep their artifacts and bag (shortcut).
+  keep their bag (shortcut).
 - The planner's gather prices read the same gathering set: `reach.ts gatherCut` is the cut `jobGear`'s gathering set
   on the pool takes off (the tool and the doll); gear by need's tool test compares a tool with the held tool — the
   set's cut less the held tool's, plus the new one's (`docs/arch/planner/needs.md`).
@@ -216,4 +220,6 @@
   steps wear the star, the totem and a third, no wisdom one; Second's Magic Tree set the doll, the star and the pearl; First at 49
   and Fourth's woodcutting under its `hands` keep the pin; four totems — the fighters' and the thirds', Third's kill falls back; an
   `unpin` reset banks the guide and the map in one pass. Scenario `slots-capped`: fight → gather → fight, one unequip and one equip
-  a reset, five moves.
+  a reset, five moves. `check-party-slots` — a party's (the same snapshot): the Sun's plan and the Empress's the same whatever a
+  member wears; E.2's three-slot column reached; a member's reset at the pull wears its step's three in one pass, the gate's verdict
+  the plan's; First at 49 keeps the pinned two. Scenario `slots-raid`: lone fight → a raid's window → gather.

@@ -129,8 +129,9 @@ export function artifactsFor(ch: Character, qty: Map<string, number>, kind: "fig
     return kind === "fight" ? w * 1e3 + p : kind === "gather" ? (p + 10 * fast) * 1e6 + w : w + fast;
   };
   // an unasked fight wears a wisdom artifact only where its solve picked it (the guide's 25 HP): else it would move the fight outside
-  // the verdict (task 142's review)
-  const cands = [...qty.keys()].filter((c) => (qty.get(c) ?? 0) > 0 && !(unpin && kind === "fight" && PINNED_ARTIFACTS.has(c) && !first.includes(c))).map((c) => item(c)).filter((it): it is Item => !!it && it.type === "artifact" && canEquip(ch, it));
+  // the verdict (task 142's review); task 143's review: a combat one too (the star, the totem by their prospecting) — a party's plan
+  // may have left it to another member
+  const cands = [...qty.keys()].filter((c) => (qty.get(c) ?? 0) > 0 && !(unpin && kind === "fight" && (PINNED_ARTIFACTS.has(c) || combatArtifact(c)) && !first.includes(c))).map((c) => item(c)).filter((it): it is Item => !!it && it.type === "artifact" && canEquip(ch, it));
   const rank = (it: Item): number => (pin(it.code) ? 0 : first.includes(it.code) ? 1 : score(it) > 0 ? 2 : worn.has(it.code) && !combatArtifact(it.code) && !(unpin && PINNED_ARTIFACTS.has(it.code)) ? 3 : 4);
   const fast = (it: Item): number => (toolEffect ? -effectValue(it, toolEffect) : 0);
   const chosen = cands.filter((it) => rank(it) < 4)
