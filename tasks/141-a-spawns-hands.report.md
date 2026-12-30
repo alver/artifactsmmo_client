@@ -218,6 +218,8 @@ piece):
   - `check-island-bank` 3 banks 600 Minor Health in place of 300. With 300, Fifth's next trip (one after a loss) is a claim before
     First, who is dearer a kill, and First's "its stacks buy 3 kills". The case is about the paid way of both, so the stock was
     raised and the case kept.
+  - `event-trip-takes-plan` (found by gate run 1): its line now ends "; the bank keeps 3 Health Potion for its next trips"; the
+    take (72 of 75) and the withdrawal are unchanged.
   - `event-take-pays` reads "the bank keeps 12 Health Potion for its next trips" on Ann. Bob and Cid stop at the gate on what is
     left, in place of "its stacks buy 0 kills": still no member, one trip.
 

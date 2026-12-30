@@ -4,6 +4,7 @@
 // potions and the bank holds 75 (task 017: 30): the trip's plan stays inside the stock, its reset withdraws what it planned,
 // and it wears the set the plan named. Task 023, settled point 2 (c): its kills are what its take pays for — 75 potions buy
 // 5 of the hour's 35 at about 12 a kill and MARGIN — and the take is those 5 kills' 72; 30 would buy 2, under SLIVER: no member.
+// Task 141 (B): the line adds the 3 left as its next trips' ("the bank keeps 3 Health Potion for its next trips").
 import { achievement, eventLines, fieldEvent, scenario } from "../harness/index.mts";
 
 const spawn = fieldEvent("full_moon", { type: "monster", code: "full_moon_vampire" }, 10, 8, 5); // up from 5 to 65 min
@@ -26,7 +27,7 @@ await scenario(
     t.ok(fight?.wear?.weapon === "steel_battleaxe" && (trip[0] as { wear?: Record<string, string> }).wear?.weapon === "steel_battleaxe", `the trip's reset and fight item carry the member's set: ${JSON.stringify(fight?.wear)}`);
     await t.run({ until: () => !t.q("Ann").items.some((it) => it.id.startsWith("pl:int:event:")) });
     await t.run({ minutes: 1 });
-    t.ok(eventLines(t)[0]?.includes("≈5 kills") && eventLines(t)[0]?.includes("with 72 Health Potion (its stacks buy 5; the spawn's time 35)"), `the event line says it: ${eventLines(t)[0]}`);
+    t.ok(eventLines(t)[0]?.includes("≈5 kills") && eventLines(t)[0]?.includes("with 72 Health Potion (its stacks buy 5; the spawn's time 35") /* task 141 (B): then the 3 its next trips keep */, `the event line says it: ${eventLines(t)[0]}`);
     const took = t.calls("bank/withdraw/item", "Ann").flatMap((c) => c.body as { code: string; quantity: number }[]);
     t.eq(took.filter((x) => x.code === "health_potion").map((x) => x.quantity), [72], "the trip's reset withdrew the planned 72");
     t.ok(took.some((x) => x.code === "steel_battleaxe"), "…and the planned weapon");
