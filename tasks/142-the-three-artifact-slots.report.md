@@ -1,10 +1,12 @@
 # 142 — The three artifact slots: report
 
 ## Summary
-- **Not landed.** The gate is 302 of 303. The one failure, `sap-from-wood`, is a bounce in a task loop's reset (below, "Why not
-  landed"). The copy `fleet` holds the work at `c808e79` plus this report. Alex decides how to go on.
-- **Start** `1216d14`: 141's landing `4e5ad78` plus the chat's notes `b90469e` and `1216d14`. No request to the game. Nothing was
-  written under `logs/`, and `stage.json` was not edited.
+- **Landed in a second session.** The first ended at 302 of 303: `sap-from-wood` caught a bounce in a task loop's reset. The
+  second session took the report's option 1: a reset now holds its set through its ticks (below, "The bounce in a reset").
+  Then the gate and the landing.
+- **Start** `1216d14`: 141's landing `4e5ad78` plus the chat's notes `b90469e` and `1216d14`. `rework` was merged in at `5ee4a3d`
+  before the fix (the S10 line's notes and `src/server/main.ts`). No request to the game. Nothing was written under `logs/`, and
+  `stage.json` was not edited.
 - **Restart needed: yes.** One restart covers 141 and 142, on 12-31 before 20:30 UTC. Not between 20:30 and 22:30 UTC, and not
   in the two hours before a Sun window.
 - **A.** The Novice Guide and the Lost World Map stay pinned only in a job whose XP the stage file still asks of that hero
@@ -101,6 +103,9 @@
 ## D — no churn
 - **Where artifacts move:**
   - a worn wisdom artifact leaves only at a reset that has `unpin`;
+  - a reset's set is held through its ticks (`queue.ts heldSet`, the gear item's and a task loop's). A solve again between its
+    withdrawals, on a bank another hero's reset changed, would send back what it just took. A piece nowhere to be had lets it
+    solve again (120's rule);
   - an unpinned step's mid-job swap (the gather item's and the fight item's self-heal, a party's round) leaves every artifact as
     it is (`queue.ts midJob`). A star that another hero's reset banks never pulls a gatherer off its node (the review's point);
   - other mid-job swaps (a train loop, an offering) keep the old guard and never move the guide or the map.
@@ -282,27 +287,24 @@ parties, as in 124's F.2):
   - *Owned gather sets read the bank less bookings for every slot:* yes. A tool another step booked is that step's.
   - *`check-stage` 7's detail text:* harmless.
 
-## Why not landed
-- **The gate:**
+## The bounce in a reset (`sap-from-wood`)
+- **The first session's gate:**
   - Run 1 (`e9e237c`): 30 failed. These are the faults and premises repaired above.
   - Run 2: 4 failed. Tracked files were edited during it, so it does not count.
   - Run 3 (`c808e79`): 302 of 303, in 1,016 s.
-- **`sap-from-wood`** fails its harness's bounce check. At 00:33 on the fake, Fourth starts a monsters task (Tasks Coins Fan). Its
-  task loop's reset (`queue.ts taskGear`) does this:
-  - it withdraws the solve's set, the Dreadful Shield among it;
-  - one tick later the set is solved again (`exec.ts fightSetFor` is memoized on the bank's reference and the others'
-    reservations), and now it takes the Earth Shield and the Life Crystal;
-  - so the Dreadful Shield goes straight back.
-  - The crystal had been booked by another hero's step a moment before. Its owner's unpinned reset banked it.
-- **Not repaired.** The 30-minute hunt read this much and no more. A fix belongs to the executor's resets, not to 142's rule.
-  It would hold a reset's set once its withdrawals begin, or keep the memo through the hero's own withdrawals. The task's D
-  forbids the other shortcut: a missing artifact is a missing piece as any.
-- **Options for Alex:**
-  1. A short follow-up that holds a reset's set while it withdraws (the executor), then the gate and the landing. 142's diff
-     stays as it is.
-  2. Land 142 with `sap-from-wood`'s bounce recorded as a known defect (the harness's `known` marker), and the follow-up after.
-  3. Leave 142 in the copy.
-- The restart window is 12-31 before 20:30 UTC.
+- **What failed:** at 00:33 on the fake, Fourth starts a monsters task (Tasks Coins Fan). Its task loop's reset (`queue.ts taskGear`):
+  - withdraws its set, the Dreadful Shield among it (00:33:28);
+  - another hero's unpinned reset has just banked the Life Crystal. The next tick solves again on the new bank
+    (`fightSetFor`'s memo is keyed on the bank's reference) and picks the Earth Shield and the crystal;
+  - so the reset's stash deposits the Dreadful Shield (00:33:55), and banks the worn pearl as well.
+- **The fix:** `queue.ts heldSet`. A reset keeps the set of its first tick (keyed by its item, and a task loop's job) while every
+  piece the set names is worn, in the bag or banked. A piece raced away lets it solve again, as the 404 path expects. In memory,
+  one a hero: a restart solves once more. Both resets use it: the gear item's (where the planned set falls back to the executor's
+  solve, and a gather set read fresh each tick) and a task loop's.
+- **After the reset:** a task loop's next tick is a mid-job swap toward the current solve, as before. It may still change a piece
+  that is not an artifact (`midJob` keeps the artifacts). That is today's self-heal, not a bounce: an equip comes between.
+- **Proof:** `sap-from-wood` red on `b02226b` (the bounce at 00:33:55), green on the fix; `slots-capped`, `check-slots` and
+  `check-wears` green.
 
 ## What was left
 - **A party's members keep the pin** (A). Opening them is the Empress trio's 70% → 94% and the Sun's 19,058 → 22,117 damage
@@ -315,7 +317,6 @@ parties, as in 124's F.2):
 - **`reach.ts setWisdom`** still counts a worn pinned artifact where the fight's XP is not asked. No XP is asked there, so
   nothing reads it. Marked `shortcut:`.
 - **The Champagne:** nothing built (E.4).
-- **The task loop's reset can bounce** a piece when a booked artifact reaches the bank mid-reset ("Why not landed").
 
 ## How Alex verifies
 After the restart, each hero's next solo reset takes off the Novice Guide and the Lost World Map; the journal's `gear` lines show
@@ -329,7 +330,7 @@ A party step leaves its members' artifacts as they are.
 
 ## Files
 - `src/plan/jobgear.ts`, `src/plan/planner/{stage,reach,decide,wears,star,party,events}.ts`, `src/plan/s10/index.ts`,
-  `src/state/{exec,queue,eventorders}.ts`.
+  `src/state/{exec,queue,eventorders}.ts` (`queue.ts heldSet`: the second session).
 - New checks: `scripts/check-slots.mts`, `scripts/scenarios/slots-capped.mts`.
 - Changed checks: `scripts/check-{wears,cap-spawn,gate-order,spawn-hands,sun-keys,stage}.mts`,
   `scripts/scenarios/lab-collars.mts`.
