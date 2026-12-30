@@ -125,11 +125,17 @@ function busyOf(names: string[]): Record<string, string> {
  *  the core books them, so the members after it never plan on a piece or a potion its reset has not withdrawn yet. */
 function tripsOf(names: string[]): Trips {
   const out: Trips = {};
+  const late = new Date().getUTCHours() >= 22;
   for (const n of names) {
-    const items = (queues.value[n]?.items ?? []).filter((it) => it.id.startsWith(EVENT_PREFIX));
+    const all = queues.value[n]?.items ?? [], items = all.filter((it) => it.id.startsWith(EVENT_PREFIX));
     const fight = items.find((it) => it.kind === "fight");
+    // task 141 (A): a trip a later spawn may not take it off — its offering queued after 22:00 UTC, a group fight (busyOf's order)
+    const hold = all.some((it) => it.id.startsWith("pl:int:group:") || (it.kind === "fight" && !!it.party && !it.party.farm && !it.id.startsWith(EVENT_PREFIX)) || (late && it.id.startsWith("pl:int:offering:")));
     // the trip's reset (tripOf's first item, `…:0`) still in the queue: its take is not withdrawn yet
-    if (fight?.kind === "fight") out[n] = { wear: fight.wear, take: fight.take, reset: items.some((it) => it.kind === "gear" && it.id.endsWith(":0")) };
+    if (fight?.kind === "fight") out[n] = { wear: fight.wear, take: fight.take, reset: items.some((it) => it.kind === "gear" && it.id.endsWith(":0")), ...(hold ? { hold } : {}) };
+    else if (items.length && hold) out[n] = { hold };
+    const gone = [...(left.get(n) ?? [])];
+    if (gone.length) out[n] = { ...out[n], left: gone };
   }
   return out;
 }
@@ -138,6 +144,8 @@ function tripsOf(names: string[]): Trips {
 const sent = new Map<string, Set<string>>();
 /** Task 108 (E): `<name>|<spawn key>` → the trips sent there (this process): with as many ended dry (queue.ts dryTrips) it may go again. */
 const sends = new Map<string, number>();
+/** Task 141 (A): name → the live spawns it left for a later one (this process): not sent there again. */
+const left = new Map<string, Set<string>>();
 
 /** Settled point 5: the step underneath resumes in its own set — its own bank reset (the step's first item) ends the trip. */
 function backTo(name: string): QueueItemInput | undefined {
@@ -161,6 +169,7 @@ function ownedEvents(live: ActiveEvent[], plans: Record<string, string>, seen: M
     if (!busy[n]) busy[n] = ends.length && ends.length === sends.get(`${n}|${k}`) && lost < 2 ? `again:${k}:${ends.length}${ends.at(-1) === "loss" ? ":loss" : ""}` : `done:${k}`;
   }
   for (const m of [tripEnds, sends]) for (const d of [...m.keys()]) if (!field.some((e) => d.endsWith(`|${eventKey(e)}`))) m.delete(d);
+  for (const [n, ks] of left) { for (const k of ks) if (!field.some((e) => eventKey(e) === k)) ks.delete(k); if (!ks.size) left.delete(n); }
   // a spawn nobody needs, or whose demand does not fit, stays so for its hour: not evaluated again (a gear-needs read)
   const open = field.filter((e) => !/^nothing to do — (nobody needs it|does not fit)/.test(plans[eventKey(e)] ?? ""));
   if (!open.length) return;
@@ -176,11 +185,12 @@ function ownedEvents(live: ActiveEvent[], plans: Record<string, string>, seen: M
     for (const m of p.members) {
       if (busy[m.name] === p.key) continue; // on the trip already
       // task 141 (A): taken off another live spawn's trip — once the new trip is placed (its own way back), that trip's items go; it is
-      // not sent there again (`done:`: its trip was removed)
+      // not sent there again while that spawn is up (`left`, this process)
       const was = busy[m.name], off = !!was && field.some((e) => eventKey(e) === was);
       if (interrupt(m.name, "event", tripOf(p.content, backTo(m.name), m.take, p.content.type === "monster" ? m.set : undefined, m.party, Math.round(m.actions ?? 0)), p.key)) {
         joined.push(`${m.name} (${m.why})`); sends.set(`${m.name}|${p.key}`, (sends.get(`${m.name}|${p.key}`) ?? 0) + 1);
         if (off) {
+          (left.get(m.name) ?? left.set(m.name, new Set()).get(m.name)!).add(was);
           for (const it of (queues.value[m.name]?.items ?? []).filter((x) => x.id.startsWith(`${EVENT_PREFIX}${was}:`))) dropItem(m.name, it.id);
           devlog(`plan: event ${p.code} — ${m.name} leaves ${was.split("@")[0]}: ${m.why}`);
         }

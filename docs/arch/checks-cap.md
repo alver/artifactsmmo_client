@@ -69,7 +69,7 @@ The checks of a fighter at the level cap (`order.md`) and of an event's fight it
   half and the day — the next bag there, no toll (rule `isle`); under `COOK_HOME` — it sails to cook; an offering due — it
   sails; the bank shut — the cook ahead, the bag a round trip; from the mainland — both fares once.
 - `check-level-first` — first the level, the stock's size and its spawn, on `check-cap`'s World (stage 5 without
-  its_malefic and, without the Mithril Sword — the orc's stock plan sources it and the emperor's set takes it over
+  its_malefic and without the Mithril Sword — the orc's stock plan sources it and the emperor's set takes it over
   the Bloodblade; Third's gearcrafting 36, Second's weaponcrafting 32): no leaf of a 50's for a listed piece whose craft
   level does not stand (the Bloodblade's Bat Hearts), the gate's Gold Bars one; weaponcrafting 40 — the Bloodblade's
   bill asked; the Silent Night up — the Bloodblade's hearts in its demand, the spawn's stock the 50s'; 4 hearts short —
@@ -123,8 +123,8 @@ The checks of a fighter at the level cap (`order.md`) and of an event's fight it
   left-out codes. The live copy of 12-12 22:40: the platelegs give XP at 48 (1,604 a run), no pick with one Lizard Eye, the
   Stage card's row names the Bandit Camp's drop; 10 eyes banked, the platelegs.
 - `check-spawn-hands` — 12-30 (`world-2026-12-30-0000.json`): 05:07 — Second and Fourth leave the owlbear for the tree;
-  07:51 and 07:53 (off its trip) — Fourth the tree's; 05:20 — not back; the owlbear ×40 — they stay; the Red Dragon, 08:42 —
-  the fighters' next trips kept, Third none; 08:40 — Fifth, then First; the belt's eggs hunted.
+  07:51, 07:53 (off its trip) — Fourth the tree's; 05:20 — not back; a held trip stays; the owlbear ×40 — they stay; the Red Dragon, 08:42 —
+  the fighters' next trips kept, no Third; 08:40 — Fifth, then First; the belt's eggs.
 - `check-island-bank` — the island (the same World at 12-09 07:00 UTC; `events.md`,
   `order.md`): a spawn of Attacking The Island — not listed, "nobody needs it"; `secure_the_island` listed,
   nobody of ours wins the Sea Marauder: "does not fit", the fight's line says what it waits for; won (a scratch `potions`

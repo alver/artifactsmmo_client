@@ -8,6 +8,8 @@
 //      there at 76.75% as Fourth was that night): Second and Fourth are the tree's, not the efreet's;
 //  2b. 07:53 — Fourth on the efreet's trip by then (the night's poll after): it leaves the efreet's portal for the tree;
 //   3. no ping-pong — 05:20, Second and Fourth on the tree's trip: the owlbear (the earlier spawn) does not take them back;
+//  3b. a trip held (its offering queued after 22:00 UTC: Trips.hold) — Second stays at the owlbear; a spawn it left (Trips.left) —
+//      Fourth not sent back to the owlbear once its tree trip is over;
 //   4. the measure holds a hand where it stands — the owlbear's row weighted ×40: Second and Fourth stay "worth more there".
 //   B. a potion-bound spawn's potions go to those who kill most on them (a member's whole time is a claim on the stock):
 //   5. 08:42 — First and Fifth on the Red Dragon's trip with the night's takes, Second and Fourth at the tree, 282 Greater Health
@@ -18,7 +20,7 @@
 //   C. the Red Dragon's belt between spawns (the 00:00 snapshot, the Sun's kit short: Enhanced Health Splash 66 of 352):
 //   7. First and Fifth hunt the eggs for the belt ("the kit's kill: … Egg … for a spawn's belt …"); Third's step is not the belt's
 //      (the raid's kit first).
-// On the start (23e5dfa) cases 1, 2, 2b, 4, 5, 6 and 7 fail (1, 2, 2b, 4: "on the trip to …", no measure; 5: Third takes 272 for 13
+// On the start (23e5dfa) cases 1, 2, 2b, 3b, 4, 5, 6 and 7 fail (1, 2, 2b, 4: "on the trip to …", no measure; 5: Third takes 272 for 13
 // kills; 6: no next trips kept; 7: First on its monsters task, Fifth on its bones); 3 holds (nothing took a hand off a trip).
 // node --import tsx scripts/check-spawn-hands.mts [debug]
 import { readFile } from "node:fs/promises";
@@ -84,6 +86,13 @@ const atOwl = Object.fromEntries(ALL.map((n) => [n, [10, 2]])) as Record<string,
   const ps = eventPlans([owl, app1], worldAt({ at: "2026-12-30T05:20:00Z", events: [owl, app1], pos: { ...atOwl, Second: [-4, 14], Fourth: [-4, 14] } }), busy);
   const a = ps.find((p) => p.code === "magic_apparition"), o = ps.find((p) => p.code === "corrupted_owlbear");
   check("3. no ping-pong — the owlbear does not take the tree's hands back", names(a).join() === "Fourth,Second" && names(o).join() === "Fifth,First,Third" && why(o, "Second") === "on the trip to magic_apparition", `tree: ${tail(a)} | owlbear: ${tail(o)}`);
+}
+{
+  const ps = eventPlans([owl, app1], worldAt({ at: "2026-12-30T05:07:13Z", events: [owl, app1], pos: atOwl }), Object.fromEntries(ALL.map((n) => [n, keyOf(owl)])), { Second: { hold: true } });
+  const a = ps.find((p) => p.code === "magic_apparition"), o = ps.find((p) => p.code === "corrupted_owlbear");
+  const back = eventPlans([owl, app1], worldAt({ at: "2026-12-30T05:40:00Z", events: [owl, app1], pos: { ...atOwl, Fourth: [-4, 14] } }), { First: keyOf(owl), Second: keyOf(app1), Third: keyOf(owl), Fifth: keyOf(owl) }, { Fourth: { left: [keyOf(owl)] } });
+  const ob = back.find((p) => p.code === "corrupted_owlbear");
+  check("3b. a held trip stays; a spawn left is not sent to again", names(a).join() === "Fourth" && names(o).includes("Second") && !names(ob).includes("Fourth") && why(ob, "Fourth") === "it left this spawn for a later one", `tree: ${tail(a)} | owlbear: ${tail(o)} | 05:40 owlbear: ${tail(ob)}`);
 }
 {
   const ps = eventPlans([owl, app1], worldAt({ at: "2026-12-30T05:07:13Z", events: [owl, app1], pos: atOwl, weight: { corruption_eradicator: 40 } }), Object.fromEntries(ALL.map((n) => [n, keyOf(owl)])));

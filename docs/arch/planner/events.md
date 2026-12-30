@@ -113,11 +113,12 @@
 - Chosen one at a time, the one that brings the most actions first (a tie by name) — where the stock ends either's kills, the
   fewest potions a kill first —, each on the pool the members before it left, while the demand left exceeds what they bring.
 - Two spawns at once: the better-scoring demand first (`eventPlans`), the second spawn's members on what the first's
-  left. A later spawn takes a hero off an earlier one's trip or plan where its whole time (its next trips' claim too) is worth more
-  there than where it stands (`worthOf`: each fitting row's points × the share of its whole it brings — a listed objective's whole its objective's
-  total, one of the row's objectives — summed), by the member rule; a boss's party's member stays (the runner ends the party
-  without it). The spawn it leaves is planned again ("leaves for magic_apparition"); the line "leaves corrupted_owlbear
-  (there ≈56 kills worth 0.008, here worth 0.214): …"; the runtime drops that trip (`eventorders.ts`); never taken back.
+  left. A later spawn takes a hero off an earlier one's trip or plan where its whole time (its next trips' claim too) is worth
+  more there (`worthOf`: each fitting row's points × the share of its whole it brings — a listed objective's whole its
+  objective's total, one of the row's objectives — summed), by the member rule; not a boss's party's member (its runner ends
+  without it), nor a held trip (its offering after 22:00 UTC, a group); a boss's spawn takes none. The spawn it leaves is
+  planned again; the lines "leaves for magic_apparition", "leaves corrupted_owlbear (there ≈56 kills worth 0.008, here
+  worth 0.214)"; the runtime drops that trip, not sent there again while it is up (`eventorders.ts`, `Trips.left`).
 - A fighter goes also where the content gives it no XP: the no-XP guard (`decide.ts noXp`) is a step's, not a trip's.
 - Checks: `check-cap-spawn`, `check-island-bank`, `check-spawn-hands`; scenarios `island-secured`, `spawn-off-the-list`,
   `spawn-hands` (`checks-cap.md`).
@@ -264,7 +265,7 @@
 - A member stays until the event ends or its demand is covered: the demand is counted as it is made — the read's progress plus
   the kills its trips won since (`core.md`, the echoes), and a trip's end there asks a read.
 - A spawn nobody needs any more ends its members' trips (`eventorders.ts ownedEvents`): the reset and the fight go,
-  `tripOf`'s way back stays, and a raw line says `plan: event <code> — its demand is covered, the trips end: …`.
+  `tripOf`'s way back stays; a raw line says so.
 - Checks: scenario `event-covered` (`docs/arch/checks.md`).
 
 ## An event in the score is a calendar

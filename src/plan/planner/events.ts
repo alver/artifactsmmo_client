@@ -561,7 +561,9 @@ export function eventMembers(e: ActiveEvent, world: World, busy: Record<string, 
 }
 /** Task 023, settled point 2 (d): a member already on a spawn's trip — the set and the take its trip carries, and whether its
  *  reset is still to run (it has not withdrawn them yet) — the runtime's queue: state/eventorders.ts. */
-export type Trips = Record<string, { wear?: Record<string, string>; take?: Record<string, number>; reset?: boolean }>;
+export type Trips = Record<string, { wear?: Record<string, string>; take?: Record<string, number>; reset?: boolean; /** Task 141 (A): no later spawn
+ *  takes it off this trip (its offering queued after 22:00 UTC, a group fight). */ hold?: boolean; /** Task 141 (A): the spawns it left for a
+ *  later one — not sent there again. */ left?: string[] }>;
 /** eventMembers, and the World with its members' sets and takes booked (eventPlans hands it to the next spawn). */
 function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, demand: Demand | undefined, trips: Trips, stand?: Stand): { plan: EventPlan; world: World } {
   const keep = aloneKept(world, e.map.interactions?.content?.code ?? ""); // task 103 (B): the raid's next window, out of the stage's `alone` potions
@@ -642,8 +644,9 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
     // task 141 (A): a hero bound for a later spawn is that spawn's; one on an earlier spawn's trip (or in its plan of this pass) is a
     // candidate here (no boss's party: the runner ends it for all without it), taken where it brings more here than there (below)
     const st = stand?.[ch.name];
+    if (trips[ch.name]?.left?.includes(key)) { others.push({ name: ch.name, member: false, why: "it left this spawn for a later one" }); continue; }
     if (st?.to && st.to !== key) { others.push({ name: ch.name, member: false, why: st.key === key ? `leaves for ${st.to.split("@")[0]} (worth more there)` : `on the trip to ${st.to.split("@")[0]}` }); continue; }
-    const from = !boss && st && !st.party && st.key !== key && (busy[ch.name] === st.key || st.to === key) && createdOf(st.key) < createdOf(key) ? st : undefined;
+    const from = !boss && st && !st.party && !trips[ch.name]?.hold && st.key !== key && (busy[ch.name] === st.key || st.to === key) && createdOf(st.key) < createdOf(key) ? st : undefined;
     const b = a || from || ((busy[ch.name]?.startsWith("done:") || busy[ch.name]?.startsWith("again:")) && busy[ch.name] !== `done:${key}`) ? undefined : busy[ch.name]; // done elsewhere: free here
     if (b === `done:${key}`) { others.push({ name: ch.name, member: false, why: "its trip to this spawn ended early" }); continue; }
     if (b === key) { onTrip.push(ch); continue; }
@@ -784,6 +787,8 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
         // task 095 (E2): the fare inside the gold budget the members before it left
         if (x.toll && available("gold", w, x.ch.name) < x.toll.gold) return void gate.set(x.ch.name, `the fare ${gold(x.toll.gold)}: ${travel(placeOf(x.ch), at, mayOf(unbound(w), x.ch.name)) != null ? dayLine(w, x.ch.name) : `the gold budget (${gold(available("gold", w, x.ch.name))}) does not cover it`} after the members before it`);
         let p = on(wm0);
+        // task 141 (B): no win on the stock less every claim — read its own potions a kill on the whole, then the claims no dearer
+        if (!p && claims.length) { const q = on(sw(w)); p = q && on(sw(less(w, perOfKill(q.perKill)))); }
         // task 103 (B): where the raid's next window keeps the stage's `alone` potions, the line says so
         const kept = [...keep].filter(([c, q]) => q > 0 && available(c, w, x.ch.name) > 0).map(([c, q]) => `${itemName(c)}: ${Math.floor(available(c, w, x.ch.name))} held, the raid's next window keeps ${q}`);
         if (!p) return void gate.set(x.ch.name, `${members.length ? "gate: no admitted win on the pool the members before it left" : "gate: no admitted win"}${kept.length ? ` above the raid's window (${kept.join("; ")})` : ""}`);
