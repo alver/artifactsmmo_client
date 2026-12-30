@@ -91,7 +91,7 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 ## Next
 - **141, once live**: to be seen — First and Fifth on the belt's eggs, a spawn's "leaves <spawn>". Then
   `bids.glowstem_leaf` (24 a leaf; the 1,622 held are 2.5 spawns); the egg's price read first.
-- **142 (written 12-30): the three artifact slots.** The wisdom pins hold two of three slots on all five: five pearls
+- **142 (running 12-30): the three artifact slots.** The wisdom pins hold two of three slots on all five: five pearls
   lie banked, a totem would take the star's slot; the board wears totem + star + pearl. One restart with 141's. Five
   stars are made; 898 dust idle.
 - **137, live**: `fallbacks`, `bids.algae`; the teleports wait on Third's hours (the outlook: 01-03).
@@ -103,7 +103,7 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - `drop` (12-22): a listed piece's leaf never goes there; dragon_bone and baby_red_dragon_scale are draconic_harvest's.
 
 ## Waiting for an answer (earlier: `docs/decisions.md`)
-- **Asked 12-30: the dust on Champagne** (the Empress, the island)? Kept till then.
+- **12-30 (Alex): the dust may go on Champagne** (the Empress, the island): 143.
 - **12-29 (Alex): the chat decides by itself how it is best done; he is not asked.** But the 50 gems' one spawn is kept
   for the tail, the end of January (Alex, 12-29): not spent now. The chat's pick then: the Magic Apparition or the Red
   Dragon, whichever row is last. 150 points gave a bag of 25 more.
