@@ -16,8 +16,7 @@
 //   6. Fourth's raid set holds the Obsidian Battleaxe (inventory_space −25): the bag is 182 — what rides in it (the potions past
 //      a stack, the food) is at most 182 less the room kept (a unit, four ways in and back), the fights are the most that bag
 //      carries (10, not 11) and the why reads "in a bag of 182";
-//   7. the same World, no obsidian piece to be had (the kept plan gives way to one that cuts no bag): every number as on 23dcbac but
-//      the split of the splash (task 142: the members' three artifact slots);
+//   7. the same World, no obsidian piece to be had (the kept plan gives way to one that cuts no bag): every number as on 23dcbac;
 //   8. Fourth already in his raid set when the step is decided (a bag of 182 as he stands): the bag is not cut twice — 6's numbers.
 // On 23dcbac (097) 6 fails: "11 fights (Fourth: 102 worn + 202 in a bag of 207)".
 // On 8d8d9ec none exists. node --import tsx scripts/check-party.mts
@@ -127,8 +126,7 @@ if (!C.simulateParty || !M.partyRate) {
 // ── 6.–8. task 098 (A): the bag in the plan's set — the raid's pull of 12-08 ──
 /** 7's numbers on 23dcbac: the fights, each member's take, the bag's line — task 139 (B): the food in whole units a meal (the Maple Syrup
  *  13 → 20 for 10 fights) and Fourth's (none under its loss: the least heal over it, 10 Cooked Bass). */
-// task 142: the members' three artifact slots (none of them asked combat XP there) move the splash to First's bag
-const PLAIN = '10 [{"health_splash_potion":287,"cooked_bass":10,"enchanted_potion":2},{"greater_health_potion":14,"air_res_potion":12,"maple_syrup":20,"enchanted_potion":2},{"health_splash_potion":133,"greater_health_potion":1,"enchanted_potion":2}] the bags carry 10 fights (First: 100 worn + 187 in a bag of 213)';
+const PLAIN = '10 [{"health_splash_potion":139,"enchanted_potion":2},{"greater_health_potion":10,"air_res_potion":12,"maple_syrup":20,"enchanted_potion":2},{"health_splash_potion":276,"greater_health_potion":1,"cooked_bass":10,"enchanted_potion":2}] the bags carry 10 fights (Fourth: 101 worn + 176 in a bag of 207)';
 {
   const fx = (JSON.parse(await readFile("scripts/fixtures/world-2026-12-08-1507.json", "utf8")) as { world: World }).world;
   type Slots = Record<string, string>;

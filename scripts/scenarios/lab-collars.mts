@@ -43,7 +43,7 @@ await scenario(
       return t.bank("cultist_cloak") >= 1;
     } });
     const brews = t.calls("crafting", "Third").filter((c) => (c.body as { code: string }).code === POTION && c.code === 200);
-    const hell = (who: string): number => t.journal("end").filter((r) => r.who === who && String(r.key).includes("hellhound")).reduce((n, r) => n + Number((r.fight as { fights?: number } | undefined)?.fights ?? 0), 0);
+    const hell = (who: string): number => t.journal("end").filter((r) => r.who === who && String(r.key).includes("hellhound")).reduce((n, r) => n + Number((r.fight as { wins?: number } | undefined)?.wins ?? 0), 0); // its kills: a lost fight is no kill (task 142)
     const worn = t.calls("equip", "Fifth").filter((c) => c.code === 200 && JSON.stringify(c.body).includes(POTION));
     t.ok(!Number.isNaN(stockAt), "the stock asked (World.stocks names Minor Health Potion for the hellhound)");
     t.ok(brews.length >= 1, `Third brews the stock: ${brews.length} brews`);

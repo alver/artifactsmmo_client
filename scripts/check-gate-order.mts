@@ -94,7 +94,8 @@ const kitLeaf = (w: World, lane: string): { ok: boolean; text: string } => {
 }
 {
   // a batch of gold rings (the loop's: half a bag of direct materials) banked
-  const runs = 10, BATCH = { gold_bar: 6 * runs, dead_wood_plank: 3 * runs, wolf_bone: 3 * runs, vampire_blood: 3 * runs, skeleton_bone: 3 * runs };
+  // task 142: the banked Gold Rings no unpinned solve wears are the tidy's first — out, so the rule tested decides
+  const runs = 10, BATCH = { gold_bar: 6 * runs, dead_wood_plank: 3 * runs, wolf_bone: 3 * runs, vampire_blood: 3 * runs, skeleton_bone: 3 * runs, gold_ring: 0 };
   const s = rank("Fourth", worldOf({ bank: BATCH })).step;
   cases.push(["6. a batch of gold rings banked: Fourth's own train step (rule `gate`)", s.reason?.rule === "gate" && s.work.kind === "train" && s.target.startsWith("lvl:jewelrycrafting:"), said(s)]);
 }

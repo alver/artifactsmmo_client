@@ -478,7 +478,7 @@ const gold = (n: number): string => Math.round(n).toLocaleString("en-US");
 /** The set a member's trip wears (decide.ts wearOf's slots): the fight solve's, or the gather argmax. */
 function setOf(c: Content, ch: Character, world: World): Record<string, string> {
   const set = c.type === "monster" ? fightRec(ch, world, c.code)?.slots : jobGear(ch, poolBank(world, ch.name), { kind: "gather", skill: resourceOf(c.code)?.skill ?? "" });
-  return wornAs(ch, set ?? {});
+  return wornAs(ch, set ?? {}, world);
 }
 /** The world with a member's set out of the others' pool (its step underneath waits: its own reservations stay). Task 023,
  *  settled point 2 (d): the set is booked beside the step underneath's `wear`, never over it (the trip's reset banks the

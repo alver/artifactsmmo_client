@@ -148,7 +148,9 @@ const cases: [string, boolean, string][] = [];
 {
   const w0 = worldOf(), w = worldOf({ stages: stage({}) });
   const diff = ALL.filter((n) => { const a = rank(n, w0).step, b = rank(n, w).step; return a.key !== b.key || a.why !== b.why; });
-  cases.push(["7. a stage that leaves every field out decides exactly as no stage", !diff.length, `differ: ${diff.join(", ") || "none"}`]);
+  const at = (x: string, y: string): number => { let i = 0; while (i < x.length && x[i] === y[i]) i++; return i; };
+  const how = diff.map((n) => { const a = rank(n, w0).step, b = rank(n, w).step, i = at(a.why, b.why); return `${n}: ${a.key} "…${a.why.slice(i, i + 120)}" / ${b.key} "…${b.why.slice(i, i + 120)}"`; });
+  cases.push(["7. a stage that leaves every field out decides exactly as no stage", !diff.length, `differ: ${how.join("; ") || "none"}`]);
 }
 
 // ── 8, 9. B ──

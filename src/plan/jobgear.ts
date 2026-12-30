@@ -128,8 +128,9 @@ export function artifactsFor(ch: Character, qty: Map<string, number>, kind: "fig
     const w = unpin ? 0 : effectValue(it, "wisdom"), p = effectValue(it, "prospecting"), fast = toolEffect ? -effectValue(it, toolEffect) : 0;
     return kind === "fight" ? w * 1e3 + p : kind === "gather" ? (p + 10 * fast) * 1e6 + w : w + fast;
   };
-  // an unasked fight wears neither wisdom artifact: the guide's 25 HP would move the fight outside the verdict (task 142's review)
-  const cands = [...qty.keys()].filter((c) => (qty.get(c) ?? 0) > 0 && !(unpin && kind === "fight" && PINNED_ARTIFACTS.has(c))).map((c) => item(c)).filter((it): it is Item => !!it && it.type === "artifact" && canEquip(ch, it));
+  // an unasked fight wears a wisdom artifact only where its solve picked it (the guide's 25 HP): else it would move the fight outside
+  // the verdict (task 142's review)
+  const cands = [...qty.keys()].filter((c) => (qty.get(c) ?? 0) > 0 && !(unpin && kind === "fight" && PINNED_ARTIFACTS.has(c) && !first.includes(c))).map((c) => item(c)).filter((it): it is Item => !!it && it.type === "artifact" && canEquip(ch, it));
   const rank = (it: Item): number => (pin(it.code) ? 0 : first.includes(it.code) ? 1 : score(it) > 0 ? 2 : worn.has(it.code) && !combatArtifact(it.code) && !(unpin && PINNED_ARTIFACTS.has(it.code)) ? 3 : 4);
   const fast = (it: Item): number => (toolEffect ? -effectValue(it, toolEffect) : 0);
   const chosen = cands.filter((it) => rank(it) < 4)
@@ -163,9 +164,8 @@ export function ownedFightForecast(ch: Character, bank: BankItem[], monster: str
   return ownedFightRec(ch, bank, monster)?.forecast;
 }
 /** The best set owned right now vs the monster, with its win rate p (task 025: admitted at `minWin`, the executor's floor). */
-export function ownedFightRec(ch: Character, bank: BankItem[], monster: string, minWin = MIN_WIN, unpin = false): GearRecommendation | undefined {
+export function ownedFightRec(ch: Character, bank: BankItem[], monster: string, minWin = MIN_WIN): GearRecommendation | undefined {
   const qty = ownedQtyOf(ch, bank);
-  if (unpin) for (const c of PINNED_ARTIFACTS) qty.delete(c); // task 142 (A): the three slots searched without the wisdom artifacts
   return bestInSlot(ch, monster, { owned: new Set(qty.keys()), ownedQty: qty, includeCraftable: false, potionPrice: potionPrice(bank), minWin })[0];
 }
 
@@ -201,8 +201,6 @@ export const fightWinSeconds = (f: FightForecast, p: number, bank: BankItem[]): 
 export function jobGear(ch: Character, bank: BankItem[], job: GearJob, planned?: Record<string, number>, unpin = false): Partial<Record<GearSlot, string>> | undefined {
   if (job.kind === "none") return undefined;
   const qty = ownedQtyOf(ch, bank);
-  // task 142 (A): where the job's XP is not asked a fight's solve searches the three slots without the wisdom artifacts
-  if (unpin && job.kind === "fight") for (const c of PINNED_ARTIFACTS) qty.delete(c);
 
   if (job.kind === "fight" && planned) {
     // Task 014, settled point 1: a step the planner owns counts as potions only the ones it planned (the fight item's `take`), free —

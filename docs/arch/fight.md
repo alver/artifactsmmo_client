@@ -152,7 +152,7 @@
   (`stats.ts baseStats`): a World made by hand moves a piece as `forward.ts wear` does, never by its slot alone.
 - The worn pinned artifacts are the exception: `fightOptions` passes them as `BisOptions.fixed`, the first artifact
   slots of every set and part of the key, so the step's verdict is the solve's (task 027g). Where the fight's XP is not asked
-  none is fixed and the pool holds neither wisdom artifact: the three slots are searched (the star, the totem, the Life Crystal).
+  none is fixed: the three slots are searched, the guide a candidate as any (a party's members keep them fixed: `gear.md`).
 - The executor's solves (`jobgear.ts`) read what is worn: of two equal sets they keep the worn pieces, so an equal piece
   at the bank is no swap.
 

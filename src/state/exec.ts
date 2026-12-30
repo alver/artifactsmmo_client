@@ -358,7 +358,7 @@ export function fightSetFor(name: string, ch: Character, monster: string, take?:
     // shortcut: every stage's list (the executor knows no current stage); upgrade if a stage lists one the next stage does not
     const kept = new Set([...partyPotions({ potions: potionsNow() }), ...(stagesNow() ?? []).flatMap((s) => s.party?.raidPieces ?? [])]);
     const out = (c: string): boolean => kept.has(c) || (!!stocks?.[c] && !stocks[c].monsters.includes(monster) && bankQty(c) <= stocks[c].want);
-    const rec = ownedFightRec(ch, bank.filter((b) => !out(b.code)), monster, minWin, unpin);
+    const rec = ownedFightRec(ch, bank.filter((b) => !out(b.code)), monster, minWin);
     desired = rec && jobSetFromRecommendation(ch, bank, rec, unpin); // task 044: its bag and pearl from what the bank may give it too
   } else desired = jobGear(ch, bankItems.value, { kind: "fight", monster }, take, unpin);
   const mon = monsterOf(monster);

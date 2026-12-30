@@ -153,15 +153,17 @@
 
 ## Artifacts, the bag, the rune
 - Pinned artifacts (`PINNED_ARTIFACTS`: `novice_guide`, `lost_world_map`, the wisdom ones) — pinned only in a job whose XP the stage
-  file still asks of the character (`stage.ts wisdomAsked`): a fight of a fighter under a stage's `fighters`, of a worker with the
-  current stage's `lone` hours; a gather or a craft of a lane it holds (`roles.ts crafterOf`) under a stage's `crafts` or
-  `gathering`, or under its `hands` level. No stages: everywhere. There, once owned, every job set of a character that may wear
+  file still asks of the character (`stage.ts wisdomAsked`): a fight of a fighter under the cap, of a worker with the current
+  stage's `lone` hours; a gather or a craft of a lane it holds (`roles.ts crafterOf`) under a stage's `crafts` or `gathering`, or
+  under its `hands` level. No stages, or none naming such a level: everywhere. A party's members keep them (its search and the
+  raids' kits solve with them fixed: `fightOptions(…, party)`; the step's kit keeps the worn ones, `kitOf(…, party)`). There, once owned, every job set of a character that may wear
   one (`novice_guide` from level 10, `lost_world_map` from 20) includes it, and a worn copy is never removed — the differ drops its
   slot from management, even under a reset or `stripAllMap`.
 - In every other job (`unpin`: `jobGear`'s, `artifactsFor`'s, the differ's `GearActionOpts.unpin`) they are artifacts as any: the
   three slots are the job's, a worn one worth nothing to it leaves at the job's reset, to the bank — only there (`queue.ts` gear
-  item, `taskGear`; such a step's mid-job swap leaves every artifact as it is: `queue.ts midJob`). A fight neither searches nor
-  wears them (the guide's 25 HP would move it outside its verdict; the slot is the pearl's). The executor asks through the hook `exec.ts setAskedOf` (`state/eventorders.ts`: `wisdomAsked` on the live
+  item, `taskGear`; such a step's mid-job swap leaves every artifact as it is: `queue.ts midJob`). In a fight they are candidates as
+  any: the guide's 25 HP is worn where the solve picks it, a piece of the set (`decide.ts wornAs` with the World), never by its
+  prospecting alone (the kit adds no wisdom artifact the verdict did not count). The executor asks through the hook `exec.ts setAskedOf` (`state/eventorders.ts`: `wisdomAsked` on the live
   World; an owned character only); the planner's solve and verdict through `reach.ts wornPinned`. Spare and unpinned copies are
   banked and kept. The Lost World Maps are bought by the merchant standing order (`docs/arch/sync.md`).
 - `artifactsFor(ch, qty, kind)` fills the three artifact slots: the pinned ones first, then (a fight) the solve's combat
@@ -192,7 +194,7 @@
   the pearl, a craft's set none (it goes back to the bank, as any combat artifact). A banked one (`star.ts starOut`) is out of a
   worker's pool while a fighter that is on lacks one, and out of a worker that is none of the party's thirds (`party.third`, the
   raid's third) while one of them lacks one: the fighters first, then the thirds, then Third. So is any banked combat artifact
-  (the Altar Totem, the Life Crystal: `decide.ts`'s pool hook).
+  (the Altar Totem, the Life Crystal: `decide.ts`'s pool hook) while it is short — fewer held than heroes on.
 - The pearl (`wears.ts pearlBuy`, `state/planner.ts pearlCheck` on the five-minute tick): while the bank holds the
   archaeologist's 20 small pearls (less reservations) and a pearl is wanted (`pearlsWanted`: on, may wear one, wears
   or carries none, beyond the banked pearls; fighters first, then by name), the first it is wanted for gets the

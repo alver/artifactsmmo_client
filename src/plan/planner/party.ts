@@ -20,7 +20,7 @@ import type { PartyRate } from "../../sim/monte";
 import type { PartyMember } from "../../sim/combat";
 import { restSeconds } from "../../sim/cost";
 import { potionSec } from "../xp";
-import { PINNED_ARTIFACTS, ownedQtyOf } from "../jobgear";
+import { ownedQtyOf } from "../jobgear";
 import { candidatesOf } from "./gear";
 import { MEMO_CAP, bankSec, chAt, stayOf, fightOptions, keyInto, mayOf, minWinOf, nearestSpot, placeOf, waySec, potionPrice, staticTiles, teleportsInto, travel, wayBack, wayBackSec, withToll } from "./reach";
 import { healSeconds } from "../bis";
@@ -39,7 +39,7 @@ import { STACK, eventStocks, foodRoom, memberFood } from "./consumables";
 import { available, dayLeft, unbound } from "./stock";
 import { WEAR_SLOTS, wornAs } from "./decide";
 import { onlyMembers } from "./events";
-import { aloneOf, partyPotions, raidPieces, stageOf, thirdOf, thirdsOf, wisdomAsked } from "./stage";
+import { aloneOf, partyPotions, raidPieces, stageOf, thirdOf, thirdsOf } from "./stage";
 import { atlas } from "../../catalog/atlas";
 import { poolBank, reserved } from "./stock";
 import type { BisOptions } from "../bis";
@@ -133,7 +133,6 @@ function partyQty(ch: Character, world: World, o: BisOptions, stock: Map<string,
  *  back (every pool leaves them out: decide.ts setPoolOut). */
 function stockOf(ch: Character, world: World, m: Monster): Map<string, number> {
   const s = ownedQtyOf(ch, poolBank(world, ch.name)), kept = m.type === "raid_boss" ? undefined : raidKept(world);
-  if (!wisdomAsked(ch, world, "combat")) for (const c of PINNED_ARTIFACTS) s.delete(c); // task 142 (A): as fightOptions' pool
   if (m.type === "raid_boss") for (const c of raidPieces(world)) { const q = (s.get(c) ?? 0) + available(c, world, ch.name); if (q > 0) s.set(c, q); }
   if (!kept?.size) return s;
   const out = new Map(s);
@@ -198,7 +197,7 @@ function setOf(ch: Character, world: World, base: World, m: Monster, taken: Map<
   const key = `${ch.name}@${ch.level}|${m.code}|${[...taken].sort().join(",")}|${extra.join(",")}`;
   const hit = byKey.get(key);
   if (hit) return hit;
-  const o = fightOptions(ch, world, m.code.split("/")[0]);
+  const o = fightOptions(ch, world, m.code.split("/")[0], true); // task 142: a member keeps its pinned artifacts
   // the pool caps a code at the copies one fighter wears; what the members before it took counts against the stock
   const stock = stockOf(ch, world, m), qty = partyQty(ch, world, o, stock, m);
   for (const [c, q] of taken) { if (!qty.has(c)) continue; const left = (stock.get(c) ?? 0) - q; if (left > 0) qty.set(c, Math.min(qty.get(c)!, left)); else qty.delete(c); }
@@ -370,7 +369,7 @@ export function partyPlan(world: World, names: string[], boss: Monster | string,
   // it, the free extras, the potions' prices, the pinned artifacts, the floor, the stage's pieces) — so the forward model, a new
   // World every decision, solves a party again only when one of them moves
   const key = `${m.code}:${m.hp}#` + chars.map((c, i) => {
-    const o = fightOptions(c, at, m.code), stock = stockOf(c, at, m);
+    const o = fightOptions(c, at, m.code, true), stock = stockOf(c, at, m);
     return [c.name, c.level, Object.values(baseStats(c)).join(","), [...partyQty(c, at, o, stock, m).keys()].sort().map((k) => `${k}:${stock.get(k)}`).join(","), (o.extraCandidates ?? []).join(","), potionPrice(at, c.name).key, (o.fixed ?? []).join(","), o.minWin, extras[i].join(",")].join("|");
   }).join("&") + (kit === true ? "#kit" : kit ? `#${kit}` : "")
     // task 072 (A): what a kit pass prices — the ways back, a loss, the fleet's brewing (potSec)

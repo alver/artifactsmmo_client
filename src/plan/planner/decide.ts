@@ -43,7 +43,7 @@
 
 import { achievement as achievementOf, item, itemName, monster as monsterOf, resource as resourceOf } from "../../catalog";
 import { CRAFT_SEC, fightXp } from "../xp";
-import { USE_SEC } from "../bis";
+import { USE_SEC, fightSig } from "../bis";
 import { PINNED_ARTIFACTS, combatArtifact, jobGear, ownedQtyOf } from "../jobgear";
 import { CHUNK_SEC, COOK_HOME, GATHER_LANES, GEAR_CRAFT, GEAR_FIRST, KITCHEN, TRAIN_HUNT, TRAIN_LANES } from "./config";
 import { actionSec, bagActions, bagFare, callSec, craftTrips, craftsPerLevel, fareShare, hoursToLevel, levelOf, perOf, recycleLane, stepSec, unitSec } from "./cost";
@@ -65,7 +65,7 @@ import { available, dayLeft, dayLine, ownLive, poolBank, setPoolOut, unbound } f
 import { coinsOn, feedable, inStep, mayCraft, objectiveParents, recipeDemand, supplyNeeds, tradeOf } from "./supply";
 import { isDone, sourceFor, targetsOf } from "./targets";
 import { SALMON, WORKER_CRAFT, capHunters, craftTarget, farmKitParents, nextParents, offeringParents, oneGateAhead, raidKitParents, raidWayParents, salmonStock, stageGates, trainLanes, trainParents, trainPick, trainPlan, wayAhead } from "./train";
-import { dropOf, gateRank, loneOf, loneRan, raidPieces, stageBuy, stageCraft, stageOf, thirdOf, thirdsOf } from "./stage";
+import { dropOf, gateRank, loneOf, loneRan, raidPieces, stageBuy, stageCraft, stageOf, thirdOf, thirdsOf, wisdomAsked } from "./stage";
 import { BACKPACK, PEARL, kitOf, lacking } from "./wears";
 import { DUST, STAR, starDust, starOut, starTrip } from "./star";
 import { onlyMembers } from "./events";
@@ -286,14 +286,16 @@ export function planLevel(lane: Lane, ch: Character, world: World, bonus: Set<st
 export const WEAR_SLOTS: GearSlot[] = GEAR_SLOTS.filter((g) => !g.startsWith("artifact") && !g.startsWith("utility") && g !== "bag");
 const ARTIFACTS: GearSlot[] = ["artifact1", "artifact2", "artifact3"];
 /** A solved set as its step wears it: WEAR_SLOTS, and the solve's combat artifacts in the slots no worn pinned one holds (play never
- *  takes one off) — one the character wears in its own. Task 142 (A): a worn pinned one the set leaves out (a solve where its XP is not
- *  asked: reach.ts wornPinned) holds no slot. */
-export function wornAs(ch: Character, slots: Partial<Record<GearSlot, string>>): Record<string, string> {
+ *  takes one off) — one the character wears in its own. Task 142 (A): where its fights earn no XP the stage asks (`world` given,
+ *  stage.ts wisdomAsked) nothing is pinned: the three slots are free and a wisdom artifact the solve picked (the guide's HP) is a piece. */
+export function wornAs(ch: Character, slots: Partial<Record<GearSlot, string>>, world?: World): Record<string, string> {
   const out: Record<string, string> = {};
   for (const g of WEAR_SLOTS) if (slots[g]) out[g] = slots[g]!;
-  const arts = ARTIFACTS.map((g) => slots[g]).filter((c): c is string => combatArtifact(c));
+  const pin = !world || wisdomAsked(ch, world, "combat"), worn = new Set(ARTIFACTS.map((g) => slotCode(ch, g)));
+  // a wisdom artifact the solve picked is a piece where nothing is pinned, and where the character does not wear it (a banked guide)
+  const arts = ARTIFACTS.map((g) => slots[g]).filter((c): c is string => combatArtifact(c) || (!!c && PINNED_ARTIFACTS.has(c) && (!pin || !worn.has(c)) && !!fightSig([c])));
   if (!arts.length) return out;
-  const free = ARTIFACTS.filter((g) => { const w = slotCode(ch, g) ?? ""; return !PINNED_ARTIFACTS.has(w) || !ARTIFACTS.some((a) => slots[a] === w); });
+  const free = ARTIFACTS.filter((g) => !pin || !PINNED_ARTIFACTS.has(slotCode(ch, g) ?? ""));
   for (const g of free) if (arts.includes(slotCode(ch, g) ?? "")) out[g] = slotCode(ch, g)!;
   const rest = arts.filter((c) => !Object.values(out).includes(c));
   for (const g of free) if (!out[g] && rest.length) out[g] = rest.shift()!;
@@ -322,10 +324,12 @@ setPoolOut((world, name) => {
   }
   if (role !== "worker") return undefined;
   // task 124 (C): the banked stars, the fighters' first, then the party's thirds' (star.ts starOut) — by name, beside the memo; task 142
-  // (C): every banked combat artifact so (the totem, the Life Crystal)
+  // (C): every banked combat artifact so while it is short (the totem, the Life Crystal)
   const stars = (o: Map<string, number> | null | undefined): Map<string, number> | null | undefined => {
     if (!o) return o;
-    const add = [...new Set(world.bank.map((b) => b.code).filter(combatArtifact))].map((c) => [c, starOut(world, name, c)] as const).filter(([, n]) => n > 0);
+    // another combat artifact only while one is short: fewer held (bank, bags, worn) than heroes on
+    const on = world.characters.filter((c) => isOn(c.name, world)).length, short = (c: string): boolean => { const h = heldOf(world, c); return c === STAR || h.bank + h.bags + h.worn < on; };
+    const add = [...new Set(world.bank.map((b) => b.code).filter((c) => combatArtifact(c) && short(c)))].map((c) => [c, starOut(world, name, c)] as const).filter(([, n]) => n > 0);
     return add.length ? new Map([...o, ...add.map(([c, n]) => [c, (o.get(c) ?? 0) + n] as [string, number])]) : o;
   };
   if (pickHold.has(world)) return stars(pickHold.get(world));
@@ -341,7 +345,7 @@ setPoolOut((world, name) => {
     const set = p && fightRec(f, world, p.monster)?.slots;
     if (!set) continue;
     const has = ownedQtyOf(f, []), want = new Map<string, number>();
-    for (const c of Object.values(wornAs(f, set))) want.set(c, (want.get(c) ?? 0) + 1);
+    for (const c of Object.values(wornAs(f, set, world))) want.set(c, (want.get(c) ?? 0) + 1);
     for (const [c, n] of want) if (n > (has.get(c) ?? 0)) out.set(c, (out.get(c) ?? 0) + n - (has.get(c) ?? 0));
   }
   const pearls = lacking(world, PEARL, "fighter");
@@ -355,7 +359,7 @@ export function wearOf(w: Work, ch: Character, world: World): Record<string, str
     w.kind === "kill" ? fightRec(ch, world, w.monster)?.slots
     : w.kind === "gather" ? jobGear(ch, poolBank(world, ch.name), { kind: "gather", skill: resourceOf(w.resource)?.skill ?? "" })
     : undefined;
-  return set && wornAs(ch, set);
+  return set && wornAs(ch, set, world);
 }
 
 export type { Beat, Candidate, Cut, Defect, Ranking } from "./types";
@@ -421,7 +425,7 @@ export const fightPlanFor = (world: World, ch: Character) => (p: Plan, per: numb
   if (tk.sec == null && units === p.units && !tk.withdraw) return { ...p, note: tk.note }; // nothing changed (consumables 0: always)
   const k = (units * per) / Math.max(1, tk.kills); // the withdrawal was sized for tk.kills
   const withdraw = tk.withdraw && Object.fromEntries(Object.entries(tk.withdraw).map(([c, q]) => [c, Math.min(q, Math.ceil(q * k - 1e-9))]));
-  const wear = tk.rec && wornAs(ch, tk.rec.slots);
+  const wear = tk.rec && wornAs(ch, tk.rec.slots, world);
   return { ...p, units, hours: units === p.units && tk.sec == null && !own ? p.hours : (units * unit) / 3600, withdraw, note: tk.note, wear, ...(belt ? { stay: true as const } : {}) };
 };
 
@@ -1712,7 +1716,7 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
   // task 044 (A.1, B.2): a kill step wears the largest bag of its pool and the artifacts by the fight (the pinned ones, then the
   // pearl before the doll) — after its verdict: neither moves a fight. The party's other members keep their artifacts and bag
   // (planner.ts joinParty: shortcut, upgrade if a party fights often)
-  const worn = wear && step.work.kind === "kill" ? { ...wear, ...kitOf(ch, world, wear) } : wear;
+  const worn = wear && step.work.kind === "kill" ? { ...wear, ...kitOf(ch, world, wear, !!step.party) } : wear;
   // task 065 (B): its reset banks the pieces it hands over and takes none of a fighter's banked copies (one it wears and keeps stays)
   const off = [...new Set((world.hand ?? []).filter((h) => h.from === name || (!h.from && roleOf(name, world) === "worker" && !GEAR_SLOTS.some((g) => slotCode(ch, g) === h.code))).map((h) => h.code))];
   // task 094 (A): from behind a paid way the step's reset walks back first — its seconds in the step's hours (a tolled step's round

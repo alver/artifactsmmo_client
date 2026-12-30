@@ -197,10 +197,12 @@ const smallBelt = (w: World): World => ({ ...w, stocks: { small_health_potion: {
   const kept: World = { ...w100, stocks: { ...w100.stocks, fire_res_potion: { ...w100.stocks!.fire_res_potion, hunters: { [DRAGON]: other } } } };
   const lock = { hunter: stockPlans(kept).get(DRAGON)?.hunter, step: rank(full.h, kept).step }, trip = Math.ceil(Math.min(g.d?.kills ?? 0, g.sp?.per ?? Infinity) * (g.sp?.use.find(([c]) => c === "fire_res_potion")?.[1] ?? 0) - 1e-9);
   const lack = new RegExp(`the Baby Red Dragon's kill waits for its belt: (\\d+) more Fire Res Potion \\(8 of (\\d+), a trip\\), brewed by Third`).exec(wt.s.why);
-  const ok = !!g.d && g.d.want > 88 && trip > 0 && trip <= 88 && g.s.target === `src:${KEY}` && (g.s.withdraw?.fire_res_potion ?? 0) > 0 && g.s.units <= (g.sp?.per ?? Infinity) && !!g.kit && /the keys' belt \d+/.test(g.kit.label)
+  const ok = !!g.d && g.d.want > 88 && trip > 0 && trip <= 88 && g.s.target === `src:${KEY}` && (g.s.withdraw?.fire_res_potion ?? 0) > 0 && (g.s.withdraw?.fire_res_potion ?? 0) <= 88 && !!g.kit && /the keys' belt \d+/.test(g.kit.label)
     && wt.s.target !== `src:${KEY}` && !!lack && Number(lack[1]) === Number(lack[2]) - 8 && !/Fire Res Potion \d+ of \d+/.test(g.s.why) && full.s.target === `src:${KEY}` && (full.s.withdraw?.fire_res_potion ?? 0) > 0 && !/Baby Red Dragon's kill/.test(full.s.why) && lock.hunter === other && lock.step.target === `src:${KEY}`;
+  // task 142: First's set (three slots) drinks ~1 Fire Res a kill — the take (88) no longer cuts the step to the trip's kills (its chunk:
+  // 73); the case holds the take inside what stands above the window (the step's chunk past a trip: 142's report)
   cases.push(["10. B, C: 88 Fire Res above the window (the belt's want ~99): the keys' kill goes for a trip, the brew of the rest asked beside it; 8 above: it waits, saying what it lacks", ok,
-    `88: belt ${g.d?.code} want ${g.d?.want}, a trip ${g.sp?.per} kills (${trip} potions) | ${g.h}: ${g.s.key} ×${g.s.units} take ${JSON.stringify(g.s.withdraw ?? {})} | Third: ${g.kit?.label ?? "no kit ask"} | 100: ${full.h}: ${full.s.key} ×${full.s.units}; ${other} the kept hunter, on other work — ${full.h}: ${lock.step.key} | 8: ${wt.h}: ${wt.s.key} — ${wt.s.why.match(/the Baby Red Dragon's kill[^;]*/)?.[0] ?? "no line"}`]);
+    `88: belt ${g.d?.code} want ${g.d?.want}, a trip ${g.sp?.per} kills (${trip} potions) | ${g.h}: ${g.s.key} ×${g.s.units} take ${JSON.stringify(g.s.withdraw ?? {})} Third: ${g.kit?.label ?? "no kit ask"} | 100: ${full.h}: ${full.s.key} ×${full.s.units}; ${other} the kept hunter, on other work — ${full.h}: ${lock.step.key} | 8: ${wt.h}: ${wt.s.key} — ${wt.s.why.match(/the Baby Red Dragon's kill[^;]*/)?.[0] ?? "no line"}`]);
 }
 let bad = 0;
 for (const [why, ok, got] of cases) { if (!ok) bad++; console.log(`${ok ? "ok  " : "FAIL"} ${why}\n     ${got}`); }

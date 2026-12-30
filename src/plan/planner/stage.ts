@@ -42,6 +42,7 @@ import { DEFAULTS, GATHER_LANES, GEAR_CRAFT } from "./config";
 import { crafterOf, roleOfCh } from "./roles";
 import type { Lane, MerchantLine, PlannerConfig, Stage, World } from "./types";
 import type { Character } from "../../types/api";
+import { atlas } from "../../catalog/atlas";
 
 /** Task 109: the stage file's `priorities` — the planner's numbers and who it plays, in place of the stored config's (withPriorities);
  *  a key left out reads the stored config. */
@@ -421,13 +422,15 @@ export function withLone(world: World, name: string, sec: number, end: number): 
   return part > 0 ? { ...world, lone: { day, sec: { ...prev, [name]: (prev[name] ?? 0) + part } } } : world;
 }
 /** Task 142 (A): whether a job in `lane` earns XP the stage file still asks of `ch` — where its wisdom artifacts (jobgear.ts
- *  PINNED_ARTIFACTS) stay pinned: combat for a fighter under a stage's `fighters`, for a worker with the current stage's `lone` hours; a
- *  skill it holds (roles.ts crafterOf) under a stage's `crafts` or `gathering`, or under its `hands` level (a training is under it).
- *  Every stage's: a fighter past the current stage's number still earns the next one's. No stages, or no lane: asked (the pin). */
+ *  PINNED_ARTIFACTS) stay pinned: combat for a fighter under the cap (every stage's `fighters` is at most it, and a fighter past the
+ *  current stage's number still earns the road's XP), for a worker with the current stage's `lone` hours; a skill it holds
+ *  (roles.ts crafterOf) under a stage's `crafts` or `gathering`, or under its `hands` level — a training runs only under its craft's
+ *  number (train.ts craftTarget). A stage file that names no such level (no `crafts`, `gathering`, `hands`, `lone`), or no lane:
+ *  asked, as with no stage (check-stage 7). */
 export function wisdomAsked(ch: Character, world: World, lane: string | undefined): boolean {
   const ss = world.stages;
-  if (!ss?.length || !lane) return true;
-  if (lane === "combat") return roleOfCh(ch, world.config) === "fighter" ? ss.some((s) => ch.level < s.fighters) : loneOf(world, ch.name) > 0;
+  if (!lane || !ss?.some((s) => s.crafts || s.gathering || s.hands || s.lone)) return true;
+  if (lane === "combat") return roleOfCh(ch, world.config) === "fighter" ? ch.level < (atlas()?.xpNeeded.length ?? Infinity) : loneOf(world, ch.name) > 0;
   const L = (ch as unknown as Record<string, number>)[`${lane}_level`] ?? 0, holds = crafterOf(lane, world) === ch.name;
   return ss.some((s) => L < Math.max(holds ? Math.max(s.crafts?.[lane] ?? 0, s.gathering?.[lane] ?? 0) : 0, s.hands?.[ch.name]?.[lane] ?? 0));
 }

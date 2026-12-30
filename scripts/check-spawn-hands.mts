@@ -5,7 +5,8 @@
 //   1. 05:07 — all five on the Corrupted Owlbear's trip, the Magic Apparition up: Second and Fourth are the tree's ("leaves
 //      corrupted_owlbear …"), First, Third and Fifth the owlbear's; the owlbear's line says they are the tree's;
 //   2. 07:51 — Fifth on the efreet's trip, the second apparition up (the efreet's `alone` potions banked, so the workers are admitted
-//      there at 76.75% as Fourth was that night): Second and Fourth are the tree's, not the efreet's;
+//      there at 76.75% as Fourth was that night): Fourth is the tree's, not the efreet's (task 142: Second, its three slots worth more
+//      at the efreet than a second hand's share at the tree, may stay there);
 //  2b. 07:53 — Fourth on the efreet's trip by then (the night's poll after): it leaves the efreet's portal for the tree;
 //   3. no ping-pong — 05:20, Second and Fourth on the tree's trip: the owlbear (the earlier spawn) does not take them back;
 //  3b. a trip held (its offering queued after 22:00 UTC: Trips.hold) — Second stays at the owlbear; a spawn it left (Trips.left) —
@@ -72,7 +73,8 @@ const atOwl = Object.fromEntries(ALL.map((n) => [n, [10, 2]])) as Record<string,
   const w = worldAt({ at: "2026-12-30T07:51:11Z", events: [efr, app2], pos: { Fifth: [-3, 11], Second: [6, 12], Fourth: [7, 12] }, ach: { closing_the_gate: [500, 500, 401, 500] }, bank: { health_boost_potion: 1000, greater_health_potion: 3000, minor_health_potion: 3000, enhanced_health_potion: 3000 } });
   const ps = eventPlans([efr, app2], w, { Fifth: keyOf(efr) });
   const a = ps.find((p) => p.code === "magic_apparition"), e = ps.find((p) => p.code === "portal_efreet_sultan");
-  check("2. 07:51 — Fourth the tree's with Second, not the efreet's", names(a).join() === "Fourth,Second" && !names(e).includes("Fourth") && names(e).includes("Fifth") && why(e, "Fourth").startsWith("leaves for magic_apparition"), `tree: ${tail(a)} | efreet: ${tail(e)}`);
+  // task 142: Second's three slots make its efreet kills worth more than a second hand's share at the tree — it stays there (A's measure)
+  check("2. 07:51 — Fourth the tree's, not the efreet's", names(a).includes("Fourth") && (names(a).includes("Second") || names(e).includes("Second")) && !names(e).includes("Fourth") && names(e).includes("Fifth") && why(e, "Fourth").startsWith("leaves for magic_apparition"), `tree: ${tail(a)} | efreet: ${tail(e)} | Second at the tree: ${why(a, "Second")}`);
 }
 {
   const efr = spawn("portal_efreet_sultan", "2026-12-30T07:19:35.691Z", -3, 11), app2 = spawn("magic_apparition", "2026-12-30T07:50:10.364Z", 9, 12);

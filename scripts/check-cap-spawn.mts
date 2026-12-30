@@ -110,7 +110,7 @@ const cases: [string, boolean, string][] = [];
 const PIN_EMP = "Fifth 36, First 13"; // task 110 (B) was "Fifth 16, First 13, Fourth 9" (Fourth after the fighters)
 // task 091 (B): the demand counts the trainings' runs in their craft sets' wisdom (×1.3–1.45 fewer): two members bring it, Fourth
 // is "not needed" (090: Second 154, Third 151, Fourth 68 · Third 110, Fourth 110)
-const PIN_LOW: Record<string, string> = { bandit_camp: "Second 154, Third 151", portal_demon: "Third 110" };
+const PIN_LOW: Record<string, string> = { bandit_camp: "Second 153, Third 151", portal_demon: "Third 110" }; // task 142: Second 154 → 153 (its fight unpinned)
 {
   const p = up(worldOf(live), "cult_of_darkness");
   cases.push(["5. a Cult of Darkness spawn: the members as on 087", kills(p) === PIN_EMP, `${kills(p) || "none"} (087: ${PIN_EMP}) · ${tail(p).slice(0, 300)}`]);
@@ -180,13 +180,14 @@ const PIN_LOW: Record<string, string> = { bandit_camp: "Second 154, Third 151", 
     !spawnTargets(both).targets.length && sig(both) === sig(listed) && !sig(both).includes("(spawns)") && same.length === heroes.length,
     `demand: ${sig(both)} · the same step: ${same.join(", ")}`]);
   // task 136 (A): no totem — the planning look loses the Red Dragon for every hero, the full solve wins; the spawn's demand asks the full one
-  const w15 = (() => { const w = worldOf(dr, { raids: was }); return { ...w, stages: w.stages!.map((s) => ({ ...s, spawns: [ROW] })) }; })();
+  // task 142: Fifth off — with its three slots it comes first and takes the piece First's win needs (141's order), not the case's point
+  const w15 = (() => { const w = worldOf(dr, { raids: was }); return { ...w, stages: w.stages!.map((s) => ({ ...s, spawns: [ROW] })) }; })(), w15f = { ...w15, config: { ...w15.config, on: { ...w15.config.on, Fifth: false } } } as World;
   const e15 = { ...w15, events: [...w15.events, spawnOf(eventOf(RD)!, w15.now)!] }, first = e15.characters.find((c) => c.name === "First")!;
   // the look itself (planRec) and the verdict: plain `admitted` and "full" alike — the stage's `alone` names the Red Dragon
-  const p15 = up(w15, RD), look = !!planRec(first, e15, "red_dragon")?.forecast.win, full = admitted(first, e15, "red_dragon", "full") && admitted(first, e15, "red_dragon");
+  const p15 = up(w15f, RD), look = !!planRec(first, e15, "red_dragon")?.forecast.win, full = admitted(first, e15, "red_dragon", "full") && admitted(first, e15, "red_dragon");
   cases.push(["15. A: the look loses, the full solve wins — First admitted to the Red Dragon's spawn, its line names it",
     !look && full && names(p15).includes("First") && /members: First \(≈\d+ kills in \d+ min with /.test(p15.line),
-    `look ${look}, full ${full} (p ${fightRec(first, e15, "red_dragon")?.p.toFixed(3)}) · ${kills(p15) || "none"} · ${tail(p15).slice(0, 220)}`]);
+    `look ${look}, full ${full} (p ${fightRec(first, e15, "red_dragon")?.p.toFixed(3)}) · ${kills(p15) || "none"} · ${tail(p15).slice(0, 220)} · ${tail(p15).match(/not: First[^,]*/)?.[0] ?? ""}`]);
   // a fight the full solve loses too stays out: the floor at 0.99 — the workers' full solves are under it (Second, Third, Fourth)
   const w16 = { ...w15, config: { ...w15.config, risk: { minWin: 0.99 } } } as World, e16 = { ...w16, events: e15.events }, p16 = up(w16, RD);
   const under = e16.characters.filter((c) => (fightRec(c, e16, "red_dragon")?.p ?? 0) < 0.99).map((c) => c.name);
