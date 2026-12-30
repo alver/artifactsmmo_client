@@ -669,8 +669,10 @@ export function eventStockParents(world: World, name: string): Parent[] {
     const s = ss.reduce((a, b) => (b.want > a.want ? b : a)), key = `stock:${code}`, held = s.held.bank + s.held.bags + s.held.worn;
     if (s.belt) {
       // open while short of the hour it lays up (beltOf's want), never past the count; task 125 (C): a belt begun (some of it held, or a
-      // step on it in flight) is filled whatever the farm's day asks
-      if (!(held < s.want) || raidAhead() || (farmAhead() && !(held > 0 || Object.values(world.current).some((x) => x?.parent === key)))) continue;
+      // step on it in flight) is filled whatever the farm's day asks; task 141 (C): the raid's window and the farm's day hold the workers
+      // (the brew, the gathers) — a capped fighter's kills (the eggs, the slimeballs) take nothing of theirs
+      const fighter = roleOf(name, world) === "fighter";
+      if (!(held < s.want) || (!fighter && (raidAhead() || (farmAhead() && !(held > 0 || Object.values(world.current).some((x) => x?.parent === key)))))) continue;
       const G = making(world, s.brewer, code, s.want - held)?.G ?? Infinity;
       // task 122 (A): a kill's belt (a monster always up) — its asks' hours price the kills with their potions' chain already: not again
       const top = s.asks.filter((i) => i.fits).map((i) => ({ points: i.points, fit: i.points / Math.max(0.01, i.hours + (s.event ? G : 0)) })).reduce((a, b) => (b.fit > a.fit ? b : a), { points: 0, fit: 0 });
