@@ -127,9 +127,9 @@ const arts = (m: Partial<Record<string, string>> | undefined): string => ["artif
     `kill step ${arts(k.step.wear)}; own solve ${arts(own)}; gather ${arts(g)}`]);
   const kit = (x: World, n: string): string => arts(wears.kitOf?.(ch(x, n), x));
   const both = worldOf({ bank: { perfect_pearl: 1 }, patch: { First: { artifact2_slot: "perfect_pearl" }, Fifth: { artifact2_slot: "perfect_pearl" } } });
-  // task 142 (A): a worker's fight earns no XP the stage asks (no `lone`): no pin — the map leaves, the guide stays for its prospecting
+  // task 142 (A): a worker's fight earns no XP the stage asks (no `lone`): no pin — neither wisdom artifact is worn in it (banked)
   cases.push(["…a worker's pool leaves the pearl out while a fighter lacks one (its kill wears the doll); both fighters wear one → the worker's kill takes it",
-    has(poolBank(w, "Third"), "perfect_pearl") === 0 && kit(w, "Third") === "novice_guide,altar_doll,-" && kit(both, "Third") === "novice_guide,altar_doll,perfect_pearl",
+    has(poolBank(w, "Third"), "perfect_pearl") === 0 && kit(w, "Third") === "-,altar_doll,-" && kit(both, "Third") === "perfect_pearl,altar_doll,-",
     `Third's pool ${has(poolBank(w, "Third"), "perfect_pearl")}, its kill ${kit(w, "Third")}; both fighters wear one: ${kit(both, "Third")}`]);
 }
 

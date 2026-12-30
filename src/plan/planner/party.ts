@@ -20,7 +20,7 @@ import type { PartyRate } from "../../sim/monte";
 import type { PartyMember } from "../../sim/combat";
 import { restSeconds } from "../../sim/cost";
 import { potionSec } from "../xp";
-import { ownedQtyOf } from "../jobgear";
+import { PINNED_ARTIFACTS, ownedQtyOf } from "../jobgear";
 import { candidatesOf } from "./gear";
 import { MEMO_CAP, bankSec, chAt, stayOf, fightOptions, keyInto, mayOf, minWinOf, nearestSpot, placeOf, waySec, potionPrice, staticTiles, teleportsInto, travel, wayBack, wayBackSec, withToll } from "./reach";
 import { healSeconds } from "../bis";
@@ -39,7 +39,7 @@ import { STACK, eventStocks, foodRoom, memberFood } from "./consumables";
 import { available, dayLeft, unbound } from "./stock";
 import { WEAR_SLOTS, wornAs } from "./decide";
 import { onlyMembers } from "./events";
-import { aloneOf, partyPotions, raidPieces, stageOf, thirdOf, thirdsOf } from "./stage";
+import { aloneOf, partyPotions, raidPieces, stageOf, thirdOf, thirdsOf, wisdomAsked } from "./stage";
 import { atlas } from "../../catalog/atlas";
 import { poolBank, reserved } from "./stock";
 import type { BisOptions } from "../bis";
@@ -133,6 +133,7 @@ function partyQty(ch: Character, world: World, o: BisOptions, stock: Map<string,
  *  back (every pool leaves them out: decide.ts setPoolOut). */
 function stockOf(ch: Character, world: World, m: Monster): Map<string, number> {
   const s = ownedQtyOf(ch, poolBank(world, ch.name)), kept = m.type === "raid_boss" ? undefined : raidKept(world);
+  if (!wisdomAsked(ch, world, "combat")) for (const c of PINNED_ARTIFACTS) s.delete(c); // task 142 (A): as fightOptions' pool
   if (m.type === "raid_boss") for (const c of raidPieces(world)) { const q = (s.get(c) ?? 0) + available(c, world, ch.name); if (q > 0) s.set(c, q); }
   if (!kept?.size) return s;
   const out = new Map(s);

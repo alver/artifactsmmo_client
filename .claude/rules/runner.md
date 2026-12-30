@@ -15,7 +15,8 @@ paths:
 - A gear swap is not a bank-off: outside a reset it deposits only junk gear and the room the swap needs, never
   `keep`, never an unmet want, never gear withdrawn to wear and not worn yet.
 - A deposit leaves in the bag a code the bank has no slot for; a 462 is an answer, never a pause.
-- A worn pinned artifact is never removed; artifacts are distinct (485 "already equipped").
+- A worn pinned artifact is never removed where it is pinned (`stage.ts wisdomAsked`), elsewhere only at a reset; artifacts
+  are distinct (485 "already equipped").
 - Food never pauses a queue: no food, it rests. A food that is another recipe's ingredient is never eaten, an
   ingredient of a gear recipe never cooked.
 - A potion set is adopted only on a material forecast gain: the solver's fills-a-slot tiebreak alone must never send

@@ -325,7 +325,8 @@ let stocks: World["stocks"];
 export const setStocks = (s: World["stocks"]): void => void (stocks = s);
 /** Task 014: `take` — an owned step's planned consumables (the fight item's): its solve counts only those potions. */
 export function desiredForJob(name: string, ch: Character, job: GearJob, take?: Record<string, number>): Partial<Record<GearSlot, string>> | undefined {
-  if (job.kind !== "fight") return jobGear(ch, bankItems.value, job, undefined, unpinned(name, job));
+  // task 142 (C): an owned character's gather or craft set leaves the others' booked copies (a fighter's star) in the bank
+  if (job.kind !== "fight") return jobGear(ch, isOwned(name) ? freeBank(name).bank : bankItems.value, job, undefined, unpinned(name, job));
   return fightSetFor(name, ch, job.monster, take).desired;
 }
 /**

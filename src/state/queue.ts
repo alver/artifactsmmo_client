@@ -276,6 +276,11 @@ function plannedSet(name: string, ch: Character, it: QueueItem & { wear?: Record
   return { ...(wear as Partial<Record<GearSlot, string>>), utility1: pots[0] ?? "", utility2: pots[1] ?? "" };
 }
 
+/** Task 142 (D): a step's mid-job swap where its job's XP is not asked leaves the artifacts as they are — they change at its reset,
+ *  never by a trip of their own (a star another hero's reset banked). */
+const midJob = <T extends Partial<Record<GearSlot, string>> | undefined>(name: string, job: GearJob, d: T): T =>
+  d && unpinned(name, job) ? (Object.fromEntries(Object.entries(d).filter(([g]) => !g.startsWith("artifact"))) as T) : d;
+
 function keepOf(it: QueueItem, ch: Character): string[] | undefined {
   const base =
     it.kind === "fight" || it.kind === "gear" ? it.keep
@@ -735,7 +740,7 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
       // (memoized per bank reference — free when nothing changed).
       if (it.gear) {
         const skill = resourceOf(it.resource)?.skill;
-        const desired = skill ? desiredForJob(name, ch, { kind: "gather", skill }) : undefined;
+        const job: GearJob = { kind: "gather", skill: skill ?? "" }, desired = skill ? midJob(name, job, desiredForJob(name, ch, job)) : undefined;
         if (desired && (await gearSwapStep(name, ch, desired, ctx)) === "acted") return false;
       }
       const s: AcquisitionStep = { kind: "gather", code: it.code, quantity: Math.max(1, it.times - it.done), resource: it.resource, level: 0, at: tile };
@@ -861,7 +866,7 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
         const desired = plannedSet(name, ch, it, it.take) ?? desiredForJob(name, ch, { kind: "fight", monster: it.monster }, it.take);
         // task 014, settled points 1 and 4: an owned step's utility slots are its reset's — a round never refills them
         // from the bank, and nothing is brewed (provisionPotions is for the items the planner does not write)
-        const round = it.take && desired ? Object.fromEntries(Object.entries(desired).filter(([g]) => !g.startsWith("utility"))) : desired;
+        const round = midJob(name, { kind: "fight", monster: it.monster }, it.take && desired ? Object.fromEntries(Object.entries(desired).filter(([g]) => !g.startsWith("utility"))) : desired);
         if (round && (await gearSwapStep(name, ch, round, ctx)) === "acted") return false;
         if (!it.take && desired && (await provisionPotions(name, ch, desired, ctx)) === "acted") return false;
       }
@@ -2106,7 +2111,7 @@ async function runParty(name: string, ch: Character, it: Extract<QueueItem, { ki
   if (await recoverFirst(name, ch, ctx)) return false;
   if (it.gear) {
     const desired = plannedSet(name, ch, it, it.take);
-    const round = desired && Object.fromEntries(Object.entries(desired).filter(([g]) => !g.startsWith("utility")));
+    const round = midJob(name, { kind: "fight", monster: m.code }, desired && Object.fromEntries(Object.entries(desired).filter(([g]) => !g.startsWith("utility"))));
     if (round && (await gearSwapStep(name, ch, round, ctx)) === "acted") return false;
   }
   // task 139 (B): off the tile (its way in, a loss's (0, 0)) and before a raid's opening a member heals to full, in one `use` (no food:

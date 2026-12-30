@@ -5,7 +5,8 @@
 //      asked at the cap); their verdict counts no pinned artifact;
 //   2. Second's gather set at the Magic Tree (woodcutting 50, its lane at the stage's number) holds the doll, the star and the pearl;
 //   3. the pin holds where the XP is asked: First at 49 (under `fighters` 50) — its kill step's solve wears both wisdom artifacts;
-//      Fourth's woodcutting under its `hands` 35 — its gather set keeps both;
+//      Fourth's woodcutting under its `hands` 35 — its gather set keeps both; Second's weaponcrafting in training (45 of the stage's
+//      50: a training is under its craft's number) — its craft set keeps both;
 //   4. four totems banked: the fighters, then the party's thirds get them (star.ts starOut, any banked combat artifact) — Third's pool
 //      holds none, its kill step falls back to the star and is made;
 //   5. the differ: a reset with `unpin` takes the guide and the map off (to the bank) and converges; without it they stay.
@@ -67,9 +68,9 @@ const said = (s: Step | undefined): string => (s ? `${s.key}: ${arts(s.wear).joi
 // ── 2. Second at the Magic Tree ──
 {
   const w = worldOf(), s = ch(w, "Second"), unpin = typeof stage.wisdomAsked === "function" && !stage.wisdomAsked(s, w, "woodcutting");
-  const g = jobGear(s, poolBank(w, "Second"), { kind: "gather", skill: "woodcutting" }, undefined, unpin);
-  const a = arts(g);
-  check("2. Second's gather set at the Magic Tree holds the doll, the star and the pearl", a.join(",") === "altar_doll,new_year_star,perfect_pearl", `unpin ${unpin}: ${a.join(",")}`);
+  // the planner's pool, and the bank the reset reads (exec.ts desiredForJob: the bank less the others' bookings — none here)
+  const a = arts(jobGear(s, poolBank(w, "Second"), { kind: "gather", skill: "woodcutting" }, undefined, unpin)), r = arts(jobGear(s, w.bank, { kind: "gather", skill: "woodcutting" }, undefined, unpin));
+  check("2. Second's gather set at the Magic Tree holds the doll, the star and the pearl", a.join(",") === "altar_doll,new_year_star,perfect_pearl" && r.join() === a.join(), `unpin ${unpin}: pool ${a.join(",")}; bank ${r.join(",")}`);
 }
 
 // ── 3. the pin where the XP is asked ──
@@ -77,8 +78,11 @@ const said = (s: Step | undefined): string => (s ? `${s.key}: ${arts(s.wear).joi
   const k = killOf("First", { patch: { First: { level: 49 } } }), a = arts(k?.wear);
   const w = worldOf({ patch: { Fourth: { woodcutting_level: 30 } } }), f = ch(w, "Fourth"), asked = typeof stage.wisdomAsked !== "function" || stage.wisdomAsked(f, w, "woodcutting");
   const g = arts(jobGear(f, poolBank(w, "Fourth"), { kind: "gather", skill: "woodcutting" }, undefined, !asked));
-  check("3. First at 49 under `fighters` 50 keeps both wisdom artifacts in its kill step; Fourth's woodcutting under `hands` 35 keeps both in its gather",
-    WISDOM.every((c) => a.includes(c)) && asked && WISDOM.every((c) => g.includes(c)), `First at 49: ${said(k)}; Fourth at woodcutting 30: asked ${asked}, ${g.join(",")}`);
+  // a training: Second's weaponcrafting under the stage's `crafts` 50 (its lane's holder) — the training's craft keeps both
+  const t = worldOf({ patch: { Second: { weaponcrafting_level: 45 } } }), s2 = ch(t, "Second"), tAsked = typeof stage.wisdomAsked !== "function" || stage.wisdomAsked(s2, t, "weaponcrafting");
+  const c = arts(jobGear(s2, poolBank(t, "Second"), { kind: "craft", skill: "weaponcrafting" }, undefined, !tAsked));
+  check("3. First at 49 under `fighters` 50 keeps both wisdom artifacts in its kill step; Fourth's woodcutting under `hands` 35 keeps both in its gather; Second's weaponcrafting in training (45 of 50) keeps both in its craft",
+    WISDOM.every((x) => a.includes(x)) && asked && WISDOM.every((x) => g.includes(x)) && tAsked && WISDOM.every((x) => c.includes(x)), `First at 49: ${said(k)}; Fourth at woodcutting 30: asked ${asked}, ${g.join(",")}; Second at weaponcrafting 45: asked ${tAsked}, ${c.join(",")}`);
 }
 
 // ── 4. four totems: the fighters, then the thirds ──

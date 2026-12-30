@@ -31,7 +31,8 @@
 - A fight: the bank-only BIS solve (`bis.ts bestInSlot` over the owned pool, no craftable pieces), its utility slots
   in the search (`docs/arch/fight.md`). The solve always returns a set — the longest-surviving one when nothing owned
   wins; whether to fight is the gate's call.
-- A gather or a craft: a per-slot argmax over the non-combat effects. A gather wants drops first (prospecting, and a
+- A gather or a craft: a per-slot argmax over the non-combat effects (an owned character's on the bank less the others' bookings,
+  `exec.ts freeBank`). A gather wants drops first (prospecting, and a
   non-tool cooldown cut such as the `altar_doll`'s counted as 100 PP a 10%), wisdom second; a craft wants wisdom and
   the cut. A slot that scores nothing is stripped, so combat gear goes back to the bank. Of equal scores a way-in item
   (`jobgear.ts wayIns`: a conditional transition's `has_item`, the Cultist Cloak at Rosenblood's door) goes last — its reset
@@ -159,8 +160,8 @@
   slot from management, even under a reset or `stripAllMap`.
 - In every other job (`unpin`: `jobGear`'s, `artifactsFor`'s, the differ's `GearActionOpts.unpin`) they are artifacts as any: the
   three slots are the job's, a worn one worth nothing to it leaves at the job's reset, to the bank — only there (`queue.ts` gear
-  item, `taskGear`; a mid-job swap leaves it on). A fight's solve searches the three without them (their 25 HP is not worth the
-  pearl's slot). The executor asks through the hook `exec.ts setAskedOf` (`state/eventorders.ts`: `wisdomAsked` on the live
+  item, `taskGear`; such a step's mid-job swap leaves every artifact as it is: `queue.ts midJob`). A fight neither searches nor
+  wears them (the guide's 25 HP would move it outside its verdict; the slot is the pearl's). The executor asks through the hook `exec.ts setAskedOf` (`state/eventorders.ts`: `wisdomAsked` on the live
   World; an owned character only); the planner's solve and verdict through `reach.ts wornPinned`. Spare and unpinned copies are
   banked and kept. The Lost World Maps are bought by the merchant standing order (`docs/arch/sync.md`).
 - `artifactsFor(ch, qty, kind)` fills the three artifact slots: the pinned ones first, then (a fight) the solve's combat
