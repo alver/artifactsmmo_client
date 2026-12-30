@@ -721,7 +721,9 @@ const noWisdom = (q: Map<string, number>): Map<string, number> => {
 const riskOf = (ch: Character, world: World, monster?: string): Pick<BisOptions, "minWin" | "wayBack"> =>
   ({ minWin: minWinOf(world), wayBack: monster ? wayBackSec(world, ch.name, monster) : 0 });
 /** Task 012: the wisdom of the set a fight is planned with (xp.ts fightXp's last argument): the solved set's pieces,
- *  plus a pinned artifact the character wears that the set left out (the executor never takes one off). */
+ *  plus a pinned artifact the character wears that the set left out (the executor never takes one off).
+ *  shortcut: counted where the fight's XP is not asked too (task 142: it leaves at the reset) — no XP is asked there; upgrade if a
+ *  rate there ever matters. */
 export function setWisdom(ch: Character, r: GearRecommendation | undefined): number {
   const codes = [...(r?.codes ?? [])];
   for (const g of GEAR_SLOTS) { const c = slotCode(ch, g); if (c && PINNED_ARTIFACTS.has(c) && !codes.includes(c)) codes.push(c); }

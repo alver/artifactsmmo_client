@@ -258,6 +258,8 @@
 - `loss-train-hunt` — a train loop's hunt lost twice goes on.
 - `rune-bought` — a healing rune bought where it pays, through the merchant interrupt, once; worn.
 - `rune-stays` — a worn rune stays through a gathering reset and a fight step whose set names none.
+- `slots-capped` — a capped hero, fight → gather → fight: the guide and the map banked at the first reset, each job's three worn
+  at its reset in one unequip and one equip, no move added.
 - `pearl-bought` — 20 small pearls banked and a pearl wanted: one bought through the merchant interrupt; the fighter's
   kill step wears it in the doll's slot, a gather keeps the doll.
 

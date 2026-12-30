@@ -151,16 +151,25 @@
   bank tier). Food for the owned characters is planned and cooked through the bank (`docs/arch/planner/food.md`).
 
 ## Artifacts, the bag, the rune
-- Pinned artifacts (`PINNED_ARTIFACTS`: `novice_guide`, `lost_world_map`): once owned, every job set of a character that
-  may wear one (`novice_guide` from level 10, `lost_world_map` from 20) includes it, and a worn copy is never removed —
-  the differ drops its slot from management, even under a reset or `stripAllMap`. Spare copies still go to the bank. The
-  Lost World Maps are bought by the merchant standing order (`docs/arch/sync.md`).
+- Pinned artifacts (`PINNED_ARTIFACTS`: `novice_guide`, `lost_world_map`, the wisdom ones) — pinned only in a job whose XP the stage
+  file still asks of the character (`stage.ts wisdomAsked`): a fight of a fighter under a stage's `fighters`, of a worker with the
+  current stage's `lone` hours; a gather or a craft of a lane it holds (`roles.ts crafterOf`) under a stage's `crafts` or
+  `gathering`, or under its `hands` level. No stages: everywhere. There, once owned, every job set of a character that may wear
+  one (`novice_guide` from level 10, `lost_world_map` from 20) includes it, and a worn copy is never removed — the differ drops its
+  slot from management, even under a reset or `stripAllMap`.
+- In every other job (`unpin`: `jobGear`'s, `artifactsFor`'s, the differ's `GearActionOpts.unpin`) they are artifacts as any: the
+  three slots are the job's, a worn one worth nothing to it leaves at the job's reset, to the bank — only there (`queue.ts` gear
+  item, `taskGear`; a mid-job swap leaves it on). A fight's solve searches the three without them (their 25 HP is not worth the
+  pearl's slot). The executor asks through the hook `exec.ts setAskedOf` (`state/eventorders.ts`: `wisdomAsked` on the live
+  World; an owned character only); the planner's solve and verdict through `reach.ts wornPinned`. Spare and unpinned copies are
+  banked and kept. The Lost World Maps are bought by the merchant standing order (`docs/arch/sync.md`).
 - `artifactsFor(ch, qty, kind)` fills the three artifact slots: the pinned ones first, then (a fight) the solve's combat
   artifacts, then wisdom, then prospecting — the `perfect_pearl` before the `altar_doll`, which does nothing in a fight;
-  (a gather) drops, a 10% cooldown cut counted as 100 PP, the cut first on a tie; (a craft) wisdom and the cut.
+  (a gather) drops, a 10% cooldown cut counted as 100 PP, the cut first on a tie; (a craft) wisdom and the cut. With `unpin`
+  no pinned and no wisdom tier: a fight the combat ones then prospecting, a gather the cut and prospecting, a craft the cut.
 - A worn artifact worth nothing to the job stays (no swap for nothing) — but a combat one (`jobgear.ts combatArtifact`: it moves a
-  fight and is not pinned), which goes back to the bank for the next fight that asks it; a chosen code already worn keeps its
-  slot, so a worn pinned artifact is never displaced.
+  fight and is not pinned), which goes back to the bank for the next fight that asks it, and an unpinned wisdom one; a chosen
+  code already worn keeps its slot, so a worn pinned artifact is never displaced.
 - `bestBag`: the largest bag (`inventory_space`) the bank or the character holds that it may wear; a tie keeps the worn
   one.
 - `jobGear`'s gather and craft sets and every executor fight set (`jobSetFromRecommendation`) use both.
@@ -169,7 +178,7 @@
 
 ## What a planner's kill step wears beside its set
 - The combat artifacts a solve picked are pieces of its set (`decide.ts wornAs`: a lone fight's, a party member's, an event
-  trip's), in the slots no worn pinned one holds; one the bank lacks at the reset is a missing piece of the set as any.
+  trip's), in the slots no worn pinned one the set holds; one the bank lacks at the reset is a missing piece of the set as any.
 - A kill step carries a bag and its other artifacts in its `wear` (`planner/wears.ts kitOf`, on its pool, added after the
   step's verdict: neither moves the fight), so the reservations share them.
 - Who gets which (`decide.ts`'s pool hook, `wears.ts lacking`): a banked perfect pearl is out of a worker's pool while
@@ -178,10 +187,11 @@
   reset); the others' pools leave the booked copy out (`stock.ts reserved`). The Nomadic Merchant's order buys one for
   each character that is on (`docs/arch/sync.md`).
 - The New Year's Star (the Shattered Star's artifact, made by rule `star`: `docs/arch/planner/order.md`): a combat artifact
-  with prospecting — a fight's solve takes it in the free slot beside the pinned two, a gather's set by its prospecting as the
-  pearl, a craft's set none (it goes back to the bank, as any combat artifact). A banked one (`star.ts starOut`) is out of a
+  with prospecting — a fight's solve takes it (beside the pinned two where they are pinned), a gather's set by its prospecting as
+  the pearl, a craft's set none (it goes back to the bank, as any combat artifact). A banked one (`star.ts starOut`) is out of a
   worker's pool while a fighter that is on lacks one, and out of a worker that is none of the party's thirds (`party.third`, the
-  raid's third) while one of them lacks one: the fighters first, then the thirds, then Third.
+  raid's third) while one of them lacks one: the fighters first, then the thirds, then Third. So is any banked combat artifact
+  (the Altar Totem, the Life Crystal: `decide.ts`'s pool hook).
 - The pearl (`wears.ts pearlBuy`, `state/planner.ts pearlCheck` on the five-minute tick): while the bank holds the
   archaeologist's 20 small pearls (less reservations) and a pearl is wanted (`pearlsWanted`: on, may wear one, wears
   or carries none, beyond the banked pearls; fighters first, then by name), the first it is wanted for gets the
@@ -199,3 +209,8 @@
 - `src/plan/acquire.ts` holds only the `npcForSell` catalog lookup.
 - Checks: `check-doll`, `check-food`, `check-wears`, `check-planner`; scenarios `train-hunt-verdict`,
   `offering-drained-stack`, `train-gear-loop`, `pearl-bought` (`docs/arch/checks.md`).
+- `check-slots` — the three slots on the 12-30 snapshot (`world-2026-12-30-0000.json`, five totems banked): First's and Fifth's kill
+  steps wear the star, the totem and a third, no wisdom one; Second's Magic Tree set the doll, the star and the pearl; First at 49
+  and Fourth's woodcutting under its `hands` keep the pin; four totems — the fighters' and the thirds', Third's kill falls back; an
+  `unpin` reset banks the guide and the map in one pass. Scenario `slots-capped`: fight → gather → fight, one unequip and one equip
+  a reset, five moves.

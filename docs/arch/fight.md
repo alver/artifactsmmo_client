@@ -50,9 +50,9 @@
   past it (`docs/arch/planner/food.md`).
 - A kill step carries `Step.fight` (`types.ts FightVerdict`: p, the expected seconds a win, the way back's fares and
   keys), the verdict of exactly the set it wears (`reach.ts verdictOf`): its `wear`, its take's potions (no take: the
-  solve's) and the worn pinned artifacts.
-- The worn pinned artifacts count because play never takes one off, and the Novice Guide's 25 HP can decide an
-  initiative tie.
+  solve's) and the worn pinned artifacts (`reach.ts wornPinned`).
+- The worn pinned artifacts count because play never takes one off where they are pinned, and the Novice Guide's 25 HP can
+  decide an initiative tie; where a fight's XP is not asked (`stage.ts wisdomAsked`) none is pinned (`gear.md`).
 - A kill step's why ends "wins N% of fights, S s a win"; `check-planner` holds the verdict at the floor.
 - The forward model throws no dice: a kill step costs the expected seconds, potions and food a win
   (`consumables.ts perWin`, `consumables.ts foodPerWin`) and pays the fares and keys its expected losses ask
@@ -151,7 +151,8 @@
   banked give one set and one p (`check-island` 13). The base stats are the character's totals less its worn gear
   (`stats.ts baseStats`): a World made by hand moves a piece as `forward.ts wear` does, never by its slot alone.
 - The worn pinned artifacts are the exception: `fightOptions` passes them as `BisOptions.fixed`, the first artifact
-  slots of every set and part of the key, so the step's verdict is the solve's (task 027g).
+  slots of every set and part of the key, so the step's verdict is the solve's (task 027g). Where the fight's XP is not asked
+  none is fixed and the pool holds neither wisdom artifact: the three slots are searched (the star, the totem, the Life Crystal).
 - The executor's solves (`jobgear.ts`) read what is worn: of two equal sets they keep the worn pieces, so an equal piece
   at the bank is no swap.
 

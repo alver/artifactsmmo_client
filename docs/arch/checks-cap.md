@@ -233,7 +233,7 @@ The checks of a fighter at the level cap (`order.md`) and of an event's fight it
   portal, the sword and the three banked — First goes with no potion.
 - `check-traded` — a rune and artifacts as pieces, a trip behind a fare (`copy-2026-12-21-1435.json`): the Life Crystal listed — a
   worker trades 24 shards; the Enchanted Rune — 150 of 160 coins, not asked of 121; unlisted, neither; three Altar Totems banked —
-  worn by First and the farm's members with no trade, the pinned left on; the Sandwarden's belt banked — a trip's kills, one fare.
+  worn by First and the farm's members with no trade, no wisdom pinned; the Sandwarden's belt banked — a trip's kills, one fare.
 - `check-star` — the Shattered Star (`copy-2026-12-22-1056.json`: 517 dust, no fragment): Fourth's trips for five fragments (2, 2, 1,
   a bagful each), none for 99 dust, five stars held or a day past the event; six fragments — the star; the Magic Apparition's only
   member takes none, another does; a banked star worn by First, out of the workers' pools, then the thirds' before Third's; no need
