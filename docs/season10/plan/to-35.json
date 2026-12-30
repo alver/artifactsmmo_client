@@ -1,0 +1,37 @@
+{
+  "v": 2,
+  "about": "S10-18: the road to 35 in the plan file's shape (docs/season10/plan-file.md, part C), beside to-35.today.json. An example: no service reads it.",
+  "priorities": {"minWin": 0.75, "on": ["First", "Second", "Third", "Fourth", "Fifth"]},
+  "budget": {
+    "reserve": 5000,
+    "day": 30000,
+    "piece": 20000,
+    "worth": 0.5,
+    "free": 10,
+    "order": ["bank", "runes", "pieces", "materials", "food"]
+  },
+  "lines": [
+    {
+      "from": "chat 12-02: 074 B, 290 fighter-hours for 2 points; 179 h of Second; the filler's 392 h",
+      "until": {"level": 50},
+      "skip": ["making_a_nether_portal", "palm_paradise", "tasks_coins_fan"]
+    },
+    {
+      "from": "chat 11-26: 039's table, only a trio takes the lich, in these level-30 pieces",
+      "until": {"done": "lich_please"},
+      "pieces": ["greater_dreadful_staff", "conjurer_cloak", "flying_boots", "obsidian_helmet"],
+      "achievements": ["lich_please"]
+    }
+  ],
+  "stages": [
+    {
+      "name": "1: fighters to 35",
+      "from": "chat 11-25: task 036, the season plan's stage 1",
+      "until": {"level": 35},
+      "crafts": {"weaponcrafting": 30, "gearcrafting": 30, "jewelrycrafting": 30},
+      "gathering": {"fishing": 30, "mining": 38, "woodcutting": 37, "alchemy": 40},
+      "pieces": ["slime_shield", "conjurer_skirt", "gold_shield", "gold_helm", "greater_dreadful_amulet"],
+      "achievements": ["ecologist", "the_reaper", "expert_lumberjack", "cabinet_maker", "expert_fisherman"]
+    }
+  ]
+}

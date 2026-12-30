@@ -8,7 +8,10 @@
 import { devlog } from "../lib/devlog";
 import { IS_SERVER } from "../lib/remote";
 
-export const API_BASE = "https://api.artifactsmmo.com";
+export const LIVE_API = "https://api.artifactsmmo.com";
+/** The game's address: the live one, or S10-17's AMMO_API (main.ts setApiBase at start, before any request; a home on the sandbox). */
+export let API_BASE = LIVE_API;
+export const setApiBase = (url: string): void => void (API_BASE = new URL(url).origin);
 
 /** Compact request-body rendering for the dev log (never the token). Task 016, settled point 9: cut at 600 characters
  *  (160 hid a reset's last codes, usually the potions). */

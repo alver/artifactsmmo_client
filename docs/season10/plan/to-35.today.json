@@ -1,0 +1,14 @@
+{
+  "about": "S10-18: the road to 35 in today's shape: stage.json's stage 1 (season 9) and the priorities Alex set on 12-08 (a day's gold 30,000, the market 25,000, the expansion's cap 250,000), beside to-35.json.",
+  "priorities": {"minWin": 0.75, "market": {"day": 25000, "piece": 20000}, "goldDay": 30000, "expansionCap": 250000, "raidGold": 0},
+  "stages": [
+    {
+      "name": "1: fighters to 35",
+      "fighters": 35,
+      "crafts": {"weaponcrafting": 30, "gearcrafting": 30, "jewelrycrafting": 30},
+      "gathering": {"fishing": 30, "mining": 38, "woodcutting": 37, "alchemy": 40},
+      "pieces": ["slime_shield", "greater_dreadful_staff", "conjurer_cloak", "flying_boots", "obsidian_helmet", "conjurer_skirt", "gold_shield", "gold_helm", "greater_dreadful_amulet"],
+      "achievements": ["ecologist", "the_reaper", "expert_lumberjack", "cabinet_maker", "expert_fisherman", "professional_fisherman", "professional_lumberjack", "professional_miner", "master_fisherman", "master_lumberjack", "master_miner", "grand_master"]
+    }
+  ]
+}

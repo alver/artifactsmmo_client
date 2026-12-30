@@ -12,6 +12,8 @@
 - `npm run dev` — the same with Vite HMR; an engine `.ts` edit restarts the service.
 - `scripts\service\console.cmd` — `npm start` in a window that stays (Ctrl+C stops, Enter starts again, Q closes);
   the scheduled task `ArtifactsMMO service` opens it at logon (`scripts/service/README.md`).
+- `scripts\sandbox\start.cmd` — in the sandbox's home `G:\alex\projects\artifactsmmo-sandbox`: the service on the game's
+  sandbox (`AMMO_API`), port 5174, its own console (`scripts/sandbox/README.md`).
 - `npm run build` — the UI into `dist/` (`vite build`).
 - `npm run typecheck` — `tsc --noEmit` over `src/` and `scripts/`.
 - `npm run check` — the typecheck, then every `scripts/check-*.mts` and `scripts/scenarios/*.mts`, offline, eight at a
