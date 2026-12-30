@@ -1,13 +1,14 @@
 // S10-17 (C): the sandbox account of a home (scripts/sandbox/README.md) — run in the home, with its .env's AMMO_API and TOKEN.
 //   node scripts/sandbox/account.mjs                  the server, the account, whether it is a member, its characters
-//   node scripts/sandbox/account.mjs --create         the five, where the account has none (start.mjs runs it)
+//   node scripts/sandbox/account.mjs --create         the five where the account has none, the missing ones of its five (start.mjs)
 //   node scripts/sandbox/account.mjs --reset [--yes]  the sandbox's Reset Account: what it erases, then, with --yes, erased
-// It refuses the live address, whatever it is asked. The paths and bodies, from the sandbox's OpenAPI document (/openapi.json, read
+// It plays the sandbox's address alone: the live one (or any other) is refused, whatever it is asked. The paths and bodies, from the sandbox's OpenAPI document (/openapi.json, read
 // 12-30): GET / · GET /my/details · GET /my/characters · GET /characters/{name} (404: the name is free) · POST /characters/create
 // {name, skin} · POST /sandbox/reset_account (no body).
 // The engine keys a hero by its name in the planner's config alone (config.ts DEFAULTS.roles and .on: First … Fifth). The five take
-// those names when the server has them free, else one suffix for all; then --create writes the home's config
-// (.ammo/storage.db, ammo:v1:planner's config): each suffixed name on with the role of its place, the live names off.
+// those names when the server has them free, else one suffix for all; whenever the account's characters are one suffix's five,
+// --create writes the home's config (.ammo/storage.db, ammo:v1:planner's config): each suffixed name on with the role of its place,
+// the live names off. Characters of other names: a line says the planner plays none of them.
 import { spawnSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -21,14 +22,14 @@ try {
 const flag = (f) => process.argv.includes(f);
 const stop = (line) => (console.log(line), process.exit(1));
 
-const API = process.env.AMMO_API ?? "";
+const API = process.env.AMMO_API ?? "", SANDBOX = "https://api.sandbox.artifactsmmo.com";
 let base = "";
 try {
   base = new URL(API).origin;
 } catch {
   /* not an address */
 }
-if (!base || new URL(base).hostname === "api.artifactsmmo.com") stop(`refused: the live address (${API || "AMMO_API is not set"}) — this script plays the sandbox alone: AMMO_API=https://api.sandbox.artifactsmmo.com in .env`);
+if (base !== SANDBOX) stop(`refused: ${API ? `${API} is not the sandbox's address` : "AMMO_API is not set: the live address"} — this script plays the sandbox alone: AMMO_API=${SANDBOX} in .env`);
 if (!process.env.TOKEN?.trim()) stop("refused: no token — paste the sandbox account's token after TOKEN= in .env");
 if (flag("--create") && flag("--reset")) stop("refused: --create or --reset, one at a time");
 
@@ -58,14 +59,13 @@ console.log(`account: ${me.username} — ${me.member ? `a member${me.member_expi
 console.log(`characters: ${chars.length ? chars.map((c) => `${c.name} (level ${c.level})`).join(", ") : "none"}`);
 
 if (flag("--create")) {
-  if (chars.length) {
-    console.log(`create: the account has ${chars.length} — none made`);
-    process.exit(0);
-  }
-  const FIVE = ["First", "Second", "Third", "Fourth", "Fifth"];
+  const FIVE = ["First", "Second", "Third", "Fourth", "Fifth"], SUFFIXES = ["", "_sb", "_sb2", "_sb3"];
   const SKINS = ["men1", "men2", "men3", "women1", "women2"]; // shortcut: the game's default skins, not read from GET /skins — read them if a create answers 550
-  let suffix;
-  for (const s of ["", "_sb", "_sb2", "_sb3"]) {
+  const have = new Set(chars.map((c) => c.name));
+  // the account's characters are one suffix's five (all or some): that suffix; none: the first suffix the server has all five free of
+  let suffix = chars.length ? SUFFIXES.find((s) => chars.every((c) => FIVE.some((n) => c.name === n + s))) : undefined;
+  if (chars.length && suffix === undefined) stop(`create: the account's characters are not the five (First … Fifth, or one suffix's) — none made, and the planner plays none of them: it plays the names its config holds`);
+  for (const s of chars.length ? [] : SUFFIXES) {
     const taken = [];
     for (const n of FIVE) if ((await call("GET", `/characters/${n}${s}`)).status !== 404) taken.push(n + s);
     if (!taken.length) {
@@ -76,9 +76,11 @@ if (flag("--create")) {
   }
   if (suffix === undefined) stop("create: no suffix with the five free — none made");
   for (const [i, n] of FIVE.entries()) {
+    if (have.has(n + suffix)) continue;
     await need("POST", "/characters/create", { name: n + suffix, skin: SKINS[i] });
     console.log(`create: ${n + suffix} (${SKINS[i]})`);
   }
+  if (have.size === 5) console.log("create: the account has the five — none made");
   if (suffix) {
     const { DEFAULTS } = await import("../../src/plan/planner/config.ts");
     const KEY = "ammo:v1:planner", st = JSON.parse(localStorage.getItem(KEY) || "{}");

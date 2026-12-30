@@ -55,7 +55,9 @@
   storage, `logs/port-<N>/`.
 - The scripts that name the live address keep it (`scripts/fetch-data.mjs`, `scripts/board/watch.mjs`,
   `scripts/season/final-read.mjs`, `docs/strategy/024/tools/fetch.mjs`); `scripts/sandbox/to-sandbox.mjs` (an `--import`
-  preload) sends one to `AMMO_API` when told. The page's pictures (`util.ts IMG`, `MapView.tsx`) are artifactsmmo.com's.
+  preload) sends one to `AMMO_API` when told (the sandbox start's catalog). The scenarios' fake (`scripts/harness/fake.mts`)
+  answers `API_BASE`; the `verify` mock every artifactsmmo.com host. The pictures (`util.ts IMG`, `MapView.tsx`,
+  `scripts/fetch-map-assets.mjs`) are the site's.
 - A one-time import from the browser era: a brand-new service (no `ammo:server:imported` marker, no queues) accepts
   `importLocal` from a tab that still holds `ammo:*` keys (`synced.ts`, on the first snapshot's `_fresh`), writes
   them, then exits so the supervisor restarts it into the imported queues; `ammo:v1:migrated` in the browser stops a

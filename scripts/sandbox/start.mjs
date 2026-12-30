@@ -1,9 +1,10 @@
 // S10-17 (D): the sandbox home's start, run by start.cmd (a double click, or the scheduled task "ArtifactsMMO sandbox" at logon) in the
-// home (scripts/sandbox/README.md). It refuses, one line each, the live address, port 5173 and an empty token; makes the five when the
-// account has none (account.mjs --create, never a reset); brings the catalog from the sandbox when the home's manifest
-// (public/data/manifest.json) names another address, version or season than its GET /. Then start.cmd opens the console, which builds.
+// home (scripts/sandbox/README.md), and by update.cmd. It refuses, one line each, an address not the sandbox's (the live one), port
+// 5173, an empty token, a stage.json; waits for the sandbox (a logon's network comes late); makes the five when the account has none
+// (account.mjs --create, never a reset); brings the catalog from the sandbox when the home's manifest (public/data/manifest.json)
+// names another address, version or season than its GET /. Then start.cmd opens the console, which builds.
 import { spawnSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 process.chdir(fileURLToPath(new URL("../..", import.meta.url)));
@@ -13,22 +14,34 @@ try {
   /* no .env: the environment's alone */
 }
 const stop = (line) => (console.log(`[sandbox] ${line}`), process.exit(1));
-const { AMMO_API = "", PORT = "", TOKEN = "" } = process.env;
+const { AMMO_API = "", PORT = "", TOKEN = "" } = process.env, SANDBOX = "https://api.sandbox.artifactsmmo.com";
 let base = "";
 try {
   base = new URL(AMMO_API).origin;
 } catch {
   /* not an address */
 }
-if (!base || new URL(base).hostname === "api.artifactsmmo.com") stop(`refused: the live address (${AMMO_API || "AMMO_API is not set"}) — the home has AMMO_API=https://api.sandbox.artifactsmmo.com in .env`);
+if (base !== SANDBOX) stop(`refused: ${AMMO_API ? `${AMMO_API} is not the sandbox's address` : "AMMO_API is not set: the live address"} — the home has AMMO_API=${SANDBOX} in .env`);
 if ((Number(PORT) || 5173) === 5173) stop(`refused: port 5173 (${PORT ? `PORT=${PORT}` : "PORT is not set"}) is the live service's — the home has PORT=5174 in .env`);
 if (!TOKEN.trim()) stop("refused: no token — paste the sandbox account's token after TOKEN= in .env");
+if (existsSync("stage.json")) stop("refused: stage.json is here — the home plays the opening with no stage (its sparse checkout leaves it out: scripts/sandbox/README.md)");
+
+let root;
+for (let i = 1; !root; i++) {
+  try {
+    root = (await (await fetch(`${base}/`)).json()).data;
+    if (!root) throw new Error("no data in its answer");
+  } catch (e) {
+    if (i === 10) stop(`the sandbox does not answer (${e.message}) — nothing started`);
+    console.log(`[sandbox] the sandbox does not answer (${e.message}) — again in 30 s (${i} of 9)`);
+    await new Promise((r) => setTimeout(r, 30_000));
+  }
+}
 
 const node = (args) => spawnSync(process.execPath, args, { stdio: "inherit" }).status;
 if (node(["scripts/sandbox/account.mjs", "--create"])) stop("the account's step failed (its line above): nothing started");
 
 const FILE = "public/data/manifest.json";
-const root = (await (await fetch(`${base}/`)).json()).data;
 let m = {};
 try {
   m = JSON.parse(readFileSync(FILE, "utf8"));

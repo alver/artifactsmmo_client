@@ -25,7 +25,12 @@ for (;;) {
     /* no .env */
   }
   const api = process.env.AMMO_API || env.AMMO_API, port = process.env.PORT || env.PORT || 5173;
-  const sandbox = !!api && !/^https?:\/\/api\.artifactsmmo\.com\/?$/i.test(api); // no throw here: serve.mjs says what is wrong with it
+  let sandbox = false;
+  try {
+    sandbox = !!api && new URL(api).hostname !== "api.artifactsmmo.com"; // as serve.mjs and main.ts compare it
+  } catch {
+    sandbox = true; // not an address: serve.mjs says so, and this window stays
+  }
   process.title = sandbox ? "ArtifactsMMO sandbox" : "ArtifactsMMO service";
   if (sandbox) console.log(`[console] the game at ${api}, not the live one — the page on http://localhost:${port}/`);
   const built = await run(["node_modules/vite/bin/vite.js", "build"]);
