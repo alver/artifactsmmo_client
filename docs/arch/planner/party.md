@@ -42,8 +42,9 @@
 
 ## The sets
 - `party.ts partyPlan(world, names, boss, levels?, kit?)` solves each member with `bestInSlot` on `fightOptions`' pool
-  less what the members before it took, counted against the stock, not the pool's one-copy cap; the party's potions are
-  back in its pool (`party.ts partyQty`).
+  less what the members before it took, counted against the stock, not the pool's one-copy cap — of an artifact against the bank's
+  copies only, a member's own being its own (so an artifact worn or banked gives the same plan); the party's potions are
+  back in its pool (`party.ts partyQty`). A member's pinned artifacts follow its fight alone's rule (`gear.md`).
 - Each member is solved two ways: against the boss as it is (a tank: a solo solve against a boss nobody beats alone
   ranks by turns survived) and against its share of the boss's HP with no attack and no self-heal (a striker: its
   damage), a monster under a code of its own.
@@ -136,7 +137,8 @@
 - A boss only an event's spawn holds (no static tile: the Duskworm) is no step's: the event's order fights it (`events.md`).
 - shortcut: a key none of the fleet holds leaves each member without a spot — no party and no why.
 - Its place in a fighter's order is rule `party` (`docs/arch/planner/order.md`).
-- Each member's share (`Step.party.members`), the deciding member's step's too (its toll once): its set's slots (`wear`),
+- Each member's share (`Step.party.members`), the deciding member's step's too (its toll once): its set as worn (`wear`:
+  `decide.ts memberWear`, the three artifact slots named where its combat XP is not asked),
   the potions its set drinks over the kills (`MARGIN` kept, a stack at most), the pool's best food its loss covers, else the
   least heal over it (`consumables.ts memberFood`: a member the boss strikes now and then holds food too), its whole units a win —
   a meal is one `use` of them — (half its bag in that set, the stock at most), its potions a fight (`use`) and its tile's toll.
