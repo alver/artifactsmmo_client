@@ -76,8 +76,10 @@ export function kitOf(ch: Character, world: World, wear: Record<string, string> 
   if (party) for (const g of ["artifact1", "artifact2", "artifact3"] as const) { const c = slotCode(ch, g); if (c && PINNED_ARTIFACTS.has(c) && !first.includes(c)) first.push(c); }
   for (const c of first) if (!qty.get(c)) qty.set(c, 1); // a raid piece: out of the pool, the raid's plan has it
   const out: Record<string, string> = {};
-  // task 142 (A, B): where its fights earn no XP the stage asks, no pinned and no wisdom tier — the combat ones, then prospecting
-  for (const [g, c] of Object.entries(artifactsFor(ch, qty, "fight", "", first, !wisdomAsked(ch, world, "combat")))) if (c) out[g] = c;
+  // task 142 (A, B): where its fights earn no XP the stage asks, no pinned and no wisdom tier — the combat ones, then prospecting; a slot
+  // left empty is named "" there (its reset banks a worn guide or map), a party's member's left alone
+  const unpin = !wisdomAsked(ch, world, "combat");
+  for (const [g, c] of Object.entries(artifactsFor(ch, qty, "fight", "", first, unpin))) if (c || (unpin && !party)) out[g] = c;
   const bag = bestBag(ch, qty);
   if (bag) out.bag = bag;
   return out;

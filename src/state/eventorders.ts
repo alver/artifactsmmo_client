@@ -40,7 +40,8 @@ import type { ActiveEvent, Character } from "../types/api";
 // reserved in the bank (exec.ts freeQty) — the hook is set here, the runtime module that reads the planner's World already
 if (IS_SERVER) setReservedOf((name) => reserved(worldOf(Date.now()), name));
 // task 142 (A): and whether a job's XP is asked of it (its wisdom artifacts pinned there)
-if (IS_SERVER) setAskedOf((name, lane) => { const w = worldOf(Date.now()), ch = w.characters.find((c) => c.name === name); return !ch || wisdomAsked(ch, w, lane); });
+// a throw there pins (asked: as before 142), never pauses a queue
+if (IS_SERVER) setAskedOf((name, lane) => { try { const w = worldOf(Date.now()), ch = w.characters.find((c) => c.name === name); return !ch || wisdomAsked(ch, w, lane); } catch { return true; } });
 
 const KEY = "ammo:v1:eventOrders";
 function load(): Record<string, string> {

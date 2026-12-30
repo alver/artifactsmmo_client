@@ -97,7 +97,7 @@ export const rankOf = (book: Book): Core => (name: string, live: World): Ranking
   const monster = step.work.kind === "kill" ? step.work.monster : "";
   const pots = !monster ? [] : noTake ? (["utility1", "utility2"] as const).map((g) => fightRec(ch, world, monster)?.slots[g]).filter((c): c is string => !!c) : Object.keys(step.withdraw ?? {}).filter((c) => item(c)?.type === "utility");
   const kills = !monster ? 0 : step.as === "supply" ? step.units : step.units * perOf(step.work);
-  const fight = monster ? verdictOf(ch, world, monster, [...Object.values(wear ?? {}), ...pinned, ...pots], noTake ? undefined : { withdraw: step.withdraw, kills }) : undefined;
+  const fight = monster ? verdictOf(ch, world, monster, [...Object.values(wear ?? {}), ...pinned.filter((c) => !Object.values(wear ?? {}).includes(c)), ...pots], noTake ? undefined : { withdraw: step.withdraw, kills }) : undefined;
   const won = fight ? `wins ${Math.round(fight.p * 100)}% of fights, ${Math.round(fight.sec)} s a win` : "";
   const below = pool.filter((c) => c.any > 0 && c.target.key !== step.target).sort((a, b) => Number(b.fit > 0) - Number(a.fit > 0) || (b.fit > 0 ? b.fit - a.fit : b.any - a.any) || (a.target.key < b.target.key ? -1 : 1)).slice(0, 3);
   const base = step.reason ?? { goal: step.target, because: [], limits: [] };

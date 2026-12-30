@@ -62,8 +62,10 @@ export function starDust(world: World): { gross: number; net: number } | undefin
   return gross > 0 ? { gross, net: Math.max(0, gross - p.dust) } : undefined;
 }
 
+/** Task 142 (C): the Altar Totem — a short copy goes as the star's (decide.ts's pool hook). */
+export const TOTEM = "altar_totem";
 /** C: the banked stars out of `name`'s pool — a worker's while a fighter that is on lacks one, and while one of the party's thirds lacks
- *  one when it is none of them. Task 142 (C): so is any banked combat artifact (`code`: the totem, the Life Crystal). */
+ *  one when it is none of them. Task 142 (C): so is the totem while short (`code`). */
 export function starOut(world: World, name: string, code = STAR): number {
   if (roleOf(name, world) !== "worker" || !world.bank.some((b) => b.code === code)) return 0;
   const thirds = [...new Set([...thirdsOf(world), thirdOf(world)].filter((n): n is string => !!n))];

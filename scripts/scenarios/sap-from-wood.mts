@@ -17,7 +17,9 @@ const SAP = "magic_sap", EHS = "enhanced_health_splash_potion", PANTS = "enchant
 const STATS = /^(max_hp|hp|haste|critical_strike|wisdom|prospecting|initiative|speed|inventory_max_items|attack_\w+|dmg(_\w+)?|res_\w+)$/;
 const characters = fx.characters.map((c) => ({ ...Object.fromEntries(Object.entries(c).filter(([k]) => !STATS.test(k) && k !== "inventory" && k !== "cooldown_expiration")), x: 4, y: 1, layer: "overworld", cooldown: 0 }) as unknown as Partial<Character> & { name: string });
 const bank: Record<string, number> = { ...Object.fromEntries(fx.bank.filter((b) => b.quantity >= 1 && b.code !== SAP).map((b) => [b.code, Math.floor(b.quantity)])), full_moon_vampire_cape: 4 };
-const stages = fx.stages!.map((x, i) => (i === 4 ? { ...x, make: { [PANTS]: { count: 2 } } } : x));
+// task 142: one party at the Sun, as when this was written — the members' three slots (their guides banked by their first resets) let the
+// split field two, whose kits keep every worker brewing past the planks
+const stages = fx.stages!.map((x, i) => (i === 4 ? { ...x, make: { [PANTS]: { count: 2 } }, party: { ...x.party!, raidParties: 1 } } : x));
 const made = (t: { calls: (a?: string, w?: string) => { who: string; code: unknown; body: unknown }[] }, code: string) =>
   t.calls("crafting").filter((c) => c.code === 200 && (c.body as { code: string }).code === code).map((c) => ({ who: c.who, n: Number((c.body as { quantity?: number }).quantity ?? 1) }));
 

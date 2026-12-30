@@ -263,7 +263,7 @@ function plannedSet(name: string, ch: Character, it: QueueItem & { wear?: Record
   // task 044 (A.1, B.2): the step's bag and artifacts are worn where they are to be had — another took the bank's copy: the slot
   // is left as it is, never the set given up (they do not move the fight); a combat artifact is a piece of the set
   const kit = (g: string, c: string): boolean => g === "bag" || (g.startsWith("artifact") && !combatArtifact(c));
-  const wear = Object.fromEntries(Object.entries(it.wear).filter(([g, c]) => !kit(g, c) || have(c) > 0));
+  const wear = Object.fromEntries(Object.entries(it.wear).filter(([g, c]) => c === "" || !kit(g, c) || have(c) > 0)); // "": a strip (task 142)
   const want = new Map<string, number>();
   for (const [g, c] of Object.entries(wear)) if (!kit(g, c)) want.set(c, (want.get(c) ?? 0) + 1);
   const missing = [...want].filter(([c, n]) => have(c) < n).map(([c]) => c);
@@ -276,8 +276,10 @@ function plannedSet(name: string, ch: Character, it: QueueItem & { wear?: Record
   return { ...(wear as Partial<Record<GearSlot, string>>), utility1: pots[0] ?? "", utility2: pots[1] ?? "" };
 }
 
-/** Task 142 (D): a step's mid-job swap where its job's XP is not asked leaves the artifacts as they are — they change at its reset,
- *  never by a trip of their own (a star another hero's reset banked). */
+/** Task 142 (D): a mid-job swap where its job's XP is not asked leaves the artifacts as they are — they change at a reset, never by a
+ *  trip of their own (a star another hero's reset banked): a step's items after their reset, a task loop's, a train loop's and an
+ *  offering's gathers and crafts. A fight without a reset of its own (a train loop's hunt, an offering's) still wears its set: the
+ *  gate judges the worn one. */
 const midJob = <T extends Partial<Record<GearSlot, string>> | undefined>(name: string, job: GearJob, d: T): T =>
   d && unpinned(name, job) ? (Object.fromEntries(Object.entries(d).filter(([g]) => !g.startsWith("artifact"))) as T) : d;
 
@@ -1196,7 +1198,7 @@ function fieldSource(ch: Character, code: string): FieldSource | undefined {
 /** Per-round gather-set self-heal for a `gear` train item (as the gather item does). True ⇒ tick spent. */
 async function gatherGear(name: string, ch: Character, it: Extract<QueueItem, { kind: "train" }>, skill: string, ctx: StepCtx): Promise<boolean> {
   if (!it.gear) return false;
-  const desired = desiredForJob(name, ch, { kind: "gather", skill });
+  const desired = midJob(name, { kind: "gather", skill }, desiredForJob(name, ch, { kind: "gather", skill }));
   return !!desired && (await gearSwapStep(name, ch, desired, ctx)) === "acted";
 }
 
@@ -1215,7 +1217,7 @@ async function craftGear(name: string, ch: Character, it: Extract<QueueItem, { k
  *  it took out is worn — never a bounce. The recycle wears whatever is on. True ⇒ tick spent. */
 async function craftSet(name: string, ch: Character, it: Extract<QueueItem, { kind: "train" }>, recipe: CraftRecipe, runs: number, ctx: StepCtx): Promise<boolean> {
   if (!it.gear || !it.xph) return false;
-  const desired = desiredForJob(name, ch, { kind: "craft", skill: recipe.skill });
+  const desired = midJob(name, { kind: "craft", skill: recipe.skill }, desiredForJob(name, ch, { kind: "craft", skill: recipe.skill }));
   if (!desired) return false;
   const want = wisdomOf(Object.values(desired).filter((c): c is string => !!c)), worn = wisdomOf(GEAR_SLOTS.map((g) => slotCode(ch, g)).filter((c): c is string => !!c));
   if (want <= worn) return false;
@@ -1231,7 +1233,7 @@ async function craftSet(name: string, ch: Character, it: Extract<QueueItem, { ki
  *  character no brew set, its stacks capped at what the bank may give it). True ⇒ tick spent. */
 async function fightGear(name: string, ch: Character, it: Extract<QueueItem, { kind: "train" }>, monster: string, ctx: StepCtx): Promise<boolean> {
   if (!it.gear) return false;
-  const desired = desiredForJob(name, ch, { kind: "fight", monster });
+  const desired = desiredForJob(name, ch, { kind: "fight", monster }); // its artifacts too: the gate judges the worn set (no midJob)
   // task 029 (B.1): never more than the bag holds beside the batch (Fourth's 100 + 18 potions and 16 bars of 11-25: "inventory
   // full of protected working stock")
   const caps = stackCaps(name, ch, desired), room = ctx.room;
@@ -1582,7 +1584,7 @@ async function taskGear(
     return true; // converged — acquiring starts next tick
   }
   if (!desired) return false;
-  if ((await gearSwapStep(name, ch, desired, ctx, { utility })) === "acted") return true;
+  if ((await gearSwapStep(name, ch, midJob(name, job, desired), ctx, { utility })) === "acted") return true;
   // Fight-job sets may plan brewable potions in; non-fight sets have no
   // utility wants, so this is a cheap no-op for them. Task 023: never for an owned character (task 014's rule).
   return job.kind === "fight" && !isOwned(name) && (await provisionPotions(name, ch, desired, ctx)) === "acted";
@@ -1848,7 +1850,7 @@ async function obtainOffering(
   if (src.how === "gather") {
     const tile = nearest("resource", src.res.code, ch);
     if (!tile) return "dead";
-    const desired = desiredForJob(name, ch, { kind: "gather", skill: src.res.skill });
+    const desired = midJob(name, { kind: "gather", skill: src.res.skill }, desiredForJob(name, ch, { kind: "gather", skill: src.res.skill }));
     if (desired && (await gearSwapStep(name, ch, desired, ctx)) === "acted") return "acted";
     ctx.note(`offering: gather ${itemName(code)} ${have}/${have + need}`);
     await runStep(name, ch, { kind: "gather", code, quantity: need, resource: src.res.code, level: 0, at: tile }, ctx);
@@ -1857,7 +1859,7 @@ async function obtainOffering(
   const tile = nearest("monster", src.mon.code, ch);
   if (!tile) return "dead";
   if (await recoverFirst(name, ch, ctx)) return "acted";
-  const desired = desiredForJob(name, ch, { kind: "fight", monster: src.mon.code });
+  const desired = desiredForJob(name, ch, { kind: "fight", monster: src.mon.code }); // its artifacts too: the gate judges the worn set
   if (desired && (await gearSwapStep(name, ch, desired, ctx, { utility: stackCaps(name, ch, desired) })) === "acted") return "acted";
   // task 023: nothing is brewed inside an owned character's fight (task 014's rule) — its set names no potion nobody has
   if (desired && !isOwned(name) && (await provisionPotions(name, ch, desired, ctx)) === "acted") return "acted";

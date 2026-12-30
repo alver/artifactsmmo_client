@@ -37,7 +37,7 @@ export function reserved(world: World, except?: string): Map<string, number> {
     const ch = world.characters.find((c) => c.name === name);
     const has = ch ? ownedQtyOf(ch, []) : new Map<string, number>();
     const want = new Map<string, number>();
-    for (const code of Object.values(step.wear)) want.set(code, (want.get(code) ?? 0) + 1);
+    for (const code of Object.values(step.wear)) if (code) want.set(code, (want.get(code) ?? 0) + 1); // "": a strip (task 142)
     for (const [code, n] of want) if (n > (has.get(code) ?? 0)) add(code, n - (has.get(code) ?? 0));
   }
   byName.set(except ?? "", out);

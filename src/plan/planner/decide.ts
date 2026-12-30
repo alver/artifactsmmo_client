@@ -67,7 +67,7 @@ import { isDone, sourceFor, targetsOf } from "./targets";
 import { SALMON, WORKER_CRAFT, capHunters, craftTarget, farmKitParents, nextParents, offeringParents, oneGateAhead, raidKitParents, raidWayParents, salmonStock, stageGates, trainLanes, trainParents, trainPick, trainPlan, wayAhead } from "./train";
 import { dropOf, gateRank, loneOf, loneRan, raidPieces, stageBuy, stageCraft, stageOf, thirdOf, thirdsOf, wisdomAsked } from "./stage";
 import { BACKPACK, PEARL, kitOf, lacking } from "./wears";
-import { DUST, STAR, starDust, starOut, starTrip } from "./star";
+import { DUST, STAR, TOTEM, starDust, starOut, starTrip } from "./star";
 import { onlyMembers } from "./events";
 import { FOOD_GOLD_HP, bestOrder, bidsOf, buyer, foodsOnSale, kitSoon, lastOf, marketOffers, offersOf, rawCovers, rawOf, worth } from "./market";
 import type { MarketNeed } from "./market";
@@ -291,9 +291,9 @@ const ARTIFACTS: GearSlot[] = ["artifact1", "artifact2", "artifact3"];
 export function wornAs(ch: Character, slots: Partial<Record<GearSlot, string>>, world?: World): Record<string, string> {
   const out: Record<string, string> = {};
   for (const g of WEAR_SLOTS) if (slots[g]) out[g] = slots[g]!;
-  const pin = !world || wisdomAsked(ch, world, "combat"), worn = new Set(ARTIFACTS.map((g) => slotCode(ch, g)));
-  // a wisdom artifact the solve picked is a piece where nothing is pinned, and where the character does not wear it (a banked guide)
-  const arts = ARTIFACTS.map((g) => slots[g]).filter((c): c is string => combatArtifact(c) || (!!c && PINNED_ARTIFACTS.has(c) && (!pin || !worn.has(c)) && !!fightSig([c])));
+  const pin = !world || wisdomAsked(ch, world, "combat");
+  // where nothing is pinned a wisdom artifact the solve picked (the guide's HP) is a piece
+  const arts = ARTIFACTS.map((g) => slots[g]).filter((c): c is string => combatArtifact(c) || (!pin && !!c && PINNED_ARTIFACTS.has(c) && !!fightSig([c])));
   if (!arts.length) return out;
   const free = ARTIFACTS.filter((g) => !pin || !PINNED_ARTIFACTS.has(slotCode(ch, g) ?? ""));
   for (const g of free) if (arts.includes(slotCode(ch, g) ?? "")) out[g] = slotCode(ch, g)!;
@@ -324,12 +324,13 @@ setPoolOut((world, name) => {
   }
   if (role !== "worker") return undefined;
   // task 124 (C): the banked stars, the fighters' first, then the party's thirds' (star.ts starOut) — by name, beside the memo; task 142
-  // (C): every banked combat artifact so while it is short (the totem, the Life Crystal)
+  // (C): the Altar Totem so while it is short
   const stars = (o: Map<string, number> | null | undefined): Map<string, number> | null | undefined => {
     if (!o) return o;
-    // another combat artifact only while one is short: fewer held (bank, bags, worn) than heroes on
-    const on = world.characters.filter((c) => isOn(c.name, world)).length, short = (c: string): boolean => { const h = heldOf(world, c); return c === STAR || h.bank + h.bags + h.worn < on; };
-    const add = [...new Set(world.bank.map((b) => b.code).filter((c) => combatArtifact(c) && short(c)))].map((c) => [c, starOut(world, name, c)] as const).filter(([, n]) => n > 0);
+    // the totem too, while it is short: fewer held (bank, bags, worn) than heroes on (shortcut: the star and the totem only — the
+    // Life Crystal's one copy held from the workers moved the raids' splits; upgrade with a stage line naming the artifacts)
+    const on = world.characters.filter((c) => isOn(c.name, world)).length, short = (c: string): boolean => { const h = heldOf(world, c); return c === STAR || (c === TOTEM && h.bank + h.bags + h.worn < on); };
+    const add = [...new Set(world.bank.map((b) => b.code).filter(short))].map((c) => [c, starOut(world, name, c)] as const).filter(([, n]) => n > 0);
     return add.length ? new Map([...o, ...add.map(([c, n]) => [c, (o.get(c) ?? 0) + n] as [string, number])]) : o;
   };
   if (pickHold.has(world)) return stars(pickHold.get(world));
@@ -1703,7 +1704,7 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
   // task 038 (B): its seconds with the food it is sent with — the take's food for its kills, rest past them
   const kills = step.work.kind !== "kill" ? 0 : step.as === "supply" ? step.units : step.units * perOf(step.work);
   // task 039c: a party's step carries the party's verdict in its why — no solo verdict on a boss nobody wins alone
-  const fight = step.work.kind === "kill" && !step.party ? verdictOf(ch, world, step.work.monster, [...Object.values(wear ?? {}), ...pinned, ...pots], noTake ? undefined : { withdraw: step.withdraw, kills, laid: !!step.stay }) : undefined;
+  const fight = step.work.kind === "kill" && !step.party ? verdictOf(ch, world, step.work.monster, [...Object.values(wear ?? {}), ...pinned.filter((c) => !Object.values(wear ?? {}).includes(c)), ...pots], noTake ? undefined : { withdraw: step.withdraw, kills, laid: !!step.stay }) : undefined;
   const why = fight ? `${step.why}; wins ${Math.round(fight.p * 100)}% of fights, ${Math.round(fight.sec)} s a win` : step.why;
   if (fight) because.push(`wins ${Math.round(fight.p * 100)}% of fights, ${Math.round(fight.sec)} s a win`);
   // task 028 (A.1): the reason in parts — the rule that took it, and the three candidates ranked next by today's scoring

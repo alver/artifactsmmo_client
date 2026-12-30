@@ -711,7 +711,14 @@ export function fightOptions(ch: Character, world: World, monster?: string, part
  *  142 (A): none where its fights earn no XP the stage asks (stage.ts wisdomAsked): its three slots are the fight's, the guide an
  *  artifact as any (its 25 HP picked where it betters the fight). `party`: a party's member keeps them, as its other artifacts
  *  (shortcut: the party's search and the raids' kits keep the pin; upgrade with a task that opens the members' three slots). */
-export const wornPinned = (ch: Character, world: World, party = false): string[] => !party && !wisdomAsked(ch, world, "combat") ? [] : ["artifact1", "artifact2", "artifact3"].map((g) => slotCode(ch, g as GearSlot)).filter((c): c is string => !!c && PINNED_ARTIFACTS.has(c));
+export function wornPinned(ch: Character, world: World, party = false): string[] {
+  if (!party && !wisdomAsked(ch, world, "combat")) return [];
+  const worn = ["artifact1", "artifact2", "artifact3"].map((g) => slotCode(ch, g as GearSlot)).filter((c): c is string => !!c && PINNED_ARTIFACTS.has(c));
+  if (party) return worn;
+  // an asked fight's: the ones its pool holds too (another job banked them) — its kit wears them again (jobgear.ts artifactsFor's pin)
+  const q = poolOf(ch, world).qty;
+  return [...worn, ...[...PINNED_ARTIFACTS].filter((c) => !worn.includes(c) && (q.get(c) ?? 0) > 0 && !!item(c) && canEquip(ch, item(c)!))];
+}
 /** Task 025: what a solve needs of the verdict — the floor and the way back a lost attempt walks. */
 const riskOf = (ch: Character, world: World, monster?: string): Pick<BisOptions, "minWin" | "wayBack"> =>
   ({ minWin: minWinOf(world), wayBack: monster ? wayBackSec(world, ch.name, monster) : 0 });
