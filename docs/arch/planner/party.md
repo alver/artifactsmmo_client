@@ -42,8 +42,8 @@
 
 ## The sets
 - `party.ts partyPlan(world, names, boss, levels?, kit?)` solves each member with `bestInSlot` on `fightOptions`' pool
-  less what the members before it took, counted against the stock, not the pool's one-copy cap — of an artifact against the bank's
-  copies only, a member's own being its own (so an artifact worn or banked gives the same plan); the party's potions are
+  less what the members before it took, counted against the stock, not the pool's one-copy cap — with stages, of an artifact against
+  the bank's copies only, a member's own being its own (so an artifact worn or banked gives the same sets); the party's potions are
   back in its pool (`party.ts partyQty`). A member's pinned artifacts follow its fight alone's rule (`gear.md`).
 - Each member is solved two ways: against the boss as it is (a tank: a solo solve against a boss nobody beats alone
   ranks by turns survived) and against its share of the boss's HP with no attack and no self-heal (a striker: its

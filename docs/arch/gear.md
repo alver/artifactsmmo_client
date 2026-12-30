@@ -156,15 +156,15 @@
   file still asks of the character (`stage.ts wisdomAsked`): a fight of a fighter under the cap, of a worker with the current
   stage's `lone` hours; a gather or a craft of a lane it holds (`roles.ts crafterOf`) under a stage's `crafts` or `gathering`, or
   under its `hands` level. No stages, or none naming such a level: everywhere. A party's member by the same rule as its fight alone
-  (its search, the farm's, a raid's splits and kits, an event's boss): where pinned, the ones it wears are fixed
-  (`fightOptions(…, party)`). There, once owned, every job set of a character that may wear
+  (its search, a raid's splits and kits, an event's boss): where pinned, the ones it wears are fixed (`fightOptions(…, party)`; the
+  farm's search moves every piece it holds, as before). There, once owned, every job set of a character that may wear
   one (`novice_guide` from level 10, `lost_world_map` from 20) includes it, and a worn copy is never removed — the differ drops its
   slot from management, even under a reset or `stripAllMap`.
 - In every other job (`unpin`: `jobGear`'s, `artifactsFor`'s, the differ's `GearActionOpts.unpin`) they are artifacts as any: the
   three slots are the job's, a worn one worth nothing to it leaves at the job's reset, to the bank — only there (`queue.ts` gear
   item, `taskGear`; such a step's mid-job swap leaves every artifact as it is: `queue.ts midJob`). In a fight they are candidates as
   any: the guide's 25 HP is worn where the solve picks it, a piece of the set (`decide.ts wornAs` with the World), never by its
-  prospecting alone (the kit adds no wisdom artifact the verdict did not count). The executor asks through the hook `exec.ts setAskedOf` (`state/eventorders.ts`: `wisdomAsked` on the live
+  prospecting alone (the kit adds no wisdom or combat artifact the verdict did not count: the star and the totem only as pieces). The executor asks through the hook `exec.ts setAskedOf` (`state/eventorders.ts`: `wisdomAsked` on the live
   World; an owned character only); the planner's solve and verdict through `reach.ts wornPinned`. Spare and unpinned copies are
   banked and kept. The Lost World Maps are bought by the merchant standing order (`docs/arch/sync.md`).
 - `artifactsFor(ch, qty, kind)` fills the three artifact slots: the pinned ones first, then (a fight) the solve's combat

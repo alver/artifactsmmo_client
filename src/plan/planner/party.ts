@@ -202,7 +202,7 @@ function setOf(ch: Character, world: World, base: World, m: Monster, taken: Map<
   if (hit) return hit;
   const o = fightOptions(ch, world, m.code.split("/")[0], true); // task 143: a member's pinned artifacts by its lone fight's rule
   // the pool caps a code at the copies one fighter wears; what the members before it took counts against the stock
-  const stock = stockOf(ch, world, m), qty = partyQty(ch, world, o, stock, m), own = ownOf(ch);
+  const stock = stockOf(ch, world, m), qty = partyQty(ch, world, o, stock, m), own = ownOf(ch, world);
   for (const [c, q] of taken) { if (!qty.has(c)) continue; const mine = own.get(c) ?? 0, left = mine + Math.max(0, (stock.get(c) ?? 0) - mine - q); if (left > 0) qty.set(c, Math.min(qty.get(c)!, left)); else qty.delete(c); }
   const r = bestInSlot(ch, m, { ...o, owned: new Set(qty.keys()), ownedQty: qty, extraCandidates: [...(o.extraCandidates ?? []), ...extra], wayBack: 0 })[0];
   const codes = r?.codes ?? [];
@@ -210,8 +210,9 @@ function setOf(ch: Character, world: World, base: World, m: Monster, taken: Map<
   keepSlots(base, codes, r?.slots ?? {});
   return codes;
 }
-/** Task 143 (B): the artifacts a member holds itself (worn, in its bag) — the party's solve counts the others' takes against the bank's. */
-const ownOf = (ch: Character): Map<string, number> => new Map([...ownedQtyOf(ch, [])].filter(([c]) => item(c)?.type === "artifact"));
+/** Task 143 (B): the artifacts a member holds itself (worn, in its bag) — the party's solve counts the others' takes against the bank's;
+ *  none in a World without stages (it decides as before). */
+const ownOf = (ch: Character, world: World): Map<string, number> => new Map(world.stages?.length ? [...ownedQtyOf(ch, [])].filter(([c]) => item(c)?.type === "artifact") : []);
 const keepSlots = (base: World, codes: string[], s: Partial<Record<GearSlot, string>>): void => {
   let slots = slotMemo.get(base);
   if (!slots) slotMemo.set(base, (slots = new Map()));
@@ -394,7 +395,7 @@ export function partyPlan(world: World, names: string[], boss: Monster | string,
   for (let combo = 0; combo < 1 << chars.length; combo++) {
     const taken = new Map<string, number>();
     const sets = chars.map((c, i) => {
-      const codes = setOf(c, at, world, modes[(combo >> i) & 1], taken, extras[i]), own = ownOf(c);
+      const codes = setOf(c, at, world, modes[(combo >> i) & 1], taken, extras[i]), own = ownOf(c, world);
       for (const x of codes) { const o = own.get(x) ?? 0; if (o > 0) own.set(x, o - 1); else taken.set(x, (taken.get(x) ?? 0) + 1); } // its own artifacts first
       return codes;
     });

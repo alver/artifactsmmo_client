@@ -3,8 +3,10 @@
 // stars, 5 pearls, 2 dolls, the Life Crystal banked) with the five Altar Totems banked; no kept split or plan; the Sun at its pull (5
 // minutes before its opening), its split searched as the runtime does (party.ts raidSplitSearch) and kept in the World:
 //   1. B: the Sun's plan (its split, each member's set as worn, take and potions a fight, the fight's p, damage and fights, the kit's
-//      potions) is the same with Fourth in the guide and the map (as the snapshot), in the guide alone and in a doll and a pearl;
-//      the Empress's (First + Second + Fifth, the "held" search, no raid's window kept) the same with Second in each;
+//      potions; and every pair and trio its split search weighs, each on the whole bank — the search itself is kept by the fleet's
+//      gear wherever it is) is the same with Fourth in the guide and the map (as the snapshot), in the guide alone and in a doll and a
+//      pearl; the Empress's (First + Second + Fifth, the "held" search, no raid's window kept: its sets and its members' wear) the
+//      same with Second in each;
 //   2. the Sun's First + Fifth + Fourth (the raid's plan in what is held) and the Empress's trio reach 142's E.2 three-slot column:
 //      p 99.3% at 22,117 damage a won fight; p 94.0% at 198 s a win;
 //   3. each member's step names its three slots and its reset at the Sun's pull (from the snapshot's guide, doll or star, and map)
@@ -67,6 +69,11 @@ const ch = (w: World, n: string): Character => w.characters.find((c) => c.name =
 /** A set as worn: its slots, the three artifacts as one sorted list (like slots are interchangeable: the differ keeps a worn one's slot). */
 const asWorn = (wear: Record<string, string>): string => JSON.stringify({ ...Object.fromEntries(Object.entries(wear).filter(([g]) => !g.startsWith("artifact")).sort()), arts: ARTS.map((g) => wear[g] ?? "·").sort() });
 const combat = (codes: string[]): string[] => codes.filter((c) => item(c)?.type === "artifact" && (item(c)!.effects ?? []).some((e) => ["hp", "dmg", "critical_strike", "haste"].includes(e.code) || e.code.startsWith("res_") || e.code.startsWith("attack_") || e.code.startsWith("dmg_"))).sort();
+/** Every party the Sun's split search weighs (pairs and trios of the five), each on the whole bank: the raid's plan in what is held —
+ *  the search keeps them by the fleet's gear wherever it is (party.ts raidSplitSearch's key), so the split itself is the base's. */
+const NAMES = ["First", "Fifth", "Second", "Third", "Fourth"], CANDS: string[][] = [];
+for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) { CANDS.push([NAMES[i], NAMES[j]]); for (let k = j + 1; k < 5; k++) CANDS.push([NAMES[i], NAMES[j], NAMES[k]]); }
+const weighed = (w: World): string[] => CANDS.map((p) => { const pl = raidPlan(w, SUN, p)?.plan; return pl ? JSON.stringify([pl.p, Math.round(pl.dmg), pl.members.map((x) => [x.name, combat(x.codes), x.use])]) : "none"; });
 /** The Sun's plan: its split and each party's choice. */
 function sun(w: World): { pcs: PartyChoice[]; sig: string; text: string } {
   const rs = raidSplit(w, SUN), pcs = rs.parties.map((p) => raidChoice(w, p[0])).filter((pc): pc is PartyChoice => !!pc);
@@ -78,17 +85,20 @@ function empress(w: World): { sig: string; text: string; p: number; sec: number 
   const wb = { ...w, raids: undefined }, pl = partyPlan(wb, TRIO, EMPRESS, {}, "held");
   if (!pl) return { sig: "none", text: "no plan", p: 0, sec: Infinity };
   const sec = pl.p > 0 ? partyCycle(wb, pl) : Infinity;
-  return { p: pl.p, sec, sig: JSON.stringify([pl.p, pl.members.map((x) => [x.name, combat(x.codes), x.use])]), text: `${(pl.p * 100).toFixed(1)}%, ${Math.round(sec)} s a win [${pl.members.map((x) => `${x.name} ${combat(x.codes).join(",")}`).join("; ")}]` };
+  const wear = (n: string, s: Partial<Record<GearSlot, string>>): string => asWorn(((decide as { memberWear?: typeof decide.wornAs }).memberWear ?? decide.wornAs)(ch(wb, n), s, wb));
+  return { p: pl.p, sec, sig: JSON.stringify([pl.p, pl.members.map((x) => [x.name, x.slots, wear(x.name, x.slots), x.use])]), text: `${(pl.p * 100).toFixed(1)}%, ${Math.round(sec)} s a win [${pl.members.map((x) => `${x.name} ${combat(x.codes).join(",")}`).join("; ")}]` };
 }
 
 // ── 1. B ──
 const VARS: [string, string[] | undefined][] = [["the guide and the map", undefined], ["the guide alone", ["novice_guide"]], ["a doll and a pearl", ["altar_doll", "perfect_pearl"]]];
 const base = worldOf(), sunBase = sunOf(base), S0 = sun(sunBase), E0 = empress(base);
 {
-  const s = VARS.map(([n, a]) => [n, a ? sun(sunOf(worldOf("Fourth", a))) : S0] as const), e = VARS.map(([n, a]) => [n, a ? empress(worldOf("Second", a)) : E0] as const);
-  cases.push(["1. B: the Sun's plan is the same with Fourth, and the Empress's with Second, in the guide and the map, the guide alone, a doll and a pearl",
-    s.every(([, x]) => x.sig === S0.sig) && e.every(([, x]) => x.sig === E0.sig),
-    `${s.map(([n, x]) => `the Sun, Fourth in ${n}: ${x.sig === S0.sig ? "=" : x.text}`).join(" | ")} || ${e.map(([n, x]) => `the Empress, Second in ${n}: ${x.sig === E0.sig ? "=" : x.text}`).join(" | ")}`]);
+  const W0 = weighed(sunBase);
+  const s = VARS.map(([n, a]) => { if (!a) return [n, S0, 0] as const; const w = sunOf(worldOf("Fourth", a)), ws = weighed(w); return [n, sun(w), ws.filter((x, i) => x !== W0[i]).length] as const; });
+  const e = VARS.map(([n, a]) => [n, a ? empress(worldOf("Second", a)) : E0] as const);
+  cases.push(["1. B: the Sun's plan (and every party its split search weighs) is the same with Fourth, and the Empress's (its sets, its members' wear) with Second, in the guide and the map, the guide alone, a doll and a pearl",
+    s.every(([, x, d]) => x.sig === S0.sig && d === 0) && e.every(([, x]) => x.sig === E0.sig),
+    `${s.map(([n, x, d]) => `the Sun, Fourth in ${n}: ${x.sig === S0.sig ? "=" : x.text}${d ? `; ${d} of ${CANDS.length} weighed parties differ` : ""}`).join(" | ")} || ${e.map(([n, x]) => `the Empress, Second in ${n}: ${x.sig === E0.sig ? "=" : x.text}`).join(" | ")}`]);
 }
 
 // ── 2. E.2's three-slot column ──
