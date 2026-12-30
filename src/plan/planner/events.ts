@@ -711,8 +711,15 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
     const paid = capOn && content.type === "monster" ? paidKills(perKill, (c) => own[c] ?? 0) : Infinity;
     return { ch, sec, time, perKill, paid, n: Math.min(time, paid), kept: {} as Record<string, number> };
   });
-  // task 141 (B): the rest of each one's time — its next trips' potions — a claim on the stock, the fewest potions a kill first
-  for (const r of [...rows].sort((a, b) => perOfKill(a.perKill) - perOfKill(b.perKill))) if (r.paid < r.time && r.perKill) r.kept = claim(r.ch.name, r.perKill, r.time - r.n, (c) => available(c, less(w), r.ch.name) - (keep.get(c) ?? 0));
+  // task 141 (B): the rest of each one's time — its next trips' potions — a claim on the stock, the fewest potions a kill first, never
+  // past what the demand still asks
+  // shortcut: behind a fare one more trip at most (its kills before a loss, sailed once more after one); upgrade if a fare trip ends dry often
+  let open = d.actions - rows.reduce((t, r) => t + r.n, 0);
+  const behind = !Number.isFinite(bankSec(at));
+  for (const r of [...rows].sort((a, b) => perOfKill(a.perKill) - perOfKill(b.perKill))) {
+    const k = Math.min(r.time - r.n, open, behind ? r.n : Infinity);
+    if (r.paid < r.time && r.perKill && k > 0) { r.kept = claim(r.ch.name, r.perKill, k, (c) => available(c, less(w), r.ch.name) - (keep.get(c) ?? 0)); open -= k; }
+  }
   for (const { ch, sec, time, paid, n, kept } of rows) {
     members.push({ name: ch.name, member: true, why: `on the trip, ≈${f0(n)} ${unit} left${paid < time ? ` (its stacks buy ${f0(paid)}${Object.keys(kept).length ? `; the bank keeps ${named(kept)} for its next trips` : ""})` : ""}`, actions: n, use: Number.isFinite(sec) ? n * sec : 0 });
     left -= n;
@@ -819,7 +826,7 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
       const take = fares ? { ...take1, ...fares } : take1;
       const use = b.n * b.s;
       // task 141 (B): the rest of its time — its next trips' potions — a claim on the stock before any member dearer a kill
-      const kept = capOn && content.type === "monster" && b.paid < b.time && b.perKill ? claim(x.ch.name, b.perKill, b.time - b.n, (c) => b.cap(c) - (take0?.[c] ?? 0)) : {};
+      const kept = capOn && content.type === "monster" && b.paid < b.time && b.perKill ? claim(x.ch.name, b.perKill, Math.min(b.time - b.n, left - b.n, x.toll ? b.n : Infinity), (c) => b.cap(c) - (take0?.[c] ?? 0)) : {};
       const capped = b.paid < b.time ? ` (its stacks buy ${f0(b.paid)}; the spawn's time ${f0(b.time)}${Object.keys(kept).length ? `; the bank keeps ${named(kept)} for its next trips` : ""})` : "";
       const word = aloneOf(world, content.code); // task 103 (A): a potion the stage's `alone` frees for this monster is named so
       const carried = take1 && Object.keys(take1).length ? ` with ${Object.entries(take1).map(([c, q]) => `${q} ${itemName(c)}${word.includes(c) ? ` (the stage's word for the ${monsterOf(content.code)?.name ?? content.code})` : ""}`).join(" and ")}` : "";

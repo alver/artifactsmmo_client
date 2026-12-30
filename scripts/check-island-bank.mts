@@ -36,6 +36,8 @@
 //  17. the forward model: a member's kills a spawn count its second trip (events.ts sharesOf), more than one stack's.
 // Task 136 (B): First's and Fifth's bags at 30 in 13–17 — a take past a slot's stack rides in the bag, and a bag of 233 carries the 32
 // kills on the first trips (First 257, Fifth 186 Greater Health): no second trip to test.
+// Task 141 (B): 3 banks 600 Minor Health — Fifth's next trip is a claim on the stock before First (fewer potions a kill), and 300 left
+// First "its stacks buy 3 kills"; the case's subject is the paid way of both.
 // On 92cd44b cases 13, 16 and 17 fail (D:/Temp/ammo-108/red-island-bank.txt). npm run check -- check-island-bank
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
@@ -94,7 +96,7 @@ const ev = catalog().events.get(ISLE)!;
 }
 const WIN: O = { spawn: true, list: [ACH], nogh: true, bank: { minor_health_potion: 300 }, goldDay: 20000 };
 {
-  const w = worldOf(WIN), p = plan(w), d = E.eventDemand(ev, w);
+  const w = worldOf({ ...WIN, bank: { minor_health_potion: 600 } }), p = plan(w), d = E.eventDemand(ev, w); // task 141 (B): a stock that pays Fifth's next trip and First's first
   const poss = (E.possibleMembers as (e: typeof ev, w: World, fare?: boolean) => { name: string }[])(ev, w, true).map((m) => m.name);
   const mem = p.members.map((m) => m.name).sort(), fares = p.members.map((m) => m.take?.gold ?? 0);
   const f5 = p.members.find((m) => m.name === "Fifth"), items = f5 ? E.tripOf(p.content, undefined, f5.take, f5.set) : [];
