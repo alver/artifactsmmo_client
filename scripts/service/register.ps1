@@ -3,13 +3,15 @@
 #   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\service\register.ps1            # register / re-register
 #   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\service\register.ps1 -Remove    # remove it
 #   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\service\register.ps1 -Show      # print it, register nothing
+# S10-17: -Sandbox, run in the sandbox's home (scripts/sandbox/README.md), the same for "ArtifactsMMO sandbox": cmd.exe runs the home's
+# scripts\sandbox\start.cmd, 60 seconds after the logon.
 # At this user's logon, 30 seconds after it: node.exe runs console.mjs, the service's console, in a visible window
 # (Interactive, not elevated), the working directory the project root, node.exe's full path resolved now - so
 # re-register after node moves. No execution time limit; a second instance is not started while one runs; starts and
 # keeps running on battery; not stopped at idle; normal priority (a task's default, 7, is below normal).
-param([switch]$Remove, [switch]$Show)
+param([switch]$Remove, [switch]$Show, [switch]$Sandbox)
 $ErrorActionPreference = 'Stop'
-$Name = 'ArtifactsMMO service'
+$Name = if ($Sandbox) { 'ArtifactsMMO sandbox' } else { 'ArtifactsMMO service' }
 
 if ($Remove) {
   Unregister-ScheduledTask -TaskName $Name -Confirm:$false
@@ -21,14 +23,18 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $node = (Get-Command node.exe -CommandType Application | Select-Object -First 1).Source
 $user = [Security.Principal.WindowsIdentity]::GetCurrent().Name
 
-$action = New-ScheduledTaskAction -Execute $node -Argument "`"$PSScriptRoot\console.mjs`"" -WorkingDirectory $root
+$action = if ($Sandbox) {
+  New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\cmd.exe" -Argument "/c `"$root\scripts\sandbox\start.cmd`"" -WorkingDirectory $root
+} else { New-ScheduledTaskAction -Execute $node -Argument "`"$PSScriptRoot\console.mjs`"" -WorkingDirectory $root }
 $trigger = New-ScheduledTaskTrigger -AtLogOn -User $user
-$trigger.Delay = 'PT30S'
+$trigger.Delay = if ($Sandbox) { 'PT60S' } else { 'PT30S' }
 $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -DontStopOnIdleEnd `
   -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew -Priority 5
 $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
 $description = 'Task 081: the ArtifactsMMO service in its console (scripts/service/console.mjs) at logon: Ctrl+C stops ' +
   'it, Enter starts it again, Q closes the window. Re-register with scripts/service/register.ps1.'
+if ($Sandbox) { $description = 'S10-17: the ArtifactsMMO sandbox home at logon (scripts/sandbox/start.cmd, then its console). ' +
+  'Re-register with scripts/service/register.ps1 -Sandbox in the home.' }
 $task = New-ScheduledTask -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Description $description
 
 if (-not $Show) {

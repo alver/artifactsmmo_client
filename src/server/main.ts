@@ -20,7 +20,7 @@ import { expose, handlerFor } from "../lib/remote";
 import { RUN, devlog, setDevlogSink } from "../lib/devlog";
 import { fileSinks, journal, runInfo, setRunInfo, stackOnce } from "../lib/journal";
 import { setDataReader } from "../catalog/load";
-import { hasToken, setToken } from "../api/client";
+import { API_BASE, LIVE_API, hasToken, setApiBase, setToken } from "../api/client";
 import { SYNCED } from "../state/synced";
 import { boot } from "../state/sync";
 import { queues } from "../state/queue";
@@ -35,6 +35,15 @@ import { setDecideHook, setWedgeExit } from "../state/planner";
 const PORT = Number(process.env.PORT) || 5173;
 const DEV = process.argv.includes("--dev");
 const ROOT = process.cwd();
+try {
+  process.loadEnvFile(path.join(ROOT, ".env"));
+} catch {
+  /* no .env: the stored token, if any */
+}
+// S10-17: the game's address, AMMO_API (the process's environment, then .env); unset, the live one. A home on another server writes
+// logs/ as the live service does in its folder, whatever its port (scripts/sandbox/README.md)
+if (process.env.AMMO_API) setApiBase(process.env.AMMO_API);
+const SANDBOX = new URL(API_BASE).hostname !== new URL(LIVE_API).hostname;
 
 // Orphan guard: when the supervisor dies (killed, not Ctrl+C), go with it.
 process.on("disconnect", () => process.exit(0));
@@ -60,7 +69,7 @@ setWedgeExit((code) => void setTimeout(() => process.exit(code), 2000));
 // Task 016: the raw log into logs/raw/<day>/<HH>.log, the journal, the status and the day's World under logs/
 // (lib/journal.ts fileSinks decides which file; a failed write is dropped there). logs/dev.log gets no more lines.
 // A service on another port (a smoke test with throwaway storage) writes under logs/port-<N>/: never the real status.
-const LOGS = PORT === 5173 ? path.join(ROOT, "logs") : path.join(ROOT, "logs", `port-${PORT}`);
+const LOGS = PORT === 5173 || SANDBOX ? path.join(ROOT, "logs") : path.join(ROOT, "logs", `port-${PORT}`);
 const dirs = new Set<string>();
 const dirOf = (p: string): void => {
   const d = path.dirname(p);
@@ -74,6 +83,8 @@ setDevlogSink(fileSinks({
   list: (p) => (existsSync(p) ? readdirSync(p) : []),
   read: (p) => (existsSync(p) ? readFileSync(p, "utf8") : undefined),
 }, LOGS));
+const say = (line: string): void => { console.log(`[server] ${line}`); devlog(`server ${line}`); };
+if (SANDBOX) say(`the game at ${API_BASE}, not the live one`); // S10-17 (E): the console's and the raw log's first line of the run
 
 // Task 126 (A): the supervisor looks from outside (scripts/serve.mjs) — a beat over the IPC channel every 15 s from a plain timer,
 // and one at each decision's start naming its hero (state/planner.ts setDecideHook) with a plain one as soon as the tick that decides returns (a
@@ -136,15 +147,9 @@ function commitOf(): { commit?: string; branch?: string } {
 setRunInfo({ dev: DEV, ...commitOf() });
 hydrateLast24(); // task 028: the 24 hours a hero, from the journal files (before any record of this run)
 hydrateIncome(); // task 049: the fleet's gold an hour and the merchants' visits, from every journal day
-{ const i = runInfo(); service.value = { run: RUN, commit: i.commit, branch: i.branch, up: i.up, dev: !!i.dev }; }
+{ const i = runInfo(); service.value = { run: RUN, commit: i.commit, branch: i.branch, up: i.up, dev: !!i.dev, ...(SANDBOX ? { api: API_BASE } : {}) }; }
 setDataReader(async (name) => JSON.parse(await readFile(path.join(ROOT, "public/data", `${name}.json`), "utf8")));
-try {
-  process.loadEnvFile(path.join(ROOT, ".env"));
-} catch {
-  /* no .env: the stored token, if any */
-}
-// Task 109: the token is .env's TOKEN; with none there the stored one (a line says so); with neither, the page and the console say so
-const say = (line: string): void => { console.log(`[server] ${line}`); devlog(`server ${line}`); };
+// Task 109: the token is .env's TOKEN (read above); with none there the stored one (a line says so); with neither, the page and the console say so
 if (process.env.TOKEN) setToken(process.env.TOKEN);
 else if (hasToken()) say("no TOKEN in .env — the stored token is used");
 if (!hasToken()) say("no token: set TOKEN in .env and restart the service");

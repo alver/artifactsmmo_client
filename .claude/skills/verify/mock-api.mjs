@@ -1,5 +1,6 @@
-// --import preload: every fetch to api.artifactsmmo.com is served from a /events snapshot;
-// every POST (an action) is refused. The real service runs with zero game calls.
+// --import preload: every fetch to the game is served from a /events snapshot; every POST (an action) is refused.
+// The real service runs with zero game calls. S10-17: the game is any host of artifactsmmo.com — the live api. and the sandbox's
+// api.sandbox., whichever AMMO_API names (this preload runs before main.ts reads .env, so it never asks): each line names its host.
 import { readFileSync } from "node:fs";
 const snap = JSON.parse(readFileSync(process.env.MOCK_SNAPSHOT, "utf8"));
 const chars = Object.values(snap.characters);
@@ -8,9 +9,9 @@ const page = (data) => json({ data, total: data.length, page: 1, size: 100, page
 const real = globalThis.fetch;
 globalThis.fetch = async (url, init = {}) => {
   const u = new URL(String(url));
-  if (u.hostname !== "api.artifactsmmo.com") return real(url, init);
+  if (!u.hostname.endsWith(".artifactsmmo.com")) return real(url, init);
   const method = (init.method ?? "GET").toUpperCase();
-  console.log(`[mock] ${method} ${u.pathname}`);
+  console.log(`[mock] ${method} ${u.hostname}${u.pathname}`);
   if (method !== "GET") return json({ error: { code: 400, message: "mock API: actions refused" } }, 400);
   const p = u.pathname;
   if (p === "/my/characters") return json({ data: chars });

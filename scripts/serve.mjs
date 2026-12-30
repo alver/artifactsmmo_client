@@ -13,8 +13,17 @@
 
 import { spawn, spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, watch } from "node:fs";
+import { parseEnv } from "node:util";
 
 const dev = process.argv.includes("--watch");
+// S10-17: PORT and AMMO_API from the process's environment, else from .env (a home's: scripts/sandbox/README.md), for this supervisor
+// and its service; .env's other lines are main.ts's to read at each start (a TOKEN changed there is read by the next one)
+try {
+  const env = parseEnv(readFileSync(".env", "utf8"));
+  for (const k of ["PORT", "AMMO_API"]) if (!process.env[k] && env[k]) process.env[k] = env[k];
+} catch {
+  /* no .env */
+}
 mkdirSync(".ammo", { recursive: true });
 const args = [
   "--import", "tsx",
@@ -27,7 +36,8 @@ const TICK_MS = 5000;
 const HANG_MS = (Number(process.env.AMMO_HANG_SEC) || 180) * 1000; // the longest ordinary block found: a cold first decision, ~45 s
 const FIRST_MS = (HANG_MS * 5) / 3; // a start to its first beat: the imports, the catalog
 const PORT = process.env.PORT || "5173";
-const LOGS = PORT === "5173" ? "logs" : `logs/port-${PORT}`; // as main.ts: a spare port's service writes under logs/port-<N>/
+const SANDBOX = !!process.env.AMMO_API && new URL(process.env.AMMO_API).hostname !== "api.artifactsmmo.com";
+const LOGS = PORT === "5173" || SANDBOX ? "logs" : `logs/port-${PORT}`; // as main.ts: a spare port's service writes under logs/port-<N>/, a home logs/
 const iso = (t) => new Date(t).toISOString();
 
 let child = null;

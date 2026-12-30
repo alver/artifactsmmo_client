@@ -44,7 +44,8 @@ this recipe drives the REAL service against the REAL game API.
 
 ## Zero-call mode: the mock-API preload
 
-`mock-api.mjs` (next to this file) patches `fetch` for api.artifactsmmo.com:
+`mock-api.mjs` (next to this file) patches `fetch` for every artifactsmmo.com host — the live api. and the sandbox's
+api.sandbox., whichever `AMMO_API` names (S10-17); each `[mock]` line names its host:
 every GET is served from a saved `/events` snapshot (characters, bank, bank
 items; events/pending empty; achievements from an optional `mockAchievements`
 array) and every POST (an action) is refused with a 400. The real service then
@@ -52,6 +53,8 @@ boots with ZERO game calls — ideal for UI checks. Capture a snapshot with
 `curl -s -N --max-time 3 http://127.0.0.1:5173/events` (first `data:` line),
 then:
 `PORT=5199 MOCK_SNAPSHOT=<snap.json> node --import file:///<abs>/mock-api.mjs --import tsx --experimental-webstorage --localstorage-file=<scratch>/test.db --disable-warning=ExperimentalWarning src/server/main.ts`.
+With `AMMO_API=https://api.sandbox.artifactsmmo.com` (the environment or the copy's `.env`) it is a home's boot: the page says
+`SANDBOX` and the logs go to `logs/`, not `logs/port-<N>/` (`docs/arch/service.md`).
 A started queue pauses on its first action ("mock API: actions refused").
 A service on another port writes under `logs/port-<N>/` of its working directory (`ROOT` is the cwd): to write nothing
 under the project's `logs/`, run it from a scratch copy (`src/`, `public/data/`, the built `dist/`, `package.json`,

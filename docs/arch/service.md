@@ -40,7 +40,22 @@
 - `.env` `TOKEN` is the token (`process.loadEnvFile`, then `setToken`, which stores it); with none there the stored one is
   used, a line says so; with neither the console and the page say "no token: set TOKEN in `.env` and restart the
   service". `LEADERS` is read from
-  `.env` too, `PORT` only from the process's environment (it is read before `.env`).
+  `.env` too. `PORT` and `AMMO_API` come from the process's environment; `serve.mjs` puts `.env`'s there when it has none
+  (its other lines stay `main.ts`'s, read at each start, so a `TOKEN` changed there is read by the next one).
+
+## The game's address, a home
+- `AMMO_API` names the game's address (`client.ts setApiBase`, called by `main.ts` once `.env` is read, before any
+  request); unset, `client.ts LIVE_API`. Every request of the service follows it: the actions, the boot's reads, the
+  account's rationed reads and the public polls (`api`, `getAllPages` and `publicGet` all prefix `API_BASE`).
+- A home is a folder of the code with its own `.env`, `.ammo/`, `logs/`, `dist/`, `public/data/` and `node_modules`: the
+  live folder, and the sandbox's `G:\alex\projects\artifactsmmo-sandbox` on port 5174 (`scripts/sandbox/README.md`).
+  On a server that is not the live one, the service writes `logs/` as the live one does, whatever its port; it says the
+  address in its first console and raw-log line, and sends it as `service.api`, on which the page's header and the tab's
+  title say `SANDBOX`. A smoke test differs: the live address (or the `verify` mock of it), a spare port, throwaway
+  storage, `logs/port-<N>/`.
+- The scripts that name the live address keep it (`scripts/fetch-data.mjs`, `scripts/board/watch.mjs`,
+  `scripts/season/final-read.mjs`, `docs/strategy/024/tools/fetch.mjs`); `scripts/sandbox/to-sandbox.mjs` (an `--import`
+  preload) sends one to `AMMO_API` when told. The page's pictures (`util.ts IMG`, `MapView.tsx`) are artifactsmmo.com's.
 - A one-time import from the browser era: a brand-new service (no `ammo:server:imported` marker, no queues) accepts
   `importLocal` from a tab that still holds `ammo:*` keys (`synced.ts`, on the first snapshot's `_fresh`), writes
   them, then exits so the supervisor restarts it into the imported queues; `ammo:v1:migrated` in the browser stops a
@@ -77,9 +92,9 @@
   record "timer <name>" with its stack once an hour; it stops nothing else, and the timer comes again.
 - `/events` and `/rpc` refuse a non-local `Host` or `Origin` (403); `/rpc` takes only a `POST` of `application/json`
   (415 otherwise), which a cross-site page cannot send without a preflight the service never answers.
-- At start `main.ts`, in order: installs the file sinks, watches `stage.json` (`docs/arch/planner/stage.md`), reads the
+- At start `main.ts`, in order: reads `.env` and the address, installs the file sinks, watches `stage.json` (`docs/arch/planner/stage.md`), reads the
   commit from `.git` (no child process), hydrates the last 24 hours (`docs/arch/ui.md`) and the fleet's income from
-  the journal (`docs/arch/planner/money.md`), sets the catalog's disk reader, reads `.env`, injects the outlook's runner
+  the journal (`docs/arch/planner/money.md`), sets the catalog's disk reader, sets the token, injects the outlook's runner
   (`docs/arch/outlook.md`), binds, then `boot()` (`docs/arch/sync.md`) and, on port 5173 and not in dev, the leaders'
   read (`docs/arch/data.md`).
 - `npm start` for unattended play, `npm run dev` while editing; both take port 5173, so one runs at a time. Local only:
@@ -109,5 +124,5 @@
   `logs/market/<day>.jsonl` (`docs/arch/sync.md`); `logs/leaders/` (`docs/arch/data.md`).
 - Every record kind, the meter's groups, the status and the snapshot are told field by field in `docs/journal.md`;
   `npm run journal` prints the tables.
-- A service on another port writes under `logs/port-<N>/`; the checks and the harness write no file (memory sinks:
+- A service on another port writes under `logs/port-<N>/` (a home on another server, `logs/`); the checks and the harness write no file (memory sinks:
   `t.journal()`, `t.files()`).

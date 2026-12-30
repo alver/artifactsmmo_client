@@ -3,6 +3,8 @@
 // Started by console.cmd (a double click) or by the scheduled task "ArtifactsMMO service" at logon (register.ps1).
 // The two steps go with package.json's "start": a change to one is made to the other.
 import { spawn } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { parseEnv } from "node:util";
 import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
 
@@ -14,12 +16,23 @@ const run = (args) =>
   new Promise((done) => spawn(process.execPath, args, { stdio: "inherit" }).on("exit", (code, signal) => done(code ?? signal)));
 
 for (;;) {
-  process.title = "ArtifactsMMO service";
+  // S10-17: a home on another server than the live one (AMMO_API, the environment's or .env's, as serve.mjs reads it) is the sandbox's
+  // console: its title, and its first line names the address
+  let env = {};
+  try {
+    env = parseEnv(readFileSync(".env", "utf8"));
+  } catch {
+    /* no .env */
+  }
+  const api = process.env.AMMO_API || env.AMMO_API, port = process.env.PORT || env.PORT || 5173;
+  const sandbox = !!api && !/^https?:\/\/api\.artifactsmmo\.com\/?$/i.test(api); // no throw here: serve.mjs says what is wrong with it
+  process.title = sandbox ? "ArtifactsMMO sandbox" : "ArtifactsMMO service";
+  if (sandbox) console.log(`[console] the game at ${api}, not the live one — the page on http://localhost:${port}/`);
   const built = await run(["node_modules/vite/bin/vite.js", "build"]);
   const code = built === 0 ? await run(["scripts/serve.mjs"]) : null;
   console.log(
     built !== 0 ? `[console] the build failed (exit ${built})`
-    : code === 3 ? `[console] a service already runs on port ${process.env.PORT || 5173}`
+    : code === 3 ? `[console] a service already runs on port ${port}`
     : `[console] the service stopped (exit ${code})`,
   );
   const rl = createInterface({ input: process.stdin, output: process.stdout });

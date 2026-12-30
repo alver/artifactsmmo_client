@@ -1,4 +1,4 @@
-import { authed, catalogReady, lastError, pendingRewards, route, syncedAt, syncing } from "./state/store";
+import { authed, catalogReady, lastError, pendingRewards, route, service, syncedAt, syncing } from "./state/store";
 import { clockTime } from "./lib/util";
 import { liveEvents } from "./state/events";
 import { MapView } from "./ui/MapView";
@@ -40,10 +40,13 @@ function MapTab() {
 }
 
 export function App() {
+  // S10-17 (E): a service on another server than the live one (main.ts sends its address) — the header and the tab's title say so
+  const name = (service.value as { api?: string } | null)?.api ? "ArtifactsMMO SANDBOX" : "ArtifactsMMO";
+  document.title = name;
   // catalogReady also waits for the service's first snapshot, so `authed` is real by then.
   if (!catalogReady.value) return <div class="loading">Connecting to the local service…</div>;
   // task 109: the token is .env's — no form; the service says the same at boot
-  if (!authed.value) return <div class="gate"><div class="gate-card"><h1>ArtifactsMMO</h1><p>no token: set TOKEN in <code>.env</code> and restart the service</p></div></div>;
+  if (!authed.value) return <div class="gate"><div class="gate-card"><h1>{name}</h1><p>no token: set TOKEN in <code>.env</code> and restart the service</p></div></div>;
 
   const tab = TABS.find(([k]) => k === route.value) ?? TABS[0];
   const Page = tab[2];
@@ -52,7 +55,7 @@ export function App() {
   return (
     <div class="map-app">
       <header class="topbar">
-        <h1>ArtifactsMMO</h1>
+        <h1>{name}</h1>
         <nav class="tabs" aria-label="Main">
           {TABS.map(([k, label]) => (
             <a key={k} href={`#/${k}`} class={k === tab[0] ? "active" : undefined} aria-current={k === tab[0] ? "page" : undefined}>
