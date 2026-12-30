@@ -130,16 +130,31 @@ does today: `docs/state.md` is.
 - **The engine's list** (hours in 28 days; none would be felt by the fleet at the cap): no need where no listed set
   wins (1,260 h with the file); an even fleet's crafts unsourced (1,273 h); the wall at 36 in `train.ts trainScore`
   (762 h); no workers' tools while the stage lists no gathering achievement (~190 h); food sized to combat 50 (63 h).
-- **The shape**: the model prefers `defaults` (three fighters, two workers), as the board's first read does.
+- **The shape**: the model prefers `defaults` (`config.ts DEFAULTS.roles`: two fighters, First and Fifth, and three
+  workers), as the board's first read does.
 - **The model cannot say**: the starting kit, the 50 bank slots, the exchange and the merchants, the achievements'
   reward items, and fights, rests and food at levels 1–20. These are the sandbox rehearsal's.
+
+## What the rounds on the file found (S10-16b)
+- **No file beats no file.** Eight more files were played. The best (a piece for every slot from what the base wore,
+  no `gathering`) has the 1st at 30 on day 8.0 against 8.5, but it is behind at the 1st's 25 and far behind for the
+  3rd and the 5th, with 34 points on day 28 against 44.
+- **From 30, stage 1 as it stands stops the fighters at 30**, whatever the opening: its nine pieces are made of drops
+  nobody holds, so no fight is admitted and 1,000 hours go to fallback mining.
+- **One line flips a road**: with no `pieces` the wall at 18 stays (the gear crafter follows the stage's fishing and
+  the kitchen); an achievement moved a stage later, or `crafts` left out, brings it back.
+- **So**: the opening is played with no stage until 30 (the sandbox rehearsal too), and the file's way of working is
+  designed again (S10-18).
+- **The engine's list now**: no need where no listed set wins (1,000 h); an even fleet's crafts unsourced (1,288 h);
+  the gear crafter's tier 3 ranks the kitchen first (385 h, new); no tools without a listed gathering achievement
+  (~90 h); food sized to combat 50 (25 h); the wall at 36 (698 h with no file).
 
 ## The sessions
 | when | what |
 |---|---|
 | December 2026 | Done: S10-01, S10-02, S10-03 (the records; live since the restart of 12-17 17:15 UTC), S10-04 (season 9's last read of 12-17 → 12-18, in `docs/season10/s9/`), S10-05 (day 0 in the outlook, `own/day0.md`). |
-| from 12-18 | The season core: S10-06 (the design), S10-07 (the seams), S10-08 (the smallest core), S10-09/10/11 (the walls: priced, missed the bar). From 12-22, plan A: S10-12 (the book from the board, `book.md`; `design.md` part 13: the milestone scheduler); S10-13 (its code) parked the same day. Then the simpler plan: S10-14 (the watch from day one), done 12-27 and live from the 12:00 UTC read. S10-15 (the book of the day), done 12-27 and live from the 14:00 UTC read. S10-16 (the opening with its stages: the first `stage.json` played from day 0 in the outlook, no `src/` change), done 12-27. S10-16b (the file without its pieces) written 12-27. |
-| January 2027 | The client playable on the sandbox (a task to write after S10-16b, ready by 01-04). The engine's repairs that S10-16 lists, once S10-16b and the sandbox have shown which are real. The opening rehearsed on the game's sandbox server from 01-04, when Alex buys the membership (Decided, 12-27). The session that applies the page's stage (Decided, 12-27), with the page's two repairs. The season-10 announcement, if it is out. |
+| from 12-18 | The season core: S10-06 (the design), S10-07 (the seams), S10-08 (the smallest core), S10-09/10/11 (the walls: priced, missed the bar). From 12-22, plan A: S10-12 (the book from the board, `book.md`; `design.md` part 13: the milestone scheduler); S10-13 (its code) parked the same day. Then the simpler plan: S10-14 (the watch from day one), done 12-27 and live from the 12:00 UTC read. S10-15 (the book of the day), done 12-27 and live from the 14:00 UTC read. S10-16 (the opening with its stages: the first `stage.json` played from day 0 in the outlook, no `src/` change), done 12-27. S10-16b (the file without its pieces), done 12-27. S10-17 (a home on the sandbox) and S10-18 (the plan file's design) written 12-30. |
+| January 2027 | S10-17 (the home on the sandbox) and S10-18 (the plan file's design) run before 01-04. Then the design's phases, a task each, and the engine's repairs that the design and the sandbox show are real. The opening rehearsed on the game's sandbox server from 01-04, when Alex buys the membership (Decided, 12-27). The session that applies the page's stage (Decided, 12-27), with the page's two repairs. The season-10 announcement, if it is out. |
 | end of February 2027 | Freeze the first stage. S10-04's read again in the season's last 48 hours (8–10 h, the PC awake). The reset day's list (below). |
 
 ## Decided
@@ -180,6 +195,11 @@ does today: `docs/state.md` is.
       `stage.json`'s words);
     - the opening from an empty account on `s9` (S10-16: S10-05's defects, a first stage from `board/opening.md`).
   - Rules in the stages get conditions, not dates.
+- 12-27 (Alex): for season 10 the way the stage files and the limits work may be reconsidered and done differently.
+  - The chat's proposal (12-27, 12-30), to be tested by S10-18's design against the code: a line prefers and does
+    not forbid; the engine's own road is the floor; every line carries its end and its source; two layers, the
+    book's and the hand's; gold and the bank as one budget; a file is played by the outlook before it is live.
+  - `decide()` stays. No new core.
 - 12-27 (Alex): a membership for a month or two, "for interest", bought after the New Year, on 01-04.
   - It opens the **sandbox server** at any time (the game's documents, read 12-27):
     `https://api.sandbox.artifactsmmo.com/`, with Give Gold, Give Item, Give XP, Spawn Event and Reset Account, apart
@@ -189,7 +209,7 @@ does today: `docs/state.md` is.
     membership still runs then.
   - It gives `alverus` its counters in the watch.
   - To play there, the client needs its game address from the environment (`src/api/client.ts API_BASE` is a
-    constant), a second token, a spare port and its own storage: a task to write after S10-16, ready by 01-04.
+    constant), a second token, a spare port and its own storage: S10-17, written 12-30.
 - 12-27 (the chat; Alex, the same day: the chat plans the fleet and he does what it says): after S10-16, a scheduled
   session applies the page's stage, as the bank watch does for `drop` and `offers` (`watch/README.md`). It changes
   `stage.json` only through a script that refuses what breaks its rules, and it logs each change. Until it is

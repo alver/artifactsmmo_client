@@ -50,28 +50,31 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
   catalog in `public/data/` (`items.json`, `npc_items.json`, `monsters.json`: recipes, buyers, drops).
 - The code: `CLAUDE.md` and its reference `docs/arch/README.md`. How tasks run: `docs/process.md`.
 
-## Now (2026-12-30, 10:00 UTC)
-- Live: run `lcbs`, `79a86d5` (140, with 139), up 12-30 09:24 UTC, clean. A restart is never 20:30-22:30 UTC, nor in the
-  two hours before a Sun window. **150 points**.
-- **The bank**: 210 slots, 26 free. **Gold 456k**: the market 40,000 a day and 20,000 a purchase, `goldDay` 150,000,
+## Now (2026-12-30, 13:40 UTC)
+- Live: run `lcbs`, `79a86d5` (140, with 139), up 12-30 09:24 UTC, clean. **141 landed (`4e5ad78`), not live: a restart
+  after the Sun of 12-30, before 20:30 UTC of 12-31.** A restart is never 20:30-22:30 UTC, nor in the two hours before a
+  Sun window. **150 points**.
+- **The bank**: 210 slots, 32 free. **Gold 469k**: the market 40,000 a day and 20,000 a purchase, `goldDay` 150,000,
   `expansionCap` 450,000.
 - **Alex, 12-24: the past tasks' tails are set aside.** 17 open, 60 points. Soon: a_favored_champion (482: 12-31, the
   five totems), the queen (73 of 75: 12-31), the gate (efreets 440 of 500: one portal), art_of_teleportation (64 of
-  400), corruption_eradicator (570 of 800).
+  400), corruption_eradicator (612 of 800).
 - **The free hours** (12-29: half the fleet's "nothing asked"): First's monsters tasks, Second's and Fourth's fishing.
   Nothing else is open before the totems.
 - **The Sun sets the end.** king_of_the_sun 14 of 100; ultimate_rune 26 of 150 coins. **No third party**: one alone is
-  0% (132). **139's loop (live)**: a Sun cycle is 165.8 s: 5 fights a party in an 11-minute pool, 7 in 17 (21 were
-  played where 26 fit). **140 (live)**: a Magic Sap is a woodcutter's craft of 15 Magic Wood for the kit's Enhanced
-  Health Splash (12-30: Second 127 sap, Third brews; the kit's window 352 potions), so the Sun of 12-30 fields two
-  parties. A full window burns 1,300-1,800 wood: the bank pays about one, a Magic Apparition two-thirds of one.
+  0% (132). **139 (live)**: 5 fights a party in an 11-minute pool, 7 in 17. **140 (live)**: a Magic Sap is a
+  woodcutter's craft of 15 Magic Wood for the kit's Enhanced Health Splash (12-30: the kit's 352 potions are held: the
+  Sun of 12-30 fields two parties). A full window burns 1,300-1,800 wood: the bank pays about one, a Magic Apparition
+  two-thirds of one.
 - **The magic row**: magic_harvester 247 of 500, magic_lumberjack 2,004 of 3,000; only Second and Fourth gather (the
-  others: woodcutting 35, 50-75 h each, not taken). 12-30: two spawns; the first passed with all five on the Corrupted
-  Owlbear's trip, the second gave 34 sap and 256 wood (Fourth half of it, kept at the efreet's portal): 141's A.
-- **draconic_harvest**: red scales 14 of 100, bones ~160 of 250. **The Red Dragon of 12-30** (136's first): 82 kills
-  (First 33, Fifth 39, Third 10), 12 scales, ~700 Greater Health (781 → 81): dry ten minutes early, Third's 208 potions
-  for 10 kills. 8.5 potions a kill, 58 a scale: the 86 left are ~5,000 (2,500 eggs, 12 chickens an egg): 141's B and C.
-  138's table: only the totems are near. A Greater Healing Rune: 100 Sandwhisper Coins.
+  others: woodcutting 35, 50-75 h each, not taken). 12-30: two spawns, one lost to the owlbear's trip, one 34 sap and
+  256 wood. **141's A**: a later spawn takes a hero off an earlier trip where its actions are worth more of a row's
+  whole (the tree: Second and Fourth).
+- **draconic_harvest**: red scales 14 of 100, bones 164 of 250. **The Red Dragon of 12-30** (136's first): 82 kills, 12
+  scales, 707 Greater Health (Third's 208 bought 10 kills). **141's B**: the stock goes to the fewest potions a kill
+  first (the same 707 buy ~98 kills). **C**: the belt's eggs are a capped fighter's, whatever the Sun's kit holds. The
+  bill: a spawn of First and Fifth is ~100 kills, 10 scales, 560-670 Greater Health (280-330 eggs: 5.7 fighter hours;
+  610-725 Glowstem); the 86 left are nine spawns, ~16 days. A Greater Healing Rune: 100 Sandwhisper Coins.
 - **The Empress's three (133's report)**: every member of a party rolls a boss's drops: 24 pages are 400 wins of a trio,
   the coins ~550. **One trio passes — First + Second + Fifth, no Lava Fish, a third Healing Aura Rune (25,000 gold); no
   pair, no second party.** Today a win drinks ~22 Health Splash: **not listed before the five Altar Totems (~12-31)** —
@@ -87,10 +90,10 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
   back). The Fairy: Tue, Thu, Sat, Sun 21:00 UTC; the Sun: Mon, Wed, Fri.
 
 ## Next
-- **141 (written 12-30): a spawn's hands** — a later spawn takes a hero off another's trip (the Magic Apparition), a
-  potion-bound spawn's potions to those who kill most on them, the Red Dragon's stock and bill. A restart after the Sun.
-- **138 and 140, live**: `make.enchanter_pants` 2 — the capes bought, the 16 planks are a woodcutter's step after the
-  sap: to be seen made.
+- **141, once live**: to be seen — First and Fifth on the belt's eggs ("the kit's kill: Egg"), a spawn's line "leaves
+  <spawn>". **With it, the chat's lines**: `bids.glowstem_leaf` (24 a leaf against 23 s of Third; the 1,622 held are 2.5
+  spawns); the egg's price on the exchange read first. The measure by a row's whole stands (the chat, 12-30).
+- **138 and 140, live**: both Enchanter Pants are made (12-30).
 - **137, live**: `fallbacks`, `bids.algae`; the teleports wait on Third's hours (the outlook: 01-03).
 - **~12-31, the totems in**: the Empress's lines above, the third aura rune (the first 200 Sandwhisper Coins: two
   Greater Healing Runes, then the bag); then a_peaceful_island (the snakes first), carnivore when 100 scorpion meats are
