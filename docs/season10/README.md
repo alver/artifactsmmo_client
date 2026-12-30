@@ -4,6 +4,20 @@ The preparation chat's file. It is a chat apart from the fleet's planning chat, 
 a standing line of work (a task every few days), not a monthly visit. A fresh preparation chat reads this first. It is not about what the fleet
 does today: `docs/state.md` is.
 
+## Where the line stands (12-30)
+- **The plan**: season 9's engine plays season 10. The fleet watches the fastest fleets and repeats their steps a day
+  or two later (Alex, 12-22). The file that steers it gets a second reading, in which a line prefers and does not
+  forbid (Alex, 12-27; S10-18's design, `plan-file.md`).
+- **Done**: the watch from day one (S10-14), the book of the day (S10-15), the opening played in the model (S10-16,
+  S10-16b), the home on the sandbox (S10-17), the plan file's design (S10-18).
+- **Written, to run**: S10-19, the second reading (the design's phase 1).
+- **Then**: the design's phases 2 to 4 (the budget; the gate and the applier; the card and the records), a task each.
+- **01-04, Alex's hands**: buy the membership, paste the sandbox's token into
+  `G:\alex\projects\artifactsmmo-sandbox\.env`, double click `scripts\sandbox\start.cmd` there
+  (`tasks/S10-17-a-home-on-the-sandbox.report.md`, its first lines). The opening is played there with no stage file.
+- **After the sandbox's opening**: what it showed against the model, the engine's repairs that are real, and
+  `src/plan/s10/` removed.
+
 ## The aim (Alex, 12-17)
 - Next season the client runs in the background and moves the fleet along a good road to every achievement, with no
   daily steering by hand. Season 9 was steered once or twice a day through a chat; rules decided earlier were
@@ -149,12 +163,39 @@ does today: `docs/state.md` is.
   the gear crafter's tier 3 ranks the kitchen first (385 h, new); no tools without a listed gathering achievement
   (~90 h); food sized to combat 50 (25 h); the wall at 36 (698 h with no file).
 
+## What the sandbox's home is (S10-17, `scripts/sandbox/README.md`)
+- **The home**: `G:\alex\projects\artifactsmmo-sandbox`, a clone of the live folder, port 5174, its own
+  `node_modules`, `.env`, `.ammo/`, `logs/`, `dist/` and `public/data/`, and no `stage.json`. The page says `SANDBOX`.
+- **The address** is `AMMO_API` (`.env` or the environment). Unset, the service is on the live server as before.
+- **The sandbox runs season 9** (version 9.1.1 on 12-30): the opening is rehearsed on season 9's rules and content.
+  Its limits are its own host's: data 2,000 an hour, actions 5,000 an hour.
+- **The start** (`scripts\sandbox\start.cmd`) refuses the live address, port 5173, an empty token and a `stage.json`.
+  It makes the five where the account has none (First … Fifth, or one suffix for all with the roles of their places).
+  `update.cmd` brings the home to `rework`'s top.
+- **A scheduled task** `ArtifactsMMO sandbox` starts it at logon. Until the token is in, each logon shows a window
+  with "no token" that waits for a key.
+- **Not tried without a token**: where the sandbox's token comes from, whether the names are free there, Reset
+  Account, real play.
+
+## What the plan file's design found (S10-18, `plan-file.md`)
+- **The wall at 18 is the `achievements` list**, not `pieces`: "to 20" names no combat gate, so past 10 the fighters'
+  road asks no gear. **The stop at 30 is the `pieces` list.**
+- **With both read as preferences** (17 lines in a patched copy), S10-16's file ends with 46 points against no file's
+  44, and no stage to 30 then season 9's stages 1 to 4 (po30n) takes the 1st to 39 by day 28 against a stop at 36.
+- **The six points**: a line prefers (held, five fields); the floor (holds by construction; no second solve at each
+  decision); the ends (held, three kinds of `until`); two layers in one file, `stages` and `lines` (held); one budget
+  (held, not tried: the model has no market and no slots); the gate (changed: it must look past the 1st's next
+  milestone).
+- **The 41 fields' fates**: 9 as they are, 5 a preference, 12 with an `until`, 13 into the budget, 2 gone.
+- **Four phases**, each a task: the second reading; the budget; `scripts/season/plan.mts`, the gate and the applier;
+  the card and the records.
+
 ## The sessions
 | when | what |
 |---|---|
 | December 2026 | Done: S10-01, S10-02, S10-03 (the records; live since the restart of 12-17 17:15 UTC), S10-04 (season 9's last read of 12-17 → 12-18, in `docs/season10/s9/`), S10-05 (day 0 in the outlook, `own/day0.md`). |
-| from 12-18 | The season core: S10-06 (the design), S10-07 (the seams), S10-08 (the smallest core), S10-09/10/11 (the walls: priced, missed the bar). From 12-22, plan A: S10-12 (the book from the board, `book.md`; `design.md` part 13: the milestone scheduler); S10-13 (its code) parked the same day. Then the simpler plan: S10-14 (the watch from day one), done 12-27 and live from the 12:00 UTC read. S10-15 (the book of the day), done 12-27 and live from the 14:00 UTC read. S10-16 (the opening with its stages: the first `stage.json` played from day 0 in the outlook, no `src/` change), done 12-27. S10-16b (the file without its pieces), done 12-27. S10-17 (a home on the sandbox) and S10-18 (the plan file's design) written 12-30. |
-| January 2027 | S10-17 (the home on the sandbox) and S10-18 (the plan file's design) run before 01-04. Then the design's phases, a task each, and the engine's repairs that the design and the sandbox show are real. The opening rehearsed on the game's sandbox server from 01-04, when Alex buys the membership (Decided, 12-27). The session that applies the page's stage (Decided, 12-27), with the page's two repairs. The season-10 announcement, if it is out. |
+| from 12-18 | The season core: S10-06 (the design), S10-07 (the seams), S10-08 (the smallest core), S10-09/10/11 (the walls: priced, missed the bar). From 12-22, plan A: S10-12 (the book from the board, `book.md`; `design.md` part 13: the milestone scheduler); S10-13 (its code) parked the same day. Then the simpler plan: S10-14 (the watch from day one), done 12-27 and live from the 12:00 UTC read. S10-15 (the book of the day), done 12-27 and live from the 14:00 UTC read. S10-16 (the opening with its stages: the first `stage.json` played from day 0 in the outlook, no `src/` change), done 12-27. S10-16b (the file without its pieces), done 12-27. S10-17 (a home on the sandbox) and S10-18 (the plan file's design), done 12-30. S10-19 (the second reading, the design's phase 1) written 12-30. |
+| January 2027 | The design's phases 1 to 4, a task each (S10-19 is the first). The engine's repairs that the design and the sandbox show are real. The opening rehearsed on the game's sandbox server from 01-04, when Alex buys the membership (Decided, 12-27). The session that applies the page's stage (Decided, 12-27), with the page's two repairs. The season-10 announcement, if it is out. |
 | end of February 2027 | Freeze the first stage. S10-04's read again in the season's last 48 hours (8–10 h, the PC awake). The reset day's list (below). |
 
 ## Decided
@@ -195,6 +236,15 @@ does today: `docs/state.md` is.
       `stage.json`'s words);
     - the opening from an empty account on `s9` (S10-16: S10-05's defects, a first stage from `board/opening.md`).
   - Rules in the stages get conditions, not dates.
+- 12-30 (the chat, on S10-18's open points; Alex, 12-29: the chat decides how best to do things and tells him only
+  what needs his hands):
+  - **The gate's terms** (phase 3): a new file is refused when the points at the horizon's end are fewer, or when a
+    fighter's milestone inside the horizon comes more than half a day later or never. The workers' milestones are
+    printed and refuse nothing. The horizon is 7 days from a snapshot and 28 from day 0.
+  - **The opening**: no stage until every fighter is at 30, then season 9's stages 1 to 4 in the second reading, with
+    no `achievements` lists, until the book of the day gives the leaders' own.
+  - **`skip`** removes a code from the stage's `pieces` and `train` too, not only an achievement.
+  - **`src/plan/s10/`** goes in one commit after the sandbox's opening.
 - 12-27 (Alex): for season 10 the way the stage files and the limits work may be reconsidered and done differently.
   - The chat's proposal (12-27, 12-30), to be tested by S10-18's design against the code: a line prefers and does
     not forbid; the engine's own road is the floor; every line carries its end and its source; two layers, the
