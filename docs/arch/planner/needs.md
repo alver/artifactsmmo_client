@@ -114,10 +114,10 @@
   ceilings (`money.md`); never food.
 - An event's stock (`consumables.ts eventStockParents`, key `stock:<potion>`), in the same shape: the potions a fighter at
   the cap needs for an hour of an event's spawn, every worker's parent (and a capped fighter's, for its kills), never bought — but a need of the fighters' kit,
-  rule `need`'s first tier, scored by the demand it is for (`events.md`, an event's fight has its stock).
+  rule `need`'s first tier, scored by the demand it is for (`events.md`).
   A spawn's belt (a listed objective's count at a monster the stage's `alone` names) is laid up an hour at a time to the count:
-  open while short of the hour it asks, and only once the raid's window and a day of the farm's potions are held whole — the
-  brewer's dated work ("worker, a spawn's belt: …") after them. A kill's belt (a listed piece's or objective's leaf at a monster
+  open while short of the hour it asks — to a capped fighter's kills at once, to the workers once the raid's window
+  and a day of the farm's potions are held whole — the brewer's dated work ("worker, a spawn's belt: …") after them. A kill's belt (a listed piece's or objective's leaf at a monster
   always up the stage's `alone` names: the dusk beetle's shells, the sandwarden's dust) the same way, a step at a time: the
   potions of its hunter's step in hand ("worker, a kill's belt: …"; `events.md`).
 
@@ -137,7 +137,7 @@
 - A set of pieces is needed for a work when `G + H1 ≤ NEED_RATIO × H0` (`NEED_RATIO` 0.85): H0 the work's hours
   without it (∞ when it is not won, so a flip always qualifies), H1 with it, G the hours to make it.
 - With a stage's `pieces` the rule is the tools': needed when it pays for itself, `G ≤ H0 − H1` (`gear.ts ratioOf`) —
-  a few minutes saved is worth making (task 037).
+  a few minutes saved is worth making.
 - The set (`fightNeed`): solved with every candidate (`reach.ts planRec`), then the dearest new piece left out while
   the need still holds, at most `DROPS` 3 times — the cheapest set that qualifies.
 - `gear.ts gearNeeds(world, name)` holds every need of the characters that are on and the candidates rejected,
@@ -215,7 +215,7 @@
   the gathers the node's open listed objectives ask × its seconds a gather, H1 with the tool; its tools reach ten levels under
   its skill (`Cands.handTools`).
 - A tool is needed when it pays for itself, `G ≤ H0 − H1`; of those, the one that saves the most after its cost, the
-  largest `(H0 − H1) − G`, ties to the larger cut, then the code (task 046). A held tool is replaced by the same rule.
+  largest `(H0 − H1) − G`, ties to the larger cut, then the code. A held tool is replaced by the same rule.
 - No character-level gate: `bis.ts canEquip` reads the item's skill condition.
 - It ranks by its payback, `points × (H0 − H1) ÷ H0 ÷ G` (the lane's bundle, else its objectives' points), and fits
   when G fits the calendar; key `lvl:<lane>:<gate>`, else its first objective's.

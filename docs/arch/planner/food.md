@@ -12,7 +12,7 @@
   need (`potionSet`).
 - `POTIONS` off: no potion is a need — `potionSet` solves none, so the road's need names no potion, works (b) and (c)
   are not judged and an event's need (d) is judged for its food alone; `waitingOf` says "gear" where only a potion
-  would admit a fight. Potions give next to nothing (task 031).
+  would admit a fight. Potions give next to nothing.
 - `POTIONS` off: the potions the bank holds are drunk at their chain's price until they are gone, but a party's
   (`party.md`); no need brews more (the alchemy lane's training banks what it brews:
   `training.md`); nothing sells or recycles them; an achievement whose own target is brewing stays an
@@ -42,7 +42,7 @@
   A teleport potion's `use` (art_of_teleportation): the potion brewed by its recipe (`Parent.made`; the Enchanted above a listed
   raid's keep, `reach.ts raidKeep`, once beside the raid's own parent), or bought (`money.md`); a free hero drinks it (`order.md` `drink`).
 - `config.consumables` 0 (a replay row only) turns this file off: no need, no take, `reach.ts potionPrice`'s stock
-  price and `KILL_LOG_013` (task 014).
+  price and `KILL_LOG_013`.
 - `config.potionK` 0 (the free row, a replay row only: `consFree`): every consumable is free and at hand — no need,
   no take, no ask.
 
@@ -187,8 +187,8 @@
   (`keptBelt`) stays while it passes the floor, replaced only by one that drinks others and is ready sooner.
 - Its asks: the open leaves there of a listed piece or objective, and a listed raid's keys short of its next window (`party.ts
   keyWants`: the baby dragon's kills for the Sonnengott Key, 40 a key).
-- Its parent is a spawn's belt's (`eventStockParents`: open while short of the step's want, after the raid's window and a day of
-  the farm's potions, each whole — a belt begun, some held or a step on it in flight, not after the farm's; a belt for a raid's
+- Its parent is a spawn's belt's (`eventStockParents`: open while short of the step's want — to a capped fighter's kills at once, to the
+  workers after the raid's window and a day of the farm's potions, each whole (a belt begun, not after the farm's); a belt for a raid's
   keys alone is that raid's kit instead, `needs.md`): "a kill's belt: Greater Health Potion ×324 for the Dusk Beetle's next step (First 27
   kills) — 0 held; for … Dusk Beetle Shell …, brewed by Third"; scored by its asks' points over their
   hours alone (they price the kills with the potions' chain once; a spawn's belt adds its making); the brewer's dated work

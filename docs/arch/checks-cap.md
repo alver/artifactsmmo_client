@@ -1,9 +1,9 @@
 # The checks: a fighter at the cap
 
-The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of an event's fight it is the hunter of
-(`docs/arch/planner/events.md`); how they run: `docs/arch/checks.md`.
+The checks of a fighter at the level cap (`order.md`) and of an event's fight it is the hunter of
+(`events.md`); how they run: `docs/arch/checks.md`.
 
-- `check-cap` (also task 110 C, `world-2026-12-14-1406.json`: Second at 50 — its own rules first, then "worker, at the cap: a
+- `check-cap` (also `world-2026-12-14-1406.json`: Second at 50 — its own rules first, then "worker, at the cap: a
   training's kill ahead" on First's leaf; the alchemist's cloaks, Fifth outside; the farm's third with a listed drop open; at 43
   as on c879541) — a fighter at the cap (`world-2026-12-02-1848.json`, First and Fifth set to 50): with a gather, a smelt
   and a filler in its free pass it takes none ("fighter, at the cap: …"); a training's kill a worker is admitted to is
@@ -43,7 +43,7 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   wisdom; on `world-2026-12-07-1006.json` the craft set's wisdom from the pool, the runs to weaponcrafting 39 and 40.
 - `check-gate-order` — the crafts' gates in one order (`world-2026-12-05-1119.json`, the crafts at 36, 38, 39, the
   market off, nothing running, the spawns' stocks banked): `gateOrder` parsed, a code that is no gear craft or one named
-  twice left out; the field left out — the five decisions as on 086 (pinned), no stage gate; with stage 5's list the
+  twice left out; the field left out — the five decisions pinned, no stage gate; with stage 5's list the
   50s' `kit` leaf jewelrycrafting's (`train:jewelrycrafting`), the gate in hand jewelrycrafting 39 → 40; the 50s away —
   Second's free hand (rule `gate`) jewelrycrafting's, no worker's a later gate's beside one, the cooking holder on its
   fishing; Fourth at 40 — gearcrafting's; a batch of gold rings banked — Fourth's own train step; the raid's kit short
@@ -69,7 +69,7 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   half and the day — the next bag there, no toll (rule `isle`); under `COOK_HOME` — it sails to cook; an offering due — it
   sails; the bank shut — the cook ahead, the bag a round trip; from the mainland — both fares once.
 - `check-level-first` — first the level, the stock's size and its spawn, on `check-cap`'s World (stage 5 without
-  its_malefic and, task 093, without the Mithril Sword — the orc's stock plan sources it and the emperor's set takes it over
+  its_malefic and, without the Mithril Sword — the orc's stock plan sources it and the emperor's set takes it over
   the Bloodblade; Third's gearcrafting 36, Second's weaponcrafting 32): no leaf of a 50's for a listed piece whose craft
   level does not stand (the Bloodblade's Bat Hearts), the gate's Gold Bars one; weaponcrafting 40 — the Bloodblade's
   bill asked; the Silent Night up — the Bloodblade's hearts in its demand, the spawn's stock the 50s'; 4 hearts short —
@@ -97,8 +97,8 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   the skins to weaponcrafting's gate (~3,700 kills) — First and Fifth first, then the three workers "after the fighters", the
   one with the most kills first, each with its kills; 20 kills asked — the 50s alone, the workers "(the hunter)"; Third on the raid's kit's
   step (no Greater Health banked) — it stays, "on the raid's kit (dated)", Second and Fourth go; the raid opening before
-  the spawn ends — the 50s and its third stay, Second and Third go; the Cult of Darkness — Fifth past a stack, then First (pinned);
-  below the cap (`world-2026-12-03-0000.json`), a camp and a Portal — every member as on 087 (pinned). The copy of 12-14 09:41, the
+  the spawn ends — the 50s and its third stay, Second and Third go; the Cult of Darkness — Fifth past a stack, then First;
+  below the cap (`world-2026-12-03-0000.json`), a camp and a Portal — every member pinned. The copy of 12-14 09:41, the
   island's spawn of 13:03: at 13:04:50 the farm's step re-attached — First and Fifth members, Second not held by the farm; at
   13:28:04 (22 of 32 won) "demand: 10", Fifth's "its second trip (after a loss)" brings it, no worker; the emperor's spawn on the copy of 14:06 (`world-2026-12-14-1406.json`) — First and Fifth, then Second after them.
   The snapshot of 12-27 (`world-2026-12-27-0000.json`), a totem banked: `spawns` off `achievements` — the Red Dragon's member
@@ -112,7 +112,7 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   over it; the salmon the raid's way in keeps (50) stays raw; the raid's kit before the cook; a spawn member's food: a
   worker's only over the fighters' 3 h burn; no journal — a capped fighter's running kill step is the model's burn.
 - `check-train-list` — a stage names a craft's training recipes (`world-2026-12-08-1507.json`: gearcrafting 40, weaponcrafting
-  40, jewelrycrafting 41, no Dark Essence, 7 Mithril Bars; `docs/arch/planner/training.md`): the stage as it stands — every
+  40, jewelrycrafting 41, no Dark Essence, 7 Mithril Bars; `training.md`): the stage as it stands — every
   character's step and why, the market's offers, the bids' and every event's line on three Worlds as recorded on bab16f3
   (`whys-095.json`, `--record`); `train.gearcrafting` the Mithril Platelegs — the pick listed, the training's parent (none
   without the list), the 50s' `train-kill`, Fourth's bars, the holder's batch from the bank, a bid's count for a code they
@@ -122,10 +122,13 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   naming it; a listed recipe recycled where the game does, a rare ingredient spent, a tool's first copy kept; the parser's
   left-out codes. The live copy of 12-12 22:40: the platelegs give XP at 48 (1,604 a run), no pick with one Lizard Eye, the
   Stage card's row names the Bandit Camp's drop; 10 eyes banked, the platelegs.
-- `check-island-bank` — the island (the same World at 12-09 07:00 UTC; `docs/arch/planner/events.md`,
-  `docs/arch/planner/order.md`): a spawn of Attacking The Island — not listed, "nobody needs it"; `secure_the_island` listed,
+- `check-spawn-hands` — 12-30 (`world-2026-12-30-0000.json`): 05:07, all five on the owlbear's trip — Second and Fourth leave for
+  the tree; 07:51 — Fourth the tree's, not the efreet's; 05:20 — not taken back; the owlbear ×40 —
+  they stay; the Red Dragon at 08:42 — First's and Fifth's next trips kept, Third none; at 08:40 — Fifth, then First.
+- `check-island-bank` — the island (the same World at 12-09 07:00 UTC; `events.md`,
+  `order.md`): a spawn of Attacking The Island — not listed, "nobody needs it"; `secure_the_island` listed,
   nobody of ours wins the Sea Marauder: "does not fit", the fight's line says what it waits for; won (a scratch `potions`
-  without the Greater Health, Minor Health banked) — Fifth and First by the paid way, 2,000 gold in each take and "; the fare
+  without the Greater Health, 600 Minor Health banked) — Fifth and First by the paid way, 2,000 gold in each take and "; the fare
   2,000" in each line, the stock asked; the gold or the day's gold short — no member and why; one fare left — one member;
   the forward model's share with its fares. The four master_ listed, the workers on the island: not done — the bag's round
   trip (2,000); done — Fourth's Adamantite step with no toll and no gold, its bank (−2, 19), the achievement's hours down;
@@ -174,7 +177,7 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   take, a fare each way, 50 kills over two spawns), Jo's palm bags a round trip each until the achievement is read done;
   then its bags are banked at the island's bank, the way back's fare kept in its pocket through every deposit, no fare paid.
 - `check-alone` — the stage's `alone` (the live World of 12-12 21:20 UTC, a spawn up, stage 5 listing `secure_the_island`
-  with `alone: { sea_marauder: [greater_health_potion] }`; `docs/arch/planner/stage.md`, `events.md`): First and Fifth by
+  with `alone: { sea_marauder: [greater_health_potion] }`; `stage.md`, `events.md`): First and Fifth by
   the paid way on the party's Greater Health, each admitted at the floor, the take named "(the stage's word for the Sea
   Marauder)", what is left above the raid's next window and its kit unmoved; the Greater Health in that pool and plan, in the
   hellhound's none; cut to the window — nobody, "above the raid's window (…)"; the field alone, the listing alone, neither —
@@ -249,7 +252,7 @@ The checks of a fighter at the level cap (`docs/arch/planner/order.md`) and of a
   drink step (100 Recall, one `use` item), whole before a pull; `fallbacks` (Trout in place of Maple Wood); `bids.algae`.
 - Scenario `teleport-use` — on the fake, 100 Recall drunk one a call, landing on the Spawn; the landing refused halfway: a tile off.
   `teleport-use-isle`: 10 Sandwhisper, the boat's 1,000 withdrawn first and held on the island, its next step run there.
-- `check-use-food` — the foods an achievement asks (`world-2026-12-14-1406.json`; `docs/arch/planner/food.md`): unlisted, the
+- `check-use-food` — the foods an achievement asks (`world-2026-12-14-1406.json`; `food.md`): unlisted, the
   five first decisions as on c879541; listed — each food a target with its input, priced, the needs (Fish Soup 300, Mushroom
   Soup 121, Corrupted Fruit 100); the kitchen's Fish Soup "for gourmet_chef: 300 to eat, 0 held", then the Mushroom Soup; its
   Trout short, the cook ahead leaves its Salmon; the
