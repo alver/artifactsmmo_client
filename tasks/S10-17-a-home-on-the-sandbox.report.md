@@ -37,4 +37,4 @@
 
 **Restart:** none needed. The landing said "a restart is due" because `src/` changed, but with `AMMO_API` unset the live service does the same before and after (proof 1).
 
-Run: 14:44–15:52 (local, 12-30) · claude-opus-5-5 · gate 1 run, 859 s · review: 20 findings, 11 repaired / 9 answered
+Run: 14:44–15:42 (local, 12-30) · claude-opus-5-5 · gate 1 run, 859 s · review: 20 findings, 11 repaired / 9 answered
