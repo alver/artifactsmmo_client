@@ -345,4 +345,4 @@ A party step leaves its members' artifacts as they are.
   `scripts/scenarios/lab-collars.mts`, `scripts/scenarios/sap-from-wood.mts` (`bounces: true`).
 - `.claude/rules/runner.md`; `docs/arch/{gear,fight,checks-cap,scenarios}.md`, `docs/arch/planner/needs.md`; `docs/tasks.md`.
 
-Run: 14:57–20:20 (local, 12-30) · claude-opus-5-5 · gate 3 runs, 1,037 / 930 / 1,016 s (30 failed, 4 with edits during it, 1: not landed) · review: 26 findings in two rounds, 13 repaired / 13 answered
+Run: 14:57–20:20 and 20:28–21:14 (local, 12-30) · claude-opus-5-5 · gate 4 runs, 1,037 / 930 / 1,016 / 1,001 s (30 failed, 4 with edits during it, 1 the bounce, then 303 of 303 on `0d0f6f1`) · review: 37 findings in three rounds, 13 repaired / 24 answered
