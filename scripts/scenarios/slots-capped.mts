@@ -3,10 +3,10 @@
 // fight steps wear the star, the totem and the pearl (a kill step's `wear`), the gather's reset the doll, the star and the pearl.
 // The artifacts change only at the three resets, each converging in one pass (one unequip, one equip, batched), the guide and the map
 // banked at the first and never worn again, and no bank trip is added (five moves: bank → chickens → bank → rocks → bank → chickens).
-// On the start (1216d14) the guide and the map stay worn: one slot is left, the star and the totem never both on.
+// On the start (1216d14) the guide and the map stay worn: one slot is left (the pearl in the fights), the star and the totem never on.
 import { scenario } from "../harness/index.mts";
 import { insertItem, queues, runQueue } from "../../src/state/queue";
-import { setAskedOf } from "../../src/state/exec";
+import * as exec from "../../src/state/exec";
 import { plannerOn } from "../../src/state/store";
 import { slotCode } from "../../src/types/api";
 import type { Character } from "../../src/types/api";
@@ -30,7 +30,7 @@ await scenario(
   },
   async (t) => {
     plannerOn.value = { Ann: true };
-    setAskedOf(() => false);
+    (exec as { setAskedOf?: (f: () => boolean) => void }).setAskedOf?.(() => false); // red first: absent on the start
     const seen: string[] = [];
     for (const items of [fight(1), gather, fight(2)]) {
       items.forEach((it, i) => insertItem("Ann", it, i));
