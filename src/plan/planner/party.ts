@@ -39,7 +39,7 @@ import { STACK, eventStocks, foodRoom, memberFood } from "./consumables";
 import { available, dayLeft, unbound } from "./stock";
 import { WEAR_SLOTS, wornAs } from "./decide";
 import { onlyMembers } from "./events";
-import { aloneOf, partyPotions, raidPieces, stageOf, thirdOf, thirdsOf } from "./stage";
+import { aloneOf, partyPotions, preferred, raidPieces, stageKey, stageOf, thirdOf, thirdsOf } from "./stage";
 import { atlas } from "../../catalog/atlas";
 import { poolBank, reserved } from "./stock";
 import type { BisOptions } from "../bis";
@@ -84,7 +84,7 @@ const RAID_SEARCH_N = 160;
 
 /** The stage's craftable pieces for a member at its level (gear.ts candidatesOf, crafts at the stage's numbers), no market. */
 function stagePieces(ch: Character, world: World): string[] {
-  const crafts = stageOf(world)?.crafts;
+  const st = stageOf(world), crafts = st?.v === 2 ? undefined : st?.crafts; // S10-19 (B): a v2 stage's crafts are a floor, no cap
   return candidatesOf(ch, world).fight.filter((c) => { const r = item(c)?.craft; return !r || !crafts?.[r.skill] || r.level <= crafts[r.skill]; });
 }
 
@@ -360,7 +360,7 @@ export function partyPlan(world: World, names: string[], boss: Monster | string,
   if (!byKey) memo.set(world, (byKey = new Map()));
   const extras = chars.map((c) => {
     if (levels[c.name] == null) return [];
-    const k = `pieces|${c.name}@${c.level}|${stageOf(at)?.name ?? ""}`;
+    const k = `pieces|${c.name}@${c.level}|${stageKey(at)}`;
     let v = byKey!.get(k);
     if (!v) byKey!.set(k, (v = stagePieces(c, at === world ? world : { ...at })));
     return v;
@@ -524,7 +524,7 @@ export interface Rune { name: string; code: string; npc: string; price: number }
  *  held), its why says so: "the party (Rosenblood) waits for clean_the_lab (0 of 100)". */
 export function partyGated(world: World, name: string): string[] {
   const out = new Map<string, string>(), ch = world.characters.find((c) => c.name === name);
-  if (ch && stageOf(world)?.achievements) for (const t of targetsOf(world)) if (t.work.kind === "kill" && t.achievement && !t.filler && t.gates.some((g) => g.kind === "group")) {
+  if (ch && stageOf(world)?.achievements) for (const t of targetsOf(world)) if (t.work.kind === "kill" && t.achievement && !t.filler && preferred(world, t.achievement) && t.gates.some((g) => g.kind === "group")) {
     const g = t.gates.find((x) => x.kind === "achievement" && !met(x, ch, world));
     // the room itself is no place while the achievement is short (reach.ts nearestSpot): its layer gate is judged by the route
     const way = (): boolean => staticTiles("monster", (t.work as { monster: string }).monster).some((m) => travel(placeOf(ch), { x: m.x, y: m.y, layer: m.layer }, mayOf(world, name)) != null);
@@ -690,7 +690,7 @@ export function farmSearch(live: World, boss: string): { sets: FarmSets[]; pendi
   const put = (c: string, q: number): void => { const it = item(c); if (it?.type && SLOTS_FOR_TYPE[it.type] && q > 0) gear.set(c, it.type === "utility" ? 1 : (gear.get(c) ?? 0) + q); };
   for (const x of fw.bank) put(x.code, x.quantity);
   for (const c of world.characters) { for (const x of c.inventory ?? []) put(x.code, x.quantity); for (const g of GEAR_SLOTS) { const x = slotCode(c, g); if (x) put(x, 1); } }
-  const key = [boss, JSON.stringify(stageOf(world)?.party?.farm?.[boss] ?? null), stageOf(world)?.name, minWinOf(world), tries.map((t) => t.join("+")).join("|"),
+  const key = [boss, JSON.stringify(stageOf(world)?.party?.farm?.[boss] ?? null), stageKey(world), minWinOf(world), tries.map((t) => t.join("+")).join("|"),
     world.characters.map((c) => `${c.name}@${c.level}`).join(","), [...gear].sort(([x], [y]) => (x < y ? -1 : 1)).map(([c, q]) => `${c}:${q}`).join(",")].join("#");
   let se = farmSearches.get(key);
   if (!se) {
@@ -751,7 +751,7 @@ function bossesOf(world: World, name: string): { boss: string; ts: Target[]; fir
   const inFlight = inFlightOf(world, name), bosses = new Map<string, Target[]>();
   // task 112 (A): a boss that stands only at an event's spawn (the Duskworm) is the event's order's (events.ts bossParty), not a step's
   const anchored = (boss: string): boolean => staticTiles("monster", boss).length > 0;
-  for (const t of targetsOf(world)) if (t.work.kind === "kill" && t.achievement && !t.filler && t.gates.some((g) => g.kind === "group") && !t.gates.some((g) => g.kind === "raid") && anchored(t.work.monster) && t.left - inFlight(t.key) > 0) bosses.set(t.work.monster, [...(bosses.get(t.work.monster) ?? []), t]);
+  for (const t of targetsOf(world)) if (t.work.kind === "kill" && t.achievement && !t.filler && preferred(world, t.achievement) && t.gates.some((g) => g.kind === "group") && !t.gates.some((g) => g.kind === "raid") && anchored(t.work.monster) && t.left - inFlight(t.key) > 0) bosses.set(t.work.monster, [...(bosses.get(t.work.monster) ?? []), t]);
   // task 070: a listed achievement's boss whose kill is done stays the party's while it is every member's pick (B.2 below)
   for (const code of stageOf(world)?.achievements ?? []) {
     const a = world.achievements.find((x) => x.code === code);
@@ -781,7 +781,7 @@ function choiceOf(world: World, name: string): PartyChoice | undefined {
   let waiting: PartyChoice | undefined, pick: PartyChoice | undefined;
   const xpOf = (pc: PartyChoice): number => pc.members.reduce((t, x) => t + x.rate, 0);
   const inFlight = inFlightOf(world, name);
-  const objMonsters = targetsOf(world).flatMap((t) => (t.work.kind === "kill" ? [t.work.monster] : []));
+  const objMonsters = targetsOf(world).flatMap((t) => (t.work.kind === "kill" && (!t.achievement || preferred(world, t.achievement)) ? [t.work.monster] : [])); // S10-19: decide.ts's bonus
   const cap = atlas()?.xpNeeded.length ?? Infinity, thirds = thirdsOf(world);
   let farmWait: PartyChoice | undefined;
   for (const { boss, ts, firstT, farm } of bossesOf(world, name)) {
@@ -1250,7 +1250,7 @@ export function raidSplitSearch(live: World, code: string): SplitAnswer {
   const put = (c: string, q: number): void => { const it = item(c); if (it?.type && SLOTS_FOR_TYPE[it.type] && q > 0) gear.set(c, it.type === "utility" ? 1 : (gear.get(c) ?? 0) + q); };
   for (const b of world.bank) put(b.code, b.quantity);
   for (const c of world.characters) { for (const x of c.inventory ?? []) put(x.code, x.quantity); for (const g of GEAR_SLOTS) { const x = slotCode(c, g); if (x) put(x, 1); } }
-  const key = [code, cap ?? "", stageOf(world)?.name, minWinOf(world), thirdOf(world) ?? "", pinned.map((p) => p.join("+")).join("|"),
+  const key = [code, cap ?? "", stageKey(world), minWinOf(world), thirdOf(world) ?? "", pinned.map((p) => p.join("+")).join("|"),
     world.characters.filter((c) => pool.includes(c.name)).map((c) => `${c.name}@${c.level}`).join(","), [...gear].sort(([x], [y]) => (x < y ? -1 : 1)).map(([c, q]) => `${c}:${q}`).join(",")].join("#");
   const passes = (pl?: PartyPlan): pl is PartyPlan => !!pl?.admitted && !!pl.from && (pl.sec ?? 0) > 0;
   let se = searches.get(key);

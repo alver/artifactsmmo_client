@@ -71,7 +71,7 @@ import { billOf, coinsOn, fleetSec, rawMade, recipeDemand, tradeOf } from "./sup
 import type { Parent } from "./supply";
 import { perUnit, sourceFor, targetsOf } from "./targets";
 import { heldOf, smallestParty } from "./party";
-import { alchemyStaged, stageBuy, stageCraft, stageOf } from "./stage";
+import { alchemyStaged, preferred, stageBuy, stageCraft, stageOf } from "./stage";
 import { bestOrder, marketQuote } from "./market";
 import { GEAR_SLOTS, SLOTS_FOR_TYPE, slotCode } from "../../types/api";
 import type { Character } from "../../types/api";
@@ -100,7 +100,8 @@ const FLIPS = 4, PER_SLOT = 3, DROPS = 3, BOUGHT_PER_SLOT = 2;
 // Task 037 (Alex, 11-27: six minutes of work is nothing — such things are to be made): with a stage's `pieces` every fight
 // candidate is a listed piece (candidatesOf), and (a) and (b) take (c)'s rule, G ≤ H0 − H1 — written G + H1 ≤ 1 × H0, so ∞
 // reads as before; NEED_RATIO for a World with no stage or a stage with no list.
-const ratioOf = (world: World): number => (stageOf(world)?.pieces ? 1 : NEED_RATIO);
+// S10-19 (B): in a v2 file, only for a set whose every new piece is listed (`codes`; none given: the bound, 1 with a list)
+const ratioOf = (world: World, codes?: Iterable<string>): number => { const st = stageOf(world), l = st?.pieces; return l && (st!.v !== 2 || !codes || [...codes].every((c) => l.includes(c))) ? 1 : NEED_RATIO; };
 const calHOf = (world: World): number => Math.max(0, (Date.parse(world.config.deadline) - world.now) / 3.6e6);
 const solve = planRec;
 
@@ -130,10 +131,14 @@ export function candidatesOf(ch: Character, world: World): Cands {
   const low = new Map<string, string[]>(), lowRejected = new Map<string, Rejected[]>();
   const buyIn = new Map<string, OnSale[]>(), buyLow = new Map<string, OnSale[]>(); // task 032c: bought, inside and below the window
   const listed = stageOf(world)?.pieces; // task 036 (A.2): with a stage's pieces, only a wearable on the list (made or bought)
+  // S10-19 (B): a v2 list prefers — a slot with no listed piece in reach (made or bought) takes the pieces off the list as with no list
+  const pref = stageOf(world)?.v === 2, free = new Map<string, string[]>(), freeLow = new Map<string, string[]>();
+  const freeBuy = new Map<string, OnSale[]>(), freeBuyLow = new Map<string, OnSale[]>();
   for (const it of catalog().items.values()) {
     const stone = it.type === "rune" || it.type === "artifact"; // a candidate only on the stage's list, whatever its level: its level says nothing of its worth
     if (!SLOTS_FOR_TYPE[it.type] || it.type === "utility" || it.type === "bag" || (stone && !listed)) continue;
-    if (listed && it.subtype !== "tool" && !listed.includes(it.code)) continue;
+    const off = !!listed && it.subtype !== "tool" && !listed.includes(it.code);
+    if (off && (!pref || stone)) continue;
     const order = world.market && it.subtype !== "tool" ? bestOrder(world, it.code, ch.name) : undefined; // task 032c: never a tool
     const trade = traded(it.code, world);
     if (!it.craft && !order && !trade) continue;
@@ -144,15 +149,15 @@ export function candidatesOf(ch: Character, world: World): Cands {
     const hand = below && !!skill && it.level >= levelOf(ch, skill as Lane) - 10 && roleOfCh(ch, world.config) !== "fighter";
     // task 053: a listed piece below the window is still a wall's candidate (wall), never (a)'s or (b)'s
     const out = below && !hand && (it.subtype === "tool" || !(it.level > worn(it.type)) || !(worn(it.type) > 0));
-    if (!canEquip(ch, it) || (out && (!listed || it.subtype === "tool"))) continue;
-    const reject = (why: string): void => void (out || hand ? undefined : below ? lowRejected.set(it.type, [...(lowRejected.get(it.type) ?? []), { for: ch.name, piece: it.code, why }]) : rejected.push({ for: ch.name, piece: it.code, why }));
+    if (!canEquip(ch, it) || (out && (!listed || off || it.subtype === "tool"))) continue;
+    const reject = (why: string): void => void (off || out || hand ? undefined : below ? lowRejected.set(it.type, [...(lowRejected.get(it.type) ?? []), { for: ch.name, piece: it.code, why }]) : rejected.push({ for: ch.name, piece: it.code, why }));
     // task 032c (A.1): what the fleet cannot make is a bought candidate while it is on sale and the market takes it
     const buy = (why: string): void => {
       if (out) return;
       const q = order && marketQuote(world, ch.name, it.code, 1);
       if (!q) return void (it.craft && reject(why));
       if (q.hours == null) return reject(`${itemName(it.code)}: ${q.why}`);
-      const m = below ? buyLow : buyIn;
+      const m = off ? (below ? freeBuyLow : freeBuy) : below ? buyLow : buyIn;
       m.set(it.type, [...(m.get(it.type) ?? []), { code: it.code, level: it.level, ask: order!.price }]);
     };
     if (!it.craft && !trade) { buy("no recipe"); continue; }
@@ -172,6 +177,7 @@ export function candidatesOf(ch: Character, world: World): Cands {
       continue;
     }
     if (it.subtype === "tool") (hand ? handTools : tools).push(it.code);
+    else if (off) (below ? freeLow : free).set(it.type, [...((below ? freeLow : free).get(it.type) ?? []), it.code]);
     else {
       if (listed) wall.push(it.code);
       if (!out) (below ? low : bySlot).set(it.type, [...((below ? low : bySlot).get(it.type) ?? []), it.code]);
@@ -180,6 +186,11 @@ export function candidatesOf(ch: Character, world: World): Cands {
   const inside = new Set(bySlot.keys());
   for (const [type, cs] of low) if (!inside.has(type)) bySlot.set(type, cs);
   for (const [type, rs] of lowRejected) if (!inside.has(type)) rejected.push(...rs);
+  const covered = new Set([...bySlot.keys(), ...buyIn.keys(), ...buyLow.keys()]); // S10-19 (B): the slots the list holds a piece in reach for
+  for (const [type, cs] of free) if (!covered.has(type)) { bySlot.set(type, cs); inside.add(type); }
+  for (const [type, cs] of freeLow) if (!covered.has(type) && !free.has(type)) bySlot.set(type, cs);
+  for (const [type, cs] of freeBuy) if (!covered.has(type)) buyIn.set(type, cs);
+  for (const [type, cs] of freeBuyLow) if (!covered.has(type)) buyLow.set(type, cs);
   const fight = [...bySlot.values()].flatMap((cs) => cs.sort((a, b) => (item(b)!.level - item(a)!.level) || (a < b ? -1 : 1)).slice(0, PER_SLOT));
   // task 032c (A.4): beside them at most BOUGHT_PER_SLOT bought a slot (the window as above: below only where nothing is inside)
   for (const [type, cs] of buyLow) if (!inside.has(type) && !buyIn.has(type)) buyIn.set(type, cs);
@@ -189,7 +200,7 @@ export function candidatesOf(ch: Character, world: World): Cands {
     for (const c of cs.slice(0, BOUGHT_PER_SLOT)) { bought.add(c.code); fight.push(c.code); }
     for (const c of cs.slice(BOUGHT_PER_SLOT)) rejected.push({ for: ch.name, piece: c.code, why: `on sale, beyond the ${BOUGHT_PER_SLOT} bought candidates a slot` });
   }
-  const res = { fight, tools, handTools, rejected, bought, wall: [...wall, ...bought] };
+  const res = { fight, tools, handTools, rejected, bought, wall: [...wall, ...[...bought].filter((c) => listed?.includes(c) ?? true)] }; // S10-19: a v2 slot's own purchase is no wall's
   byName.set(ch.name, res);
   return res;
 }
@@ -288,7 +299,7 @@ function fightNeed(ch: Character, world: World, monster: string, cands: string[]
     const pieces = newPieces(r, ch, world);
     if (!pieces?.size) break; // it wins without a new piece
     const H1 = h1(r), mk = makeHours(pieces, ch, world);
-    if (mk.G + H1 <= ratioOf(world) * H0) best = { pieces, H1, mk, codes: r.codes };
+    if (mk.G + H1 <= ratioOf(world, pieces.keys()) * H0) best = { pieces, H1, mk, codes: r.codes };
     else if (best) break; // the set without the dearest piece no longer pays: keep the last that did
     // the dearest new piece goes (a piece nobody can source yet is ∞) and the solve looks again
     const dear = [...pieces.keys()].map((c) => ({ c, g: makeHours(new Map([[c, pieces.get(c)!]]), ch, world).G })).sort((a, b) => b.g - a.g || (a.c < b.c ? -1 : 1))[0].c;
@@ -629,7 +640,7 @@ export function gearNeeds(world: World, name = ""): { needs: Need[]; rejected: R
   if (stageOf(world)?.achievements) {
     const listed = stageOf(world)?.pieces;
     const bosses = new Map<string, Target[]>();
-    for (const t of targetsOf(world)) if (t.work.kind === "kill" && t.achievement && !t.filler && t.gates.some((g) => g.kind === "group") && !t.gates.some((g) => g.kind === "raid") && t.left - inFlight(t.key) > 0) bosses.set(t.work.monster, [...(bosses.get(t.work.monster) ?? []), t]);
+    for (const t of targetsOf(world)) if (t.work.kind === "kill" && t.achievement && !t.filler && preferred(world, t.achievement) && t.gates.some((g) => g.kind === "group") && !t.gates.some((g) => g.kind === "raid") && t.left - inFlight(t.key) > 0) bosses.set(t.work.monster, [...(bosses.get(t.work.monster) ?? []), t]);
     for (const [boss, ts] of bosses) {
       const able = world.characters.filter((c) => isOn(c.name, world) && fights(c.name, world) && ts.every((t) => t.gates.every((g) => g.kind === "group" || met(g, c, world))));
       const plan = smallestParty(world, boss, able);

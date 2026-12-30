@@ -31,7 +31,7 @@ import { fightRec, nearestSpot, placeOf } from "./reach";
 import { crafterOf, fights, roleOf, rolesFor } from "./roles";
 import { available, poolBank, reserved } from "./stock";
 import { mayCraft, supplyNeeds } from "./supply";
-import { bankAsk, dropOf, raidPieces, stageOf } from "./stage";
+import { bankAsk, dropOf, raidPieces, stageOf, stagesAhead } from "./stage";
 import { sourceFor, targetsOf } from "./targets";
 import { SALMON, salmonStock } from "./train";
 import { DUST, FRAGMENT, starPlan } from "./star";
@@ -87,8 +87,7 @@ export interface Verdict {
 /** Task 062 (B.5): the pieces the current stage and every later one list — the planning chat's word on what is worn. Task 083
  *  (B): `raid` — their `party.raidPieces` instead. */
 function stagedPieces(world: World, raid = false): Set<string> {
-  const ss = world.stages ?? [], cur = stageOf(world);
-  return new Set(ss.slice(cur ? ss.indexOf(cur) : ss.length).flatMap((s) => (raid ? s.party?.raidPieces : s.pieces) ?? []));
+  return new Set(stagesAhead(world).flatMap((s) => (raid ? s.party?.raidPieces : s.pieces) ?? []));
 }
 
 const picksMemo = new Map<string, Map<string, string>>();

@@ -172,9 +172,9 @@ export function pickSource(code: string, ch: Character, world: World): SourcePic
   return b && c && c.gross < b.sec * b.per - 1e-9 ? { ...b, over: c.name } : b;
 }
 
-/** Task 048 (B.3): the cooking holder hunts nothing while the stage's fishing level is not reached. */
+/** Task 048 (B.3): the cooking holder hunts nothing while the stage's fishing level is not reached. S10-19 (B): a v1 stage's only. */
 export function noHunt(c: Character, world: World): boolean {
-  const f = stageOf(world)?.gathering?.fishing;
+  const st = stageOf(world), f = st?.v === 2 ? undefined : st?.gathering?.fishing;
   return roleOf(c.name, world) === "worker" && !!rolesFor(world)[c.name]?.includes("cooking") && f != null && levelOf(c, "fishing") < f;
 }
 /** Task 048 (B.2): the seconds an item of a drop takes `c` (pickSource's, a kill only). */

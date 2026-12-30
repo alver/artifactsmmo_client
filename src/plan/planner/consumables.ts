@@ -464,7 +464,8 @@ export function stockMonsters(world: World): Set<string> {
     for (const g of item(code)?.craft?.items ?? []) walk(g.code, depth + 1);
   };
   for (const c of stageOf(world)?.pieces ?? []) for (const g of item(c)?.craft?.items ?? []) walk(g.code, 1);
-  for (const t of stageOf(world) ? targetsOf(world) : []) if (t.achievement && t.work.kind === "craft") for (const g of item(t.work.code)?.craft?.items ?? []) walk(g.code, 1);
+  const st = stageOf(world); // S10-19: a v2 stage's listed objectives alone (every open one is an objective there)
+  for (const t of st ? targetsOf(world) : []) if (t.achievement && t.work.kind === "craft" && (st!.v !== 2 || !!st!.achievements?.includes(t.achievement))) for (const g of item(t.work.code)?.craft?.items ?? []) walk(g.code, 1);
   // task 128 (B): the monster whose kill drops a listed raid's key (the baby dragon's Sonnengott Key) — its plan read whether the keys
   // are short or not (a solve's price re-enters here: no raid plan read); its stock asked only while they are (eventStocks)
   for (const code of stageOf(world)?.party?.raids ?? []) { const t = staticTiles("raid", code)[0], k = world.raids?.[code] && t ? keyInto({ x: t.x, y: t.y, layer: t.layer }) : undefined; if (k) walk(k, 1); }

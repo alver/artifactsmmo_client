@@ -20,6 +20,8 @@ paths:
 - The forward model has no market, no bank slots, no merchants' income: a rule of the runtime's World alone does
   nothing there (`road.ts` drops them).
 - A World without `stages` decides as before (the made-up worlds, the older fixtures).
+- A stage file with no `v` is read as before; in a `"v": 2` file a list prefers (a slot, a craft, an objective is the
+  engine's where the list has nothing to give), and nothing stands past its `until` (`stage.ts v2Of`).
 - `stage.json` is the planning chat's: the service never writes it; a file that does not parse keeps the last good one.
 - A switch of `config.ts` (`POTIONS`, `KITCHEN`, `GEAR_FIRST`, …) is overridden by its `config` key for the roads and
   the checks only.
