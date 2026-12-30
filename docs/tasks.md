@@ -182,3 +182,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | 142 | Wisdom artifacts pinned only where the stage asks the XP (not in parties); fights: star, totem, crystal/guide/pearl; gathers: doll, star, pearl; crafts: doll | 2026-12-30 | yes |
 | S10-17 | AMMO_API sends every request to the sandbox; the home artifactsmmo-sandbox on 5174 (start.cmd, account.mjs, update.cmd, its logon task); the page says SANDBOX | 2026-12-30 | no |
 | S10-18 | The plan file's design: a v2 reading behind `"v": 2` (lines prefer, end by `until`, the book's and the hand's layers, one budget, a gate before live); two examples | 2026-12-30 | no |
+| S10-19 | The second reading behind `"v": 2`: stages and lines end by `until`, lines over the stage, `skip`; five lists prefer, not forbid; the opening's file in v2 | 2026-12-30 | no |

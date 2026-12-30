@@ -203,13 +203,16 @@ function build(world: World, all = false, spawns = false): Built {
   // task 036 (A.3): only an achievement the current stage lists is an objective (stage.ts); `all` — every open one; task 135 (A):
   // `spawns` — the stage's `spawns` codes that are not on its `achievements`, their objectives alone (no level target); with no
   // `achievements` list every open one is a target already
-  const st = stageOf(world), list = spawns ? st?.spawns : all ? undefined : st?.achievements;
-  if (spawns && (!list?.length || !st?.achievements)) return NONE;
+  // S10-19 (B, C): a v2 stage's list prefers — every open achievement is an objective but a line's `skip` and a `spawns` code off the
+  // list; the listed ones are no filler and take a `use` input
+  const st = stageOf(world), list = spawns ? st?.spawns : all || st?.v === 2 ? undefined : st?.achievements;
+  const v2 = !all && !spawns && st?.v === 2, pref = v2 ? st!.achievements : list;
+  if (spawns && (!list?.length || (st?.v !== 2 && !st?.achievements))) return NONE;
   let byCfg = built.get(world.achievements);
   if (!byCfg) built.set(world.achievements, (byCfg = new WeakMap()));
   let byStage = byCfg.get(world.config);
   if (!byStage) byCfg.set(world.config, (byStage = new Map()));
-  const hit = byStage.get(list ?? ALL);
+  const hit = byStage.get(list ?? (v2 ? st! : ALL));
   if (hit) return hit;
   const targets: Target[] = [];
   const unhandled: Unhandled[] = [];
@@ -221,12 +224,14 @@ function build(world: World, all = false, spawns = false): Built {
       const key = `ach:${a.code}:${i}`;
       if (world.config.exclude.includes(a.code)) return void unhandled.push({ key, achievement: a.code, points: a.points, why: "excluded by config" });
       if (list && !list.includes(a.code)) return void unhandled.push({ key, achievement: a.code, points: a.points, why: "not in the stage" });
+      if (v2 && st!.skip?.includes(a.code)) return void unhandled.push({ key, achievement: a.code, points: a.points, why: "skipped by a line" });
+      if (v2 && st!.spawns?.includes(a.code) && !pref?.includes(a.code)) return void unhandled.push({ key, achievement: a.code, points: a.points, why: "at a spawn alone" });
       const s = staticFor(o, !!(world.config.tolls ?? 1));
       if (typeof s === "string") return void unhandled.push({ key, achievement: a.code, points: a.points, why: s });
       const left = s.work.kind === "level" ? 1 : Math.ceil(o.total - o.progress); // the forward model's progress is fractional (expected drops)
       // task 110 (D.1): a `use` food's input only where the stage lists its achievement (a World without stages decides as before)
-      const inputs = s.work.kind === "use" && !list ? undefined : s.inputs;
-      targets.push({ key, achievement: a.code, objective: i, points: a.points, work: s.work, left, gates: s.gates, inputs, filler: world.config.filler.includes(a.code) && !list?.includes(a.code) }); // task 118 (C): a listed one is no filler
+      const inputs = s.work.kind === "use" && !pref?.includes(a.code) ? undefined : s.inputs;
+      targets.push({ key, achievement: a.code, objective: i, points: a.points, work: s.work, left, gates: s.gates, inputs, filler: world.config.filler.includes(a.code) && !pref?.includes(a.code) }); // task 118 (C): a listed one is no filler
       for (const g of [...s.gates, ...(inputs ?? []).flatMap((x) => x.gates)]) {
         if (g.kind === "level") levels.set(`${g.lane}:${g.level}`, g);
         if (g.kind === "win") levels.set(`combat:${g.level}`, { lane: "combat", level: g.level });
@@ -237,7 +242,7 @@ function build(world: World, all = false, spawns = false): Built {
     targets.push({ key: `lvl:${lane}:${level}`, points: 0, work: { kind: "level", lane, to: level }, left: 1, gates: [], filler: false });
   }
   const out = { targets, unhandled };
-  byStage.set(list ?? ALL, out);
+  byStage.set(list ?? (v2 ? st! : ALL), out);
   return out;
 }
 

@@ -31,7 +31,7 @@ import { aloneKept, brewerOf, farmKeys, farmPotions, heldOf, keyWants, kitPieces
 import type { KeyWant } from "./party";
 import { bestOrder } from "./market";
 import { bossWorld, eventStocks } from "./consumables";
-import { alchemyStaged, gateRank, stageCraft, stageOf, stageTrain, usedPotions } from "./stage";
+import { alchemyStaged, gateRank, stageCraft, stageOf, stageTrain, trainOf, usedPotions } from "./stage";
 import { actionSec, levelOf, stepSec } from "./cost";
 import { bundleOf, bundleScore } from "./bundle";
 import { gearPieces } from "./gear";
@@ -59,10 +59,10 @@ export const trainLanes = (world: World): Lane[] => (alchemyStaged(world) ? [...
  *  with a stage that names crafts, the stage's number for `lane` (0: not named, not trained — stage.ts stageCraft). */
 export function craftTarget(world: World, lane?: Lane): number {
   const st = lane ? stageCraft(world, lane) : undefined;
-  if (st != null) return st;
+  if (st != null && (lane === "alchemy" || stageOf(world)?.v !== 2)) return st;
   const cap = atlas()?.xpNeeded.length ?? Infinity;
   const top = Math.max(0, ...world.characters.filter((c) => isOn(c.name, world) && roleOf(c.name, world) === "fighter").map((c) => c.level));
-  return Math.min(cap, Math.max(WORKER_CRAFT, Math.floor((top + 5) / 5) * 5));
+  return Math.max(st ?? 0, Math.min(cap, Math.max(WORKER_CRAFT, Math.floor((top + 5) / 5) * 5))); // S10-19 (B): a v2 gear craft's number, a floor
 }
 
 const supMemo = new WeakMap<World, Map<string, number>>();
@@ -137,8 +137,9 @@ function heldBefore(lane: Lane, world: World): Map<string, number> {
   }
   return out;
 }
-/** The bank's units of `code` a `lane` train step may take: the bank as the crafter may plan with it, less heldBefore's. */
-const freeOf = (code: string, lane: Lane, ch: Character, world: World): number => Math.max(0, available(code, world, ch.name) - (heldBefore(lane, world).get(code) ?? 0));
+/** The bank's units of `code` a `lane` train step may take: the bank as the crafter may plan with it, less heldBefore's. S10-19 (B):
+ *  `hold` false — a v2 craft whose list does not stand (trainPick's second pass, its pick off the list) holds nothing back, as with none. */
+const freeOf = (code: string, lane: Lane, ch: Character, world: World, hold = true): number => Math.max(0, available(code, world, ch.name) - (hold ? heldBefore(lane, world).get(code) ?? 0 : 0));
 
 const pickMemo = new WeakMap<World, Map<string, TrainPick | null>>();
 /** A.2: the recipe `ch` trains `lane` on now (or `fixed`, a running step's), the bank as the crafter may plan with it. Task 078
@@ -156,8 +157,10 @@ export function trainPick(lane: Lane, ch: Character, world: World, fixed?: strin
   const cands: C[] = [];
   const W = craftWisdom(ch, world, lane); // task 091 (B): a run's XP in the craft's set
   // task 095 (D): the stage's `train` names the recipes — its candidates are the list's, whatever trainRecycles says of them
-  const list = stageTrain(world, lane, L), listed = !!list;
+  let list = only ? stageTrain(world, lane, L) : trainOf(world, lane, L), listed = !!list; // S10-19 (B): a material's pick, the list that stands
   let first: C | undefined; // the first of the list that cannot be made now (its bill out or with no price)
+  // S10-19 (B): a v2 list prefers — with none of it to be made now, a second pass is the picker's own, as with no list
+  for (let pass = 0; pass < 2; pass++) {
   for (const it of catalog().items.values()) {
     const r = it.craft;
     if (!r || r.skill !== lane || r.level > L || (fixed && it.code !== fixed) || (only && !r.items.some((g) => g.code === only)) || (list && !list.includes(it.code))) continue;
@@ -178,7 +181,7 @@ export function trainPick(lane: Lane, ch: Character, world: World, fixed?: strin
     const demand = r.items.map((g): [string, number] => [g.code, Math.max(g.quantity, Math.ceil(g.quantity * runs * spentShare(it.code, g.code, listed) - 1e-9)) + keep * g.quantity]);
     const bill = billOf(world, ch.name, demand, new Map(), true, any ? (w, g, wd) => supplierSec(w, g, wd, true) : supplierSec);
     const hours = bill.hours + (runs * runSec(it.code, listed)) / 3600;
-    const covered = Math.min(...r.items.map((g) => Math.floor(freeOf(g.code, lane, ch, world) / g.quantity + 1e-9)));
+    const covered = Math.min(...r.items.map((g) => Math.floor(freeOf(g.code, lane, ch, world, pass === 0) / g.quantity + 1e-9)));
     const batch = Math.max(1, Math.floor(ch.inventory_max_items / 2 / Math.max(1, n)));
     const mark = { ...(listed ? { listed: true as const } : {}), ...(keep ? { keep } : {}) };
     if (bill.out.length || !Number.isFinite(bill.hours)) {
@@ -191,7 +194,10 @@ export function trainPick(lane: Lane, ch: Character, world: World, fixed?: strin
     if (r.items.some((g) => { const s = sourceFor(g.code); return g.code !== only && typeof s !== "string" && s.gates.some((x) => x.kind === "event" && !met(x, ch, world)) && available(g.code, world, ch.name) < g.quantity * Math.min(batch, runs) - 1e-9; })) continue;
     cands.push({ lane, code: it.code, L, xp, runs, batch, covered, demand, hours, gated: bill.gated, ...mark, n, rate: (runs * xp) / Math.max(hours, 1e-9) });
   }
-  if (!cands.length && first) cands.push(first);
+  if (cands.length || !list || only || stageOf(world)?.v !== 2) break;
+  list = undefined; listed = false;
+  }
+  if (!cands.length && first && listed) cands.push(first); // S10-19 (B): a v2 list dropped — the picker's own, none
   const cov = (x: C): boolean => x.covered >= Math.min(x.batch, x.runs);
   const better = (c: C, b: C | undefined): boolean => !b ? true
     : cov(c) !== cov(b) ? cov(c)
@@ -582,7 +588,7 @@ export function trainPlan(lane: Lane, ch: Character, world: World, any = false):
   // task 063 (D2): no train step without a run the bank covers — the supply is the fleet's (the training parent's leaves), and
   // the holder takes the training at its next decision once a run is covered
   if (!p || !spot || p.covered < 1) return undefined;
-  const r = item(p.code)!.craft!;
+  const r = item(p.code)!.craft!, hold = stageOf(world)?.v !== 2 || !!p.listed; // S10-19 (B): freeOf's hold
   const covered = p.covered >= Math.min(p.batch, p.runs); // a batch, or every run the level still takes
   let runs = covered ? Math.min(p.runs, p.covered) : p.runs, own = 0;
   // task 091 (A): a kill a capped fighter is the hunter of (capHunters: on, free, admitted, reaching) is never sourced inside the
@@ -601,7 +607,7 @@ export function trainPlan(lane: Lane, ch: Character, world: World, any = false):
       if (h) hunted.set(l.code, h.c.name);
     }
     const theirs = (code: string): boolean => hunted.has(code) || !!item(code)?.craft?.items.some((g) => hunted.has(g.code));
-    const cap = Math.min(p.runs, ...r.items.filter((g) => theirs(g.code)).map((g) => Math.floor(freeOf(g.code, lane, ch, world) / g.quantity + 1e-9)));
+    const cap = Math.min(p.runs, ...r.items.filter((g) => theirs(g.code)).map((g) => Math.floor(freeOf(g.code, lane, ch, world, hold) / g.quantity + 1e-9)));
     // the sourced runs' seconds without the hunter's kills (their drops come from the bank)
     const mine = hunted.size ? billOf(world, ch.name, p.demand.filter(([c]) => !theirs(c)), new Map(), true, ownSec(ch)) : b;
     const per = (mine.hours * 3600) / Math.max(1, p.runs - free);
@@ -614,7 +620,7 @@ export function trainPlan(lane: Lane, ch: Character, world: World, any = false):
   }
   const trips = Math.ceil(runs / p.batch);
   const hours = own + (runs * runSec(p.code, p.listed) + stepSec(spot.place, here, trips)) / 3600;
-  const withdraw = Object.fromEntries(r.items.map((g): [string, number] => [g.code, Math.min(Math.floor(freeOf(g.code, lane, ch, world) + 1e-9), g.quantity * runs)]).filter(([, q]) => q > 0));
+  const withdraw = Object.fromEntries(r.items.map((g): [string, number] => [g.code, Math.min(Math.floor(freeOf(g.code, lane, ch, world, hold) + 1e-9), g.quantity * runs)]).filter(([, q]) => q > 0));
   const by = [...new Set(hunted.values())].join(", ");
   const how = covered ? ", a batch from the bank" : runs > free ? ", the bank's part free, the rest sourced itself" : ", the bank's part";
   return {

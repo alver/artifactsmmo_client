@@ -335,7 +335,16 @@ export interface Stage {
   fallbacks?: Record<string, string>;  // task 137 (D): a worker → the gathering skill its fallback gathers in place of its lane's (decide.ts fallback)
   short?: number;                      // task 117 (B): hours — a worker's rule `short` takes a listed objective whose achievement ends within them (decide.ts; left out: WORKER_SHORT_H)
   merchant?: Record<string, MerchantLine>; // task 118: a code an event's merchant sells → its purchase for a listed achievement, outside the day's gold (supply.ts billOf's `named`)
+  // S10-19: the second reading (a file's `"v": 2`, stage.ts). `fighters` is then the plain level of `until`, else 0.
+  until?: Until;                       // the stage or line stands until this comes (stage.ts reached)
+  from?: string;                       // "book <read>" or "chat <day>: <why>"
+  line?: true;                         // a hand's line, laid over the stage in force (World.stages holds the lines after the stages)
+  skip?: string[];                     // a line's: achievements not chased, wearables and recipes off `pieces` and `train`
+  v?: 2;                               // stageOf's merged stage of a v2 file: the five preferences read it
 }
+/** S10-19: a v2 stage's or line's end — every fighter at `level` (or the fleet's highest `skill`, or `hero`'s combat), an achievement
+ *  done, or each code held (banked, in bags and worn together). */
+export type Until = { level: number; skill?: string; hero?: string } | { done: string } | { held: Record<string, number> };
 /** Task 118: a stage's `merchant` line — its code bought for `for` (a listed achievement) at the merchant's next visit, at most `max` a unit and
  *  `gold` in all; nobody hunts it for that achievement. */
 export interface MerchantLine { for: string; max: number; gold: number }

@@ -65,7 +65,7 @@ import { available, dayLeft, dayLine, ownLive, poolBank, setPoolOut, unbound } f
 import { coinsOn, feedable, inStep, mayCraft, objectiveParents, recipeDemand, supplyNeeds, tradeOf } from "./supply";
 import { isDone, sourceFor, targetsOf } from "./targets";
 import { SALMON, WORKER_CRAFT, capHunters, craftTarget, farmKitParents, nextParents, offeringParents, oneGateAhead, raidKitParents, raidWayParents, salmonStock, stageGates, trainLanes, trainParents, trainPick, trainPlan, wayAhead } from "./train";
-import { dropOf, gateRank, loneOf, loneRan, raidPieces, stageBuy, stageCraft, stageOf, thirdOf, thirdsOf, wisdomAsked } from "./stage";
+import { dropOf, gateRank, loneOf, loneRan, preferred, raidPieces, stageBuy, stageCraft, stageOf, thirdOf, thirdsOf, trainNamed, wisdomAsked } from "./stage";
 import { BACKPACK, PEARL, kitOf, lacking } from "./wears";
 import { DUST, STAR, TOTEM, starDust, starOut, starTrip } from "./star";
 import { onlyMembers } from "./events";
@@ -338,7 +338,7 @@ setPoolOut((world, name) => {
   const out = raid();
   for (const h of world.hand ?? []) if (banked(h)) out.set(h.code, (out.get(h.code) ?? 0) + 1);
   const cap = atlas()?.xpNeeded.length ?? Infinity;
-  const kills = targetsOf(world).flatMap((t) => (t.work.kind === "kill" ? [t.work.monster] : []));
+  const kills = targetsOf(world).flatMap((t) => (t.work.kind === "kill" && (!t.achievement || preferred(world, t.achievement)) ? [t.work.monster] : [])); // S10-19: the pick's own bonus
   for (const f of world.characters) {
     if (!isOn(f.name, world) || roleOf(f.name, world) !== "fighter" || f.level >= cap) continue;
     const task = monstersTask(f);
@@ -648,7 +648,7 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
     const viaBuy = others.reduce((t, s) => { const c = s.target.startsWith("buy:") ? s.target.slice(4) : "", r = rawOf(c) ? item(c)?.craft : undefined, g = r?.items.find((x) => x.code === key.slice(4)); return t + (g ? (s.units * g.quantity) / Math.max(1, r!.quantity) : 0); }, 0);
     return others.reduce((t, s) => t + (s.target === key && s.as !== "level" && s.as !== "fallback" ? (s.units / perOf(s.work)) * perOf(st.work) : 0), 0) + (buying(key.slice(4)) + viaBuy) * perOf(st.work);
   };
-  const objMonsters = targets.flatMap((t) => (t.work.kind === "kill" ? [t.work.monster] : []));
+  const objMonsters = targets.flatMap((t) => (t.work.kind === "kill" && (!t.achievement || preferred(world, t.achievement)) ? [t.work.monster] : [])); // S10-19 (B): a v2 list's alone
   // task 027g (A.1): a road need's src: kill monster joins it too (the supply loop, before rule 3's pick)
   const bonus = new Set(objMonsters);
   const held = holder ? monstersTask(ch) : undefined; // task 027d: of near-equal fights, the held task's (its kills count)
@@ -699,7 +699,8 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
   const levelCand = (lane: Lane, to: number, fit: number, any: number, why: (what: string, p: Plan) => string, need: boolean, pt: (what: string) => Omit<Parts, "limits">, gear = false): void => { try {
     // task 027: a fighter's level is combat, a worker's never; 027b: and a fighter's own gear craft where a needed piece asks it
     if (fighter ? lane !== "combat" && !(need && GEAR_CRAFT.includes(lane)) : worker && lane === "combat") return cutOff(`lvl:${lane}:${to}`, CUTS.role, { fit, any });
-    if (to > (stageCraft(world, lane) ?? Infinity)) return cutOff(`lvl:${lane}:${to}`, CUTS.stage, { fit, any }); // task 036 (A.1): a gear craft is trained to the stage's number, not past it
+    // task 036 (A.1): a gear craft is trained to the stage's number, not past it; S10-19 (B): a v2 gear craft's number is a floor, no cap
+    if (to > ((stageOf(world)?.v !== 2 || lane === "alchemy" ? stageCraft(world, lane) : undefined) ?? Infinity)) return cutOff(`lvl:${lane}:${to}`, CUTS.stage, { fit, any });
     const t = targets.find((x) => x.key === `lvl:${lane}:${to}`) ?? { key: `lvl:${lane}:${to}`, points: 0, work: { kind: "level", lane, to }, left: 1, gates: [], filler: false };
     const had = levels.find((c) => c.target.key === t.key);
     if (had && need) had.need = true;
@@ -854,14 +855,14 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
   // task 076 (B): the salmon of the raid's way in is the stock's to buy (market.ts stockBuy, the five-minute tick), never a step's
   const stocked = !!salmonStock(world);
   // task 095 (D): a training the stage's `train` names buys only what the stage's `bids` lists — its other leaves are hunted, gathered and made
-  const trainList = stageOf(world)?.train, bidCodes = stageOf(world)?.bids;
+  const trainList = stageOf(world)?.train, bidCodes = stageOf(world)?.bids; // S10-19: a v2 list that stands (trainNamed)
   // task 137 (E): the leaves of the potions this decision's stocks, belts and kits ask (the fighters' road, a spawn's stock, a raid's or the farm's
   // kit: the Algae) — a `bids` line with a count
   // naming one asks its count less the held, bought at its max at most (rule 1 lifted), else bid for (market.ts bidsOf)
   const potionLeaves = new Set(parents.filter((p) => /^(cons|stock|farm|offer:kit):/.test(p.key)).flatMap((p) => p.demand.flatMap(([c]) => (item(c)?.subtype === "potion" ? item(c)!.craft?.items.map((g) => g.code) ?? [] : []))));
   const leafBid = (code: string): { max: number; count?: number } | undefined => (potionLeaves.has(code) && bidCodes?.[code]?.count != null ? bidCodes[code] : undefined);
   if (world.market) for (const l of leaves) if (l.code !== "tasks_coin" && !(stocked && l.code === SALMON)) {
-    if (trainList && !bidCodes?.[l.code] && l.via.every((k) => k.startsWith("train:") && !!trainList[k.slice(6)])) continue;
+    if (trainList && !bidCodes?.[l.code] && l.via.every((k) => k.startsWith("train:") && trainNamed(world, k.slice(6) as Lane))) continue;
     // task 091 (C): an intermediate (a plank, a bar) is judged beside its raw leaf — for the units neither its stock nor the bank's
     // raw covers (those are made), its own chain the gather and the craft
     const raw = l.kind === "mat" ? rawOf(l.code) : undefined;
@@ -943,7 +944,7 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
     const gateLeaf = (staged(s.via) || s.via.some((k) => gateKeys.has(k))) && (s.kind === "src" || s.work.kind === "craft");
     // task 104 (B): a listed training's gather or smelt too — a capped fighter's beside its lane's holder (rule train-gather), never
     // taken from the holder: the workers' guard below reads gateLeaf alone
-    const capLeaf = gateLeaf || (s.via.some((k) => k.startsWith("train:") && !!stageOf(world)?.train?.[k.slice(6)]) && (s.kind === "src" || s.work.kind === "craft"));
+    const capLeaf = gateLeaf || (s.via.some((k) => k.startsWith("train:") && trainNamed(world, k.slice(6) as Lane)) && (s.kind === "src" || s.work.kind === "craft"));
     if (fighter && s.kind !== "src" && !(capped && capLeaf && capGather(s.work, ch))) { cutOff(s.key, CUTS.role, s.parent); continue; } // task 027: a fighter's supply is a src: kill
     const par = s.parent;
     const t: Target = { key: s.key, points: 0, work: s.work, left: s.short, gates: s.gates, filler: false };

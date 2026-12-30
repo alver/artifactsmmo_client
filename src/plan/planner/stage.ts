@@ -33,14 +33,20 @@
 //   merchant     task 118: a code → { for, max, gold } — what `for`'s bill is short of it is bought at its event's merchant's next visit,
 //                outside the day's gold, and nobody hunts it for `for` (supply.ts billOf's `named`, events.ts merchantOrder).
 //   make         task 138: a listed wearable → { count } — made up to `count` copies worn and banked, though no work asks it (gear.ts (h)).
+// S10-19: a file with `"v": 2` is the second reading (v2Of, docs/arch/planner/stage.md): each stage and line ends by its `until`, the
+// lines in force lie over the stage in force, and pieces, train, achievements, crafts and gathering.fishing prefer instead of forbid.
 // Pure.
 
 import { achievement, catalog, item, monster as monsterOf, npc as npcOf } from "../../catalog";
 import { npcForSell } from "../acquire";
 import { SLOTS_FOR_TYPE } from "../../types/api";
-import { DEFAULTS, GATHER_LANES, GEAR_CRAFT } from "./config";
+import { CRAFT_LANES, DEFAULTS, GATHER_LANES, GEAR_CRAFT } from "./config";
+import { levelOf } from "./cost";
+import { heldOf } from "./party";
 import { crafterOf, roleOfCh } from "./roles";
-import type { Lane, MerchantLine, PlannerConfig, Stage, World } from "./types";
+import { isDone } from "./targets";
+import { trainPick } from "./train";
+import type { Lane, MerchantLine, PlannerConfig, Stage, Until, World } from "./types";
 import type { Character } from "../../types/api";
 import { atlas } from "../../catalog/atlas";
 
@@ -84,11 +90,27 @@ export function stageChanges(a: StageLists, b: StageLists): StageChange[] {
  *  (the codes destroyed: dropOf; one the catalog lacks or that stands on `sell` left out). Task 109: and `priorities` (prioritiesOf; `heroes`
  *  the account's characters, a name in `on` that is none of them left out). */
 export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULTS.on)): { stages: Stage[]; unknown: string[]; sell?: Record<string, number>; taskKeep?: Record<string, number>; cut?: string[]; potions?: string[]; noCookAhead?: string[]; drop?: string[]; bank?: { slots: number }; priorities?: Priorities } {
-  const raw = JSON.parse(text) as { stages?: unknown; sell?: Record<string, unknown>; taskKeep?: Record<string, unknown>; cut?: unknown; potions?: unknown; noCookAhead?: unknown; drop?: unknown; bank?: { slots?: unknown }; priorities?: unknown };
-  if (!Array.isArray(raw?.stages) || !raw.stages.length) throw new Error("no `stages` list");
+  const raw = JSON.parse(text) as { v?: unknown; stages?: unknown; lines?: unknown; budget?: unknown; sell?: Record<string, unknown>; taskKeep?: Record<string, unknown>; cut?: unknown; potions?: unknown; noCookAhead?: unknown; drop?: unknown; bank?: { slots?: unknown }; priorities?: unknown };
+  // S10-19: `"v": 2` is the second reading (stageOf); a file with no `v` is read as before
+  const v2 = raw?.v === 2;
+  if (raw?.v != null && !v2) throw new Error(`v ${JSON.stringify(raw.v)} (2 or none)`);
+  if (!Array.isArray(raw?.stages) || (!v2 && !raw.stages.length)) throw new Error("no `stages` list");
   const unknown: string[] = [];
-  const stages = raw.stages.map((s: Record<string, unknown>, i: number): Stage => {
-    if (typeof s?.name !== "string" || typeof s.fighters !== "number") throw new Error(`stage ${i + 1}: a name and a fighters level are asked`);
+  if (!v2) unknown.push(...(["lines", "budget"] as const).filter((k) => raw[k] != null).map((k) => `${k} (a v2 field)`));
+  if (v2 && raw.budget != null) unknown.push("budget (not read yet)");
+  if (v2 && raw.lines != null && !Array.isArray(raw.lines)) unknown.push("lines (not a list)");
+  const entry = (s0: Record<string, unknown>, i: number, line = false): Stage | undefined => {
+    const s = line && typeof s0?.name !== "string" ? { ...s0, name: `line ${i + 1}` } : s0;
+    if (typeof s?.name !== "string" || (!v2 && typeof s.fighters !== "number")) throw new Error(`stage ${i + 1}: a name${v2 ? " is" : " and a fighters level are"} asked`);
+    // S10-19: in v2 a stage or a line with no `until` (or one of no kind) is named and left out; v1 names the v2 fields
+    const until = v2 ? untilOf(s.until, heroes) : undefined;
+    if (v2 && !until) return void unknown.push(`${s.name}: ${s.until == null ? "no until" : `until ${JSON.stringify(s.until)} (not a level, done or held)`}: left out`);
+    if (v2 && s.fighters != null) unknown.push(`${s.name}: fighters (v2 reads until)`);
+    if (!v2) unknown.push(...["until", "from", "skip"].filter((k) => s[k] != null).map((k) => `${s.name}: ${k} (a v2 field)`));
+    if (v2 && !line && s.skip != null) unknown.push(`${s.name}: skip (a line's only)`);
+    if (v2) unknown.push(...Object.keys(s).filter((k) => !FIELDS.includes(k)).map((k) => `${s.name}: ${k} (not a stage's field)`));
+    const from = v2 && typeof s.from === "string" ? s.from : undefined;
+    if (v2 && s.from != null && from == null) unknown.push(`${s.name}: from (not a string)`);
     const levels = (field: "crafts" | "gathering", ok: Lane[]): Record<string, number> | undefined => {
       const v = s[field] as Record<string, unknown> | undefined;
       if (v == null) return undefined;
@@ -99,7 +121,7 @@ export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULT
       }
       return out;
     };
-    const codes = (field: "pieces" | "achievements" | "spawns", known: (c: string) => string | undefined): string[] | undefined => {
+    const codes = (field: "pieces" | "achievements" | "spawns" | "skip", known: (c: string) => string | undefined): string[] | undefined => {
       const v = s[field];
       if (v == null) return undefined;
       return (Array.isArray(v) ? v : []).filter((c): c is string => {
@@ -112,6 +134,7 @@ export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULT
     const pieces = codes("pieces", (c) => { const it = item(c); return !it ? "unknown" : !SLOTS_FOR_TYPE[it.type] || it.subtype === "tool" ? "not a wearable" : undefined; });
     const achievements = codes("achievements", (c) => (achievement(c) ? undefined : "unknown"));
     const spawns = codes("spawns", (c) => (achievement(c) ? undefined : "unknown")); // task 135 (A)
+    const skip = v2 && line ? codes("skip", (c) => (achievement(c) || item(c) ? undefined : "unknown")) : undefined; // S10-19 (C)
     // task 070 (A): `party.third` — a name (whether it is a worker that is on is the World's: thirdOf); another key is named.
     // Task 071 (B): `party.raids` — the raids the party attends, each a raid on the map (an unknown code named and left out)
     let party: Stage["party"];
@@ -263,8 +286,11 @@ export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULT
       if (heroes.includes(k) && GATHER_LANES.includes(v as Lane)) fallbacks = { ...fallbacks, [k]: v as string };
       else unknown.push(`${s.name}: fallbacks${k ? `.${k}` : ""} (${heroes.includes(k) ? "not a gathering skill" : "not a hero"})`);
     }
-    return { name: s.name, fighters: s.fighters, ...(lone ? { lone } : {}), ...(hands ? { hands } : {}), ...(fallbacks ? { fallbacks } : {}), ...(short != null ? { short } : {}), ...(merchant ? { merchant } : {}), ...(alone ? { alone } : {}), ...(train ? { train } : {}), ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(spawns ? { spawns } : {}), ...(party ? { party } : {}), ...(buy ? { buy } : {}), ...(make ? { make } : {}), ...(worthFloor != null ? { worthFloor } : {}), ...(gateOrder?.length ? { gateOrder } : {}), ...(bids ? { bids } : {}), ...(offers ? { offers } : {}) };
-  });
+    const fighters = !v2 ? s.fighters as number : until && "level" in until && !until.skill && !until.hero ? until.level : 0;
+    return { name: s.name, fighters, ...(until ? { until } : {}), ...(from ? { from } : {}), ...(line ? { line: true as const } : {}), ...(skip?.length ? { skip } : {}), ...(lone ? { lone } : {}), ...(hands ? { hands } : {}), ...(fallbacks ? { fallbacks } : {}), ...(short != null ? { short } : {}), ...(merchant ? { merchant } : {}), ...(alone ? { alone } : {}), ...(train ? { train } : {}), ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(spawns ? { spawns } : {}), ...(party ? { party } : {}), ...(buy ? { buy } : {}), ...(make ? { make } : {}), ...(worthFloor != null ? { worthFloor } : {}), ...(gateOrder?.length ? { gateOrder } : {}), ...(bids ? { bids } : {}), ...(offers ? { offers } : {}) };
+  };
+  // S10-19: a v2 file's lines follow its stages in one list, each marked `line` (stageOf tells them apart)
+  const stages = [...raw.stages.map((s: Record<string, unknown>, i: number) => entry(s, i)), ...(v2 && Array.isArray(raw.lines) ? raw.lines.map((s: Record<string, unknown>, i: number) => entry(s, i, true)) : [])].filter((s): s is Stage => !!s);
   let sell: Record<string, number> | undefined;
   if (raw.sell != null) {
     sell = {};
@@ -312,6 +338,34 @@ export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULT
   if (raw.bank != null && !bankOk) unknown.push(`bank.slots ${JSON.stringify(n ?? null)} (not a number of slots)`);
   const priorities = raw.priorities == null ? undefined : prioritiesOf(raw.priorities, heroes, unknown);
   return { stages, unknown, ...(sell ? { sell } : {}), ...(taskKeep ? { taskKeep } : {}), ...(cut ? { cut } : {}), ...(potions ? { potions } : {}), ...(noCookAhead ? { noCookAhead } : {}), ...(drop ? { drop } : {}), ...(raw.bank != null && bankOk ? { bank: { slots: n as number } } : {}), ...(priorities ? { priorities } : {}) };
+}
+
+/** S10-19: the keys a v2 stage or line may hold (another is named and left out: a top-level field on a line, opening.json's noCookAhead). */
+const FIELDS = ["name", "fighters", "until", "from", "skip", "crafts", "gathering", "pieces", "achievements", "spawns", "party", "buy", "make", "worthFloor", "short", "merchant", "gateOrder", "bids", "offers", "train", "alone", "lone", "hands", "fallbacks", "about"];
+/** S10-19: a v2 `until` — a level (every fighter's; `skill`: the fleet's highest in it; `hero`: that hero's combat), an achievement `done`,
+ *  or codes `held`; its codes and names known. Undefined: none, or not one of the three. */
+function untilOf(u: unknown, heroes: string[]): Until | undefined {
+  if (!u || typeof u !== "object" || Array.isArray(u)) return undefined;
+  const x = u as Record<string, unknown>, keys = Object.keys(x);
+  const whole = (n: unknown): n is number => typeof n === "number" && Number.isInteger(n) && n >= 1;
+  if ("level" in x) {
+    const skill = x.skill, hero = x.hero;
+    const ok = whole(x.level) && keys.every((k) => k === "level" || k === "skill" || k === "hero") && (skill == null || hero == null)
+      && (skill == null || [...GATHER_LANES, ...CRAFT_LANES].includes(skill as Lane)) && (hero == null || heroes.includes(hero as string));
+    return ok ? { level: x.level as number, ...(skill != null ? { skill: skill as string } : {}), ...(hero != null ? { hero: hero as string } : {}) } : undefined;
+  }
+  if (keys.length !== 1) return undefined;
+  if (typeof x.done === "string") return achievement(x.done) ? { done: x.done } : undefined;
+  const h = x.held && typeof x.held === "object" && !Array.isArray(x.held) ? Object.entries(x.held as Record<string, unknown>) : [];
+  return h.length && h.every(([c, n]) => !!item(c) && whole(n)) ? { held: Object.fromEntries(h) as Record<string, number> } : undefined;
+}
+/** S10-19: an `until` has come, on the World alone (the service and a road end a line on the same step). */
+export function reached(u: Until, world: World): boolean {
+  if ("done" in u) { const a = world.achievements.find((x) => x.code === u.done); return !!a && isDone(a); }
+  if ("held" in u) return Object.entries(u.held).every(([c, n]) => { const h = heldOf(world, c); return h.bank + h.bags + h.worn >= n; });
+  if (u.hero) return (world.characters.find((c) => c.name === u.hero)?.level ?? 0) >= u.level;
+  if (u.skill) return Math.max(0, ...world.characters.map((c) => levelOf(c, u.skill as Lane))) >= u.level;
+  return world.characters.every((c) => roleOfCh(c, world.config) !== "fighter" || c.level >= u.level);
 }
 
 /** Task 109: the field `priorities` — named and left out: a value that is no number, a `minWin` outside 0.5–0.99, a negative gold, a name
@@ -379,16 +433,61 @@ export function soloKept(world: World, monster?: string): Set<string> {
 export const raidPieces = (world: World): string[] => stageOf(world)?.party?.raidPieces ?? [];
 
 const memo = new WeakMap<World, Stage | null>();
-/** The current stage: the first whose `fighters` level some fighter has not reached, else the last; none without stages. */
+/** The current stage: the first whose `fighters` level some fighter has not reached, else the last; none without stages.
+ *  S10-19: a v2 file's (its entries carry `until`) is v2Of's — the lines in force laid over the stage in force. */
 export function stageOf(world: World): Stage | undefined {
   const ss = world.stages;
   if (!ss?.length) return undefined;
   let s = memo.get(world);
   if (s === undefined) {
     const fighters = world.characters.filter((c) => roleOfCh(c, world.config) === "fighter");
-    memo.set(world, (s = ss.find((x) => fighters.some((c) => c.level < x.fighters)) ?? ss[ss.length - 1]));
+    memo.set(world, (s = ss[0].until ? v2Of(ss, world) : ss.find((x) => fighters.some((c) => c.level < x.fighters)) ?? ss[ss.length - 1]));
   }
   return s ?? undefined;
+}
+const laid = new WeakMap<Stage[], Map<string, Stage | null>>();
+/** S10-19: the stage in force (the first whose `until` has not come; past the last, none) with the lines in force over it — a map key or
+ *  a number of a line wins, a list adds, the earlier line over the later; a line's `skip` takes its codes off `pieces`, `achievements`,
+ *  `spawns` and `train`. Null: neither. One object for each set in force, so the readers' memos hold. */
+function v2Of(ss: Stage[], world: World): Stage | null {
+  const on = ss.map((x, i) => (reached(x.until!, world) ? -1 : i)).filter((i) => i >= 0);
+  const st = on.find((i) => !ss[i].line), ls = on.filter((i) => ss[i].line);
+  const key = [st ?? "", ...ls].join(",");
+  let byKey = laid.get(ss);
+  if (!byKey) laid.set(ss, (byKey = new Map()));
+  const hit = byKey.get(key);
+  if (hit !== undefined) return hit;
+  if (st == null && !ls.length) { byKey.set(key, null); return null; }
+  const out: Record<string, unknown> = { ...(st != null ? ss[st] : { name: "lines", fighters: 0 }), v: 2 };
+  for (const l of ls.map((i) => ss[i]).reverse()) for (const [k, x] of Object.entries(l)) {
+    if (k === "name" || k === "fighters" || k === "until" || k === "from" || k === "line") continue;
+    const y = out[k];
+    out[k] = Array.isArray(x) ? [...new Set([...x, ...(Array.isArray(y) ? y : [])])] : x && typeof x === "object" ? { ...(y as object), ...x } : x;
+  }
+  const skip = new Set((out.skip as string[] | undefined) ?? []);
+  if (skip.size) {
+    for (const k of ["pieces", "achievements", "spawns"]) if (Array.isArray(out[k])) out[k] = (out[k] as string[]).filter((c) => !skip.has(c));
+    if (out.train) out.train = Object.fromEntries(Object.entries(out.train as Record<string, string[]>).map(([l, cs]) => [l, cs.filter((c) => !skip.has(c))]).filter(([, cs]) => cs.length));
+  }
+  const s = out as unknown as Stage;
+  byKey.set(key, s);
+  inForce.set(s, key);
+  return s;
+}
+const inForce = new WeakMap<Stage, string>();
+/** S10-19: a memo's word for the stage in force — its name, and in a v2 file the stage and lines in force too (one name, many sets). */
+export const stageKey = (world: World): string => { const s = stageOf(world); return !s ? "" : s.v === 2 ? `${s.name}#${inForce.get(s)}` : s.name; };
+/** S10-19 (B): an achievement the stage prefers — a v2 stage's list (with no list, every one), and in v1 every objective (targets.ts
+ *  lists those alone): the XP pick's bonus (decide.ts) and the bosses' parties (gear.ts need (d), party.ts) read the preferred alone. */
+export const preferred = (world: World, code: string): boolean => { const st = stageOf(world); return st?.v !== 2 || !st.achievements || st.achievements.includes(code); };
+/** S10-19: the stage in force and every stage after it (bank.ts: the pieces the planning chat still lists) — a v2 file's lines are
+ *  in force already (laid over the first), never ahead. */
+export function stagesAhead(world: World): Stage[] {
+  const ss = world.stages ?? [], cur = stageOf(world);
+  if (!cur) return [];
+  if (cur.v !== 2) return ss.slice(ss.indexOf(cur));
+  const i = ss.findIndex((x) => !x.line && x.name === cur.name && !reached(x.until!, world));
+  return [cur, ...(i < 0 ? [] : ss.slice(i + 1).filter((x) => !x.line))];
 }
 
 /** Task 070 (A): the stage's `party.third` — a character that is on and a worker joins the fighters' party (party.ts
@@ -453,17 +552,41 @@ export function thirdOff(world: World): string | undefined {
 }
 
 /** A.1: the level a gear craft is trained to — the stage's number, 0 for one it does not name; undefined: no stage crafts.
- *  Task 043 (B.1): alchemy's is the stage's `gathering` number; undefined where the stage names none (nobody's lane then). */
+ *  Task 043 (B.1): alchemy's is the stage's `gathering` number; undefined where the stage names none (nobody's lane then).
+ *  S10-19 (B): a v2 stage's number is a floor (train.ts craftTarget, decide.ts levelCand) and one it does not name is the engine's. */
 export function stageCraft(world: World, lane: Lane): number | undefined {
   if (lane === "alchemy") return stageOf(world)?.gathering?.alchemy;
-  const c = stageOf(world)?.crafts;
-  return c && GEAR_CRAFT.includes(lane) ? (c[lane] ?? 0) : undefined;
+  const st = stageOf(world), c = st?.crafts;
+  return c && GEAR_CRAFT.includes(lane) ? (c[lane] ?? (st!.v === 2 ? undefined : 0)) : undefined;
 }
 /** Task 095 (D): the recipes the current stage's `train` names for a craft, in force from the level the first of them is craftable
- *  at (`L`: the holder's) — the picker's only candidates (train.ts trainPick); undefined: today's picker. */
+ *  at (`L`: the holder's) — the picker's only candidates (train.ts trainPick); undefined: today's picker. S10-19 (B): a v2 list stands
+ *  only while one of it can be made now (its holder's pick takes it); else the craft is the engine's, for every reader. */
 export function stageTrain(world: World, lane: Lane, L: number): string[] | undefined {
+  const list = trainOf(world, lane, L);
+  if (!list || stageOf(world)?.v !== 2) return list;
+  let m = trainLive.get(world);
+  if (!m) trainLive.set(world, (m = new Map()));
+  let ok = m.get(lane);
+  if (ok === undefined) {
+    m.set(lane, true); // read again while the pick runs: the list stands
+    const h = world.characters.find((c) => c.name === crafterOf(lane, world)), p = h && trainPick(lane, h, world);
+    m.set(lane, (ok = !!p?.listed && !p.waits));
+  }
+  return ok ? list : undefined;
+}
+const trainLive = new WeakMap<World, Map<Lane, boolean>>();
+/** Task 095 (D): a craft's `train` list as the file names it, in force from the level of its first — trainPick's own read. */
+export function trainOf(world: World, lane: Lane, L: number): string[] | undefined {
   const list = stageOf(world)?.train?.[lane];
   return list && L >= Math.min(...list.map((c) => item(c)?.craft?.level ?? Infinity)) ? list : undefined;
+}
+/** Task 095 (D): the stage's `train` names the craft — S10-19: in a v2 file, while its list stands at its holder's level (stageTrain). */
+export function trainNamed(world: World, lane: Lane): boolean {
+  const st = stageOf(world);
+  if (st?.v !== 2) return !!st?.train?.[lane];
+  const h = world.characters.find((c) => c.name === crafterOf(lane, world));
+  return !!h && !!stageTrain(world, lane, levelOf(h, lane));
 }
 /** Task 087 (C): a gating craft's rank among the gates (decide.ts `Candidate.gate`: the higher goes first) — with the current
  *  stage's `gateOrder`, its place on the list (the first highest; a craft off the list after them all); without it, `count`
