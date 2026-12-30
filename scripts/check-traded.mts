@@ -3,8 +3,8 @@
 //   1. the Life Crystal listed (24 shards banked): asked for a fighter's listed fight, got by a worker's trade at the Archaeologist;
 //   2. the Enchanted Rune listed: with 160 coins the trade takes 150 of them at the Beastmaster, with 121 it is not asked;
 //   3. neither listed: neither asked;
-//   4. three Altar Totems banked and listed: no trade, worn by First and by the farm's members in the plan's sets, the pinned artifacts
-//      (Novice Guide, Lost World Map) left on, never two of one artifact on a hero (the game's 485);
+//   4. three Altar Totems banked and listed: no trade, worn by First and by the farm's members in the plan's sets, First (capped) wearing
+//      no Lost World Map (task 143: a party's member unpinned as its fight alone), never two of one artifact on a hero (the game's 485);
 //   5. the Sandwarden behind the boat's fare on a banked belt: several kills a trip — what the belt's stack pays —, the step's hours the
 //      fight's own seconds, one round trip's fare, each kill's potions in the take;
 //   6. the belt a kill long: one kill; 7. a fight with no potion behind a fare or a cloak is sized as before (a bagful's rule).
@@ -35,7 +35,7 @@ const staged = (w: World, f: Record<string, unknown>): World => ({ ...w, stages:
 const passed = (w: World): World => ({ ...w, stocks: stocksOf(w) });
 const step = (w: World, name: string) => rank(name, passed(w)).step;
 const cases: [string, boolean, string][] = [];
-const arts = (wear?: Record<string, string>): string[] => Object.entries(wear ?? {}).filter(([k]) => k.startsWith("artifact")).map(([, c]) => c).sort();
+const arts = (wear?: Record<string, string>): string[] => Object.entries(wear ?? {}).filter(([k, c]) => k.startsWith("artifact") && !!c).map(([, c]) => c).sort(); // "": a slot banked
 
 {
   const G = { achievements: ["closing_the_gate"], alone: last.alone }, L = staged(base, { ...G, pieces: ["life_crystal"] }), s = step(L, "Second"), g = gearPieces(L, "").get("life_crystal");
@@ -48,8 +48,9 @@ const arts = (wear?: Record<string, string>): string[] => Object.entries(wear ??
 {
   const T = withBank(staged(base, { achievements: ["elementary_book"], pieces: ["altar_totem"] }), { altar_totem: 3 }), s = step(T, "First");
   const sets = (s.party?.members ?? []).map((m) => m as { name: string; wear?: Record<string, string> }).map((m) => ({ name: m.name, arts: arts(m.wear) }));
-  const own = arts(s.wear), ok = own.includes("altar_totem") && own.includes("novice_guide") && own.includes("lost_world_map") && new Set(own).size === own.length;
-  cases.push(["4. banked totems worn with no trade: First's and the party's sets, the pinned left on, no two alike", ok && s.reason?.rule === "farm" && !gearPieces(T, "").has("altar_totem") && sets.every((x) => new Set(x.arts).size === x.arts.length), `${s.key}: First ${own} | ${JSON.stringify(sets)}`]);
+  // task 143: First is capped — a party's member follows its fight alone's rule: the map leaves, the guide only where the plan picks it
+  const own = arts(s.wear), ok = own.includes("altar_totem") && !own.includes("lost_world_map") && new Set(own).size === own.length;
+  cases.push(["4. banked totems worn with no trade: First's and the party's sets, no wisdom artifact a capped member's plan did not pick, no two alike", ok && s.reason?.rule === "farm" && !gearPieces(T, "").has("altar_totem") && sets.every((x) => new Set(x.arts).size === x.arts.length), `${s.key}: First ${own} | ${JSON.stringify(sets)}`]);
 }
 {
   const H = { achievements: ["heartbound"], pieces: [], alone: { ...last.alone, sandwarden: ["greater_health_potion", "health_boost_potion"] } };

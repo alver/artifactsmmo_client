@@ -1,6 +1,8 @@
 // Task 140 (A, B, C): another worker's craft from the bank's raw. The 00:00 snapshot of 12-29 (scripts/fixtures/world-2026-12-29-0000.json:
 // the Sun's kit 176 Enhanced Health Splash for 66 held, 1,748 Magic Wood and 3,442 Dead Wood banked, no Magic Sap, the Magic Apparition down)
-// with stage 5 as it stood after 12:19 UTC — task 138's `make.enchanter_pants` 2 — and the four capes bought at 12:24 banked; no step in flight:
+// with stage 5 as it stood after 12:19 UTC — task 138's `make.enchanter_pants` 2 — and the four capes bought at 12:24 banked; no step in flight;
+// `party.raidParties` 1 (task 143: the kit's one party, as on the start — with the members' three slots the split search lays the kit in
+// for two parties here, which doubles the record-based ask, 176 → 352):
 //   1. C: a woodcutter's decision is the Magic Sap's craft for the kit's 55 short (rule `fed`, "the raid's kit"), Second's and Fourth's alike;
 //      with Second's in flight, Fourth makes the planks;
 //   2. C: the sap banked, Third brews the splash (the market's line aside);
@@ -29,7 +31,7 @@ const SAP = "magic_sap", EHS = "enhanced_health_splash_potion", PLANK = "magical
 const MAKE: Partial<Stage> = { make: { enchanter_pants: { count: 2 } } };
 const worldOf = (bank: Record<string, number> = {}, x: Partial<World> = {}): World => ({
   ...fx, current: {}, bank: [...fx.bank.filter((b) => !(b.code in bank)), ...Object.entries({ full_moon_vampire_cape: 4, ...bank }).map(([code, quantity]) => ({ code, quantity }))],
-  stages: fx.stages!.map((s, i) => (i === 4 ? { ...s, ...MAKE } : s)),
+  stages: fx.stages!.map((s, i) => (i === 4 ? { ...s, ...MAKE, party: { ...s.party, raidParties: 1 } } : s)),
   config: { ...DEFAULTS, ...fx.config, on: { ...DEFAULTS.on, ...fx.config.on } } as World["config"], ...x,
 });
 const cases: [string, boolean, string][] = [];
