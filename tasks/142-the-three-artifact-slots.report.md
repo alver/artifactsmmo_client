@@ -1,6 +1,8 @@
 # 142 — The three artifact slots: report
 
 ## Summary
+- **Not landed.** The gate is 302 of 303. The one failure, `sap-from-wood`, is a bounce in a task loop's reset (below, "Why not
+  landed"). The copy `fleet` holds the work at `c808e79` plus this report. Alex decides how to go on.
 - **Start** `1216d14`: 141's landing `4e5ad78` plus the chat's notes `b90469e` and `1216d14`. No request to the game. Nothing was
   written under `logs/`, and `stage.json` was not edited.
 - **Restart needed: yes.** One restart covers 141 and 142, on 12-31 before 20:30 UTC. Not between 20:30 and 22:30 UTC, and not
@@ -8,76 +10,100 @@
 - **A.** The Novice Guide and the Lost World Map stay pinned only in a job whose XP the stage file still asks of that hero
   (`stage.ts wisdomAsked`). Today that is no job of the five, so in every job the three artifact slots belong to the job.
 - **B.** The three slots, job by job:
-  - a fight: the solve's combat artifacts first (the star, the totem, the Life Crystal), then prospecting (the pearl);
+  - a fight: the solve's combat artifacts (the star, the totem, the Life Crystal, and the guide's 25 HP where it betters the
+    verdict), then prospecting (the pearl);
   - a gather: the doll, the star and the pearl;
   - a craft: the doll alone. The guide and the map go to the bank.
-- **C.** A banked combat artifact goes to the fighters first, then the party's thirds, then Third. The star already worked this
-  way; now the totem and the Life Crystal do too.
+- **C.** A short totem goes to the fighters first, then the party's thirds, then Third, as the star already did. The Life Crystal
+  is left as it was: its one copy goes to whichever step books it first.
 - **D.** Artifacts change only at a job's reset, inside the bank visit the reset makes anyway. A fight ⇄ gather change costs
   6 s (one artifact out and one in, 3 s each, batched with the weapon ⇄ tool swap). No bank trip is added.
+- **Left out on purpose:** a party's members keep the pin, as they already keep their artifacts and bag. The party's search and
+  the raids' kits change no number. E.2 says what opening them would give.
+- **Over the cap.** A to D took about 5 hours, against a 3-hour cap. The first whole gate failed 30 checks. Most were number
+  pins on the capped heroes' sets, but they showed two real faults: a stage file that names no level did not decide as no stage,
+  and dropping the guide from a fight lost its HP where few artifacts exist. Both were repaired.
 
 ## A — the rule
 - `wisdomAsked(ch, world, lane)` (`src/plan/planner/stage.ts`) says whether a job's XP is asked:
-  - **combat, a fighter:** asked while its level is under some stage's `fighters`;
+  - **combat, a fighter:** asked while it is under the cap;
   - **combat, a worker:** asked while the current stage gives it `lone` hours (`loneOf` > 0);
   - **a skill:** asked while the hero is under some stage's `crafts` or `gathering` level for a lane it holds (`roles.ts
     crafterOf`), or under its own `hands` level;
-  - **no stages, or no lane:** asked, so the pin works as before.
-- **Two readings of the task, chosen here:**
-  - *"Under the stage's `fighters`" is read over every stage, not only the current one.* A fighter past the current stage's
-    number still earns XP the next stage asks. Example: on 11-28, First at 36 waited for Fifth to reach stage 1's 35. On
-    12-30 the last stage's 50 is the cap, so both readings give the same result.
+  - **no stages, a stage file naming none of `crafts`, `gathering`, `hands` or `lone`, or no lane:** asked, so the pin works as
+    before. `check-stage` 7: such a file decides exactly as no stage.
+- **Three readings of the task, chosen here:**
+  - *"A fighter under the stage's `fighters"* is read as under the cap. Every stage's `fighters` is at most the cap, and a
+    fighter past the current stage's number still earns the road's XP (the XP pick runs "combat N → 50"). The live file's last
+    stage is 50, the cap, so the two readings agree today.
   - *A skill counts only for its holder.* `gathering.fishing` 50 asks Third, the fishing holder. It does not ask Second's
     fallback fishing at 30. This matches the task's "every skill … is at its level". Fourth's woodcutting is asked up to its
-    `hands` level of 35, not up to Second's 50.
-  - *"On `train`"* is covered without its own test: a training only runs under its craft's stage level.
+    `hands` level of 35.
+  - *"On `train`"* has no test of its own: a training runs only under its craft's stage number (`train.ts craftTarget`).
+    `check-slots` 3 holds it.
 - **Where the rule is read:**
   - **The planner:** `reach.ts wornPinned` gives the fixed pieces of a solve (none where the XP is not asked) and the verdict's
-    pinned codes (`decide.ts`, `s10/index.ts`). `fightOptions` leaves both wisdom artifacts out of the pool where they are not
-    pinned. `decide.ts wornAs` treats a worn wisdom artifact as holding its slot only when the solved set holds it too.
-    `wears.ts kitOf` calls `artifactsFor` with `unpin`.
+    pinned codes (`decide.ts`, `s10/index.ts`). `decide.ts wornAs`, given the World, frees the three slots there and keeps a
+    wisdom artifact the solve picked as a piece. `wears.ts kitOf` calls `artifactsFor` with `unpin`.
   - **The executor:** the hook `exec.ts setAskedOf` is set in `state/eventorders.ts` from `wisdomAsked` on the live World, as
-    the reservations are. `exec.ts unpinned(name, job)` (owned characters only) feeds `desiredForJob`, `fightSetFor` (its memo
-    key includes it) and `ownedFightRec`. Only the two reset sites pass it to the differ: the gear item (`queue.ts`) and
-    `taskGear`.
-- **Why a fight's solve leaves the guide out.** Its 25 HP shortens a fight by a fraction of a second. That alone is enough for
-  the solve to take a slot from the pearl. Where the guide's XP is not asked, it is instead placed by its prospecting (25), as
-  any artifact.
+    the reservations are. `exec.ts unpinned(name, job)` (owned characters only) feeds `desiredForJob` and `fightSetFor` (its
+    memo key includes it). Only the two reset sites pass it to the differ: the gear item (`queue.ts`) and `taskGear`.
+- **The guide in a fight.** Where its XP is not asked, the guide is a candidate like any artifact. The solve takes it where its
+  25 HP betters the verdict, and then it is a piece of the set: the verdict counts it and the reset wears it. The kit never adds
+  a wisdom artifact by its prospecting alone, so the planner and the executor judge one set (CLAUDE.md; the review's point).
+  - Leaving the guide out of the solve (the first cut) lost its HP where fewer than three artifacts better a fight: 12-07's
+    Fifth at the hellhound fell from 83% to 71.5%. Leaving it in never makes a fight worse than the pin did for the lack of an
+    artifact.
+- **A party** keeps the pin:
+  - `fightOptions(…, party)` fixes the worn wisdom artifacts for the party's search, the farm and the raids' kits;
+  - `wornAs` without the World;
+  - `kitOf(…, party)` keeps the worn ones in the leader's kit.
+  - The members' resets leave unnamed slots alone, so what they wear stays.
+  - Marked `shortcut:` in `reach.ts`: opening the parties moves their searches and every party and raid check's premise.
 
 ## B — the sets, before and after (the 12-30 snapshot, five totems banked; the fight at the hellhound)
 
 | | fight before | fight after | gather before | gather after | craft before | craft after |
 |---|---|---|---|---|---|---|
 | First | guide, map, star | crystal, star, totem | doll, guide, map | doll, pearl, star | doll, guide, map | doll |
-| Second | guide, map, star | pearl, star, totem | doll, guide, map | doll, pearl, star | doll, guide, map | doll |
+| Second | guide, map, star | guide, star, totem | doll, guide, map | doll, pearl, star | doll, guide, map | doll |
 | Third | guide, map, totem | pearl, star, totem | doll, guide, map | doll, pearl, star | doll, guide, map | doll |
-| Fourth | guide, map, star | pearl, star, totem | doll, guide, map | doll, pearl, star | doll, guide, map | doll |
+| Fourth | guide, map, star | guide, star, totem | doll, guide, map | doll, pearl, star | doll, guide, map | doll |
 | Fifth | guide, map, totem | crystal, star, totem | doll, guide, map | doll, pearl, star | doll, guide, map | doll |
 
-- The bank holds one Life Crystal. First and Fifth each solve on a pool that holds it; the first step to book it takes it,
-  and the other fighter's set falls back to the pearl.
+- The bank holds one Life Crystal. First and Fifth each solve on a pool that holds it; the first step to book it takes it.
+- **Third's fight takes the pearl, Second's and Fourth's the guide.** At the hellhound, the guide's 25 HP betters Second's and
+  Fourth's verdicts and not Third's. That is B read literally: a combat artifact that betters the verdict comes before
+  prospecting.
 - **Prospecting:**
-  - a fight goes from 125 (the star and the guide) to 250 (the star, the totem, the pearl), or 150 for the hero wearing the
-    crystal;
+  - a fight goes from 125 (the star and the guide) to 150 with the crystal or the guide, or to 250 with the pearl;
   - a gather goes from 25 to 200, beside the doll.
 
 ## C — who gets which
-- `star.ts starOut(world, name, code)` now applies to every banked combat artifact (`decide.ts`'s pool hook, via
-  `combatArtifact`). A banked copy stays out of a worker's pool while a fighter lacks one, and out of a non-third's pool while
-  one of the party's thirds lacks one.
+- `star.ts starOut(world, name, code)` now also takes the Altar Totem while it is short, meaning fewer held (bank, bags, worn)
+  than heroes on (`decide.ts`'s pool hook, `star.ts TOTEM`). A banked copy stays out of a worker's pool while a fighter lacks
+  one, and out of a non-third's pool while one of the party's thirds lacks one. The star keeps 124's rule unchanged.
+- **The Life Crystal is left as before** (`shortcut:` in `decide.ts`). Holding its one copy out of the workers' pools moved the
+  raids' splits: `check-raid-parties` 5 lost its party of workers alone. Its copy goes to the step that books it.
 - `check-slots` 4: with four totems banked, the pools give First 4, Fifth 4, Second 2, Fourth 2 and Third 0. Third's step
-  falls back to star, guide, pearl and is still made.
+  falls back to the star and is still made.
+- With every banked combat artifact held out (an early cut), `check-planner`'s two-lizard-sets case failed: the second fighter of
+  an event lost the copy the first did not take.
+- **An owned hero's gather or craft set reads the bank less the others' bookings** (`exec.ts desiredForJob` on `freeBank`, as
+  its own fights already do). Two slots more in a gather must not take a star or a totem that a fighter's running step booked
+  (the review's point).
 - **The banked guides and maps are kept.** Nothing new was needed:
-  - the tidy recycles and deletes only gear slots, never an artifact (`bank.ts GEAR`);
-  - no stage `sell`, `drop` or `offers` line names them;
+  - the tidy recycles and deletes only gear slots, never an artifact (`bank.ts isGear`);
+  - no rule of the engine sells them;
   - the merchant's order counts banked copies before buying a map (`events.ts merchantOrder`).
+  - Only Alex's own `drop` or `offers` line, or his mark, would let one go. That is his word, and nothing overrides it.
 
 ## D — no churn
 - **Where artifacts move:**
   - a worn wisdom artifact leaves only at a reset that has `unpin`;
-  - a mid-job swap (the gather and fight items' self-heal, a train loop, an offering) keeps the old guard, so it never moves the
-    guide or the map and never makes a trip for them;
-  - a stale plan made pinned still keeps them on.
+  - an unpinned step's mid-job swap (the gather item's and the fight item's self-heal, a party's round) leaves every artifact as
+    it is (`queue.ts midJob`). A star that another hero's reset banks never pulls a gatherer off its node (the review's point);
+  - other mid-job swaps (a train loop, an offering) keep the old guard and never move the guide or the map.
 - **`slots-capped` (the fake):** a capped Ann goes fight → gather → fight.
   - The guide and the map are banked at the first reset.
   - Each reset converges in one unequip and one equip: 3 of each in all.
@@ -86,19 +112,19 @@
   - A fight ⇄ gather change swaps one artifact (totem ⇄ doll). It rides the weapon ⇄ tool swap, so it adds 3 s to the unequip
     and 3 s to the equip: **6 s a change**. The deposit and the withdrawal ride the reset's own requests.
   - The first reset after the restart takes off the two wisdom artifacts as well: about 6 s more, once.
-  - What it buys, seconds a win (E): the Red Dragon 74 → 66 s (First), the hellhound 43 → 35 s (124's F.1), and 100
-    prospecting more on every fight.
+  - What it buys, seconds a win (E): the Red Dragon 74 → 66 s (First), the hellhound 43 → 35 s (124's F.1), and up to 125
+    prospecting more on a fight.
 - **120's rule holds.** A combat artifact missing at the reset is a missing piece of the set (`plannedSet` falls back to the
-  executor's solve, which never names an artifact the bank lacks). A kit artifact the bank lacks leaves its slot as it is.
-  Nothing leaves a hero standing.
+  executor's solve, which names nothing the bank lacks). A kit artifact the bank lacks leaves its slot as it is. Nothing leaves
+  a hero standing.
 
-## E — the fights, one slot → three (the full solve on the 12-30 World, five totems banked; nothing changed for them)
+## E — the fights, one slot → three (the full solve on the 12-30 World, five totems banked)
 Probe: `D:/Temp/claude/s/496801127257/scratchpad/p142.mts` (scratch), run against the start's `src/` and against 142's.
 
 **1. The Red Dragon** (141's bill: each hero alone on the whole bank with 10,000 of each potion; seconds a kill with the
 walk; a spawn's 3,328 usable s):
 
-| | one slot (141's "+5 Altar Totems") | three slots |
+| | one slot (141's "+5 Altar Totems") | three slots (142) |
 |---|---|---|
 | First | p 1.000, 74 s, 8.0 GH + 1.00 FR a win, 45.2 kills a spawn | 1.000, 66 s, 6.0 + 1.00, 50.7 |
 | Fifth | 1.000, 62 s, 4.0 + 1.00, 54.0 | 0.930, 66 s, 0 + 1.08, 50.7 |
@@ -109,9 +135,10 @@ walk; a spawn's 3,328 usable s):
 - Fifth's set gives up p 1.000 to drink no Greater Health. The solve counts each potion at its chain price; the walk seconds
   in this table do not.
 
-**2. The parties** (the engine's "held" search, the stage's potions, the bank as it stands):
+**2. The parties** (the engine's "held" search, the stage's potions, the bank as it stands). 142 leaves them on one slot. The
+second column is the measure with the members' slots opened (the run before the party pin):
 
-| | one slot | three slots |
+| | one slot (142 as landed) | three slots, if opened |
 |---|---|---|
 | the Empress, First + Second + Fifth (133's trio) | p 70.0%, 274 s a win; a fight drinks 32.2 Enhanced Health Splash + 2.0 Health Splash (≈ 49 splash a win) | 94.0%, 198 s; 8.0 Enhanced Health Splash + 17.7 Greater Health a fight (≈ 8.5 splash a win) |
 | the Sun, First + Fifth + Fourth | p 94.3%, 19,058 damage a won fight | 99.3%, 22,117 |
@@ -125,14 +152,14 @@ chain price) · potions a win):
 | | First | Fifth | Second | Fourth |
 |---|---|---|---|---|
 | sand snake, one slot | 97%, 1,114 s, 1.03 Air Res | 100%, 39 s, none | 82%, 3,538 s, 1.22 Air Res | as Second |
-| sand snake, three | 100%, 39 s, none | 100%, 39 s, none | 99%, 876 s, 1.01 Air Res | as Second |
+| sand snake, three | 100%, 39 s, none | 100%, 39 s, none | 99%, 843 s, 1.01 Air Res | as Second |
 | desert scorpion, one slot | 0% | 87%, 2,338 s, 1.15 Health Boost | 0% | 0% |
-| desert scorpion, three | 87%, 2,370 s, 1.15 Health Boost | 99%, 236 s, none | 0% | 0% |
+| desert scorpion, three | 65%, 7,216 s, 1.53 Health Boost | 99%, 236 s, none | 0% | 0% |
 | sandwarden, one slot | 0% | 38%, 21,449 s, 2.67 Health Boost | 0% | 0% |
 | sandwarden, three | 0% | 95%, 1,209 s, 1.06 Health Boost | 0% | 0% |
 
-- With three slots, the sand snake is open to all four, the desert scorpion to First and Fifth, and the sandwarden to Fifth
-  alone. The chat lists the row from this.
+- With three slots, the sand snake is open to all four, the desert scorpion to Fifth (First at 65% is under the floor), and
+  the sandwarden to Fifth alone. The chat lists the row from this.
 
 **4. With a Champagne** (10,000 banked; free in a fight alone, since no stage line keeps it; on the stage's `potions` for the
 parties, as in 124's F.2):
@@ -141,11 +168,11 @@ parties, as in 124's F.2):
 |---|---|---|
 | Red Dragon, First | 1.000, 66 s, 7.0 GH + 1.0 FR, no Champagne | 0.988, 64 s, 7.1 GH + 1.0 Champagne (no FR) |
 | Red Dragon, Fifth | 0.850, 86 s, 1.18 FR + 1.18 Champagne | 1.000, 54 s, 1.0 FR + 1.0 Champagne, 62 kills a spawn |
-| sand snake, First · Fifth · Second/Fourth | 91% 1,317 s · 100% 42 s · 98% 946 s (each + 1 Champagne) | 100% 39 s · 100% 38 s · 99% 191 s (each + 1 Champagne) |
+| sand snake, First · Fifth · Second/Fourth | 91% 1,317 s · 100% 42 s · 98% 946 s (each + 1 Champagne) | 100% 39 s · 100% 38 s · 98% 285 s (each + 1 Champagne) |
 | desert scorpion, First · Fifth · Second/Fourth | 0% · 83% 2,593 s · 0% | 82% 3,252 s · 99% 200 s · 46% 15,435 s |
 | sandwarden, Fifth (the others 0%) | 71%, 5,555 s, 1.40 Champagne + 1.40 Health Boost | 100%, 540 s, 1.01 + 1.01 |
-| the Empress trio | 74.0%, 258 s; 2.0 Champagne, 26.9 EHS + 16.5 HS a fight | 97.5%, 175 s; 2.0 Champagne, 12.0 EHS + 1.0 HS |
-| the Sun | 92.3%, 17,602 damage; none drunk | 95.5%, 23,264 damage; none drunk |
+| the Empress trio (parties: one slot as landed; three if opened) | 74.0%, 258 s; 2.0 Champagne, 26.9 EHS + 16.5 HS a fight | 97.5%, 175 s; 2.0 Champagne, 12.0 EHS + 1.0 HS |
+| the Sun (the same) | 92.3%, 17,602 damage; none drunk | 95.5%, 23,264 damage; none drunk |
 
 - The parties' search is not monotone (124 and 114 C said so too): listing the Champagne lowers the Sun's p on both sides.
 - **What the engine lacks to buy one:**
@@ -162,56 +189,150 @@ parties, as in 124's F.2):
     it to named monsters.
 - Nothing was built for it here. Alex decides on the dust (898 banked).
 
-## `s9-decisions --compare` against the start (`docs/strategy/123/s9.sh` on both trees): 186 of 235 rows identical
-49 rows move, every one through the unpinned solves:
-- **The capped fighters' kill steps** (12-05 → 12-30): better sets.
-  - The Sonnengott key on 12-27 goes from 78% at 110 s to 98% at 54 s (12 → 24 units).
-  - The eggs on 12-29 and 12-30 go from 204 → 252 and 516 → 648 units at 5 s.
-  - The Imp on 12-09 goes from 35 s to 32 s (153 → 169).
-  - Rosenblood's farm on 12-16 goes from 35 to 36.
-  - The cyclops on 12-07 drops by 1 unit (147 → 146, 121 → 120): its bag cap moves with the set's food a kill.
-  - The rest of the 32 fighter rows move only in the why (25 → 26 s, 55 → 56 syrup, a party's numbers).
-- **The workers' lone fights, 11 rows** (no `lone` hours in those stages): no pin, and the guide's 25 HP is out of the solve.
-  They lose 1–2 s a win (Second 129 → 131 s, Fourth 69 → 70 s); units move by ±1 to 3.
-- **Three tidy rows change target.** A worker's unpinned solve changes which old pieces some set still wears:
-  - 11-28 Fourth: `tidy:water_ring` → `tidy:life_ring`;
-  - 11-30 Fourth: `tidy:skull_ring` → `gear:royal_skeleton_ring` (rule `fed`; the skull rings are worn again);
-  - 12-06 Fourth: `tidy:lost_amulet` → `delete:raw_chicken`.
-- **Three worker rows move only in a number** (12-02 and 12-05 Second: a chain's tenth of an hour; 12-03 Second's eggs: 4,404 →
-  4,368 actions short).
+## `s9-decisions --compare` against the start (`docs/strategy/123/s9.sh` on both trees): 222 of 235 rows identical
+13 rows move, every one through the unpinned solves:
+- **The capped fighters' kill steps:**
+  - 12-27, the Sonnengott key (Fifth): 78% at 110 s → 100% at 51 s, 12 → 24 units.
+  - 12-29, the eggs (First, Fifth): both now go for Red Slimeball. The same kit's need, as the faster leaf.
+  - 12-30, the eggs: 516 → 852 units at 5 s.
+  - 12-07, the cyclops (First): 147 units at 17 s → 111 at 22 s. The solve is a local search, and without the two fixed
+    artifacts its climb lands on another weapon and armour (death knight sword and stormforged armor for the perfect bow and
+    the bandit armor). The artifacts are the same, and so is the fight's win.
+  - 12-05 and 12-07 (Fifth): the why's numbers only.
+- **A party's members on 12-13** (the Cursed Blood party): the why's numbers, through the deciding member's solo pieces.
+- **12-08 Fourth's lone fight:** 35 → 39 units at 39 s.
+- **12-07 Second:** the why of its gate step, through the fighters' sets.
+- **11-30 Fourth:** `tidy:skull_ring` → `gear:royal_skeleton_ring` (rule `fed`). A capped fighter's unpinned solve wears the
+  skull rings again, so the tidy leaves them.
 
 ## Proof
 1. **`check-slots`** (new, 5 cases, the 12-30 fixture with five totems): all 5 pass. On the start's `src/`, cases 1, 2, 4 and 5
-   fail and 3 holds: both wisdom artifacts in every set, the totem in Third's pool, the differ keeping them.
+   fail; 3 holds.
+   - Case 2 checks the planner's pool and the reset's bank.
+   - Case 3 checks a fighter at 49, a gather under its `hands` level, and a craft in training (Second's weaponcrafting at 45 of
+     50).
 2. **`slots-capped`** (new scenario): passes. On the start it fails: the fights wear the pearl beside the guide and the map,
    with no star and no totem.
-3. **Updated checks:**
-   - `check-wears` 6b: a worker's kill unpins (the map is banked, the guide stays for its prospecting).
-   - `check-traded` 4: First at the cap wears the totem and the pearl, not the map.
-4. **The area's checks pass:** `check-doll`, `check-wears`, `check-star`, `check-seconds`, `check-traded`, `check-party-step`,
-   `pearl-bought`, `rune-stays`, `traded-worn`, `star-dust`.
-5. **The reference:** `docs/arch/gear.md` (the pin by the stage's XP, `unpin`, `check-slots`), `docs/arch/fight.md` (the
-   solve's fixed pieces), `docs/arch/planner/needs.md`, `docs/arch/checks-cap.md`, `docs/arch/scenarios.md`.
+3. **Checks changed:**
+   - **`check-wears` 6b:** a worker's kill unpins. The map leaves; the guide stays only where its solve picks it.
+   - **`check-cap-spawn`:**
+     - 6: Second's camp kills move from 154 to 153.
+     - 15: the case now plays on a World with Fifth off. With three slots, Fifth comes first and takes the piece First's win
+       needs (141's order), which is not the case's point.
+   - **`check-gate-order` 6:** the banked Gold Rings are taken out of the World. No unpinned solve wears them, so the tidy came
+     first.
+   - **`check-spawn-hands` 2:** Fourth is the tree's. Second may stay at the efreet: its three slots are worth more there than
+     a second hand's share at the tree (141's measure).
+   - **`check-sun-keys` 10:** the take is held inside what stands above the window. First's set drinks about 1 Fire Res a kill,
+     so the take no longer cuts the step to a trip's kills (73, not 11).
+   - **`lab-collars`:** it counts wins. A lost fight is no kill (25 fights, 24 kills).
+   - **`check-stage` 7:** it now says how two steps differ.
+4. **The gate:** `npm run check` on the final tree (the Run line).
+5. **The reference:**
+   - `docs/arch/gear.md`: the pin by the stage's XP, `unpin`, the party, `check-slots`;
+   - `docs/arch/fight.md`: the solve's fixed pieces;
+   - `docs/arch/planner/needs.md`, `docs/arch/checks-cap.md`, `docs/arch/scenarios.md`;
+   - `.claude/rules/runner.md`: "never removed where it is pinned, elsewhere only at a reset".
+
+## The reviews
+**Round 1: 13 findings, 7 repaired, 6 answered.**
+- **Repaired:**
+  1. *D — a mid-job trip for a banked star or pearl:* `queue.ts midJob`.
+  2. *C — the executor's gather and craft sets read the raw bank:* now `freeBank` for an owned hero.
+  3. *CLAUDE.md's one set — the guide put on by its prospecting, outside the verdict:* `artifactsFor` lets an unasked fight wear
+     a wisdom artifact only where its solve picked it.
+  4. *B — the farm's search kept the wisdom artifacts:* superseded. A party keeps the pin (A).
+  5. *`.claude/rules/runner.md`:* the line amended.
+  6. *Proof 1, the training case:* `check-slots` 3.
+  7. *Proof 1, the bank of case 2:* `check-slots` 2.
+- **Answered:**
+  - *Nothing guards the banked guides and maps:* C.
+  - *The guide's 25 HP never weighed:* it is weighed now (A).
+  - *C widened, Worlds without `stages` too:* now only while short. The star's rule (124) already held there.
+  - *`train` never read:* A.
+  - *`wisdomAsked` reads the holder, and every stage (two findings):* A's readings. Fighters now read the cap.
+
+**Round 2** (the diff after the gate's repairs): 13 findings, 6 repaired, 7 answered.
+- **Repaired:**
+  1. *A worn guide or map stayed on at a kill step's reset when the kit picked fewer than three:* the kit names an empty slot
+     `""` where nothing is pinned (`wears.ts kitOf`; `plannedSet` keeps it, the reservations skip it). A party's member is left
+     alone.
+  2. *An asked fight whose other jobs banked the guide:* its solve fixed nothing while its kit put the guide back. Now
+     `wornPinned` fixes the pinned artifacts its pool holds, and the verdict counts each once.
+  3. *A throw in the new hook would pause a queue:* the hook pins on a throw (`eventorders.ts`).
+  4. *Mid-job swaps of the train loop's gathers and crafts, a task loop's self-heal and an offering's gather fetched artifacts:*
+     `midJob` there too. A fight without a reset of its own (a train loop's hunt, an offering's fight) still wears its set,
+     since the gate judges the worn set.
+  5. *`wornAs` counting a banked guide as a piece where the pin holds:* withdrawn. It moved the raids' splits.
+  6. *The milder form of 1 (a hero wearing pieces its verdict left out):* closed with 1.
+- **Also fixed while repairing:**
+  - The verdict's dedupe: a first attempt took the second of a pair of rings out (Second's lone fight read 250 s a win). It
+    now drops only a pinned code the wear already holds.
+  - The order for every short combat artifact held the Life Crystal from the workers in the raids' splits. It now covers the
+    star and a short totem only.
+- **Answered:**
+  - *The parties keep the pin, and that keep does not hold once the guides are banked:* true. After a solo reset banks them, a
+    party's search has the three slots, as E.2's second column. Said in A and in "What was left".
+  - *Fighters read the cap, and a level-less stage file pins everything:* A (`check-stage` 7).
+  - *The planner's own gather sets (`wearOf`, `events.ts setOf`) are still pinned:* they price gathers and wear nothing.
+  - *The executor's gathers have no fighters-first order:* bookings only. Today there are 5 of each for 5 heroes.
+  - *Proof gaps:* "a gather on `train`" (A). The scenario stubs the hook: the wiring is one line, beside the reservations'.
+  - *The premises changed in `check-cap-spawn` 15, `check-spawn-hands` 2, `check-sun-keys` 10, `check-gate-order` 6 and
+    `lab-collars`:* each is said in Proof 3, with the move it stands for.
+  - *Owned gather sets read the bank less bookings for every slot:* yes. A tool another step booked is that step's.
+  - *`check-stage` 7's detail text:* harmless.
+
+## Why not landed
+- **The gate:**
+  - Run 1 (`e9e237c`): 30 failed. These are the faults and premises repaired above.
+  - Run 2: 4 failed. Tracked files were edited during it, so it does not count.
+  - Run 3 (`c808e79`): 302 of 303, in 1,016 s.
+- **`sap-from-wood`** fails its harness's bounce check. At 00:33 on the fake, Fourth starts a monsters task (Tasks Coins Fan). Its
+  task loop's reset (`queue.ts taskGear`) does this:
+  - it withdraws the solve's set, the Dreadful Shield among it;
+  - one tick later the set is solved again (`exec.ts fightSetFor` is memoized on the bank's reference and the others'
+    reservations), and now it takes the Earth Shield and the Life Crystal;
+  - so the Dreadful Shield goes straight back.
+  - The crystal had been booked by another hero's step a moment before. Its owner's unpinned reset banked it.
+- **Not repaired.** The 30-minute hunt read this much and no more. A fix belongs to the executor's resets, not to 142's rule.
+  It would hold a reset's set once its withdrawals begin, or keep the memo through the hero's own withdrawals. The task's D
+  forbids the other shortcut: a missing artifact is a missing piece as any.
+- **Options for Alex:**
+  1. A short follow-up that holds a reset's set while it withdraws (the executor), then the gate and the landing. 142's diff
+     stays as it is.
+  2. Land 142 with `sap-from-wood`'s bounce recorded as a known defect (the harness's `known` marker), and the follow-up after.
+  3. Leave 142 in the copy.
+- The restart window is 12-31 before 20:30 UTC.
 
 ## What was left
+- **A party's members keep the pin** (A). Opening them is the Empress trio's 70% → 94% and the Sun's 19,058 → 22,117 damage
+  (E.2), and a task of its own: the party and raid checks' premises move with it.
+- **The solve is a local search.** Without the fixed pieces its climb can land on a worse set: 12-07's cyclops, 17 → 22 s a win;
+  the island's desert scorpion for First at 65%. On 12-27's key it landed on a better one (78% → 100%). Nothing was built to
+  try both starts: twice the solves for the capped heroes.
+- **`check-sun-keys` 10:** the keys' step with a long take is sized as a chunk of play, not as the belt's trip. That was latent
+  before, with 8 Fire Res a kill.
 - **`reach.ts setWisdom`** still counts a worn pinned artifact where the fight's XP is not asked. No XP is asked there, so
   nothing reads it. Marked `shortcut:`.
-- **A party's other members** keep their own artifacts and bag as before (`joinParty`). Their combat artifacts come from the
-  party's solve, which reads the unpinned pool.
 - **The Champagne:** nothing built (E.4).
-- **A fighter at the cap with the last stage above its level** would keep the pin. Not a case today: the last stage's
-  `fighters` is 50, the cap.
+- **The task loop's reset can bounce** a piece when a booked artifact reaches the bank mid-reset ("Why not landed").
 
 ## How Alex verifies
-After the restart, each hero's next reset takes off the Novice Guide and the Lost World Map; the journal's `gear` lines show the
-unequip and the deposit. After that:
-- First's and Fifth's kill steps wear the star, a totem and the crystal or the pearl;
+After the restart, each hero's next solo reset takes off the Novice Guide and the Lost World Map; the journal's `gear` lines show
+the unequip and the deposit. After that:
+- First's and Fifth's kill steps wear the star, a totem and the crystal, the pearl or the guide;
 - the workers' gathers wear the doll, the star and the pearl;
 - a craft wears the doll alone;
-- the bank holds 5 Novice Guides and 5 Lost World Maps.
+- the bank holds the guides and maps.
+
+A party step leaves its members' artifacts as they are.
 
 ## Files
-`src/plan/jobgear.ts`, `src/plan/planner/{stage,reach,decide,wears,star}.ts`, `src/plan/s10/index.ts`,
-`src/state/{exec,queue,eventorders}.ts`; `scripts/check-slots.mts`, `scripts/scenarios/slots-capped.mts`,
-`scripts/check-{wears,traded}.mts`; `docs/arch/{gear,fight,checks-cap,scenarios}.md`, `docs/arch/planner/needs.md`;
-`docs/tasks.md`.
+- `src/plan/jobgear.ts`, `src/plan/planner/{stage,reach,decide,wears,star,party,events}.ts`, `src/plan/s10/index.ts`,
+  `src/state/{exec,queue,eventorders}.ts`.
+- New checks: `scripts/check-slots.mts`, `scripts/scenarios/slots-capped.mts`.
+- Changed checks: `scripts/check-{wears,cap-spawn,gate-order,spawn-hands,sun-keys,stage}.mts`,
+  `scripts/scenarios/lab-collars.mts`.
+- `.claude/rules/runner.md`; `docs/arch/{gear,fight,checks-cap,scenarios}.md`, `docs/arch/planner/needs.md`; `docs/tasks.md`.
+
+Run: 14:57–20:20 (local, 12-30) · claude-opus-5-5 · gate 3 runs, 1,037 / 930 / 1,016 s (30 failed, 4 with edits during it, 1: not landed) · review: 26 findings in two rounds, 13 repaired / 13 answered

@@ -179,4 +179,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | 139 | Party loop: first call at the opening, a meal in one `use`, the tank eats, others as needed, every member fed, top-up by the plan, take +1; D: sap craft missing, said | 2026-12-29 | yes |
 | 140 | The Magic Sap a woodcutter's craft of the banked wood while its tree is away (planks' wood kept); a kit leaf outside a worker's lanes no longer holds a make leaf | 2026-12-30 | yes |
 | 141 | A later spawn takes a hero off an earlier trip where it brings more there; a member's whole time claims the stock, fewest potions a kill first; belts open to capped kills | 2026-12-30 | yes |
-| 142 | Wisdom artifacts pinned only where the stage asks the XP: fights wear star, totem, crystal or pearl; gathers doll, star, pearl; banked combat artifacts fighters first | 2026-12-30 | yes |
+| 142 | Wisdom artifacts pinned only where the stage asks the XP (parties keep them); fights: star, totem, crystal, guide or pearl; gathers doll, star, pearl; not landed | 2026-12-30 | yes |
