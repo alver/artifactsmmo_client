@@ -3,8 +3,8 @@
 //   1. the Life Crystal listed (24 shards banked): asked for a fighter's listed fight, got by a worker's trade at the Archaeologist;
 //   2. the Enchanted Rune listed: with 160 coins the trade takes 150 of them at the Beastmaster, with 121 it is not asked;
 //   3. neither listed: neither asked;
-//   4. three Altar Totems banked and listed: no trade, worn by First and by the farm's members in the plan's sets, the pinned artifacts
-//      (Novice Guide, Lost World Map) left on, never two of one artifact on a hero (the game's 485);
+//   4. three Altar Totems banked and listed: no trade, worn by First and by the farm's members in the plan's sets — First at the cap
+//      wears no wisdom pinned (task 142: the totem, then the pearl) —, never two of one artifact on a hero (the game's 485);
 //   5. the Sandwarden behind the boat's fare on a banked belt: several kills a trip — what the belt's stack pays —, the step's hours the
 //      fight's own seconds, one round trip's fare, each kill's potions in the take;
 //   6. the belt a kill long: one kill; 7. a fight with no potion behind a fare or a cloak is sized as before (a bagful's rule).
@@ -48,8 +48,9 @@ const arts = (wear?: Record<string, string>): string[] => Object.entries(wear ??
 {
   const T = withBank(staged(base, { achievements: ["elementary_book"], pieces: ["altar_totem"] }), { altar_totem: 3 }), s = step(T, "First");
   const sets = (s.party?.members ?? []).map((m) => m as { name: string; wear?: Record<string, string> }).map((m) => ({ name: m.name, arts: arts(m.wear) }));
-  const own = arts(s.wear), ok = own.includes("altar_totem") && own.includes("novice_guide") && own.includes("lost_world_map") && new Set(own).size === own.length;
-  cases.push(["4. banked totems worn with no trade: First's and the party's sets, the pinned left on, no two alike", ok && s.reason?.rule === "farm" && !gearPieces(T, "").has("altar_totem") && sets.every((x) => new Set(x.arts).size === x.arts.length), `${s.key}: First ${own} | ${JSON.stringify(sets)}`]);
+  // task 142 (A): First at the cap earns no XP the stage asks — no pin: the totem, then prospecting (the pearl), the map banked
+  const own = arts(s.wear), ok = own.includes("altar_totem") && own.includes("perfect_pearl") && !own.includes("lost_world_map") && new Set(own).size === own.length;
+  cases.push(["4. banked totems worn with no trade: First's and the party's sets, no wisdom pinned at the cap (the totem, the pearl), no two alike", ok && s.reason?.rule === "farm" && !gearPieces(T, "").has("altar_totem") && sets.every((x) => new Set(x.arts).size === x.arts.length), `${s.key}: First ${own} | ${JSON.stringify(sets)}`]);
 }
 {
   const H = { achievements: ["heartbound"], pieces: [], alone: { ...last.alone, sandwarden: ["greater_health_potion", "health_boost_potion"] } };

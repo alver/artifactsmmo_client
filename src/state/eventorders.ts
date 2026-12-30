@@ -17,14 +17,14 @@ import { devlog } from "../lib/devlog";
 import { journal } from "../lib/journal";
 import { achievements, bankDetails, bankItems, characters, isOwned, pushLog } from "./store";
 import { dropItem, tripEnds, queues } from "./queue";
-import { setReservedOf } from "./exec";
+import { setAskedOf, setReservedOf } from "./exec";
 import { achSpawns, interrupt, planner, worldOf } from "./planner";
 import { sellNow } from "./stage";
 import { letGoSales, soldKept } from "../plan/planner/bank";
 import { dayLeft, reserved } from "../plan/planner/stock";
 import { pearlKept } from "../plan/planner/wears";
 import { isOn } from "../plan/planner/gates";
-import { namedFor, stageOf } from "../plan/planner/stage";
+import { namedFor, stageOf, wisdomAsked } from "../plan/planner/stage";
 import { eventKey, liveEvents } from "./events";
 import { merchantOrder, type EventOrder } from "../plan/events";
 import { itemsOf } from "../plan/planner/compile";
@@ -39,6 +39,8 @@ import type { ActiveEvent, Character } from "../types/api";
 // Task 023, settled point 2: an owned character's own fight solves and its offerings leave what the planner's running steps
 // reserved in the bank (exec.ts freeQty) — the hook is set here, the runtime module that reads the planner's World already
 if (IS_SERVER) setReservedOf((name) => reserved(worldOf(Date.now()), name));
+// task 142 (A): and whether a job's XP is asked of it (its wisdom artifacts pinned there)
+if (IS_SERVER) setAskedOf((name, lane) => { const w = worldOf(Date.now()), ch = w.characters.find((c) => c.name === name); return !ch || wisdomAsked(ch, w, lane); });
 
 const KEY = "ammo:v1:eventOrders";
 function load(): Record<string, string> {

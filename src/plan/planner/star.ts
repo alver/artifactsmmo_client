@@ -63,9 +63,9 @@ export function starDust(world: World): { gross: number; net: number } | undefin
 }
 
 /** C: the banked stars out of `name`'s pool — a worker's while a fighter that is on lacks one, and while one of the party's thirds lacks
- *  one when it is none of them. */
-export function starOut(world: World, name: string): number {
-  if (roleOf(name, world) !== "worker" || !world.bank.some((b) => b.code === STAR)) return 0;
+ *  one when it is none of them. Task 142 (C): so is any banked combat artifact (`code`: the totem, the Life Crystal). */
+export function starOut(world: World, name: string, code = STAR): number {
+  if (roleOf(name, world) !== "worker" || !world.bank.some((b) => b.code === code)) return 0;
   const thirds = [...new Set([...thirdsOf(world), thirdOf(world)].filter((n): n is string => !!n))];
-  return lacking(world, STAR, "fighter") + (thirds.includes(name) ? 0 : lacking(world, STAR, "worker", thirds));
+  return lacking(world, code, "fighter") + (thirds.includes(name) ? 0 : lacking(world, code, "worker", thirds));
 }

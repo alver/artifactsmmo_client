@@ -36,7 +36,7 @@ import { devlog } from "../lib/devlog";
 import { journal, notIncome } from "../lib/journal";
 import { BankFullError, NoRouteError, bankQty, besideOf, deposit, depositAll, fareBack, fareInto, isAt, isInventoryFull, missingText, moveTo, nearest, nearestBank, noSlotFor, placeOf, sleep, step, teleportFor, waitCooldown, walkTo, wayBackFare } from "./loopkit";
 import { keyInto, landingOf, teleportsInto } from "../plan/planner/reach";
-import { bankOff, blockFight, brakeWhy, braking, echo, healOnce, craftableTimes, desiredForJob, fightBlocked, fightRound, fightSetFor, foodInHand, freeQty, freeSpace, gateP, gearSwapStep, goToMaster, invCount, invQty, minWinNow, provisionPotions, recoverFirst, runStep, stackCaps, otherCargo } from "./exec";
+import { bankOff, blockFight, brakeWhy, braking, echo, healOnce, craftableTimes, desiredForJob, fightBlocked, fightRound, fightSetFor, foodInHand, freeQty, freeSpace, gateP, gearSwapStep, goToMaster, invCount, invQty, minWinNow, provisionPotions, recoverFirst, runStep, stackCaps, otherCargo, unpinned } from "./exec";
 import { categoryLevel, loadOfferings, offeringMayTake, offeringSlots, todayOfferings } from "./offerings";
 import { bidGone, bidOf, bidPlaced, bidsFor, dropOrder, isOurs, sellGone, sellOf, sellPlaced, setBook, soldFrom } from "./market";
 import { offerPrice, stepDown } from "../plan/planner/market";
@@ -923,7 +923,8 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
         // Utility strip as an UNDERLAY: a fight set's potion picks override it.
         // task 065 (B): a worn piece handed to a fighter (`off`) is banked here, whatever the job's own solve would keep
         const total = withOff(ch, { ...RESET_UTILITY_STRIP, ...(desired ?? stripAllMap()) }, it.off);
-        if ((await gearSwapStep(name, ch, total, ctx, { reset: true, utility: take, gold: take?.gold })) === "acted") return false;
+        // task 142 (D): a worn wisdom artifact leaves only here, at the reset's bank visit, where the job's XP is not asked
+        if ((await gearSwapStep(name, ch, total, ctx, { reset: true, utility: take, gold: take?.gold, unpin: !!it.job && unpinned(name, it.job) })) === "acted") return false;
         // task 014, settled point 4: an owned step's reset puts exactly its planned potions on (utility, above) and its
         // planned food into the bag — task 015, settled point 7: never more than half the bag, whatever the item says (task 029, B.3);
         // task 129 (B): a stay's whole take (the plan sized it in the bag's room after the drops)
@@ -1571,7 +1572,7 @@ async function taskGear(
   if (it.geared !== ch.task) {
     // Utility strip as an UNDERLAY: a fight set's potion picks override it.
     const total = { ...RESET_UTILITY_STRIP, ...(desired ?? stripAllMap()) };
-    if ((await gearSwapStep(name, ch, total, ctx, { reset: true, utility })) === "acted") return true;
+    if ((await gearSwapStep(name, ch, total, ctx, { reset: true, utility, unpin: unpinned(name, job) })) === "acted") return true;
     patchItem(name, it.id, { geared: ch.task });
     return true; // converged — acquiring starts next tick
   }

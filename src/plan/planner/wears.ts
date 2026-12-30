@@ -13,6 +13,7 @@ import { canEquip } from "../bis";
 import { artifactsFor, bestBag, combatArtifact, ownedQtyOf } from "../jobgear";
 import { isOn } from "./gates";
 import { roleOf } from "./roles";
+import { wisdomAsked } from "./stage";
 import { available, poolBank } from "./stock";
 import { GEAR_SLOTS, slotCode } from "../../types/api";
 import type { Character } from "../../types/api";
@@ -73,7 +74,8 @@ export function kitOf(ch: Character, world: World, wear: Record<string, string> 
   const qty = ownedQtyOf(ch, poolBank(world, ch.name)), first = Object.values(wear).filter(combatArtifact);
   for (const c of first) if (!qty.get(c)) qty.set(c, 1); // a raid piece: out of the pool, the raid's plan has it
   const out: Record<string, string> = {};
-  for (const [g, c] of Object.entries(artifactsFor(ch, qty, "fight", "", first))) if (c) out[g] = c;
+  // task 142 (A, B): where its fights earn no XP the stage asks, no pinned and no wisdom tier — the combat ones, then prospecting
+  for (const [g, c] of Object.entries(artifactsFor(ch, qty, "fight", "", first, !wisdomAsked(ch, world, "combat")))) if (c) out[g] = c;
   const bag = bestBag(ch, qty);
   if (bag) out.bag = bag;
   return out;

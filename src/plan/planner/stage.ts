@@ -39,8 +39,9 @@ import { achievement, catalog, item, monster as monsterOf, npc as npcOf } from "
 import { npcForSell } from "../acquire";
 import { SLOTS_FOR_TYPE } from "../../types/api";
 import { DEFAULTS, GATHER_LANES, GEAR_CRAFT } from "./config";
-import { roleOfCh } from "./roles";
+import { crafterOf, roleOfCh } from "./roles";
 import type { Lane, MerchantLine, PlannerConfig, Stage, World } from "./types";
+import type { Character } from "../../types/api";
 
 /** Task 109: the stage file's `priorities` — the planner's numbers and who it plays, in place of the stored config's (withPriorities);
  *  a key left out reads the stored config. */
@@ -418,6 +419,17 @@ export const lonePart = (sec: number, end: number): number => Math.max(0, Math.m
 export function withLone(world: World, name: string, sec: number, end: number): World {
   const day = dayOf(end), part = lonePart(sec, end), prev = world.lone?.day === day ? world.lone.sec : {};
   return part > 0 ? { ...world, lone: { day, sec: { ...prev, [name]: (prev[name] ?? 0) + part } } } : world;
+}
+/** Task 142 (A): whether a job in `lane` earns XP the stage file still asks of `ch` — where its wisdom artifacts (jobgear.ts
+ *  PINNED_ARTIFACTS) stay pinned: combat for a fighter under a stage's `fighters`, for a worker with the current stage's `lone` hours; a
+ *  skill it holds (roles.ts crafterOf) under a stage's `crafts` or `gathering`, or under its `hands` level (a training is under it).
+ *  Every stage's: a fighter past the current stage's number still earns the next one's. No stages, or no lane: asked (the pin). */
+export function wisdomAsked(ch: Character, world: World, lane: string | undefined): boolean {
+  const ss = world.stages;
+  if (!ss?.length || !lane) return true;
+  if (lane === "combat") return roleOfCh(ch, world.config) === "fighter" ? ss.some((s) => ch.level < s.fighters) : loneOf(world, ch.name) > 0;
+  const L = (ch as unknown as Record<string, number>)[`${lane}_level`] ?? 0, holds = crafterOf(lane, world) === ch.name;
+  return ss.some((s) => L < Math.max(holds ? Math.max(s.crafts?.[lane] ?? 0, s.gathering?.[lane] ?? 0) : 0, s.hands?.[ch.name]?.[lane] ?? 0));
 }
 /** Task 101: the stage's `drop` less the current stage's `offers` (dropOff names those); undefined where the World has no `drop`
  *  field — Alex's marks (config.letGo) decide then. */

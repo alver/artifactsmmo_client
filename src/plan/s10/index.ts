@@ -9,14 +9,13 @@
 // as rank does.
 
 import { item, itemName } from "../../catalog";
-import { PINNED_ARTIFACTS } from "../jobgear";
 import { GATHER_LANES } from "../planner/config";
 import { bagStep, bankStuck, cutStep, deleteStep, newCodes, tidyStep } from "../planner/bank";
 import { consFree } from "../planner/consumables";
 import { levelOf, perOf } from "../planner/cost";
 import { chunk, cutsOf, fightPlanFor, planLevel, wearOf } from "../planner/decide";
 import { pickNode } from "../planner/pick";
-import { fightRec, homed, stayOf, travel, verdictOf, waySec } from "../planner/reach";
+import { fightRec, homed, stayOf, travel, verdictOf, waySec, wornPinned } from "../planner/reach";
 import { crafterOf, roleOf, rolesFor } from "../planner/roles";
 import { dropOf } from "../planner/stage";
 import { available } from "../planner/stock";
@@ -93,7 +92,7 @@ export const rankOf = (book: Book): Core => (name: string, live: World): Ranking
   }
   // the step as rank finishes it: the set worn, the verdict on it with its potions, the bag and the artifacts, the hand, the way back
   const wear = step.wear ?? wearOf(step.work, ch, world);
-  const pinned = GEAR_SLOTS.map((g) => slotCode(ch, g)).filter((c): c is string => !!c && PINNED_ARTIFACTS.has(c));
+  const pinned = wornPinned(ch, world); // task 142 (A)
   const noTake = !(world.config.consumables ?? 1) || consFree(world);
   const monster = step.work.kind === "kill" ? step.work.monster : "";
   const pots = !monster ? [] : noTake ? (["utility1", "utility2"] as const).map((g) => fightRec(ch, world, monster)?.slots[g]).filter((c): c is string => !!c) : Object.keys(step.withdraw ?? {}).filter((c) => item(c)?.type === "utility");

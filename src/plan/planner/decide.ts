@@ -58,7 +58,7 @@ import { atlas } from "../../catalog/atlas";
 import { dropSec, monsterName, noHunt, pickMonster, pickNode, pickRecipe, pickSource } from "./pick";
 import { farmKeep, heldOf, keyWants, kitWhy, partyChoice, partyGated, potsWhy, pullAt, raidChoice } from "./party";
 import type { PartyChoice } from "./party";
-import { admitted, fightRec, homed, landingOf, nearestSpot, openSide, placeOf, raidKeep, stayOf, teleports, travel, wayBack, waySec, withToll, verdictOf } from "./reach";
+import { admitted, fightRec, homed, landingOf, nearestSpot, openSide, placeOf, raidKeep, stayOf, teleports, travel, wayBack, waySec, withToll, verdictOf, wornPinned } from "./reach";
 import { crafterOf, fights, roleOf, rolesFor } from "./roles";
 import { MAX_CANCELS, cancelOf, cancelsOf, coinFor, coinsInFlight, coinsKeep, heldHours, itemsFill, itemsPool, itemsRate, monstersHours, monstersTask, startVisit, taskText, visitSec } from "./tasks";
 import { available, dayLeft, dayLine, ownLive, poolBank, setPoolOut, unbound } from "./stock";
@@ -286,13 +286,14 @@ export function planLevel(lane: Lane, ch: Character, world: World, bonus: Set<st
 export const WEAR_SLOTS: GearSlot[] = GEAR_SLOTS.filter((g) => !g.startsWith("artifact") && !g.startsWith("utility") && g !== "bag");
 const ARTIFACTS: GearSlot[] = ["artifact1", "artifact2", "artifact3"];
 /** A solved set as its step wears it: WEAR_SLOTS, and the solve's combat artifacts in the slots no worn pinned one holds (play never
- *  takes one off) — one the character wears in its own. */
+ *  takes one off) — one the character wears in its own. Task 142 (A): a worn pinned one the set leaves out (a solve where its XP is not
+ *  asked: reach.ts wornPinned) holds no slot. */
 export function wornAs(ch: Character, slots: Partial<Record<GearSlot, string>>): Record<string, string> {
   const out: Record<string, string> = {};
   for (const g of WEAR_SLOTS) if (slots[g]) out[g] = slots[g]!;
   const arts = ARTIFACTS.map((g) => slots[g]).filter((c): c is string => combatArtifact(c));
   if (!arts.length) return out;
-  const free = ARTIFACTS.filter((g) => !PINNED_ARTIFACTS.has(slotCode(ch, g) ?? ""));
+  const free = ARTIFACTS.filter((g) => { const w = slotCode(ch, g) ?? ""; return !PINNED_ARTIFACTS.has(w) || !ARTIFACTS.some((a) => slots[a] === w); });
   for (const g of free) if (arts.includes(slotCode(ch, g) ?? "")) out[g] = slotCode(ch, g)!;
   const rest = arts.filter((c) => !Object.values(out).includes(c));
   for (const g of free) if (!out[g] && rest.length) out[g] = rest.shift()!;
@@ -320,8 +321,13 @@ setPoolOut((world, name) => {
     return out.size ? out : undefined;
   }
   if (role !== "worker") return undefined;
-  // task 124 (C): the banked stars, the fighters' first, then the party's thirds' (star.ts starOut) — by name, beside the memo
-  const stars = (o: Map<string, number> | null | undefined): Map<string, number> | null | undefined => { const n = o && starOut(world, name); return n ? new Map([...o!, [STAR, (o!.get(STAR) ?? 0) + n]]) : o; };
+  // task 124 (C): the banked stars, the fighters' first, then the party's thirds' (star.ts starOut) — by name, beside the memo; task 142
+  // (C): every banked combat artifact so (the totem, the Life Crystal)
+  const stars = (o: Map<string, number> | null | undefined): Map<string, number> | null | undefined => {
+    if (!o) return o;
+    const add = [...new Set(world.bank.map((b) => b.code).filter(combatArtifact))].map((c) => [c, starOut(world, name, c)] as const).filter(([, n]) => n > 0);
+    return add.length ? new Map([...o, ...add.map(([c, n]) => [c, (o.get(c) ?? 0) + n] as [string, number])]) : o;
+  };
   if (pickHold.has(world)) return stars(pickHold.get(world));
   pickHold.set(world, null); // a pool asked while the sets are solved is the pool without them, and is not kept
   const out = raid();
@@ -1685,7 +1691,7 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
   // task 025, settled point 2: the verdict on the very set the step wears (its wear and its take's potions) — the why states
   // its win rate; the runtime's end record and the forward model's losses read it
   // `wear` leaves the pinned artifacts out: play keeps the worn ones on (the Novice Guide's 25 HP decides initiative ties)
-  const pinned = GEAR_SLOTS.map((g) => slotCode(ch, g)).filter((c): c is string => !!c && PINNED_ARTIFACTS.has(c));
+  const pinned = wornPinned(ch, world); // task 142 (A): none where its fights earn no XP the stage asks
   // consumables free or 0 (the replay's rows B and C): no take — the solve's potions are at hand
   const noTake = !(cfg.consumables ?? 1) || consFree(world);
   const pots = step.work.kind !== "kill" ? [] : noTake ? (["utility1", "utility2"] as const).map((g) => fightRec(ch, world, (step.work as { monster: string }).monster)?.slots[g]).filter((c): c is string => !!c)

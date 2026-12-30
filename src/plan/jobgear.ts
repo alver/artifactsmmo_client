@@ -120,14 +120,16 @@ export function bestBag(ch: Character, qty: Map<string, number>): string {
  * displaced (nextGearAction drops a slot whose pinned artifact a set would replace). It replaces the pin overlay, which wrote a
  * worn pinned code over the job's pick in its slot (a second copy: novice_guide twice in the executor's fight sets).
  */
-export function artifactsFor(ch: Character, qty: Map<string, number>, kind: "fight" | "gather" | "craft", toolEffect = "", first: string[] = []): Partial<Record<GearSlot, string>> {
+export function artifactsFor(ch: Character, qty: Map<string, number>, kind: "fight" | "gather" | "craft", toolEffect = "", first: string[] = [], unpin = false): Partial<Record<GearSlot, string>> {
   const worn = new Set(ARTIFACT_GROUP.map((g) => slotCode(ch, g)).filter(Boolean));
+  // task 142 (A, B): `unpin` — a job whose XP the stage does not ask: no pin, no wisdom tier, and a worn wisdom artifact worth nothing leaves
+  const pin = (c: string): boolean => !unpin && PINNED_ARTIFACTS.has(c);
   const score = (it: Item): number => {
-    const w = effectValue(it, "wisdom"), p = effectValue(it, "prospecting"), fast = toolEffect ? -effectValue(it, toolEffect) : 0;
+    const w = unpin ? 0 : effectValue(it, "wisdom"), p = effectValue(it, "prospecting"), fast = toolEffect ? -effectValue(it, toolEffect) : 0;
     return kind === "fight" ? w * 1e3 + p : kind === "gather" ? (p + 10 * fast) * 1e6 + w : w + fast;
   };
   const cands = [...qty.keys()].filter((c) => (qty.get(c) ?? 0) > 0).map((c) => item(c)).filter((it): it is Item => !!it && it.type === "artifact" && canEquip(ch, it));
-  const rank = (it: Item): number => (PINNED_ARTIFACTS.has(it.code) ? 0 : first.includes(it.code) ? 1 : score(it) > 0 ? 2 : worn.has(it.code) && !combatArtifact(it.code) ? 3 : 4);
+  const rank = (it: Item): number => (pin(it.code) ? 0 : first.includes(it.code) ? 1 : score(it) > 0 ? 2 : worn.has(it.code) && !combatArtifact(it.code) && !(unpin && PINNED_ARTIFACTS.has(it.code)) ? 3 : 4);
   const fast = (it: Item): number => (toolEffect ? -effectValue(it, toolEffect) : 0);
   const chosen = cands.filter((it) => rank(it) < 4)
     .sort((a, b) => rank(a) - rank(b) || score(b) - score(a) || fast(b) - fast(a) || b.level - a.level || Number(worn.has(b.code)) - Number(worn.has(a.code)) || a.code.localeCompare(b.code))
@@ -141,12 +143,12 @@ export function artifactsFor(ch: Character, qty: Map<string, number>, kind: "fig
 
 /** A BIS recommendation as a full desired slot map: utilities included ("" strips), the artifacts by the fight (task 044) +
  *  the bag rule applied. */
-export function jobSetFromRecommendation(ch: Character, bank: BankItem[], rec: GearRecommendation): Partial<Record<GearSlot, string>> {
+export function jobSetFromRecommendation(ch: Character, bank: BankItem[], rec: GearRecommendation, unpin = false): Partial<Record<GearSlot, string>> {
   const out: Partial<Record<GearSlot, string>> = {};
   const qty = ownedQtyOf(ch, bank);
   for (const g of GEAR_SLOTS) out[g] = rec.slots[g] ?? "";
   // the solve's combat artifacts stay first (its verdict counts them); its others are the fight's order's to choose
-  Object.assign(out, artifactsFor(ch, qty, "fight", "", ARTIFACT_GROUP.map((g) => rec.slots[g] ?? "").filter((c) => c && fightSig([c]))));
+  Object.assign(out, artifactsFor(ch, qty, "fight", "", ARTIFACT_GROUP.map((g) => rec.slots[g] ?? "").filter((c) => c && fightSig([c])), unpin));
   out.bag = bestBag(ch, qty);
   return out;
 }
@@ -160,8 +162,9 @@ export function ownedFightForecast(ch: Character, bank: BankItem[], monster: str
   return ownedFightRec(ch, bank, monster)?.forecast;
 }
 /** The best set owned right now vs the monster, with its win rate p (task 025: admitted at `minWin`, the executor's floor). */
-export function ownedFightRec(ch: Character, bank: BankItem[], monster: string, minWin = MIN_WIN): GearRecommendation | undefined {
+export function ownedFightRec(ch: Character, bank: BankItem[], monster: string, minWin = MIN_WIN, unpin = false): GearRecommendation | undefined {
   const qty = ownedQtyOf(ch, bank);
+  if (unpin) for (const c of PINNED_ARTIFACTS) qty.delete(c); // task 142 (A): the three slots searched without the wisdom artifacts
   return bestInSlot(ch, monster, { owned: new Set(qty.keys()), ownedQty: qty, includeCraftable: false, potionPrice: potionPrice(bank), minWin })[0];
 }
 
@@ -194,9 +197,11 @@ export const fightWinSeconds = (f: FightForecast, p: number, bank: BankItem[]): 
  * call. `undefined` = no set at all (unknown monster / job "none") — callers
  * keep the current gear.
  */
-export function jobGear(ch: Character, bank: BankItem[], job: GearJob, planned?: Record<string, number>): Partial<Record<GearSlot, string>> | undefined {
+export function jobGear(ch: Character, bank: BankItem[], job: GearJob, planned?: Record<string, number>, unpin = false): Partial<Record<GearSlot, string>> | undefined {
   if (job.kind === "none") return undefined;
   const qty = ownedQtyOf(ch, bank);
+  // task 142 (A): where the job's XP is not asked a fight's solve searches the three slots without the wisdom artifacts
+  if (unpin && job.kind === "fight") for (const c of PINNED_ARTIFACTS) qty.delete(c);
 
   if (job.kind === "fight" && planned) {
     // Task 014, settled point 1: a step the planner owns counts as potions only the ones it planned (the fight item's `take`), free —
@@ -204,7 +209,7 @@ export function jobGear(ch: Character, bank: BankItem[], job: GearJob, planned?:
     for (const c of [...qty.keys()]) if (item(c)?.type === "utility" && !(c in planned)) qty.delete(c);
     const rec = bestInSlot(ch, job.monster, { owned: new Set(qty.keys()), ownedQty: qty, includeCraftable: false, potionPrice: () => 0 })[0];
     if (!rec) return undefined;
-    const set = jobSetFromRecommendation(ch, bank, rec);
+    const set = jobSetFromRecommendation(ch, bank, rec, unpin);
     const pots = Object.keys(planned).filter((c) => item(c)?.type === "utility").sort();
     set.utility1 = pots[0] ?? "";
     set.utility2 = pots[1] ?? "";
@@ -238,10 +243,10 @@ export function jobGear(ch: Character, bank: BankItem[], job: GearJob, planned?:
           (recB.p >= MIN_WIN && rec.p < MIN_WIN) ||
           (recB.forecast.win && killSeconds(recB.forecast, price) < killSeconds(rec.forecast, price)))
       ) {
-        return jobSetFromRecommendation(ch, bank, recB);
+        return jobSetFromRecommendation(ch, bank, recB, unpin);
       }
     }
-    return rec ? jobSetFromRecommendation(ch, bank, rec) : undefined;
+    return rec ? jobSetFromRecommendation(ch, bank, rec, unpin) : undefined;
   }
 
   // Gather/craft: per-slot argmax. Gathering wants drops first, XP second;
@@ -320,7 +325,7 @@ export function jobGear(ch: Character, bank: BankItem[], job: GearJob, planned?:
     }
     desired[g] = pick(g);
   }
-  Object.assign(desired, artifactsFor(ch, qty, job.kind === "gather" ? "gather" : "craft", toolEffect)); // task 044 (B.2): the doll
+  Object.assign(desired, artifactsFor(ch, qty, job.kind === "gather" ? "gather" : "craft", toolEffect, [], unpin)); // task 044 (B.2): the doll
   desired.bag = bestBag(ch, qty);
   return desired;
 }
@@ -345,6 +350,8 @@ export interface GearActionOpts {
   utility?: Record<string, number>;
   /** Task 017, settled point 6: the pocket gold a reset leaves — a trip's fares (withdrawn by the step's reset). */
   gold?: number;
+  /** Task 142 (A): a job whose XP the stage does not ask — a worn wisdom artifact is managed as any (no never-displace). */
+  unpin?: boolean;
 }
 
 export type GearAction =
@@ -512,7 +519,7 @@ export function nextGearAction(
   // A worn PINNED artifact never leaves the hero: drop its slot from
   // management so neither a swap nor a reset strip touches it. Fresh jobGear
   // plans already keep it — this covers stale/frozen plans and stripAllMap.
-  for (const g of ARTIFACT_GROUP) {
+  for (const g of opts.unpin ? [] : ARTIFACT_GROUP) {
     const worn = slotCode(ch, g);
     if (worn && PINNED_ARTIFACTS.has(worn) && desired[g] !== undefined && desired[g] !== worn) {
       desired = { ...desired };

@@ -197,7 +197,7 @@ export async function gearSwapStep(
   ch: Character,
   desired: Partial<Record<GearSlot, string>>,
   ctx: StepCtx,
-  opts?: { junk?: boolean; reset?: boolean; utility?: Record<string, number>; gold?: number },
+  opts?: { junk?: boolean; reset?: boolean; utility?: Record<string, number>; gold?: number; unpin?: boolean },
 ): Promise<"done" | "acted"> {
   // Provisioning-in-progress stock is working stock — neither a reset's stash
   // nor a make-room deposit may take a pending brew's ingredients or the next
@@ -205,7 +205,7 @@ export async function gearSwapStep(
   // task 015, settled point 1: a code the bank has no slot for stays in the bag — never a deposit the bank refuses
   const extra = [...brewKeep(ch, desired), ...(ctx.food ? foodKeep(ch) : []), ...noSlotFor((ch.inventory ?? []).filter((s) => s.code && s.quantity > 0 && !ctx.keep?.includes(s.code)).map((s) => s.code))];
   const keep = extra.length ? [...new Set([...(ctx.keep ?? []), ...extra])] : ctx.keep;
-  const act = nextGearAction(ch, bankItems.value, desired, { keep, junk: opts?.junk, reset: opts?.reset, utility: opts?.utility, gold: Math.max(opts?.gold ?? 0, wayBackFare(ch)) || undefined }); // task 095 (E3): a reset behind a fare leaves the way back's in the pocket
+  const act = nextGearAction(ch, bankItems.value, desired, { keep, junk: opts?.junk, reset: opts?.reset, unpin: opts?.unpin, utility: opts?.utility, gold: Math.max(opts?.gold ?? 0, wayBackFare(ch)) || undefined }); // task 095 (E3): a reset behind a fare leaves the way back's in the pocket
   if (!act) { toWear.delete(name); return "done"; }
 
   const toBank = async (): Promise<boolean> => {
@@ -287,6 +287,12 @@ let reservedOf: (name: string) => Map<string, number> = () => new Map();
 export const setReservedOf = (f: (name: string) => Map<string, number>): void => void (reservedOf = f);
 /** Bank stock of a code a character may take for its own fights and offerings: for an owned one, the bank less what the
  *  others' running steps reserved. */
+/** Task 142 (A): whether a job of `lane` earns XP the stage asks of a character — plan/planner/stage.ts wisdomAsked on the live World
+ *  (state/eventorders.ts sets it); unset: asked. */
+let askedOf: (name: string, lane: string | undefined) => boolean = () => true;
+export const setAskedOf = (f: (name: string, lane: string | undefined) => boolean): void => void (askedOf = f);
+/** Task 142 (A): an owned character's job whose XP the stage does not ask — its wisdom artifacts are artifacts as any there. */
+export const unpinned = (name: string, job: GearJob): boolean => job.kind !== "none" && isOwned(name) && !askedOf(name, job.kind === "fight" ? "combat" : job.skill);
 export const freeQty = (name: string, code: string): number => Math.max(0, bankQty(code) - (isOwned(name) ? (reservedOf(name).get(code) ?? 0) : 0));
 
 const freeMemo = new Map<string, { bank: BankItem[]; sig: string; free: BankItem[] }>();
@@ -319,7 +325,7 @@ let stocks: World["stocks"];
 export const setStocks = (s: World["stocks"]): void => void (stocks = s);
 /** Task 014: `take` — an owned step's planned consumables (the fight item's): its solve counts only those potions. */
 export function desiredForJob(name: string, ch: Character, job: GearJob, take?: Record<string, number>): Partial<Record<GearSlot, string>> | undefined {
-  if (job.kind !== "fight") return jobGear(ch, bankItems.value, job);
+  if (job.kind !== "fight") return jobGear(ch, bankItems.value, job, undefined, unpinned(name, job));
   return fightSetFor(name, ch, job.monster, take).desired;
 }
 /**
@@ -334,7 +340,8 @@ export function fightSetFor(name: string, ch: Character, monster: string, take?:
   const own = !take && isOwned(name);
   const { bank, sig } = own ? freeBank(name) : { bank: bankItems.value, sig: "" };
   const free = (c: string): number => (own ? freeQty(name, c) : bankQty(c));
-  const key = `${name}|${monster}${take ? `|${JSON.stringify(take)}` : ""}`;
+  const unpin = unpinned(name, { kind: "fight", monster });
+  const key = `${name}|${monster}${take ? `|${JSON.stringify(take)}` : ""}${unpin ? "|unpin" : ""}`;
   const m = fightSetMemo.get(key);
   const gone = (d: FightSet["desired"]): boolean => UTILITY.some((g) => {
     const c = d?.[g];
@@ -350,9 +357,9 @@ export function fightSetFor(name: string, ch: Character, monster: string, take?:
     // shortcut: every stage's list (the executor knows no current stage); upgrade if a stage lists one the next stage does not
     const kept = new Set([...partyPotions({ potions: potionsNow() }), ...(stagesNow() ?? []).flatMap((s) => s.party?.raidPieces ?? [])]);
     const out = (c: string): boolean => kept.has(c) || (!!stocks?.[c] && !stocks[c].monsters.includes(monster) && bankQty(c) <= stocks[c].want);
-    const rec = ownedFightRec(ch, bank.filter((b) => !out(b.code)), monster, minWin);
-    desired = rec && jobSetFromRecommendation(ch, bank, rec); // task 044: its bag and pearl from what the bank may give it too
-  } else desired = jobGear(ch, bankItems.value, { kind: "fight", monster }, take);
+    const rec = ownedFightRec(ch, bank.filter((b) => !out(b.code)), monster, minWin, unpin);
+    desired = rec && jobSetFromRecommendation(ch, bank, rec, unpin); // task 044: its bag and pearl from what the bank may give it too
+  } else desired = jobGear(ch, bankItems.value, { kind: "fight", monster }, take, unpin);
   const mon = monsterOf(monster);
   const fighter = desired && mon ? fighterForGear(ch, Object.values(desired).filter((c): c is string => !!c)) : undefined;
   const forecast = fighter && mon ? simulate(fighter, mon) : undefined;

@@ -19,7 +19,7 @@ import { PINNED_ARTIFACTS, jobGear, ownedQtyOf } from "../jobgear";
 import { consPrice, fedPlan, potionCands, sentSec } from "./consumables";
 import { available, poolBank } from "./stock";
 import { roleOfCh } from "./roles";
-import { aloneOf, raidPieces, soloKept, stageOf } from "./stage";
+import { aloneOf, raidPieces, soloKept, stageOf, wisdomAsked } from "./stage";
 import { heldOf } from "./party";
 import { GEAR_SLOTS, SLOTS_FOR_TYPE, slotCode } from "../../types/api";
 import type { BankItem, Character, GearSlot } from "../../types/api";
@@ -704,11 +704,19 @@ export function fightRec(ch: Character, world: World, monster: string): GearReco
 /** fightRec's options (task 021: scripts/check-solve.mts solves with them at the three caps). Task 021, settled point 5:
  *  the planner's solves do not read what is worn (bis.ts `worn`), so a solve serves every worn set. */
 export function fightOptions(ch: Character, world: World, monster?: string): BisOptions {
-  const qty = soloQty(poolOf(ch, world).qty, world, monster);
-  return { owned: new Set(qty.keys()), ownedQty: qty, includeCraftable: false, extraCandidates: freeExtra(ch, world, []), perSlotCap: 6, weaponCap: 6, potionPrice: potionPrice(world, ch.name).price, worn: false, fixed: wornPinned(ch), ...riskOf(ch, world, monster) };
+  const q = soloQty(poolOf(ch, world).qty, world, monster), qty = wisdomAsked(ch, world, "combat") ? q : noWisdom(q);
+  return { owned: new Set(qty.keys()), ownedQty: qty, includeCraftable: false, extraCandidates: freeExtra(ch, world, []), perSlotCap: 6, weaponCap: 6, potionPrice: potionPrice(world, ch.name).price, worn: false, fixed: wornPinned(ch, world), ...riskOf(ch, world, monster) };
 }
-/** Task 027g (C): the pinned artifacts the character wears — play never takes one off, so the step's set is solved with them. */
-const wornPinned = (ch: Character): string[] => ["artifact1", "artifact2", "artifact3"].map((g) => slotCode(ch, g as GearSlot)).filter((c): c is string => !!c && PINNED_ARTIFACTS.has(c));
+/** Task 027g (C): the pinned artifacts the character wears — play never takes one off, so the step's set is solved with them. Task
+ *  142 (A): none where its fights earn no XP the stage asks (stage.ts wisdomAsked): its three slots are the fight's. */
+export const wornPinned = (ch: Character, world: World): string[] => !wisdomAsked(ch, world, "combat") ? [] : ["artifact1", "artifact2", "artifact3"].map((g) => slotCode(ch, g as GearSlot)).filter((c): c is string => !!c && PINNED_ARTIFACTS.has(c));
+const noWisdomMemo = new WeakMap<Map<string, number>, Map<string, number>>();
+/** Task 142 (A): a pool without the wisdom artifacts — a fight whose XP is not asked wears them for nothing. */
+const noWisdom = (q: Map<string, number>): Map<string, number> => {
+  let r = noWisdomMemo.get(q);
+  if (!r) noWisdomMemo.set(q, (r = new Map([...q].filter(([c]) => !PINNED_ARTIFACTS.has(c)))));
+  return r;
+};
 /** Task 025: what a solve needs of the verdict — the floor and the way back a lost attempt walks. */
 const riskOf = (ch: Character, world: World, monster?: string): Pick<BisOptions, "minWin" | "wayBack"> =>
   ({ minWin: minWinOf(world), wayBack: monster ? wayBackSec(world, ch.name, monster) : 0 });
