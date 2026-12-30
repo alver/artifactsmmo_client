@@ -283,6 +283,18 @@ function plannedSet(name: string, ch: Character, it: QueueItem & { wear?: Record
 const midJob = <T extends Partial<Record<GearSlot, string>> | undefined>(name: string, job: GearJob, d: T): T =>
   d && unpinned(name, job) ? (Object.fromEntries(Object.entries(d).filter(([g]) => !g.startsWith("artifact"))) as T) : d;
 
+/** Task 142 (D): a reset's set, held through its ticks (its item, its job) — a solve again between its withdrawals (an artifact
+ *  another hero's reset banked, a booking let go) would bank what it just took — while every piece it names is worn, in the bag
+ *  or banked (a raced one solves again). One a hero; in memory: a restart solves once more. */
+const resetHeld = new Map<string, { key: string; desired: Partial<Record<GearSlot, string>> | undefined }>();
+function heldSet(name: string, ch: Character, key: string, fresh: Partial<Record<GearSlot, string>> | undefined): Partial<Record<GearSlot, string>> | undefined {
+  const h = resetHeld.get(name);
+  const had = (c: string | undefined): boolean => !c || invQty(ch, c) > 0 || bankQty(c) > 0 || GEAR_SLOTS.some((g) => slotCode(ch, g) === c);
+  if (h?.key === key && Object.values(h.desired ?? {}).every(had)) return h.desired;
+  resetHeld.set(name, { key, desired: fresh });
+  return fresh;
+}
+
 function keepOf(it: QueueItem, ch: Character): string[] | undefined {
   const base =
     it.kind === "fight" || it.kind === "gear" ? it.keep
@@ -929,7 +941,7 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
         if (ch.hp < ch.max_hp / 4 && (await recoverFirst(name, ch, ctx))) return false; // task 110 (A.6): after a loss it rests before it unequips (483)
         // Utility strip as an UNDERLAY: a fight set's potion picks override it.
         // task 065 (B): a worn piece handed to a fighter (`off`) is banked here, whatever the job's own solve would keep
-        const total = withOff(ch, { ...RESET_UTILITY_STRIP, ...(desired ?? stripAllMap()) }, it.off);
+        const total = withOff(ch, { ...RESET_UTILITY_STRIP, ...(heldSet(name, ch, it.id, desired) ?? stripAllMap()) }, it.off);
         // task 142 (D): a worn wisdom artifact leaves only here, at the reset's bank visit, where the job's XP is not asked
         if ((await gearSwapStep(name, ch, total, ctx, { reset: true, utility: take, gold: take?.gold, unpin: !!it.job && unpinned(name, it.job) })) === "acted") return false;
         // task 014, settled point 4: an owned step's reset puts exactly its planned potions on (utility, above) and its
@@ -1574,9 +1586,10 @@ async function taskGear(
   ctx: StepCtx,
 ): Promise<boolean> {
   if (!it.gear) return false;
-  const desired = desiredForJob(name, ch, job);
+  const reset = it.geared !== ch.task;
+  const desired = reset ? heldSet(name, ch, `${it.id}|${JSON.stringify(job)}`, desiredForJob(name, ch, job)) : desiredForJob(name, ch, job);
   const utility = job.kind === "fight" ? stackCaps(name, ch, desired) : undefined; // task 023: an owned fighter's stacks
-  if (it.geared !== ch.task) {
+  if (reset) {
     // Utility strip as an UNDERLAY: a fight set's potion picks override it.
     const total = { ...RESET_UTILITY_STRIP, ...(desired ?? stripAllMap()) };
     if ((await gearSwapStep(name, ch, total, ctx, { reset: true, utility, unpin: unpinned(name, job) })) === "acted") return true;
