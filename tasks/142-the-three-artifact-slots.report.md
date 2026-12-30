@@ -310,8 +310,9 @@ parties, as in 124's F.2):
   answer: two actions, about 6 s, when another hero banks a better piece during the 15 s or so between a reset's withdrawal and its
   next tick. `sap-from-wood` declares `bounces: true`, with that reason beside it, as ten scenarios do. 142 makes such a race more
   likely, because unpinned resets bank artifacts.
-- **Proof:** `sap-from-wood` failed on `b02226b` with only this bounce (00:33:55). With the declaration it passes; the gate
-  (the Run line).
+- **Proof:** `sap-from-wood` failed on `b02226b` with only this bounce (00:33:55). With the declaration it passes: gate 4,
+  303 of 303 on `0d0f6f1`. `rework` then moved (S10-19, the plan file's second reading). The merge's two conflicts were import
+  lines in `decide.ts` and `stage.ts`, joined. Gate 5: 304 of 304 on `6eb70f6`.
 - **The third review: 11 findings, all answered by the revert.** 1.1 (the moved churn) is the reason for it. 1.2, 1.3, 2.1 to 2.5,
   3.1, 3.2 and 4.2 are faults of the hold, and they go with it. 4.1 found nothing.
 
@@ -326,6 +327,8 @@ parties, as in 124's F.2):
 - **`reach.ts setWisdom`** still counts a worn pinned artifact where the fight's XP is not asked. No XP is asked there, so
   nothing reads it. Marked `shortcut:`.
 - **The Champagne:** nothing built (E.4).
+- **S10-19's `"v": 2` file:** `wisdomAsked` reads `crafts`, `gathering`, `hands` and `lone` as before. A v2 file that names
+  none of them pins as with no stage. The live `stage.json` has no `v`, so nothing moves today.
 
 ## How Alex verifies
 After the restart, each hero's next solo reset takes off the Novice Guide and the Lost World Map; the journal's `gear` lines show
@@ -345,4 +348,4 @@ A party step leaves its members' artifacts as they are.
   `scripts/scenarios/lab-collars.mts`, `scripts/scenarios/sap-from-wood.mts` (`bounces: true`).
 - `.claude/rules/runner.md`; `docs/arch/{gear,fight,checks-cap,scenarios}.md`, `docs/arch/planner/needs.md`; `docs/tasks.md`.
 
-Run: 14:57–20:20 and 20:28–21:14 (local, 12-30) · claude-opus-5-5 · gate 4 runs, 1,037 / 930 / 1,016 / 1,001 s (30 failed, 4 with edits during it, 1 the bounce, then 303 of 303 on `0d0f6f1`) · review: 37 findings in three rounds, 13 repaired / 24 answered
+Run: 14:57–20:20 and 20:28–21:32 (local, 12-30) · claude-opus-5-5 · gate 5 runs, 1,037 / 930 / 1,016 / 1,001 / 998 s (30 failed, 4 with edits during it, 1 the bounce, then 303 of 303 on `0d0f6f1` and 304 of 304 on `6eb70f6` after rework's merge) · review: 37 findings in three rounds, 13 repaired / 24 answered
