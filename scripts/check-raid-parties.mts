@@ -9,8 +9,9 @@
 //   3. the Sun with the kit laid in (each potion of the stage's list 400 in the bank) and 10 keys: two parties, five members; each take
 //      its entry's key and its ways back, together no more keys than the bank holds; keyWants five members; raidKept both parties';
 //   4. C: `raidParties` 1 — one party as before (raidMembers: First, Fifth, Fourth), its plan the raid's (raidPlan), no split;
-//   5. B: the Fairy's party of workers alone (Third, Fourth) — Third's own decision is its raid step (rule `party`, Third leads), Fourth
-//      takes none of its own (Third's step pulls it); First's is the raid with Fifth and Second.
+//   5. B: the Fairy's party of workers alone (Third, Fourth; the split First + Fifth + Second | Third + Fourth in force) — Third's own
+//      decision is its raid step (rule `party`, Third leads), Fourth takes none of its own (Third's step pulls it); First's is the raid
+//      with Fifth and Second.
 //   6.–10. task 134: A, each member of the Fairy's split ten minutes and 39 s before its pull, the cook's bagful open — a step with a
 //      long call ends by the pull; cutBy; B, the worth by the record, no floor; C, the kit laid in, a split in force kept on a tie (each other split of its members in force), a member off leaves it;
 //      a kept plan's piece on another hero keeps it, one gone from the fleet drops it.
@@ -97,9 +98,11 @@ function holds(w: World, pcs: PartyChoice[]): string[] {
   const ok = !rs.split && names(rs.parties) === "First+Fifth+Fourth" && !!pc && pc.members.map((m) => m.name).join("+") === "First+Fifth+Fourth" && JSON.stringify(pc.plan) === JSON.stringify(plan) && !raidChoice(w, "Second") && !raidChoice(w, "Third");
   cases.push(["4. C: raidParties 1 — one party as before (First, Fifth, Fourth), its plan the raid's, no split", ok, `${names(rs.parties)} split ${rs.split} | First: ${line(pc)} | Second: ${line(raidChoice(w, "Second"))}`]);
 }
-// 5. B: the Fairy's party of workers alone
+// 5. B: the Fairy's party of workers alone — task 143: the split in force put in the World (the start's settled one: with the members'
+// three slots the search settles on First + Second + Third | Fifth + Fourth here), so the case is the workers' party's, not the search's
 {
-  const w = settled(at(FAIRY), FAIRY), rs = raidSplit(w, FAIRY), workers = rs.parties.find((p) => !p.some((n) => n === "First" || n === "Fifth"));
+  const FIELD = [["First", "Fifth", "Second"], ["Third", "Fourth"]];
+  const w = { ...settled(at(FAIRY), FAIRY), raidSplits: { [FAIRY]: { parties: FIELD, kit: FIELD } } }, rs = raidSplit(w, FAIRY), workers = rs.parties.find((p) => !p.some((n) => n === "First" || n === "Fifth"));
   const lead = workers?.[0], r = lead ? rank(lead, w) : undefined, other = workers?.[1] ? rank(workers[1], w) : undefined, first = rank("First", w);
   const ok = !!workers && r?.step.reason?.rule === "party" && r.step.key.startsWith(`raid:${FAIRY}@${lead}#`) && r.step.party?.leader === lead && r.step.party?.members.map((m) => m.name).join("+") === workers.join("+")
     && other?.step.reason?.rule !== "party" && first.step.party?.raid?.code === FAIRY && first.step.party?.members.map((m) => m.name).join("+") === rs.parties.find((p) => p.includes("First"))!.join("+");

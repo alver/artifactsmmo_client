@@ -709,10 +709,10 @@ export function fightOptions(ch: Character, world: World, monster?: string, part
 }
 /** Task 027g (C): the pinned artifacts the character wears — play never takes one off, so the step's set is solved with them. Task
  *  142 (A): none where its fights earn no XP the stage asks (stage.ts wisdomAsked): its three slots are the fight's, the guide an
- *  artifact as any (its 25 HP picked where it betters the fight). `party`: a party's member keeps them, as its other artifacts
- *  (shortcut: the party's search and the raids' kits keep the pin; upgrade with a task that opens the members' three slots). */
+ *  artifact as any (its 25 HP picked where it betters the fight). Task 143 (A): a party's member by the same rule; `party`, where
+ *  its XP is asked: the ones it wears, not the pool's (another member's step may hold them). */
 export function wornPinned(ch: Character, world: World, party = false): string[] {
-  if (!party && !wisdomAsked(ch, world, "combat")) return [];
+  if (!wisdomAsked(ch, world, "combat")) return [];
   const worn = ["artifact1", "artifact2", "artifact3"].map((g) => slotCode(ch, g as GearSlot)).filter((c): c is string => !!c && PINNED_ARTIFACTS.has(c));
   if (party) return worn;
   // an asked fight's: the ones its pool holds too (another job banked them) — its kit wears them again (jobgear.ts artifactsFor's pin)
