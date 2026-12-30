@@ -65,7 +65,8 @@ import { available, dayLeft, dayLine, ownLive, poolBank, setPoolOut, unbound } f
 import { coinsOn, feedable, inStep, mayCraft, objectiveParents, recipeDemand, supplyNeeds, tradeOf } from "./supply";
 import { isDone, sourceFor, targetsOf } from "./targets";
 import { SALMON, WORKER_CRAFT, capHunters, craftTarget, farmKitParents, nextParents, offeringParents, oneGateAhead, raidKitParents, raidWayParents, salmonStock, stageGates, trainLanes, trainParents, trainPick, trainPlan, wayAhead } from "./train";
-import { dropOf, gateRank, loneOf, loneRan, preferred, raidPieces, stageBuy, stageCraft, stageOf, thirdOf, thirdsOf, trainNamed, wisdomAsked } from "./stage";
+import { budgetOf, goldFloor, raidPurse } from "./budget";
+import { dropOf, gateRank, loneOf, loneRan, preferred, raidPieces, stageBids, stageBuy, stageCraft, stageOf, thirdOf, thirdsOf, trainNamed, wisdomAsked } from "./stage";
 import { BACKPACK, PEARL, kitOf, lacking } from "./wears";
 import { DUST, STAR, TOTEM, starDust, starOut, starTrip } from "./star";
 import { onlyMembers } from "./events";
@@ -810,7 +811,7 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
   } catch (e) { flaw(`gear:${code}`, e); }
   // task 093: a stage's `buy` whose `when` is met is bought for the fighters at the cap whatever gear by need asks — its copies short of
   // its count (Alex, 12-07: two Mithril Platelegs, the collars hunted while the gate is worked); the market judges it as a bought piece
-  for (const [code, b] of cappedOn ? Object.entries(stageOf(world)?.buy ?? {}) : []) {
+  for (const [code, b] of cappedOn ? Object.keys(stageOf(world)?.buy ?? {}).map((c) => [c, stageBuy(world, c)!] as const) : []) {
     const when = heldOf(world, b.when), had = heldOf(world, code), short = b.count - had.bank - had.bags - had.worn - buying(code);
     if (when.bank + when.worn >= 1 && short >= 1 && !mneeds.some((n) => n.code === code && n.bought)) mneeds.push({ key: `stage:${code}`, code, units: short, label: `the stage's purchase: ${itemName(code)} ×${b.count}, ${itemName(b.when)} held`, fit: 0, any: 0, bought: true });
   }
@@ -855,7 +856,7 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
   // task 076 (B): the salmon of the raid's way in is the stock's to buy (market.ts stockBuy, the five-minute tick), never a step's
   const stocked = !!salmonStock(world);
   // task 095 (D): a training the stage's `train` names buys only what the stage's `bids` lists — its other leaves are hunted, gathered and made
-  const trainList = stageOf(world)?.train, bidCodes = stageOf(world)?.bids; // S10-19: a v2 list that stands (trainNamed)
+  const trainList = stageOf(world)?.train, bidCodes = stageBids(world); // S10-19: a v2 list that stands (trainNamed)
   // task 137 (E): the leaves of the potions this decision's stocks, belts and kits ask (the fighters' road, a spawn's stock, a raid's or the farm's
   // kit: the Algae) — a `bids` line with a count
   // naming one asks its count less the held, bought at its max at most (rule 1 lifted), else bid for (market.ts bidsOf)
@@ -880,7 +881,7 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
   }
   // task 124 (E): the stars' dust a listed piece's leaf the stage's `bids` lists — its fair ask bought at the line's max at most (star.ts)
   const sd = world.market ? starDust(world) : undefined;
-  if (sd && sd.net >= 1) mneeds.push({ key: `star:${DUST}`, code: DUST, units: Math.ceil(sd.net - 1e-9), label: "the New Year's Star", fit: 0, any: 0, via: [`gear:${STAR}`], bid: stageOf(world)!.bids![DUST] });
+  if (sd && sd.net >= 1) mneeds.push({ key: `star:${DUST}`, code: DUST, units: Math.ceil(sd.net - 1e-9), label: "the New Year's Star", fit: 0, any: 0, via: [`gear:${STAR}`], bid: stageBids(world)![DUST] });
   for (const code of world.market ? potionLeaves : []) { const bid = leafBid(code); if (bid && !mneeds.some((n) => n.code === code)) mneeds.push({ key: `bid:${code}`, code, units: bid.count!, label: "the potions' leaves", fit: 0, any: 0, via: [], bid }); }
   const offers = world.market ? marketOffers(world, name, mneeds) : [];
   // task 089 (A): the bids of the stage's listed codes (market.ts bidsOf) — a step of the market rule, after a purchase
@@ -1176,7 +1177,7 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
     // task 084 (A): the best hours saved a gold first (the purse served them in that order), then the parent's score
     const o = offers.filter((x) => x.rule === 0 && x.place && !blocked(`buy:${x.code}`) && !(x.via?.length && x.via.every((k) => pieces.has(k)))).sort((a, b) => worth(b) - worth(a) || (b.gate ?? 0) - (a.gate ?? 0) || b.fit - a.fit || b.any - a.any || (a.key < b.key ? -1 : 1))[0];
     if (!o) return undefined;
-    const t: Target = { key: `buy:${o.code}`, points: 0, work: { kind: "buy", code: o.code, npc: "grand_exchange", currency: "gold", price: o.ask, order: o.order.id, ...(o.ref ? { ref: o.ref.price } : {}), ...(o.raid ? { raid: true as const } : {}) }, left: o.units, gates: [], filler: false };
+    const t: Target = { key: `buy:${o.code}`, points: 0, work: { kind: "buy", code: o.code, npc: "grand_exchange", currency: "gold", price: o.ask, order: o.order.id, ...(o.ref ? { ref: o.ref.price } : {}), ...(o.raid ? { raid: true as const } : {}) }, left: o.units, gates: [], filler: false }; // spends: a wearable on the exchange, a material on the exchange, a stage's buy, a potion on the exchange
     const p: Plan = { work: t.work, units: o.units, hours: (stepSec(o.place, placeOf(ch)) + 5) / 3600, place: o.place, withdraw: { gold: o.gold } };
     const s = stepOf(t, p, "supply", o.fit > 0 ? o.fit : o.any, `${o.why}; for ${o.label}`, { parent: o.key }, parts(`${itemName(o.code)} ×${o.units}`, o.label, [o.why]));
     return !stuck || !newCodes(s, world).length ? s : undefined;
@@ -1189,7 +1190,7 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
     const b = bids.find((x) => x.act && !blocked(`bid:${x.code}`)), spot = b && nearestSpot(placeOf(ch), "grand_exchange", "grand_exchange", world);
     if (!b || !spot) return undefined;
     const place = b.act !== "cancel";
-    const t: Target = { key: `bid:${b.code}`, points: 0, work: { kind: "buy", code: b.code, npc: "grand_exchange", currency: "gold", price: place ? b.price : 0, max: b.max, bid: true, ...(b.cancel ? { cancel: b.cancel } : {}) }, left: b.units, gates: [], filler: false };
+    const t: Target = { key: `bid:${b.code}`, points: 0, work: { kind: "buy", code: b.code, npc: "grand_exchange", currency: "gold", price: place ? b.price : 0, max: b.max, bid: true, ...(b.cancel ? { cancel: b.cancel } : {}) }, left: b.units, gates: [], filler: false }; // spends: a wearable's bid, a material's bid
     const p: Plan = { work: t.work, units: Math.max(1, b.units), hours: (stepSec(spot.place, placeOf(ch)) + 5) / 3600, place: spot.place, withdraw: place ? { gold: b.gold } : {} };
     const s = stepOf(t, p, "supply", 0, place ? `${b.why}; for ${b.for}` : b.why, {}, parts(`${itemName(b.code)}: a bid`, b.for, [b.why]));
     return !stuck || !newCodes(s, world).length ? s : undefined;
@@ -1277,7 +1278,7 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
       raidWhy ?? `${pc.first ? "the party's first kill" : pc.farm ? `the farm${pc.farm.drop ? " (a listed drop open)" : ""}` : "the party, the boss every member's pick"}: ${monsterName(pc.boss)} with ${others.join(" and ")} (${pc.members[0].name} leads; ${verdict}${pc.farm?.held ? `; ${pc.farm.held}` : ""}), ${pc.kills} now (${fmt(hours)} h), ${potsWhy(world, pc.plan)}; XP an hour at the party's level ${pc.avg}: ${rates}`,
       { wear: me.wear }, parts(`${monsterName(pc.boss)} ×${pc.kills}`, pc.members.map((m) => m.name).join(", "), rd ? [`the raid ${rd.code} ${rd.open ? "is open" : "opens"}`, `wins ${Math.round(pc.plan.p * 100)}% of fights, ${Math.round(pc.plan.dmg)} damage a won fight`] : [pc.first ? "the first kill a listed achievement asks" : pc.farm ? "the farm: the thirds' XP, a listed drop" : "the boss is every member's XP pick", verdict, `XP an hour: ${rates}`]));
     // task 071: its take is its share as the party wrote it — the toll in it once (stepOf adds the toll to a withdraw again)
-    return { ...s, withdraw: me.withdraw, party: { key: s.key, boss: pc.boss, leader: pc.members[0].name, avg: pc.avg, p: pc.plan.p, turns: pc.plan.turns, members: pc.members.map((m) => { const use = pc.plan.members.find((x) => x.name === m.name)?.use ?? {}, u = Object.fromEntries(Object.entries(use).filter(([, q]) => q > 0).map(([c, q]) => [c, Math.round(q * 100) / 100])); return { name: m.name, wear: m.wear, withdraw: m.withdraw, ...(m.toll ? { toll: m.toll } : {}), ...(Object.keys(u).length ? { use: u } : {}) }; }), ...(rd ? { raid: { code: rd.code, opens: rd.opens, ends: rd.ends, gold: world.config.raidGold ?? 0 } } : {}), ...(pc.farm ? { farm: true as const } : {}) } };
+    return { ...s, withdraw: me.withdraw, party: { key: s.key, boss: pc.boss, leader: pc.members[0].name, avg: pc.avg, p: pc.plan.p, turns: pc.plan.turns, members: pc.members.map((m) => { const use = pc.plan.members.find((x) => x.name === m.name)?.use ?? {}, u = Object.fromEntries(Object.entries(use).filter(([, q]) => q > 0).map(([c, q]) => [c, Math.round(q * 100) / 100])); return { name: m.name, wear: m.wear, withdraw: m.withdraw, ...(m.toll ? { toll: m.toll } : {}), ...(Object.keys(u).length ? { use: u } : {}) }; }), ...(rd ? { raid: { code: rd.code, opens: rd.opens, ends: rd.ends, gold: ((p) => (Number.isFinite(p) ? p : Number.MAX_SAFE_INTEGER))(raidPurse(world)), ...(budgetOf(world)?.reserve != null ? { floor: goldFloor(world) } : {}) } } : {}), ...(pc.farm ? { farm: true as const } : {}) } };
   };
   let step: Step, rule: Rule, waits: string | undefined;
   if (worker) {

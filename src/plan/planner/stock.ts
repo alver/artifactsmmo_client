@@ -11,6 +11,7 @@ import { COIN_FLOOR } from "./config";
 import { ownedQtyOf } from "../jobgear";
 import { atlas } from "../../catalog/atlas";
 import { stageOf } from "./stage";
+import { SPENDS, dayAll, dayCap, goldFloor, orderOf } from "./budget";
 import { SLOTS_FOR_TYPE } from "../../types/api";
 import type { BankItem } from "../../types/api";
 import type { World } from "./types";
@@ -59,28 +60,42 @@ export function ownLive(world: World): NonNullable<World["own"]> {
 export function available(code: string, world: World, forName: string): number {
   const bank = code === "gold" ? world.bankGold : world.bank.reduce((t, b) => t + (b.code === code ? b.quantity : 0), 0);
   const own = world.own ? Object.entries(ownLive(world)).reduce((t, [n, o]) => t + (n !== forName ? o[code] ?? 0 : 0), 0) : 0;
-  const free = Math.max(0, bank - (reserved(world, forName).get(code) ?? 0) - floor(code) - own);
+  const free = Math.max(0, bank - (reserved(world, forName).get(code) ?? 0) - (code === "gold" ? goldFloor(world) : floor(code)) - own); // S10-20: a budget's reserve
   return code === "gold" ? Math.min(free, dayLeft(world, forName)) : free; // task 096 (A): never more than the day's ceiling leaves
 }
 
 // ── task 096 (A): a day's gold ───────────────────────────────────────────────
 export const dayOf = (t: number): string => new Date(t).toISOString().slice(0, 10);
 const lifted = new WeakMap<World, World>();
-/** The World the raid's rules read: the day's ceiling lifted — the raid stands outside it (its way in, its kit's purchases).
- *  The same World where no ceiling stands. */
+/** The World with the day's ceiling lifted: a channel's own purse reads its gold so, and takes dayLeft as a bound of its own (each
+ *  bound says its why). The same World where no ceiling stands. S10-20: a v2 budget's day too (World.dayLifted). */
 export function unbound(world: World): World {
-  if (!(world.config.goldDay ?? 0)) return world;
+  if (!dayCap(world)) return world;
   let w = lifted.get(world);
-  if (!w) lifted.set(world, (w = { ...world, config: { ...world.config, goldDay: 0 } }));
+  if (!w) lifted.set(world, (w = { ...world, config: { ...world.config, goldDay: 0 }, ...(world.budget || stageOf(world)?.budget ? { dayLifted: true as const } : {}) }));
   return w;
 }
+/** The World the raid's rules and a stage's `merchant` line read: the day lifted — they stand outside it (its way in, its kit's
+ *  purchases); S10-20: with a v2 budget's `day` written they are inside it, the World itself. */
+export const outside = (world: World): World => (dayAll(world) ? world : unbound(world));
+const raided = new WeakMap<World, World>();
+/** S10-20: the World the raid's rules read — `outside`; with the budget's order its fares are the raid's channel, not `fares`
+ *  (World.fareChannel: reach.ts mayOf). */
+export function raidWorld(world: World): World {
+  if (world.fareChannel) return world; // one already: its memos hold
+  const w = outside(world);
+  if (!orderOf(world)) return w;
+  let r = raided.get(w);
+  if (!r) raided.set(w, (r = { ...w, fareChannel: SPENDS["the raid's fare"] }));
+  return r;
+}
 const lefts = new WeakMap<World, Map<string, number>>();
-/** What the day's ceiling (config.goldDay; 0: none — Infinity) leaves `forName`'s decision: the ceiling less the day's sum
+/** What the day's ceiling (budget.ts dayCap: a v2 budget's day, else config.goldDay; 0: none — Infinity) leaves `forName`'s decision: the ceiling less the day's sum
  *  (World.spentDay), less the gold the others' steps in flight still take from the bank (a raid's aside), less the way-back
  *  fares the pockets behind a paid way hold (World.wayHeld: withdrawn when the trip was taken — a tolled step in flight there
  *  has paid its way in, so its toll is not counted twice). */
 export function dayLeft(world: World, forName = ""): number {
-  const cap = world.config.goldDay ?? 0;
+  const cap = dayCap(world);
   return cap ? Math.max(0, cap - dayTaken(world, forName)) : Infinity;
 }
 /** The day's sum as `forName`'s decision counts it: spent, in flight and held (dayLeft). */
@@ -90,7 +105,8 @@ function dayTaken(world: World, forName: string): number {
   let out = byName.get(forName);
   if (out == null) {
     out = world.spentDay?.day === dayOf(world.now) ? world.spentDay.gold : 0;
-    for (const [n, s] of Object.entries(world.current)) if (s && n !== forName && !s.party?.raid && !(s.work.kind === "buy" && s.work.raid)) out += Math.max(0, (s.withdraw?.gold ?? 0) - (world.wayHeld?.[n] != null ? s.toll?.gold ?? 0 : 0));
+    const all = dayAll(world); // S10-20: a v2 budget's day counts the raid's steps too
+    for (const [n, s] of Object.entries(world.current)) if (s && n !== forName && (all || (!s.party?.raid && !(s.work.kind === "buy" && s.work.raid)))) out += Math.max(0, (s.withdraw?.gold ?? 0) - (world.wayHeld?.[n] != null ? s.toll?.gold ?? 0 : 0));
     for (const q of Object.values(world.wayHeld ?? {})) out += q;
     byName.set(forName, out);
   }
@@ -99,12 +115,12 @@ function dayTaken(world: World, forName: string): number {
 /** "the day's gold: 19,400 of 20,000 spent" — what a candidate the ceiling refuses says (the sum as counted: it may stand over the
  *  ceiling — set in the middle of a day, or with a way back paid). */
 export function dayLine(world: World, forName = ""): string {
-  const cap = world.config.goldDay ?? 0;
+  const cap = dayCap(world);
   return `the day's gold: ${Math.round(dayTaken(world, forName)).toLocaleString("en-US")} of ${cap.toLocaleString("en-US")} spent`;
 }
 /** The World with `gold` more in the day's sum at `t` — the forward model's count (play's is the journal's). */
 export const withSpent = (world: World, gold: number, t = world.now): World =>
-  !(world.config.goldDay ?? 0) || !(gold > 0) ? world : { ...world, spentDay: { day: dayOf(t), gold: (world.spentDay?.day === dayOf(t) ? world.spentDay.gold : 0) + gold } };
+  !dayCap(world) || !(gold > 0) ? world : { ...world, spentDay: { day: dayOf(t), gold: (world.spentDay?.day === dayOf(t) ? world.spentDay.gold : 0) + gold } };
 
 /** Task 033 (A.3): what is out of a character's pool beside the others' reservations — a worker's: the pieces the fighters'
  *  sets for their XP picks hold (decide.ts sets it); null while those sets are being solved (such a pool is not kept). */

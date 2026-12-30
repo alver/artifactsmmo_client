@@ -35,6 +35,7 @@
 //   make         task 138: a listed wearable → { count } — made up to `count` copies worn and banked, though no work asks it (gear.ts (h)).
 // S10-19: a file with `"v": 2` is the second reading (v2Of, docs/arch/planner/stage.md): each stage and line ends by its `until`, the
 // lines in force lie over the stage in force, and pieces, train, achievements, crafts and gathering.fishing prefer instead of forbid.
+// S10-20: and its `budget` holds gold (budget.ts, docs/arch/planner/budget.md); its `priorities` gold keys, `bank` and `worthFloor` are not read.
 // Pure.
 
 import { achievement, catalog, item, monster as monsterOf, npc as npcOf } from "../../catalog";
@@ -49,6 +50,7 @@ import { trainPick } from "./train";
 import type { Lane, MerchantLine, PlannerConfig, Stage, Until, World } from "./types";
 import type { Character } from "../../types/api";
 import { atlas } from "../../catalog/atlas";
+import { lineMax, parseBudget, type Budget } from "./budget";
 
 /** Task 109: the stage file's `priorities` — the planner's numbers and who it plays, in place of the stored config's (withPriorities);
  *  a key left out reads the stored config. */
@@ -89,7 +91,7 @@ export function stageChanges(a: StageLists, b: StageLists): StageChange[] {
  *  Task 045 (D): and `potions` (the potions the fleet will use, usedPotions; one that is no potion left out). Task 101: and `drop`
  *  (the codes destroyed: dropOf; one the catalog lacks or that stands on `sell` left out). Task 109: and `priorities` (prioritiesOf; `heroes`
  *  the account's characters, a name in `on` that is none of them left out). */
-export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULTS.on)): { stages: Stage[]; unknown: string[]; sell?: Record<string, number>; taskKeep?: Record<string, number>; cut?: string[]; potions?: string[]; noCookAhead?: string[]; drop?: string[]; bank?: { slots: number }; priorities?: Priorities } {
+export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULTS.on)): { stages: Stage[]; unknown: string[]; sell?: Record<string, number>; taskKeep?: Record<string, number>; cut?: string[]; potions?: string[]; noCookAhead?: string[]; drop?: string[]; bank?: { slots: number }; priorities?: Priorities; budget?: Budget } {
   const raw = JSON.parse(text) as { v?: unknown; stages?: unknown; lines?: unknown; budget?: unknown; sell?: Record<string, unknown>; taskKeep?: Record<string, unknown>; cut?: unknown; potions?: unknown; noCookAhead?: unknown; drop?: unknown; bank?: { slots?: unknown }; priorities?: unknown };
   // S10-19: `"v": 2` is the second reading (stageOf); a file with no `v` is read as before
   const v2 = raw?.v === 2;
@@ -97,7 +99,6 @@ export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULT
   if (!Array.isArray(raw?.stages) || (!v2 && !raw.stages.length)) throw new Error("no `stages` list");
   const unknown: string[] = [];
   if (!v2) unknown.push(...(["lines", "budget"] as const).filter((k) => raw[k] != null).map((k) => `${k} (a v2 field)`));
-  if (v2 && raw.budget != null) unknown.push("budget (not read yet)");
   if (v2 && raw.lines != null && !Array.isArray(raw.lines)) unknown.push("lines (not a list)");
   const entry = (s0: Record<string, unknown>, i: number, line = false): Stage | undefined => {
     const s = line && typeof s0?.name !== "string" ? { ...s0, name: `line ${i + 1}` } : s0;
@@ -108,6 +109,10 @@ export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULT
     if (v2 && s.fighters != null) unknown.push(`${s.name}: fighters (v2 reads until)`);
     if (!v2) unknown.push(...["until", "from", "skip"].filter((k) => s[k] != null).map((k) => `${s.name}: ${k} (a v2 field)`));
     if (v2 && !line && s.skip != null) unknown.push(`${s.name}: skip (a line's only)`);
+    // S10-20: a line may carry two of the top's fields — `budget` (its keys over the top's) and `noCookAhead` (added); a stage neither
+    if (v2 && !line) unknown.push(...(["budget", "noCookAhead"] as const).filter((k) => s[k] != null).map((k) => `${s.name}: ${k} (a line's only)`));
+    const budget = v2 && line && s.budget != null ? parseBudget(s.budget, `${s.name}: `, unknown) : undefined;
+    const noCook = v2 && line && s.noCookAhead != null ? cooked(s.noCookAhead, `${s.name}: `, unknown) : undefined;
     if (v2) unknown.push(...Object.keys(s).filter((k) => !FIELDS.includes(k)).map((k) => `${s.name}: ${k} (not a stage's field)`));
     const from = v2 && typeof s.from === "string" ? s.from : undefined;
     if (v2 && s.from != null && from == null) unknown.push(`${s.name}: from (not a string)`);
@@ -182,9 +187,9 @@ export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULT
     let buy: Stage["buy"];
     if (s.buy != null) for (const [c, v] of Object.entries(typeof s.buy === "object" && !Array.isArray(s.buy) ? (s.buy as Record<string, unknown>) : { "": s.buy })) {
       const x = (v ?? {}) as { count?: unknown; max?: unknown; when?: unknown }, it = item(c);
-      const why = !it || !SLOTS_FOR_TYPE[it.type] ? "not a wearable" : typeof x.count !== "number" || !Number.isInteger(x.count) || x.count < 1 ? "not a count" : typeof x.max !== "number" || !(x.max > 0) ? "not a price" : typeof x.when !== "string" || !item(x.when) ? "`when` not a code" : undefined;
+      const why = !it || !SLOTS_FOR_TYPE[it.type] ? "not a wearable" : typeof x.count !== "number" || !Number.isInteger(x.count) || x.count < 1 ? "not a count" : (x.max != null || !v2) && (typeof x.max !== "number" || !(x.max > 0)) ? "not a price" : typeof x.when !== "string" || !item(x.when) ? "`when` not a code" : undefined;
       if (why) unknown.push(`${s.name}: buy${c ? `.${c}` : ""} (${why})`);
-      else buy = { ...buy, [c]: { count: x.count as number, max: x.max as number, when: x.when as string } };
+      else buy = { ...buy, [c]: { count: x.count as number, ...(x.max != null ? { max: x.max as number } : {}), when: x.when as string } }; // S10-20: a v2 line's max optional (budget.ts lineMax)
     }
     // task 138 (B): `make` — a listed wearable → { count }: made up to `count` copies worn and banked, though no work asks it (a code that
     // is no wearable or not on the stage's `pieces`, a piece with no recipe, a count that is no whole number from 1 named and left out)
@@ -196,8 +201,9 @@ export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULT
       else make = { ...make, [c]: { count: n as number } };
     }
     // task 086: `worthFloor` — hours a 1,000 gold, from 0 up
-    const wf = s.worthFloor, worthFloor = typeof wf === "number" && wf >= 0 ? wf : undefined;
+    const wf = v2 ? undefined : s.worthFloor, worthFloor = typeof wf === "number" && wf >= 0 ? wf : undefined;
     if (wf != null && worthFloor == null) unknown.push(`${s.name}: worthFloor (not hours a 1,000 gold from 0 up)`);
+    if (v2 && s.worthFloor != null) unknown.push(`${s.name}: worthFloor (v2 reads budget.worth)`); // S10-20
     // task 117 (B): `short` — hours from 0 up (another value named and left out)
     const sh = s.short, short = typeof sh === "number" && sh >= 0 ? sh : undefined;
     if (sh != null && short == null) unknown.push(`${s.name}: short (not hours from 0 up)`);
@@ -208,9 +214,9 @@ export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULT
     if (s.merchant != null) for (const [c, v] of Object.entries(typeof s.merchant === "object" && !Array.isArray(s.merchant) ? (s.merchant as Record<string, unknown>) : { "": s.merchant })) {
       const x = (v ?? {}) as { for?: unknown; max?: unknown; gold?: unknown };
       const sold = [...catalog().events.values()].some((e) => e.content.type === "npc" && npcOf(e.content.code)?.items?.some((o) => o.code === c && o.currency === "gold" && o.buy_price != null));
-      const why = !sold ? "no event's merchant sells it for gold" : typeof x.for !== "string" || !achievement(x.for) ? "`for` not an achievement" : !achievements?.includes(x.for) ? `${x.for} not on the stage's achievements` : typeof x.max !== "number" || !(x.max > 0) ? "`max` not a price" : typeof x.gold !== "number" || !(x.gold > 0) ? "`gold` not a number above 0" : undefined;
+      const why = !sold ? "no event's merchant sells it for gold" : typeof x.for !== "string" || !achievement(x.for) ? "`for` not an achievement" : !achievements?.includes(x.for) ? `${x.for} not on the stage's achievements` : (x.max != null || !v2) && (typeof x.max !== "number" || !(x.max > 0)) ? "`max` not a price" : typeof x.gold !== "number" || !(x.gold > 0) ? "`gold` not a number above 0" : undefined;
       if (why) unknown.push(`${s.name}: merchant${c ? `.${c}` : ""} (${why})`);
-      else merchant = { ...merchant, [c]: { for: x.for as string, max: x.max as number, gold: x.gold as number } };
+      else merchant = { ...merchant, [c]: { for: x.for as string, ...(x.max != null ? { max: x.max as number } : {}), gold: x.gold as number } };
     }
     // task 087 (C): `gateOrder` — gear crafts, each once (one that is no gear craft named and left out)
     const gateOrder = s.gateOrder == null ? undefined : (Array.isArray(s.gateOrder) ? s.gateOrder : [s.gateOrder]).filter((c, j, a): c is string => {
@@ -223,11 +229,11 @@ export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULT
     let bids: Stage["bids"];
     if (s.bids != null) for (const [c, v] of Object.entries(typeof s.bids === "object" && !Array.isArray(s.bids) ? (s.bids as Record<string, unknown>) : { "": s.bids })) {
       const { max, count } = (v ?? {}) as { max?: unknown; count?: unknown };
-      const why = !item(c) ? "not a code" : typeof max !== "number" || !Number.isInteger(max) || max < 1 ? "not a price" : undefined;
+      const why = !item(c) ? "not a code" : (max != null || !v2) && (typeof max !== "number" || !Number.isInteger(max) || max < 1) ? "not a price" : undefined;
       const n = count == null ? undefined : typeof count === "number" && Number.isInteger(count) && count >= 1 ? count : null;
       if (n === null && !why) unknown.push(`${s.name}: bids.${c}.count (not a count)`);
       if (why) unknown.push(`${s.name}: bids${c ? `.${c}` : ""} (${why})`);
-      else bids = { ...bids, [c]: { max: max as number, ...(n ? { count: n } : {}) } };
+      else bids = { ...bids, [c]: { ...(max != null ? { max: max as number } : {}), ...(n ? { count: n } : {}) } };
     }
     // task 100: `offers` — a code → { min, keep? }: sold on the exchange, never under `min` gold a unit, `keep` units left in the bank
     // (a line with an unknown code, a `min` that is no whole number from 1 or a `keep` that is no whole number from 0 named and left out)
@@ -287,7 +293,7 @@ export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULT
       else unknown.push(`${s.name}: fallbacks${k ? `.${k}` : ""} (${heroes.includes(k) ? "not a gathering skill" : "not a hero"})`);
     }
     const fighters = !v2 ? s.fighters as number : until && "level" in until && !until.skill && !until.hero ? until.level : 0;
-    return { name: s.name, fighters, ...(until ? { until } : {}), ...(from ? { from } : {}), ...(line ? { line: true as const } : {}), ...(skip?.length ? { skip } : {}), ...(lone ? { lone } : {}), ...(hands ? { hands } : {}), ...(fallbacks ? { fallbacks } : {}), ...(short != null ? { short } : {}), ...(merchant ? { merchant } : {}), ...(alone ? { alone } : {}), ...(train ? { train } : {}), ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(spawns ? { spawns } : {}), ...(party ? { party } : {}), ...(buy ? { buy } : {}), ...(make ? { make } : {}), ...(worthFloor != null ? { worthFloor } : {}), ...(gateOrder?.length ? { gateOrder } : {}), ...(bids ? { bids } : {}), ...(offers ? { offers } : {}) };
+    return { name: s.name, fighters, ...(until ? { until } : {}), ...(from ? { from } : {}), ...(line ? { line: true as const } : {}), ...(skip?.length ? { skip } : {}), ...(lone ? { lone } : {}), ...(hands ? { hands } : {}), ...(fallbacks ? { fallbacks } : {}), ...(short != null ? { short } : {}), ...(merchant ? { merchant } : {}), ...(alone ? { alone } : {}), ...(train ? { train } : {}), ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(spawns ? { spawns } : {}), ...(party ? { party } : {}), ...(buy ? { buy } : {}), ...(make ? { make } : {}), ...(worthFloor != null ? { worthFloor } : {}), ...(gateOrder?.length ? { gateOrder } : {}), ...(bids ? { bids } : {}), ...(offers ? { offers } : {}), ...(budget ? { budget } : {}), ...(noCook ? { noCookAhead: noCook } : {}) };
   };
   // S10-19: a v2 file's lines follow its stages in one list, each marked `line` (stageOf tells them apart)
   const stages = [...raw.stages.map((s: Record<string, unknown>, i: number) => entry(s, i)), ...(v2 && Array.isArray(raw.lines) ? raw.lines.map((s: Record<string, unknown>, i: number) => entry(s, i, true)) : [])].filter((s): s is Stage => !!s);
@@ -323,25 +329,31 @@ export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULT
     return !why;
   });
   // task 049 (B.2): cooked foods the cook ahead does not make (one that is no cooked food left out)
-  const noCookAhead = raw.noCookAhead == null ? undefined : (Array.isArray(raw.noCookAhead) ? raw.noCookAhead : []).filter((c): c is string => {
-    const why = typeof c !== "string" ? "not a code" : !item(c) ? "unknown" : item(c)!.craft?.skill !== "cooking" ? "not a cooked food" : undefined;
-    if (why) unknown.push(`noCookAhead ${String(c)} (${why})`);
-    return !why;
-  });
+  const noCookAhead = raw.noCookAhead == null ? undefined : cooked(raw.noCookAhead, "", unknown);
   const drop = raw.drop == null ? undefined : (Array.isArray(raw.drop) ? raw.drop : []).filter((c): c is string => {
     const why = typeof c !== "string" ? "not a code" : !item(c) ? "unknown" : raw.sell != null && c in raw.sell ? "also on sell" : undefined;
     if (why) unknown.push(`drop ${String(c)} (${why})`);
     return !why;
   });
   // task 102 (C): the bank's slots the planning chat asks for — a whole number of slots, else named and left out
-  const n = raw.bank?.slots, bankOk = typeof n === "number" && Number.isInteger(n) && n > 0;
-  if (raw.bank != null && !bankOk) unknown.push(`bank.slots ${JSON.stringify(n ?? null)} (not a number of slots)`);
-  const priorities = raw.priorities == null ? undefined : prioritiesOf(raw.priorities, heroes, unknown);
-  return { stages, unknown, ...(sell ? { sell } : {}), ...(taskKeep ? { taskKeep } : {}), ...(cut ? { cut } : {}), ...(potions ? { potions } : {}), ...(noCookAhead ? { noCookAhead } : {}), ...(drop ? { drop } : {}), ...(raw.bank != null && bankOk ? { bank: { slots: n as number } } : {}), ...(priorities ? { priorities } : {}) };
+  // S10-20: a v2 file's `bank` is named and not read (budget.free); its `budget` is read
+  const n = raw.bank?.slots, bankOk = !v2 && typeof n === "number" && Number.isInteger(n) && n > 0;
+  if (raw.bank != null && !bankOk) unknown.push(v2 ? "bank (v2 reads budget.free)" : `bank.slots ${JSON.stringify(n ?? null)} (not a number of slots)`);
+  const priorities = raw.priorities == null ? undefined : prioritiesOf(raw.priorities, heroes, unknown, v2);
+  const budget = v2 && raw.budget != null ? parseBudget(raw.budget, "", unknown) : undefined;
+  return { stages, unknown, ...(sell ? { sell } : {}), ...(taskKeep ? { taskKeep } : {}), ...(cut ? { cut } : {}), ...(potions ? { potions } : {}), ...(noCookAhead ? { noCookAhead } : {}), ...(drop ? { drop } : {}), ...(raw.bank != null && bankOk ? { bank: { slots: n as number } } : {}), ...(priorities ? { priorities } : {}), ...(budget ? { budget } : {}) };
+}
+/** Task 049 (B.2): cooked foods (one that is no cooked food named and left out) — the top's `noCookAhead`; S10-20: and a line's. */
+function cooked(v: unknown, where: string, unknown: string[]): string[] {
+  return (Array.isArray(v) ? v : []).filter((c): c is string => {
+    const why = typeof c !== "string" ? "not a code" : !item(c) ? "unknown" : item(c)!.craft?.skill !== "cooking" ? "not a cooked food" : undefined;
+    if (why) unknown.push(`${where}noCookAhead ${String(c)} (${why})`);
+    return !why;
+  });
 }
 
 /** S10-19: the keys a v2 stage or line may hold (another is named and left out: a top-level field on a line, opening.json's noCookAhead). */
-const FIELDS = ["name", "fighters", "until", "from", "skip", "crafts", "gathering", "pieces", "achievements", "spawns", "party", "buy", "make", "worthFloor", "short", "merchant", "gateOrder", "bids", "offers", "train", "alone", "lone", "hands", "fallbacks", "about"];
+const FIELDS = ["name", "fighters", "until", "from", "skip", "crafts", "gathering", "pieces", "achievements", "spawns", "party", "buy", "make", "worthFloor", "short", "merchant", "gateOrder", "bids", "offers", "train", "alone", "lone", "hands", "fallbacks", "about", "budget", "noCookAhead"];
 /** S10-19: a v2 `until` — a level (every fighter's; `skill`: the fleet's highest in it; `hero`: that hero's combat), an achievement `done`,
  *  or codes `held`; its codes and names known. Undefined: none, or not one of the three. */
 function untilOf(u: unknown, heroes: string[]): Until | undefined {
@@ -370,13 +382,14 @@ export function reached(u: Until, world: World): boolean {
 
 /** Task 109: the field `priorities` — named and left out: a value that is no number, a `minWin` outside 0.5–0.99, a negative gold, a name
  *  in `on` that is no character of the account, a key the field does not know; the rest kept. */
-function prioritiesOf(v: unknown, heroes: string[], unknown: string[]): Priorities | undefined {
+function prioritiesOf(v: unknown, heroes: string[], unknown: string[], v2 = false): Priorities | undefined {
   const map = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
   if (!map(v)) return void unknown.push("priorities (not a map)");
   const out: Priorities = {}, bad = (k: string, x: unknown, why: string): false => (unknown.push(`priorities: ${k} ${JSON.stringify(x)} (${why})`), false);
   const gold = (k: string, x: unknown): x is number => (typeof x !== "number" ? bad(k, x, "not a number") : x < 0 ? bad(k, x, "a negative gold") : true);
   for (const [k, x] of Object.entries(v)) {
     if (k === "minWin") { if (typeof x !== "number") bad(k, x, "not a number"); else if (x < 0.5 || x > 0.99) bad(k, x, "outside 0.5–0.99"); else out.minWin = x; }
+    else if (v2 && (k === "goldDay" || k === "expansionCap" || k === "raidGold" || k === "market")) unknown.push(`priorities: ${k} (v2 reads budget)`); // S10-20
     else if (k === "goldDay" || k === "expansionCap" || k === "raidGold") { if (gold(k, x)) out[k] = x; }
     else if (k === "market") {
       if (!map(x)) { bad(k, x, "not a map"); continue; }
@@ -603,6 +616,21 @@ export function namedFor(world: World, ach: string | undefined): Record<string, 
   return out.length ? Object.fromEntries(out) : undefined;
 }
 /** Task 079 (D): the current stage's `buy` entry of a piece — bought, though its crafter makes it (gear.ts candidatesOf). */
-export const stageBuy = (world: World, code: string): { count: number; max: number; when: string } | undefined => stageOf(world)?.buy?.[code];
+export const stageBuy = (world: World, code: string): { count: number; max: number; when: string } | undefined => {
+  const b = stageOf(world)?.buy?.[code]; // S10-20: a v2 line with no max, the market's fair price (budget.ts lineMax)
+  return b && (b.max != null ? (b as { count: number; max: number; when: string }) : { ...b, max: lineMax(world, code, undefined) });
+};
+const bidsMemo = new WeakMap<World, Record<string, { max: number; count?: number }>>();
+/** S10-20: the stage in force's `bids`, each line's `max` resolved (budget.ts lineMax: a v2 line with none, the market's fair price);
+ *  where every line writes its max, the stage's own object. */
+export function stageBids(world: World): Record<string, { max: number; count?: number }> | undefined {
+  const b = stageOf(world)?.bids;
+  if (!b || Object.values(b).every((x) => x.max != null)) return b as Record<string, { max: number; count?: number }> | undefined;
+  let r = bidsMemo.get(world);
+  if (!r) bidsMemo.set(world, (r = Object.fromEntries(Object.entries(b).map(([c, x]) => [c, { ...x, max: lineMax(world, c, x.max) }]))));
+  return r;
+}
+/** Task 049 (B.2): the cooked foods the cook ahead does not make (World.noCookAhead) — S10-20: and the lines in force' `noCookAhead`. */
+export const noCookOf = (world: World): string[] | undefined => { const l = stageOf(world)?.noCookAhead; return l ? [...new Set([...(world.noCookAhead ?? []), ...l])] : world.noCookAhead; };
 /** Task 043 (B.1): the stage names alchemy — a lane with a holder, trained to the stage's number. */
 export const alchemyStaged = (world: World): boolean => stageCraft(world, "alchemy") != null;

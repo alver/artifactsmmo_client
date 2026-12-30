@@ -27,7 +27,9 @@ paths:
   the checks only.
 - The outlook's child imports nothing of `src/state/`, opens no storage, writes no file, makes no request; nothing in
   play waits for it.
-- A rule that spends gold reads the budget through `stock.ts available("gold")` or `dayLeft` (`config.goldDay`), and
-  its echo is a `spend` record; only the raid's own reads go through `unbound` (`docs/arch/planner/gold.md`).
+- A rule that spends gold reads the budget through `stock.ts available("gold")` or `dayLeft` (`budget.ts dayCap`), and
+  its echo is a `spend` record; only the raid's reads (`raidWorld`) and a stage's `merchant` line go through `outside`.
+- The planner reads a gold limit through `budget.ts` (no `GOLD_FLOOR`, `TIDY_BELOW`, `config.market` beside it), and every
+  emitter of a gold purchase names its places of `budget.ts SPENDS` in a `spends:` comment (`check-budget` 6).
 - `src/plan/s10/` (season 10's core) imports nothing of `src/state/`; the planning chat does not edit it.
 - Reference: `docs/arch/planner/core.md` and the files beside it (`docs/arch/README.md`).

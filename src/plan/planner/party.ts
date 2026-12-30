@@ -35,11 +35,14 @@ import { pickMonster } from "./pick";
 import { raidWayParents } from "./train";
 import { monstersTask } from "./tasks";
 import { coinsOn, namedBuys, tradeOf } from "./supply";
-import { STACK, eventStocks, foodRoom, memberFood } from "./consumables";
-import { available, dayLeft, unbound } from "./stock";
+import { RUNE, STACK, eventStocks, foodRoom, memberFood, runeDue, runeOffer } from "./consumables";
+import { kitDue } from "./market";
+import { available, dayLeft, dayLine, raidWorld } from "./stock";
+import { SPENDS, before, budgetOf, dayAll, goldFloor, offOrder, orderOf, pieceAt, raidPurse, type Channel } from "./budget";
+import type { merchantOrder } from "../events";
 import { WEAR_SLOTS, wornAs } from "./decide";
 import { onlyMembers } from "./events";
-import { aloneOf, partyPotions, preferred, raidPieces, stageKey, stageOf, thirdOf, thirdsOf } from "./stage";
+import { aloneOf, partyPotions, preferred, raidPieces, stageBuy, stageKey, stageOf, thirdOf, thirdsOf } from "./stage";
 import { atlas } from "../../catalog/atlas";
 import { poolBank, reserved } from "./stock";
 import type { BisOptions } from "../bis";
@@ -371,15 +374,17 @@ export function partyPlan(world: World, names: string[], boss: Monster | string,
   const key = `${m.code}:${m.hp}#` + chars.map((c, i) => {
     const o = fightOptions(c, at, m.code, true), stock = stockOf(c, at, m);
     return [c.name, c.level, Object.values(baseStats(c)).join(","), [...partyQty(c, at, o, stock, m).keys()].sort().map((k) => `${k}:${stock.get(k)}`).join(","), (o.extraCandidates ?? []).join(","), potionPrice(at, c.name).key, (o.fixed ?? []).join(","), o.minWin, extras[i].join(",")].join("|");
-  }).join("&") + (kit === true ? "#kit" : kit ? `#${kit}` : "")
+  }).join("&") + (kit === true ? "#kit" : kit ? `#${kit}` : "") + (kit === "runes" && orderOf(world) ? `#${offOrder(world, "runes") ? "off" : pieceAt(world)}` : "") // S10-20: the budget's word on the runes
     // task 072 (A): what a kit pass prices — the ways back, a loss, the fleet's brewing (potSec)
     + (kit || m.type === "raid_boss" ? `#${(m.type === "raid_boss" ? raidBack(at, chars, m) : chars.map((c) => wayBackSec(at, c.name, m.code))).join(",")}|${Math.round(m.type === "raid_boss" ? 0 : lossSec(at, chars, m, []))}|${Math.round(dearest(world))}|${kitOf(world).join(",")}` : "");
   if (plans.has(key)) return plans.get(key);
   if (plans.size >= MEMO_CAP) plans.clear();
   if (kit === "runes") { // task 070 (B): the merchants' runes placed on the party in what it holds (its best solo-solved sets)
-    const held = partyPlan(world, names, m, levels, m.type === "raid_boss" ? false : "held"); // task 072 (A): a boss's, priced
+    // S10-20: a rune the budget never buys (`runes` off its order, above its `piece`) is no plan to wait for
+    const held = !offOrder(world, "runes") && partyPlan(world, names, m, levels, m.type === "raid_boss" ? false : "held"); // task 072 (A): a boss's, priced
     const r = held && kitPass(world, at, chars, m, held.members.map((x) => ({ ...x.slots })), "runes");
-    const best = held && r && planOf(world, m, chars, held.members.reduce((c, x, i) => c | (x.as === "striker" ? 1 << i : 0), 0), r.slots, r.party, r.r, r.sec);
+    const plan = held && r ? planOf(world, m, chars, held.members.reduce((c, x, i) => c | (x.as === "striker" ? 1 << i : 0), 0), r.slots, r.party, r.r, r.sec) : undefined;
+    const best = plan && (pieceAt(world) === Infinity || missingRunes(world, plan).every((x) => x.price <= pieceAt(world))) ? plan : undefined;
     plans.set(key, best);
     return best;
   }
@@ -870,13 +875,12 @@ function choiceOf(world: World, name: string): PartyChoice | undefined {
       if (!pick || xpOf(pc) > xpOf(pick) || (xpOf(pc) === xpOf(pick) && !!pc.farm?.drop && !pick.farm?.drop)) pick = pc; // task 070: of the bosses every member's pick, the most XP an hour; 107 (C.2): at the farm the thirds', a listed drop's boss at a tie
       continue;
     }
-    const due = expansionDue(world).gold; // task 089 (C): only while the expansion would be bought but for the gold
-    const free = available("gold", world, name) - due, gold = runes.reduce((t, r) => t + r.price, 0);
+    const free = freeFor(world, name, "runes"), gold = runes.reduce((t, r) => t + r.price, 0); // task 089 (C): a due expansion kept; S10-20: the order
     const counts = new Map<string, number>();
     for (const r of runes) counts.set(r.code, (counts.get(r.code) ?? 0) + 1);
     const waits = [
       ...keys.map(([k, q, h]) => `${q} ${itemName(k)} an entry, ${h} held`),
-      ...(runes.length ? [`${[...counts].map(([c, n]) => `${n} ${itemName(c)}`).join(", ")}: ${g(gold)} gold; the bank frees ${g(free)}${free >= runes[0].price ? ` (${runes[0].name} buys one now)` : ""}`] : []),
+      ...(runes.length ? [`${[...counts].map(([c, n]) => `${n} ${itemName(c)}`).join(", ")}: ${g(gold)} gold; ${freeText(world, free, runes[0])}`] : []),
     ].join("; ");
     waiting ??= { ...pc, ...(runes.length ? { runes, free } : {}), waits };
   }
@@ -928,7 +932,7 @@ export function pullAt(world: World, name: string): number | undefined {
 export function raidChoice(live: World, name: string): PartyChoice | undefined {
   // task 096 (A): the raid stands outside the day's ceiling — its plan, its way in, its fights' seconds and its entry's gold read
   // the World with it lifted (a rune its plan wears is bought inside it: `free` below)
-  const base = unbound(live);
+  const base = raidWorld(live);
   let waiting: PartyChoice | undefined; // task 128 (E): a raid that waits never hides another's playable night
   for (const code of stageOf(base)?.party?.raids ?? []) {
     // task 132 (B): `name`'s party of the raid's split, on the bank the parties before it leave
@@ -999,11 +1003,10 @@ export function raidChoice(live: World, name: string): PartyChoice | undefined {
     const pc: PartyChoice = { boss: m.code, plan, first: false, target: `raid:${code}`, kills, cycle, avg, members, raid: { code, opens, ends, open, ...(open ? { left: raid.left, total: raid.total } : {}), ...(rides ? { rides } : {}) } };
     // E: an entry's gold — every member's fare — against the window's purse and the bank's gold after the floor; task 089 (C): an
     // entry of 0 gold (the potion's way in) waits for no gold, whatever the purse and the bank read
-    const entry = spots.reduce((t, sp) => t + (sp!.toll?.gold ?? 0), 0), cap = world.config.raidGold ?? 0, purse = cap - (raid.spent ?? 0);
-    const due = expansionDue(world).gold; // task 089 (C): only while the expansion would be bought but for the gold
-    const free = available("gold", world, name) - due;
+    const entry = spots.reduce((t, sp) => t + (sp!.toll?.gold ?? 0), 0), cap = raidPurse(world), purse = cap - (raid.spent ?? 0); // S10-20: the order holds it (spends: the raid's fare)
+    const free = freeFor(world, name, "raid"), runeFree = orderOf(world) ? freeFor(world, name, "runes") : free; // task 089 (C): a due expansion kept
     const noWay = item0 && !byItem && !byKey ? `${chs.length} ${itemName(item0)} an entry, ${held} held` : undefined; // task 072 (C); 128 (A): or the key
-    const fareShort = key ? undefined : fares?.some((sp) => !sp) ? `the fare's way is closed (the bank frees ${g(free)})` : entry > 0 && entry > Math.min(purse, free) ? `the raid's entry takes ${g(entry)} gold; ${purse < entry ? `the window's purse has ${g(purse)} of ${g(cap)} left` : `the bank frees ${g(free)}`}` : undefined;
+    const fareShort = key ? undefined : fares?.some((sp) => !sp) ? `the fare's way is closed (${offOrder(world, "raid") ?? `the bank frees ${g(free)}`})` : entry > 0 && entry > Math.min(purse, free) ? `the raid's entry takes ${g(entry)} gold; ${offOrder(world, "raid") ?? (purse < entry ? `the window's purse has ${g(purse)} of ${g(cap)} left` : `the bank frees ${g(free)}`)}` : undefined;
     // task 128 (A): behind a key no fare stands in — short of an entry's keys the raid waits
     const short = !(open || pull) ? undefined : key ? noWay : fareShort ? (noWay && cap <= 0 ? noWay : [noWay, fareShort].filter(Boolean).join("; ")) : undefined;
     // task 082 (C): a stock that pays no fight — each member to its own steps, the fighter's why names the kit short
@@ -1012,8 +1015,8 @@ export function raidChoice(live: World, name: string): PartyChoice | undefined {
     const counts = new Map<string, number>();
     for (const r of runes) counts.set(r.code, (counts.get(r.code) ?? 0) + 1);
     const gold = runes.reduce((t, r) => t + r.price, 0);
-    const waits = [...(runes.length ? [`${[...counts].map(([c, n]) => `${n} ${itemName(c)}`).join(", ")}: ${g(gold)} gold; the bank frees ${g(free)}${free >= runes[0].price ? ` (${runes[0].name} buys one now)` : ""}`] : []), ...(short ? [short] : []), ...(dryWhy ? [dryWhy] : [])].join("; ");
-    waiting ??= { ...pc, ...(runes.length ? { runes, free: Math.min(free, dayLeft(live, name)) } : {}), waits };
+    const waits = [...(runes.length ? [`${[...counts].map(([c, n]) => `${n} ${itemName(c)}`).join(", ")}: ${g(gold)} gold; ${freeText(world, runeFree, runes[0])}`] : []), ...(short ? [short] : []), ...(dryWhy ? [dryWhy] : [])].join("; ");
+    waiting ??= { ...pc, ...(runes.length ? { runes, free: Math.min(runeFree, dayLeft(live, name)) } : {}), waits };
   }
   return waiting;
 }
@@ -1048,7 +1051,7 @@ const raidMemo = new WeakMap<World, Map<string, RaidParty | null>>();
  * fight, as the runner's gate rolls it. Under the floor, the merchants' runes (partyPlan "runes", 070's rule).
  */
 function raidParty(live: World, code: string, want?: string[]): RaidParty | undefined {
-  const world = unbound(live); // task 096 (A): the raid's plan reads no day's ceiling (a potion's price is quoted through the purse)
+  const world = raidWorld(live); // task 096 (A): the raid's plan reads no day's ceiling (a potion's price is quoted through the purse)
   let byCode = raidMemo.get(world);
   if (!byCode) raidMemo.set(world, (byCode = new Map()));
   const mk = want ? `${code}|${want.join(",")}` : code; // task 132: a party of the split (raidSplit)
@@ -1129,7 +1132,7 @@ function raidParty(live: World, code: string, want?: string[]): RaidParty | unde
 export interface RaidSplit { parties: string[][]; worlds: World[]; split: boolean; /** The split the kit is laid in for, and the World each of its parties is solved on. */ kit: string[][]; kitAt: World[] }
 const splitMemo = new WeakMap<World, Map<string, RaidSplit>>();
 export function raidSplit(live: World, code: string): RaidSplit {
-  const world = unbound(live);
+  const world = raidWorld(live);
   let byCode = splitMemo.get(world);
   if (!byCode) splitMemo.set(world, (byCode = new Map()));
   let out = byCode.get(code);
@@ -1238,7 +1241,7 @@ export const SPLIT_SOLVES = 3;
  * content, spread over calls; upgrade with a bound if a content's search outlasts a tick.
  */
 export function raidSplitSearch(live: World, code: string): SplitAnswer {
-  const world = unbound(live);
+  const world = raidWorld(live);
   const cap = stageOf(world)?.party?.raidParties, raid = world.raids?.[code], m = raid && monsterOf(raid.monster);
   const today = (): string[][] => { const rm = raidMembers(world, code); return rm ? [rm.chs.map((c) => c.name)] : []; };
   if (cap === 1 || !raid || !m) return { parties: today(), kit: today() };
@@ -1424,7 +1427,7 @@ const kitMemo2 = new WeakMap<World, Map<string, { m: Monster; chs: Character[]; 
  */
 export function raidKit(live: World, code: string, asks = false, names?: string[]): { m: Monster; chs: Character[]; plan?: PartyPlan } | undefined {
   if (kitWorlds.has(live)) return undefined;
-  const world = unbound(live); // task 096 (A): the kit's plan too
+  const world = raidWorld(live); // task 096 (A): the kit's plan too
   let byCode = kitMemo2.get(world);
   if (!byCode) kitMemo2.set(world, (byCode = new Map()));
   const key = `${code}|${asks}|${names?.join(",") ?? ""}`;
@@ -1664,12 +1667,11 @@ export function partyWants(world: World): Wanted | undefined {
   let out: Wanted | undefined;
   if (runes.length && !listed.length) out = { ...pc!, runes, free: pc!.free ?? 0, waits: pc!.waits ?? "" };
   else if (runes.length) {
-    const due = expansionDue(world).gold; // task 089 (C): only while the expansion would be bought but for the gold
-    const free = available("gold", world, runes[0].name) - due;
+    const free = freeFor(world, runes[0].name, "runes"); // task 089 (C): a due expansion kept; S10-20: the order
     const said = (rs: Rune[]): string => { const n = new Map<string, number>(); for (const r of rs) n.set(r.code, (n.get(r.code) ?? 0) + 1); return [...n].map(([c, k]) => `${k} ${itemName(c)}`).join(", ") + `: ${g(rs.reduce((t, r) => t + r.price, 0))} gold`; };
     const lines = [...new Set(listed.map((r) => r.code))].map((c) => `the stage lists ${codes[c]} ${itemName(c)}, ${codes[c] - listed.filter((r) => r.code === c).length} held: ${said(listed.filter((r) => r.code === c))}`);
     if (others.length) lines.push(`the ${pc!.raid ? "raid's" : `party's (${pc!.boss})`} plan wears ${said(others)}`);
-    out = { ...(pc ?? {}), runes, free, waits: `${lines.join("; ")}; the bank frees ${g(free)}${free >= runes[0].price ? ` (${runes[0].name} buys one now)` : ""}` };
+    out = { ...(pc ?? {}), runes, free, waits: `${lines.join("; ")}; ${freeText(world, free, runes[0])}` };
   }
   wants.set(world, out ?? null);
   return out;
@@ -1678,33 +1680,95 @@ export function partyWants(world: World): Wanted | undefined {
  *  (market.ts purseOf, consumables.ts runePays, the merchants' order) do not spend it. */
 export const partyGold = (world: World): number => (partyWants(world)?.runes ?? []).reduce((t, r) => t + r.price, 0);
 /** Task 084 (C): a reserve — gold the purse leaves alone beside the floor, by name; `code` a stage's buy's (not kept from itself). */
-export interface Reserve { name: string; gold: number; why: string; code?: string; /** Task 089 (C): the expansion's — the bids and the raid's kit inside its dated hours go before it. */ expansion?: true; /** Task 118: the stage's purchase from this merchant (not kept from its own order). */ npc?: string }
+export interface Reserve { name: string; gold: number; why: string; code?: string; /** Task 089 (C): the expansion's — the bids and the raid's kit inside its dated hours go before it. */ expansion?: true; /** Task 118: the stage's purchase from this merchant (not kept from its own order). */ npc?: string; /** S10-20: the channel whose due gold it is (budget.ts): with the budget's order, a purchase keeps those before its own (orderKept). */ channel?: Channel }
 /** Task 084 (C, Alex 12-04: the floor is 5,000; what waits for gold is reserved by name): an expansion due under its cap, the
  *  party's wanted runes (`runes` false: the salmon's stock, bought beside them — task 077, D), a stage's `buy` whose `when` is
  *  banked or worn, its copies short at its `max` each (gear.ts stageBuys). Every gold purchase keeps them: the exchange's
  *  (market.ts purseOf), the rune's (consumables.ts runePays), the merchants' order (state/eventorders.ts). */
 export function reservesOf(world: World, runes = true): Reserve[] {
-  const out: Reserve[] = [], due = expansionDue(world);
-  // task 089 (C): the expansion reserves its price only while it would be bought but for the gold; else a line of 0 gold says why
-  if (world.nextExpansion != null && world.bankSlots != null) out.push(due.gold ? { name: "the next bank expansion", gold: due.gold, why: due.why, expansion: true } : { name: "the next bank expansion", gold: 0, why: `the next bank expansion ${g(world.nextExpansion)}: ${due.why}`, expansion: true });
-  const rs = runes ? partyWants(world)?.runes ?? [] : [];
-  for (const code of new Set(rs.map((r) => r.code))) {
-    const mine = rs.filter((r) => r.code === code), listed = stageOf(world)?.party?.runes?.[code];
-    out.push({ name: `${itemName(code)} ×${mine.length}`, gold: mine.reduce((t, r) => t + r.price, 0), why: listed != null ? `the party's rune: the stage lists ${listed}` : "the party's plan wears it" });
-  }
-  for (const [code, b] of Object.entries(stageOf(world)?.buy ?? {})) {
-    const when = heldOf(world, b.when), had = heldOf(world, code), short = b.count - had.bank - had.bags - had.worn;
-    if (when.bank + when.worn >= 1 && short >= 1) out.push({ name: `${itemName(code)} ×${short}`, gold: short * b.max, why: `the stage's purchase, a ${itemName(b.when)} held`, code });
-  }
-  // task 118 (D): the stage's purchases still short, each at its merchant's price — a line stopped (its `max`, its `gold`) of 0 gold by its why
-  const visit = (b: { up: boolean; last?: number; gap?: number }): string => (b.up ? "up" : `not up${b.last ? `, last came ${new Date(b.last).toISOString().slice(5, 16).replace("T", " ")} UTC` : ""}${b.gap ? `, every ${(b.gap / 3600).toFixed(1)} h` : ""}`);
-  const named = namedBuys(world);
-  for (const b of named.buys) out.push({ name: `${itemName(b.code)} ×${b.qty}`, gold: b.qty * b.price, why: `the stage's purchase at the ${b.name} (${visit(b)}), ${b.qty} at ${g(b.price)}`, npc: b.npc });
-  for (const o of named.out) out.push({ name: "the stage's purchase", gold: 0, why: o });
+  const out: Reserve[] = [...bankLines(world), ...(runes ? runeLines(world) : []), ...pieceLines(world), ...materialLines(world)];
   // task 089 (A.5): our bids' gold is out of the bank already, locked on the exchange — named, of 0 gold here
   const m = world.market, bids = (m?.buys ?? []).filter((o) => m!.account && o.account === m!.account);
   if (bids.length) out.push({ name: "bids", gold: 0, why: `bids: ${bids.map((o) => `${itemName(o.code)} ×${o.quantity} at ${g(o.price)}`).join(", ")} — ${g(bids.reduce((t, o) => t + o.quantity * o.price, 0))} locked` });
   return out;
+}
+/** Task 089 (C): the expansion reserves its price only while it would be bought but for the gold; else a line of 0 gold says why. */
+function bankLines(world: World): Reserve[] {
+  const due = expansionDue(world);
+  if (world.nextExpansion == null || world.bankSlots == null) return [];
+  return [due.gold ? { name: "the next bank expansion", gold: due.gold, why: due.why, expansion: true, channel: SPENDS["an expansion"] } : { name: "the next bank expansion", gold: 0, why: `the next bank expansion ${g(world.nextExpansion)}: ${due.why}`, expansion: true, channel: SPENDS["an expansion"] }];
+}
+/** Task 070 (B): the party's wanted runes. */
+function runeLines(world: World, buyable = false): Reserve[] {
+  const rs = (partyWants(world)?.runes ?? []).filter((r) => !buyable || r.price <= pieceAt(world)); // S10-20: as due gold, only what `piece` lets buy
+  return [...new Set(rs.map((r) => r.code))].map((code) => {
+    const mine = rs.filter((r) => r.code === code), listed = stageOf(world)?.party?.runes?.[code];
+    return { name: `${itemName(code)} ×${mine.length}`, gold: mine.reduce((t, r) => t + r.price, 0), why: listed != null ? `the party's rune: the stage lists ${listed}` : "the party's plan wears it", channel: SPENDS["the party's rune"] };
+  });
+}
+/** Task 079 (D): a stage's `buy` whose `when` is held, its copies short at its max each. */
+function pieceLines(world: World): Reserve[] {
+  const out: Reserve[] = [];
+  for (const [code, b] of Object.keys(stageOf(world)?.buy ?? {}).map((c) => [c, stageBuy(world, c)!] as const)) {
+    const when = heldOf(world, b.when), had = heldOf(world, code), short = b.count - had.bank - had.bags - had.worn;
+    if (when.bank + when.worn >= 1 && short >= 1) out.push({ name: `${itemName(code)} ×${short}`, gold: short * b.max, why: `the stage's purchase, a ${itemName(b.when)} held`, code, channel: SPENDS["a stage's buy"] });
+  }
+  return out;
+}
+/** Task 118 (D): the stage's purchases still short, each at its merchant's price — a line stopped (its `max`, its `gold`) of 0 gold by its why. */
+function materialLines(world: World): Reserve[] {
+  const visit = (b: { up: boolean; last?: number; gap?: number }): string => (b.up ? "up" : `not up${b.last ? `, last came ${new Date(b.last).toISOString().slice(5, 16).replace("T", " ")} UTC` : ""}${b.gap ? `, every ${(b.gap / 3600).toFixed(1)} h` : ""}`);
+  const named = namedBuys(world), ch = SPENDS["a stage's merchant line"];
+  return [...named.buys.map((b): Reserve => ({ name: `${itemName(b.code)} ×${b.qty}`, gold: b.qty * b.price, why: `the stage's purchase at the ${b.name} (${visit(b)}), ${b.qty} at ${g(b.price)}`, npc: b.npc, channel: ch })),
+    ...named.out.map((o): Reserve => ({ name: "the stage's purchase", gold: 0, why: o, channel: ch }))];
+}
+const dueLines = new WeakMap<World, Map<Channel, Reserve[]>>();
+/** S10-20: with the budget's order, what a purchase of channel `ch` keeps — the due gold of the channels before it on the order and none
+ *  of those after it: an expansion due (bank), the party's runes and a hero's rune that pays (runes), the raid's kit short at its asks
+ *  (raid), a stage's buy (pieces), a stage's merchant line (materials); food and fares hold none. Each channel's lines once a World (a
+ *  channel asked again while its own lines are being found answers none). Only gold above the reserve: budget.ts goldFloor. */
+export function orderKept(world: World, ch: Channel): Reserve[] {
+  return before(world, ch).flatMap((c) => dueOf(world, c)).filter((r) => r.gold > 0);
+}
+const finding = new Set<Channel>();
+function dueOf(world: World, ch: Channel): Reserve[] {
+  let m = dueLines.get(world);
+  if (!m) dueLines.set(world, (m = new Map()));
+  const hit = m.get(ch);
+  if (hit) return hit;
+  // asked again while its own lines are being found, on any World (a raid's purse inside the party's runes, the runes inside it): none
+  if (finding.has(ch)) return [];
+  finding.add(ch);
+  try {
+    const out = ch === "bank" ? bankLines(world) : ch === "runes" ? [...runeLines(world, true), ...heroRunes(world)] : ch === "raid" ? kitDue(world) : ch === "pieces" ? pieceLines(world) : ch === "materials" ? materialLines(world) : [];
+    m.set(ch, out);
+    return out;
+  } finally { finding.delete(ch); }
+}
+/** S10-20: a hero's rune that pays but for the gold (consumables.ts runeDue), a line each. */
+function heroRunes(world: World): Reserve[] {
+  const offer = runeOffer();
+  return offer && offer.price <= pieceAt(world) ? world.characters.flatMap((c) => { const v = runeDue(world, c.name); return v.pays ? [{ name: `${itemName(RUNE)} for ${c.name}`, gold: offer.price, why: `a hero's rune: ${v.why}`, channel: SPENDS["a hero's rune"] }] : []; }) : [];
+}
+/** The bank's gold a party's purchase of `ch` (its runes, a raid's entry) may take: the gold budget less a due expansion's (task 089, C);
+ *  S10-20: with the budget's order, less the due gold of the channels before it — off the order, none. */
+function freeFor(world: World, name: string, ch: Channel): number {
+  if (!orderOf(world)) return available("gold", world, name) - expansionDue(world).gold;
+  return offOrder(world, ch) ? 0 : available("gold", world, name) - orderKept(world, ch).reduce((t, r) => t + r.gold, 0);
+}
+/** "the bank frees 12,000 (First buys one now)" — S10-20: or the order's or the piece's refusal. */
+function freeText(world: World, free: number, r: Rune): string {
+  const off = offOrder(world, "runes");
+  return off ?? (r.price > pieceAt(world) ? `a purchase at most ${g(pieceAt(world))}` : `the bank frees ${g(free)}${free >= r.price ? ` (${r.name} buys one now)` : ""}`);
+}
+/** S10-20: what the merchants' order of `npc` reads (events.ts merchantOrder) — the bank's gold less the reserves by name but this
+ *  merchant's own stage line (task 118), and with a v2 budget its options: the reserve, the day written, the piece, the day's line; with
+ *  its order the bank's gold whole and, by channel, the due gold before it (this merchant's stage line aside; off the order: null). */
+export function merchantPurse(world: World, bankGold: number, npc: string): { gold: number; opts: NonNullable<Parameters<typeof merchantOrder>[11]> } {
+  const ord = orderOf(world);
+  if (!budgetOf(world)) return { gold: bankGold - reservedGold(world, npc), opts: {} };
+  const kept = (ch: Channel): number | null => (offOrder(world, ch) ? null : orderKept(world, ch).reduce((t, r) => t + (r.npc === npc ? 0 : r.gold), 0));
+  return { gold: bankGold - (ord ? 0 : reservedGold(world, npc)), opts: { floor: goldFloor(world), inside: dayAll(world), piece: pieceAt(world), why: dayLine(world), ...(ord ? { kept } : {}) } };
 }
 /** Task 084 (C): the gold of the reserves, `except` a stage's buy's own (its code) or, task 118, the stage's purchases from a merchant (its code). */
 export const reservedGold = (world: World, except?: string, runes = true): number => reservesOf(world, runes).reduce((t, r) => t + ((r.code && r.code === except) || (r.npc && r.npc === except) ? 0 : r.gold), 0);
@@ -1712,7 +1776,7 @@ export const reservedGold = (world: World, except?: string, runes = true): numbe
  *  gold of the brewer's trip for the raid's way in (wayFare) first. */
 export function partyRune(world: World): Rune | undefined {
   const pc = partyWants(world), r = pc?.runes?.[0];
-  return r && (pc!.free ?? 0) - wayFare(world) >= r.price ? r : undefined;
+  return r && (pc!.free ?? 0) - wayFare(world) >= r.price && r.price <= pieceAt(world) && !offOrder(world, "runes") ? r : undefined; // S10-20: a budget's piece, its order (spends: the party's rune)
 }
 /** Task 072 (B): the fare the brewer's next trip for the raid's way in pays (train.ts raidWayParents open; its ingredients'
  *  restricted tiles by the fare, reach.ts nearestSpot) — paid ahead of the party's runes. */

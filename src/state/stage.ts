@@ -11,7 +11,8 @@ import { signal } from "@preact/signals";
 import { devlog } from "../lib/devlog";
 import { journal } from "../lib/journal";
 import { itemName } from "../catalog";
-import { bankOff, dropOff, loneOff, parseStages, stageOf, thirdOff, type Priorities } from "../plan/planner/stage";
+import type { Budget } from "../plan/planner/budget";
+import { bankOff, dropOff, loneOff, parseStages, stageBids, stageOf, thirdOff, type Priorities } from "../plan/planner/stage";
 import { characters } from "./store";
 import { levelOf } from "../plan/planner/cost";
 import { crafterOf, roleOfCh, rolesFor } from "../plan/planner/roles";
@@ -24,7 +25,7 @@ import type { NeedRow } from "../plan/planner/needs";
 import type { Hand, Lane, Stage, World } from "../plan/planner/types";
 
 /** Task 041: `sell` and `cut`, the file's top level (task 045: and `potions`, World.potions) — the merchants' sell list (eventorders.ts) and the cut (planner.ts worldOf). Task 101: and `drop` (World.drop). */
-export interface StageFile { stages?: Stage[]; engine?: string; sell?: Record<string, number>; taskKeep?: Record<string, number>; cut?: string[]; potions?: string[]; noCookAhead?: string[]; drop?: string[]; bank?: { slots: number }; at?: number; error?: string; unknown: string[] }
+export interface StageFile { stages?: Stage[]; engine?: string; sell?: Record<string, number>; taskKeep?: Record<string, number>; cut?: string[]; potions?: string[]; noCookAhead?: string[]; drop?: string[]; bank?: { slots: number }; /** S10-20: a v2 file's budget (World.budget). */ budget?: Budget; at?: number; error?: string; unknown: string[] }
 /** The file as last read (server-only; not synced: the card carries what the page needs). */
 export const stageFile = signal<StageFile>({ unknown: [] });
 /** Task 109: the file's `priorities` as last read (null: no field) — state/planner.ts configOf puts them over the stored config, in the
@@ -43,15 +44,15 @@ export function setStageText(text: string | null, at = Date.now()): void {
   }
   try {
     const heroes = Object.keys(characters.peek()); // task 109: the account's characters (the stored ones at boot), else DEFAULTS' five
-    const { stages, unknown, sell, taskKeep, cut, potions, noCookAhead, drop, bank, priorities } = parseStages(text, heroes.length ? heroes : undefined);
+    const { stages, unknown, sell, taskKeep, cut, potions, noCookAhead, drop, bank, priorities, budget } = parseStages(text, heroes.length ? heroes : undefined);
     setPriorities(priorities ?? null);
     const e = (JSON.parse(text) as { engine?: unknown }).engine, engine = e == null ? undefined : String(e);
     if (engine != null && !coreOf(engine)) {
       unknown.push(`engine ${engine} (not a core: s9 plays)`);
       journal("defect", { who: "", what: `stage.json engine ${engine}: not a core, s9 plays` });
     }
-    stageFile.value = { stages, unknown, at, ...(engine != null ? { engine } : {}), ...(sell ? { sell } : {}), ...(taskKeep ? { taskKeep } : {}), ...(cut ? { cut } : {}), ...(potions ? { potions } : {}), ...(noCookAhead ? { noCookAhead } : {}), ...(drop ? { drop } : {}), ...(bank ? { bank } : {}) };
-    devlog(`stage: stage.json read — ${stages.length} stages${engine != null ? `, engine ${engine}` : ""}${sell ? `, sell ${Object.keys(sell).length} codes` : ""}${taskKeep ? `, taskKeep ${Object.keys(taskKeep).length} codes` : ""}${cut ? `, cut ${cut.length}` : ""}${potions ? `, potions ${potions.length}` : ""}${noCookAhead ? `, noCookAhead ${noCookAhead.length}` : ""}${drop ? `, drop ${drop.length} codes` : ""}${bank ? `, bank ${bank.slots} slots` : ""}${priorities ? `, priorities ${Object.keys(priorities).join(", ") || "(none)"}` : ""}${unknown.length ? `; left out: ${unknown.join(", ")}` : ""}`);
+    stageFile.value = { stages, unknown, at, ...(engine != null ? { engine } : {}), ...(sell ? { sell } : {}), ...(taskKeep ? { taskKeep } : {}), ...(cut ? { cut } : {}), ...(potions ? { potions } : {}), ...(noCookAhead ? { noCookAhead } : {}), ...(drop ? { drop } : {}), ...(bank ? { bank } : {}), ...(budget ? { budget } : {}) };
+    devlog(`stage: stage.json read — ${stages.length} stages${engine != null ? `, engine ${engine}` : ""}${sell ? `, sell ${Object.keys(sell).length} codes` : ""}${taskKeep ? `, taskKeep ${Object.keys(taskKeep).length} codes` : ""}${cut ? `, cut ${cut.length}` : ""}${potions ? `, potions ${potions.length}` : ""}${noCookAhead ? `, noCookAhead ${noCookAhead.length}` : ""}${drop ? `, drop ${drop.length} codes` : ""}${bank ? `, bank ${bank.slots} slots` : ""}${budget ? `, budget ${Object.keys(budget).join(", ") || "(none)"}` : ""}${priorities ? `, priorities ${Object.keys(priorities).join(", ") || "(none)"}` : ""}${unknown.length ? `; left out: ${unknown.join(", ")}` : ""}`);
   } catch (e) {
     const prev = stageFile.peek();
     stageFile.value = { ...prev, at, error: (e as Error).message };
@@ -71,6 +72,8 @@ export const dropNow = (): string[] | undefined => stageFile.peek().drop;
 export const bankToNow = (): number | undefined => stageFile.peek().bank?.slots;
 /** Task 045 (D): the potions the fleet will use (plan/planner/stage.ts usedPotions; undefined: 043's nine). */
 export const potionsNow = (): string[] | undefined => stageFile.peek().potions;
+/** S10-20: a v2 file's budget (World.budget; undefined: none). */
+export const budgetNow = (): Budget | undefined => stageFile.peek().budget;
 /** Task 049 (B.2): cooked foods the cook ahead does not make (World.noCookAhead; undefined: everything is cooked). */
 export const noCookAheadNow = (): string[] | undefined => stageFile.peek().noCookAhead;
 
@@ -145,7 +148,7 @@ function viewOf(world: World, hand: Hand[], waits: { event: string; line: string
         code, worn: world.characters.filter((c) => GEAR_SLOTS.some((g) => slotCode(c, g) === code)).map((c) => c.name),
         bank: world.bank.find((b) => b.code === code)?.quantity ?? 0, asked: n?.for ?? [],
         // task 093 (D): a piece that waits on a kill nobody of ours is admitted to says so (consumables.ts pieceWaits)
-        waits: pieceLines.filter((x) => x.piece === code).map((x) => x.line).join("; ") || (n ? waitsOf(n, st?.bids) : (st?.make?.[code] && makeOut(world, code)) || "not asked by the road"), // task 138 (B): a make line that asks nothing says why
+        waits: pieceLines.filter((x) => x.piece === code).map((x) => x.line).join("; ") || (n ? waitsOf(n, stageBids(world)) : (st?.make?.[code] && makeOut(world, code)) || "not asked by the road"), // task 138 (B): a make line that asks nothing says why
         ...((t) => (t ? { hand: t } : {}))(handOf(hand, code)),
       };
     }),

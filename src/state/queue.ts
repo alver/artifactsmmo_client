@@ -387,7 +387,7 @@ async function runItem(name: string, ch: Character, it: QueueItem): Promise<bool
       if (it.bought) return true;
       const tile = pinnedAt(it) ?? (it.npc ? nearest("npc", it.npc, ch) : undefined);
       if (!tile) return skipItem(name, it, it.npc ? missingText("npc", it.npc, ch) : "no shop on the map (event over?)");
-      const s: AcquisitionStep = { kind: "buy", code: it.code, quantity: it.quantity, npc: it.npc ?? "", cost: 0, at: tile };
+      const s: AcquisitionStep = { kind: "buy", code: it.code, quantity: it.quantity, npc: it.npc ?? "", cost: 0, at: tile }; // spends: no gold of its own (the queue's buy, decided where it was queued)
       await runStep(name, ch, s, { ...ctx, bought: () => patchItem(name, it.id, { bought: true }) });
       return false; // this tick may have been the gold withdrawal; the next one sees `bought`
     }
@@ -2161,7 +2161,7 @@ async function runParty(name: string, ch: Character, it: Extract<QueueItem, { ki
     const spent = raidSpent(raid.code, raid.opens), cap = raid.gold ?? 0;
     const outside = p.members.filter((n) => { const c = characters.value[n]; return !!c && !isAt(c, tile) && !restricted(c) && c.gold < fare && !teleportFor(c, tile); }).length;
     if (spent + fare * outside > cap) return end(`the raid's purse is spent: ${spent.toLocaleString("en-US")} of ${cap.toLocaleString("en-US")} gold in entries, ${(fare * outside).toLocaleString("en-US")} more to go back in`, false);
-    if ((bankDetails.value?.gold ?? 0) - GOLD_FLOOR < fare - ch.gold) return end(`the bank cannot pay ${name}'s entry (${fare.toLocaleString("en-US")} gold over its floor)`, false);
+    if ((bankDetails.value?.gold ?? 0) - (raid.floor ?? GOLD_FLOOR) < fare - ch.gold) return end(`the bank cannot pay ${name}'s entry (${fare.toLocaleString("en-US")} gold over its floor)`, false);
     const bank = nearestBank(ch);
     if (!bank) return end("no bank for the raid's fare", false);
     if (!isAt(ch, bank)) { ctx.note("→ bank (the raid's fare)"); await moveTo(name, bank); return false; }

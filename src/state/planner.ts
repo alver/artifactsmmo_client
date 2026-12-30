@@ -24,12 +24,13 @@ import { liveEvents } from "./events";
 import { dayGold, dayRefused, marketOf, marketState, noteBids, noteOfferLines, noteOffers, noteReserves, spentToday, stockWanted, wantRefs } from "./market";
 import { reservesOf } from "../plan/planner/party";
 import { cancelDay, incomeOf, loneDay } from "./income";
-import { bankToNow, cutNow, dropNow, engineNow, noCookAheadNow, potionsNow, sellNow, stageFile, stagePriorities, stageTick, stagesNow, taskKeepNow } from "./stage";
+import { bankToNow, budgetNow, cutNow, dropNow, engineNow, noCookAheadNow, potionsNow, sellNow, stageFile, stagePriorities, stageTick, stagesNow, taskKeepNow } from "./stage";
 import { raidSpent, raids, raidsOfWorld } from "./raids";
 import { aboveFloor, echoes, invCount, minWinNow, setFightBlocks, setMinWin, setStocks, setUseFirst } from "./exec";
 import { bankQty, noSlotFor, setNoSlotHook } from "./loopkit";
 import { DEFAULTS, FIGHT_BLOCK_MS } from "../plan/planner/config";
 import { EXPAND_BELOW, TIDY_BELOW, bankFates, expansionLine, expansionOk, freeSlots, keepDay, keptDay, tidyLeft, tidyVerdicts, usedSlots, type Fate } from "../plan/planner/bank";
+import { dayAll, dayCap, expansionCapOf, freeKept } from "../plan/planner/budget";
 import { bankAsk, loneOf, lonePart, loneStep, stageChanges, stageOf, withPriorities, type Priorities } from "../plan/planner/stage";
 import { bankSec, homed, minWinOf, placeOf, staticTiles } from "../plan/planner/reach";
 import { RUNE, brewsOf, cookedOf, eventWaits, foodHp, pieceWaits, runeOffer, runePays, runesHeld, stocksOf, useFoods } from "../plan/planner/consumables";
@@ -212,6 +213,7 @@ export function worldOf(now: number): World {
     ...((k) => (k ? { taskKeep: k } : {}))(taskKeepNow()), // task 129 (A): what an items task leaves in the bank
     ...((d) => (d ? { drop: d } : {}))(dropNow()), // task 101: the codes destroyed (bank.ts); with it the marks are not read
     ...((n) => (n != null ? { bankTo: n } : {}))(bankToNow()), // task 102 (C): the bank's slots the stage asks for (bank.ts expansionDue)
+    ...((b) => (b ? { budget: b } : {}))(budgetNow()), // S10-20: a v2 file's budget (budget.ts budgetOf)
     ...((p) => (p ? { potions: p } : {}))(potionsNow()), // task 045 (D): the potions the fleet will use (stage.ts usedPotions)
     ...((o) => (o.length ? { offerings: o } : {}))(offeringAsks(config)), // task 045 (C.2): the alchemy offerings' potions
     merchants: { ...incomeOf(now), spent: spentToday(now) }, // task 049: the fleet's income, the merchants' visits, the day's purchases
@@ -230,9 +232,10 @@ export function worldOf(now: number): World {
     cancels: cancelDay(now), // task 125 (D): the day's cancels
   };
   // task 096 (A): the day's gold the ceiling bounds — the journal's sum (the raid's apart) and the way-back fares the pockets hold
-  if (!config.goldDay) return w;
-  const held = homed(w).wayHeld;
-  return { ...w, spentDay: { day: dayGold(now).day, gold: dayGold(now).own }, ...(held ? { wayHeld: held } : {}) };
+  // S10-20: a v2 budget's day (dayCap) is one sum: the raid's, the backpacks' and the stage's purchases inside it, an expansion's apart
+  if (!dayCap(w)) return w;
+  const held = homed(w).wayHeld, d = dayGold(now);
+  return { ...w, spentDay: { day: d.day, gold: dayAll(w) ? d.own + d.raid + d.backpack + d.stage : d.own }, ...(held ? { wayHeld: held } : {}) };
 }
 
 /** Task 115: the seconds each character's lone steps ran today — the journal's ended ones (income.ts loneDay) and the running one's
@@ -395,7 +398,7 @@ function start(name: string): void {
     catch (e) { flaw(name, "the decision's notes", String(e), (e as Error)?.stack); }
     // task 096 (A): never silent — the step the day's ceiling refused is named in the line of the one taken, and once a day in the journal
     const no = refused(r.step, w, core);
-    if (no) dayRefused(w.config.goldDay ?? 0, `${name}: ${no}`);
+    if (no) dayRefused(dayCap(w), `${name}: ${no}`);
     const gold = no && /not taken: (\S+) \(/.exec(no)?.[1];
     const c = cutsOf([...(r.cutTop ?? []), ...(gold ? [{ target: gold, by: CUTS.goldDay }] : [])]);
     said = { beat: r.beat, cut: r.cut || gold ? { ...r.cut, ...(gold ? { [CUTS.goldDay]: 1 } : {}) } : undefined, cutTop: c.cutTop?.map(({ target, by }) => ({ target, by })) };
@@ -1205,12 +1208,12 @@ function runeCheck(): void {
   if (!offer) return;
   for (const name of names) {
     const v = runePays(world, name);
-    if (!v.pays && v.why.startsWith("the day's gold")) dayRefused(world.config.goldDay ?? 0, `${name}: a healing rune (${fmtG(offer.price)} gold) — ${v.why}`); // task 096 (A)
+    if (!v.pays && v.why.startsWith("the day's gold")) dayRefused(dayCap(world), `${name}: a healing rune (${fmtG(offer.price)} gold) — ${v.why}`); // task 096 (A)
     if (!v.pays) continue;
     const tile = staticTiles("npc", offer.npc)[0];
     plog(name, `buys a healing rune for ${fmtG(offer.price)} gold — ${v.why}`);
     journal("rune", { who: name, price: offer.price, why: v.why, held: runesHeld(world) });
-    interrupt(name, "merchant", [
+    interrupt(name, "merchant", [ // spends: a hero's rune
       { kind: "buy", code: RUNE, quantity: 1, npc: offer.npc, ...(tile ? { x: tile.x, y: tile.y, layer: tile.layer } : {}) },
       { kind: "gear", desired: { rune: RUNE } },
     ], `rune${runesHeld(world)}`);
@@ -1237,7 +1240,7 @@ function partyRuneCheck(): void {
   const tile = staticTiles("npc", r.npc)[0], why = `the party: ${want?.waits ?? ""}`;
   plog(r.name, `buys a ${itemName(r.code)} for ${fmtG(r.price)} gold — ${why}`);
   journal("rune", { who: r.name, code: r.code, price: r.price, why, held: world.bank.reduce((t, b) => t + (b.code === r.code ? b.quantity : 0), 0) });
-  interrupt(r.name, "merchant", [
+  interrupt(r.name, "merchant", [ // spends: the party's rune
     { kind: "buy", code: r.code, quantity: 1, npc: r.npc, ...(tile ? { x: tile.x, y: tile.y, layer: tile.layer } : {}) },
     { kind: "deposit-all" },
   ], `party-rune${world.bank.reduce((t, b) => t + (b.code === r.code ? b.quantity : 0), 0)}`);
@@ -1264,7 +1267,7 @@ function salmonCheck(): void {
   const { who, o } = buy;
   plog(who, `buys for ${buy.what} — ${o.why}`);
   interrupt(who, "merchant", [
-    { kind: "deposit-all" },
+    { kind: "deposit-all" }, // spends: the raid's kit, the salmon's stock, food on the exchange, a potion on the exchange
     { kind: "ge-buy", code: o.code, quantity: o.units, order: o.order.id, price: o.ask, ...(o.ref ? { ref: o.ref.price } : {}) },
     { kind: "deposit-all" },
   ], buy.tag);
@@ -1284,7 +1287,7 @@ function pearlCheck(): void {
   const tile = staticTiles("npc", b.npc)[0];
   plog(b.who, `buys a perfect pearl for ${b.price} ${itemName(b.currency)} — ${b.why}`);
   interrupt(b.who, "merchant", [
-    { kind: "withdraw", code: b.currency, quantity: b.price },
+    { kind: "withdraw", code: b.currency, quantity: b.price }, // spends: no gold (the small pearls)
     { kind: "buy", code: PEARL, quantity: 1, npc: b.npc, ...(tile ? { x: tile.x, y: tile.y, layer: tile.layer } : {}) },
     { kind: "deposit-all" },
   ], `pearl${world.bank.reduce((t, x) => t + (x.code === b.currency ? x.quantity : 0), 0)}`);
@@ -1344,13 +1347,13 @@ function bankCheck(): void {
   const free = freeSlots(world)!, slots = world.bankSlots!;
   if (!bankBooted) {
     bankBooted = true;
-    const out = free < TIDY_BELOW ? tidyVerdicts(world).filter((v) => v.outdated) : [];
-    devlog(`plan: bank — ${usedSlots(world)} of ${slots} slots used (${free} free), the next expansion ${fmtG(world.nextExpansion ?? 0)} gold, bank gold ${fmtG(world.bankGold)}; tidy below ${TIDY_BELOW} free, buy below ${EXPAND_BELOW} (cap ${fmtG(world.config.expansionCap)})${free < TIDY_BELOW ? `; outdated: ${out.length ? out.map((v) => `${itemName(v.code)} ×${v.bank}`).join(", ") : "none"}` : ""}`);
-    journal("bank", { what: "boot", ...bankNums(world), cap: world.config.expansionCap, outdated: free < TIDY_BELOW ? Object.fromEntries(out.map((v) => [v.code, v.bank])) : undefined });
+    const tidyAt = freeKept(world, TIDY_BELOW), out = free < tidyAt ? tidyVerdicts(world).filter((v) => v.outdated) : []; // S10-20: a budget's free
+    devlog(`plan: bank — ${usedSlots(world)} of ${slots} slots used (${free} free), the next expansion ${fmtG(world.nextExpansion ?? 0)} gold, bank gold ${fmtG(world.bankGold)}; tidy below ${tidyAt} free, buy below ${freeKept(world, EXPAND_BELOW)} (cap ${fmtG(expansionCapOf(world))})${free < tidyAt ? `; outdated: ${out.length ? out.map((v) => `${itemName(v.code)} ×${v.bank}`).join(", ") : "none"}` : ""}`);
+    journal("bank", { what: "boot", ...bankNums(world), cap: expansionCapOf(world), outdated: free < tidyAt ? Object.fromEntries(out.map((v) => [v.code, v.bank])) : undefined });
   }
   // task 102 (C): while the bank has fewer slots than the stage's `bank` asks, the next is due at any number free, whatever is left to tidy
   const ask = bankAsk(world), why = ask != null ? `the stage asks ${ask} slots (${slots} now)` : `${free} of ${slots} slots free and nothing left to tidy`;
-  if (free >= EXPAND_BELOW && ask == null) return;
+  if (free >= freeKept(world, EXPAND_BELOW) && ask == null) return;
   if (names.some((n) => queues.value[n]?.items.some((it) => it.kind === "expand"))) return;
   // the tidy steps first: no expansion while somebody has one (task 016, settled point 12: what tidyStep asks, for the
   // characters that are on — the verdicts without a name could hold a code nobody's tidy step takes, and buy nothing ever)
@@ -1360,7 +1363,7 @@ function bankCheck(): void {
     const who = names.filter((n) => !inParty(n)).sort((a, b) => bankSec(placeOf(characters.value[a]!)) - bankSec(placeOf(characters.value[b]!)) || (a < b ? -1 : 1))[0]; // task 039c
     if (!who) return;
     devlog(`plan: bank — ${why}: ${who} buys an expansion for ${fmtG(e.price)} gold (bank gold ${fmtG(world.bankGold)})`);
-    journal("bank", { what: "buy", who, price: e.price, ...bankNums(world) });
+    journal("bank", { what: "buy", who, price: e.price, ...bankNums(world) }); // spends: an expansion
     interrupt(who, "bank", [{ kind: "expand", price: e.price }], `expand${bankDetails.value.expansions}`);
     return;
   }

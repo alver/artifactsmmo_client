@@ -169,7 +169,7 @@ function staticOf(o: AchievementObjectiveProgress, coins: boolean): Static | str
       if (typeof g === "string") return g;
       const s = sourceFor(offer.currency);
       if (typeof s === "string") return `currency ${offer.currency}: ${s}`;
-      return { work: { kind: "buy", code: t, npc: offer.npc, currency: offer.currency, price: offer.buy_price }, gates: g, inputs: [{ code: offer.currency, per: offer.buy_price, source: s.work, gates: s.gates }] };
+      return { work: { kind: "buy", code: t, npc: offer.npc, currency: offer.currency, price: offer.buy_price }, gates: g, inputs: [{ code: offer.currency, per: offer.buy_price, source: s.work, gates: s.gates }] }; // spends: no gold (gold refused above)
     }
     case "npc_sell": {
       const buyer = [...catalog().npcs.values()].find((n) => (n.items ?? []).some((x) => x.code === t && x.sell_price != null));

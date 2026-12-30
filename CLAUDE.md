@@ -110,6 +110,7 @@ Rule files are in `.claude/rules/` and load with a file of their area; the refer
 | planner: the bank | `src/plan/planner/bank.ts` | `planner.md` | `docs/arch/planner/bank.md` |
 | planner: gold, market | `src/plan/planner/market.ts` | `planner.md` | `docs/arch/planner/money.md` |
 | planner: a day's gold | `src/plan/planner/stock.ts`, `src/lib/goldday.ts` | `planner.md` | `docs/arch/planner/gold.md` |
+| planner: the budget | `src/plan/planner/budget.ts` | `planner.md` | `docs/arch/planner/budget.md` |
 | planner: events | `src/plan/planner/events.ts`, `eventorders.ts` | `planner.md` | `docs/arch/planner/events.md` |
 | planner: tasks, coins | `src/plan/planner/tasks.ts` | `planner.md` | `docs/arch/planner/tasks.md` |
 | planner: crafts' training | `src/plan/planner/train.ts` | `planner.md` | `docs/arch/planner/training.md` |

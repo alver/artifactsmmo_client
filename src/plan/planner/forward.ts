@@ -33,6 +33,7 @@ import { consFree, consumed, potionSet, runeBought, runePays, stocksOf, useFoods
 import { partyRune } from "./party";
 import { bankSec, bankSecOf, craftWisdom, fareShort, fareWay, fightRec, homeBankOf, placeOf, winLevel } from "./reach";
 import { available, dayLine, unbound, withSpent } from "./stock";
+import { dayCap, offOrder } from "./budget";
 import { loneStep, namedFor, withLone } from "./stage";
 import { billOf, huntStop, namedBuys, saleWait } from "./supply";
 import { isDone, targetsOf, unhandledOf } from "./targets";
@@ -480,7 +481,7 @@ export function waitingOf(world: World): { achievement: string; points: number; 
     const waits =
       ach?.kind === "achievement" ? achWaits(ach.code, world)
       // task 096 (A): the bank pays it and the day's ceiling does not — the waiting list says so
-      : fare != null ? (has("layer") && world.config.goldDay && !gs.some((g) => g.kind === "layer" && (fareShort(unbound(world), g.type, g.code) ?? 0) > 0) ? dayLine(world) : `gold: ${Math.ceil(fare)} short for the fare`)
+      : fare != null ? offOrder(world, "fares") ?? (has("layer") && dayCap(world) && !gs.some((g) => g.kind === "layer" && (fareShort(unbound(world), g.type, g.code) ?? 0) > 0) ? dayLine(world) : `gold: ${Math.ceil(fare)} short for the fare`)
       : paidEv ? (evStuck(ts) ? "an event" : `waits for ${paidEv.name} (a spawn every ~${Math.round(gapSec(paidEv) / 3600)} h; ${o?.progress ?? 0} of ${o?.total ?? "?"})`)
       : has("layer") ? "another layer" : has("event") && evStuck(ts) ? "an event" : has("raid") ? "a raid" : has("group") ? "a group"
       : coins ? coins

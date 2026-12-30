@@ -26,8 +26,9 @@
 // by the highest-level character that wins it with a potion; (d) the possible members at their level now.
 
 import { catalog, item, itemName, monster as monsterOf } from "../../catalog";
-import { aloneNone, aloneOf, soloKept, stageOf } from "./stage";
-import { aloneKept, brewerOf, farmPotions, heldOf, keyWants, kitPotions, reservesOf } from "./party";
+import { aloneNone, aloneOf, noCookOf, soloKept, stageOf } from "./stage";
+import { aloneKept, brewerOf, farmPotions, heldOf, keyWants, kitPotions, orderKept, reservesOf } from "./party";
+import { offOrder, orderOf, pieceAt, SPENDS } from "./budget";
 import { SALMON, atCap, farmKitParents, oneGateAhead, raidKitParents, raidWayParents, salmonStock } from "./train";
 import { atlas } from "../../catalog/atlas";
 import { canEquip, healSeconds, onHp } from "../bis";
@@ -995,7 +996,7 @@ export function consumableNeeds(world: World, name = "", horizon?: number): Cons
       };
       // task 052 (049's decision 3): a food stage.json's noCookAhead names is no road's food while one off that list can be had —
       // cooked in the bank, its raw banked, or a source a worker reaches now (judgeFed's rule); with none, as before
-      const listed = (code: string): boolean => !!world.noCookAhead?.includes(code);
+      const listed = (code: string): boolean => !!noCookOf(world)?.includes(code);
       let c = choose(() => false);
       if (c.f && listed(c.f.code) && foodCands(ch).some((x) => !listed(x.code) && x.hp <= lostOf(base.forecast) && (available(x.code, world, name) >= 1 || cooks(x.code) || workerGets(world, x.code)))) c = choose(listed);
       const { fed, p1, b1, f } = c;
@@ -1327,7 +1328,7 @@ export function stockCook(world: World, name: string, blocked: (key: string) => 
     const c = t.work.kind === "use" && t.inputs?.length && foodHp(t.work.code) > 0 ? t.work.code : "", r = item(c)?.craft, h = held(c); // task 137: no teleport
     return r && t.left - h >= 1 ? [{ code: c, hp: foodHp(c), for: [t.achievement ?? t.key], ahead: `for ${t.achievement}: ${t.left} to eat, ${Math.floor(h)} held`, cap: Math.ceil((t.left - h) / Math.max(1, r.quantity)) }] : [];
   });
-  const list: { code: string; hp: number; for: string[]; ahead?: string; cap?: number; own?: true }[] = [...hungry(world).map((f) => ({ ...f, ahead: undefined as string | undefined })), ...owed, ...uses, ...(ahead ? fed!.eat.filter((f) => !world.noCookAhead?.includes(f.code)).map((f) => ({ ...f, for: Object.keys(fed!.burn), ahead })) : [])];
+  const list: { code: string; hp: number; for: string[]; ahead?: string; cap?: number; own?: true }[] = [...hungry(world).map((f) => ({ ...f, ahead: undefined as string | undefined })), ...owed, ...uses, ...(ahead ? fed!.eat.filter((f) => !noCookOf(world)?.includes(f.code)).map((f) => ({ ...f, for: Object.keys(fed!.burn), ahead })) : [])];
   // task 112: the cook ahead leaves the raw a listed food's runs ask (Fish Soup's Salmon while its Trout is short) — else it cooks the
   // salmon the soup's bill fished, one at a time, for days (C's worm road, 12-16 → 12-24)
   const usesRaw = new Map<string, number>();
@@ -1644,23 +1645,39 @@ export function runePays(world: World, name: string): RuneVerdict {
   if (!m) runeMemo.set(world, (m = new Map()));
   let v = m.get(name);
   if (v) return v;
+  m.set(name, { pays: false, why: "—" }); // S10-20: asked again while judged (the order's due gold): none
   v = judgeRune(world, name);
   // task 096 (A): a rune that pays counts in the day's gold — refused there, it says so (judged last: one that does not pay names no day)
   if (v.pays && dayLeft(world, name) < (runeOffer()?.price ?? 0)) v = { pays: false, why: dayLine(world, name) };
   m.set(name, v);
   return v;
 }
-function judgeRune(world: World, name: string): RuneVerdict {
+const dueMemo = new WeakMap<World, Map<string, RuneVerdict>>();
+/** S10-20: whether a hero's rune pays but for the gold — runePays without the bank's gold, the order and the piece: its due gold
+ *  (party.ts orderKept, a channel after `runes`). Memoised per World and name. */
+export function runeDue(world: World, name: string): RuneVerdict {
+  let m = dueMemo.get(world);
+  if (!m) dueMemo.set(world, (m = new Map()));
+  let v = m.get(name);
+  if (!v) { m.set(name, { pays: false, why: "—" }); m.set(name, (v = judgeRune(world, name, false))); }
+  return v;
+}
+function judgeRune(world: World, name: string, gold = true): RuneVerdict {
   const ch = world.characters.find((c) => c.name === name);
   const offer = runeOffer();
   if (!ch || !offer || !isOn(name, world) || ch.level < 20) return { pays: false, why: "—" };
   if (hasRune(ch)) return { pays: false, why: "holds one" };
   if ((runesHeld(world) + 1) * offer.price > RUNE_GOLD) return { pays: false, why: `the fleet holds ${runesHeld(world)}: another would pass ${RUNE_GOLD.toLocaleString("en-US")} gold` };
-  // task 084 (C): the floor and the fares, then the reserves by name (an expansion due, the party's runes, a stage's buy)
+  // S10-20: off the budget's order none; above its piece none (spends: a hero's rune)
+  const off = gold ? offOrder(world, SPENDS["a hero's rune"]) : undefined;
+  if (off) return { pays: false, why: off };
+  if (gold && offer.price > pieceAt(world)) return { pays: false, why: `a purchase at most ${pieceAt(world).toLocaleString("en-US")}` };
+  // task 084 (C): the floor and the fares, then the reserves by name (an expansion due, the party's runes, a stage's buy); S10-20: with
+  // the budget's order, the due gold of the channels before `runes`
   const free = available("gold", unbound(world), name); // task 096 (A): the day's ceiling is runePays's, said by its own line
-  if (free - offer.price < 0) return { pays: false, why: `the gold after it would go under the floor with the fares` };
-  const kept = reservesOf(world);
-  if (free - offer.price < kept.reduce((t, r) => t + r.gold, 0)) return { pays: false, why: `the gold after it would not cover the reserves: ${kept.map((r) => `${r.name} (${r.gold.toLocaleString("en-US")})`).join(", ")}` };
+  if (gold && free - offer.price < 0) return { pays: false, why: `the gold after it would go under the floor with the fares` };
+  const kept = !gold ? [] : orderOf(world) ? orderKept(world, SPENDS["a hero's rune"]) : reservesOf(world);
+  if (gold && free - offer.price < kept.reduce((t, r) => t + r.gold, 0)) return { pays: false, why: `the gold after it would not cover the reserves: ${kept.map((r) => `${r.name} (${r.gold.toLocaleString("en-US")})`).join(", ")}` };
   const r1 = withRune(ch);
   const monsters = new Set<string>();
   const pick = pickMonster(ch, world, new Set());

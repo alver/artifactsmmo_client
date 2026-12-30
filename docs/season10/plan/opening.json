@@ -2,7 +2,7 @@
   "v": 2,
   "about": "S10-18: the opening to 30 in the plan file's shape (docs/season10/plan-file.md, part C), beside opening.today.json. An example: no service reads it.",
   "priorities": {"minWin": 0.75, "on": ["First", "Second", "Third", "Fourth", "Fifth"]},
-  "budget": {"reserve": 5000, "day": 0, "piece": 20000, "worth": 0.5, "free": 10, "order": ["bank", "pieces", "materials", "food"]},
+  "budget": {"reserve": 5000, "day": 0, "piece": 20000, "worth": 0.5, "free": 10, "order": ["bank", "pieces", "materials", "food", "fares"]},
   "lines": [
     {
       "from": "chat 12-27: gudgeon heals 75, less than a cook-second of the fighters' burn (S10-16)",

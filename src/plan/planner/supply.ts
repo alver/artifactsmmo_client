@@ -30,12 +30,13 @@
 
 import { catalog, item, itemName, npc as npcOf } from "../../catalog";
 import { CRAFT_SEC } from "../xp";
-import { CHUNK_SEC, CRAFT_LANES, GATHER_LANES, GEAR_CRAFT, MARKET_DAY_GOLD, MARKET_PIECE_GOLD } from "./config";
+import { CHUNK_SEC, CRAFT_LANES, GATHER_LANES, GEAR_CRAFT } from "./config";
+import { lineMax, marketDay, offOrder, pieceGold } from "./budget";
 import { actionSec, codeSec, craftTrips, hoursToLevel, killWalk, levelOf, makePlace, perOf, stepSec } from "./cost";
 import { isOn, met, outOfReach } from "./gates";
 import { cachesOn, fightSecOf, planRec, admits, raidKeep } from "./reach";
 import { crafterOf, roleOf } from "./roles";
-import { available, unbound } from "./stock";
+import { available, outside } from "./stock";
 import { eventOf, gapSec, materialCal, paidDrop } from "./events";
 import { marketQuote, rawOf } from "./market";
 import { bossWorld, stockPlans } from "./consumables";
@@ -157,7 +158,7 @@ export function tradeOf(code: string, coins = false): { work: Work & { kind: "bu
     t = null;
     for (const n of catalog().npcs.values()) {
       const o = (n.items ?? []).find((x) => x.code === code && x.buy_price != null && x.currency !== "gold" && (coins || x.currency !== "tasks_coin"));
-      const g = o && placeGates("npc", n.code);
+      const g = o && placeGates("npc", n.code); // spends: no gold (its currency is never gold)
       if (o && g && typeof g !== "string") { t = { work: { kind: "buy", code, npc: n.code, currency: o.currency, price: o.buy_price! }, gates: g }; break; }
     }
     tradeMemo.set(k, t);
@@ -210,9 +211,10 @@ export function billOf(world: World, name: string, demand: [string, number][], v
     const m = world.merchants, sel = buys && m ? sellerOf(code) : undefined;
     if (!m || !sel) return undefined;
     const n = Math.ceil(q - 1e-9), gold = n * sel.price;
-    const day = (world.config.market?.day ?? MARKET_DAY_GOLD) - m.spent - (vb.get("$spent") ?? 0);
+    if (offOrder(world, "materials")) return undefined; // S10-20: a merchant's material off the budget's order: hunted (spends: a merchant's material)
+    const day = marketDay(world) - m.spent - (vb.get("$spent") ?? 0);
     // the purse: hunted as today. Task 054: a piece's purchase is one a copy — each fighter's piece a need inside the budget
-    if (gold > Math.min((world.config.market?.piece ?? MARKET_PIECE_GOLD) * (typeof buys === "number" ? Math.max(1, buys) : 1), day)) return undefined;
+    if (gold > Math.min(pieceGold(world) * (typeof buys === "number" ? Math.max(1, buys) : 1), day)) return undefined;
     const have = vb.get("$gold") ?? available("gold", world, name), short = Math.max(0, gold - have);
     const up = world.events.some((e) => e.code === sel.event);
     const gap = m.gaps[sel.event];
@@ -232,12 +234,15 @@ export function billOf(world: World, name: string, demand: [string, number][], v
     const sel = sellerOf(code), n = Math.ceil(q - 1e-9), gold = n * (sel?.price ?? 0), m = world.merchants;
     const f = (x: number): string => Math.round(x).toLocaleString("en-US");
     if (!sel) return void bill.out.push(`${itemName(code)}: no event's merchant sells it`);
-    if (sel.price > ln.max) return void bill.out.push(`${itemName(code)}: the ${sel.name} sells it at ${f(sel.price)}, above the stage's ${f(ln.max)}`);
+    const max = lineMax(world, code, ln.max, true); // S10-20: a v2 line with no max, the market's fair price
+    if (sel.price > max) return void bill.out.push(`${itemName(code)}: the ${sel.name} sells it at ${f(sel.price)}, above the stage's ${f(max)}`);
     if (gold > ln.gold) return void bill.out.push(`${itemName(code)}: ${n} at ${f(sel.price)}, ${f(gold)} above the stage's ${f(ln.gold)}`);
+    const off = offOrder(world, "materials"); // S10-20 (spends: a stage's merchant line)
+    if (off) return void bill.out.push(`${itemName(code)}: ${off}`);
     if (!m) return void bill.out.push(`${itemName(code)}: the stage's purchase, ${n} at the ${sel.name}'s next visit (no merchant comes in the model)`);
     const s = sourceFor(code);
     if (typeof s !== "string") leaf(`src:${code}`, code, "src", s.work, s.gates, q);
-    const have = vb.get("$gold") ?? available("gold", unbound(world), name), short = Math.max(0, gold - have), gap = m.gaps[sel.event];
+    const have = vb.get("$gold") ?? available("gold", outside(world), name), short = Math.max(0, gold - have), gap = m.gaps[sel.event];
     vb.set("$gold", have - Math.min(have, gold));
     const b: Buy = { code, qty: n, npc: sel.npc, name: sel.name, event: sel.event, up: world.events.some((e) => e.code === sel.event), price: sel.price, buyH: short > 0 ? short / (m.income || world.config.goldPerHour) : 0, huntH: Infinity, named: true, ...(m.last?.[sel.event] ? { last: m.last[sel.event] } : {}), ...(gap > 0 ? { gap } : {}) };
     bill.hours += b.buyH;

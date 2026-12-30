@@ -132,7 +132,7 @@ function day0(roles: Record<string, RoleConfig>): World {
   return { now: SEASON0 + SHIFT, characters: snap.world.characters.map(fresh), bank: [], bankGold: 0, achievements, events: [], current: {}, costs: {}, blocked: {},
     config: withPriorities({ ...DEFAULTS, roles }, s?.priorities), stages: s?.stages ?? [], bankSlots: START_SLOTS,
     ...(s?.cut ? { cut: s.cut } : {}), ...(s?.sell ? { sell: s.sell } : {}), ...(s?.taskKeep ? { taskKeep: s.taskKeep } : {}), ...(s?.drop ? { drop: s.drop } : {}),
-    ...(s?.bank ? { bankTo: s.bank.slots } : {}), ...(s?.potions ? { potions: s.potions } : {}), ...(s?.noCookAhead ? { noCookAhead: s.noCookAhead } : {}) };
+    ...(s?.bank ? { bankTo: s.bank.slots } : {}), ...(s?.potions ? { potions: s.potions } : {}), ...(s?.noCookAhead ? { noCookAhead: s.noCookAhead } : {}), ...(s?.budget ? { budget: s.budget } : {}) }; // S10-20: its budget
 }
 
 const roleText = (roles: Record<string, RoleConfig>): string => names.map((n) => { const r = roles[n]; return `${n} ${r?.role ?? "—"}${r?.craft?.length || r?.gather?.length ? ` (${[...(r.craft ?? []), ...(r.gather ?? [])].join(", ")})` : ""}`; }).join("; ");

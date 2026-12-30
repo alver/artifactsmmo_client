@@ -72,8 +72,8 @@
 - `"v": 2` (another `v` does not parse): `stages` (may be empty) and `lines` (the hand's), each with an `until`:
   `{ "level": N }` (every fighter; with `"skill"` the fleet's highest in it; with `"hero"` its combat), `{ "done":
   "<achievement>" }` or `{ "held": { "<code>": N } }` (banked, in bags and worn). One with no `until`, or of no kind, is
-  named and left out ("to 30: no until: left out"); a stage's `fighters` and `skip`, a key that is no stage's field (a
-  line's `noCookAhead`) and the top's `budget` are named.
+  named and left out ("to 30: no until: left out"); a stage's `fighters`, `skip`, `budget` and `noCookAhead` (a
+  line's) and a key that is no stage's field are named. The budgets, `priorities`' gold keys, `bank`, `worthFloor`: `budget.md`.
   `from` (a string) is kept; a line is named "line N". With no `v` those keys are named and the file read as above.
 - The World holds the lines after the stages (`line`): `stage.ts reached` reads the World alone, so a road ends one on
   the service's step.

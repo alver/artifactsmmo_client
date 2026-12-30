@@ -18,6 +18,7 @@ import { potionPriceOf, potionSec, wisdomOf } from "../xp";
 import { PINNED_ARTIFACTS, jobGear, ownedQtyOf } from "../jobgear";
 import { consPrice, fedPlan, potionCands, sentSec } from "./consumables";
 import { available, poolBank } from "./stock";
+import { SPENDS, offOrder } from "./budget";
 import { roleOfCh } from "./roles";
 import { aloneOf, raidPieces, soloKept, stageOf, wisdomAsked } from "./stage";
 import { heldOf } from "./party";
@@ -105,7 +106,7 @@ export function mayOf(world: World, name?: string): May {
     available(code, world, name) + (ch ? (ownedQtyOf(ch, []).get(code) ?? 0) - (worn ? 0 : GEAR_SLOTS.reduce((t, g) => t + (slotCode(ch, g) === code ? 1 : 0), 0)) : 0);
   const open = conditional().filter((c) => c.t.conditions!.every((k) =>
     k.operator === "achievement_unlocked" ? done(world, k.code)
-    : k.operator === "cost" && k.code === "gold" ? available("gold", world, name) >= k.value + backFare(c, k.value)
+    : k.operator === "cost" && k.code === "gold" ? !offOrder(world, world.fareChannel ?? SPENDS["a fare"]) && available("gold", world, name) >= k.value + backFare(c, k.value) // S10-20: off the budget's order none
     : k.operator === "cost" ? held(k.code, false) >= k.value
     : k.operator === "has_item" ? held(k.code, true) >= k.value
     : false)).map((c) => c.id);
@@ -405,6 +406,8 @@ export function fareShort(world: World, type: string, code: string): number | un
 
 /** Task 017: what a toll takes out of the bank — added to a step's `withdraw` (the reservation). Task 108 (C): a carried item the
  *  step's set wears is none more — the game's `has_item` reads "inventory or equipped" (docs.artifactsmmo.com, maps_and_movement). */
+// spends: a fare — the toll's gold a step withdraws (shortcut: a fare keeps no reserve of the channels before `fares` — mayOf is asked
+// inside their own due gold; upgrade if a fare ever starves a channel ahead of it)
 export function withToll(withdraw: Record<string, number> | undefined, toll: Toll | undefined, wear?: Record<string, string>): Record<string, number> | undefined {
   if (!toll?.via.length) return withdraw;
   const out = { ...withdraw };

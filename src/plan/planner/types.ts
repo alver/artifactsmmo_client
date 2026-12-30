@@ -3,6 +3,7 @@
 
 import type { AccountAchievement, ActiveEvent, BankItem, Character, GearSlot } from "../../types/api";
 import type { BidLine, Offer, OfferLine } from "./market";
+import type { Budget, Channel } from "./budget";
 
 export type Lane = "combat" | "mining" | "woodcutting" | "fishing" | "alchemy"
                  | "weaponcrafting" | "gearcrafting" | "jewelrycrafting" | "cooking";
@@ -98,7 +99,7 @@ export interface PartyStep {
   turns: number;
   members: { name: string; wear: Record<string, string>; withdraw: Record<string, number>; toll?: Toll; /** Task 139 (B): its potions a fight in the plan. */ use?: Record<string, number> }[];
   /** Task 071 (B): a raid's step — its code, the instance's opening and end (ms); no kill count: it lasts to the window's end. */
-  raid?: { code: string; opens: number; ends: number; gold?: number };
+  raid?: { code: string; opens: number; ends: number; gold?: number; /** S10-20: a v2 budget's reserve, where it is not GOLD_FLOOR (the runner's way back in). */ floor?: number };
   /** Task 107 (C.4): the farm's — under an event's order: a member a spawn asks goes (eventorders.ts busyOf), the others wait. */
   farm?: true;
 }
@@ -220,6 +221,12 @@ export interface World {  // everything decide() reads — a snapshot, so it run
   nextExpansion?: number;
   /** Task 097: set by bank.ts expansionDue alone, on the copy its tidy question is asked on — there the expansion is due by definition. */
   dueKept?: true;
+  /** S10-20: set by stock.ts unbound alone where a v2 budget holds the day — its copy reads none (budget.ts dayCap). */
+  dayLifted?: true;
+  /** S10-20: set by stock.ts raidWorld alone — the channel a fare on this World spends on (reach.ts mayOf; else `fares`). */
+  fareChannel?: Channel;
+  /** S10-20: a v2 file's top `budget` (budget.ts budgetOf: a line's keys over it). The runtime's World and the forward model's. */
+  budget?: Budget;
   /** Task 027: the kills done for a sale's item, by code (the golden egg's chickens); the hunt stops at supply.ts huntStop.
    *  The runtime's PlannerState.hunted; the forward model counts its own. */
   hunted?: Record<string, number>;
@@ -322,14 +329,14 @@ export interface Stage {
   achievements?: string[];             // the only achievements chased as objectives
   spawns?: string[];                   // task 135 (A): open achievements that are demand at an event's spawn alone (targets.ts spawnTargets)
   party?: { third?: string | string[]; raidThird?: string; raids?: string[]; runes?: Record<string, number>; raidPieces?: string[]; raidParties?: number; farm?: Record<string, string[]> }; // task 070: a worker that joins the fighters' party (stage.ts thirdOf); task 071: the raids the party attends; task 073: the runes the party holds (party.ts listedRunes); task 083: the wearables the raid's sets may ask beside `pieces` (stage.ts raidPieces); task 132: the most parties at a raid (party.ts raidSplit); task 133: a boss → the potions a farm win may drink (party.ts farmBank)
-  buy?: Record<string, { count: number; max: number; when: string }>; // task 079 (D): a piece bought on the exchange though the fleet's crafter makes it (gear.ts candidatesOf)
+  buy?: Record<string, { count: number; max?: number; when: string }>; // task 079 (D): a piece bought on the exchange though the fleet's crafter makes it (gear.ts candidatesOf)
   make?: Record<string, { count: number }>; // task 138 (B): a listed piece made up to `count` copies worn and banked, though no work asks it (gear.ts work (h))
   worthFloor?: number;                 // task 086: the hours a 1,000 gold a purchase with a chain of ours saves at least (market.ts; left out: WORTH_FLOOR, 0 off)
   gateOrder?: string[];                // task 087 (C): gear crafts — the first still under its gate is served first (stage.ts gateRank)
   train?: Record<string, string[]>;    // task 095 (D): a gear craft → the only recipes it trains on, from the level the first of them is craftable at (train.ts trainPick)
   offers?: Record<string, { min: number; keep?: number }>; // task 100: the codes sold on the exchange, never under `min` gold a unit, `keep` units left in the bank (market.ts offersOf)
   alone?: Record<string, string[]>;    // task 103 (A): a monster → potions a fight alone may drink against it though `potions` lists them (stage.ts aloneOf)
-  bids?: Record<string, { max: number; count?: number }>; // task 089 (A): the codes a buy order may be placed for, at most `max` gold a unit (market.ts bidsOf); task 093 (C): `count`, the most units held and bid for together
+  bids?: Record<string, { max?: number; count?: number }>; // task 089 (A): the codes a buy order may be placed for, at most `max` gold a unit (market.ts bidsOf); task 093 (C): `count`, the most units held and bid for together
   lone?: Record<string, number>;       // task 115: a worker → hours a UTC day its lone fight takes its fallback's place though the product is asked (stage.ts loneOf)
   hands?: Record<string, Record<string, number>>; // a worker → a gathering skill it does not hold → the level its free hours train it to (a second hand at an event's node: decide.ts)
   fallbacks?: Record<string, string>;  // task 137 (D): a worker → the gathering skill its fallback gathers in place of its lane's (decide.ts fallback)
@@ -341,13 +348,15 @@ export interface Stage {
   line?: true;                         // a hand's line, laid over the stage in force (World.stages holds the lines after the stages)
   skip?: string[];                     // a line's: achievements not chased, wearables and recipes off `pieces` and `train`
   v?: 2;                               // stageOf's merged stage of a v2 file: the five preferences read it
+  budget?: Budget;                     // S10-20: a line's `budget` — its keys over the top's while it stands (budget.ts budgetOf)
+  noCookAhead?: string[];              // S10-20: a line's `noCookAhead` — added to the top's while it stands (consumables.ts stockCook)
 }
 /** S10-19: a v2 stage's or line's end — every fighter at `level` (or the fleet's highest `skill`, or `hero`'s combat), an achievement
  *  done, or each code held (banked, in bags and worn together). */
 export type Until = { level: number; skill?: string; hero?: string } | { done: string } | { held: Record<string, number> };
 /** Task 118: a stage's `merchant` line — its code bought for `for` (a listed achievement) at the merchant's next visit, at most `max` a unit and
  *  `gold` in all; nobody hunts it for that achievement. */
-export interface MerchantLine { for: string; max: number; gold: number }
+export interface MerchantLine { for: string; max?: number; gold: number }
 
 /** Task 032: a sell order of the last read. */
 export interface MarketOrder { id: string; code: string; price: number; quantity: number; account?: string | null; /** Task 089: a buy order's creation (ms); task 102: and a sell order's. */ at?: number }

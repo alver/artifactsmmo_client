@@ -9,6 +9,7 @@ import { item, itemName, itemUses, npc as npcOf } from "../catalog";
 import { canEquip } from "./bis";
 import { GEAR_SLOTS, slotCode } from "../types/api";
 import type { QueueItemInput } from "./queue";
+import { SPENDS, type Channel, type SpendPlace } from "./planner/budget";
 import type { BankItem, Character } from "../types/api";
 
 /** What an event merchant may take from the bank, down to a floor — a
@@ -69,13 +70,17 @@ export interface EventOrder {
  * wishlist, each cut to the gold left. Task 062 (C, D): `go` — the codes that leave the bank whole (bank.ts letGoSales: outdated
  * gear nobody recycles, the marked codes), each kept at 0; MIN_SALE holds none of them back. Task 118: a purchase `outside` (the stage's
  * `merchant` line: supply.ts namedBuys) comes first and reads the gold with the ceiling lifted, as the backpack does; `bankGold` leaves its
- * reserve in (party.ts reservedGold's `except`), so the purchases after it read what it leaves.
+ * reserve in (party.ts reservedGold's `except`), so the purchases after it read what it leaves. S10-20: `opts`, a v2 budget's — `floor` its
+ * reserve; `inside` its day written: the stage's line and the backpack inside `spend` too; `piece` its piece (a merchant's wearable above
+ * it not bought); `kept`, with its order, the gold a channel's purchase keeps (null: off the order; `bankGold` then leaves no reserve in);
+ * `why` the day's line — what these refuse is said in the order's text.
  */
-export function merchantOrder(npc: string, bank: BankItem[], bankGold: number, fleet: Character[], sell?: Record<string, number>, keep: (code: string) => boolean = () => false, bag = Infinity, on: Character[] = [], buys: { code: string; qty: number; price: number; outside?: true }[] = [], go: string[] = [], spend = Infinity): Omit<EventOrder, "character"> | undefined {
+export function merchantOrder(npc: string, bank: BankItem[], bankGold: number, fleet: Character[], sell?: Record<string, number>, keep: (code: string) => boolean = () => false, bag = Infinity, on: Character[] = [], buys: { code: string; qty: number; price: number; outside?: true }[] = [], go: string[] = [], spend = Infinity, opts: { floor?: number; inside?: boolean; piece?: number; kept?: (ch: Channel) => number | null; why?: string } = {}): Omit<EventOrder, "character"> | undefined {
   const shop = npcOf(npc)?.items ?? [];
   const items: QueueItemInput[] = [];
   const text: string[] = [];
-  let budget = bankGold - GOLD_FLOOR;
+  let budget = bankGold - (opts.floor ?? GOLD_FLOOR);
+  const out = (x?: true): boolean => !!x && !opts.inside, refused: string[] = [];
   // task 015, settled point 6: without a list, nothing a recipe can use is sold
   const floors = { ...(sell ?? Object.fromEntries(Object.entries(SELL_FLOORS).filter(([c]) => !itemUses(c).recipes.length))), ...Object.fromEntries(go.map((c) => [c, 0])) };
   const lines = shop.flatMap((o) => {
@@ -93,20 +98,27 @@ export function merchantOrder(npc: string, bank: BankItem[], bankGold: number, f
   }
   // task 096 (A): `spend` — the most its purchases take (what the day's ceiling leaves); task 113 (B): a wish `outside` reads `cash`
   let cash = budget + sales;
+  // S10-20: with the order, the gold a purchase keeps comes off the bank's (cash), the day's cap stands beside it
+  const roomOf = (place: SpendPlace, cap: number): number => { const k = opts.kept?.(SPENDS[place]); return k === null ? 0 : Math.min(cap, cash - (k ?? 0)); };
+  const off = (place: SpendPlace): boolean => opts.kept?.(SPENDS[place]) === null;
   const stage: QueueItemInput[] = [];
+  let day = spend;
   for (const b of buys.filter((x) => x.outside)) {
-    const n = Math.min(b.qty, Math.floor(Math.max(0, cash) / b.price));
+    const all = Math.min(b.qty, Math.floor(Math.max(0, roomOf("a stage's merchant line", cash)) / b.price));
+    const n = opts.inside ? Math.min(all, Math.floor(Math.max(0, day) / b.price)) : all;
+    if (n < all) refused.push(`${all - n} ${itemName(b.code)}: ${opts.why ?? "the day's gold"}`);
     if (n < 1) continue;
-    for (let left = n; left > 0; left -= bag) stage.push({ kind: "deposit-all" }, { kind: "buy", code: b.code, quantity: Math.min(left, bag), npc });
+    for (let left = n; left > 0; left -= bag) stage.push({ kind: "deposit-all" }, { kind: "buy", code: b.code, quantity: Math.min(left, bag), npc }); // spends: a stage's merchant line
     text.push(`buy ${n} ${itemName(b.code)}`);
     cash -= n * b.price;
+    if (opts.inside) day -= n * b.price;
   }
   if (stage.length) stage.push({ kind: "deposit-all" });
-  budget = Math.min(cash, spend);
+  budget = Math.min(cash, day);
   for (const b of buys.filter((x) => !x.outside)) {
-    const n = Math.min(b.qty, Math.floor(Math.max(0, budget) / b.price));
+    const n = Math.min(b.qty, Math.floor(Math.max(0, roomOf("a merchant's material", budget)) / b.price));
     if (n < 1) continue;
-    items.push({ kind: "buy", code: b.code, quantity: n, npc });
+    items.push({ kind: "buy", code: b.code, quantity: n, npc }); // spends: a merchant's material
     text.push(`buy ${n} ${itemName(b.code)}`);
     budget -= n * b.price;
     cash -= n * b.price;
@@ -116,15 +128,20 @@ export function merchantOrder(npc: string, bank: BankItem[], bankGold: number, f
     if (!price) continue;
     const missing = w.want(fleet, on) - owned(w.code, bank, fleet);
     if (missing <= 0) continue;
-    const n = Math.min(missing, Math.floor(Math.max(0, w.outside ? cash : budget) / price));
+    const max = price > (opts.piece ?? Infinity) ? 0 : Math.floor(Math.max(0, roomOf("a merchant's wearable", out(w.outside) ? cash : budget)) / price);
+    const n = Math.min(missing, max);
+    if (n < missing && off("a merchant's wearable")) refused.push(`${missing} ${itemName(w.code)}: ${SPENDS["a merchant's wearable"]}: off the budget's order`);
+    else if (n < missing && price > (opts.piece ?? Infinity)) refused.push(`${missing} ${itemName(w.code)}: a purchase at most ${opts.piece!.toLocaleString("en-US")}`);
+    else if (n < missing && opts.inside && w.outside && Math.floor(Math.max(0, roomOf("a merchant's wearable", cash)) / price) > n) refused.push(`${missing - n} ${itemName(w.code)}: ${opts.why ?? "the day's gold"}`);
     if (n > 0) {
-      items.push({ kind: "buy", code: w.code, quantity: n, npc });
+      items.push({ kind: "buy", code: w.code, quantity: n, npc }); // spends: a merchant's wearable
       text.push(`buy ${n} ${itemName(w.code)}`);
       cash -= n * price;
-      budget = w.outside ? Math.min(budget, cash) : budget - n * price;
+      budget = out(w.outside) ? Math.min(budget, cash) : budget - n * price;
     }
     if (n < missing) break;
   }
   if (sales < MIN_SALE && !stage.length && !items.some((it) => it.kind === "buy" || (it.kind === "sell" && go.includes(it.code)))) return undefined;
+  text.push(...refused.map((r) => `not bought: ${r}`));
   return { items, text: text.join(" · "), ...(stage.length ? { stage } : {}) };
 }

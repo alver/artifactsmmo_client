@@ -78,7 +78,7 @@
 - With no chain of ours to compare with (a material with no source of ours, a bought piece) the reference holds an ask
   only as the median of at least `MARKET_MIN_TRADES` 3 trades of 7 days; one from asks or fewer trades: "n trades in
   7 days, no price to hold the ask against". With a chain of ours any reference serves.
-- Rule 4, the purse (`config.market`, the stage's `priorities` first; `MARKET_DAY_GOLD` 50,000 a UTC day,
+- Rule 4, the purse (a v2 file: `budget.md`; `config.market`, the stage's `priorities` first; `MARKET_DAY_GOLD` 50,000 a UTC day,
   `MARKET_PIECE_GOLD` 20,000 a purchase): a purchase at most the piece's gold; the day's purchases, the others' in
   flight counted, at most the day's gold; the bank's gold after it covers the floor and the reserves.
 - The floor (Alex, 12-04): `src/plan/events.ts GOLD_FLOOR` 5,000 gold and `COIN_FLOOR` 5 tasks coins. The bank's gold

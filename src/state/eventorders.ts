@@ -30,7 +30,7 @@ import { merchantOrder, type EventOrder } from "../plan/events";
 import { itemsOf } from "../plan/planner/compile";
 import { namedBuys, npcBuys, sellerOf } from "../plan/planner/supply";
 import { baseParents } from "../plan/planner/consumables";
-import { reservedGold } from "../plan/planner/party";
+import { merchantPurse } from "../plan/planner/party";
 import { eventDemandOpen, eventPlans as planEvents, tripOf } from "../plan/planner/events";
 import type { Trips } from "../plan/planner/events";
 import type { QueueItemInput } from "../plan/queue";
@@ -100,7 +100,8 @@ function orderFor(e: ActiveEvent, all: Character[]): EventOrder | "none" | undef
     // reserve by name (an expansion due, a stage's buy) too
     // task 118: the stage's purchases from it first, outside the day's ceiling — their own reserve left in the gold they read
     const named = namedBuys(w).buys.filter((b) => b.npc === c.code).map((b) => ({ code: b.code, qty: b.qty, price: b.price, outside: true as const }));
-    const o = merchantOrder(c.code, bankItems.value, (bankDetails.value?.gold ?? 0) - reservedGold(w, c.code), Object.values(characters.value), sellNow(), keep, near?.inventory_max_items, on, [...named, ...npcBuys(w, baseParents(w, ""), c.code)], letGoSales(w), dayLeft(w));
+    const mp = merchantPurse(w, bankDetails.value?.gold ?? 0, c.code); // S10-20: a v2 budget's reserve, day, piece and order
+    const o = merchantOrder(c.code, bankItems.value, mp.gold, Object.values(characters.value), sellNow(), keep, near?.inventory_max_items, on, [...named, ...npcBuys(w, baseParents(w, ""), c.code)], letGoSales(w), dayLeft(w), mp.opts);
     if (!o) return "none";
     return near ? { ...o, character: near.name } : undefined;
   }

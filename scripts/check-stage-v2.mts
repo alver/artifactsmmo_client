@@ -2,7 +2,7 @@
 // core (pure, no harness) from the live World of 16:35 UTC on 11-27 (scripts/fixtures/world-2026-11-27-1635.json: First and Fifth,
 // the fighters, at combat 31; Third gearcrafting 30, cooking 39; Fourth combat 25) under this tree's DEFAULTS:
 //   1. the parse: the design's example opening.json (docs/season10/plan) — four stages, two lines after them, `from` kept, the budget
-//      and a line's top-level field (noCookAhead) named; a v1 file names the v2 fields and is read as before; a `v` that is neither 2
+//      and a line's noCookAhead read (S10-20: check-budget 5), nothing left out; a v1 file names the v2 fields and is read as before; a `v` that is neither 2
 //      nor none does not parse; the second example, to-35.json: its `done` line in force until lich_please is done, its skip line;
 //   2. the stage in force and the lines over it at given levels (opening.json): the first stage whose `until` has not come, none past
 //      the last; a line in force until its own `until`;
@@ -48,9 +48,9 @@ const opening = parse(await readFile("docs/season10/plan/opening.json", "utf8"))
   const v1 = parse(JSON.stringify({ lines: [], budget: {}, stages: [{ name: "a", fighters: 10, until: { level: 10 }, from: "x", skip: ["novice"], pieces: ["copper_helmet"] }, { name: "b", fighters: 20 }] }));
   let bad = "";
   try { parse(JSON.stringify({ v: 3, stages: [] })); } catch (e) { bad = (e as Error).message; }
-  cases.push(["1. the parse: opening.json's four stages and two lines, `from` kept, the budget named; v1 names the v2 fields; v 3 refused",
+  cases.push(["1. the parse: opening.json's four stages and two lines, `from` kept, the budget and the line's noCookAhead read; v1 names the v2 fields; v 3 refused",
     opening.stages.length === 6 && opening.stages.slice(4).every((s) => s.line) && opening.stages.slice(0, 4).every((s) => !s.line && !!s.until && s.from?.startsWith("book "))
-      && j(opening.unknown) === j(["budget (not read yet)", "line 1: noCookAhead (not a stage's field)"]) && opening.stages[0].fighters === 10
+      && j(opening.unknown) === j([]) && !!opening.budget && j(opening.stages.find((s) => s.name === "line 1")?.noCookAhead) === j(["cooked_gudgeon"]) && opening.stages[0].fighters === 10
       && v1.stages.length === 2 && !v1.stages[0].until && !v1.stages[0].skip && j(v1.stages[0].pieces) === j(["copper_helmet"])
       && ["lines (a v2 field)", "budget (a v2 field)", "a: until (a v2 field)", "a: from (a v2 field)", "a: skip (a v2 field)"].every((u) => v1.unknown.includes(u)) && bad.startsWith("v 3"),
     `opening: ${opening.stages.map((s) => `${s.name}${s.line ? " (line)" : ""}`).join(", ")}; left out: ${opening.unknown.join("; ")} · v1 left out: ${v1.unknown.join("; ")} · v 3: ${bad}`]);
@@ -62,7 +62,7 @@ const opening = parse(await readFile("docs/season10/plan/opening.json", "utf8"))
   const lich = (done: boolean): World => { const w = worldOf(p.stages, fighters(31)); return { ...w, achievements: w.achievements.filter((a) => a.code !== "lich_please").concat([{ code: "lich_please", points: 0, objectives: [{ type: "combat_kill", target: "lich", progress: done ? 1 : 0, total: 1 }], completed_at: done ? new Date(w.now).toISOString() : null } as unknown as World["achievements"][number]]) }; };
   const open = stageOf(lich(false)), done = stageOf(lich(true));
   cases.push(["1b. to-35.json: the lich's line in force until lich_please is done (its pieces and achievement added), the skip line to the cap",
-    j(p.unknown) === j(["budget (not read yet)"]) && open?.name === "1: fighters to 35" && open.pieces?.includes("obsidian_helmet") === true && open.achievements?.[0] === "lich_please" && open.achievements.includes("ecologist")
+    j(p.unknown) === j([]) && open?.name === "1: fighters to 35" && open.pieces?.includes("obsidian_helmet") === true && open.achievements?.[0] === "lich_please" && open.achievements.includes("ecologist")
       && j(open.skip) === j(["making_a_nether_portal", "palm_paradise", "tasks_coins_fan"]) && done?.name === open.name && !done.pieces?.includes("obsidian_helmet") && !done.achievements?.includes("lich_please") && !!done.skip,
     `left out: ${p.unknown.join("; ")} · open: ${j(open?.pieces)} ${j(open?.achievements)} skip ${j(open?.skip)} · done: ${j(done?.pieces)} ${j(done?.achievements)}`]);
 }

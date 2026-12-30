@@ -24,13 +24,14 @@
 import { catalog, item, itemName, monster } from "../../catalog";
 import { atlas } from "../../catalog/atlas";
 import { CRAFT_SEC, fightXp, trainRecycles } from "../xp";
-import { BID_RAISE_H, MARKET_DAY_GOLD, OFFERS_MAX, OFFER_EVERY_H, OFFER_STALE_H, OFFER_TAX, MARKET_FAIR, MARKET_MIN_TRADES, MARKET_PAYS, MARKET_PIECE_GOLD, RAID_SOON_H, TRAIN_HUNT, WORTH_FLOOR } from "./config";
-import { GOLD_FLOOR } from "../events";
+import { BID_RAISE_H, OFFERS_MAX, OFFER_EVERY_H, OFFER_STALE_H, OFFER_TAX, MARKET_FAIR, MARKET_MIN_TRADES, MARKET_PAYS, RAID_SOON_H, TRAIN_HUNT } from "./config";
+import { SPENDS, budgetOf, dayAll, goldFloor, marketDay, offOrder, orderOf, pieceGold, worthOf, type SpendPlace } from "./budget";
+import { SLOTS_FOR_TYPE } from "../../types/api";
 import { bossWorld, cookable, cookedOf, foodHp, stockPlans } from "./consumables";
 import { healingFoods } from "../consumables";
 import { codeSec, levelOf, stepSec } from "./cost";
 import { isOn } from "./gates";
-import { farmPotions, heldOf, keyWants, kitPotions, reservesOf } from "./party";
+import { farmPotions, heldOf, keyWants, kitPotions, orderKept, reservesOf } from "./party";
 import type { Reserve } from "./party";
 import { CITY, admitted, craftWisdom, nearestSpot, placeOf, stayOf } from "./reach";
 import { crafterOf, roleOf } from "./roles";
@@ -39,7 +40,7 @@ import { billOf, fleetSec, rawMade } from "./supply";
 import type { Parent } from "./supply";
 import { SALMON, craftTarget, kitWaits, salmonStock, stageGates, trainLanes, trainPick } from "./train";
 import { craftXpOf } from "./xp";
-import { stageBuy, stageOf, stageTrain, thirdsOf } from "./stage";
+import { stageBids, stageBuy, stageOf, stageTrain, thirdsOf } from "./stage";
 import { eventOf, paidDrop } from "./events";
 import { sourceFor } from "./targets";
 import { DUST, starDust } from "./star";
@@ -68,12 +69,19 @@ export function rawCovers(world: World, name: string, code: string): number {
 export interface Offer extends MarketNeed { order: MarketOrder; ask: number; gold: number; buyH: number; ownH: number; ref?: MarketRef | null; rule: 0 | 1 | 2 | 3 | 4; why: string; place?: Place; /** Task 096 (A): the raid's — outside the day's ceiling. */ raid?: true }
 /** Task 096 (A): the raid's purchases — its kit (a potion, its leaves, a raid piece's leaf) and its way in's stock (the salmon). */
 const raidNeed = (n: MarketNeed): boolean => !!n.kit || n.key === "stock:salmon" || !!n.via?.some((k) => k.startsWith("offer:kit:") || k.startsWith("offer:raid:"));
+/** S10-20: the place a need's purchase spends on (budget.ts SPENDS): the raid's kit and stock, the farm's potions and a teleport potion
+ *  (food), the workers' food, a stage's buy, a wearable, a material. */
+const needPlace = (world: World, n: MarketNeed): SpendPlace => n.key === "stock:salmon" ? "the salmon's stock" : n.via?.some((k) => k.startsWith("farm:")) || n.drink ? "a potion on the exchange"
+  : raidNeed(n) ? "the raid's kit" : n.saves != null ? "food on the exchange" : codePlace(world, n.code);
+/** S10-20: a code's purchase on the exchange — a stage's buy, a wearable, else a material. */
+export const bidPlace = (code: string): SpendPlace => (SLOTS_FOR_TYPE[item(code)?.type ?? ""] ? "a wearable's bid" : "a material's bid");
+const codePlace = (world: World, code: string): SpendPlace => stageBuy(world, code) ? "a stage's buy" : SLOTS_FOR_TYPE[item(code)?.type ?? ""] ? "a wearable on the exchange" : "a material on the exchange";
 
 /** The GE's single tile (the bank beside it: the trip, bank → exchange → bank, is about a minute with the bank's moves). */
 const GE = "grand_exchange";
 /** Rule 4's purse refusal — task 084 (C): the reserves that refused it by name, else the floor (the fares, the others'
  *  reservations, come out of the gold above it). */
-const covers = (kept: Reserve[], over: boolean): string => over || !kept.length ? `the bank's gold after it would go under the floor (${g(GOLD_FLOOR)}) with the fares`
+const covers = (kept: Reserve[], over: boolean, floor: number): string => over || !kept.length ? `the bank's gold after it would go under the floor (${g(floor)}) with the fares`
   : `the bank's gold after it would not cover the reserve${kept.length > 1 ? "s" : ""}: ${kept.map((r) => `${r.name} (${g(r.gold)}: ${r.why})`).join(", ")}`;
 /** Task 084 (A): a line's hours saved a gold — the purse serves the best first (no chain of ours: ∞, first). */
 export const worth = (o: { ownH: number; buyH: number; gold: number }): number => (!Number.isFinite(o.ownH) ? Infinity : (o.ownH - o.buyH) / Math.max(1, o.gold));
@@ -163,10 +171,10 @@ export function bestOrder(world: World, code: string, name = ""): MarketOrder | 
 // task 084 (C): `free` the bank's gold above the floor (the others' reservations, their fares, off), `kept` the reserves by name
 // task 096 (A): `gold` what the day's ceiling leaves (config.goldDay; `free` is read with it lifted, so each bound says its own why)
 function purseOf(world: World, name: string, keep = true, max?: number): { day: number; piece: number; left: number; free: number; kept: Reserve[]; gold: number } {
-  const m = world.market!, cfg = world.config;
-  const day = cfg.market?.day ?? MARKET_DAY_GOLD, piece = max ?? cfg.market?.piece ?? MARKET_PIECE_GOLD; // task 079 (D): a stage's buy, its max
+  const m = world.market!;
+  const day = marketDay(world), piece = max ?? pieceGold(world); // task 079 (D): a stage's buy, its max; S10-20: a budget's day and piece
   const flying = Object.entries(world.current).reduce((s, [n, x]) => s + (n !== name && x?.target.startsWith("buy:") ? x.withdraw?.gold ?? 0 : 0), 0);
-  return { day, piece, left: day - m.spent - flying, free: available("gold", unbound(world), name), kept: reservesOf(world, keep).filter((r) => r.gold > 0), gold: dayLeft(world, name) };
+  return { day, piece, left: day - m.spent - flying, free: available("gold", unbound(world), name), kept: orderOf(world) ? [] : reservesOf(world, keep).filter((r) => r.gold > 0), gold: dayLeft(world, name) }; // S10-20: with an order, each purchase keeps its channels' (orderKept)
 }
 /** Task 084 (C): the reserves a purchase of `code` keeps — all but a stage's buy's own; task 089 (C): the raid's kit inside its
  *  dated hours (`kit`) goes before a due expansion. */
@@ -179,14 +187,14 @@ const sum = (rs: Reserve[]): number => rs.reduce((t, r) => t + r.gold, 0);
  *  market's answer. Undefined without a market (the forward model) or with config.market.day 0: no source, as before. */
 export function marketQuote(world: World, name: string, code: string, q: number): { hours?: number; why: string } | undefined {
   // task 093 (C): a code the stage's bids lists — where no fair ask holds the units, a bid at its most does (bidsOf places it)
-  const r = askQuote(world, name, code, q), bid = stageOf(world)?.bids?.[code];
-  if (!r || r.hours != null || !bid) return r;
+  const r = askQuote(world, name, code, q), bid = stageBids(world)?.[code];
+  if (!r || r.hours != null || !bid || !(bid.max >= 1)) return r; // S10-20: a v2 line with no max and no reference has no price
   const spot = nearestSpot(CITY, GE, GE, world), n = Math.ceil(q - 1e-9);
   return { hours: (n * bid.max) / world.config.goldPerHour + (spot ? stepSec(spot.place) / 3600 : 0), why: `${r.why}; a bid, ${n} at the stage's ${g(bid.max)}` };
 }
 function askQuote(world: World, name: string, code: string, q: number): { hours?: number; why: string } | undefined {
   const m = world.market;
-  if (!m || !((world.config.market?.day ?? MARKET_DAY_GOLD) > 0)) return undefined;
+  if (!m || !(marketDay(world) > 0)) return undefined;
   // task 079 (D): a stage's buy asks no reference — its max holds the ask and is the piece's budget
   const sb = stageBuy(world, code), ref = sb ? undefined : m.refs[code], low = bestOrder(world, code, name), n = Math.ceil(q - 1e-9);
   const no = (why: string): { why: string } => ({ why: `no source of ours; market: ${why}` });
@@ -199,8 +207,10 @@ function askQuote(world: World, name: string, code: string, q: number): { hours?
   let gold = 0, got = 0;
   for (const o of fair) { const k = Math.min(n - got, o.quantity); gold += k * o.price; got += k; if (got >= n) break; }
   if (got < n) return no(`only ${got} of ${n} on sale at a fair price`);
-  const p = purseOf(world, name, true, sb?.max), kept = keptFor(p.kept, code);
-  if (low.price > Math.min(p.piece, p.left, p.free - sum(kept), p.gold)) return no(`${itemName(code)} at ${g(low.price)}: ${low.price > p.piece ? `a purchase at most ${g(p.piece)}` : low.price > p.left ? `${g(Math.max(0, p.left))} of today's ${g(p.day)} left` : low.price > p.free - sum(kept) ? covers(kept, low.price > p.free) : dayLine(world, name)}`);
+  const ch = SPENDS[codePlace(world, code)], off = offOrder(world, ch); // S10-20: the order (spends: a material on the exchange)
+  if (off) return no(`${itemName(code)} at ${g(low.price)}: ${off}`);
+  const p = purseOf(world, name, true, sb?.max), kept = orderOf(world) ? orderKept(world, ch) : keptFor(p.kept, code);
+  if (low.price > Math.min(p.piece, p.left, p.free - sum(kept), p.gold)) return no(`${itemName(code)} at ${g(low.price)}: ${low.price > p.piece ? `a purchase at most ${g(p.piece)}` : low.price > p.left ? `${g(Math.max(0, p.left))} of today's ${g(p.day)} left` : low.price > p.free - sum(kept) ? covers(kept, low.price > p.free, goldFloor(world)) : dayLine(world, name)}`);
   const spot = nearestSpot(CITY, GE, GE, world);
   return { hours: gold / world.config.goldPerHour + (spot ? stepSec(spot.place) / 3600 : 0), why: `no source of ours: bought, ${n} for ${g(gold)}` };
 }
@@ -210,7 +220,7 @@ function askQuote(world: World, name: string, code: string, q: number): { hours?
 export function marketOffers(world: World, name: string, needs: MarketNeed[], runes = true): Offer[] {
   const m = world.market, cfg = world.config;
   const ch = world.characters.find((c) => c.name === name);
-  if (!m || !ch || !((cfg.market?.day ?? MARKET_DAY_GOLD) > 0)) return [];
+  if (!m || !ch || !(marketDay(world) > 0)) return [];
   const spot = nearestSpot(placeOf(ch), GE, GE, world);
   const trip = spot ? stepSec(spot.place) / 3600 : Infinity;
   const { day, piece, left, free, kept, gold: dayGold } = purseOf(world, name, runes);
@@ -260,9 +270,11 @@ export function marketOffers(world: World, name: string, needs: MarketNeed[], ru
   const served: string[] = [];
   // task 086: the floor on worth (hours a 1,000 gold) — a line with a chain of ours saving less is wanted, but the raid's kit
   // within RAID_SOON_H and the last leaf a listed piece's bill lacks (no chain of ours: worth ∞, never under it)
-  const floor = stageOf(world)?.worthFloor ?? WORTH_FLOOR;
+  const floor = worthOf(world); // S10-20: a budget's worth
   for (const a of admitted.map((a, i) => ({ ...a, i })).sort((x, y) => worth(y.j0) - worth(x.j0) || (y.n.gate ?? 0) - (x.n.gate ?? 0) || x.i - y.i)) {
-    const { n, base, units0, j0, sb, judge, at, hours } = a, ask = base.ask, mine = keptFor(kept, n.code, !!n.via?.some((k) => kitSoon(world, k))), purse = free - sum(mine);
+    const { n, base, units0, j0, sb, judge, at, hours } = a, ask = base.ask, ch = SPENDS[needPlace(world, n)], off = offOrder(world, ch);
+    if (off) { out.push({ ...base, ...j0, rule: 4, why: `${at(units0)} wanted: ${off}` }); continue; } // S10-20
+    const mine = orderOf(world) ? orderKept(world, ch) : keptFor(kept, n.code, !!n.via?.some((k) => kitSoon(world, k))), purse = free - sum(mine);
     const spared = n.last ? `the last the ${itemName(n.last)}'s bill lacks` : n.via?.some((k) => kitSoon(world, k)) ? `the raid's kit, its window within ${RAID_SOON_H} h` : undefined;
     const under = (j: Judged): boolean => worth(j) * 1000 < floor;
     const low = (j: Judged): Offer => ({ ...base, ...j, rule: 4, why: `${at(j.units)} wanted (${fmtH(j.ownH - j.buyH)} h it would save): saves ${per1k(j)}, under the floor on worth (${floor})` });
@@ -270,8 +282,8 @@ export function marketOffers(world: World, name: string, needs: MarketNeed[], ru
     const caps: [number, number, string][] = [ // [units now, units with nothing served before it, why]
       ...(sb ? [] : [[Math.floor(piece / ask), Math.floor(piece / ask), `a purchase at most ${g(piece)}`] as [number, number, string]]),
       [Math.floor((left - used) / ask), Math.floor(left / ask), `${g(Math.max(0, left - used))} of today's ${g(day)} left`],
-      [Math.floor((purse - used) / ask), Math.floor(purse / ask), covers(mine, ask > free - used)],
-      ...(raidNeed(n) ? [] : [[Math.floor((dayGold - used) / ask), Math.floor(dayGold / ask), dayLine(world, name)] as [number, number, string]]), // task 096 (A)
+      [Math.floor((purse - used) / ask), Math.floor(purse / ask), covers(mine, ask > free - used, goldFloor(world))],
+      ...(raidNeed(n) && !dayAll(world) ? [] : [[Math.floor((dayGold - used) / ask), Math.floor(dayGold / ask), dayLine(world, name)] as [number, number, string]]), // task 096 (A)
     ];
     const units = Math.min(units0, ...caps.map(([k]) => k));
     if (units < 1) {
@@ -300,7 +312,7 @@ export function stockBuy(world: World, names: string[], open = false): { held: n
   const wanted = (why: string) => ({ ...s, line: `${itemName(SALMON)} ×${s.want} wanted: ${why}` });
   if (!who) return wanted("no worker that is on is free");
   if (!world.market) return wanted("the exchange not read yet");
-  if (!((world.config.market?.day ?? MARKET_DAY_GOLD) > 0)) return wanted("the market is off (its day at 0)");
+  if (!(marketDay(world) > 0)) return wanted("the market is off (its day at 0)");
   const o = marketOffers(world, who.name, [{ key: "stock:salmon", code: SALMON, units: s.want, label: `the salmon's stock for the raid's way in (${s.held} held)`, fit: 0, any: 0, bought: true }], false)[0]; // 077 (D): beside the runes' gold
   // the refusing why without its head "Salmon ×N at A[ wanted (…)]: " — the line names the units already
   return o?.rule === 0 ? { ...s, who: who.name, offer: o } : wanted(o ? o.why.replace(/^.+? ×\d+ at [\d,]+(?: wanted \([^)]*\))?: /, `the ask ${g(o.ask)} — `) : "no sell order stands");
@@ -312,13 +324,9 @@ export const buyer = (world: World, names: string[]): Character | undefined =>
     .map((c) => ({ c, sec: nearestSpot(placeOf(c), GE, GE, world)?.sec ?? Infinity })).filter((x) => Number.isFinite(x.sec))
     .sort((a, b) => a.sec - b.sec || (a.c.name < b.c.name ? -1 : 1))[0]?.c;
 
-/** Task 082 (D, Alex 12-04): the raid's kit bought where it is sold — rule 1 lifted for the kit alone: each potion of a listed
- *  raid's kit the fleet brews, short of its window (party.ts kitPotions), and each leaf of its chain the fleet lacks for that
- *  shortfall (billOf, the bank's first), judged by rules 2 to 4 as any need's leaf (`kit`; the potion against its whole chain's
- *  hours); the one that saves the most hours bought by the nearest of `names` that is on and a worker (a smaller order taken whole,
- *  the rest still wanted); else each one's wanted line, and `refs` the codes on sale whose reference is not read yet. Undefined:
- *  no kit short. */
-export function kitBuy(world: World, names: string[]): { lines: string[]; refs: string[]; who?: string; offer?: Offer } | undefined {
+/** Task 082 (D): the raid's kit short (each potion of a listed raid's kit the fleet brews, short of its window, and its chain's leaves the
+ *  fleet lacks), then task 107 (D) the farm's potions the same way — kitBuy's needs. */
+function kitNeeds(world: World): MarketNeed[] {
   const needs: MarketNeed[] = [];
   const rawVb = new Map<string, number>(); // task 140 (C): the bank's raw the sap takes, once for every potion below
   const add = (code: string, units: number, label: string, raid: string, potion: string): void => { if (units >= 1 && !needs.some((n) => n.code === code)) needs.push({ key: `kit:${code}`, code, units: Math.ceil(units - 1e-9), label, fit: 0, any: 0, kit: true, via: [`offer:kit:${raid}:${potion}`] }); }; // task 086: via, the raid's date
@@ -341,6 +349,28 @@ export function kitBuy(world: World, names: string[]): { lines: string[]; refs: 
     addF(k.code, short, `the farm's potions: ${itemName(k.code)} for the ${k.boss.replace(/_/g, " ")}`, k.boss);
     for (const l of billOf(world, k.brewer, [[k.code, short]]).leaves.values()) if (l.kind === "src") addF(l.code, l.qty - rawMade(world, k.brewer, l.code, l.gates, l.qty, rawVb), `the farm's potions: ${itemName(l.code)} for ${itemName(k.code)}`, k.boss);
   }
+  return needs;
+}
+/** S10-20: the raid's kit due (budget.ts `raid`: party.ts orderKept) — its potions and leaves short (not the farm's: food) at their lowest
+ *  asks, one line; none on sale or no market: none. */
+export function kitDue(world: World): Reserve[] {
+  const ns = world.market ? kitNeeds(world).filter((n) => n.via?.some((k) => k.startsWith("offer:kit:"))) : [], who = ns.length ? buyer(world, world.characters.map((c) => c.name)) : undefined;
+  if (!who) return [];
+  // what rules 1–3 admit (and the floor on worth): bought, or wanted for the purse alone — each line's whole shortfall, at most what its
+  // lowest order holds (not one purchase's 100)
+  const xs = marketOffers(world, who.name, ns).filter((o) => o.rule === 0 || (o.rule === 4 && !/under the floor on worth|off the budget/.test(o.why)))
+    .map((o) => ({ o, units: Math.min(ns.find((n) => n.code === o.code)!.units, o.order.quantity) }));
+  const gold = xs.reduce((t, x) => t + x.units * x.o.ask, 0);
+  return gold > 0 ? [{ name: "the raid's kit", gold, why: `the raid's kit: ${xs.map((x) => `${itemName(x.o.code)} ×${x.units} at ${g(x.o.ask)}`).join(", ")}`, channel: SPENDS["the raid's kit"] }] : [];
+}
+/** Task 082 (D, Alex 12-04): the raid's kit bought where it is sold — rule 1 lifted for the kit alone: each potion of a listed
+ *  raid's kit the fleet brews, short of its window (party.ts kitPotions), and each leaf of its chain the fleet lacks for that
+ *  shortfall (billOf, the bank's first), judged by rules 2 to 4 as any need's leaf (`kit`; the potion against its whole chain's
+ *  hours); the one that saves the most hours bought by the nearest of `names` that is on and a worker (a smaller order taken whole,
+ *  the rest still wanted); else each one's wanted line, and `refs` the codes on sale whose reference is not read yet. Undefined:
+ *  no kit short. */
+export function kitBuy(world: World, names: string[]): { lines: string[]; refs: string[]; who?: string; offer?: Offer } | undefined {
+  const needs = kitNeeds(world);
   if (!needs.length) return undefined;
   const who = buyer(world, names);
   // the wanted lines, the codes with one why on one line: "Greater Health Potion ×419, Egg ×203 wanted: no sell order stands"
@@ -348,7 +378,7 @@ export function kitBuy(world: World, names: string[]): { lines: string[]; refs: 
   const all = (why: string) => ({ lines: linesOf(needs.map((n) => [n, why])), refs: [] });
   if (!who) return all("no worker that is on is free");
   if (!world.market) return all("the exchange not read yet");
-  if (!((world.config.market?.day ?? MARKET_DAY_GOLD) > 0)) return all("the market is off (its day at 0)");
+  if (!(marketDay(world) > 0)) return all("the market is off (its day at 0)");
   const offers = marketOffers(world, who.name, needs), pass = offers.filter((o) => o.rule === 0).sort((a, b) => worth(b) - worth(a) || (b.gate ?? 0) - (a.gate ?? 0) || (a.code < b.code ? -1 : 1))[0]; // task 084 (A); 087 (C)
   const lines = linesOf(needs.filter((n) => n.code !== pass?.code).map((n) => {
     const o = offers.find((x) => x.code === n.code);
@@ -434,13 +464,14 @@ const dayOf = (t: number): string => new Date(t).toISOString().slice(0, 10);
  * bought from what the bids leave). A code the exchange refused a bid for (market.hold) waits; one in another's bid step too.
  */
 export function bidsOf(world: World, name: string, needs: MarketNeed[] = [], leaves = new Set<string>()): BidLine[] {
-  const listed = stageOf(world)?.bids ?? {}, m = world.market, cfg = world.config, ch = world.characters.find((c) => c.name === name);
+  const listed = stageBids(world) ?? {}, m = world.market, cfg = world.config, ch = world.characters.find((c) => c.name === name);
   if (!m || !ch) return [];
   const mine = (o: MarketOrder): boolean => !!m.account && o.account === m.account;
   const ours = (m.buys ?? []).filter(mine), pieces = new Set(stageOf(world)?.pieces ?? []);
   // a bid of a code that left `bids` (or with the market off) is taken back
-  const gone = ours.filter((o) => !listed[o.code] || !((cfg.market?.day ?? MARKET_DAY_GOLD) > 0)).map((o): BidLine => ({ code: o.code, act: "cancel", cancel: o.id, units: o.quantity, price: o.price, max: 0, gold: 0, for: "nothing", why: `${itemName(o.code)} ×${o.quantity} at ${g(o.price)} taken back: ${listed[o.code] ? "the market is off" : "the code left the stage's bids"}` }));
-  if (gone.length || !Object.keys(listed).length || !((cfg.market?.day ?? MARKET_DAY_GOLD) > 0)) return gone;
+  const bidOff = (code: string): string | undefined => offOrder(world, SPENDS[bidPlace(code)]); // S10-20 (spends: a wearable's bid, a material's bid)
+  const gone = ours.filter((o) => !listed[o.code] || !(marketDay(world) > 0) || !!bidOff(o.code)).map((o): BidLine => ({ code: o.code, act: "cancel", cancel: o.id, units: o.quantity, price: o.price, max: 0, gold: 0, for: "nothing", why: `${itemName(o.code)} ×${o.quantity} at ${g(o.price)} taken back: ${!listed[o.code] ? "the code left the stage's bids" : bidOff(o.code) ?? "the market is off"}` }));
+  if (gone.length || !Object.keys(listed).length || !(marketDay(world) > 0)) return gone;
   // the trainings' roads to their gates: per lane, the XP left, and per listed code the recipe that takes it
   type Use = { code: string; lane: Lane; recipe: string; per: number; xp: number; gate: number; L: number; /** task 102 (E): the holder's XP into L, its craft set's wisdom */ into: number; W: number };
   const uses: Use[] = [], xpLeft = new Map<Lane, number>(), xpAll = new Map<Lane, number>(), need = atlas()?.xpNeeded ?? [];
@@ -480,7 +511,7 @@ export function bidsOf(world: World, name: string, needs: MarketNeed[] = [], lea
   const run$ = (code: string): number => { const u = useOf.get(code); return u ? u.per * listed[code].max : Infinity; };
   const { day, piece, left, free, kept, gold: dayGold } = purseOf(world, name), purse = free - sum(kept.filter((r) => !r.expansion)); // A.5
   const gph = world.merchants?.income || cfg.goldPerHour, spot = nearestSpot(placeOf(ch), GE, GE, world), trip = spot ? stepSec(spot.place) / 3600 : Infinity;
-  const floor = stageOf(world)?.worthFloor ?? WORTH_FLOOR;
+  const floor = worthOf(world); // S10-20: a budget's worth
   let locked = ours.reduce((t, o) => t + o.quantity * o.price, 0), used = 0, usedDay = 0;
   const out: BidLine[] = [];
   // task 091 (C): a run is counted once across recipes, but a recipe's own codes (its skins and its planks) each count all of its
@@ -505,6 +536,7 @@ export function bidsOf(world: World, name: string, needs: MarketNeed[] = [], lea
   };
   for (const code of Object.keys(listed).sort((a, b) => run$(a) - run$(b) || (a < b ? -1 : 1))) {
     const max = listed[code].max, u = useOf.get(code);
+    if (!(max >= 1)) { out.push({ code, max, for: "nothing", units: 0, price: 0, gold: 0, why: `${itemName(code)}: no max and no reference — no price to bid at` }); continue; } // S10-20 (budget.ts lineMax)
     const own = ours.filter((o) => o.code === code).sort((a, b) => b.price - a.price)[0];
     const pieceUnits = needs.filter((n) => n.code === code && n.via?.some((k) => k.startsWith("gear:") && pieces.has(k.slice(5))) && !n.via.some((k) => k.startsWith("train:"))).reduce((t, n) => Math.max(t, n.units), 0);
     // task 122 (C): a listed objective's leaf of the code (the Lava Fish of potion_brewer) — its units, as a listed piece's
@@ -575,12 +607,15 @@ export function bidsOf(world: World, name: string, needs: MarketNeed[] = [], lea
     if (price == null) { covered(have + flying + fair); out.push(line({ units: 0, price: 0, gold: 0, ref: ref === undefined, why: `${itemName(code)} ×${want} wanted: no other bid and ${ref === null ? "no trade in 7 days" : "no reference read yet"}` })); continue; }
     // the purse: a raise takes ours back first (its gold to the bank; a same-day lock back to the day)
     const back = own ? own.quantity * own.price : 0, backDay = own && dayOf(own.at ?? 0) === dayOf(world.now) ? back : 0;
+    // S10-20: with the budget's order the gold its channel keeps (orderKept), else today's reserves but a due expansion's
+    const kb = orderOf(world) ? orderKept(world, SPENDS[bidPlace(code)]) : kept.filter((r) => !r.expansion), pb = orderOf(world) ? free - sum(kb) : purse;
     const caps: [number, string][] = [
       [100, "the exchange's 100 an order"], // as its other orders (the buy order's schema names no most: the careful reading)
-      [Math.floor(piece / price), `an order at most ${g(piece)}`],
+      ...(budgetOf(world) ? [] : [[Math.floor(piece / price), `an order at most ${g(piece)}`] as [number, string]]), // S10-20: a v2 line's code is bound by its max alone
       [Math.floor((day - locked + back) / price), `${g(Math.max(0, locked - back))} locked in bids of the ${g(day)}`],
       [Math.floor((left - usedDay + backDay) / price), `${g(Math.max(0, left - usedDay + backDay))} of today's ${g(day)} left`],
-      [Math.floor((purse - used + back) / price), covers(kept.filter((r) => !r.expansion), price > free - used + back)],
+      [Math.floor((pb - used + back) / price), covers(kb, price > free - used + back, goldFloor(world))],
+      ...(bidOff(code) ? [[0, bidOff(code)!] as [number, string]] : []),
       [Math.floor((dayGold - usedDay + backDay) / price), dayLine(world, name)], // task 096 (A): a lock counts the day it is locked
     ];
     const units = Math.min(wantB, ...caps.map(([k]) => k)), at = (n: number): string => `${itemName(code)} ×${n} at ${g(price)}`;

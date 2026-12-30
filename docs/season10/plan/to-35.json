@@ -8,7 +8,7 @@
     "piece": 20000,
     "worth": 0.5,
     "free": 10,
-    "order": ["bank", "runes", "pieces", "materials", "food"]
+    "order": ["bank", "runes", "pieces", "materials", "food", "fares"]
   },
   "lines": [
     {

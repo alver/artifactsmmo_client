@@ -16,14 +16,14 @@
 
 import { catalog, item, itemName, itemUses, monster as monsterOf, npc as npcOf, resource as resourceOf } from "../../catalog";
 import { npcForSell } from "../acquire";
-import { GOLD_FLOOR } from "../events";
+import { SPENDS, before, expansionCapOf, freeKept, goldFloor, offOrder, orderOf } from "./budget";
 import { jobGear } from "../jobgear";
 import { CRAFT_SEC, recycleReturn } from "../xp";
 import { GATHER_LANES, GEAR_CRAFT } from "./config";
 import { levelOf, perOf, stepSec } from "./cost";
 import { baseParents } from "./consumables";
 import { possibleMembers } from "./events";
-import { bidsOf, buyer } from "./market";
+import { bidPlace, bidsOf, buyer } from "./market";
 import { isOn } from "./gates";
 import { gearPieces } from "./gear";
 import { monsterName, pickMonster } from "./pick";
@@ -35,7 +35,7 @@ import { bankAsk, dropOf, raidPieces, stageOf, stagesAhead } from "./stage";
 import { sourceFor, targetsOf } from "./targets";
 import { SALMON, salmonStock } from "./train";
 import { DUST, FRAGMENT, starPlan } from "./star";
-import { heldOf } from "./party";
+import { heldOf, orderKept } from "./party";
 import { GEAR_SLOTS, slotCode } from "../../types/api";
 import type { Character } from "../../types/api";
 import type { Lane, Step, World } from "./types";
@@ -240,7 +240,7 @@ export function tidyStep(world: World, name: string, asked?: Map<string, number>
   const sell = world.sell ?? {};
   const mine = tidyVerdicts(world, name).filter((v) => {
     // task 062 (D): a marked code at any number of free slots, the others under TIDY_BELOW
-    if (v.way !== "recycle" || (free >= TIDY_BELOW && !v.marked && !v.drop) || (v.drop && (asked?.get(v.code) ?? 0) > 0)) return false;
+    if (v.way !== "recycle" || (free >= freeKept(world, TIDY_BELOW) && !v.marked && !v.drop) || (v.drop && (asked?.get(v.code) ?? 0) > 0)) return false;
     const r = item(v.code)!.craft!;
     // task 027b: a fighter recycles only pieces of the gear craft it holds
     return mayCraft(r.skill as Lane, r.level, name, world) && (roleOf(name, world) !== "fighter" || GEAR_CRAFT.includes(r.skill as Lane)) && available(v.code, world, name) >= v.bank && !blocked(`tidy:${v.code}`);
@@ -467,12 +467,18 @@ export function cutStep(world: World, name: string): Step | undefined {
  *  (F; Alex, 12-08): it stands outside the day's gold, as the raid does — bound by its cap and the floor alone. */
 export function expansionOk(world: World): { ok: boolean; price: number; why?: string } {
   const price = world.nextExpansion ?? Infinity;
-  const cap = world.config.expansionCap ?? 60_000;
+  // S10-20: off the budget's order none is bought; on it, no cap of its own and the due gold of the channels before `bank` kept, the
+  // bids among them only where their channel is (spends: an expansion)
+  const off = offOrder(world, SPENDS["an expansion"]), ord = orderOf(world);
+  if (off) return { ok: false, price, why: off };
+  const cap = expansionCapOf(world);
   if (!(price <= cap)) return { ok: false, price, why: `above the cap of ${cap.toLocaleString("en-US")}` };
   const by = buyer(world, world.characters.filter((c) => !world.away?.[c.name] && !world.current[c.name]?.party).map((c) => c.name)) ?? world.characters.find((c) => isOn(c.name, world));
-  const bids = by ? bidsOf(world, by.name).reduce((t, b) => t + (b.act === "place" || b.act === "raise" ? b.gold : 0), 0) : 0;
-  const left = world.bankGold - bids - price, after = bids ? ` after the bids' ${bids.toLocaleString("en-US")}` : "";
-  if (left < GOLD_FLOOR) return { ok: false, price, why: `the bank would keep ${left.toLocaleString("en-US")} gold${after}, under the floor of ${GOLD_FLOOR.toLocaleString("en-US")}` };
+  const first = (code: string): boolean => !ord || before(world, "bank").includes(SPENDS[bidPlace(code)]);
+  const bids = by ? bidsOf(world, by.name).reduce((t, b) => t + ((b.act === "place" || b.act === "raise") && first(b.code) ? b.gold : 0), 0) : 0;
+  const kept = ord ? orderKept(world, "bank") : [], held = kept.reduce((t, r) => t + r.gold, 0), floor = goldFloor(world);
+  const left = world.bankGold - bids - held - price, after = `${bids ? ` after the bids' ${bids.toLocaleString("en-US")}` : ""}${held ? ` keeping ${kept.map((r) => `${r.name} (${r.gold.toLocaleString("en-US")})`).join(", ")}` : ""}`;
+  if (left < floor) return { ok: false, price, why: `the bank would keep ${left.toLocaleString("en-US")} gold${after}, under the floor of ${floor.toLocaleString("en-US")}` };
   return { ok: true, price };
 }
 
@@ -493,13 +499,16 @@ const dueKept = (world: World): World => {
 export function expansionDue(world: World): { gold: number; why: string } {
   let d = dueMemo.get(world);
   if (d) return d;
-  const price = world.nextExpansion, cap = world.config.expansionCap ?? 60_000, free = freeSlots(world), ask = bankAsk(world);
+  // S10-20: a budget's `free` for EXPAND_BELOW; with its order no cap, and off it never due
+  const price = world.nextExpansion, cap = expansionCapOf(world), free = freeSlots(world), ask = bankAsk(world), off = offOrder(world, "bank");
+  const under = Number.isFinite(cap) ? `, under its cap of ${cap.toLocaleString("en-US")}` : "";
   d = price == null || free == null ? { gold: 0, why: "no bank read" }
+    : off ? { gold: 0, why: `not due — ${off}` }
     : !(price <= cap) ? { gold: 0, why: `not due — above its cap of ${cap.toLocaleString("en-US")}` }
-    : ask != null ? { gold: price, why: `due: the stage asks ${ask} slots (${world.bankSlots} now), under its cap of ${cap.toLocaleString("en-US")}` }
-    : free >= EXPAND_BELOW ? { gold: 0, why: `not due — ${free} slots free` }
+    : ask != null ? { gold: price, why: `due: the stage asks ${ask} slots (${world.bankSlots} now)${under}` }
+    : free >= freeKept(world, EXPAND_BELOW) ? { gold: 0, why: `not due — ${free} slots free` }
     : !world.dueKept && tidyLeft(dueKept(world)) ? { gold: 0, why: "not due — something is left to tidy" }
-    : { gold: price, why: `due: ${free} slots free, nothing to tidy, under its cap of ${cap.toLocaleString("en-US")}` };
+    : { gold: price, why: `due: ${free} slots free, nothing to tidy${under}` };
   dueMemo.set(world, d);
   return d;
 }
@@ -512,7 +521,7 @@ export function expansionLine(world: World): string {
   const ask = bankAsk(world); // task 102 (C)
   if (ask != null) return `the next is bought now — due: the stage asks ${ask} slots (${world.bankSlots} now)`;
   if (tidyLeft(world)) return "the next is not bought: something is left to tidy";
-  return (freeSlots(world) ?? Infinity) < EXPAND_BELOW ? "the next is bought now" : `the next is bought below ${EXPAND_BELOW} free slots`;
+  return (freeSlots(world) ?? Infinity) < freeKept(world, EXPAND_BELOW) ? "the next is bought now" : `the next is bought below ${freeKept(world, EXPAND_BELOW)} free slots`;
 }
 
 /** Settled point 5: no slot free, nothing left to tidy, no purchase possible — the bank takes no new code. */

@@ -1,5 +1,8 @@
 # The planner: a day's gold
 
+Every rule below is the first reading: no file, a file with no `v`, or a v2 file whose `budget` leaves `day` out. A v2
+`day` is one sum with the raid, the backpack and a `merchant` line inside it, an expansion alone outside (`budget.md`).
+
 The purse, the floor and the reserves by name are `docs/arch/planner/money.md`'s; the bids' purse,
 `docs/arch/planner/bids.md`; the expansion, `docs/arch/planner/bank.md`; the raid's way in and kit,
 `docs/arch/planner/party.md`.
@@ -14,7 +17,7 @@ The purse, the floor and the reserves by name are `docs/arch/planner/money.md`'s
   a same-day `cancelled` (`same`) gives it back.
 
 ## The ceiling
-- `config.goldDay` (the stage's `priorities.goldDay`, else the stored config; 0, the default: no ceiling — nothing below reads anything): the most
+- `config.goldDay` (the stage's `priorities.goldDay` in a file with no `v`, else the stored config; a v2 `day` first: `budget.ts dayCap`; 0, the default: no ceiling — nothing below reads anything): the most
   gold the fleet spends by its own decisions in one UTC day, every channel together — a fare, an exchange purchase, a
   bid's lock, a merchant's purchase, a rune, a stage's `buy`. The raid, a bank expansion, the wishlist's backpack and a
   stage's `merchant` purchase stand outside (below).

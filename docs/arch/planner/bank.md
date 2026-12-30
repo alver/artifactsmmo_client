@@ -3,6 +3,9 @@
 - Code: `src/plan/planner/bank.ts` (pure); the runtime's side is `bankCheck` in `src/state/planner.ts`, every deposit
   goes through `deposit` in `src/state/loopkit.ts`, the `expand` item is in `src/state/queue.ts`.
 
+The numbers below are the first reading; a v2 file's `budget` takes their place (`budget.md`): `free` for
+`TIDY_BELOW`, `EXPAND_BELOW` and `bank.slots` (not read in v2), `reserve` for `GOLD_FLOOR`, its `order` for `expansionCap`.
+
 ## Slots
 - A slot is a code, whatever the quantity; a stack the bank holds needs none (`usedSlots`, `freeSlots`).
 - The runtime's World carries `bankSlots` and `nextExpansion` (`state/planner.ts worldOf`); the forward model has

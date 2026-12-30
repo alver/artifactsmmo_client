@@ -32,6 +32,7 @@ import type { PartyPlan } from "./party";
 import { kitSoon } from "./market";
 import { trainLanes, trainParents, trainRoad } from "./train";
 import { available, dayLine, poolBank, reserved, unbound } from "./stock";
+import { offOrder } from "./budget";
 import { STACK, bagFood, bagKills, brewedPlan, foodRoom, foodsTake, memberFood, overStack, potionSet, stockHours, takeOf, useOf, useOfSet } from "./consumables";
 
 /** Task 014: a member's potions are the event's reserve, made before the trip — free inside the hour. */
@@ -471,7 +472,7 @@ function wayTo(ch: Character, tile: Place, world: World, paid: boolean): { sec: 
   const sec = travel(b.place, tile, mayOf(world, ch.name)), toll = sec != null ? tollOf(tile, world, ch.name) : undefined;
   if (sec != null && toll?.via.length) return { sec: waySec(ch) + b.sec + sec, toll };
   const both = fare.gold + (fareWay(tile, b.place)?.gold ?? 0);
-  return { why: `the fare ${gold(both)}: ${travel(b.place, tile, mayOf(unbound(world), ch.name)) != null ? dayLine(world, ch.name) : `the gold budget (${gold(available("gold", world, ch.name))}) does not cover it`}` };
+  return { why: `the fare ${gold(both)}: ${travel(b.place, tile, mayOf(unbound(world), ch.name)) != null ? dayLine(world, ch.name) : offOrder(world, "fares") ?? `the gold budget (${gold(available("gold", world, ch.name))}) does not cover it`}` };
 }
 const gold = (n: number): string => Math.round(n).toLocaleString("en-US");
 
@@ -785,7 +786,7 @@ function membersOf(e: ActiveEvent, world: World, busy: Record<string, string>, d
         const wm0 = sw(wl);
         const on = (wm: World): Pick | undefined => onOf(x, i, wm);
         // task 095 (E2): the fare inside the gold budget the members before it left
-        if (x.toll && available("gold", w, x.ch.name) < x.toll.gold) return void gate.set(x.ch.name, `the fare ${gold(x.toll.gold)}: ${travel(placeOf(x.ch), at, mayOf(unbound(w), x.ch.name)) != null ? dayLine(w, x.ch.name) : `the gold budget (${gold(available("gold", w, x.ch.name))}) does not cover it`} after the members before it`);
+        if (x.toll && available("gold", w, x.ch.name) < x.toll.gold) return void gate.set(x.ch.name, `the fare ${gold(x.toll.gold)}: ${travel(placeOf(x.ch), at, mayOf(unbound(w), x.ch.name)) != null ? dayLine(w, x.ch.name) : offOrder(w, "fares") ?? `the gold budget (${gold(available("gold", w, x.ch.name))}) does not cover it`} after the members before it`);
         let p = on(wm0);
         // task 141 (B): no win on the stock less every claim — read its own potions a kill on the whole, then the claims no dearer
         if (!p && claims.length) { const q = on(sw(w)); p = q && on(sw(less(w, perOfKill(q.perKill)))); }
@@ -897,7 +898,7 @@ function bossParty(world: World, key: string, boss: string, at: Place, until: nu
     for (const [i, x] of plan.members.entries()) {
       const c = xs[i].ch, toll = xs[i].toll, f = memberFood(w, c.name, x.lost); // task 139 (B): a member struck now and then holds food too
       // the sails: its fare inside the day's gold the members before it left
-      if (toll?.gold && available("gold", w, c.name) < toll.gold) { out.set(c.name, `the fare ${gold(toll.gold)}: ${travel(placeOf(c), at, mayOf(unbound(w), c.name)) != null ? dayLine(w, c.name) : `the gold budget (${gold(available("gold", w, c.name))}) does not cover it`} after the members before it`); break; }
+      if (toll?.gold && available("gold", w, c.name) < toll.gold) { out.set(c.name, `the fare ${gold(toll.gold)}: ${travel(placeOf(c), at, mayOf(unbound(w), c.name)) != null ? dayLine(w, c.name) : offOrder(w, "fares") ?? `the gold budget (${gold(available("gold", w, c.name))}) does not cover it`} after the members before it`); break; }
       const potions = Object.fromEntries(Object.entries(x.use).filter(([, u]) => u > 0).map(([code, u]) => [code, Math.min(STACK, Math.max(0, Math.floor(available(code, w, c.name) - (kept.get(code) ?? 0))), Math.ceil(u * kills * MARGIN))]));
       const food = f && x.lost > 0 ? Math.min(kills * Math.ceil(x.lost / f.hp - 1e-9), Math.floor(bagIn(c, x.slots) / 2), Math.floor(available(f.code, w, c.name))) : 0; // task 139 (B): a meal's whole units
       const wear = wornAs(c, x.slots);
