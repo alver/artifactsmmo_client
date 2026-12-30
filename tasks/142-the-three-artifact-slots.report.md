@@ -2,8 +2,8 @@
 
 ## Summary
 - **Landed in a second session.** The first ended at 302 of 303: `sap-from-wood` caught a bounce in a task loop's reset. The
-  second session took the report's option 1: a reset now holds its set through its ticks (below, "The bounce in a reset").
-  Then the gate and the landing.
+  second session tried option 1, a reset holding its set, and withdrew it after the review: it only moved the churn one tick
+  later. The bounce is a reset reading the bank of the moment, so the scenario now declares it (below, "The bounce in a reset").
 - **Start** `1216d14`: 141's landing `4e5ad78` plus the chat's notes `b90469e` and `1216d14`. `rework` was merged in at `5ee4a3d`
   before the fix (the S10 line's notes and `src/server/main.ts`). No request to the game. Nothing was written under `logs/`, and
   `stage.json` was not edited.
@@ -103,9 +103,6 @@
 ## D — no churn
 - **Where artifacts move:**
   - a worn wisdom artifact leaves only at a reset that has `unpin`;
-  - a reset's set is held through its ticks (`queue.ts heldSet`, the gear item's and a task loop's). A solve again between its
-    withdrawals, on a bank another hero's reset changed, would send back what it just took. A piece nowhere to be had lets it
-    solve again (120's rule);
   - an unpinned step's mid-job swap (the gather item's and the fight item's self-heal, a party's round) leaves every artifact as
     it is (`queue.ts midJob`). A star that another hero's reset banks never pulls a gatherer off its node (the review's point);
   - other mid-job swaps (a train loop, an offering) keep the old guard and never move the guide or the map.
@@ -297,14 +294,26 @@ parties, as in 124's F.2):
   - another hero's unpinned reset has just banked the Life Crystal. The next tick solves again on the new bank
     (`fightSetFor`'s memo is keyed on the bank's reference) and picks the Earth Shield and the crystal;
   - so the reset's stash deposits the Dreadful Shield (00:33:55), and banks the worn pearl as well.
-- **The fix:** `queue.ts heldSet`. A reset keeps the set of its first tick (keyed by its item, and a task loop's job) while every
-  piece the set names is worn, in the bag or banked. A piece raced away lets it solve again, as the 404 path expects. In memory,
-  one a hero: a restart solves once more. Both resets use it: the gear item's (where the planned set falls back to the executor's
-  solve, and a gather set read fresh each tick) and a task loop's.
-- **After the reset:** a task loop's next tick is a mid-job swap toward the current solve, as before. It may still change a piece
-  that is not an artifact (`midJob` keeps the artifacts). That is today's self-heal, not a bounce: an equip comes between.
-- **Proof:** `sap-from-wood` red on `b02226b` (the bounce at 00:33:55), green on the fix; `slots-capped`, `check-slots` and
-  `check-wears` green.
+- **Tried, then withdrawn: `queue.ts heldSet`.** The reset kept the set of its first tick while every piece of it could still be
+  had. `sap-from-wood` turned green, but the third review read its trace: Fourth now put the Dreadful Shield on (00:33:55),
+  and the task loop's next tick, a mid-job swap toward the current solve, took it off again and banked it (00:34:34). That is
+  six actions where the bounce took four. The harness only stopped seeing it because an equip came between. The review also
+  found edge faults that holding would need closing:
+  - an item id that comes back (`X@Name#1`, an event trip's `:0`) would reuse a stale set and its potions;
+  - a fallback solve would stay held after the planned set was whole again;
+  - bookings made during the reset would be ignored, against C's order;
+  - and the hold would be taken before the walk to the bank.
+  Holding through the whole job instead would stop a fighter from taking a better piece until its next reset. Reverted
+  (`17de15d`, reverted in the next commit).
+- **What stands:** the re-solve is not two parts of the runner disagreeing. Third really did bank a better shield and the crystal,
+  and a reset reads the bank of the moment at each tick (`docs/arch/gear.md`). Sending back the piece it just took is the cheapest
+  answer: two actions, about 6 s, when another hero banks a better piece during the 15 s or so between a reset's withdrawal and its
+  next tick. `sap-from-wood` declares `bounces: true`, with that reason beside it, as ten scenarios do. 142 makes such a race more
+  likely, because unpinned resets bank artifacts.
+- **Proof:** `sap-from-wood` failed on `b02226b` with only this bounce (00:33:55). With the declaration it passes; the gate
+  (the Run line).
+- **The third review: 11 findings, all answered by the revert.** 1.1 (the moved churn) is the reason for it. 1.2, 1.3, 2.1 to 2.5,
+  3.1, 3.2 and 4.2 are faults of the hold, and they go with it. 4.1 found nothing.
 
 ## What was left
 - **A party's members keep the pin** (A). Opening them is the Empress trio's 70% → 94% and the Sun's 19,058 → 22,117 damage
@@ -330,10 +339,10 @@ A party step leaves its members' artifacts as they are.
 
 ## Files
 - `src/plan/jobgear.ts`, `src/plan/planner/{stage,reach,decide,wears,star,party,events}.ts`, `src/plan/s10/index.ts`,
-  `src/state/{exec,queue,eventorders}.ts` (`queue.ts heldSet`: the second session).
+  `src/state/{exec,queue,eventorders}.ts`.
 - New checks: `scripts/check-slots.mts`, `scripts/scenarios/slots-capped.mts`.
 - Changed checks: `scripts/check-{wears,cap-spawn,gate-order,spawn-hands,sun-keys,stage}.mts`,
-  `scripts/scenarios/lab-collars.mts`.
+  `scripts/scenarios/lab-collars.mts`, `scripts/scenarios/sap-from-wood.mts` (`bounces: true`).
 - `.claude/rules/runner.md`; `docs/arch/{gear,fight,checks-cap,scenarios}.md`, `docs/arch/planner/needs.md`; `docs/tasks.md`.
 
 Run: 14:57–20:20 (local, 12-30) · claude-opus-5-5 · gate 3 runs, 1,037 / 930 / 1,016 s (30 failed, 4 with edits during it, 1: not landed) · review: 26 findings in two rounds, 13 repaired / 13 answered

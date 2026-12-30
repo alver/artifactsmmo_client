@@ -26,6 +26,9 @@ const made = (t: { calls: (a?: string, w?: string) => { who: string; code: unkno
 await scenario(
   {
     planner: { ...fx.config, on: Object.fromEntries(NAMES.map((n) => [n, true])) },
+    // task 142: at 00:33 Fourth's task reset withdraws its set; Third's reset banks the Earth Shield and the Life Crystal, the next
+    // tick's solve takes them and the Dreadful Shield goes back: a reset reads the bank of the moment (docs/arch/gear.md)
+    bounces: true,
     characters,
     gold: fx.bankGold,
     bank,
