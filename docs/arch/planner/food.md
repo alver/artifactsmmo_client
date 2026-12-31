@@ -53,9 +53,9 @@
   ingredients' field seconds and the craft, `xp.ts potionSec`; ∞ when nobody that is on may make it at the recipe's
   level): a set drinks one only where it lowers the expected seconds a win or lifts p over the floor.
 - `makeChain` is a static price, memoised per config and the makers' levels: a price that moved with the stock
-  changed every solve key (task 025).
+  changed every solve key.
 - A food the pool holds (a whole unit: the forward model banks fractions) costs nothing to eat; its chain
-  (`makeChain`) prices making more. Whoever fights eats: no food is kept in the bank for a later fight (task 027g).
+  (`makeChain`) prices making more. Whoever fights eats: no food is kept in the bank for a later fight.
 - Any other code costs nothing when the pool holds it, else `chainSec`.
 - `chainSec`: the bill (`supply.ts billOf`) of `UNITS` 100 units ÷ 100 — the stock first, then the field by the
   quickest character that is on with its tools, the crafts and a step's fixed seconds — a level road left out; ∞ when
@@ -84,7 +84,7 @@
 - H0 is judged on the pool without its potions (`gearWorld`), so a need holds while its stock is drunk.
 - H1's set is `potionSet`: `reach.ts potionRec`, the pool's gear with every potion the character may drink as a
   candidate at `chainSec` on an empty bank (the stock left out: its making is G), only up to `POTION_REACH` 3 levels
-  above the character, a party's potions left out (`stage.ts soloKept`: but the stage's `alone` for that monster), kept
+  above the character, a party's and the named-only potions left out (`stage.ts soloKept`: but the stage's `alone` for that monster), kept
   only when admitted.
 - A need's food (`foodFor`) is the cheapest a HP by `chainSec` that the loss covers once (on the HP in hand any, its
   share of a unit a kill), never one made of an open parent's own material (`parentMats`: the parents' demand and the
@@ -101,7 +101,7 @@
   what is cooked plus what the raw makes; one raw goes to one fighter's road (`rawTaken`).
 - A food `stage.json`'s `noCookAhead` names is no road's food while one off that list the loss covers can be had:
   cooked in the bank, its raw banked and cookable, or a chain a worker that is on gets from the field now
-  (`workerGets`); with none, it may be (task 052).
+  (`workerGets`); with none, it may be.
 - (b) `POTIONS` on: an open kill objective (no filler, no event gate, no boss) nobody that is on is admitted to on the
   gear alone — the fleet's work, what is left less the others' running steps on it, judged for the highest-level
   fighter within ten levels that wins it with a potion; its hours add the rest of the achievement's.
@@ -135,7 +135,7 @@
 - `Take.stocks`: the kills each potion's bank stock covers, the others' running steps off — for the sliver test of
   `decide.ts fightPlan`, which plans the set without a sliver potion (`fightTake`'s `without`), else no candidate.
 - The take carries every potion of its set a fight may drink: one only the pessimistic pass drinks (a second restore
-  only rolled crits bring on) at what one attempt of that pass drinks (task 027g).
+  only rolled crits bring on) at what one attempt of that pass drinks.
 - A potion the stock cannot give leaves the set where it is admitted without it (`admittedWithout`), else the set of
   the gear alone (`gearWorld`); so do a set whose potions cover no kill and a set the solve could not get admitted on
   the whole pool (the search is a heuristic). The gear alone must be admitted with no potion, else no candidate.

@@ -111,6 +111,11 @@
   order's (`stage:<spawn key>`, so its `spend` records count apart): `deposit-all`, then a buy of at most the bag of the
   character sent and a `deposit-all` after each, then the step underneath's own reset (410 pieces in a 217-item bag: two
   buys, three bank visits).
+- Then, in that interrupt, the stage's purchases for another currency (`supply.ts tradeBuys`: a `merchant` line with a `count`,
+  `docs/arch/planner/stage.md`): up to the count held (banked, bagged, worn), as many as the banked currency above the line's `keep`
+  pays; a batch as the bag holds the currency and the units bought together (`deposit-all`, `withdraw` the currency, `buy`), banked
+  after. No gold is read or spent: the day's gold, the purse and the reserves never see it; the queue's `buy` withdraws gold only
+  for a gold price, and the journal's `spend` records only gold and coins. A spawn missed buys at the next visit; nobody waits for it.
 - Then the planner's purchases from this merchant, the materials it buys rather than hunts (`supply.ts npcBuys` over
   `consumables.ts baseParents`; `docs/arch/planner/money.md`), each cut to the gold left.
 - Then the wishlist in order: one `lost_world_map` for each character that may wear it, one `backpack` for each

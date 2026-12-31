@@ -207,7 +207,7 @@
 - In a decision (`supplyNeeds(…, buys)`, the bank shared from the best parent down) such a parent waits for the
   merchant, as a piece waits for an event's drop: none of its leaves is opened, nobody hunts.
 - An event whose content drops such a material still counts it in its demand (`events.md`).
-- The merchant's order buys the sum (`supply.ts npcBuys`; the order: `docs/arch/sync.md`), with the bank's gold less the
+- The merchant's order buys the sum (`supply.ts npcBuys`; the order, a currency line: `sync.md`), with the bank's gold less the
   reserves (`party.ts reservedGold`, `state/eventorders.ts`).
 - `World.merchants` is the runtime World's only (`state/income.ts incomeOf`): the income is the `end` and `int-end`
   records' gold in (`m.gin`) over the last 24 h ÷ 24; each event's mean gap between visits is (last − first) ÷

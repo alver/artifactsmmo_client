@@ -33,7 +33,8 @@
   a skill it does not hold, trained in its free hours to that level), `fallbacks` (`{ "<worker>": "<gathering skill>" }`: where it
   falls to its fallback, the best node of that skill it meets in place of its lane's; none met, its lane's), `short` (hours: the workers' rule `short`'s window),
   `merchant` (`{ "<code>": { "for": "<achievement>", "max": <gold a unit>, "gold": <gold in all> } }`: a code an event's merchant
-  sells, bought for a listed achievement — `gold.md`).
+  sells, bought for a listed achievement — `gold.md`; or `{ "<code>": { "count", "keep" } }`, one sold for another currency:
+  below).
 - Left out and named: in `crafts` a key that is no gear craft (`config.ts GEAR_CRAFT`), in `gathering` one that is no
   gathering skill, or a value that is no number; in `pieces` a code the catalog lacks or that is no wearable (a tool,
   an item with no slot); in `achievements` or `spawns` an unknown code; in `party` a key other than `third`, `raidThird`, `raids`, `runes`, `raidPieces`, `raidParties` or `farm`
@@ -58,7 +59,8 @@
   a `short` that is no number from 0 up ("<stage>: short (not hours from 0 up)"); in `merchant` a code no event's merchant sells
   for gold, a `for` that is no achievement or not on the stage's `achievements`, a `max` or `gold` that is no number above 0
   ("<stage>: merchant.<code> (no event's merchant sells it for gold)", "(`for` not an achievement)", "(<code> not on the stage's
-  achievements)", "(`max` not a price)", "(`gold` not a number above 0)").
+  achievements)", "(`max` not a price)", "(`gold` not a number above 0)"); with a `count` and no `for`: a code none sells for another currency, a
+  `count` or `keep` no whole number from 0 ("(no event's merchant sells it for another currency)", "(`count` not a count)", …).
   A `lone` name that is no worker that is on is the World's: the Stage card's line "<stage>: lone.<name> (not a worker)"
   (`stage.ts loneOff`), and it opens nothing.
 - A field a stage leaves out narrows nothing; a World without `stages` (the made-up worlds, the fixtures) decides as
@@ -134,12 +136,15 @@
   day's gold, at most `max` a unit and `gold` in all (`stage.ts namedFor`, `supply.ts namedBuys`, the merchants' order:
   `gold.md`); nobody hunts, gathers, buys on the exchange or bids for it for `for`: its bill waits for
   the merchant and its own step takes what the bank feeds (`supply.ts inStep` is false for it).
+- `merchant` with a `count` (`"champagne": { "count": 600, "keep": 0 }`): at its event's merchant's visit the order
+  buys up to `count` held with the banked currency above `keep` (`supply.ts tradeBuys`, `../sync.md`), no gold; nothing hunts,
+  bids or waits for it. The Stage card: held, the seller, its last visit and gap, the currency banked and kept.
 - `party.third`: a worker that joins the fighters' party while the stage is in force (`stage.ts thirdOf`: a character
   of the World, on, of role worker; `party.md`); it stays a worker for everything else — its role, its
   lanes, `stageOf`'s fighters. A list of names: the farm's thirds (`stage.ts thirdsOf`, those that are on and workers, in
   its order: `party.md`, the farm); the raid's third and a first kill's is `party.raidThird` (a name),
   else the list's first — `{ "third": ["Second", "Fourth"], "raidThird": "Fourth" }` keeps the raid's party as with
-  `"third": "Fourth"`. A name: no farm. An empty list (`[]`): no third — no farm, no raid's third but `raidThird`'s, no line. A name that is none of these is ignored and named on the Stage card's left-out list
+  `"third": "Fourth"`. A name: no farm. An empty list (`[]`): no third — no farm, no raid's third but `raidThird`'s, no line. A name that is none of these is ignored, named on the Stage card's left-out list
   ("<stage>: party.third <name> (no worker that is on)", the raid's "party.raidThird <name>", `stage.ts thirdOff`); a
   `third` that is no name or list of names, a `raidThird` that is no name: "(not a name or a list of names)", "(not a name)".
 - `party.raidParties`: the most parties of ours at a listed raid — absent, the best split of the fighters and workers that are
@@ -147,7 +152,7 @@
   party fielded alone the raid's third stays its third. Not a whole number from 1: "party.raidParties (not a count from 1)".
 - `party.farm`: a boss → the potions a farm win there may drink (`{ "sandwhisper_empress": ["health_splash_potion", …] }`) — the
   farm's bank holds those alone, less a raid's window and a spawn's stock; the `alone` lists hold none of them back
-  (`party.ts farmHeld`, `farm.md`). Absent for a boss: the bank less the island's, as before. Not a boss, not a
+  (`party.ts farmHeld`, `farm.md`); a named-only potion only at a boss whose line names it (`party.ts stockOf`). Absent for a boss: the bank less the island's, as before. Not a boss, not a
   list, a code that is no potion: named ("party.farm <boss> (not a boss)", "… <code> (not a potion)") and left out.
 - `party.raids`: the raids the party attends every window while the stage is in force (`party.ts raidChoice`,
   `party.md`); the service reads each raid any stage lists (`docs/arch/sync.md`).
@@ -165,11 +170,9 @@
 - `make`: the copies its count lacks — worn and banked, in a bag, the other works' asks counted — one need "for the stage's
   make ×N" (`gear.ts` work (h), `needs.md`): its parent `gear:<code>`, crafted by its craft's holder, banked; no score, its leaves
   after the dated work and the kit (a worker's kit leaf in its lanes, a need's or the farm's), ahead of the scored listed pieces
-  (`order.md` rules `kit` and `fed`); its planks' wood is kept before the kit's Magic Sap (`needs.md`). Its bill short of an
+  (`order.md` rules `kit` and `fed`); its planks' wood is kept before the kit's Magic Sap. Its bill short of an
   event's drop waits for the event (not for one the bank's raw makes: the Magic Sap), but where `bids` lists the drop and the event is down: bought (`bids.md`). The Stage card:
-  "asked for the stage's make ×2: …"; a line that asks nothing says why ("the stage's make ×2: Solar Desert Scorpion Tail: another
-  layer"). Checks: `check-stage-make` (the 12-28 snapshot), scenarios `stage-make` (the fake: the capes bought once, the planks made,
-  two pants crafted, none past the count) and `stage-make-waits` (no `bids` line: it waits, its two capes banked not offered).
+  what it asks, or why it asks nothing ("the stage's make ×2: Solar Desert Scorpion Tail: another layer").
 - `worthFloor`: the hours a 1,000 gold a purchase with a chain of ours saves at least while the stage is in force (left
   out: `config.ts WORTH_FLOOR` 0.5; 0: off) — the floor on worth, `money.md`.
 - `gateOrder`: the crafts' gates in one order (`stage.ts gateRank`, `train.ts stageGates`): where several trainings stand
@@ -186,7 +189,8 @@
   (`stage.ts aloneOf`, `soloKept`: the party's less these) — its pool (`reach.ts soloQty`), its need's potion set and the
   brewed plan (`consumables.ts potionSet`, `brewedPlan`), so the event's members and stock (`events.md`);
   the bank's copies above what a listed raid's next window keeps (`party.ts aloneKept`). Another monster, or no field:
-  as before. The island: `{ "sea_marauder": ["greater_health_potion"] }`. A monster always up it names is a kill's belt
+  as before. A named-only potion (`stage.ts NAMED_ONLY`, the Champagne) is drunk alone only where `alone` names its monster,
+  never in a task's fight (`decide.ts taskWorld`). The island: `{ "sea_marauder": ["greater_health_potion"] }`. A monster always up it names is a kill's belt
   where a listed piece's or objective's leaf is its drop (the dusk beetle, the sandwarden: `events.md`).
   An empty list (`"efreet_sultan": []`) — no potion at all in a fight alone there (`stage.ts aloneNone`: `soloKept` keeps
   every potion): no stock, no belt, the gear alone decides (the efreet before the Adamantite Sword and the three). A list
@@ -251,7 +255,7 @@
   `raidGold` 0 none by the fare. The read's line says it ("…, priorities minWin, market, …").
 - `potions` (potion codes): the potions the fleet will use (`stage.ts usedPotions`) — the alchemy lane's preference
   (`training.md`) and, of them the fight potions (`stage.ts partyPotions`), the party's stock no fight
-  alone takes but where the current stage's `alone` names it (`party.md`); with none, `USED`'s nine;
+  alone takes but where the current stage's `alone` names it (`party.md`), never a named-only one; with none, `USED`'s nine;
   left out: a code that is no potion.
 
 ## The Stage card
