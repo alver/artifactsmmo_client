@@ -185,3 +185,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | S10-18 | The plan file's design: a v2 reading behind `"v": 2` (lines prefer, end by `until`, the book's and the hand's layers, one budget, a gate before live); two examples | 2026-12-30 | no |
 | S10-19 | The second reading behind `"v": 2`: stages and lines end by `until`, lines over the stage, `skip`; five lists prefer, not forbid; the opening's file in v2 | 2026-12-30 | no |
 | S10-20 | The plan file's budget: a v2 `budget` (reserve, day, piece, worth, free, an order of seven channels) and a line's over it; every gold reader asks budget.ts | 2026-12-31 | no |
+| S10-21 | The gate: `npm run plan -- gate`; the v2 ratio 1 while a list stands; the opening's file the kept one as v2 (48 points); the sandbox's start updates, takes a v2 file | 2026-12-31 | no |
