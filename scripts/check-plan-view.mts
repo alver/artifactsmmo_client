@@ -8,7 +8,8 @@
 //   4. a slot and a craft set aside (since the World's time), kept since then by the next view, narrowed again: the changes say each,
 //      with the hours it stood; a line that ends; the base names what stands set aside;
 //   5. the budget: a line's key over the top's (named), a key left out the engine's own, the day's sum against `day`, the free slots;
-//   6. the order's due gold: an expansion due and the pieces' purchase waiting behind it;
+//   6. the order's due gold: an expansion due, and a piece on sale (the ring of check-budget 2) waiting behind it by name — the view's
+//      `keeps` for pieces names what the market's line says;
 //   7. a re-read that changes the budget and adds a line (stage.ts stageChanges): a record each.
 // npm run check -- check-plan-view
 import { readFile } from "node:fs/promises";
@@ -17,6 +18,8 @@ import { catalog, loadCatalog } from "../src/catalog";
 import { loadAtlas } from "../src/catalog/atlas";
 import { DEFAULTS } from "../src/plan/planner/config";
 import { candidatesOf } from "../src/plan/planner/gear";
+import { stocksOf } from "../src/plan/planner/consumables";
+import { marketOffers, type MarketNeed } from "../src/plan/planner/market";
 import { parseStages, stageChanges } from "../src/plan/planner/stage";
 import { trainPick } from "../src/plan/planner/train";
 import { planChanges, planView, untilText } from "../src/plan/planner/view";
@@ -101,12 +104,17 @@ built("5. the budget: a line's key over the top's, named; a key left out the eng
 });
 
 // ── 6 ──
-built("6. the order's due gold: an expansion due, the pieces' purchase waiting behind it", () => {
+built("6. the order's due gold: an expansion due, a piece on sale waiting behind it by name", () => {
   const p = v2({ budget: { order: ["bank", "pieces"] }, stages: [{ name: "s", until: { level: 99 } }] });
-  const w = { ...fx, bankGold: 230_000, current: {}, blocked: {}, events: [], stages: p.stages, budget: p.budget, config: { ...DEFAULTS, ...fx.config, on: { ...DEFAULTS.on, ...fx.config.on } } } as World;
-  const o = planView(w)?.budget?.order ?? [];
-  return [j(o[0]) === j({ channel: "bank", due: 224000, lines: ["the next bank expansion 224,000"], keeps: [] }) && j(o[1]) === j({ channel: "pieces", due: 0, lines: [], keeps: ["the next bank expansion 224,000"] }),
-    j(o)];
+  const home = { x: 4, y: 1, layer: "overworld" }, market = { orders: [{ id: "o0:iron_ring", code: "iron_ring", price: 2000, quantity: 5, account: "someone" }], refs: { iron_ring: { price: 2000, n: 18, from: "trades" } }, spent: 0, account: fx.characters[0].account ?? "me" };
+  let w = { ...fx, bankGold: 230_000, current: {}, blocked: {}, events: [], stocks: undefined, stages: p.stages, budget: p.budget, market, // check-budget 2's World: the two off the island
+    characters: fx.characters.map((c) => ({ ...c, ...(c.name === "Second" || c.name === "Fourth" ? home : {}) })), config: { ...DEFAULTS, ...fx.config, on: { ...DEFAULTS.on, ...fx.config.on }, goldDay: 0 } } as unknown as World;
+  for (let i = 0; i < 2; i++) w = { ...w, stocks: stocksOf(w) };
+  const ring: MarketNeed = { key: "gear:iron_ring", code: "iron_ring", units: 1, label: "a piece nobody of ours makes", fit: 0.1, any: 0.1, bought: true };
+  const o = planView(w)?.budget?.order ?? [], r = marketOffers(w, "Fourth", [ring])[0];
+  return [j(o[0]) === j({ channel: "bank", due: 224000, lines: ["the next bank expansion 224,000"], keeps: [] }) && j(o[1]) === j({ channel: "pieces", due: 0, lines: [], keeps: ["the next bank expansion 224,000"] })
+    && r?.rule === 4 && /would not cover the reserve: the next bank expansion/.test(r.why),
+    `${j(o)} · the ring: ${r ? `rule ${r.rule}: ${r.why.slice(0, 160)}` : "no line"}`];
 });
 
 // ── 7 ──

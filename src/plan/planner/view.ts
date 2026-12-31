@@ -14,8 +14,10 @@ import { reached, stageOf, stageTrain, trainOf } from "./stage";
 import type { Lane, Stage, Until, World } from "./types";
 
 export interface PlanView {
-  /** The stage in force (null: past the last — "no stage: the engine's own road"); `place` among the stages, 1 the first. */
+  /** The stage in force (null: past the last, `none` says so); `place` among the stages, 1 the first. */
   stage: { name: string; place: number; of: number; from?: string; until: string } | null;
+  /** Past the last stage: "no stage: the engine's own road". */
+  none?: string;
   /** Every line of the file, in force or ended: its `until` with how far, and what it lays over the stage. */
   lines: { name: string; from?: string; until: string; on: boolean; lays: string[] }[];
   /** A slot or a craft the lists set aside, and since when (the World's time it was first seen so). */
@@ -89,7 +91,8 @@ export function planView(world: World, prev?: PlanView, budget = true): PlanView
   if (cur?.pieces?.length) {
     const who = new Map<string, string[]>();
     for (const c of world.characters) if (world.config.on[c.name] && roleOfCh(c, world.config) === "fighter") for (const t of candidatesOf(c, world).aside) who.set(t, [...(who.get(t) ?? []), c.name]);
-    for (const [t, ns] of [...who].sort(([a], [b]) => (a < b ? -1 : 1))) aside.push({ key: `pieces · ${t}`, what: `nothing listed in reach for ${ns.join(", ")}: the engine's own`, since: since(`pieces · ${t}`) });
+    // a rune or an artifact is a candidate only from the list (gear.ts candidatesOf): none off it either
+    for (const [t, ns] of [...who].sort(([a], [b]) => (a < b ? -1 : 1))) aside.push({ key: `pieces · ${t}`, what: `nothing listed in reach for ${ns.join(", ")}: ${t === "rune" || t === "artifact" ? "none off the list either" : "the engine's own"}`, since: since(`pieces · ${t}`) });
   }
   for (const lane of Object.keys(cur?.train ?? {}) as Lane[]) {
     const h = world.characters.find((c) => c.name === crafterOf(lane, world)), L = h ? levelOf(h, lane) : 0;
@@ -100,7 +103,8 @@ export function planView(world: World, prev?: PlanView, budget = true): PlanView
   }
   return {
     stage: st ? { name: st.name, place: i + 1, of: stages.length, ...(st.from ? { from: st.from } : {}), until: untilText(st.until!, world) } : null,
-    lines: lines.map((l) => ({ name: l.name, ...(l.from ? { from: l.from } : {}), until: untilText(l.until!, world), on: on.includes(l), lays: laysOf(l, st, on.slice(0, on.indexOf(l)), world.budget) })),
+    ...(st ? {} : { none: "no stage: the engine's own road" }),
+    lines: lines.map((l) => ({ name: l.name, ...(l.from ? { from: l.from } : {}), until: untilText(l.until!, world), on: on.includes(l), lays: laysOf(l, st, on.includes(l) ? on.slice(0, on.indexOf(l)) : [], world.budget) })), // an ended line holds nothing over another
     aside,
     ...((b) => (b ? { budget: b } : {}))(budget ? budgetView(world, on) : undefined),
   };

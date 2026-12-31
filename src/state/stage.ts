@@ -195,7 +195,7 @@ export function stageTick(world: World, hand: Hand[] = [], waits: { event: strin
   if (s !== shown) { shown = s; stageView.value = v; }
   const name = v?.name ?? null, v2 = !!stageFile.peek().stages?.[0]?.until;
   if (name !== stageName && (!v2 || plan)) {
-    journal("stage", { name, from: stageName, ...(v2 ? { until: plan!.stage?.until ?? "no stage: the engine's own road" } : { fighters: Object.fromEntries((v?.heroes ?? []).map((h) => [h.name, h.level])) }) });
+    journal("stage", { name, from: stageName, ...(v2 ? { until: plan!.stage?.until ?? plan!.none } : { fighters: Object.fromEntries((v?.heroes ?? []).map((h) => [h.name, h.level])) }) });
     stageName = name;
   }
   return v;

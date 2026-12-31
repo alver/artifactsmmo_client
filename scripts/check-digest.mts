@@ -202,6 +202,28 @@ for (const [dir, done] of [["tk", false], ["tkd", true]] as const) {
   ok(done ? /⚑ nothing asked/.test(bo) : !/⚑ nothing asked/.test(bo), `${done ? "tasks_coins_fan done" : "tasks_coins_fan open"}: Bo's task hours ${done ? "are not" : "are"} ⚑ nothing asked: ${bo.split("\n").find((l) => l.startsWith("moved")) ?? "no line"}`);
 }
 
+// 10. S10-22: a v2 file's day — the stage in force with its until (the status's), a line ended, a row narrowed after 3.2 h, a row standing
+// since the day before across a restart (the run's base records it again): its hours in the day and ⚑ at 24 h; the day against the budget's day
+{
+  const st = st0 as { stage: Record<string, unknown> }, st10 = { ...st, stage: { ...st.stage, name: "to 20", plan: { stage: { name: "to 20", place: 2, of: 4, until: "every fighter at 20: Ann 12, Pia 11" }, lines: [], aside: [] } },
+    gold: { day: { cap: 30000, spent: 1200, left: 28800, by: { fare: 200 }, raid: 1000, expansion: 0, backpack: 0, stage: 0, all: true } } };
+  const v2 = logs("v2", false, st10), ach = "nothing listed in reach for Ann, Pia: the engine's own";
+  appendFileSync(path.join(v2, "journal", "2026-01-14.jsonl"), JSON.stringify({ t: "2026-01-14T04:00:00.000Z", run: "aaaa", k: "stage", aside: "train · gearcrafting", what: "nothing of the list to be made now: the engine's own" }) + "\n");
+  appendFileSync(path.join(v2, "journal", "2026-01-15.jsonl"), [
+    { t: "2026-01-15T00:05:00.000Z", run: "vaxg", k: "stage", name: "to 20", from: "to 10", until: "every fighter at 20: Ann 10, Pia 10" },
+    { t: "2026-01-15T00:10:00.000Z", run: "vaxg", k: "stage", aside: "train · gearcrafting", what: "nothing of the list to be made now: the engine's own" },
+    { t: "2026-01-15T00:20:00.000Z", run: "vaxg", k: "stage", aside: "pieces · helmet", what: ach },
+    { t: "2026-01-15T03:00:00.000Z", run: "vaxg", k: "stage", line: "line 1", from: "chat 01-14: the cook", until: "the fleet's highest cooking at 20: Cat 20", ended: true },
+    { t: "2026-01-15T03:32:00.000Z", run: "vaxg", k: "stage", narrowed: "pieces · helmet", hours: 3.2 },
+  ].map((r) => JSON.stringify(r)).join("\n") + "\n");
+  run(v2, "v2", NOW);
+  const d10 = md("v2", "2026-01-15.md"), line = (lead: string): string => d10.split("\n").find((l) => l.startsWith(lead)) ?? "no line";
+  ok(line("stage: ").startsWith("stage: to 20 (until every fighter at 20: Ann 12, Pia 11)"), `the stage in force has no until: ${line("stage: ")}`);
+  ok(line("lines ended: ") === "lines ended: line 1 at 03:00 (the fleet's highest cooking at 20: Cat 20; from: chat 01-14: the cook)", `the line's end: ${line("lines ended: ")}`);
+  ok(line("set aside") === "set aside, the engine's own: ⚑ train · gearcrafting 4.8 h, pieces · helmet 3.2 h", `the rows set aside: ${line("set aside")}`);
+  ok(line("the day's gold").startsWith("the day's gold (the budget's day): ") && line("the day's gold").includes(" of 30,000"), `the day's gold: ${line("the day's gold")}`);
+}
+
 rmSync(root, { recursive: true, force: true });
 if (fails.length) { console.log(fails.map((f) => `FAIL ${f}`).join("\n")); process.exit(1); }
 console.log(`check-digest: the day's file ${chars(day)} / ${BUDGET_DAY}, days.md ${chars(days0)} / ${BUDGET_DAYS} characters; torn line, second run, DOWN, needs' age and drop, a crowded day, ${LEADS.length} lead-ins, a day with 065's records, S10-03's hours that moved nothing asked, a tick, a spin, the holds — all hold`);

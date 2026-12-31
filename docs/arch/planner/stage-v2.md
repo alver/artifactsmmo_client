@@ -38,15 +38,16 @@
 - `view.ts planView(world, prev)`, on the World alone; none with no v2 file. `prev`, the view before, keeps each row's `since`.
 - `stage`: the stage in force — its name, its `place` among the stages (the lines aside) `of` them, its `from`, its `until`
   with how far (`untilText`: "every fighter at 20: First 17, Fifth 16", "the fleet's highest mining at 30: Fourth 24",
-  "Third's combat at 20: 14", "lich_please done: 0 of 1", "held: Copper Ring 3 of 5"); past the last, null — "no stage: the
-  engine's own road".
+  "Third's combat at 20: 14", "lich_please done: 0 of 1", "held: Copper Ring 3 of 5"); past the last, null, and `none`: "no stage:
+  the engine's own road".
 - `lines`: every line, `on` while its `until` has not come, its `from` and `until` with how far, and what it lays over the stage
   in force: a key it wins with both values ("crafts.gearcrafting 40 over 30"; an earlier line in force holding it: "(line 1's
   stands)"), a list it adds to ("adds to pieces: iron_ring"), a budget key over the top's, its `skip`.
 - `aside`: what a list sets aside, the engine's own there, each `since` the first World that saw it so —
   `pieces · <type>`: an item type of the merged `pieces` with no listed piece in reach for a fighter that is on
   (`gear.ts candidatesOf`'s `aside`: none made, bought or in the window; "nothing listed in reach for First, Fifth: the
-  engine's own"); `train · <craft>`: a craft of `train` whose list does not stand (`stageTrain`: "nothing of the list to be
+  engine's own"; a rune or an artifact, a candidate from the list alone: "none off the list either"; a potion or a bag, no fight
+  candidate, never); `train · <craft>`: a craft of `train` whose list does not stand (`stageTrain`: "nothing of the list to be
   made now", "the list from gearcrafting 25, Third at 21", "no holder").
 - `budget` (a v2 file with one): each key in force — written (`line`: the line in force that gave it) or left out (`own`, the
   engine's number: `goldFloor`, `config.goldDay`, `pieceGold`, `worthOf`, `TIDY_BELOW`; the order "none: the reserves by
@@ -77,7 +78,8 @@
 - The fleet's part: the stage in force with its `until` (the status's today, else its last record) and its changes; "lines
   ended: line 1 at 14:05 (every fighter at 20: …; from: …)"; "set aside, the engine's own: pieces · helmet 6.2 h, ⚑ train ·
   gearcrafting 24.0 h" — the hours in the day, an aside lasting to its `narrowed` record of the same run, else that run's last
-  record (the live run's: now); ⚑ once it has stood 24 h; the day's gold against the budget's `day` (the status's `all` today, else
+  record (the live run's: now); ⚑ once it has stood 24 h from its first record with no `narrowed` since (a restart's base records
+  a standing row again); the day's gold against the budget's `day` (the status's `all` today, else
   the day's World's top budget).
 
 ## The card
@@ -88,6 +90,7 @@
   fighters' levels in place of "fighters to N". Plain rows, no control. A v1 file's card is as `stage.md` tells it.
 
 ## Checks
+- `check-digest` 10: a v2 day's lines, a row standing since the day before across a restart ⚑.
 - `check-stage-v2` holds the reading; `check-plan-view` the view on made-up Worlds: each kind of `until` with how far, past the
   last stage, a line that wins a key, adds to a list and skips, a slot and a craft set aside and narrowed again with their
   hours, a line's end, the budget with a line's key over the top's, the order's due gold with a purchase waiting, a re-read's

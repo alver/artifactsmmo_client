@@ -187,7 +187,7 @@ if (SHAPE) {
       const v = run.plan && planView(w, plan, false);
       if (v) {
         const name = v.stage?.name ?? null;
-        for (const c of [...(name !== stageNow ? [{ name, from: stageNow ?? null, until: v.stage?.until ?? "no stage: the engine's own road" }] : []), ...planChanges(plan, v, w.now)]) {
+        for (const c of [...(name !== stageNow ? [{ name, from: stageNow ?? null, until: v.stage?.until ?? v.none }] : []), ...planChanges(plan, v, w.now)]) {
           const l = { k: "plan", at: w.now, d: Math.round((1 + (w.now - world.now) / DAY) * 100) / 100, ...c };
           run.plan!.push(l);
           console.log(JSON.stringify(l));

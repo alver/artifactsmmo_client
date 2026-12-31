@@ -303,16 +303,21 @@ function dayFile(c: Ctx, D: Day, needs: NeedsView): string {
   const until = (D.today ? st?.stage?.plan?.stage?.until : undefined) ?? stages[stages.length - 1]?.until; // S10-22: a v2 file's
   parts.push(`stage: ${now ?? "none recorded"}${until ? ` (until ${until})` : ""}${changes.length ? ` (changed today: ${[before ?? "?", ...changes].join(" → ")})` : ""}`);
   // S10-22: a v2 file's lines that ended, and the hours each slot and craft stood set aside in the day — an aside lasts until its
-  // `narrowed` record of the same run, else that run's last record (the status's run: now); ⚑ once it has stood 24 h
-  const lastOf = new Map<string, number>();
-  for (const r of c.recs) lastOf.set(r.run, Math.max(lastOf.get(r.run) ?? 0, Date.parse(r.t)));
+  // `narrowed` record of the same run, else that run's last record (the status's run: now); ⚑ once it has stood 24 h, from its first
+  // record with no `narrowed` since (a restart's base records a standing row again)
+  const lastOf = new Map<string, number>(), since = new Map<Rec, number>(), open = new Map<string, number>();
+  for (const r of c.recs) {
+    lastOf.set(r.run, Math.max(lastOf.get(r.run) ?? 0, Date.parse(r.t)));
+    if (r.k === "stage" && "aside" in r) { if (!open.has(r.aside)) open.set(r.aside, Date.parse(r.t)); since.set(r, open.get(r.aside)!); }
+    else if (r.k === "stage" && "narrowed" in r) open.delete(r.narrowed);
+  }
   const stood = new Map<string, { h: number; long: boolean }>();
   for (const a of c.recs.filter((r) => r.k === "stage" && "aside" in r && Date.parse(r.t) < D.end)) {
     const t = Date.parse(a.t), n = c.recs.find((r) => r.k === "stage" && r.narrowed === a.aside && r.run === a.run && Date.parse(r.t) >= t);
     const e = n ? Date.parse(n.t) : D.today && c.fresh && c.status?.run === a.run ? c.now : lastOf.get(a.run) ?? t, from = Math.max(t, D.d0), to = Math.min(e, D.end);
     if (to <= from) continue;
     const x = stood.get(a.aside) ?? { h: 0, long: false };
-    stood.set(a.aside, { h: x.h + (to - from) / 3_600_000, long: x.long || to - t >= DAY });
+    stood.set(a.aside, { h: x.h + (to - from) / 3_600_000, long: x.long || to - (since.get(a) ?? t) >= DAY });
   }
   const ended = D.of("stage").filter((r) => "line" in r && r.ended);
   if (ended.length) parts.push(`lines ended: ${ended.map((r) => `${r.line} at ${hm(r.t)} (${r.until}${r.from ? `; from: ${r.from}` : ""})`).join("; ")}`);

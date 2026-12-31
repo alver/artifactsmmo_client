@@ -112,7 +112,9 @@ capped fighter's by their own names); a
 day with `hold` records, steps' `rule`, a worker's 0-XP hunt, an offering's XP, a spin, a `hang` and the status's tools reads them; a
 made-up day (S10-03) with 4 h of a worker's fallback at its lane's 50 shows ⚑ nothing asked, a step re-attached at a boot
 counts its tick and its partial end, a `spin` is Trouble's and two `held` the market's; the raw log's client retries
-(network, a bad answer's status, an older client's "not JSON") are counted on the head's outages line with their minutes.
+(network, a bad answer's status, an older client's "not JSON") are counted on the head's outages line with their minutes; a v2
+file's day (S10-22) says the stage's `until`, the line that ended, the hours each row stood set aside (⚑ for one standing since the
+day before across a restart) and the day against the budget's `day`.
 
 ## The marks (⚑)
 - **no XP** (Fights): a fighter's row whose fights gave no combat XP (a worker's hunt for a drop is 0 XP by design).
