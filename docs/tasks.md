@@ -182,6 +182,7 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | 142 | Wisdom artifacts pinned only where the stage asks the XP (not in parties); fights: star, totem, crystal/guide/pearl; gathers: doll, star, pearl; crafts: doll | 2026-12-30 | yes |
 | 143 | A party member unpinned as in its lone fight: its share names three slots; the solve counts others vs the bank's artifacts; no unpicked combat kit | 2026-12-31 | yes |
 | 144 | The Champagne: a `merchant` line with a count buys it for dust at the merchant's visit, no gold; drunk only where `alone` or `party.farm` names it; C's rows | 2026-12-31 | yes |
+| 145 | The Empress, read only: 11 closers on the board (one trio, a Greater Healing Rune each); our farm passes 97.5–99%, the potions bind; lines with five banked pieces | 2026-12-31 | no |
 | S10-17 | AMMO_API sends every request to the sandbox; the home artifactsmmo-sandbox on 5174 (start.cmd, account.mjs, update.cmd, its logon task); the page says SANDBOX | 2026-12-30 | no |
 | S10-18 | The plan file's design: a v2 reading behind `"v": 2` (lines prefer, end by `until`, the book's and the hand's layers, one budget, a gate before live); two examples | 2026-12-30 | no |
 | S10-19 | The second reading behind `"v": 2`: stages and lines end by `until`, lines over the stage, `skip`; five lists prefer, not forbid; the opening's file in v2 | 2026-12-30 | no |
