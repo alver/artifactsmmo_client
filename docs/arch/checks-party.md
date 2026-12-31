@@ -49,6 +49,10 @@ The checks of a boss fought by two or three of ours and of the raid (`docs/arch/
   Second and Fourth; 124 eggs and a brew kept a day (`World.brews`): the kitchen cooks only what is over it (39 runs, not 62); a
   begun belt at the Sandwarden (Greater + Small) gives way to one sooner by more than its own making (40 or 400 each held: its
   trips behind the fare are the slower); a drop ask kept a day (`bank.ts keepDay`).
+- `check-champagne` — the Champagne (`world-2026-12-30-0000.json`, five totems, a_peaceful_island listed): a `merchant` line with a
+  count buys 600 for 600 dust and no gold (keep 500: 466), the merchant down changes no decision; 100 bottles and no line — no fight
+  alone, task's fight, raid or farm takes one; `alone.sandwarden` naming it — Fifth's step takes them (99.5%, 585 s), its task's
+  fight none, the raids unchanged, the Empress's trio only where `party.farm` names it; none banked — planned without.
 - `check-party-third` — `world-2026-12-02-0900.json`, Fourth the stage's third: the trio, Fourth a worker pulled on the
   road; no third, no party (without the party's restore and boost potions); 2 keys: it waits; without the splash and
   boost potions, at a floor of 99.9% (below it the bank's potions carry the trio, task 072), the runes bought one by one,
