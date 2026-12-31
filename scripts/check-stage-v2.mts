@@ -11,14 +11,15 @@
 //   5. a stage and a line with no `until` (or one of no kind) are named and left out; an empty v2 file is no stage;
 //   6. `skip` over `pieces`, `train` and `achievements`: off the merged lists, no objective ("skipped by a line");
 //   7. the five preferences, v2 beside the same stage read as v1: every open achievement an objective, `crafts` a floor, `fishing`
-//      holds no cook, a slot with no listed piece in reach is the engine's, a list of recipes none can be made is the picker's.
+//      holds no cook, a slot with no listed piece in reach is the engine's, a list of recipes none can be made is the picker's;
+//   8. the ratio (S10-21): 1 for every set while a v2 stage's `pieces` stands (a piece off it, or none in reach, too), 0.85 with no list in force.
 // node --import tsx scripts/check-stage-v2.mts
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
 import { catalog, loadCatalog } from "../src/catalog";
 import { loadAtlas } from "../src/catalog/atlas";
 import { DEFAULTS } from "../src/plan/planner/config";
-import { candidatesOf } from "../src/plan/planner/gear";
+import { candidatesOf, ratioOf } from "../src/plan/planner/gear";
 import { noHunt } from "../src/plan/planner/pick";
 import { parseStages, reached, stageOf } from "../src/plan/planner/stage";
 import { isDone, targetsOf, unhandledOf } from "../src/plan/planner/targets";
@@ -158,6 +159,22 @@ const opens = w0.achievements.filter((a) => !isDone(a) && targetsOf(w0).some((t)
     `objectives v2 ${t2} · v1 ${t1} · none ${t0}; craftTarget v2 gear ${craftTarget(c2, "gearcrafting")} jewel ${craftTarget(c2, "jewelrycrafting")} weapon ${craftTarget(c2, "weaponcrafting")} (none ${craftTarget(w0, "gearcrafting")}/${craftTarget(w0, "weaponcrafting")}), v1 ${craftTarget(c1, "gearcrafting")}/${craftTarget(c1, "weaponcrafting")}; `
       + `the cook held: v1 ${cookOf?.name ?? "nobody"}, v2 ${cookOf && noHunt(cookOf, worldOf(as(2, fish))) ? "held" : "free"}; First's candidates with ${helm}: v2 ${f2.length}, none ${f0.length}, v1 ${f1.length}; `
       + `train on ${none ?? "?"}: v2 ${p2?.code ?? "none"}, none ${p0?.code ?? "none"}, v1 ${p1?.code ?? "none"}${p1?.waits ? ` (waits: ${p1.waits})` : ""}`]);
+}
+
+// 8. the ratio: a set with a piece off the list is weighed at 1 (ratioOf takes no set); none in force, none listed, past the last until: 0.85
+{
+  const helm = [...catalog().items.values()].find((i) => i.type === "helmet" && i.level > 40)!.code; // out of reach of every hero at 31
+  const r = (text: string, level = 31): number => ratioOf(worldOf(parse(text).stages, fighters(level)));
+  const rows: [string, number, number][] = [
+    ["v2 list", r(v2({ stages: [{ name: "s", until: { level: 50 }, pieces: [helm] }] })), 1],
+    ["v2 no list", r(v2({ stages: [{ name: "s", until: { level: 50 }, crafts: { gearcrafting: 5 } }] })), 0.85],
+    ["v2 past its until", r(v2({ stages: [{ name: "s", until: { level: 30 }, pieces: [helm] }] })), 0.85],
+    ["v2 list a skip emptied", r(v2({ stages: [{ name: "s", until: { level: 50 }, pieces: [helm] }], lines: [{ until: { level: 50 }, skip: [helm] }] })), 0.85],
+    ["v1 list", r(JSON.stringify({ stages: [{ name: "s", fighters: 50, pieces: [helm] }] })), 1],
+    ["no file", ratioOf(worldOf()), 0.85],
+  ];
+  cases.push(["8. the ratio: 1 under a v2 list for every set; 0.85 with no list, one a skip emptied, past the last until, with no file; a v1 list 1 as before",
+    rows.every(([, got, want]) => got === want), rows.map(([n, got, want]) => `${n} ${got}${got === want ? "" : ` (want ${want})`}`).join("; ")]);
 }
 
 let bad = 0;

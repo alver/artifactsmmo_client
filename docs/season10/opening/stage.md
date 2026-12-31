@@ -1,41 +1,59 @@
 # The opening's stages: each field and its source
 
-S10-19. `stage.json` beside this file is season 10's opening in the plan file's second reading (`"v": 2`,
-`docs/season10/plan-file.md` part C; `docs/arch/planner/stage.md`). The chat decided its shape on 12-30
-(`docs/season10/README.md`, Decided): no stage until every fighter is at 30, then season 9's stages 1 to 4 in the second
-reading, with no `achievements` lists, until the book of the day gives the leaders' own.
+S10-21. `stage.json` beside this file is season 10's opening in the plan file's second reading (`"v": 2`,
+`docs/season10/plan-file.md` part C; `docs/arch/planner/stage.md`), chosen by the gate (`npm run plan -- gate`,
+`docs/arch/outlook.md`). The chat set the rule on 12-31 (`docs/season10/README.md`, Decided): of three files, each played
+from day 0 for 28 days in `defaults` against no file, the one the gate accepts with the most points on day 28 (equal: the
+first fighter's higher level; still equal: the fewer lines of JSON). The sandbox's home copies it when it has none
+(`scripts/sandbox/README.md`).
 
-S10-16b's file (four stages to 10, 20, 25 and 30, then stages 1 to 4, read the first way) and this page's earlier text,
-with the runs behind each of its fields, are in git: `git show a233d10:docs/season10/opening/stage.json` and
-`git show a233d10:docs/season10/opening/stage.md`. `day0.md` and `day0.json` beside it are still S10-16b's runs.
+The earlier files are in git: S10-19's (no stage until 30, then season 9's stages 1 to 4 with no `achievements`) at
+`git show a70190d:docs/season10/opening/stage.json`, with its page; S10-16b's kept file and its runs at
+`git show a233d10:docs/season10/opening/stage.json` and `…/stage.md`. `day0.md` and `day0.json` beside it are still
+S10-16b's runs.
 
-Short names: **po30n** = S10-18's run of the same stages on a patched copy (`plan-file.md` B: the 1st at
-10·20·25·30·35 on days 1.6·3.7·5.5·8.5·13.1, 39 on day 28, 46 points; no file: 36, 44 points); **stage.json** = the live
-file at `2ff5cf8`, its stages 1 to 4 unchanged since S10-16b's start.
+## The gate's table
+
+Day 0 from `logs/world/2026-12-27.json`, 28 days, `defaults`, each file with the budget below. The day a fighter first
+stands at combat 10·20·30·35 (day 1 is the first), its level and the points on day 28, the workers' milestones the gate
+marks (new for old: they refuse nothing), the verdict against no file, the sha256 of the day lines.
+
+| file | First | Fifth | levels | points | workers marked | verdict | sha |
+|---|---|---|---|---|---|---|---|
+| no file | 1.7·3.8·9.1·13.8 | 1.6·3.7·8.5·13.0 | 36·36 | 44 | — | — | `35c7dca1` |
+| S10-19's file | 1.7·3.8·9.1·13.1 | 1.6·3.7·8.5·14.2 | 39·39 | 46 | Second's 20 (18.6 for 13.6) | refused: Fifth's 35 on day 14.2 for 13.0 | `87d791a2` |
+| **the kept file as v2** | 1.6·3.7·7.9·12.9 | 1.7·3.8·8.1·13.0 | 39·39 | **48** | Second's 10 (4.8 for 3.5), 20 (15.4 for 13.6); Third's 15 (8.1 for 6.4); Fourth's 5 (2.5 for 1.4) | accepted | `3e43648a` |
+| the kept file with `opening.json`'s two lines | 1.6·3.7·8.0·13.2 | 1.7·3.8·8.1·12.9 | 36·36 | 47 | Second's 10 (4.8 for 3.5); Third's 15 (8.4 for 6.4), 20 (16.6 for 12.7); Fourth's 5 (2.5 for 1.4) | accepted | `a78a3aee` |
+
+Two are accepted; the kept file as v2 has the most points: it is this file.
 
 ## The top
 
 | field | value | source |
 |---|---|---|
-| `v` | 2 | the second reading: a line prefers and ends itself (S10-18's design; the chat, 12-30) |
-| `noCookAhead`, `bank`, `priorities`, `potions`, `taskKeep` | left out | po30n had none; the forward model has no bank slots or market (`road.ts`), so no run can source them |
-| `lines` | none | no hand's line was decided for the opening |
+| `v` | 2 | the second reading (S10-18's design; the chat, 12-30) |
+| `budget` | reserve 5,000, day 0, piece 20,000, worth 0.5, free 10, order bank, runes, pieces, materials, food, fares | the chat, 12-31 |
+| `noCookAhead` | `cooked_gudgeon` | S10-16b's kept file: gudgeon heals 75, less than a cook-second of the fighters' burn (S10-16). As the hand's line until cooking 20 (`plan/opening.json`) the file scored 47 |
+| `lines` | none | `plan/opening.json`'s two (the gudgeon until cooking 20, the `skip` of amateur_miner until 20) cost a point and three levels (the table) |
+| `bank` | left out | v1's key, not read in v2: `budget.free` holds the slots |
+| `priorities` | left out | the chat, 12-31: the sandbox's five may carry a suffix (`First_sb` …) |
 
-## to 30
+## to 10, to 20, to 25, to 30
 
 | field | value | source |
 |---|---|---|
-| `until` | `{ "level": 30 }` | the chat, 12-30: "no stage until every fighter is at 30". S10-18: every file written by rule stopped the fighters at 18 or 30; with no file the 1st reaches 30 on day 8.5 |
-| every other field | none | a v2 stage with only its `until` decides as no stage (S10-19, proof 2) |
+| `until` | `{ "level": 10 }`, 20, 25, 30 | S10-16b's `fighters` |
+| `crafts`, `pieces`, `achievements`, `train` | as S10-16b's kept file | S10-16b, from the board's opening and the base road's gear (`git show a233d10:docs/season10/opening/stage.md`, each field's runs) |
 
 ## Stages 1 to 4
 
 | field | value | source |
 |---|---|---|
-| `name`, `crafts`, `gathering`, `pieces`, `party` | as stage.json's stages 1 to 4 | season 9's stages as the planning chat left them; the chat, 12-30: "season 9's stages 1 to 4" |
+| `name`, `crafts`, `gathering`, `pieces`, `achievements`, `party` | as stage.json's stages 1 to 4 at `2aaa9f5` | season 9's stages as the planning chat left them, taken by S10-16b |
 | `until` | `{ "level": 35 }`, 40, 45, 50 | each stage's `fighters` |
-| `from` | "chat 12-30: stage.json's stage as it stands, no achievements list (S10-18's po30n)" | — |
-| `achievements` | left out | the chat, 12-30; S10-18 B.1: with season 9's lists po30 stops at 31, with none po30n reaches 39. In v2 every open achievement is an objective |
 
-Read the second way, stage 1's nine pieces (made of drops nobody holds at 30) narrow only a slot where one is in reach;
-the crafts' numbers are floors; `gathering.fishing` holds no cook; past stage 4's 50 there is no stage.
+Read the second way: a slot narrows only while a listed piece of it is in reach, and while a stage's `pieces` stands every
+set is weighed at 1 (`gear.ts ratioOf`); every open achievement is an objective, the listed ones preferred; the crafts'
+numbers are floors; past stage 4's 50 there is no stage. The one field that names a hero is stage 4's `party.third`,
+`"Fourth"`: the parser keeps any name, and on a server where the five carry a suffix it names nobody, so that party has
+no third (`thirdOf` finds no worker of that name that is on).
