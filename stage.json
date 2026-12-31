@@ -116,7 +116,7 @@
     {
       "name": "5: the last tier's weapons, the gate, the Empress, then the Sun",
       "fighters": 50,
-      "party": { "third": ["Second", "Fourth"], "raidThird": "Fourth", "raids": ["enchanted_fairy", "god_of_the_sun"], "runes": { "healing_aura_rune": 2, "burn_rune": 0, "lifesteal_rune": 0, "protection_rune": 0 }, "raidPieces": ["snakeskin_armor"] },
+      "party": { "third": ["Second", "Fourth"], "raidThird": "Fourth", "raidParties": 1, "raids": ["enchanted_fairy", "god_of_the_sun"], "runes": { "healing_aura_rune": 2, "burn_rune": 0, "lifesteal_rune": 0, "protection_rune": 0 }, "raidPieces": ["snakeskin_armor"] },
       "crafts": { "weaponcrafting": 50, "gearcrafting": 50, "jewelrycrafting": 50 },
       "gateOrder": ["gearcrafting", "jewelrycrafting", "weaponcrafting"],
       "gathering": { "fishing": 50, "mining": 50, "woodcutting": 50, "alchemy": 50 },
@@ -155,7 +155,7 @@
         "king_of_the_sun", "ultimate_rune",
         "magic_power", "tasks_coins_fan",
         "art_of_teleportation", "draconic_harvest",
-        "welcome_to_hell"
+        "welcome_to_hell", "a_peaceful_island"
       ],
       "alone": {
         "sea_marauder": ["greater_health_potion"],
