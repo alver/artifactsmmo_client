@@ -106,7 +106,8 @@ The Red Dragon's two rows are one spawn's pair: its 850 kills split between them
    "nobody buys". **Not the sandwarden**: on the fake Fifth of the 12-30 snapshot passes it at 43% (its stats recomputed by the fake)
    with or without the bottles, so no sandwarden step comes; `check-champagne` 3 holds that step on the snapshot itself.
 3. `s9-decisions --compare` (`docs/strategy/123/s9.sh`) against the start: 235 of 235 identical — no Champagne is banked in those Worlds.
-4. The gate: `npm run check` 309 of 309 on `97c4f38` (1,045 s), the typecheck first; the UI built into a temp directory. `check-docs` green; the reference: `docs/arch/planner/stage.md` (the line, the validator, `alone`, `party.farm`,
+4. The gate: `npm run check` 309 of 309 on `97c4f38` (1,045 s), the typecheck first; `rework` moved (S10-21: `gear.ts`, `stage.md`) — merged,
+   `stage.md` trimmed under its budget, 310 of 310 on `c909de3` (1,028 s); the UI built into a temp directory. `check-docs` green; the reference: `docs/arch/planner/stage.md` (the line, the validator, `alone`, `party.farm`,
    `potions`), `food.md` (the pool), `money.md` and `docs/arch/sync.md` (the order), `checks-party.md`, `scenarios.md`.
 
 ## The review
@@ -138,4 +139,4 @@ No second round: the repairs are two lines and a comment.
 - New: `scripts/check-champagne.mts`, `scripts/scenarios/champagne.mts`.
 - `docs/arch/planner/{stage,food,money}.md`, `docs/arch/{sync,checks-party,scenarios}.md`; `docs/tasks.md`.
 
-Run: 10:45–13:10 (local, 12-31 10:45–13:10) · claude-opus-5-5 · gate 1 run, 1,045 s · review: 9 findings, 3 repaired / 6 answered
+Run: 10:45–13:23 (local, 12-31 10:45–13:23) · claude-opus-5-5 · gate 2 runs, 1,045 / 1,028 s · review: 9 findings, 3 repaired / 6 answered
