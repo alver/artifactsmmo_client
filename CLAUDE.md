@@ -26,6 +26,7 @@
 - `npm run market` — the market read's tables (`-- --from --to --code a,b --all --file`).
 - `npm run outlook` — a day's World snapshot played to the deadline (`-- --world <file> --days N --json`):
   tens of minutes.
+- `npm run plan -- gate --new <file>` — a stage file against the one in force (`docs/arch/outlook.md`).
 - `npm run atlas` — the offline fight sweep into `public/data/atlas.json`: about 6 min.
 - `npm run leaders` — the leaders' tables from `logs/leaders/`.
 - `npm run board:view` — the board watch's reads derived, the roads' tables, and its page built into `logs/board/view/`.

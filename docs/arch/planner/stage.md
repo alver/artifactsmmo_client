@@ -86,8 +86,8 @@
   objective ("skipped by a line").
 - Five fields prefer, not forbid:
   - `pieces`: a slot narrows only while a listed piece of it is in reach, made or bought (`gear.ts candidatesOf`); else
-    it takes the pieces off the list, made or bought, as with none. A set with a piece off the list is a need by the engine's ratio (`gear.ts
-    ratioOf`). The other readers read the list as above.
+    it takes the pieces off the list, made or bought, as with none. While the list stands, every set is a need by the
+    tools' rule, a piece on it or off it (`gear.ts ratioOf`, as v1). The other readers read the list as above.
   - `train`: a list stands while one of it can be made now (`train.ts trainPick` takes it); else the craft is the
     engine's for every reader (`stage.ts stageTrain`, `trainNamed`: the picker, the score on the stage's word, the bids).
   - `achievements`: every open one is an objective but a skipped one and a `spawns` code off the list ("at a spawn

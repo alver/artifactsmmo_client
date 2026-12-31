@@ -99,9 +99,9 @@ export interface Rejected { for: string; piece: string; why: string }
 const FLIPS = 4, PER_SLOT = 3, DROPS = 3, BOUGHT_PER_SLOT = 2;
 // Task 037 (Alex, 11-27: six minutes of work is nothing — such things are to be made): with a stage's `pieces` every fight
 // candidate is a listed piece (candidatesOf), and (a) and (b) take (c)'s rule, G ≤ H0 − H1 — written G + H1 ≤ 1 × H0, so ∞
-// reads as before; NEED_RATIO for a World with no stage or a stage with no list.
-// S10-19 (B): in a v2 file, only for a set whose every new piece is listed (`codes`; none given: the bound, 1 with a list)
-const ratioOf = (world: World, codes?: Iterable<string>): number => { const st = stageOf(world), l = st?.pieces; return l && (st!.v !== 2 || !codes || [...codes].every((c) => l.includes(c))) ? 1 : NEED_RATIO; };
+// reads as before; NEED_RATIO for a World with no stage or a stage with no list. S10-21: a v2 file the same, for every set,
+// on the list or off it, while the list stands (one a line's `skip` emptied stands no more).
+export const ratioOf = (world: World): number => { const st = stageOf(world); return st?.pieces && (st.pieces.length || st.v !== 2) ? 1 : NEED_RATIO; };
 const calHOf = (world: World): number => Math.max(0, (Date.parse(world.config.deadline) - world.now) / 3.6e6);
 const solve = planRec;
 
@@ -299,7 +299,7 @@ function fightNeed(ch: Character, world: World, monster: string, cands: string[]
     const pieces = newPieces(r, ch, world);
     if (!pieces?.size) break; // it wins without a new piece
     const H1 = h1(r), mk = makeHours(pieces, ch, world);
-    if (mk.G + H1 <= ratioOf(world, pieces.keys()) * H0) best = { pieces, H1, mk, codes: r.codes };
+    if (mk.G + H1 <= ratioOf(world) * H0) best = { pieces, H1, mk, codes: r.codes };
     else if (best) break; // the set without the dearest piece no longer pays: keep the last that did
     // the dearest new piece goes (a piece nobody can source yet is ∞) and the solve looks again
     const dear = [...pieces.keys()].map((c) => ({ c, g: makeHours(new Map([[c, pieces.get(c)!]]), ch, world).G })).sort((a, b) => b.g - a.g || (a.c < b.c ? -1 : 1))[0].c;

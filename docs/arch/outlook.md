@@ -100,6 +100,25 @@
   the next steps per character, the open achievements by what they wait for, and the road.
 - `--json` prints the road's lines as they come; it starts no child, needs no service and writes no file.
 
+## The gate (`npm run plan -- gate`)
+- `scripts/season/plan.mts gate`: a stage file played before it is live, beside the file in force (S10-21; the design is
+  `docs/season10/plan-file.md` B 6). It writes nothing but under `--out` (the temp dir's `plan-gate`).
+- `--new <file>` and `--old <file>`, `none` for no file. With no `--old`: no file from day 0, the snapshot's own stages and
+  budget from a snapshot. A file with no `v` may be either side.
+- `--day0` (`--shape`, `defaults` when left out) plays each side as `day0.mts --stage` does, a day0.mts child a side
+  (`--world` names the snapshot whose catalog side it keeps). Else `--world <snapshot>` plays as `npm run outlook` does,
+  the World's `stages` and `budget` swapped for the file's, a `play` child a side with a watch on `forward` (the levels'
+  changes). `--world` is the live folder's newest snapshot when left out; `--days`: 28 from day 0, 7 from a snapshot.
+- The two sides play at once under the machine's heavy lock. `--old-run`/`--new-run <dir>`: a finished run stands for that
+  side (a day-0 run's `--out`, or a side's `world.json`); with both, nothing is played.
+- The terms: the new file is refused when, at the horizon's end, its points are fewer or a fighter's
+  combat level is lower; or when a fighter's milestone (combat 5, 10, … 50) that the old file reaches inside the horizon
+  comes more than a day later, or never. A worker's milestones are marked the same and refuse nothing.
+- It prints every hero with its role: the day of each milestone either side reaches inside the horizon (old·new, day 1 the
+  play's first), its level at the end, ✗ where a term is met; the points; then `accepted` or `refused: First's 20 never
+  for 3.8; …`, every term met. Exit 0, 1; 2 for an error (a side that does not play, a run cut or stopped). `check-plan-gate`
+  holds the terms.
+
 ## The step's reason
 - `Step.reason` (`types.ts Reason`) is built in `decide.ts rank` beside the why; the why stays the one string of record,
   to the letter (`check-onepage`).

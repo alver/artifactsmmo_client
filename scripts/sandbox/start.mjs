@@ -1,13 +1,22 @@
 // S10-17 (D): the sandbox home's start, run by start.cmd (a double click, or the scheduled task "ArtifactsMMO sandbox" at logon) in the
-// home (scripts/sandbox/README.md), and by update.cmd. It refuses, one line each, an address not the sandbox's (the live one), port
-// 5173, an empty token, a stage.json; waits for the sandbox (a logon's network comes late); makes the five when the account has none
-// (account.mjs --create, never a reset); brings the catalog from the sandbox when the home's manifest (public/data/manifest.json)
-// names another address, version or season than its GET /. Then start.cmd opens the console, which builds.
+// home (scripts/sandbox/README.md), and by update.cmd. S10-21: first the home to rework's top (update.mjs; a refusal is one line and
+// the start goes on with what the home holds, a failed npm ci stops it; once HEAD moved, the start again from the new code). It refuses, one line each, an
+// address not the sandbox's (the live one), port 5173, an empty token, a stage.json whose "v" is not 2 (none: the opening's,
+// docs/season10/opening/stage.json, copied; one there is never written over); waits for the sandbox (a logon's network comes late);
+// makes the five when the account has none (account.mjs --create, never a reset); brings the catalog from the sandbox when the home's
+// manifest (public/data/manifest.json) names another address, version or season than its GET /. Then start.cmd opens the console.
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { update } from "./update.mjs";
 
 process.chdir(fileURLToPath(new URL("../..", import.meta.url)));
+if (!process.argv.includes("--updated")) {
+  const u = update();
+  console.log(`[sandbox] the update: ${u.line}`);
+  if (u.stop) process.exit(1);
+  if (u.moved) process.exit(spawnSync(process.execPath, [fileURLToPath(import.meta.url), "--updated"], { stdio: "inherit" }).status ?? 1);
+}
 try {
   process.loadEnvFile(".env");
 } catch {
@@ -24,7 +33,16 @@ try {
 if (base !== SANDBOX) stop(`refused: ${AMMO_API ? `${AMMO_API} is not the sandbox's address` : "AMMO_API is not set: the live address"} — the home has AMMO_API=${SANDBOX} in .env`);
 if ((Number(PORT) || 5173) === 5173) stop(`refused: port 5173 (${PORT ? `PORT=${PORT}` : "PORT is not set"}) is the live service's — the home has PORT=5174 in .env`);
 if (!TOKEN.trim()) stop("refused: no token — paste the sandbox account's token after TOKEN= in .env");
-if (existsSync("stage.json")) stop("refused: stage.json is here — the home plays the opening with no stage (its sparse checkout leaves it out: scripts/sandbox/README.md)");
+const OPENING = "docs/season10/opening/stage.json";
+if (!existsSync("stage.json")) (copyFileSync(OPENING, "stage.json"), console.log(`[sandbox] stage.json: none here — the opening's copied (${OPENING})`));
+let v;
+try {
+  v = JSON.parse(readFileSync("stage.json", "utf8")).v;
+} catch (e) {
+  stop(`refused: stage.json does not parse (${e.message}) — mend it, or delete it and the start copies the opening's`);
+}
+if (v !== 2) stop(`refused: stage.json has ${v == null ? 'no "v"' : `"v": ${JSON.stringify(v)}`} — the home plays a "v": 2 file (scripts/sandbox/README.md); delete it and the start copies the opening's`);
+console.log('[sandbox] stage.json: "v": 2, taken');
 
 let root;
 for (let i = 1; !root; i++) {

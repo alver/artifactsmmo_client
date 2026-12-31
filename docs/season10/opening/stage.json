@@ -1,26 +1,91 @@
 {
   "v": 2,
-  "about": "S10-19 (D): season 10's opening in the plan file's second reading (docs/season10/plan-file.md, part C; decided by the chat 12-30): no stage until every fighter is at 30, then stage.json's stages 1 to 4 as they stand, each ending at its fighters' level, with no achievements lists (every open achievement is an objective). Past the last stage there is none. stage.md beside this file gives each field's source; S10-16b's file is in git.",
+  "about": "S10-21: season 10's opening, chosen by the gate (npm run plan -- gate) among none, S10-19's file and this one: S10-16b's kept file (four stages to 10, 20, 25 and 30, then stage.json's stages 1 to 4 as they stood at 2aaa9f5) in the second reading, with the chat's budget of 12-31 and no bank key. Day 0, 28 days: 48 points, both fighters at 39, against no file's 44 and 36. stage.md beside this file gives each field's source and the gate's table.",
+  "noCookAhead": ["cooked_gudgeon"],
+  "budget": {
+    "reserve": 5000,
+    "day": 0,
+    "piece": 20000,
+    "worth": 0.5,
+    "free": 10,
+    "order": ["bank", "runes", "pieces", "materials", "food", "fares"]
+  },
   "stages": [
     {
+      "name": "to 10",
+      "until": { "level": 10 },
+      "crafts": { "weaponcrafting": 10, "gearcrafting": 10, "jewelrycrafting": 15 },
+      "pieces": [
+        "copper_dagger", "sticky_dagger", "sticky_sword", "water_bow", "wooden_shield", "copper_helmet", "feather_coat",
+        "copper_armor", "copper_ring", "life_amulet", "copper_boots", "copper_legs_armor"
+      ],
+      "achievements": ["novice", "feather_me_impressed", "in_every_color"],
+      "train": { "jewelrycrafting": ["iron_ring", "air_ring", "fire_ring"] }
+    },
+    {
+      "name": "to 20",
+      "until": { "level": 20 },
+      "crafts": { "weaponcrafting": 20, "gearcrafting": 20, "jewelrycrafting": 20 },
+      "pieces": [
+        "iron_dagger", "iron_sword", "fire_bow", "greater_wooden_staff", "wooden_shield", "leather_hat", "iron_armor",
+        "iron_boots", "leather_boots", "iron_ring", "air_ring", "fire_ring", "air_and_water_amulet", "copper_helmet",
+        "adventurer_vest", "copper_legs_armor", "copper_ring", "life_amulet"
+      ],
+      "achievements": [
+        "novice", "feather_me_impressed", "in_every_color", "amateur_miner", "king_of_the_forest", "slimed_to_none"
+      ],
+      "train": { "jewelrycrafting": ["iron_ring", "air_ring", "fire_ring"] }
+    },
+    {
+      "name": "to 25",
+      "until": { "level": 25 },
+      "crafts": { "weaponcrafting": 25, "gearcrafting": 25, "jewelrycrafting": 20 },
+      "pieces": [
+        "battlestaff", "steel_battleaxe", "shuriken", "hunting_bow", "wooden_shield", "skeleton_helmet",
+        "skeleton_armor", "skeleton_pants", "iron_boots", "leather_boots", "steel_ring", "ring_of_chance",
+        "skull_amulet", "dreadful_amulet", "highwayman_dagger", "iron_shield", "lucky_wizard_hat", "mushmush_jacket",
+        "copper_legs_armor", "copper_ring", "life_amulet", "healing_rune"
+      ],
+      "achievements": [
+        "novice", "feather_me_impressed", "in_every_color", "amateur_miner", "king_of_the_forest", "lumberjack",
+        "slimed_to_none", "adept", "highway_patrol", "miner", "a_helping_hand", "fisherman", "i_want_bacon"
+      ],
+      "train": { "gearcrafting": ["skeleton_armor", "skeleton_pants", "skeleton_helmet", "snakeskin_legs_armor"] }
+    },
+    {
       "name": "to 30",
-      "from": "chat 12-30: no stage until every fighter is at 30 (S10-18's po30n: the 1st at 30 on day 8.5, as with no file)",
-      "until": { "level": 30 }
+      "until": { "level": 30 },
+      "crafts": { "weaponcrafting": 30, "gearcrafting": 30, "jewelrycrafting": 30 },
+      "pieces": [
+        "skull_wand", "skull_staff", "slime_shield", "iron_shield", "hard_leather_helmet", "steel_helm",
+        "skeleton_armor", "hard_leather_armor", "snakeskin_legs_armor", "skeleton_pants", "steel_boots",
+        "leather_boots", "ring_of_the_adept", "steel_ring", "skull_amulet", "dreadful_amulet", "highwayman_dagger",
+        "healing_rune", "skeleton_helmet", "mushmush_jacket", "iron_boots", "air_ring", "copper_ring", "life_amulet"
+      ],
+      "achievements": [
+        "novice", "feather_me_impressed", "in_every_color", "amateur_miner", "king_of_the_forest", "lumberjack",
+        "slimed_to_none", "adept", "highway_patrol", "miner", "a_helping_hand", "fisherman", "i_want_bacon",
+        "tasks_farmer", "amateur_lumberjack", "tanners_exchange", "arachnophobia_conquered"
+      ],
+      "train": { "gearcrafting": ["skeleton_armor", "skeleton_pants", "skeleton_helmet", "snakeskin_legs_armor"] }
     },
     {
       "name": "1: fighters to 35",
-      "from": "chat 12-30: stage.json's stage as it stands, no achievements list (S10-18's po30n)",
       "until": { "level": 35 },
       "crafts": { "weaponcrafting": 30, "gearcrafting": 30, "jewelrycrafting": 30 },
       "gathering": { "fishing": 30, "mining": 38, "woodcutting": 37, "alchemy": 40 },
       "pieces": [
         "slime_shield", "greater_dreadful_staff", "conjurer_cloak", "flying_boots", "obsidian_helmet", "conjurer_skirt",
         "gold_shield", "gold_helm", "greater_dreadful_amulet"
+      ],
+      "achievements": [
+        "ecologist", "the_reaper", "expert_lumberjack", "cabinet_maker", "expert_fisherman", "professional_fisherman",
+        "professional_lumberjack", "professional_miner", "master_fisherman", "master_lumberjack", "master_miner",
+        "grand_master"
       ]
     },
     {
       "name": "2: fighters to 40",
-      "from": "chat 12-30: stage.json's stage as it stands, no achievements list (S10-18's po30n)",
       "until": { "level": 40 },
       "crafts": { "weaponcrafting": 31, "gearcrafting": 31, "jewelrycrafting": 30 },
       "gathering": { "fishing": 40, "mining": 40, "woodcutting": 40, "alchemy": 40 },
@@ -28,11 +93,15 @@
         "slime_shield", "death_knight_sword", "royal_skeleton_pants", "gold_platelegs", "royal_skeleton_armor",
         "gold_helm", "gold_shield", "conjurer_skirt", "greater_dreadful_amulet", "greater_dreadful_staff",
         "conjurer_cloak", "flying_boots", "obsidian_helmet"
+      ],
+      "achievements": [
+        "ecologist", "the_reaper", "expert_lumberjack", "cabinet_maker", "expert_fisherman", "cultist_purifier",
+        "diamond_in_the_sky", "professional_fisherman", "professional_lumberjack", "professional_miner",
+        "master_fisherman", "master_lumberjack", "master_miner", "grand_master"
       ]
     },
     {
       "name": "3: fighters to 45",
-      "from": "chat 12-30: stage.json's stage as it stands, no achievements list (S10-18's po30n)",
       "until": { "level": 45 },
       "crafts": { "weaponcrafting": 35, "gearcrafting": 36, "jewelrycrafting": 35 },
       "gathering": { "fishing": 45, "mining": 45, "woodcutting": 45, "alchemy": 45 },
@@ -41,13 +110,22 @@
         "gold_helm", "gold_shield", "conjurer_skirt", "greater_dreadful_amulet", "greater_dreadful_staff",
         "flying_boots", "obsidian_helmet", "obsidian_battleaxe", "stormforged_armor", "topaz_amulet", "gold_boots",
         "royal_skeleton_ring", "dreadful_shield", "jester_hat"
+      ],
+      "achievements": [
+        "ecologist", "the_reaper", "expert_lumberjack", "cabinet_maker", "expert_fisherman", "cultist_purifier",
+        "diamond_in_the_sky", "professional_fisherman", "professional_lumberjack", "professional_miner",
+        "master_fisherman", "master_lumberjack", "master_miner", "grand_master"
       ]
     },
     {
       "name": "4: fighters to 50, the cap",
-      "from": "chat 12-30: stage.json's stage as it stands, no achievements list (S10-18's po30n)",
       "until": { "level": 50 },
-      "party": { "third": "Fourth", "raids": ["enchanted_fairy"], "runes": { "healing_aura_rune": 2, "burn_rune": 0, "lifesteal_rune": 0, "protection_rune": 0 }, "raidPieces": ["snakeskin_armor"] },
+      "party": {
+        "third": "Fourth",
+        "raids": ["enchanted_fairy"],
+        "runes": { "healing_aura_rune": 2, "burn_rune": 0, "lifesteal_rune": 0, "protection_rune": 0 },
+        "raidPieces": ["snakeskin_armor"]
+      },
       "crafts": { "weaponcrafting": 40, "gearcrafting": 41, "jewelrycrafting": 39 },
       "gathering": { "fishing": 50, "mining": 50, "woodcutting": 50, "alchemy": 50 },
       "pieces": [
@@ -55,6 +133,12 @@
         "gold_helm", "gold_shield", "conjurer_skirt", "greater_dreadful_amulet", "greater_dreadful_staff",
         "flying_boots", "obsidian_helmet", "obsidian_battleaxe", "stormforged_armor", "topaz_amulet", "gold_boots",
         "royal_skeleton_ring", "dreadful_shield", "jester_hat"
+      ],
+      "achievements": [
+        "ecologist", "the_reaper", "expert_lumberjack", "cabinet_maker", "expert_fisherman", "cultist_purifier",
+        "diamond_in_the_sky", "strange_miner", "magic_lumberjack", "magic_harvester", "professional_fisherman",
+        "professional_lumberjack", "professional_miner", "master_fisherman", "master_lumberjack", "master_miner",
+        "grand_master"
       ]
     }
   ]
