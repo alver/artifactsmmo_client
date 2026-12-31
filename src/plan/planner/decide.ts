@@ -440,8 +440,8 @@ export const fightPlanFor = (world: World, ch: Character) => (p: Plan, per: numb
 };
 
 const unnamedMemo = new WeakMap<World, World>();
-/** Task 144 (B): a task's fight drinks no named-only potion (stage.ts NAMED_ONLY) though the monster's `alone` names it — its take read on
- *  the bank without them. */
+/** Task 144 (B): a task's fight drinks no named-only potion (stage.ts NAMED_ONLY) though the monster's `alone` names it — its take, and
+ *  rule 4's give-back (tasks.ts cancelOf), read on the bank without them. */
 const taskWorld = (world: World, monster: string): World => {
   if (!aloneOf(world, monster).some((c) => NAMED_ONLY.has(c)) || !world.bank.some((b) => NAMED_ONLY.has(b.code))) return world;
   let w = unnamedMemo.get(world);
@@ -467,7 +467,7 @@ export const coinCandFor = (world: World, ch: Character, last: Step | undefined,
   // not admitted to (no coin: no candidate, below)
   const held = par ? undefined : monstersTask(ch), k = par ? undefined : keep;
   const fared = !!held && coinFor(ch, world, k) && !!nearestSpot(placeOf(ch), "monster", held, world, name)?.toll?.gold;
-  const cancel = dead ?? cancelOf(ch, world, k) ?? (fared ? `${monsterName(held!)} is behind a fare, which the standing task does not pay` : undefined);
+  const cancel = dead ?? cancelOf(ch, taskWorld(world, monstersTask(ch) ?? ""), k) ?? (fared ? `${monsterName(held!)} is behind a fare, which the standing task does not pay` : undefined);
   const tk = cancel ? undefined : monstersTask(ch);
   if (!tk) {
     const v = cancel ? { cancel: ch.task } : startVisit(ch, world);

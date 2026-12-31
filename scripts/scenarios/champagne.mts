@@ -38,10 +38,11 @@ await scenario(
     const bought = (): number => buys().reduce((s, c) => s + (c.body as { quantity: number }).quantity, 0);
     await t.run({ until: () => (bought() >= 60 && t.bank(C) >= 60) || Date.now() > T0 + 120 * MIN });
     const who = [...new Set(buys().map((c) => c.who))];
-    t.ok(bought() === 60 && who.length === 1 && t.bank(C) === 60, `the merchant comes: ${who.join(", ") || "nobody"} buys ${bought()} in ${buys().length} purchase(s), ${t.bank(C)} banked`);
+    const bag = who.length ? t.world.chars.get(who[0])!.inventory_max_items : 0, trips = new Set(t.journal("event").filter((r) => String(r.verdict).includes("Champagne")).map((r) => r.key)).size;
+    t.ok(bought() === 60 && who.length === 1 && t.bank(C) === 60 && trips === 1 && buys().length === Math.ceil(60 / Math.floor(bag / 2)), `the merchant comes: ${who.join(", ") || "nobody"} buys ${bought()} in one trip, ${buys().length} batch(es) of its ${bag}-item bag, ${t.bank(C)} banked`);
     t.eq(t.bank(DUST), dust0 - 60, "the dust falls by the bottles bought");
     t.eq(t.journal("spend").filter((r) => JSON.stringify(r).includes(C)).length, 0, "no gold spent on them");
-    t.ok(t.journal("event").some((r) => String(r.verdict).includes("buy 60 Champagne for 60 Star Dust")), `the order's line: ${String(t.journal("event").find((r) => String(r.verdict).includes(C))?.verdict)}`);
+    t.ok(t.journal("event").some((r) => String(r.verdict).includes("buy 60 Champagne for 60 Star Dust")), `the order's line: ${String(t.journal("event").find((r) => String(r.verdict).includes("Champagne"))?.verdict)}`);
     // First's next owlbear step: its take holds bottles, each fight drinks one
     const n0 = steps().length;
     await t.run({ until: () => steps().slice(n0).some((r) => C in take(r)) || Date.now() > T0 + 200 * MIN });
