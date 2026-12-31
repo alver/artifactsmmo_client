@@ -22,6 +22,7 @@ import { gateInHand, trainLine } from "../plan/planner/train";
 import { isDone } from "../plan/planner/targets";
 import { coreOf } from "../plan/planner/road";
 import { GEAR_SLOTS, slotCode } from "../types/api";
+import { planChanges, planView, type PlanView } from "../plan/planner/view";
 import type { NeedRow } from "../plan/planner/needs";
 import type { Hand, Lane, Stage, World } from "../plan/planner/types";
 
@@ -103,6 +104,9 @@ export interface StageView {
   short?: number;
   /** Task 144 (A): each `merchant` line with a count — what is held, the seller, its last visit and mean gap, the currency and what it buys. */
   trades?: string[];
+  /** S10-22: a v2 file's view (plan/planner/view.ts), as the last decision's World has it; `ended`, the lines that ended this UTC day. */
+  plan?: PlanView;
+  ended?: { name: string; from?: string; until: string; at: string }[];
 }
 /** The card, in the tab a mirror of the server's (state/synced.ts). */
 export const stageView = signal<StageView | null>(null);
@@ -125,7 +129,7 @@ const handOf = (hand: Hand[], code: string): string | undefined =>
   hand.filter((h) => h.code === code).map((h) => (h.from ? `worn: ${h.from} — goes to ${h.to} at ${h.from}'s next reset` : `banked: ${h.to}'s`)).join("; ") || undefined;
 
 function viewOf(world: World, hand: Hand[], waits: { event: string; line: string }[], pieceLines: { piece: string; line: string }[]): StageView | null {
-  const f = stageFile.peek(), st = stageOf(world);
+  const f = stageFile.peek(), st = stageOf(world), v2 = !!f.stages?.[0]?.until;
   if (!f.stages && !f.error) return null;
   const roles = rolesFor(world), byName = (n?: string) => world.characters.find((c) => c.name === n);
   const skills: StageView["skills"] = [], inHand = gateInHand(world); // task 087 (C)
@@ -142,7 +146,8 @@ function viewOf(world: World, hand: Hand[], waits: { event: string; line: string
   };
   return {
     file: { at: iso(f.at), ...(f.error ? { error: f.error } : {}), unknown: [...f.unknown, ...(thirdOff(world) ? [thirdOff(world)!] : []), ...dropOff(world), ...bankOff(world), ...loneOff(world)] }, // task 070: a third that is no worker on; 101: a drop code the stage offers; 102: bank.slots under the bank's; 115: a lone name that is no worker on
-    ...(st ? { name: st.name, index: f.stages!.indexOf(st) + 1, fighters: st.fighters } : {}), of: f.stages?.length ?? 0, ...(st?.short != null ? { short: st.short } : {}),
+    // S10-22: a v2 file's stage in force is the view's (its place among the stages, no `fighters`: its `until` says how far)
+    ...(v2 ? (plan?.stage ? { name: plan.stage.name, index: plan.stage.place } : {}) : st ? { name: st.name, index: f.stages!.indexOf(st) + 1, fighters: st.fighters } : {}), of: v2 ? plan?.stage?.of ?? f.stages!.filter((x) => !x.line).length : f.stages?.length ?? 0, ...(st?.short != null ? { short: st.short } : {}),
     heroes: world.characters.filter((c) => roleOfCh(c, world.config) === "fighter").map((c) => ({ name: c.name, level: c.level })),
     skills,
     pieces: (st?.pieces ?? []).map((code) => {
@@ -160,19 +165,37 @@ function viewOf(world: World, hand: Hand[], waits: { event: string; line: string
     ...(waits.length ? { events: waits } : {}),
     achievements: (st?.achievements ?? []).map(row),
     ...(st?.spawns?.length ? { spawns: st.spawns.map(row) } : {}),
+    ...(v2 && plan ? { plan } : {}),
+    ...((e) => (v2 && e.length ? { ended: e } : {}))(ended.filter((x) => x.at.slice(0, 10) === new Date(world.now).toISOString().slice(0, 10))),
     ...((t) => (t.length ? { trades: t } : {}))(tradeBuys(world).map((b) => `${itemName(b.code)} ${b.held} of ${b.count} held (buy: ${b.name} (event), ${b.up ? "up" : "not up"}${visitOf(b)} — ${b.banked.toLocaleString("en-US")} ${itemName(b.currency)} banked, ${b.keep.toLocaleString("en-US")} kept: ${b.qty} at its ${b.up ? "visit" : "next visit"}, ${b.price} ${itemName(b.currency)} each, no gold)`)),
   };
 }
 
+let plan: PlanView | undefined, ended: NonNullable<StageView["ended"]> = [];
+/** S10-22: a decision's World (state/planner.ts, its notes): the plan's view of a v2 file, kept for the card and the status, and a
+ *  `stage` record for each change from the view before — a line ended, a slot or a craft set aside or narrowed again. The run's first
+ *  view is the base: what stands set aside is recorded, nothing ended. Nothing with no v2 file. */
+export function keepPlan(world: World): void {
+  const v = planView(world, plan);
+  if (!v) return void (plan = undefined);
+  for (const c of planChanges(plan, v, world.now)) {
+    journal("stage", { ...c });
+    devlog(`stage: ${"line" in c ? `${c.line} ${c.ended ? "ended" : "in force again"} — ${c.until}` : "aside" in c ? `${c.aside} set aside — ${c.what}` : `${c.narrowed} narrowed again after ${c.hours} h`}`);
+    if ("line" in c && c.ended) ended = [...ended.filter((x) => x.at.slice(0, 10) === new Date(world.now).toISOString().slice(0, 10)), { name: c.line, ...(c.from ? { from: c.from } : {}), until: c.until, at: new Date(world.now).toISOString() }];
+  }
+  plan = v;
+}
+
 let shown = "", stageName: string | null = null;
 /** The status's `stage` and the card, from the World of the status; a `stage` journal record when the current stage changes
- *  (the first after a boot says the one in force). */
+ *  (the first after a boot says the one in force). S10-22: a v2 file's says its `until` with how far in place of `fighters`, once the
+ *  first decision's view is kept. */
 export function stageTick(world: World, hand: Hand[] = [], waits: { event: string; line: string }[] = [], pieceLines: { piece: string; line: string }[] = []): StageView | null {
   const v = viewOf(world, hand, waits, pieceLines), s = JSON.stringify(v);
   if (s !== shown) { shown = s; stageView.value = v; }
-  const name = v?.name ?? null;
-  if (name !== stageName) {
-    journal("stage", { name, from: stageName, fighters: Object.fromEntries((v?.heroes ?? []).map((h) => [h.name, h.level])) });
+  const name = v?.name ?? null, v2 = !!stageFile.peek().stages?.[0]?.until;
+  if (name !== stageName && (!v2 || plan)) {
+    journal("stage", { name, from: stageName, ...(v2 ? { until: plan!.stage?.until ?? "no stage: the engine's own road" } : { fighters: Object.fromEntries((v?.heroes ?? []).map((h) => [h.name, h.level])) }) });
     stageName = name;
   }
   return v;

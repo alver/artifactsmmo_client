@@ -82,8 +82,11 @@ names its places in a `spends:` comment (or "no gold"); `check-budget` 6 fails o
 - A v2 budget with `day`: an expansion alone. With `day` left out: as the first reading (`config.goldDay`).
 
 ## Shown
-- The status's and the Roadmap's day line (`goldday.ts goldLine`) still show the fleet's own sum against the cap;
-  with `day` the raid's and the merchants' parts are counted in the decisions' sum (`spentDay`).
+- With `day` written, the status's `gold.day`, the Roadmap's and the digest's day line (`goldday.ts goldLine(cap, d, true)`) are
+  against it: one sum with the raid's, the backpacks' and the stage's purchases inside, as the decisions count it (`spentDay`);
+  `day` left out, the fleet's own sum against `config.goldDay` as `gold.md` tells it.
+- The budget in force, each key and the line that gave it, the day's sum, the free slots, the order's due gold and what waits behind
+  what: the plan's view (`stage-v2.md`), on the Stage card and in the status's `stage.plan`.
 
 ## Checks
 - `check-budget`: no budget reads today's numbers; the order (an expansion against a piece, a hero's rune against the

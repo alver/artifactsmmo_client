@@ -71,34 +71,8 @@
   reached; past the last, the last stays. Once a World.
 
 ## The second reading (`"v": 2`)
-- `"v": 2` (another `v` does not parse): `stages` (may be empty) and `lines` (the hand's), each with an `until`:
-  `{ "level": N }` (every fighter; with `"skill"` the fleet's highest in it; with `"hero"` its combat), `{ "done":
-  "<achievement>" }` or `{ "held": { "<code>": N } }` (banked, in bags and worn). One with no `until`, or of no kind, is
-  named and left out ("to 30: no until: left out"); a stage's `fighters`, `skip`, `budget` and `noCookAhead` (a
-  line's) and a key that is no stage's field are named. The budgets, `priorities`' gold keys, `bank`, `worthFloor`: `budget.md`.
-  `from` (a string) is kept; a line is named "line N". With no `v` those keys are named and the file read as above.
-- The World holds the lines after the stages (`line`): `stage.ts reached` reads the World alone, so a road ends one on
-  the service's step.
-- `stageOf`: the first stage whose `until` has not come (past the last: none), the lines in force over it — a line's map
-  key or number wins, a list adds, the earlier line over the later; no stage: the lines alone ("lines"). `v: 2` on it,
-  one object a set in force. `stagesAhead`: it and the stages after it (the tidy).
-- `skip` (a line's): its codes leave the merged `pieces`, `achievements`, `spawns` and `train`; such an achievement is no
-  objective ("skipped by a line").
-- Five fields prefer, not forbid:
-  - `pieces`: a slot narrows only while a listed piece of it is in reach, made or bought (`gear.ts candidatesOf`); else
-    it takes the pieces off the list, made or bought, as with none. While the list stands, every set is a need by the
-    tools' rule, a piece on it or off it (`gear.ts ratioOf`, as v1). The other readers read the list as above.
-  - `train`: a list stands while one of it can be made now (`train.ts trainPick` takes it); else the craft is the
-    engine's for every reader (`stage.ts stageTrain`, `trainNamed`: the picker, the score on the stage's word, the bids).
-  - `achievements`: every open one is an objective but a skipped one and a `spawns` code off the list ("at a spawn
-    alone"); a listed one is no filler, takes a `use` input and is the only objective a stock's recipe walk reads
-    (`consumables.ts stockMonsters`). With a list, only a listed kill's monster joins the XP pick's bonus and only a
-    listed boss gets a party (`stage.ts preferred`: gear by need (d), `party.ts bossesOf`, `partyGated`).
-  - `crafts`: a floor — `craftTarget` the higher of it and its own rule, no cut above it (`decide.ts levelCand`); a craft
-    it does not name is the engine's, not 0. `gathering.alchemy` keeps its cap.
-  - `gathering.fishing` holds no cook (`pick.ts noHunt` is v1's).
-- A v2 stage with only its `until` plays the road of no stage (the tidy still keeps the later stages' pieces).
-  `check-stage-v2` holds the reading.
+- A file with `"v": 2`: its stages and lines, each with an `until`, and what its lists prefer; the plan's view, its records and its
+  card: `stage-v2.md`.
 
 ## What a stage narrows
 - `crafts`: a gear craft is trained to the stage's number and not past it. `stage.ts stageCraft` is the number, 0 for a
@@ -282,5 +256,6 @@
   to First at Fourth's next reset", "banked: First's" (`stageTick(world, hand)`).
 - The tools and bags the road asks (the outlook's needs of kind `tool` and `bag`, `asks`): for whom, what each waits for.
 - Each listed achievement's progress, and each of `spawns` ("at a spawn alone:").
-- A `stage` journal record when the current stage changes; the first after a boot names the one in force.
+- A `stage` journal record when the current stage changes; the first after a boot names the one in force. A v2 file's card,
+  view and records: `stage-v2.md`.
 

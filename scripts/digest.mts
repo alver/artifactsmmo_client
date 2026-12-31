@@ -290,15 +290,33 @@ function dayFile(c: Ctx, D: Day, needs: NeedsView): string {
   const net = sum(ins.map(([, n]) => n)) - sum(outs.map(([, n]) => n));
   parts.push(`gold in the bank ${gold0 != null ? g(gold0) : "?"} → ${fe.gold != null ? g(fe.gold) : "?"}; in: ${io(ins)}; out: ${io(outs)}`);
   // task 096 (A): the day's gold against its ceiling (the status's today, else the day's World's config), the raid's apart
-  parts.push(goldLine((D.today ? st?.gold?.day?.cap : undefined) ?? D.w1?.w.config?.goldDay ?? D.w0?.w.config?.goldDay ?? 0, goldOfDay(D.recs)));
+  // S10-22: a v2 budget's `day` written (the status's `all` today, else the day's World's top budget) — one sum against it
+  const wb = (D.w1 ?? D.w0)?.w, all = D.today && st?.gold?.day ? !!st.gold.day.all : wb?.budget?.day != null;
+  parts.push(goldLine((D.today ? st?.gold?.day?.cap : undefined) ?? (all ? wb?.budget?.day : undefined) ?? D.w1?.w.config?.goldDay ?? D.w0?.w.config?.goldDay ?? 0, goldOfDay(D.recs), all));
   if (gold0 != null && fe.gold != null) parts.push(`not split by the records (tasks, the characters' purses, meters lost at a restart): ${g(fe.gold - gold0 - net)}`);
   const bk = D.today && st?.bank ? { used: st.bank.codes, slots: st.bank.slots, free: st.bank.free, next: st.bank.next } : bankOf(D.w1) ?? D.of("bank").filter((b) => b.free != null).pop();
   parts.push(bk ? `bank: ${bk.used} codes of ${bk.slots} slots, ${bk.free} free; the next expansion ${g(bk.next)}` : "bank: ?");
-  const stages = c.recs.filter((r) => r.k === "stage" && !("field" in r) && Date.parse(r.t) < D.end); // S10-03: a `field` is a list's change
-  const before = stages.filter((r) => Date.parse(r.t) < D.d0).pop()?.name, inDay = D.of("stage").filter((r) => !("field" in r)).map((r) => r.name as string);
+  const stages = c.recs.filter((r) => r.k === "stage" && "name" in r && Date.parse(r.t) < D.end); // S10-03, S10-22: the stage in force's records alone carry `name`
+  const before = stages.filter((r) => Date.parse(r.t) < D.d0).pop()?.name, inDay = D.of("stage").filter((r) => "name" in r).map((r) => r.name as string);
   const changes = inDay.filter((n, i) => n !== (i ? inDay[i - 1] : before ?? n));
   const now = (D.today ? st?.stage?.name : undefined) ?? inDay[inDay.length - 1] ?? before;
-  parts.push(`stage: ${now ?? "none recorded"}${changes.length ? ` (changed today: ${[before ?? "?", ...changes].join(" → ")})` : ""}`);
+  const until = (D.today ? st?.stage?.plan?.stage?.until : undefined) ?? stages[stages.length - 1]?.until; // S10-22: a v2 file's
+  parts.push(`stage: ${now ?? "none recorded"}${until ? ` (until ${until})` : ""}${changes.length ? ` (changed today: ${[before ?? "?", ...changes].join(" → ")})` : ""}`);
+  // S10-22: a v2 file's lines that ended, and the hours each slot and craft stood set aside in the day — an aside lasts until its
+  // `narrowed` record of the same run, else that run's last record (the status's run: now); ⚑ once it has stood 24 h
+  const lastOf = new Map<string, number>();
+  for (const r of c.recs) lastOf.set(r.run, Math.max(lastOf.get(r.run) ?? 0, Date.parse(r.t)));
+  const stood = new Map<string, { h: number; long: boolean }>();
+  for (const a of c.recs.filter((r) => r.k === "stage" && "aside" in r && Date.parse(r.t) < D.end)) {
+    const t = Date.parse(a.t), n = c.recs.find((r) => r.k === "stage" && r.narrowed === a.aside && r.run === a.run && Date.parse(r.t) >= t);
+    const e = n ? Date.parse(n.t) : D.today && c.fresh && c.status?.run === a.run ? c.now : lastOf.get(a.run) ?? t, from = Math.max(t, D.d0), to = Math.min(e, D.end);
+    if (to <= from) continue;
+    const x = stood.get(a.aside) ?? { h: 0, long: false };
+    stood.set(a.aside, { h: x.h + (to - from) / 3_600_000, long: x.long || to - t >= DAY });
+  }
+  const ended = D.of("stage").filter((r) => "line" in r && r.ended);
+  if (ended.length) parts.push(`lines ended: ${ended.map((r) => `${r.line} at ${hm(r.t)} (${r.until}${r.from ? `; from: ${r.from}` : ""})`).join("; ")}`);
+  if (stood.size) parts.push(`set aside, the engine's own: ${[...stood].map(([key, x]) => `${x.long ? "⚑ " : ""}${key} ${x.h.toFixed(1)} h`).join(", ")}`);
 
   // 3. each hero
   parts.push("", "## Each hero");

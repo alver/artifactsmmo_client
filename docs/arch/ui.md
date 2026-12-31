@@ -45,6 +45,9 @@
   …"), its pieces (worn, in the bank, asked and what each
   waits for, and in bold the handover: "worn: Fourth — goes to First at Fourth's next reset"), the tools and bags the
   road asks (for whom, what each waits for), its achievements; a `stage.json` that does not parse, or names unknown codes, says so.
+  A v2 file's (`docs/arch/planner/stage-v2.md`): its place among the stages, the stage's `until` with how far and its `from` (or "no
+  stage: the engine's own road"), the lines in force and ended today, the rows set aside since when, the budget's block; the
+  fighters' levels in place of "fighters to N". The day's line against the budget's `day` where one is written (Season's market line).
 - **The heroes**: one `HeroCard` each, in the `.heroes` grid (cards at least 220 px wide, as many columns as fit).
 - A card's head: the avatar in its cooldown ring, the name, the role (with a `fighterFrom`: "worker → fighter at
   <skill> <level>"), "played" or "switched off (stage.json)" (`priorities.on`; "(the stored config)" with no `on`

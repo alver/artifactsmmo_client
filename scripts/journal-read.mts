@@ -143,7 +143,7 @@ export function classifier(recs: Rec[], worldOf: (day: string) => WorldLite | un
     for (const [x, l] of levels.get(`${who}:${skill}`) ?? []) if (x <= t && l > lv) lv = l;
     return lv;
   };
-  const stageRecs = recs.filter((r) => r.k === "stage" && !("field" in r)).map((r) => [Date.parse(r.t), r.name as string | null] as const);
+  const stageRecs = recs.filter((r) => r.k === "stage" && "name" in r).map((r) => [Date.parse(r.t), r.name as string | null] as const);
   const stageAt = (t: number): any => {
     let name: string | null | undefined;
     for (const [x, n] of stageRecs) if (x <= t) name = n;

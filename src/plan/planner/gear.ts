@@ -110,7 +110,7 @@ const killSec = (ch: Character, world: World, monster: string, r: GearRecommenda
   fightSecOf(r, world, ch.name, monster) + killWalk(ch, world, monster);
 
 /** Task 135 (B): `handTools` — tools under the character's window but inside ten levels of its skill: an event's extra gatherer's alone. */
-interface Cands { fight: string[]; tools: string[]; handTools: string[]; rejected: Rejected[]; bought: Set<string>; wall: string[] }
+interface Cands { fight: string[]; tools: string[]; handTools: string[]; rejected: Rejected[]; bought: Set<string>; wall: string[]; /** S10-22: a v2 list's item types with no listed piece in reach — the engine's own there (view.ts). */ aside: string[] }
 type OnSale = { code: string; level: number; ask: number };
 const candMemo = new WeakMap<World, Map<string, Cands>>();
 /** The craftable pieces this character could be given now, and the ones rejected with why. */
@@ -200,7 +200,8 @@ export function candidatesOf(ch: Character, world: World): Cands {
     for (const c of cs.slice(0, BOUGHT_PER_SLOT)) { bought.add(c.code); fight.push(c.code); }
     for (const c of cs.slice(BOUGHT_PER_SLOT)) rejected.push({ for: ch.name, piece: c.code, why: `on sale, beyond the ${BOUGHT_PER_SLOT} bought candidates a slot` });
   }
-  const res = { fight, tools, handTools, rejected, bought, wall: [...wall, ...[...bought].filter((c) => listed?.includes(c) ?? true)] }; // S10-19: a v2 slot's own purchase is no wall's
+  const aside = pref && listed ? [...new Set(listed.map((c) => item(c)!.type))].filter((t) => !covered.has(t)) : [];
+  const res = { fight, tools, handTools, rejected, bought, wall: [...wall, ...[...bought].filter((c) => listed?.includes(c) ?? true)], aside }; // S10-19: a v2 slot's own purchase is no wall's
   byName.set(ch.name, res);
   return res;
 }

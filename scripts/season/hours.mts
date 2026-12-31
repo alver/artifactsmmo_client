@@ -517,7 +517,7 @@ function neverPart(recs: Rec[], W: Map<string, World>, worldOf: (d: string) => W
   // a stage field is played when a record shows it acting
   const FIELD: [string, (r: Rec) => boolean][] = [
     ["stages: a stage in force", (r) => r.k === "stage" && !!r.name],
-    ["fighters (a stage passed)", (r) => r.k === "stage" && !!r.from && !r.field],
+    ["fighters (a stage passed)", (r) => r.k === "stage" && "name" in r && !!r.from],
     ["achievements (a listed objective's step)", (r) => r.k === "step" && r.as === "objective" && !!stageAt(Date.parse(r.t))],
     ["crafts / gathering (a level step under a stage)", (r) => r.k === "step" && r.as === "level" && !!stageAt(Date.parse(r.t))],
     ["pieces (a gear step for a fighter under a stage)", (r) => r.k === "step" && !!r.for && !!stageAt(Date.parse(r.t))],

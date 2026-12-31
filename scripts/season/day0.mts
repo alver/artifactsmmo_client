@@ -38,6 +38,7 @@ import { heavy } from "../work/heavy.mjs";
 import type { AccountAchievement, Character } from "../../src/types/api";
 import type { RoadLine } from "../../src/plan/planner/road";
 import type { RoleConfig, Step, World } from "../../src/plan/planner/types";
+import type { PlanView } from "../../src/plan/planner/view";
 
 (globalThis as { localStorage?: unknown }).localStorage ??= { getItem: () => null, setItem() {}, removeItem() {}, clear() {}, key: () => null, length: 0 };
 (globalThis as { fetch: unknown }).fetch = () => Promise.reject(new Error("day0 makes no request"));
@@ -76,6 +77,7 @@ const { DEFAULTS } = await import("../../src/plan/planner/config");
 const { parseStages, withPriorities } = await import("../../src/plan/planner/stage");
 const { levelOf } = await import("../../src/plan/planner/cost");
 const { isDone } = await import("../../src/plan/planner/targets");
+const { planChanges, planView } = await import("../../src/plan/planner/view");
 const { SEASON0 } = (await import(new URL("../board/season.mjs", import.meta.url).href)) as { SEASON0: number };
 setDataReader(async (name) => JSON.parse(readFileSync(path.join(ROOT, `public/data/${name}.json`), "utf8")));
 await loadCatalog();
@@ -155,7 +157,7 @@ if (!SHAPE) {
 // ── one shape played ────────────────────────────────────────────────────────────────────────────────────────────────────
 type Lv = number[];
 interface Rec { t: number; who: string; key: string; target: string; as: string; rule?: string; serves?: string; why: string; hours: number; units: number; work: Step["work"]; wear?: Record<string, string>; lv: Lv; end?: number }
-interface Run { shape: string; /** S10-16: the stage file played */ stage?: string; roles: Record<string, RoleConfig>; from: number; until: number; days: number; sec: number; cut?: string; error?: string; core?: string; w?: number; ahead?: number; /** S10-08: a hero's hours serving no goal, by road day (s10) */ none?: Record<string, number[]>; steps: Rec[]; changes: Record<string, { t: number; lv: Lv }[]>; completed: { code: string; points: number; at: number }[]; lines: RoadLine[]; /** a road day → the most codes in the bank, its gold at the day's last step end */ bank: { codes: number; gold: number }[] }
+interface Run { shape: string; /** S10-16: the stage file played */ stage?: string; roles: Record<string, RoleConfig>; from: number; until: number; days: number; sec: number; cut?: string; error?: string; core?: string; w?: number; ahead?: number; /** S10-08: a hero's hours serving no goal, by road day (s10) */ none?: Record<string, number[]>; steps: Rec[]; /** S10-22: a v2 file's plan changes (view.ts planChanges, and the stage in force's), as printed */ plan?: Record<string, unknown>[]; changes: Record<string, { t: number; lv: Lv }[]>; completed: { code: string; points: number; at: number }[]; lines: RoadLine[]; /** a road day → the most codes in the bank, its gold at the day's last step end */ bank: { codes: number; gold: number }[] }
 const lvOf = (w: World, who: string): Lv => { const c = w.characters.find((x) => x.name === who); return c ? LEVEL_KEYS.map((k) => levelOf(c, k)) : []; };
 
 if (SHAPE) {
@@ -170,7 +172,8 @@ if (SHAPE) {
   const world = day0(shape.roles), until = world.now + DAYS * DAY;
   const run: Run = { shape: shape.name, ...(stageRel ? { stage: stageRel } : {}), roles: shape.roles, from: world.now, until, days: DAYS, sec: 0, steps: [], changes: {}, completed: [], lines: [], bank: [], core: CORE, ...(W != null ? { w: Number(W) } : {}), ...(AHEAD != null ? { ahead: Number(AHEAD) } : {}) };
   const open = new Map<Step, Rec>();
-  let last: World = world;
+  let last: World = world, plan: PlanView | undefined, stageNow: string | null | undefined;
+  if (world.stages?.[0]?.until) run.plan = [];
   const t0 = performance.now();
   (globalThis as { __day0?: unknown }).__day0 = {
     decide(w: World, step: Step): void {
@@ -179,6 +182,18 @@ if (SHAPE) {
       const r: Rec = { t: w.now, who: step.character, key: step.key, target: step.target, as: step.as, rule: step.reason?.rule, ...(step.reason?.serves ? { serves: step.reason.serves } : {}), why: step.why, hours: step.hours, units: step.units, work: step.work, wear: step.wear, lv: lvOf(w, step.character) };
       run.steps.push(r);
       open.set(step, r);
+      // S10-22: a v2 file's plan at each decision — the stage in force's change (its until with how far), a line ended, a slot or a craft
+      // set aside or narrowed again (the first decision the base): a {"k":"plan"} line each on stdout, and in the run's file
+      const v = run.plan && planView(w, plan, false);
+      if (v) {
+        const name = v.stage?.name ?? null;
+        for (const c of [...(name !== stageNow ? [{ name, from: stageNow ?? null, until: v.stage?.until ?? "no stage: the engine's own road" }] : []), ...planChanges(plan, v, w.now)]) {
+          const l = { k: "plan", at: w.now, d: Math.round((1 + (w.now - world.now) / DAY) * 100) / 100, ...c };
+          run.plan!.push(l);
+          console.log(JSON.stringify(l));
+        }
+        plan = v; stageNow = name;
+      }
     },
     end(w: World, step: Step, before: World): void {
       const at = w.clock?.[step.character] ?? w.now;

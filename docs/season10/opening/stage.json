@@ -1,11 +1,10 @@
 {
   "v": 2,
-  "about": "S10-21: season 10's opening, chosen by the gate (npm run plan -- gate) among none, S10-19's file and this one: S10-16b's kept file (four stages to 10, 20, 25 and 30, then stage.json's stages 1 to 4 as they stood at 2aaa9f5) in the second reading, with the chat's budget of 12-31 and no bank key. Day 0, 28 days: 48 points, both fighters at 39, against no file's 44 and 36. stage.md beside this file gives each field's source and the gate's table.",
+  "about": "S10-21: season 10's opening, chosen by the gate (npm run plan -- gate) among none, S10-19's file and this one: S10-16b's kept file (four stages to 10, 20, 25 and 30, then stage.json's stages 1 to 4 as they stood at 2aaa9f5) in the second reading, with the chat's budget of 12-31 and no bank key. S10-22: the budget leaves `piece` out (the engine's own: the exchange's 20,000, the runes unbound), as the gate accepted. Day 0, 28 days: 55 points, the fighters at 40 and 41, against no file's 44 and 36. stage.md beside this file gives each field's source and the gate's tables.",
   "noCookAhead": ["cooked_gudgeon"],
   "budget": {
     "reserve": 5000,
     "day": 0,
-    "piece": 20000,
     "worth": 0.5,
     "free": 10,
     "order": ["bank", "runes", "pieces", "materials", "food", "fares"]
@@ -13,6 +12,7 @@
   "stages": [
     {
       "name": "to 10",
+      "from": "book 12-27: S10-16b's kept file, from the board's opening and the base road's gear",
       "until": { "level": 10 },
       "crafts": { "weaponcrafting": 10, "gearcrafting": 10, "jewelrycrafting": 15 },
       "pieces": [
@@ -24,6 +24,7 @@
     },
     {
       "name": "to 20",
+      "from": "book 12-27: S10-16b's kept file",
       "until": { "level": 20 },
       "crafts": { "weaponcrafting": 20, "gearcrafting": 20, "jewelrycrafting": 20 },
       "pieces": [
@@ -38,6 +39,7 @@
     },
     {
       "name": "to 25",
+      "from": "book 12-27: S10-16b's kept file",
       "until": { "level": 25 },
       "crafts": { "weaponcrafting": 25, "gearcrafting": 25, "jewelrycrafting": 20 },
       "pieces": [
@@ -54,6 +56,7 @@
     },
     {
       "name": "to 30",
+      "from": "book 12-27: S10-16b's kept file",
       "until": { "level": 30 },
       "crafts": { "weaponcrafting": 30, "gearcrafting": 30, "jewelrycrafting": 30 },
       "pieces": [
@@ -71,6 +74,7 @@
     },
     {
       "name": "1: fighters to 35",
+      "from": "chat: season 9's stage 1 as the planning chat left it (stage.json at 2aaa9f5), taken by S10-16b",
       "until": { "level": 35 },
       "crafts": { "weaponcrafting": 30, "gearcrafting": 30, "jewelrycrafting": 30 },
       "gathering": { "fishing": 30, "mining": 38, "woodcutting": 37, "alchemy": 40 },
@@ -86,6 +90,7 @@
     },
     {
       "name": "2: fighters to 40",
+      "from": "chat: season 9's stage 2 as the planning chat left it (stage.json at 2aaa9f5), taken by S10-16b",
       "until": { "level": 40 },
       "crafts": { "weaponcrafting": 31, "gearcrafting": 31, "jewelrycrafting": 30 },
       "gathering": { "fishing": 40, "mining": 40, "woodcutting": 40, "alchemy": 40 },
@@ -102,6 +107,7 @@
     },
     {
       "name": "3: fighters to 45",
+      "from": "chat: season 9's stage 3 as the planning chat left it (stage.json at 2aaa9f5), taken by S10-16b",
       "until": { "level": 45 },
       "crafts": { "weaponcrafting": 35, "gearcrafting": 36, "jewelrycrafting": 35 },
       "gathering": { "fishing": 45, "mining": 45, "woodcutting": 45, "alchemy": 45 },
@@ -119,6 +125,7 @@
     },
     {
       "name": "4: fighters to 50, the cap",
+      "from": "chat: season 9's stage 4 as the planning chat left it (stage.json at 2aaa9f5), taken by S10-16b",
       "until": { "level": 50 },
       "party": {
         "third": "Fourth",

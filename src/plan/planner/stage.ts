@@ -62,7 +62,7 @@ export interface Priorities { minWin?: number; market?: { day?: number; piece?: 
  *  key's value `from` → `to`; a list only reordered, whole. A stage's field is `<its name> · <field>`; a stage added or removed by
  *  name is the field `stages`. */
 export interface StageChange { field: string; added?: string[]; removed?: string[]; from?: unknown; to?: unknown }
-type StageLists = { stages?: Stage[]; sell?: Record<string, number>; taskKeep?: Record<string, number>; cut?: string[]; potions?: string[]; noCookAhead?: string[]; drop?: string[]; bank?: { slots: number } };
+type StageLists = { stages?: Stage[]; sell?: Record<string, number>; taskKeep?: Record<string, number>; cut?: string[]; potions?: string[]; noCookAhead?: string[]; drop?: string[]; bank?: { slots: number }; budget?: Budget };
 export function stageChanges(a: StageLists, b: StageLists): StageChange[] {
   const out: StageChange[] = [];
   const same = (x: unknown, y: unknown): boolean => JSON.stringify(x) === JSON.stringify(y);
@@ -77,7 +77,7 @@ export function stageChanges(a: StageLists, b: StageLists): StageChange[] {
     out.push({ field, ...(added.length ? { added } : {}), ...(removed.length ? { removed } : {}), ...(kept.length ? { from: of(x, kept), to: of(y, kept) } : {}),
       ...(list && !added.length && !removed.length ? { from: x, to: y } : {}) });
   };
-  for (const f of ["drop", "sell", "taskKeep", "cut", "potions", "noCookAhead", "bank"] as const) diff(f, a[f], b[f]);
+  for (const f of ["drop", "sell", "taskKeep", "cut", "potions", "noCookAhead", "bank", "budget"] as const) diff(f, a[f], b[f]); // S10-22: and a v2 file's budget (a line's: `<line> · budget`)
   const as = a.stages ?? [], bs = b.stages ?? [];
   diff("stages", as.map((s) => s.name), bs.map((s) => s.name));
   for (const s of bs) {

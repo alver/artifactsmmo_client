@@ -20,7 +20,8 @@ import { eventPlans } from "../state/eventorders";
 import { marketState, reserveText } from "../state/market";
 import { goldLine } from "../lib/goldday";
 import { raids } from "../state/raids";
-import { stagePriorities, stageView } from "../state/stage";
+import { stagePriorities, stageView, type StageView } from "../state/stage";
+import type { PlanView } from "../plan/planner/view";
 import { itemName } from "../catalog";
 import { roleOfCh } from "../plan/planner/roles";
 import { LEVEL_KEYS } from "../plan/planner/road";
@@ -168,10 +169,11 @@ function StageCard() {
       <h3>Stage{v.name ? <> {v.name} <span class="muted">({v.index} of {v.of})</span></> : null}</h3>
       {v.file.error ? <div class="small">⚠ stage.json does not parse ({v.file.error}): {v.of ? "the last good one is followed" : "no stage"}</div> : null}
       {v.file.unknown.length ? <div class="small">⚠ left out: {v.file.unknown.join(" · ")}</div> : null}
+      {v.plan ? <PlanRows p={v.plan} ended={v.ended ?? []} /> : null}
       {v.name ? (
         <>
           <div class="season-facts small">
-            <span>fighters to <b>{v.fighters}</b>: {v.heroes.map((h) => `${mark(h.level >= v.fighters!)}${h.name} ${h.level}`).join(" · ")}</span>
+            {v.fighters != null ? <span>fighters to <b>{v.fighters}</b>: {v.heroes.map((h) => `${mark(h.level >= v.fighters!)}${h.name} ${h.level}`).join(" · ")}</span> : <span>fighters: {v.heroes.map((h) => `${h.name} ${h.level}`).join(" · ")}</span>}
           </div>
           <div class="season-facts small">
             {v.skills.map((s) => <span key={s.skill}>{mark((s.level ?? 0) >= s.to)}{s.skill} <b>{s.level ?? "–"}</b> / {s.to} <span class="muted">({s.kind}, {s.holder ?? "no holder"})</span>{s.gate ? <> · <b>{s.skill} {s.gate}</b></> : null}</span>)}
@@ -214,6 +216,27 @@ function StageCard() {
   );
 }
 
+/** S10-22 (C): a v2 file's view (plan/planner/view.ts) as the last decision's World has it — the stage in force with its `until` and
+ *  `from`, the lines in force and ended today, what the lists set aside, the budget's block. Plain rows. */
+function PlanRows({ p, ended }: { p: PlanView; ended: NonNullable<StageView["ended"]> }) {
+  const g = (n: number): string => Math.round(n).toLocaleString("en-US"), b = p.budget;
+  return (
+    <div class="small">
+      <div>{p.stage ? <>until <b>{p.stage.until}</b>{p.stage.from ? <span class="muted"> · from: {p.stage.from}</span> : null}</> : <b>no stage: the engine's own road</b>}</div>
+      {p.lines.filter((l) => l.on).map((l) => <div key={l.name}>line <b>{l.name}</b> until {l.until}{l.lays.length ? ` — ${l.lays.join("; ")}` : ""}{l.from ? <span class="muted"> · from: {l.from}</span> : null}</div>)}
+      {ended.map((l) => <div key={`ended:${l.name}`} class="muted">line {l.name} ended {when(Date.parse(l.at))} — {l.until}{l.from ? ` · from: ${l.from}` : ""}</div>)}
+      {p.aside.map((a) => <div key={a.key}>{a.key}: {a.what}, since {when(a.since)} ({ago(a.since)})</div>)}
+      {b ? (
+        <>
+          <div>budget: {b.keys.map((k) => `${k.key} ${k.value}${k.line ? ` (${k.line})` : k.own ? " (the engine's own)" : ""}`).join(" · ")}</div>
+          <div>the day's sum {g(b.day.sum)}{b.day.cap ? ` of ${g(b.day.cap)}` : " (no ceiling)"} · free slots {b.free.free ?? "?"} against {b.free.kept} kept · {g(b.above)} above the reserve</div>
+          {b.order.length ? <div>order: {b.order.map((o) => `${o.channel} ${o.due ? `due ${g(o.due)} (${o.lines.join(", ")})` : "nothing due"}${o.keeps.length ? `, waits behind ${o.keeps.join(", ")}` : ""}`).join(" › ")}</div> : null}
+        </>
+      ) : null}
+    </div>
+  );
+}
+
 /** Task 071 (A): each raid the stages list, as last read — the next opening, or the pool while one is open. */
 function Raids() {
   const rs = Object.values(raids.value);
@@ -234,12 +257,13 @@ function Raids() {
 
 /** Task 032 (B.7): the market's day — the gold spent of the budget, the purchases, the wanted list. */
 function Market() {
-  const m = marketState.value, purse = configOf(planner.value.config).market!;
+  const m = marketState.value, purse = configOf(planner.value.config).market!, pb = stageView.value?.plan?.budget, dayAll = !!pb && !pb.keys.find((k) => k.key === "day")?.own;
   const g = (n: number): string => Math.round(n).toLocaleString("en-US");
   return (
     <span>
       {/* task 096 (A): the day's gold of every channel against its ceiling (config.goldDay), the raid's apart */}
-      {m.gold ? `${goldLine(configOf(planner.value.config).goldDay ?? 0, m.gold)} · ` : ""}
+      {/* S10-22: a v2 budget's `day` written — its ceiling, one sum with the raid's, the backpacks' and the stage's inside */}
+      {m.gold ? `${goldLine(dayAll ? pb!.day.cap : configOf(planner.value.config).goldDay ?? 0, m.gold, dayAll)} · ` : ""}
       market: {purse.day ? `${g(m.spent)} of ${g(purse.day)} gold today` : "off"}
       {m.buys.length ? ` · bought ${m.buys.map((b) => `${itemName(b.code)} ×${b.units} at ${g(b.price)}`).join(", ")}` : ""}
       {m.wanted.length ? <span title={m.wanted.map((w) => w.why).join("\n")}>{` · wanted: ${m.wanted.map((w) => `${itemName(w.code)} at ${g(w.ask)} (saves ${w.saves} h)`).join(", ")}`}</span> : ""}

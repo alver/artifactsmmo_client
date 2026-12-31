@@ -24,13 +24,13 @@ import { liveEvents } from "./events";
 import { dayGold, dayRefused, marketOf, marketState, noteBids, noteOfferLines, noteOffers, noteReserves, spentToday, stockWanted, wantRefs } from "./market";
 import { reservesOf } from "../plan/planner/party";
 import { cancelDay, incomeOf, loneDay } from "./income";
-import { bankToNow, budgetNow, cutNow, dropNow, engineNow, noCookAheadNow, potionsNow, sellNow, stageFile, stagePriorities, stageTick, stagesNow, taskKeepNow } from "./stage";
+import { bankToNow, budgetNow, cutNow, dropNow, engineNow, keepPlan, noCookAheadNow, potionsNow, sellNow, stageFile, stagePriorities, stageTick, stagesNow, taskKeepNow } from "./stage";
 import { raidSpent, raids, raidsOfWorld } from "./raids";
 import { aboveFloor, echoes, invCount, minWinNow, setFightBlocks, setMinWin, setStocks, setUseFirst } from "./exec";
 import { bankQty, noSlotFor, setNoSlotHook } from "./loopkit";
 import { DEFAULTS, FIGHT_BLOCK_MS } from "../plan/planner/config";
 import { EXPAND_BELOW, TIDY_BELOW, bankFates, expansionLine, expansionOk, freeSlots, keepDay, keptDay, tidyLeft, tidyVerdicts, usedSlots, type Fate } from "../plan/planner/bank";
-import { dayAll, dayCap, expansionCapOf, freeKept } from "../plan/planner/budget";
+import { budgetOf, dayAll, dayCap, expansionCapOf, freeKept } from "../plan/planner/budget";
 import { bankAsk, loneOf, lonePart, loneStep, stageChanges, stageOf, withPriorities, type Priorities } from "../plan/planner/stage";
 import { bankSec, homed, minWinOf, placeOf, staticTiles } from "../plan/planner/reach";
 import { RUNE, brewsOf, cookedOf, eventWaits, foodHp, pieceWaits, runeOffer, runePays, runesHeld, stocksOf, useFoods } from "../plan/planner/consumables";
@@ -394,7 +394,7 @@ function start(name: string): void {
     const w = decisionWorld(), r = core(name, w); offers = r.market;
     for (const d of r.defects ?? []) flaw(name, d.target, d.why, d.stack); // task 120 (B.2): a target whose scoring threw, left out
     // task 120 (B.2): the page's notes of the decision taken — a throw there is a defect, never the step's loss
-    try { noteBids(r.bids); noteDropAsks(r.asked, now); noteBrews(brewsOf(w), now); noteOfferLines(r.sales); keepStocks(stocksOf(w)); keepWaits(eventWaits(w)); keepPieceWaits(pieceWaits(w)); noteReserves(reservesOf(w), w.nextExpansion); }
+    try { noteBids(r.bids); noteDropAsks(r.asked, now); noteBrews(brewsOf(w), now); noteOfferLines(r.sales); keepStocks(stocksOf(w)); keepWaits(eventWaits(w)); keepPieceWaits(pieceWaits(w)); noteReserves(reservesOf(w), w.nextExpansion); keepPlan(w); }
     catch (e) { flaw(name, "the decision's notes", String(e), (e as Error)?.stack); }
     // task 096 (A): never silent — the step the day's ceiling refused is named in the line of the one taken, and once a day in the journal
     const no = refused(r.step, w, core);
@@ -606,7 +606,7 @@ function statusOf(): void {
   const now = Date.now(), st = planner.value, d = bankDetails.value, info = runInfo();
   const done = achievements.value?.filter(isDone);
   const codes = new Set(bankItems.value.map((b) => b.code)).size;
-  const stage = stageTick(worldOf(now), lastHand, lastWaits, lastPieceWaits); // task 036: the Stage card, and a stage record when the current stage changes
+  const w = worldOf(now), stage = stageTick(w, lastHand, lastWaits, lastPieceWaits); // task 036: the Stage card, and a stage record when the current stage changes
   writeStatus({
     t: iso(now), run: RUN, commit: info.commit, branch: info.branch, dev: info.dev, up: info.up,
     points: done ? done.reduce((s, a) => s + a.points, 0) : null,
@@ -626,8 +626,9 @@ function statusOf(): void {
     blocked: Object.entries(st.blocked).filter(([, b]) => b.until > now).map(([k, b]) => ({ k, until: iso(b.until), why: b.why })),
     events: liveEvents().map((e) => ({ code: e.code, at: [e.map.x, e.map.y, e.map.layer], until: e.expiration })),
     market: { ...marketState.value, budget: configOf(st.config).market }, // task 032 (B.7)
-    // task 096 (A): the day's gold — the ceiling (0: none), the sum, what is left, the sum by kind, the raid's apart
-    gold: { day: ((cap, d) => ({ cap, spent: d.own, left: cap ? Math.max(0, cap - d.own) : null, by: d.by, raid: d.raid, expansion: d.expansion, backpack: d.backpack, stage: d.stage }))(configOf(st.config).goldDay ?? 0, dayGold(now)) },
+    // task 096 (A): the day's gold — the ceiling (0: none), the sum, what is left, the sum by kind, the raid's apart; S10-22: a v2 budget's
+    // `day` written, its ceiling and one sum with the raid's, the backpacks' and the stage's inside it (`all`)
+    gold: { day: ((all, d) => ((cap, spent) => ({ cap, spent, left: cap ? Math.max(0, cap - spent) : null, by: d.by, raid: d.raid, expansion: d.expansion, backpack: d.backpack, stage: d.stage, ...(all ? { all } : {}) }))(all ? budgetOf(w)!.day! : configOf(st.config).goldDay ?? 0, all ? d.own + d.raid + d.backpack + d.stage : d.own))(dayAll(w), dayGold(now)) },
     raids: Object.values(raids.value).map((r) => ({ code: r.code, next: iso(r.next), status: r.status ?? null, start: r.start != null ? iso(r.start) : null, end: r.end != null ? iso(r.ended ?? r.end) : null, left: r.left ?? null, total: r.total ?? null, spent: raidSpent(r.code, r.start) })), // task 071 (A)
     ...(stage ? { stage } : {}),
     last: lastRecords(),

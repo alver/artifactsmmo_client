@@ -38,7 +38,11 @@ one is "none".
    achievements) and out (the exchange, merchants, expansions, fares), and what the records do not split. Then the day's
    gold against its ceiling (`src/lib/goldday.ts`: "the day's gold: N of M — fares a, the exchange b, merchants c; the raid
    d; an expansion e; a backpack f; the stage's purchase g", the last four outside the ceiling; M today from the status, else the day's World's
-   `config.goldDay`; "(no ceiling)" at 0). The bank's slots, the next expansion, the stage and its change.
+   `config.goldDay`; "(no ceiling)" at 0; S10-22: with a v2 budget's `day` written, "the day's gold (the budget's day): …", one sum
+   with the raid's, the backpack's and the stage's inside — the status's `all` today, else the day's World's top budget). The bank's
+   slots, the next expansion, the stage and its change (a v2 file's with its `until`); a v2 file's "lines ended: …" and "set aside,
+   the engine's own: pieces · helmet 6.2 h, ⚑ train · gearcrafting 24.0 h" — the hours in the day each row stood set aside, to its
+   `narrowed` record of the same run, else that run's last record; ⚑ once it has stood 24 h (`docs/arch/planner/stage-v2.md`).
 3. **Each hero.** Role and lanes; combat's and each lane's level start → end (the Worlds; today the status). XP by skill
    (the meter; the offerings' part named apart, ", of it offerings N", from their `int-end` meters); a fighter's combat XP an hour of fight+rest+eat and of the day's hours, a worker's lane XP an hour of the
    hours of its steps that gave it XP (0.1 h at least) and of the day's. The metered hours and the meter's groups in

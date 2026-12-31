@@ -420,13 +420,23 @@ from play: whether each member rolls the drops, what a member that falls in a wo
 - S10-03 (F), a record with `field`: a re-read of `stage.json` changed a list or a number (`planner.ts`, at the read;
   `stage.ts stageChanges`), one record a field — `field` (a stage's as `<name> · <field>`: `achievements`, `pieces`, `crafts`,
   `gathering`, `train`, `short`, `merchant`, `alone`, `lone`, `party`, `bids`, `offers`, `buy`, `fighters`, …; the file's
-  `drop`, `sell`, `cut`, `potions`, `noCookAhead`, `bank`; `stages`: a stage added or removed by name), `added` and `removed`
-  (a list's codes, a record's keys), `from` and `to` (a number; a record's kept keys whose value changed; a list only
+  `drop`, `sell`, `cut`, `potions`, `noCookAhead`, `bank`, `budget`; `stages`: a stage or a line added or removed by name), `added`
+  and `removed` (a list's codes, a record's keys), `from` and `to` (a number; a record's kept keys whose value changed; a list only
   reordered, whole). The run's first read is the base: a change while the service is down has no record. Its raw line:
-  "stage: <field> changed +a −b". A record with `field` is not the stage in force.
+  "stage: <field> changed +a −b".
+- S10-22, a `"v": 2` file (`docs/arch/planner/stage-v2.md`): the stage in force's record carries `until` with how far in place of
+  `fighters`; and from the plan's view of each decision's World (`state/stage.ts keepPlan`): `line`, `from` (the line's), `until`,
+  `ended` (false: in force again) — a line ended; `aside` (`pieces · <type>`, `train · <craft>`), `what` — a row set aside, the
+  engine's own there; `narrowed`, `hours` — narrowed again after so long. The run's first view is the base: each row standing set
+  aside is recorded, nothing ended. Raw lines: "stage: line 1 ended — …", "stage: pieces · helmet set aside — …", "stage: train ·
+  gearcrafting narrowed again after 6.2 h". Only the stage in force's record carries `name`.
 ```json
 {"t":"2026-11-27T18:56:17.758Z","run":"nic0","k":"stage","name":"1: fighters to 35","from":null,"fighters":{"First":31,"Fifth":31}}
 {"t":"2026-01-15T12:00:00.000Z","run":"nfg9","k":"stage","field":"1: to 50 · achievements","added":["amateur_alchemist"]}
+{"t":"2027-01-04T09:12:00.000Z","run":"sb01","k":"stage","name":"to 20","from":"to 10","until":"every fighter at 20: First 10, Fifth 10"}
+{"t":"2027-01-04T11:40:00.000Z","run":"sb01","k":"stage","line":"line 1","from":"chat 12-27: gudgeon heals 75","until":"the fleet's highest cooking at 20: Third 20","ended":true}
+{"t":"2027-01-04T09:12:00.000Z","run":"sb01","k":"stage","aside":"pieces · amulet","what":"nothing listed in reach for First, Fifth: the engine's own"}
+{"t":"2027-01-04T15:24:00.000Z","run":"sb01","k":"stage","narrowed":"pieces · amulet","hours":6.2}
 ```
 
 ### `leaders`: the day's read of the leaders ended (task 025; `src/state/leaders.ts`)
@@ -527,11 +537,13 @@ Written by `planner.ts statusNow`:
   `saves`, `for`, `why`);
 - `gold` (task 096): `day` — `cap` (`config.goldDay`; 0: no ceiling), `spent` (the day's gold of the fleet's own decisions,
   every channel), `left` (null with no ceiling), `by` (the sum by kind: `fare`, `market`, `gold`), `raid` (the
-  raid's, apart), `expansion` (a bank expansion's, apart: task 095);
+  raid's, apart), `expansion` (a bank expansion's, apart: task 095), `backpack`, `stage`; S10-22: `all` with a v2 budget's `day`
+  written — `cap` that day, `spent` one sum with `raid`, `backpack` and `stage` inside (`docs/arch/planner/stage-v2.md`);
 - `raids` (task 071): each raid read — `code`, `next`, `status`, `start`, `end`, `left`, `total`, `spent` (this window's entries);
 - `stage` (task 036): the Stage card's object (`state/stage.ts StageView`, `docs/arch/planner/stage.md`) — its `pieces` (`code`,
   `worn`, `bank`, `asked`, `waits`, task 065: `hand`, the handover's words) and (task 065) `asks`, the tools and bags the road
-  asks (`code`, `kind`, `for`, `waits`);
+  asks (`code`, `kind`, `for`, `waits`); S10-22, a v2 file: `plan`, the plan's view of the last decision's World (`stage`, `lines`,
+  `aside`, `budget`: `plan/planner/view.ts PlanView`) and `ended`, the lines that ended this UTC day;
 - `last`: the last `pause` and `server` record of this run;
 - `outlook` (task 019): `at` (the World's time of the last whole road), `expected`, `sec`, `state` (`idle`, `running`,
   `failed`).

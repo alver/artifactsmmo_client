@@ -36,11 +36,13 @@ export function goldOfDay(recs: Rec[]): DayGold {
 }
 
 /** "the day's gold: 19,400 of 20,000 — fares 12,000, the exchange 7,400; the raid 1,200; an expansion 224,000; a backpack 50,000; the
- *  stage's purchase 143,500" — the
- *  Roadmap's and the digest's line. */
-export function goldLine(cap: number, d: DayGold): string {
+ *  stage's purchase 143,500" — the Roadmap's, the status's and the digest's line. S10-22: `all`, a v2 budget's `day` written — one sum
+ *  with the raid's, the backpacks' and the stage's purchases inside it, against the budget's day: "the day's gold (the budget's day):
+ *  20,600 of 30,000 — fares 12,000, the exchange 7,400, the raid 1,200; an expansion 224,000". */
+export function goldLine(cap: number, d: DayGold, all = false): string {
   const g = (n: number): string => Math.round(n).toLocaleString("en-US");
-  const kinds = ([["fares", d.by.fare], ["the exchange", d.by.market], ["merchants", d.by.gold]] as [string, number | undefined][])
-    .filter(([, n]) => n).map(([s, n]) => `${s} ${g(n!)}`).join(", ");
-  return `the day's gold: ${g(d.own)}${cap ? ` of ${g(cap)}` : " (no ceiling)"}${kinds ? ` — ${kinds}` : ""}${d.raid ? `; the raid ${g(d.raid)}` : ""}${d.expansion ? `; an expansion ${g(d.expansion)}` : ""}${d.backpack ? `; a backpack ${g(d.backpack)}` : ""}${d.stage ? `; the stage's purchase ${g(d.stage)}` : ""}`;
+  const parts: [string, number | undefined][] = [["fares", d.by.fare], ["the exchange", d.by.market], ["merchants", d.by.gold], ...(all ? [["the raid", d.raid], ["a backpack", d.backpack], ["the stage's purchase", d.stage]] as [string, number][] : [])];
+  const kinds = parts.filter(([, n]) => n).map(([s, n]) => `${s} ${g(n!)}`).join(", ");
+  const apart = all ? [["an expansion", d.expansion]] : [["the raid", d.raid], ["an expansion", d.expansion], ["a backpack", d.backpack], ["the stage's purchase", d.stage]];
+  return `the day's gold${all ? " (the budget's day)" : ""}: ${g(all ? d.own + d.raid + d.backpack + d.stage : d.own)}${cap ? ` of ${g(cap)}` : " (no ceiling)"}${kinds ? ` — ${kinds}` : ""}${apart.filter(([, n]) => n).map(([s, n]) => `; ${s} ${g(n as number)}`).join("")}`;
 }

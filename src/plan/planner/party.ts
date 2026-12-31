@@ -1740,7 +1740,7 @@ export function orderKept(world: World, ch: Channel): Reserve[] {
   return before(world, ch).flatMap((c) => dueOf(world, c)).filter((r) => r.gold > 0);
 }
 const finding = new Set<Channel>();
-function dueOf(world: World, ch: Channel): Reserve[] {
+export function dueOf(world: World, ch: Channel): Reserve[] {
   let m = dueLines.get(world);
   if (!m) dueLines.set(world, (m = new Map()));
   const hit = m.get(ch);
