@@ -59,7 +59,7 @@
   a `short` that is no number from 0 up ("<stage>: short (not hours from 0 up)"); in `merchant` a code no event's merchant sells
   for gold, a `for` that is no achievement or not on the stage's `achievements`, a `max` or `gold` that is no number above 0
   ("<stage>: merchant.<code> (no event's merchant sells it for gold)", "(`for` not an achievement)", "(<code> not on the stage's
-  achievements)", "(`max` not a price)", "(`gold` not a number above 0)"); with a `count` and no `for`: a code none sells for another currency, a
+  achievements)", "(`max` not a price)", "(`gold` not a number above 0)"); with a `count`, no `for`: a code none sells for another currency, a
   `count` or `keep` no whole number from 0 ("(no event's merchant sells it for another currency)", "(`count` not a count)", …).
   A `lone` name that is no worker that is on is the World's: the Stage card's line "<stage>: lone.<name> (not a worker)"
   (`stage.ts loneOff`), and it opens nothing.
@@ -138,7 +138,7 @@
   the merchant and its own step takes what the bank feeds (`supply.ts inStep` is false for it).
 - `merchant` with a `count` (`"champagne": { "count": 600, "keep": 0 }`): at its event's merchant's visit the order
   buys up to `count` held with the banked currency above `keep` (`supply.ts tradeBuys`, `../sync.md`), no gold; nothing hunts,
-  bids or waits for it. The Stage card: held, the seller, its last visit and gap, the currency banked and kept.
+  bids or waits for it. The Stage card says it.
 - `party.third`: a worker that joins the fighters' party while the stage is in force (`stage.ts thirdOf`: a character
   of the World, on, of role worker; `party.md`); it stays a worker for everything else — its role, its
   lanes, `stageOf`'s fighters. A list of names: the farm's thirds (`stage.ts thirdsOf`, those that are on and workers, in
