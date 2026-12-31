@@ -32,6 +32,8 @@
 //                them (decide.ts; left out: WORKER_SHORT_H).
 //   merchant     task 118: a code → { for, max, gold } — what `for`'s bill is short of it is bought at its event's merchant's next visit,
 //                outside the day's gold, and nobody hunts it for `for` (supply.ts billOf's `named`, events.ts merchantOrder).
+//                Task 144: a code → { count, keep } — one an event's merchant sells for another currency, bought at its visit up to
+//                `count` held with the banked currency above `keep`, no gold (`trades`: supply.ts tradeBuys, events.ts merchantOrder).
 //   make         task 138: a listed wearable → { count } — made up to `count` copies worn and banked, though no work asks it (gear.ts (h)).
 // S10-19: a file with `"v": 2` is the second reading (v2Of, docs/arch/planner/stage.md): each stage and line ends by its `until`, the
 // lines in force lie over the stage in force, and pieces, train, achievements, crafts and gathering.fishing prefer instead of forbid.
@@ -210,9 +212,19 @@ export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULT
     // task 118 (A): `merchant` — a code an event's merchant sells for gold → { for, max, gold }: bought for `for` at the merchant's next
     // visit (a code no event's merchant sells, a `for` that is no achievement of the stage's list, a `max` or `gold` that is no number above
     // 0 named and left out)
-    let merchant: Stage["merchant"];
+    let merchant: Stage["merchant"], trades: Stage["trades"];
     if (s.merchant != null) for (const [c, v] of Object.entries(typeof s.merchant === "object" && !Array.isArray(s.merchant) ? (s.merchant as Record<string, unknown>) : { "": s.merchant })) {
-      const x = (v ?? {}) as { for?: unknown; max?: unknown; gold?: unknown };
+      const x = (v ?? {}) as { for?: unknown; max?: unknown; gold?: unknown; count?: unknown; keep?: unknown };
+      // task 144 (A): a line with a `count` and no `for` — a code an event's merchant sells for another currency, held up to the count, `keep`
+      // of the currency left (a code none sells so, a count or keep that is no whole number from 0 up named and left out)
+      if (x.count != null && x.for == null) {
+        const other = [...catalog().events.values()].some((e) => e.content.type === "npc" && npcOf(e.content.code)?.items?.some((o) => o.code === c && o.currency !== "gold" && o.buy_price != null));
+        const n = (y: unknown): boolean => typeof y === "number" && Number.isInteger(y) && y >= 0;
+        const why = !other ? "no event's merchant sells it for another currency" : !n(x.count) ? "`count` not a count" : x.keep != null && !n(x.keep) ? "`keep` not a count" : undefined;
+        if (why) unknown.push(`${s.name}: merchant${c ? `.${c}` : ""} (${why})`);
+        else trades = { ...trades, [c]: { count: x.count as number, keep: (x.keep as number | undefined) ?? 0 } };
+        continue;
+      }
       const sold = [...catalog().events.values()].some((e) => e.content.type === "npc" && npcOf(e.content.code)?.items?.some((o) => o.code === c && o.currency === "gold" && o.buy_price != null));
       const why = !sold ? "no event's merchant sells it for gold" : typeof x.for !== "string" || !achievement(x.for) ? "`for` not an achievement" : !achievements?.includes(x.for) ? `${x.for} not on the stage's achievements` : (x.max != null || !v2) && (typeof x.max !== "number" || !(x.max > 0)) ? "`max` not a price" : typeof x.gold !== "number" || !(x.gold > 0) ? "`gold` not a number above 0" : undefined;
       if (why) unknown.push(`${s.name}: merchant${c ? `.${c}` : ""} (${why})`);
@@ -293,7 +305,7 @@ export function parseStages(text: string, heroes: string[] = Object.keys(DEFAULT
       else unknown.push(`${s.name}: fallbacks${k ? `.${k}` : ""} (${heroes.includes(k) ? "not a gathering skill" : "not a hero"})`);
     }
     const fighters = !v2 ? s.fighters as number : until && "level" in until && !until.skill && !until.hero ? until.level : 0;
-    return { name: s.name, fighters, ...(until ? { until } : {}), ...(from ? { from } : {}), ...(line ? { line: true as const } : {}), ...(skip?.length ? { skip } : {}), ...(lone ? { lone } : {}), ...(hands ? { hands } : {}), ...(fallbacks ? { fallbacks } : {}), ...(short != null ? { short } : {}), ...(merchant ? { merchant } : {}), ...(alone ? { alone } : {}), ...(train ? { train } : {}), ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(spawns ? { spawns } : {}), ...(party ? { party } : {}), ...(buy ? { buy } : {}), ...(make ? { make } : {}), ...(worthFloor != null ? { worthFloor } : {}), ...(gateOrder?.length ? { gateOrder } : {}), ...(bids ? { bids } : {}), ...(offers ? { offers } : {}), ...(budget ? { budget } : {}), ...(noCook ? { noCookAhead: noCook } : {}) };
+    return { name: s.name, fighters, ...(until ? { until } : {}), ...(from ? { from } : {}), ...(line ? { line: true as const } : {}), ...(skip?.length ? { skip } : {}), ...(lone ? { lone } : {}), ...(hands ? { hands } : {}), ...(fallbacks ? { fallbacks } : {}), ...(short != null ? { short } : {}), ...(merchant ? { merchant } : {}), ...(trades ? { trades } : {}), ...(alone ? { alone } : {}), ...(train ? { train } : {}), ...(crafts ? { crafts } : {}), ...(gathering ? { gathering } : {}), ...(pieces ? { pieces } : {}), ...(achievements ? { achievements } : {}), ...(spawns ? { spawns } : {}), ...(party ? { party } : {}), ...(buy ? { buy } : {}), ...(make ? { make } : {}), ...(worthFloor != null ? { worthFloor } : {}), ...(gateOrder?.length ? { gateOrder } : {}), ...(bids ? { bids } : {}), ...(offers ? { offers } : {}), ...(budget ? { budget } : {}), ...(noCook ? { noCookAhead: noCook } : {}) };
   };
   // S10-19: a v2 file's lines follow its stages in one list, each marked `line` (stageOf tells them apart)
   const stages = [...raw.stages.map((s: Record<string, unknown>, i: number) => entry(s, i)), ...(v2 && Array.isArray(raw.lines) ? raw.lines.map((s: Record<string, unknown>, i: number) => entry(s, i, true)) : [])].filter((s): s is Stage => !!s);
@@ -425,7 +437,11 @@ export const usedPotions = (world: Pick<World, "potions">): string[] => world.po
 /** Task 045 (D): the party's potions — the fight potions of that list (a utility slot's: the restore potions and the boosts).
  *  No fight alone takes one, whatever POTIONS says (reach.ts poolOf, consumables.ts potionSet, exec.ts fightSetFor); a party's
  *  solve does (party.ts setOf). The small ones (minor and plain health potions) are not on it: 031's rule. */
-export const partyPotions = (world: Pick<World, "potions">): Set<string> => new Set(usedPotions(world).filter((c) => item(c)?.type === "utility"));
+export const partyPotions = (world: Pick<World, "potions">): Set<string> => new Set(usedPotions(world).filter((c) => item(c)?.type === "utility" && !NAMED_ONLY.has(c)));
+/** Task 144 (B): the potions drunk only where a line names them, whatever the bank holds — the Champagne (1 Star Dust at the Nomadic
+ *  Merchant): a fight alone against a monster whose `alone` names it (soloKept), a farm at a boss whose `party.farm` names it (party.ts
+ *  stockOf); never a raid, a task's fight (decide.ts coinCandFor), an event's boss or a fight no line names. Off `partyPotions` too. */
+export const NAMED_ONLY: ReadonlySet<string> = new Set(["champagne"]);
 /** Task 103 (A): the current stage's `alone` potions against a monster — a fight alone there may wear and drink them though the
  *  stage's `potions` lists them (the island: the Sea Marauder on the party's Greater Health). None: no field, another monster. */
 export const aloneOf = (world: World, monster?: string): string[] => (monster && stageOf(world)?.alone?.[monster]) || [];
@@ -437,7 +453,7 @@ let utilities: Set<string> | undefined;
  *  every potion where that word is none. */
 export function soloKept(world: World, monster?: string): Set<string> {
   if (aloneNone(world, monster)) return (utilities ??= new Set([...catalog().items.values()].filter((i) => i.type === "utility").map((i) => i.code)));
-  const kept = partyPotions(world), free = aloneOf(world, monster);
+  const kept = new Set([...partyPotions(world), ...NAMED_ONLY]), free = aloneOf(world, monster); // task 144 (B): the named-only ones too
   return free.length ? new Set([...kept].filter((c) => !free.includes(c))) : kept;
 }
 

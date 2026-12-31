@@ -20,7 +20,7 @@ import { fightWinSeconds, jobGear, jobSetFromRecommendation, nextGearAction, own
 import { biteOf, carriedFood, coverOf, foodPlan, foodQuantity, gatherSourceFor, topOffOf } from "../plan/consumables";
 import { bankDetails, bankItems, characters, isOwned } from "./store";
 import { potionsNow, stagesNow } from "./stage";
-import { partyPotions } from "../plan/planner/stage";
+import { NAMED_ONLY, partyPotions } from "../plan/planner/stage";
 import { BankFullError, NoRouteError, bankQty, deposit, depositAll, isAt, moveTo, nearest, nearestBank, noSlotFor, reportNoSlot, step, wayBackFare } from "./loopkit";
 import { slotCode, slotQuantity } from "../types/api";
 import type { AcquisitionStep, FoodSpec, GearJob } from "../plan/types";
@@ -356,7 +356,7 @@ export function fightSetFor(name: string, ch: Character, monster: string, take?:
     // and the worn stacks too)
     // task 083 (B): nor a raid piece (stage.json party.raidPieces: the raid's plan alone wears it, plan/planner/decide.ts setPoolOut)
     // shortcut: every stage's list (the executor knows no current stage); upgrade if a stage lists one the next stage does not
-    const kept = new Set([...partyPotions({ potions: potionsNow() }), ...(stagesNow() ?? []).flatMap((s) => s.party?.raidPieces ?? [])]);
+    const kept = new Set([...partyPotions({ potions: potionsNow() }), ...NAMED_ONLY, ...(stagesNow() ?? []).flatMap((s) => s.party?.raidPieces ?? [])]); // task 144 (B): a named-only potion by a step's take alone
     const out = (c: string): boolean => kept.has(c) || (!!stocks?.[c] && !stocks[c].monsters.includes(monster) && bankQty(c) <= stocks[c].want);
     const rec = ownedFightRec(ch, bank.filter((b) => !out(b.code)), monster, minWin);
     desired = rec && jobSetFromRecommendation(ch, bank, rec, unpin); // task 044: its bag and pearl from what the bank may give it too

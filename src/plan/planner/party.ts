@@ -42,7 +42,7 @@ import { SPENDS, before, budgetOf, dayAll, goldFloor, offOrder, orderOf, pieceAt
 import type { merchantOrder } from "../events";
 import { WEAR_SLOTS, memberWear } from "./decide";
 import { onlyMembers } from "./events";
-import { aloneOf, partyPotions, preferred, raidPieces, stageBuy, stageKey, stageOf, thirdOf, thirdsOf } from "./stage";
+import { aloneOf, NAMED_ONLY, partyPotions, preferred, raidPieces, stageBuy, stageKey, stageOf, thirdOf, thirdsOf } from "./stage";
 import { atlas } from "../../catalog/atlas";
 import { poolBank, reserved } from "./stock";
 import type { BisOptions } from "../bis";
@@ -127,15 +127,18 @@ function dearest(world: World): number {
  *  against a raid boss, the stage's raid pieces the stock holds back in too. */
 function partyQty(ch: Character, world: World, o: BisOptions, stock: Map<string, number>, m: Monster): Map<string, number> {
   const qty = new Map(o.ownedQty);
-  for (const c of [...partyPotions(world), ...(m.type === "raid_boss" ? raidPieces(world) : [])]) { const it = item(c); if (it && (stock.get(c) ?? 0) > 0 && canEquip(ch, it)) qty.set(c, 1); }
+  for (const c of [...partyPotions(world), ...farmNamed(world, m.code), ...(m.type === "raid_boss" ? raidPieces(world) : [])]) { const it = item(c); if (it && (stock.get(c) ?? 0) > 0 && canEquip(ch, it)) qty.set(c, 1); }
   for (const c of [...qty.keys()]) if (item(c)?.type === "utility" && !((stock.get(c) ?? 0) > 0)) qty.delete(c);
   return qty;
 }
 /** Task 072 (A): a member's stock — its pool's (the bank less the others' reservations, its bag and worn set) less, against a
  *  boss, what a listed raid keeps (raidKept). Task 083 (B): against a raid boss, the bank's copies of the stage's raid pieces
  *  back (every pool leaves them out: decide.ts setPoolOut). */
+/** Task 144 (B): the named-only potions (stage.ts NAMED_ONLY) the stage's `party.farm` line names for `boss` — a party's there alone. */
+const farmNamed = (world: World, boss: string): string[] => [...NAMED_ONLY].filter((c) => !!stageOf(world)?.party?.farm?.[boss]?.includes(c));
 function stockOf(ch: Character, world: World, m: Monster): Map<string, number> {
   const s = ownedQtyOf(ch, poolBank(world, ch.name)), kept = m.type === "raid_boss" ? undefined : raidKept(world);
+  for (const c of NAMED_ONLY) if (!farmNamed(world, m.code).includes(c)) s.delete(c); // task 144 (B): no raid, event's boss or unnamed farm holds one
   if (m.type === "raid_boss") for (const c of raidPieces(world)) { const q = (s.get(c) ?? 0) + available(c, world, ch.name); if (q > 0) s.set(c, q); }
   if (!kept?.size) return s;
   const out = new Map(s);

@@ -342,6 +342,7 @@ export interface Stage {
   fallbacks?: Record<string, string>;  // task 137 (D): a worker → the gathering skill its fallback gathers in place of its lane's (decide.ts fallback)
   short?: number;                      // task 117 (B): hours — a worker's rule `short` takes a listed objective whose achievement ends within them (decide.ts; left out: WORKER_SHORT_H)
   merchant?: Record<string, MerchantLine>; // task 118: a code an event's merchant sells → its purchase for a listed achievement, outside the day's gold (supply.ts billOf's `named`)
+  trades?: Record<string, { count: number; keep: number }>; // task 144 (A): a `merchant` line with a `count` — a code an event's merchant sells for another currency, held up to `count`, `keep` of the currency left (supply.ts tradeBuys)
   // S10-19: the second reading (a file's `"v": 2`, stage.ts). `fighters` is then the plain level of `until`, else 0.
   until?: Until;                       // the stage or line stands until this comes (stage.ts reached)
   from?: string;                       // "book <read>" or "chat <day>: <why>"

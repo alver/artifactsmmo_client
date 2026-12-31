@@ -66,7 +66,7 @@ import { coinsOn, feedable, inStep, mayCraft, objectiveParents, recipeDemand, su
 import { isDone, sourceFor, targetsOf } from "./targets";
 import { SALMON, WORKER_CRAFT, capHunters, craftTarget, farmKitParents, nextParents, offeringParents, oneGateAhead, raidKitParents, raidWayParents, salmonStock, stageGates, trainLanes, trainParents, trainPick, trainPlan, wayAhead } from "./train";
 import { budgetOf, goldFloor, raidPurse } from "./budget";
-import { dropOf, gateRank, loneOf, loneRan, preferred, raidPieces, stageBids, stageBuy, stageCraft, stageOf, thirdOf, thirdsOf, trainNamed, wisdomAsked } from "./stage";
+import { aloneOf, dropOf, gateRank, loneOf, loneRan, NAMED_ONLY, preferred, raidPieces, stageBids, stageBuy, stageCraft, stageOf, thirdOf, thirdsOf, trainNamed, wisdomAsked } from "./stage";
 import { BACKPACK, PEARL, kitOf, lacking } from "./wears";
 import { DUST, STAR, TOTEM, starDust, starOut, starTrip } from "./star";
 import { onlyMembers } from "./events";
@@ -439,6 +439,16 @@ export const fightPlanFor = (world: World, ch: Character) => (p: Plan, per: numb
   return { ...p, units, hours: units === p.units && tk.sec == null && !own ? p.hours : (units * unit) / 3600, withdraw, note: tk.note, wear, ...(belt ? { stay: true as const } : {}) };
 };
 
+const unnamedMemo = new WeakMap<World, World>();
+/** Task 144 (B): a task's fight drinks no named-only potion (stage.ts NAMED_ONLY) though the monster's `alone` names it — its take read on
+ *  the bank without them. */
+const taskWorld = (world: World, monster: string): World => {
+  if (!aloneOf(world, monster).some((c) => NAMED_ONLY.has(c)) || !world.bank.some((b) => NAMED_ONLY.has(b.code))) return world;
+  let w = unnamedMemo.get(world);
+  if (!w) unnamedMemo.set(world, (w = { ...world, bank: world.bank.filter((b) => !NAMED_ONLY.has(b.code)) }));
+  return w;
+};
+
 /** Task 027d: a fighter's step for `short` coins of a parent (scored as the parent, as any supply leaf) — kills of its held
  *  monsters task, a chunk at a time, the step that finishes it turning it in at the master (`visit` end); a visit alone
  *  where it holds no task to work (none, a finished one, an items task, or one rule 4 cancels — tasks.ts cancelOf). */
@@ -469,7 +479,7 @@ export const coinCandFor = (world: World, ch: Character, last: Step | undefined,
   // whole kills: the forward model counts a drop's kills by expectation (224.6 of 225 is one kill left, not none)
   const left = Math.ceil(ch.task_total - ch.task_progress - 1e-9), w: Work = { kind: "kill", monster: tk };
   const spot = nearestSpot(placeOf(ch), "monster", tk, world, name);
-  const plan = (n: number) => { const c = spot && chunk(w, actionSec(w, ch, world), n, world, spot, ch); return c && fightPlan(c, 1, fit, any, n); };
+  const plan = (n: number) => { const c = spot && chunk(w, actionSec(w, ch, world), n, world, spot, ch); return c && fightPlan(c, 1, fit, any, n, taskWorld(world, tk)); };
   let f = plan(left);
   if (!f || !spot || (!par && spot.toll?.gold)) return undefined; // task 096 (B): the standing task pays no fare — only coins a bill asks
   let end = f.units >= left, sec = end ? visitSec({ ...ch, ...spot.place } as Character, world) : 0;

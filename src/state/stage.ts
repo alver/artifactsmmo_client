@@ -17,6 +17,7 @@ import { characters } from "./store";
 import { levelOf } from "../plan/planner/cost";
 import { crafterOf, roleOfCh, rolesFor } from "../plan/planner/roles";
 import { makeOut } from "../plan/planner/gear";
+import { tradeBuys } from "../plan/planner/supply";
 import { gateInHand, trainLine } from "../plan/planner/train";
 import { isDone } from "../plan/planner/targets";
 import { coreOf } from "../plan/planner/road";
@@ -100,6 +101,8 @@ export interface StageView {
   spawns?: { code: string; progress: number; total: number; done: boolean }[];
   /** Task 117 (B): the current stage's `short` — the window of the workers' rule `short`, in hours. */
   short?: number;
+  /** Task 144 (A): each `merchant` line with a count — what is held, the seller, its last visit and mean gap, the currency and what it buys. */
+  trades?: string[];
 }
 /** The card, in the tab a mirror of the server's (state/synced.ts). */
 export const stageView = signal<StageView | null>(null);
@@ -157,6 +160,7 @@ function viewOf(world: World, hand: Hand[], waits: { event: string; line: string
     ...(waits.length ? { events: waits } : {}),
     achievements: (st?.achievements ?? []).map(row),
     ...(st?.spawns?.length ? { spawns: st.spawns.map(row) } : {}),
+    ...((t) => (t.length ? { trades: t } : {}))(tradeBuys(world).map((b) => `${itemName(b.code)} ${b.held} of ${b.count} held (buy: ${b.name} (event), ${b.up ? "up" : "not up"}${visitOf(b)} — ${b.banked.toLocaleString("en-US")} ${itemName(b.currency)} banked, ${b.keep.toLocaleString("en-US")} kept: ${b.qty} at its ${b.up ? "visit" : "next visit"}, ${b.price} ${itemName(b.currency)} each, no gold)`)),
   };
 }
 

@@ -73,9 +73,11 @@ export interface EventOrder {
  * reserve in (party.ts reservedGold's `except`), so the purchases after it read what it leaves. S10-20: `opts`, a v2 budget's — `floor` its
  * reserve; `inside` its day written: the stage's line and the backpack inside `spend` too; `piece` its piece (a merchant's wearable above
  * it not bought); `kept`, with its order, the gold a channel's purchase keeps (null: off the order; `bankGold` then leaves no reserve in);
- * `why` the day's line — what these refuse is said in the order's text.
+ * `why` the day's line — what these refuse is said in the order's text. Task 144 (A): a purchase with a `currency` (the stage's `merchant` line
+ * with a count: supply.ts tradeBuys) is paid in that item from the bank — no gold read or spent — in the stage's interrupt: a batch as the bag
+ * holds the currency and what it buys (deposit-all, withdraw, buy), banked after.
  */
-export function merchantOrder(npc: string, bank: BankItem[], bankGold: number, fleet: Character[], sell?: Record<string, number>, keep: (code: string) => boolean = () => false, bag = Infinity, on: Character[] = [], buys: { code: string; qty: number; price: number; outside?: true }[] = [], go: string[] = [], spend = Infinity, opts: { floor?: number; inside?: boolean; piece?: number; kept?: (ch: Channel) => number | null; why?: string } = {}): Omit<EventOrder, "character"> | undefined {
+export function merchantOrder(npc: string, bank: BankItem[], bankGold: number, fleet: Character[], sell?: Record<string, number>, keep: (code: string) => boolean = () => false, bag = Infinity, on: Character[] = [], buys: { code: string; qty: number; price: number; outside?: true; currency?: string }[] = [], go: string[] = [], spend = Infinity, opts: { floor?: number; inside?: boolean; piece?: number; kept?: (ch: Channel) => number | null; why?: string } = {}): Omit<EventOrder, "character"> | undefined {
   const shop = npcOf(npc)?.items ?? [];
   const items: QueueItemInput[] = [];
   const text: string[] = [];
@@ -103,7 +105,7 @@ export function merchantOrder(npc: string, bank: BankItem[], bankGold: number, f
   const off = (place: SpendPlace): boolean => opts.kept?.(SPENDS[place]) === null;
   const stage: QueueItemInput[] = [];
   let day = spend;
-  for (const b of buys.filter((x) => x.outside)) {
+  for (const b of buys.filter((x) => x.outside && !x.currency)) {
     const all = Math.min(b.qty, Math.floor(Math.max(0, roomOf("a stage's merchant line", cash)) / b.price));
     const n = opts.inside ? Math.min(all, Math.floor(Math.max(0, day) / b.price)) : all;
     if (n < all) refused.push(`${all - n} ${itemName(b.code)}: ${opts.why ?? "the day's gold"}`);
@@ -113,9 +115,14 @@ export function merchantOrder(npc: string, bank: BankItem[], bankGold: number, f
     cash -= n * b.price;
     if (opts.inside) day -= n * b.price;
   }
+  for (const b of buys.filter((x) => x.currency)) {
+    const per = Math.max(1, Math.floor(bag / (b.price + 1))); // the currency and the units bought in the bag at once: the game's order of the two unread
+    for (let left = b.qty; left > 0; left -= per) stage.push({ kind: "deposit-all" }, { kind: "withdraw", code: b.currency!, quantity: Math.min(left, per) * b.price }, { kind: "buy", code: b.code, quantity: Math.min(left, per), npc }); // spends: no gold (its currency's)
+    text.push(`buy ${b.qty} ${itemName(b.code)} for ${(b.qty * b.price).toLocaleString("en-US")} ${itemName(b.currency!)}`);
+  }
   if (stage.length) stage.push({ kind: "deposit-all" });
   budget = Math.min(cash, day);
-  for (const b of buys.filter((x) => !x.outside)) {
+  for (const b of buys.filter((x) => !x.outside && !x.currency)) {
     const n = Math.min(b.qty, Math.floor(Math.max(0, roomOf("a merchant's material", budget)) / b.price));
     if (n < 1) continue;
     items.push({ kind: "buy", code: b.code, quantity: n, npc }); // spends: a merchant's material

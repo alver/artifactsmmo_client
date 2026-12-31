@@ -28,7 +28,7 @@ import { namedFor, stageOf, wisdomAsked } from "../plan/planner/stage";
 import { eventKey, liveEvents } from "./events";
 import { merchantOrder, type EventOrder } from "../plan/events";
 import { itemsOf } from "../plan/planner/compile";
-import { namedBuys, npcBuys, sellerOf } from "../plan/planner/supply";
+import { namedBuys, npcBuys, sellerOf, tradeBuys } from "../plan/planner/supply";
 import { baseParents } from "../plan/planner/consumables";
 import { merchantPurse } from "../plan/planner/party";
 import { eventDemandOpen, eventPlans as planEvents, tripOf } from "../plan/planner/events";
@@ -100,8 +100,10 @@ function orderFor(e: ActiveEvent, all: Character[]): EventOrder | "none" | undef
     // reserve by name (an expansion due, a stage's buy) too
     // task 118: the stage's purchases from it first, outside the day's ceiling — their own reserve left in the gold they read
     const named = namedBuys(w).buys.filter((b) => b.npc === c.code).map((b) => ({ code: b.code, qty: b.qty, price: b.price, outside: true as const }));
+    // task 144 (A): and the stage's purchases from it for another currency (the banked currency above the line's keep; no gold)
+    const traded = tradeBuys(w).filter((b) => b.npc === c.code && b.qty > 0).map((b) => ({ code: b.code, qty: b.qty, price: b.price, currency: b.currency }));
     const mp = merchantPurse(w, bankDetails.value?.gold ?? 0, c.code); // S10-20: a v2 budget's reserve, day, piece and order
-    const o = merchantOrder(c.code, bankItems.value, mp.gold, Object.values(characters.value), sellNow(), keep, near?.inventory_max_items, on, [...named, ...npcBuys(w, baseParents(w, ""), c.code)], letGoSales(w), dayLeft(w), mp.opts);
+    const o = merchantOrder(c.code, bankItems.value, mp.gold, Object.values(characters.value), sellNow(), keep, near?.inventory_max_items, on, [...named, ...traded, ...npcBuys(w, baseParents(w, ""), c.code)], letGoSales(w), dayLeft(w), mp.opts);
     if (!o) return "none";
     return near ? { ...o, character: near.name } : undefined;
   }

@@ -43,6 +43,7 @@ import { bossWorld, stockPlans } from "./consumables";
 import { hunterSec } from "./pick";
 import { placeGates, sourceFor, targetsOf } from "./targets";
 import { namedFor, stageOf } from "./stage";
+import { heldOf } from "./party";
 import type { Gate, Lane, MerchantLine, Target, Work, World } from "./types";
 
 export interface Leaf { key: string; code: string; kind: "src" | "mat"; qty: number; work: Work; gates: Gate[] }
@@ -66,23 +67,37 @@ export interface Bill {
  *  price) or its event's calendar. Task 050 (C.2): the merchant's last visit (ms) and its mean gap (s), where the journal has them. */
 export interface Buy { code: string; qty: number; npc: string; name: string; event: string; up: boolean; price: number; buyH: number; huntH: number; last?: number; gap?: number; /** Task 118: the stage's `merchant` line names it — bought outside the day's gold, never hunted (huntH ∞). */ named?: true }
 
-const sellerMemo = new Map<string, { npc: string; name: string; event: string; price: number } | null>();
-/** Task 049: the event's merchant that sells a code for gold (static per catalog).
+const sellerMemo = new Map<string, { npc: string; name: string; event: string; price: number; currency: string } | null>();
+/** Task 049: the event's merchant that sells a code for gold (static per catalog); task 144 (A): `other`, for another currency (`currency`).
  *  shortcut: no NPC that stands sells a material that is hard to get (the standing ones trade runes for gold and items for
  *  items), so only an event's merchant is a seller — its purchase rides the merchants' interrupt; a standing seller would need a
  *  trigger of its own, as the rune's (planner.ts runeCheck) */
-export function sellerOf(code: string): { npc: string; name: string; event: string; price: number } | undefined {
-  let s = sellerMemo.get(code);
+export function sellerOf(code: string, other = false): { npc: string; name: string; event: string; price: number; currency: string } | undefined {
+  const k = other ? `~${code}` : code;
+  let s = sellerMemo.get(k);
   if (s === undefined) {
     s = null;
     for (const ev of catalog().events.values()) {
       const n = ev.content.type === "npc" ? npcOf(ev.content.code) : undefined;
-      const o = n?.items?.find((x) => x.code === code && x.currency === "gold" && x.buy_price != null);
-      if (n && o) { s = { npc: n.code, name: n.name, event: ev.code, price: o.buy_price! }; break; }
+      const o = n?.items?.find((x) => x.code === code && (x.currency === "gold") !== other && x.buy_price != null);
+      if (n && o) { s = { npc: n.code, name: n.name, event: ev.code, price: o.buy_price!, currency: o.currency }; break; }
     }
-    sellerMemo.set(code, s);
+    sellerMemo.set(k, s);
   }
   return s ?? undefined;
+}
+/** Task 144 (A): the stage's purchases for another currency — each `trades` line (a `merchant` line with a `count`, stage.ts): `qty`, the units
+ *  short of its count (banked, in bags and worn) that the banked currency above its `keep` pays at its event's merchant's visit (events.ts
+ *  merchantOrder: no gold read or spent), and what the Stage card says of it (the seller, up or not, its last visit and mean gap). */
+export function tradeBuys(world: World): { code: string; qty: number; price: number; currency: string; npc: string; name: string; up: boolean; held: number; count: number; keep: number; banked: number; last?: number; gap?: number }[] {
+  return Object.entries(stageOf(world)?.trades ?? {}).flatMap(([code, l]) => {
+    const sel = sellerOf(code, true);
+    if (!sel) return []; // the validator's
+    const h = heldOf(world, code), held = h.bank + h.bags + h.worn, banked = heldOf(world, sel.currency).bank, m = world.merchants;
+    const qty = Math.max(0, Math.min(l.count - held, Math.floor(Math.max(0, banked - l.keep) / sel.price)));
+    return [{ code, qty, price: sel.price, currency: sel.currency, npc: sel.npc, name: sel.name, up: world.events.some((e) => e.code === sel.event), held, count: l.count, keep: l.keep, banked,
+      ...(m?.last?.[sel.event] ? { last: m.last[sel.event] } : {}), ...(m?.gaps[sel.event] ? { gap: m.gaps[sel.event] } : {}) }];
+  });
 }
 
 /** Who may craft a recipe of `lane` once the level is there (mayCraft without the level): anyone for a gathering
