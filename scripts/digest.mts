@@ -299,9 +299,11 @@ function dayFile(c: Ctx, D: Day, needs: NeedsView): string {
   const stages = c.recs.filter((r) => r.k === "stage" && "name" in r && Date.parse(r.t) < D.end); // S10-03, S10-22: the stage in force's records alone carry `name`
   const before = stages.filter((r) => Date.parse(r.t) < D.d0).pop()?.name, inDay = D.of("stage").filter((r) => "name" in r).map((r) => r.name as string);
   const changes = inDay.filter((n, i) => n !== (i ? inDay[i - 1] : before ?? n));
-  const now = (D.today ? st?.stage?.name : undefined) ?? inDay[inDay.length - 1] ?? before;
-  const until = (D.today ? st?.stage?.plan?.stage?.until : undefined) ?? stages[stages.length - 1]?.until; // S10-22: a v2 file's
-  parts.push(`stage: ${now ?? "none recorded"}${until ? ` (until ${until})` : ""}${changes.length ? ` (changed today: ${[before ?? "?", ...changes].join(" → ")})` : ""}`);
+  // S10-22: a v2 file's status past the last stage, or a last record with name null, is no stage — not the one before it
+  const pv = D.today ? st?.stage?.plan : undefined, lastName = inDay.length ? inDay[inDay.length - 1] : before;
+  const now = pv ? st.stage.name ?? null : (D.today ? st?.stage?.name : undefined) ?? lastName;
+  const until = (pv ? pv.stage?.until ?? pv.none : undefined) ?? stages[stages.length - 1]?.until;
+  parts.push(`stage: ${now ?? (stages.length ? "none" : "none recorded")}${until ? ` (until ${until})` : ""}${changes.length ? ` (changed today: ${[before ?? "?", ...changes].map((n) => n ?? "none").join(" → ")})` : ""}`);
   // S10-22: a v2 file's lines that ended, and the hours each slot and craft stood set aside in the day — an aside lasts until its
   // `narrowed` record of the same run, else that run's last record (the status's run: now); ⚑ once it has stood 24 h, from its first
   // record with no `narrowed` since (a restart's base records a standing row again)

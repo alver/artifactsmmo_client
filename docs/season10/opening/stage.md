@@ -24,6 +24,7 @@ marks (new for old: they refuse nothing), the verdict against no file, the sha25
 | S10-19's file | 1.7·3.8·9.1·13.1 | 1.6·3.7·8.5·14.2 | 39·39 | 46 | Second's 20 (18.6 for 13.6) | refused: Fifth's 35 on day 14.2 for 13.0 | `87d791a2` |
 | **the kept file as v2** | 1.6·3.7·7.9·12.9 | 1.7·3.8·8.1·13.0 | 39·39 | **48** | Second's 10 (4.8 for 3.5), 20 (15.4 for 13.6); Third's 15 (8.1 for 6.4); Fourth's 5 (2.5 for 1.4) | accepted | `3e43648a` |
 | the kept file with `opening.json`'s two lines | 1.6·3.7·8.0·13.2 | 1.7·3.8·8.1·12.9 | 36·36 | 47 | Second's 10 (4.8 for 3.5); Third's 15 (8.4 for 6.4), 20 (16.6 for 12.7); Fourth's 5 (2.5 for 1.4) | accepted | `a78a3aee` |
+| **S10-22: the kept file, `piece` left out** (this file) | 1.6·3.7·8.0·12.8 | 1.7·3.8·8.1·13.7 | 40·41 | **55** | Second's 10 (4.8 for 3.5), 20 (16.6 for 13.6); Third's 15 (7.7 for 6.4); Fourth's 5 (2.5 for 1.4) | accepted | `573a89db` |
 
 Two are accepted; the kept file as v2 has the most points: it is this file. S10-22 left its budget's `piece` out (below).
 

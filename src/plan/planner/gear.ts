@@ -200,7 +200,7 @@ export function candidatesOf(ch: Character, world: World): Cands {
     for (const c of cs.slice(0, BOUGHT_PER_SLOT)) { bought.add(c.code); fight.push(c.code); }
     for (const c of cs.slice(BOUGHT_PER_SLOT)) rejected.push({ for: ch.name, piece: c.code, why: `on sale, beyond the ${BOUGHT_PER_SLOT} bought candidates a slot` });
   }
-  const aside = pref && listed ? [...new Set(listed.map((c) => item(c)!.type))].filter((t) => t !== "utility" && t !== "bag" && !covered.has(t)) : []; // a potion or a bag is no fight candidate
+  const aside = pref && listed ? [...new Set(listed.map((c) => item(c)?.type))].filter((t): t is string => !!t && t !== "utility" && t !== "bag" && !covered.has(t)) : []; // a potion or a bag is no fight candidate; a code another catalog lacks, none
   const res = { fight, tools, handTools, rejected, bought, wall: [...wall, ...[...bought].filter((c) => listed?.includes(c) ?? true)], aside }; // S10-19: a v2 slot's own purchase is no wall's
   byName.set(ch.name, res);
   return res;

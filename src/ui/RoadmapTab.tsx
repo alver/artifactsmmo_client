@@ -223,8 +223,8 @@ function PlanRows({ p, ended }: { p: PlanView; ended: NonNullable<StageView["end
   return (
     <div class="small">
       <div>{p.stage ? <>until <b>{p.stage.until}</b>{p.stage.from ? <span class="muted"> · from: {p.stage.from}</span> : null}</> : <b>{p.none}</b>}</div>
-      {p.lines.filter((l) => l.on).map((l) => <div key={l.name}>line <b>{l.name}</b> until {l.until}{l.lays.length ? ` — ${l.lays.join("; ")}` : ""}{l.from ? <span class="muted"> · from: {l.from}</span> : null}</div>)}
-      {ended.map((l) => <div key={`ended:${l.name}`} class="muted">line {l.name} ended {when(Date.parse(l.at))} — {l.until}{l.from ? ` · from: ${l.from}` : ""}</div>)}
+      {p.lines.filter((l) => l.on).map((l) => <div key={l.name}>{l.name.startsWith("line ") ? "" : "line "}<b>{l.name}</b> until {l.until}{l.lays.length ? ` — ${l.lays.join("; ")}` : ""}{l.from ? <span class="muted"> · from: {l.from}</span> : null}</div>)}
+      {ended.map((l) => <div key={`ended:${l.name}`} class="muted">{l.name.startsWith("line ") ? "" : "line "}{l.name} ended {when(Date.parse(l.at))} — {l.until}{l.from ? ` · from: ${l.from}` : ""}</div>)}
       {p.aside.map((a) => <div key={a.key}>{a.key}: {a.what}, since {when(a.since)} ({ago(a.since)})</div>)}
       {b ? (
         <>

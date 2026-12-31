@@ -186,7 +186,7 @@ export function keepPlan(world: World): void {
   plan = v;
 }
 
-let shown = "", stageName: string | null = null;
+let shown = "", stageName: string | null = null, based = false;
 /** The status's `stage` and the card, from the World of the status; a `stage` journal record when the current stage changes
  *  (the first after a boot says the one in force). S10-22: a v2 file's says its `until` with how far in place of `fighters`, once the
  *  first decision's view is kept. */
@@ -194,9 +194,11 @@ export function stageTick(world: World, hand: Hand[] = [], waits: { event: strin
   const v = viewOf(world, hand, waits, pieceLines), s = JSON.stringify(v);
   if (s !== shown) { shown = s; stageView.value = v; }
   const name = v?.name ?? null, v2 = !!stageFile.peek().stages?.[0]?.until;
-  if (name !== stageName && (!v2 || plan)) {
+  // a v2 run's first view is a record even past the last stage (its name null, as the one before a boot)
+  if ((name !== stageName && (!v2 || plan)) || (v2 && plan && !based)) {
     journal("stage", { name, from: stageName, ...(v2 ? { until: plan!.stage?.until ?? plan!.none } : { fighters: Object.fromEntries((v?.heroes ?? []).map((h) => [h.name, h.level])) }) });
     stageName = name;
+    based ||= v2;
   }
   return v;
 }
