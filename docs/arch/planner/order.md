@@ -30,8 +30,7 @@
 - A character behind a paid way decides as at its bank (`reach.ts homed`, the first line of `rank`): it stands where no
   free route leads to a bank (the island), the way back's fares in its pocket or reserved by the step it runs or just
   ended (`reach.ts backOf`, `Step.toll`) — the World of its decision, and of the others' view of it, has it at the bank
-  its reset goes to (`homeBankOf`), so no rule's candidate is dropped for where it stands: a craft, a purchase, a piece
-  the bank feeds, a cook, a bid. Its step's hours carry the walk back (`waySec`; a tolled step's round trip holds it);
+  its reset goes to (`homeBankOf`), so no rule's candidate is dropped for where it stands. Its step's hours carry the walk back (`waySec`; a tolled step's round trip holds it);
   the fare is its pocket's, paid once by the reset whatever step follows, so no candidate is priced for it. With no
   better candidate it gathers there as before. Without the way back (an empty pocket, a key): no candidate from there.
 - A place behind an achievement waits for it: a tile whose access asks `achievement_unlocked` of an achievement the
@@ -191,7 +190,7 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
 6. `tool` — "worker, a tool: …": a lane holder's or an event's extra gatherer's tool — its `gear:` craft, else every leaf of
    its chain (a material, a purchase, its coins, a kill the worker is admitted to: `Candidate.tool`); today's scoring.
 7. `fed` — the day's alchemy offerings' leaf first ("worker, the day's offerings: …", `Candidate.offer`; the
-   raid's kit's the same way, a potion's leaves by their brews: `farm.md`), then, for the brewer of a spawn's stock, its brew and plants ("worker, a spawn's stock: …", "… a spawn's belt: …", "… a kill's belt: …",
+   raid's kit's the same way), then, for the brewer of a spawn's stock, its brew and plants ("worker, a spawn's stock: …", "… a spawn's belt: …", "… a kill's belt: …",
    `events.md`: dated work, before its fishing lane);
    the cooking holder below the stage's fishing (`pick.ts noHunt`): its fishing to the stage's `gathering.fishing` on
    its best fishing XP node (`pickNode`), a chunk a step, whatever the kitchen's
@@ -212,7 +211,7 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
     sources what the bank lacks); with `off`, every need (`Candidate.need`) in this one tier.
 11. `need-cons` — "worker, a need (consumables): …": only when `need` has none (not with `off`) — the other needs of
     the road, its consumables.
-11a. `farm-kit` — "worker, the farm's potions: …", "… way in: …": their brew and leaves by their brews (`farm.md`), its door's keys bought.
+11a. `farm-kit` — "worker, the farm's potions: …", "… way in: …": their brew and leaves, its door's keys bought.
 12. `craft-ahead` — "worker, craft to <N>: …" / "worker, the kitchen to <T>: …": its gear craft (or the stage's
     alchemy) to `train.ts craftTarget` (`training.md`); with `KITCHEN` and its cooking lane, beside it
     its fishing and cooking to the next food tier (`consumables.ts nextFoodTier`); the lane whose level candidate scores
@@ -238,6 +237,8 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
 - No step for food alone: no worker and no fighter takes a kill or a gather for the fighters' food, in any
   rule — a food's parent opens no field leaf (`food.md`); the cook steps (rules 2, 4, and the road's
   food need in 9) cook what the bank holds.
+- A potion's leaves (`farm.md`; rules 7, 11a, an equal score): the fewest brews first, a brew first (rule 11a: a paid brew,
+  then the farm's potion whose stock pays the fewest wins); one past the fewest other leaf: none (cut `brew`; not a fighter's kill).
 - The cooking holder's lanes share its hours: below the stage's fishing, its fishing and each of its own
   trainings under the stage's numbers (the gearcrafting train step, the stage's alchemy: its batch and its plants) take a
   turn each by the chunk of the World's clock (`CHUNK_SEC`), in that order (fishing, then its trainings by name); in a
@@ -267,7 +268,7 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
   gathers and its brews.
 - The gate's gathers are the capped fighter's: a worker takes no gather or smelt leaf of a listed piece or of
   a gating training that the skill of a fighter at the cap that is on allows (`decide.ts capGather`); it goes back to its
-  lane. A listed training's gather (rule 4c) is no gate's: its lane holder keeps it beside the capped fighter. At an event's spawn the capped fighters are the first members (`events.md`).
+  lane. At an event's spawn the capped fighters are the first members (`events.md`).
 - One hunter at a stock's monster: a capped fighter takes no kill leaf at a monster of `consumables.ts
   stockPlans` whose hunter is another that is on, in no party and on no trip — the stock is brewed for the hunter.
 - One hunter a drop: a worker's kill for a listed piece's drop (`Candidate.staged`) is the worker's that

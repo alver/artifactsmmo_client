@@ -524,7 +524,7 @@ export function supplyNeeds(world: World, name: string, parents: Parent[], inFli
     if (fly + made <= 1e-9) continue;
     const m = out.get(`mat:${s.code}`);
     if (m) { m.short += fly + made; m.via.push(...s.via.filter((k) => !m.via.includes(k))); }
-    else out.set(`mat:${s.code}`, { ...s, key: `mat:${s.code}`, kind: "mat", short: fly + made, work: { kind: "craft", code: s.code }, gates: [{ kind: "level", lane: r.skill as Lane, level: r.level }], via: [...s.via] });
+    else out.set(`mat:${s.code}`, { ...s, key: `mat:${s.code}`, kind: "mat", short: fly + made, own: fly + made, work: { kind: "craft", code: s.code }, gates: [{ kind: "level", lane: r.skill as Lane, level: r.level }], via: [...s.via] });
     // its own steps in flight are subtracted below: a purchase of the code, in `fly` already, is not taken off twice (no gather while its event is down)
     s.short = (want - made) * per + inFlight(s.key);
     if (want - made <= 1e-9) out.delete(s.key);

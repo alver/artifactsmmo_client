@@ -969,7 +969,7 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
       const mine = n(g), others = r.items.filter((x) => x !== g).map(n);
       return [{ potion, n: mine, over: others.length > 0 && mine > Math.min(...others) }];
     }).sort((x, y) => x.n - y.n);
-    return each.length ? { ...each[0], over: each.every((x) => x.over) && via.every((k) => potK.test(k)) } : undefined;
+    return each.length ? { ...each[0], over: each.every((x) => x.over) && via.every((k) => each.some((x) => potK.exec(k)?.[1] === x.potion)) } : undefined;
   };
   for (const s of [...leaves, ...aheadLeaves, ...nextLeaves]) try {
     const ah = aheadLeaves.has(s), nx = nextLeaves.has(s);
@@ -1070,9 +1070,9 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
     }
     if (!p) continue;
     // task 146 (A): a potion's leaf paying more brews than the fewest other leaf of its recipe is gathered no further — the leaves rise together
-    // (a kill, the capped fighters' rule `kit`, is ordered, not cut)
+    // (a fighter's kill, the capped fighters' rule `kit`, is not cut)
     const brew = brewOf(s.code, via);
-    if (brew?.over && p.work.kind !== "kill") { cutOff(s.key, CUTS.brew, par); continue; }
+    if (brew?.over && !(fighter && p.work.kind === "kill")) { cutOff(s.key, CUTS.brew, par); continue; }
     const unit = s.kind === "src" ? (p.work.kind === "kill" ? "kills" : "gathers") : "made";
     const why = `${itemName(s.code)}: ${fmt(short)} ${s.kind === "src" ? "actions" : ""} short for ${par.label} (+${par.points} pts, chain ~${fmt(par.hours)} h)${node}; ${p.units} ${unit} now (${fmt(p.hours)} h)${note}`;
     // task 013, settled point 9: the answer is prefixed once, where the chosen step's why is made ("supply: supply:")
@@ -1376,11 +1376,12 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
     const cook0 = !kitchen ? undefined : cookStep(), held = !!cook0 && cookAhead && dated, cook = held ? undefined : cook0;
     const star = cook || dated ? undefined : starStep(); // task 124 (B): after the kitchen, behind its dated work (the belts among it)
     const byKey = (a: Candidate, b: Candidate): number => (a.target.key < b.target.key ? -1 : 1);
-    // task 146 (A): a potion's leaves by the brews their held units pay, the fewest first (the brew first); the farm's potions by the wins
-    // their stock pays, the fewest first
+    // task 146 (A): a potion's leaves by the brews their held units pay, the fewest first (the brew first); the farm's: a brew the bank pays
+    // first (as by key), then the potion whose stock pays the fewest wins
     const byBrew = (a: Candidate, b: Candidate): number => (a.brew?.n ?? 0) - (b.brew?.n ?? 0) || byKey(a, b);
     const wins = new Map(farmPotions(world).map((k) => [k.code, k.wins])), winsOf = (c: Candidate): number => (c.brew && wins.get(c.brew.potion)) || 0;
-    const byFarm = (a: Candidate, b: Candidate): number => winsOf(a) - winsOf(b) || byBrew(a, b);
+    const brewed = (c: Candidate): number => Number(c.brew?.n !== -Infinity);
+    const byFarm = (a: Candidate, b: Candidate): number => brewed(a) - brewed(b) || winsOf(a) - winsOf(b) || byBrew(a, b);
     // task 054 (B): the craft level an asked piece waits on ranks as the piece — after the kitchen's stock rule, before the other
     // trainings and gathering targets: the holder's batch from the bank, else the training's materials (any worker that can),
     // else the holder's own train step (it sources the rest itself)
@@ -1430,7 +1431,7 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
     const needC = pool.filter((c) => c.need), off = gearFirst === "off";
     const need = batch || cook || gate || tool || feed || sh ? undefined : tier(off ? needC : needC.filter((c) => c.gear), "a need") ?? tier(trainC, "a need");
     const cons = batch || cook || gate || tool || feed || sh || need || off ? undefined : tier(needC.filter((c) => !c.gear), "a need (consumables)");
-    // task 107 (D): the farm's potions — a day's wins brewed ahead, their plants and their brew, by key: in what the kitchen leaves
+    // task 107 (D): the farm's potions — a day's wins brewed ahead, their plants and their brew (task 146: byFarm): in what the kitchen leaves
     const fk0 = batch || cook || gate || tool || feed || sh || need || cons ? undefined : pool.filter((c) => c.farm).sort(byFarm)[0];
     const fk = fk0 && { ...fk0.step, why: `worker, the farm's potions: ${fk0.step.as}: ${fk0.step.why}` };
     const ca = batch || cook || gate || tool || feed || need || cons || fk || sh ? undefined : tier3();

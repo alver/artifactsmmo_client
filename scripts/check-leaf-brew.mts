@@ -6,8 +6,8 @@
 //   1. A, B: Second's and Fourth's decision is the kit's Sunflower — its 111 alone, dated, "the raid's kit" — and nobody's is the Algae;
 //   2. 300 Sunflowers banked: Third brews the kit's 222 ("the raid's kit", not the farm's thousands);
 //   3. the kit whole and the Fennec's belt laid up (300 Greater Health), the three leaves level (Nettle 1,000, Sunflower 480, Algae 520): the
-//      next gather is the Sunflower, the fewest brews (rule `farm-kit`); with the Algae at nil (and 2,000 Fire Res banked: the farm's potion
-//      whose stock pays the fewest wins goes first), Third gathers it and Second and Fourth gather neither Nettle nor Sunflower past it;
+//      next gather is the Sunflower, the fewest brews (rule `farm-kit`); with the Algae at nil, of the splash's leaves Third's candidate is the
+//      Algae and Second and Fourth have none (the Nettle and the Sunflower past it cut `brew`);
 //   4. C: the kit whole, the belt not begun (the Greater Health at the kit's 72), 60 Eggs — the farm's day open, the bank pays the belt's trip
 //      whole: Third brews it ("a kill's belt");
 //   5. C: the 13:38 bank, Second's and Fourth's Sunflower in flight: Third brews the Fennec's belt (the raid's window short, its dated work in
@@ -63,11 +63,13 @@ const kitSun = (s: Step): boolean => s.target === "src:sunflower" && s.units ===
 }
 {
   const w = worldOf({ nettle_leaf: 1000, sunflower: 480, algae: 520, [HS]: 542, [GH]: 300 }), s2 = rank("Second", w).step, s4 = rank("Fourth", w).step;
-  const nil = worldOf({ nettle_leaf: 1000, sunflower: 500, algae: 0, [HS]: 542, [GH]: 300, fire_res_potion: 2000 }), t = rank("Third", nil).step, n2 = rank("Second", nil).step, n4 = rank("Fourth", nil).step;
+  // the Algae at nil: of the splash's leaves the candidates — Third's the Algae, Second's and Fourth's none (the Nettle and the Sunflower cut `brew`)
+  const nil = worldOf({ nettle_leaf: 1000, sunflower: 500, algae: 0, [HS]: 542, [GH]: 300 });
+  const hsLeaves = (n: string): string[] => rank(n, nil).supply.filter((c) => c.brew?.potion === HS && c.target.key.startsWith("src:")).map((c) => c.target.key).sort();
+  const t = hsLeaves("Third"), n2 = hsLeaves("Second"), n4 = hsLeaves("Fourth");
   const farmSun = (s: Step): boolean => s.target === "src:sunflower" && s.reason?.rule === "farm-kit" && /^worker, the farm's potions: /.test(s.why);
-  const hsLeaf = (s: Step): boolean => s.target === "src:nettle_leaf" || s.target === "src:sunflower";
-  cases.push(["3. the leaves level: the Sunflower next (the fewest brews); the Algae at nil: Third's, no Nettle or Sunflower past it", farmSun(s2) && farmSun(s4) && t.target === "src:algae" && t.reason?.rule === "farm-kit" && !hsLeaf(n2) && !hsLeaf(n4),
-    `level: Second ${line(s2)} | Fourth ${line(s4)} || algae nil: Third ${line(t)} | Second ${line(n2)} | Fourth ${line(n4)}`]);
+  cases.push(["3. the leaves level: the Sunflower next (the fewest brews); the Algae at nil: Third's, no Nettle or Sunflower past it", farmSun(s2) && farmSun(s4) && t.join() === "src:algae" && !n2.length && !n4.length,
+    `level: Second ${line(s2)} | Fourth ${line(s4)} || algae nil, the splash's leaves: Third [${t}] | Second [${n2}] | Fourth [${n4}]`]);
 }
 const belt = (s: Step): boolean => s.target === `mat:${GH}` && s.reason?.rule === "fed" && /^worker, a kill's belt: /.test(s.why);
 {

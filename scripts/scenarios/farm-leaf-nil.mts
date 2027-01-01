@@ -25,24 +25,26 @@ const gathered = (t: { calls: (a?: string, w?: string) => { who: string; code: u
 await scenario(
   {
     planner: { ...fx.config, on: Object.fromEntries(NAMES.map((n) => [n, true])) },
-    bounces: true,
+    bounces: true, // a reset reads the bank of the moment (docs/arch/gear.md): the five's sets move as sap-from-wood's do
     characters,
     gold: fx.bankGold,
     bank,
     achievements: fx.achievements,
     setup: () => setStageText(JSON.stringify({ stages: fx.stages!.map((x) => ({ ...x, alone: {} })), potions: fx.potions })),
-    limits: { actions: 20000, minutes: 240 },
+    limits: { actions: 8000, minutes: 160 },
   },
   async (t) => {
     const party = () => t.calls("fight").filter((c) => c.code === 200 && !!(c.body as { participants?: string[] })?.participants?.length);
-    await t.run({ until: () => party().length > 0, minutes: 230 });
+    await t.run({ until: () => party().length > 0, minutes: 150 });
     const brews = t.calls("crafting").filter((c) => c.code === 200 && (c.body as { code: string }).code === HS);
     const trace = ["Second", "Third", "Fourth"].map((n) => `${n}: ${gathered(t, n).length} gathers`).join(", ");
     console.log(`${trace} | brews ${brews.map((c) => `${c.who} ${Number((c.body as { quantity?: number }).quantity ?? 1)} at ${Math.round(c.t / 60000)} min`).join(", ")} | party's first fight ${party()[0] ? Math.round(party()[0].t / 60000) : "-"} min | bank sunflower ${t.bank("sunflower")} nettle ${t.bank("nettle_leaf")} algae ${t.bank("algae")} splash ${t.bank(HS)}`);
-    const sun = t.journal("step").filter((r) => ["Second", "Third", "Fourth"].includes((r as { who: string }).who) && /^src:(sunflower|nettle_leaf|algae)$/.test((r as { target: string }).target)) as unknown as { who: string; target: string; t: string }[];
+    const sun = (t.journal("step") as unknown as { who: string; target: string }[]).filter((r) => ["Second", "Third", "Fourth"].includes(r.who) && /^src:(sunflower|nettle_leaf|algae)$/.test(r.target));
     const first = ["Second", "Third", "Fourth"].map((n) => sun.find((r) => r.who === n)).filter((r) => !!r);
     t.ok(first.length > 0 && first.every((r) => r!.target === "src:sunflower") && !sun.some((r) => r.target === "src:algae"), `each worker's first splash leaf the Sunflower, no Algae (${sun.map((r) => `${r.who} ${r.target}`).join(", ")})`);
     t.ok(brews.length > 0 && brews.every((c) => c.who === "Third"), `Third brews the splash (${brews.length} brews)`);
-    t.ok(party().length > 0 && brews.length > 0 && party()[0].t > brews[0].t, "the farm's party fights once the splash is brewed");
+    // a win's splash (16.5 on this plan: Second 5.0, Fourth 11.5) brewed before the party's first fight — two potions a run
+    const before = party().length ? brews.filter((c) => c.t < party()[0].t).reduce((n, c) => n + 2 * Number((c.body as { quantity?: number }).quantity ?? 1), 0) : 0;
+    t.ok(party().length > 0 && before >= 17, `the farm's party fights once a win's splash is brewed (${before} before its first fight)`);
   },
 );

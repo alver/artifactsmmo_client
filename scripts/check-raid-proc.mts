@@ -151,7 +151,8 @@ const kb = (b: Kb): string => (!b ? "no kitBuy" : `${b.offer ? `${b.who} buys ${
 const itemName = (c: string): string => item(c)?.name ?? c;
 const EGGS = { egg: trades(20, 8) };
 {
-  const lay = others(worldOf({ bank: { [GHP]: 14, egg: 0 } }));
+  // task 146 (A): the brew's other leaves laid in — the egg the leaf that bounds it, whose hunt the bought eggs shorten
+  const lay = { ...others(worldOf({ bank: { [GHP]: 14, egg: 0 } })), glowstem_leaf: 1000, algae: 1000 };
   const w = worldOf({ bank: { ...lay, [GHP]: 14, egg: 0 }, market: market([order("egg", 500, 20)], EGGS) }), b = kitBuy(w);
   const before = ["Second", "Fourth"].map((n) => rank(n, w).step).find((s) => s.target === "src:egg");
   const after = before && rank(before.character, worldOf({ bank: { ...lay, [GHP]: 14, egg: 100 } })).step;

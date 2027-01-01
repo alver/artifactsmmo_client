@@ -87,6 +87,7 @@ The working tree may differ from the commit: the service runs `src/` as it is.
   - `goldDay`: the step the day's gold refused (task 096, `refused`);
   - `belt`: a kill's belt short of its next trip (`docs/arch/planner/food.md`);
   - `hunter`: a stock's kill that is another capped fighter's, its hunter free (a belt's: hunting there);
+  - `brew`: a potion's leaf (a fighter's kill aside) that pays more brews than the fewest other leaf of its recipe (`docs/arch/planner/farm.md`);
   - `keys`: a leaf behind a listed raid's keyed door whose trip would leave fewer keys than an entry a member, or that
     would fetch less than a bagful and less than all the ask lacks or a tenth of a bagful.
 

@@ -216,10 +216,9 @@
   served: the bank goes to the better-scoring parent first, the capped fighters' leaf is the kit's dated one (rule `kit`,
   `Candidate.kit` 2), and the stock stays asked.
 - A spawn's belt (`consumables.ts beltOf`): at a monster the stage's `alone` names, for a listed objective's count (its largest
-  `ach:` ask), the stock is the `alone` potions of each capped fighter's set as solved with them held (the efreet: Enhanced
-  Health, Health Boost and Minor Health), laid up an hour at a time — the next hour of all its fighters, and once the fleet holds it above the raid's next window, the one after — never past the count's (the kills left
+  `ach:` ask), the stock is the `alone` potions of each capped fighter's set as solved with them held (the efreet's three), laid up an hour at a time — the next hour of all its fighters, and once the fleet holds it above the raid's next window, the one after — never past the count's (the kills left
   split as the fighters' hours). Its need is open while short of that hour — to the workers once the raid's window and a day of
-  the farm's potions are held (each whole), to a capped fighter's kills (the eggs) at once: "a spawn's belt: Minor Health Potion ×614 for the Efreet Sultan's next hour (First 41, Fifth
+  the farm's potions are held (each whole) or once the bank pays it (`needs.md`), to a capped fighter's kills (the eggs) at once: "a spawn's belt: Minor Health Potion ×614 for the Efreet Sultan's next hour (First 41, Fifth
   46 kills) — 0 held; for …, brewed by Third"; the brewer's why
   "worker, a spawn's belt: …". Never bought; the spawn's take reads it as any stock. Check: `check-spawn-belt`.
 - A set that admits the emperor alone and pays no potion asks no stock; a stock banked asks nothing. At the spawn the

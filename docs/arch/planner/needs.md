@@ -78,7 +78,7 @@
   window's worth (`RAID_STOCK` 33 fights — the longer window read, 107 minutes at 193 s — × its units a fight, a restore or
   splash potion one a proc, wearer by wearer; a potion the last three windows on record drank — `Raid.drank`, the journal's
   `window` records — the most a fight of them drank instead) less the bank's, the bags' and the worn stacks. It is open while
-  the stock is short of the whole: the next window can be the next evening, and a window drinks half of it.
+  the stock is short of the whole: the next window can be the next evening, and a window drinks half of it. None in the forward model.
 - So is each of the stage's raid pieces (`party.raidPieces`) the kit plan wears and the fleet does not hold (`party.ts
   kitPieces`, key `offer:kit:<raid>:<piece>`), named for its maker (the highest level of its craft that is on and meets
   its recipe; none: no need, the raid's why names it); its chain is the same (a coin's purchase in it).
@@ -93,7 +93,7 @@
   it would not cover the next window's entry for every member (the entry, not the ways back), whenever the window is, and for
   less than a bagful unless it fetches all the ask lacks and a tenth of a bagful (never a key for a handful); a kit potion with such a leaf none held nor on sale
   asks none of its leaves then (`train.ts kitWait`: the Coconut waits for the Lava Fish): "the raid's way in:
-  Sonnengott Key ×5 for the god of the sun — 1 held of 6 (an entry and 1 way back for each of 3), for the window of 12-28 21:00Z".
+  Sonnengott Key ×5 for the god of the sun — 1 held of 6 (an entry and 1 way back for each of 3), …".
 - Its chain is a need's (`Parent.made`): the bank's materials, the gather (the glowstem, alchemy 40: the brewer's), a kill
   for a drop — a fighter at the cap's that is on and free (rule `kit`, its window within 36 h first; the parent is its too,
   its kills alone: `order.md`), else a worker's, never a fighter's below the cap; the cooking holder
@@ -115,8 +115,8 @@
   rule `need`'s first tier, scored by the demand it is for (`events.md`).
   A spawn's belt (a listed objective's count at a monster the stage's `alone` names) is laid up an hour at a time to the count:
   open while short of the hour it asks — to a capped fighter's kills at once, to the workers once the raid's window
-  and a day of the farm's potions are held whole, or at once where the bank's leaves pay its next trip past the window's brews
-  (a brew of minutes) — the brewer's dated work ("worker, a spawn's belt: …") after the window's. A kill's belt (a listed piece's or objective's leaf at a monster
+  and a day of the farm's potions are held whole, or at once, its next trip alone, where the bank's leaves pay it past the
+  window's brews — the brewer's dated work ("worker, a spawn's belt: …") after the window's. A kill's belt (a listed piece's or objective's leaf at a monster
   always up the stage's `alone` names: the dusk beetle's shells, the sandwarden's dust) the same way, a step at a time: the
   potions of its hunter's step in hand ("worker, a kill's belt: …"; `events.md`).
 
