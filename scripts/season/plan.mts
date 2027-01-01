@@ -1,5 +1,6 @@
 // npm run plan -- gate --new <file|none> [--old <file|none>] [--day0 [--shape <name>]] [--world <snapshot>] [--days N] [--out <dir>]
 // npm run plan -- gate --old-run <dir> --new-run <dir> [--shape <name>] [--days N]
+// npm run plan -- apply [--file <stage.json>] [--stage <next-stage.json>] [--world <snapshot>] [--out <dir>] [--log <file>] [--write]
 //
 // S10-21 (docs/season10/plan-file.md B 6, E's row 3): the gate. A stage file is played before it is live, beside the file in force,
 // and refused when it is slower. No src/ change; it writes nothing but under --out (the temp dir's plan-gate by default).
@@ -17,6 +18,13 @@
 //   later, or never. A worker's milestones are marked the same and refuse nothing.
 // - It prints every hero with its role: the day of each milestone either side reaches inside the horizon (old·new; day 1 is the
 //   play's first), its level at the end, ✗ where a term is met; the points; then "accepted" or "refused: …". Exit 0, 1; 2: an error.
+//
+// S10-23 (E's row 3): `apply` puts the book's next-stage.json into a v2 file through the gate (scripts/season/apply.mts, the rules:
+// docs/arch/outlook.md). `--file` the project's stage.json, `--stage` the live board's newest book, `--world` the newest snapshot,
+// `--out` the temp dir's plan-apply (the candidate, the gate's print and its runs). The candidate against the file as it stands, 7
+// days from `--world`; with `--write` an accepted candidate (or one that only takes out what ended, not played) is written. A JSON
+// line an apply to `--log` (with `--write`: the file's project's logs/plan/applied.jsonl). Exit 0 nothing to apply or accepted, 1
+// refused, 2 an error (a file with no "v": 2 among them).
 import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -36,31 +44,41 @@ interface Line { k: string; at?: number; n?: number; points?: number; until?: nu
 /** A run as day0.mts writes it, the fields the gate reads (lv[0]: combat). */
 interface Run { roles: Record<string, RoleConfig>; from: number; days: number; changes: Record<string, { t: number; lv: number[] }[]>; lines: Line[]; error?: string; cut?: string }
 
+const LIVE = path.dirname(execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd: ROOT, encoding: "utf8" }).trim());
 const newest = (): string => {
-  const live = path.dirname(execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd: ROOT, encoding: "utf8" }).trim());
-  const dir = path.join(live, "logs/world"), days = existsSync(dir) ? readdirSync(dir).filter((f) => /^\d{4}-\d\d-\d\d\.json$/.test(f)).sort() : [];
+  const dir = path.join(LIVE, "logs/world"), days = existsSync(dir) ? readdirSync(dir).filter((f) => /^\d{4}-\d\d-\d\d\.json$/.test(f)).sort() : [];
   return days.length ? path.join(dir, days[days.length - 1]) : fail(`no snapshot under ${dir}: give one with --world <file>`);
 };
 
-// ── a side from a snapshot (the gate's child) ──────────────────────────────────────────────────────────────────
-if (process.argv[2] === "play") {
+const offline = (): void => {
   (globalThis as { localStorage?: unknown }).localStorage ??= { getItem: () => null, setItem() {}, removeItem() {}, clear() {}, key: () => null, length: 0 };
   (globalThis as { fetch: unknown }).fetch = () => Promise.reject(new Error("the gate makes no request"));
+};
+/** A snapshot with its World's config as outlook.mts plays it (the catalog loaded). */
+async function snapshotOf(file: string) {
+  const { setDataReader } = await import("../../src/catalog/load");
+  const { loadCatalog } = await import("../../src/catalog");
+  const { DEFAULTS } = await import("../../src/plan/planner/config");
+  const { withPriorities } = await import("../../src/plan/planner/stage");
+  setDataReader(async (name) => JSON.parse(readFileSync(path.join(ROOT, `public/data/${name}.json`), "utf8")));
+  await loadCatalog();
+  const snap = JSON.parse(readFileSync(file, "utf8")) as { world: World; planner?: { current?: Record<string, never>; config?: Partial<World["config"]>; priorities?: Parameters<typeof withPriorities>[1] } };
+  const world = snap.world, patch = snap.planner?.config, pri = snap.planner?.priorities;
+  if (patch || pri) world.config = withPriorities({ ...DEFAULTS, ...patch, on: { ...DEFAULTS.on, ...patch?.on } }, pri); // as outlook.mts
+  return snap;
+}
+
+// ── a side from a snapshot (the gate's child) ──────────────────────────────────────────────────────────────────
+if (process.argv[2] === "play") {
+  offline();
   const FWD = new URL("../../src/plan/planner/forward.ts", import.meta.url).href;
   const WRAP = `import * as real from ${JSON.stringify(FWD)}; export * from ${JSON.stringify(FWD)};
 export function forward(w, u, d, e, s, k, core) { return real.forward(w, u, d, (a, b, c) => { e?.(a, b, c); globalThis.__plan?.(a, b, c); }, s, k, core); }`;
   registerHooks({ resolve: (s, c, next) => (s === "./forward" && c.parentURL?.includes("/planner/road.ts") ? { url: "data:text/javascript," + encodeURIComponent(WRAP), shortCircuit: true } : next(s, c)) });
-  const { setDataReader } = await import("../../src/catalog/load");
-  const { loadCatalog } = await import("../../src/catalog");
   const { road } = await import("../../src/plan/planner/road");
-  const { DEFAULTS } = await import("../../src/plan/planner/config");
-  const { parseStages, withPriorities } = await import("../../src/plan/planner/stage");
-  setDataReader(async (name) => JSON.parse(readFileSync(path.join(ROOT, `public/data/${name}.json`), "utf8")));
-  await loadCatalog();
+  const { parseStages } = await import("../../src/plan/planner/stage");
   const STAGE = arg("stage")!, OUT = arg("out")!, DAYS = Number(arg("days"));
-  const snap = JSON.parse(readFileSync(arg("world")!, "utf8")) as { world: World; planner?: { current?: Record<string, never>; config?: Partial<World["config"]>; priorities?: Parameters<typeof withPriorities>[1] } };
-  const world = snap.world, patch = snap.planner?.config, pri = snap.planner?.priorities;
-  if (patch || pri) world.config = withPriorities({ ...DEFAULTS, ...patch, on: { ...DEFAULTS.on, ...patch?.on } }, pri); // as outlook.mts
+  const snap = await snapshotOf(arg("world")!), world = snap.world;
   if (STAGE !== "-") {
     const s = STAGE === "none" ? undefined : parseStages(readFileSync(STAGE, "utf8"), world.characters.map((c) => c.name));
     if (s?.unknown.length) fail(`${STAGE}: the parser leaves out\n- ${s.unknown.join("\n- ")}`);
@@ -91,8 +109,37 @@ export function forward(w, u, d, e, s, k, core) { return real.forward(w, u, d, (
   process.exit(0);
 }
 
+// ── the applier (S10-23) ──
+if (process.argv[2] === "apply") {
+  offline();
+  const board = path.join(LIVE, "logs/board"), s = existsSync(board) ? readdirSync(board).filter((f) => /^s\d+$/.test(f)).sort((a, b) => Number(a.slice(1)) - Number(b.slice(1))) : [];
+  const FILE = path.resolve(arg("file") ?? path.join(ROOT, "stage.json")), WORLD = path.resolve(arg("world") ?? newest()), WRITE = process.argv.includes("--write");
+  const BOOK = path.resolve(arg("stage") ?? path.join(board, ...(s.length ? [s[s.length - 1]] : []), "book/next-stage.json")); // the season's dataset (board/season.mjs dataDir)
+  const OUT = path.resolve(arg("out") ?? path.join(os.tmpdir(), "plan-apply"));
+  const top = (): string => { try { return execFileSync("git", ["rev-parse", "--show-toplevel"], { cwd: path.dirname(FILE), encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim(); } catch { return path.dirname(FILE); } };
+  const LOG = arg("log") ? path.resolve(arg("log")!) : WRITE ? path.join(top(), "logs/plan/applied.jsonl") : undefined;
+  for (const f of [FILE, BOOK, WORLD]) if (!existsSync(f)) fail(`${f}: no such file`);
+  const { candidateOf, commit } = await import("./apply.mts");
+  const book = JSON.parse(readFileSync(BOOK, "utf8")), world = (await snapshotOf(WORLD)).world;
+  const cand = candidateOf(readFileSync(FILE, "utf8"), book, world);
+  if (cand.refused) fail(`${FILE}: refused: ${cand.refused}`);
+  console.log(`apply: ${FILE} · the book ${book.built}, milestone ${book.milestone ?? "none"} · ${WORLD}`);
+  for (const x of cand.taken) console.log(`taken out: ${x}`);
+  if (cand.put || cand.replaced || cand.left) console.log(cand.put ? `put: ${cand.put}` : cand.replaced ? `replaced: ${cand.replaced}` : `left: ${cand.left}`);
+  rmSync(path.join(OUT, "stage.json"), { force: true });
+  const { code, line } = await commit({ file: FILE, snapshot: WORLD, book, cand, out: OUT, write: WRITE, log: LOG,
+    gate: (c) => new Promise((done) => {
+      const p = spawn(process.execPath, [...process.execArgv, fileURLToPath(import.meta.url), "gate", "--old", FILE, "--new", c, "--world", WORLD, "--days", "7", "--out", path.join(OUT, "gate")], { stdio: ["ignore", "pipe", "inherit"] });
+      let print = "";
+      p.stdout.on("data", (d) => { print += d; process.stdout.write(d); });
+      p.on("exit", (x) => done({ code: x ?? 2, print }));
+    }) });
+  console.log(`${line}${code === 0 && cand.text != null ? (WRITE ? ` · written: ${FILE}` : ` · the candidate: ${path.join(OUT, "stage.json")} (no --write)`) : ""}`);
+  process.exit(code);
+}
+
 // ── the gate ───────────────────────────────────────────────────────────────────────────────────────────────
-if (process.argv[2] !== "gate") fail("npm run plan -- gate …: the one command (scripts/season/plan.mts's header)");
+if (process.argv[2] !== "gate") fail("npm run plan -- gate … or apply …: the two commands (scripts/season/plan.mts's header)");
 const DAY0 = process.argv.includes("--day0"), SHAPE = arg("shape") ?? "defaults";
 const given = [arg("old-run"), arg("new-run")];
 let dirs: string[], labels: string[], what: string;

@@ -299,10 +299,13 @@ but the newest read's: two runs give the same bytes. Definitions and `book.json`
   day's actions and the recipes trained); where no read holds them, the study's bounds (`≤`, `≥`), the slower accounts'
   reads in brackets and the kills placed by the lowest-first rule.
 - **The stage's words**: the next milestone's row of our shape at the newest read — `fighters`, `crafts`, `gathering`
-  (medians), `pieces` (a third or more of the fighters on this road or the next), `achievements` (new by it), `train`
-  (the recipes making half of the members' items, at most three) — against the first stage of `--stage` (default the
-  project's `stage.json`) whose `fighters` our top fighter has not reached. A code the catalog does not know is printed
-  and kept out of the stage.
+  (medians), `pieces` (a third or more of the row's fighters on this road or the next, and at least two of its accounts:
+  a row of one account lists none, the engine's own, and the page says so), `achievements` (new by it), `train` (the
+  recipes making half of the members' items, at most three) — against the first stage of `--stage` (default the project's
+  `stage.json`) whose number our top fighter has not reached: its `fighters`, or in a `"v": 2` file its `until.level` (not
+  a skill's). A stage that ends by another kind of `until` is in force while it is the first; past a v2 file's last stage
+  none is (the page says so), past season 9's the last stands. A code the catalog does not know is printed and kept out of
+  the stage. `npm run plan -- apply` puts it into a v2 `stage.json` through the gate (`docs/arch/outlook.md`).
 - **The news**: the season's firsts among the read accounts in the 24 h to the newest read (a track's highest level, an
   achievement, a wearable, a monster or resource tile, an item made, a raid's ladder, an event, an unknown code), at most
   30 lines, the levels and the achievements first.
