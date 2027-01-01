@@ -189,3 +189,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | S10-20 | The plan file's budget: a v2 `budget` (reserve, day, piece, worth, free, an order of seven channels) and a line's over it; every gold reader asks budget.ts | 2026-12-31 | no |
 | S10-21 | The gate: `npm run plan -- gate`; the v2 ratio 1 while a list stands; the opening's file the kept one as v2 (48 points); the sandbox's start updates, takes a v2 file | 2026-12-31 | no |
 | S10-22 | The budget's 7 points were `piece` binding the party's runes: the opening leaves it out (55 points); a v2 file's plan view, its records, digest lines and card | 2026-12-31 | no |
+| S10-23 | The applier: `npm run plan -- apply` puts the book's stage into a v2 `stage.json` through the gate; the book reads a v2 `--stage`, a piece needs two accounts | 2027-01-01 | no |
