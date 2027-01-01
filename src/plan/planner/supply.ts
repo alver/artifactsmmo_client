@@ -493,7 +493,8 @@ export function saleWait(t: Target): number {
 /** A short code as a target for one character: what it is, how much is short, its best parent. */
 /** `parent`: the best-scoring parent (the leaf's score); `via` (task 027e): every parent it serves — a worker's first tier holds a
  *  leaf any of whose parents is a need of the fighters' road (an event's reserve sorts first and may share the leaf). */
-export interface SupplyNeed { key: string; kind: "src" | "mat"; code: string; short: number; work: Work; gates: Gate[]; parent: Parent; via: string[] }
+/** `own` (task 146, B): of `short`, the units `parent`'s own bill asks (the steps in flight taken off it first). */
+export interface SupplyNeed { key: string; kind: "src" | "mat"; code: string; short: number; work: Work; gates: Gate[]; parent: Parent; via: string[]; own?: number }
 
 /** The short codes of every parent, the bank shared in turn from the best-scoring parent down; `inFlight` = what
  *  the others' current steps of the same key are making (actions for src, products for mat). Task 049: `buys` (a decision's) —
@@ -502,7 +503,9 @@ export interface SupplyNeed { key: string; kind: "src" | "mat"; code: string; sh
  *  bank, left as the bills leave it (what they take from the bank: decide.ts, an offer's `asked`). */
 export function supplyNeeds(world: World, name: string, parents: Parent[], inFlight: (key: string) => number, buys = false, vb = new Map<string, number>(), raw?: Map<string, number>): SupplyNeed[] {
   const out = new Map<string, SupplyNeed>();
-  for (const p of [...parents].sort((a, b) => Number(!!b.reserve) - Number(!!a.reserve) || b.fit - a.fit || b.any - a.any || (a.key < b.key ? -1 : 1))) {
+  // task 146 (B): the farm's potions after every other parent of their score — the raid's window and a spawn's stock take the bank first
+  const farm = (p: Parent): number => Number(p.key.startsWith("farm:"));
+  for (const p of [...parents].sort((a, b) => Number(!!b.reserve) - Number(!!a.reserve) || b.fit - a.fit || b.any - a.any || farm(a) - farm(b) || (a.key < b.key ? -1 : 1))) {
     const bill = billOf(world, name, p.demand, vb, false, fleetSec, true, buys && buysOf(p), p.trade ? "trade" : !!p.made, p.named);
     if (bill.buys.length) continue; // task 049 (`buys`: a decision's): it waits for the merchant — none of its leaves is opened
     for (const l of bill.leaves.values()) {
@@ -510,7 +513,7 @@ export function supplyNeeds(world: World, name: string, parents: Parent[], inFli
       const qty = l.kind === "src" ? l.qty * perOf(l.work) : l.qty;
       const s = out.get(l.key);
       if (s) { s.short += qty; s.via.push(p.key); }
-      else out.set(l.key, { key: l.key, kind: l.kind, code: l.code, short: qty, work: l.work, gates: l.gates, parent: p, via: [p.key] });
+      else out.set(l.key, { key: l.key, kind: l.kind, code: l.code, short: qty, work: l.work, gates: l.gates, parent: p, via: [p.key], own: qty });
     }
   }
   // task 140 (C): after every bill, so their raw is kept first (a listed piece's planks), such a leaf is made of the raw they leave
@@ -527,7 +530,7 @@ export function supplyNeeds(world: World, name: string, parents: Parent[], inFli
     if (want - made <= 1e-9) out.delete(s.key);
   }
   if (raw) for (const s of out.values()) raw.set(s.key, s.short); // task 105 (D): each leaf's short before the steps in flight
-  return [...out.values()].map((s) => ({ ...s, short: s.short - inFlight(s.key) })).filter((s) => s.short > 1e-6);
+  return [...out.values()].map((s) => ({ ...s, short: s.short - inFlight(s.key), own: Math.max(0, Math.min(s.own ?? s.short, s.short) - inFlight(s.key)) })).filter((s) => s.short > 1e-6);
 }
 
 /** Task 140 (C): the recipe of a code whose field source waits on its event, down, and that a gathering skill's craft makes of gathered raw

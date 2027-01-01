@@ -1498,9 +1498,9 @@ export function kitPotions(world: World, raid: string): KitPotion[] {
  *  no win of them: none asked of the plan left), else the one it waits for (its potions, not its cloaks): each potion that plan drinks,
  *  a day's wins of it above what the farm leaves in the bank (farmKept: the raid's window, a spawn's stock), what the fleet holds and its
  *  brewer. Empty: no farm. */
-const farmPotMemo = new WeakMap<World, (KitPotion & { boss: string })[]>();
+const farmPotMemo = new WeakMap<World, (KitPotion & { boss: string; wins: number })[]>();
 const kitFrom = new WeakMap<World, World>();
-export function farmPotions(world: World): (KitPotion & { boss: string })[] {
+export function farmPotions(world: World): (KitPotion & { boss: string; wins: number })[] {
   const had = farmPotMemo.get(world);
   if (had || kitWorlds.has(world)) return had ?? [];
   farmPotMemo.set(world, []);
@@ -1516,8 +1516,9 @@ export function farmPotions(world: World): (KitPotion & { boss: string })[] {
   const kept = farmKept(world, pc.boss), use = new Map<string, number>();
   for (const x of pc.plan.members) for (const [c, u] of Object.entries(x.use)) if (u > 0) use.set(c, (use.get(c) ?? 0) + u);
   const out = [...use].filter(([c]) => Number.isFinite(kept.get(c) ?? 0)).sort(([a], [b]) => (a < b ? -1 : 1)).map(([code, u]) => { // the island's are none of it
-    const brewer = brewerOf(world, code);
-    return { code, boss: pc!.boss, want: Math.ceil((86_400 / pc!.cycle) * u - 1e-9) + (kept.get(code) ?? 0), held: heldOf(world, code), ...(brewer ? { brewer } : {}) };
+    const brewer = brewerOf(world, code), held = heldOf(world, code);
+    // task 146 (A): `wins` — the wins its stock above what the farm keeps pays
+    return { code, boss: pc!.boss, want: Math.ceil((86_400 / pc!.cycle) * u - 1e-9) + (kept.get(code) ?? 0), held, wins: (sum(held) - (kept.get(code) ?? 0)) / u, ...(brewer ? { brewer } : {}) };
   });
   farmPotMemo.set(world, out);
   return out;
