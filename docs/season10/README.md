@@ -4,22 +4,28 @@ The preparation chat's file. It is a chat apart from the fleet's planning chat, 
 a standing line of work (a task every few days), not a monthly visit. A fresh preparation chat reads this first. It is not about what the fleet
 does today: `docs/state.md` is.
 
-## Where the line stands (12-31)
+## Where the line stands (01-01)
 - **The plan**: season 9's engine plays season 10. The fleet watches the fastest fleets and repeats their steps a day
   or two later (Alex, 12-22). The file that steers it gets a second reading, in which a line prefers and does not
   forbid (Alex, 12-27; S10-18's design, `plan-file.md`).
 - **Done**: the watch from day one (S10-14), the book of the day (S10-15), the opening played in the model (S10-16,
-  S10-16b), the home on the sandbox (S10-17), the plan file's design (S10-18), its second reading (S10-19), its
-  budget (S10-20), the gate (S10-21).
-- **Written, to run**: S10-22. First the budget's seven points: the opening's file ends with 48 points with the
-  chat's budget and with 55 with none (a study with its repair by rule). Then the records and the card (phase 4).
-- **Then**: S10-23, the applier (phase 3's other half, with the book's repair and the `held` until's latch), in
-  January: season 9's reads say little under 30, so the sandbox's opening plays a fixed file and has no use for it yet.
-- **01-04, Alex's hands**: buy the membership, paste the sandbox's token into
-  `G:\alex\projects\artifactsmmo-sandbox\.env`, double click `scripts\sandbox\start.cmd` there
-  (`tasks/S10-17-a-home-on-the-sandbox.report.md`, its first lines). The opening is played there with the file
-  S10-21 chose and its budget, from the first minute; his three steps stay as they are. The start brings the home
-  to `rework`'s top and copies the opening's file itself.
+  S10-16b), the home on the sandbox (S10-17), the plan file: its design (S10-18), its second reading (S10-19), its
+  budget (S10-20), its gate and the opening's file (S10-21), its records and card (S10-22).
+- **Written, to run on any day**: S10-23, the applier. The sandbox's opening does not wait for it.
+- **01-04, Alex's hands**:
+  1. buy the membership;
+  2. log in at play.artifactsmmo.com with the Sandbox server chosen (the login screen's bottom left: the game's
+     page on the sandbox), and paste the sandbox's token after `TOKEN=` in
+     `G:\alex\projects\artifactsmmo-sandbox\.env`;
+  3. double click `scripts\sandbox\start.cmd` there; the page is http://localhost:5174/.
+  The start brings the home to `rework`'s top and copies the opening's file itself. Where the token is shown, the
+  game's pages do not say.
+- **01-04, the chat**: it asks for the folder `G:\alex\projects\artifactsmmo-sandbox` (read) and reads there the
+  status's `stage.plan`, `stage.ended` and `gold.day`, the journal's `stage` records and the raw log. The home has
+  no digest task.
+- **The sandbox's first days**: the levels 1 to 20 the client never played, the bank at 50 slots, the first
+  expansions' prices, a thin exchange, against the model's days (the 1st at 10·20·30 on days 1.6·3.7·8.0). What
+  breaks is repaired in the `season` copy, ahead of anything else.
 - **After the sandbox's opening**: what it showed against the model, the engine's repairs that are real, and
   `src/plan/s10/` removed.
 
@@ -195,75 +201,49 @@ does today: `docs/state.md` is.
 - **Four phases**, each a task: the second reading; the budget; `scripts/season/plan.mts`, the gate and the applier;
   the card and the records.
 
-## What the second reading found (S10-19)
-- **Built**, behind `"v": 2`: stages and lines end by `until`, the lines lie over the stage in force, `skip`, and five
-  lists prefer. A file with no `v` plays as before: the 12-30 snapshot's road and day 0's are the same byte for byte.
-- **An empty second reading is no file**, and a list nobody can meet is no wall: both play no file's road.
-- **In the real code** (`defaults`, day 0, 28 days; the 1st's days to 30 and 35, its level and the points on day 28):
+## What the plan file's phases found (S10-19 to S10-22)
+- **Built, behind `"v": 2`** (`docs/arch/planner/stage-v2.md`, `budget.md`, `docs/arch/outlook.md`):
+  - stages and lines end by `until`, the lines lie over the stage in force, `skip`, and five lists prefer (S10-19);
+  - the `budget`: `reserve`, `day`, `piece`, `worth`, `free`, an `order` of seven channels, a line's over the top's
+    (S10-20);
+  - the ratio 1 while a stage's `pieces` stands; `npm run plan -- gate`; the sandbox's start updates its home and
+    takes a v2 file (S10-21);
+  - the plan's view (`view.ts planView`): the status's `stage.plan`, the journal's records, the digest's lines, the
+    card (S10-22).
+- **A file with no `v` has not moved** in any of the four: the same roads byte for byte, the same status and card.
+- **The opening's file** (`docs/season10/opening/stage.json`) is S10-16b's kept file as v2: four stages to 10, 20,
+  25 and 30, then season 9's stages 1 to 4, with the budget and no lines. Day 0, 28 days, `defaults`:
 
-  | file | 30 · 35 | level | points |
-  |---|---|---|---|
-  | none | 8.5 · 13 | 36 | 44 |
-  | S10-16's, as v2 | 10.6 · 15.5 | 36 | 44 |
-  | the opening's (no stage to 30, then season 9's stages 1 to 4) | 8.5 · 13.5 | 36 | 46 |
-  | the kept file (S10-16b's), as v2 | 8.1 · 13.4 | 40 | 51 |
-
-- **The kept file leads**, its lists now preferences. The chat's choice of 12-30, no stage to 30, is second.
-- **The ratio** (`gear.ts ratioOf`): under a v2 list a set wholly on it is needed when it pays for itself (1), and a
-  set with a piece off it by the engine's 0.85. With 1 for every set the opening's file ends at 39, with the same 46
-  points and its last hero's 20 four days later. Season 9 played 1 from task 037 on; 0.85 was never live.
-- **Left for the later phases**: `budget` and a top field on a line (phase 2); a `held` until does not latch (phase
-  3's gate); the card shows a v2 stage at place 0 and "fighters to 0" (phase 4).
-
-## What the budget found (S10-20)
-- **Built**: a v2 file's `budget` (`reserve`, `day`, `piece`, `worth`, `free`, an `order` of seven channels), a line's
-  `budget` and `noCookAhead` over the top's, `max` optional on a line. Every gold reader asks `budget.ts`
-  (`docs/arch/planner/budget.md`). A file with no `v`, and a v2 file with no budget, hold gold as before, byte for byte.
-- **`runes` on the order is worth it**: off it, the 1st's 30 comes on day 9.3 against 8.5. With it the model buys five
-  healing runes by day 18, the first on day 4.3.
-- **The ratio's probe** (day 0, 28 days; the 1st's 35, its level and the points on day 28, at 0.85 and at 1):
-
-  | file | 35 | level | points |
-  |---|---|---|---|
-  | none | 13 · 12.5 | 36 · 36 | 44 · 44 |
-  | the opening's | 13.5 · 13.1 | 36 · 39 | 46 · 46 |
-  | the kept file as v2 | 13.4 · 12.8 | 40 · 41 | 51 · 55 |
-
-  With no file, 1 is 0.7 days later at the fighters' 20. Under the kept file's lists the fighters' days to 30 move by
-  0.2 at most, a worker's 20 by up to six days either way.
-- **Not proven by any run**: the model has no market, no merchant and no bank slots. The sandbox shows the first
-  expansions' prices (no cap under an order), the tidy and the expansion at 50 slots with `free` 10, and a thin
-  exchange (no fair price, so no line bought).
-- **Left for the later tasks**: the status's and the Roadmap's day line still show `config.goldDay`, and a stage's
-  change records no budget (phase 4).
-
-## What the gate found (S10-21)
-- **Built**: `npm run plan -- gate` plays a new file and the file in force from day 0 or from a snapshot and
-  refuses the slower by the terms of 12-31 (`docs/arch/outlook.md`). The ratio is 1 while a stage's `pieces` stands.
-  The sandbox's start updates its home, takes a v2 `stage.json` and copies the opening's where the home has none.
-- **The terms hold on the old runs**: every file that stopped at 18 or at 30 is refused on its line; no file against
-  itself is accepted.
-- **The opening's file is the kept file as v2** (`docs/season10/opening/stage.json`; day 0, 28 days, `defaults`):
-
-  | file | First to 30 · 35 | Fifth to 30 · 35 | levels | points | verdict |
+  | file | First to 30 · 35 | Fifth to 30 · 35 | levels | points | the gate |
   |---|---|---|---|---|---|
   | none | 9.1 · 13.8 | 8.5 · 13.0 | 36 · 36 | 44 | — |
   | S10-19's (no stage to 30) | 9.1 · 13.1 | 8.5 · 14.2 | 39 · 39 | 46 | refused: Fifth's 35 |
-  | the kept file as v2 | 7.9 · 12.9 | 8.1 · 13.0 | 39 · 39 | 48 | accepted |
-  | the kept file with two hand lines | 8.0 · 13.2 | 8.1 · 12.9 | 36 · 36 | 47 | accepted |
+  | the kept file with `piece` 20,000 | 7.9 · 12.9 | 8.1 · 13.0 | 39 · 39 | 48 | accepted |
+  | **the kept file, `piece` left out** | 8.0 · 12.8 | 8.1 · 13.7 | 40 · 41 | 55 | accepted |
 
-- **Open**: the same file with no budget was 41 and 55 in S10-20's probe. S10-22 finds whether the budget or the
-  ratio's line costs the 7 points.
+- **The budget's seven points** were `piece` 20,000 binding the party's runes: King Slime's plan needs a Healing
+  Aura Rune at 25,000, so the party's first kill was not taken on day 5.6. The reader did what the design says; the
+  opening's budget leaves `piece` out (the exchange's 20,000 still stands, the runes are unbound).
+- **`runes` on the order is worth 0.8 days** at the 1st's 30. The chat's two hand lines (the gudgeon until cooking
+  20, the `skip` of amateur_miner) cost a point and three levels: the file has none.
+- **The gate's terms hold on the old runs**: every file that stopped at 18 or at 30 is refused on its line.
 - **One field names a hero**: stage 4's `party.third`, `"Fourth"`. With suffixed five it names nobody.
-- **For the applier**: from a snapshot the gate swaps only `stages` and `budget`; the file's other top fields are the
-  snapshot's and are not judged.
+- **Not proven by any run**: the model has no market, no merchant and no bank slots. The sandbox shows the first
+  expansions' prices (no cap under an order), the tidy and the expansion at 50 slots with `free` 10, and a thin
+  exchange (no fair price, so no line bought).
+- **What the chat reads** (S10-22's report has each key): the status's `stage.plan` (the stage with its `until` and
+  how far, the lines, the rows set aside since when, the budget with the order's due gold), `stage.ended`,
+  `gold.day`; the journal's `stage` records (`name`, `line` … `ended`, `aside`, `narrowed` with its hours, `field`);
+  the digest's "stage:", "lines ended:", "set aside, the engine's own:" (⚑ at 24 h) and the day's gold.
+- **Left for the applier** (S10-23): a `held` until does not latch; from a snapshot the gate swaps only `stages` and
+  `budget`; the book reads no v2 file yet.
 
 ## The sessions
 | when | what |
 |---|---|
 | December 2026 | Done: S10-01, S10-02, S10-03 (the records; live since the restart of 12-17 17:15 UTC), S10-04 (season 9's last read of 12-17 → 12-18, in `docs/season10/s9/`), S10-05 (day 0 in the outlook, `own/day0.md`). |
-| from 12-18 | The season core: S10-06 (the design), S10-07 (the seams), S10-08 (the smallest core), S10-09/10/11 (the walls: priced, missed the bar). From 12-22, plan A: S10-12 (the book from the board, `book.md`; `design.md` part 13: the milestone scheduler); S10-13 (its code) parked the same day. Then the simpler plan: S10-14 (the watch from day one), done 12-27 and live from the 12:00 UTC read. S10-15 (the book of the day), done 12-27 and live from the 14:00 UTC read. S10-16 (the opening with its stages: the first `stage.json` played from day 0 in the outlook, no `src/` change), done 12-27. S10-16b (the file without its pieces), done 12-27. S10-17 (a home on the sandbox) and S10-18 (the plan file's design), done 12-30. S10-19 (the second reading, the design's phase 1), done 12-30. S10-20 (the budget, phase 2), done 12-31. S10-21 (the gate), done 12-31. S10-22 (the budget's points, the records, the card) written 12-31. |
-| January 2027 | S10-23 (the applier), after S10-22. The engine's repairs that the design and the sandbox show are real. The opening rehearsed on the game's sandbox server from 01-04, when Alex buys the membership (Decided, 12-27). The session that applies the page's stage (Decided, 12-27), with the page's two repairs. The season-10 announcement, if it is out. |
+| from 12-18 | The season core: S10-06 (the design), S10-07 (the seams), S10-08 (the smallest core), S10-09/10/11 (the walls: priced, missed the bar). From 12-22, plan A: S10-12 (the book from the board, `book.md`; `design.md` part 13: the milestone scheduler); S10-13 (its code) parked the same day. Then the simpler plan: S10-14 (the watch from day one), done 12-27 and live from the 12:00 UTC read. S10-15 (the book of the day), done 12-27 and live from the 14:00 UTC read. S10-16 (the opening with its stages: the first `stage.json` played from day 0 in the outlook, no `src/` change), done 12-27. S10-16b (the file without its pieces), done 12-27. S10-17 (a home on the sandbox) and S10-18 (the plan file's design), done 12-30. S10-19 (the second reading, the design's phase 1), done 12-30. S10-20 (the budget, phase 2), done 12-31. S10-21 (the gate) and S10-22 (the budget's points, the records, the card), done 12-31. S10-23 (the applier) written 01-01. |
+| January 2027 | S10-23 (the applier). The engine's repairs that the design and the sandbox show are real. The opening rehearsed on the game's sandbox server from 01-04, when Alex buys the membership (Decided, 12-27). The session that applies the page's stage (Decided, 12-27), with the page's two repairs. The season-10 announcement, if it is out. |
 | end of February 2027 | Freeze the first stage. S10-04's read again in the season's last 48 hours (8–10 h, the PC awake). The reset day's list (below). |
 
 ## Decided
@@ -313,6 +293,13 @@ does today: `docs/state.md` is.
     no `achievements` lists, until the book of the day gives the leaders' own.
   - **`skip`** removes a code from the stage's `pieces` and `train` too, not only an achievement.
   - **`src/plan/s10/`** goes in one commit after the sandbox's opening.
+- 01-01 (the chat, on S10-22's report):
+  - **The applier** (S10-23): a stage whose `from` begins with "book" may be replaced by the book's newer one; a
+    chat's stage and every line are kept and stand over the book's. What ended is taken out of the file (the latch).
+    Only the gate writes. A piece enters the book's stage when two accounts wore it.
+  - **The applier goes on a schedule in the reset's task**, not before: until then the live file has no `v`.
+  - **For the reset's file**: season 9's stages 1 to 4 are marked as the book's, so a season-10 row replaces them.
+    In the opening's file they are the chat's, and on the sandbox nothing applies.
 - 12-31 (the chat, on S10-21's report): the budget's 7 points are found and repaired before the sandbox plays the
   file. A reader that misreads the budget is repaired; a key that does what it is written to do leaves the opening's
   budget when the gate accepts the file without it with more points. S10-22's order of value: that, the records and
