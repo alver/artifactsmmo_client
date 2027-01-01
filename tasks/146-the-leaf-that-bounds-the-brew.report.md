@@ -195,6 +195,9 @@ Answered:
   Maple Sap at nil bounds both potions, and the glowstem held past it is cut. The case's note says so.
 - **`check-raid-proc` 7** lays in the Greater Health's other leaves. Under A, 100 banked eggs make the Glowstem the bound, and the
   worker's egg hunt stops rather than shrinking.
+- **`check-cap-hands` 4** (found by the first gate) now asks that Third hold a kit gather. On 12-04 the 62 eggs bound the
+  Greater Health, so the glowstem held past them is cut and Third's is the Nettle of the splash. First still holds none.
+- **The report and its row** were written after the review. **`check-onepage`** needed no re-record: the gate is green.
 - **The stall by design.** While the Algae bounds the splash only Third gathers any of its leaves, and the others go to the
   farm's next potion. That is A's rule ("the leaves rise together"; the lanes stay).
 
@@ -214,7 +217,10 @@ day; 01-01 is one (its window 21:00Z), so after 22:30 UTC tonight, or before 19:
   `supply.ts` (the farm's parents last, `own`), `consumables.ts` (`kitTake`, `paid`, the trip), `party.ts` (`farmPotions`'
   `wins`), `types.ts` (`Candidate.brew`).
 - `scripts/check-leaf-brew.mts`, `scripts/scenarios/farm-leaf-nil.mts`, `scripts/fixtures/world-2027-01-01-0000.json` (new).
-- `scripts/check-emperor.mts` (case 1), `scripts/check-raid-proc.mts` (case 7).
+- `scripts/check-emperor.mts` (case 1), `scripts/check-raid-proc.mts` (case 7), `scripts/check-cap-hands.mts` (case 4).
 - `docs/arch/planner/order.md`, `needs.md`, `farm.md`, `food.md`, `events.md`; `docs/journal.md`; `docs/tasks.md`; this report.
 
-Run: RUNLINE
+Gate: the first run, 312 of 313 (`check-cap-hands` 4, above); the second, on `01bf976`, 313 of 313. Both waited for the season
+copy's `npm run plan -- gate` holding the machine's heavy lock, about 25 and 20 minutes.
+
+Run: 20:53–00:20 (local, 01-01 20:53 – 01-02 00:20) · claude-opus-5-5 · gate 2 runs, 993 s and 1,039 s · review: 19 findings, 13 repaired / 6 answered
