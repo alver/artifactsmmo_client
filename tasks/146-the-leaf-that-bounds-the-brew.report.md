@@ -220,7 +220,10 @@ day; 01-01 is one (its window 21:00Z), so after 22:30 UTC tonight, or before 19:
 - `scripts/check-emperor.mts` (case 1), `scripts/check-raid-proc.mts` (case 7), `scripts/check-cap-hands.mts` (case 4).
 - `docs/arch/planner/order.md`, `needs.md`, `farm.md`, `food.md`, `events.md`; `docs/journal.md`; `docs/tasks.md`; this report.
 
-Gate: the first run, 312 of 313 (`check-cap-hands` 4, above); the second, on `01bf976`, 313 of 313. Both waited for the season
-copy's `npm run plan -- gate` holding the machine's heavy lock, about 25 and 20 minutes.
+Gate:
+- The first run: 312 of 313 (`check-cap-hands` 4, above).
+- The second, on `01bf976`: 313 of 313.
+- The third, on `774d900` (`rework` merged in: S10-23's landing): 314 of 314.
+- The first two waited about 25 and 20 minutes for the season copy's `npm run plan -- gate`, which held the machine's heavy lock.
 
-Run: 20:53–00:20 (local, 01-01 20:53 – 01-02 00:20) · claude-opus-5-5 · gate 2 runs, 993 s and 1,039 s · review: 19 findings, 13 repaired / 6 answered
+Run: 20:53–00:32 (local, 01-01 20:53 – 01-02 00:32) · claude-opus-5-5 · gate 3 runs, 993 s, 1,039 s and 1,029 s · review: 19 findings, 13 repaired / 6 answered
