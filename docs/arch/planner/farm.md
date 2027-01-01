@@ -55,6 +55,23 @@ itself — its verdict, sets, step, runner and potions kept — is `docs/arch/pl
   of a potion no set would pass and nothing would ask it. The farm plays only on the sets worn from what is held. It yields as before: a
   listed raid's window and pull first (`raidChoice`), the rules above `farm` (dated work, objectives), a spawn's order.
 
+## A potion's leaves (`decide.ts brewOf`)
+- Of a potion the decision's parents ask — the raid's kit's (`offer:kit:`), a spawn's stock's or belt's (`stock:`), the farm's (`farm:`) —
+  a leaf of its recipe carries the brews the fleet's held units of it pay (the bank's and the bags' over its units a brew;
+  `Candidate.brew`), of the potion it bounds most where it serves several; the brew itself goes before every leaf whenever the held
+  leaves pay a run.
+- The worker's rules 7 (`fed`: the kit's, a stock's) and 11a (`farm-kit`) take them the fewest brews first, today's scoring at equal
+  scores too (a stock's leaves in rule `need`); among the farm's potions, the one whose stock above what the farm keeps pays the fewest
+  wins first (`party.ts farmPotions`' `wins`).
+- A leaf that pays more brews than the fewest other leaf of each potion it serves is no candidate (cut `brew`) where no other parent
+  asks it: it is gathered a step past the leaf that bounds the brew at most — the leaves rise together. The lanes stay (the Algae is
+  the fishing holder's: while it is the fewest, the others gather none of that potion's leaves); a leaf a bid stands for is gathered
+  all the same (`bids.md`).
+- A leaf the farm's potions share with a dated parent (the kit's window, a spawn's stock) is dated work for the units that parent is
+  itself short of on the bank alone (`SupplyNeed.own`: the farm's parents take the bank after every other parent of their score),
+  under its label ("worker, the raid's kit: supply: Sunflower: 111 actions short for the raid's kit: Health Splash Potion ×222 …");
+  past them — its own bill covered, or the steps in flight on it — the farm's, rule `farm-kit`.
+
 ## The farm's search (`party.ts farmSearch`)
 - The runtime's alone (`state/planner.ts farmSearchCheck`, the five-minute tick, after the raid's split; `World.farmSets`, the
   planner's storage `farmSets`, a raw line "the farm's sets (<boss>): First + Fifth + Second" when they change). The party's plan

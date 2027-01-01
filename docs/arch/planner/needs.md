@@ -63,7 +63,7 @@
 - Its demand is made by its recipe, never hunted (`Parent.made`: the potion is a dryad's drop too): the brew (alchemy 40);
   the mushroom gathered on (−4, 8) or (−5, 9) — the first trip by the Beastmaster's fare (a tolled step), the later ones by
   a potion once more than a window is held (`money.md`, an item's way in); the salmon fished once someone
-  that is on fishes 40, until then the bank's stock of 50 bought on the exchange (rule 1's one exception, task 076), never
+  that is on fishes 40, until then the bank's stock of 50 bought on the exchange (rule 1's one exception), never
   by a step.
 - A trip of its gather behind a fare (a conditional transition's gold) gathers what the way in asks to the deadline, not the two
   windows' shortfall (`train.ts wayAhead`): the windows from the next opening to `config.deadline` at the raids' read's period (the
@@ -77,10 +77,8 @@
   drinks that the fleet brews is a parent of every worker that is on, named for its brewer (`party.ts kitPotions`): a
   window's worth (`RAID_STOCK` 33 fights — the longer window read, 107 minutes at 193 s — × its units a fight, a restore or
   splash potion one a proc, wearer by wearer; a potion the last three windows on record drank — `Raid.drank`, the journal's
-  `window` records — the most a fight of them drank instead: "8.8 a fight drunk at most" asks 106 for 12 fights) less the
-  bank's, the bags' and the worn stacks. It is open whenever the stock
-  is short of the whole: the next window can be the next evening, and a window drinks half of it. The forward model has no
-  raids, so no such need.
+  `window` records — the most a fight of them drank instead) less the bank's, the bags' and the worn stacks. It is open while
+  the stock is short of the whole: the next window can be the next evening, and a window drinks half of it.
 - So is each of the stage's raid pieces (`party.raidPieces`) the kit plan wears and the fleet does not hold (`party.ts
   kitPieces`, key `offer:kit:<raid>:<piece>`), named for its maker (the highest level of its craft that is on and meets
   its recipe; none: no need, the raid's why names it); its chain is the same (a coin's purchase in it).
@@ -109,7 +107,7 @@
   pool pays no win of them: `farm.md`), else the one waiting for its potions (not for its cloaks). Each potion that plan drinks that the fleet brews is a parent of every worker that is on — the brew its brewer's (the
   highest alchemy that is on: Third; `supply.ts mayCraft`), its leaves any worker's: a day's wins of it (86,400 s over the cycle × its units a win) above what the farm leaves in the bank (a listed
   raid's window, a spawn's stock: so the raid's window is laid in first; the stage's `alone` potions are none of it) less the bank's, the bags' and the worn stacks. Its leaves
-  are a worker's rule `farm-kit`, by key, below the kitchen and the road's needs (`order.md`): the brewer brews
+  are a worker's rule `farm-kit`, by their brews (`farm.md`), below the kitchen and the road's needs (`order.md`): the brewer brews
   in what the kitchen leaves. `market.ts kitBuy` buys them and their chain's leaves as the raid's kit, after it, inside the day's
   ceilings (`money.md`); never food.
 - An event's stock (`consumables.ts eventStockParents`, key `stock:<potion>`), in the same shape: the potions a fighter at
@@ -117,7 +115,8 @@
   rule `need`'s first tier, scored by the demand it is for (`events.md`).
   A spawn's belt (a listed objective's count at a monster the stage's `alone` names) is laid up an hour at a time to the count:
   open while short of the hour it asks — to a capped fighter's kills at once, to the workers once the raid's window
-  and a day of the farm's potions are held whole — the brewer's dated work ("worker, a spawn's belt: …") after them. A kill's belt (a listed piece's or objective's leaf at a monster
+  and a day of the farm's potions are held whole, or at once where the bank's leaves pay its next trip past the window's brews
+  (a brew of minutes) — the brewer's dated work ("worker, a spawn's belt: …") after the window's. A kill's belt (a listed piece's or objective's leaf at a monster
   always up the stage's `alone` names: the dusk beetle's shells, the sandwarden's dust) the same way, a step at a time: the
   potions of its hunter's step in hand ("worker, a kill's belt: …"; `events.md`).
 
@@ -258,7 +257,7 @@
 - Per monster the drop pass (`leastSets`): solved with every candidate, then the dearest new piece left out while the
   solve stays admitted, a piece it cannot lose kept; every admitted set it visits is a choice.
 - The wall's set saves the most hours of the road to the gate after its own cost: the least `G + H1` (H1 the road to
-  the gate with it), ties to the lower G, then the monster with more XP (task 054).
+  the gate with it), ties to the lower G, then the monster with more XP.
 - A set the pool already holds whole asks nothing ("opens with what it holds") and the road walks on; a copy short that
   no recipe makes is no set (`newPieces`).
 - Past a wall, its set counted as banked, the road goes at the better of the road as it is and each wall's monster with

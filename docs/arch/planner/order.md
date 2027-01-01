@@ -190,8 +190,8 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
    lanes, dated work.
 6. `tool` — "worker, a tool: …": a lane holder's or an event's extra gatherer's tool — its `gear:` craft, else every leaf of
    its chain (a material, a purchase, its coins, a kill the worker is admitted to: `Candidate.tool`); today's scoring.
-7. `fed` — the day's alchemy offerings' leaf first ("worker, the day's offerings: …", `Candidate.offer`, by its key; the
-   raid's kit's the same way: the woodcutter's sap, a `mat:`, first), then, for the brewer of a spawn's stock, its brew and plants ("worker, a spawn's stock: …", "… a spawn's belt: …", "… a kill's belt: …",
+7. `fed` — the day's alchemy offerings' leaf first ("worker, the day's offerings: …", `Candidate.offer`; the
+   raid's kit's the same way, a potion's leaves by their brews: `farm.md`), then, for the brewer of a spawn's stock, its brew and plants ("worker, a spawn's stock: …", "… a spawn's belt: …", "… a kill's belt: …",
    `events.md`: dated work, before its fishing lane);
    the cooking holder below the stage's fishing (`pick.ts noHunt`): its fishing to the stage's `gathering.fishing` on
    its best fishing XP node (`pickNode`), a chunk a step, whatever the kitchen's
@@ -212,7 +212,7 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
     sources what the bank lacks); with `off`, every need (`Candidate.need`) in this one tier.
 11. `need-cons` — "worker, a need (consumables): …": only when `need` has none (not with `off`) — the other needs of
     the road, its consumables.
-11a. `farm-kit` — "worker, the farm's potions: …", "… way in: …": their brew and leaves, its door's keys bought, by key.
+11a. `farm-kit` — "worker, the farm's potions: …", "… way in: …": their brew and leaves by their brews (`farm.md`), its door's keys bought.
 12. `craft-ahead` — "worker, craft to <N>: …" / "worker, the kitchen to <T>: …": its gear craft (or the stage's
     alchemy) to `train.ts craftTarget` (`training.md`); with `KITCHEN` and its cooking lane, beside it
     its fishing and cooking to the next food tier (`consumables.ts nextFoodTier`); the lane whose level candidate scores
@@ -245,7 +245,7 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
   so its fishing goes ahead of the gate in its own turn; a lane with no step passes its turn to the next.
 
 ## The guards
-- No XP, no fight (`decide.ts noXp`; task 035): while a fighter has an XP pick, a candidate whose work is a kill this
+- No XP, no fight (`decide.ts noXp`): while a fighter has an XP pick, a candidate whose work is a kill this
   fighter gets no combat XP from (fight XP's gap rule: more than 10 levels above the monster) is no candidate of rule
   `first` or `need-kill` / `train-kill`, whatever asked; the next rule is
   taken, down to the XP pick, which never fights such a monster (`pickMonster`). The wall rule's drops are exempt,
@@ -273,13 +273,13 @@ The why starts "worker"; the rules are applied in this order (`decide.ts rank`, 
 - One hunter a drop: a worker's kill for a listed piece's drop (`Candidate.staged`) is the worker's that
   makes the drop in the fewest seconds (`pick.ts dropSec`, its own `pickSource`; a tie to the name; the cooking holder
   below the stage's fishing aside); a slower one takes it only when each of its lanes stands at the stage's number.
-- The cooking holder hunts nothing (`pick.ts noHunt`; task 048): a worker that holds cooking, while the stage names a
+- The cooking holder hunts nothing (`pick.ts noHunt`): a worker that holds cooking, while the stage names a
   `gathering.fishing` level its fishing is below — no kill leaf, no tasks coins.
 - Fishing is its holder's alone: a worker without the fishing lane takes no fishing objective and no fishing
   leaf (`decide.ts fishOut`).
 - A worker takes the tasks coins (`coinCand`) only while no fighter's held task is that fighter's XP pick, and not the
   cooking holder.
-- A fighter's weapon stays a fighter's (`stock.ts setPoolOut`, set in `decide.ts`; task 033): a worker's pool leaves out
+- A fighter's weapon stays a fighter's (`stock.ts setPoolOut`, set in `decide.ts`): a worker's pool leaves out
   every piece that an on fighter's (below the cap) solved set for its XP pick holds and the fighter does not own, and a
   banked pearl while a fighter lacks one; a fighter's pool leaves out a banked backpack while a worker that is on wears
   none (`wears.ts lacking`). The executor's own solves

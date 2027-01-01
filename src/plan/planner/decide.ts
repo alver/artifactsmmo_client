@@ -1070,8 +1070,9 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
     }
     if (!p) continue;
     // task 146 (A): a potion's leaf paying more brews than the fewest other leaf of its recipe is gathered no further — the leaves rise together
+    // (a kill, the capped fighters' rule `kit`, is ordered, not cut)
     const brew = brewOf(s.code, via);
-    if (brew?.over) { cutOff(s.key, CUTS.brew, par); continue; }
+    if (brew?.over && p.work.kind !== "kill") { cutOff(s.key, CUTS.brew, par); continue; }
     const unit = s.kind === "src" ? (p.work.kind === "kill" ? "kills" : "gathers") : "made";
     const why = `${itemName(s.code)}: ${fmt(short)} ${s.kind === "src" ? "actions" : ""} short for ${par.label} (+${par.points} pts, chain ~${fmt(par.hours)} h)${node}; ${p.units} ${unit} now (${fmt(p.hours)} h)${note}`;
     // task 013, settled point 9: the answer is prefixed once, where the chosen step's why is made ("supply: supply:")
