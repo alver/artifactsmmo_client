@@ -7,7 +7,8 @@
 //      worker has a chicken kill among its candidates, Second takes its own lane;
 //   2. First in the party (a party step running) — a worker hunts the chickens;
 //   3. First on a spawn's trip (World.away) — a worker hunts the chickens;
-//   4. the kit's gathers stay the workers': no glowstem, algae, nettle or sunflower among First's candidates, Third has its glowstem;
+//   4. the kit's gathers stay the workers': no glowstem, algae, nettle or sunflower among First's candidates, Third has one of them (task
+//      146: the leaf that bounds a potion's brew — the Nettle; the glowstem past the 62 eggs is cut);
 //   5. dated: on 12-02's World the window 20 h ahead — the capped fighters take the eggs before the gate's kill (the Rat Hide);
 //      60 h ahead — the gate's kill first.
 // On 3b09079 (083) cases 1, 5 fail (Second hunts the chickens; the capped fighters take the gate's kill), 2 to 4 hold.
@@ -54,7 +55,8 @@ const hunter = (w: World): string | undefined => WORKERS.find((n) => { const r =
 {
   const w = worldOf(), f = rank("First", w), t = rank("Third", w);
   const gathers = (r: Ranking): string[] => all(r).filter((c) => ["src:glowstem_leaf", "src:algae", "src:nettle_leaf", "src:sunflower"].includes(c.target.key)).map((c) => c.target.key);
-  cases.push(["4. the kit's gathers stay the workers': none of First's, Third's glowstem", !gathers(f).length && gathers(t).includes("src:glowstem_leaf"), `First ${gathers(f).join(", ") || "none"} · Third ${gathers(t).join(", ") || "none"}`]);
+  // task 146 (A): the 62 eggs bound the Greater Health — the glowstem held past them is cut; Third's is the leaf that bounds a kit potion's brew
+  cases.push(["4. the kit's gathers stay the workers': none of First's, Third's a kit gather", !gathers(f).length && gathers(t).length > 0, `First ${gathers(f).join(", ") || "none"} · Third ${gathers(t).join(", ") || "none"}`]);
 }
 {
   // check-cap's case-2 World: 12-02 18:48, First and Fifth at 50, the gate's drops short (its training's Rat Hide asked)
