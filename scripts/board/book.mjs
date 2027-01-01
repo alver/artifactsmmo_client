@@ -37,8 +37,10 @@
 // - An achievement stands at the first milestone by which half of the row's accounts had closed it; its day is the median.
 // - The stage's words: the next milestone's row of our shape at the newest read (its `seen` where the row has no value):
 //   fighters, crafts and gathering (the medians, rounded), pieces (every wearable a third or more of the fighters wore on
-//   this road or the next), achievements (new by it), train. Against the stage in force: the first of --stage whose
-//   `fighters` our top fighter has not reached. A code the catalog does not know is printed and kept out of the stage.
+//   this road or the next, and at least two of the row's accounts: S10-23), achievements (new by it), train. Against the
+//   stage in force: the first of --stage whose `fighters` (a v2 file: `until.level`, not a skill's) our top fighter has not
+//   reached, or whose `until` is of another kind; past a v2 file's last stage none. A code the catalog does not know is
+//   printed and kept out of the stage.
 // - The news: a first of the season among the read accounts in the 24 h to the newest read — a track's new highest level,
 //   an achievement completed, a wearable worn, a monster or resource tile stood on, an item made (counters), a raid's ladder
 //   entered, an event up (the raw reads kept), a code the catalog does not know. The season's first read is the base.
@@ -277,10 +279,12 @@ function sourcesOf(bs) {
   const n = sum(bs.map((b) => b.fighters));
   return total ? { v: topShares(m, total), party: r2(party / total), hours: r1(total), n, accounts: bs.length, src: "read", ...thin(n) } : null;
 }
+const WORN_BY = new WeakMap(); // S10-23: a set's `all` → slot → code → the accounts that wore it (kept out of book.json)
 function setOf(bs) {
   const sets = bs.flatMap((b) => b.set), n = sets.length;
   if (!n) return null;
   const all = Object.fromEntries(SLOTS.map((s, k) => [s, tally(sets.map((x) => x[k]).filter(Boolean)).map(([code, c]) => ({ code, level: items.get(code)?.level ?? null, share: r2(c / n), fighters: c }))]));
+  WORN_BY.set(all, Object.fromEntries(SLOTS.map((s, k) => [s, new Map(tally(bs.flatMap((b) => [...new Set(b.set.map((x) => x[k]).filter(Boolean))])))])));
   return { v: Object.fromEntries(SLOTS.map((s) => [s, all[s].slice(0, 3).map(({ fighters: _, ...p }) => p)])), all, n, accounts: bs.length, src: "read", ...thin(n) };
 }
 function carriedOf(bs) {
@@ -369,32 +373,39 @@ const OURS = US ? (() => { const listed = new Set(); return IDS.map((_, i) => (e
 const OURSHAPE = US?.now.shape ?? FW, NEXT = US ? IDS.findIndex((_, i) => !entered(US, i)) : 0, AFTER = NEXT >= 0 && NEXT < CAP ? NEXT + 1 : -1;
 const ROW = (i) => (i >= 0 ? ROWS[OURSHAPE][i] : null), pick = (c) => (c?.v != null ? c.v : c?.seen?.v ?? null);
 const fromSeen = [];
+let ONE = false; // the stage lists no piece because none was worn by two of the row's accounts
 const stageOf = () => {
   const r = ROW(NEXT);
   if (!r) return null;
   const lvls = (names) => Object.fromEntries(names.map((s) => { const c = r.skills[s], v = pick(c); if (v != null && c.v == null) fromSeen.push(s); return [s, v == null ? null : Math.round(v)]; }).filter(([, v]) => v != null));
-  const pieces = new Set(), unknown = new Set();
+  const pieces = new Set(), unknown = new Set(), alone = new Set();
   for (const k of [NEXT, AFTER]) {
     const c = ROW(k)?.band.set, s = c?.v != null ? c : c?.seen;
     if (!s) continue;
     if (c.v == null) fromSeen.push(`pieces to ${IDS[k]}`);
-    for (const slot of SLOTS) for (const p of s.all[slot]) if (p.fighters * 3 >= s.n) (items.has(p.code) ? pieces : unknown).add(p.code);
+    // S10-23: a piece a third of the row's fighters wore, and at least two of its accounts (a row of one account lists none)
+    for (const slot of SLOTS) for (const p of s.all[slot]) if (p.fighters * 3 >= s.n) (WORN_BY.get(s.all)[slot].get(p.code) < 2 ? alone : items.has(p.code) ? pieces : unknown).add(p.code);
   }
   const wear = [...pieces].filter((c) => WEAR.has(items.get(c).type) && !isTool(c)).sort();
+  ONE = !wear.length && [...alone].some((c) => WEAR.has(items.get(c)?.type) && !isTool(c));
   return { stage: { name: `book: fighters to ${IDS[NEXT]}`, fighters: NEXT === CAP ? 50 : MS[NEXT], crafts: lvls(GEAR), gathering: lvls(GATHER), pieces: wear,
     achievements: r.achievements.v.map((a) => a.code).filter((c) => achs.has(c)), train: Object.fromEntries(Object.entries(r.band.train).map(([c, l]) => [c, l.filter((x) => items.has(x))]).filter(([, l]) => l.length)) },
   unknown: [...unknown, ...r.achievements.v.map((a) => a.code).filter((c) => !achs.has(c))].sort() };
 };
 const WORDS = NEXT >= 0 ? stageOf() : null;
-let INFORCE = null, against = null;
+let INFORCE = null, against = null, PAST = false;
 if (WORDS) {
-  let stages = null;
-  try { stages = J(STAGE).stages; } catch (e) { console.error(`book: --stage ${STAGE}: ${e.message}`); }
-  if (Array.isArray(stages) && stages.length) {
-    INFORCE = stages.find((s) => (US ? level1(US) : 1) < s.fighters) ?? stages.at(-1);
+  let stages = null, v2 = false;
+  try { ({ stages, v: v2 } = J(STAGE)); v2 = v2 === 2; } catch (e) { console.error(`book: --stage ${STAGE}: ${e.message}`); }
+  // S10-23: a stage's number is its `fighters`, or a v2 `until.level` (not a skill's); one that ends by another kind is in force while
+  // it is the first; past a v2 file's last stage none is (season 9's reading: the last)
+  const num = (s) => (typeof s.fighters === "number" ? s.fighters : s.until?.level != null && !s.until.skill ? s.until.level : null);
+  if (Array.isArray(stages) && stages.length) INFORCE = stages.find((s) => num(s) == null || (US ? level1(US) : 1) < num(s)) ?? (v2 ? null : stages.at(-1));
+  PAST = v2 && !INFORCE && !!stages?.length;
+  if (INFORCE) {
     const P = WORDS.stage, map = (a = {}, b = {}) => ({ both: Object.keys(a).filter((k) => k in b).sort().map((k) => `${k} ${a[k]}/${b[k]}`), page: Object.keys(a).filter((k) => !(k in b)).sort().map((k) => `${k} ${a[k]}`), stage: Object.keys(b).filter((k) => !(k in a)).sort().map((k) => `${k} ${b[k]}`) });
     const list = (a = [], b = []) => ({ both: a.filter((x) => b.includes(x)), page: a.filter((x) => !b.includes(x)), stage: [...b].filter((x) => !a.includes(x)).sort() });
-    against = { name: INFORCE.name, fighters: [P.fighters, INFORCE.fighters], crafts: map(P.crafts, INFORCE.crafts), gathering: map(P.gathering, INFORCE.gathering), pieces: list(P.pieces, INFORCE.pieces), achievements: list(P.achievements, INFORCE.achievements),
+    against = { name: INFORCE.name, fighters: [P.fighters, num(INFORCE) ?? JSON.stringify(INFORCE.until)], crafts: map(P.crafts, INFORCE.crafts), gathering: map(P.gathering, INFORCE.gathering), pieces: list(P.pieces, INFORCE.pieces), achievements: list(P.achievements, INFORCE.achievements),
       train: Object.fromEntries([...new Set([...Object.keys(P.train), ...Object.keys(INFORCE.train ?? {})])].sort().map((c) => [c, list(P.train[c], INFORCE.train?.[c])])) };
   }
 }
@@ -502,9 +513,9 @@ if (!WORDS) L(NEXT < 0 ? "Our first fighter stands at the cap: no next milestone
 else {
   const P = WORDS.stage, kv = (o) => Object.entries(o).map(([k, v]) => `${k} ${v}`).join(", ") || "—";
   L(`The road to ${IDS[NEXT]} as a stage of \`stage.json\`, from the reference of our shape (${OURSHAPE}) at the newest read${fromSeen.length ? `; from the slower accounts' reads (no reference read there): ${fromSeen.join(", ")}` : ""}. The machine's copy: \`next-stage.json\`.`, "",
-    `- \`fighters\`: ${P.fighters}`, `- \`crafts\`: ${kv(P.crafts)}`, `- \`gathering\`: ${kv(P.gathering)}`, `- \`pieces\`: ${P.pieces.join(", ") || "—"}`, `- \`achievements\`: ${P.achievements.join(", ") || "—"}`,
+    `- \`fighters\`: ${P.fighters}`, `- \`crafts\`: ${kv(P.crafts)}`, `- \`gathering\`: ${kv(P.gathering)}`, `- \`pieces\`: ${P.pieces.join(", ") || (ONE ? "— (none worn by two of the row's accounts: the engine's own)" : "—")}`, `- \`achievements\`: ${P.achievements.join(", ") || "—"}`,
     `- \`train\`: ${Object.entries(P.train).map(([c, l]) => `${c} ${l.join(", ")}`).join("; ") || "—"}`, ...(WORDS.unknown.length ? [`- not in the catalog, kept out: ${WORDS.unknown.join(", ")}`] : []), "");
-  if (!against) L(`No stage list in ${STAGE}.`, "");
+  if (!against) L(PAST ? `No stage in force in ${STAGE}: past the last.` : `No stage list in ${STAGE}.`, "");
   else {
     const t3 = (x) => [x.both, x.page, x.stage].map((l) => l.join(", ") || "—");
     L(`Against the stage in force, "${against.name}" (our top fighter ${US ? level1(US) : 1}; \`--stage\` ${STAGE.replace(/\\/g, "/")}):`, "", row(["field", "both (page/stage)", "the page only", "the stage only"]), row(Array(4).fill("---")),

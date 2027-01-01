@@ -119,6 +119,33 @@
   for 3.8; …`, every term met. Exit 0, 1; 2 for an error (a side that does not play, a run cut or stopped). `check-plan-gate`
   holds the terms.
 
+## The applier (`npm run plan -- apply`)
+- `scripts/season/plan.mts apply` (S10-23; the candidate and its writer in `scripts/season/apply.mts`): the book's
+  `<dataset>/book/next-stage.json` (`scripts/board/README.md`) put into a `"v": 2` stage file through the gate. `--file` (the project's
+  `stage.json`), `--stage` (the live board's newest season's, `season.mjs dataDir`), `--world` (the newest snapshot), `--out`
+  (the temp dir's `plan-apply`: the candidate, the gate's print and runs), `--log`, `--write`. With no `--write` nothing but
+  `--out` and a given `--log` is written. A file with no `"v": 2` is refused in one line, exit 2.
+- The candidate, pure on the file's text, the book and the World (`until` read by `stage.ts reached`, worded by `view.ts
+  untilText`):
+  1. every line and stage whose `until` has come leaves the file, named with its `until` as the view words it — the latch: a
+     `held` count that falls later brings nothing back;
+  2. the book's stage in v2 words: `name` "to N", `from` "book <built>", `until` `{ "level": N }`, and its `crafts`, `gathering`,
+     `pieces`, `achievements` and `train` as the book gives them;
+  3. its place — a stage's milestone is a level `until`'s N (not a skill's); a stage whose `from` begins with "book" is the
+     book's, any other the chat's. Nothing is put on "no row" (`milestone` null), "behind" (the stage in force's N above the
+     book's) or "chat over book: <name>" (the stage in force, or the stage holding N, is the chat's). Else the book's stage
+     holding N is replaced when one of the five fields differs (an empty map or `pieces` list reads as none), else left ("the
+     same"); where no stage holds N it goes before the first stage of a higher N, or at the end;
+  4. the rest as written: the file's text is edited in place, so the top's fields, every line and every stage kept keep their
+     bytes and the keys' order; a new stage is a field a line in the file's indent; CRLF is written LF.
+- Nothing ended and nothing put: one line, exit 0, no play. Only what ended: no play, written with `--write`.
+- Else the gate, a child: `gate --old <file> --new <candidate> --world <snapshot> --days 7`. Accepted (exit 0) with
+  `--write`: the file written whole (a temp file beside it, then a rename). Refused: nothing written, exit 1; the gate's error:
+  exit 2.
+- The log, a JSON line an apply: `{ t, file, snapshot, built, milestone, taken, put | replaced | left, verdict, written,
+  sha256: [before, after] }` — to `--log`, else with `--write` to the file's project's `logs/plan/applied.jsonl`.
+  `check-plan-apply` holds the rules.
+
 ## The step's reason
 - `Step.reason` (`types.ts Reason`) is built in `decide.ts rank` beside the why; the why stays the one string of record,
   to the letter (`check-onepage`).
