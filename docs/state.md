@@ -50,51 +50,49 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
   catalog in `public/data/` (`items.json`, `npc_items.json`, `monsters.json`: recipes, buyers, drops).
 - The code: `CLAUDE.md` and its reference `docs/arch/README.md`. How tasks run: `docs/process.md`.
 
-## Now (2026-12-31, 12:55 UTC)
-- Live: run `fyf0`, `cf2c51b` (141-143), up 12-31 09:39 UTC, clean. **144 landed (`df1584f`), not live: Alex restarts on
-  12-31** (the Nomadic Merchant is overdue). A restart is never 20:30-22:30 UTC, nor in the two hours before a Sun
-  window. **161 points**.
-- **The bank**: 210 slots, 32 free. **Gold 469k**: the market 40,000 a day and 20,000 a purchase, `goldDay` 150,000,
-  `expansionCap` 450,000.
-- **Alex, 12-24: the past tasks' tails are set aside.** 14 open, 49 points. Soon: the queen (73 of 75: the Fairy of
-  12-31), art_of_teleportation (64 of 400), corruption_eradicator (622 of 800). **The five totems are held.**
+## Now (2027-01-01, 13:45 UTC)
+- Live: run `f59d`, `5ea5c2b` (141-144), up 12-31 12:56 UTC, clean (01-01 to 13:40: no error, no block but the
+  Grimlet's, nobody standing); S10-21 and S10-22 landed after it (no restart). A restart is never 20:30-22:30 UTC, nor
+  in the two hours before a Sun window. **170 points, 12th** (brinko 169 behind, Trobyss 178, TheCarriedOne 180 ahead).
+- **The bank**: 210 slots, 13 free. **Gold 476k**: the market 80,000 a day and 45,000 a purchase, `goldDay` 150,000,
+  `expansionCap` 450,000. The island's fares: ~26,000 a night.
+- **Alex, 12-24: the past tasks' tails are set aside.** 40 points open, ten rows listed. Soon: corruption_eradicator
+  (723 of 800; **Fourth is blocked at the Grimlet to 01-01 21:53**: forecast 98%, won 5 of 8 with the Sanguine Edge),
+  draconic_harvest, art_of_teleportation (67 of 400). **The five totems are held.**
 - **The Sun sets the end.** king_of_the_sun 17 of 100; ultimate_rune 29 of 150 coins. The Sun of 12-30: one party, 3 won
-  of 5; First was out for Greater Health (none was made on 140). **143's split**: Fifth + Second + Third (99.3%, 7
-  fights, no sap) and First + Fourth (99.5%; Fourth 32 Enhanced Health Splash a fight, First 9.5 Greater Health); other
-  splits drink 0-3 sap a win. A window of 14 asks 448 Enhanced Health Splash, 251 Health Splash, 141 Greater Health, 28
-  Health Boost (12-31: 270, 109, 132 and 152 eggs, 45). **The Fairy of 12-31: `party.raidParties` 1** (the chat): the
-  queen lacks 2 wins and two parties' kit asked 291 Enhanced Health Splash. **The line comes off after that Fairy,
-  before the Sun of 01-01**; `enchanted_fairy` leaves `party.raids` once the queen is closed.
-- **The magic row**: magic_harvester 247 of 500, magic_lumberjack 2,004 of 3,000; only Second and Fourth gather. 12-30:
-  two spawns, one lost to the owlbear's trip, one 34 sap, 256 wood. **141's A**: a later spawn takes a hero off an
-  earlier trip by a row's whole (the tree: Second and Fourth).
-- **draconic_harvest**: red scales 18 of 100, bones 220 of 250. **141**: a spawn's stock to the fewest potions a kill;
-  the belt's eggs a capped fighter's. **142's E.1**: on three slots a spawn of First and Fifth is 101 kills on 304
-  Greater Health (578 on one slot): ~30 a scale, the 82 left ~2,500, eight spawns.
-- **The Empress's three (13 points): not listed.** 133's "97% on ~6 Health Splash" no longer holds: 143's E.2 — the trio
-  94% on 18.8 Greater Health + 8.5 Enhanced Health Splash a win; 144's C — no plan passes on the farm's four potions
-  (46% with a Champagne), the farm's own choice gave none. **145 (written 12-31, read only)**: how the board fought her
-  (eleven closed the pages; uaprsf before its totems), our farm by its own path, the cost, the verdict. The lines, if it
-  passes: `achievements` + `secrets_in_the_sand`, `sandwhispers_hidden_treasure` (not coin_collector); `party.farm` for
-  `sandwhisper_empress`; `party.runes.healing_aura_rune` 3 (25,000 gold); the first 200 coins: two Greater Healing
-  Runes, then the bag (230).
-- **a_peaceful_island, listed 12-31: 580 of 1,000 at 12:38**, no potion drunk: Fifth's desert scorpion (142 left, 39 s a
-  win with the new Moonlight Staff), the sand snake by First and Second (~125 left; 97%, ~420 s a win: second-best
-  sets), the sandwarden Fifth's (169 left). **carnivore**: 84 cooked scorpion meats to eat, listed when the meats are
-  banked. **magic_power**: 2 fennec ears short, behind the Sun's key; Fourth mines its Alexandrite.
+  of 5. The Fairy of 12-31: one party, 3 won of 3, the queen closed. `party.raidParties` is off, `party.raids` is the
+  Sun alone (12-31 22:41). **The Sun of 01-01, the plans kept 13:07**: Fifth (Fire Res, Health Boost) + Third (Health
+  Splash, Greater Health) + Fourth (Health Splash), 99.75%; First (Greater Health, Fire Res) + Second (Enhanced Health
+  Splash, Health Boost), 100%. The kit at 13:38: Health Splash 320 of 542, Enhanced 418 of 520 (no Magic Wood), Greater
+  Health 78 (72 kept), 96 keys. A short stock caps a party's fights, it does not bench it; the most played is 6.
+- **The magic row**: magic_harvester 299 of 500, magic_lumberjack 2,343 of 3,000; only Second and Fourth gather.
+- **draconic_harvest** 374 of 450. The Red Dragon of 01-01 12:06: 91 fights (Fifth 50 on 76 Champagne, First 30 on 193
+  Greater Health, Fourth 11 on 72), 6 scales, 19 bones; Greater Health 343 → 78. About 12 such spawns are left.
+- **The Empress's three (13 points)** (145's verdict; the lines of 12-31 stand). The farm ran 12-31 23:16 to 01-01 10:09
+  UTC: **8 pages of 24**, 1.2 coins and 19 Health Splash a win. **It stands since: no Sunflower.** The bank at 13:38:
+  Nettle 1,534, Algae 3,638, Sunflower 0, Health Splash 320 (the Sun's). No brew since 06:57; the workers gather nettle
+  and algae, nobody a sunflower (the bids gave 100): `fed`'s dated leaves and `farm-kit` pick **by key** (`decide.ts`
+  `offerC`, `fk0`), and the Sun's short kit dates the farm's leaves. **Task 146 repairs it.** The trios: Fifth + Second
+  + Fourth 18.2 Health Splash a win, First + Second + Fourth 17.2, First + Fifth + Second 31.6 at 83-85%.
+- **magic_power**: 2 fennec ears short; the Fennec's belt waits for 74 Greater Health (6 of 80 free; 46 eggs pay 92) and
+  Third does not brew them behind the farm's day (146's C). Its Alexandrite is bought.
 - **132 and 134, live: two parties at a raid, each member free at the pull** (`party.raidParties` 1 puts one party
   back). The Fairy: Tue, Thu, Sat, Sun 21:00 UTC; the Sun: Mon, Wed, Fri.
 
 ## Next
-- **141-143 live, seen**: the guides and maps banked at resets; fights in star + totem + crystal or pearl (a worker's:
-  guide + star + totem), a gather in doll + star + pearl; First and Fifth on the belt's eggs, Second and Fourth on the
-  baby dragons. **To see**: the Fairy of 12-31 as the parties' rehearsal for the Sun of 01-01.
-- **143's left**: other gear in a party's solve still counts against whoever holds it; the Sun's splits churn (eleven
-  changes in three hours on 12-30).
-- **144, once live — the chat's lines**: `merchant.champagne` `{ "count": 2000, "keep": 0 }` (966 dust, ~150 a day; the
-  merchant every ~30 h); `alone` + `champagne` at `sandwarden`, `desert_scorpion`, `red_dragon` (its C: 2,310, 760 and
-  98-192 s saved a bottle; ~1,270 bottles to the rows' ends). Not the snake, the baby dragon or a `party.farm`.
-- **137, live**: `fallbacks`, `bids.algae`; the teleports wait on Third's hours (the outlook: 01-03).
+- **146, written 01-01 13:50 UTC, is Alex's to run** (`fleet`): a potion's leaves by the brews they bound, a leaf dated
+  only by its dated parent's own shortfall, the belt's brew. A restart after it — not 19:00-22:30 UTC on 01-01.
+- **To see**: the Sun of 01-01 21:00 UTC with two parties (the split, the fights, who drank what).
+- **The engine task after it**: a rule that buys the Powerful Rune at 150 Sun coins (**ultimate_rune is unhandled**,
+  `targets.ts`: the Sun's coin has no source); the farm's trio while its potions bind (145's left: the held plan before
+  the kept sets, a stay one chunk); the Grimlet's forecast against Fourth's losses; 143's left (other gear in a party's
+  solve counts against its holder; the Sun's splits churn); the Red Dragon's Greater Health against the Fennec's belt.
+- **144 live**: `merchant.champagne` `{ "count": 2000, "keep": 0 }` — 840 held; 208 dust banked for the merchant's next
+  visit (every ~30 h, the last 12-31 13:54 UTC); `alone` + `champagne` at `sandwarden` and `red_dragon`.
+- **The market** (`priorities.market`: 80,000 a day, 45,000 a purchase): `bids.recall_potion` and
+  `bids.forest_bank_potion` bought 100 each for art_of_teleportation. `bids.nettle_leaf` and `bids.sunflower` stand
+  (at 12 and 9); no leaf is on sale.
+- **137, live**: `fallbacks`, `bids.algae`; the teleports wait on Third's hours.
 - Also seen: a step whose objective left the list runs on; a listed `use` food becomes every fight's food.
 - A task asks no whole-road run; a hunt for a cause gets a cap in hours.
 - `drop` (12-22): a listed piece's leaf never goes there; dragon_bone and baby_red_dragon_scale are draconic_harvest's.
@@ -103,8 +101,8 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
 - **12-29 (Alex): the chat decides by itself how it is best done; he is not asked.** But the 50 gems' one spawn is kept
   for the tail, the end of January (Alex, 12-29): not spent now. The chat's pick then: the Magic Apparition or the Red
   Dragon, whichever row is last. 150 points gave a bag of 25 more.
-- 12-24 (Alex): the gold's limits and the bank are the chat's. The star dust is kept: stars only, never sold; a
-  Champagne is asked of him first.
+- 12-24 (Alex): the gold's limits and the bank are the chat's. The star dust: stars first, never sold; the Champagne is
+  his yes of 12-30.
 - 12-21 (Alex): the gate is the chat's; gold is not saved, it is spent for points as the chat sees best; the service may
   restart itself when wedged; small repairs stay in the chat.
 - 12-16 (Alex): the teleport potions may be bought (19,400); no bids for raw fish. 12-14 (Alex): a spawn's take has no

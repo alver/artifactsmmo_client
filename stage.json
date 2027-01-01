@@ -22,7 +22,7 @@
   "aboutPriorities": "Task 109, written by the planning chat on 12-14 (Alex: every control leaves the page; a control that is ever needed is a field here). priorities: Alex's numbers, changed on his word only (docs/decisions.md) - minWin: the floor of a fight's win rate; market: the exchange's gold a day and the most one purchase; goldDay: the most the fleet spends in a UTC day (the raid and a bank expansion aside; 0: no ceiling); expansionCap: the most one bank expansion may cost; raidGold: the most a raid window's entries take; on: who the planner plays (a name left off is switched off).",
   "priorities": {
     "minWin": 0.75,
-    "market": { "day": 40000, "piece": 20000 },
+    "market": { "day": 80000, "piece": 45000 },
     "goldDay": 150000,
     "expansionCap": 450000,
     "raidGold": 0,
@@ -116,7 +116,8 @@
     {
       "name": "5: the last tier's weapons, the gate, the Empress, then the Sun",
       "fighters": 50,
-      "party": { "third": ["Second", "Fourth"], "raidThird": "Fourth", "raidParties": 1, "raids": ["enchanted_fairy", "god_of_the_sun"], "runes": { "healing_aura_rune": 2, "burn_rune": 0, "lifesteal_rune": 0, "protection_rune": 0 }, "raidPieces": ["snakeskin_armor"] },
+      "party": { "third": ["Second", "Fourth"], "raidThird": "Fourth", "raids": ["god_of_the_sun"], "runes": { "healing_aura_rune": 3, "burn_rune": 0, "lifesteal_rune": 0, "protection_rune": 0 }, "raidPieces": ["snakeskin_armor"],
+        "farm": { "sandwhisper_empress": ["health_splash_potion", "health_boost_potion", "fire_res_potion", "air_res_potion"] } },
       "crafts": { "weaponcrafting": 50, "gearcrafting": 50, "jewelrycrafting": 50 },
       "gateOrder": ["gearcrafting", "jewelrycrafting", "weaponcrafting"],
       "gathering": { "fishing": 50, "mining": 50, "woodcutting": 50, "alchemy": 50 },
@@ -135,7 +136,8 @@
         "fire_shield",
         "life_crystal", "enchanted_rune", "altar_totem", "moonlight_staff", "new_year_star",
         "corrupted_crown", "earth_shield", "enchanter_pants",
-        "powerful_rune"
+        "powerful_rune",
+        "darkforged_plate", "corrupted_skull", "malefic_crystal", "topaz_book"
       ],
       "achievements": [
         "queen_of_the_enchanted_forest", "king_of_the_goblins", "crafted_with_honor",
@@ -155,16 +157,17 @@
         "king_of_the_sun", "ultimate_rune",
         "magic_power", "tasks_coins_fan",
         "art_of_teleportation", "draconic_harvest",
-        "welcome_to_hell", "a_peaceful_island"
+        "welcome_to_hell", "a_peaceful_island", "carnivore",
+        "secrets_in_the_sand", "sandwhispers_hidden_treasure"
       ],
       "alone": {
         "sea_marauder": ["greater_health_potion"],
         "grimlet": ["enhanced_health_potion", "health_boost_potion"],
         "dusk_beetle": ["enhanced_health_potion", "greater_health_potion", "health_boost_potion", "minor_health_potion"],
-        "sandwarden": ["greater_health_potion", "enhanced_health_potion", "health_boost_potion"],
+        "sandwarden": ["greater_health_potion", "enhanced_health_potion", "health_boost_potion", "champagne"],
         "efreet_sultan": ["greater_health_potion", "health_boost_potion"],
         "baby_red_dragon": ["fire_res_potion"],
-        "red_dragon": ["fire_res_potion", "greater_health_potion"],
+        "red_dragon": ["fire_res_potion", "greater_health_potion", "champagne"],
         "desert_scorpion": ["earth_res_potion", "greater_health_potion", "health_boost_potion"],
         "sand_snake": ["air_res_potion", "greater_health_potion"],
         "fennec": ["earth_res_potion", "greater_health_potion", "health_boost_potion"]
@@ -175,10 +178,10 @@
       "spawns": [],
       "fallbacks": { "Second": "fishing", "Fourth": "fishing" },
       "short": 12,
-      "merchant": { "piece_of_obsidian": { "for": "making_a_nether_portal", "max": 350, "gold": 150000 } },
+      "merchant": { "piece_of_obsidian": { "for": "making_a_nether_portal", "max": 350, "gold": 150000 }, "champagne": { "count": 2000, "keep": 0 } },
       "buy": { "mithril_ring": { "count": 2, "max": 20000, "when": "cultist_cloak" }, "mithril_platelegs": { "count": 2, "max": 5000, "when": "amulet_of_the_grand_master" } },
-      "make": { "enchanter_pants": { "count": 2 } },
-      "bids": { "hellhound_collar": { "max": 1500, "count": 4 }, "lava_fish": { "max": 500, "count": 50 }, "marauder_hand": { "max": 150, "count": 8 }, "star_dust": { "max": 50, "count": 600 }, "fennec_ear": { "max": 5000, "count": 2 }, "algae": { "max": 30, "count": 3000 }, "full_moon_vampire_cape": { "max": 100, "count": 4 } },
+      "make": { "enchanter_pants": { "count": 2 }, "darkforged_plate": { "count": 1 } },
+      "bids": { "hellhound_collar": { "max": 1500, "count": 4 }, "lava_fish": { "max": 500, "count": 50 }, "marauder_hand": { "max": 150, "count": 8 }, "star_dust": { "max": 50, "count": 600 }, "fennec_ear": { "max": 5000, "count": 2 }, "algae": { "max": 30, "count": 3000 }, "full_moon_vampire_cape": { "max": 100, "count": 4 }, "recall_potion": { "max": 40, "count": 100 }, "forest_bank_potion": { "max": 165, "count": 100 }, "nettle_leaf": { "max": 25, "count": 3000 }, "sunflower": { "max": 20, "count": 2000 } },
       "offers": { "iron_bar": { "min": 200 }, "steel_bar": { "min": 180 }, "gold_bar": { "min": 150 }, "skeleton_bone": { "min": 50 }, "dead_wood_plank": { "min": 40 }, "full_moon_vampire_cape": { "min": 45 }, "lizard_skin": { "min": 95 }, "cyclops_eye": { "min": 7 }, "magical_cure": { "min": 2572 } },
       "train": { "gearcrafting": ["mithril_platelegs"], "jewelrycrafting": ["mithril_ring"], "weaponcrafting": ["mithril_pickaxe", "mithril_axe"] }
     }
