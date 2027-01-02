@@ -93,7 +93,8 @@ Worlds:
   - Fourth's (the Moonlight Staff, Fire Shield, Mithril Platebody, a Healing Aura Rune): Fourth's sets now have the Earth
     Shield.
   - So none holds anyone, and none needs a drop at boot. `dropShortStacks` still passes them (a party's why has no "vs").
-- **The raid checks:** none moved. All 8 `check-raid*` checks and the 17 raid and party scenarios are green, unchanged.
+- **The raid checks:** none moved. The 8 `check-raid*` checks, the 15 raid scenarios and the 6 party scenarios are green,
+  unchanged, on the first form and again in the gate on the last.
 
 ## C as built
 - `farmPotions` asks its potions of the farm the first capped fighter would take in a World of who would play (the kit
@@ -180,7 +181,10 @@ for Third; a splash is 1 Nettle, ½ Sunflower, ½ Algae):
    - The floor back at 75%: the farm's search (now running) keeps all four trios clear of the blocks, and the farm plays
      again 12 minutes after the refusal (the fake's clock).
    - Meanwhile Second brews the splash and Fourth gathers Nettle for the farm.
-   - At the start it cannot pass: the blocks hold the three out for 24 hours, and no farm search runs. (TBD: the run)
+   - At the start (its `src/` checked out in the copy, then restored) it fails: refused at 17 minutes, then no farm fight in the
+     hour, nothing of the farm's potions worked, no brew, no kept sets ("the farm's sets []"). The blocks hold the three out for
+     24 hours, and no farm search runs.
+   - The check asserts all three blocked on their sets, the replay's members on sets no block holds, and a brew in between.
    - Two things in the fake shaped the scenario:
      - A take past a stack: Second's 321 splash leave its bag room for one Cheese, eaten on the way in, so the gate's refusal
        ended "ran dry" with no block. See what was left.
@@ -190,8 +194,30 @@ for Third; a splash is 1 Nettle, ½ Sunflower, ½ Algae):
 4. `check-farm-plan` case 4 (the blocks gone, the potions laid in: every trio's kept sets 98–99.7%). The farm takes the least
    chain, First, Fifth and Second (3,083 s a win), over the first in the order, First, Second and Fourth (3,625 s). At the
    start: First, Second and Fourth.
-5. `s9-decisions --compare` against the start: (TBD)
-6. The gate and the reference: (TBD)
+5. `s9-decisions --compare` against the start. Base: `node --import tsx scripts/season/s9-decisions.mts` with `src/` at `0fd9d99`
+   in the copy (the new 01-02 fixture in both); the change: the same with `--compare`, on the last code (`b54b982`).
+   **234 of 245 rows are identical.** The 11 that move:
+   - **`world-2026-12-14-0941.json`, First and Fifth (B).**
+     - Was First's training's kill and Fifth's gate gather; now the farm: the Goblin Priestess with Second and Fourth (100%),
+       and the Lich with First and Second (100%, a listed drop).
+     - That World stores `kill:` blocks of the three bosses, "First is not in the party any more", each with a set and a level
+       (Second's at 41, now 42). Under B a block on another set or level holds nothing.
+     - The live boot drops such a member-gone block anyway (`docs/arch/planner/core.md`); check-farm's 108 cases clear them
+       for that reason.
+   - **`world-2026-12-16-1624.json` and `-2029.json`, First, Fifth and the workers (A): 9 rows.**
+     - Was the farm at Rosenblood, First, Fifth and Fourth, "wins 80% … no potion". That was the lean plan: the plan "held"
+       drinks Health Splash and Fire Res, 1 Fire Res is held, so task 125's re-solve dropped the potions and played at 80% by
+       one seed.
+     - Now the lean plan must clear the bar (81%), and its mean does not. So the farm keeps the plan with potions and waits
+       for them: "the party (Rosenblood: First, Fifth, Fourth) waits: the potions: 310 Health Splash Potion held, a win drinks
+       7.46, 1 Fire Res Potion held, a win drinks 1.00". First and Fifth take their trainings.
+     - The workers now buy the farm's Sunflower ("for the farm's potions: Health Splash Potion ×4413 for the rosenblood")
+       where they fought alone, cooked, or worked a short objective. That is 107's asks for a farm waiting on its potions.
+6. The gate:
+   - The first run, on `bcb1e8c`: 315 of 316 (`check-stay-eats` 3 and 4, above).
+   - The second, on `5dee586`: 316 of 316, noted for the landing.
+   - The reference follows the code: `docs/arch/planner/farm.md`, `party.md`, `raid.md`, `needs.md` (29,999 characters),
+     `core.md`, `docs/arch/fight.md`, and the rule `.claude/rules/fight.md`; `check-docs` green.
 
 **Checks that moved:** `check-farm` cases 1 and 8 (Rosenblood on the 12-13 copy).
 - First, Second and Fourth win 96.1% at 2,268 s of chain a win; First, Fifth and Second win 83.5% at 1,322 s. Both clear the
@@ -201,9 +227,51 @@ for Third; a splash is 1 Nettle, ½ Sunflower, ½ Algae):
   chain: Fourth (level 39) leaves the party. The chat should say whether the least chain should rule only while a listed drop
   is open.
 - Case 11 (the cloak line) moved with B's first form and came back with the set-less block read in `may`.
+- `check-stay-eats` cases 3 and 4 (the 12-24 copy). The farm at Rosenblood now takes First, Fifth and Second (97.7%, the least
+  chain) over the first trio, Fifth, Second and Fourth (99.8%). That trio drinks 0.08 Small Health a win, so the farm asks 56 of
+  them, and Second's decision became their Sunflower instead of its task step. The cases are about a task step's food, so
+  200 Small Health are banked in their World, as 136 banked the belt's leaves; both pass again.
 
 ## The review (one round, a fresh context on the diff)
-(TBD)
+18 findings (the report's absence aside): 8 repaired, 10 answered.
+
+Repaired:
+- **Nothing ranked for the margin.** The farm's search ranked its sets at the bare floor (`kitBetter`: past the floor, the
+  fewer seconds a win), so it could keep a fast 77% set over a 95% one. It now ranks against the floor plus `FARM_MARGIN`.
+  The held plan stays a solo solve; A takes the better of the two.
+- **An under-the-bar plan short of potions said "the potions" first,** and the farm's asks then took it even with no listed
+  drop open. Now its wait is the bar's ("its best plan wins …"), before its potions, and asks nothing without a drop.
+- **Proof 2 checked "one worker's the farm's"**; it now checks each. Second's is `farm-kit`. Fourth's is `farm-kit` or the bid
+  for a splash leaf. Third's is the kitchen, a rule above `farm-kit`, as at the start.
+- **Proof 3 accepted two blocks and any replay.** It now wants the three members blocked on their sets, the replay's members on
+  sets no block holds, and a brew in between.
+- **`check-farm-plan`'s header** described another trio, floor and case 3; restated.
+- **`needs.md` had lost "`raidKept` of the live World"**; restored, the file trimmed to 29,999 characters.
+- **A dated measurement in `farm.md`** (the 01-01 22:30 numbers); moved out (it is in this report).
+- **`.claude/rules/fight.md`** said the planner and the gate read "that one number". It now names the one exception: a farm's
+  plan reads the gate's mean at the floor plus the margin, so it never admits what the gate refuses.
+
+Answered:
+- **A plan under the floor waits silently** (the task: "no trio clears it: the farm waits, said"). The wait is said for the best
+  plan admitted at the floor, the case the margin alone holds (the task's 77%). A plan under the floor was never the farm's and
+  asks nothing; saying it would put a wait on every fighter's why wherever the farm's boss is out of reach, ahead of a raid's
+  own wait (`partyChoice`'s order: a waiting party, then the farm's wait, then the raid's).
+- **The raid reads its kept plan, not a candidate.** Its members are chosen before its plan exists (`raidMembers`). The kept
+  plan is the set the runner wears there; with none giving the member a set, the block holds as before. Said in B.
+- **"The kept plan's pieces"**: nothing asks them, and none is needed (C, above).
+- **Proofs 1, 2 and 4 are red on the start only by an import** (`farmTrios`, `FARM_MARGIN`). Their cases on the start were run
+  apart (`D:/Temp/147/start.mts`, quoted in Proof); the check's header says so.
+- **The farm's search now waiting for the raid's split is unasked.** It is what lets A's kept sets and B's search exist in play
+  at all; named in the summary and the restart.
+- **The search does more with a block than go on through it** (its key, no blocked state, a blocked start's first move). "A
+  refusal is the moment another set is wanted": without it the search, started from the same sets, climbs back to the refused
+  ones, and the key without the blocks would keep the search of before the refusal.
+- **`farmTrios`** is exported for the checks and D's table alone.
+- **A member's block holds one set,** so a second refusal on another set frees the first and the farm could alternate between two
+  refused sets. With the margin a refusal is rare (about 1 in 20 chunks at the bar), and each costs one walk, not a day.
+- **The farm is silent while the search restarts after a refusal.** Its members take their own work meanwhile; the search is
+  minutes.
+- **The least chain rules the Rosenblood farm too** (one third's XP there instead of two). Said under "Checks that moved".
 
 ## What was left
 - **A take past a stack crowds out the food.** A farm's stay puts the splash past the slot's 100 in the bag, and the chunk's
@@ -219,13 +287,17 @@ for Third; a splash is 1 Nettle, ½ Sunflower, ½ Algae):
 ## Restart
 Needed: `src/plan/planner/party.ts` and `src/state/planner.ts` changed. It is Alex's. Never 19:00–22:30 UTC on a Sun day: the
 next is 01-04; 01-02 and 01-03 are free at any hour.
+- After it the farm's search runs in play for the first time since the raids were listed: ~40 s of CPU a settle, in calls of
+  `FARM_MOVES` ratings with the event loop free between, on the five-minute tick after the raid's split.
+- On the live World the farm then plays at once: Fifth, Second and Fourth at 97% (no stored block meets their sets).
 
 ## Files
 - `src/plan/planner/party.ts` (`asGate`, `FARM_SEEDS`, `FARM_MARGIN`, `holdsOut`, `blockedIn`, `farmAsks`, `farmBar`,
   `chainOf`, `farmPlan`, `farmTrios`, `farmSearch`/`farmGen`, `choiceOf`, `raidHeldOut`, `farmPotions`), `src/state/planner.ts`
   (`farmSearchCheck`).
 - `scripts/check-farm-plan.mts`, `scripts/scenarios/farm-refusal.mts`, `scripts/fixtures/world-2027-01-02-0000.json` (new);
-  `scripts/check-farm.mts` (cases 1 and 8).
-- `docs/arch/planner/farm.md`, `party.md`, `raid.md`, `needs.md`, `core.md`, `docs/arch/fight.md`; `docs/tasks.md`; this report.
+  `scripts/check-farm.mts` (cases 1 and 8), `scripts/check-stay-eats.mts` (cases 3 and 4's World).
+- `docs/arch/planner/farm.md`, `party.md`, `raid.md`, `needs.md`, `core.md`, `docs/arch/fight.md`; `.claude/rules/fight.md` (the
+  farm's stricter reading); `docs/tasks.md`; this report.
 
-Run: (TBD)
+Run: 12:01–14:52 (local, 01-02 12:01–14:52) · claude-opus-5-5 · gate 2 runs, 1,101 s and 1,096 s · review: 18 findings, 8 repaired / 10 answered
