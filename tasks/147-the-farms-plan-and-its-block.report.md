@@ -300,4 +300,4 @@ next is 01-04; 01-02 and 01-03 are free at any hour.
 - `docs/arch/planner/farm.md`, `party.md`, `raid.md`, `needs.md`, `core.md`, `docs/arch/fight.md`; `.claude/rules/fight.md` (the
   farm's stricter reading); `docs/tasks.md`; this report.
 
-Run: 12:01–14:52 (local, 01-02 12:01–14:52) · claude-opus-5-5 · gate 2 runs, 1,101 s and 1,096 s · review: 18 findings, 8 repaired / 10 answered
+Run: 12:01–14:50 (local, 01-02 12:01–14:50) · claude-opus-5-5 · gate 2 runs, 1,101 s and 1,096 s · review: 18 findings, 8 repaired / 10 answered
