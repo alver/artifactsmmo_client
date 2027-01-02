@@ -63,8 +63,8 @@
   loss), not a win's.
 - `party.ts raidChoice(world, name)`, asked before any boss (`partyChoice`): for each listed raid read, the fighters that
   are on and the stage's third (three at most, two at least; `party.ts raidMembers`), `name` among them, none blocked for
-  the raid (`raid:<code>@<name>`) nor for the boss on the set the raid's kept plan gives it (else the one it wears;
-  `kill:<boss>@<name>`, its set and level: `party.ts raidHeldOut`) now or, the window shut, at its next opening (its kit
+  the raid (`raid:<code>@<name>`) nor for the boss on the set the raid's kept plan gives it (none: held; `kill:<boss>@<name>`,
+  its set and level: `party.ts raidHeldOut`) now or, the window shut, at its next opening (its kit
   too); the raid's plan (`raidParty`, above) at the floor;
   each member on the raid's tile (`reach.ts nearestSpot` "raid"); every member's XP over 0; one that plays first.
 - The way in: the item whose `teleport` lands on the raid's tiles (the Enchanted Potion, `reach.ts teleportsInto`) where

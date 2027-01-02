@@ -609,15 +609,10 @@ function farmHeld(world: World, boss?: string): Map<string, number> {
   for (const b of world.bank) if (item(b.code)?.type === "utility" && !line.includes(b.code)) out.set(b.code, Infinity);
   return out;
 }
-/** Task 107 (C.3): the farm's party at `boss`, in this order of trying — a capped fighter and two of the thirds; two capped fighters
- *  and a third (no pair: a capped fighter and one third passes on a stack of potions a win, which pays its third less than its lone
- *  fight: docs/strategy/107/solo.md) — the first whose members `ok` admits, all reach the boss (a carried item, the cloak, each its
- *  own or the bank's, one a member), a third gains XP there at the party's average (each third, but where a listed drop objective
- *  of the boss is open: the lich's shards at 0 XP) and whose plan in what they hold (partyPlan "held") passes the floor. */
 /** Task 147 (A): a farm plan as the runner's gate reads it fight after fight — the sets as worn at full HP, the mean p of FARM_SEEDS samples
  *  of WIN_N rolls: the gate's seed holds every stack under SHORT_STACK as worn, so each fight of a chunk rolls a fresh sample (the 22:30
  *  party of 01-01: its plan's one seed 83.8%, its mean 81.3%, the gate 78.3-83.8%). */
-export const FARM_SEEDS = 8;
+const FARM_SEEDS = 8;
 function asGate(fw: World, m: Monster, plan: PartyPlan): PartyPlan {
   const chs = plan.members.map((x) => fw.characters.find((c) => c.name === x.name)!), R = rater(fw, chs, m), ss = plan.members.map((x) => x.slots);
   let p = 0;
@@ -632,9 +627,9 @@ export const FARM_MARGIN = 0.06;
  *  it is read. */
 const blockedIn = (world: World, boss: string, plan: PartyPlan, at = world.now): string[] =>
   plan.members.filter((x) => { const c = world.characters.find((y) => y.name === x.name); return !!c && holdsOut(world, boss, c, x.slots, at); }).map((x) => x.name);
-function holdsOut(world: World, boss: string, c: Character, slots: Slots, at = world.now): boolean {
+function holdsOut(world: World, boss: string, c: Character, slots: Slots, at = world.now, any = false): boolean {
   const b = world.blocked[`kill:${boss}@${c.name}`];
-  return !!b && b.until > at && (b.level == null || b.level === c.level) && (b.set == null || b.set === fightSig(Object.values(slots).filter((x): x is string => !!x)));
+  return !!b && b.until > at && (b.level == null || b.level === c.level) && (any || b.set == null || b.set === fightSig(Object.values(slots).filter((x): x is string => !!x)));
 }
 /** Task 147 (C): the farm's asks (a kit World: who would play) while a listed drop of the boss is open — they read no block and the floor
  *  alone, as on a playing day; `farmBar`, the p a farm plan clears (A: the floor and FARM_MARGIN). */
@@ -642,6 +637,13 @@ const farmAsks = (world: World, ts: Target[]): boolean => kitWorlds.has(world) &
 const farmBar = (world: World, ts: Target[]): number => minWinOf(world) + (farmAsks(world, ts) ? 0 : FARM_MARGIN);
 /** Task 147 (A): a farm plan's potions at their chain, a won fight (potSec over p). */
 const chainOf = (world: World, p: PartyPlan): number => potsSec(world, { used: p.members.map((x) => x.use) }) / p.p;
+/** Task 107 (C.3): the farm's party at `boss`, of the trios in this order — a capped fighter and two of the thirds; two capped fighters
+ *  and a third (no pair: a capped fighter and one third passes on a stack of potions a win, which pays its third less than its lone
+ *  fight: docs/strategy/107/solo.md) — whose members `ok` admits, all reach the boss (a carried item, the cloak, each its own or the
+ *  bank's, one a member) and a third gains XP there at the party's average (each third, but where a listed drop objective of the boss
+ *  is open: the lich's shards at 0 XP). Task 147 (A): each trio's plan the better of "held" and the search's kept sets as the gate reads
+ *  them (asGate), none a block holds; of those that clear farmBar the least chain a won fight, the order breaking a tie; none: the best
+ *  at the floor, `under`. `seen`: each trio's plan (the checks). */
 function farmPlan(world: World, boss: string, m: Monster, ts: Target[], thirds: string[], cap: number, ok: (c: Character) => boolean, seen?: PartyPlan[]): (PartyPlan & { short?: string; under?: true }) | undefined {
   const drop = ts.some((t) => t.work.kind === "kill" && !!t.work.drop && t.left > 0), asks = farmAsks(world, ts), bar = farmBar(world, ts);
   const caps = world.characters.filter((c) => isOn(c.name, world) && roleOf(c.name, world) === "fighter" && c.level >= cap && ok(c));
@@ -853,7 +855,7 @@ function choiceOf(world: World, name: string): PartyChoice | undefined {
     if (!m) continue;
     // task 147 (B): a member's block holds it out of the plan that gives it the blocked set (farmPlan, blockedIn below), not of the boss —
     // but one written with no set (a stall's, a member gone) holds every set: out from the start (the farm's cloak line names no such party)
-    const may = (c: Character): boolean => ts.every((t) => t.gates.every((g) => g.kind === "group" || met(g, c, world))) && !holdsOut(world, boss, c, {});
+    const may = (c: Character): boolean => ts.every((t) => t.gates.every((g) => g.kind === "group" || met(g, c, world))) && (farmAsks(world, ts) || !holdsOut(world, boss, c, {}));
     let plan: PartyPlan | undefined, held: string[] = [];
     if (farm) {
       plan = farmPlan(world, boss, m, ts, thirds, cap, (c) => may(c) && (c.name === name || pulled(world, c.name, boss)));
@@ -1104,10 +1106,11 @@ function raidMembers(world: World, code: string, names?: string[]): { raid: Raid
   return chs.length >= 2 ? { raid, m, chs } : undefined;
 }
 /** Task 147 (B): whether the raid boss's `kill:` block holds `c` out at `at` — while the set the raid's kept plan gives it (World.raidPlans, a
- *  party of the split's too; with none, the set it wears) is the blocked one at its level. */
+ *  party of the split's too) is the blocked one at its level; no kept plan giving it a set, the block holds (out of the raid, no plan of it
+ *  is kept: a set it wears for other work would free it into the same refused set). */
 function raidHeldOut(world: World, code: string, m: Monster, c: Character, at: number): boolean {
-  const kept = Object.entries(world.raidPlans ?? {}).find(([k, v]) => (k === code || k.startsWith(`${code}#`)) && v.members.some((x) => x.name === c.name))?.[1];
-  return holdsOut(world, m.code, c, kept?.members.find((x) => x.name === c.name)!.slots ?? Object.fromEntries(GEAR_SLOTS.map((g) => [g, slotCode(c, g) || undefined])), at);
+  const kept = Object.entries(world.raidPlans ?? {}).filter(([k]) => k === code || k.startsWith(`${code}#`)).flatMap(([, v]) => v.members).find((x) => x.name === c.name);
+  return kept ? holdsOut(world, m.code, c, kept.slots, at) : holdsOut(world, m.code, c, {}, at, true);
 }
 /** Task 075 (B): a better candidate replaces the kept plan only by this much more damage a second. */
 export const RAID_KEEP = 0.03;
