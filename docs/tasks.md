@@ -191,3 +191,4 @@ characters). The date is the commit's; "restart" says whether the change needed 
 | S10-22 | The budget's 7 points were `piece` binding the party's runes: the opening leaves it out (55 points); a v2 file's plan view, its records, digest lines and card | 2026-12-31 | no |
 | 146 | A potion's leaves by the brews their held units pay, the brew first, none past the bound; a dated leaf its parent's units alone; a belt the bank pays opens | 2027-01-01 | yes |
 | S10-23 | The applier: `npm run plan -- apply` puts the book's stage into a v2 `stage.json` through the gate; the book reads a v2 `--stage`, a piece needs two accounts | 2027-01-01 | no |
+| 147 | The farm's plan: held or kept as the gate reads it, 6 points over the floor, least chain; a kill block holds its set only; the asks outlive it; the search now runs | 2027-01-02 | yes |
