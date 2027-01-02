@@ -25,4 +25,4 @@
 - **A sandbox account in the book**: `ME` is `alverus`, and our state is the board's reads of the live server, where a sandbox account is neither on the ladder nor read. The book would need `--me <account>` and our state from the sandbox home's snapshot (the first character's combat level and the shape give `NEXT`, `OURSHAPE` and the stage in force); the reference stays the live board's.
 - **Restart.** None: no `src/` change; `npm run land` says so.
 
-Run: 21:09–01:12 (local, 01-01 to 01-02) · claude-opus-5-5 · gate 1 run, 1162 s each · review: none (no `src/` change)
+Run: 21:09–01:29 (local, 01-01 to 01-02) · claude-opus-5-5 · gate 2 runs (the second after merging the fleet's 146 for the report's landing), 1162 and 977 s · review: none (no `src/` change)
