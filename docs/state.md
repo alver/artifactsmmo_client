@@ -50,52 +50,52 @@ The planning chat's file, ≤ 150 lines and 10,000 characters: what no longer ho
   catalog in `public/data/` (`items.json`, `npc_items.json`, `monsters.json`: recipes, buyers, drops).
 - The code: `CLAUDE.md` and its reference `docs/arch/README.md`. How tasks run: `docs/process.md`.
 
-## Now (2027-01-02, 11:00 UTC)
-- Live: run `be6g`, `d1af280` (146, S10-23), up 01-02 10:45 UTC, a clean boot. A restart is never 20:30-22:30 UTC on a
-  listed raid's night, nor in the two hours before a Sun window. **172 points**: art_of_teleportation closed 01-02
-  07:45.
+## Now (2027-01-02, 14:45 UTC)
+- Live: run `be6g`, `d1af280` (146, S10-23), up 01-02 10:45 UTC. **147 landed 01-02 13:48 UTC (`189e65f`, gate 316 of
+  316) and waits for its restart** (Alex's; 01-02 and 01-03 at any hour). A restart is never 20:30-22:30 UTC on a listed
+  raid's night, nor in the two hours before a Sun window. **172 points**.
 - **The bank: 230 slots, 26 free; gold 107k.** The expansion was bought 01-01 20:53 UTC for 448,000 (8 free, under
   `expansionCap` 450,000); the next is 448,000 too and, under 10 free, would hold the gold back again: the chat's to set
-  before then. The market 80,000 a day and 45,000 a purchase, `goldDay` 150,000. 01-01: fights and bags 87,000 in, fares
-  36,000.
+  before then. The market 80,000 a day and 45,000 a purchase, `goldDay` 150,000.
 - **Alex, 12-24: the past tasks' tails are set aside.** 38 points open, nine rows listed. Soon: corruption_eradicator
-  (754 of 800: two Corrupted Owlbear spawns on 01-02; Fourth at the Grimlet: forecast 98%, won 5 of 8 with the Sanguine
-  Edge), draconic_harvest. **The five totems are held.**
-- **The Sun sets the end.** king_of_the_sun 22 of 100; ultimate_rune 41 of 150 coins. `party.raids` is the Sun alone,
-  two parties. **The Sun of 01-01: 5 won of 5** in a window of 9 min 21 s. First + Fifth + Third 4 (2:45 a fight: four
-  is the most a party gets); **Second + Fourth 1**: Second's set drank 30 Greater Health a fight and ran dry, the party
-  was solved again on Enhanced Health Splash at 21:07 and the window closed before its call. The kit was kept for
-  another split (13:07: Fifth + Third + Fourth, First + Second; 72 Greater Health) and the Red Dragon of 12:06 had drunk
-  343 down to 78. At 5 a window the row ends ~02-08, at 8 ~01-25. The next: 01-04; its kit: Enhanced 362 of 425.
-- **The magic row**: magic_harvester 299 of 500, magic_lumberjack 2,343 of 3,000; only Second and Fourth gather.
-- **draconic_harvest** 379 of 450: 71 red scales left.
-- **The Empress's three (13 points)** (145's verdict; the lines of 12-31 stand). **8 pages of 24**; 1.2 coins and 17-19
-  Health Splash a win. The farm ran 12-31 23:16 to 01-01 10:09 UTC, stood to 22:30 for Sunflower (146 repaired the
-  leaves' order), and **stands since 01-01 23:03: the farm took the plan "held" at 77% (Second in the tank's set) before
-  the search's kept sets (91-97% that morning), the gate read 75%, and First, Second and Fourth are blocked at the boss
-  to 01-02 23:03** — by the clock alone (`party.ts`), through the boot. With the farm gone its potions were not asked:
-  the fleet fished and ran tasks all night. **Task 147 repairs it.** The bank, 01-02 00:00: Health Splash 459, Sunflower
-  54, Nettle 3,713, Algae 3,544. The trios: First + Second + Fourth 17.2 Health Splash a win, Fifth + Second + Fourth
-  18.2, First + Fifth + Second 31.6, First + Fifth + Fourth 26.8.
-- **magic_power**: 2 fennec ears short; the Fennec's belt waits for 101 Greater Health (93 banked, the Sun's; 852 eggs
-  overnight): 146's C opens its brew — to see on `be6g`. Its Alexandrite is bought.
+  (754 of 800; Fourth at the Grimlet: forecast 98%, won 5 of 8 with the Sanguine Edge), draconic_harvest (379 of 450: 71
+  red scales). **The five totems are held.**
+- **The Sun sets the end.** king_of_the_sun 22 of 100 — fights won, one a fight whatever the party's size; ultimate_rune
+  41 of 150 coins. `party.raids` is the Sun alone, two parties. **The Sun of 01-01: 5 won of 5** in 9 min 21 s, four
+  calls a party (162 s). First + Fifth + Third 4; **Second + Fourth 1**: its plan drank 30 Greater Health a fight with
+  36 to take (the Red Dragon of 12:06 had drunk 343 down to 78) and ran dry; the plan on Enhanced Health Splash that
+  paid seven fights was taken at 21:07, too late. At 5 a window the row ends ~02-08, at 8 ~01-25, at 12 ~01-18, at 20
+  ~01-11. The next: 01-04; its kit: Enhanced 362 of 425.
+- **The magic row**: magic_harvester 299 of 500, magic_lumberjack 2,343 of 3,000.
+- **The Empress's three (13 points)** (145's verdict; the lines of 12-31 stand). **8 pages of 24.** The farm stands
+  since 01-01 23:03 UTC: a plan "held" at 77% (the morning's: 91-97%), the gate's 75%, and First, Second and Fourth
+  blocked for a day, the farm's potions unasked. **147 (to restart)**: the farm's search had never run in play (it
+  returned while the raid's split ran: no kept sets since 12-26); a trio's plan is the better of "held" and kept, rated
+  as the gate's mean of 8 samples; the farm takes the trio of the least chain a won fight whose plan clears the floor by
+  6 points (`FARM_MARGIN`), else waits, said; a `kill:` block holds its set only; the farm's asks outlive it. On the
+  13:00 World: **Fifth + Second + Fourth 97.2%, 13.6 Health Splash a win, 155 s**; First + Second + Fourth 57.4%; the
+  two-fighter trios 80.3%. ~300-340 wins a day on the banked Algae (1.7 days), then 60-80; **the 24th page ~01-03
+  07:00-10:00 UTC** for a restart at 15:00.
+- **magic_power**: 2 fennec ears short; the Fennec's belt waits for 101 Greater Health (93 banked, the Sun's): 146's C
+  opens its brew. Its Alexandrite is bought.
 - **132 and 134, live: two parties at a raid, each member free at the pull** (`party.raidParties` 1 puts one party
   back). The Fairy: Tue, Thu, Sat, Sun 21:00 UTC; the Sun: Mon, Wed, Fri.
 
 ## Next
-- **147, written 01-02 11:00 UTC, is Alex's to run** (`fleet`): the farm's best plan clear of the gate, a party's gate
-  block the plan's, the farm's needs through a refusal. A restart after it, at any hour of 01-02 and 01-03.
-- **148, to write, before the Sun of 01-04**: the raid's kit kept for the split the pull takes (01-01: the second party
-  one fight of four; 143's left: the splits churn, other gear in a solve counts against its holder) and a spawn's
-  Greater Health under the Sun's. No restart 19:00-22:30 UTC on 01-04.
+- **148, written 01-02 14:45 UTC, is Alex's to run** (`fleet`; wanted before the Sun of 01-04): A, a raid party's plan
+  by the fights its stock wins in the window; B, parties of one read and, where a lone hero passes, allowed under
+  `party.raidParties` (the chat raises the line after the report); C, the coins. No restart 19:00-22:30 UTC on 01-04.
+- **To see after 147's restart**: the farm at once (Fifth + Second + Fourth), the three blocks holding nobody, the
+  search's lines in the raw log; a farm step ending "ran dry" before its first fight (147's left: a take past a stack
+  crowds out the food).
 - **After them**: a rule that buys the Powerful Rune at 150 Sun coins (**ultimate_rune is unhandled**, `targets.ts`);
-  the Grimlet's forecast against Fourth's losses; 146's left (a second dated parent; the Algae bounds the farm to ~3.5 h
-  a day once the banked 3,500 are spent: Third's fishing gives 22 an hour).
+  the least chain to rule the farm's trio only while a listed drop is open (147 asked: yes); the Grimlet's forecast
+  against Fourth's losses; 146's left (the Algae bounds the farm once the banked are spent: Third's fishing gives 22 an
+  hour).
 - **144 live**: `merchant.champagne` `{ "count": 2000, "keep": 0 }` — 800 held; 451 dust banked for the merchant's next
   visit (the last 12-31 13:54 UTC); `alone` + `champagne` at `sandwarden` and `red_dragon`.
-- **The market** (`priorities.market`: 80,000 a day, 45,000 a purchase): `bids.nettle_leaf` and `bids.sunflower` stand
-  (at 12 and 7); no leaf is on sale. `bids.recall_potion` and `bids.forest_bank_potion` are spent (the row closed): to
-  clear at the next edit.
+- **The market** (`priorities.market`: 80,000 a day, 45,000 a purchase): `bids.nettle_leaf` and `bids.sunflower` stand;
+  no leaf is on sale. `bids.recall_potion` and `bids.forest_bank_potion` are spent: to clear at the next edit.
 - **137, live**: `fallbacks`, `bids.algae`.
 - Also seen: a step whose objective left the list runs on; a listed `use` food becomes every fight's food.
 - A task asks no whole-road run; a hunt for a cause gets a cap in hours.
