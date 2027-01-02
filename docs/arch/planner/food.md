@@ -188,7 +188,7 @@
 - Its asks: the open leaves there of a listed piece or objective, and a listed raid's keys short of its next window (`party.ts
   keyWants`: the baby dragon's kills for the Sonnengott Key, 40 a key).
 - Its parent is a spawn's belt's (`eventStockParents`: open while short of the step's want — to a capped fighter's kills at once, to the
-  workers after the raid's window and a day of the farm's potions, each whole (a belt begun, not after the farm's); a belt for a raid's
+  workers after the raid's window and a day of the farm's potions, each whole (a belt begun, not after the farm's; at once if the bank pays its trip: `needs.md`); a belt for a raid's
   keys alone is that raid's kit instead, `needs.md`): "a kill's belt: Greater Health Potion ×324 for the Dusk Beetle's next step (First 27
   kills) — 0 held; for … Dusk Beetle Shell …, brewed by Third"; scored by its asks' points over their
   hours alone (they price the kills with the potions' chain once; a spawn's belt adds its making); the brewer's dated work
@@ -264,7 +264,7 @@
   too): what each fighter heals, by food and by rest together — the journal's 24 h where the World carries it
   (`World.merchants.heal`, `state/income.ts`: the `end` and `int-end` records' rest seconds at 1% of its max HP a second
   and the units they ate × their heal), else the model's: below the cap its pick as it would be fed (`pickMonster` on the
-  World with every food all fighters eat plentiful, task 038), at the cap its running kill step's; an idle capped
+  World with every food all fighters eat plentiful), at the cap its running kill step's; an idle capped
   fighter none.
 - `burnOf`: the HP a win loses (the fight's loss and, (1 − p) ÷ p times, waking at 1 HP) over the seconds a win fed
   (the most healing food the loss covers, on the HP in hand the best of all, eaten free); a fighter's burn (`Fed.burn`)

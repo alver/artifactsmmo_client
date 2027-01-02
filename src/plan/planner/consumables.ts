@@ -667,20 +667,41 @@ export function eventStockParents(world: World, name: string): Parent[] {
   // task 112 (B): a spawn's belt is laid up after the raid's window and a day of the farm's potions (each held whole)
   const raidAhead = (): boolean => (stageOf(world)?.party?.raids ?? []).some((r) => !!world.raids?.[r] && kitPotions(world, r).some((k) => !!k.brewer && k.held.bank + k.held.bags + k.held.worn < k.want));
   const farmAhead = (): boolean => farmPotions(world).some((k) => !!k.brewer && k.held.bank + k.held.bags + k.held.worn < k.want);
+  // task 146 (C): the leaves the raid's window's brews take — each kit potion short, its runs × its recipe's units (the window's kept first)
+  let kitTakes: Map<string, number> | undefined;
+  const kitTake = (code: string): number => {
+    if (!kitTakes) {
+      kitTakes = new Map();
+      for (const r of stageOf(world)?.party?.raids ?? []) for (const k of world.raids?.[r] ? kitPotions(world, r) : []) {
+        const rc = item(k.code)?.craft, short = k.want - k.held.bank - k.held.bags - k.held.worn;
+        if (k.brewer && rc && short > 0) for (const g of rc.items) kitTakes.set(g.code, (kitTakes.get(g.code) ?? 0) + Math.ceil(short / Math.max(1, rc.quantity) - 1e-9) * g.quantity);
+      }
+    }
+    return kitTakes.get(code) ?? 0;
+  };
+  // task 146 (C): a belt whose brew the bank's leaves pay whole — its kill's next trip (beltTrip), on what the window's brews leave of them
+  const paid = (s: EventStock, held: number): boolean => {
+    const r = item(s.code)?.craft, runs = r ? Math.ceil((beltTrip(world, s) - held) / Math.max(1, r.quantity) - 1e-9) : 0;
+    return !!r && runs >= 1 && r.items.every((g) => ((h) => h.bank + h.bags)(heldOf(world, g.code)) - kitTake(g.code) >= runs * g.quantity);
+  };
   for (const [code, ss] of by) {
     const s = ss.reduce((a, b) => (b.want > a.want ? b : a)), key = `stock:${code}`, held = s.held.bank + s.held.bags + s.held.worn;
     if (s.belt) {
       // open while short of the hour it lays up (beltOf's want), never past the count; task 125 (C): a belt begun (some of it held, or a
       // step on it in flight) is filled whatever the farm's day asks; task 141 (C): the raid's window and the farm's day hold the workers
-      // (the brew, the gathers) — a capped fighter's kills (the eggs, the slimeballs) take nothing of theirs
+      // (the brew, the gathers) — a capped fighter's kills (the eggs, the slimeballs) take nothing of theirs; task 146 (C): but not a belt
+      // the bank pays whole past the window's leaves — its brew is minutes, the brewer's after the window's dated work (decide.ts rule `fed`)
       const fighter = roleOf(name, world) === "fighter";
-      if (!(held < s.want) || (!fighter && (raidAhead() || (farmAhead() && !(held > 0 || Object.values(world.current).some((x) => x?.parent === key)))))) continue;
-      const G = making(world, s.brewer, code, s.want - held)?.G ?? Infinity;
+      const shut = !fighter && (raidAhead() || (farmAhead() && !(held > 0 || Object.values(world.current).some((x) => x?.parent === key))));
+      // a belt open by `paid` alone asks its next trip: its brew is paid, the window's leaves kept (no more of them brewed, no leaf opened)
+      const want = shut ? beltTrip(world, s) : s.want;
+      if (!(held < want) || (shut && !paid(s, held))) continue;
+      const G = making(world, s.brewer, code, want - held)?.G ?? Infinity;
       // task 122 (A): a kill's belt (a monster always up) — its asks' hours price the kills with their potions' chain already: not again
       const top = s.asks.filter((i) => i.fits).map((i) => ({ points: i.points, fit: i.points / Math.max(0.01, i.hours + (s.event ? G : 0)) })).reduce((a, b) => (b.fit > a.fit ? b : a), { points: 0, fit: 0 });
       const hour = Object.entries(s.belt.hour).map(([n, k]) => `${n} ${Math.round(k)}`).join(", "), mn = monsterOf(s.monster)?.name ?? s.monster;
-      const head = s.event ? `a spawn's belt: ${itemName(code)} ×${s.want - held} for the ${mn}'s next hour (${hour} kills)` : `a kill's belt: ${itemName(code)} ×${s.want - held} for the ${mn}'s next step (${hour} kills)`;
-      out.push({ key, label: `${head} — ${held} held; for ${s.asks.filter((i) => !s.event || i.key.startsWith("ach:")).map((i) => `${i.what} for ${i.for}`).join("; ")} (${s.belt.count} in all), brewed by ${s.brewer}`, points: top.points, fit: top.fit, any: top.fit, hours: G, demand: [[code, s.want - s.held.worn]], made: true });
+      const head = s.event ? `a spawn's belt: ${itemName(code)} ×${want - held} for the ${mn}'s next hour (${hour} kills)` : `a kill's belt: ${itemName(code)} ×${want - held} for the ${mn}'s next step (${hour} kills)`;
+      out.push({ key, label: `${head} — ${held} held; for ${s.asks.filter((i) => !s.event || i.key.startsWith("ach:")).map((i) => `${i.what} for ${i.for}`).join("; ")} (${s.belt.count} in all), brewed by ${s.brewer}`, points: top.points, fit: top.fit, any: top.fit, hours: G, demand: [[code, want - s.held.worn]], made: true });
       continue;
     }
     if (!(held < s.want / 2 || (Object.values(world.current).some((x) => x?.parent === key) && held < s.want))) continue;

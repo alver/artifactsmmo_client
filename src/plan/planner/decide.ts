@@ -56,7 +56,7 @@ import { candidatesOf, gearNeeds, gearPieces, pieceParent, wallText, wallsOf } f
 import type { Need } from "./gear";
 import { atlas } from "../../catalog/atlas";
 import { dropSec, monsterName, noHunt, pickMonster, pickNode, pickRecipe, pickSource } from "./pick";
-import { farmKeep, heldOf, keyWants, kitWhy, partyChoice, partyGated, potsWhy, pullAt, raidChoice } from "./party";
+import { farmKeep, farmPotions, heldOf, keyWants, kitWhy, partyChoice, partyGated, potsWhy, pullAt, raidChoice } from "./party";
 import type { PartyChoice } from "./party";
 import { admitted, fightRec, homed, landingOf, nearestSpot, openSide, placeOf, raidKeep, stayOf, teleports, travel, wayBack, waySec, withToll, verdictOf, wornPinned } from "./reach";
 import { crafterOf, fights, roleOf, rolesFor } from "./roles";
@@ -374,7 +374,7 @@ export function wearOf(w: Work, ch: Character, world: World): Record<string, str
 
 export type { Beat, Candidate, Cut, Defect, Ranking } from "./types";
 /** S10-03 (B): the names a filter removed a candidate by (the step record's `cut`, docs/journal.md). Records only: no filter reads them. */
-export const CUTS = { role: "role", outside: "outside", fishing: "fishing", trainKill: "trainKill", noXp: "noXp", stage: "stage", brake: "brake", block: "block", goldDay: "goldDay", belt: "belt", keys: "keys", hunter: "hunter" } as const;
+export const CUTS = { role: "role", outside: "outside", fishing: "fishing", trainKill: "trainKill", noXp: "noXp", stage: "stage", brake: "brake", block: "block", goldDay: "goldDay", belt: "belt", keys: "keys", hunter: "hunter", brew: "brew" } as const;
 const score4 = (c: { fit: number; any: number }): number => Number((c.fit > 0 ? c.fit : c.any).toPrecision(4));
 /** S10-03 (B): the cuts by filter, and the three of highest score (those with one first, then by target). */
 export function cutsOf(xs: Cut[]): { cut?: Record<string, number>; cutTop?: Cut[] } {
@@ -954,39 +954,60 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
   // task 030 (A, `pick`): the consumables of a fighter's XP pick of today rank with the weapons and armour (tier (1a))
   const gearFirst = cfg.gearFirst ?? GEAR_FIRST;
   if (worker && gearFirst === "pick") for (const n of consumableNeeds(world, name)) if (road.has(n.key) && picksNow().get(n.for[0]) === n.monster) gearSide.add(n.key);
+  // task 146 (B): a dated parent — the raid's kit and way in, the day's offerings, a spawn's stock
+  const datedK = (k: string): boolean => k.startsWith("offer:") || k.startsWith("stock:");
+  // task 146 (A): a potion's leaf — of the raid's kit's, the farm's or a spawn's stock's potion, or its brew: the brews the fleet's held units of it
+  // pay (the bank's and the bags' over its units a brew; the brew -Infinity), of the potion it bounds most where it serves several; `over`: in
+  // each of them more than the fewest other leaf of the recipe pays, and no other parent asks it
+  const potK = /^(?:farm:[^:]+|offer:kit:[^:]+|stock):(.+)$/;
+  const brewOf = (code: string, via: string[]): { potion: string; n: number; over: boolean } | undefined => {
+    const n = (g: { code: string; quantity: number }): number => ((h) => (h.bank + h.bags) / g.quantity)(heldOf(world, g.code));
+    const each = [...new Set(via.map((k) => potK.exec(k)?.[1] ?? ""))].flatMap((potion) => {
+      const r = item(potion)?.subtype === "potion" ? item(potion)!.craft : undefined, g = r?.items.find((x) => x.code === code);
+      if (potion === code && r) return [{ potion, n: -Infinity, over: false }];
+      if (!r || !g) return [];
+      const mine = n(g), others = r.items.filter((x) => x !== g).map(n);
+      return [{ potion, n: mine, over: others.length > 0 && mine > Math.min(...others) }];
+    }).sort((x, y) => x.n - y.n);
+    return each.length ? { ...each[0], over: each.every((x) => x.over) && via.every((k) => each.some((x) => potK.exec(k)?.[1] === x.potion)) } : undefined;
+  };
   for (const s of [...leaves, ...aheadLeaves, ...nextLeaves]) try {
     const ah = aheadLeaves.has(s), nx = nextLeaves.has(s);
+    // task 146 (B): a leaf of a dated parent (the kit's window, a spawn's stock) and of the farm's potions is dated work for the units that
+    // parent is itself short of alone, under its label; past them (its own bill covered, the steps in flight on it) the farm's, its label
+    const farmK = s.via.find((k) => k.startsWith("farm:")), split = !!farmK && datedK(s.parent.key) && !ah && !nx, rest = split && !((s.own ?? 0) > 1e-6);
+    const via = rest ? s.via.filter((k) => !datedK(k)) : s.via, par = (rest && parents.find((p) => p.key === farmK)) || s.parent;
+    const short = split && !rest ? s.own! : s.short;
     // task 013, settled point 1: an event-only material is the event interrupt's work, never a step
     if (blocked(s.key) || s.gates.some((g) => g.kind === "event")) { if (blocked(s.key)) cutOff(s.key, blockBy(s.key), s.parent); continue; }
     // task 078 (C): the gate's leaf — a listed piece's or a gating training's gather or smelt: a capped fighter's whose skill
     // allows it, then no worker's (it goes back to its lane)
-    const gateLeaf = (staged(s.via) || s.via.some((k) => gateKeys.has(k))) && (s.kind === "src" || s.work.kind === "craft");
+    const gateLeaf = (staged(via) || via.some((k) => gateKeys.has(k))) && (s.kind === "src" || s.work.kind === "craft");
     // task 104 (B): a listed training's gather or smelt too — a capped fighter's beside its lane's holder (rule train-gather), never
     // taken from the holder: the workers' guard below reads gateLeaf alone
-    const capLeaf = gateLeaf || (s.via.some((k) => k.startsWith("train:") && trainNamed(world, k.slice(6) as Lane)) && (s.kind === "src" || s.work.kind === "craft"));
+    const capLeaf = gateLeaf || (via.some((k) => k.startsWith("train:") && trainNamed(world, k.slice(6) as Lane)) && (s.kind === "src" || s.work.kind === "craft"));
     if (fighter && s.kind !== "src" && !(capped && capLeaf && capGather(s.work, ch))) { cutOff(s.key, CUTS.role, s.parent); continue; } // task 027: a fighter's supply is a src: kill
-    const par = s.parent;
-    const t: Target = { key: s.key, points: 0, work: s.work, left: s.short, gates: s.gates, filler: false };
+    const t: Target = { key: s.key, points: 0, work: s.work, left: short, gates: s.gates, filler: false };
     if (s.code === "tasks_coin") { // task 027d: coins are a fighter's work — its held task's kills
       // task 033 (A.2): a worker's where no fighter's held task is its XP pick (the fighter's own filter: its branch, below)
       const rides = (): boolean => [...picksNow()].some(([f, m]) => monstersTask(world.characters.find((c) => c.name === f)!) === m);
-      const c = holder || (worker && !rides() && !cookHold && !cappedOn) ? coinCand(s.short, par, t, s.via) : undefined; // task 048 (B.3): a task's kills are a hunt; 077 (A): the capped fighters' work
+      const c = holder || (worker && !rides() && !cookHold && !cappedOn) ? coinCand(short, par, t, via) : undefined; // task 048 (B.3): a task's kills are a hunt; 077 (A): the capped fighters' work
       if (c) supply.push(c);
       continue;
     }
     let p: (Plan & { wear?: Record<string, string> }) | undefined, node = "", note = "", stocked = false;
-    const tr = s.via.some((k) => k.startsWith("train:")); // task 029: a leaf of a craft's training
+    const tr = via.some((k) => k.startsWith("train:")); // task 029: a leaf of a craft's training
     if (s.kind === "src") {
       // task 012, settled point 7: the node (or monster) is this character's — the least net seconds an item
       const src = pickSource(s.code, ch, world);
       if (!src) continue;
       // task 027g (A.1): a road need's kill monster joins a fighter's pick bonus — within 25% of the pick's rate it is the pick
-      if (holder && src.work.kind === "kill" && s.via.some((k) => road.has(k))) bonus.add(src.work.monster);
+      if (holder && src.work.kind === "kill" && via.some((k) => road.has(k))) bonus.add(src.work.monster);
       // task 027 (pickSource admits at the floor); 027g (A.2): a worker hunts any src: kill it is admitted for, but what comes
       // along with a fighter's pick
       // task 029 (A.3): a training's kill is the fighters' while one is admitted (TRAIN_HUNT) — the workers are the crafters
       // task 077 (A): and a kill of a capped fighter's rules (a listed piece's, a tool's, a training's, an objective's) is its own
-      const fl = flags(s.via), capK = tr || !!fl.staged || !!fl.tool || !!fl.obj || !!fl.kit; // task 084 (D): the kit's and a spawn's stock's
+      const fl = flags(via), capK = tr || !!fl.staged || !!fl.tool || !!fl.obj || !!fl.kit; // task 084 (D): the kit's and a spawn's stock's
       const roleOut = fighter ? (src.work.kind !== "kill" && !(capped && capLeaf && capGather(src.work, ch)) ? CUTS.role : undefined)
         : worker && src.work.kind === "kill" ? (along(src.work.monster) ? CUTS.role : trainHunt && tr && fighterHunts(src.work.monster) ? CUTS.trainKill : capK && (fighterHunts(src.work.monster, true) || (cappedOn && stockPlans(world).get(src.work.monster)?.time != null)) ? CUTS.role : undefined) : undefined; // task 122 (A): a kill's belt is a capped fighter's, its belt short or not
       if (roleOut) { cutOff(s.key, roleOut, par); continue; }
@@ -1009,18 +1030,18 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
       if (worker && gateLeaf && src.work.kind === "gather" && capGather(src.work)) { cutOff(s.key, CUTS.role, par); continue; } // task 078 (C)
       // task 048 (B.3): the cooking holder hunts nothing; (B.2): a listed piece's drop is the fastest worker's kill
       // task 073 (A): and the raid's kit's drop (the eggs) is one hunter's as a listed piece's
-      if (worker && src.work.kind === "kill" && (cookHold || ((staged(s.via) || s.via.some((k) => k.startsWith("offer:kit:"))) && !atStage() && outrun(s.code)))) { cutOff(s.key, cookHold ? CUTS.stage : CUTS.role, par); continue; }
+      if (worker && src.work.kind === "kill" && (cookHold || ((staged(via) || via.some((k) => k.startsWith("offer:kit:"))) && !atStage() && outrun(s.code)))) { cutOff(s.key, cookHold ? CUTS.stage : CUTS.role, par); continue; }
       if (fishOut(src.work)) { cutOff(s.key, CUTS.fishing, par); continue; } // task 061 (B): no fish leaf of a worker without the lane
-      const items = s.short / perOf(s.work); // short is in actions of the static source (supplyNeeds)
+      const items = short / perOf(s.work); // short is in actions of the static source (supplyNeeds)
       // task 102 (B): a leaf of the raid's way in behind a fare — the trip gathers what the way in asks to the deadline (train.ts
       // wayAhead, less what the bank and the bags hold of it), a bagful at most (chunk), not the two windows' shortfall
-      const way = src.toll?.gold && src.work.kind === "gather" && s.via.some((k) => k.startsWith("offer:raid:")) ? wayAhead(world) : undefined;
+      const way = src.toll?.gold && src.work.kind === "gather" && via.some((k) => k.startsWith("offer:raid:")) ? wayAhead(world) : undefined;
       const ahead = way ? (way.leaves.get(s.code) ?? 0) - available(s.code, world, name) - (world.bags?.[s.code] ?? 0) : 0;
       const acts = Math.ceil(Math.max(items, ahead) * src.per - 1e-9);
       // task 131 (D): a key's trip is worth it — a bagful, or all the ask lacks of the leaf (the potions short × its recipe tree's units) and
       // a tenth of a bagful at least: never one for a handful
       const unitsOf = (c: string, d = 0): number => (c === s.code ? 1 : d > 6 ? 0 : ((r) => (r ? r.items.reduce((t, g) => t + g.quantity * unitsOf(g.code, d + 1), 0) / Math.max(1, r.quantity) : 0))(item(c)?.craft));
-      if (keyTrip && acts < bagActions(ch, src.work) && (acts < bagActions(ch, src.work) / 10 || acts < s.parent.demand.reduce((t, [c, q]) => t + Math.max(0, q - ((h) => h.bank + h.bags)(heldOf(world, c))) * unitsOf(c), 0) * src.per - 1e-9)) { cutOff(s.key, CUTS.keys, par); continue; }
+      if (keyTrip && acts < bagActions(ch, src.work) && (acts < bagActions(ch, src.work) / 10 || acts < par.demand.reduce((t, [c, q]) => t + Math.max(0, q - ((h) => h.bank + h.bags)(heldOf(world, c))) * unitsOf(c), 0) * src.per - 1e-9)) { cutOff(s.key, CUTS.keys, par); continue; }
       const c = chunk(src.work, belt.length ? sp!.time! + (src.toll ? fareShare(ch, src.work, bagFare(src.work, src, world), world) : 0) : src.sec, acts, world, src, ch, 1);
       // task 130 (A): a kill's belt is what its step drinks — its set solved on the bank's potions of the belt alone (a held potion costs its
       // chain in a solve: the bank's Small Health would win over the Fire Res laid up)
@@ -1036,23 +1057,27 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
       const w = s.work;
       // task 133 (B): or on an open bank's side behind a paid way (the Sandwhisper Trader's keys: the island's boat), its toll the step's
       const spot = nearestSpot(placeOf(ch), "npc", w.npc, world) ?? (openSide(world, w.npc) ? nearestSpot(placeOf(ch), "npc", w.npc, world, name) : undefined);
-      const n = Math.min(Math.ceil(s.short - 1e-9), feedable(s.code, world, name), Math.floor(ch.inventory_max_items / (w.price + 1)));
+      const n = Math.min(Math.ceil(short - 1e-9), feedable(s.code, world, name), Math.floor(ch.inventory_max_items / (w.price + 1)));
       // a sail for the boat's 2,000 gold buys a batch: TOLL_BATCH units at least, or all that is short
-      if (spot && goldToll(spot.toll) && n >= (spot.toll ? Math.min(TOLL_BATCH, Math.ceil(s.short - 1e-9)) : 1)) p = { work: w, units: n, hours: (5 + stepSec(spot.place, placeOf(ch)) + (spot.toll?.sec ?? 0)) / 3600, place: spot.place, withdraw: { [w.currency]: n * w.price }, ...(spot.toll ? { toll: spot.toll } : {}) };
+      if (spot && goldToll(spot.toll) && n >= (spot.toll ? Math.min(TOLL_BATCH, Math.ceil(short - 1e-9)) : 1)) p = { work: w, units: n, hours: (5 + stepSec(spot.place, placeOf(ch)) + (spot.toll?.sec ?? 0)) / 3600, place: spot.place, withdraw: { [w.currency]: n * w.price }, ...(spot.toll ? { toll: spot.toll } : {}) };
     } else {
       const r = item(s.code)?.craft;
       const spot = r && nearestSpot(placeOf(ch), "workshop", r.skill, world);
       if (!r || !spot || !mayCraft(r.skill as Lane, r.level, name, world) || (worker && gateLeaf && capGather(s.work))) continue; // task 078 (C)
       const q = Math.max(1, r.quantity);
-      const runs = Math.min(Math.ceil(s.short / q - 1e-9), feedable(s.code, world, name), Math.floor(CHUNK_SEC / CRAFT_SEC));
+      const runs = Math.min(Math.ceil(short / q - 1e-9), feedable(s.code, world, name), Math.floor(CHUNK_SEC / CRAFT_SEC));
       if (runs >= 1) p = { work: s.work, units: runs * q, hours: (runs * CRAFT_SEC + stepSec(spot.place, placeOf(ch), craftTrips(s.code, runs, world, ch))) / 3600, place: spot.place, withdraw: Object.fromEntries(recipeDemand(s.code, runs)) };
     }
     if (!p) continue;
+    // task 146 (A): a potion's leaf paying more brews than the fewest other leaf of its recipe is gathered no further — the leaves rise together
+    // (a fighter's kill, the capped fighters' rule `kit`, is not cut)
+    const brew = brewOf(s.code, via);
+    if (brew?.over && !(fighter && p.work.kind === "kill")) { cutOff(s.key, CUTS.brew, par); continue; }
     const unit = s.kind === "src" ? (p.work.kind === "kill" ? "kills" : "gathers") : "made";
-    const why = `${itemName(s.code)}: ${fmt(s.short)} ${s.kind === "src" ? "actions" : ""} short for ${par.label} (+${par.points} pts, chain ~${fmt(par.hours)} h)${node}; ${p.units} ${unit} now (${fmt(p.hours)} h)${note}`;
+    const why = `${itemName(s.code)}: ${fmt(short)} ${s.kind === "src" ? "actions" : ""} short for ${par.label} (+${par.points} pts, chain ~${fmt(par.hours)} h)${node}; ${p.units} ${unit} now (${fmt(p.hours)} h)${note}`;
     // task 013, settled point 9: the answer is prefixed once, where the chosen step's why is made ("supply: supply:")
-    const pt = parts(`${itemName(s.code)}: ${fmt(s.short)}${s.kind === "src" ? " actions" : ""} short`, par.label, [`+${par.points} pts, chain ~${fmt(par.hours)} h`, node.slice(2), `${p.units} ${unit} now (${fmt(p.hours)} h)`], note);
-    supply.push({ target: t, step: stepOf(t, p, "supply", par.fit * boost(s.key), why.replace("  ", " "), { parent: par.key }, pt), fit: par.fit * boost(s.key), any: par.any * boost(s.key), ...(ah ? { ahead: true } : nx ? { next: true } : flags(s.via)), ...(stocked ? { stocked: true } : {}), ...(outside(p.work) ? { out: true } : {}), ...(tr ? { train: true } : {}) });
+    const pt = parts(`${itemName(s.code)}: ${fmt(short)}${s.kind === "src" ? " actions" : ""} short`, par.label, [`+${par.points} pts, chain ~${fmt(par.hours)} h`, node.slice(2), `${p.units} ${unit} now (${fmt(p.hours)} h)`], note);
+    supply.push({ target: t, step: stepOf(t, p, "supply", par.fit * boost(s.key), why.replace("  ", " "), { parent: par.key }, pt), fit: par.fit * boost(s.key), any: par.any * boost(s.key), ...(ah ? { ahead: true } : nx ? { next: true } : flags(via)), ...(brew ? { brew: { potion: brew.potion, n: brew.n } } : {}), ...(stocked ? { stocked: true } : {}), ...(outside(p.work) ? { out: true } : {}), ...(tr ? { train: true } : {}) });
   } catch (e) { flaw(s.key, e); }
   // Task 012, settled point 8: a craft of a parent's chain gated at a level nobody that may craft it has — the level is
   // a candidate for this lane's role holders, carrying the parent's score (as a crafter's missing level for gear).
@@ -1080,7 +1105,8 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
       (what) => ({ goal: `${lane} ${L} → ${b.next}`, because: [`+${s.points} pts behind it (${b.behind.length} achievement${b.behind.length === 1 ? "" : "s"}), ${road}${evs}`, what] }));
   } catch (e) { flaw(`lvl:${lane}`, e); }
 
-  const byScore = (k: "fit" | "any") => (a: Candidate, b: Candidate): number => b[k] - a[k] || (a.target.key < b.target.key ? -1 : a.target.key > b.target.key ? 1 : 0);
+  // task 146 (A): at equal scores a potion's leaves by the brews their held units pay, the brew first
+  const byScore = (k: "fit" | "any") => (a: Candidate, b: Candidate): number => b[k] - a[k] || (a.brew?.n ?? 0) - (b.brew?.n ?? 0) || (a.target.key < b.target.key ? -1 : a.target.key > b.target.key ? 1 : 0);
   const top = (pool: Candidate[], k: "fit" | "any"): Candidate | undefined => {
     const best = pool.filter((c) => c[k] > 0).sort(byScore(k))[0];
     return best && { ...best, step: { ...best.step, score: best[k], why: k === "any" ? `${best.step.why} (nothing fits the deadline: points per hour)` : best.step.why } };
@@ -1350,6 +1376,12 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
     const cook0 = !kitchen ? undefined : cookStep(), held = !!cook0 && cookAhead && dated, cook = held ? undefined : cook0;
     const star = cook || dated ? undefined : starStep(); // task 124 (B): after the kitchen, behind its dated work (the belts among it)
     const byKey = (a: Candidate, b: Candidate): number => (a.target.key < b.target.key ? -1 : 1);
+    // task 146 (A): a potion's leaves by the brews their held units pay, the fewest first (the brew first); the farm's: a brew the bank pays
+    // first (as by key), then the potion whose stock pays the fewest wins
+    const byBrew = (a: Candidate, b: Candidate): number => (a.brew?.n ?? 0) - (b.brew?.n ?? 0) || byKey(a, b);
+    const wins = new Map(farmPotions(world).map((k) => [k.code, k.wins])), winsOf = (c: Candidate): number => (c.brew && wins.get(c.brew.potion)) || 0;
+    const brewed = (c: Candidate): number => Number(c.brew?.n !== -Infinity);
+    const byFarm = (a: Candidate, b: Candidate): number => brewed(a) - brewed(b) || winsOf(a) - winsOf(b) || byBrew(a, b);
     // task 054 (B): the craft level an asked piece waits on ranks as the piece — after the kitchen's stock rule, before the other
     // trainings and gathering targets: the holder's batch from the bank, else the training's materials (any worker that can),
     // else the holder's own train step (it sources the rest itself)
@@ -1386,7 +1418,7 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
     // task 087 (A): a spawn's stock is dated as the raid's kit — its brewer brews it and gathers its plants after the kit, before its
     // fishing lane (rule `need` never came under the cooking holder's fishing: the stocks of 12-04/05 were never brewed)
     const stockC = !brewer || cook || gate || tool || all.some(offerOnly) ? undefined : pick2(all.filter((c) => c.kit && !c.offer && !(c.step.work.kind === "kill")));
-    const offerC = all.filter(offerOnly).sort(byKey)[0] ?? stockC;
+    const offerC = all.filter(offerOnly).sort(byBrew)[0] ?? stockC;
     const fish = cook || gate || tool || offerC || (turn && turn !== "fishing") ? undefined : fished;
     // task 048 (A.4): a listed piece no work asks (gear.ts (f): no points) after the scored ones, by its key, as a bag's
     // task 138 (B): a leaf of the stage's `make` alone after the dated work, ahead of the scored ones, by key
@@ -1399,8 +1431,8 @@ function ranked(name: string, live: World, free = false, asCap = false): Ranking
     const needC = pool.filter((c) => c.need), off = gearFirst === "off";
     const need = batch || cook || gate || tool || feed || sh ? undefined : tier(off ? needC : needC.filter((c) => c.gear), "a need") ?? tier(trainC, "a need");
     const cons = batch || cook || gate || tool || feed || sh || need || off ? undefined : tier(needC.filter((c) => !c.gear), "a need (consumables)");
-    // task 107 (D): the farm's potions — a day's wins brewed ahead, their plants and their brew, by key: in what the kitchen leaves
-    const fk0 = batch || cook || gate || tool || feed || sh || need || cons ? undefined : pool.filter((c) => c.farm).sort(byKey)[0];
+    // task 107 (D): the farm's potions — a day's wins brewed ahead, their plants and their brew (task 146: byFarm): in what the kitchen leaves
+    const fk0 = batch || cook || gate || tool || feed || sh || need || cons ? undefined : pool.filter((c) => c.farm).sort(byFarm)[0];
     const fk = fk0 && { ...fk0.step, why: `worker, the farm's potions: ${fk0.step.as}: ${fk0.step.why}` };
     const ca = batch || cook || gate || tool || feed || need || cons || fk || sh ? undefined : tier3();
     // task 104 (C): on the island, its bank open (stayOf), a listed objective's gather there — it stays bag after bag; it sails home for

@@ -3,7 +3,8 @@
 // banked), stage 5 in force (its_malefic and cult_destroyer listed), nothing running:
 //   1. (A) the emperor's demand open, a 50 admitted only with a potion of the fleet's brewing, none banked → the alchemy holder
 //      (Third) has the stock's need — a `stock:` parent whose why says "for the Cultist Emperor's spawn", its leaves (the brew, its
-//      glowstem) candidates of rule `need` (a need of the fighters' kit), every worker's and no fighter's, never bought;
+//      glowstem) candidates of rule `need` (a need of the fighters' kit), every worker's and no fighter's, never bought (task 146: of
+//      its leaves the one that bounds the brew, the Maple Sap at nil, a woodcutter's; the glowstem held past it none);
 //   2. (A) the stock banked → no need;
 //   3. (A) a set worn that admits the emperor with no potion (the Bloodblade, two Mithril Rings, the mithril helm, platebody and
 //      platelegs on each 50; on this World no single piece does, and the potions the plan names pay their brewing) → no stock;
@@ -72,12 +73,13 @@ const stockOf = (w: World): Record<string, number> => Object.fromEntries((fn<(w:
 // ── A. the stock ──
 const w1 = worldOf(), emp = stockParents(w1, "Third").filter((p) => EMP.test(p.label));
 {
-  const r = rank("Third", w1), brew = r.supply.filter((c) => emp.some((p) => c.step.parent === p.key));
+  // task 146 (A): the Maple Sap at nil bounds the brew — its leaf a woodcutter's, the glowstem held past it no candidate: the workers' leaves together
+  const r = rank("Third", w1), brew = ["Second", "Third", "Fourth"].flatMap((n) => (n === "Third" ? r : rank(n, w1)).supply.filter((c) => emp.some((p) => c.step.parent === p.key)));
   const others = ["Second", "Fourth"].map((n) => stockParents(w1, n).filter((p) => EMP.test(p.label)).length), fighters = ["First", "Fifth"].map((n) => rank(n, w1).supply.filter((c) => emp.some((p) => c.step.parent === p.key) && c.step.work.kind !== "kill").length); // task 084 (D): a capped fighter's parent for its kills alone
   const offers = (r.market ?? []).filter((o) => emp.some((p) => o.via?.includes(p.key)) && o.rule === 0);
   if (debug) for (const c of brew) console.log(`  ${c.target.key} need ${c.need} gear ${c.gear} fit ${c.fit} — ${c.step.why}`);
   cases.push(["1. A: the emperor's demand open, a 50 admitted only with a brewed potion, none banked — the alchemy holder's need, rule `need`", emp.length > 0 && brew.length > 0 && brew.every((c) => c.need && c.gear) && others.every((n) => n === emp.length) && fighters.every((n) => n === 0) && !offers.length,
-    `the stock: ${emp.map((p) => p.label.slice(0, 150)).join(" | ") || "none"} · Third's brew: ${brew.map((c) => `${c.target.key} (need ${!!c.need}, first tier ${!!c.gear})`).join(", ") || "none"} · Third ${said(r.step)}`]);
+    `the stock: ${emp.map((p) => p.label.slice(0, 150)).join(" | ") || "none"} · the workers' leaves: ${brew.map((c) => `${c.target.key} (need ${!!c.need}, first tier ${!!c.gear})`).join(", ") || "none"} · Third ${said(r.step)}`]);
 }
 const BANKED = Object.fromEntries(emp.map((p) => [p.key.slice(6), p.demand[0][1]]));
 {
