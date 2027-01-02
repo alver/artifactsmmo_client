@@ -10,6 +10,7 @@
 //      a listed piece nobody has made (steel_boots' Hardwood Plank), a code the stage's `taskKeep` keeps whole (the Maple Wood: no Maple Plank
 //      either), a food (the bank's Cooked Shrimp); a count kept, the surplus traded (`taskKeep` 1,000 of the 1,137 Palm Wood: 137).
 // Task 136 (B): in 3 and 4 the Sandwarden belt's leaves banked: its trip past a stack (306 Greater Health) would make its eggs Second's need.
+// Task 147 (A): and 200 Small Health Potions: the farm's trio of the least chain drinks them, and their Sunflower would be Second's work.
 // On 1114e37 1 to 4 fail (the credits locked; no meat in the take; "no food in the bank"; its monsters task).
 //   npm run check -- check-stay-eats
 import { readFile } from "node:fs/promises";
@@ -34,8 +35,9 @@ const last = fx.stages!.at(-1)!;
 const staged = (w: World, f: Partial<Stage>): World => ({ ...w, stages: w.stages!.map((s) => (s.name === last.name ? { ...s, ...f } : s)) });
 const step = (w: World, n: string) => rank(n, { ...w, stocks: stocksOf(w) }).step;
 // task 136 (B): the Sandwarden's belt asks a trip past a stack (306 Greater Health for 24 kills), and its eggs would be Second's need — in
-// 3 and 4 its leaves banked (the brewer's work, no gather), so Second's own work stays the case's
-const noBelt = (w: World): World => bank(w, { egg: 1000, milk_bucket: 200 });
+// 3 and 4 its leaves banked (the brewer's work, no gather), so Second's own work stays the case's; task 147 (A): the farm's trio of the least
+// chain (First, Fifth, Second) drinks Small Health Potions, 200 banked for the same reason
+const noBelt = (w: World): World => bank(w, { egg: 1000, milk_bucket: 200, small_health_potion: 200 });
 const cases: [string, boolean, string][] = [];
 
 {
