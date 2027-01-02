@@ -18,7 +18,7 @@
     "wolf_hair"
   ],
   "aboutBank": "Task 102 (C), written by the planning chat on 12-12 (Alex: the bank to 190 now, nothing more saved for it). bank.slots: while the bank has fewer slots, the next expansion is due at any number of free slots, under the Priorities' cap and above the floor, outside the day's gold. At the number or past it the old rule stands (under 10 free slots); the next, 448,000, is above the cap of 250,000.",
-  "bank": { "slots": 210 },
+  "bank": { "slots": 230 },
   "aboutPriorities": "Task 109, written by the planning chat on 12-14 (Alex: every control leaves the page; a control that is ever needed is a field here). priorities: Alex's numbers, changed on his word only (docs/decisions.md) - minWin: the floor of a fight's win rate; market: the exchange's gold a day and the most one purchase; goldDay: the most the fleet spends in a UTC day (the raid and a bank expansion aside; 0: no ceiling); expansionCap: the most one bank expansion may cost; raidGold: the most a raid window's entries take; on: who the planner plays (a name left off is switched off).",
   "priorities": {
     "minWin": 0.75,
