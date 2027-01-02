@@ -7,16 +7,25 @@ itself — its verdict, sets, step, runner and potions kept — is `docs/arch/pl
 - `party.third` a list (`stage.ts thirdsOf`): a capped fighter's `partyChoice` farms a listed achievement's boss after its first
   kill — a kill objective's (open or done) or a drop objective's — while a listed drop of it is open or a third under the cap gains
   XP there at the party's average. A name: no farm.
-- Its party (`farmPlan`), the first that passes: a capped fighter and two thirds, then two capped fighters and a third (no pair) —
+- Its party (`farmPlan`), of the trios in this order — a capped fighter and two thirds, then two capped fighters and a third (no pair) —
   members free to come (`pulled`: nothing running, the farm's own party, or a step it stands above: a worker's drink, lone fight,
   fallback, today's rule, a need's, gate's or tool's gather or kill, the farm's potions' own work (`farm-kit`); a capped fighter's trainings, task, free pass; never
   `World.away` — a spawn's trip, another party — nor `World.inside`: one whose queue an interrupt heads, its offerings, a claim,
   the bank's, a merchant's errand, an event's trip; nor, whatever its rule, one on a step of rule `short`, a step that paid a way
   in (`Step.toll`) or one behind a paid way, on the island (`party.ts fareHold`); nor the only member of a live spawn that a
   listed objective or a listed piece asks (`events.ts onlyMembers`: with it away nobody goes)), all reaching the boss, a third gaining XP (each, but with a listed drop
-  open: then a third at the cap too, a worker at 50), the plan "held" on the farm's bank at the floor, else the sets the farm's
-  search kept for those members (below) worn from what they hold (`party.ts keptFarm`: `holds`, rated as the gate rolls them; a
-  piece not held: none). A decider not in it takes its own next work.
+  open: then a third at the cap too, a worker at 50). Each trio's plan: the better of the plan "held" on the farm's bank and the sets
+  the farm's search kept for those members (below) worn from what they hold (`party.ts keptFarm`: `holds`; a piece not held: none) —
+  the higher p as the gate reads it, at an equal p the less chain a win — of those no block holds (a member blocked on that very set,
+  below). As the gate reads it (`asGate`): the sets as worn at full HP, the mean p of `FARM_SEEDS` (8) samples of `WIN_N` rolls — the
+  gate's seed holds every stack under 50 as worn, so each fight of a chunk rolls a fresh sample (the party of 01-01 22:30: its plan's
+  one seed 83.8%, its mean 81.3%, its gates 78.3-83.8%). Of the trios whose plan clears the floor and `FARM_MARGIN` (6 points: one
+  fight's gate about that mean, ±2.1 at 80%), the one whose won fight costs the least chain (its potions' seconds over p), the order
+  breaking a tie. None clears it: the best plan at the floor waits, said — "the party (Sandwhisper Empress: First, Second, Fourth)
+  waits: its best plan wins 77%, under 75% and the gate's margin". A decider not in it takes its own next work.
+- A member's `kill:<boss>@<name>` block (the gate's or the brake's, 24 h) holds it out of a plan that gives it the blocked set
+  (`fightSig`) at its level (`party.ts blockedIn`, `reach.ts braked`'s reading), not out of the farm: the other plan, another trio, or
+  the search's next sets (below) play.
 - A member that stands on the boss's side with that side's bank open (the island's: `reach.ts stayOf`) and no fare to its door is
   not held "behind a fare" for that boss's farm (`party.ts fareHold`): between stays the party banks at the island's bank and goes
   in again on a key, no boat — a tile behind a keyed door on that side is reached by that door, its toll the round trip from that
@@ -52,7 +61,9 @@ itself — its verdict, sets, step, runner and potions kept — is `docs/arch/pl
   workers' parent `farm:<boss>:<key>` (rule `farm-kit`, `Parent.trade`: bought for coins, never hunted). The farm's potions and keys
   and its search read a World with an entry for three of such a key laid in (`withDoorKeys`: with none held its door is shut) and
   every brewed potion of a `party.farm` line (`withLine`, a raid's window still the live bank's): with the raids' windows holding all
-  of a potion no set would pass and nothing would ask it. The farm plays only on the sets worn from what is held. It yields as before: a
+  of a potion no set would pass and nothing would ask it. While a listed drop of the boss is open its asks (that World: who would
+  play) read no block and the floor alone (`farmAsks`), so a refusal's day or the margin's wait asks the potions and keys of a playing
+  day; with none open, a plan under the bar asks nothing. The farm plays only on the sets worn from what is held. It yields as before: a
   listed raid's window and pull first (`raidChoice`), the rules above `farm` (dated work, objectives), a spawn's order.
 
 ## A potion's leaves (`decide.ts brewOf`)
@@ -73,15 +84,16 @@ itself — its verdict, sets, step, runner and potions kept — is `docs/arch/pl
 - Checks: `check-leaf-brew`; scenario `farm-leaf-nil`.
 
 ## The farm's search (`party.ts farmSearch`)
-- The runtime's alone (`state/planner.ts farmSearchCheck`, the five-minute tick, after the raid's split; `World.farmSets`, the
+- The runtime's alone (`state/planner.ts farmSearchCheck`, the five-minute tick, after the raid's split — waited for; `World.farmSets`, the
   planner's storage `farmSets`, a raw line "the farm's sets (<boss>): First + Fifth + Second" when they change). The party's plan
   ("held": solo-solved sets, the bank's potions placed) misses a boss whose every start loses (the Empress).
 - Each farm boss (`farmBosses`: a capped fighter's party choice's bosses after their first kill, the stage's thirds listed), each
-  candidate party in `farmPlan`'s order (`farmTries`: the members' gates and blocks only, not who is free now), on the farm's bank,
+  candidate party in `farmPlan`'s order (`farmTries`: the members' gates only, not who is free now or blocked), on the farm's bank,
   from the members' worn sets and every start of the held plan (its kit pass's ends, `PartyPlan.ends`): coordinate descent — every
   slot of every member to a piece it holds (its own, then the bank's) or a potion of the farm's bank, or off (a utility, artifact or
   rune), one change at a time, kept when better (`kitBetter` on `RAID_SEARCH_N` rolls of one stream), in passes until none is (four at
-  most). The parties whose best the gate admits (`WIN_N` rolls) are kept.
+  most). A member's blocked set is no state of the search (a blocked start takes its first fitting move, then climbs), its key holding
+  the blocks: a refusal is the moment another set is wanted. The parties whose best the gate admits (`WIN_N` rolls) are kept.
 - `kitBetter` under the floor: the higher p, and at the same p the less of the boss's HP left (the raid's damage rule), so a search
   climbs from 0%.
 - Its state is kept a content (the boss, its line, the floor, the members and levels, the fleet's gear wherever it is, the potions on

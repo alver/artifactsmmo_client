@@ -2,9 +2,10 @@
 // (scripts/fixtures/world-2026-12-13-1257.json: First and Fifth 50, Second 40, Fourth 39, Third 36; First holds two Cultist
 // Cloaks, Second one), nobody running, blood_of_the_cursed done (Rosenblood's first kill), a scratch stage 5 —
 // `party.third` ["Second", "Fourth"], `raidThird` "Fourth", take_her_down listed (the priestess):
-//   1. the thirds under 50: First's step the farm (rule `farm`) — Rosenblood with Second and Fourth (on the bank less the island's
-//      Greater Health it pays the thirds more than the priestess, their potions priced), each third's XP an hour, its fight item
-//      marked `farm` (a spawn's order takes a member); Fifth not in it: its training's kill;
+//   1. the thirds under 50: First's step the farm (rule `farm`) — Rosenblood (on the bank less the island's Greater Health it pays the
+//      thirds more than the priestess, their potions priced) with Fifth and Second: task 147 (A), of the trios that clear the floor and
+//      the gate's margin the least chain a won fight (First, Second, Fourth 96%: 2,268 s; First, Fifth, Second 84%: 1,322 s), the
+//      third's XP an hour, its fight item marked `farm` (a spawn's order takes a member); Fourth not in it: its own work;
 //   2. the thirds at 50, no listed drop: no farm;
 //   3. the thirds at 45, Rosenblood off the list, life_lover listed: the farm at the lich at 0 XP (a listed drop);
 //   4. Second on a spawn's trip (World.away): the farm leaves it — no party with Second;
@@ -14,7 +15,8 @@
 //      kitchen and the spawn's stock done and the raid's kit short (Air Res, its brew banked) — the raid's kit first; the raid's kit covered — the farm's
 //      potions (rule `farm-kit`); the kitchen short (raw salmon banked) — the kitchen;
 //   8. D: a potion the farm's plan drinks under a win's worth (1 Fire Res Potion): task 125 (A.1) — the farm plays with fewer (none of
-//      it in the take), and (A.3) its potions asked are the played plan's: no Fire Res Potion (on 89b1d64 the farm waits).
+//      it in the take), and (A.3) its potions asked are the played plan's: no Fire Res Potion (on 89b1d64 the farm waits); 147 (A): the
+//      least chain, First, Fifth and Second.
 // On d8c15d3 cases 1, 3, 5 (a list is no name there: the raid loses Fourth), 7 and 8 fail (D:/Temp/ammo-107/red-farm.txt).
 // Task 108, on the live copy of 12-14 09:41 UTC (scripts/fixtures/world-2026-12-14-0941.json: First and Fifth 50 each wearing a
 // Cultist Cloak, Second 42, Fourth 40, one cloak banked), the stored blocks off (the boot drops them), nobody running:
@@ -70,8 +72,9 @@ const cases: [string, boolean, string][] = [];
   const w = worldOf(), s = rank("First", w).step, f = rank("Fifth", w).step;
   // its fight item carries `farm`: a spawn's order takes a member (eventorders.ts busyOf, planner.ts interrupt)
   const fight = itemsOf(s, w.characters.find((c) => c.name === "First")!).find((it) => it.kind === "fight") as { party?: { farm?: true } } | undefined;
-  cases.push(["1. the thirds under 50: the farm, Rosenblood with Second and Fourth, its why, its item marked; Fifth on its training", s.reason?.rule === "farm" && fight?.party?.farm === true && s.party?.boss === "rosenblood" && names(s) === "First,Second,Fourth"
-    && /^fighter, at the cap: the farm: Rosenblood with Second and Fourth \(First leads; .*\), \d+ now .*; XP an hour at the party's level 43: First 0 \(at the cap\), Second \d+ \(the third\), Fourth \d+ \(the third\)/.test(s.why) && f.reason?.rule === "train-kill", `${s.why.slice(0, 520)}\n     ${said(f)}`]);
+  const o = rank("Fourth", w).step;
+  cases.push(["1. the thirds under 50: the farm, Rosenblood with Fifth and Second (the least chain a won fight), its why, its item marked; Fourth on its own work", s.reason?.rule === "farm" && fight?.party?.farm === true && s.party?.boss === "rosenblood" && names(s) === "First,Fifth,Second"
+    && /^fighter, at the cap: the farm: Rosenblood with Fifth and Second \(First leads; .*\), \d+ now .*; XP an hour at the party's level \d+: First 0 \(at the cap\), Fifth 0 \(at the cap\), Second \d+ \(the third\)/.test(s.why) && f.reason?.rule === "farm" && !o.party, `${s.why.slice(0, 520)}\n     ${said(f)}\n     ${said(o)}`]);
 }
 {
   const s = rank("First", worldOf({ levels: { Second: 50, Fourth: 50 } })).step;
@@ -107,7 +110,7 @@ const cases: [string, boolean, string][] = [];
 }
 {
   const w = worldOf({ levels: { Second: 46, Fourth: 46 }, bank: { fire_res_potion: 1 } }), s = rank("First", w).step, pots = farmPotions(w);
-  cases.push(["8. A.1: no Fire Res Potion for a win: the farm plays with fewer; its potions asked are the played plan's", s.reason?.rule === "farm" && names(s) === "First,Second,Fourth"
+  cases.push(["8. A.1: no Fire Res Potion for a win: the farm plays with fewer; its potions asked are the played plan's", s.reason?.rule === "farm" && names(s) === "First,Fifth,Second"
     && !(s.party?.members ?? []).some((m) => m.withdraw.fire_res_potion) && !pots.some((k) => k.code === "fire_res_potion"),
     `${said(s)}\n     farm's potions: ${pots.map((k) => `${k.code} ${k.held.bank} of ${k.want}`).join(", ")}`]);
   // 12. task 127 (B): the same, 20 of the potion in First's bag and none banked (a running party withdrew them) — the plan solved without the bank's drinks it

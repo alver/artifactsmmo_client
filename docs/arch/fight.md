@@ -106,7 +106,7 @@
   (`dropShortStacks`; shortcut: an offering's or a hunt's such block goes too, written again at its next refusal); any other
   gate's block stays.
 - The core reads a block through `reach.ts braked`, the executor through `exec.ts fightBlocked` (`canBeat`, an
-  offering's dry run).
+  offering's dry run), a party through `party.ts blockedIn` (the set its plan gives the member: `docs/arch/planner/party.md`).
 - A fight step's `end` record carries `fight`: fights, wins, losses, p, pWon, sec, secWon (`docs/journal.md`).
 - A party's fight (a boss's or a raid's): a loss is an outcome of the party's step too — the party goes in again (a boss's
   next entry's key each from the bank; a raid's Enchanted Potion each, else its fares within the window's purse), and only

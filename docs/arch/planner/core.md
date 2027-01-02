@@ -153,7 +153,7 @@
   or until the bank or its bag changes, and its start counts for neither the brake nor the ceiling
   (`docs/arch/planner/bank.md`); a train step whose material went is not blocked either
   (`docs/arch/planner/training.md`); a fight's own block, `kill:<monster>@<name>` for 24 h, is the brake's or the gate's
-  (`docs/arch/fight.md`).
+  (`docs/arch/fight.md`), held with its set and level (a party's member on another set is not held out).
 - A party's step is not blocked for a member's fault: a stall while its leader waits for a member (its why "stalled: … —
   waiting for Second (…)", what held it from runParty's note) and an end with no unit because a member left the party
   (runParty's "Second left the party — …") or could not come (its item skipped: "… is not reachable from …") end the step

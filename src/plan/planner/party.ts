@@ -13,7 +13,7 @@
 // optimistic (each p has 2.2 points of standard error at 0.75); upgrade if a boss sits on the floor.
 
 import { achievement, catalog, item, itemName, monster as monsterOf } from "../../catalog";
-import { bestInSlot, canEquip } from "../bis";
+import { bestInSlot, canEquip, fightSig } from "../bis";
 import { applyGear, baseStats } from "../../sim/stats";
 import { WIN_N, partyRate } from "../../sim/monte";
 import type { PartyRate } from "../../sim/monte";
@@ -614,8 +614,36 @@ function farmHeld(world: World, boss?: string): Map<string, number> {
  *  fight: docs/strategy/107/solo.md) — the first whose members `ok` admits, all reach the boss (a carried item, the cloak, each its
  *  own or the bank's, one a member), a third gains XP there at the party's average (each third, but where a listed drop objective
  *  of the boss is open: the lich's shards at 0 XP) and whose plan in what they hold (partyPlan "held") passes the floor. */
-function farmPlan(world: World, boss: string, m: Monster, ts: Target[], thirds: string[], cap: number, ok: (c: Character) => boolean): (PartyPlan & { short?: string }) | undefined {
-  const drop = ts.some((t) => t.work.kind === "kill" && !!t.work.drop && t.left > 0);
+/** Task 147 (A): a farm plan as the runner's gate reads it fight after fight — the sets as worn at full HP, the mean p of FARM_SEEDS samples
+ *  of WIN_N rolls: the gate's seed holds every stack under SHORT_STACK as worn, so each fight of a chunk rolls a fresh sample (the 22:30
+ *  party of 01-01: its plan's one seed 83.8%, its mean 81.3%, the gate 78.3-83.8%). */
+export const FARM_SEEDS = 8;
+function asGate(fw: World, m: Monster, plan: PartyPlan): PartyPlan {
+  const chs = plan.members.map((x) => fw.characters.find((c) => c.name === x.name)!), R = rater(fw, chs, m), ss = plan.members.map((x) => x.slots);
+  let p = 0;
+  for (let i = 0; i < FARM_SEEDS; i++) p += R(ss, WIN_N, `${m.code}#gate${i}`).r.p / FARM_SEEDS;
+  return { ...plan, p, admitted: p >= minWinOf(fw) };
+}
+/** Task 147 (A): the noise left — one fight's gate about that mean (±2.1 points at 80% on WIN_N rolls, the mean's own ±0.7): a farm's chunk
+ *  starts only on a plan at the floor plus this (a fight's gate under the floor about 1 in 300). */
+export const FARM_MARGIN = 0.06;
+/** Task 147 (B): the members a `kill:<boss>@<name>` block holds out of `plan` — the set it gives them the block's (fightSig: the reset's
+ *  wear moves artifacts between slots and adds none that fights) and the member at its level (reach.ts braked's reading); `at`, the moment
+ *  it is read. */
+const blockedIn = (world: World, boss: string, plan: PartyPlan, at = world.now): string[] =>
+  plan.members.filter((x) => { const c = world.characters.find((y) => y.name === x.name); return !!c && holdsOut(world, boss, c, x.slots, at); }).map((x) => x.name);
+function holdsOut(world: World, boss: string, c: Character, slots: Slots, at = world.now): boolean {
+  const b = world.blocked[`kill:${boss}@${c.name}`];
+  return !!b && b.until > at && (b.level == null || b.level === c.level) && (b.set == null || b.set === fightSig(Object.values(slots).filter((x): x is string => !!x)));
+}
+/** Task 147 (C): the farm's asks (a kit World: who would play) while a listed drop of the boss is open — they read no block and the floor
+ *  alone, as on a playing day; `farmBar`, the p a farm plan clears (A: the floor and FARM_MARGIN). */
+const farmAsks = (world: World, ts: Target[]): boolean => kitWorlds.has(world) && ts.some((t) => t.work.kind === "kill" && !!t.work.drop && t.left > 0);
+const farmBar = (world: World, ts: Target[]): number => minWinOf(world) + (farmAsks(world, ts) ? 0 : FARM_MARGIN);
+/** Task 147 (A): a farm plan's potions at their chain, a won fight (potSec over p). */
+const chainOf = (world: World, p: PartyPlan): number => potsSec(world, { used: p.members.map((x) => x.use) }) / p.p;
+function farmPlan(world: World, boss: string, m: Monster, ts: Target[], thirds: string[], cap: number, ok: (c: Character) => boolean, seen?: PartyPlan[]): (PartyPlan & { short?: string; under?: true }) | undefined {
+  const drop = ts.some((t) => t.work.kind === "kill" && !!t.work.drop && t.left > 0), asks = farmAsks(world, ts), bar = farmBar(world, ts);
   const caps = world.characters.filter((c) => isOn(c.name, world) && roleOf(c.name, world) === "fighter" && c.level >= cap && ok(c));
   // task 110 (C): a third at the cap (a worker at 50) stays one while a listed drop of the boss is open
   const ths = thirds.map((n) => world.characters.find((c) => c.name === n)!).filter((c) => (c.level < cap || drop) && ok(c));
@@ -624,7 +652,7 @@ function farmPlan(world: World, boss: string, m: Monster, ts: Target[], thirds: 
     ...caps.flatMap((f, i) => caps.slice(i + 1).flatMap((h) => ths.map((t) => [f, h, t]))),
   ];
   const fw = farmBank(world, new Set(), boss);
-  let short: { chs: Character[]; line: string } | undefined;
+  let short: { chs: Character[]; line: string } | undefined, pick: PartyPlan | undefined, under: PartyPlan | undefined;
   for (const chs of tries) {
     const avg = Math.floor(chs.reduce((s, c) => s + c.level, 0) / chs.length);
     // every member gains at the one average or none does (the set's wisdom only multiplies)
@@ -636,13 +664,31 @@ function farmPlan(world: World, boss: string, m: Monster, ts: Target[], thirds: 
     for (const [i, c] of chs.entries()) for (const [k, q] of Object.entries(spots[i]!.toll?.carried ?? {})) for (let n = ownedQtyOf(c, []).get(k) ?? 0; n < q; n++) carried.set(k, [...(carried.get(k) ?? []), c.name]);
     const lacks = [...carried].find(([k, who]) => who.length > available(k, world, chs[0].name)); // a step that lacks its cloak is not taken
     if (lacks) { short ??= { chs, line: `${itemName(lacks[0])}: ${lacks[1].join(", ")} take${lacks[1].length === 1 ? "s" : ""} ${lacks[1].length} from the bank, ${Math.max(0, Math.floor(available(lacks[0], world, chs[0].name)))} there` }; continue; }
-    const held = partyPlan(fw, chs.map((c) => c.name), boss, {}, "held");
-    const plan = held?.admitted ? held : keptFarm(fw, chs, m, world.farmSets?.[boss]); // task 133 (B): else the sets the farm's search kept
-    if (plan?.admitted) return plan;
+    // task 147 (A): the better of the plan "held" and the sets the farm's search kept (task 133 B) — the higher p as the gate rolls it, at an
+    // equal p the less chain a win — of those no block holds (B: a member blocked on that very set)
+    const plan = [partyPlan(fw, chs.map((c) => c.name), boss, {}, "held"), keptFarm(fw, chs, m, world.farmSets?.[boss])]
+      .filter((p): p is PartyPlan => !!p && (asks || !blockedIn(world, boss, p).length)).map((p) => asGate(fw, m, p))
+      .reduce<PartyPlan | undefined>((a, p) => (!a || p.p > a.p || (p.p === a.p && chainOf(fw, p) < chainOf(fw, a)) ? p : a), undefined);
+    if (!plan) continue;
+    seen?.push(plan);
+    // of the trios whose plan clears the bar, the least chain a won fight; the order breaks a tie
+    if (plan.p >= bar) { if (!pick || chainOf(fw, plan) < chainOf(fw, pick)) pick = plan; }
+    else if (!under || plan.p > under.p) under = plan;
   }
+  if (pick) return pick;
   // task 108 (C): none passes and one lacked its cloak — that party's plan, its line naming the cloak short (the farm waits, said)
   const sp = short && partyPlan(fw, short.chs.map((c) => c.name), boss, {}, "held");
-  return sp?.admitted ? { ...sp, short: short!.line } : undefined;
+  if (sp?.admitted) return { ...sp, short: short!.line };
+  // task 147 (A): none clears the bar — the best plan, under it (the farm waits, said, with its number)
+  return under?.admitted ? { ...under, under: true } : undefined;
+}
+/** Task 147 (the checks, D): the farm's plan at `boss` for members free or not — each trio's plan in farmPlan's order (`plans`) and the one it
+ *  takes (`plan`: under the bar, `under`). */
+export function farmTrios(world: World, boss: string): { plans: PartyPlan[]; plan?: PartyPlan & { under?: true } } {
+  const cap = atlas()?.xpNeeded.length ?? Infinity, f = world.characters.find((c) => isOn(c.name, world) && roleOf(c.name, world) === "fighter" && c.level >= cap);
+  const b = f && bossesOf(world, f.name).find((x) => x.boss === boss), m = monsterOf(boss), plans: PartyPlan[] = [];
+  const plan = b && m ? farmPlan(world, boss, m, b.ts, thirdsOf(world), cap, (c) => b.ts.every((t) => t.gates.every((g) => g.kind === "group" || met(g, c, world))), plans) : undefined;
+  return { plans, ...(plan && !plan.short ? { plan } : {}) };
 }
 /** Task 133 (B): the farm's kept sets for these members (World.farmSets: farmSearch on the runtime's tick), worn from what they hold
  *  (holds: their own, then the bank's less the others' reservations) and rated as the runner's gate rolls them; none where a piece of
@@ -697,7 +743,8 @@ export function farmSearch(live: World, boss: string): { sets: FarmSets[]; pendi
   const name = world.characters.find((c) => isOn(c.name, world) && roleOf(c.name, world) === "fighter")?.name ?? "";
   const b = bossesOf(world, name).find((x) => x.boss === boss);
   const cap = atlas()?.xpNeeded.length ?? Infinity;
-  const may = (c: Character): boolean => (b?.ts ?? []).every((t) => t.gates.every((g) => g.kind === "group" || met(g, c, world))) && !((world.blocked[`kill:${boss}@${c.name}`]?.until ?? 0) > world.now);
+  // task 147 (B): the members' gates only — a refusal's block is the moment another set is wanted, so the search goes on through it
+  const may = (c: Character): boolean => (b?.ts ?? []).every((t) => t.gates.every((g) => g.kind === "group" || met(g, c, world)));
   const tries = farmTries(world, m, b?.ts ?? [], thirdsOf(world), cap, may).map((chs) => chs.map((c) => c.name));
   const fw = farmBank(world, new Set(), boss);
   const gear = new Map<string, number>();
@@ -705,7 +752,8 @@ export function farmSearch(live: World, boss: string): { sets: FarmSets[]; pendi
   for (const x of fw.bank) put(x.code, x.quantity);
   for (const c of world.characters) { for (const x of c.inventory ?? []) put(x.code, x.quantity); for (const g of GEAR_SLOTS) { const x = slotCode(c, g); if (x) put(x, 1); } }
   const key = [boss, JSON.stringify(stageOf(world)?.party?.farm?.[boss] ?? null), stageKey(world), minWinOf(world), tries.map((t) => t.join("+")).join("|"),
-    world.characters.map((c) => `${c.name}@${c.level}`).join(","), [...gear].sort(([x], [y]) => (x < y ? -1 : 1)).map(([c, q]) => `${c}:${q}`).join(",")].join("#");
+    world.characters.map((c) => `${c.name}@${c.level}`).join(","), [...gear].sort(([x], [y]) => (x < y ? -1 : 1)).map(([c, q]) => `${c}:${q}`).join(","),
+    Object.entries(world.blocked).filter(([k, x]) => k.startsWith(`kill:${boss}@`) && x.until > world.now).map(([k, x]) => `${k}=${x.set}@${x.level}`).sort().join(",")].join("#"); // task 147 (B): the sets blocked
   let se = farmSearches.get(key);
   if (!se) {
     farmSearches.set(key, (se = { gen: farmGen(fw, m, tries) }));
@@ -733,13 +781,15 @@ function* farmGen(fw: World, m: Monster, tries: string[][]): Generator<void, Far
       for (const g of [...byG.keys()]) if (g.startsWith("utility") || g.startsWith("artifact") || g === "rune") byG.get(g)!.push(undefined);
       return byG;
     });
-    const fits = (ss: Slots[]): boolean => ss.every((x) => !(x.utility1 && x.utility1 === x.utility2) && new Set([x.artifact1, x.artifact2, x.artifact3].filter(Boolean)).size === [x.artifact1, x.artifact2, x.artifact3].filter(Boolean).length) && !hold(ss).gone.length;
+    // task 147 (B): a member's blocked set is no state of the search — a refusal is the moment another set is wanted
+    const barred = (ss: Slots[]): boolean => ss.some((x, i) => holdsOut(fw, m.code, chs[i], x));
+    const fits = (ss: Slots[]): boolean => ss.every((x) => !(x.utility1 && x.utility1 === x.utility2) && new Set([x.artifact1, x.artifact2, x.artifact3].filter(Boolean)).size === [x.artifact1, x.artifact2, x.artifact3].filter(Boolean).length) && !hold(ss).gone.length && !barred(ss);
     const held = partyPlan(fw, names, m, {}, "held");
     yield; // the held plan's solve its own call
     const starts = [chs.map((c) => Object.fromEntries(WEAR_SLOTS.filter((g) => g !== "bag").map((g) => [g, slotCode(c, g) || undefined])) as Slots), ...(held?.ends ?? (held ? [held.members.map((x) => x.slots)] : []))];
     let best: Kitted | undefined;
     for (const st of starts) {
-      let now = rate(hold(st).slots);
+      let now = rate(hold(st).slots), stuck = barred(now.slots); // a blocked start: its first fitting move is taken, then the climb
       for (let pass = 0; pass < 4; pass++) {
         let moved = false;
         for (let i = 0; i < chs.length; i++) for (const [g, cs] of cands[i]) for (const c of cs) {
@@ -748,11 +798,11 @@ function* farmGen(fw: World, m: Monster, tries: string[][]): Generator<void, Far
           if (!fits(ss)) continue;
           if (++spent % FARM_MOVES === 0) yield;
           const t = rate(ss);
-          if (kitBetter(floor, t, now)) { now = t; moved = true; }
+          if (stuck || kitBetter(floor, t, now)) { now = t; moved = true; stuck = false; }
         }
         if (!moved) break;
       }
-      if (!best || kitBetter(floor, now, best)) best = now;
+      if (!stuck && (!best || kitBetter(floor, now, best))) best = now;
     }
     if (best && R(best.slots, WIN_N).r.p >= floor) out.push({ members: names, slots: best.slots });
   }
@@ -801,19 +851,24 @@ function choiceOf(world: World, name: string): PartyChoice | undefined {
   for (const { boss, ts, firstT, farm } of bossesOf(world, name)) {
     const m = monsterOf(boss);
     if (!m) continue;
-    const may = (c: Character): boolean => ts.every((t) => t.gates.every((g) => g.kind === "group" || met(g, c, world))) && !((world.blocked[`kill:${boss}@${c.name}`]?.until ?? 0) > world.now);
+    // task 147 (B): a member's block holds it out of the plan that gives it the blocked set (farmPlan, blockedIn below), not of the boss —
+    // but one written with no set (a stall's, a member gone) holds every set: out from the start (the farm's cloak line names no such party)
+    const may = (c: Character): boolean => ts.every((t) => t.gates.every((g) => g.kind === "group" || met(g, c, world))) && !holdsOut(world, boss, c, {});
     let plan: PartyPlan | undefined, held: string[] = [];
     if (farm) {
       plan = farmPlan(world, boss, m, ts, thirds, cap, (c) => may(c) && (c.name === name || pulled(world, c.name, boss)));
       // task 108 (B): no party of members free to come — the one with a member an interrupt or a trip holds waits, said; the decider
       // takes its own work and the farm is asked again at its next decision; task 117 (E): or a fare, or a `short` step
-      const hp = (!plan || (plan as { short?: string }).short) && (world.inside || world.away || thirds.some((n) => n !== name && (spawnHold(world, n) || fareHold(world, n, boss)))) ? farmPlan(world, boss, m, ts, thirds, cap, (c) => may(c) && (c.name === name || pulled(world, c.name, boss, false))) : undefined;
-      if (hp && !hp.short) { plan = hp; held = hp.members.map((x) => x.name).filter((n) => n !== name && !pulled(world, n, boss)); }
+      const hp = (!plan || (plan as { short?: string }).short || (plan as { under?: true }).under) && (world.inside || world.away || thirds.some((n) => n !== name && (spawnHold(world, n) || fareHold(world, n, boss)))) ? farmPlan(world, boss, m, ts, thirds, cap, (c) => may(c) && (c.name === name || pulled(world, c.name, boss, false))) : undefined;
+      if (hp && !hp.short && !hp.under) { plan = hp; held = hp.members.map((x) => x.name).filter((n) => n !== name && !pulled(world, n, boss)); }
     } else {
-      const able = world.characters.filter((c) => isOn(c.name, world) && (roleOf(c.name, world) === "fighter" || c.name === third) && may(c) && !spawnHold(world, c.name));
+      let able = world.characters.filter((c) => isOn(c.name, world) && (roleOf(c.name, world) === "fighter" || c.name === third) && may(c) && !spawnHold(world, c.name));
       if (!able.some((c) => c.name === name)) continue;
       // task 070 (B): else with runes bought; task 072 (A): each with its potions at their price
-      plan = smallestParty(world, boss, able, false, "held") ?? smallestParty(world, boss, able, false, "runes");
+      const solve = (xs: Character[]): PartyPlan | undefined => smallestParty(world, boss, xs, false, "held") ?? smallestParty(world, boss, xs, false, "runes");
+      plan = solve(able);
+      // task 147 (B): a member its plan gives the set it was blocked on is left out, and the rest solved again (each round one fewer)
+      for (let out = plan ? blockedIn(world, boss, plan) : []; out.length; out = plan ? blockedIn(world, boss, plan) : []) plan = solve((able = able.filter((c) => !out.includes(c.name))));
     }
     if (!plan || !plan.members.some((x) => x.name === name)) continue;
     // the potions each set drinks (a restore potion one a proc), from the stock its users share — task 072 (A): in proportion to
@@ -823,14 +878,14 @@ function choiceOf(world: World, name: string): PartyChoice | undefined {
     const pool = (code: string, who: string): number => Math.max(0, available(code, world, who) - (kept.get(code) ?? 0));
     // task 125 (A.1): the farm's plan whose potions the pool cannot pay a win of is played with fewer — solved again without them, the
     // same members, while it passes the floor
-    for (const off = new Set<string>(); farm && !(plan as { short?: string }).short;) {
+    for (const off = new Set<string>(); farm && !(plan as { short?: string }).short && !(plan as { under?: true }).under;) {
       const dry = plan.members.flatMap((x, i) => Object.entries(x.use).filter(([c, u]) => u > 0 && pool(c, plan!.members[i].name) < drunk(c) * MARGIN).map(([c]) => c));
       // task 127 (B): none new — a member's bag or worn slot still holds it (a running party withdrew it), so the bank without it solves
       // the same plan again: the loop ends there (it never ended)
       if (!dry.length || dry.every((c) => off.has(c))) break;
       for (const c of dry) off.add(c);
-      const lean = partyPlan(farmBank(world, off, boss), plan.members.map((x) => x.name), boss, {}, "held");
-      if (!lean?.admitted) break;
+      const lw = farmBank(world, off, boss), lean0 = partyPlan(lw, plan.members.map((x) => x.name), boss, {}, "held"), lean = lean0 && asGate(lw, m, lean0);
+      if (!lean?.admitted || lean.p < farmBar(world, ts) || (!farmAsks(world, ts) && blockedIn(world, boss, lean).length)) break; // task 147: A's bar, B's block
       plan = lean;
     }
     const chs = plan.members.map((x) => world.characters.find((c) => c.name === x.name)!);
@@ -872,6 +927,8 @@ function choiceOf(world: World, name: string): PartyChoice | undefined {
     const out = farm && !held.length ? thirds.filter((n) => n !== name && !plan!.members.some((x) => x.name === n) && !!holdOf(world, n)) : [];
     const pc: PartyChoice = { boss, plan, first: !!firstT, target: firstT?.key ?? `party:${boss}`, kills, cycle, avg, members, ...(farm ? { farm: { drop: ts.some((t) => t.work.kind === "kill" && !!t.work.drop && t.left - inFlight(t.key) > 0), ...(out.length ? { held: heldWhy(out) } : {}) } } : {}) };
     if (farm && (plan as { short?: string }).short) { farmWait ??= { ...pc, waits: `the cloaks: ${(plan as { short?: string }).short}` }; continue; }
+    // task 147 (A): no trio's plan clears the floor and the gate's margin — the farm waits, said, with the best one's number
+    if (farm && (plan as { under?: true }).under) { farmWait ??= { ...pc, waits: `its best plan wins ${Math.round(plan.p * 100)}%, under ${Math.round(minWinOf(world) * 100)}% and the gate's margin` }; continue; }
     if (held.length) { farmWait ??= { ...pc, waits: heldWhy(held) }; continue; }
     // task 070 (A): an entry's keys, every member's, against the bank's and the members' bags (each spot counts its own alone)
     const need = new Map<string, number>();
@@ -1037,7 +1094,7 @@ function raidMembers(world: World, code: string, names?: string[]): { raid: Raid
   const raid = world.raids?.[code], m = raid && monsterOf(raid.monster), third = thirdOf(world);
   if (!raid || !m) return undefined;
   const at = raidOpen(raid, world.now) ? world.now : Math.max(world.now, raid.next);
-  const free = (c: Character): boolean => ![`kill:${m.code}@${c.name}`, `raid:${code}@${c.name}`].some((k) => (world.blocked[k]?.until ?? 0) > at);
+  const free = (c: Character): boolean => !((world.blocked[`raid:${code}@${c.name}`]?.until ?? 0) > at) && !raidHeldOut(world, code, m, c, at);
   if (names) { // task 132 (A): a party of the split — these members, none blocked
     const chs = names.map((n) => world.characters.find((c) => c.name === n)).filter((c): c is Character => !!c && free(c));
     return chs.length === names.length && chs.length ? { raid, m, chs } : undefined;
@@ -1045,6 +1102,12 @@ function raidMembers(world: World, code: string, names?: string[]): { raid: Raid
   const chs = world.characters.filter((c) => isOn(c.name, world) && roleOf(c.name, world) === "fighter").concat(world.characters.filter((c) => c.name === third))
     .filter(free).slice(0, 3);
   return chs.length >= 2 ? { raid, m, chs } : undefined;
+}
+/** Task 147 (B): whether the raid boss's `kill:` block holds `c` out at `at` — while the set the raid's kept plan gives it (World.raidPlans, a
+ *  party of the split's too; with none, the set it wears) is the blocked one at its level. */
+function raidHeldOut(world: World, code: string, m: Monster, c: Character, at: number): boolean {
+  const kept = Object.entries(world.raidPlans ?? {}).find(([k, v]) => (k === code || k.startsWith(`${code}#`)) && v.members.some((x) => x.name === c.name))?.[1];
+  return holdsOut(world, m.code, c, kept?.members.find((x) => x.name === c.name)!.slots ?? Object.fromEntries(GEAR_SLOTS.map((g) => [g, slotCode(c, g) || undefined])), at);
 }
 /** Task 075 (B): a better candidate replaces the kept plan only by this much more damage a second. */
 export const RAID_KEEP = 0.03;
@@ -1205,7 +1268,7 @@ function splitPool(world: World, code: string, raid: Raid, m: Monster): { pinned
   for (const s of Object.values(world.current ?? {})) if (s?.party?.raid?.code === code) { const e = byKey.get(s.party.key) ?? { names: s.party.members.map((x) => x.name), on: 0 }; e.on++; byKey.set(s.party.key, e); }
   const pinned = [...byKey.values()].filter((e) => e.on >= 2).map((e) => e.names);
   const at = raidOpen(raid, world.now) ? world.now : Math.max(world.now, raid.next);
-  return { pinned, free: (c) => isOn(c.name, world) && ![`kill:${m.code}@${c.name}`, `raid:${code}@${c.name}`].some((k) => (world.blocked[k]?.until ?? 0) > at) && !pinned.some((p) => p.includes(c.name)) };
+  return { pinned, free: (c) => isOn(c.name, world) && !((world.blocked[`raid:${code}@${c.name}`]?.until ?? 0) > at) && !raidHeldOut(world, code, m, c, at) && !pinned.some((p) => p.includes(c.name)) };
 }
 function splitOf(world: World, code: string): RaidSplit {
   const cap = stageOf(world)?.party?.raidParties, raid = world.raids?.[code], m = raid && monsterOf(raid.monster);
@@ -1510,7 +1573,7 @@ export function farmPotions(world: World): (KitPotion & { boss: string; wins: nu
   kitWorlds.add(kw);
   kitFrom.set(kw, world);
   let pc: PartyChoice | undefined;
-  for (const c of world.characters) if (!pc && isOn(c.name, world) && roleOf(c.name, world) === "fighter" && c.level >= cap) { const x = partyChoice(kw, c.name); if (x?.farm && !x.waits?.startsWith("the cloaks")) pc = x; }
+  for (const c of world.characters) if (!pc && isOn(c.name, world) && roleOf(c.name, world) === "fighter" && c.level >= cap) { const x = partyChoice(kw, c.name); if (x?.farm && !x.waits?.startsWith("the cloaks") && !x.waits?.startsWith("its best plan")) pc = x; } // task 147 (C): a plan under A's bar with no listed drop open asks nothing
   if (!pc) return [];
   farmPcMemo.set(world, pc);
   const kept = farmKept(world, pc.boss), use = new Map<string, number>();

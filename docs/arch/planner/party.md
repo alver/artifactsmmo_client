@@ -112,7 +112,8 @@
 ## The party's step
 - `party.ts partyChoice(world, name)`, only with a stage's `achievements`: for a boss a listed achievement asks, the
   smallest party of the fighters that are on and the stage's third (`stage.ts thirdOf`), that meet its other gates (a
-  room behind an achievement not done: none, `partyGated`), are not blocked (`kill:<boss>@<name>`) nor a live spawn's only
+  room behind an achievement not done: none, `partyGated`), none on the set it was blocked on (`kill:<boss>@<name>`: that set's
+  `fightSig` at its level, `party.ts blockedIn`; such a member left out and the rest solved again) nor a live spawn's only
   member (`planner/farm.md`), reach its tile and are
   admitted in what they hold (`smallestParty(…, false, "held")`: no piece to make, the bank's potions priced) — none, the
   smallest admitted with the merchants' runes (`smallestParty(…, "runes")`) — with `name` among them.
@@ -201,8 +202,9 @@
 - A win counts on every member's item; each fight is a `party` journal record (`docs/journal.md`): the forecast, the
   turns it took, each member's xp, gold, drops, final HP, cooldown and where it stands after, and its `wait`: the seconds since
   the slowest member's cooldown end (a raid's first fight: its opening) and what filled them (`waitOf`).
-- The gate below the floor ends the party for all (each item `ended`, its why kept), the boss blocked for each member as a
-  fight alone's. A member gone, off the tile after a won fight or 10 min inside an interrupt ends it for all, no block
+- The gate below the floor ends the party for all (each item `ended`, its why kept), each member blocked as a fight alone's, on
+  its set and level: the block holds it out of a plan that gives it that set, not out of the boss (`partyChoice`, the raid's
+  members, the farm's plan and search). A member gone, off the tile after a won fight or 10 min inside an interrupt ends it for all, no block
   (`farm.md`, "A member away"); one that never comes, the stall bound.
 - A lost fight is an outcome, as a raid's: each member wakes at (0, 0) and goes in again — where no free route leads to
   the boss and its bag holds no key, it takes its next entry's key from the bank (its static tile while no route

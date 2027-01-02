@@ -1148,10 +1148,12 @@ async function raidSplitCheck(): Promise<void> {
  *  (World.farmSets) when they changed, with a raw line; one search at a time, after the raids' split. The kept sets play meanwhile. */
 let farming = false;
 async function farmSearchCheck(): Promise<void> {
-  if (farming || splitting) return;
+  if (farming) return;
   farming = true;
   try {
-    await new Promise((r) => setTimeout(r, 0)); // not inside the heartbeat's own run
+    // not inside the heartbeat's own run; task 147: after the raids' split, waited for (the tick starts the split first: returning on it, no
+    // farm search ever ran while a raid was listed)
+    do await new Promise((r) => setTimeout(r, 1000)); while (splitting);
     const bosses = farmBosses(worldOf(Date.now()));
     const kept = Object.fromEntries(Object.entries(planner.value.farmSets ?? {}).filter(([b]) => bosses.includes(b)));
     for (const boss of bosses) {
