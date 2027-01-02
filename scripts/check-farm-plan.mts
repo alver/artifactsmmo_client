@@ -3,16 +3,20 @@
 // the three Healing Aura Runes, the Hell Reaper and the Darkforged Plates banked; Health Splash 459, Fire Res 218 under the Sun's window), the
 // stage's drop codes deleted (the day's tidy done), nobody on a step or a trip, the farm's sets searched as the runtime does (farmSearch to
 // the end):
-//   1. A: First off (one trio: Fifth, Second, Fourth), the blocks gone, the farm's potions laid in and the floor at 85% — its plan "held" wins
-//      ~88% (the floor admits it, under its margin), its kept sets ~99%: the farm's plan is the kept sets; with the kept sets gone the farm
-//      waits, said ("its best plan wins 88%, under 85% and the gate's margin");
-//   2. B, C: the World as stored (the blocks held): the farm is a candidate — a trio whose sets are not the blocked ones, clear of the bar —
-//      or waits, said; Second's and Fourth's decisions are the farm's potions (rule `farm-kit`), none of the three workers' a `fallback`;
-//   3. B: each stored block holds its member out of the 22:56 sets alone — the same sets are held out, another set of the member is not;
-//   4. A: the blocks gone and the farm's potions laid in (every trio's kept sets ~98-99.6%): the farm takes the trio whose won fight costs
-//      the least chain (two fighters and a third: First, Fifth, Fourth), not the first in the order (First, Second, Fourth).
-// On 0fd9d99 (147's start) 1, 2, 3 and 4 fail: the plan "held" is taken whenever the floor admits it, the first trio that passes plays, a
-// block holds its member out of every set for 24 h and the farm asks nothing meanwhile.  npm run check -- check-farm-plan
+//   1. A: Fifth off (one trio: First, Second, Fourth), the blocks gone, the farm's potions laid in and the floor at 90% — its plan "held"
+//      wins 93.4% (the floor admits it, under its margin), its kept sets 99.2%: the farm's plan is the kept sets; with none kept the farm
+//      waits, said ("its best plan wins 93%, under 90% and the gate's margin");
+//   2. B, C: the World as stored (the blocks held; the five's event trip of 00:00 and their steps cleared): the farm is a candidate — a
+//      trio whose sets are not the blocked ones, clear of the bar — or waits, said; Second's decision the farm's brew or leaf (rule
+//      `farm-kit`), Fourth's that or its leaf's bid (the market rule: the Sunflower the farm wants), Third's the kitchen (a rule above
+//      `farm-kit`, as on the start); none a `fallback`;
+//   3. B on the laid World: the farm's plan refused — its members blocked on its sets — and the search settled again: the farm plays
+//      other sets clear of the bar;
+//   4. A: the blocks gone and the farm's potions laid in (every trio's kept sets 98-99.7%): the farm takes the trio whose won fight costs
+//      the least chain, not the first in the order (First, Second, Fourth).
+// On 0fd9d99 (147's start) this check does not load (farmTrios, FARM_MARGIN); its cases there (D:/Temp/147/start.mts, the report): the
+// plan "held" plays whenever the floor admits it, the first trio that passes plays, a block holds its member out of every set for 24 h
+// and the farm asks nothing meanwhile.  npm run check -- check-farm-plan
 import { readFile } from "node:fs/promises";
 import { setDataReader } from "../src/catalog/load";
 import { loadCatalog } from "../src/catalog";
@@ -65,8 +69,9 @@ const cases: [string, boolean, string][] = [];
   const clear = (p: PartyPlan): boolean => p.members.every((x) => { const b = w.blocked[`kill:${BOSS}@${x.name}`]; return !b || b.set !== fightSig(Object.values(x.slots).filter((c): c is string => !!c)); });
   const steps = ["Second", "Third", "Fourth"].map((n) => rank(n, w).step);
   const ok = blocks.length === 3 && !!t.plan && clear(t.plan) && (t.plan.under ? /^its best plan wins/.test(pc?.waits ?? "") : !!pc?.farm)
-    && steps.every((s) => s.reason?.rule !== "fallback") && steps.some((s) => s.reason?.rule === "farm-kit");
-  cases.push(["2. the blocks stored: the farm a candidate on sets not blocked (or its wait, said); a worker's the farm's potions, none a fallback", ok,
+    && steps.every((s) => s.reason?.rule !== "fallback") && steps[0].reason?.rule === "farm-kit" && steps[1].reason?.rule === "cook"
+    && (steps[2].reason?.rule === "farm-kit" || (steps[2].reason?.rule === "market" && /^bid:(sunflower|nettle_leaf|algae)$/.test(steps[2].target)));
+  cases.push(["2. the blocks stored: the farm a candidate on sets not blocked (or its wait, said); Second's and Fourth's the farm's potions, Third the kitchen, none a fallback", ok,
     `${blocks.length} blocks; the farm: ${sayPlan(t.plan)} — ${lead}: ${pc ? (pc.waits ? `waits: ${pc.waits}` : `plays ${names(pc.plan)}`) : "none"} | ${steps.map(line).join(" | ")}`]);
 }
 // 3. B on the laid World: the farm's plan refused — its members blocked on its sets — another set plays (the search, settled again, skips them)

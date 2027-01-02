@@ -103,10 +103,10 @@
   and the hunt, the gather and the brew never wait for them. While it is open its recipe's inputs are no cook's (the eggs).
 - The farm's potions (`train.ts farmKitParents`, key `farm:<boss>:<potion>`), in the same shape, not dated: while the stage lists
   its thirds and the farm has a boss (`party.ts farmPotions`: the farm the first capped fighter would take on the bank as it is,
-  nobody running, no raid played, with a listed drop open no block or margin read: `farm.md`), the plan it plays (fewer potions where the
+  nobody running, no raid played (its window `raidKept` of the live World), with a listed drop open no block or margin read), the plan it plays (fewer potions where the
   pool pays no win of them: `farm.md`), else the one waiting for its potions (not for its cloaks). Each potion that plan drinks that the fleet brews is a parent of every worker that is on — the brew its brewer's (the
-  highest alchemy that is on: Third; `supply.ts mayCraft`), its leaves any worker's: a day's wins of it (86,400 s over the cycle × its units a win) above what the farm leaves in the bank (a listed
-  raid's window, a spawn's stock: so the raid's window is laid in first; the stage's `alone` potions are none of it) less the bank's, the bags' and the worn stacks. Its leaves
+  highest alchemy on: Third; `supply.ts mayCraft`), its leaves any worker's: a day's wins of it (86,400 s over the cycle × its units a win) above what the farm leaves in the bank (a listed
+  raid's window, a spawn's stock: the window laid in first; the stage's `alone` potions none of it) less the bank's, the bags' and the worn stacks. Its leaves
   are a worker's rule `farm-kit`, by their brews (`farm.md`), below the kitchen and the road's needs (`order.md`): the brewer brews
   in what the kitchen leaves. `market.ts kitBuy` buys them and their chain's leaves as the raid's kit, after it, inside the day's
   ceilings (`money.md`); never food.

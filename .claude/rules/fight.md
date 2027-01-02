@@ -8,7 +8,8 @@ paths:
 - `simulate` costs about 2 µs a fight: the set solves and the atlas call it hundreds of thousands of times. Hits stay
   cached per side and the turn mechanics module-level (no closure a call).
 - A fight's p is seeded by what the fight is (`fightKey`): the same fight gives the same p in every process. The
-  planner's solve and the executor's gate read that one number.
+  planner's solve and the executor's gate read that one number. Only a farm's plan reads stricter: the mean of its gate's
+  fresh samples (`party.ts asGate`) at the floor plus `FARM_MARGIN`, so it never admits what the gate refuses.
 - Admitted is one test (`reach.ts admits`): p at the floor `config.risk.minWin`, no timeout, the way back's fares
   paid (an event's trip behind a fare keeps none: `admitted(…, trip)`), no brake. Every path that decides a fight reads it.
 - The objective is the expected seconds a win at the floor, never HP remaining (`check-planner` keeps both traps).

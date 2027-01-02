@@ -767,7 +767,9 @@ export function farmSearch(live: World, boss: string): { sets: FarmSets[]; pendi
   return se.done ? { sets: se.done } : { sets: [], pending: true };
 }
 function* farmGen(fw: World, m: Monster, tries: string[][]): Generator<void, FarmSets[], void> {
-  const floor = minWinOf(fw), out: FarmSets[] = [];
+  // task 147 (A): the sets ranked against the floor and the gate's margin (under it the higher p, past it the fewer seconds a win) — a
+  // fast set at the floor is no farm plan; the parties kept whose best the gate admits
+  const floor = minWinOf(fw), bar = floor + FARM_MARGIN, out: FarmSets[] = [];
   let spent = 0;
   for (const names of tries) {
     const chs = names.map((n) => fw.characters.find((c) => c.name === n)).filter((c): c is Character => !!c);
@@ -800,11 +802,11 @@ function* farmGen(fw: World, m: Monster, tries: string[][]): Generator<void, Far
           if (!fits(ss)) continue;
           if (++spent % FARM_MOVES === 0) yield;
           const t = rate(ss);
-          if (stuck || kitBetter(floor, t, now)) { now = t; moved = true; stuck = false; }
+          if (stuck || kitBetter(bar, t, now)) { now = t; moved = true; stuck = false; }
         }
         if (!moved) break;
       }
-      if (!stuck && (!best || kitBetter(floor, now, best))) best = now;
+      if (!stuck && (!best || kitBetter(bar, now, best))) best = now;
     }
     if (best && R(best.slots, WIN_N).r.p >= floor) out.push({ members: names, slots: best.slots });
   }
@@ -891,6 +893,8 @@ function choiceOf(world: World, name: string): PartyChoice | undefined {
       plan = lean;
     }
     const chs = plan.members.map((x) => world.characters.find((c) => c.name === x.name)!);
+    // task 147 (A): no trio's plan clears the floor and the gate's margin — the farm waits, said, with the best one's number (before its potions)
+    const underWhy = farm && (plan as { under?: true }).under ? `its best plan wins ${Math.round(plan.p * 100)}%, under ${Math.round(minWinOf(world) * 100)}% and the gate's margin` : undefined;
     const avg = Math.floor(chs.reduce((s, c) => s + c.level, 0) / chs.length);
     const spots = chs.map((c) => nearestSpot(placeOf(c), "monster", boss, world, c.name));
     const xps = plan.members.map((x) => fightXp(m.level, m.hp, m.type, avg, wisdomOf(x.codes)));
@@ -913,7 +917,7 @@ function choiceOf(world: World, name: string): PartyChoice | undefined {
     if (kills < 1) {
       // task 107 (D): the farm with no potion for a win waits and says so — the boss that asks none plays meanwhile
       const dry = Object.keys(Object.fromEntries(plan.members.flatMap((x) => Object.entries(x.use).filter(([, u]) => u > 0)))).map((c) => `${g(pool(c, name))} ${itemName(c)} held, a win drinks ${drunk(c).toFixed(2)}`);
-      if (farm) farmWait ??= { boss, plan, first: false, target: `party:${boss}`, kills: 0, cycle, avg, members: chs.map((c, i) => ({ name: c.name, wear: {}, withdraw: {}, place: spots[i]!.place, xp: xps[i], rate: rates[i], own: 0 })), farm: { drop: false }, waits: `the potions: ${dry.join(", ")}` };
+      if (farm) farmWait ??= { boss, plan, first: false, target: `party:${boss}`, kills: 0, cycle, avg, members: chs.map((c, i) => ({ name: c.name, wear: {}, withdraw: {}, place: spots[i]!.place, xp: xps[i], rate: rates[i], own: 0 })), farm: { drop: false }, waits: underWhy ?? `the potions: ${dry.join(", ")}` }; // task 147: under the bar that first
       continue;
     }
     const members = chs.map((c, i) => {
@@ -929,8 +933,7 @@ function choiceOf(world: World, name: string): PartyChoice | undefined {
     const out = farm && !held.length ? thirds.filter((n) => n !== name && !plan!.members.some((x) => x.name === n) && !!holdOf(world, n)) : [];
     const pc: PartyChoice = { boss, plan, first: !!firstT, target: firstT?.key ?? `party:${boss}`, kills, cycle, avg, members, ...(farm ? { farm: { drop: ts.some((t) => t.work.kind === "kill" && !!t.work.drop && t.left - inFlight(t.key) > 0), ...(out.length ? { held: heldWhy(out) } : {}) } } : {}) };
     if (farm && (plan as { short?: string }).short) { farmWait ??= { ...pc, waits: `the cloaks: ${(plan as { short?: string }).short}` }; continue; }
-    // task 147 (A): no trio's plan clears the floor and the gate's margin — the farm waits, said, with the best one's number
-    if (farm && (plan as { under?: true }).under) { farmWait ??= { ...pc, waits: `its best plan wins ${Math.round(plan.p * 100)}%, under ${Math.round(minWinOf(world) * 100)}% and the gate's margin` }; continue; }
+    if (underWhy) { farmWait ??= { ...pc, waits: underWhy }; continue; }
     if (held.length) { farmWait ??= { ...pc, waits: heldWhy(held) }; continue; }
     // task 070 (A): an entry's keys, every member's, against the bank's and the members' bags (each spot counts its own alone)
     const need = new Map<string, number>();

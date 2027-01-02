@@ -18,10 +18,9 @@ itself — its verdict, sets, step, runner and potions kept — is `docs/arch/pl
   the farm's search kept for those members (below) worn from what they hold (`party.ts keptFarm`: `holds`; a piece not held: none) —
   the higher p as the gate reads it, at an equal p the less chain a win — of those no block holds (a member blocked on that very set,
   below). As the gate reads it (`asGate`): the sets as worn at full HP, the mean p of `FARM_SEEDS` (8) samples of `WIN_N` rolls — the
-  gate's seed holds every stack under 50 as worn, so each fight of a chunk rolls a fresh sample (the party of 01-01 22:30: its plan's
-  one seed 83.8%, its mean 81.3%, its gates 78.3-83.8%). Of the trios whose plan clears the floor and `FARM_MARGIN` (6 points: one
-  fight's gate about that mean, ±2.1 at 80%), the one whose won fight costs the least chain (its potions' seconds over p), the order
-  breaking a tie. None clears it: the best plan at the floor waits, said — "the party (Sandwhisper Empress: First, Second, Fourth)
+  gate's seed holds every stack under 50 as worn, so each fight of a chunk rolls a fresh sample. Of the trios whose plan clears the
+  floor and `FARM_MARGIN` (6 points: one fight's gate about that mean, ±2.1 at 80%), the one whose won fight costs the least chain
+  (its potions' seconds over p), the order breaking a tie. None clears it: the best plan at the floor waits, said — "the party (Sandwhisper Empress: First, Second, Fourth)
   waits: its best plan wins 77%, under 75% and the gate's margin". A decider not in it takes its own next work.
 - A member's `kill:<boss>@<name>` block (the gate's or the brake's, 24 h) holds it out of a plan that gives it the blocked set
   (`fightSig`) at its level (`party.ts blockedIn`, `reach.ts braked`'s reading), not out of the farm: the other plan, another trio, or
@@ -92,8 +91,9 @@ itself — its verdict, sets, step, runner and potions kept — is `docs/arch/pl
   from the members' worn sets and every start of the held plan (its kit pass's ends, `PartyPlan.ends`): coordinate descent — every
   slot of every member to a piece it holds (its own, then the bank's) or a potion of the farm's bank, or off (a utility, artifact or
   rune), one change at a time, kept when better (`kitBetter` on `RAID_SEARCH_N` rolls of one stream), in passes until none is (four at
-  most). A member's blocked set is no state of the search (a blocked start takes its first fitting move, then climbs), its key holding
-  the blocks: a refusal is the moment another set is wanted. The parties whose best the gate admits (`WIN_N` rolls) are kept.
+  most), ranked against the floor and `FARM_MARGIN` (under it the higher p, past it the fewer seconds a win). A member's blocked set is
+  no state of the search (a blocked start takes its first fitting move, then climbs), its key holding the blocks: a refusal is the
+  moment another set is wanted. The parties whose best the gate admits (`WIN_N` rolls) are kept.
 - `kitBetter` under the floor: the higher p, and at the same p the less of the boss's HP left (the raid's damage rule), so a search
   climbs from 0%.
 - Its state is kept a content (the boss, its line, the floor, the members and levels, the fleet's gear wherever it is, the potions on

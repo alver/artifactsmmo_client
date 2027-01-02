@@ -11,6 +11,8 @@ import { readFileSync } from "node:fs";
 import { scenario } from "../harness/index.mts";
 import { setStageText } from "../../src/state/stage";
 import { planner, setPlannerConfig } from "../../src/state/planner";
+import { fightSig } from "../../src/plan/bis";
+import { item } from "../../src/catalog";
 import type { Character } from "../../src/types/api";
 import type { World } from "../../src/plan/planner/types";
 
@@ -44,14 +46,18 @@ await scenario(
     await t.run({ until: () => blocks().length > 0, minutes: 30 });
     setPlannerConfig({ risk: { ...risk, minWin: 0.75 } });
     const refused = blocks(), t0 = t.calls().at(-1)?.t ?? 0;
-    t.ok(refused.length >= 2 && refused.every((b) => !!b.set), `the gate refuses: its members blocked on their sets (${refused.map((b) => b.who).join(", ")})`);
+    t.ok(refused.length === 3 && refused.every((b) => !!b.set), `the gate refuses: its three members blocked on their sets (${refused.map((b) => b.who).join(", ")})`);
     await t.run({ until: () => party().some((c) => c.t > t0), minutes: 60 });
     const again = party().find((c) => c.t > t0);
     const recs = t.journal(), from = recs.findIndex((r) => r.k === "block" && r.target === "kill:sandwhisper_empress");
+    // the replay's sets (its step records: the set worn and the potions taken): a member blocked plays another set
+    const replay = recs.slice(from).filter((r) => r.k === "step" && r.rule === "farm").map((r) => ({ who: r.who as string, sig: fightSig([...Object.values((r.wear ?? {}) as Record<string, string>), ...Object.keys((r.wd ?? {}) as Record<string, number>).filter((c) => item(c)?.type === "utility")]) }));
+    const same = replay.filter((x) => refused.some((b) => b.who === x.who && b.set === x.sig));
     const kit = recs.slice(from).filter((r) => r.k === "step" && (r.rule === "farm-kit" || /^mat:health_splash_potion|^src:(sunflower|nettle_leaf|algae)$/.test(r.target)));
     const brews = t.calls("crafting").filter((c) => c.code === 200 && (c.body as { code: string }).code === HS && c.t >= t0);
     console.log(`refused at ${Math.round(t0 / 60000)} min by ${refused.map((b) => `${b.who} [${b.set}]`).join("; ")} | again at ${again ? Math.round((again.t - t0) / 60000) : "-"} min after, ${(again?.body as { participants?: string[] } | undefined)?.participants?.join(", ") ?? ""} | the farm's potions meanwhile: ${kit.map((r) => `${r.who} ${r.target}`).join(", ") || "none"}; brews ${brews.length}; splash: bank ${t.bank(HS)}, ${NAMES.map((n) => `${n} ${t.inv(n, HS)}`).join(", ")}; the farm's sets ${JSON.stringify((planner.value.farmSets?.sandwhisper_empress ?? []).map((x) => x.members.join("+")))}; blocked ${Object.keys(planner.value.blocked).filter((k) => k.includes("empress")).join(", ")}`);
     t.ok(!!again, `the farm plays again within the hour (${again ? Math.round((again.t - t0) / 60000) : "no"} min after the refusal)`);
-    t.ok(kit.length > 0 || brews.length > 0, `the farm's potions are worked meanwhile (${kit.length} steps, ${brews.length} brews)`);
+    t.ok(replay.length > 0 && !same.length, `the replay's members on sets not blocked (${replay.map((x) => x.who).join(", ")}${same.length ? `; on the blocked set: ${same.map((x) => x.who).join(", ")}` : ""})`);
+    t.ok(kit.length > 0 && brews.length > 0, `the farm's potions worked and brewed meanwhile (${kit.length} steps, ${brews.length} brews)`);
   },
 );
